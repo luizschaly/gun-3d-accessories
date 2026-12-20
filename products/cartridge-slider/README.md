@@ -94,13 +94,22 @@ face); on the right side one per half-height step, in the middle of it (19.68 mm
 so a full-height box takes two half-height ones beside it. The rails come in two 30 mm pieces (front and back: less to
 slide) with 45 degree ends. The channels in the floor and the left side are open at the back and closed at the front.
 
-**End caps.** Each rail ends at the back in a cap: the same dovetail 1 mm wider per side (6.5 mm at the neck, 8.5 mm
-at the tip) and 3 mm long, 1 mm in from the back face, its back end at 45 degrees (the sleeve prints standing on it).
-Each channel widens to match in its last 4.2 mm, a pocket that takes the cap with the joint's 0.2 mm all round and a
-45 degree step at its front. A box sliding on only ever passes its pocket, never its narrow channel, over a cap, so
-the caps don't change how a box goes on, and they grip like the rail they replace (in `walls.json` the hold sideways and
-up and down is about 2 % less, along the box the same); the channel's closed front end is still the only stop. Set by `J_CAP` in `generator/slider.py`; not printed yet,
-like the rest of the joint.
+**End caps and the cap click.** Each rail ends at the back in a cap: a 2.5 mm root block, the same dovetail 1 mm wider
+per side (6.5 mm at the neck, 8.5 mm at the tip), 1 mm in from the back face with its back end at 45 degrees (the
+sleeve prints standing on it), and a spring finger reaching 10 mm forward from it over a 0.6 mm gap. The finger is a
+plain 6.1 × 0.7 mm bar, narrower than the pocket's undercut so it can flex, with a 0.5 mm ridge across it (45 degree
+flanks, 2 mm from its free end). Each channel widens to match in its last 13.7 mm: a pocket that takes the cap with
+the joint's 0.2 mm all round, a 45 degree step at its front, and a 0.2 mm dimple in its roof over the ridge.
+
+- **Sliding on:** a box only ever passes its pocket, never its narrow channel, over a cap. In the last 12 mm the
+  ridge rides under the pocket's roof (the finger flexes 0.3 mm), and as the fronts line up it drops into the dimple.
+- **Seated:** the ridge sits on the dimple's flanks with the finger still flexed 0.1 mm, so the box is held both ways
+  along it at the back as well as by the seat lock at the front, and doesn't move back and forth. About 1.0 N per cap
+  to pull it out (an estimate, PLA at 3.5 GPa; a box has two caps on its roof and one or two on its side), 0.3 % strain.
+- The build checks it (`cap_click` in `checks.json`): flush, the finger touches nothing; seated, a 0.5 mm move either
+  way along the box hits the dimple's flanks. The walls check every box sliding on and held.
+- Set by `J_CAP`, `CAP_FINGER`, `CAP_BUMP`, `CAP_DEPTH` in `generator/slider.py`. **Not printed yet:** a 0.7 mm finger
+  is two lines at 0.4 mm; if it is too stiff or breaks, lengthen it or lower the ridge.
 
 - **Building a wall:** from the bottom left. Put the next box in front of its place, line its channels up with the rails
   of the box below and the box to its left, and slide it back until the channels' closed ends stop it: the fronts are

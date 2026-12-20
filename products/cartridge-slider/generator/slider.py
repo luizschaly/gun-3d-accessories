@@ -139,9 +139,16 @@ EDGE = 3.5          # the sleeve's left wall this much thicker than the others: 
 J = (1.3, 4.5, 6.5)     # rail: height, neck (at the face), tip. Low: the floor under its channel is only FLOOR_D - 1.5
 J_CLR = 0.2         # rail to channel, all round
 J_SEG = 30.0        # the rails in two pieces this long, at the front and the back (less to slide)
-J_CAP = (1.0, 3.0)  # end cap on each rail's back end: the same dovetail this much wider per side, this long; it sits
-                    # in a dovetail pocket at the back of the channel above or beside it, J_CLR all round, and holds
-                    # like the rail (not a stop: the channel's closed front end stops the box)
+J_CAP = (1.0, 2.5)  # end cap on each rail's back end: the same dovetail this much wider per side; its root block this
+                    # long. It sits in a dovetail pocket at the back of the channel above or beside it, J_CLR all round
+                    # (not a stop: the channel's closed front end stops the box)
+# the cap click (assumptions): a spring finger (a plain bar, so it flexes past the pocket's undercut) reaches forward
+# from the cap's root block over a gap; a ridge across it
+# rides under the pocket's roof while the box slides on and drops into a dimple in it when the box is fully back
+CAP_FINGER = (10.0, 0.6)    # the finger: free length; the gap under it (it is J[0] - gap thick)
+CAP_BUMP = (0.5, 1.0, 2.0)  # the ridge: tall, flat top along the box, its centre this far from the finger's free end
+CAP_DEPTH = 0.15    # the dimple: this deep over the pocket's roof, CAP_CLR round the ridge; the finger stays flexed
+CAP_CLR = 0.05
 # the seat lock (assumptions): a tongue cut free in the floor and in the left wall (one per half-height step), along y,
 # its root behind and its free end near the front; a bump with 45 degree flanks on its outer face clicks into a dimple
 # in the roof or the right side of the box below or beside it
@@ -235,6 +242,7 @@ class Box:
         self.ls = LD + REAR_CLR + self.bay + WALL
         self.flexed = False     # the front's springs flexed (the arm down, the lock strip up): for the slide checks
         self.seat_d = (0.0, 0.0)   # how far the seat tongues (floor, side) are pushed in: as printed, none
+        self.cap_d = 0.0        # how far the cap fingers are pushed in toward the face: as printed, none
 
     def zr(self):
         return self.floor + self.hin                        # the roof's underside
@@ -260,9 +268,11 @@ class Box:
     def joint(self, clr=J_CLR):
         """Rails (roof, right side) and channels (floor, left side): one profile in (u across, v out of the face).
         Channels are the rail grown clr all round, closed at the front by a 45 degree end (the sleeve prints standing on
-        its closed end), open at the back with a 0.5 mm flare; rails in two J_SEG pieces with 45 degree ends, an end cap
-        (J_CAP) on the back one. Each channel widens at its back into a pocket that takes the cap (a 45 degree step in
-        front of it), so a box sliding on never passes its narrow channel over a cap. The side joints sit in the middle
+        its closed end), open at the back with a 0.5 mm flare; rails in two J_SEG pieces with 45 degree ends, then an end
+        cap (J_CAP): a root block and a spring finger forward of it (CAP_FINGER) with a ridge across it (CAP_BUMP),
+        pushed in by self.cap_d. Each channel widens at its back into a pocket that takes the cap (a 45 degree step in
+        front of it), with a dimple for the ridge in its roof, so a box sliding on never passes its narrow channel over
+        a cap, and the ridge clicks into the dimple when the box is fully back. The side joints sit in the middle
         of each half-height step. Returns (rails with their caps, channels, side joint heights)."""
         hs, ls = self.hs, self.ls
         h, n, t = J
@@ -274,12 +284,23 @@ class Box:
         y_c = -POCKET + 1.0                                  # the channels' closed ends
         y_r = y_c + c                                        # the rails' fronts: on the channels' ends, fronts in line
         y_end = ls - 1.0
-        e, cl = J_CAP                                        # the cap: the rail's dovetail, e wider per side, cl long
+        e, cl = J_CAP                                        # the cap: the rail's dovetail, e wider per side; its root cl long
+        lf, g = CAP_FINGER
+        hb, bt, bc = CAP_BUMP
+        d = self.cap_d
         cap_uv = [(-n / 2 - e, -0.01), (n / 2 + e, -0.01), (t / 2 + e, h), (-t / 2 - e, h)]
         cap_root = [(-n / 2 - e, -0.01), (n / 2 + e, -0.01), (n / 2 + e, 0.01), (-n / 2 - e, 0.01)]
+        wf = n / 2 + e - 0.2                                 # the finger: a plain bar, 0.4 clear of the pocket's
+        finger_uv = [(-wf, g - d), (wf, g - d), (wf, h - d), (-wf, h - d)]   # narrowest, so it flexes past the undercut
         pslit_uv = [(-n / 2 - e - c, -1.0), (n / 2 + e + c, -1.0), (n / 2 + e + c, 0.01), (-n / 2 - e - c, 0.01)]
-        y_p = y_end - cl - c                                 # the pocket's front, full width from here back
+        y_f = y_end - cl - lf                                # the finger's free end: the cap's front
+        y_b = y_f + bc                                       # the ridge's centre (the dimple's, with the fronts in line)
+        wb = wf - 0.3                                        # the ridge's half width across
+        y_p = y_f - c                                        # the pocket's front, full width from here back
         step = e                                             # channel to pocket: e wider per side, a 45 degree taper
+
+        def slab(m, w, v0, v1, y0, y1):
+            return along_y(poly([m(*p) for p in [(-w, v0), (w, v0), (w, v1), (-w, v1)]]), y0, y1)
 
         def seg(prof, root, y0, y1):
             return (Manifold.batch_hull([along_y(root, y0, y0 + 0.01), along_y(prof, y0 + h, y0 + h + 0.01)]) + along_y(prof, y0 + h, y1 - h)
@@ -289,7 +310,16 @@ class Box:
             prof, root = poly([m(*p) for p in rail_uv]), poly([m(*p) for p in root_uv])
             cap, croot = poly([m(*p) for p in cap_uv]), poly([m(*p) for p in cap_root])
             end = along_y(cap, y_end - cl, y_end - h) + Manifold.batch_hull([along_y(cap, y_end - h - 0.01, y_end - h), along_y(croot, y_end - 0.01, y_end)])
-            return seg(prof, root, y_r, y_r + J_SEG) + seg(prof, root, y_end - J_SEG, y_end) + end
+            finger = along_y(poly([m(*p) for p in finger_uv]), y_f, y_end - cl + 0.5)
+            ridge = Manifold.batch_hull([slab(m, wb, h - d - 0.01, h - d, y_b - bt / 2 - hb, y_b + bt / 2 + hb),
+                                         slab(m, wb, h - d + hb - 0.01, h - d + hb, y_b - bt / 2, y_b + bt / 2)])
+            return seg(prof, root, y_r, y_r + J_SEG) + seg(prof, root, y_f - 1.0 - J_SEG, y_f - 1.0) + end + finger + ridge
+
+        def dimple(m):                                       # the ridge's top CAP_DEPTH, seated, grown CAP_CLR
+            r0, r1 = h + c, h + c + CAP_DEPTH + CAP_CLR
+            w0 = bt / 2 + CAP_DEPTH + CAP_CLR * TAN22
+            return Manifold.batch_hull([slab(m, wb + CAP_CLR, r0 - 0.3, r0, y_b - w0 - 0.3, y_b + w0 + 0.3),
+                                        slab(m, wb + CAP_CLR, r1 - 0.01, r1, y_b - bt / 2 - CAP_CLR * TAN22, y_b + bt / 2 + CAP_CLR * TAN22)])
 
         def channel(m):
             cav = poly([m(*p) for p in rail_uv]).offset(c, JoinType.Miter) + poly([m(*p) for p in slit_uv])
@@ -299,6 +329,7 @@ class Box:
                     + along_y(cav, y_c + h + c, y_p)
                     + Manifold.batch_hull([along_y(cav, y_p - step - 0.01, y_p - step), along_y(pocket, y_p, y_p + 0.01)])
                     + along_y(pocket, y_p, ls + 1)
+                    + dimple(m)
                     + Manifold.batch_hull([along_y(pocket, ls - 0.6, ls - 0.59), along_y(pocket.offset(0.5, JoinType.Miter), ls + 0.01, ls + 1)]))
         rails = [rail(lambda u, v, xc=xc: (xc + u, hs + v)) for xc in jx()] + [rail(lambda u, v, zc=zc: (WS + v, zc + u)) for zc in zs]
         chans = [channel(lambda u, v, xc=xc: (xc + u, v)) for xc in jx()] + [channel(lambda u, v, zc=zc: (-EDGE + v, zc + u)) for zc in zs]
@@ -667,11 +698,12 @@ def build():
     S, D = box.sleeve(), box.drawer()
     rep = {}
     seat = seat_checks(box, rep)
-    box.seat_d = seat["seated_d_mm"]
+    cap_d = cap_checks(box, rep)
+    box.seat_d, box.cap_d = seat["seated_d_mm"], cap_d
     box.seated = box.sleeve()
-    box.seat_d = (FLOOR_SEAT[2], SIDE_SEAT[2])
+    box.seat_d, box.cap_d = (FLOOR_SEAT[2], SIDE_SEAT[2]), CAP_BUMP[0]
     box.flush = box.sleeve()
-    box.seat_d = (0.0, 0.0)
+    box.seat_d, box.cap_d = (0.0, 0.0), 0.0
     joint_play(box, rep["seat"])
     Sw = box.seated                                       # the sleeve as it sits in a wall: the checks below use it
 
@@ -740,6 +772,39 @@ def spring(w, t, L, d):
     """A cantilever w wide, t thick, L long, flexed d at its end: (N/mm, N, root strain %), PLA at E_PLA (assumed)."""
     k = 3 * E_PLA * (w * t ** 3 / 12) / L ** 3
     return round(k, 2), round(k * d, 2), round(100 * 1.5 * t * d / L ** 2, 2)
+
+
+def cap_checks(box, rep):
+    """The cap click, on the roof: the box below's rails and caps against the box above's floor channels with their
+    pockets and dimples, fronts in line. How far the fingers stay pushed in when the box sits in its place (the ridge on
+    the dimple's flanks); pushed in by the ridge's height (sliding on), they touch nothing; seated, moving 0.5 mm along
+    the box either way hits the dimple's flanks. The forces are estimates. Returns the seated push (mm)."""
+    hb = CAP_BUMP[0]
+    lf, g = CAP_FINGER
+    h, n, t = J
+    keep = ext(rect(-EDGE - 1, box.ls - J_CAP[1] - lf - 3, MW, box.ls + 2), box.hs - 1, box.hs + 3)   # the back end
+    _, chans, _ = box.joint()
+    upper = (keep - chans.translate((0, 0, box.hs))) - ext(rect(-50, -50, MW + 50, box.ls + 50), -50, box.hs)
+
+    def caps(d):
+        box.cap_d = d
+        r = box.joint()[0] ^ keep
+        box.cap_d = 0.0
+        return r
+    d = next(k / 100 for k in range(0, int(hb * 100) + 1) if ov(upper, caps(k / 100)) < 0.001)
+    ds = round(d + 0.02, 2)
+    seated = caps(ds)
+    w = 2 * (n / 2 + J_CAP[0] - 0.2)                                 # the finger's width
+    k, f_seat, _ = spring(w, h - g, lf, d)
+    _, f_slide, strain = spring(w, h - g, lf, hb - J_CLR)
+    q = dict(finger_mm=[lf, round(h - g, 2), round(w, 2)], gap_mm=g, ridge_mm=hb, dimple_mm=CAP_DEPTH + CAP_CLR, seated_flex_mm=d,
+             flush_overlap_mm3=ov(upper, caps(hb)),
+             held_along_mm3={kk: ov(upper, seated.translate((0, v, 0))) for kk, v in (("forward", -0.5), ("back", 0.5))},
+             spring_n_per_mm_est=k, push_seated_n_est=f_seat, push_sliding_n_est=f_slide, strain_pct=strain,
+             release_n_est=round(f_slide * (1 + MU) / (1 - MU), 1))
+    assert hb < g - 0.05 and d > 0 and q["flush_overlap_mm3"] < 0.001 and min(q["held_along_mm3"].values()) > 0.05, q
+    rep["cap_click"] = q
+    return ds
 
 
 def seat_checks(box, rep):
@@ -835,17 +900,20 @@ def droop(box, S, D, oy):
 def wall_checks(units, boxes):
     """A wall of boxes built box by box: units {caliber: (sleeve as seated, sleeve flush, front)}, boxes [(caliber, x, z)]
     in the order they go on (a box goes on before the boxes to its right and above it). Each slides on from the front
-    with its seat tongues flush, touching none of the boxes already there. With all of them on (tongues seated), each
+    with its seat tongues flush, and the cap fingers it passes over pushed in, touching none of the boxes already there. With all of them on (tongues seated), each
     one moved 0.5 mm right, left, up, down, back or forward hits another: nothing in the wall moves, the first box too;
     the seat lock lets go of a box pulled forward (the last one on first)."""
-    placed, out = [], []
+    placed, placed_f, out = [], [], []
     for cid, x, z in boxes:
         Sw, Sf, front = units[cid]
         u = (Sw + front).translate((x, 0, z))
+        uf = (Sf + front).translate((x, 0, z))
         travel = Sw.bounding_box()[4] + POCKET + 10
-        slide = sweep(add(placed), (Sf + front).translate((x, 0, z)), (0, -1, 0), travel) if placed else 0.0
+        # sliding on: its own seat tongues flush, and the cap fingers of the boxes it passes over pushed in by its pockets
+        slide = sweep(add(placed_f), uf, (0, -1, 0), travel) if placed else 0.0
         out.append(dict(box=f"{cid} at x {x:.2f}, z {z:.2f}", slide_on_mm3=slide))
         placed.append(u)
+        placed_f.append(uf)
     for i, (u, o) in enumerate(zip(placed, out)):
         others = add(placed[:i] + placed[i + 1:])
         o["held_mm3"] = {k: ov(others, u.translate(v)) for k, v in (("right", (0.5, 0, 0)), ("left", (-0.5, 0, 0)), ("up", (0, 0, 0.5)),

@@ -51,13 +51,34 @@
    8.0
   ]
  },
+ "cap_click": {
+  "finger_mm": [
+   10.0,
+   0.7,
+   6.1
+  ],
+  "gap_mm": 0.6,
+  "ridge_mm": 0.5,
+  "dimple_mm": 0.2,
+  "seated_flex_mm": 0.1,
+  "flush_overlap_mm3": 0.0,
+  "held_along_mm3": {
+   "forward": 0.637,
+   "back": 0.637
+  },
+  "spring_n_per_mm_est": 1.83,
+  "push_seated_n_est": 0.18,
+  "push_sliding_n_est": 0.55,
+  "strain_pct": 0.32,
+  "release_n_est": 1.0
+ },
  "shut_overlap_mm3": 0.0,
  "rounds_to_roof_mm": 0.56,
  "stacked_overlap_mm3": 0.0,
  "side_by_side_overlap_mm3": 0.0,
  "sleeve_print_mm": [
-  97.7,
-  41.4,
+  98.2,
+  41.9,
   174.2
  ],
  "drawer_print_mm": [
@@ -77,7 +98,7 @@
   "rounds": 50,
   "head_mm": 0.56
  },
- "sleeve_g": 154.4,
+ "sleeve_g": 154.5,
  "drawer_g": 126.3,
  "rails_steer_mm3": 0.87,
  "front_sleeve_overlap_mm3": 0.0,
