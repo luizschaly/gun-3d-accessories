@@ -8,8 +8,18 @@ round of a series goes in the next number. The [viewer](https://luizschaly.githu
 **adding an iteration means adding files, nothing else.** You don't edit the viewer or `config.json`.
 
 There are no prototypes in development right now. Earlier iterations are preserved in the repository history (the
-foam inserts' S1, K1 and K2 and the slider's C1 were last in commit
+foam inserts' F1, S1, K1 and K2 and the slider's C1 were last in commit
 [`a538232`](https://github.com/luizschaly/gun-3d-accessories/tree/a538232/products)):
+
+**From the foam inserts** (a product of its own until it became the foam deck variant):
+
+- **F1: five foam concepts** (9mm). C (the tray with a foam deck) became the foam deck (commit `68d716f`).
+- **S1: split trays** (9mm). The tray cut in half to fit a 180 mm bed, five ways to join the halves. D (slide-lock
+  hooks) is the split trays of both variants.
+- **K1: lighter tray supports** (9mm). Five ways to carry the tray above with less plastic than three silica cassettes.
+  C (hex fins) was released and then replaced by K2's design, which keeps a cassette in every layer.
+- **K2: end supports with the centre cassette kept** (9mm). Five ways to replace only the two end cassettes. B (rail
+  columns) is the supports of both variants.
 
 **H-series (humidity).** H1 compared five concepts. H1-C Band Cassettes became the production design (**v6**); the other four concepts were retired (H1-E was kept as a reference until v7 and then removed too; its last version is
 in commit [`f2c54e5`](https://github.com/luizschaly/gun-3d-accessories/tree/f2c54e5/prototype/h1-e)). Everything H1 contained,
@@ -64,7 +74,7 @@ Naming rules:
    and the viewer's **Prototypes** list shows L6. The ↻ button in the list looks again.
 
 Never change or delete the files of an earlier iteration; add a new one. To reuse a production part, reference it from
-`model.json` (for example `../../../../models/v5/9mm-luger/9mm-luger_insert.stl`) instead of copying it.
+`model.json` (for example `../../../../models/v10/9mm-luger/9mm-luger_insert.stl`) instead of copying it.
 
 ## prototype.json
 
@@ -110,13 +120,13 @@ Every field is optional. Paths are relative to the model folder.
  "views": {
   "assembly": { "name": "Assembled", "description": "Two layers as stored.", "items": [
    { "file": "9mm-luger_h1e_box.stl", "name": "Box", "color": "#3B4550", "at": [0, 0, 0], "role": "part" },
-   { "file": "../../../../models/v5/9mm-luger/9mm-luger_insert.stl", "name": "Insert, layer 1", "color": "#7E8A94", "at": [2.5, 2.5, 18.4], "role": "product" }
+   { "file": "../../../../models/v10/9mm-luger/9mm-luger_insert.stl", "name": "Insert, layer 1", "color": "#7E8A94", "at": [2.5, 2.5, 18.4], "role": "product" }
   ] },
   "service": { "name": "Service", "items": [] }
  },
  "renders": { "iso": "renders/9mm-luger_h1e_iso.jpg" },
  "thumbnail": "renders/9mm-luger_h1e_thumb.jpg",
- "compare": { "product": "v5/9mm-luger", "variant": "insert", "layers": 2, "posts": true }
+ "compare": { "product": "v10/9mm-luger", "variant": "foam", "layers": 2, "posts": true }
 }
 ```
 
@@ -147,7 +157,7 @@ Every field is optional. Paths are relative to the model folder.
 - `roles` (in `model.json`) renames the groups for that model, and can name groups of its own:
   `"roles": {"silica": "v8 silica cassettes", "rounds": "Rounds (stand-ins)"}`. Only `context` starts hidden.
 - `compare` names the current product shown next to the prototype in **Compare with current** (version/caliber id from
-  `config.json`, variant, layers, posts). Without it the viewer uses the newest version of the model's caliber, 2 layers
+  `config.json`, variant: `insert` or `foam`, layers, posts). Without it the viewer uses the newest version of the model's caliber, 2 layers
   with posts.
 
 ## How the viewer finds prototypes

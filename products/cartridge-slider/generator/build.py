@@ -4,8 +4,8 @@ caliber; the silica cassette rides on the drawer.
     cd products/cartridge-slider
     python3 generator/build.py
 
-Writes models/v7/<caliber>/, models/v7/module.json and walls.json, and config.json, then refreshes the viewer's small
-copies. The geometry is in generator/slider.py (prototypes C3 and C4 with the seat lock): the sleeve (the module's full
+Writes models/v7/<caliber>/ (both drawers), models/v7/module.json and walls.json, and config.json, then refreshes the
+viewer's small copies. The geometry is in generator/slider.py (prototypes C3 and C4 with the seat lock): the sleeve (the module's full
 width, the same dovetail joint on all four faces, the seat lock's tongues and dimples, the mouth, the sill and the
 lock's hole, the floor rails), the drawer (the hole block, a plate with slots for the front's hooks and arm, the rails'
 grooves, two arms behind it that carry the silica cassette) and the sealing front (two hooks, the click arm, the lock
@@ -13,9 +13,9 @@ strip, a foam strip round its skirt), sized for each caliber from the cartridge 
 modular size: the .308 Win box (50 rounds, 10 staggered rows of 5) is the module; every caliber's box has its width and
 depth and its height or half of it (slider.py: REF_CID, LAYOUTS), and holds 50 rounds (the .22 LR 100).
 
-The foam cartridge slider (products/foam-cartridge-slider) calls write_config() below with its light foam drawer: under
-a drop-in 6.35 mm closed-cell foam pad only the floor with the round openings and a few posts that carry the pad; the
-rounds stand on the floor, the foam holds them upright.
+Every caliber also gets the foam drawer (the "foam" variant): under a drop-in 6.35 mm closed-cell foam pad only the
+floor with the round openings and a few posts that carry the pad; the rounds stand on the floor, the foam holds them
+upright. The box, its front and its cassette are the same files for both drawers.
 
 Coordinates in config.json are the drawer's: the drawer stands on z = 0, shut; the sleeve sits fl (its floor) lower.
 """
@@ -26,13 +26,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import slider as C                                                   # noqa: E402
-from slider import F, PLA, ext, grams, save                         # noqa: E402
+from slider import CP, F, PLA, ext, grams, save                     # noqa: E402
 from geometry import refresh_viewer                                  # noqa: E402
 
 PROD = C.PROD
 C_PAD = F.C_FOAM
 ALL = [c["id"] for c in C.CI_CALS]                                   # 9mm, .45, .38 TPC, .357, .22 LR, .308
-VERSION = dict(key="v7", drawer="std", title="A wall of boxes: one joint on every face, everything from the front", version="7.0",
+VERSION = dict(key="v7", title="A wall of boxes: one joint on every face, everything from the front", version="7.0",
                description="A sleeve and a drawer in one modular size: every caliber's box has the .308 box's width and depth and "
                            "its height or half of it, and the same low dovetail joins it to the boxes above, below and beside it, "
                            "sliding on from the front. A seat lock clicks each box into place, so a wall holds together and doesn't "
@@ -43,12 +43,12 @@ DESIGN = "C3 + C4 + seat lock"
 C_CAS, C_LID = "#E3A33B", "#C98A2A"                    # the cartridge inserts' cassette colours
 PAD_R, PAD_T = 5.0, 0.4                                # cassette print pads (mouse ears): radius, thickness; snip them off
 LABEL_W, LABEL_H, LABEL_D = 34.0, 4.0, 0.6             # caliber on the cassette lid: band width, cap height, depth
-POST_SPACING = 22.0                                    # light drawer: posts at least this far apart (mm), as the foam inserts
+POST_SPACING = 22.0                                    # light drawer: posts at least this far apart (mm), as the inserts' foam deck
 HALF, FULL = "9mm-luger", "308-win"                    # the walls' boxes: a half-height and a full-height caliber
 
 # PrusaSlicer 2.7.2 estimates of the files below, per nozzle, caliber and part: time, grams. "0.4": 0.2 mm layers,
 # 0.45 mm lines, 3 perimeters; "0.6": 0.3 mm layers, 0.65 mm lines, 2 perimeters; both 15 % gyroid. PLA for the sleeve
-# (standing), the drawers (flat; "drawer-light": the foam cartridge slider's), the sealing front (face down), the seal
+# (standing), the drawers (flat; "drawer-light": the foam drawer), the sealing front (face down), the seal
 # test cup (on its back) and the fit test pieces; PETG with the cartridge inserts' cassette settings for the silica
 # cassette and lid (standing on its pads). Brims are not in the estimates. Refreshed by hand after a change (see the
 # README; tools/estimates.py tells which).
@@ -242,15 +242,15 @@ def animation(box, ov, rel, pos, rep, foam=False, pads=None, posts=None):
 
 
 # ---------------------------------------------------------------- one caliber
-def build_caliber(prod, ver, spec, cid):
-    """One caliber: writes <prod>/models/<ver>/<cid>/ and returns its config.json entry."""
+def build_caliber(prod, ver, cid):
+    """One caliber: writes <prod>/models/<ver>/<cid>/ and returns its config.json entry, the standard drawer's, with the
+    foam drawer's under "variant_fields": {"foam": ...}. The box is the same for both."""
     C.set_caliber(cid)
     CAL, INS = C.CAL, C.INS
     out, rel, st = prod / "models" / ver / cid, f"models/{ver}/{cid}/", cid
     for f in out.rglob("*") if out.exists() else []:
         if f.is_file():
             f.unlink()
-    foam = spec["drawer"] == "light"
     box, S, D, rep = C.build()
     fl = box.floor
     cb, cl, cp, gel_g = cassette(box, D, rep)
@@ -261,33 +261,30 @@ def build_caliber(prod, ver, spec, cid):
     save(cb, out / "_assembly" / f"{st}_silica-cassette.stl")                               # as used, for the viewer
     save(cl, out / f"{st}_silica-cassette-lid.stl", flip_it=True)                          # plate on the bed, lip up
     pos = dict(fl=fl, sl_y=round(S.bounding_box()[1], 2), cas_z=round(cb.bounding_box()[2] - fl, 2), lid_z=round(cl.bounding_box()[2] - fl, 2))
-    pads = posts = dias = None
-    if foam:
-        Df, pads = C.foam_pad(box, D)
-        cav = C.rect(C.X0 + C.PAD_INSET, 0.8, C.X0 + C.WD - C.PAD_INSET, C.LD - 1.2)     # the recess, all the way down
-        light, posts = F.lighten(Df, cav, C.holes(), CAL["rim"], CAL["opening"], fl, fl + CAL["floor"], fl + C.HD - F.RECESS, POST_SPACING,
-                                   near_f=1.6 if C.NROWS > C.ROWS else 1.25)   # the .22 LR's 20 close rows: wider triangles
-        rep["light_saves_g"] = round(grams(Df, PLA) - grams(light, PLA), 1)
-        rep["posts"] = [[round(x, 2), round(y, 2), round(r, 2)] for x, y, r in posts]
-        rounds = F.stand_in_rounds(CAL, C.holes(), fl + CAL["floor"])
-        rep["rounds_overlap_mm3"] = round((rounds ^ light).volume(), 3)
-        assert rep["rounds_overlap_mm3"] < 0.01, rep
-        Df = light
-        pads["overlap"] = round((pads["solid"] ^ Df).volume(), 3)
-        assert pads["overlap"] < 0.5, pads["overlap"]
-        assert C.components(Df) == 1
-        rep["foam_shut_overlap_mm3"] = round((box.seated ^ Df).volume(), 3)
-        rep["foam_cassette_overlap_mm3"] = round((cb ^ Df).volume(), 3)
-        assert max(rep["foam_shut_overlap_mm3"], rep["foam_cassette_overlap_mm3"]) < 0.01, rep
-        rep["pad_overlap_mm3"], rep["pad_hole"], rep["thinnest_foam_mm"] = pads["overlap"], pads["dia"], pads["web"]
-        rep["drawer_foam_g"] = grams(Df, PLA)
-        save(Df, out / f"{st}_drawer-foam.stl")
-        save(pads["solid"], out / f"{st}_foam-pad.stl")
-        words = prod.name.replace("-", " ")
-        tag, title = f"{INS['name']} {words.replace('cartridge ', '')} {ver}", f"{words.capitalize()} {ver}, {INS['name']}"
-        dias = C.pad_svg(out / f"{st}_foam-pad_6.35mm.svg", pads, tag, title)
-    else:
-        save(D, out / f"{st}_drawer.stl")
+    # the foam drawer: under a drop-in pad only the floor with the round openings and a few posts that carry the pad
+    Df, pads = C.foam_pad(box, D)
+    cav = C.rect(C.X0 + C.PAD_INSET, 0.8, C.X0 + C.WD - C.PAD_INSET, C.LD - 1.2)     # the recess, all the way down
+    light, posts = F.lighten(Df, cav, C.holes(), CAL["rim"], CAL["opening"], fl, fl + CAL["floor"], fl + C.HD - F.RECESS, POST_SPACING,
+                               near_f=1.6 if C.NROWS > C.ROWS else 1.25)   # the .22 LR's 20 close rows: wider triangles
+    rep["light_saves_g"] = round(grams(Df, PLA) - grams(light, PLA), 1)
+    rep["posts"] = [[round(x, 2), round(y, 2), round(r, 2)] for x, y, r in posts]
+    rounds = F.stand_in_rounds(CAL, C.holes(), fl + CAL["floor"])
+    rep["rounds_overlap_mm3"] = round((rounds ^ light).volume(), 3)
+    assert rep["rounds_overlap_mm3"] < 0.01, rep
+    Df = light
+    pads["overlap"] = round((pads["solid"] ^ Df).volume(), 3)
+    assert pads["overlap"] < 0.5, pads["overlap"]
+    assert C.components(Df) == 1
+    rep["foam_shut_overlap_mm3"] = round((box.seated ^ Df).volume(), 3)
+    rep["foam_cassette_overlap_mm3"] = round((cb ^ Df).volume(), 3)
+    assert max(rep["foam_shut_overlap_mm3"], rep["foam_cassette_overlap_mm3"]) < 0.01, rep
+    rep["pad_overlap_mm3"], rep["pad_hole"], rep["thinnest_foam_mm"] = pads["overlap"], pads["dia"], pads["web"]
+    rep["drawer_foam_g"] = grams(Df, PLA)
+    save(Df, out / f"{st}_drawer-foam.stl")
+    save(pads["solid"], out / f"{st}_foam-pad.stl")
+    tag, title = f"{INS['name']} foam slider {ver}", f"Cartridge slider {ver}, foam drawer, {INS['name']}"
+    dias = C.pad_svg(out / f"{st}_foam-pad_6.35mm.svg", pads, tag, title)
+    save(D, out / f"{st}_drawer.stl")
     save(dc, out / f"{st}_coupon-drawer.stl")
     save(C.stand_pose(sc, sy1), out / f"{st}_coupon-sleeve.stl")
     save(C.front_print(box.front), out / f"{st}_sealing-front.stl")                     # face down
@@ -300,6 +297,15 @@ def build_caliber(prod, ver, spec, cid):
     save(box.front - box.latch(), out / ov["front_body"], rest=False)
     print(ver, cid, json.dumps({k: rep[k] for k in ("seat", "module", "cassette")}), flush=True)
 
+    (out / "checks.json").write_text(json.dumps(rep, indent=1) + "\n")
+    std = entry(cid, rel, box, rep, pos, ov, gel_g, False)
+    std["variant_fields"] = {"foam": entry(cid, rel, box, rep, pos, ov, gel_g, True, pads, posts, dias)}
+    return std
+
+
+def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=None):
+    """The caliber's config.json entry with the standard drawer, or the foam drawer (foam)."""
+    CAL, INS, st, fl = C.CAL, C.INS, cid, box.floor
     T = {nz: {k: sliced(cid, k, nz) for k in ("sleeve", "front", "seal-cup", "coupon-sleeve", "coupon-drawer", "cassette", "cassette-lid")} for nz in SLICED}
     for nz in SLICED:
         T[nz]["drawer"] = sliced(cid, "drawer-light" if foam else "drawer", nz)
@@ -412,7 +418,7 @@ def build_caliber(prod, ver, spec, cid):
     elif box.module_h == 0:
         note += (f"A full-height module: the rounds ({CAL['oal']} mm) don't fit half of it, so there are {box.head:.1f} mm over them "
                  f"and the roof doesn't keep them in their {CAL['depth']:.1f} mm holes if the box is turned over. ")
-    if box.head < C.HEAD:
+    elif box.head < C.HEAD:
         note += (f"Half-height module: {box.head:.2f} mm over a round at its maximum length ({CAL['oal']} mm), less than the "
                  f"{C.HEAD:g} mm of the full-height boxes. ")
     note += ("Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip) and every "
@@ -436,7 +442,6 @@ def build_caliber(prod, ver, spec, cid):
         "print_source": ("PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, 3 perimeters, or 0.6 mm nozzle, "
                          "0.3 mm layers, 2 perimeters; 15 % gyroid; PLA, the silica cassette and lid PETG; not a timed print"),
         "stack_extra": C.J[0], "animations": [a], "note": note}
-    (out / "checks.json").write_text(json.dumps(rep, indent=1) + "\n")
     return cal
 
 
@@ -491,15 +496,17 @@ def write_config(prod, spec, top):
     """Build version spec["key"] for every caliber and write config.json; `top` holds the product's own fields (title,
     description, variants, unit)."""
     ver = spec["key"]
-    cals = [build_caliber(prod, ver, spec, cid) for cid in ALL]
+    cals = [build_caliber(prod, ver, cid) for cid in ALL]
     module_validation(prod, ver, cals)
     wall_validation(prod, ver)
     C.set_caliber(ALL[0])
     cfg = {"title": top["title"], "description": top["description"], "status": ver, "calibers": {c["id"]: c["name"] for c in cals},
            "variants": top["variants"], "unit": top["unit"], "print": {"profiles": PROFILES},
+           "pack": {"group_by": "module.height"},                   # configpack: one template per box height
+           "playground": {"default": f"0,0={C.REF_CID};1,0=9mm-luger+22-lr;2,0=357-mag;3,0=45-acp+38-tpc"},   # the viewer's first layout
            "versions": {ver: {"title": spec["title"], "version": spec["version"], "design": DESIGN,
                               "description": spec["description"], "calibers": cals}}}
-    (prod / "config.json").write_text(json.dumps(cfg, indent=1, ensure_ascii=False) + "\n")
+    CP.save(prod / "config.json", cfg)
     refresh_viewer()
 
 
@@ -509,8 +516,8 @@ def main():
         "description": "A box for 50 rounds in six calibers that builds into a wall: a sleeve and a drawer with our hexagonal holes, "
                        "joined to the boxes around it by one dovetail on every face and clicked in place by a seat lock. The drawer "
                        "locks itself shut, a sealing front with a foam strip closes the sleeve, and the silica cassette rides out "
-                       "with the drawer. The foam drawer is its own product, the foam cartridge slider.",
-        "variants": {"insert": "Standard drawer"},
+                       "with the drawer. The foam drawer variant holds the rounds upright in a drop-in closed-cell foam pad.",
+        "variants": {"insert": "Standard drawer", "foam": "Foam drawer"},
         "unit": "Box"})
 
 

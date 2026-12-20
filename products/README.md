@@ -10,7 +10,8 @@ product's folder changes another.
    `README.md`. Keep only the current version: a new one replaces it (older ones stay in the repository's history).
 3. Add it to [`../products.json`](../products.json): `{"id": "<id>", "name": "…", "path": "products/<id>/", "summary": "…"}`.
    The first product in the list is the one the viewer opens by default. `"legacy_links": true` marks the product
-   that addresses without a product id (links made before the product menu) open.
+   that addresses without a product id (links made before the product menu) open. A product that is folded into another
+   goes under `"moved": {"<old id>": {"to": "<id>", "variant": "<variant>"}}`, so its old links open that variant.
 4. Run `python3 tools/viewer_meshes.py` from the repository root, so the viewer gets the small copies of the models.
 5. Push. The viewer's product menu lists it; its address starts with `#<id>/`.
 
@@ -58,15 +59,16 @@ relative to the product folder.
   `files.front` and `files.back` are two different halves. `mass_g` (`half`, or `front` and `back`), `size_mm`,
   `assembly` and `print_estimate` (as the item's own, per half) fill the info panel and the planner. `joining`
   (optional) is the second half's moves from apart to joined, `[[x, y, z], …, [0, 0, 0]]` in mm, for the animation.
-- File paths are relative to the product folder and may lead into another product's (`../cartridge-inserts/models/v10/…`):
-  `tools/dedupe.py` stores a byte-identical file once and points every config at that copy. Run it after a generator.
+- File paths are relative to the product folder; they may lead into another product's (`../cartridge-inserts/…`).
+  `python3 tools/check.py` checks that every file a config names exists.
 - **▶ Animate** builds an assembly animation from these fields by itself: each layer's insert (or halves), `post`s,
   `parts`, rounds (`holes`), cassettes and lids drop in, layer by layer. Nothing to add.
-- `light_deck` (per item; the foam inserts): `{posts, post_diameter_min, floor, saves_g}` adds an **Under the pads**
+- `light_deck` (per item; the inserts' foam deck): `{posts, post_diameter_min, floor, saves_g}` adds an **Under the pads**
   row to the info panel for a tray with nothing under its foam pads but the floor and posts.
 - More for products that aren't trays (the cartridge slider uses them all):
-  - `"variants": {"insert": "Standard drawer", "insert_foam": "Foam drawer"}` at the top of the config names the
-    variant menu's entries: each key is a `files` key holding a main model.
+  - `"variants": {"insert": "Standard drawer", "foam": "Foam drawer"}` at the top of the config names the variant
+    menu's entries: `insert` is the item as written, any other key a variant in the items' `variant_fields` (below)
+    or a `files` key holding another main model. `"default_variant"` is the one the viewer opens with.
   - `"unit": "Box"` at the top: what one item is called in the layer menu and the planner (default: tray).
   - In `parts`: `"variants": [...]` draws a part only with those variants; `"stand": true` lays down a part stored
     standing on its end (as for prototypes); `"with_drawer": true` moves it with the main model when the drawer is open.
@@ -80,3 +82,35 @@ relative to the product folder.
     of building an assembly. Items and steps as in a prototype's `model.json` (see
     [`cartridge-inserts/prototype/README.md`](cartridge-inserts/prototype/README.md)), with files relative to the
     product folder; an item `{"id": "rounds", "rounds": true, "at": [...]}` is the stand-in rounds of `holes`.
+  - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see
+    [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the items have a `module`.
+
+## Variants and the packed form
+
+A product with variants (the inserts' foam deck, the slider's foam drawer) keeps them in one config: each item holds the
+standard variant, and `"variant_fields": {"foam": {fields that differ}}` the rest. The viewer merges a variant's fields
+over the item, so the foam variant only lists what changes (its files, specs, print parts, notes).
+
+The generators write their configs through [`../tools/configpack.py`](../tools/configpack.py), which stores the values
+the items share once, so the files stay small enough to read:
+
+- `"templates": {name: {field: value}}` in a version, and `"template": [names]` in an item (or a variant): the templates
+  apply in order, then the item's own fields.
+- Merging is one level deep: an object merges key by key, unless the new one has every key of the old one, which then
+  replaces it. `null` removes a field or a key. In strings `{id}`, `{name}`, `{label}` and `{color}` stand for the
+  item's own.
+- `"patch": {"/json/pointer": value}` changes single values in what the templates give (a caption that names the
+  caliber, one coordinate).
+- `"pack": {"group_by": "module.height"}` at the top makes one template per group of items (the sliders' box heights).
+
+Hand-written configs don't need any of this: a config without `templates`, `variant_fields` or `patch` is read as it is.
+To see an item whole, load it in Python:
+
+```python
+import sys; sys.path.insert(0, "tools"); import configpack as CP
+cfg = CP.load("products/cartridge-slider/config.json")          # every item whole, variants under variant_fields
+dict(CP.variants(cfg["versions"]["v7"]["calibers"][0]))["foam"]  # one caliber's foam drawer, whole
+```
+
+`viewer/config.js` expands the same way; the two must stay in step. `CP.save` checks that what it writes expands back
+to exactly what it was given.

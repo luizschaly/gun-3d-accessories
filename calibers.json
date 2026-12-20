@@ -1,0 +1,18 @@
+{
+ "about": "The calibers every product is built for, in menu order: the one place their names, colours and cartridge sizes are kept. The generators read it (products/cartridge-inserts/generator first); maximum overall length and rim diameter size every hole. case_base: the case diameter just above the rim, where a foam pad holds it (published cartridge tables, not SAAMI drawings).",
+ "calibers": [
+  {"id": "9mm-luger", "name": "9mm Luger", "label": "9MM", "color": "#3E6FB0",
+   "cartridge": {"rim_diameter": 9.96, "overall_length": 29.69, "case_base_diameter": 9.93, "case_base_source": "0.391 in, 9mm Luger tables"}},
+  {"id": "45-acp", "name": ".45 ACP", "label": ".45 ACP", "color": "#C8463D",
+   "cartridge": {"rim_diameter": 12.19, "overall_length": 32.39, "case_base_diameter": 12.09, "case_base_source": "0.476 in, .45 ACP tables"}},
+  {"id": "38-tpc", "name": ".38 TPC (Taurus)", "label": ".38 TPC", "color": "#3F9A5B",
+   "cartridge": {"rim_diameter": 9.95, "overall_length": 29.69, "case_base_diameter": 9.93, "case_base_source": "provisional: the 9mm Luger parent case's 0.391 in; no published .38 TPC figure found"},
+   "source": "Sized from the Taurus/CBC drawing: rim 9.76-9.95 mm, overall length 25.40-29.69 mm (max values used)."},
+  {"id": "357-mag", "name": ".357 Magnum", "label": ".357 MAG", "color": "#2B8C93",
+   "cartridge": {"rim_diameter": 11.18, "overall_length": 40.39, "case_base_diameter": 9.63, "case_base_source": "0.379 in, .357 Magnum tables"}},
+  {"id": "22-lr", "name": ".22 Long Rifle", "label": ".22 LR", "color": "#8E5BA6",
+   "cartridge": {"rim_diameter": 7.06, "overall_length": 25.4, "case_base_diameter": 5.74, "case_base_source": "0.226 in, .22 LR tables"}},
+  {"id": "308-win", "name": ".308 Winchester", "label": ".308 WIN", "color": "#D9822B",
+   "cartridge": {"rim_diameter": 12.01, "overall_length": 71.12, "case_base_diameter": 11.96, "case_base_source": "0.4709 in, .308 Winchester tables"}}
+ ]
+}

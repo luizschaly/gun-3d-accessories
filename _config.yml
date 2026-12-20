@@ -1,7 +1,7 @@
 # GitHub Pages renders README.md as the site's front page. These settings give that page a link preview;
 # viewer.html has its own tags.
 title: Gun 3D accessories
-description: 3D-printable storage accessories, starting with stackable cartridge trays for six calibers, in an interactive 3D viewer with a print planner.
+description: 3D-printable cartridge storage for six calibers, stackable trays and modular slider boxes, in an interactive 3D viewer with a print planner.
 url: https://luizschaly.github.io
 baseurl: /gun-3d-accessories
 defaults:

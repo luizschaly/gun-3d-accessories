@@ -8,8 +8,8 @@
 Then generator/split.py adds the split trays. It finishes by refreshing the viewer's small copies of the models
 (tools/viewer_meshes.py at the repository root).
 
-Inputs read from config.json (versions.v10.calibers[]): id, name, label, cartridge (rim diameter, overall length) and
-capacity. Everything else is computed here. Outputs: per caliber one tray, one centre cassette and lid and one rail
+Inputs: each caliber's name, label, colour and cartridge sizes from ../../calibers.json (the repository root), and its
+capacity from config.json (versions.v10.calibers[]). Everything else is computed here. Outputs: per caliber one tray, one centre cassette and lid and one rail
 column part (two per layer), and the computed fields of the caliber's config entry. Fields the build doesn't compute
 (colour, print estimates from the slicer, ...) are left as they are.
 
@@ -34,6 +34,10 @@ from geometry import (W, L, PLA, PETG, add, rrect, circle, ext, prism, cut_from_
                       caliber, make_tray_body, hole_disks, cassette, refresh_viewer)
 
 REPO = Path(__file__).resolve().parent.parent          # the product folder, products/cartridge-inserts
+ROOT = REPO.parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import configpack as CP                                # noqa: E402  (reads and writes config.json)
+CALIBERS = {c["id"]: c for c in json.loads((ROOT / "calibers.json").read_text())["calibers"]}
 VERSION = "v10"
 PIN_H = 2.4                  # support pins stand this far above the supports (into the tray above)
 BL = 6.0                     # cassette end-block length
@@ -45,8 +49,7 @@ END_Y1 = {"9mm-luger": 11.4, "38-tpc": 11.4}            # end band depth kept fr
 C_CAS, C_LID = "#E3A33B", "#C98A2A"
 PIN_R, SOCKET_R = 1.55, 1.8  # rail columns: pins as the cassette's (Ø3.1); sockets over the tray's end-band pins
 RAIL_T, RAIL_H = 1.2, 2.0    # the rail: 1.2 mm wide (three lines of a 0.4 mm nozzle), 2 mm tall
-NOTES = {                    # caliber notes kept in config.json
-    "38-tpc": "Sized from the Taurus/CBC drawing: rim 9.76-9.95 mm, overall length 25.40-29.69 mm (max values used).",
+NOTES = {                    # caliber notes kept in config.json (and each caliber's "source" in calibers.json)
     "357-mag": "75 rounds in two blocks (40 + 35) with standard 1.0 mm clearance over the rim and 2.06 mm walls. 75 is odd, "
                "so the back block has one row fewer, spaced a little wider.",
 }
@@ -62,7 +65,7 @@ def bands(d):
 
 
 def parts(c, body=make_tray_body):
-    """The parts of one layer. body(d): the tray builder (the split trays and the foam inserts pass their own)."""
+    """The parts of one layer. body(d): the tray builder (the split trays and the foam deck pass their own)."""
     cal = caliber(c)
     cid, H, P = cal["id"], cal["H"], cal["layer_pitch"]
     G = round(P - H, 2)
@@ -165,7 +168,7 @@ def export(c, p, bearing):
              item("rail-columns", "Rail columns, front", [0, 0, place["rail-columns"]], C_CAS),
              item("rail-columns", "Rail columns, back", [0, round(p["back"], 2), place["rail-columns"]], C_CAS)]
     P, G = cal["layer_pitch"], p["G"]
-    c.update(cartridge=dict(rim_diameter=cal["rim"], overall_length=cal["oal"]), height=cal["H"], hole_diameter=cal["d"],
+    c.update(cartridge=dict(CALIBERS[cid]["cartridge"]), height=cal["H"], hole_diameter=cal["d"],
              hole_depth=cal["depth"], floor_opening=cal["opening"], round_exposed_above_insert=cal["exposed"], layer_pitch=P)
     c["layout"].update(rows=d.notes["rows"], pitch_x_y=[d.notes["px"], d.notes["s"]], min_wall_between_holes=d.notes["wall"])
     c["holes"] = [[round(x, 2), round(y, 2)] for x, y in sorted(d.holes, key=lambda h: (round(h[1], 3), h[0]))]
@@ -189,16 +192,25 @@ def export(c, p, bearing):
         st["box_inner_height"] = round(len(st["trays"]) * P + PIN_H + 0.2, 1)
     c["note"] = (f"Per layer: the centre silica cassette ({cs} g of silica) and a rail column pair at each end, {per_layer} g of "
                  "PETG. Not printed yet: the rail columns' load in a tall stack is untested." +
-                 (" " + NOTES[cid] if cid in NOTES else ""))
+                 "".join(" " + n for n in (CALIBERS[cid].get("source"), NOTES.get(cid)) if n))
     return watertight
 
 
+def load_config():
+    """config.json, expanded, with each caliber's name, label, colour and cartridge from calibers.json."""
+    cfg = CP.load(REPO / "config.json")
+    for c in cfg["versions"][VERSION]["calibers"]:
+        src = CALIBERS[c["id"]]
+        c.update({k: src[k] for k in ("name", "label", "color")}, cartridge=dict(src["cartridge"]))
+    return cfg
+
+
 def write_config(cfg):
-    (REPO / "config.json").write_text(json.dumps(cfg, indent=1, ensure_ascii=False) + "\n")
+    CP.save(REPO / "config.json", cfg)
 
 
 def main(only):
-    cfg = json.loads((REPO / "config.json").read_text())
+    cfg = load_config()
     ok = True
     for c in cfg["versions"][VERSION]["calibers"]:
         if only and c["id"] not in only:

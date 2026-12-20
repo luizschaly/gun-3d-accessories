@@ -1,5 +1,5 @@
 """Split trays: a tray cut across the middle so it prints on a 180 x 180 mm bed, the halves joined by slide-lock hooks
-(prototype S1-D of the foam cartridge inserts).
+(prototype S1-D).
 
     cd products/cartridge-inserts
     python3 generator/split.py                 # the current trays, every caliber
@@ -19,7 +19,7 @@ front half owns a plan region: everything in front of the joint plus its hook, l
 needs to slide. Both halves shrink by half of CLR, so every sliding face has CLR between them.
 
 Writes models/v10/<caliber>/<caliber>_insert-half.stl (or _insert-half-front/-back.stl) and the "split" entry of each
-caliber in config.json; keeps the slicer estimates already there. The foam cartridge inserts use the same code.
+caliber in config.json; keeps the slicer estimates already there. build_foam.py uses the same code for the foam deck.
 """
 import json
 import sys
@@ -97,7 +97,7 @@ def split_body(d):
 
 
 def tray_for_split(c, wrap=None):
-    """B.parts(c) with the tray to cut. wrap: a further tray builder wrapper (the foam inserts' recess)."""
+    """B.parts(c) with the tray to cut. wrap: a further tray builder wrapper (the foam deck's recess)."""
     return B.parts(c, body=wrap(split_body) if wrap else split_body)
 
 
@@ -139,18 +139,19 @@ def split_caliber(p, extra_check=None):
     return front, back, facts
 
 
-def write(c, front, back, facts, folder, rel, old=None):
-    """Write the half STL file(s) and return the caliber's "split" entry (keeping old slicer estimates)."""
+def write(c, front, back, facts, folder, rel, old=None, stem="insert"):
+    """Write the half STL file(s) and return the caliber's "split" entry (keeping old slicer estimates). stem: the
+    tray's file name after the caliber ("insert", the foam deck's "insert-foam")."""
     cid = c["id"]
     if facts["same_half"]:
-        names = {"half": f"{cid}_insert-half.stl"}
+        names = {"half": f"{cid}_{stem}-half.stl"}
         assert save(front, folder / names["half"]) == 0
         for stale in ("front", "back"):
-            (folder / f"{cid}_insert-half-{stale}.stl").unlink(missing_ok=True)
+            (folder / f"{cid}_{stem}-half-{stale}.stl").unlink(missing_ok=True)
     else:
-        names = {"front": f"{cid}_insert-half-front.stl", "back": f"{cid}_insert-half-back.stl"}
+        names = {"front": f"{cid}_{stem}-half-front.stl", "back": f"{cid}_{stem}-half-back.stl"}
         assert save(front, folder / names["front"]) == save(back, folder / names["back"]) == 0
-        (folder / f"{cid}_insert-half.stl").unlink(missing_ok=True)
+        (folder / f"{cid}_{stem}-half.stl").unlink(missing_ok=True)
     f, b = facts["front"], facts["back"]
     entry = {
         "design": DESIGN,
@@ -172,7 +173,7 @@ def write(c, front, back, facts, folder, rel, old=None):
 
 
 def main(only):
-    cfg = json.loads((REPO / "config.json").read_text())
+    cfg = B.load_config()
     for c in cfg["versions"][B.VERSION]["calibers"]:
         if only and c["id"] not in only:
             continue

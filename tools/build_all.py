@@ -2,16 +2,14 @@
 
     python3 tools/build_all.py
 
-Order: the cartridge inserts first (trays, centre cassettes and rail columns, then their split halves), because the foam
-cartridge inserts use their cassettes and rail columns and reuse their geometry; then the foam inserts; then the
-cartridge slider, whose generator the foam cartridge slider calls; last the calibration plate, cut from all of them. After
-the generators:
+Order: the cartridge inserts first (trays, centre cassettes and rail columns, then their split halves, then the foam
+deck variant, which reuses their geometry and supports); then the cartridge slider (both drawers), which sizes its holes
+from the inserts' config; last the calibration plate, cut from all of them. After the generators:
 
     tools/print_3mf.py     the print-ready 3MF files, one per print, from the STL files
-    tools/dedupe.py        the generators write every file again: store each identical file once
     tools/viewer_meshes.py the viewer's small copies (the generators skip it while this runs)
     tools/estimates.py     warn about slicer estimates whose file changed
-    tools/dedupe.py --check   every file a config.json or model.json names exists
+    tools/check.py         every file a config.json or model.json names exists
 
 The generators need manifold3d, trimesh, numpy and matplotlib (products/cartridge-inserts/generator/requirements.txt).
 A rebuild with nothing changed leaves `git status` clean. Stops at the first step that fails.
@@ -24,9 +22,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 GENERATORS = ["products/cartridge-inserts/generator/build.py", "products/cartridge-inserts/generator/split.py",
-              "products/foam-cartridge-inserts/generator/build.py", "products/cartridge-slider/generator/build.py",
-              "products/foam-cartridge-slider/generator/build.py", "calibration/build.py"]
-AFTER = ["tools/print_3mf.py", "tools/dedupe.py", "tools/viewer_meshes.py --now", "tools/estimates.py", "tools/dedupe.py --check"]
+              "products/cartridge-inserts/generator/build_foam.py", "products/cartridge-slider/generator/build.py",
+              "calibration/build.py"]
+AFTER = ["tools/print_3mf.py", "tools/viewer_meshes.py --now", "tools/estimates.py", "tools/check.py"]
 
 
 def run(step, env):

@@ -1,0 +1,56 @@
+# Gun 3D accessories
+
+3D-printable cartridge storage: Python generators (manifold3d, trimesh) write STL/3MF files and each product's
+`config.json`, and a library-free WebGL viewer (`viewer.html` + `viewer/`) shows them. GitHub Pages serves `main`.
+
+## Map
+
+- `products.json`: the products (viewer menu); `moved` sends retired product links to a variant.
+- `calibers.json`: the six calibers' name, label, colour and cartridge dimensions. Edit calibers here, then rebuild.
+- `products/cartridge-inserts/`: stackable trays, v10. Variants `insert` (standard) and `foam` (foam deck, the default).
+  Generators in `generator/`: `build.py` (tray, supports), `split.py` (halves), `build_foam.py` (foam deck), shared
+  geometry in `geometry.py`, `layout.py`, `foam.py`.
+- `products/cartridge-slider/`: modular slider boxes, v7. Variants `insert` (standard drawer) and `foam` (foam drawer).
+  `generator/slider.py` holds the geometry and checks; the box's parameters are the UPPER_CASE constants near its top
+  (`set_caliber()` sizes the per-caliber ones). `generator/build.py` exports both drawers and writes the config, with
+  the hand-entered slicer estimates in `SLICED`.
+- `calibration/`: one plate that tests every fit. Its README maps each test to the constant it tunes.
+- `tools/`: `build_all.py` (rebuild everything), `configpack.py` (config read/write), `print_3mf.py`,
+  `viewer_meshes.py`, `estimates.py`, `check.py`.
+- `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html` (see `viewer/README.md`); manual in
+  `docs/viewer.md`.
+- Each product's `README.md` is the design record: what was decided, what is untested.
+
+## Generated: don't hand-edit, don't read whole
+
+- `products/*/config.json`: written by the generators in a packed form. Read it through
+  `configpack.load()` (expands templates, `variant_fields`, `patch`) or query it with `jq`; it is large.
+  ```python
+  import sys; sys.path.insert(0, "tools"); import configpack as CP
+  cfg = CP.load("products/cartridge-slider/config.json")
+  c = cfg["versions"]["v7"]["calibers"][0]; foam = dict(CP.variants(c))["foam"]
+  ```
+- `products/*/models/**` (STL, 3MF, SVG, `checks.json`), `products/*/viewer-meshes/**`, `tools/estimates.json`.
+- To change any of these, change the generator (or `calibers.json`) and rebuild.
+
+## Build and check
+
+```
+pip install -r products/cartridge-inserts/generator/requirements.txt
+python3 tools/build_all.py        # about 3 min; ends with estimates.py and check.py
+git status                        # with no design change, nothing may differ
+```
+
+- One generator alone: `python3 products/cartridge-inserts/generator/build.py 9mm-luger`. Then run the ones after it
+  in `tools/build_all.py`'s order.
+- When `tools/estimates.py` reports a changed file, its slicer estimate needs re-slicing by hand; say so, don't invent
+  numbers.
+- `viewer/config.js` mirrors `tools/configpack.py`'s expansion rules; change both together.
+- Viewer check: `python3 -m http.server`, open `viewer.html` with Playwright and watch the console. Try both products,
+  both variants, ▶ Animate, the planner, the playground and an old link (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`).
+
+## Conventions
+
+- Only the current version of a product is kept; older ones live in git history. READMEs link to commits for them.
+- Every fit and clearance is unprinted until the README says otherwise; keep that honest in docs.
+- Scope: storage and presentation only.

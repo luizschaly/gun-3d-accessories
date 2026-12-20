@@ -1,5 +1,5 @@
 """The cartridge slider's geometry: a 50-round box made of a sleeve and a drawer, for any caliber of the cartridge
-inserts, built to stand in a wall of boxes. Used by generator/build.py here and by the foam cartridge slider's.
+inserts, built to stand in a wall of boxes. Used by generator/build.py.
 
 The drawer is a tray with our hexagonal holes (the cartridge inserts' hole: 1.0 mm over the rim, 45 % of the round
 deep, flats facing the sides, round opening in the floor) in 10 staggered rows of 5, at the cartridge inserts' pitch. A
@@ -32,21 +32,22 @@ plate would cross the plate's bottom edge, on the bed. The front prints face dow
 
 Every number below marked "assumption" is an engineering choice, not a measured one: print the fit test first.
 """
-import json
 import math
 import sys
 from pathlib import Path
 
 PROD = Path(__file__).resolve().parent.parent                       # products/cartridge-slider
 ROOT = PROD.parent.parent
-sys.path.insert(0, str(PROD.parent / "foam-cartridge-inserts" / "generator"))
-import common as F                                                   # noqa: E402  (also puts the cartridge inserts generator on the path)
-from common import JoinType, Manifold, ext, union                    # noqa: E402
+sys.path.insert(0, str(PROD.parent / "cartridge-inserts" / "generator"))
+sys.path.insert(0, str(ROOT / "tools"))
+import foam as F                                                     # noqa: E402  (the cartridge inserts' foam helpers)
+from foam import JoinType, Manifold, ext, union                      # noqa: E402
+import configpack as CP                                              # noqa: E402
 import geometry as G                                                 # noqa: E402
 from geometry import PLA, add, grams, poly, rect, save               # noqa: E402
 
 # ---------------------------------------------------------------- sizes
-CI_CFG = json.loads((ROOT / "products" / "cartridge-inserts" / "config.json").read_text())
+CI_CFG = CP.load(ROOT / "products" / "cartridge-inserts" / "config.json")
 CI_CALS = next(iter(CI_CFG["versions"].values()))["calibers"]   # the current version
 # ---------------------------------------------------------------- the module
 # Every box is one module: the .308 Win box, which sets it (its 50 rounds in 10 staggered rows of 5 at the cartridge
@@ -597,10 +598,8 @@ def seat_bump_cs(h):
 
 # ---------------------------------------------------------------- the foam drawer
 def case_base():
-    """The case base diameter, from the foam cartridge inserts (their pad holes are 0.90 x this)."""
-    foam = json.loads((ROOT / "products" / "foam-cartridge-inserts" / "config.json").read_text())
-    cals = next(iter(foam["versions"].values()))["calibers"]
-    return next(c for c in cals if c["id"] == CID)["cartridge"]["case_base_diameter"]
+    """The case base diameter, from calibers.json (the foam pad's holes are 0.90 x this)."""
+    return F.B.CALIBERS[CID]["cartridge"]["case_base_diameter"]
 
 
 def foam_pad(box, D):

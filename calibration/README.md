@@ -33,7 +33,7 @@ full width of one caliber's box.
 
 **Not on the plate:** the hexagonal holes (the rounds' fit depends on the caliber: print one tray, or a split half), the
 silica cassette's click in the slider (print one cassette with one sleeve) and the foam fit strip, which is foam: cut it
-from the foam product's cut sheet.
+from the caliber's foam cut sheet (`<caliber>_foam-pads_6.35mm.svg` in the cartridge inserts, `_foam-pad_6.35mm.svg` in the slider).
 
 ## Files
 

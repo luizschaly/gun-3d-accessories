@@ -6,8 +6,9 @@ caliber on the front), drawn in our own visual identity: the cartridge inserts' 
 0.8 mm flutes, DejaVu Sans Mono lettering and the caliber colours.
 
 **Current version: v7, six calibers**: 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win. Open it in the
-[viewer](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider). The foam drawer is its own
-product, the [foam cartridge slider](../foam-cartridge-slider/). v7 is prototypes C3 and C4 with a seat lock added (both in the
+[viewer](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider). Two drawers fit the same box:
+the standard drawer with hexagonal holes, and a light [foam drawer](#foam-drawer) with a drop-in foam pad (until v7
+its own product, the foam cartridge slider; its old viewer links open it here). v7 is prototypes C3 and C4 with a seat lock added (both in the
 repository's history: [`7776c96`](https://github.com/luizschaly/gun-3d-accessories/tree/7776c96/products/cartridge-slider/prototype)).
 
 - **One joint on every face** (from C3): two low dovetail rails on the roof and one on the right side per half-height
@@ -190,6 +191,31 @@ locating lip, 8 mm thick, 79.05 mm wide, as tall as the box allows (0.5 mm under
   for the inserts): 7.4 g in a half-height box, 16.7 g in a full-height one. How much silica 50 rounds in the sealed
   box need is not measured.
 
+## Foam drawer
+
+The same box with a light drawer: a drop-in 6.35 mm closed-cell foam pad holds the rounds upright. The sleeve, sealing
+front, silica cassette, fit test and seal test cup are the standard box's files.
+
+- Under the pad there's only the 1.6 mm floor, with a round opening under each round (the cartridge inserts'
+  opening), and a few posts (up to Ø4.0, at least 22 mm apart) that carry the pad. The rounds stand on the floor and
+  the foam alone holds them upright.
+- The **foam pad** is the cartridge inserts' [foam deck](../cartridge-inserts/README.md#foam-deck) pad: holes 0.90 × the
+  case base, cut from the 1:1 SVG sheet. Try its fit strip first (holes 0.84 to 0.96 × the case base). The .38 TPC case
+  base (9.93 mm) is provisional: no published figure was found, so it is the 9mm Luger parent case's.
+
+| Caliber | Posts | Pad | Foam drawer | A box with the cassette | 0.6 mm nozzle |
+|---|---|---|---|---|---|
+| 9mm Luger | 15 | 83.5 cm², holes Ø8.94 | 4h26, 51.3 g | 20h29, 213.6 g | 10h12, 214.2 g |
+| .45 ACP | 16 | 68.4 cm², holes Ø10.88 | 4h33, 49.9 g | 20h38, 212.3 g | 10h17, 213.2 g |
+| .38 TPC (Taurus) | 15 | 83.5 cm², holes Ø8.94 | 4h26, 51.3 g | 20h33, 213.7 g | 10h13, 214.2 g |
+| .357 Magnum | 15 | 85.4 cm², holes Ø8.67 | 6h11, 69.4 g | 28h27, 304.2 g | 14h13, 308.5 g |
+| .22 Long Rifle | 18 | 93.9 cm², holes Ø5.17 | 4h25, 48.8 g | 20h33, 211.2 g | 10h15, 211.6 g |
+| .308 Winchester | 15 | 69.4 cm², holes Ø10.76 | 7h56, 85.8 g | 30h13, 320.7 g | 15h02, 325.2 g |
+
+PrusaSlicer 2.7.2 estimates as for the standard box (the drawer: `SLICED["drawer-light"]` in `generator/build.py`).
+The pad is cut from 6.35 mm (1/4 in) closed-cell polyethylene (XLPE) or EVA foam, not printed. Whether the foam alone
+keeps the rounds upright is untested: cut the fit strip first.
+
 ## Files
 
 In `models/v7/<caliber>/`:
@@ -198,13 +224,15 @@ In `models/v7/<caliber>/`:
 |---|---|
 | `<caliber>_sleeve.stl` | sleeve, stored standing on its closed end, as it prints |
 | `<caliber>_drawer.stl` | drawer with the cassette's arms, flat |
+| `<caliber>_drawer-foam.stl` | light foam drawer, flat |
+| `<caliber>_foam-pad_6.35mm.svg` | foam pad and fit strip, 1:1 cut sheet (`<caliber>_foam-pad.stl` is the pad, for viewing) |
 | `<caliber>_sealing-front.stl` | sealing front with the click arm and the lock strip, face down (the caliber and round count, e.g. `.22 LR · 100`, are engraved in its bed face); the foam strip is bought |
 | `<caliber>_seal-test-cup.stl` | seal test: the sleeve's mouth closed 4 mm behind it, standing on its back |
 | `<caliber>_silica-cassette.stl`, `<caliber>_silica-cassette-lid.stl` | the silica cassette (standing, as it prints, with its four print pads) and its lid (plate down: the label is in its bed face) |
 | `<caliber>_coupon-sleeve.stl`, `<caliber>_coupon-drawer.stl` | fit test: the sleeve's first 28 mm with the mouth, the sill, the joint's front rails and channel ends and the seat lock (standing; print two, they join like two boxes), and the drawer's front end with a stretch of the rails' grooves (3 mm brim). Print these first |
 | `_assembly/` | the front and its foam strip as assembled, the cassette without its pads, and copies of the parts that act (click arm and groove, lock strip and sill, carrier arms, rails and channels, seat tongues and dimples), for the viewer |
-| `<caliber>_print-box.3mf`, `_print-front.3mf`, `_print-cassette.3mf`, `_print-lid.3mf`, `_print-fit-test.3mf`, `_print-seal-test.3mf` | print-ready PrusaSlicer projects (above) |
-| `checks.json` | the build's checks: the module, the hole layout, the seat lock (flush sliding on, held seated, springs), the joint's play, the click, the lock, the seal closing all round, hooks catching and passing their slots, rails steering, the cassette (held, lifts off, comes out), the drawer's tip, print sizes |
+| `<caliber>_print-box.3mf` (`_print-box-foam.3mf` with the foam drawer), `_print-front.3mf`, `_print-cassette.3mf`, `_print-lid.3mf`, `_print-fit-test.3mf`, `_print-seal-test.3mf` | print-ready PrusaSlicer projects (above) |
+| `checks.json` | the build's checks, for both drawers: the module, the hole layout, the seat lock (flush sliding on, held seated, springs), the joint's play, the click, the lock, the seal closing all round, hooks catching and passing their slots, rails steering, the cassette (held, lifts off, comes out), the drawer's tip, print sizes |
 
 `models/v7/module.json` checks every box against the .308's; `models/v7/walls.json` the walls.
 
@@ -217,12 +245,12 @@ them if a part is too tight, too loose or doesn't click, or the front doesn't se
 
 ```
 config.json                 the product for the viewer (written by generator/build.py)
-generator/build.py          builds v7 for every caliber: models/v7/ and config.json. The foam cartridge slider's
-                            generator calls it too
+generator/build.py          builds v7 for every caliber, both drawers: models/v7/ and config.json (the foam drawer
+                            under each caliber's variant_fields.foam; see ../README.md)
 generator/slider.py         the geometry (sleeve, joint, seat lock, drawer, sealing front with its click and lock, rails,
                             fit test, seal test cup, foam drawer) and its checks; set_caliber() sizes it for a caliber
                             (needs manifold3d, trimesh, numpy, matplotlib; reuses the cartridge inserts' generator and
-                            the foam inserts' helpers)
+                            its foam helpers, generator/foam.py there); the box's parameters are near its top
 models/v7/<caliber>/        the files above
 prototype/                  design iterations (none right now; C1 to C4 are in the history)
 viewer-meshes/              small copies of the STL files for the viewer (tools/viewer_meshes.py)
@@ -237,24 +265,27 @@ notches, not sealed) and prototype C2 in [`0bf1bb3`](https://github.com/luizscha
 v5 (each caliber its own size) in [`74f3072`](https://github.com/luizschaly/gun-3d-accessories/tree/74f3072/products/cartridge-slider);
 v6 (ribs, a side dovetail at the foot, bumps on the drawer's sides, the cassette in a bay, a stack base and row end
 covers) and prototypes C3 and C4 (with their builders) in [`7776c96`](https://github.com/luizschaly/gun-3d-accessories/tree/7776c96/products/cartridge-slider).
+The foam cartridge slider's versions (v1 to v5, the foam drawer in the slider's boxes) are in the same commits under
+`products/foam-cartridge-slider/`, v5 last in [`c24e806`](https://github.com/luizschaly/gun-3d-accessories/tree/c24e806/products/foam-cartridge-slider).
 
-In the viewer: the caliber buttons pick the caliber, **1 box / Stack of 2 / 3** stacks them (**Side by side** puts them in a row instead), **Drawer open** pulls the
+In the viewer ([manual](../../docs/viewer.md)): the caliber buttons pick the caliber, the variant menu the drawer, **1 box / Stack of 2 / 3** stacks them (**Side by side** puts them in a row instead), **Drawer open** pulls the
 top drawer out, **Exploded** takes the top box apart (drawer, front, foam strip, cassette and lid pulled away from the
 sleeve), **Rounds** fills it, **Print planner** counts boxes, time, PLA, the cassettes' PETG and silica for a
-number of rounds (with the foam strip), **⟷ Measure** gives the distance between two points you click on the models,
+number of rounds (with the foam strip, and the pads with the foam drawer), **⟷ Measure** gives the distance between two points you click on the models,
 **Two-colour labels** shows the engraved caliber and count on the fronts and cassette lids in a second colour, as they
-print with the filament change, and **▶ Animate** shows the front and the silica cassette going on, locking, opening,
+print with the filament change, and **▶ Animate** shows the front and the silica cassette (and the foam pad) going on, locking, opening,
 changing the silica, and boxes sliding on above and beside along the joint until the seat lock clicks. **Playground**
 builds with the boxes: mix calibers, stack them, line them up side by side or back to back, open drawers, and see the
-totals for the build. **Shelf** takes a shelf's inside width, depth and height: the layout fits or not (by how much,
+totals for the build; any box can have either drawer. **Shelf** takes a shelf's inside width, depth and height: the layout fits or not (by how much,
 the boxes past it glow), and how many boxes of the caliber being placed fit (side by side, stacked, and two back to
 back when the shelf is deep enough and open at the back).
 
 Scope: storage and presentation only. The drawer holds rounds standing in their holes; nothing here feeds, loads or
 retains ammunition for use.
 
-Viewer addresses: `#cartridge-slider/v7/<caliber>/insert/<boxes>/<flags>` (flags: `shut`, `exploded`, `row`, `r<rounds>`, `plan`).
+Viewer addresses: `#cartridge-slider/v7/<caliber>/<insert or foam>/<boxes>/<flags>` (flags: `shut`, `exploded`, `row`, `r<rounds>`, `plan`).
 The playground: `#cartridge-slider/playground/<columns>/<flags>`. A column is `<i>,<row>=<caliber>+<caliber>…`, from the
-bottom up, separated by `;`, where `<i>` is its place along the row and row 1 is behind, turned round. `*` after a
-caliber means its drawer is open. Flags: `r` (rounds), `s:<W>x<D>x<H>` (a shelf, mm) and `c:<caliber>` (the one being
-placed).
+bottom up, separated by `;`, where `<i>` is its place along the row and row 1 is behind, turned round. `~foam` after a
+caliber gives that box the foam drawer, `*` means its drawer is open. Flags: `r` (rounds), `a` (bases and covers),
+`s:<W>x<D>x<H>` (a shelf, mm), `c:<caliber>` (the one being placed) and `v:foam` (the drawer it gets). The old foam
+slider's links (`#foam-cartridge-slider/…`) open here with the foam drawer.

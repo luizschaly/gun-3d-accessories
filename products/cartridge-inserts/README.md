@@ -5,7 +5,15 @@
 One of the products in this repository; see the [repository README](../../README.md) for the others and the viewer.
 
 3D-printable storage trays for **9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Winchester**, sized to drop
-into a 90 × 255 mm outer box (the box isn't modeled). Every tray is 85 × 250 mm.
+into a 90 × 255 mm outer box (the box isn't modeled). Every tray is 85 × 250 mm, in two variants with the same hole
+positions, finger notches, silica cassette, rail columns and stacking:
+
+- **Standard:** every round loose in a hexagonal hole 1 mm over the rim.
+- **[Foam deck](#foam-deck)** (the default in the viewer): each round snug in a drop-in closed-cell foam pad, with only
+  the floor and a few posts under the pads; about half the plastic and print time.
+
+The foam deck was a product of its own, the foam cartridge inserts (v1 to v4), until it became this variant; its old
+viewer links open it here.
 
 ## Current design: v10 (centre cassette and rail columns)
 
@@ -54,26 +62,86 @@ stacking a set. PrusaSlicer warns about the stability of these tall, slender par
 rail column pair on the pins at each end; then the next tray on top so the pins drop into it. Lift a tray to reach the
 lid below it.
 
+## Foam deck
+
+The same tray with a 6.45 mm recess over each block of holes (1.2 mm printed wall round it) and two foam pads in them.
+
+- Under each recess there's only the **1.6 mm floor**, with its round openings under the rounds, and a few **posts**
+  (Ø3.7–4.0 mm, at least 22 mm apart, in the gaps between three rounds) that carry the pad. The rounds stand on the
+  floor; **the foam alone holds them upright**. The 1 mm band round each pad, where the tray's hollow cores reach, is
+  solid up to the pad so nothing is left roofed over a hollow. The stacking pins, centre pocket and end bands are the
+  standard tray's, so the same supports carry the next tray.
+- Two **6.35 mm (1/4 in) pads of closed-cell polyethylene (XLPE) or EVA foam** drop into the recesses, 0.25 mm smaller
+  per side. Their holes are **0.90 × the case diameter just above the rim**, so the foam closes round the case. The
+  pads lift out: a worn pad is recut, not reprinted.
+- Every caliber has one **SVG cut sheet** (both pads and a fit strip, 1:1, red lines cut) and the pads as STL files
+  (for the viewer, or to print the pads in a foaming TPU instead).
+
+| Caliber | Rounds | Pad holes (case base) | Fit strip | Foam per tray | Thinnest foam | Posts per tray | Post height | Tray, 0.4 / 0.6 mm nozzle | PLA |
+|---|---|---|---|---|---|---|---|---|---|
+| 9mm Luger | 100 | Ø8.94 (9.93) | 8.34–9.53 | 102.5 cm² | 2.1 mm | 24, Ø3.7 | 6.9 mm | 8h16 / 3h57 | 68 g |
+| .45 ACP | 50 | Ø10.88 (12.09) | 10.16–11.61 | 118.8 cm² | 2.0 mm | 14, Ø4.0 | 8.1 mm | 8h26 / 4h00 | 72 g |
+| .38 TPC (Taurus) | 100 | Ø8.94 (9.93*) | 8.34–9.53 | 102.5 cm² | 2.1 mm | 24, Ø3.7 | 6.9 mm | 8h19 / 3h57 | 68 g |
+| .357 Magnum | 75 | Ø8.67 (9.63) | 8.09–9.24 | 117.0 cm² | 2.8 mm | 20, Ø4.0 | 11.7 mm | 10h14 / 4h49 | 81 g |
+| .22 Long Rifle | 150 | Ø5.17 (5.74) | 4.82–5.51 | 128.0 cm² | 1.8 mm | 26, Ø4.0 | 5.0 mm | 8h02 / 3h52 | 67 g |
+| .308 Winchester | 50 | Ø10.76 (11.96) | 10.05–11.48 | 114.0 cm² | 2.0 mm | 14, Ø4.0 | 23.6 mm | 14h53 / 7h02 | 114 g |
+
+PrusaSlicer 2.7.2 estimates as for the standard trays; the supports and box heights are the standard tray's. A foam
+deck takes about half the plastic and print time of a standard tray (9mm: 68 g and 8h16 against 126 g and 15h46). What
+isn't known yet, because nothing has been printed:
+
+- **Whether the foam alone keeps the rounds upright.** The pad holds each round 6.35 mm deep at the top of the tray;
+  tall rounds (.308: 71 mm) lean the most. Try one block of rounds before printing a set.
+- **The posts' size and spacing** are assumptions: the posts are as thick as the gaps between rounds allow (with
+  0.5 mm to each rim) and at least 22 mm apart. The .308 posts are 23.6 mm tall for Ø4 mm and the .357 posts 11.7 mm;
+  slender, so print them a little slower if they wobble.
+- **The floor**, 1.6 mm with an opening under every round, spans each hole block with nothing above it but the
+  rounds. A rough plate estimate (PLA, 100 rounds of 9mm) gives a few tenths of a millimetre of sag between the side
+  walls: an estimate, not a measurement.
+
+**Hole sizes are starting points.** The pad holes come from one rule, **0.90 × the case base diameter**, chosen in the
+F1 prototypes (8.96 mm for 9mm). It has not been tested. Before cutting full pads, cut the **fit strip** from the same
+sheet with the same settings (it's on the cut sheet: five holes from 0.84 to 0.96 × the case), push a round into each by
+hand and pick the smallest hole that takes it without tearing and lets it lift out easily. Then set `GRIP` in
+`generator/build_foam.py` and rebuild, or scale the hole size in your cutting software.
+
+- **Rimmed cases (.357 Magnum, .22 LR):** the pad holds the case body, which is narrower than the rim (.357: 9.63 vs
+  11.18 mm; .22 LR: 5.74 vs 7.06 mm), so the rim has to squeeze through the pad on the way in. Check that on the fit
+  strip in particular.
+- **Kerf:** a laser or knife widens every hole by its kerf (0.2–0.6 mm reported for EVA), which the fit strip includes.
+- **Case diameters** (`case_base_diameter` in [`../../calibers.json`](../../calibers.json)) are from published cartridge
+  tables ([.357 Magnum](https://en.wikipedia.org/wiki/.357_Magnum), [.22 LR](https://en.wikipedia.org/wiki/.22_Long_Rifle),
+  [.308 Winchester](https://en.wikipedia.org/wiki/.308_Winchester),
+  [table of handgun and rifle cartridges](https://en.wikipedia.org/wiki/Table_of_handgun_and_rifle_cartridges)), not
+  SAAMI drawings. \* .38 TPC has no published figure: it uses its 9mm Luger parent case (9.93 mm), like its rim.
+- Tapered cases (9mm, .308) are a little narrower where the pad sits than at the base; the fit strip covers that.
+
+**Foam:** closed-cell polyethylene (XLPE) or EVA sheet, 6.35 mm (1/4 in). Closed-cell foam doesn't soak up moisture;
+open-cell polyurethane does. Cut it by laser, CNC drag knife, or a craft knife round a 1:1 paper print of the SVG. For
+a laser, check the sheet's safety data sheet, and never laser foam that contains PVC. The five foam concepts this design
+was chosen from (prototype F1, with its research and sources) are in the repository's history, commit `68d716f`.
+
 ## Split trays for 180 mm beds
 
 Every tray also comes **cut in two halves**, for printers smaller than the 250 mm tray: each half is
-85 × 131 mm and fits a 180 × 180 mm bed. The halves join with **slide-lock hooks** (prototype S1-D of the foam
-inserts): put them end to end 13 mm out of line, push them together, then slide them into line until the bump clicks.
+85 × 131 mm and fits a 180 × 180 mm bed. The halves join with **slide-lock hooks** (prototype S1-D, chosen from five
+joints: jigsaw knobs, latch arms, detent fingers, slide-lock hooks, arrow pegs): put them end to end 13 mm out of line, push them together, then slide them into line until the bump clicks.
 Each half has one L-shaped hook in its bottom 7 mm that runs into a tunnel in the other half and ends under a tongue,
 so the halves are locked sideways, end to end and up and down; slide them back to separate them.
 
 Where the tray is the same turned round (9mm, .45 ACP, .38 TPC, .22 LR) both halves are **one file printed twice**,
 the second copy turned 180°. The .357 Magnum (40 + 35 rounds) and .308 Winchester trays aren't, so they have a front
-and a back half. The halves stack, take the supports and hold the rounds exactly like the whole tray.
+and a back half. The halves stack, take the supports (and the foam pads) and hold the rounds exactly like the whole
+tray. Both variants come split.
 
-| Caliber | Print | Each half (mm) | Time per tray, 0.4 / 0.6 mm nozzle | PLA per tray | Whole tray |
-|---|---|---|---|---|---|
-| 9mm Luger | one half, twice | 85 × 130.9 | 15h40 / 8h00 | 129 g | 15h46 / 7h56, 126 g |
-| .45 ACP | one half, twice | 85 × 130.9 | 15h54 / 7h48 | 124 g | 15h50 / 7h38, 119 g |
-| .38 TPC (Taurus) | one half, twice | 85 × 130.9 | 15h44 / 8h00 | 129 g | 15h47 / 7h58, 126 g |
-| .357 Magnum | front half + back half | 85 × 130.9 | 21h08 / 10h31 | 158 g | 20h44 / 10h19, 152 g |
-| .22 Long Rifle | one half, twice | 85 × 130.9 | 23h56 / 11h16 | 160 g | 24h03 / 11h17, 156 g |
-| .308 Winchester | front half + back half | 85 × 130.9 | 26h59 / 13h49 | 237 g | 26h58 / 13h36, 228 g |
+| Caliber | Print | Each half (mm) | Standard: time per tray, 0.4 / 0.6 mm nozzle | PLA per tray | Whole tray | Foam deck: time per tray | PLA per tray | Whole tray |
+|---|---|---|---|---|---|---|---|---|
+| 9mm Luger | one half, twice | 85 × 130.9 | 15h40 / 8h00 | 129 g | 15h46 / 7h56, 126 g | 8h06 / 3h56 | 70 g | 8h16 / 3h57, 68 g |
+| .45 ACP | one half, twice | 85 × 130.9 | 15h54 / 7h48 | 124 g | 15h50 / 7h38, 119 g | 8h12 / 3h56 | 74 g | 8h26 / 4h00, 72 g |
+| .38 TPC (Taurus) | one half, twice | 85 × 130.9 | 15h44 / 8h00 | 129 g | 15h47 / 7h58, 126 g | 8h12 / 3h56 | 70 g | 8h19 / 3h57, 68 g |
+| .357 Magnum | front half + back half | 85 × 130.9 | 21h08 / 10h31 | 158 g | 20h44 / 10h19, 152 g | 10h18 / 4h52 | 85 g | 10h14 / 4h49, 81 g |
+| .22 Long Rifle | one half, twice | 85 × 130.9 | 23h56 / 11h16 | 160 g | 24h03 / 11h17, 156 g | 7h56 / 3h52 | 68 g | 8h02 / 3h52, 67 g |
+| .308 Winchester | front half + back half | 85 × 130.9 | 26h59 / 13h49 | 237 g | 26h58 / 13h36, 228 g | 14h34 / 6h49 | 119 g | 14h53 / 7h02, 114 g |
 
 Times and PLA are PrusaSlicer 2.7.2 estimates on the same settings as the whole trays. The halves weigh a little more
 than the whole tray because the 18 mm round the joint is solid (no hollow pockets there). Within that band the caliber
@@ -99,13 +167,15 @@ rail columns standing (pins up).
 
 **Print files (3MF).** Next to the STL files, one PrusaSlicer project per print, laid out with the parts in their
 print pose: `<caliber>_print-tray.3mf` (PLA, along the 250 mm side of the bed), `_print-tray-halves.3mf` (PLA, both
-halves of one tray on a 180 × 180 mm bed), `_print-supports.3mf` (PETG: the centre cassette and the two rail column
+halves of one tray on a 180 × 180 mm bed), the same two for the foam deck (`_print-tray-foam.3mf`,
+`_print-tray-halves-foam.3mf`), `_print-supports.3mf` (PETG: the centre cassette and the two rail column
 parts of one layer, with brims on the rail columns, and on the .308 cassette) and `_print-lid.3mf` (PETG, 3 mm brim,
 with the filament change for the two-colour label: the bottom 0.6 mm in the first colour). They carry the brims and the
 15 % gyroid infill as per-object settings, and no printer or filament profile: PrusaSlicer uses yours, so pick PLA or
 PETG before slicing. Made by `tools/print_3mf.py`; the viewer links them under **Print files**.
 
-Tray print time and filament (PrusaSlicer 2.7.2 estimates at MK3S-class speeds, PLA, not timed prints):
+Standard tray print time and filament (PrusaSlicer 2.7.2 estimates at MK3S-class speeds, PLA, not timed prints; the
+foam deck's are in [its table](#foam-deck)):
 
 | Caliber | 0.4 mm nozzle | 0.6 mm nozzle |
 |---|---|---|
@@ -141,13 +211,19 @@ number of rounds.
   on the centre lid (after layer 3 at 0.2 mm, layer 2 at 0.3 mm): the letters, which face the bed, come out in the
   second colour.
 - Don't iron the trays: it flattens the knurl texture and adds about 2 hours.
+- **Foam deck:** the pads are cut, not printed (see [Foam deck](#foam-deck)); the posts under them are slender, so slow
+  down if they wobble.
 
 ## Earlier versions and prototypes
 
 Only v10 is kept here. The earlier versions (v3.2 to v9: round and square holes, posts, the H1 cassettes, the L2
 cassette-carried stack) and the prototypes that led to them are in the repository's history, e.g.
 [`a538232`](https://github.com/luizschaly/gun-3d-accessories/tree/a538232/products/cartridge-inserts), the last commit
-with every version. New design iterations go in [`prototype/`](prototype/), one folder per iteration, and show up in
+with every version; the foam deck's earlier versions (foam inserts v1, v2 with end cassettes, v3 with hex fins) are
+[there too](https://github.com/luizschaly/gun-3d-accessories/tree/a538232/products/foam-cartridge-inserts), and its
+last version as a product of its own (v4) in
+[`c24e806`](https://github.com/luizschaly/gun-3d-accessories/tree/c24e806/products/foam-cartridge-inserts). The rail
+columns come from prototype K2 and the split trays from S1, both of the foam inserts. New design iterations go in [`prototype/`](prototype/), one folder per iteration, and show up in
 the viewer under **Prototypes** without any other change; [`prototype/README.md`](prototype/README.md) explains how.
 
 ## What's here
@@ -160,32 +236,41 @@ models/v10/<caliber>/<caliber>_insert-half.stl         the tray split in two: pr
                                                        (.357, .308: _insert-half-front.stl and _insert-half-back.stl)
 models/v10/<caliber>/<caliber>_centre-cassette.stl     centre cassette, 1 per layer (+ _centre-cassette-lid)
 models/v10/<caliber>/<caliber>_rail-columns.stl        rail columns, 2 per layer
-models/v10/<caliber>/<caliber>_print-*.3mf             print-ready projects: tray, tray halves, supports, lid
+models/v10/<caliber>/<caliber>_insert-foam.stl         foam deck tray (and _insert-foam-half*.stl, split like the tray)
+models/v10/<caliber>/<caliber>_foam-pad-front.stl      the foam pads (+ _foam-pad-back), for the viewer
+models/v10/<caliber>/<caliber>_foam-pads_6.35mm.svg    the foam cut sheet: both pads and a fit strip, 1:1
+models/v10/<caliber>/<caliber>_fit-strip.stl           the fit strip
+models/v10/<caliber>/<caliber>_print-*.3mf             print-ready projects: tray, tray halves (each also -foam), supports, lid
 prototype/                                             design iterations (empty for now)
 generator/                                             the code that builds them (see generator/README.md)
-config.json                                            every dimension, capacity, mass and file path
+config.json                                            every dimension, capacity, mass and file path; the foam deck
+                                                       under each caliber's variant_fields.foam (see ../README.md)
 viewer-meshes/                                         small copies of the STL files for the viewer (don't print these)
 ```
 
 ## In the viewer
 
-Besides what every product has (see the [repository README](../../README.md#viewer)):
+Besides what every product has (see [the viewer's manual](../../docs/viewer.md)):
 
-- The top bar picks the caliber, 1–3 layers and whether the supports are shown.
+- The top bar picks the caliber, the variant (**Foam deck** or **Standard**), 1–3 layers and whether the supports are
+  shown. With the foam deck the pads show dark grey in the trays.
 - **Split in half** shows each tray as its two halves, the second one darker; the info panel and the print planner
   switch to the halves too. The `split` flag turns it on: [`#cartridge-inserts/v10/9mm-luger/insert/1/split`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/9mm-luger/insert/1/split).
 - The view is kept in the address: [`#cartridge-inserts/v10/308-win/insert/2`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/308-win/insert/2)
-  opens a 2-layer .308 stack. Add `nocas` to the flags to hide the supports. Links from before the product selector
-  (without `cartridge-inserts/`) still work; a link to a version that is gone opens v10.
+  opens a 2-layer standard .308 stack; `foam` in place of `insert` the foam deck. Add `nocas` to the flags to hide
+  the supports. Links from before the product selector (without `cartridge-inserts/`) still work, and so do the foam
+  inserts' (`#foam-cartridge-inserts/…`); a link to a version that is gone opens v10.
 - **Rounds** places rounds in the holes, filled front to back on every layer, from none to a full tray. They are
   stand-ins drawn from the rim diameter and overall length in `config.json`, not cartridge models. In the address the
   count is a flag: [`#cartridge-inserts/v10/9mm-luger/insert/2/r60`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/9mm-luger/insert/2/r60).
 - **Print planner** takes a number of rounds and lists the trays and support parts it needs, with filament, print time
-  for the 0.4 or 0.6 mm nozzle, silica gel and stack height. Enter a price per kg to see the filament cost (it is kept
+  for the 0.4 or 0.6 mm nozzle, silica gel, foam sheet and stack height. Enter a price per kg to see the filament cost (it is kept
   in your browser only). The `plan` flag opens it: [`#cartridge-inserts/v10/308-win/insert/1/plan`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/308-win/insert/1/plan).
 
 ## Notes
 
+- Each caliber's name, colour and cartridge dimensions are in [`../../calibers.json`](../../calibers.json), shared
+  with the slider.
 - **.38 TPC** is sized from the Taurus/CBC drawing (rim 9.76–9.95 mm, overall length 25.40–29.69 mm; the maximum
   values are used).
 - Print one tray of a caliber and check the fit before printing a set.

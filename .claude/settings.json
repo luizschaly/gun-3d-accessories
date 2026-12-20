@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./**/*.stl)",
+      "Read(./**/*.3mf)",
+      "Read(./**/*.gz)",
+      "Read(./**/*.pyc)",
+      "Read(./products/*/viewer-meshes/**)",
+      "Read(./products/*/models/**/*.svg)"
+    ]
+  }
+}

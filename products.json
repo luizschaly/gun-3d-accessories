@@ -5,29 +5,27 @@
  },
  "products": [
   {
-   "id": "foam-cartridge-inserts",
-   "name": "Foam cartridge inserts",
-   "path": "products/foam-cartridge-inserts/",
-   "summary": "Stackable storage trays for six calibers in a 90 × 255 mm box, with drop-in closed-cell foam pads and tighter holes: only the floor and a few posts under the pads. Each layer carries the next on a centre silica gel cassette and light rail columns at the ends."
-  },
-  {
    "id": "cartridge-inserts",
    "name": "Cartridge inserts",
    "path": "products/cartridge-inserts/",
-   "summary": "The original trays without foam: stackable storage trays for six calibers in a 90 × 255 mm box, carried by a centre silica gel cassette and light rail columns at the ends. The foam inserts build on these.",
+   "summary": "Stackable storage trays for six calibers in a 90 × 255 mm box, carried by a centre silica gel cassette and light rail columns at the ends. Two variants: a foam deck (drop-in closed-cell foam pads and tighter holes, only the floor and a few posts under the pads; the default) and the standard tray with hexagonal holes.",
    "legacy_links": true
   },
   {
    "id": "cartridge-slider",
    "name": "Cartridge slider",
    "path": "products/cartridge-slider/",
-   "summary": "A sealed, modular 50-round box (100 .22 LR) for six calibers, all the .308 box's width and depth at its full or half height, so any of them stack or join side by side: a sleeve and a click drawer with our hexagonal holes, a sealing front with a foam strip, rails along the floor, and a bay for an optional silica cassette at the closed end."
-  },
-  {
-   "id": "foam-cartridge-slider",
-   "name": "Foam cartridge slider",
-   "path": "products/foam-cartridge-slider/",
-   "summary": "The modular cartridge slider with a light foam drawer for six calibers: a drop-in closed-cell foam pad holds 50 rounds (100 .22 LR) upright on the drawer floor; a sealing front closes the box and an optional silica cassette fits behind the drawer."
+   "summary": "A sealed, modular 50-round box (100 .22 LR) for six calibers, all the .308 box's width and depth at its full or half height, so any of them stack or join side by side: a sleeve and a click drawer, a sealing front with a foam strip, rails along the floor and a silica cassette on the drawer. Two drawers: hexagonal holes, or a light drawer with a drop-in foam pad."
   }
- ]
+ ],
+ "moved": {
+  "foam-cartridge-inserts": {
+   "to": "cartridge-inserts",
+   "variant": "foam"
+  },
+  "foam-cartridge-slider": {
+   "to": "cartridge-slider",
+   "variant": "foam"
+  }
+ }
 }

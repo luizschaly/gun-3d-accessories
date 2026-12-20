@@ -14,7 +14,7 @@ viewer under **Prototypes** by itself.
   [`0bf1bb3`](https://github.com/luizschaly/gun-3d-accessories/tree/0bf1bb3/products/cartridge-slider/prototype/c2).
 
 - **C1: sleeve and drawer, five ways** (9mm Luger): matchbox, click drawer, stop drawer, locking stack, foam drawer. D
-  (locking stack) was chosen for v1 to v6; the foam drawer became the foam cartridge slider. C1 is in the
+  (locking stack) was chosen for v1 to v6; the foam drawer became the foam cartridge slider, now v7's foam drawer. C1 is in the
   repository's history:
   [`a538232`](https://github.com/luizschaly/gun-3d-accessories/tree/a538232/products/cartridge-slider/prototype/c1).
 

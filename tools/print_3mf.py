@@ -16,11 +16,11 @@ Plates per caliber:
                    its lid (PETG, two colours);  fit test (PLA);  seal test cup (PLA)
 
 Written next to the caliber's STL files as <caliber>_print-<plate>.3mf, byte for byte the same on every run (fixed zip
-dates), so tools/dedupe.py stores the plates two products share once. config.json gets "print_files": [{name, file,
-material, note}], which the viewer links to.
+dates). A variant (the foam deck, the foam drawer) shares the plates whose parts are the same files and gets its own
+<caliber>_print-<plate>-<variant>.3mf for the others. config.json gets "print_files": [{name, file, material, bed_mm,
+note}] per caliber and variant, which the viewer links to.
 """
 import itertools
-import json
 import sys
 import zipfile
 from pathlib import Path
@@ -28,6 +28,8 @@ from pathlib import Path
 import trimesh
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import configpack as CP                                              # noqa: E402
 BED = (250.0, 210.0)                    # MK3S / MK4 class
 SMALL = (180.0, 180.0)                  # the split trays' bed
 GAP = 8.0
@@ -216,9 +218,14 @@ def load(path):
     return m
 
 
-def build_caliber(prod, c, cache):
-    out, entries = None, []
+def build_caliber(prod, c, cache, variant="insert", shared=None):
+    """The plates of one caliber entry (a variant's: those whose parts differ from the standard ones in `shared`, a
+    {plate key: (parts, entry)} map; the others are the standard plate's entry). Returns (entries, shared)."""
+    out, entries, mine = None, [], {}
     for key, name, mat, parts, colour, note in plates(c):
+        if shared and key in shared and shared[key][0] == parts:
+            entries.append(shared[key][1])
+            continue
         meshes = []
         for file, _, _ in parts:
             p = (prod / file).resolve()
@@ -234,11 +241,12 @@ def build_caliber(prod, c, cache):
                 settings["brim_width"] = brim
             objs.append((m, pname, at, settings))
         folder = (prod / c["files"]["insert"]).parent                 # the caliber's own folder in this product
-        path = folder / f"{c['id']}_print-{key}.3mf"
+        path = folder / f"{c['id']}_print-{key}{'' if variant == 'insert' else '-' + variant}.3mf"
         write_3mf(path, f"{c['name']}: {name} ({mat})", objs, colour)
         entries.append({"name": name, "file": path.relative_to(prod).as_posix(), "material": mat,
                         "bed_mm": [int(used[0]), int(used[1])], "note": note})
-    return entries
+        mine[key] = (parts, entries[-1])
+    return entries, mine
 
 
 def build_accessories(prod, acc, cache):
@@ -261,19 +269,23 @@ def build_accessories(prod, acc, cache):
 def main(args):
     for cfg_path in sorted(ROOT.glob("products/*/config.json")):
         prod = cfg_path.parent
-        cfg = json.loads(cfg_path.read_text())
-        cache, n = {}, 0
+        cfg = CP.load(cfg_path)
+        cache, n = {}, set()
         for ver in cfg["versions"].values():
             for c in ver["calibers"]:
                 if not c.get("print_parts") and not c.get("split"):
                     continue
-                c["print_files"] = build_caliber(prod, c, cache)
-                n += len(c["print_files"])
+                shared = None
+                for vn, e in CP.variants(c):
+                    target = c if vn == "insert" else c["variant_fields"][vn]
+                    target["print_files"], mine = build_caliber(prod, e, cache, vn, shared)
+                    shared = shared or mine
+                    n |= {f["file"] for f in target["print_files"]}
             if ver.get("accessories"):
                 ver["accessories"]["print_file"] = build_accessories(prod, ver["accessories"], cache)
-                n += 1
-        cfg_path.write_text(json.dumps(cfg, indent=1, ensure_ascii=False) + "\n")
-        print(f"{prod.name}: {n} 3MF files")
+                n.add(ver["accessories"]["print_file"]["file"])
+        CP.save(cfg_path, cfg)
+        print(f"{prod.name}: {len(n)} 3MF files")
     return 0
 
 
