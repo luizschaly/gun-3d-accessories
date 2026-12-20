@@ -222,7 +222,9 @@ generator/slider.py         the geometry (sleeve, drawer, sealing front, rails, 
                             for a caliber (needs manifold3d, trimesh, numpy, matplotlib; reuses the cartridge inserts'
                             generator and the foam inserts' helpers)
 models/v6/<caliber>/        the files above
-prototype/                  design iterations (none right now; C1 and C2 are in the history)
+generator/build_c3.py       builds prototype C3 (a snapshot, not part of tools/build_all.py)
+prototype/                  design iterations: C3, a wall of boxes (one joint on all four faces, five front-only
+                            drawers); C1 and C2 are in the history
 viewer-meshes/              small copies of the STL files for the viewer (tools/viewer_meshes.py)
 ```
 

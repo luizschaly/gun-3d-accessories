@@ -1,0 +1,761 @@
+{
+ "code": "C3-B",
+ "name": "Snap lock",
+ "status": "concept",
+ "summary": "A's click, plus a lock: a spring strip in the face's bottom edge drops its tooth into a hole in a sill under the face when the drawer shuts. Lift the strip with a thumbnail to open; the drawer can't slide out when the box is carried.",
+ "specs": {
+  "Holds": "50 rounds of 9mm Luger (10 staggered rows of 5) and a silica cassette (8 g of silica gel)",
+  "Box": "96.7 × 174.2 × 40.6 mm with the rails; the module is 95.35 wide and 39.35 tall (half of the full 78.7), as the product: boxes stand 95.35 mm apart side by side and 39.35 mm apart in height",
+  "Stacking joint": "one low dovetail on all four faces, 1.3 mm tall, 4.5 mm at the neck, 6.5 mm at the tip, 0.2 mm clearance: two rails on the roof and one on the right side, channels in the floor and the left side. A box slides on from the front onto the box below and the box to its left and stops with the fronts in line",
+  "Holds shut": "a spring arm on the front (10 × 1.4 mm, 14.3 mm long); its bump flexes it 0.3 mm under the roof and clicks into a groove across it; about 4.5 N to pull it out of the groove (an estimate: PLA's stiffness and the friction are assumptions), plus the seal's grip",
+  "Lock": "a 26 × 1.4 mm spring strip in the face's bottom edge; its 4 mm tooth drops 1.1 mm into a hole in the sill under the face, behind a 1 mm lip. Shutting the drawer, the sill's edge lifts the tooth (its back is 45°) and it drops in by itself. To open, lift the strip's free end 1.75 mm with a thumbnail under its chamfered corner, then pull",
+  "Print": "about 23h42, 252.4 g PLA: sleeve 13h16, 137.4 g standing on its closed end; drawer 9h10, 100.5 g flat; front 1h16, 14.5 g face down (slicer estimates, 0.4 mm nozzle)",
+  "Weight": "sleeve 155 g, drawer 159.1 g, front 15.6 g PLA, solid (the slicer's grams are lower)"
+ },
+ "caliber": "9mm-luger",
+ "parts": [
+  {
+   "file": "9mm-luger_c3b_sleeve.stl",
+   "name": "Sleeve (prints standing on its closed end)",
+   "color": "#7E8A94"
+  },
+  {
+   "file": "../../_shared/9mm-luger_c3_drawer.stl",
+   "name": "Drawer (prints flat)",
+   "color": "#3E6FB0"
+  },
+  {
+   "file": "9mm-luger_c3b_front.stl",
+   "name": "Sealing front (prints face down)",
+   "color": "#5E6B75"
+  },
+  {
+   "file": "../../../../models/v6/9mm-luger/9mm-luger_silica-cassette.stl",
+   "name": "Silica cassette (the product's, PETG)",
+   "color": "#E3A33B"
+  },
+  {
+   "file": "../../../../models/v6/9mm-luger/9mm-luger_silica-cassette-lid.stl",
+   "name": "Silica cassette lid (the product's, PETG)",
+   "color": "#C98A2A"
+  }
+ ],
+ "views": {
+  "shut": {
+   "name": "Shut",
+   "description": "Drawer shut and sealed; rounds and the silica cassette inside.",
+   "items": [
+    {
+     "file": "9mm-luger_c3b_sleeve.stl",
+     "name": "Sleeve",
+     "color": "#7E8A94",
+     "at": [
+      0,
+      -16.4,
+      0
+     ],
+     "role": "part",
+     "stand": true
+    },
+    {
+     "file": "../../_shared/9mm-luger_c3_drawer.stl",
+     "name": "Drawer",
+     "color": "#3E6FB0",
+     "at": [
+      0,
+      0,
+      2.8
+     ],
+     "role": "part"
+    },
+    {
+     "file": "../../_shared/9mm-luger_rounds.stl",
+     "name": "Rounds (stand-ins)",
+     "color": "#C9A54C",
+     "at": [
+      0,
+      0,
+      4.4
+     ],
+     "role": "rounds"
+    },
+    {
+     "file": "_assembly/9mm-luger_c3b_front.stl",
+     "name": "Sealing front",
+     "color": "#5E6B75",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "role": "part"
+    },
+    {
+     "file": "../../../../models/v6/9mm-luger/_assembly/9mm-luger_foam-strip.stl",
+     "name": "Foam strip (bought)",
+     "color": "#1E2328",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "role": "accessory"
+    },
+    {
+     "file": "../../../../models/v6/9mm-luger/_assembly/9mm-luger_silica-cassette.stl",
+     "name": "Silica cassette",
+     "color": "#E3A33B",
+     "at": [
+      0,
+      0,
+      3.4
+     ],
+     "role": "accessory"
+    },
+    {
+     "file": "../../../../models/v6/9mm-luger/9mm-luger_silica-cassette-lid.stl",
+     "name": "Silica cassette lid",
+     "color": "#C98A2A",
+     "at": [
+      0,
+      0,
+      33.65
+     ],
+     "role": "accessory",
+     "flip": true
+    }
+   ]
+  },
+  "open": {
+   "name": "Drawer open",
+   "description": "Pulled out by the front, 30 mm left in the sleeve.",
+   "items": [
+    {
+     "file": "9mm-luger_c3b_sleeve.stl",
+     "name": "Sleeve",
+     "color": "#7E8A94",
+     "at": [
+      0,
+      -16.4,
+      0
+     ],
+     "role": "part",
+     "stand": true
+    },
+    {
+     "file": "../../_shared/9mm-luger_c3_drawer.stl",
+     "name": "Drawer",
+     "color": "#3E6FB0",
+     "at": [
+      0,
+      -130.84,
+      2.8
+     ],
+     "role": "part"
+    },
+    {
+     "file": "../../_shared/9mm-luger_rounds.stl",
+     "name": "Rounds (stand-ins)",
+     "color": "#C9A54C",
+     "at": [
+      0,
+      -130.84,
+      4.4
+     ],
+     "role": "rounds"
+    },
+    {
+     "file": "_assembly/9mm-luger_c3b_front.stl",
+     "name": "Sealing front",
+     "color": "#5E6B75",
+     "at": [
+      0,
+      -130.84,
+      0
+     ],
+     "role": "part"
+    },
+    {
+     "file": "../../../../models/v6/9mm-luger/_assembly/9mm-luger_foam-strip.stl",
+     "name": "Foam strip (bought)",
+     "color": "#1E2328",
+     "at": [
+      0,
+      -130.84,
+      0
+     ],
+     "role": "accessory"
+    },
+    {
+     "file": "../../../../models/v6/9mm-luger/_assembly/9mm-luger_silica-cassette.stl",
+     "name": "Silica cassette",
+     "color": "#E3A33B",
+     "at": [
+      0,
+      0,
+      3.4
+     ],
+     "role": "accessory"
+    },
+    {
+     "file": "../../../../models/v6/9mm-luger/9mm-luger_silica-cassette-lid.stl",
+     "name": "Silica cassette lid",
+     "color": "#C98A2A",
+     "at": [
+      0,
+      0,
+      33.65
+     ],
+     "role": "accessory",
+     "flip": true
+    }
+   ]
+  },
+  "wall": {
+   "name": "Wall of 4",
+   "description": "Four boxes joined top, bottom and sides; the top right drawer open. Nothing is reached at the sides.",
+   "items": [
+    {
+     "file": "9mm-luger_c3b_sleeve.stl",
+     "name": "Sleeve",
+     "color": "#7E8A94",
+     "at": [
+      0,
+      -16.4,
+      0
+     ],
+     "role": "part",
+     "stand": true
+    },
+    {
+     "file": "../../_shared/9mm-luger_c3_drawer.stl",
+     "name": "Drawer",
+     "color": "#3E6FB0",
+     "at": [
+      0,
+      0,
+      2.8
+     ],
+     "role": "part"
+    },
+    {
+     "file": "_assembly/9mm-luger_c3b_front.stl",
+     "name": "Sealing front",
+     "color": "#5E6B75",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "role": "part"
+    },
+    {
+     "file": "../../../../models/v6/9mm-luger/_assembly/9mm-luger_foam-strip.stl",
+     "name": "Foam strip (bought)",
+     "color": "#1E2328",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "role": "accessory"
+    },
+    {
+     "file": "9mm-luger_c3b_sleeve.stl",
+     "name": "Sleeve",
+     "color": "#7E8A94",
+     "at": [
+      95.35,
+      -16.4,
+      0
+     ],
+     "role": "part",
+     "stand": true
+    },
+    {
+     "file": "../../_shared/9mm-luger_c3_drawer.stl",
+     "name": "Drawer",
+     "color": "#3E6FB0",
+     "at": [
+      95.35,
+      0,
+      2.8
+     ],
+     "role": "part"
+    },
+    {
+     "file": "_assembly/9mm-luger_c3b_front.stl",
+     "name": "Sealing front",
+     "color": "#5E6B75",
+     "at": [
+      95.35,
+      0,
+      0
+     ],
+     "role": "part"
+    },
+    {
+     "file": "../../../../models/v6/9mm-luger/_assembly/9mm-luger_foam-strip.stl",
+     "name": "Foam strip (bought)",
+     "color": "#1E2328",
+     "at": [
+      95.35,
+      0,
+      0
+     ],
+     "role": "accessory"
+    },
+    {
+     "file": "9mm-luger_c3b_sleeve.stl",
+     "name": "Sleeve",
+     "color": "#7E8A94",
+     "at": [
+      0,
+      -16.4,
+      39.35
+     ],
+     "role": "part",
+     "stand": true
+    },
+    {
+     "file": "../../_shared/9mm-luger_c3_drawer.stl",
+     "name": "Drawer",
+     "color": "#3E6FB0",
+     "at": [
+      0,
+      0,
+      42.15
+     ],
+     "role": "part"
+    },
+    {
+     "file": "_assembly/9mm-luger_c3b_front.stl",
+     "name": "Sealing front",
+     "color": "#5E6B75",
+     "at": [
+      0,
+      0,
+      39.35
+     ],
+     "role": "part"
+    },
+    {
+     "file": "../../../../models/v6/9mm-luger/_assembly/9mm-luger_foam-strip.stl",
+     "name": "Foam strip (bought)",
+     "color": "#1E2328",
+     "at": [
+      0,
+      0,
+      39.35
+     ],
+     "role": "accessory"
+    },
+    {
+     "file": "9mm-luger_c3b_sleeve.stl",
+     "name": "Sleeve",
+     "color": "#7E8A94",
+     "at": [
+      95.35,
+      -16.4,
+      39.35
+     ],
+     "role": "part",
+     "stand": true
+    },
+    {
+     "file": "../../_shared/9mm-luger_c3_drawer.stl",
+     "name": "Drawer",
+     "color": "#3E6FB0",
+     "at": [
+      95.35,
+      -130.84,
+      42.15
+     ],
+     "role": "part"
+    },
+    {
+     "file": "_assembly/9mm-luger_c3b_front.stl",
+     "name": "Sealing front",
+     "color": "#5E6B75",
+     "at": [
+      95.35,
+      -130.84,
+      39.35
+     ],
+     "role": "part"
+    },
+    {
+     "file": "../../../../models/v6/9mm-luger/_assembly/9mm-luger_foam-strip.stl",
+     "name": "Foam strip (bought)",
+     "color": "#1E2328",
+     "at": [
+      95.35,
+      -130.84,
+      39.35
+     ],
+     "role": "accessory"
+    }
+   ]
+  }
+ },
+ "roles": {
+  "part": "Box",
+  "rounds": "Rounds (stand-ins)",
+  "accessory": "Silica cassette and foam strip"
+ },
+ "animations": {
+  "open": {
+   "name": "Opening and shutting",
+   "description": "From the front only.",
+   "items": [
+    {
+     "id": "sleeve",
+     "file": "9mm-luger_c3b_sleeve.stl",
+     "name": "Sleeve",
+     "color": "#7E8A94",
+     "at": [
+      0,
+      -16.4,
+      0
+     ],
+     "stand": true
+    },
+    {
+     "id": "drawer",
+     "file": "../../_shared/9mm-luger_c3_drawer.stl",
+     "name": "Drawer",
+     "color": "#3E6FB0",
+     "at": [
+      0,
+      0,
+      2.8
+     ],
+     "group": [
+      "drawer"
+     ]
+    },
+    {
+     "id": "rounds",
+     "file": "../../_shared/9mm-luger_rounds.stl",
+     "name": "Rounds",
+     "color": "#C9A54C",
+     "at": [
+      0,
+      0,
+      4.4
+     ],
+     "group": [
+      "drawer"
+     ]
+    },
+    {
+     "id": "front",
+     "file": "_assembly/9mm-luger_c3b_front-body.stl",
+     "name": "Sealing front",
+     "color": "#5E6B75",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "group": [
+      "drawer"
+     ]
+    },
+    {
+     "id": "strip",
+     "file": "../../../../models/v6/9mm-luger/_assembly/9mm-luger_foam-strip.stl",
+     "name": "Foam strip",
+     "color": "#1E2328",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "group": [
+      "drawer"
+     ]
+    },
+    {
+     "id": "arm",
+     "file": "../../_shared/_assembly/9mm-luger_c3_click-arm.stl",
+     "name": "Click arm",
+     "color": "#5E6B75",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "group": [
+      "drawer",
+      "click"
+     ],
+     "overlay": true
+    },
+    {
+     "id": "groove",
+     "file": "../../_shared/_assembly/9mm-luger_c3_click-groove.stl",
+     "name": "Roof groove",
+     "color": "#7E8A94",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "group": [
+      "click"
+     ],
+     "overlay": true
+    },
+    {
+     "id": "pull",
+     "arrow": [
+      0,
+      -30,
+      0
+     ],
+     "at": [
+      45.93,
+      -19.4,
+      21.07
+     ],
+     "name": "Arrow",
+     "color": "#E8542F",
+     "group": [
+      "drawer"
+     ]
+    },
+    {
+     "id": "push",
+     "arrow": [
+      0,
+      30,
+      0
+     ],
+     "at": [
+      45.93,
+      -51.4,
+      21.07
+     ],
+     "name": "Arrow",
+     "color": "#E8542F",
+     "group": [
+      "drawer"
+     ]
+    },
+    {
+     "id": "cas",
+     "file": "../../../../models/v6/9mm-luger/_assembly/9mm-luger_silica-cassette.stl",
+     "name": "Silica cassette",
+     "color": "#E3A33B",
+     "at": [
+      0,
+      0,
+      3.4
+     ]
+    },
+    {
+     "id": "caslid",
+     "file": "../../../../models/v6/9mm-luger/9mm-luger_silica-cassette-lid.stl",
+     "name": "Silica cassette lid",
+     "color": "#C98A2A",
+     "at": [
+      0,
+      0,
+      33.65
+     ],
+     "flip": true
+    },
+    {
+     "id": "latch",
+     "file": "_assembly/9mm-luger_c3b_latch.stl",
+     "name": "Lock strip",
+     "color": "#3E4A54",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "group": [
+      "drawer",
+      "latch"
+     ]
+    },
+    {
+     "id": "sill",
+     "file": "_assembly/9mm-luger_c3b_sill.stl",
+     "name": "Sill",
+     "color": "#7E8A94",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "group": [
+      "lockzone"
+     ],
+     "overlay": true
+    }
+   ],
+   "steps": [
+    {
+     "caption": "Shut and locked: the strip in the bottom edge of the face has dropped its tooth into a hole in the sill under the face. Pulling the front only pulls the tooth against the hole's lip.",
+     "set": {
+      "latch": {
+       "hl": 1
+      },
+      "lockzone": {
+       "hl": 1
+      }
+     },
+     "duration": 0.8,
+     "hold": 3.0
+    },
+    {
+     "caption": "To open, lift the strip's free end (1.75 mm) with a thumbnail under its chamfered corner: the tooth comes up out of the hole…",
+     "set": {
+      "latch": {
+       "move": [
+        0,
+        0,
+        1.3
+       ],
+       "hl": 1
+      }
+     },
+     "duration": 0.8,
+     "hold": 1.8
+    },
+    {
+     "caption": "…and pull by the finger pull: the centre click lets go as in A.",
+     "set": {
+      "sleeve": {
+       "alpha": 0.3
+      },
+      "drawer": {
+       "move": [
+        0,
+        -4,
+        0
+       ]
+      },
+      "pull": {},
+      "click": {
+       "hl": 1
+      }
+     },
+     "duration": 1.0,
+     "hold": 1.0
+    },
+    {
+     "caption": "Let go of the strip; the drawer slides out.",
+     "set": {
+      "sleeve": {
+       "alpha": 0.3
+      },
+      "latch": {
+       "move": [
+        0,
+        0,
+        -1.3
+       ]
+      },
+      "drawer": {
+       "move": [
+        0,
+        -126.83665400431406,
+        0
+       ]
+      },
+      "pull": {}
+     },
+     "duration": 2.4,
+     "hold": 1.0
+    },
+    {
+     "caption": "Push it back…",
+     "set": {
+      "sleeve": {
+       "alpha": 0.3
+      },
+      "drawer": {
+       "move": [
+        0,
+        128.23665400431406,
+        0
+       ]
+      },
+      "push": {}
+     },
+     "duration": 2.2,
+     "hold": 0.2
+    },
+    {
+     "caption": "…the sill's edge meets the tooth's 45° back and lifts it…",
+     "set": {
+      "sleeve": {
+       "alpha": 0.3
+      },
+      "drawer": {
+       "move": [
+        0,
+        1.4,
+        0
+       ]
+      },
+      "latch": {
+       "move": [
+        0,
+        0,
+        1.3
+       ],
+       "hl": 1
+      },
+      "push": {}
+     },
+     "duration": 0.6,
+     "hold": 0.6
+    },
+    {
+     "caption": "…and it drops into the hole as the face meets the sleeve: clicked and locked.",
+     "set": {
+      "sleeve": {
+       "alpha": 0.3
+      },
+      "drawer": {
+       "move": [
+        0,
+        1.2,
+        0
+       ]
+      },
+      "latch": {
+       "move": [
+        0,
+        0,
+        -1.3
+       ],
+       "hl": 1
+      },
+      "click": {
+       "hl": 1
+      }
+     },
+     "duration": 0.6,
+     "hold": 2.2
+    },
+    {
+     "caption": "Locked.",
+     "set": {
+      "sleeve": {
+       "alpha": 1
+      }
+     },
+     "duration": 0.6,
+     "hold": 1.2
+    }
+   ]
+  }
+ },
+ "thumbnail": "renders/9mm-luger_c3b_thumb.jpg"
+}
