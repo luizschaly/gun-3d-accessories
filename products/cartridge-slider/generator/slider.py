@@ -139,6 +139,9 @@ EDGE = 3.5          # the sleeve's left wall this much thicker than the others: 
 J = (1.3, 4.5, 6.5)     # rail: height, neck (at the face), tip. Low: the floor under its channel is only FLOOR_D - 1.5
 J_CLR = 0.2         # rail to channel, all round
 J_SEG = 30.0        # the rails in two pieces this long, at the front and the back (less to slide)
+J_CAP = (1.0, 3.0)  # end cap on each rail's back end: the same dovetail this much wider per side, this long; it sits
+                    # in a dovetail pocket at the back of the channel above or beside it, J_CLR all round, and holds
+                    # like the rail (not a stop: the channel's closed front end stops the box)
 # the seat lock (assumptions): a tongue cut free in the floor and in the left wall (one per half-height step), along y,
 # its root behind and its free end near the front; a bump with 45 degree flanks on its outer face clicks into a dimple
 # in the roof or the right side of the box below or beside it
@@ -257,8 +260,10 @@ class Box:
     def joint(self, clr=J_CLR):
         """Rails (roof, right side) and channels (floor, left side): one profile in (u across, v out of the face).
         Channels are the rail grown clr all round, closed at the front by a 45 degree end (the sleeve prints standing on
-        its closed end), open at the back with a 0.5 mm flare; rails in two J_SEG pieces with 45 degree ends. The side
-        joints sit in the middle of each half-height step. Returns (rails, channels, side joint heights)."""
+        its closed end), open at the back with a 0.5 mm flare; rails in two J_SEG pieces with 45 degree ends, an end cap
+        (J_CAP) on the back one. Each channel widens at its back into a pocket that takes the cap (a 45 degree step in
+        front of it), so a box sliding on never passes its narrow channel over a cap. The side joints sit in the middle
+        of each half-height step. Returns (rails with their caps, channels, side joint heights)."""
         hs, ls = self.hs, self.ls
         h, n, t = J
         c = clr
@@ -269,6 +274,12 @@ class Box:
         y_c = -POCKET + 1.0                                  # the channels' closed ends
         y_r = y_c + c                                        # the rails' fronts: on the channels' ends, fronts in line
         y_end = ls - 1.0
+        e, cl = J_CAP                                        # the cap: the rail's dovetail, e wider per side, cl long
+        cap_uv = [(-n / 2 - e, -0.01), (n / 2 + e, -0.01), (t / 2 + e, h), (-t / 2 - e, h)]
+        cap_root = [(-n / 2 - e, -0.01), (n / 2 + e, -0.01), (n / 2 + e, 0.01), (-n / 2 - e, 0.01)]
+        pslit_uv = [(-n / 2 - e - c, -1.0), (n / 2 + e + c, -1.0), (n / 2 + e + c, 0.01), (-n / 2 - e - c, 0.01)]
+        y_p = y_end - cl - c                                 # the pocket's front, full width from here back
+        step = e                                             # channel to pocket: e wider per side, a 45 degree taper
 
         def seg(prof, root, y0, y1):
             return (Manifold.batch_hull([along_y(root, y0, y0 + 0.01), along_y(prof, y0 + h, y0 + h + 0.01)]) + along_y(prof, y0 + h, y1 - h)
@@ -276,14 +287,19 @@ class Box:
 
         def rail(m):
             prof, root = poly([m(*p) for p in rail_uv]), poly([m(*p) for p in root_uv])
-            return seg(prof, root, y_r, y_r + J_SEG) + seg(prof, root, y_end - J_SEG, y_end)
+            cap, croot = poly([m(*p) for p in cap_uv]), poly([m(*p) for p in cap_root])
+            end = along_y(cap, y_end - cl, y_end - h) + Manifold.batch_hull([along_y(cap, y_end - h - 0.01, y_end - h), along_y(croot, y_end - 0.01, y_end)])
+            return seg(prof, root, y_r, y_r + J_SEG) + seg(prof, root, y_end - J_SEG, y_end) + end
 
         def channel(m):
             cav = poly([m(*p) for p in rail_uv]).offset(c, JoinType.Miter) + poly([m(*p) for p in slit_uv])
             slit = poly([m(*p) for p in slit_uv])
+            pocket = poly([m(*p) for p in cap_uv]).offset(c, JoinType.Miter) + poly([m(*p) for p in pslit_uv])
             return (Manifold.batch_hull([along_y(slit, y_c, y_c + 0.01), along_y(cav, y_c + h + c, y_c + h + c + 0.01)])
-                    + along_y(cav, y_c + h + c, ls + 1)
-                    + Manifold.batch_hull([along_y(cav, ls - 0.6, ls - 0.59), along_y(cav.offset(0.5, JoinType.Miter), ls + 0.01, ls + 1)]))
+                    + along_y(cav, y_c + h + c, y_p)
+                    + Manifold.batch_hull([along_y(cav, y_p - step - 0.01, y_p - step), along_y(pocket, y_p, y_p + 0.01)])
+                    + along_y(pocket, y_p, ls + 1)
+                    + Manifold.batch_hull([along_y(pocket, ls - 0.6, ls - 0.59), along_y(pocket.offset(0.5, JoinType.Miter), ls + 0.01, ls + 1)]))
         rails = [rail(lambda u, v, xc=xc: (xc + u, hs + v)) for xc in jx()] + [rail(lambda u, v, zc=zc: (WS + v, zc + u)) for zc in zs]
         chans = [channel(lambda u, v, xc=xc: (xc + u, v)) for xc in jx()] + [channel(lambda u, v, zc=zc: (-EDGE + v, zc + u)) for zc in zs]
         return add(rails), add(chans), zs

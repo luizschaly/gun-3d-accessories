@@ -336,7 +336,9 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
                    "half-height ones beside it"),
         "Joint": (f"one low dovetail on all four faces ({C.J[0]:g} mm tall, {C.J[1]:g} mm at the neck, {C.J[2]:g} mm at the tip, "
                   f"{C.J_CLR:g} mm clearance): two rails on the roof, {len(rep['side_joint_z_mm'])} on the right side ({zs} mm up: the middle "
-                  "of each half-height step), channels to match in the floor and the left side, closed at the front. A box slides on "
+                  "of each half-height step), channels to match in the floor and the left side, closed at the front. Each rail ends at the "
+                  f"back in a cap, the same dovetail {C.J_CAP[0]:g} mm wider per side and {C.J_CAP[1]:g} mm long, that sits in a pocket at the "
+                  "back of the channel over it. A box slides on "
                   "from the front onto the box below and the box to its left and stops with the fronts in line"),
         "Seat lock": (f"a spring tongue in the floor and {len(seat['side_tongue_z_mm'])} in the left wall, each with a bump "
                       f"({C.FLOOR_SEAT[2]:g} and {C.SIDE_SEAT[2]:g} mm) that rides flush while the box slides on and clicks into a "

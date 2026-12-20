@@ -94,6 +94,14 @@ face); on the right side one per half-height step, in the middle of it (19.68 mm
 so a full-height box takes two half-height ones beside it. The rails come in two 30 mm pieces (front and back: less to
 slide) with 45 degree ends. The channels in the floor and the left side are open at the back and closed at the front.
 
+**End caps.** Each rail ends at the back in a cap: the same dovetail 1 mm wider per side (6.5 mm at the neck, 8.5 mm
+at the tip) and 3 mm long, 1 mm in from the back face, its back end at 45 degrees (the sleeve prints standing on it).
+Each channel widens to match in its last 4.2 mm, a pocket that takes the cap with the joint's 0.2 mm all round and a
+45 degree step at its front. A box sliding on only ever passes its pocket, never its narrow channel, over a cap, so
+the caps don't change how a box goes on, and they grip like the rail they replace (in `walls.json` the hold sideways and
+up and down is about 2 % less, along the box the same); the channel's closed front end is still the only stop. Set by `J_CAP` in `generator/slider.py`; not printed yet,
+like the rest of the joint.
+
 - **Building a wall:** from the bottom left. Put the next box in front of its place, line its channels up with the rails
   of the box below and the box to its left, and slide it back until the channels' closed ends stop it: the fronts are
   in line and the seat lock clicks. Take a wall apart from the top right: each box slides off to the front.
