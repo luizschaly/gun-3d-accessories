@@ -1,0 +1,194 @@
+{
+ "mixed": {
+  "description": "A .308 with two 9mm boxes stacked to its right; on top, two 9mm boxes on the .308 and a .308 on the 9mm pair",
+  "boxes": [
+   {
+    "box": "308-win at x 0.00, z 0.00",
+    "slide_on_mm3": 0.0,
+    "held_mm3": {
+     "right": 5252.415,
+     "left": 60.241,
+     "up": 7083.6,
+     "down": 60.383,
+     "back": 5.06,
+     "forward": 13.631
+    }
+   },
+   {
+    "box": "9mm-luger at x 95.35, z 0.00",
+    "slide_on_mm3": 0.0,
+    "held_mm3": {
+     "right": 48.588,
+     "left": 2644.674,
+     "up": 7064.924,
+     "down": 41.845,
+     "back": 5.516,
+     "forward": 7.659
+    }
+   },
+   {
+    "box": "9mm-luger at x 95.35, z 39.35",
+    "slide_on_mm3": 0.0,
+    "held_mm3": {
+     "right": 85.522,
+     "left": 2681.608,
+     "up": 7088.232,
+     "down": 7088.232,
+     "back": 11.488,
+     "forward": 9.346
+    }
+   },
+   {
+    "box": "9mm-luger at x 0.00, z 78.70",
+    "slide_on_mm3": 0.0,
+    "held_mm3": {
+     "right": 2681.608,
+     "left": 85.522,
+     "up": 7088.232,
+     "down": 7088.37,
+     "back": 9.346,
+     "forward": 11.488
+    }
+   },
+   {
+    "box": "9mm-luger at x 0.00, z 118.05",
+    "slide_on_mm3": 0.0,
+    "held_mm3": {
+     "right": 2644.674,
+     "left": 48.588,
+     "up": 41.845,
+     "down": 7064.924,
+     "back": 7.659,
+     "forward": 5.516
+    }
+   },
+   {
+    "box": "308-win at x 95.35, z 78.70",
+    "slide_on_mm3": 0.0,
+    "held_mm3": {
+     "right": 60.241,
+     "left": 5252.415,
+     "up": 60.383,
+     "down": 7083.462,
+     "back": 13.631,
+     "forward": 5.06
+    }
+   }
+  ],
+  "overlap_mm3": 0.0,
+  "slide_on_max_mm3": 0.0,
+  "held_min_mm3": 5.06
+ },
+ "half_2x2": {
+  "description": "Four 9mm boxes",
+  "boxes": [
+   {
+    "box": "9mm-luger at x 0.00, z 0.00",
+    "slide_on_mm3": 0.0,
+    "held_mm3": {
+     "right": 2633.935,
+     "left": 48.588,
+     "up": 7064.924,
+     "down": 41.845,
+     "back": 3.373,
+     "forward": 9.802
+    }
+   },
+   {
+    "box": "9mm-luger at x 95.35, z 0.00",
+    "slide_on_mm3": 0.0,
+    "held_mm3": {
+     "right": 48.588,
+     "left": 2633.935,
+     "up": 7064.924,
+     "down": 41.845,
+     "back": 5.516,
+     "forward": 7.659
+    }
+   },
+   {
+    "box": "9mm-luger at x 0.00, z 39.35",
+    "slide_on_mm3": 0.0,
+    "held_mm3": {
+     "right": 2633.935,
+     "left": 48.588,
+     "up": 41.845,
+     "down": 7064.924,
+     "back": 7.659,
+     "forward": 5.516
+    }
+   },
+   {
+    "box": "9mm-luger at x 95.35, z 39.35",
+    "slide_on_mm3": 0.0,
+    "held_mm3": {
+     "right": 48.588,
+     "left": 2633.935,
+     "up": 41.845,
+     "down": 7064.924,
+     "back": 9.802,
+     "forward": 3.373
+    }
+   }
+  ],
+  "overlap_mm3": 0.0,
+  "slide_on_max_mm3": 0.0,
+  "held_min_mm3": 3.373
+ },
+ "full_2x2": {
+  "description": "Four .308 boxes",
+  "boxes": [
+   {
+    "box": "308-win at x 0.00, z 0.00",
+    "slide_on_mm3": 0.0,
+    "held_mm3": {
+     "right": 5553.129,
+     "left": 60.241,
+     "up": 7083.6,
+     "down": 60.383,
+     "back": 5.06,
+     "forward": 13.631
+    }
+   },
+   {
+    "box": "308-win at x 95.35, z 0.00",
+    "slide_on_mm3": 0.0,
+    "held_mm3": {
+     "right": 60.242,
+     "left": 5553.129,
+     "up": 7083.6,
+     "down": 60.383,
+     "back": 9.346,
+     "forward": 9.346
+    }
+   },
+   {
+    "box": "308-win at x 0.00, z 78.70",
+    "slide_on_mm3": 0.0,
+    "held_mm3": {
+     "right": 5553.129,
+     "left": 60.242,
+     "up": 60.383,
+     "down": 7083.6,
+     "back": 9.346,
+     "forward": 9.346
+    }
+   },
+   {
+    "box": "308-win at x 95.35, z 78.70",
+    "slide_on_mm3": 0.0,
+    "held_mm3": {
+     "right": 60.241,
+     "left": 5553.129,
+     "up": 60.383,
+     "down": 7083.6,
+     "back": 13.631,
+     "forward": 5.06
+    }
+   }
+  ],
+  "overlap_mm3": 0.0,
+  "slide_on_max_mm3": 0.0,
+  "held_min_mm3": 5.06
+ }
+}

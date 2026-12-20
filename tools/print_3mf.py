@@ -55,8 +55,10 @@ def plates(c):
              "standing on its four print pads: snip them off"),
             ("lid", "Silica cassette lid, two colours", "PETG", [(f["silica_cassette_lid"], "Silica cassette lid", 3)], True,
              f"plate down; filament change at Z {COLOUR_Z} mm: the caliber shows in the second colour"),
-            ("fit-test", "Fit test", "PLA", [(f["coupon_sleeve"], "Fit test, sleeve piece", 5), (f["coupon_drawer"], "Fit test, drawer piece", 3)],
-             False, "print it first; the sleeve piece standing, with a 5 mm brim; a 3 mm brim on the drawer piece"),
+            ("fit-test", "Fit test", "PLA", [(f["coupon_sleeve"], "Fit test, sleeve piece", 5), (f["coupon_sleeve"], "Fit test, sleeve piece", 5),
+                                             (f["coupon_drawer"], "Fit test, drawer piece", 3)],
+             False, "print it first; the two sleeve pieces standing, with a 5 mm brim, join like two boxes (the joint and the seat "
+             "lock); a 3 mm brim on the drawer piece, which slides through them"),
             ("seal-test", "Seal test cup", "PLA", [(f["seal_test"], "Seal test cup", 0)], False,
              "optional, once: standing on its back; push a sealing front with its foam strip in to feel the seal"),
         ]

@@ -15,11 +15,12 @@ The pieces take their geometry from the generators, so they follow any change th
   3, 4 Split joint (PLA) the split trays' slide-lock hooks (S1-D) cut from a short block instead of a whole tray: the
                         same hooks, bump and 0.15 mm clearance.
   5, 6 Drawer slide (PLA) the cartridge slider's fit test pieces (.22 LR, a half-module drawer), with the middle taken out so
-                        they are 23.6 mm wide: the same 0.3 mm clearance per side, arms, 0.6 mm bumps and dimples. The
+                        they are 23.6 mm wide: the same 0.3 mm clearance per side and floor rails in their grooves. The
                         sleeve piece prints standing, as the sleeve does.
-  7, 8 Side joint (PLA)  the slider's side dovetail: a piece of sleeve wall with a 20 mm rail, and a channel block with
-                        three channels, 0.1, 0.2 (the products' value) and 0.3 mm clearance, the value engraved on its
-                        back. Both print standing, as the sleeve does: the channels open at the bed, closed at the top.
+  7, 8 Side joint (PLA)  the slider's dovetail (the same on all four faces): a piece of sleeve wall with one 30 mm side
+                        rail, and a channel block with three channels, 0.1, 0.2 (the products' value) and 0.3 mm
+                        clearance, the value engraved on its back. Both print standing, as the sleeve does: the channels
+                        closed at the bed end (the front), open at the top.
 
 The foam hole strip is not here: it is foam, cut from each foam product's cut sheet.
 """
@@ -46,8 +47,8 @@ PLUG = (30.0, 12.0, 2.0)                      # plug footprint: length, width, c
 PLATE_T = B.POCKET_D + 1.6                    # tray plate: pocket depth over a 1.6 mm floor
 TEXT_D, TEXT_H = 0.4, 3.2                     # engraving depth, cap height
 SLIDE_CAL, SLIDE_KEEP = "22-lr", 11.8         # drawer slide: caliber, and how much of each side is kept (x)
-DOVE_CLRS = (0.1, C.DOVE_CLR, 0.3)            # side joint: channel clearance all round
-DOVE_RAIL, DOVE_CHAN = 20.0, 26.0             # side joint: rail length, channel piece length
+JOINT_CLRS = (0.1, C.J_CLR, 0.3)              # side joint: channel clearance all round
+JOINT_CHAN, JOINT_LIP = 36.0, 2.5             # side joint: channel piece length, wall each side of a channel
 
 
 def box(x0, y0, x1, y1, z0, z1):
@@ -128,62 +129,58 @@ def narrow(m, ws, k):
 
 def drawer_slide():
     C.set_caliber(SLIDE_CAL)
-    C.BAY = 0.0
     bx, S, D, _ = C.build()
     dc, sc, sy1 = C.coupons(bx, S, D)
     ws = C.WS
     dn, sn = narrow(dc, ws, SLIDE_KEEP), narrow(sc, ws, SLIDE_KEEP)
     for nm, part in (("drawer", dn), ("sleeve", sn)):
         assert len(part.decompose()) == 1, nm
-    shut = round((dn ^ sn).volume(), 3)
-    assert shut < 0.01, shut
-    # half way in, the bumps ride on the sleeve walls: 0.3 mm of arm flex each side
-    ride = round((dn.translate((0, -12.0, 0)) ^ sn).volume(), 2)
-    assert ride > 0.05, ride
-    facts = dict(caliber=SLIDE_CAL, width_mm=round(2 * SLIDE_KEEP, 1), clearance_per_side_mm=C.CLR, bump_mm=C.BUMP,
-                 arm_flex_mm=round(C.BUMP - C.CLR, 2), shut_overlap_mm3=shut, bumps_riding_mm3=ride)
+    # the drawer piece slides right through the sleeve piece, from in front of the mouth to past its back end
+    slide = max(round((dn.translate((0, dy, 0)) ^ sn).volume(), 3) for dy in range(-40, 32, 2))
+    assert slide < 0.01, slide
+    facts = dict(caliber=SLIDE_CAL, width_mm=round(2 * SLIDE_KEEP, 1), clearance_per_side_mm=C.CLR, rail_clearance_mm=C.RAIL_CLR,
+                 slide_overlap_mm3=slide)
     return dn, C.stand_pose(sn, sy1), facts
 
 
 # ---------------------------------------------------------------- 7 and 8: side joint
 def side_joint():
-    """The slider's side dovetail from the generator (the joint is the same on every caliber): the rail on a piece of
+    """The slider's dovetail from the generator (the same on every face and caliber): the first side rail on a piece of
     sleeve wall, and one channel block with a channel per clearance, stacked along z."""
     C.set_caliber(SLIDE_CAL)
-    bx, (P, n, t) = C.Box(), C.DOVE
-    q, zc, lip, y0 = C.DOVE_Q, C.DOVE_Z, C.DOVE_LIP, -C.POCKET
-    pz = t + 2 * C.DOVE_CLR + 2 * lip                              # the products' block height: one channel each
+    bx = C.Box()
+    h, n, t = C.J
+    y0, ex = -C.POCKET, C.EDGE
+    zc = bx.joint()[2][0]                                          # the first side joint's height
+    pz = t + 2 * max(JOINT_CLRS) + 2 * JOINT_LIP                    # one channel each
     h0 = zc - pz / 2
-    bx.ls = y0 + DOVE_CHAN                                         # the channel piece: open at the back, here
-    chans = []
-    for c in DOVE_CLRS:
-        with patched((C, "DOVE_CLR", c)):
-            chans.append(bx.dovetail()[2])
-    y_r = y0 + 1.0 + C.DOVE_CLR                                    # the rail's front, as on the sleeve
-    bx.ls = y_r + DOVE_RAIL + 1.0                                  # one rail piece, DOVE_RAIL long, its ends at 45 degrees
-    rail = bx.dovetail()[0]
-    wall = box(C.WS - 4.0, y_r, C.WS, y_r + DOVE_RAIL, zc - 8.0, zc + 8.0)
-    rail_piece = wall + rail
-    back = 3.0
-    block = box(-q, y0, back, y0 + DOVE_CHAN, h0, h0 + len(DOVE_CLRS) * pz)
+    win = lambda x0, x1, y1: box(x0, y0 - 1, x1, y1, zc - pz / 2, zc + pz / 2)   # noqa: E731
+    bx.ls = y0 + JOINT_CHAN                                        # the channel piece: open at the back, here
+    chans = [bx.joint(c)[1] ^ win(-ex - 2, -ex + h + 1, bx.ls + 2) for c in JOINT_CLRS]
+    bx.ls = 400.0
+    y_r = y0 + 1.0 + C.J_CLR                                       # the rail's front, as on the sleeve
+    rail = bx.joint()[0] ^ win(C.WS - 0.5, C.WS + h + 1, y_r + C.J_SEG + 0.5)
+    rail_piece = box(C.WS - 4.0, y_r, C.WS, y_r + C.J_SEG, zc - 8.0, zc + 8.0) + rail
+    back = -ex + 4.0
+    block = box(-ex, y0, back, y0 + JOINT_CHAN, h0, h0 + len(JOINT_CLRS) * pz)
     cuts = [ch.translate((0, 0, k * pz)) for k, ch in enumerate(chans)]
-    marks = [C.along_x(G.text2d(f"{c:g}", TEXT_H).translate((y0 + DOVE_CHAN / 2, zc + k * pz)), back - TEXT_D, back + 1)
-             for k, c in enumerate(DOVE_CLRS)]
+    marks = [C.along_x(G.text2d(f"{c:g}", TEXT_H).translate((y0 + JOINT_CHAN / 2, zc + k * pz)), back - TEXT_D, back + 1)
+             for k, c in enumerate(JOINT_CLRS)]
     chan_piece = block - add(cuts) - add(marks)
     for nm, m in (("rail", rail_piece), ("channels", chan_piece)):
         assert len(m.decompose()) == 1, nm
-    # the rail in each channel: slides on from the open end touching nothing, and once on can't move apart, up, down or
-    # further in
-    pitch, res = C.WS + q, {}
-    for k, c in enumerate(DOVE_CLRS):
-        ch = chan_piece.translate((pitch, 0, -k * pz))
-        slide = max(round((rail_piece ^ ch.translate((0, -dy, 0))).volume(), 3) for dy in range(0, int(DOVE_CHAN) + 2, 2))
+    # the channel block slides on from the front over the rail touching nothing, and once on can't move apart, up, down
+    # or further back
+    res = {}
+    for k, c in enumerate(JOINT_CLRS):
+        ch = chan_piece.translate((C.MW, 0, -k * pz))
+        slide = max(round((rail_piece ^ ch.translate((0, -dy, 0))).volume(), 3) for dy in range(0, int(JOINT_CHAN) + 2, 2))
         held = {d: round((rail_piece ^ ch.translate(v)).volume(), 2) for d, v in
-                (("apart", (0.5, 0, 0)), ("up", (0, 0, 0.5)), ("down", (0, 0, -0.5)), ("further", (0, 0.5, 0)))}
+                (("apart", (1.0, 0, 0)), ("up", (0, 0, 1.0)), ("down", (0, 0, -1.0)), ("further", (0, 1.0, 0)))}
         assert slide < 0.01 and min(held.values()) > 0.05, (c, slide, held)
         res[f"{c:g}"] = dict(slide_overlap_mm3=slide, held_mm3=held)
-    facts = dict(clearances_mm=list(DOVE_CLRS), rail_mm=[P, n, t], rail_length_mm=DOVE_RAIL, checks=res)
-    return C.stand_pose(rail_piece, y_r + DOVE_RAIL), C.stand_pose(chan_piece, y0 + DOVE_CHAN), facts
+    facts = dict(clearances_mm=list(JOINT_CLRS), rail_mm=[h, n, t], rail_length_mm=C.J_SEG, checks=res)
+    return C.stand_pose(rail_piece, y_r + C.J_SEG), C.stand_pose(chan_piece, y0 + JOINT_CHAN), facts
 
 
 # ---------------------------------------------------------------- the plate
