@@ -223,8 +223,10 @@ generator/slider.py         the geometry (sleeve, drawer, sealing front, rails, 
                             generator and the foam inserts' helpers)
 models/v6/<caliber>/        the files above
 generator/build_c3.py       builds prototype C3 (a snapshot, not part of tools/build_all.py)
+generator/build_c4.py       builds prototype C4 from C3's parts (a snapshot too)
 prototype/                  design iterations: C3, a wall of boxes (one joint on all four faces, five front-only
-                            drawers); C1 and C2 are in the history
+                            drawers); C4, C3's lock and front service on one box in 9mm and .308; C1 and C2 are in
+                            the history
 viewer-meshes/              small copies of the STL files for the viewer (tools/viewer_meshes.py)
 ```
 

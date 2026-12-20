@@ -3,6 +3,10 @@
 Design iterations of the cartridge slider. Each iteration gets its own folder (`c3/`, `c4/` …) and shows up in the
 viewer under **Prototypes** by itself.
 
+- **C4: lock and front service** (9mm Luger and .308 Winchester, in development): C3-B's snap lock and C3-D's front
+  service on one box, in a half-height and a full-height caliber, with the joint checked in walls of real boxes of both
+  heights. See [`c4/README.md`](c4/README.md).
+
 - **C3: a wall of boxes** (9mm Luger, in development): one low dovetail joint on all four faces (a box slides on from
   the front onto the box below and the box to its left), and five drawers that hold shut and open from the front only,
   nothing at the sides: A centre click, B snap lock, C stay-open, D front service (the silica cassette rides on the

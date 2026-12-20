@@ -452,6 +452,62 @@ def out_of_sleeve(S, unit, length):
     return sweep(S, unit, (0, -1, 0), length)
 
 
+def seal(box, S, D, plain):
+    """The product's front checks with the springs flexed, then the shut front, the module, weights and print size.
+    Returns (front, strip, report)."""
+    box.flexed = True
+    r = {}
+    C.seal_checks(box, S, D, plain, r)
+    box.flexed = False
+    front, strip = box.front()
+    r["module"] = dict(box_mm=[round(P + J[0], 1), round(box.ls + C.POCKET + C.FACE_T, 1), round(box.hs + J[0], 1)])
+    r["sleeve_g"], r["drawer_g"], r["front_g"] = grams(S, PLA), grams(D, PLA), grams(front, PLA)
+    sp = C.stand_pose(S, box.ls).bounding_box()
+    r["sleeve_print_mm"] = [round(sp[3] - sp[0], 1), round(sp[4] - sp[1], 1), round(sp[5] - sp[2], 1)]
+    assert C.components(S) == 1 and C.components(D) == 1 and C.components(front) == 1, C.CID
+    return front, strip, r
+
+
+def latch_checks(B, S, r):
+    """B: shut, the tooth touches nothing; pulled 0.5 mm it holds; lifted, it slides out free; the strip's lift fits its slot."""
+    lt = B.latch()
+    r["latch_shut_overlap_mm3"] = ov(S, lt)
+    r["latch_held_pulled_0_5_mm3"] = ov(S, lt.translate((0, -0.5, 0)))
+    r["latch_lifted_free_mm3"] = sweep(S, lt.translate((0, 0, TOOTH[1] + 0.1)), (0, -1, 0), 10, 0.5)
+    r["latch_rides_in_mm3"] = ov(S, lt.translate((0, 0, TOOTH[1] + 0.05)))      # on the sill's top, going in
+    lift = B.latch_lift()
+    L, sh = STRIP[0], STRIP[1]
+    r["strip_mm"] = [L, sh, round(C.FACE_T - 0.3, 1)]
+    r["strip_end_lift_mm"], r["strip_slot_mm"] = round(lift, 2), STRIP[2]
+    r["strip_strain_pct"] = round(100 * 1.5 * sh * lift / L ** 2, 2)
+    r["tooth_mm"] = [TOOTH[0], 1.15, TOOTH[1]]
+    r["lip_mm"] = [round(-15.4 - (-C.POCKET - C.FACE_T), 1), TOOTH[1] + 0.3]
+    assert r["latch_shut_overlap_mm3"] < 0.01 and r["latch_held_pulled_0_5_mm3"] > 0.5 and r["latch_lifted_free_mm3"] < 0.01, r
+    assert lift < STRIP[2] - 0.05, lift
+
+
+def cassette_checks(Db, S, D, casd, lidd, casd_print, fp, geld, gel_product, r):
+    """D: the cassette clears the sleeve and the drawer, is held by the drawer's arms fore and aft, lifts straight off,
+    and comes out of the sleeve with the drawer and its front (springs flexed)."""
+    r["cassette_footprint_mm"] = [round(fp[1] - fp[0], 2), SB.SILICA_T]
+    r["cassette_sleeve_overlap_mm3"] = ov(S, casd + lidd)
+    r["cassette_drawer_overlap_mm3"] = ov(D, casd + lidd)
+    r["cassette_held_by_drawer_mm3"] = {k: ov(D, casd.translate(v)) for k, v in (("forward", (0, -0.5, 0)), ("back", (0, 0.5, 0)))}
+    r["cassette_lifts_off_mm3"] = sweep(D, casd + lidd, (0, 0, 1), C.HD + 2, 1)
+    r["cassette_rise_in_sleeve_mm"] = SB.SILICA_CLR
+    r["rib_engaged_mm"] = round(C.HD - 0.5 - 1.6, 1)
+    Db.flexed = True
+    unit = D + Db.front()[0] + casd + lidd
+    Db.flexed = False
+    r["drawer_cassette_out_mm3"] = out_of_sleeve(S, unit, C.LD + SB.SILICA_T + C.POCKET + 10)
+    r["silica_g"] = geld
+    r["silica_g_product"] = gel_product
+    r["cassette_g_petg"] = [grams(casd_print, G.PETG), grams(lidd, G.PETG)]
+    assert max(r["cassette_sleeve_overlap_mm3"], r["cassette_drawer_overlap_mm3"], r["cassette_lifts_off_mm3"], r["drawer_cassette_out_mm3"]) < 0.01, r
+    assert min(r["cassette_held_by_drawer_mm3"].values()) > 0.5, r
+    assert C.components(casd) == 1 and C.components(casd_print) == 1, "cassette"
+
+
 # ---------------------------------------------------------------- build
 BOX = C3Box()
 
@@ -468,22 +524,8 @@ def build():
     rep["cassette"] = rep_cas
     models = {}
 
-    def seal(box, S, D, plain, key):
-        box.flexed = True
-        r = {}
-        front_flex, _ = C.seal_checks(box, S, D, plain, r)
-        box.flexed = False
-        front, strip = box.front()
-        r["module"] = dict(box_mm=[round(P + J[0], 1), round(box.ls + C.POCKET + C.FACE_T, 1), round(box.hs + J[0], 1)])
-        r["sleeve_g"], r["drawer_g"], r["front_g"] = grams(S, PLA), grams(D, PLA), grams(front, PLA)
-        sp = C.stand_pose(S, box.ls).bounding_box()
-        r["sleeve_print_mm"] = [round(sp[3] - sp[0], 1), round(sp[4] - sp[1], 1), round(sp[5] - sp[2], 1)]
-        assert C.components(S) == 1 and C.components(D) == 1 and C.components(front) == 1, key
-        rep[key] = r
-        return front, strip
-
     # A
-    fA, strip = seal(A, S_A, D_A, D_A, "a")
+    fA, strip, rep["a"] = seal(A, S_A, D_A, D_A)
     click_checks(A, S_A, D_A, fA, rep["a"])
     rep["a"]["droop_deg_and_front_drop_mm"] = droop(A, S_A, D_A, C.open_y())
     models["a"] = dict(S=S_A, D=D_A, front=fA)
@@ -493,23 +535,9 @@ def build():
     B.lock = True
     S_B = B.sleeve()
     S_B, *_ = SB.silica_cassette(B, S_B, D_A, {})
-    fB, _ = seal(B, S_B, D_A, D_A, "b")
+    fB, _, rep["b"] = seal(B, S_B, D_A, D_A)
     click_checks(B, S_B, D_A, fB, rep["b"])
-    lt = B.latch()
-    r = rep["b"]
-    r["latch_shut_overlap_mm3"] = ov(S_B, lt)
-    r["latch_held_pulled_0_5_mm3"] = ov(S_B, lt.translate((0, -0.5, 0)))
-    r["latch_lifted_free_mm3"] = sweep(S_B, lt.translate((0, 0, TOOTH[1] + 0.1)), (0, -1, 0), 10, 0.5)
-    r["latch_rides_in_mm3"] = ov(S_B, lt.translate((0, 0, TOOTH[1] + 0.05)))      # on the sill's top, going in
-    lift = B.latch_lift()
-    L, sh = STRIP[0], STRIP[1]
-    r["strip_mm"] = [L, sh, round(C.FACE_T - 0.3, 1)]
-    r["strip_end_lift_mm"], r["strip_slot_mm"] = round(lift, 2), STRIP[2]
-    r["strip_strain_pct"] = round(100 * 1.5 * sh * lift / L ** 2, 2)
-    r["tooth_mm"] = [TOOTH[0], 1.15, TOOTH[1]]
-    r["lip_mm"] = [round(-15.4 - (-C.POCKET - C.FACE_T), 1), TOOTH[1] + 0.3]
-    assert r["latch_shut_overlap_mm3"] < 0.01 and r["latch_held_pulled_0_5_mm3"] > 0.5 and r["latch_lifted_free_mm3"] < 0.01, r
-    assert lift < STRIP[2] - 0.05, lift
+    latch_checks(B, S_B, rep["b"])
     models["b"] = dict(S=S_B, D=D_A, front=fB)
 
     # C: stay-open
@@ -518,7 +546,7 @@ def build():
     D_C = D_A + wall + ridges - Cb.grooves()
     plain_C = D_A + wall - Cb.grooves()
     S_C = S_A - stop_grooves(Cb)
-    fC, _ = seal(Cb, S_C, D_C, plain_C, "c")
+    fC, _, rep["c"] = seal(Cb, S_C, D_C, plain_C)
     oy = C.open_y()
     r = rep["c"]
     r["springs_free_to_stop_mm3"] = sweep(S_C, D_C, (0, -1, 0), -oy - 0.6, 5)
@@ -540,25 +568,8 @@ def build():
     arms, slots, fp = carrier(Db)
     D_D = D_A + arms - slots - groove_ext(Db)
     casd, lidd, casd_print, geld = cassette_d(Db, fp)
-    fD, _ = seal(Db, S_D, D_D, D_D, "d")
-    r = rep["d"]
-    r["cassette_footprint_mm"] = [round(fp[1] - fp[0], 2), SB.SILICA_T]
-    r["cassette_sleeve_overlap_mm3"] = ov(S_D, casd + lidd)
-    r["cassette_drawer_overlap_mm3"] = ov(D_D, casd + lidd)
-    r["cassette_held_by_drawer_mm3"] = {k: ov(D_D, casd.translate(v)) for k, v in (("forward", (0, -0.5, 0)), ("back", (0, 0.5, 0)))}
-    r["cassette_lifts_off_mm3"] = sweep(D_D, casd + lidd, (0, 0, 1), C.HD + 2, 1)
-    r["cassette_rise_in_sleeve_mm"] = SB.SILICA_CLR
-    r["rib_engaged_mm"] = round(C.HD - 0.5 - 1.6, 1)
-    Db.flexed = True
-    unit = D_D + Db.front()[0] + casd + lidd
-    Db.flexed = False
-    r["drawer_cassette_out_mm3"] = out_of_sleeve(S_D, unit, C.LD + SB.SILICA_T + C.POCKET + 10)
-    r["silica_g"] = geld
-    r["silica_g_product"] = gel_g
-    r["cassette_g_petg"] = [grams(casd_print, G.PETG), grams(lidd, G.PETG)]
-    assert max(r["cassette_sleeve_overlap_mm3"], r["cassette_drawer_overlap_mm3"], r["cassette_lifts_off_mm3"], r["drawer_cassette_out_mm3"]) < 0.01, r
-    assert min(r["cassette_held_by_drawer_mm3"].values()) > 0.5, r
-    assert C.components(casd) == 1 and C.components(casd_print) == 1, "cassette"
+    fD, _, rep["d"] = seal(Db, S_D, D_D, D_D)
+    cassette_checks(Db, S_D, D_D, casd, lidd, casd_print, fp, geld, gel_g, rep["d"])
     models["d"] = dict(S=S_D, D=D_D, front=fD, cas=casd, lid=lidd, cas_print=casd_print, arms=arms)
 
     # E: the wide pull
@@ -566,7 +577,7 @@ def build():
     Eb.hook_xs = (C.X0 + HOOK_IN, C.X0 + C.WD - HOOK_IN)
     Eb.pull_w = WIDE_PULL
     D_E = Eb.drawer()
-    fE, _ = seal(Eb, S_A, D_E, D_E, "e")
+    fE, _, rep["e"] = seal(Eb, S_A, D_E, D_E)
     click_checks(Eb, S_A, D_E, fE, rep["e"])
     rep["e"]["pull_vs_product_mm"] = [rep["e"]["pull_mm"][0], rep["a"]["pull_mm"][0]]
     models["e"] = dict(S=S_A, D=D_E, front=fE)

@@ -38,7 +38,8 @@ Checked by geometry:
 - The floor under the channels is 1.3 mm.
 
 **Taking a wall apart.** A box can't come forward while another box sits on it or to its right, so a wall comes apart
-from the top right.
+from the top right. C4 found that nothing holds the first box of a wall (bottom left) back: stand a wall against a
+shelf's back.
 
 ## The five drawers
 
