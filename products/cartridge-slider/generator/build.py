@@ -355,13 +355,10 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
                  f"in the sill under the face as the drawer shuts. To open, lift the strip's free end {lk['strip_end_lift_mm']:g} mm with a "
                  "thumbnail, then pull"),
         "Seal": (f"a sealing front clicks onto the drawer's plate (two hooks, {C.BARB:g} mm barbs) and fills the sleeve's {C.POCKET:g} mm mouth; "
-                 f"a finger pull ({rep['pull_mm'][0]:g} × {C.PULL[0]:g} mm, {C.PULL[1]:g} mm lip) under the engraved caliber ({C.front_label()}), between a honeycomb of 7 cells and the round count in a hexagon badge; "
+                 f"a finger pull ({rep['pull_mm'][0]:g} × {C.PULL[0]:g} mm, {C.PULL[1]:g} mm lip) under the engraved caliber and round count ({C.front_label()}); "
                  f"a {C.FOAM[0]:g} × {C.FOAM[1]:g} mm self-adhesive closed-cell foam strip (about {rep['strip_length_mm']} mm) in a channel "
                  f"round its skirt is squeezed {rep['foam_reach_mm']} mm ({rep['foam_squeeze_pct']} %) against the mouth all round"),
-        "Rails": f"two {C.RAIL[2]:g} mm rails along the sleeve floor run in grooves under the drawer ({C.RAIL_CLR:g} mm per flank)",
-        "Look": ("the cartridge inserts' identity: on the front the caliber, a honeycomb and the round count in a hexagon badge, "
-                 f"engraved 0.6 mm to print in the second colour, and {C.FACE_FLUTES[0]} flutes at each end; fluted bands down the "
-                 "sleeve's long sides, broken round the side joints; the caliber on the roof in a hexagon-ended panel")}
+        "Rails": f"two {C.RAIL[2]:g} mm rails along the sleeve floor run in grooves under the drawer ({C.RAIL_CLR:g} mm per flank)"}
     if foam:
         specs["Drawer"] = (f"light foam drawer: under the {F.SHEET_PAD} mm closed-cell foam pad only the {CAL['floor']} mm floor with "
                            f"Ø{CAL['opening']:.2f} openings and {len(posts)} posts (Ø{2 * min(r for _, _, r in posts):.1f}) that carry the pad; "

@@ -129,12 +129,6 @@ HOOK = (1.6, 8.0)   # hooks: arm thickness (x, the way it flexes), height
 BARB = 0.8          # the barb stands this far out of the arm: the arm flexes this much going through the plate
 HOOK_CLR = 0.25     # hook to slot, barb to the plate's back, skirt to the plate's front
 SKIRT_END = -PLATE - HOOK_CLR                          # the front's play on the drawer: 2 x HOOK_CLR along the box
-# the look (the cartridge inserts' identity: hexagons, flutes, DejaVu Sans Mono, the caliber colour)
-FACE_FLUTES = (3, 1.6, 3.2, 0.4)   # the front's fluted ends: grooves, wide, pitch, deep (the trays' 0.8 x 1.6 flutes,
-                                   # shallower than the 0.6 colour change: texture, in the face's colour)
-BADGE = (13.0, 1.0)     # the round count in an engraved hexagon: across flats, ring; a honeycomb of 7 cells opposite
-HONEY_WALL = 1.0        # ... its walls. Both 0.6 deep like the lettering, so they print in the second colour
-SIDE_FLUTES = (1.6, 3.2, 0.4)      # the sleeve's long sides: flutes wide, pitch, deep, in the middle between the rails
 CUP_IN = 4.0        # seal test cup: room behind y = 0 for the front's hooks (they reach 1.45 mm), then a WALL back
 # floor rails, in grooves under the drawer's side walls
 RAIL = (2.6, 1.4, 0.6)   # base, top, height (45 degree flanks)
@@ -185,7 +179,6 @@ E_PLA = 3500.0      # PLA's stiffness for the spring estimates, MPa (an assumed 
 MU = 0.3            # friction, for the force estimates (assumption)
 FIT_L = 28.0        # the fit test's sleeve piece: the sleeve's first FIT_L mm
 TAN22 = math.tan(math.radians(22.5))
-TAN30 = math.tan(math.radians(30))
 REF_CAL = G.caliber(next(c for c in CI_CALS if c["id"] == REF_CID))
 set_caliber("9mm-luger")
 
@@ -219,8 +212,8 @@ def holes():
 
 
 def front_label():
-    """What the sealing front says above the pull: the caliber (the round count is in the badge beside the pull)."""
-    return INS["label"]
+    """What the sealing front says: the caliber and how many rounds the drawer holds."""
+    return f"{INS['label']} · {len(holes())}"
 
 
 def layout_text():
@@ -269,26 +262,8 @@ class Box:
         body += self.sill()
         rails, chans, _ = self.joint()
         body = body + self.rails() + rails - chans - self.click_groove()
-        body -= self.side_flutes()
         cuts, tongues, dimples = self.seat()
         return body - dimples - cuts + tongues
-
-    def side_flutes(self):
-        """The cartridge inserts' fluted sides on the sleeve's long faces: vertical flutes in the middle stretch, between
-        the joint's front and back rail pieces (and behind the fit test's piece), broken round the side joint's line."""
-        w, p, d = SIDE_FLUTES
-        y_r = -POCKET + 1.0 + J_CLR
-        y_f = self.ls - 1.0 - J_CAP[1] - CAP_FINGER[0]
-        y0, y1 = max(y_r + J_SEG, FIT_L) + 6.0, y_f - 1.0 - J_SEG - 6.0
-        k = int((y1 - y0 - w) // p) + 1
-        ys = [(y0 + y1) / 2 - ((k - 1) * p + w) / 2 + i * p for i in range(k)]
-        zb = [CH + 1.5]                                    # the flutes' runs up the side, round each side joint
-        for zc in self.side_zs(self.hm / 2, J[2] / 2 + J_CLR + 2.0):
-            zb += [zc - J[2] / 2 - J_CLR - 1.5, zc + J[2] / 2 + J_CLR + 1.5]
-        zb.append(self.hs - CH - 1.5)
-        runs = [(zb[i], zb[i + 1]) for i in range(0, len(zb), 2) if zb[i + 1] - zb[i] > 3.0]
-        cut = [ext(rect(x0, y, x1, y + w), z0, z1) for y in ys for z0, z1 in runs for x0, x1 in ((WS - d, WS + 1), (-EDGE - 1, -EDGE + d))]
-        return add(cut)
 
     def joint(self, clr=J_CLR):
         """Rails (roof, right side) and channels (floor, left side): one profile in (u across, v out of the face).
@@ -438,12 +413,10 @@ class Box:
         pw = min(32.0, WS / 2 - 8.0)
         name = INS["name"].upper()
         b = G.text2d(name, 5.0).bounds()
-        if (pw - 2 * 6.0 * TAN30 - 1.5) / (b[2] - b[0]) < 0.7:              # a long name would shrink under 3.5 mm: the short label
+        if (pw - 5) / (b[2] - b[0]) < 0.7:              # a long name would shrink under 3.5 mm: the short label
             name = INS["label"]
-        e = 6.0 * TAN30                                    # the panel's ends: 60 degree points, as a hexagon's
-        x0, x1 = WS / 2 - pw / 2, WS / 2 + pw / 2
-        panel = poly([(x0, 14.0), (x0 + e, 8.0), (x1 - e, 8.0), (x1, 14.0), (x1 - e, 20.0), (x0 + e, 20.0)])
-        txt = G.text2d(name, 5.0, max_w=pw - 2 * e - 1.5).translate((WS / 2, 14.0))
+        panel = G.chamfer_rect(pw, 12, 1.5, WS / 2 - pw / 2, 8.0)
+        txt = G.text2d(name, 5.0, max_w=pw - 5).translate((WS / 2, 14.0))
         return ext(panel - txt, top - 0.6, top + 1)
 
     # the click: a spring arm on the front, its bump in a groove across the roof ----------------
@@ -599,10 +572,6 @@ class Box:
         assert a - PULL_WALL > fl + GAP + SKIRT + 0.2 and a + hh + PULL_WALL < top - 0.2 and lab >= 5.0, (CID, a, lab)
         return a, a + o, a + hh + 2.0 + lab / 2, lab
 
-    def pull_hw(self):
-        """The finger pull's half width: up to PULL[2], its walls 1 mm clear of the hooks' inner faces, flexed."""
-        return min(PULL[2] / 2, WD / 4 - HOOK[0] / 2 - BARB - 1.0 - PULL_WALL)
-
     def pull(self):
         """The finger pull: an opening through the face with an undercut behind the lip above it, for a fingertip to
         hook behind and pull. Behind the face its walls close at 45 degrees (it prints face down: no bridge), between the
@@ -610,7 +579,7 @@ class Box:
         a, b, _, _ = self.layout()
         o, u, wmax = PULL
         t, yf = PULL_WALL, -POCKET - FACE_T                # the front's face
-        hw = self.pull_hw()
+        hw = min(wmax / 2, WD / 4 - HOOK[0] / 2 - BARB - 1.0 - t)   # the hooks' inner faces, flexed, 1 mm and the wall clear
         hh = o + u
         yb = yf + FACE_T                                   # the face's back
         tri = poly([(yb, a), (yb, a + hh), (yb + hh / 2, a + hh / 2)])
@@ -622,35 +591,14 @@ class Box:
 
     def face(self):
         """The front's face: the sleeve's end from the floor up (as the drawer: it stands on the table with it), 0.6 mm
-        chamfer round the front, in the cartridge inserts' look. Above the finger pull the caliber ("9MM"); beside it,
-        level with the pull's opening, the round count in a hexagon badge (right) and a honeycomb of 7 cells, the
-        drawer's holes in small (left): all engraved 0.6 mm, so they print in the second colour. Both ends fluted
-        (FACE_FLUTES, 0.4 mm: texture). It prints face down: everything is in its bed face."""
+        chamfer round the front, the caliber and the round count ("9MM · 50") engraved 0.6 mm deep above the finger pull,
+        8 mm clear of the sides (it prints face down: the letters are in its bed face)."""
         hs, fl = self.hs, self.floor
         cs = G.chamfer_rect(WS, hs, CH) ^ rect(-1, fl, WS + 1, hs + 1)
         f = G.prism(cs, 0, FACE_T, top=("chamfer", 0.6)).rotate((90, 0, 0)).translate((0, -POCKET, 0))   # z = FACE_T -> the front
-        a, _, zl, lab = self.layout()
-        deep = [G.text2d(front_label(), lab, max_w=WS - 16).translate((WS / 2, zl))]
-        n, fw, fp, fd = FACE_FLUTES
-        m = CH + 2.0                                      # the flutes start this far in from each end
-        band = m + (n - 1) * fp + fw
-        flutes = union([rect(x, fl + 2.5, x + fw, hs - 2.5) for i in range(n) for x in (m + i * fp, WS - m - i * fp - fw)])
-        edge = WS / 2 - self.pull_hw()                    # the pull's opening, left edge
-        xw = (band + edge) / 2                            # the wings' centre (left; the right one mirrored)
-        zc = a + PULL[0] / 2                              # level with the pull's opening
-        af = min(BADGE[0], (edge - band - 3.0) * math.sqrt(3) / 2, 2 * (zc - fl - 1.5))
-        ring = BADGE[1]
-        xr = WS - xw
-        deep.append(G.hexagon(af, xr, zc) - G.hexagon(af - 2 * ring, xr, zc))
-        count = str(len(holes()))
-        deep.append(G.text2d(count, 0.42 * af, max_w=af - 2 * ring - 2.6).translate((xr, zc)))
-        ac = (af - 2 * HONEY_WALL) / 3                     # the honeycomb: 7 cells, as tall as the badge
-        dc = ac + HONEY_WALL
-        cells = [(xw, zc)] + [(xw + dc * math.cos(math.radians(30 + 60 * k)), zc + dc * math.sin(math.radians(30 + 60 * k))) for k in range(6)]
-        deep.append(union([G.hexagon(ac, x, z) for x, z in cells]))
-        self.face_art = dict(badge_af=round(af, 2), cell_af=round(ac, 2), count=count)
-        y0 = -POCKET - FACE_T - 1
-        return f - along_y(union(deep), y0, y0 + 1 + 0.6) - along_y(flutes, y0, y0 + 1 + fd)
+        _, _, zl, lab = self.layout()
+        txt = G.text2d(front_label(), lab, max_w=WS - 16).translate((WS / 2, zl))
+        return f - along_y(txt, -POCKET - FACE_T - 1, -POCKET - FACE_T + 0.6)
 
     def make_front(self):
         """The sealing front, assembled: face, a skirt SKIRT thick into the mouth with a CHAN_D deep channel for the
