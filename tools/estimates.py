@@ -11,7 +11,8 @@ this script says which, so the part can be sliced again.
 
 An estimate's key is "<product> <version> <caliber> <part>", with the variant after the caliber for a variant's own
 estimates ("cartridge-inserts v10 9mm-luger foam tray"; a variant's part sliced from the same file as the standard one
-is the standard estimate). The fingerprint follows the file's content, not its path.
+is the standard estimate). The fingerprint follows the file's content, not its path, and the part's material when its
+estimate names one.
 """
 import hashlib
 import json
@@ -78,15 +79,19 @@ def estimates():
                             std[part] = files
                         elif std.get(part) == files:
                             continue                       # the standard part's file: its estimate
-                        yield f"{key}{'' if vn == 'insert' else ' ' + vn} {part}", [rel(p) for p in files]
+                        yield f"{key}{'' if vn == 'insert' else ' ' + vn} {part}", [rel(p) for p in files], est.get("mat")
             for it in (v.get("accessories") or {}).get("items", []):
-                yield f"{prod.name} {ver} accessories {it['id']}", [rel(it["file"])]
+                yield f"{prod.name} {ver} accessories {it['id']}", [rel(it["file"])], None
 
 
-def fingerprint(files):
+def fingerprint(files, mat=None):
+    """The files' content, and the material when the estimate names one ("mat": a part moved to another material
+    needs slicing again too)."""
     h = hashlib.sha1()
     for p in files:
         h.update(hashlib.sha1((ROOT / p).read_bytes()).digest())
+    if mat:
+        h.update(f"mat:{mat}".encode())
     return h.hexdigest()[:16]
 
 
@@ -95,12 +100,12 @@ def main(args):
     record = "--record" in args
     only = [a for a in args if a != "--record"]
     current, stale, missing = {}, [], []
-    for key, files in estimates():
+    for key, files, mat in estimates():
         absent = [p for p in files if not (ROOT / p).exists()]
         if absent:
             print(f"missing file for {key}: {', '.join(absent)}")
             continue
-        current[key] = fp = fingerprint(files)
+        current[key] = fp = fingerprint(files, mat)
         if key not in stored:
             missing.append(key)
         elif stored[key] != fp:

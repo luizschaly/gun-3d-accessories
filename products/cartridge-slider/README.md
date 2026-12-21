@@ -36,7 +36,7 @@ repository's history: [`7776c96`](https://github.com/luizschaly/gun-3d-accessori
 - One thing changes with the caliber besides the size: the roof label shows the short label (".22 LR") where the full
   name would shrink under 3.5 mm.
 
-| Caliber | Rounds | Module (width × height) | Box (with front and rails), mm | Stack / row pitch | Sleeve | Drawer | Sealing front | Cassette (PETG) | Lid (PETG) | Foam strip | Silica | A box with the cassette | 0.6 mm nozzle | Fit test (3 pieces) | Seal test cup |
+| Caliber | Rounds | Module (width × height) | Box (with front and rails), mm | Stack / row pitch | Sleeve | Drawer | Sealing front (PETG) | Cassette (PETG) | Lid (PETG) | Foam strip | Silica | A box with the cassette | 0.6 mm nozzle | Fit test (3 pieces) | Seal test cup |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 9mm Luger | 50 | 1 × 1/2 | 96.7 × 174.2 × 40.6 | 39.35 / 95.36 | 13h30, 138.9 g | 9h15, 101.6 g | 1h16, 14.5 g | 1h09, 7.6 g | 0h08, 1.3 g | 228 mm | 7.4 g | 25h18, 263.9 g | 12h45, 270.7 g | 7h47, 74.7 g | 1h40, 21.1 g |
 | .45 ACP | 50 | 1 × 1/2 | 96.7 × 174.2 × 40.6 | 39.35 / 95.36 | 13h31, 138.9 g | 10h37, 102.9 g | 1h17, 14.6 g | 1h09, 7.6 g | 0h08, 1.3 g | 228 mm | 7.4 g | 26h42, 265.3 g | 13h31, 269.0 g | 7h51, 74.7 g | 1h40, 21.1 g |
@@ -47,12 +47,13 @@ repository's history: [`7776c96`](https://github.com/luizschaly/gun-3d-accessori
 
 PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, 3 perimeters, 15 % gyroid; "0.6 mm
 nozzle" is the whole box with the front and the cassette at 0.3 mm layers and 2 perimeters (the viewer's print
-planner has a nozzle choice). Sleeve, drawer, front, fit test and seal test cup in PLA, the cassette and lid with the
-cartridge inserts' PETG cassette settings; not timed prints. Every part fits a 180 mm bed (every sleeve stands
+planner has a nozzle choice). Sleeve, drawer, fit test and seal test cup in PLA, the sealing front, cassette and lid with the
+cartridge inserts' PETG cassette settings; not timed prints. The sealing front's figures (and the whole box's) were
+sliced with the front in PLA and are due for slicing again in PETG. Every part fits a 180 mm bed (every sleeve stands
 174.2 mm tall; the half-height ones on a 97.7 × 41.4 mm footprint).
 
 **Print files (3MF).** One PrusaSlicer project per print, the parts laid out in their print pose:
-`<caliber>_print-box.3mf` (PLA: the sleeve standing with a 5 mm brim, the drawer flat with a 3 mm brim), `_print-front.3mf` (PLA, face
+`<caliber>_print-box.3mf` (PLA: the sleeve standing with a 5 mm brim, the drawer flat with a 3 mm brim), `_print-front.3mf` (PETG, face
 down, two colours as the lid), `_print-cassette.3mf` (PETG, on its pads),
 `_print-lid.3mf` (PETG, 3 mm brim, with the filament change for the two-colour label: the bottom 0.6 mm in the first
 colour), `_print-fit-test.3mf` (PLA: two standing sleeve pieces with a 5 mm brim, the drawer piece with 3 mm) and
@@ -150,19 +151,20 @@ box where it seated.
 - **Creep and heat:** the side tongue stays flexed 0.5 mm and the cap fingers 0.1 mm for as long as the box is in a
   wall, and PLA under a steady load slowly relaxes. If it does, the bumps still sit in their dimples (a box stays held
   both ways), but the side tongue presses less, so an old wall may rattle a little. PLA also softens from about 55 °C:
-  for a hot room, car or attic print the sleeve and front in PETG or ASA (the slicer estimates are for PLA). The
+  for a hot room, car or attic print the sleeve in PETG or ASA too (its slicer estimates are for PLA). The
   drawer's stop fingers carry no load when shut.
 - **Springs and the print's layers:** a printed spring is weakest bent across its layers. The sleeve prints standing
   and the front face down, so most springs run up the print and bend across them: the front's hooks (0.89 % strain,
   the highest, once when the front clicks on), the side seat tongue (0.6 % sliding on), the cap fingers (0.32 %), the
   click arm (0.31 %, every opening) and the floor tongue (0.3 %). Only the lock strip (0.54 %) and the drawer's stop
   fingers (0.36 %) bend along their layers. All are low for PLA, but the hooks are close to what is safe across PLA's
-  layers: PETG, which bonds its layers better and bends further, is the safer material for the front.
+  layers: so the front prints in PETG, which bonds its layers better and bends further (its springs' forces are
+  estimated with PETG at an assumed 2.1 GPa).
 
 ## Drawer: click and lock
 
 - **Click:** a 10 × 1.4 mm spring arm on the sealing front reaches over the drawer's plate; its bump clicks into a
-  groove across the roof (about 4.5 N to pull out, an estimate).
+  groove across the roof (about 2.7 N to pull out in PETG, an estimate).
 - **Lock:** a 26 mm spring strip in the front's bottom edge drops its 4 mm tooth 1.15 mm into a hole in the sill under
   the face as the drawer shuts (the sill's edge lifts it on its 45 degree back). To open, lift the strip's free end
   1.75 mm (its slot is 1.9 mm) with a thumbnail under its chamfered corner, then pull by the finger pull.
@@ -297,7 +299,7 @@ In `models/v7/<caliber>/`:
 `models/v7/module.json` checks every box against the .308's; `models/v7/walls.json` the walls.
 
 **Not printed yet.** The 0.3 mm clearance per side, the joint's 0.2 mm, the springs (seat tongues, click arm, lock
-strip), the rails' 0.15 mm, and the front's hooks and foam squeeze are assumptions for a 0.4 mm nozzle in PLA: print
+strip), the rails' 0.15 mm, and the front's hooks and foam squeeze are assumptions for a 0.4 mm nozzle (PLA, the front PETG): print
 the fit test first (or the [calibration plate](../../calibration/)) and the seal test cup with one front, and change
 them if a part is too tight, too loose or doesn't click, or the front doesn't seal.
 

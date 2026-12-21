@@ -55,7 +55,7 @@
       "Module": null,
       "Joint": null,
       "Seat lock": null,
-      "Holds shut": "a 10 × 1.4 mm spring arm on the sealing front reaches over the drawer's plate; its bump clicks into a groove across the roof (about 4.5 N to pull out, an estimate)",
+      "Holds shut": "a 10 × 1.4 mm spring arm on the sealing front reaches over the drawer's plate; its bump clicks into a groove across the roof (about 2.7 N to pull out, an estimate)",
       "Lock": "a 26 mm spring strip in the front's bottom edge drops its 4 mm tooth 1.1 mm into a hole in the sill under the face as the drawer shuts. To open, lift the strip's free end 1.75 mm with a thumbnail, then pull",
       "Stop": null,
       "Seal": null,
@@ -69,7 +69,7 @@
       "Fit test": null,
       "Seal test": null
      },
-     "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, 3 perimeters, or 0.6 mm nozzle, 0.3 mm layers, 2 perimeters; 15 % gyroid; PLA, the silica cassette and lid PETG; not a timed print",
+     "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, 3 perimeters, or 0.6 mm nozzle, 0.3 mm layers, 2 perimeters; 15 % gyroid; PLA, the sealing front, silica cassette and lid PETG; not a timed print",
      "stack_extra": 1.3,
      "animations": [
       {
@@ -352,7 +352,7 @@
          "hold": 1.4
         },
         {
-         "caption": "…and pull by the finger pull: the click lets go (about 4.5 N, an estimate).",
+         "caption": "…and pull by the finger pull: the click lets go (about 2.7 N, an estimate).",
          "set": {"sleeve": {"alpha": 0.3}, "drawer": {"move": [0, -4, 0]}, "pull": {}, "click": {"hl": 1}},
          "duration": 1.0,
          "hold": 1.0
@@ -493,6 +493,34 @@
       }
      ],
      "silica_g": 7.4,
+     "print_parts": [
+      {"name": "Sleeve", "time": "13h30", "g": 138.9, "nozzle_0.6": {"time": "6h38", "g": 139.4}},
+      {"name": "Drawer", "time": "9h15", "g": 101.6, "nozzle_0.6": {"time": "4h45", "g": 106.8}},
+      {"name": "Sealing front", "time": "1h16", "g": 14.5, "mat": "petg", "nozzle_0.6": {"time": "0h38", "g": 15.7}},
+      {"name": "Silica cassette", "time": "1h09", "g": 7.6, "mat": "petg", "nozzle_0.6": {"time": "0h39", "g": 7.5}},
+      {
+       "name": "Silica cassette lid",
+       "time": "0h08",
+       "g": 1.3,
+       "mat": "petg",
+       "nozzle_0.6": {"time": "0h05", "g": 1.3}
+      },
+      {"name": "Foam strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 228},
+      {
+       "name": "Fit test pieces (once)",
+       "time": "7h47",
+       "g": 74.7,
+       "once": true,
+       "nozzle_0.6": {"time": "3h51", "g": 74.8}
+      },
+      {
+       "name": "Seal test cup (once, optional)",
+       "time": "1h40",
+       "g": 21.1,
+       "once": true,
+       "nozzle_0.6": {"time": "0h50", "g": 21.7}
+      }
+     ],
      "print_files": [
       {
        "name": "Box: sleeve and drawer",
@@ -504,7 +532,7 @@
       {
        "name": "Sealing front, two colours",
        "file": "models/v7/{id}/{id}_print-front.3mf",
-       "material": "PLA",
+       "material": "PETG",
        "bed_mm": [180, 180],
        "note": "face down; filament change at Z 0.6 mm: the engraved caliber and round count show in the second colour (one colour: skip the change)"
       },
@@ -592,6 +620,34 @@
       }
      ],
      "silica_g": 16.7,
+     "print_parts": [
+      {"name": "Sleeve", "time": "17h56", "g": 191.0, "nozzle_0.6": {"time": "8h52", "g": 193.0}},
+      {"name": "Drawer", "time": "12h33", "g": 139.8, "nozzle_0.6": {"time": "6h17", "g": 143.4}},
+      {"name": "Sealing front", "time": "1h58", "g": 25.2, "mat": "petg", "nozzle_0.6": {"time": "1h00", "g": 28.2}},
+      {"name": "Silica cassette", "time": "2h14", "g": 17.3, "mat": "petg", "nozzle_0.6": {"time": "1h13", "g": 17.0}},
+      {
+       "name": "Silica cassette lid",
+       "time": "0h08",
+       "g": 1.3,
+       "mat": "petg",
+       "nozzle_0.6": {"time": "0h05", "g": 1.3}
+      },
+      {"name": "Foam strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 307},
+      {
+       "name": "Fit test pieces (once)",
+       "time": "10h05",
+       "g": 98.7,
+       "once": true,
+       "nozzle_0.6": {"time": "5h00", "g": 99.1}
+      },
+      {
+       "name": "Seal test cup (once, optional)",
+       "time": "2h28",
+       "g": 33.1,
+       "once": true,
+       "nozzle_0.6": {"time": "1h14", "g": 34.5}
+      }
+     ],
      "print_files": [
       {
        "name": "Box: sleeve and drawer",
@@ -603,7 +659,7 @@
       {
        "name": "Sealing front, two colours",
        "file": "models/v7/{id}/{id}_print-front.3mf",
-       "material": "PLA",
+       "material": "PETG",
        "bed_mm": [180, 180],
        "note": "face down; filament change at Z 0.6 mm: the engraved caliber and round count show in the second colour (one colour: skip the change)"
       },
@@ -656,7 +712,7 @@
       "Module": null,
       "Joint": null,
       "Seat lock": null,
-      "Holds shut": "a 10 × 1.4 mm spring arm on the sealing front reaches over the drawer's plate; its bump clicks into a groove across the roof (about 4.5 N to pull out, an estimate)",
+      "Holds shut": "a 10 × 1.4 mm spring arm on the sealing front reaches over the drawer's plate; its bump clicks into a groove across the roof (about 2.7 N to pull out, an estimate)",
       "Lock": "a 26 mm spring strip in the front's bottom edge drops its 4 mm tooth 1.1 mm into a hole in the sill under the face as the drawer shuts. To open, lift the strip's free end 1.75 mm with a thumbnail, then pull",
       "Stop": null,
       "Seal": null,
@@ -991,7 +1047,7 @@
          "hold": 1.4
         },
         {
-         "caption": "…and pull by the finger pull: the click lets go (about 4.5 N, an estimate).",
+         "caption": "…and pull by the finger pull: the click lets go (about 2.7 N, an estimate).",
          "set": {"sleeve": {"alpha": 0.3}, "drawer": {"move": [0, -4, 0]}, "pull": {}, "click": {"hl": 1}},
          "duration": 1.0,
          "hold": 1.0
@@ -1140,7 +1196,7 @@
      "print_parts": [
       {"name": "Sleeve", "time": "13h30", "g": 138.9, "nozzle_0.6": {"time": "6h38", "g": 139.4}},
       {"name": "Foam drawer", "time": "4h26", "g": 51.3, "nozzle_0.6": {"time": "2h12", "g": 50.3}},
-      {"name": "Sealing front", "time": "1h16", "g": 14.5, "nozzle_0.6": {"time": "0h38", "g": 15.7}},
+      {"name": "Sealing front", "time": "1h16", "g": 14.5, "mat": "petg", "nozzle_0.6": {"time": "0h38", "g": 15.7}},
       {"name": "Silica cassette", "time": "1h09", "g": 7.6, "mat": "petg", "nozzle_0.6": {"time": "0h39", "g": 7.5}},
       {
        "name": "Silica cassette lid",
@@ -1177,7 +1233,7 @@
       {
        "name": "Sealing front, two colours",
        "file": "models/v7/{id}/{id}_print-front.3mf",
-       "material": "PLA",
+       "material": "PETG",
        "bed_mm": [180, 180],
        "note": "face down; filament change at Z 0.6 mm: the engraved caliber and round count show in the second colour (one colour: skip the change)"
       },
@@ -1223,7 +1279,7 @@
      "print_parts": [
       {"name": "Sleeve", "time": "17h56", "g": 191.0, "nozzle_0.6": {"time": "8h52", "g": 193.0}},
       {"name": "Foam drawer", "time": "6h11", "g": 69.4, "nozzle_0.6": {"time": "3h03", "g": 69.0}},
-      {"name": "Sealing front", "time": "1h58", "g": 25.2, "nozzle_0.6": {"time": "1h00", "g": 28.2}},
+      {"name": "Sealing front", "time": "1h58", "g": 25.2, "mat": "petg", "nozzle_0.6": {"time": "1h00", "g": 28.2}},
       {"name": "Silica cassette", "time": "2h14", "g": 17.3, "mat": "petg", "nozzle_0.6": {"time": "1h13", "g": 17.0}},
       {
        "name": "Silica cassette lid",
@@ -1260,7 +1316,7 @@
       {
        "name": "Sealing front, two colours",
        "file": "models/v7/{id}/{id}_print-front.3mf",
-       "material": "PLA",
+       "material": "PETG",
        "bed_mm": [180, 180],
        "note": "face down; filament change at Z 0.6 mm: the engraved caliber and round count show in the second colour (one colour: skip the change)"
       },
@@ -1304,7 +1360,7 @@
       "Look": "Swiss-style type on the front (9MM 50 / 9mm Luger ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
       "Drawer": "hexagonal holes 10.96 across flats × 13.36 deep (the cartridge inserts' hole), 10 staggered rows of 5 at 15.27 × 14.51 mm (walls 4.31 mm and up)",
       "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
-      "Print": "about 24h01, 255.0 g PLA: sleeve 13h30, 138.9 g standing on its closed end; drawer 9h15, 101.6 g flat; sealing front 1h16, 14.5 g face down (slicer estimates); with a 0.6 mm nozzle about 12h01",
+      "Print": "about 24h01: 240.5 g PLA, sleeve 13h30, 138.9 g standing on its closed end, drawer 9h15, 101.6 g flat; sealing front 1h16, 14.5 g PETG face down (slicer estimates, the front's sliced in PLA); with a 0.6 mm nozzle about 12h01",
       "Fit": "0.3 mm per side drawer to sleeve; rounds 3.26 mm under the roof: the longest that fits is 32.7 mm overall (29.69 mm maximum), 0.3 mm left under the roof",
       "Fit test": "print two 9mm-luger_coupon-sleeve.stl (standing, with a brim) and one 9mm-luger_coupon-drawer.stl (a 3 mm brim) first: about 7h47, 74.7 g. The drawer piece tests the slide; the two sleeve pieces join like two boxes (the joint and the seat lock)"
      },
@@ -1368,34 +1424,6 @@
       [65.01, 138.51],
       [80.27, 138.51]
      ],
-     "print_parts": [
-      {"name": "Sleeve", "time": "13h30", "g": 138.9, "nozzle_0.6": {"time": "6h38", "g": 139.4}},
-      {"name": "Drawer", "time": "9h15", "g": 101.6, "nozzle_0.6": {"time": "4h45", "g": 106.8}},
-      {"name": "Sealing front", "time": "1h16", "g": 14.5, "nozzle_0.6": {"time": "0h38", "g": 15.7}},
-      {"name": "Silica cassette", "time": "1h09", "g": 7.6, "mat": "petg", "nozzle_0.6": {"time": "0h39", "g": 7.5}},
-      {
-       "name": "Silica cassette lid",
-       "time": "0h08",
-       "g": 1.3,
-       "mat": "petg",
-       "nozzle_0.6": {"time": "0h05", "g": 1.3}
-      },
-      {"name": "Foam strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 228},
-      {
-       "name": "Fit test pieces (once)",
-       "time": "7h47",
-       "g": 74.7,
-       "once": true,
-       "nozzle_0.6": {"time": "3h51", "g": 74.8}
-      },
-      {
-       "name": "Seal test cup (once, optional)",
-       "time": "1h40",
-       "g": 21.1,
-       "once": true,
-       "nozzle_0.6": {"time": "0h50", "g": 21.7}
-      }
-     ],
      "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock, prototyped in 9mm Luger and .308 Win. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip) and every force are assumptions or estimates for a 0.4 mm nozzle in PLA, so print the fit test first. The seal's foam squeeze and the hooks' barbs are assumptions too: print the seal test cup and one front before a set. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
      "variant_fields": {
       "foam": {
@@ -1407,7 +1435,7 @@
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø7.96 openings and 15 posts (Ø4.0) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "83.5 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø8.94 (0.90 × the 9.93 mm case base; fit strip 8.34–9.53); cut sheet 9mm-luger_foam-pad_6.35mm.svg",
         "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
-        "Print": "about 19h12, 204.7 g PLA: sleeve 13h30, 138.9 g standing on its closed end; foam drawer 4h26, 51.3 g flat; sealing front 1h16, 14.5 g face down (slicer estimates); with a 0.6 mm nozzle about 9h28",
+        "Print": "about 19h12: 190.2 g PLA, sleeve 13h30, 138.9 g standing on its closed end, foam drawer 4h26, 51.3 g flat; sealing front 1h16, 14.5 g PETG face down (slicer estimates, the front's sliced in PLA); with a 0.6 mm nozzle about 9h28",
         "Fit": "0.3 mm per side drawer to sleeve; rounds 3.26 mm under the roof: the longest that fits is 32.7 mm overall (29.69 mm maximum), 0.3 mm left under the roof",
         "Fit test": "print two 9mm-luger_coupon-sleeve.stl (standing, with a brim) and one 9mm-luger_coupon-drawer.stl (a 3 mm brim) first: about 7h47, 74.7 g. The drawer piece tests the slide; the two sleeve pieces join like two boxes (the joint and the seat lock)"
        },
@@ -1423,7 +1451,7 @@
       "Look": "Swiss-style type on the front (.45 ACP 50 / .45 ACP ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
       "Drawer": "hexagonal holes 13.19 across flats × 14.58 deep (the cartridge inserts' hole), 11 staggered rows of 5 and 4 at 16.62 × 12.80 mm (walls 2.05 mm and up)",
       "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
-      "Print": "about 25h25, 256.4 g PLA: sleeve 13h31, 138.9 g standing on its closed end; drawer 10h37, 102.9 g flat; sealing front 1h17, 14.6 g face down (slicer estimates); with a 0.6 mm nozzle about 12h47",
+      "Print": "about 25h25: 241.8 g PLA, sleeve 13h31, 138.9 g standing on its closed end, drawer 10h37, 102.9 g flat; sealing front 1h17, 14.6 g PETG face down (slicer estimates, the front's sliced in PLA); with a 0.6 mm nozzle about 12h47",
       "Fit": "0.3 mm per side drawer to sleeve; rounds 0.56 mm under the roof: the longest that fits is 32.7 mm overall (32.39 mm maximum), 0.3 mm left under the roof",
       "Fit test": "print two 45-acp_coupon-sleeve.stl (standing, with a brim) and one 45-acp_coupon-drawer.stl (a 3 mm brim) first: about 7h51, 74.7 g. The drawer piece tests the slide; the two sleeve pieces join like two boxes (the joint and the seat lock)"
      },
@@ -1487,37 +1515,20 @@
       [62.54, 137.22],
       [79.16, 137.22]
      ],
-     "print_parts": [
-      {"name": "Sleeve", "time": "13h31", "g": 138.9, "nozzle_0.6": {"time": "6h39", "g": 139.4}},
-      {"name": "Drawer", "time": "10h37", "g": 102.9, "nozzle_0.6": {"time": "5h29", "g": 105.1}},
-      {"name": "Sealing front", "time": "1h17", "g": 14.6, "nozzle_0.6": {"time": "0h39", "g": 15.7}},
-      {"name": "Silica cassette", "time": "1h09", "g": 7.6, "mat": "petg", "nozzle_0.6": {"time": "0h39", "g": 7.5}},
-      {
-       "name": "Silica cassette lid",
-       "time": "0h08",
-       "g": 1.3,
-       "mat": "petg",
-       "nozzle_0.6": {"time": "0h05", "g": 1.3}
-      },
-      {"name": "Foam strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 228},
-      {
-       "name": "Fit test pieces (once)",
-       "time": "7h51",
-       "g": 74.7,
-       "once": true,
-       "nozzle_0.6": {"time": "3h51", "g": 74.7}
-      },
-      {
-       "name": "Seal test cup (once, optional)",
-       "time": "1h40",
-       "g": 21.1,
-       "once": true,
-       "nozzle_0.6": {"time": "0h50", "g": 21.7}
-      }
-     ],
      "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock, prototyped in 9mm Luger and .308 Win: this caliber is the same box sized from the cartridge inserts' hole, pitch and height. Half-height module: 0.56 mm over a round at its maximum length (32.39 mm), less than the 1.2 mm of the full-height boxes. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip) and every force are assumptions or estimates for a 0.4 mm nozzle in PLA, so print the fit test first. The seal's foam squeeze and the hooks' barbs are assumptions too: print the seal test cup and one front before a set. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
      "patch": {
-      "/animations/0/steps/9/caption": "Open: 9 of the 11 rows are out. The cassette at the back keeps the drawer level: 0.7° of tip."
+      "/animations/0/steps/9/caption": "Open: 9 of the 11 rows are out. The cassette at the back keeps the drawer level: 0.7° of tip.",
+      "/print_parts/0/time": "13h31",
+      "/print_parts/0/nozzle_0.6/time": "6h39",
+      "/print_parts/1/time": "10h37",
+      "/print_parts/1/g": 102.9,
+      "/print_parts/1/nozzle_0.6/time": "5h29",
+      "/print_parts/1/nozzle_0.6/g": 105.1,
+      "/print_parts/2/time": "1h17",
+      "/print_parts/2/g": 14.6,
+      "/print_parts/2/nozzle_0.6/time": "0h39",
+      "/print_parts/6/time": "7h51",
+      "/print_parts/6/nozzle_0.6/g": 74.7
      },
      "variant_fields": {
       "foam": {
@@ -1529,7 +1540,7 @@
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø10.19 openings and 16 posts (Ø3.9) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "68.4 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø10.88 (0.90 × the 12.09 mm case base; fit strip 10.16–11.61); cut sheet 45-acp_foam-pad_6.35mm.svg",
         "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
-        "Print": "about 19h21, 203.4 g PLA: sleeve 13h31, 138.9 g standing on its closed end; foam drawer 4h33, 49.9 g flat; sealing front 1h17, 14.6 g face down (slicer estimates); with a 0.6 mm nozzle about 9h33",
+        "Print": "about 19h21: 188.8 g PLA, sleeve 13h31, 138.9 g standing on its closed end, foam drawer 4h33, 49.9 g flat; sealing front 1h17, 14.6 g PETG face down (slicer estimates, the front's sliced in PLA); with a 0.6 mm nozzle about 9h33",
         "Fit": "0.3 mm per side drawer to sleeve; rounds 0.56 mm under the roof: the longest that fits is 32.7 mm overall (32.39 mm maximum), 0.3 mm left under the roof",
         "Fit test": "print two 45-acp_coupon-sleeve.stl (standing, with a brim) and one 45-acp_coupon-drawer.stl (a 3 mm brim) first: about 7h51, 74.7 g. The drawer piece tests the slide; the two sleeve pieces join like two boxes (the joint and the seat lock)"
        },
@@ -1565,7 +1576,7 @@
       "Look": "Swiss-style type on the front (.38 TPC 50 / .38 TPC (Taurus) ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
       "Drawer": "hexagonal holes 10.95 across flats × 13.36 deep (the cartridge inserts' hole), 10 staggered rows of 5 at 15.27 × 14.51 mm (walls 4.32 mm and up)",
       "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
-      "Print": "about 24h06, 255.1 g PLA: sleeve 13h33, 138.9 g standing on its closed end; drawer 9h16, 101.6 g flat; sealing front 1h17, 14.6 g face down (slicer estimates); with a 0.6 mm nozzle about 12h02",
+      "Print": "about 24h06: 240.5 g PLA, sleeve 13h33, 138.9 g standing on its closed end, drawer 9h16, 101.6 g flat; sealing front 1h17, 14.6 g PETG face down (slicer estimates, the front's sliced in PLA); with a 0.6 mm nozzle about 12h02",
       "Fit": "0.3 mm per side drawer to sleeve; rounds 3.26 mm under the roof: the longest that fits is 32.7 mm overall (29.69 mm maximum), 0.3 mm left under the roof",
       "Fit test": "print two 38-tpc_coupon-sleeve.stl (standing, with a brim) and one 38-tpc_coupon-drawer.stl (a 3 mm brim) first: about 7h49, 74.7 g. The drawer piece tests the slide; the two sleeve pieces join like two boxes (the joint and the seat lock)"
      },
@@ -1629,35 +1640,16 @@
       [65.01, 138.51],
       [80.28, 138.51]
      ],
-     "print_parts": [
-      {"name": "Sleeve", "time": "13h33", "g": 138.9, "nozzle_0.6": {"time": "6h38", "g": 139.4}},
-      {"name": "Drawer", "time": "9h16", "g": 101.6, "nozzle_0.6": {"time": "4h45", "g": 106.9}},
-      {"name": "Sealing front", "time": "1h17", "g": 14.6, "nozzle_0.6": {"time": "0h39", "g": 15.7}},
-      {"name": "Silica cassette", "time": "1h09", "g": 7.6, "mat": "petg", "nozzle_0.6": {"time": "0h39", "g": 7.5}},
-      {
-       "name": "Silica cassette lid",
-       "time": "0h08",
-       "g": 1.3,
-       "mat": "petg",
-       "nozzle_0.6": {"time": "0h05", "g": 1.3}
-      },
-      {"name": "Foam strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 228},
-      {
-       "name": "Fit test pieces (once)",
-       "time": "7h49",
-       "g": 74.7,
-       "once": true,
-       "nozzle_0.6": {"time": "3h51", "g": 74.8}
-      },
-      {
-       "name": "Seal test cup (once, optional)",
-       "time": "1h40",
-       "g": 21.1,
-       "once": true,
-       "nozzle_0.6": {"time": "0h50", "g": 21.7}
-      }
-     ],
      "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock, prototyped in 9mm Luger and .308 Win: this caliber is the same box sized from the cartridge inserts' hole, pitch and height. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip) and every force are assumptions or estimates for a 0.4 mm nozzle in PLA, so print the fit test first. The seal's foam squeeze and the hooks' barbs are assumptions too: print the seal test cup and one front before a set. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
+     "patch": {
+      "/print_parts/0/time": "13h33",
+      "/print_parts/1/time": "9h16",
+      "/print_parts/1/nozzle_0.6/g": 106.9,
+      "/print_parts/2/time": "1h17",
+      "/print_parts/2/g": 14.6,
+      "/print_parts/2/nozzle_0.6/time": "0h39",
+      "/print_parts/6/time": "7h49"
+     },
      "variant_fields": {
       "foam": {
        "template": ["foam", "foam, height 1/2"],
@@ -1668,7 +1660,7 @@
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø7.95 openings and 15 posts (Ø4.0) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "83.5 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø8.94 (0.90 × the 9.93 mm case base; fit strip 8.34–9.53); cut sheet 38-tpc_foam-pad_6.35mm.svg",
         "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
-        "Print": "about 19h16, 204.8 g PLA: sleeve 13h33, 138.9 g standing on its closed end; foam drawer 4h26, 51.3 g flat; sealing front 1h17, 14.6 g face down (slicer estimates); with a 0.6 mm nozzle about 9h29",
+        "Print": "about 19h16: 190.2 g PLA, sleeve 13h33, 138.9 g standing on its closed end, foam drawer 4h26, 51.3 g flat; sealing front 1h17, 14.6 g PETG face down (slicer estimates, the front's sliced in PLA); with a 0.6 mm nozzle about 9h29",
         "Fit": "0.3 mm per side drawer to sleeve; rounds 3.26 mm under the roof: the longest that fits is 32.7 mm overall (29.69 mm maximum), 0.3 mm left under the roof",
         "Fit test": "print two 38-tpc_coupon-sleeve.stl (standing, with a brim) and one 38-tpc_coupon-drawer.stl (a 3 mm brim) first: about 7h49, 74.7 g. The drawer piece tests the slide; the two sleeve pieces join like two boxes (the joint and the seat lock)"
        },
@@ -1691,7 +1683,7 @@
       "Look": "Swiss-style type on the front (.357 MAG 50 / .357 Magnum ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
       "Drawer": "hexagonal holes 12.18 across flats × 18.18 deep (the cartridge inserts' hole), 10 staggered rows of 5 at 14.99 × 14.35 mm (walls 2.81 mm and up)",
       "Silica": "a cassette of about 16.7 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 2h14, 17.3 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
-      "Print": "about 32h27, 356.0 g PLA: sleeve 17h56, 191.0 g standing on its closed end; drawer 12h33, 139.8 g flat; sealing front 1h58, 25.2 g face down (slicer estimates); with a 0.6 mm nozzle about 16h09",
+      "Print": "about 32h27: 330.8 g PLA, sleeve 17h56, 191.0 g standing on its closed end, drawer 12h33, 139.8 g flat; sealing front 1h58, 25.2 g PETG face down (slicer estimates, the front's sliced in PLA); with a 0.6 mm nozzle about 16h09",
       "Fit": "0.3 mm per side drawer to sleeve; rounds 31.91 mm under the roof: the longest that fits is 72.0 mm overall (40.39 mm maximum), 0.3 mm left under the roof",
       "Fit test": "print two 357-mag_coupon-sleeve.stl (standing, with a brim) and one 357-mag_coupon-drawer.stl (a 3 mm brim) first: about 10h05, 98.7 g. The drawer piece tests the slide; the two sleeve pieces join like two boxes (the joint and the seat lock)"
      },
@@ -1755,34 +1747,6 @@
       [64.67, 137.8],
       [79.66, 137.8]
      ],
-     "print_parts": [
-      {"name": "Sleeve", "time": "17h56", "g": 191.0, "nozzle_0.6": {"time": "8h52", "g": 193.0}},
-      {"name": "Drawer", "time": "12h33", "g": 139.8, "nozzle_0.6": {"time": "6h17", "g": 143.4}},
-      {"name": "Sealing front", "time": "1h58", "g": 25.2, "nozzle_0.6": {"time": "1h00", "g": 28.2}},
-      {"name": "Silica cassette", "time": "2h14", "g": 17.3, "mat": "petg", "nozzle_0.6": {"time": "1h13", "g": 17.0}},
-      {
-       "name": "Silica cassette lid",
-       "time": "0h08",
-       "g": 1.3,
-       "mat": "petg",
-       "nozzle_0.6": {"time": "0h05", "g": 1.3}
-      },
-      {"name": "Foam strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 307},
-      {
-       "name": "Fit test pieces (once)",
-       "time": "10h05",
-       "g": 98.7,
-       "once": true,
-       "nozzle_0.6": {"time": "5h00", "g": 99.1}
-      },
-      {
-       "name": "Seal test cup (once, optional)",
-       "time": "2h28",
-       "g": 33.1,
-       "once": true,
-       "nozzle_0.6": {"time": "1h14", "g": 34.5}
-      }
-     ],
      "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock, prototyped in 9mm Luger and .308 Win: this caliber is the same box sized from the cartridge inserts' hole, pitch and height. A full-height module: the rounds (40.39 mm) don't fit half of it, so there are 31.9 mm over them and the roof doesn't keep them in their 18.2 mm holes if the box is turned over. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip) and every force are assumptions or estimates for a 0.4 mm nozzle in PLA, so print the fit test first. The seal's foam squeeze and the hooks' barbs are assumptions too: print the seal test cup and one front before a set. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
      "patch": {
       "/animations/0/items/11/at/2": 125.2,
@@ -1805,7 +1769,7 @@
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø9.18 openings and 15 posts (Ø4.0) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "85.4 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø8.67 (0.90 × the 9.63 mm case base; fit strip 8.09–9.24); cut sheet 357-mag_foam-pad_6.35mm.svg",
         "Silica": "a cassette of about 16.7 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 2h14, 17.3 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
-        "Print": "about 26h05, 285.6 g PLA: sleeve 17h56, 191.0 g standing on its closed end; foam drawer 6h11, 69.4 g flat; sealing front 1h58, 25.2 g face down (slicer estimates); with a 0.6 mm nozzle about 12h55",
+        "Print": "about 26h05: 260.4 g PLA, sleeve 17h56, 191.0 g standing on its closed end, foam drawer 6h11, 69.4 g flat; sealing front 1h58, 25.2 g PETG face down (slicer estimates, the front's sliced in PLA); with a 0.6 mm nozzle about 12h55",
         "Fit": "0.3 mm per side drawer to sleeve; rounds 31.91 mm under the roof: the longest that fits is 72.0 mm overall (40.39 mm maximum), 0.3 mm left under the roof",
         "Fit test": "print two 357-mag_coupon-sleeve.stl (standing, with a brim) and one 357-mag_coupon-drawer.stl (a 3 mm brim) first: about 10h05, 98.7 g. The drawer piece tests the slide; the two sleeve pieces join like two boxes (the joint and the seat lock)"
        },
@@ -1838,7 +1802,7 @@
       "Look": "Swiss-style type on the front (.22 LR 100 / .22 Long Rifle ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
       "Drawer": "hexagonal holes 8.06 across flats × 11.43 deep (the cartridge inserts' hole), 20 staggered rows of 5 at 15.91 × 7.05 mm (walls 2.02 mm and up)",
       "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 1h10, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
-      "Print": "about 29h50, 275.0 g PLA: sleeve 13h33, 138.9 g standing on its closed end; drawer 15h00, 121.5 g flat; sealing front 1h17, 14.6 g face down (slicer estimates); with a 0.6 mm nozzle about 14h42",
+      "Print": "about 29h50: 260.4 g PLA, sleeve 13h33, 138.9 g standing on its closed end, drawer 15h00, 121.5 g flat; sealing front 1h17, 14.6 g PETG face down (slicer estimates, the front's sliced in PLA); with a 0.6 mm nozzle about 14h42",
       "Fit": "0.3 mm per side drawer to sleeve; rounds 7.55 mm under the roof: the longest that fits is 32.6 mm overall (25.40 mm maximum), 0.3 mm left under the roof",
       "Fit test": "print two 22-lr_coupon-sleeve.stl (standing, with a brim) and one 22-lr_coupon-drawer.stl (a 3 mm brim) first: about 7h53, 75.1 g. The drawer piece tests the slide; the two sleeve pieces join like two boxes (the joint and the seat lock)"
      },
@@ -1952,37 +1916,23 @@
       [65.81, 140.18],
       [81.72, 140.18]
      ],
-     "print_parts": [
-      {"name": "Sleeve", "time": "13h33", "g": 138.9, "nozzle_0.6": {"time": "6h39", "g": 139.4}},
-      {"name": "Drawer", "time": "15h00", "g": 121.5, "nozzle_0.6": {"time": "7h24", "g": 125.0}},
-      {"name": "Sealing front", "time": "1h17", "g": 14.6, "nozzle_0.6": {"time": "0h39", "g": 15.7}},
-      {"name": "Silica cassette", "time": "1h10", "g": 7.6, "mat": "petg", "nozzle_0.6": {"time": "0h39", "g": 7.5}},
-      {
-       "name": "Silica cassette lid",
-       "time": "0h08",
-       "g": 1.3,
-       "mat": "petg",
-       "nozzle_0.6": {"time": "0h05", "g": 1.3}
-      },
-      {"name": "Foam strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 228},
-      {
-       "name": "Fit test pieces (once)",
-       "time": "7h53",
-       "g": 75.1,
-       "once": true,
-       "nozzle_0.6": {"time": "3h53", "g": 75.1}
-      },
-      {
-       "name": "Seal test cup (once, optional)",
-       "time": "1h40",
-       "g": 21.1,
-       "once": true,
-       "nozzle_0.6": {"time": "0h50", "g": 21.7}
-      }
-     ],
      "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock, prototyped in 9mm Luger and .308 Win: this caliber is the same box sized from the cartridge inserts' hole, pitch and height. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip) and every force are assumptions or estimates for a 0.4 mm nozzle in PLA, so print the fit test first. The seal's foam squeeze and the hooks' barbs are assumptions too: print the seal test cup and one front before a set. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
      "patch": {
-      "/animations/0/steps/9/caption": "Open: 16 of the 20 rows are out. The cassette at the back keeps the drawer level: 0.7° of tip."
+      "/animations/0/steps/9/caption": "Open: 16 of the 20 rows are out. The cassette at the back keeps the drawer level: 0.7° of tip.",
+      "/print_parts/0/time": "13h33",
+      "/print_parts/0/nozzle_0.6/time": "6h39",
+      "/print_parts/1/time": "15h00",
+      "/print_parts/1/g": 121.5,
+      "/print_parts/1/nozzle_0.6/time": "7h24",
+      "/print_parts/1/nozzle_0.6/g": 125.0,
+      "/print_parts/2/time": "1h17",
+      "/print_parts/2/g": 14.6,
+      "/print_parts/2/nozzle_0.6/time": "0h39",
+      "/print_parts/3/time": "1h10",
+      "/print_parts/6/time": "7h53",
+      "/print_parts/6/g": 75.1,
+      "/print_parts/6/nozzle_0.6/time": "3h53",
+      "/print_parts/6/nozzle_0.6/g": 75.1
      },
      "variant_fields": {
       "foam": {
@@ -1994,7 +1944,7 @@
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø5.06 openings and 18 posts (Ø2.5) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "93.9 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø5.17 (0.90 × the 5.74 mm case base; fit strip 4.82–5.51); cut sheet 22-lr_foam-pad_6.35mm.svg",
         "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 1h10, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
-        "Print": "about 19h15, 202.3 g PLA: sleeve 13h33, 138.9 g standing on its closed end; foam drawer 4h25, 48.8 g flat; sealing front 1h17, 14.6 g face down (slicer estimates); with a 0.6 mm nozzle about 9h31",
+        "Print": "about 19h15: 187.7 g PLA, sleeve 13h33, 138.9 g standing on its closed end, foam drawer 4h25, 48.8 g flat; sealing front 1h17, 14.6 g PETG face down (slicer estimates, the front's sliced in PLA); with a 0.6 mm nozzle about 9h31",
         "Fit": "0.3 mm per side drawer to sleeve; rounds 7.55 mm under the roof: the longest that fits is 32.6 mm overall (25.40 mm maximum), 0.3 mm left under the roof",
         "Fit test": "print two 22-lr_coupon-sleeve.stl (standing, with a brim) and one 22-lr_coupon-drawer.stl (a 3 mm brim) first: about 7h53, 75.1 g. The drawer piece tests the slide; the two sleeve pieces join like two boxes (the joint and the seat lock)"
        },
@@ -2033,7 +1983,7 @@
       "Look": "Swiss-style type on the front (.308 WIN 50 / .308 Winchester ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
       "Drawer": "hexagonal holes 13.01 across flats × 30.00 deep (the cartridge inserts' hole), 10 staggered rows of 5 at 14.81 × 14.25 mm (walls 1.8 mm and up)",
       "Silica": "a cassette of about 16.7 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 2h15, 17.4 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
-      "Print": "about 37h21, 405.9 g PLA: sleeve 17h56, 191.0 g standing on its closed end; drawer 17h27, 189.7 g flat; sealing front 1h58, 25.2 g face down (slicer estimates); with a 0.6 mm nozzle about 18h55",
+      "Print": "about 37h21: 380.7 g PLA, sleeve 17h56, 191.0 g standing on its closed end, drawer 17h27, 189.7 g flat; sealing front 1h58, 25.2 g PETG face down (slicer estimates, the front's sliced in PLA); with a 0.6 mm nozzle about 18h55",
       "Fit": "0.3 mm per side drawer to sleeve; rounds 1.18 mm under the roof: the longest that fits is 72.0 mm overall (71.12 mm maximum), 0.3 mm left under the roof",
       "Fit test": "print two 308-win_coupon-sleeve.stl (standing, with a brim) and one 308-win_coupon-drawer.stl (a 3 mm brim) first: about 10h22, 101.3 g. The drawer piece tests the slide; the two sleeve pieces join like two boxes (the joint and the seat lock)"
      },
@@ -2097,34 +2047,6 @@
       [64.44, 137.33],
       [79.25, 137.33]
      ],
-     "print_parts": [
-      {"name": "Sleeve", "time": "17h56", "g": 191.0, "nozzle_0.6": {"time": "8h52", "g": 193.0}},
-      {"name": "Drawer", "time": "17h27", "g": 189.7, "nozzle_0.6": {"time": "9h02", "g": 189.7}},
-      {"name": "Sealing front", "time": "1h58", "g": 25.2, "nozzle_0.6": {"time": "1h01", "g": 28.2}},
-      {"name": "Silica cassette", "time": "2h15", "g": 17.4, "mat": "petg", "nozzle_0.6": {"time": "1h12", "g": 17.1}},
-      {
-       "name": "Silica cassette lid",
-       "time": "0h08",
-       "g": 1.3,
-       "mat": "petg",
-       "nozzle_0.6": {"time": "0h05", "g": 1.3}
-      },
-      {"name": "Foam strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 307},
-      {
-       "name": "Fit test pieces (once)",
-       "time": "10h22",
-       "g": 101.3,
-       "once": true,
-       "nozzle_0.6": {"time": "5h08", "g": 101.8}
-      },
-      {
-       "name": "Seal test cup (once, optional)",
-       "time": "2h28",
-       "g": 33.1,
-       "once": true,
-       "nozzle_0.6": {"time": "1h14", "g": 34.5}
-      }
-     ],
      "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock, prototyped in 9mm Luger and .308 Win. The .308 box is the module: every caliber's box has its width and depth, and its height or half of it. Like the other calibers it holds 50 rounds (10 rows of 5), which makes a tall box: the rounds stand 71.12 mm high. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip) and every force are assumptions or estimates for a 0.4 mm nozzle in PLA, so print the fit test first. The seal's foam squeeze and the hooks' barbs are assumptions too: print the seal test cup and one front before a set. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
      "patch": {
       "/animations/0/items/11/at/2": 125.2,
@@ -2135,7 +2057,20 @@
       "/animations/0/items/18/at/2": 75.9,
       "/animations/0/items/19/at/2": 75.9,
       "/animations/0/items/20/at/2": 75.9,
-      "/animations/0/steps/1/caption": "The silica cassette: fill it with about 16.7 g of silica gel beads and press the lid on."
+      "/animations/0/steps/1/caption": "The silica cassette: fill it with about 16.7 g of silica gel beads and press the lid on.",
+      "/print_parts/1/time": "17h27",
+      "/print_parts/1/g": 189.7,
+      "/print_parts/1/nozzle_0.6/time": "9h02",
+      "/print_parts/1/nozzle_0.6/g": 189.7,
+      "/print_parts/2/nozzle_0.6/time": "1h01",
+      "/print_parts/3/time": "2h15",
+      "/print_parts/3/g": 17.4,
+      "/print_parts/3/nozzle_0.6/time": "1h12",
+      "/print_parts/3/nozzle_0.6/g": 17.1,
+      "/print_parts/6/time": "10h22",
+      "/print_parts/6/g": 101.3,
+      "/print_parts/6/nozzle_0.6/time": "5h08",
+      "/print_parts/6/nozzle_0.6/g": 101.8
      },
      "variant_fields": {
       "foam": {
@@ -2147,7 +2082,7 @@
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø10.01 openings and 15 posts (Ø4.0) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "69.4 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø10.76 (0.90 × the 11.96 mm case base; fit strip 10.05–11.48); cut sheet 308-win_foam-pad_6.35mm.svg",
         "Silica": "a cassette of about 16.7 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 2h15, 17.4 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
-        "Print": "about 27h50, 302.0 g PLA: sleeve 17h56, 191.0 g standing on its closed end; foam drawer 7h56, 85.8 g flat; sealing front 1h58, 25.2 g face down (slicer estimates); with a 0.6 mm nozzle about 13h45",
+        "Print": "about 27h50: 276.8 g PLA, sleeve 17h56, 191.0 g standing on its closed end, foam drawer 7h56, 85.8 g flat; sealing front 1h58, 25.2 g PETG face down (slicer estimates, the front's sliced in PLA); with a 0.6 mm nozzle about 13h45",
         "Fit": "0.3 mm per side drawer to sleeve; rounds 1.18 mm under the roof: the longest that fits is 72.0 mm overall (71.12 mm maximum), 0.3 mm left under the roof",
         "Fit test": "print two 308-win_coupon-sleeve.stl (standing, with a brim) and one 308-win_coupon-drawer.stl (a 3 mm brim) first: about 10h22, 101.3 g. The drawer piece tests the slide; the two sleeve pieces join like two boxes (the joint and the seat lock)"
        },

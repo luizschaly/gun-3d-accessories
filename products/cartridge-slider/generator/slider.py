@@ -187,6 +187,7 @@ BAY = SILICA_T + SILICA_CLR   # the sleeve this much longer behind the drawer: t
 CAS_CLR = 0.3       # cassette to the carrier arms
 CAS_RIB = (0.6, 3.0, 0.2)   # cassette ribs into the arms' slots: out, wide, clearance
 E_PLA = 3500.0      # PLA's stiffness for the spring estimates, MPa (an assumed typical value)
+E_PETG = 2100.0     # PETG's: the sealing front's material (an assumed typical value)
 MU = 0.3            # friction, for the force estimates (assumption)
 FIT_L = 28.0        # the fit test's sleeve piece: the sleeve's first FIT_L mm
 TAN22 = math.tan(math.radians(22.5))
@@ -886,9 +887,9 @@ def sweep(S, m, vec, upto, step=5.0):
     return max(ov(S, m.translate(tuple(v * min(k * step, upto) for v in vec))) for k in range(n + 1))
 
 
-def spring(w, t, L, d):
-    """A cantilever w wide, t thick, L long, flexed d at its end: (N/mm, N, root strain %), PLA at E_PLA (assumed)."""
-    k = 3 * E_PLA * (w * t ** 3 / 12) / L ** 3
+def spring(w, t, L, d, E=E_PLA):
+    """A cantilever w wide, t thick, L long, flexed d at its end: (N/mm, N, root strain %), stiffness E (PLA's: assumed)."""
+    k = 3 * E * (w * t ** 3 / 12) / L ** 3
     return round(k, 2), round(k * d, 2), round(100 * 1.5 * t * d / L ** 2, 2)
 
 
@@ -979,7 +980,7 @@ def click_checks(box, S, D, front, rep):
     L = yb + POCKET
     w, t = ARM
     dfl = BUMP_H - ROOF_CLR                                  # how far it flexes while it slides
-    k, f, strain = spring(w, t, L, dfl)
+    k, f, strain = spring(w, t, L, dfl, E_PETG)          # the arm is on the front: PETG
     r.update(flex_mm=round(dfl, 2), arm_mm=[w, t, round(L, 1)], strain_pct=strain, spring_n_per_mm_est=k,
              pull_out_force_n_est=round(f * (1 + MU) / (1 - MU), 1), rubs_mm=round(yb + POCKET, 1))
     rep["click"] = r

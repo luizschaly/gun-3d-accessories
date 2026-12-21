@@ -48,9 +48,9 @@ HALF, FULL = "9mm-luger", "308-win"                    # the walls' boxes: a hal
 
 # PrusaSlicer 2.7.2 estimates of the files below, per nozzle, caliber and part: time, grams. "0.4": 0.2 mm layers,
 # 0.45 mm lines, 3 perimeters; "0.6": 0.3 mm layers, 0.65 mm lines, 2 perimeters; both 15 % gyroid. PLA for the sleeve
-# (standing), the drawers (flat; "drawer-light": the foam drawer), the sealing front (face down), the seal
-# test cup (on its back) and the fit test pieces; PETG with the cartridge inserts' cassette settings for the silica
-# cassette and lid (standing on its pads). Brims are not in the estimates. Refreshed by hand after a change (see the
+# (standing), the drawers (flat; "drawer-light": the foam drawer), the seal test cup (on its back) and the fit test
+# pieces; PETG with the cartridge inserts' cassette settings for the sealing front (face down; its "front" values
+# below were sliced in PLA until it moved to PETG: slice it again) and the silica cassette and lid (standing on its pads). Brims are not in the estimates. Refreshed by hand after a change (see the
 # README; tools/estimates.py tells which).
 SLICED = {
     "0.4": {
@@ -386,9 +386,10 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
                    f"{rep['droop_deg_and_front_drop_mm_without_cassette'][0]:g}° of tip). "
                    f"Cassette {T['cassette'][0]}, {T['cassette'][1]} g (standing, on four {PAD_T:g} mm corner pads to snip off) and lid "
                    f"{T['cassette-lid'][0]}, {T['cassette-lid'][1]} g PETG"),
-        "Print": (f"about {tsum(T['sleeve'][0], T['drawer'][0], T['front'][0])}, {round(T['sleeve'][1] + T['drawer'][1] + T['front'][1], 1)} g "
-                  f"PLA: sleeve {T['sleeve'][0]}, {T['sleeve'][1]} g standing on its closed end; {'foam drawer' if foam else 'drawer'} "
-                  f"{T['drawer'][0]}, {T['drawer'][1]} g flat; sealing front {T['front'][0]}, {T['front'][1]} g face down (slicer estimates); "
+        "Print": (f"about {tsum(T['sleeve'][0], T['drawer'][0], T['front'][0])}: {round(T['sleeve'][1] + T['drawer'][1], 1)} g "
+                  f"PLA, sleeve {T['sleeve'][0]}, {T['sleeve'][1]} g standing on its closed end, {'foam drawer' if foam else 'drawer'} "
+                  f"{T['drawer'][0]}, {T['drawer'][1]} g flat; sealing front {T['front'][0]}, {T['front'][1]} g PETG face down (slicer "
+                  f"estimates, the front's sliced in PLA); "
                   f"with a 0.6 mm nozzle about {tsum(T6['sleeve'][0], T6['drawer'][0], T6['front'][0])}"),
         "Use": (("Cut the pad from the cut sheet (try the fit strip first) and drop it into the drawer. " if foam else "") +
                 "Click the sealing front onto the drawer once. Drop the silica cassette between the arms behind the drawer and push "
@@ -418,7 +419,7 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
 
     def pp(name, k, **kw):                             # a printed part: the 0.4 mm estimate, and the 0.6 mm one beside it
         return {"name": name, "time": T[k][0], "g": T[k][1], **kw, "nozzle_0.6": {"time": T6[k][0], "g": T6[k][1]}}
-    print_parts = [pp("Sleeve", "sleeve"), pp("Foam drawer" if foam else "Drawer", "drawer"), pp("Sealing front", "front"),
+    print_parts = [pp("Sleeve", "sleeve"), pp("Foam drawer" if foam else "Drawer", "drawer"), pp("Sealing front", "front", mat="petg"),
                    pp("Silica cassette", "cassette", mat="petg"), pp("Silica cassette lid", "cassette-lid", mat="petg")]
     if foam:
         print_parts.append({"name": f"Foam pad (cut, {F.SHEET_PAD} mm sheet)", "mat": "foam", "area_cm2": area, "thickness": F.SHEET_PAD})
@@ -457,7 +458,7 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
         "explode": {"drawer": [0, round(-(C.LD + C.POCKET + EXPLODE), 2), 0]},
         "files": files, "parts": parts, "specs": specs, "silica_g": gel_g, "print_parts": print_parts,
         "print_source": ("PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, 3 perimeters, or 0.6 mm nozzle, "
-                         "0.3 mm layers, 2 perimeters; 15 % gyroid; PLA, the silica cassette and lid PETG; not a timed print"),
+                         "0.3 mm layers, 2 perimeters; 15 % gyroid; PLA, the sealing front, silica cassette and lid PETG; not a timed print"),
         "stack_extra": C.J[0], "animations": [a], "note": note}
     return cal
 

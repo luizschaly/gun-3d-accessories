@@ -12,7 +12,7 @@ else for a 250 x 210 mm bed (MK3S / MK4 class), centred on the 250 x 210 bed eit
 Plates per caliber:
   trays            tray (PLA);  tray halves (PLA);  supports: centre cassette and two rail column parts (PETG);
                    centre cassette lid (PETG, two colours)
-  sliders          box: sleeve and drawer (PLA);  sealing front (PLA, two colours);  silica cassette (PETG);
+  sliders          box: sleeve and drawer (PLA);  sealing front (PETG, two colours);  silica cassette (PETG);
                    its lid (PETG, two colours);  fit test (PLA);  seal test cup (PLA)
 
 Written next to the caliber's STL files as <caliber>_print-<plate>.3mf, byte for byte the same on every run (fixed zip
@@ -50,7 +50,7 @@ def plates(c):
             ("box", "Box: sleeve and " + drawer.lower(), "PLA", [(f["sleeve"], "Sleeve", 5), (f["insert"], drawer, 3)], False,
              "the sleeve standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base), the drawer flat "
              "with a 3 mm brim (the rail grooves underneath take some of its bed contact)"),
-            ("front", "Sealing front, two colours", "PLA", [(f["front"], "Sealing front", 0)], True,
+            ("front", "Sealing front, two colours", "PETG", [(f["front"], "Sealing front", 0)], True,
              f"face down; filament change at Z {COLOUR_Z} mm: the engraved caliber and round count show in the second colour (one colour: "
              "skip the change)"),
             ("cassette", "Silica cassette", "PETG", [(f["silica_cassette"], "Silica cassette", 0)], False,

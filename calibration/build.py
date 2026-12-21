@@ -155,9 +155,8 @@ def side_joint():
     pz = t + 2 * max(JOINT_CLRS) + 2 * JOINT_LIP                    # one channel each
     h0 = zc - pz / 2
     win = lambda x0, x1, y1: box(x0, y0 - 1, x1, y1, zc - pz / 2, zc + pz / 2)   # noqa: E731
-    bx.ls = y0 + JOINT_CHAN                                        # the channel piece: open at the back, here
-    chans = [bx.joint(c)[1] ^ win(-ex - 2, -ex + h + 1, bx.ls + 2) for c in JOINT_CLRS]
-    bx.ls = 400.0
+    bx.ls = 400.0                                                  # a long box: the channel's cap pocket stays far back
+    chans = [bx.joint(c)[1] ^ win(-ex - 2, -ex + h + 1, y0 + JOINT_CHAN + 2) for c in JOINT_CLRS]   # open at the back
     y_r = y0 + 1.0 + C.J_CLR                                       # the rail's front, as on the sleeve
     rail = bx.joint()[0] ^ win(C.WS - 0.5, C.WS + h + 1, y_r + C.J_SEG + 0.5)
     rail_piece = box(C.WS - 4.0, y_r, C.WS, y_r + C.J_SEG, zc - 8.0, zc + 8.0) + rail
