@@ -3,7 +3,7 @@
 A box for 50 rounds (100 of .22 LR) that builds into a wall: a drawer with our hexagonal holes slides into a sleeve, and
 the sleeve joins the boxes above, below and beside it. Inspired by sliding ammo boxes (a drawer in a sleeve, with the
 caliber on the front), drawn in our own visual identity: the cartridge inserts' hexagonal holes, chamfered edges,
-0.8 mm flutes, DejaVu Sans Mono lettering and the caliber colours.
+0.8 mm flutes and the caliber colours, with a front in Swiss-style type ([Look](#look)).
 
 **Current version: v7, six calibers**: 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win. Open it in the
 [viewer](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider). Two drawers fit the same box:
@@ -166,12 +166,12 @@ The sleeve is 14 mm longer at its open end than the drawer: a mouth with a 0.8 m
 - **Seal.** A 6 × 3 mm self-adhesive closed-cell foam strip (weatherstrip) goes in a 1.7 mm channel round the front's
   skirt; shut, it is squeezed 0.9 mm (30 %) against the mouth's walls all the way round. The build checks that the strip
   closes the whole perimeter. About 228 mm (half-height boxes) or 307 mm (full height) of strip per box.
-- **Opening.** A finger pull under the engraved caliber and round count: an 11 mm opening (30 mm wide,
+- **Opening.** A finger pull under the engraved caliber and round count ([Look](#look)): an 11 mm opening (30 mm wide,
   between the hooks) with a 3.5 mm lip above it that a fingertip hooks behind. Unlock, pull; push the front in until the
   drawer clicks and locks. The drawer and front come out through the mouth together. Behind the face the pull's walls close
   at 45 degrees, so the front still prints face down without bridges, and they close it off from the inside of the box.
   Nothing sticks out at the sides: the box is as wide as the sleeve (the first v5 had 4 mm grip ears).
-- **Two colours.** `_print-front.3mf` has a filament change at Z 0.6 mm: the engraved caliber and round count show in the second
+- **Two colours.** `_print-front.3mf` has a filament change at Z 0.6 mm: the front's type and rule show in the second
   colour, as on the cassette lids. Skip the change for one colour.
 - **Why a separate front:** the drawer prints flat, so a seal channel round its plate would cross the plate's bottom
   edge, on the bed. The front prints face down and its channel runs all the way round.
@@ -180,6 +180,21 @@ The sleeve is 14 mm longer at its open end than the drawer: a mouth with a 0.8 m
 - **Walls:** the fronts stay inside the box's outline, so boxes join with them on (checked).
 - **Assumptions:** the strip's 30 % squeeze, the 0.4 mm skirt gap, the hooks' 0.8 mm barbs and the pull's size. Whether the closed box
   keeps humidity out, and for how long, is not measured.
+
+## Look
+
+Chosen from five looks tried in prototype C5 ([`6b2ab1c`](https://github.com/luizschaly/gun-3d-accessories/tree/6b2ab1c/products/cartridge-slider/prototype/c5)):
+D, Band. Swiss-style type, so a wall of boxes reads like a shelf of labelled books:
+
+- **Front.** The caliber's short label (9MM, .308 WIN) big on the left and the round count big on the right, in DejaVu
+  Sans bold, up to 14 mm tall; a 1.2 mm rule under them across the face, 2.6 mm over the finger pull; the full name
+  (9mm Luger) and ROUNDS small (3.5 mm), beside the pull on a half-height box, under it on a full-height one. All of it is
+  engraved 0.6 mm, so it shows in the second colour. The build checks it stays clear of the pull and the lock strip.
+- **Sleeve.** A 1.2 mm colour line, 0.6 mm deep, along each long side, in the top run clear of the side joints and
+  between the joint's rail pieces, carries the rule round the box. The build checks it stays 1 mm clear of the joint and
+  the seat lock; the fit test's piece doesn't reach it.
+- **Constants** in `slider.py`: `TYPE`, `RULE`, `ART_IN`, `ART_D`, `SIDE_LINE`.
+- **Untested:** the 3.5 mm type for a 0.4 mm nozzle, and the side line printed standing up.
 
 ## Rails
 
@@ -243,7 +258,7 @@ In `models/v7/<caliber>/`:
 | `<caliber>_drawer.stl` | drawer with the cassette's arms, flat |
 | `<caliber>_drawer-foam.stl` | light foam drawer, flat |
 | `<caliber>_foam-pad_6.35mm.svg` | foam pad and fit strip, 1:1 cut sheet (`<caliber>_foam-pad.stl` is the pad, for viewing) |
-| `<caliber>_sealing-front.stl` | sealing front with the click arm and the lock strip, face down (the caliber and round count, e.g. `.22 LR · 100`, are engraved in its bed face); the foam strip is bought |
+| `<caliber>_sealing-front.stl` | sealing front with the click arm and the lock strip, face down (its type, e.g. `.22 LR` and `100`, is engraved in its bed face); the foam strip is bought |
 | `<caliber>_seal-test-cup.stl` | seal test: the sleeve's mouth closed 4 mm behind it, standing on its back |
 | `<caliber>_silica-cassette.stl`, `<caliber>_silica-cassette-lid.stl` | the silica cassette (standing, as it prints, with its four print pads) and its lid (plate down: the label is in its bed face) |
 | `<caliber>_coupon-sleeve.stl`, `<caliber>_coupon-drawer.stl` | fit test: the sleeve's first 28 mm with the mouth, the sill, the joint's front rails and channel ends and the seat lock (standing; print two, they join like two boxes), and the drawer's front end with a stretch of the rails' grooves (3 mm brim). Print these first |

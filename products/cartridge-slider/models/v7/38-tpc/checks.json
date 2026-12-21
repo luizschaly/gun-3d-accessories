@@ -72,6 +72,7 @@
   "strain_pct": 0.32,
   "release_n_est": 1.0
  },
+ "side_line_touches_mm3": 0.0,
  "shut_overlap_mm3": 0.0,
  "rounds_to_roof_mm": 3.26,
  "stacked_overlap_mm3": 0.0,
@@ -98,7 +99,7 @@
   "rounds": 50,
   "head_mm": 3.26
  },
- "sleeve_g": 154.5,
+ "sleeve_g": 154.3,
  "drawer_g": 160.3,
  "rails_steer_mm3": 0.87,
  "front_sleeve_overlap_mm3": 0.0,
@@ -125,7 +126,7 @@
  "drawer_out_overlap_mm3": 0.0,
  "stacked_with_fronts_overlap_mm3": 0.0,
  "rail_flank_clearance_mm": 0.15,
- "front_g": 15.5,
+ "front_g": 15.4,
  "strip_length_mm": 228,
  "click": {
   "shut_overlap_mm3": 0.0,

@@ -129,6 +129,11 @@ HOOK = (1.6, 8.0)   # hooks: arm thickness (x, the way it flexes), height
 BARB = 0.8          # the barb stands this far out of the arm: the arm flexes this much going through the plate
 HOOK_CLR = 0.25     # hook to slot, barb to the plate's back, skirt to the plate's front
 SKIRT_END = -PLATE - HOOK_CLR                          # the front's play on the drawer: 2 x HOOK_CLR along the box
+TYPE = ("DejaVu Sans:bold", 14.0, 3.5)   # the front's type: font, the caliber and count (at most), the small lines
+RULE = (1.2, 2.6)   # the rule under them: thick, its centre over the pull's opening
+ART_IN = 6.0        # the type this far in from the face's sides
+ART_D = 0.6         # everything on the face engraved this deep: the second colour (filament change at Z 0.6)
+SIDE_LINE = (1.2, 0.6)   # the colour line along each long side of the sleeve: wide, deep
 CUP_IN = 4.0        # seal test cup: room behind y = 0 for the front's hooks (they reach 1.45 mm), then a WALL back
 # floor rails, in grooves under the drawer's side walls
 RAIL = (2.6, 1.4, 0.6)   # base, top, height (45 degree flanks)
@@ -213,7 +218,7 @@ def holes():
 
 def front_label():
     """What the sealing front says: the caliber and how many rounds the drawer holds."""
-    return f"{INS['label']} · {len(holes())}"
+    return f"{INS['label']} {len(holes())} / {INS['name']} ROUNDS"
 
 
 def layout_text():
@@ -262,8 +267,21 @@ class Box:
         body += self.sill()
         rails, chans, _ = self.joint()
         body = body + self.rails() + rails - chans - self.click_groove()
+        body -= self.side_line()
         cuts, tongues, dimples = self.seat()
         return body - dimples - cuts + tongues
+
+    def side_line(self):
+        """The colour line along each long side, engraved SIDE_LINE deep: in the top run clear of the side joints, between
+        the joint's front and back rail pieces (and behind the fit test's piece). The front's rule, carried round."""
+        w, d = SIDE_LINE
+        y_r = -POCKET + 1.0 + J_CLR
+        y_f = self.ls - 1.0 - J_CAP[1] - CAP_FINGER[0]
+        y0, y1 = max(y_r + J_SEG, FIT_L) + 6.0, y_f - 1.0 - J_SEG - 6.0
+        z0 = max([CH + 1.5] + [zc + J[2] / 2 + J_CLR + 1.5 for zc in self.side_zs(self.hm / 2, J[2] / 2 + J_CLR + 2.0)])
+        zm = (z0 + self.hs - CH - 1.5) / 2
+        cs = rect(y0, zm - w / 2, y1, zm + w / 2)
+        return add([along_x(cs, WS - d, WS + 1), along_x(cs, -EDGE - 1, -EDGE + d)])
 
     def joint(self, clr=J_CLR):
         """Rails (roof, right side) and channels (floor, left side): one profile in (u across, v out of the face).
@@ -577,9 +595,9 @@ class Box:
         hook behind and pull. Behind the face its walls close at 45 degrees (it prints face down: no bridge), between the
         hooks (clear of them flexed). Returns (cavity, walls)."""
         a, b, _, _ = self.layout()
-        o, u, wmax = PULL
+        o, u, _ = PULL
         t, yf = PULL_WALL, -POCKET - FACE_T                # the front's face
-        hw = min(wmax / 2, WD / 4 - HOOK[0] / 2 - BARB - 1.0 - t)   # the hooks' inner faces, flexed, 1 mm and the wall clear
+        hw = self.pull_hw()
         hh = o + u
         yb = yf + FACE_T                                   # the face's back
         tri = poly([(yb, a), (yb, a + hh), (yb + hh / 2, a + hh / 2)])
@@ -591,14 +609,49 @@ class Box:
 
     def face(self):
         """The front's face: the sleeve's end from the floor up (as the drawer: it stands on the table with it), 0.6 mm
-        chamfer round the front, the caliber and the round count ("9MM · 50") engraved 0.6 mm deep above the finger pull,
-        8 mm clear of the sides (it prints face down: the letters are in its bed face)."""
+        chamfer round the front, and Swiss-style type engraved ART_D deep (it prints face down: the type is in its bed
+        face, in the second colour): the caliber big on the left and the round count big on the right, a rule under
+        them across the face, the full name and ROUNDS small beside the finger pull, or under it on a tall box."""
         hs, fl = self.hs, self.floor
         cs = G.chamfer_rect(WS, hs, CH) ^ rect(-1, fl, WS + 1, hs + 1)
         f = G.prism(cs, 0, FACE_T, top=("chamfer", 0.6)).rotate((90, 0, 0)).translate((0, -POCKET, 0))   # z = FACE_T -> the front
-        _, _, zl, lab = self.layout()
-        txt = G.text2d(front_label(), lab, max_w=WS - 16).translate((WS / 2, zl))
-        return f - along_y(txt, -POCKET - FACE_T - 1, -POCKET - FACE_T + 0.6)
+        art = self.face_art()
+        yf = -POCKET - FACE_T
+        return f - along_y(art, yf - 1, yf + ART_D)
+
+    def face_art(self):
+        """The front's type and rule in (x, z), in front of the face."""
+        font, big, small = TYPE
+        hs, fl = self.hs, self.floor
+        a, b, _, _ = self.layout()
+        hw = self.pull_hw()
+        rz = b + RULE[1]
+        cap = min(big, hs - CH - 3.0 - rz - 3.2)
+        zc = rz + 2.2 + cap / 2
+        x0, x1 = ART_IN, WS - ART_IN
+        assert cap >= 8.0, (CID, cap)
+
+        def text(s, h, x, z, align, max_w=None):
+            t = G.text2d(s, h, font=font, max_w=max_w)
+            bb = t.bounds()
+            return t.translate((x - (bb[0] if align == "l" else bb[2]), z))
+        cnt = text(str(len(holes())), cap, x1, zc, "r")
+        cw = cnt.bounds()[2] - cnt.bounds()[0]
+        art = cnt + text(INS["label"], cap, x0, zc, "l", x1 - x0 - cw - 8.0) + rect(x0, rz - RULE[0] / 2, x1, rz + RULE[0] / 2)
+        if a - fl - 3.0 > 10.0:                            # a tall box: the small lines under the pull
+            zs, mw = a - 4.0, WS / 2 - x0 - 3.0
+        else:                                              # beside it
+            zs, mw = (a + b) / 2, WS / 2 - hw - 3.0 - x0
+        art += text(INS["name"], small, x0, zs, "l", mw) + text("ROUNDS", small, x1, zs, "r", mw)
+        keep = rect(WS / 2 - hw - 1.5, a - 1.5, WS / 2 + hw + 1.5, b + 1.5)
+        xs0, xs1 = self.strip_x()
+        keep += rect(xs0 - 2.5, fl - 1, xs1 + 1.5, fl + STRIP[1] + STRIP[2] + 1.5)
+        assert (art ^ keep).is_empty(), CID
+        return art
+
+    def pull_hw(self):
+        """The finger pull's half width: the hooks' inner faces, flexed, 1 mm and the pull's wall clear."""
+        return min(PULL[2] / 2, WD / 4 - HOOK[0] / 2 - BARB - 1.0 - PULL_WALL)
 
     def make_front(self):
         """The sealing front, assembled: face, a skirt SKIRT thick into the mouth with a CHAN_D deep channel for the
@@ -706,6 +759,10 @@ def build():
     box.seat_d, box.cap_d = (0.0, 0.0), 0.0
     joint_play(box, rep["seat"])
     Sw = box.seated                                       # the sleeve as it sits in a wall: the checks below use it
+    rails, chans, _ = box.joint(J_CLR + 1.0)               # the side line stays 1 mm clear of the joint and the seat lock
+    cuts, tongues, dimples = box.seat()
+    rep["side_line_touches_mm3"] = round((box.side_line() ^ add([rails, chans, cuts, tongues, dimples])).volume(), 4)
+    assert rep["side_line_touches_mm3"] == 0, rep
 
     # ---- checks
     for nm, part in (("sleeve", S), ("drawer", D), ("seated sleeve", Sw)):
