@@ -125,7 +125,8 @@ PLATE_IN = 0.3      # drawer plate to the bore, per side (the drawer's own clear
 FOAM = (6.0, 3.0)   # self-adhesive closed-cell foam strip, wide x thick (a common weatherstrip size)
 CHAN_D = 1.7        # its channel's depth: the strip stands FOAM[1] - (GAP + CHAN_D) = 0.9 mm proud of the bore (30 %)
 SKIRT = 3.0         # skirt wall
-HOOK = (1.6, 8.0)   # hooks: arm thickness (x, the way it flexes), height
+HOOK = (1.2, 8.0)   # hooks: arm thickness (x, the way it flexes), height: 1.2 keeps the strain across the
+                    # front's layers (it prints face down) under 0.7 %
 BARB = 0.8          # the barb stands this far out of the arm: the arm flexes this much going through the plate
 HOOK_CLR = 0.25     # hook to slot, barb to the plate's back, skirt to the plate's front
 SKIRT_END = -PLATE - HOOK_CLR                          # the front's play on the drawer: 2 x HOOK_CLR along the box
@@ -1129,16 +1130,30 @@ def front_print(front):
     return front.rotate((90, 0, 0)).translate((0, 0, POCKET + FACE_T))
 
 
-def coupons(box, S, D):
-    """The fit test: a drawer piece (no front plate, so it slides right through; 9 mm side bands on a 1.6 mm floor) and
-    a sleeve piece: the sleeve's first FIT_L mm with the mouth, the sill, the joint's front rail pieces and closed channel
-    ends, and the seat tongues and dimples. Two sleeve pieces join like two boxes. Returns (drawer piece, sleeve piece,
-    the sleeve piece's back end)."""
-    big = 400
-    dc = D ^ ext(rect(-big, 0.5, big, FIT_L - 4.0), -1, 200)
-    dc -= ext(rect(X0 + 9.0, -big, X0 + WD - 9.0, big), box.floor + 1.6, 200)
+def coupons(box, S, D, rep=None, stop=True):
+    """The fit test: a drawer piece (9 mm side bands on a 1.6 mm floor) and a sleeve piece: the sleeve's first FIT_L mm
+    with the mouth, the sill, the joint's front rail pieces and closed channel ends, the seat tongues and dimples, and the
+    stop groove's front end. Two sleeve pieces join like two boxes. The drawer piece is the drawer's back end with the
+    stop's spring fingers and bumps (up to the drawer's top: not the cassette arms): pushed into the sleeve piece from
+    its back, it slides, stops where the drawer stops, and passes the stop with a firm pull. Checks into rep: the piece
+    stops, and is held 1 mm further. stop=False: the drawer's front end instead, without the stop, which slides right
+    through (the calibration plate's slide test). Returns (drawer piece, sleeve piece, the sleeve piece's back end)."""
+    big, fl = 400, box.floor
+    y_ff, _, _, _ = box.stop_y()
+    ya = y_ff - STOP[1] - 4.0                              # 4 mm in front of the finger's free end
+    if not stop:
+        ya = 0.5
+    dc = D ^ (ext(rect(-big, ya, big, LD), -1, fl + HD) if stop else ext(rect(-big, ya, big, FIT_L - 4.0), -1, 200))
+    dc -= ext(rect(X0 + 9.0, -big, X0 + WD - 9.0, big), fl + 1.6, 200)
     sc = S ^ ext(rect(-big, -50, big, FIT_L), -50, 300)
-    return dc, sc, FIT_L
+    if rep is not None and stop:
+        T = -open_y()
+        r = {"drawer_piece_mm": round(LD - ya, 1), "at_stop_mm3": ov(sc, dc.translate((0, -T, 0))),
+             "held_1mm_past_mm3": ov(sc, dc.translate((0, -T - 1.0, 0))),
+             "slides_in_mm3": max(ov(sc, dc.translate((0, -T + dy, 0))) for dy in range(1, int(FIT_L + T - ya), 3))}
+        assert components(dc) == 1 and r["at_stop_mm3"] < 0.01 and r["held_1mm_past_mm3"] > 0.3 and r["slides_in_mm3"] < 0.01, r
+        rep["fit_test_stop"] = r
+    return (dc.translate((0, -ya, 0)) if stop else dc), sc, FIT_L
 
 
 # ---------------------------------------------------------------- animations (config.json "animations", played by the viewer)

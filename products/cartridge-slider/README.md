@@ -154,11 +154,11 @@ box where it seated.
   for a hot room, car or attic print the sleeve in PETG or ASA too (its slicer estimates are for PLA). The
   drawer's stop fingers carry no load when shut.
 - **Springs and the print's layers:** a printed spring is weakest bent across its layers. The sleeve prints standing
-  and the front face down, so most springs run up the print and bend across them: the front's hooks (0.89 % strain,
+  and the front face down, so most springs run up the print and bend across them: the front's hooks (0.67 % strain,
   the highest, once when the front clicks on), the side seat tongue (0.6 % sliding on), the cap fingers (0.32 %), the
   click arm (0.31 %, every opening) and the floor tongue (0.3 %). Only the lock strip (0.54 %) and the drawer's stop
-  fingers (0.36 %) bend along their layers. All are low for PLA, but the hooks are close to what is safe across PLA's
-  layers: so the front prints in PETG, which bonds its layers better and bends further (its springs' forces are
+  fingers (0.36 %) bend along their layers. All are low for PLA, but the hooks were close to what is safe across PLA's
+  layers: so their arms are 1.2 mm and the front prints in PETG, which bonds its layers better and bends further (its springs' forces are
   estimated with PETG at an assumed 2.1 GPa).
 
 ## Drawer: click and lock
@@ -183,14 +183,15 @@ box where it seated.
   sits above the right wall's seat dimples and under the .22 LR drawer's top chamfer.
 - **Open drawer:** the arms behind the drawer are as tall as the cassette (0.5 mm under the roof), so at the stop it
   tips 0.7° with the cassette and 0.8° without it (6° before the arms were raised), a rigid-body check.
-- **Assumptions:** the finger's stiffness, the bump's 0.6 mm and the stop forces. The groove's front end and the bump
-  are not in the fit test's pieces.
+- **Assumptions:** the finger's stiffness, the bump's 0.6 mm and the stop forces. The fit test tests them: its drawer
+  piece is the drawer's back end with both fingers, and the sleeve piece has the groove's front end (the build checks
+  the piece stops in it and is held 1 mm further).
 
 ## Sealing front
 
 The sleeve is 14 mm longer at its open end than the drawer: a mouth with a 0.8 mm lead-in. A sealing front fills it.
 
-- **On the drawer, once.** The front has two hooks (1.6 mm arms, 0.8 mm barbs) above the hole block that go through
+- **On the drawer, once.** The front has two hooks (1.2 mm arms, 0.8 mm barbs) above the hole block that go through
   two slots in the drawer's plate and catch behind it: push it on once and it stays there, with 0.25 mm of play each way.
   To take it off, squeeze each hook's barb inwards from behind the plate (drawer out) and pull.
 - **Seal.** A 6 × 3 mm self-adhesive closed-cell foam strip (weatherstrip) goes in a 1.7 mm channel round the front's
@@ -291,7 +292,7 @@ In `models/v7/<caliber>/`:
 | `<caliber>_sealing-front.stl` | sealing front with the click arm and the lock strip, face down (its type, e.g. `.22 LR` and `100`, is engraved in its bed face); the foam strip is bought |
 | `<caliber>_seal-test-cup.stl` | seal test: the sleeve's mouth closed 4 mm behind it, standing on its back |
 | `<caliber>_silica-cassette.stl`, `<caliber>_silica-cassette-lid.stl` | the silica cassette (standing, as it prints, with its four print pads) and its lid (plate down: the label is in its bed face) |
-| `<caliber>_coupon-sleeve.stl`, `<caliber>_coupon-drawer.stl` | fit test: the sleeve's first 28 mm with the mouth, the sill, the joint's front rails and channel ends and the seat lock (standing; print two, they join like two boxes), and the drawer's front end with a stretch of the rails' grooves (3 mm brim). Print these first |
+| `<caliber>_coupon-sleeve.stl`, `<caliber>_coupon-drawer.stl` | fit test: the sleeve's first 28 mm with the mouth, the sill, the joint's front rails and channel ends and the seat lock (standing; print two, they join like two boxes), and the drawer's back end with the stop's fingers and a stretch of the rails' grooves (3 mm brim): push it into a sleeve piece from the back, it should slide, stop at the mouth and pass the stop with a firm pull. Print these first |
 | `_assembly/` | the front and its foam strip as assembled, the cassette without its pads, and copies of the parts that act (click arm and groove, lock strip and sill, carrier arms, rails and channels, seat tongues and dimples), for the viewer |
 | `<caliber>_print-box.3mf` (`_print-box-foam.3mf` with the foam drawer), `_print-front.3mf`, `_print-cassette.3mf`, `_print-lid.3mf`, `_print-fit-test.3mf`, `_print-seal-test.3mf` | print-ready PrusaSlicer projects (above) |
 | `checks.json` | the build's checks, for both drawers: the module, the hole layout, the seat lock (flush sliding on, held seated, springs), the joint's play, the click, the lock, the seal closing all round, hooks catching and passing their slots, rails steering, the cassette (held, lifts off, comes out), the drawer's tip, print sizes |

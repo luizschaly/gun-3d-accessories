@@ -130,7 +130,7 @@ def narrow(m, ws, k):
 def drawer_slide():
     C.set_caliber(SLIDE_CAL)
     bx, S, D, _ = C.build()
-    dc, sc, sy1 = C.coupons(bx, S, D)
+    dc, sc, sy1 = C.coupons(bx, S, D, stop=False)
     ws = C.WS
     dn, sn = narrow(dc, ws, SLIDE_KEEP), narrow(sc, ws, SLIDE_KEEP)
     for nm, part in (("drawer", dn), ("sleeve", sn)):

@@ -100,7 +100,7 @@
   "head_mm": 0.56
  },
  "sleeve_g": 153.8,
- "drawer_g": 127.2,
+ "drawer_g": 127.3,
  "rails_steer_mm3": 0.87,
  "stop": {
   "at_stop_mm3": 0.0,
@@ -142,11 +142,11 @@
   3.5
  ],
  "front_in_cup_overlap_mm3": 0.0,
- "hook_arm_strain_pct": 0.89,
+ "hook_arm_strain_pct": 0.67,
  "drawer_out_overlap_mm3": 0.0,
  "stacked_with_fronts_overlap_mm3": 0.0,
  "rail_flank_clearance_mm": 0.15,
- "front_g": 15.4,
+ "front_g": 15.2,
  "strip_length_mm": 228,
  "click": {
   "shut_overlap_mm3": 0.0,
@@ -236,7 +236,13 @@
   2.0
  ],
  "silica_g": 7.4,
- "light_saves_g": 39.0,
+ "fit_test_stop": {
+  "drawer_piece_mm": 30.4,
+  "at_stop_mm3": 0.0,
+  "held_1mm_past_mm3": 1.799,
+  "slides_in_mm3": 0.0
+ },
+ "light_saves_g": 39.1,
  "posts": [
   [
    21.0,

@@ -255,7 +255,7 @@ def build_caliber(prod, ver, cid):
     fl = box.floor
     cb, cl, cp, gel_g = cassette(box, D, rep)
     rep["silica_g"] = gel_g
-    dc, sc, sy1 = C.coupons(box, S, D)
+    dc, sc, sy1 = C.coupons(box, S, D, rep)
     save(C.stand_pose(S, box.ls), out / f"{st}_sleeve.stl")
     save(cp, out / f"{st}_silica-cassette.stl")                                             # as printed: with its pads
     save(cb, out / "_assembly" / f"{st}_silica-cassette.stl")                               # as used, for the viewer
@@ -399,8 +399,9 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
         "Fit": (f"{C.CLR} mm per side drawer to sleeve; rounds {rep['rounds_to_roof_mm']} mm under the roof: the longest that fits is "
                 f"{CAL['oal'] + rep['rounds_to_roof_mm'] - 0.3:.1f} mm overall ({CAL['oal']:.2f} mm maximum), 0.3 mm left under the roof"),
         "Fit test": (f"print two {st}_coupon-sleeve.stl (standing, with a brim) and one {st}_coupon-drawer.stl (a 3 mm brim) first: about "
-                     f"{fit_t}, {fit_g} g. The drawer piece tests the slide; the two sleeve pieces join like two boxes (the joint and "
-                     "the seat lock)"),
+                     f"{fit_t}, {fit_g} g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it "
+                     "stops at the mouth and passes with a firm pull); the two sleeve pieces join like two boxes (the joint and the "
+                     "seat lock)"),
         "Seal test": (f"optional: {st}_seal-test-cup.stl is the sleeve's mouth closed at the back ({T['seal-cup'][0]}, {T['seal-cup'][1]} g, "
                       "standing on its back): push the front with its strip in and feel it seal before printing a set")})
     ex_front, ex_back = -EXPLODE, EXPLODE
