@@ -134,6 +134,11 @@ RULE = (1.2, 2.6)   # the rule under them: thick, its centre over the pull's ope
 ART_IN = 6.0        # the type this far in from the face's sides
 ART_D = 0.6         # everything on the face engraved this deep: the second colour (filament change at Z 0.6)
 SIDE_LINE = (1.2, 0.6)   # the colour line along each long side of the sleeve: wide, deep
+STOP = (1.4, 0.8, 0.6, 1.0, 1.2)   # drawer stop: finger thick (x), slot behind it, the bump's reach past the bore, its flat
+                    # top along y, its height. The finger is the drawer side wall's outer skin, full height, root at the back
+STOP_Y = -2.0       # the relief's front (full depth) in the sleeve: in front of it the bump meets a 45 degree ramp
+STOP_Z = 12.1       # the bump's top over the floor: above the right side's seat dimples, under the .22 LR drawer's top chamfer
+STOP_CLR = 0.2      # bump to relief
 CUP_IN = 4.0        # seal test cup: room behind y = 0 for the front's hooks (they reach 1.45 mm), then a WALL back
 # floor rails, in grooves under the drawer's side walls
 RAIL = (2.6, 1.4, 0.6)   # base, top, height (45 degree flanks)
@@ -267,7 +272,7 @@ class Box:
         body += self.sill()
         rails, chans, _ = self.joint()
         body = body + self.rails() + rails - chans - self.click_groove()
-        body -= self.side_line()
+        body -= self.side_line() + self.stop_relief()
         cuts, tongues, dimples = self.seat()
         return body - dimples - cuts + tongues
 
@@ -532,29 +537,83 @@ class Box:
         return need * (L ** 2 * (3 * L - L)) / (a ** 2 * (3 * L - a))
 
     # drawer ----------------------------------------------------------
-    def drawer(self):
+    def drawer(self, stop=True):
         """Drawer, shut, in assembled coordinates (bottom at z = floor): the hole block, a plate that fills the sleeve's
         opening (PLATE_IN all round) with two slots for the sealing front's hooks and one for its arm, the rails' grooves
-        underneath, and the two arms behind it that carry the silica cassette."""
+        underneath, the two arms behind it that carry the silica cassette, and the stop's fingers (stop=False: without
+        their bumps, as they are flexed passing through the bore)."""
         fl = self.floor
         body = G.prism(G.chamfer_rect(WD, LD + 1, 1.5, X0, -1), fl, fl + HD, top=("chamfer", 1.0), bottom=("chamfer", 0.6))
         plate = along_y(G.chamfer_rect(WD, self.hin - PLATE_IN, 1.0, X0, fl), -PLATE, 0)
         _, slots = self.hooks()
         arms, aslots, _ = self.carrier()
-        return add([body, plate, arms]) - hole_cutters(holes(), fl) - slots - self.arm_notch() - aslots - self.grooves()
+        fingers, bumps = self.stop_parts()
+        d = add([body, plate, arms]) - hole_cutters(holes(), fl) - slots - self.arm_notch() - aslots - self.grooves() - fingers
+        return d + bumps if stop else d
+
+    def stop_y(self):
+        """Along y (drawer, shut): the finger's free end, the bump's flat top (front, back), the finger's root. The bump meets
+        the relief's ramp when the drawer is open by -open_y(): the viewer's open drawer."""
+        _, _, e, flat, _ = STOP
+        yb0 = STOP_Y - open_y() - STOP_CLR                 # the bump's flank meets the ramp STOP_CLR further out
+        cy0, cy1 = self.carrier_fp()[2:]
+        root = (cy0 + cy1) / 2 - CAS_RIB[1] / 2 - CAS_RIB[2] - 1.0   # 1 mm in front of the cassette rib's slot
+        return yb0 - (e + CLR) - 3.0, yb0, yb0 + flat, root
+
+    def stop_cs(self, grow=0.0):
+        """The bump's cross-section in (x, z) on the left side: out of the drawer's side CLR + STOP[2], a 45 degree
+        underside (it prints flat), grown by grow."""
+        _, _, e, _, h = STOP
+        z1 = self.floor + STOP_Z
+        z0, xo = z1 - h, X0 - CLR - e
+        cs = poly([(X0 + 0.01, z0 - (X0 - xo)), (X0 + 0.01, z1), (xo, z1), (xo, z0)])
+        return cs.offset(grow, JoinType.Miter) if grow else cs
+
+    def stop_parts(self):
+        """The drawer stop, both sides: (the finger's cuts, the bumps). Each finger is the outer STOP[0] of a drawer side
+        wall, full height, cut free by a slot behind it and across its free end; its bump stands STOP[2] past the bore."""
+        t, gap, e, flat, h = STOP
+        y_ff, yb0, yb1, root = self.stop_y()
+        fl = self.floor
+        top = fl + self.hin
+        cut = add([ext(rect(X0 + t, y_ff - gap, X0 + t + gap, root), fl - 1, top),
+                   ext(rect(X0 - 1, y_ff - gap, X0 + t + 0.01, y_ff), fl - 1, top)])
+        cs = self.stop_cs()
+        d = X0 - (X0 - CLR - e)                           # the bump's reach out of the side: its flanks this long
+        sliver = rect(X0 - 0.01, cs.bounds()[1], X0 + 0.01, cs.bounds()[3])
+        bump = Manifold.batch_hull([along_y(cs, yb0, yb1), along_y(sliver, yb0 - d, yb1 + d)])
+        return cut + mirror_box(cut, WS / 2), bump + mirror_box(bump, WS / 2)
+
+    def stop_relief(self):
+        """The groove inside each long wall the stop's bump runs in, STOP_CLR round it: from 45 degree ramps at STOP_Y
+        (the stop: the bump flexes over it) to behind the bump's shut place. Shut, the finger is relaxed."""
+        _, _, yb1, _ = self.stop_y()
+        _, _, e, _, _ = STOP
+        cs = self.stop_cs(STOP_CLR) ^ rect(WALL - 3, -100, WALL + 0.01, 300)
+        b = cs.bounds()
+        sliver = rect(WALL - 0.01, b[1], WALL + 0.01, b[3])
+        d = WALL - b[0]
+        y1 = yb1 + (CLR + e) + 0.5
+        r = Manifold.batch_hull([along_y(cs, STOP_Y, y1), along_y(sliver, STOP_Y - d, y1 + d)])
+        return r + mirror_box(r, WS / 2)
+
+    def carrier_fp(self):
+        """The cassette's footprint between the arms: x0, x1, y0, y1."""
+        y0 = LD + REAR_CLR
+        return X0 + SIDE + CAS_CLR, X0 + WD - SIDE - CAS_CLR, y0, y0 + SILICA_T
 
     def carrier(self):
-        """The drawer's side walls carried on behind it as two arms that hold the silica cassette, each with a slot (open
-        at the top) for the cassette's rib. Returns (arms, slots, the cassette's footprint x0, x1, y0, y1)."""
+        """The drawer's side walls carried on behind it as two arms, as tall as the cassette, that hold it, each with a
+        slot (open at the top) for the cassette's rib. Returns (arms, slots, the cassette's footprint x0, x1, y0, y1)."""
         fl = self.floor
-        y0 = LD + REAR_CLR
-        y1 = y0 + SILICA_T
-        left = G.prism(G.chamfer_rect(SIDE, y1 - LD + 2, 0.6, X0, LD - 2), fl, fl + HD, top=("chamfer", 1.0), bottom=("chamfer", 0.6))
+        y0, y1 = self.carrier_fp()[2:]
+        top = fl + self.hin - SILICA_CLR                  # as tall as the cassette: an open drawer stays level without it
+        left = G.prism(G.chamfer_rect(SIDE, y1 - LD + 2, 0.6, X0, LD - 2), fl, top, top=("chamfer", 1.0), bottom=("chamfer", 0.6))
         arms = left + mirror_box(left, WS / 2)
         yc, xa = (y0 + y1) / 2, X0 + SIDE
         w = CAS_RIB[1] / 2 + CAS_RIB[2]
-        slot = ext(rect(xa - CAS_RIB[0] - CAS_RIB[2], yc - w, xa + 0.01, yc + w), fl + 0.7, fl + HD + 1)
-        return arms, slot + mirror_box(slot, WS / 2), (xa + CAS_CLR, X0 + WD - SIDE - CAS_CLR, y0, y1)
+        slot = ext(rect(xa - CAS_RIB[0] - CAS_RIB[2], yc - w, xa + 0.01, yc + w), fl + 0.7, top + 1)
+        return arms, slot + mirror_box(slot, WS / 2), self.carrier_fp()
 
     # sealing front ----------------------------------------------------
     def hooks(self):
@@ -788,8 +847,10 @@ def build():
     rails = box.rails()                                # the rails steer: the drawer moved sideways less than CLR hits them
     rep["rails_steer_mm3"] = round((rails ^ D.translate((RAIL_CLR + 0.05, 0, 0))).volume(), 2)
     assert rep["rails_steer_mm3"] > 0.5 and (rails ^ D).volume() < 0.01, rep
+    Dp = box.drawer(stop=False)                        # the stop's bumps flexed in: as the drawer passes through the bore
+    stop_checks(box, S, D, rep)
     box.flexed = True
-    seal_checks(box, Sw, D, D, rep)                    # the front's springs flexed: it slides in and out
+    seal_checks(box, Sw, D, Dp, rep)                   # the front's springs flexed: it slides in and out
     box.flexed = False
     box.front, box.strip = box.make_front()
     assert components(box.front) == 1
@@ -938,6 +999,31 @@ def latch_checks(box, S, rep):
     assert r["shut_overlap_mm3"] < 0.01 and r["held_pulled_0_5_mm3"] > 0.5 and r["lifted_free_mm3"] < 0.01, r
     assert lift < STRIP[2] - 0.05, lift
     rep["lock"] = r
+
+
+def stop_checks(box, S, D, rep):
+    """The drawer stop: shut, the bumps sit in their reliefs touching nothing (the fingers relaxed); open by -open_y()
+    they meet the ramps, and 1 mm further they press into them: the drawer stops where the viewer shows it open, and a
+    firm pull flexes the fingers past. Each relief stays 1 mm clear of the seat lock, the joint and the side line (so the
+    wall keeps at least that much behind it). Forces: a cantilever (PLA, E_PLA), the bump STOP[2] over 45 degrees."""
+    t, gap, e, _, _ = STOP
+    T = -open_y()
+    y_ff, yb0, yb1, root = box.stop_y()
+    rails, chans, _ = box.joint()
+    cuts, _, dimples = box.seat()
+    feats = add([chans, cuts, dimples, box.side_line(), box.click_groove()])
+    grown = add([feats.translate((dx, 0, dz)) for dx in (-1, 0, 1) for dz in (-1, 0, 1)])
+    a = root - (yb0 + yb1) / 2                             # root to the bump
+    hh = HD - 1.6                                          # the finger's height, less its chamfers and the rail groove
+    k = 3 * E_PLA * (hh * t ** 3 / 12) / a ** 3
+    r = {"at_stop_mm3": ov(S, D.translate((0, -T, 0))), "held_1mm_past_mm3": ov(S, D.translate((0, -T - 1.0, 0))),
+         "relief_to_features_mm3": round((box.stop_relief() ^ grown).volume(), 4),
+         "finger_mm": [t, round(hh, 1), round(root - y_ff, 1)], "bump_from_root_mm": round(a, 1), "flex_mm": e, "slot_mm": gap,
+         "stops_open_mm": round(T, 1), "spring_n_per_mm_est": round(k, 2), "strain_pct": round(100 * 1.5 * t * e / a ** 2, 2),
+         "pull_past_n_est": round(2 * k * e * (1 + MU) / (1 - MU), 1), "push_drag_n_est": round(2 * k * e * MU, 1)}
+    assert r["at_stop_mm3"] < 0.01 and r["held_1mm_past_mm3"] > 0.3 and r["relief_to_features_mm3"] == 0, r
+    assert gap > e + 0.1 and r["strain_pct"] < 1.0, r
+    rep["stop"] = r
 
 
 def droop(box, S, D, oy):

@@ -83,7 +83,7 @@
   174.2
  ],
  "drawer_print_mm": [
-  87.3,
+  89.1,
   159.3,
   34.3
  ],
@@ -99,9 +99,27 @@
   "rounds": 100,
   "head_mm": 7.55
  },
- "sleeve_g": 154.3,
- "drawer_g": 136.5,
+ "sleeve_g": 153.8,
+ "drawer_g": 137.6,
  "rails_steer_mm3": 0.87,
+ "stop": {
+  "at_stop_mm3": 0.0,
+  "held_1mm_past_mm3": 1.799,
+  "relief_to_features_mm3": 0.0,
+  "finger_mm": [
+   1.4,
+   11.4,
+   23.9
+  ],
+  "bump_from_root_mm": 19.5,
+  "flex_mm": 0.6,
+  "slot_mm": 0.8,
+  "stops_open_mm": 130.8,
+  "spring_n_per_mm_est": 3.7,
+  "strain_pct": 0.33,
+  "pull_past_n_est": 8.2,
+  "push_drag_n_est": 1.3
+ },
  "front_sleeve_overlap_mm3": 0.0,
  "front_drawer_overlap_mm3": 0.0,
  "front_rounds_overlap_mm3": 0.0,
@@ -166,8 +184,8 @@
   ]
  },
  "droop_deg_and_front_drop_mm_without_cassette": [
-  6.0,
-  17.2
+  0.8,
+  2.3
  ],
  "box_mm": [
   96.7,
@@ -198,8 +216,8 @@
   "sleeve_overlap_mm3": 0.0,
   "drawer_overlap_mm3": 0.0,
   "held_by_drawer_mm3": {
-   "forward": 1.923,
-   "back": 1.923
+   "forward": 1.995,
+   "back": 1.995
   },
   "lifts_off_mm3": 0.0,
   "rise_in_sleeve_mm": 0.5,
@@ -315,5 +333,5 @@
  "pad_overlap_mm3": 0.0,
  "pad_hole": 5.17,
  "thinnest_foam_mm": 1.7,
- "drawer_foam_g": 53.1
+ "drawer_foam_g": 54.2
 }

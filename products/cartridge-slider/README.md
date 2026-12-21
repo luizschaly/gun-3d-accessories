@@ -23,8 +23,10 @@ repository's history: [`7776c96`](https://github.com/luizschaly/gun-3d-accessori
 - **Sealed:** a sealing front clicks onto the drawer and fills a 14 mm mouth at the sleeve's open end; a self-adhesive
   closed-cell foam strip round it closes the box.
 - **Silica on the drawer** (from C4): the silica cassette rides on two arms behind the drawer, comes out with it and
-  lifts off, so a box never leaves the wall to change it. With the drawer open it keeps the drawer level (0.7° of
-  tip instead of up to 6°).
+  lifts off, so a box never leaves the wall to change it. The arms are as tall as the cassette, so an open drawer stays
+  level with it or without it.
+- **Drawer stop:** pulled open, the drawer stops with its last rows still in the sleeve; a firm pull takes it past the
+  stop and out (below).
 - **Rails:** two 0.6 mm rails along the sleeve floor run in grooves under the drawer and steer it.
 - **One module for every caliber** (below): every box is the .308 Win box's width and depth, and its full height or
   half of it, so any boxes stack and join side by side: a full-height box takes two half-height boxes beside it.
@@ -50,7 +52,7 @@ cartridge inserts' PETG cassette settings; not timed prints. Every part fits a 1
 174.2 mm tall; the half-height ones on a 97.7 × 41.4 mm footprint).
 
 **Print files (3MF).** One PrusaSlicer project per print, the parts laid out in their print pose:
-`<caliber>_print-box.3mf` (PLA: the sleeve standing, the drawer flat with a 3 mm brim), `_print-front.3mf` (PLA, face
+`<caliber>_print-box.3mf` (PLA: the sleeve standing with a 5 mm brim, the drawer flat with a 3 mm brim), `_print-front.3mf` (PLA, face
 down, two colours as the lid), `_print-cassette.3mf` (PETG, on its pads),
 `_print-lid.3mf` (PETG, 3 mm brim, with the filament change for the two-colour label: the bottom 0.6 mm in the first
 colour), `_print-fit-test.3mf` (PLA: two standing sleeve pieces with a 5 mm brim, the drawer piece with 3 mm) and
@@ -145,6 +147,11 @@ box where it seated.
   side wall, so the sealed box isn't opened.
 - **Assumptions:** the tongue sizes, the 0.4 mm of preload and every force. The fit test's two sleeve pieces join like
   two boxes and click: print them first.
+- **Creep and heat:** the side tongue stays flexed 0.5 mm and the cap fingers 0.1 mm for as long as the box is in a
+  wall, and PLA under a steady load slowly relaxes. If it does, the bumps still sit in their dimples (a box stays held
+  both ways), but the side tongue presses less, so an old wall may rattle a little. PLA also softens from about 55 °C:
+  for a hot room, car or attic print the sleeve and front in PETG or ASA (the slicer estimates are for PLA). The
+  drawer's stop fingers carry no load when shut.
 
 ## Drawer: click and lock
 
@@ -153,8 +160,21 @@ box where it seated.
 - **Lock:** a 26 mm spring strip in the front's bottom edge drops its 4 mm tooth 1.15 mm into a hole in the sill under
   the face as the drawer shuts (the sill's edge lifts it on its 45 degree back). To open, lift the strip's free end
   1.75 mm (its slot is 1.9 mm) with a thumbnail under its chamfered corner, then pull by the finger pull.
-- **Open drawer:** the drawer comes all the way out. With the cassette on, it tips 0.7° until its back touches the roof
-  (up to 6° without), a rigid-body check.
+- **Stop:** each drawer side wall's outer 1.4 mm is a 23.9 mm spring finger (cut free by a 0.8 mm slot behind it and
+  across its free end; full height, so the slot prints without bridges) with a bump near its free end, 12.1 mm over the
+  floor. The bump runs in a groove inside each long wall of the sleeve, 0.2 mm clear all round: shut, the finger is
+  relaxed (no load on it, so PLA doesn't creep). Pulled out 130.8 mm, the bump meets the groove's 45 degree front end
+  and the drawer stops, with its last 30 mm (mouth included) still in the sleeve: the first eight rows are out. A firm pull
+  flexes the fingers 0.6 mm past the stop (about 8 N for a .22 LR drawer, 10 N for 9mm, 22 N for .308: stiffer with a
+  heavier drawer, estimates) and the drawer comes out to reach the last rows or the silica. Pushed back in, the bumps
+  ride the bore flexed (1.3 to 3.5 N of drag) for the first 12 mm, then drop into the groove. Checked: shut, the bumps
+  touch nothing; at the stop they just meet the ramps, 1 mm further they press into them; each groove stays at least
+  1 mm from the seat lock, the joint and the side line, and leaves at least 1.2 mm of the 2 mm right wall. The groove
+  sits above the right wall's seat dimples and under the .22 LR drawer's top chamfer.
+- **Open drawer:** the arms behind the drawer are as tall as the cassette (0.5 mm under the roof), so at the stop it
+  tips 0.7° with the cassette and 0.8° without it (6° before the arms were raised), a rigid-body check.
+- **Assumptions:** the finger's stiffness, the bump's 0.6 mm and the stop forces. The groove's front end and the bump
+  are not in the fit test's pieces.
 
 ## Sealing front
 
@@ -212,7 +232,7 @@ locating lip, 8 mm thick, 79.05 mm wide, as tall as the box allows (0.5 mm under
 - **On the drawer:** two arms behind the drawer carry it; a rib down each of its ends (45 degree foot, so it prints)
   slides down into a slot in each arm. The drawer holds it fore and aft; it lifts straight off once the drawer is out.
   Inside the sleeve it can't lift out of its slots (0.5 mm to the roof, 10.9 to 29.5 mm of rib in the slot).
-- **Changing the silica:** unlock, pull the drawer all the way out, lift the cassette off, tip it out, refill, press
+- **Changing the silica:** unlock, pull the drawer past its stop and out, lift the cassette off, tip it out, refill, press
   the lid on, drop it back on the arms, push the drawer home.
 - **Label.** The caliber's short label (9MM, .45 ACP, ...) is engraved 0.6 mm into a solid band across the vented lid.
 - **Print pads.** The cassette file has four Ø10 × 0.4 mm pads at its footprint corners (mouse ears) to hold the tall,

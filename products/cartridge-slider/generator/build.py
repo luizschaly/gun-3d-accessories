@@ -121,7 +121,7 @@ def cassette(box, D, rep):
          "lifts_off_mm3": C.sweep(D, body + lid, (0, 0, 1), C.HD + 2, 1), "rise_in_sleeve_mm": C.SILICA_CLR,
          "rib_engaged_mm": round(C.HD - 0.5 - 1.6, 1)}
     box.flexed = True
-    unit = D + box.make_front()[0] + body + lid
+    unit = box.drawer(stop=False) + box.make_front()[0] + body + lid   # the stop's bumps flexed in
     box.flexed = False
     r["out_with_drawer_mm3"] = C.sweep(S, unit, (0, -1, 0), C.LD + C.SILICA_T + C.POCKET + 10)
     r["silica_g"] = gel_g
@@ -354,6 +354,12 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
         "Lock": (f"a {C.STRIP[0]:g} mm spring strip in the front's bottom edge drops its {C.TOOTH[0]:g} mm tooth {C.TOOTH[1]:g} mm into a hole "
                  f"in the sill under the face as the drawer shuts. To open, lift the strip's free end {lk['strip_end_lift_mm']:g} mm with a "
                  "thumbnail, then pull"),
+        "Stop": (f"a {rep['stop']['finger_mm'][2]:g} mm spring finger in each drawer side wall (its outer {C.STOP[0]:g} mm, cut free by a "
+                 f"{C.STOP[1]:g} mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; "
+                 f"pulled out {rep['stop']['stops_open_mm']:g} mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows "
+                 f"still carried by the sleeve. About {rep['stop']['pull_past_n_est']:g} N pulls it past (an estimate), then it slides out; "
+                 f"pushed back in, the bumps ride the bore flexed {C.STOP[2]:g} mm (about {rep['stop']['push_drag_n_est']:g} N of drag) until "
+                 "they drop into the groove"),
         "Seal": (f"a sealing front clicks onto the drawer's plate (two hooks, {C.BARB:g} mm barbs) and fills the sleeve's {C.POCKET:g} mm mouth; "
                  f"a finger pull ({rep['pull_mm'][0]:g} × {C.PULL[0]:g} mm, {C.PULL[1]:g} mm lip) under the engraved caliber and round count; "
                  f"a {C.FOAM[0]:g} × {C.FOAM[1]:g} mm self-adhesive closed-cell foam strip (about {rep['strip_length_mm']} mm) in a channel "
@@ -375,8 +381,9 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
     specs.update({
         "Silica": (f"a cassette of about {gel_g:g} g of silica gel ({cs['footprint_mm'][0]:g} mm wide) rides on two arms behind the drawer, a rib "
                    "down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm "
-                   f"vent slots in its long walls and lid; the caliber on the lid. With the drawer open it keeps it level "
-                   f"({rep['droop_deg_and_front_drop_mm'][0]:g}° of tip, {rep['droop_deg_and_front_drop_mm_without_cassette'][0]:g}° without it). "
+                   f"vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer "
+                   f"stays level with it or without it ({rep['droop_deg_and_front_drop_mm'][0]:g}° and "
+                   f"{rep['droop_deg_and_front_drop_mm_without_cassette'][0]:g}° of tip). "
                    f"Cassette {T['cassette'][0]}, {T['cassette'][1]} g (standing, on four {PAD_T:g} mm corner pads to snip off) and lid "
                    f"{T['cassette-lid'][0]}, {T['cassette-lid'][1]} g PETG"),
         "Print": (f"about {tsum(T['sleeve'][0], T['drawer'][0], T['front'][0])}, {round(T['sleeve'][1] + T['drawer'][1] + T['front'][1], 1)} g "
@@ -385,9 +392,11 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
                   f"with a 0.6 mm nozzle about {tsum(T6['sleeve'][0], T6['drawer'][0], T6['front'][0])}"),
         "Use": (("Cut the pad from the cut sheet (try the fit strip first) and drop it into the drawer. " if foam else "") +
                 "Click the sealing front onto the drawer once. Drop the silica cassette between the arms behind the drawer and push "
-                "the drawer in: it locks itself. To open, lift the lock strip under the face and pull by the finger pull. Build a "
+                "the drawer in: it locks itself. To open, lift the lock strip under the face and pull by the finger pull: the drawer "
+                f"stops with its last {C.LD + C.open_y() + C.POCKET:.0f} mm still in the sleeve; pull firmly past the stop to take it out. Build a "
                 "wall from the bottom left: slide each box on from the front until it clicks; take it apart from the top right."),
-        "Fit": f"{C.CLR} mm per side drawer to sleeve; rounds {rep['rounds_to_roof_mm']} mm under the roof",
+        "Fit": (f"{C.CLR} mm per side drawer to sleeve; rounds {rep['rounds_to_roof_mm']} mm under the roof: the longest that fits is "
+                f"{CAL['oal'] + rep['rounds_to_roof_mm'] - 0.3:.1f} mm overall ({CAL['oal']:.2f} mm maximum), 0.3 mm left under the roof"),
         "Fit test": (f"print two {st}_coupon-sleeve.stl (standing, with a brim) and one {st}_coupon-drawer.stl (a 3 mm brim) first: about "
                      f"{fit_t}, {fit_g} g. The drawer piece tests the slide; the two sleeve pieces join like two boxes (the joint and "
                      "the seat lock)"),

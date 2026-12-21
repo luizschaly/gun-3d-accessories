@@ -47,9 +47,9 @@ def plates(c):
     if c.get("print_parts"):                                         # a slider
         drawer = "Foam drawer" if "foam" in f["insert"] else "Drawer"
         return [
-            ("box", "Box: sleeve and " + drawer.lower(), "PLA", [(f["sleeve"], "Sleeve", 0), (f["insert"], drawer, 3)], False,
-             "the sleeve standing on its closed end, the drawer flat with a 3 mm brim (the rail grooves underneath take "
-             "some of its bed contact)"),
+            ("box", "Box: sleeve and " + drawer.lower(), "PLA", [(f["sleeve"], "Sleeve", 5), (f["insert"], drawer, 3)], False,
+             "the sleeve standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base), the drawer flat "
+             "with a 3 mm brim (the rail grooves underneath take some of its bed contact)"),
             ("front", "Sealing front, two colours", "PLA", [(f["front"], "Sealing front", 0)], True,
              f"face down; filament change at Z {COLOUR_Z} mm: the engraved caliber and round count show in the second colour (one colour: "
              "skip the change)"),
