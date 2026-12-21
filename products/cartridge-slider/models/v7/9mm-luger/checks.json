@@ -98,7 +98,7 @@
   "rounds": 50,
   "head_mm": 3.26
  },
- "sleeve_g": 154.5,
+ "sleeve_g": 153.7,
  "drawer_g": 160.1,
  "rails_steer_mm3": 0.87,
  "front_sleeve_overlap_mm3": 0.0,
@@ -125,7 +125,7 @@
  "drawer_out_overlap_mm3": 0.0,
  "stacked_with_fronts_overlap_mm3": 0.0,
  "rail_flank_clearance_mm": 0.15,
- "front_g": 15.6,
+ "front_g": 15.3,
  "strip_length_mm": 228,
  "click": {
   "shut_overlap_mm3": 0.0,

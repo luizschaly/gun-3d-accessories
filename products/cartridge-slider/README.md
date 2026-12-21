@@ -3,7 +3,7 @@
 A box for 50 rounds (100 of .22 LR) that builds into a wall: a drawer with our hexagonal holes slides into a sleeve, and
 the sleeve joins the boxes above, below and beside it. Inspired by sliding ammo boxes (a drawer in a sleeve, with the
 caliber on the front), drawn in our own visual identity: the cartridge inserts' hexagonal holes, chamfered edges,
-0.8 mm flutes, DejaVu Sans Mono lettering and the caliber colours.
+flutes, DejaVu Sans Mono lettering and the caliber colours (see [Look](#look)).
 
 **Current version: v7, six calibers**: 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win. Open it in the
 [viewer](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider). Two drawers fit the same box:
@@ -166,13 +166,13 @@ The sleeve is 14 mm longer at its open end than the drawer: a mouth with a 0.8 m
 - **Seal.** A 6 × 3 mm self-adhesive closed-cell foam strip (weatherstrip) goes in a 1.7 mm channel round the front's
   skirt; shut, it is squeezed 0.9 mm (30 %) against the mouth's walls all the way round. The build checks that the strip
   closes the whole perimeter. About 228 mm (half-height boxes) or 307 mm (full height) of strip per box.
-- **Opening.** A finger pull under the engraved caliber and round count: an 11 mm opening (30 mm wide,
+- **Opening.** A finger pull under the engraved caliber, between the honeycomb and the count badge ([Look](#look)): an 11 mm opening (30 mm wide,
   between the hooks) with a 3.5 mm lip above it that a fingertip hooks behind. Unlock, pull; push the front in until the
   drawer clicks and locks. The drawer and front come out through the mouth together. Behind the face the pull's walls close
   at 45 degrees, so the front still prints face down without bridges, and they close it off from the inside of the box.
   Nothing sticks out at the sides: the box is as wide as the sleeve (the first v5 had 4 mm grip ears).
-- **Two colours.** `_print-front.3mf` has a filament change at Z 0.6 mm: the engraved caliber and round count show in the second
-  colour, as on the cassette lids. Skip the change for one colour.
+- **Two colours.** `_print-front.3mf` has a filament change at Z 0.6 mm: the engraved caliber, honeycomb and count badge show in
+  the second colour, as on the cassette lids. Skip the change for one colour.
 - **Why a separate front:** the drawer prints flat, so a seal channel round its plate would cross the plate's bottom
   edge, on the bed. The front prints face down and its channel runs all the way round.
 - **Seal test cup.** `<caliber>_seal-test-cup.stl` is the sleeve's mouth closed 4 mm behind it (room for the hooks):
@@ -207,6 +207,24 @@ locating lip, 8 mm thick, 79.05 mm wide, as tall as the box allows (0.5 mm under
 - **Assumptions:** the 8 mm thickness, 0.5 mm clearances; the silica mass assumes 0.70 g/cm³ beads filled to 85 % (as
   for the inserts): 7.4 g in a half-height box, 16.7 g in a full-height one. How much silica 50 rounds in the sealed
   box need is not measured.
+
+## Look
+
+The front is the only face a wall shows, so it carries the cartridge inserts' identity:
+
+- **Caliber** across the top in DejaVu Sans Mono (`9MM`, `.308 WIN`), as on the trays' end faces.
+- **Count badge** right of the finger pull: the round count in a hexagon ring, 13 mm across flats.
+- **Honeycomb** left of the pull, as tall as the badge: 7 hexagonal cells, the drawer's holes in small.
+- All three are engraved 0.6 mm, so with the filament change at 0.6 mm they print in the second colour: print the face
+  in a neutral and change to the caliber's colour (`color` in [`calibers.json`](../../calibers.json)) for a colour-coded
+  wall, as the cassette lids are.
+- **Fluted ends:** three 1.6 mm flutes at each end of the face, 0.4 mm deep, so they stay in the face's colour: the
+  trays' fluted sides as a texture.
+- **Sleeve:** fluted bands (1.6 mm at 3.2 mm, 0.4 mm deep) down both long sides between the joint's rail pieces, broken
+  round the side joints, as the trays' sides; the caliber on the roof in a hexagon-ended panel (60 degree points).
+
+All of it is engraved: nothing stands proud of a face, so the joint, the seat lock and the walls are unchanged (the
+build checks them as before). Set by `FACE_FLUTES`, `BADGE`, `HONEY_WALL` and `SIDE_FLUTES` in `generator/slider.py`.
 
 ## Foam drawer
 
@@ -243,7 +261,7 @@ In `models/v7/<caliber>/`:
 | `<caliber>_drawer.stl` | drawer with the cassette's arms, flat |
 | `<caliber>_drawer-foam.stl` | light foam drawer, flat |
 | `<caliber>_foam-pad_6.35mm.svg` | foam pad and fit strip, 1:1 cut sheet (`<caliber>_foam-pad.stl` is the pad, for viewing) |
-| `<caliber>_sealing-front.stl` | sealing front with the click arm and the lock strip, face down (the caliber and round count, e.g. `.22 LR · 100`, are engraved in its bed face); the foam strip is bought |
+| `<caliber>_sealing-front.stl` | sealing front with the click arm and the lock strip, face down (the caliber, honeycomb and count badge are engraved in its bed face); the foam strip is bought |
 | `<caliber>_seal-test-cup.stl` | seal test: the sleeve's mouth closed 4 mm behind it, standing on its back |
 | `<caliber>_silica-cassette.stl`, `<caliber>_silica-cassette-lid.stl` | the silica cassette (standing, as it prints, with its four print pads) and its lid (plate down: the label is in its bed face) |
 | `<caliber>_coupon-sleeve.stl`, `<caliber>_coupon-drawer.stl` | fit test: the sleeve's first 28 mm with the mouth, the sill, the joint's front rails and channel ends and the seat lock (standing; print two, they join like two boxes), and the drawer's front end with a stretch of the rails' grooves (3 mm brim). Print these first |
@@ -289,7 +307,7 @@ In the viewer ([manual](../../docs/viewer.md)): the caliber buttons pick the cal
 top drawer out, **Exploded** takes the top box apart (drawer, front, foam strip, cassette and lid pulled away from the
 sleeve), **Rounds** fills it, **Print planner** counts boxes, time, PLA, the cassettes' PETG and silica for a
 number of rounds (with the foam strip, and the pads with the foam drawer), **⟷ Measure** gives the distance between two points you click on the models,
-**Two-colour labels** shows the engraved caliber and count on the fronts and cassette lids in a second colour, as they
+**Two-colour labels** shows the engraved caliber, honeycomb and count badge on the fronts and cassette lids in a second colour, as they
 print with the filament change, and **▶ Animate** shows the front and the silica cassette (and the foam pad) going on, locking, opening,
 changing the silica, and boxes sliding on above and beside along the joint until the seat lock clicks. **Playground**
 builds with the boxes: mix calibers, stack them, line them up side by side or back to back, open drawers, and see the

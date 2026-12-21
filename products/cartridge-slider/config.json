@@ -59,6 +59,7 @@
       "Lock": "a 26 mm spring strip in the front's bottom edge drops its 4 mm tooth 1.1 mm into a hole in the sill under the face as the drawer shuts. To open, lift the strip's free end 1.75 mm with a thumbnail, then pull",
       "Seal": null,
       "Rails": "two 0.6 mm rails along the sleeve floor run in grooves under the drawer (0.15 mm per flank)",
+      "Look": "the cartridge inserts' identity: on the front the caliber, a honeycomb and the round count in a hexagon badge, engraved 0.6 mm to print in the second colour, and 3 flutes at each end; fluted bands down the sleeve's long sides, broken round the side joints; the caliber on the roof in a hexagon-ended panel",
       "Drawer": null,
       "Silica": null,
       "Print": null,
@@ -656,6 +657,7 @@
       "Lock": "a 26 mm spring strip in the front's bottom edge drops its 4 mm tooth 1.1 mm into a hole in the sill under the face as the drawer shuts. To open, lift the strip's free end 1.75 mm with a thumbnail, then pull",
       "Seal": null,
       "Rails": "two 0.6 mm rails along the sleeve floor run in grooves under the drawer (0.15 mm per flank)",
+      "Look": "the cartridge inserts' identity: on the front the caliber, a honeycomb and the round count in a hexagon badge, engraved 0.6 mm to print in the second colour, and 3 flutes at each end; fluted bands down the sleeve's long sides, broken round the side joints; the caliber on the roof in a hexagon-ended panel",
       "Drawer": null,
       "Foam pad": null,
       "Silica": null,
@@ -1292,7 +1294,7 @@
      "template": ["common", "height 1/2"],
      "specs": {
       "Holds": "50 rounds of 9mm Luger, case head down in hexagonal holes (10 staggered rows of 5)",
-      "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count (9MM · 50); a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
+      "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber (9MM), between a honeycomb of 7 cells and the round count in a hexagon badge; a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
       "Drawer": "hexagonal holes 10.96 across flats × 13.36 deep (the cartridge inserts' hole), 10 staggered rows of 5 at 15.27 × 14.51 mm (walls 4.31 mm and up)",
       "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. With the drawer open it keeps it level (0.7° of tip, 5.9° without it). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
       "Print": "about 24h01, 255.0 g PLA: sleeve 13h30, 138.9 g standing on its closed end; drawer 9h15, 101.6 g flat; sealing front 1h16, 14.5 g face down (slicer estimates); with a 0.6 mm nozzle about 12h01",
@@ -1393,7 +1395,7 @@
        "template": ["foam", "foam, height 1/2"],
        "specs": {
         "Holds": "50 rounds of 9mm Luger, case head down through a foam pad onto the drawer floor (10 staggered rows of 5)",
-        "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count (9MM · 50); a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
+        "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber (9MM), between a honeycomb of 7 cells and the round count in a hexagon badge; a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø7.96 openings and 15 posts (Ø4.0) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "83.5 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø8.94 (0.90 × the 9.93 mm case base; fit strip 8.34–9.53); cut sheet 9mm-luger_foam-pad_6.35mm.svg",
         "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. With the drawer open it keeps it level (0.7° of tip, 5.9° without it). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
@@ -1409,7 +1411,7 @@
      "template": ["common", "height 1/2"],
      "specs": {
       "Holds": "50 rounds of .45 ACP, case head down in hexagonal holes (11 staggered rows of 5 and 4)",
-      "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count (.45 ACP · 50); a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
+      "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber (.45 ACP), between a honeycomb of 7 cells and the round count in a hexagon badge; a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
       "Drawer": "hexagonal holes 13.19 across flats × 14.58 deep (the cartridge inserts' hole), 11 staggered rows of 5 and 4 at 16.62 × 12.80 mm (walls 2.05 mm and up)",
       "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. With the drawer open it keeps it level (0.7° of tip, 1.6° without it). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
       "Print": "about 25h25, 256.4 g PLA: sleeve 13h31, 138.9 g standing on its closed end; drawer 10h37, 102.9 g flat; sealing front 1h17, 14.6 g face down (slicer estimates); with a 0.6 mm nozzle about 12h47",
@@ -1513,7 +1515,7 @@
        "template": ["foam", "foam, height 1/2"],
        "specs": {
         "Holds": "50 rounds of .45 ACP, case head down through a foam pad onto the drawer floor (11 staggered rows of 5 and 4)",
-        "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count (.45 ACP · 50); a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
+        "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber (.45 ACP), between a honeycomb of 7 cells and the round count in a hexagon badge; a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø10.19 openings and 16 posts (Ø3.9) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "68.4 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø10.88 (0.90 × the 12.09 mm case base; fit strip 10.16–11.61); cut sheet 45-acp_foam-pad_6.35mm.svg",
         "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. With the drawer open it keeps it level (0.7° of tip, 1.6° without it). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
@@ -1549,7 +1551,7 @@
      "template": ["common", "height 1/2"],
      "specs": {
       "Holds": "50 rounds of .38 TPC (Taurus), case head down in hexagonal holes (10 staggered rows of 5)",
-      "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count (.38 TPC · 50); a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
+      "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber (.38 TPC), between a honeycomb of 7 cells and the round count in a hexagon badge; a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
       "Drawer": "hexagonal holes 10.95 across flats × 13.36 deep (the cartridge inserts' hole), 10 staggered rows of 5 at 15.27 × 14.51 mm (walls 4.32 mm and up)",
       "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. With the drawer open it keeps it level (0.7° of tip, 5.9° without it). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
       "Print": "about 24h06, 255.1 g PLA: sleeve 13h33, 138.9 g standing on its closed end; drawer 9h16, 101.6 g flat; sealing front 1h17, 14.6 g face down (slicer estimates); with a 0.6 mm nozzle about 12h02",
@@ -1650,7 +1652,7 @@
        "template": ["foam", "foam, height 1/2"],
        "specs": {
         "Holds": "50 rounds of .38 TPC (Taurus), case head down through a foam pad onto the drawer floor (10 staggered rows of 5)",
-        "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count (.38 TPC · 50); a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
+        "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber (.38 TPC), between a honeycomb of 7 cells and the round count in a hexagon badge; a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø7.95 openings and 15 posts (Ø4.0) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "83.5 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø8.94 (0.90 × the 9.93 mm case base; fit strip 8.34–9.53); cut sheet 38-tpc_foam-pad_6.35mm.svg",
         "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. With the drawer open it keeps it level (0.7° of tip, 5.9° without it). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
@@ -1673,7 +1675,7 @@
      "template": ["common", "height 1"],
      "specs": {
       "Holds": "50 rounds of .357 Magnum, case head down in hexagonal holes (10 staggered rows of 5)",
-      "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count (.357 MAG · 50); a 6 × 3 mm self-adhesive closed-cell foam strip (about 307 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
+      "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber (.357 MAG), between a honeycomb of 7 cells and the round count in a hexagon badge; a 6 × 3 mm self-adhesive closed-cell foam strip (about 307 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
       "Drawer": "hexagonal holes 12.18 across flats × 18.18 deep (the cartridge inserts' hole), 10 staggered rows of 5 at 14.99 × 14.35 mm (walls 2.81 mm and up)",
       "Silica": "a cassette of about 16.7 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. With the drawer open it keeps it level (0.7° of tip, 5.9° without it). Cassette 2h14, 17.3 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
       "Print": "about 32h27, 356.0 g PLA: sleeve 17h56, 191.0 g standing on its closed end; drawer 12h33, 139.8 g flat; sealing front 1h58, 25.2 g face down (slicer estimates); with a 0.6 mm nozzle about 16h09",
@@ -1785,7 +1787,7 @@
        "template": ["foam", "foam, height 1"],
        "specs": {
         "Holds": "50 rounds of .357 Magnum, case head down through a foam pad onto the drawer floor (10 staggered rows of 5)",
-        "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count (.357 MAG · 50); a 6 × 3 mm self-adhesive closed-cell foam strip (about 307 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
+        "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber (.357 MAG), between a honeycomb of 7 cells and the round count in a hexagon badge; a 6 × 3 mm self-adhesive closed-cell foam strip (about 307 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø9.18 openings and 15 posts (Ø4.0) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "85.4 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø8.67 (0.90 × the 9.63 mm case base; fit strip 8.09–9.24); cut sheet 357-mag_foam-pad_6.35mm.svg",
         "Silica": "a cassette of about 16.7 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. With the drawer open it keeps it level (0.7° of tip, 5.9° without it). Cassette 2h14, 17.3 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
@@ -1818,7 +1820,7 @@
      "template": ["common", "height 1/2"],
      "specs": {
       "Holds": "100 rounds of .22 Long Rifle, case head down in hexagonal holes (20 staggered rows of 5)",
-      "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count (.22 LR · 100); a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
+      "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber (.22 LR), between a honeycomb of 7 cells and the round count in a hexagon badge; a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
       "Drawer": "hexagonal holes 8.06 across flats × 11.43 deep (the cartridge inserts' hole), 20 staggered rows of 5 at 15.91 × 7.05 mm (walls 2.02 mm and up)",
       "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. With the drawer open it keeps it level (0.7° of tip, 6° without it). Cassette 1h10, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
       "Print": "about 29h50, 275.0 g PLA: sleeve 13h33, 138.9 g standing on its closed end; drawer 15h00, 121.5 g flat; sealing front 1h17, 14.6 g face down (slicer estimates); with a 0.6 mm nozzle about 14h42",
@@ -1972,7 +1974,7 @@
        "template": ["foam", "foam, height 1/2"],
        "specs": {
         "Holds": "100 rounds of .22 Long Rifle, case head down through a foam pad onto the drawer floor (20 staggered rows of 5)",
-        "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count (.22 LR · 100); a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
+        "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber (.22 LR), between a honeycomb of 7 cells and the round count in a hexagon badge; a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø5.06 openings and 18 posts (Ø2.5) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "93.9 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø5.17 (0.90 × the 5.74 mm case base; fit strip 4.82–5.51); cut sheet 22-lr_foam-pad_6.35mm.svg",
         "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. With the drawer open it keeps it level (0.7° of tip, 6° without it). Cassette 1h10, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
@@ -2011,7 +2013,7 @@
      "template": ["common", "height 1"],
      "specs": {
       "Holds": "50 rounds of .308 Winchester, case head down in hexagonal holes (10 staggered rows of 5)",
-      "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count (.308 WIN · 50); a 6 × 3 mm self-adhesive closed-cell foam strip (about 307 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
+      "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber (.308 WIN), between a honeycomb of 7 cells and the round count in a hexagon badge; a 6 × 3 mm self-adhesive closed-cell foam strip (about 307 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
       "Drawer": "hexagonal holes 13.01 across flats × 30.00 deep (the cartridge inserts' hole), 10 staggered rows of 5 at 14.81 × 14.25 mm (walls 1.8 mm and up)",
       "Silica": "a cassette of about 16.7 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. With the drawer open it keeps it level (0.7° of tip, 3.7° without it). Cassette 2h15, 17.4 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
       "Print": "about 37h21, 405.9 g PLA: sleeve 17h56, 191.0 g standing on its closed end; drawer 17h27, 189.7 g flat; sealing front 1h58, 25.2 g face down (slicer estimates); with a 0.6 mm nozzle about 18h55",
@@ -2123,7 +2125,7 @@
        "template": ["foam", "foam, height 1"],
        "specs": {
         "Holds": "50 rounds of .308 Winchester, case head down through a foam pad onto the drawer floor (10 staggered rows of 5)",
-        "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count (.308 WIN · 50); a 6 × 3 mm self-adhesive closed-cell foam strip (about 307 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
+        "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber (.308 WIN), between a honeycomb of 7 cells and the round count in a hexagon badge; a 6 × 3 mm self-adhesive closed-cell foam strip (about 307 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø10.01 openings and 15 posts (Ø4.0) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "69.4 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø10.76 (0.90 × the 11.96 mm case base; fit strip 10.05–11.48); cut sheet 308-win_foam-pad_6.35mm.svg",
         "Silica": "a cassette of about 16.7 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. With the drawer open it keeps it level (0.7° of tip, 3.7° without it). Cassette 2h15, 17.4 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
