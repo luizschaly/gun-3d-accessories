@@ -104,7 +104,7 @@ async function loadGeometry(path) {
     index = await otherIndex.get(dir);
   }
   if (!index[rel]) return readRoot(full).then(parseSTL);
-  return readRoot(dir + small(rel)).then(gunzip).then(parseMesh).catch(err => { console.warn(small(rel), err); return readRoot(full).then(parseSTL); });
+  return readRoot(dir + small(rel) + "?v=" + String(index[rel]).slice(0, 10)).then(gunzip).then(parseMesh).catch(err => { console.warn(small(rel), err); return readRoot(full).then(parseSTL); });
 }
 function mesh(path, flip = false, turn = null, stand = false) {
   const key = BASE + path + (flip ? "#flip" : "") + (turn ? "#turn" + turn.join(",") : "") + (stand ? "#stand" : "");

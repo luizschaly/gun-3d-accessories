@@ -6,7 +6,9 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 // ------------------------------------------------------------------ files
 // readRoot(path) -> Promise<ArrayBuffer>, from the web server or from a picked/dropped folder, with paths relative to the
 // repository root; read(path) is the same inside the chosen product's folder (BASE).
-let readRoot = path => fetch(path).then(r => { if (!r.ok) throw new Error(path + ": " + r.status); return r.arrayBuffer(); });
+// JSON (products.json, config.json, the mesh index, model.json) is revalidated on every load, so a new deploy shows at once;
+// meshes carry their fingerprint in the URL (?v=, see loadGeometry), so a changed one is never served from the cache.
+let readRoot = path => fetch(path, { cache: /\.json$/i.test(path) ? "no-cache" : "default" }).then(r => { if (!r.ok) throw new Error(path + ": " + r.status); return r.arrayBuffer(); });
 let BASE = "";
 // "a/b/../c" -> "a/c": a product's file may live in another product ("../cartridge-inserts/models/v10/…")
 const normPath = p => p.split("/").reduce((o, s) => (s === ".." ? o.pop() : s !== "." && o.push(s), o), []).join("/");
@@ -19,7 +21,7 @@ function useFiles(files) {           // files: [{path, file}] with paths relativ
   const root = idx.path.slice(0, -"products.json".length);
   localFiles = files.filter(f => f.path.startsWith(root)).map(f => ({ path: f.path.slice(root.length), file: f.file }));
   const byPath = new Map(localFiles.map(f => [f.path, f]));
-  readRoot = p => { const f = byPath.get(p); return f ? f.file.arrayBuffer() : Promise.reject(new Error("missing " + p)); };
+  readRoot = p => { const f = byPath.get(p.split("?")[0]); return f ? f.file.arrayBuffer() : Promise.reject(new Error("missing " + p)); };
   return idx;
 }
 const readText = p => read(p).then(b => new TextDecoder().decode(b));
