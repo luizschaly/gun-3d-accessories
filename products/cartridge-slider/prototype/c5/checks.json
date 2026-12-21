@@ -1,0 +1,72 @@
+{
+ "9mm-luger/a-stencil": {
+  "face_cut_mm3": 236.6,
+  "side_cut_mm3": 315.5,
+  "side_cut_touches_joint_or_seat_mm3": 0.0,
+  "front_g": 15.4,
+  "sleeve_g": 154.1
+ },
+ "9mm-luger/b-headstamp": {
+  "face_cut_mm3": 241.0,
+  "side_cut_mm3": 115.1,
+  "side_cut_touches_joint_or_seat_mm3": 0.0,
+  "front_g": 15.4,
+  "sleeve_g": 154.3
+ },
+ "9mm-luger/c-hexfield": {
+  "face_cut_mm3": 347.3,
+  "side_cut_mm3": 321.9,
+  "side_cut_touches_joint_or_seat_mm3": 0.0,
+  "front_g": 15.2,
+  "sleeve_g": 154.1
+ },
+ "9mm-luger/d-band": {
+  "face_cut_mm3": 231.3,
+  "side_cut_mm3": 105.6,
+  "side_cut_touches_joint_or_seat_mm3": 0.0,
+  "front_g": 15.4,
+  "sleeve_g": 154.3
+ },
+ "9mm-luger/e-chevron": {
+  "face_cut_mm3": 388.7,
+  "side_cut_mm3": 422.8,
+  "side_cut_touches_joint_or_seat_mm3": 0.0,
+  "front_g": 15.2,
+  "sleeve_g": 153.9
+ },
+ "308-win/a-stencil": {
+  "face_cut_mm3": 359.0,
+  "side_cut_mm3": 508.2,
+  "side_cut_touches_joint_or_seat_mm3": 0.0,
+  "front_g": 27.6,
+  "sleeve_g": 223.5
+ },
+ "308-win/b-headstamp": {
+  "face_cut_mm3": 280.6,
+  "side_cut_mm3": 172.6,
+  "side_cut_touches_joint_or_seat_mm3": 0.0,
+  "front_g": 27.7,
+  "sleeve_g": 223.9
+ },
+ "308-win/c-hexfield": {
+  "face_cut_mm3": 986.3,
+  "side_cut_mm3": 1287.6,
+  "side_cut_touches_joint_or_seat_mm3": 0.0,
+  "front_g": 26.9,
+  "sleeve_g": 222.5
+ },
+ "308-win/d-band": {
+  "face_cut_mm3": 322.0,
+  "side_cut_mm3": 105.6,
+  "side_cut_touches_joint_or_seat_mm3": 0.0,
+  "front_g": 27.7,
+  "sleeve_g": 224.0
+ },
+ "308-win/e-chevron": {
+  "face_cut_mm3": 864.6,
+  "side_cut_mm3": 1007.5,
+  "side_cut_touches_joint_or_seat_mm3": 0.0,
+  "front_g": 27.0,
+  "sleeve_g": 222.9
+ }
+}

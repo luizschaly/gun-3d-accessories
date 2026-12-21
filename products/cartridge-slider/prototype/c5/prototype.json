@@ -1,0 +1,25 @@
+{
+ "id": "C5",
+ "title": "Five looks for the v7 box",
+ "status": "in progress",
+ "date": "2026-12-21",
+ "revision": 1,
+ "based_on": "Cartridge slider v7, unchanged inside: only the sealing front's face and the sleeve's long sides are cut",
+ "objective": "Choose a visual identity for the slider: five treatments of the front (what a wall of boxes shows) and the sleeve's sides, each built for a half-height box (9mm Luger) and a full-height one (.308 Winchester).",
+ "changes": [
+  "A · Stencil: ammo crate. A frame round the face, the caliber in stencil letters, a braced crate panel on the left wing, the count stencilled on the right; framed panels on the sleeve's sides.",
+  "B · Headstamp: a cartridge's head on the left wing (rim, extractor groove, primer, caliber and count stamped round it), the caliber in serif letters, the count big on the right; rivet dots and a line on the sides.",
+  "C · Hex field: the cartridge inserts' hexagons tile the face round a hexagon-ended name plate; the outer two columns of cells take the second colour; a hex band on the sides.",
+  "D · Band: Swiss-style type. The caliber big on the left, the count big on the right, a rule under them, the full name and ROUNDS small; one colour line along each side.",
+  "E · Chevron: hazard stripes at both ends of the face, the caliber bold in the clear middle panel, arrowheads pointing in at the finger pull; diagonal grip grooves on the sides.",
+  "Two depths on the face: 0.6 mm shows the second filament (change at Z 0.6, the front prints face down), 0.4 mm stays in the first colour as texture."
+ ],
+ "calibers": ["9mm-luger", "308-win"],
+ "limitations": [
+  "Nothing printed. The looks only remove material from v7's sleeve and front; the generator checks each side cut stays at least 1 mm clear of the joint and the seat lock (checks.json), so the fits are v7's, but the side textures are untested for how they print standing up.",
+  "The smallest type (B's stamp round the primer on the 9mm box, about 2.3 mm tall; D's full name, 3.5 mm) may be too fine for a 0.4 mm nozzle.",
+  "The drawer, foam strip and cassette in the views are the product's v7 files.",
+  "No slicer estimates: the parts weigh within 1 g of v7's (solid)."
+ ],
+ "notes": "Built by generator/build_looks.py in a few seconds; checks in checks.json. Each model has a Front, a Shut and a Wall view (the .308's wall mixes it with two 9mm boxes in the same look)."
+}
