@@ -152,6 +152,12 @@ box where it seated.
   both ways), but the side tongue presses less, so an old wall may rattle a little. PLA also softens from about 55 °C:
   for a hot room, car or attic print the sleeve and front in PETG or ASA (the slicer estimates are for PLA). The
   drawer's stop fingers carry no load when shut.
+- **Springs and the print's layers:** a printed spring is weakest bent across its layers. The sleeve prints standing
+  and the front face down, so most springs run up the print and bend across them: the front's hooks (0.89 % strain,
+  the highest, once when the front clicks on), the side seat tongue (0.6 % sliding on), the cap fingers (0.32 %), the
+  click arm (0.31 %, every opening) and the floor tongue (0.3 %). Only the lock strip (0.54 %) and the drawer's stop
+  fingers (0.36 %) bend along their layers. All are low for PLA, but the hooks are close to what is safe across PLA's
+  layers: PETG, which bonds its layers better and bends further, is the safer material for the front.
 
 ## Drawer: click and lock
 
@@ -160,14 +166,16 @@ box where it seated.
 - **Lock:** a 26 mm spring strip in the front's bottom edge drops its 4 mm tooth 1.15 mm into a hole in the sill under
   the face as the drawer shuts (the sill's edge lifts it on its 45 degree back). To open, lift the strip's free end
   1.75 mm (its slot is 1.9 mm) with a thumbnail under its chamfered corner, then pull by the finger pull.
-- **Stop:** each drawer side wall's outer 1.4 mm is a 23.9 mm spring finger (cut free by a 0.8 mm slot behind it and
-  across its free end; full height, so the slot prints without bridges) with a bump near its free end, 12.1 mm over the
+- **Stop:** each drawer side wall's outer 1.4 mm is a 23.1 mm spring finger (cut free by a 0.8 mm slot behind it and
+  across its free end; full height, so the slot prints without bridges; it ends 0.5 mm in front of the cassette arms,
+  which stay whole) with a bump near its free end, 12.1 mm over the
   floor. The bump runs in a groove inside each long wall of the sleeve, 0.2 mm clear all round: shut, the finger is
   relaxed (no load on it, so PLA doesn't creep). Pulled out 130.8 mm, the bump meets the groove's 45 degree front end
   and the drawer stops, with its last 30 mm (mouth included) still in the sleeve: the first eight rows are out. A firm pull
-  flexes the fingers 0.6 mm past the stop (about 8 N for a .22 LR drawer, 10 N for 9mm, 22 N for .308: stiffer with a
+  flexes the fingers 0.6 mm past the stop (about 9 N for a .22 LR drawer, 11 N for 9mm, 25 N for .308: stiffer with a
   heavier drawer, estimates) and the drawer comes out to reach the last rows or the silica. Pushed back in, the bumps
-  ride the bore flexed (1.3 to 3.5 N of drag) for the first 12 mm, then drop into the groove. Checked: shut, the bumps
+  ride the bore flexed (1.5 to 4 N of drag) for the first 8 mm, then drop into the groove, whose ramp ends 1.2 mm
+  behind the foam strip's band in the mouth. Checked: shut, the bumps
   touch nothing; at the stop they just meet the ramps, 1 mm further they press into them; each groove stays at least
   1 mm from the seat lock, the joint and the side line, and leaves at least 1.2 mm of the 2 mm right wall. The groove
   sits above the right wall's seat dimples and under the .22 LR drawer's top chamfer.

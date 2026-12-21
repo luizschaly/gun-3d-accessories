@@ -136,7 +136,8 @@ ART_D = 0.6         # everything on the face engraved this deep: the second colo
 SIDE_LINE = (1.2, 0.6)   # the colour line along each long side of the sleeve: wide, deep
 STOP = (1.4, 0.8, 0.6, 1.0, 1.2)   # drawer stop: finger thick (x), slot behind it, the bump's reach past the bore, its flat
                     # top along y, its height. The finger is the drawer side wall's outer skin, full height, root at the back
-STOP_Y = -2.0       # the relief's front (full depth) in the sleeve: in front of it the bump meets a 45 degree ramp
+STOP_Y = -5.5       # the relief's front (full depth) in the sleeve: in front of it the bump meets a 45 degree ramp, 1 mm
+                    # behind the foam strip's band in the mouth
 STOP_Z = 12.1       # the bump's top over the floor: above the right side's seat dimples, under the .22 LR drawer's top chamfer
 STOP_CLR = 0.2      # bump to relief
 CUP_IN = 4.0        # seal test cup: room behind y = 0 for the front's hooks (they reach 1.45 mm), then a WALL back
@@ -556,8 +557,7 @@ class Box:
         the relief's ramp when the drawer is open by -open_y(): the viewer's open drawer."""
         _, _, e, flat, _ = STOP
         yb0 = STOP_Y - open_y() - STOP_CLR                 # the bump's flank meets the ramp STOP_CLR further out
-        cy0, cy1 = self.carrier_fp()[2:]
-        root = (cy0 + cy1) / 2 - CAS_RIB[1] / 2 - CAS_RIB[2] - 1.0   # 1 mm in front of the cassette rib's slot
+        root = LD - 2.0 - 0.5                               # 0.5 mm in front of the cassette arms: they stay whole
         return yb0 - (e + CLR) - 3.0, yb0, yb0 + flat, root
 
     def stop_cs(self, grow=0.0):
@@ -1022,6 +1022,11 @@ def stop_checks(box, S, D, rep):
          "stops_open_mm": round(T, 1), "spring_n_per_mm_est": round(k, 2), "strain_pct": round(100 * 1.5 * t * e / a ** 2, 2),
          "pull_past_n_est": round(2 * k * e * (1 + MU) / (1 - MU), 1), "push_drag_n_est": round(2 * k * e * MU, 1)}
     assert r["at_stop_mm3"] < 0.01 and r["held_1mm_past_mm3"] > 0.3 and r["relief_to_features_mm3"] == 0, r
+    arms = box.carrier()[0]
+    fingers = box.stop_parts()[0]
+    r["finger_cut_in_arms_mm3"] = round((arms ^ fingers).volume(), 4)
+    r["ramp_to_foam_mm"] = round(box.stop_relief().bounding_box()[1] - (-POCKET + 0.5 + FOAM[0]), 2)   # the strip's band
+    assert r["finger_cut_in_arms_mm3"] == 0 and r["ramp_to_foam_mm"] >= 1.0, r
     assert gap > e + 0.1 and r["strain_pct"] < 1.0, r
     rep["stop"] = r
 

@@ -1137,50 +1137,6 @@
       "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count; a 6 × 3 mm self-adhesive closed-cell foam strip (about 228 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
       "Seal test": "optional: {id}_seal-test-cup.stl is the sleeve's mouth closed at the back (1h40, 21.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
      },
-     "print_files": [
-      {
-       "name": "Box: sleeve and foam drawer",
-       "file": "models/v7/{id}/{id}_print-box-foam.3mf",
-       "material": "PLA",
-       "bed_mm": [250, 210],
-       "note": "the sleeve standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base), the drawer flat with a 3 mm brim (the rail grooves underneath take some of its bed contact)"
-      },
-      {
-       "name": "Sealing front, two colours",
-       "file": "models/v7/{id}/{id}_print-front.3mf",
-       "material": "PLA",
-       "bed_mm": [180, 180],
-       "note": "face down; filament change at Z 0.6 mm: the engraved caliber and round count show in the second colour (one colour: skip the change)"
-      },
-      {
-       "name": "Silica cassette",
-       "file": "models/v7/{id}/{id}_print-cassette.3mf",
-       "material": "PETG",
-       "bed_mm": [180, 180],
-       "note": "standing on its four print pads: snip them off"
-      },
-      {
-       "name": "Silica cassette lid, two colours",
-       "file": "models/v7/{id}/{id}_print-lid.3mf",
-       "material": "PETG",
-       "bed_mm": [180, 180],
-       "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour"
-      },
-      {
-       "name": "Fit test",
-       "file": "models/v7/{id}/{id}_print-fit-test.3mf",
-       "material": "PLA",
-       "bed_mm": [180, 180],
-       "note": "print it first; the two sleeve pieces standing, with a 5 mm brim, join like two boxes (the joint and the seat lock); a 3 mm brim on the drawer piece, which slides through them"
-      },
-      {
-       "name": "Seal test cup",
-       "file": "models/v7/{id}/{id}_print-seal-test.3mf",
-       "material": "PLA",
-       "bed_mm": [180, 180],
-       "note": "optional, once: standing on its back; push a sealing front with its foam strip in to feel the seal"
-      }
-     ],
      "print_parts": [
       {"name": "Sleeve", "time": "13h30", "g": 138.9, "nozzle_0.6": {"time": "6h38", "g": 139.4}},
       {"name": "Foam drawer", "time": "4h26", "g": 51.3, "nozzle_0.6": {"time": "2h12", "g": 50.3}},
@@ -1209,6 +1165,50 @@
        "once": true,
        "nozzle_0.6": {"time": "0h50", "g": 21.7}
       }
+     ],
+     "print_files": [
+      {
+       "name": "Box: sleeve and foam drawer",
+       "file": "models/v7/{id}/{id}_print-box-foam.3mf",
+       "material": "PLA",
+       "bed_mm": [250, 210],
+       "note": "the sleeve standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base), the drawer flat with a 3 mm brim (the rail grooves underneath take some of its bed contact)"
+      },
+      {
+       "name": "Sealing front, two colours",
+       "file": "models/v7/{id}/{id}_print-front.3mf",
+       "material": "PLA",
+       "bed_mm": [180, 180],
+       "note": "face down; filament change at Z 0.6 mm: the engraved caliber and round count show in the second colour (one colour: skip the change)"
+      },
+      {
+       "name": "Silica cassette",
+       "file": "models/v7/{id}/{id}_print-cassette.3mf",
+       "material": "PETG",
+       "bed_mm": [180, 180],
+       "note": "standing on its four print pads: snip them off"
+      },
+      {
+       "name": "Silica cassette lid, two colours",
+       "file": "models/v7/{id}/{id}_print-lid.3mf",
+       "material": "PETG",
+       "bed_mm": [180, 180],
+       "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour"
+      },
+      {
+       "name": "Fit test",
+       "file": "models/v7/{id}/{id}_print-fit-test.3mf",
+       "material": "PLA",
+       "bed_mm": [180, 180],
+       "note": "print it first; the two sleeve pieces standing, with a 5 mm brim, join like two boxes (the joint and the seat lock); a 3 mm brim on the drawer piece, which slides through them"
+      },
+      {
+       "name": "Seal test cup",
+       "file": "models/v7/{id}/{id}_print-seal-test.3mf",
+       "material": "PLA",
+       "bed_mm": [180, 180],
+       "note": "optional, once: standing on its back; push a sealing front with its foam strip in to feel the seal"
+      }
      ]
     },
     "foam, height 1": {
@@ -1220,6 +1220,35 @@
       "Seal": "a sealing front clicks onto the drawer's plate (two hooks, 0.8 mm barbs) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count; a 6 × 3 mm self-adhesive closed-cell foam strip (about 307 mm) in a channel round its skirt is squeezed 0.9 mm (30 %) against the mouth all round",
       "Seal test": "optional: {id}_seal-test-cup.stl is the sleeve's mouth closed at the back (2h28, 33.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
      },
+     "print_parts": [
+      {"name": "Sleeve", "time": "17h56", "g": 191.0, "nozzle_0.6": {"time": "8h52", "g": 193.0}},
+      {"name": "Foam drawer", "time": "6h11", "g": 69.4, "nozzle_0.6": {"time": "3h03", "g": 69.0}},
+      {"name": "Sealing front", "time": "1h58", "g": 25.2, "nozzle_0.6": {"time": "1h00", "g": 28.2}},
+      {"name": "Silica cassette", "time": "2h14", "g": 17.3, "mat": "petg", "nozzle_0.6": {"time": "1h13", "g": 17.0}},
+      {
+       "name": "Silica cassette lid",
+       "time": "0h08",
+       "g": 1.3,
+       "mat": "petg",
+       "nozzle_0.6": {"time": "0h05", "g": 1.3}
+      },
+      {"name": "Foam pad (cut, 6.35 mm sheet)", "mat": "foam", "area_cm2": 85.4, "thickness": 6.35},
+      {"name": "Foam strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 307},
+      {
+       "name": "Fit test pieces (once)",
+       "time": "10h05",
+       "g": 98.7,
+       "once": true,
+       "nozzle_0.6": {"time": "5h00", "g": 99.1}
+      },
+      {
+       "name": "Seal test cup (once, optional)",
+       "time": "2h28",
+       "g": 33.1,
+       "once": true,
+       "nozzle_0.6": {"time": "1h14", "g": 34.5}
+      }
+     ],
      "print_files": [
       {
        "name": "Box: sleeve and foam drawer",
@@ -1263,35 +1292,6 @@
        "bed_mm": [180, 180],
        "note": "optional, once: standing on its back; push a sealing front with its foam strip in to feel the seal"
       }
-     ],
-     "print_parts": [
-      {"name": "Sleeve", "time": "17h56", "g": 191.0, "nozzle_0.6": {"time": "8h52", "g": 193.0}},
-      {"name": "Foam drawer", "time": "6h11", "g": 69.4, "nozzle_0.6": {"time": "3h03", "g": 69.0}},
-      {"name": "Sealing front", "time": "1h58", "g": 25.2, "nozzle_0.6": {"time": "1h00", "g": 28.2}},
-      {"name": "Silica cassette", "time": "2h14", "g": 17.3, "mat": "petg", "nozzle_0.6": {"time": "1h13", "g": 17.0}},
-      {
-       "name": "Silica cassette lid",
-       "time": "0h08",
-       "g": 1.3,
-       "mat": "petg",
-       "nozzle_0.6": {"time": "0h05", "g": 1.3}
-      },
-      {"name": "Foam pad (cut, 6.35 mm sheet)", "mat": "foam", "area_cm2": 85.4, "thickness": 6.35},
-      {"name": "Foam strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 307},
-      {
-       "name": "Fit test pieces (once)",
-       "time": "10h05",
-       "g": 98.7,
-       "once": true,
-       "nozzle_0.6": {"time": "5h00", "g": 99.1}
-      },
-      {
-       "name": "Seal test cup (once, optional)",
-       "time": "2h28",
-       "g": 33.1,
-       "once": true,
-       "nozzle_0.6": {"time": "1h14", "g": 34.5}
-      }
      ]
     }
    },
@@ -1300,7 +1300,7 @@
      "template": ["common", "height 1/2"],
      "specs": {
       "Holds": "50 rounds of 9mm Luger, case head down in hexagonal holes (10 staggered rows of 5)",
-      "Stop": "a 23.9 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 9.6 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.6 N of drag) until they drop into the groove",
+      "Stop": "a 23.1 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 10.9 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.8 N of drag) until they drop into the groove",
       "Look": "Swiss-style type on the front (9MM 50 / 9mm Luger ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
       "Drawer": "hexagonal holes 10.96 across flats × 13.36 deep (the cartridge inserts' hole), 10 staggered rows of 5 at 15.27 × 14.51 mm (walls 4.31 mm and up)",
       "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
@@ -1402,7 +1402,7 @@
        "template": ["foam", "foam, height 1/2"],
        "specs": {
         "Holds": "50 rounds of 9mm Luger, case head down through a foam pad onto the drawer floor (10 staggered rows of 5)",
-        "Stop": "a 23.9 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 9.6 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.6 N of drag) until they drop into the groove",
+        "Stop": "a 23.1 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 10.9 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.8 N of drag) until they drop into the groove",
         "Look": "Swiss-style type on the front (9MM 50 / 9mm Luger ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø7.96 openings and 15 posts (Ø4.0) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "83.5 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø8.94 (0.90 × the 9.93 mm case base; fit strip 8.34–9.53); cut sheet 9mm-luger_foam-pad_6.35mm.svg",
@@ -1419,7 +1419,7 @@
      "template": ["common", "height 1/2"],
      "specs": {
       "Holds": "50 rounds of .45 ACP, case head down in hexagonal holes (11 staggered rows of 5 and 4)",
-      "Stop": "a 23.9 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 10.5 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.7 N of drag) until they drop into the groove",
+      "Stop": "a 23.1 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 11.9 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.9 N of drag) until they drop into the groove",
       "Look": "Swiss-style type on the front (.45 ACP 50 / .45 ACP ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
       "Drawer": "hexagonal holes 13.19 across flats × 14.58 deep (the cartridge inserts' hole), 11 staggered rows of 5 and 4 at 16.62 × 12.80 mm (walls 2.05 mm and up)",
       "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
@@ -1524,7 +1524,7 @@
        "template": ["foam", "foam, height 1/2"],
        "specs": {
         "Holds": "50 rounds of .45 ACP, case head down through a foam pad onto the drawer floor (11 staggered rows of 5 and 4)",
-        "Stop": "a 23.9 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 10.5 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.7 N of drag) until they drop into the groove",
+        "Stop": "a 23.1 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 11.9 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.9 N of drag) until they drop into the groove",
         "Look": "Swiss-style type on the front (.45 ACP 50 / .45 ACP ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø10.19 openings and 16 posts (Ø3.9) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "68.4 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø10.88 (0.90 × the 12.09 mm case base; fit strip 10.16–11.61); cut sheet 45-acp_foam-pad_6.35mm.svg",
@@ -1561,7 +1561,7 @@
      "template": ["common", "height 1/2"],
      "specs": {
       "Holds": "50 rounds of .38 TPC (Taurus), case head down in hexagonal holes (10 staggered rows of 5)",
-      "Stop": "a 23.9 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 9.6 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.6 N of drag) until they drop into the groove",
+      "Stop": "a 23.1 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 10.9 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.8 N of drag) until they drop into the groove",
       "Look": "Swiss-style type on the front (.38 TPC 50 / .38 TPC (Taurus) ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
       "Drawer": "hexagonal holes 10.95 across flats × 13.36 deep (the cartridge inserts' hole), 10 staggered rows of 5 at 15.27 × 14.51 mm (walls 4.32 mm and up)",
       "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 1h09, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
@@ -1663,7 +1663,7 @@
        "template": ["foam", "foam, height 1/2"],
        "specs": {
         "Holds": "50 rounds of .38 TPC (Taurus), case head down through a foam pad onto the drawer floor (10 staggered rows of 5)",
-        "Stop": "a 23.9 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 9.6 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.6 N of drag) until they drop into the groove",
+        "Stop": "a 23.1 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 10.9 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.8 N of drag) until they drop into the groove",
         "Look": "Swiss-style type on the front (.38 TPC 50 / .38 TPC (Taurus) ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø7.95 openings and 15 posts (Ø4.0) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "83.5 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø8.94 (0.90 × the 9.93 mm case base; fit strip 8.34–9.53); cut sheet 38-tpc_foam-pad_6.35mm.svg",
@@ -1687,7 +1687,7 @@
      "template": ["common", "height 1"],
      "specs": {
       "Holds": "50 rounds of .357 Magnum, case head down in hexagonal holes (10 staggered rows of 5)",
-      "Stop": "a 23.9 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 13.1 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 2.1 N of drag) until they drop into the groove",
+      "Stop": "a 23.1 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 14.9 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 2.4 N of drag) until they drop into the groove",
       "Look": "Swiss-style type on the front (.357 MAG 50 / .357 Magnum ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
       "Drawer": "hexagonal holes 12.18 across flats × 18.18 deep (the cartridge inserts' hole), 10 staggered rows of 5 at 14.99 × 14.35 mm (walls 2.81 mm and up)",
       "Silica": "a cassette of about 16.7 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 2h14, 17.3 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
@@ -1800,7 +1800,7 @@
        "template": ["foam", "foam, height 1"],
        "specs": {
         "Holds": "50 rounds of .357 Magnum, case head down through a foam pad onto the drawer floor (10 staggered rows of 5)",
-        "Stop": "a 23.9 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 13.1 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 2.1 N of drag) until they drop into the groove",
+        "Stop": "a 23.1 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 14.9 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 2.4 N of drag) until they drop into the groove",
         "Look": "Swiss-style type on the front (.357 MAG 50 / .357 Magnum ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø9.18 openings and 15 posts (Ø4.0) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "85.4 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø8.67 (0.90 × the 9.63 mm case base; fit strip 8.09–9.24); cut sheet 357-mag_foam-pad_6.35mm.svg",
@@ -1834,7 +1834,7 @@
      "template": ["common", "height 1/2"],
      "specs": {
       "Holds": "100 rounds of .22 Long Rifle, case head down in hexagonal holes (20 staggered rows of 5)",
-      "Stop": "a 23.9 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 8.2 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.3 N of drag) until they drop into the groove",
+      "Stop": "a 23.1 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 9.4 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.5 N of drag) until they drop into the groove",
       "Look": "Swiss-style type on the front (.22 LR 100 / .22 Long Rifle ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
       "Drawer": "hexagonal holes 8.06 across flats × 11.43 deep (the cartridge inserts' hole), 20 staggered rows of 5 at 15.91 × 7.05 mm (walls 2.02 mm and up)",
       "Silica": "a cassette of about 7.4 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 1h10, 7.6 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
@@ -1989,7 +1989,7 @@
        "template": ["foam", "foam, height 1/2"],
        "specs": {
         "Holds": "100 rounds of .22 Long Rifle, case head down through a foam pad onto the drawer floor (20 staggered rows of 5)",
-        "Stop": "a 23.9 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 8.2 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.3 N of drag) until they drop into the groove",
+        "Stop": "a 23.1 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 9.4 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 1.5 N of drag) until they drop into the groove",
         "Look": "Swiss-style type on the front (.22 LR 100 / .22 Long Rifle ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø5.06 openings and 18 posts (Ø2.5) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "93.9 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø5.17 (0.90 × the 5.74 mm case base; fit strip 4.82–5.51); cut sheet 22-lr_foam-pad_6.35mm.svg",
@@ -2029,7 +2029,7 @@
      "template": ["common", "height 1"],
      "specs": {
       "Holds": "50 rounds of .308 Winchester, case head down in hexagonal holes (10 staggered rows of 5)",
-      "Stop": "a 23.9 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 21.6 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 3.5 N of drag) until they drop into the groove",
+      "Stop": "a 23.1 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 24.5 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 4 N of drag) until they drop into the groove",
       "Look": "Swiss-style type on the front (.308 WIN 50 / .308 Winchester ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
       "Drawer": "hexagonal holes 13.01 across flats × 30.00 deep (the cartridge inserts' hole), 10 staggered rows of 5 at 14.81 × 14.25 mm (walls 1.8 mm and up)",
       "Silica": "a cassette of about 16.7 g of silica gel (79.05 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 2h15, 17.4 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
@@ -2142,7 +2142,7 @@
        "template": ["foam", "foam, height 1"],
        "specs": {
         "Holds": "50 rounds of .308 Winchester, case head down through a foam pad onto the drawer floor (10 staggered rows of 5)",
-        "Stop": "a 23.9 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 21.6 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 3.5 N of drag) until they drop into the groove",
+        "Stop": "a 23.1 mm spring finger in each drawer side wall (its outer 1.4 mm, cut free by a 0.8 mm slot) carries a bump that runs in a groove inside the sleeve's wall. Shut, it sits relaxed in the groove; pulled out 130.8 mm, the bump meets the groove's 45 degree end and the drawer stops, its last rows still carried by the sleeve. About 24.5 N pulls it past (an estimate), then it slides out; pushed back in, the bumps ride the bore flexed 0.6 mm (about 4 N of drag) until they drop into the groove",
         "Look": "Swiss-style type on the front (.308 WIN 50 / .308 Winchester ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
         "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø10.01 openings and 15 posts (Ø4.0) that carry the pad; the rounds stand on the floor and the foam holds them upright",
         "Foam pad": "69.4 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø10.76 (0.90 × the 11.96 mm case base; fit strip 10.05–11.48); cut sheet 308-win_foam-pad_6.35mm.svg",
