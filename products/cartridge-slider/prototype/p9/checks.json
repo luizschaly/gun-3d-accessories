@@ -1,0 +1,367 @@
+{
+ "9mm-luger": {
+  "key": {
+   "key_in_box_mm3": 0.0,
+   "key_on_box_below_mm3": 0.0,
+   "key_on_base_mm3": 0.0,
+   "tongue_in_pocket_mm3": 0.0,
+   "slides_in_mm3": 0.0,
+   "held_mm3": {
+    "on_box": 2.38,
+    "on_base": 2.38
+   },
+   "held_lifted_mm3": 1.608,
+   "drawer_above_mm3": 0.0,
+   "drawer_below_mm3": 0.0,
+   "unlocked_slides_on_mm3": 0.0,
+   "engaged_mm": 1.0,
+   "engaged_box_lifted_mm": 0.68,
+   "tongue_strain_pct": 0.37,
+   "tongue_push_n_est": 1.4,
+   "leg_strain_pct": 0.59,
+   "key_pull_out_n_est": 2.4,
+   "tongue_buckles_n_est": 169,
+   "end_crushes_n_est": 218,
+   "floor_skin_missing_mm3": 0.0,
+   "roof_skin_missing_mm3": 0.0
+  },
+  "base": {
+   "overlap_mm3": 0.0,
+   "held_up_mm3": 45.198,
+   "slides_on_mm3": 0.0,
+   "drawer_open_overlap_mm3": 0.0,
+   "size_mm": [
+    94.4,
+    161.4,
+    5.3
+   ],
+   "alone_weight_in_front_of_edge_mm": [
+    21.4
+   ],
+   "on_base_weight_behind_toes_mm": [
+    23.6
+   ],
+   "rail_over_nothing_mm3": 0.0
+  },
+  "pull": {
+   "full": {
+    "opening_pull_n": 4.9,
+    "v8_box_leaves_base_n": 4.2,
+    "v8_base_slides_n": 2.7,
+    "p9_base_on_feet_slides_n": 7.2
+   },
+   "empty": {
+    "opening_pull_n": 3.1,
+    "v8_box_leaves_base_n": 2.4,
+    "v8_base_slides_n": 1.0,
+    "p9_base_on_feet_slides_n": 2.5
+   },
+   "weight_behind_front_feet_mm": 20.6
+  }
+ },
+ "45-acp": {
+  "key": {
+   "key_in_box_mm3": 0.0,
+   "key_on_box_below_mm3": 0.0,
+   "key_on_base_mm3": 0.0,
+   "tongue_in_pocket_mm3": 0.0,
+   "slides_in_mm3": 0.0,
+   "held_mm3": {
+    "on_box": 2.38,
+    "on_base": 2.38
+   },
+   "held_lifted_mm3": 1.608,
+   "drawer_above_mm3": 0.0,
+   "drawer_below_mm3": 0.0,
+   "unlocked_slides_on_mm3": 0.0,
+   "engaged_mm": 1.0,
+   "engaged_box_lifted_mm": 0.68,
+   "tongue_strain_pct": 0.37,
+   "tongue_push_n_est": 1.4,
+   "leg_strain_pct": 0.59,
+   "key_pull_out_n_est": 2.4,
+   "tongue_buckles_n_est": 169,
+   "end_crushes_n_est": 218,
+   "floor_skin_missing_mm3": 0.0,
+   "roof_skin_missing_mm3": 0.0
+  },
+  "base": {
+   "overlap_mm3": 0.0,
+   "held_up_mm3": 45.198,
+   "slides_on_mm3": 0.0,
+   "drawer_open_overlap_mm3": 0.0,
+   "size_mm": [
+    94.4,
+    161.4,
+    5.3
+   ],
+   "alone_weight_in_front_of_edge_mm": [
+    28.4
+   ],
+   "on_base_weight_behind_toes_mm": [
+    16.6
+   ],
+   "rail_over_nothing_mm3": 0.0
+  },
+  "pull": {
+   "full": {
+    "opening_pull_n": 6.2,
+    "v8_box_leaves_base_n": 5.5,
+    "v8_base_slides_n": 4.0,
+    "p9_base_on_feet_slides_n": 10.8
+   },
+   "empty": {
+    "opening_pull_n": 3.1,
+    "v8_box_leaves_base_n": 2.4,
+    "v8_base_slides_n": 1.0,
+    "p9_base_on_feet_slides_n": 2.5
+   },
+   "weight_behind_front_feet_mm": 13.6
+  }
+ },
+ "38-tpc": {
+  "key": {
+   "key_in_box_mm3": 0.0,
+   "key_on_box_below_mm3": 0.0,
+   "key_on_base_mm3": 0.0,
+   "tongue_in_pocket_mm3": 0.0,
+   "slides_in_mm3": 0.0,
+   "held_mm3": {
+    "on_box": 2.38,
+    "on_base": 2.38
+   },
+   "held_lifted_mm3": 1.608,
+   "drawer_above_mm3": 0.0,
+   "drawer_below_mm3": 0.0,
+   "unlocked_slides_on_mm3": 0.0,
+   "engaged_mm": 1.0,
+   "engaged_box_lifted_mm": 0.68,
+   "tongue_strain_pct": 0.37,
+   "tongue_push_n_est": 1.4,
+   "leg_strain_pct": 0.59,
+   "key_pull_out_n_est": 2.4,
+   "tongue_buckles_n_est": 169,
+   "end_crushes_n_est": 218,
+   "floor_skin_missing_mm3": 0.0,
+   "roof_skin_missing_mm3": 0.0
+  },
+  "base": {
+   "overlap_mm3": 0.0,
+   "held_up_mm3": 45.198,
+   "slides_on_mm3": 0.0,
+   "drawer_open_overlap_mm3": 0.0,
+   "size_mm": [
+    94.4,
+    161.4,
+    5.3
+   ],
+   "alone_weight_in_front_of_edge_mm": [
+    24.4
+   ],
+   "on_base_weight_behind_toes_mm": [
+    20.6
+   ],
+   "rail_over_nothing_mm3": 0.0
+  },
+  "pull": {
+   "full": {
+    "opening_pull_n": 5.3,
+    "v8_box_leaves_base_n": 4.6,
+    "v8_base_slides_n": 3.2,
+    "p9_base_on_feet_slides_n": 8.4
+   },
+   "empty": {
+    "opening_pull_n": 3.1,
+    "v8_box_leaves_base_n": 2.4,
+    "v8_base_slides_n": 1.0,
+    "p9_base_on_feet_slides_n": 2.5
+   },
+   "weight_behind_front_feet_mm": 17.6
+  }
+ },
+ "357-mag": {
+  "key": {
+   "key_in_box_mm3": 0.0,
+   "key_on_box_below_mm3": 0.0,
+   "key_on_base_mm3": 0.0,
+   "tongue_in_pocket_mm3": 0.0,
+   "slides_in_mm3": 0.0,
+   "held_mm3": {
+    "on_box": 2.38,
+    "on_base": 2.38
+   },
+   "held_lifted_mm3": 1.608,
+   "drawer_above_mm3": 0.0,
+   "drawer_below_mm3": 0.0,
+   "unlocked_slides_on_mm3": 0.0,
+   "engaged_mm": 1.0,
+   "engaged_box_lifted_mm": 0.68,
+   "tongue_strain_pct": 0.37,
+   "tongue_push_n_est": 1.4,
+   "leg_strain_pct": 0.59,
+   "key_pull_out_n_est": 2.4,
+   "tongue_buckles_n_est": 169,
+   "end_crushes_n_est": 218,
+   "floor_skin_missing_mm3": 0.0,
+   "roof_skin_missing_mm3": 0.0
+  },
+  "base": {
+   "overlap_mm3": 0.0,
+   "held_up_mm3": 45.198,
+   "slides_on_mm3": 0.0,
+   "drawer_open_overlap_mm3": 0.0,
+   "size_mm": [
+    94.4,
+    161.4,
+    5.3
+   ],
+   "alone_weight_in_front_of_edge_mm": [
+    21.5
+   ],
+   "on_base_weight_behind_toes_mm": [
+    23.5
+   ],
+   "rail_over_nothing_mm3": 0.0
+  },
+  "pull": {
+   "full": {
+    "opening_pull_n": 5.6,
+    "v8_box_leaves_base_n": 5.1,
+    "v8_base_slides_n": 3.7,
+    "p9_base_on_feet_slides_n": 9.8
+   },
+   "empty": {
+    "opening_pull_n": 3.3,
+    "v8_box_leaves_base_n": 2.8,
+    "v8_base_slides_n": 1.3,
+    "p9_base_on_feet_slides_n": 3.5
+   },
+   "weight_behind_front_feet_mm": 20.5
+  }
+ },
+ "22-lr": {
+  "key": {
+   "key_in_box_mm3": 0.0,
+   "key_on_box_below_mm3": 0.0,
+   "key_on_base_mm3": 0.0,
+   "tongue_in_pocket_mm3": 0.0,
+   "slides_in_mm3": 0.0,
+   "held_mm3": {
+    "on_box": 2.38,
+    "on_base": 2.38
+   },
+   "held_lifted_mm3": 1.608,
+   "drawer_above_mm3": 0.0,
+   "drawer_below_mm3": 0.0,
+   "unlocked_slides_on_mm3": 0.0,
+   "engaged_mm": 1.0,
+   "engaged_box_lifted_mm": 0.68,
+   "tongue_strain_pct": 0.37,
+   "tongue_push_n_est": 1.4,
+   "leg_strain_pct": 0.59,
+   "key_pull_out_n_est": 2.4,
+   "tongue_buckles_n_est": 169,
+   "end_crushes_n_est": 218,
+   "floor_skin_missing_mm3": 0.0,
+   "roof_skin_missing_mm3": 0.0
+  },
+  "base": {
+   "overlap_mm3": 0.0,
+   "held_up_mm3": 45.198,
+   "slides_on_mm3": 0.0,
+   "drawer_open_overlap_mm3": 0.0,
+   "size_mm": [
+    94.4,
+    161.4,
+    5.3
+   ],
+   "alone_weight_in_front_of_edge_mm": [
+    14.0
+   ],
+   "on_base_weight_behind_toes_mm": [
+    31.0
+   ],
+   "rail_over_nothing_mm3": 0.0
+  },
+  "pull": {
+   "full": {
+    "opening_pull_n": 4.1,
+    "v8_box_leaves_base_n": 3.5,
+    "v8_base_slides_n": 2.0,
+    "p9_base_on_feet_slides_n": 5.4
+   },
+   "empty": {
+    "opening_pull_n": 3.1,
+    "v8_box_leaves_base_n": 2.5,
+    "v8_base_slides_n": 1.0,
+    "p9_base_on_feet_slides_n": 2.7
+   },
+   "weight_behind_front_feet_mm": 28.0
+  }
+ },
+ "308-win": {
+  "key": {
+   "key_in_box_mm3": 0.0,
+   "key_on_box_below_mm3": 0.0,
+   "key_on_base_mm3": 0.0,
+   "tongue_in_pocket_mm3": 0.0,
+   "slides_in_mm3": 0.0,
+   "held_mm3": {
+    "on_box": 2.38,
+    "on_base": 2.38
+   },
+   "held_lifted_mm3": 1.608,
+   "drawer_above_mm3": 0.0,
+   "drawer_below_mm3": 0.0,
+   "unlocked_slides_on_mm3": 0.0,
+   "engaged_mm": 1.0,
+   "engaged_box_lifted_mm": 0.68,
+   "tongue_strain_pct": 0.37,
+   "tongue_push_n_est": 1.4,
+   "leg_strain_pct": 0.59,
+   "key_pull_out_n_est": 2.4,
+   "tongue_buckles_n_est": 169,
+   "end_crushes_n_est": 218,
+   "floor_skin_missing_mm3": 0.0,
+   "roof_skin_missing_mm3": 0.0
+  },
+  "base": {
+   "overlap_mm3": 0.0,
+   "held_up_mm3": 45.198,
+   "slides_on_mm3": 0.0,
+   "drawer_open_overlap_mm3": 0.0,
+   "size_mm": [
+    94.4,
+    161.4,
+    5.3
+   ],
+   "alone_weight_in_front_of_edge_mm": [
+    27.1
+   ],
+   "on_base_weight_behind_toes_mm": [
+    17.9
+   ],
+   "rail_over_nothing_mm3": 0.0
+  },
+  "pull": {
+   "full": {
+    "opening_pull_n": 7.0,
+    "v8_box_leaves_base_n": 6.4,
+    "v8_base_slides_n": 5.0,
+    "p9_base_on_feet_slides_n": 13.3
+   },
+   "empty": {
+    "opening_pull_n": 3.4,
+    "v8_box_leaves_base_n": 2.9,
+    "v8_base_slides_n": 1.5,
+    "p9_base_on_feet_slides_n": 3.9
+   },
+   "weight_behind_front_feet_mm": 14.9
+  }
+ },
+ "wall_mixed": {
+  "overlap_mm3": 0.0,
+  "slide_on_max_mm3": 0.0,
+  "held_min_mm3": 6.334
+ }
+}

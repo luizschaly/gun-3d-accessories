@@ -343,6 +343,9 @@ In `models/v8/<caliber>/`:
 In `models/v8/accessories/`: `stack-base.stl`, the base for every caliber (flat), and `print-accessories.3mf`, its print file.
 `models/v8/module.json` checks every box against the .308's; `models/v8/walls.json` the walls.
 
+**Prototype.** [P9](prototype/p9/) locks a box to its base or the box below with a small key, and gives the base rubber feet
+and screw holes; v8 is unchanged.
+
 **Not printed yet.** Nothing of v8 (or v7) has been printed. The 0.3 mm clearance per side, the joint's 0.2 mm, the springs (seat tongues, click arm, lock
 strip, stop fingers), the rails' 0.15 mm, and the front's hooks and foam squeeze are assumptions for a 0.4 mm nozzle (PLA, the front PETG): print
 the fit test first (or the [calibration plate](../../calibration/)) and the seal test cup with one front, and change
@@ -359,6 +362,7 @@ generator/slider.py         the geometry (sleeve, joint, seat lock, drawer, seal
                             (needs manifold3d, trimesh, numpy, matplotlib; reuses the cartridge inserts' generator and
                             its foam helpers, generator/foam.py there); the box's parameters are near its top
 models/v8/                  the files above
+prototype/p9/               the current prototype
 viewer-meshes/              small copies of the STL files for the viewer (tools/viewer_meshes.py)
 ```
 
