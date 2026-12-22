@@ -13,7 +13,7 @@ Plates per caliber:
   trays            tray (PLA);  tray halves (PLA);  supports: centre cassette and two rail column parts (PETG);
                    centre cassette lid (PETG, two colours)
   sliders          box: sleeve and drawer (PLA);  sealing front (PETG, two colours);  silica cassette (PETG);
-                   its lid (PETG, two colours);  fit test (PLA);  seal test cup (PLA)
+                   its lid (PETG, two colours);  fit test (PLA);  seal test cup (PLA);  the base (PLA)
 
 Written next to the caliber's STL files as <caliber>_print-<plate>.3mf, byte for byte the same on every run (fixed zip
 dates). A variant (the foam deck, the foam drawer) shares the plates whose parts are the same files and gets its own
@@ -60,7 +60,7 @@ def plates(c):
             ("fit-test", "Fit test", "PLA", [(f["coupon_sleeve"], "Fit test, sleeve piece", 5), (f["coupon_sleeve"], "Fit test, sleeve piece", 5),
                                              (f["coupon_drawer"], "Fit test, drawer piece", 3)],
              False, "print it first; the two sleeve pieces standing, with a 5 mm brim, join like two boxes (the joint and the seat "
-             "lock); a 3 mm brim on the drawer piece, which slides through them"),
+             "lock); a 3 mm brim on the drawer piece, which slides in from behind, stops at the mouth and comes out pinched"),
             ("seal-test", "Seal test cup", "PLA", [(f["seal_test"], "Seal test cup", 0)], False,
              "optional, once: standing on its back; push a sealing front with its foam strip in to feel the seal"),
         ]
@@ -250,7 +250,7 @@ def build_caliber(prod, c, cache, variant="insert", shared=None):
 
 
 def build_accessories(prod, acc, cache):
-    """One plate with a set of the product's accessories (a stack base and both row end covers), PLA."""
+    """One plate with the product's accessories (the slider's base), PLA."""
     parts = [(it["file"], it["name"], 0) for it in acc["items"]]
     meshes = []
     for file, _, _ in parts:
@@ -261,9 +261,9 @@ def build_accessories(prod, acc, cache):
     where, used = arrange(meshes, [0] * len(meshes))
     objs = [(m, name, at, dict(INFILL)) for (_, name, _), m, at in zip(parts, meshes, where)]
     path = (prod / acc["items"][0]["file"]).parent / "print-accessories.3mf"
-    write_3mf(path, "Stack base and row end covers (PLA)", objs, False)
-    return {"name": "Stack base and row end covers", "file": path.relative_to(prod).as_posix(), "material": "PLA",
-            "bed_mm": [int(used[0]), int(used[1])], "note": "a set: the base flat, the covers lying on their outer faces"}
+    write_3mf(path, "Base (PLA)", objs, False)
+    return {"name": "Base, for a box on its own", "file": path.relative_to(prod).as_posix(), "material": "PLA",
+            "bed_mm": [int(used[0]), int(used[1])], "note": "flat, rails up; one for a box on its own or for the bottom box of a stack, the same for every caliber"}
 
 
 def main(args):
@@ -284,6 +284,10 @@ def main(args):
             if ver.get("accessories"):
                 ver["accessories"]["print_file"] = build_accessories(prod, ver["accessories"], cache)
                 n.add(ver["accessories"]["print_file"]["file"])
+                for c in ver["calibers"]:                            # listed with every caliber's plates
+                    for e in [c, *(c.get("variant_fields") or {}).values()]:
+                        if e.get("print_files"):
+                            e["print_files"] = [*e["print_files"], ver["accessories"]["print_file"]]
         CP.save(cfg_path, cfg)
         print(f"{prod.name}: {len(n)} 3MF files")
     return 0

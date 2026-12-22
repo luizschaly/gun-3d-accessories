@@ -5,7 +5,7 @@
 // columns on a grid, one box on top of the other. Row 0 faces the front (-y); row 1 stands behind it turned round, back to
 // back. A column is a list of boxes from the bottom up: taking one away brings the ones above it down.
 // Address: #<product>/playground/<i>,<j>=<caliber>+<caliber>~foam*;.../<flags>: "~<variant>" a box with that drawer, "*" an
-// open drawer; flags: "r" rounds, "c:<caliber>", "v:<variant>" (the next box's drawer), "a" bases and covers,
+// open drawer; flags: "r" rounds, "c:<caliber>", "v:<variant>" (the next box's drawer), "a" bases,
 // "s:<W>x<D>x<H>" a shelf (mm).
 const PL = { cols: new Map(), tool: "add", cal: null, variant: "insert", rounds: false, acc: false, shelf: null, over: new Set(), shelfItems: [], undo: [], items: [], tileItems: [], ghost: [], hover: null, boxes: [], token: 0, dims: null, tiles: null, last: null, framed: false };
 const PLAY_MAX_H = 4;                                  // full module heights in one column
@@ -69,15 +69,10 @@ async function playBoxItems(c, i, j, z, open, ghost) {
 const playCol = key => PL.cols.get(key) || [];
 const playAcc = () => PL.acc && set.accessories ? set.accessories : null;
 const playFloor = () => -PL.dims.fl - (playAcc() ? playAcc().base_t : 0) - 0.8;      // the grid, under the stack bases
-// The bases and covers of a box: a stack base under a column's bottom box; a cover on each side where no box stands
-// beside its foot. (A box beside it at the same height takes the dovetail; a taller one's wall closes the channel, which
-// leaves no room for a cover, and the rail stands in the gap between the two walls.) Row 0 has its channel on the left
-// (-x), row 1, turned round, on the right.
-function playAccFor(box, boxes) {
-  const A = playAcc(); if (!A) return [];
-  const beside = di => boxes.some(o => o.i === box.i + di && o.j === box.j && o.z <= box.z + 0.01 && o.z + o.c.layer_pitch > box.z + 0.01), ch = box.j ? 1 : -1;
-  const ids = [box.k === 0 && "stack-base", !beside(ch) && "channel-cover", !beside(-ch) && "rail-cover"];
-  return A.items.filter(a => ids.includes(a.id));
+// The accessories of a box: the base under a column's bottom box.
+function playAccFor(box) {
+  const A = playAcc();
+  return A && box.k === 0 ? A.items.filter(a => a.id === "stack-base") : [];
 }
 async function playAccItems(box, list) {
   const D = PL.dims, X = box.i * D.P, turned = box.j === 1;
@@ -116,7 +111,7 @@ async function playBuild(reframe) {
     st.forEach((b, k) => { const c = playCal(b.id), box = { b, c, i, j, k, key, z, aabb: playAABB(i, j, z, c) }; boxes.push(box);
       jobs.push(playBoxItems(c, i, j, z, b.open, false).then(list => { list.forEach(it => it.box = box); return list; })); z += c.layer_pitch; });
   }
-  for (const box of boxes) { const acc = playAccFor(box, boxes); if (acc.length) jobs.push(playAccItems(box, acc)); }
+  for (const box of boxes) { const acc = playAccFor(box); if (acc.length) jobs.push(playAccItems(box, acc)); }
   const slow = setTimeout(() => t === PL.token && status("Loading the boxes…"), 250);
   let lists;
   try { lists = await Promise.all(jobs); } catch (err) { clearTimeout(slow); if (t === PL.token) status("Could not load the models: " + err.message, 6000); return; }
@@ -207,7 +202,7 @@ function playBoxOutline({ aabb: [a, b], j }) {
   if (j) lo[0] -= D.rail; else hi[0] += D.rail; hi[2] += D.rib;
   return [lo, hi];
 }
-// The whole layout's outline, bases and covers included: [lo, hi] or null.
+// The whole layout's outline, bases included: [lo, hi] or null.
 function playOutline() {
   let lo = null, hi = null;
   const grow = (a, b) => { lo = lo ? lo.map((v, k) => Math.min(v, a[k])) : a.slice(); hi = hi ? hi.map((v, k) => Math.max(v, b[k])) : b.slice(); };
@@ -244,17 +239,17 @@ function playShelf() {
 // in a shelf open at the back: the back row's drawers open to the back).
 function playShelfFit(S, c) {
   const D = PL.dims, A = playAcc(), depth = D.y1 - D.y0;
-  const cols = Math.max(0, Math.floor((S[0] - (A ? A.cover_t - D.x0 : D.rail)) / D.P + 1e-9));
+  const cols = Math.max(0, Math.floor((S[0] - D.rail) / D.P + 1e-9));
   const levels = Math.max(0, Math.floor((S[2] - D.rib - (A ? A.base_t : 0)) / c.layer_pitch + 1e-9));
   const rows = S[1] + 1e-9 >= 2 * depth ? 2 : S[1] + 1e-9 >= depth ? 1 : 0;
   return { cols, levels, rows, n: cols * levels * rows, depth };
 }
 function playPanel() {
   const per = new Map(), nozzle = plan.nozzle, D = PL.dims, accN = new Map();
-  let t = 0, pla = 0, petg = 0, strip = 0, pad = 0, silica = 0;
+  let unsliced = false, t = 0, pla = 0, petg = 0, strip = 0, pad = 0, silica = 0;
   for (const it of PL.items) if (it.acc) {
     const a = it.acc, e = a["nozzle_" + nozzle] || a, q = accN.get(a.id) || { a, n: 0 }; q.n++; accN.set(a.id, q);
-    t += minutes(e.time) || 0; pla += e.g || 0;
+    t += minutes(e.time) || 0; pla += e.g || 0; if (!e.time) unsliced = true;
   }
   for (const { c, b } of PL.boxes) {
     const p = per.get(b.id) || { c, n: 0, v: b.id.split("~")[1] }; p.n++; per.set(b.id, p);
@@ -275,12 +270,12 @@ function playPanel() {
     ${n ? `<table><tr><th>Caliber</th><th>Boxes</th><th>Rounds</th></tr>
     ${[...per.values()].map(p => `<tr><td><span class="swatch" style="background:${p.c.color}"></span>${esc(p.c.name)} <small style="color:#5b636d">${p.c.module.height === "1" ? "full" : "half"}${p.v ? ", " + esc((variantNames()[p.v] || p.v).toLowerCase()) : ""}</small></td><td>${p.n}</td><td>${p.n * p.c.capacity}</td></tr>`).join("")}
     <tr class="tot"><td>Total</td><td>${n}</td><td>${rounds}</td></tr></table>
-    ${accN.size ? `<table style="margin-top:8px"><tr><th>Bases &amp; covers</th><th>Parts</th></tr>${[...accN.values()].map(q => `<tr><td>${esc(q.a.name)}</td><td>${q.n}</td></tr>`).join("")}</table>` : ""}
+    ${accN.size ? `<table style="margin-top:8px"><tr><th>Bases</th><th>Parts</th></tr>${[...accN.values()].map(q => `<tr><td>${esc(q.a.name)}</td><td>${q.n}</td></tr>`).join("")}</table>` : ""}
     <dl><dt>Size</dt><dd>${size.map(v => v.toFixed(1)).join(" × ")} mm (W × D × H)</dd>
       <dt>Print</dt><dd>${hm(t)}, ${g1(pla)} g PLA, ${g1(petg)} g PETG ${noz}</dd>
       ${strip ? `<dt>Foam strip</dt><dd>${(strip / 1000).toFixed(2)} m</dd>` : ""}${pad ? `<dt>Foam pads</dt><dd>${pad.toFixed(0)} cm² of 6.35 mm sheet</dd>` : ""}
       ${silica ? `<dt>Silica gel</dt><dd>${g1(silica)} g, one cassette per box</dd>` : ""}</dl>
-    <p style="font-size:12px;margin-top:8px">Slicer estimates per box (sleeve, drawer, front, cassette and lid)${accN.size ? " and per base and cover" : ""}, one after another; the fit test and seal cup not included. Boxes join side by side by the dovetail at their foot.</p>`
+    <p style="font-size:12px;margin-top:8px">Slicer estimates per box (sleeve, drawer, front, cassette and lid)${accN.size ? (unsliced ? ", without the bases (not sliced yet)" : " and per base") : ""}, one after another; the fit test and seal cup not included. Boxes join side by side by the dovetail at their foot.</p>`
     : `<p><b>No boxes yet.</b> Click a grey tile.</p>`}
     <div class="shelf"><b>Shelf</b> <small style="color:#5b636d">inside, mm</small><br>
       ${["W", "D", "H"].map((k, i) => `<input type="number" min="0" step="1" id="pl-s${i}" aria-label="Shelf ${["width", "depth", "height"][i]}, mm" placeholder="${k}" value="${S ? S[i] : ""}">`).join(" × ")}
@@ -288,7 +283,7 @@ function playPanel() {
       ${S && n ? `<p style="margin:6px 0 0">${over.every(v => v <= 0.005) ? `<b style="color:#2d7a47">The layout fits</b>: ${size.map((v, k) => (S[k] - v).toFixed(1)).join(" / ")} mm to spare (W / D / H)`
         : `<b style="color:#b8402a">Too big</b> by ${over.map((v, k) => v > 0.005 ? `${v.toFixed(1)} mm in ${["width", "depth", "height"][k]}` : "").filter(Boolean).join(", ")}; ${PL.over.size} box${PL.over.size === 1 ? "" : "es"} past it glow`}.
         Leave room in front to pull the drawers out.</p>` : ""}
-      ${fit ? `<p style="margin:6px 0 0">${esc(cal.name)} only: ${fit.cols} across × ${fit.levels} high${fit.rows === 2 ? " × 2 back to back" : ""} = <b>${fit.n} boxes</b>, ${fit.n * cal.capacity} rounds${fit.rows === 2 ? " (the back row opens to the back: a shelf open at the back)" : fit.rows ? "" : ` (a box needs ${fit.depth.toFixed(1)} mm of depth)`}${playAcc() ? ", with bases and covers" : ""}.</p>` : ""}
+      ${fit ? `<p style="margin:6px 0 0">${esc(cal.name)} only: ${fit.cols} across × ${fit.levels} high${fit.rows === 2 ? " × 2 back to back" : ""} = <b>${fit.n} boxes</b>, ${fit.n * cal.capacity} rounds${fit.rows === 2 ? " (the back row opens to the back: a shelf open at the back)" : fit.rows ? "" : ` (a box needs ${fit.depth.toFixed(1)} mm of depth)`}${playAcc() ? ", with bases" : ""}.</p>` : ""}
     </div>`;
   if ($("pl-noz")) $("pl-noz").onchange = ev => { plan.nozzle = ev.target.value; playPanel(); };
   const shelfIn = () => {

@@ -2,7 +2,7 @@
  "plate_mm": [
   142.0,
   89.9,
-  44.4
+  54.4
  ],
  "pieces": {
   "tray plate": {
@@ -54,9 +54,9 @@
    "size_mm": [
     29.4,
     39.4,
-    44.4
+    54.4
    ],
-   "mass_g": 19.4,
+   "mass_g": 22.8,
    "material": "PLA"
   },
   "joint rail": {

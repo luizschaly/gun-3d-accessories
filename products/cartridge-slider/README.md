@@ -5,16 +5,17 @@ the sleeve joins the boxes above, below and beside it. Inspired by sliding ammo 
 caliber on the front), drawn in our own visual identity: the cartridge inserts' hexagonal holes, chamfered edges,
 0.8 mm flutes and the caliber colours, with a front in Swiss-style type ([Look](#look)).
 
-**Current version: v7, six calibers**: 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win. Open it in the
+**Current version: v8, six calibers**: 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win. Open it in the
 [viewer](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider). Two drawers fit the same box:
 the standard drawer with hexagonal holes, and a light [foam drawer](#foam-drawer) with a drop-in foam pad (until v7
-its own product, the foam cartridge slider; its old viewer links open it here). v7 is prototypes C3 and C4 with a seat lock added (both in the
+its own product, the foam cartridge slider; its old viewer links open it here). v8 is v7 with
+the structural fixes of prototype P8 ([what changed](#what-v8-changed)); v7 was prototypes C3 and C4 with a seat lock added (both in the
 repository's history: [`7776c96`](https://github.com/luizschaly/gun-3d-accessories/tree/7776c96/products/cartridge-slider/prototype)).
 
 - **One joint on every face** (from C3): two low dovetail rails on the roof and one on the right side per half-height
   step; channels to match in the floor and the left side, closed at the front. A box slides on from the front onto the
   box below and the box to its left, and stops with the fronts in line.
-- **Seat lock** (new in v7): spring tongues in the floor and the left wall click a bump into a dimple in the box below
+- **Seat lock:** spring tongues in the floor and the left wall click a bump into a dimple in the box below
   and beside when the fronts line up. Every box in a wall is held both ways along it, the first one too, and the side
   tongue presses the joint against its flanks so the wall doesn't rattle (below).
 - **Everything from the front:** the drawer clicks shut (a spring arm on the sealing front, a groove in the roof) and
@@ -25,8 +26,9 @@ repository's history: [`7776c96`](https://github.com/luizschaly/gun-3d-accessori
 - **Silica on the drawer** (from C4): the silica cassette rides on two arms behind the drawer, comes out with it and
   lifts off, so a box never leaves the wall to change it. The arms are as tall as the cassette, so an open drawer stays
   level with it or without it.
-- **Drawer stop:** pulled open, the drawer stops with its last rows still in the sleeve; a firm pull takes it past the
-  stop and out (below).
+- **Drawer stop** (new in v8): pulled open, the drawer stops solid with its last rows still in the sleeve; pinch the two
+  side fingers that stand out of the mouth to take it out (below).
+- **Base** (new in v8): a plate with two toes for a box on its own, which would tip over with its full drawer open (below).
 - **Rails:** two 0.6 mm rails along the sleeve floor run in grooves under the drawer and steer it.
 - **One module for every caliber** (below): every box is the .308 Win box's width and depth, and its full height or
   half of it, so any boxes stack and join side by side: a full-height box takes two half-height boxes beside it.
@@ -49,7 +51,8 @@ PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, 3 
 nozzle" is the whole box with the front and the cassette at 0.3 mm layers and 2 perimeters (the viewer's print
 planner has a nozzle choice). Sleeve, drawer, fit test and seal test cup in PLA, the sealing front, cassette and lid with the
 cartridge inserts' PETG cassette settings; not timed prints. The sealing front's figures (and the whole box's) were
-sliced with the front in PLA and are due for slicing again in PETG. Every part fits a 180 mm bed (every sleeve stands
+sliced with the front in PLA and are due for slicing again in PETG. **The sleeve, drawer, front and fit test figures are
+still v7's:** v8 changed those parts a little, so they are due for slicing again too, and the base hasn't been sliced. Every part fits a 180 mm bed (every sleeve stands
 174.2 mm tall; the half-height ones on a 97.7 × 41.4 mm footprint).
 
 **Print files (3MF).** One PrusaSlicer project per print, the parts laid out in their print pose:
@@ -57,9 +60,21 @@ sliced with the front in PLA and are due for slicing again in PETG. Every part f
 down, two colours as the lid), `_print-cassette.3mf` (PETG, on its pads),
 `_print-lid.3mf` (PETG, 3 mm brim, with the filament change for the two-colour label: the bottom 0.6 mm in the first
 colour), `_print-fit-test.3mf` (PLA: two standing sleeve pieces with a 5 mm brim, the drawer piece with 3 mm) and
-`_print-seal-test.3mf` (PLA, the seal test cup). Brims and 15 % gyroid infill are
+`_print-seal-test.3mf` (PLA, the seal test cup). The base has one for every caliber, `accessories/print-accessories.3mf`. Brims and 15 % gyroid infill are
 per-object settings; there is no printer or filament profile in them, so PrusaSlicer uses yours. Made by
 `tools/print_3mf.py`; the viewer links them under **Print files**.
+
+## What v8 changed
+
+| Problem in v7 | v8 |
+|---|---|
+| A box on its own tips over with its full drawer open | A [base](#base) with toes |
+| A drawer pulled out fast rides over the stop | A [solid stop](#drawer-click-and-lock); pinch two fingers to take the drawer out |
+| A hard pull bends the front's hooks toward letting go | Hooks and plate meet on a 10 degree rake: a pull draws them in |
+| The .308 and .357 boxes' cassette arms print as thin free posts | A tie panel between them |
+| The side seat tongues bend 0.6 % across the sleeve's layers | Longer, thicker tongues: 0.37 % |
+
+A v8 drawer needs a v8 sleeve (and the front its drawer). v7 and v8 boxes join in a wall, and a v7 box fits the base.
 
 ## Module
 
@@ -74,7 +89,7 @@ drawer.
 | .308 Win, .357 Magnum | 1 (95.355 mm) | 1 (174.237 mm) | 1 (78.7 mm) |
 | 9mm Luger, .45 ACP, .38 TPC, .22 LR | 1 (95.355 mm) | 1 (174.237 mm) | 1/2 (39.35 mm) |
 
-- **Rules** (the build asserts them, in each `checks.json` under `module` and in `models/v7/module.json`): the width and
+- **Rules** (the build asserts them, in each `checks.json` under `module` and in `models/v8/module.json`): the width and
   depth are the .308's to 0.01 mm; the height is 78.7 mm ÷ 2ⁿ, the smallest that leaves 0.5 mm over the longest
   round (maximum overall length); the rounds are a multiple of 50; no hole wall is thinner than 1.72 mm (the 9mm
   cartridge inserts' wall).
@@ -117,9 +132,9 @@ the joint's 0.2 mm all round, a 45 degree step at its front, and a 0.2 mm dimple
 - **Building a wall:** from the bottom left. Put the next box in front of its place, line its channels up with the rails
   of the box below and the box to its left, and slide it back until the channels' closed ends stop it: the fronts are
   in line and the seat lock clicks. Take a wall apart from the top right: each box slides off to the front.
-- The build checks walls of real boxes with their fronts on (`models/v7/walls.json`): a mixed wall of .308 and 9mm
+- The build checks walls of real boxes with their fronts on (`models/v8/walls.json`): a mixed wall of .308 and 9mm
   boxes and a 2 × 2 of each. No two boxes overlap, each one slides on over its whole travel without touching the
-  others, and with all on, each box moved 0.5 mm in any of six directions hits another (at least 3.4 mm³ of overlap).
+  others, and with all on, each box moved 0.5 mm in any of six directions hits another (at least 4.3 mm³ of overlap).
 - The sleeve prints standing on its closed end, so the rails and channels print upright, without overhangs.
 - **Assumption:** the 0.2 mm clearance is not printed yet. The [calibration plate](../../calibration/) has a rail
   piece and channels at 0.1, 0.2 and 0.3 mm: print it first and set `J_CLR` in `generator/slider.py` to the one that
@@ -132,7 +147,7 @@ wall could be pushed out backwards, and each box can rattle by the joint's 0.2 m
 box where it seated.
 
 - **Tongues:** a 10 × 20 mm spring tongue cut free in the floor (1.0 mm thick, in the middle of the box's width) and one
-  in the left wall per half-height step (1.6 mm thick, 8 mm up each step: under the side channel). Each is joined at
+  in the left wall per half-height step (10 × 30 mm, 2.2 mm thick, 8 mm up each step: under the side channel). Each is joined at
   its back end, free at its front end, with a bump on it: 0.8 mm (floor) and 1.0 mm (side), 45 degree flanks.
 - **Dimples:** 0.5 mm deep, in the roof between the roof rails' front pieces (2.6 to 4.8 mm from the front: clear of
   the click groove and the roof label) and in the right side. Sliding on, a bump rides flush for the last 20 mm,
@@ -140,9 +155,9 @@ box where it seated.
 - **What it does:** seated, each tongue stays flexed (floor 0.3 mm, side 0.5 mm) and the bump sits on the dimple's
   45 degree flank, so the box is pushed against the neighbour along the joint: held both ways along the box,
   checked for every box of every wall, the first one too. The side tongue also takes up the joint's play sideways: at
-  the joint's full 0.32 mm of play it still presses with about 0.8 N.
-- **Estimates** (PLA at an assumed 3.5 GPa, friction 0.3): about 8 N to pull a box off its side neighbour and 1.6 N off
-  the box below, 0.3 % and 0.6 % strain in the tongues. A box standing on a shelf flattens its floor bump with its own
+  the joint's full 0.32 mm of play it still presses with about 0.6 N.
+- **Estimates** (PLA at an assumed 3.5 GPa, friction 0.3): about 6.4 N to pull a box off its side neighbour and 1.6 N off
+  the box below, 0.3 % and 0.37 % strain in the tongues. A box standing on a shelf flattens its floor bump with its own
   weight (0.9 N needed).
 - The floor tongue's 0.9 mm gap and the side tongue's 1.1 mm leave a 0.9 mm skin over the floor gap and 2.8 mm of the
   side wall, so the sealed box isn't opened.
@@ -155,9 +170,9 @@ box where it seated.
   drawer's stop fingers carry no load when shut.
 - **Springs and the print's layers:** a printed spring is weakest bent across its layers. The sleeve prints standing
   and the front face down, so most springs run up the print and bend across them: the front's hooks (0.67 % strain,
-  the highest, once when the front clicks on), the side seat tongue (0.6 % sliding on), the cap fingers (0.32 %), the
+  the highest, once when the front clicks on), the side seat tongue (0.37 % sliding on), the cap fingers (0.32 %), the
   click arm (0.31 %, every opening) and the floor tongue (0.3 %). Only the lock strip (0.54 %) and the drawer's stop
-  fingers (0.36 %) bend along their layers. All are low for PLA, but the hooks were close to what is safe across PLA's
+  fingers (0.4 %) bend along their layers. All are low for PLA, but the hooks were close to what is safe across PLA's
   layers: so their arms are 1.2 mm and the front prints in PETG, which bonds its layers better and bends further (its springs' forces are
   estimated with PETG at an assumed 2.1 GPa).
 
@@ -168,31 +183,53 @@ box where it seated.
 - **Lock:** a 26 mm spring strip in the front's bottom edge drops its 4 mm tooth 1.15 mm into a hole in the sill under
   the face as the drawer shuts (the sill's edge lifts it on its 45 degree back). To open, lift the strip's free end
   1.75 mm (its slot is 1.9 mm) with a thumbnail under its chamfered corner, then pull by the finger pull.
-- **Stop:** each drawer side wall's outer 1.4 mm is a 23.1 mm spring finger (cut free by a 0.8 mm slot behind it and
-  across its free end; full height, so the slot prints without bridges; it ends 0.5 mm in front of the cassette arms,
-  which stay whole) with a bump near its free end, 12.1 mm over the
-  floor. The bump runs in a groove inside each long wall of the sleeve, 0.2 mm clear all round: shut, the finger is
-  relaxed (no load on it, so PLA doesn't creep). Pulled out 130.8 mm, the bump meets the groove's 45 degree front end
-  and the drawer stops, with its last 30 mm (mouth included) still in the sleeve: the first eight rows are out. A firm pull
-  flexes the fingers 0.6 mm past the stop (about 9 N for a .22 LR drawer, 11 N for 9mm, 25 N for .308: stiffer with a
-  heavier drawer, estimates) and the drawer comes out to reach the last rows or the silica. Pushed back in, the bumps
-  ride the bore flexed (1.5 to 4 N of drag) for the first 8 mm, then drop into the groove, whose ramp ends 1.2 mm
-  behind the foam strip's band in the mouth. Checked: shut, the bumps
-  touch nothing; at the stop they just meet the ramps, 1 mm further they press into them; each groove stays at least
-  1 mm from the seat lock, the joint and the side line, and leaves at least 1.2 mm of the 2 mm right wall. The groove
-  sits above the right wall's seat dimples and under the .22 LR drawer's top chamfer.
+- **Stop:** the outer 1.2 mm of each drawer side wall is a 38 mm spring finger, cut free by a slot behind it that opens
+  from 1 mm at its root to 2 mm at its free end. It turns about a thin root (1.0 mm thick, 7 mm long) and carries a square
+  bump, 0.7 mm past the bore, that runs in a groove inside each long wall of the sleeve, 0.2 mm clear all round: shut,
+  the finger is relaxed (no load on it, so PLA doesn't creep). Pulled out 130.8 mm, the bumps meet the grooves' square
+  front ends (15.6 mm² of contact over both) and the drawer stops solid, with its last 30 mm (mouth included) still in the
+  sleeve: the first eight rows are out.
+- **Taking the drawer out:** at the stop the fingers' free ends stand 10.8 mm out of the mouth, with grip grooves. Pinch
+  them (about 1.7 mm and 2 to 3 N each, an estimate; 0.4 % strain, along the layers) and pull. Pushed back in, the bumps'
+  45 degree backs flex the fingers by themselves.
+- **Checked:** shut and sliding, the bumps touch nothing; at the stop they just meet the grooves' ends, 0.5 mm further they
+  press into them; pinched, they come out touching neither the sleeve and its rails, the drawer, the rounds nor the foam
+  pad. Each groove stays at least 1 mm from the seat lock, the joint and the side line, and ends 1.8 mm behind the foam
+  strip's band in the mouth.
 - **Open drawer:** the arms behind the drawer are as tall as the cassette (0.5 mm under the roof), so at the stop it
   tips 0.7° with the cassette and 0.8° without it (6° before the arms were raised), a rigid-body check.
-- **Assumptions:** the finger's stiffness, the bump's 0.6 mm and the stop forces. The fit test tests them: its drawer
-  piece is the drawer's back end with both fingers, and the sleeve piece has the groove's front end (the build checks
-  the piece stops in it and is held 1 mm further).
+- **Tie panel:** on the .308 and .357 boxes the arms stand 42 and 54 mm over the drawer's body and would print as thin free
+  posts, so a 1.8 mm panel joins them, with hexagonal windows (points up: no bridges) for the silica. It adds 5 to 6 g. The
+  half-height boxes' arms stand 21 mm at most and don't need it.
+- **Known weak points:** a solid stop passes a hard pull on to the front's hooks, the next weakest part (they may break
+  somewhere around 50 to 100 N, a rough estimate). The wall behind the fingers' slot is down to 0.6 mm beside one or two
+  holes. The fingers' undersides bridge about 13 mm over the floor rail.
+- **Assumptions:** the fingers' stiffness, the bump's 0.7 mm and the pinch force. The fit test tests them: its drawer
+  piece is the drawer's back end with both fingers, and the sleeve piece has the grooves' front ends (the build checks
+  the piece slides in, stops and is held 0.5 mm further).
+
+## Base
+
+A box on its own tips forward when its full drawer is open at the stop: with typical cartridge weights the weight is then
+14 mm (.22 LR) to 28 mm (.45 ACP) in front of the sleeve's foot. The base is a 4 mm plate (94.4 × 161.4 × 5.3 mm, one part
+for every caliber) with the roof's two rails, so the box slides onto it from the front as onto a box below and clicks in its
+seat dimple. Two toes reach 45 mm in front of the box, with a 46 mm gap between them for a thumb under the lock strip.
+
+- With the drawer open the weight stays at least 16.6 mm behind the toes' ends (.45 ACP; the .22 LR 30.9 mm), and the open
+  drawer clears the base (checked for every caliber, both drawers).
+- Use one under a box on its own or the bottom box of a stack. How a wall behaves with several full drawers open at once
+  isn't checked: open one at a time.
+- Prints flat, rails up, in PLA. In the viewer's playground, **Bases** puts one under every column.
+- **Assumptions:** the cartridge weights (`ROUND_G` in `generator/build.py`); the sleeve's and drawer's weights are v7's slices.
 
 ## Sealing front
 
 The sleeve is 14 mm longer at its open end than the drawer: a mouth with a 0.8 mm lead-in. A sealing front fills it.
 
-- **On the drawer, once.** The front has two hooks (1.2 mm arms, 0.8 mm barbs) above the hole block that go through
+- **On the drawer, once.** The front has two hooks (1.2 mm arms, 0.8 mm barbs raked 10 degrees) above the hole block that go through
   two slots in the drawer's plate and catch behind it: push it on once and it stays there, with 0.25 mm of play each way.
+  The rake makes a hard pull draw the barbs into the plate: at 25 N, without friction, they move 0.24 mm into it (v7's
+  square barbs moved 0.42 mm of their 0.55 mm toward letting go).
   To take it off, squeeze each hook's barb inwards from behind the plate (drawer out) and pull.
 - **Seal.** A 6 × 3 mm self-adhesive closed-cell foam strip (weatherstrip) goes in a 1.7 mm channel round the front's
   skirt; shut, it is squeezed 0.9 mm (30 %) against the mouth's walls all the way round. The build checks that the strip
@@ -243,7 +280,7 @@ locating lip, 8 mm thick, 79.05 mm wide, as tall as the box allows (0.5 mm under
 - **On the drawer:** two arms behind the drawer carry it; a rib down each of its ends (45 degree foot, so it prints)
   slides down into a slot in each arm. The drawer holds it fore and aft; it lifts straight off once the drawer is out.
   Inside the sleeve it can't lift out of its slots (0.5 mm to the roof, 10.9 to 29.5 mm of rib in the slot).
-- **Changing the silica:** unlock, pull the drawer past its stop and out, lift the cassette off, tip it out, refill, press
+- **Changing the silica:** unlock, pull the drawer to its stop, pinch its two side fingers and pull it out, lift the cassette off, tip it out, refill, press
   the lid on, drop it back on the arms, push the drawer home.
 - **Label.** The caliber's short label (9MM, .45 ACP, ...) is engraved 0.6 mm into a solid band across the vented lid.
 - **Print pads.** The cassette file has four Ø10 × 0.4 mm pads at its footprint corners (mouse ears) to hold the tall,
@@ -262,6 +299,9 @@ front, silica cassette, fit test and seal test cup are the standard box's files.
 - Under the pad there's only the 1.6 mm floor, with a round opening under each round (the cartridge inserts'
   opening), and a few posts (up to Ø4.0, at least 22 mm apart) that carry the pad. The rounds stand on the floor and
   the foam alone holds them upright.
+- Behind the stop's fingers the wall is thickened inwards under the pad, so it is at least 0.9 mm. Beside the pad there is
+  no room for that, so the wall stops at the pad's underside for 14 mm at the fingers' free ends: the pad's edge shows there.
+- On the .308 and .357 the tie panel stands 0.8 mm over the pad's recess: tuck the pad's back edge in first.
 - The **foam pad** is the cartridge inserts' [foam deck](../cartridge-inserts/README.md#foam-deck) pad: holes 0.90 × the
   case base, cut from the 1:1 SVG sheet. Try its fit strip first (holes 0.84 to 0.96 × the case base). The .38 TPC case
   base (9.93 mm) is provisional: no published figure was found, so it is the 9mm Luger parent case's.
@@ -281,7 +321,7 @@ keeps the rounds upright is untested: cut the fit strip first.
 
 ## Files
 
-In `models/v7/<caliber>/`:
+In `models/v8/<caliber>/`:
 
 | File | What |
 |---|---|
@@ -292,17 +332,16 @@ In `models/v7/<caliber>/`:
 | `<caliber>_sealing-front.stl` | sealing front with the click arm and the lock strip, face down (its type, e.g. `.22 LR` and `100`, is engraved in its bed face); the foam strip is bought |
 | `<caliber>_seal-test-cup.stl` | seal test: the sleeve's mouth closed 4 mm behind it, standing on its back |
 | `<caliber>_silica-cassette.stl`, `<caliber>_silica-cassette-lid.stl` | the silica cassette (standing, as it prints, with its four print pads) and its lid (plate down: the label is in its bed face) |
-| `<caliber>_coupon-sleeve.stl`, `<caliber>_coupon-drawer.stl` | fit test: the sleeve's first 28 mm with the mouth, the sill, the joint's front rails and channel ends and the seat lock (standing; print two, they join like two boxes), and the drawer's back end with the stop's fingers and a stretch of the rails' grooves (3 mm brim): push it into a sleeve piece from the back, it should slide, stop at the mouth and pass the stop with a firm pull. Print these first |
+| `<caliber>_coupon-sleeve.stl`, `<caliber>_coupon-drawer.stl` | fit test: the sleeve's first 38 mm with the mouth, the sill, the joint's front rails and channel ends and the seat lock (standing; print two, they join like two boxes), and the drawer's back end with the stop's fingers and a stretch of the rails' grooves (3 mm brim): push it into a sleeve piece from the back, it should slide, stop at the mouth and come out with its two fingers pinched. Print these first |
 | `_assembly/` | the front and its foam strip as assembled, the cassette without its pads, and copies of the parts that act (click arm and groove, lock strip and sill, carrier arms, rails and channels, seat tongues and dimples), for the viewer |
 | `<caliber>_print-box.3mf` (`_print-box-foam.3mf` with the foam drawer), `_print-front.3mf`, `_print-cassette.3mf`, `_print-lid.3mf`, `_print-fit-test.3mf`, `_print-seal-test.3mf` | print-ready PrusaSlicer projects (above) |
 | `checks.json` | the build's checks, for both drawers: the module, the hole layout, the seat lock (flush sliding on, held seated, springs), the joint's play, the click, the lock, the seal closing all round, hooks catching and passing their slots, rails steering, the cassette (held, lifts off, comes out), the drawer's tip, print sizes |
 
-`models/v7/module.json` checks every box against the .308's; `models/v7/walls.json` the walls.
+In `models/v8/accessories/`: `stack-base.stl`, the base for every caliber (flat), and `print-accessories.3mf`, its print file.
+`models/v8/module.json` checks every box against the .308's; `models/v8/walls.json` the walls.
 
-**Prototype.** [P8](prototype/p8/) tries a fix for each of v7's five biggest structural problems; v7 is unchanged.
-
-**Not printed yet.** The 0.3 mm clearance per side, the joint's 0.2 mm, the springs (seat tongues, click arm, lock
-strip), the rails' 0.15 mm, and the front's hooks and foam squeeze are assumptions for a 0.4 mm nozzle (PLA, the front PETG): print
+**Not printed yet.** Nothing of v8 (or v7) has been printed. The 0.3 mm clearance per side, the joint's 0.2 mm, the springs (seat tongues, click arm, lock
+strip, stop fingers), the rails' 0.15 mm, and the front's hooks and foam squeeze are assumptions for a 0.4 mm nozzle (PLA, the front PETG): print
 the fit test first (or the [calibration plate](../../calibration/)) and the seal test cup with one front, and change
 them if a part is too tight, too loose or doesn't click, or the front doesn't seal.
 
@@ -310,14 +349,13 @@ them if a part is too tight, too loose or doesn't click, or the front doesn't se
 
 ```
 config.json                 the product for the viewer (written by generator/build.py)
-generator/build.py          builds v7 for every caliber, both drawers: models/v7/ and config.json (the foam drawer
+generator/build.py          builds v8 for every caliber, both drawers: models/v8/ and config.json (the foam drawer
                             under each caliber's variant_fields.foam; see ../README.md)
 generator/slider.py         the geometry (sleeve, joint, seat lock, drawer, sealing front with its click and lock, rails,
                             fit test, seal test cup, foam drawer) and its checks; set_caliber() sizes it for a caliber
                             (needs manifold3d, trimesh, numpy, matplotlib; reuses the cartridge inserts' generator and
                             its foam helpers, generator/foam.py there); the box's parameters are near its top
-models/v7/<caliber>/        the files above
-prototype/                  design iterations (none right now; C1 to C4 are in the history)
+models/v8/                  the files above
 viewer-meshes/              small copies of the STL files for the viewer (tools/viewer_meshes.py)
 ```
 
@@ -329,7 +367,8 @@ commit [`a538232`](https://github.com/luizschaly/gun-3d-accessories/tree/a538232
 notches, not sealed) and prototype C2 in [`0bf1bb3`](https://github.com/luizschaly/gun-3d-accessories/tree/0bf1bb3/products/cartridge-slider);
 v5 (each caliber its own size) in [`74f3072`](https://github.com/luizschaly/gun-3d-accessories/tree/74f3072/products/cartridge-slider);
 v6 (ribs, a side dovetail at the foot, bumps on the drawer's sides, the cassette in a bay, a stack base and row end
-covers) and prototypes C3 and C4 (with their builders) in [`7776c96`](https://github.com/luizschaly/gun-3d-accessories/tree/7776c96/products/cartridge-slider).
+covers) and prototypes C3 and C4 (with their builders) in [`7776c96`](https://github.com/luizschaly/gun-3d-accessories/tree/7776c96/products/cartridge-slider);
+v7 (a stop a firm pull went past, straight hook barbs, no base) and prototype P8 in [`44ebed4`](https://github.com/luizschaly/gun-3d-accessories/tree/44ebed4/products/cartridge-slider).
 The foam cartridge slider's versions (v1 to v5, the foam drawer in the slider's boxes) are in the same commits under
 `products/foam-cartridge-slider/`, v5 last in [`c24e806`](https://github.com/luizschaly/gun-3d-accessories/tree/c24e806/products/foam-cartridge-slider).
 
@@ -348,7 +387,7 @@ back when the shelf is deep enough and open at the back).
 Scope: storage and presentation only. The drawer holds rounds standing in their holes; nothing here feeds, loads or
 retains ammunition for use.
 
-Viewer addresses: `#cartridge-slider/v7/<caliber>/<insert or foam>/<boxes>/<flags>` (flags: `shut`, `exploded`, `row`, `r<rounds>`, `plan`).
+Viewer addresses: `#cartridge-slider/v8/<caliber>/<insert or foam>/<boxes>/<flags>` (flags: `shut`, `exploded`, `row`, `r<rounds>`, `plan`).
 The playground: `#cartridge-slider/playground/<columns>/<flags>`. A column is `<i>,<row>=<caliber>+<caliber>…`, from the
 bottom up, separated by `;`, where `<i>` is its place along the row and row 1 is behind, turned round. `~foam` after a
 caliber gives that box the foam drawer, `*` means its drawer is open. Flags: `r` (rounds), `a` (bases and covers),
