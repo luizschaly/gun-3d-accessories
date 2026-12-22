@@ -5,9 +5,9 @@
 // columns on a grid, one box on top of the other. Row 0 faces the front (-y); row 1 stands behind it turned round, back to
 // back. A column is a list of boxes from the bottom up: taking one away brings the ones above it down.
 // Address: #<product>/playground/<i>,<j>=<caliber>+<caliber>~foam*;.../<flags>: "~<variant>" a box with that drawer, "*" an
-// open drawer; flags: "r" rounds, "c:<caliber>", "v:<variant>" (the next box's drawer), "a" bases,
+// open drawer; flags: "r" rounds, "c:<caliber>", "v:<variant>" (the next box's drawer), "nobase" no bases,
 // "s:<W>x<D>x<H>" a shelf (mm).
-const PL = { cols: new Map(), tool: "add", cal: null, variant: "insert", rounds: false, acc: false, shelf: null, over: new Set(), shelfItems: [], undo: [], items: [], tileItems: [], ghost: [], hover: null, boxes: [], token: 0, dims: null, tiles: null, last: null, framed: false };
+const PL = { cols: new Map(), tool: "add", cal: null, variant: "insert", rounds: false, acc: true, shelf: null, over: new Set(), shelfItems: [], undo: [], items: [], tileItems: [], ghost: [], hover: null, boxes: [], token: 0, dims: null, tiles: null, last: null, framed: false };
 const PLAY_MAX_H = 4;                                  // full module heights in one column
 const playOK = () => !!(set && set.calibers.length && set.calibers.every(c => c.module && c.row_pitch && c.layer_pitch && c.open));
 // A box's caliber, expanded for its drawer: tok is "<caliber>" or "<caliber>~<variant>".
@@ -29,7 +29,7 @@ function playParse(str) {
   return cols;
 }
 function playHash() {
-  const fl = [PL.rounds && "r", PL.acc && "a", PL.shelf && "s:" + PL.shelf.join("x"), PL.cal && "c:" + PL.cal, PL.variant !== "insert" && "v:" + PL.variant].filter(Boolean).join(",");
+  const fl = [PL.rounds && "r", !PL.acc && set.accessories && "nobase", PL.shelf && "s:" + PL.shelf.join("x"), PL.cal && "c:" + PL.cal, PL.variant !== "insert" && "v:" + PL.variant].filter(Boolean).join(",");
   history.replaceState(null, "", withProduct(["playground", playSerial() || "-"].concat(fl ? [fl] : []).join("/")));
 }
 // The box's size from its sleeve and front (drawer shut), in the drawer's frame: the module's left side x0 (the channel
@@ -241,8 +241,8 @@ function playShelfFit(S, c) {
   const D = PL.dims, A = playAcc(), depth = D.y1 - D.y0;
   const cols = Math.max(0, Math.floor((S[0] - D.rail) / D.P + 1e-9));
   const levels = Math.max(0, Math.floor((S[2] - D.rib - (A ? A.base_t : 0)) / c.layer_pitch + 1e-9));
-  const rows = S[1] + 1e-9 >= 2 * depth ? 2 : S[1] + 1e-9 >= depth ? 1 : 0;
-  return { cols, levels, rows, n: cols * levels * rows, depth };
+  const deep = depth + ((A && A.toe) || 0), rows = S[1] + 1e-9 >= 2 * deep ? 2 : S[1] + 1e-9 >= deep ? 1 : 0;   // the bases' toes stand in front
+  return { cols, levels, rows, n: cols * levels * rows, depth: deep };
 }
 function playPanel() {
   const per = new Map(), nozzle = plan.nozzle, D = PL.dims, accN = new Map();
@@ -326,7 +326,7 @@ function playEnter(hash, restored) {
     if (PL.product !== PRODUCT.id) { PL.dims = null; PL.undo = []; PL.product = PRODUCT.id; }
     const layout = parts[0] === "playground" ? parts[1] : undefined, fl = (parts[2] || "").split(",");
     PL.cols = playParse(layout === undefined || layout === "" ? (cfg.playground || {}).default || "" : layout === "-" ? "" : layout);   // config.json "playground": {"default": layout}
-    PL.rounds = fl.includes("r"); PL.acc = fl.includes("a");
+    PL.rounds = fl.includes("r"); PL.acc = !fl.includes("nobase");
     const sf = fl.find(f => f.startsWith("s:")), sv = sf && sf.slice(2).split("x").map(Number);
     PL.shelf = sv && sv.length === 3 && sv.every(x => x > 0) ? sv : null;
     const cf = fl.find(f => f.startsWith("c:")), want = cf && cf.slice(2);

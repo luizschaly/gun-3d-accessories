@@ -37,12 +37,12 @@ away and the ones above it come down; **Drawer** opens or shuts one. Any caliber
 same module. The panel counts the boxes, rounds, overall size, print time, filament, foam and silica.
 
 **Shelf** (width × depth × height inside, mm) says whether the layout fits, makes the boxes past it glow, and counts
-how many boxes of the picked caliber a shelf takes. **Bases** (one under every column), **Undo** (Ctrl+Z), **Clear** and **Rounds** (fill every drawer).
+how many boxes of the picked caliber a shelf takes. **Bases** (one under every column, on unless you untick it), **Undo** (Ctrl+Z), **Clear** and **Rounds** (fill every drawer).
 
 The build is kept in the address, so a link shares it:
 [`#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam).
 Each column is `x,y=` (`y` 0 front row, 1 the row behind) and its boxes bottom to top, joined by `+`; `~foam` marks a
-box with the foam drawer and `*` an open drawer. Flags after the next `/`, comma separated: `r` (rounds shown), `a` (bases),
+box with the foam drawer and `*` an open drawer. Flags after the next `/`, comma separated: `r` (rounds shown), `nobase` (no bases),
 `s:<w>x<d>x<h>` (the shelf), `c:<caliber>` (the picked caliber), `v:foam` (the drawer the next box gets). The default
 build is `playground.default` in the slider's `config.json`.
 

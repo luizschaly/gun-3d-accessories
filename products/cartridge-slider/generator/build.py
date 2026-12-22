@@ -549,7 +549,7 @@ def build_base(prod, ver):
     return {"items": [{"id": "stack-base", "name": "Base", "file": BASE_FILE, "view": BASE_FILE, "at": [0, 0, round(-box.floor - C.BASE_T, 2)],
                        "color": C.C_SLEEVE, "size_mm": [round(bb[k + 3] - bb[k], 1) for k in range(3)], "solid_g": grams(b, PLA),
                        "note": "under a box on its own, or the bottom box of a stack; prints flat, rails up"}],
-            "base_t": C.BASE_T,
+            "base_t": C.BASE_T, "toe": C.BASE_TOE,
             "note": f"PLA, the same part for every caliber: a {C.BASE_T:g} mm plate with the roof's two rails and two toes that reach "
                     f"{C.BASE_TOE:g} mm in front of the box, so it doesn't tip over with its full drawer open. Not sliced and not printed yet."}
 

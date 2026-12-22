@@ -219,7 +219,10 @@ seat dimple. Two toes reach 45 mm in front of the box, with a 46 mm gap between 
   drawer clears the base (checked for every caliber, both drawers).
 - Use one under a box on its own or the bottom box of a stack. How a wall behaves with several full drawers open at once
   isn't checked: open one at a time.
-- Prints flat, rails up, in PLA. In the viewer's playground, **Bases** puts one under every column.
+- **Known weak point:** nothing but the floor's seat lock and friction keeps a box from sliding forward off the base (about
+  3.5 N for a full .22 LR box to 6.4 N for a .308, estimates at a friction of 0.3). Opening a full drawer pulls the box
+  forward with about 4 to 7 N (the click and the drawer's friction, without the seal's drag), so hold the box while opening it.
+- Prints flat, rails up, in PLA. In the viewer's playground, every column stands on one (untick **Bases** to hide them).
 - **Assumptions:** the cartridge weights (`ROUND_G` in `generator/build.py`); the sleeve's and drawer's weights are v7's slices.
 
 ## Sealing front

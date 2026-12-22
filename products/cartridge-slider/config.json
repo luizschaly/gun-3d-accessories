@@ -2251,6 +2251,7 @@
      }
     ],
     "base_t": 4.0,
+    "toe": 45.0,
     "note": "PLA, the same part for every caliber: a 4 mm plate with the roof's two rails and two toes that reach 45 mm in front of the box, so it doesn't tip over with its full drawer open. Not sliced and not printed yet.",
     "print_file": {
      "name": "Base, for a box on its own",
