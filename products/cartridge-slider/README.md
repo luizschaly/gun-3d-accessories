@@ -299,6 +299,8 @@ In `models/v7/<caliber>/`:
 
 `models/v7/module.json` checks every box against the .308's; `models/v7/walls.json` the walls.
 
+**Prototype.** [P8](prototype/p8/) tries a fix for each of v7's five biggest structural problems; v7 is unchanged.
+
 **Not printed yet.** The 0.3 mm clearance per side, the joint's 0.2 mm, the springs (seat tongues, click arm, lock
 strip), the rails' 0.15 mm, and the front's hooks and foam squeeze are assumptions for a 0.4 mm nozzle (PLA, the front PETG): print
 the fit test first (or the [calibration plate](../../calibration/)) and the seal test cup with one front, and change
