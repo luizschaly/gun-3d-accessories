@@ -56,7 +56,7 @@ repository's history: [`7776c96`](https://github.com/luizschaly/gun-3d-accessori
 PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers. The drawer, hole deck, the fit test's drawer piece and the
 deck-click test in PLA with two perimeters, 10 % gyroid and 4 top / 3 bottom layers; the sleeve and the fit test's sleeve pieces in PETG, the
 same with three perimeters; the sealing front, cassette and lid in PETG and the seal test cup in PLA with three perimeters, 15 % and
-5 / 4. "0.6 mm nozzle" is the whole box at 0.3 mm layers and two perimeters (the viewer's print planner has a nozzle choice).
+5 / 4. "0.6 mm nozzle" is the whole box at 0.3 mm layers and two perimeters (the viewer's Plan page has a nozzle choice).
 Not timed prints, and without brims. The base takes 1h41 and 23.5 g, the key 0h02 and 0.25 g and a box's two stop bumpers 0h01 and 0.15 g. Every part
 fits a 180 mm bed (every sleeve stands 174.2 mm tall; the half-height ones on a 97.7 × 41.4 mm footprint).
 
@@ -73,7 +73,7 @@ colour), `_print-fit-test-sleeves.3mf` (PETG: two standing sleeve pieces, 5 mm b
 For every caliber: `accessories/print-accessories.3mf` (the base and the key) and `accessories/print-bumpers.3mf` (TPU, eight, for four
 boxes). Brims, infill and, for the parts printed light, the perimeters and solid layers are per-object settings; there is no printer or
 filament profile in them, so PrusaSlicer uses yours. Made by
-`tools/print_3mf.py`; the viewer links them under **Print files**.
+`tools/print_3mf.py`; the viewer links them on its **Print** page.
 
 ## v11: the weak points fixed
 
@@ -330,7 +330,7 @@ seat dimple. Two toes reach 45 mm in front of the box, with a 46 mm gap between 
   breaks even without it (1.9 N against 1.9 to 2.0). So hold the box as you open it, or screw the base down with two 4 mm countersunk screws.
 - **Key storage:** the key parks in a slot in the right toe, 0.25 mm under its surface (the open drawer clears it): a fingernail lifts its tab.
   The hole beside the slot takes a loop of string to the key.
-- Prints flat, rails up, in PLA. In the viewer's playground, every column stands on one, with a key under every box (untick **Bases & keys** to hide them).
+- Prints flat, rails up, in PLA. In the viewer's playground, every column stands on one, with a key under every box (**Bases and keys** in the view options hides them).
 - **Assumptions:** the cartridge weights (`ROUND_G` in `generator/build.py`).
 
 ## Key
@@ -511,12 +511,12 @@ v10 (a PLA sleeve with 0.9 mm sides, two hooks, no bumpers, tighter fits) and pr
 The foam cartridge slider's versions (v1 to v5, the foam drawer in the slider's boxes) are in the same commits under
 `products/foam-cartridge-slider/`, v5 last in [`c24e806`](https://github.com/luizschaly/gun-3d-accessories/tree/c24e806/products/foam-cartridge-slider).
 
-In the viewer ([manual](../../docs/viewer.md)): the caliber buttons pick the caliber, the variant menu the drawer, **1 box / Stack of 2 / 3** stacks them (**Side by side** puts them in a row instead), **Drawer open** pulls the
-top drawer out, **Exploded** takes the top box apart (drawer, front, sponge strip, cassette and lid pulled away from the
-sleeve), **Rounds** fills it, **Print planner** counts boxes, time, PLA, PETG, TPU and silica for a
-number of rounds (with the sponge strip, and the pads with the foam drawer), **⟷ Measure** gives the distance between two points you click on the models,
+In the viewer ([manual](../../docs/viewer.md)): the cartridges pick the caliber, **Standard** or **Foam** the drawer, **1 box**, **2** or **3** stacks them. In the view options, **Side by side** puts them in a row instead, **Drawer open** pulls the
+top drawer out and **Taken apart** takes the top box apart (drawer, front, sponge strip, cassette and lid pulled away from the
+sleeve). **Rounds** fills it, **Plan** counts boxes, time, PLA, PETG, TPU and silica for a
+number of rounds (with the sponge strip, and the pads with the foam drawer), **Measure** gives the distance between two points you click on the models,
 **Two-colour labels** shows the engraved caliber and count on the fronts and cassette lids in a second colour, as they
-print with the filament change, and **▶ Animate** shows the front and the silica cassette (and the hole deck or the foam pad) going on, locking, opening,
+print with the filament change, and **Animate** shows the front and the silica cassette (and the hole deck or the foam pad) going on, locking, opening,
 changing the silica, and boxes sliding on above and beside along the joint until the seat lock clicks. **Playground**
 builds with the boxes: mix calibers, stack them, line them up side by side or back to back, open drawers, and see the
 totals for the build; any box can have either drawer. **Shelf** takes a shelf's inside width, depth and height: the layout fits or not (by how much,

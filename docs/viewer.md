@@ -6,38 +6,50 @@
 - **Online:** https://luizschaly.github.io/gun-3d-accessories/viewer.html, published by GitHub Pages from `main` a minute
   or two after every push.
 - **Locally:** run `python3 -m http.server` in the repository and open http://localhost:8000/viewer.html, or
-  double-click `viewer.html` and use **Open folder…** to pick the repository folder (nothing is uploaded).
+  double-click `viewer.html` and use **Open a folder…** to pick the repository folder (nothing is uploaded).
 
 ## Controls
 
-- The top-left menu picks the **product**. **Current models** shows its current version, **Prototypes** its design
-  iterations when there are any.
-- The **variant** menu picks the tray or drawer: the cartridge inserts' foam deck (the default) or standard tray, the
-  slider's standard or foam drawer.
-- **Compare with …** (when a product has more than one version, or between prototypes) shows two side by side with one
-  camera. **Section** cuts the models.
-- **⟷ Measure**: click two points on the models for the distance between them and its x, y and z parts (a point near a
-  corner snaps to it; Esc clears).
-- **Two-colour labels** shows the engraved labels in a second colour, as printed with a filament change.
-- On the sliders, **Drawer open** pulls the top drawer out, **Exploded** takes the top box apart and **Side by side**
-  joins the boxes in a row.
-- **Print planner**: parts, filament, time, foam and silica for a number of rounds, with optional prices.
-- **▶ Animate** plays how a model goes together, step by step with a caption: the trays layer by layer (split halves
-  joined, foam pads, rounds, cassettes, lids and the other supports dropping in, the next layer on top) and the sliders
-  locking, opening, sealing, changing the silica and joining a wall (with the foam drawer, the pad going in). For
-  prototypes it plays what their model files define, listed under **Animations** in the view menu. Moving parts glow
-  orange, arrows show where to push, pull or press, and parts in the way turn see-through. Pause, step (the dots),
-  change the speed or close it (Esc).
+The model fills the window. Drag to turn it, Shift-drag (or the right button) to move it, scroll to zoom.
+
+- **Top bar.** The first button is the menu: the **product**, and opening a folder. Beside it, **Models** shows the
+  product's current version, **Playground** builds with the sliders, and **Prototypes** shows the design iterations. On
+  the right: copy a link to this view, and hide or show the side panel.
+- **Bottom.** The cartridges, drawn to one scale, pick the caliber. Next to them: the variant (the inserts' foam deck,
+  the default, or standard tray; the slider's standard or foam drawer), how many layers or boxes, and **Rounds**, which
+  fills the holes.
+- **Side panel.** **Details** has the figures and facts (a long one unfolds), **Print** the 3MF projects to download, and
+  **Plan** the parts, filament, time, foam and silica for a number of rounds, with optional prices.
+- **Tools**, on the left:
+  - **Animate** plays how a model goes together, step by step with a caption: the trays layer by layer (split halves
+    joined, foam pads, rounds, cassettes, lids and the other supports dropping in, the next layer on top) and the sliders
+    locking, opening, sealing, changing the silica and joining a wall (with the foam drawer, the pad going in). For
+    prototypes it plays what their model files define, listed under **Animations** in the view menu. Moving parts glow
+    orange, arrows show where to push, pull or press, and parts in the way turn see-through. The view follows each step
+    until you move it yourself. Pause (space), pick a step (the bars), change the speed or close it (Esc).
+  - **Section** cuts the models across, along or level, at the position you drag to; the button in its corner keeps the
+    other side.
+  - **Measure**: click two points on the models for the distance between them and its x, y and z parts (a point near a
+    corner snaps to it, and is drawn as a square; Esc clears).
+  - **View options**: the inserts' supports and **Split in half**; on the sliders **Drawer open** pulls the top drawer
+    out, **Taken apart** separates the top box and **Side by side** joins the boxes in a row. **Two-colour labels** shows
+    the engraved labels in a second colour, as printed with a filament change. When a product has more than one version,
+    the version and the one to compare with are here too.
+  - **Fit the view** goes back to the first angle; so does a double-click.
+
+Comparing (two versions, or a prototype with another or with the product) shows both side by side with one camera.
 
 ## Playground (the sliders)
 
-Build with the boxes. Pick a caliber and a drawer, then click a grey tile or a box: the new box goes on top of that
+Build with the boxes. Pick a caliber and a drawer, then click a tile or a box: the new box goes on top of that
 column (a box's top), in the next column (its side) or behind it, turned back to back (its back). **Remove** takes a box
 away and the ones above it come down; **Drawer** opens or shuts one. Any calibers and drawers mix, since every box is the
 same module. The panel counts the boxes, rounds, overall size, print time, filament, foam and silica.
 
 **Shelf** (width × depth × height inside, mm) says whether the layout fits, makes the boxes past it glow, and counts
-how many boxes of the picked caliber a shelf takes. **Bases & keys** (a base under every column and a key under every box, on unless you untick it), **Undo** (Ctrl+Z), **Clear** and **Rounds** (fill every drawer).
+how many boxes of the picked caliber a shelf takes. Undo (Ctrl+Z) and
+clear are next to the tools; the view options have **Bases and keys** (a base under every column and a key under every
+box, on unless you switch it off) and **Rounds in the drawers**.
 
 The build is kept in the address, so a link shares it:
 [`#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam).
@@ -62,9 +74,10 @@ Old links keep working:
 
 ## Phones and tablets
 
-The top bar shows the product's models (swipe sideways) and a ⟲ reset button; ☰ opens the other controls, the product
-menu included. Tap the bar at the bottom for the details. One finger rotates, two fingers zoom and pan, a double-tap
-resets the view. **Compare with …** stacks the two models top and bottom in portrait.
+Everything sits in one sheet at the bottom. At rest it shows the calibers and the variant; drag it up, or tap its top
+line, for the rounds and the panels. The tools are in a row above it, and the button at the top left also holds
+**Models**, **Playground** and **Prototypes**. One finger turns the model, two zoom and move it, a double-tap resets the
+view. A phone held sideways has the sheet as a panel on the right. Comparing puts one model above the other in portrait.
 
 ## Small downloads
 

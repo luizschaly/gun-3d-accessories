@@ -81,7 +81,7 @@ if (gl) {
   gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
   for (const [, name] of (VS + FS).matchAll(/uniform \w+ (\w+)/g)) un[name] = gl.getUniformLocation(prog, name);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);     // the canvas is see-through: the page's gradient shows behind the model
   gl.uniform3fv(un.col2, [0.93, 0.905, 0.855]);                      // the labels' second colour: a light ivory
 }
 function buffer(arr) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b; }
@@ -143,15 +143,19 @@ function labelFace(path, flip, turn) {
 }
 
 // ------------------------------------------------------------------ camera (Z up, orbit around a target)
-const cam = { theta: -1.05, phi: 0.6, dist: 400, target: [0, 0, 0], fit: 400 };
-function matrices(aspect = canvas.width / canvas.height) {
-  const { theta, phi, dist, target: t } = cam;
-  const eye = [t[0] + dist * Math.cos(phi) * Math.cos(theta), t[1] + dist * Math.cos(phi) * Math.sin(theta), t[2] + dist * Math.sin(phi)];
+// free: the part of the canvas the model is framed in, [x, y, width, height] in CSS pixels (ui.js freeArea()); the
+// drawing itself fills the canvas. box: what was last framed, for the space "space".
+const cam = { theta: -1.05, phi: 0.6, dist: 400, target: [0, 0, 0], fit: 400, free: null, space: null, box: null };
+const LENS = Math.tan(0.3);                            // half the free height, seen from a distance of 1
+const backward = (theta, phi) => [Math.cos(phi) * Math.cos(theta), Math.cos(phi) * Math.sin(theta), Math.sin(phi)];      // from the target to the eye
+function matrices({ rect: R, free: F } = panes()[0]) {
+  const { theta, phi, dist, target: t } = cam, eye = add(t, backward(theta, phi).map(v => v * dist));
   const f = norm(sub(t, eye)), r = norm(cross(f, [0, 0, 1])), u = cross(r, f);
   const view = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, eye), -dot(u, eye), dot(f, eye), 1];
-  const a = aspect, near = dist / 100, far = dist * 10, k = 1 / Math.tan(0.3);
-  const proj = [k / a, 0, 0, 0, 0, k, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
-  return { eye, vp: mul(proj, view), r, u };
+  const near = dist / 100, far = dist * 10, k = F[3] / LENS;           // the lens is shifted: its middle is the free part's
+  const sx = (2 * F[0] + F[2] - 2 * R[0]) / R[2] - 1, sy = 1 - (2 * F[1] + F[3] - 2 * R[1]) / R[3];
+  const proj = [k / R[2], 0, 0, 0, 0, k / R[3], 0, 0, -sx, -sy, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
+  return { eye, vp: mul(proj, view), r, u, f };
 }
 const sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 const cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
@@ -164,30 +168,38 @@ let items = [];                                      // main view
 let cmpItems = null;                                 // second view for comparison (same camera), or null
 const hiddenRoles = new Set(["context"]);
 const visible = it => !(it.role && hiddenRoles.has(it.role));
+// What is drawn where: a comparison is side by side, or top (A) and bottom (B) where the free part is upright.
+function panes() {
+  const W = canvas.clientWidth, H = canvas.clientHeight, F = cam.free || [0, 0, W, H];
+  if (!cmpItems) return [{ list: items, rect: [0, 0, W, H], free: F }];
+  const [a, b] = halves(F), x = b[0], y = b[1] - CAPTION;
+  return stacked(F) ? [{ list: items, rect: [0, 0, W, y], free: a }, { list: cmpItems, rect: [0, y, W, H - y], free: b }]
+    : [{ list: items, rect: [0, 0, x, H], free: a }, { list: cmpItems, rect: [x, 0, W - x, H], free: b }];
+}
+const CAPTION = 66;                                    // over each half of a comparison: its name and size
+const halves = ([x, y, w, h]) => stacked([x, y, w, h]) ? [0, 1].map(i => [x, y + i * h / 2 + CAPTION, w, h / 2 - CAPTION]) : [0, 1].map(i => [x + i * w / 2, y + CAPTION, w / 2, h - CAPTION]);
+const stacked = F => F[3] > F[2] * 1.05;
+const place = (el, x, y, w) => Object.assign(el.style, { left: x + "px", top: y + "px", maxWidth: w + "px" });
 let frame = 0;
 function draw() {
   frame = 0;
   const cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = DPR(), w = Math.round(cw * dpr), h = Math.round(ch * dpr);
+  if (!w || !h) return;
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-  // with the prototype panel open on a wide screen, the view uses the space to its right
-  const inset = panelInset(), rInset = rightInset(), x0 = Math.round(inset * dpr), x1 = w - Math.round(rInset * dpr);
-  // panes: [items, x, y, width, height]; a comparison is side by side, or top (A) and bottom (B) on a portrait screen
-  let panes = [[items, x0, 0, x1 - x0, h]];
+  moveCam();
+  const views = panes();
   if (cmpItems) {
-    const vert = stacked(), half = x0 + Math.floor((x1 - x0) / 2), hh = Math.floor(h / 2), mid = inset + (cw - inset - rInset) / 2;
-    panes = vert ? [[items, 0, hh, w, h - hh], [cmpItems, 0, 0, w, hh]] : [[items, x0, 0, half - x0, h], [cmpItems, half, 0, x1 - half, h]];
-    $("divider").classList.toggle("h", vert);
-    $("divider").style.left = vert ? "" : mid + "px";
-    $("lblA").style.right = vert ? "8px" : cw - mid + 12 + "px";
-    $("lblB").style.top = vert ? ch / 2 + 8 + "px" : "";
-    $("lblB").style.right = vert ? "" : rInset + 12 + "px";
+    const [{ free: a }, { rect: R, free: b }] = views, up = R[1] > 0, px = v => v + "px";
+    Object.assign($("divider").style, up ? { left: px(a[0]), top: px(R[1]), width: px(a[2]), height: "1px" } : { left: px(R[0]), top: px(a[1] - CAPTION), width: "1px", height: px(a[3] + CAPTION) });
+    place($("lblA"), a[0], a[1] - CAPTION, a[2] - 24); place($("lblB"), b[0] + (up ? 0 : 14), b[1] - CAPTION + (up ? 12 : 0), b[2] - 24);
   }
   gl.uniform4fv(un.clip, clipPlane()); gl.uniform1f(un.sec, $("sec").value ? 1 : 0);
-  gl.enable(gl.SCISSOR_TEST); gl.clearColor(0.933, 0.941, 0.953, 1);
+  gl.enable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0);
   const tones = $("tone").checked;
-  for (const [list, x, y, pw, ph] of panes) {
-    gl.viewport(x, y, pw, ph); gl.scissor(x, y, pw, ph); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const { eye, vp } = matrices(pw / ph);
+  for (const pane of views) {
+    const { list, rect: R } = pane, [x, y, x1, y1] = [R[0], ch - R[1] - R[3], R[0] + R[2], ch - R[1]].map(v => Math.round(v * dpr));
+    gl.viewport(x, y, x1 - x, y1 - y); gl.scissor(x, y, x1 - x, y1 - y); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const { eye, vp } = matrices(pane);
     gl.uniformMatrix4fv(un.vp, false, vp); gl.uniform3fv(un.eye, eye);
     // an animation may fade items (alpha), make them glow, or draw an overlay: a copy of part of an item (a latch, a
     // rib) shown over it while highlighted
@@ -219,13 +231,6 @@ function drawItem({ m, off, col, overlay, alpha = 1, glow = 0 }, tones) {
 const redraw = () => { if (gl && !frame) frame = requestAnimationFrame(draw); };
 // phones have 3x screens and big meshes: 2x is sharp enough and keeps rotating smooth
 const DPR = () => Math.min(devicePixelRatio || 1, 2);
-// a comparison on a portrait screen is split top / bottom instead of left / right
-const stacked = () => !!cmpItems && canvas.clientHeight > canvas.clientWidth * 1.05;
-
-// On a wide screen the view leaves room for the panel on the left: the prototype panel, or the info panel during a comparison.
-const insetOf = el => el && !el.hidden && canvas.clientWidth > 820 ? Math.min(el.offsetWidth + 24, canvas.clientWidth / 2) : 0;
-const panelInset = () => insetOf($("browser").hidden ? cmpItems && $("info") : $("browser"));
-const rightInset = () => insetOf(mode === "current" && $("planner"));       // ... and room on the right for the print planner
 // Boxes as [lo, hi]: the one around all of these (null: none), and an item's
 function around(boxes) {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
@@ -237,19 +242,54 @@ const boxOf = (it, off = it.off) => [add(it.m.min, off), add(it.m.max, off)];
 const bounds = (list, all) => around(list.filter(it => all || (visible(it) && !it.overlay && (it.alpha ?? 1) > 0.01)).map(it => boxOf(it)));
 const size = b => b ? sub(b[1], b[0]).map(v => +v.toFixed(1)).join(" × ") + " mm" : "";
 
-function frameAll(keepAngle, given) {
+// ------------------------------------------------------------------ framing
+// The distance from which a box just fits a space of the canvas, seen from this angle.
+function fitDist([lo, hi], F, theta, phi) {
+  const [, , w, h] = cmpItems ? halves(F)[0] : F;
+  const b = backward(theta, phi), r = norm(cross([0, 0, 1], b)), u = cross(b, r), half = sub(hi, lo).map(v => v / 2);
+  let d = 0;
+  for (let i = 0; i < 8; i++) {
+    const c = half.map((v, a) => i >> a & 1 ? v : -v);
+    d = Math.max(d, Math.max(Math.abs(dot(c, r)) * h / w, Math.abs(dot(c, u))) / LENS / 0.95 + dot(c, b));
+  }
+  return d || 100;
+}
+function frameAll(keepAngle, given, ms) {
   const all = items.concat(cmpItems || []), b = given || bounds(all) || bounds(all, true);
   if (!b) { redraw(); return; }
-  const [lo, hi] = b;
-  cam.target = lo.map((x, a) => (x + hi[a]) / 2);
-  const cw = canvas.clientWidth || 1, ch = canvas.clientHeight || 1, inset = panelInset() + rightInset();
-  const aspect = stacked() ? cw / (ch / 2) : (cw - inset) / (cmpItems ? 2 : 1) / ch;   // a narrow pane needs the camera further back
-  // flat product trays frame tightly; boxes and service poses are taller, so prototypes get a whole-sphere fit
-  cam.fit = cam.dist = (mode === "prototype" || cmpItems ? 1.95 : 1.5) * Math.max(1, 1.25 / aspect) * Math.hypot(...sub(hi, lo));
-  if (ch < 450) cam.fit = cam.dist *= 1.25;                            // short phone views lose room to the bars
-  if (!keepAngle) { cam.theta = -1.05; cam.phi = 0.6; }
+  const [lo, hi] = b, to = { target: lo.map((x, a) => (x + hi[a]) / 2) }, now = { ...cam, ...(move && move.to) };
+  if (!keepAngle) { to.theta = now.theta + ((-1.05 - now.theta + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; to.phi = 0.6; }      // the short way round
+  cam.space = freeArea(); cam.box = b;
+  to.fit = to.dist = fitDist(b, cam.space, to.theta ?? now.theta, to.phi ?? now.phi); to.free = cam.space;
+  moveTo(to, !drawn, ms);
+  drawn = true;
+}
+// The space for the model changed (a panel, the sheet, the window): the model moves over and keeps its size relative to it.
+function relayout(at_once) {
+  const F = freeArea(), was = cam.space;
+  if (was && F.every((v, i) => Math.abs(v - was[i]) < 1)) return;
+  cam.space = F;
+  const to = { ...(move && move.to), free: F };
+  if (was && cam.box) {
+    const at = { ...cam, ...to }, k = fitDist(cam.box, F, at.theta, at.phi) / fitDist(cam.box, was, at.theta, at.phi);
+    to.dist = at.dist * k; to.fit = at.fit * k;
+  }
+  moveTo(to, at_once || !was);
+}
+let move = null, drawn = false;                        // the camera's way to a new place; whether this scene was framed before
+function moveTo(to, at_once, ms = 480) {
+  cam.fit = to.fit ?? cam.fit;
+  if (at_once || calmed.matches || !cam.free) { move = null; Object.assign(cam, to); }
+  else move = { to, from: Object.fromEntries(Object.keys(to).map(k => [k, cam[k]])), t: performance.now(), ms };
   redraw();
 }
+function moveCam() {                                   // draw() asks where it is now
+  if (!move) return;
+  const f = Math.min(1, (performance.now() - move.t) / move.ms), e = 1 - (1 - f) ** 3, mix = (a, b) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * e) : a + (b - a) * e;
+  for (const k in move.to) if (k !== "fit") cam[k] = mix(move.from[k], move.to[k]);
+  if (f < 1) redraw(); else move = null;
+}
+const arrive = () => { A.hand = true; if (move) { Object.assign(cam, move.to); move = null; } };      // a hand on the model ends the move
 
 // ------------------------------------------------------------------ section tool
 // The cut keeps the side away from the default camera: x below the plane, y above it, z below it. "Flip" keeps the other side.
@@ -257,18 +297,20 @@ const SEC_SIGN = { x: 1, y: -1, z: 1 };
 function clipPlane() {
   const a = $("sec").value, b = a && bounds(items.concat(cmpItems || []), true);
   if (!b) return [0, 0, 0, 1];
-  const i = "xyz".indexOf(a), pos = b[0][i] + (b[1][i] - b[0][i]) * (+$("secpos").value / 1000);
-  const n = [0, 0, 0]; n[i] = SEC_SIGN[a] * ($("secflip").checked ? -1 : 1);
+  const i = "xyz".indexOf(a), into = (b[1][i] - b[0][i]) * (+$("secpos").value / 1000), pos = b[0][i] + into;
+  $("secposv").textContent = into.toFixed(1) + " mm";
+  const n = [0, 0, 0]; n[i] = SEC_SIGN[a] * ($("secflip").getAttribute("aria-pressed") === "true" ? -1 : 1);
   return [...n, n[i] * pos];
 }
-$("sec").onchange = () => { $("secpos").hidden = $("secflipl").hidden = !$("sec").value; redraw(); };
-$("secpos").oninput = $("secflip").onchange = redraw;
+$("sec").onchange = () => { const on = !!$("sec").value; press($("sectool"), on); $("secpos").disabled = $("secflip").disabled = !on; if (!on) $("secposv").textContent = ""; redraw(); };
+$("secpos").oninput = redraw;
+$("secflip").onclick = () => { press($("secflip"), $("secflip").getAttribute("aria-pressed") !== "true"); redraw(); };
 
 // ------------------------------------------------------------------ controls
 const ptrs = new Map(); let pinch = 0, mid = null, tap = null, lastTap = 0;
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 canvas.addEventListener("pointerdown", e => {
-  canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; mid = null;
+  arrive(); canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; mid = null;
   tap = ptrs.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
 });
 canvas.addEventListener("pointerup", e => {
@@ -284,7 +326,7 @@ canvas.addEventListener("pointerup", e => {
 });
 canvas.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null; });
 function pan(dx, dy) {
-  const { r, u } = matrices(), s = cam.dist / canvas.clientHeight;
+  const { r, u } = matrices(), s = cam.dist * 2 * LENS / cam.free[3];      // the model stays under the finger
   cam.target = cam.target.map((t, a) => t - (r[a] * dx - u[a] * dy) * s);
 }
 canvas.addEventListener("pointermove", e => {
@@ -304,7 +346,7 @@ canvas.addEventListener("pointermove", e => {
   }
   redraw();
 });
-function zoom(f) { cam.dist = Math.max(cam.fit * 0.05, Math.min(cam.fit * 5, cam.dist * f)); redraw(); }
+function zoom(f) { arrive(); cam.dist = Math.max(cam.fit * 0.05, Math.min(cam.fit * 5, cam.dist * f)); redraw(); }
 canvas.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
 canvas.addEventListener("dblclick", () => { if (mode !== "playground" && !MS.on) frameAll(false); });
 
@@ -312,20 +354,15 @@ canvas.addEventListener("dblclick", () => { if (mode !== "playground" && !MS.on)
 // Two points picked on the models (a ray against every visible triangle; a point within 8 px of a triangle's corner
 // snaps to it), the distance between them and its x, y, z parts, drawn over the view.
 const MS = { on: false, pts: [] };
-function paneCss() {                                   // the main view's pane, CSS pixels
-  const r = canvas.getBoundingClientRect(), x0 = panelInset();
-  return { r, x0, w: Math.max(1, r.width - x0 - rightInset()), h: Math.max(1, r.height) };
-}
 function rayAt(e) {                                    // a ray through a point of the canvas, world coordinates
-  const { r, x0, w, h } = paneCss(), a = w / h, t = Math.tan(0.3);
-  const x = (e.clientX - r.left - x0) / w * 2 - 1, y = 1 - (e.clientY - r.top) / h * 2;
-  const { eye, r: rv, u } = matrices(a), f = norm(sub(cam.target, eye));
-  return { o: eye, d: norm([0, 1, 2].map(k => f[k] + x * a * t * rv[k] + y * t * u[k])) };
+  const pane = panes()[0], [x, y, w, h] = pane.free, k = LENS / (h / 2), c = canvas.getBoundingClientRect(), { eye, r, u, f } = matrices(pane);
+  const dx = (e.clientX - c.left - x - w / 2) * k, dy = (y + h / 2 - e.clientY + c.top) * k;
+  return { o: eye, d: norm([0, 1, 2].map(i => f[i] + dx * r[i] + dy * u[i])) };
 }
 function toScreen(p) {                                 // a world point -> [x, y] in the canvas, CSS pixels (null: behind)
-  const { x0, w, h } = paneCss(), { vp } = matrices(w / h);
+  const pane = panes()[0], [, , w, h] = pane.rect, { vp } = matrices(pane);
   const c = [0, 1, 2, 3].map(i => vp[i] * p[0] + vp[4 + i] * p[1] + vp[8 + i] * p[2] + vp[12 + i]);
-  return c[3] > 1e-6 ? [x0 + (c[0] / c[3] + 1) / 2 * w, (1 - c[1] / c[3]) / 2 * h] : null;
+  return c[3] > 1e-6 ? [(c[0] / c[3] + 1) / 2 * w, (1 - c[1] / c[3]) / 2 * h] : null;
 }
 function pickPoint(e) {
   const ray = rayAt(e), clip = clipPlane();
@@ -352,7 +389,7 @@ function pickPoint(e) {
     }
   }
   if (!best) return null;
-  const { r } = paneCss(), at = [e.clientX - r.left, e.clientY - r.top];
+  const r = canvas.getBoundingClientRect(), at = [e.clientX - r.left, e.clientY - r.top];
   let snap = null, dmin = 8;
   for (const q of best.corners) {
     const s = toScreen(q), px = s ? Math.hypot(s[0] - at[0], s[1] - at[1]) : Infinity;
@@ -363,35 +400,34 @@ function pickPoint(e) {
 function measureClick(e) {
   if (cmpItems) { status("Measuring works on one model at a time: close the comparison", 2500); return; }
   const hit = pickPoint(e);
-  if (!hit) { status("Nothing there: click on a model", 1500); return; }
+  if (!hit) { status("Nothing there: pick a point on a model", 1500); return; }
   if (MS.pts.length >= 2) MS.pts = [];
   MS.pts.push(hit); status(""); redraw();
 }
 const f2 = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
 function measureDraw() {
-  const svg = $("msvg");
-  if (!MS.on || !MS.pts.length) { if (svg.childElementCount) svg.replaceChildren(); return; }
-  const sp = MS.pts.map(q => toScreen(q.p));
+  const svg = $("msvg"), out = $("readout"), sp = MS.on ? MS.pts.map(q => toScreen(q.p)) : [], [a, b] = sp;
+  out.hidden = !(a && b);
+  if (!sp.length) { if (svg.childElementCount) svg.replaceChildren(); return; }
   let h = "";
-  if (sp[0] && sp[1]) {
-    const [[ax, ay], [bx, by]] = sp, dv = sub(MS.pts[1].p, MS.pts[0].p), x = (ax + bx) / 2 + 10, y = (ay + by) / 2;
-    for (const [col, w] of [["#fff", 4], ["#d8432a", 2]]) h += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${w}"/>`;
-    h += `<text x="${x}" y="${y - 8}">${f2(Math.hypot(...dv))} mm</text><text class="sub" x="${x}" y="${y + 8}">${dv.map((v, a) => `Δ${"xyz"[a]} ${f2(v)}`).join(" · ")}</text>`;
+  if (a && b) {
+    const dv = sub(MS.pts[1].p, MS.pts[0].p), at = `x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"`, W = canvas.clientWidth, H = canvas.clientHeight;
+    h = `<line class="under" ${at}/><line ${at}/>`;
+    out.innerHTML = `<b class="num">${f2(Math.hypot(...dv))} mm</b><small class="num">${dv.map((v, i) => `${"xyz"[i]} ${f2(v)}`).join(", ")}</small>`;
+    const x = Math.min(W - out.offsetWidth - 8, Math.max(8, (a[0] + b[0]) / 2 + 16)), y = Math.min(H - 70, Math.max(8, (a[1] + b[1]) / 2 - 28));
+    out.style.transform = `translate(${x}px, ${y}px)`;
   }
-  const mark = 'fill="#d8432a" stroke="#fff" stroke-width="2"/>';
-  sp.forEach((s, k) => { if (s) h += MS.pts[k].snap ? `<rect x="${s[0] - 4.5}" y="${s[1] - 4.5}" width="9" height="9" ${mark}` : `<circle cx="${s[0]}" cy="${s[1]}" r="4.5" ${mark}`; });
+  sp.forEach((s, k) => { if (s) h += MS.pts[k].snap ? `<rect class="mark" x="${s[0] - 5}" y="${s[1] - 5}" width="10" height="10"/>` : `<circle class="mark" cx="${s[0]}" cy="${s[1]}" r="5"/>`; });      // a square: snapped to a corner
   svg.innerHTML = h;
 }
 function measureMode(on) {
   MS.on = on; MS.pts = [];
-  $("measure").setAttribute("aria-pressed", on);
+  press($("measure"), on);
   canvas.style.cursor = on ? "crosshair" : "";
-  if (on) { status("Measure: click a point on a model, then another", 2500); if (mode === "playground") playHover(null); }
+  if (on) { status("Pick a point on the model, then another", 2500); if (mode === "playground") playHover(null); }
   redraw();
 }
 $("measure").onclick = () => measureMode(!MS.on);
 addEventListener("keydown", e => { if (e.key === "Escape" && MS.on && MS.pts.length) { MS.pts = []; redraw(); } });
 $("tone").checked = stored("tone") !== "0";
 $("tone").onchange = () => { store("tone", $("tone").checked ? "1" : "0"); redraw(); };
-canvas.addEventListener("pointermove", e => { if (mode === "playground" && !MS.on && !ptrs.size && e.pointerType === "mouse") playHover(e); });
-canvas.addEventListener("pointerleave", () => { if (mode === "playground") playHover(null); });

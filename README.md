@@ -3,7 +3,7 @@
 **[Open the 3D viewer →](https://luizschaly.github.io/gun-3d-accessories/viewer.html)** (always shows the latest models on `main`; [how to use it](docs/viewer.md))
 
 3D-printable storage and display accessories, each product in its own folder with its models, notes and the code that
-builds them. The viewer shows any of them: pick the product in the top-left menu.
+builds them. The viewer shows any of them: pick the product in the menu at the top left.
 
 The repository was called `cartridge-inserts` until December 2026. GitHub forwards the old repository links, but not the
 old viewer address (`luizschaly.github.io/cartridge-inserts/…`): use the one above.
@@ -18,7 +18,7 @@ The foam inserts and the foam slider used to be products of their own; their old
 **Printing.** Start with the [calibration plate](calibration/): one print that checks every fit at three clearances.
 Then each caliber has print-ready 3MF projects for PrusaSlicer next to its STL files (`<caliber>_print-*.3mf`): one per
 print, the parts laid out in their print pose with their brims and, for the lids, the colour change; the viewer links
-them under **Print files**. They use your own printer and filament profiles.
+them on its **Print** page. They use your own printer and filament profiles.
 
 ## What's here
 

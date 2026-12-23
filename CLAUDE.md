@@ -17,10 +17,8 @@
 - `calibration/`: one plate that tests every fit. Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`,
   `viewer_meshes.py`, `estimates.py`, `check.py`.
-- `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html` (see `viewer/README.md`); manual in
-  `docs/viewer.md`.
-- `docs/design/`: the viewer's redesign as a component sheet (`index.html`; `ui.css` and `ui.js` are the kit, `data.js` sample figures
-  copied from the configs). Not used by the viewer yet.
+- `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html`, its styles and font (see `viewer/README.md`);
+  manual in `docs/viewer.md`.
 - Each product's `README.md` is the design record: what was decided, what is untested.
 
 ## Generated: don't hand-edit, don't read whole
@@ -49,7 +47,7 @@ git status                        # with no design change, nothing may differ
   numbers.
 - `viewer/config.js` mirrors `tools/configpack.py`'s expansion rules; change both together.
 - Viewer check: `python3 -m http.server`, open `viewer.html` with Playwright and watch the console. Try both products,
-  both variants, ▶ Animate, the planner, the playground and an old link (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`).
+  both variants, Animate, a phone size, the planner, the playground and an old link (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`).
 
 ## Conventions
 

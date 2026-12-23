@@ -3,7 +3,7 @@
 // ------------------------------------------------------------------ prototypes: finding them
 // Every folder under prototype/ is an iteration (h1, h2, ...). Inside it, a folder with a model.json, or with STL files, is a model;
 // assembly/, renders/ and parts/ folders belong to the model above them. A caliber folder (9mm-luger/...) groups models by caliber.
-const P = { catalog: null, source: "", error: "", it: null, model: null, view: "", cmp: "", level: "list", filter: "", panelHidden: false, scroll: {} };
+const P = { catalog: null, source: "", error: "", it: null, model: null, view: "", cmp: "", level: "list", filter: "", scroll: {} };
 const TREE_TTL = 120e3;
 
 function repoInfo() {
@@ -52,7 +52,7 @@ async function discover(force) {
     try { const paths = await fn(); P.source = name; P.error = ""; return buildCatalog(paths); }
     catch (e) { errs.push(`${name}: ${e.message}`); }
   }
-  P.error = errs.join(" · ");
+  P.error = errs.join("; ");
   return buildCatalog([]);
 }
 
@@ -61,7 +61,7 @@ const pretty = s => { s = s.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").
 const parent = d => d.includes("/") ? d.slice(0, d.lastIndexOf("/")) : "";
 const groupBy = (list, key) => { const m = new Map(); for (const x of list) { const k = key(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
 const calName = id => { const c = knownCalibers().get(id); return c ? c.name : pretty(id); };
-const codeName = m => (m.code ? m.code + " · " : "") + m.name, codeOf = m => m.code || m.it.id.toUpperCase();
+const codeName = m => (m.code ? m.code + ": " : "") + m.name, codeOf = m => m.code || m.it.id.toUpperCase();
 const optgroup = (label, options) => { const g = document.createElement("optgroup"); g.label = label; g.append(...options); return g; };
 const SUBDIRS = /^(assembly|renders|parts|stl|images)$/i;
 
@@ -101,7 +101,7 @@ function buildCatalog(paths) {
   return [...its.values()].sort((a, b) => natural(b.id, a.id));        // newest iteration first
 }
 
-const iterLabel = it => { const c = it.code || it.id.toUpperCase(); return it.title && it.title !== c ? `${c} · ${it.title}` : c; };
+const iterLabel = it => { const c = it.code || it.id.toUpperCase(); return it.title && it.title !== c ? `${c}: ${it.title}` : c; };
 function loadIterMeta(it) { return it.metaP || (it.metaP = iterMeta(it)); }
 async function iterMeta(it) {
   if (it.files.includes("prototype.json")) {
@@ -187,7 +187,7 @@ function productSpecFor(model) {                    // the current product a mod
   return { version: ver, c: cc, vname: named && cv !== "insert" ? named : "", variant: cv && !named && cc.files[cv] ? cv : "insert", layers: (c && c.layers) || 2, cas: !c || c.cassettes !== false };
 }
 
-// ------------------------------------------------------------------ prototypes: state, address and header controls
+// ------------------------------------------------------------------ prototypes: state, address and menus
 // Hash: #prototype · #prototype/<iteration> · #prototype/<iteration>/<model path>?view=<key>&cmp=<product | iteration/model path>
 function protoHash() {
   let h = "#prototype";
@@ -211,7 +211,7 @@ async function protoEnter(hash) {
     status("Finding prototypes…");
     P.catalog = await discover(false);
     status("");
-    fillIterSelect(); fillModelSelect(); fillViewSelects();
+    loadIters(); fillViewSelects();
   }
   const it = seg[0] && P.catalog.find(i => i.id === seg[0]);
   if (it) {
@@ -225,70 +225,50 @@ async function protoEnter(hash) {
   P.level = "list"; renderBrowser(); saveHash();
 }
 
-async function fillIterSelect() {
-  const its = P.catalog || [];
-  await Promise.all(its.map(loadIterMeta));
-  $("pit").replaceChildren(new Option(its.length ? "All prototypes" : "No prototypes found", ""),
-    ...its.map(i => new Option(iterLabel(i), i.id)));
-  $("pit").value = P.it ? P.it.id : "";
+async function loadIters() {                          // the names in the list
+  await Promise.all((P.catalog || []).map(loadIterMeta));
   if (P.level === "list") renderBrowser();
-}
-
-function fillModelSelect() {
-  const it = P.it, sel = $("pmodel");
-  if (!it) { sel.replaceChildren(new Option("Model", "")); sel.disabled = true; return; }
-  sel.disabled = !it.models.length;
-  const opts = [new Option(it.models.length ? "Choose a model…" : "No models yet", "")];
-  for (const [k, ms] of groupBy(it.models, m => m.caliber)) opts.push(optgroup(k ? calName(k) : "Models", ms.map(m => new Option(codeName(m), m.path))));
-  sel.replaceChildren(...opts);
-  sel.value = P.model && P.model.it === it ? P.model.path : "";
 }
 
 function fillViewSelects() {
   const m = P.model, v = $("pview"), c = $("pcmp");
-  if (!m || !m.views) { $("animbtn").hidden = true; v.replaceChildren(new Option("View", "")); c.replaceChildren(new Option("Compare: off", "")); v.disabled = c.disabled = true; return; }
-  v.disabled = false;
+  if (mode === "prototype") $("dock").hidden = !(m && m.views);
+  if (!m || !m.views) { $("animbtn").hidden = true; v.replaceChildren(); c.replaceChildren(); return; }
   const opts = m.views.filter(x => !x.single && !x.anim).map(x => new Option(x.name, x.key));
-  for (const [label, kind, mark] of [["Animations", "anim", "▶ "], ["Single part", "single", ""]]) {
+  for (const [label, kind, mark] of [["Animations", "anim", "Play: "], ["Single part", "single", ""]]) {
     const vs = m.views.filter(x => x[kind]);
     if (vs.length) opts.push(optgroup(label, vs.map(x => new Option(mark + x.name, x.key))));
   }
   $("animbtn").hidden = !m.views.some(x => x.anim);
   v.replaceChildren(...opts); v.value = P.view;
   // compare: the current product of the same caliber, and every other prototype model of that caliber
-  const prod = productSpecFor(m), copts = [new Option("Compare: off", "")];
-  if (prod) copts.push(new Option(`Compare with current: ${prod.version} ${prod.c.name}`, "product"));
+  const prod = productSpecFor(m), copts = [new Option("Don't compare", "")];
+  if (prod) copts.push(new Option(`Compare with the current ${prod.version} ${prod.c.name}`, "product"));
   for (const it of P.catalog) for (const o of it.models) if (o !== m && (!m.caliber || o.caliber === m.caliber))
-    copts.push(new Option(`Compare with ${codeOf(o)} · ${o.name}`, it.id + "/" + o.path));
+    copts.push(new Option(`Compare with ${codeOf(o)}: ${o.name}`, it.id + "/" + o.path));
   c.replaceChildren(...copts); c.value = [...c.options].some(o => o.value === P.cmp) ? P.cmp : "";
   c.disabled = copts.length < 2;
 }
 
-$("pit").onchange = () => { const it = P.catalog.find(i => i.id === $("pit").value); if (it) openIteration(it); else { P.level = "list"; P.it = null; fillModelSelect(); renderBrowser(); saveHash(); } };
-$("pmodel").onchange = () => { const m = P.it && P.it.models.find(x => x.path === $("pmodel").value); if (m) openModel(m, "", P.cmp, true); };
 $("pview").onchange = () => { P.view = $("pview").value; showProto(true); };
 $("pcmp").onchange = () => { P.cmp = $("pcmp").value; showProto(true); };
 
 async function openIteration(it) {
   rememberScroll();
   P.it = it; P.level = "iteration";
-  $("pit").value = it.id;
-  fillModelSelect();
   await Promise.all([loadIterMeta(it), ...it.models.map(loadModelMeta)]);
-  fillModelSelect();
   renderBrowser(); saveHash();
 }
 
 async function openModel(model, view, cmp, keepAngle) {
   rememberScroll();
   P.it = model.it; P.model = model; P.level = "model";
-  if (innerWidth < 700 && !P.panelHidden) { showPanel(false); }   // phones: show the model, panel on demand
-  $("pit").value = model.it.id;
   await Promise.all([loadIterMeta(model.it), loadModelMeta(model)]);
   await Promise.all(P.catalog.flatMap(i => i.models).filter(o => !model.caliber || o.caliber === model.caliber).map(loadModelMeta));   // names for "Compare with"
   P.view = model.views.some(v => v.key === view) ? view : model.views[0].key;
   P.cmp = cmp || "";
-  fillModelSelect(); fillViewSelects();
+  fillViewSelects();
+  sheetTo(0);                                         // phones: show the model
   P.cmp = $("pcmp").value;
   renderBrowser();
   await showProto(keepAngle);
@@ -303,29 +283,28 @@ async function showProto(keepAngle) {
   if (view.anim) { await playProtoAnim(m, view, t); return; }
   stopAnim(false);
   P.lastView = view.key;
-  let other = null, otherLabel = "";
+  let other = null, otherLabel = [];
   if (P.cmp === "product") {
     const s = productSpecFor(m);
-    if (s) { other = productItems(s.c, s.variant, s.layers, s.cas, false); otherLabel = `<b>Current ${esc(s.version)}</b> · ${esc(s.c.name)}${s.vname ? ", " + esc(s.vname) : ""}, ${plural(s.layers, "layer")}`; }
+    if (s) { other = productItems(s.c, s.variant, s.layers, s.cas, false); otherLabel = [`Current ${s.version}`, `${s.c.name}${s.vname ? ", " + s.vname : ""}, ${plural(s.layers, "layer")}`]; }
   } else if (P.cmp) {
     const [iid, ...rest] = P.cmp.split("/"), it = P.catalog.find(i => i.id === iid), o = it && it.models.find(x => x.path === rest.join("/"));
     if (o) {
       await loadModelMeta(o);
       const ov = o.views.find(v => v.key === view.key) || o.views[0];
       other = loadView(ov).then(r => r.list);
-      otherLabel = `<b>${esc(codeOf(o))}</b> · ${esc(o.name)} · ${esc(ov.name)}`;
+      otherLabel = [`${codeOf(o)}: ${o.name}`, ov.name];
     }
   }
   status("Loading " + (m.code || m.name) + "…");
   let res, cmpList;
   try { [res, cmpList] = await Promise.all([loadView(view, (d, n) => t === ptoken && n > 3 && status(`Loading ${m.code || m.name}: ${d} / ${n} files`)), other]); }
-  catch (err) { if (t === ptoken) status("Could not load: " + err.message, 6000); return; }
+  catch (err) { if (t === ptoken) loadFailed(err, () => showProto(keepAngle)); return; }
   if (t !== ptoken || mode !== "prototype") return;
   status(res.missing.length ? `${plural(res.missing.length, "file")} could not be loaded` : "", res.missing.length ? 5000 : 0);
   P.missing = res.missing;
   items = res.list; cmpItems = cmpList || null;
-  labels(`<b>${esc(codeOf(m))}</b> · ${esc(m.name)} · ${esc(view.name)} · ${size(bounds(items))}`,
-         cmpItems && `${otherLabel} · ${size(bounds(cmpItems))}`);
+  labels(caption(`${codeOf(m)}: ${m.name}`, `${esc(view.name)}, ${size(bounds(items))}`), cmpItems && caption(otherLabel[0], `${esc(otherLabel[1])}, ${size(bounds(cmpItems))}`));
   if (!items.length) status("Nothing to show in this view", 4000);
   frameAll(keepAngle);
   renderBrowser();
@@ -339,53 +318,53 @@ async function playProtoAnim(m, view, t) {
   const list = keep.map(i => ({ m: got[view.items.indexOf(i)], off: i.at, col: hex(i.color), name: i.name, role: i.arrow ? "arrow" : i.role, overlay: i.overlay }));
   status(lost ? `${plural(lost, "file")} could not be loaded` : "", 4000);
   renderBrowser();
-  playAnim({ name: view.name, label: `${m.code || ""} ${m.name}`.trim(), items: keep, steps: view.steps }, list, () => {
+  playAnim({ name: view.name, items: keep, steps: view.steps }, list, () => {
     P.view = P.lastView && m.views.some(v => v.key === P.lastView) ? P.lastView : m.views.find(v => !v.anim).key;
     $("pview").value = P.view; showProto(true);
   });
 }
 
 // ------------------------------------------------------------------ prototypes: the browser panel
-const joined = (...xs) => xs.filter(Boolean).map(esc).join(" · ");
+const joined = (...xs) => xs.filter(Boolean).map(esc).join(", ");
 const link = (url, name) => `<a href="${url}" target="_blank" rel="noopener">${name}</a>`;
 const isRecommended = x => x.it.meta && x.it.meta.recommended === x.path;
 const reportOf = it => it.meta && it.meta.report && it.files.includes(it.meta.report) ? assetURL(it.dir + it.meta.report) : null;
-const STATUS_COLORS = [[/recommend|approved|released|chosen|final/i, "green"], [/review|testing|test|evaluat|pending/i, "amber"],
-                       [/concept|draft|progress|wip|active|planned/i, "blue"], [/archiv|supersed|rejected|dropped|retired/i, "grey"]];
-const badge = s => s ? `<span class="badge ${(STATUS_COLORS.find(([re]) => re.test(s)) || [0, "grey"])[1]}">${esc(s)}</span>` : "";
-function rememberScroll() { P.scroll[P.level + (P.it ? P.it.id : "")] = $("browser").scrollTop; }
+const badge = s => s ? `<span class="tag${/recommend|approved|released|chosen|final/i.test(s) ? " go" : ""}">${esc(s)}</span>` : "";
+const scroller = () => sheetOn() ? $("scroll") : $("panels");
+function rememberScroll() { P.scroll[P.level + (P.it ? P.it.id : "")] = scroller().scrollTop; }
 
 function renderBrowser() {
   if (mode !== "prototype") return;
   const b = $("browser"), key = P.level + (P.it ? P.it.id : "");
-  const html = P.level === "model" && P.model ? modelPanel(P.model) : P.level === "iteration" && P.it ? iterPanel(P.it) : listPanel();
-  b.innerHTML = `<button class="shut" title="Hide panel" data-act="hide">×</button>` + html;
-  b.scrollTop = P.scroll[key] || 0;
+  const model = P.level === "model" && P.model, it = P.level === "iteration" && P.it;
+  fill(b, model ? modelPanel(model) : it ? iterPanel(it) : listPanel());
+  if (model) tint((knownCalibers().get(model.caliber) || {}).color);
+  grab(model ? codeName(model) : it ? iterLabel(it) : "Prototypes", model ? "" : it ? plural(it.models.length, "model") : P.catalog && P.catalog.length ? String(P.catalog.length) : "");
+  scroller().scrollTop = P.scroll[key] || 0;
   const f = b.querySelector("#pfilter");
   if (f) { f.oninput = () => { P.filter = f.value; filterList(); }; filterList(); }
+  relayout();
 }
 
 function crumbs() {
-  const out = [`<button data-act="list">Prototypes</button>`];
-  if (P.it && P.level !== "list") out.push("›", `<button data-act="iter">${esc(P.it.code || P.it.id.toUpperCase())}</button>`);
-  if (P.level === "model" && P.model) out.push("›", `<span>${esc(P.model.code || P.model.name)}</span>`);
-  return `<div class="crumbs">${out.join(" ")}</div>`;
+  const out = [`<button class="btn bare" data-act="list">Prototypes</button>`];
+  if (P.it && P.level !== "list") out.push("/", `<button class="btn bare" data-act="iter">${esc(P.it.code || P.it.id.toUpperCase())}</button>`);
+  return `<nav class="crumbs" aria-label="Back to">${out.join("")}</nav>`;
 }
+const title = (text, tag) => `<div><h2 class="name dup">${esc(text)}</h2>${badge(tag)}</div>`;
 
 function listPanel() {
   const its = P.catalog || [];
-  let h = `<h2>Prototypes</h2><div class="tools"><input type="search" id="pfilter" placeholder="Filter by name, caliber, status…" value="${esc(P.filter)}"><button data-act="refresh" title="Look for new prototypes">↻</button></div>`;
-  if (P.error && !its.length) h += `<p class="warn">Couldn't list the prototype folders (${esc(P.error)}).</p><p>Open the repository folder with <b>Open folder…</b>, serve it with <code>python3 -m http.server</code>, or try again in a few minutes.</p>`;
-  else if (!its.length) h += `<p>No prototypes yet. Add a folder such as <code>${esc(BASE)}prototype/l6/</code>; see <code>${esc(BASE)}prototype/README.md</code>.</p>`;
-  for (const it of its) {
+  let h = `<div class="row"><label class="input" style="flex:1">${icon("search")}<input type="search" id="pfilter" placeholder="Name, caliber or status" aria-label="Search prototypes" value="${esc(P.filter)}"></label><button class="btn icon bare" data-act="refresh" title="Look for new prototypes" aria-label="Look for new prototypes">${icon("restart")}</button></div>`;
+  if (P.error && !its.length) h += `<p class="warn">Couldn't list the prototype folders (${esc(P.error)}).</p><p class="soft">Open the project folder from the product menu, serve it with <code>python3 -m http.server</code>, or try again in a few minutes.</p>`;
+  else if (P.catalog && !its.length) h += `<div><h2 class="name">No prototypes yet</h2><p class="soft">Add a folder such as <code>prototype/l6/</code> to this product. <code>prototype/README.md</code> says what goes in it.</p></div>`;
+  h += `<div>` + its.map(it => {
     const m = it.meta || {}, cal = [...new Set(it.models.map(x => x.caliber).filter(Boolean))];
     const text = [it.id, it.title, m.status, m.objective, ...cal, ...it.models.map(x => x.name)].join(" ").toLowerCase();
-    h += `<button class="card noimg" data-act="open-iter" data-id="${esc(it.id)}" data-text="${esc(text)}" aria-current="${P.it === it}">
-      <span><b>${esc(iterLabel(it))}</b> ${badge(m.status || (it.meta ? "" : "no metadata"))}
-      <span class="meta">${joined(m.date, m.revision && "rev. " + m.revision, plural(it.models.length, "model"))}</span><br>
-      ${cal.map(c => `<span class="chip">${esc(calName(c))}</span>`).join("")}</span></button>`;
-  }
-  if (P.source) h += `<p class="meta">Found ${plural(its.length, "iteration")} via ${esc(P.source)}.</p>`;
+    return `<button class="proto" data-act="open-iter" data-id="${esc(it.id)}" data-text="${esc(text)}" aria-current="${P.it === it}"><b>${esc(iterLabel(it))}</b>${badge(m.status || (it.meta ? "" : "no metadata"))}
+      <small>${joined(m.date, m.revision && "revision " + m.revision, plural(it.models.length, "model"), ...cal.map(calName))}</small></button>`;
+  }).join("") + `</div>`;
+  if (P.source && its.length) h += `<p class="note">Found ${plural(its.length, "iteration")} via ${esc(P.source)}.</p>`;
   return h;
 }
 
@@ -395,60 +374,52 @@ function filterList() {
 }
 
 function iterPanel(it) {
-  const m = it.meta || {};
-  let h = crumbs() + `<h2>${esc(iterLabel(it))} ${badge(m.status)}</h2>`;
-  h += `<div class="meta">${joined(m.date, m.revision && "revision " + m.revision, m.based_on && "based on " + m.based_on)}</div>`;
-  if (it.metaError) h += `<p class="warn">${esc(it.metaError)}</p>`;
-  if (!it.files.includes("prototype.json")) h += `<p class="meta">No <code>prototype.json</code> in this folder, so only the files are shown.</p>`;
-  if (m.objective) h += `<p>${esc(m.objective)}</p>`;
-  const report = reportOf(it), gh = githubURL(it.dir), links = report ? [link(report, "Report")] : [];
+  const m = it.meta || {}, report = reportOf(it), gh = githubURL(it.dir), links = report ? [link(report, "Report")] : [];
   if (gh) links.push(link(gh, "README and files on GitHub"));
   else if (it.files.includes("README.md")) links.push(link(assetURL(it.dir + "README.md"), "README"));
-  if (links.length) h += `<p>${links.join(" · ")}</p>`;
-  if (m.notes) h += `<p class="meta">${esc(m.notes)}</p>`;
-  const list = (t, xs) => Array.isArray(xs) && xs.length ? `<details><summary>${t}</summary><ul>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : "";
-  h += list("Changes from previous iterations", m.changes) + list("Known limitations", m.limitations);
+  let h = crumbs() + title(iterLabel(it), m.status) + `<p class="soft">${joined(m.date, m.revision && "revision " + m.revision, m.based_on && "based on " + m.based_on)}</p>`;
+  if (it.metaError) h += `<p class="warn">${esc(it.metaError)}</p>`;
+  if (!it.files.includes("prototype.json")) h += `<p class="note">No <code>prototype.json</code> in this folder, so only the files are shown.</p>`;
+  if (m.objective) h += `<p>${esc(m.objective)}</p>`;
+  if (links.length) h += `<p>${links.join("<br>")}</p>`;
+  if (m.notes) h += `<p class="note">${esc(m.notes)}</p>`;
   if (!it.models.length) h += `<p class="warn">No models in this iteration yet.</p>`;
   for (const [k, ms] of groupBy(it.models, x => x.caliber)) {
-    h += `<h3>${esc(k ? calName(k) : "Models")}</h3>`;
-    for (const x of ms) {
+    h += `<div><h3>${esc(k ? calName(k) : "Models")}</h3>` + ms.map(x => {
       const mm = x.meta || {}, th = mm.thumbnail && x.files.includes(mm.thumbnail) ? assetURL(x.dir + mm.thumbnail) : "";
-      const sp = mm.specs ? Object.entries(mm.specs).slice(1, 3).map(([a, v]) => `${esc(a)}: ${esc(v)}`).join("<br>") : `${x.files.filter(f => /\.stl$/i.test(f)).length} STL files`;
-      h += `<button class="card${th ? "" : " noimg"}" data-act="open-model" data-path="${esc(x.path)}" aria-current="${P.model === x}">
-        ${th ? `<img src="${th}" alt="" loading="lazy">` : ""}
-        <span><b>${esc(codeName(x))}</b> ${badge(mm.status || (isRecommended(x) ? "recommended" : ""))}
-        <span class="meta">${sp}</span></span></button>`;
-    }
+      const sp = mm.specs ? Object.entries(mm.specs).slice(1, 3).map(([a, v]) => `${esc(a)}: ${esc(v)}`).join("<br>") : plural(x.files.filter(f => /\.stl$/i.test(f)).length, "STL file");
+      return `<button class="proto" data-act="open-model" data-path="${esc(x.path)}" aria-current="${P.model === x}">${th ? `<img src="${th}" alt="" loading="lazy">` : ""}
+        <b>${esc(codeName(x))}</b>${badge(mm.status || (isRecommended(x) ? "recommended" : ""))}<small>${sp}</small></button>`;
+    }).join("") + `</div>`;
   }
-  return h;
+  const list = (t, xs) => Array.isArray(xs) && xs.length ? fold(t, `<ul>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`) : "";
+  return h + `<div>${list("Changes from previous iterations", m.changes)}${list("Known limitations", m.limitations)}</div>`;
 }
 
 // model.json can name its own roles: "roles": {"rounds": "Rounds (stand-ins)"}; these are the defaults.
 const ROLE_LABELS = { part: "Printed parts", product: "Inserts and supports", fill: "Silica gel", accessory: "Card and window", context: "Your existing box" };
 function modelPanel(x) {
   const mm = x.meta || {}, view = x.views && (x.views.find(v => v.key === P.view) || x.views[0]);
-  let h = crumbs() + `<h2>${esc(codeName(x))} ${badge(mm.status || (isRecommended(x) ? "recommended" : ""))}</h2>`;
-  h += `<div class="meta">${joined(x.it.title, x.caliber && calName(x.caliber), mm.formerly && "formerly " + mm.formerly)}</div>`;
+  let h = crumbs() + title(codeName(x), mm.status || (isRecommended(x) ? "recommended" : ""));
+  h += `<p class="soft">${joined(x.it.title, x.caliber && calName(x.caliber), mm.formerly && "formerly " + mm.formerly)}</p>`;
   if (x.metaError) h += `<p class="warn">${esc(x.metaError)}</p>`;
   if (mm.summary) h += `<p>${esc(mm.summary)}</p>`;
   if (view) {
-    h += `<h3>${esc(view.name)}</h3>${view.description ? `<p class="meta">${esc(view.description)}</p>` : ""}`;
-    const roles = [...new Set(view.items.map(i => i.role))];
-    if (roles.length > 1) h += `<div class="roles">${roles.map(r => `<label><input type="checkbox" data-role="${esc(r)}" ${hiddenRoles.has(r) ? "" : "checked"}> ${esc((mm.roles && mm.roles[r]) || ROLE_LABELS[r] || pretty(r))}</label>`).join("")}</div>`;
-    const b = bounds(items);
-    if (b && P.model === x) h += `<p class="meta">Overall size shown: ${size(b)}</p>`;
+    const roles = [...new Set(view.items.map(i => i.role))], b = bounds(items);
+    h += `<div><h3>${esc(view.name)}</h3>${view.description ? `<p class="soft">${esc(view.description)}</p>` : ""}${b && P.model === x ? `<p class="note">${size(b)} as shown</p>` : ""}</div>`;
+    if (roles.length > 1) h += `<div>${roles.map(r => `<label class="switch">${esc((mm.roles && mm.roles[r]) || ROLE_LABELS[r] || pretty(r))}<input type="checkbox" role="switch" id="role-${esc(r)}" data-role="${esc(r)}" ${hiddenRoles.has(r) ? "" : "checked"}></label>`).join("")}</div>`;
     if (P.missing && P.missing.length) h += `<p class="warn">Missing: ${P.missing.map(esc).join(", ")}</p>`;
   }
-  if (mm.specs) h += `<h3>Specifications</h3><table>${Object.entries(mm.specs).map(([k, v]) => tr(esc(k), esc(v))).join("")}</table>`;
+  if (mm.specs) h += `<div>${facts(Object.entries(mm.specs).map(([k, v]) => [esc(k), esc(v)]))}</div>`;
   if (mm.parts && mm.parts.length)
-    h += `<h3>Printed parts</h3><table class="parts">${mm.parts.map(p => `<tr class="click" data-act="part" data-file="${esc(p.file.split("/").pop())}" title="Show this part on its own">
-      <td>${esc(p.name)}</td><td>${esc(p.material || "")}</td><td>${p.mass_g != null ? esc(p.mass_g) + " g" : ""}</td><td>${p.size_mm ? esc(p.size_mm.join(" × ")) : ""}</td></tr>`).join("")}</table>`;
+    h += `<table class="parts"><thead><tr><th>Printed part</th><th>Grams</th></tr></thead><tbody>${mm.parts.map(p => `<tr data-act="part" data-file="${esc(p.file.split("/").pop())}" title="Show this part on its own">
+      <th scope="row">${esc(p.name)}<small>${joined(p.material, p.size_mm && p.size_mm.join(" × ") + " mm")}</small></th><td>${p.mass_g != null ? esc(p.mass_g) : ""}</td></tr>`).join("")}</tbody></table>`;
   const rn = mm.renders ? Object.entries(mm.renders).filter(([, f]) => x.files.includes(f)) : [];
-  if (rn.length) h += `<h3>Renders</h3><div class="renders">${rn.map(([k, f]) => `<a href="${assetURL(x.dir + f)}" target="_blank" rel="noopener" title="${esc(pretty(k))}"><img src="${assetURL(x.dir + f)}" alt="${esc(k)}" loading="lazy"></a>`).join("")}</div>`;
+  if (rn.length) h += `<div class="renders">${rn.map(([k, f]) => `<a href="${assetURL(x.dir + f)}" target="_blank" rel="noopener" title="${esc(pretty(k))}"><img src="${assetURL(x.dir + f)}" alt="${esc(k)}" loading="lazy"></a>`).join("")}</div>`;
   const gh = githubURL(x.dir), report = reportOf(x.it), links = [];
   if (gh) links.push(link(gh, "Files on GitHub"));
   if (report) links.push(link(report, "Iteration report"));
-  if (links.length) h += `<p>${links.join(" · ")}</p>`;
+  if (links.length) h += `<p>${links.join("<br>")}</p>`;
   return h;
 }
 
@@ -456,12 +427,11 @@ $("browser").addEventListener("click", e => {
   const el = e.target.closest("[data-act]");
   if (!el) return;
   const act = el.dataset.act;
-  if (act === "hide") { showPanel(false); redraw(); }
-  else if (act === "list") { rememberScroll(); P.level = "list"; renderBrowser(); saveHash(); }
+  if (act === "list") { rememberScroll(); P.level = "list"; renderBrowser(); saveHash(); }
   else if (act === "iter") openIteration(P.it);
   else if (act === "open-iter") openIteration(P.catalog.find(i => i.id === el.dataset.id));
   else if (act === "open-model") { const m = P.it.models.find(x => x.path === el.dataset.path); if (m) openModel(m, P.model === m ? P.view : "", P.cmp, P.model && P.model.caliber === m.caliber); }
-  else if (act === "part") { const v = P.model.views.find(v => v.single && v.key === "part:" + el.dataset.file) || P.model.views.find(v => v.key === "parts"); if (v) { P.view = v.key; $("pview").value = v.key; showProto(false); } }
+  else if (act === "part") { const v = P.model.views.find(v => v.single && v.key === "part:" + el.dataset.file) || P.model.views.find(v => v.key === "parts"); if (v) { P.view = v.key; $("pview").value = v.key; sheetTo(0); showProto(false); } }
   else if (act === "refresh") refreshCatalog();
 });
 $("browser").addEventListener("change", e => {
@@ -479,7 +449,5 @@ async function refreshCatalog() {
   const [iid, ...rest] = (keep || "").split("/"), it = P.catalog.find(i => i.id === iid);
   P.model = it ? it.models.find(m => m.path === rest.join("/")) || null : null;      // the loaded model stays selected
   if (P.model) await loadModelMeta(P.model);
-  fillModelSelect(); fillViewSelects(); await fillIterSelect(); renderBrowser(); saveHash();
+  fillViewSelects(); await loadIters(); renderBrowser(); saveHash();
 }
-function showPanel(on) { P.panelHidden = !on; $("browser").hidden = !on; $("showpanel").hidden = on; }
-$("showpanel").onclick = () => { showPanel(true); redraw(); };

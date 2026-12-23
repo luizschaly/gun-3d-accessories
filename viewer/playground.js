@@ -1,6 +1,5 @@
 "use strict";
 // The playground: building walls with the slider boxes.
-// ------------------------------------------------------------------ playground
 // Build with the boxes of a modular product (every caliber's c.module: the same width and depth, a full or half height):
 // columns on a grid, one box on top of the other. Row 0 faces the front (-y); row 1 stands behind it turned round, back to
 // back. A column is a list of boxes from the bottom up: taking one away brings the ones above it down.
@@ -16,8 +15,6 @@ const playOK = () => !!(set && set.calibers.length && set.calibers.every(c => c.
 const playCal = tok => { const [id, v = "insert"] = String(tok || "").split("~"), s = versionSet($("version").value, v); return s && s.calibers.find(c => c.id === id); };
 const playTok = () => PL.cal + (PL.variant && PL.variant !== "insert" ? "~" + PL.variant : "");   // the next box
 const playRoom = (key, c) => playColHeight(key) + c.layer_pitch <= PLAY_MAX_H * Math.max(...set.calibers.map(x => x.layer_pitch)) + 0.01;
-const PLAY_HINT = () => matchMedia("(pointer: coarse)").matches ? "Tap: place · One finger: rotate · Two fingers: zoom and pan"
-  : "Click: place · Drag: rotate · Right-drag or Shift-drag: pan · Wheel: zoom · Ctrl+Z: undo";
 function playSerial() {
   return [...PL.cols].filter(([, st]) => st.length).map(([k, st]) => k + "=" + st.map(b => b.id + (b.open ? "*" : "")).join("+")).join(";");
 }
@@ -86,7 +83,7 @@ function playTiles() {
     v.push(x0, y0, z, x1, y0, z, x1, y1, z, x0, y0, z, x1, y1, z, x0, y1, z);
   }
   PL.cells = cells;
-  PL.tileItems = playSolid(PL.tileItems, v, [0.8, 0.83, 0.87], "Grid");
+  PL.tileItems = playSolid(PL.tileItems, v, [0.29, 0.325, 0.315], "Grid");
 }
 function playSolid(old, v, col, name) {                // a drawn aid (the grid, the shelf) from its triangles, in place of the old one
   if (old.length) release(old[0].m);
@@ -104,14 +101,14 @@ async function playBuild(reframe) {
   for (const box of boxes) jobs.push(playAccItems(box, playAccFor(box)));
   const slow = setTimeout(() => t === PL.token && status("Loading the boxes…"), 250);
   let lists;
-  try { lists = await Promise.all(jobs); } catch (err) { if (t === PL.token) loadFailed(err); return; } finally { clearTimeout(slow); }
+  try { lists = await Promise.all(jobs); } catch (err) { if (t === PL.token) loadFailed(err, () => playBuild(reframe)); return; } finally { clearTimeout(slow); }
   if (t !== PL.token || mode !== "playground") return;
   status("");
   PL.boxes = boxes; PL.items = lists.flat(); playTiles(); playShelf();
   PL.hover = null; PL.ghost = [];
   cmpItems = null; playScene();
   playPanel(); playHash();
-  if (reframe) frameAll(false);
+  if (reframe) frameAll(false); else relayout();
   if (PL.last) playHover(PL.last);
 }
 // A ray through a point of the canvas, in world coordinates.
@@ -232,32 +229,30 @@ function playPanel() {
     for (const r of (c.print_parts || []).filter(r => !r.once)) if (r.mat === "foam") { sum.strip += r.length_mm || 0; sum.pad += r.area_cm2 || 0; } else print(r, r.mat);
     sum.silica += c.silica_g || 0;
   }
-  const o = playOutline(), size = o ? sub(o[1], o[0]) : NOWHERE, S = PL.shelf, cal = playCal(playTok()), n = PL.boxes.length;
-  const fit = S && cal && playShelfFit(S, cal), over = S && sub(size, S), row = (...td) => `<tr><td>${td.join("</td><td>")}</td></tr>`;
-  const height = c => c.module.height === "1" ? "full" : "half";
-  $("play").innerHTML = heading("Playground · " + PRODUCT.name, set.version) + `
-    <p>Pick a caliber, then click the grid or a box: the new box goes on top of that column, in the next column (a box's side) or behind it, back to back (a box's back). Every box is the .308 box's width and depth; half-height boxes stack two to one full height. The sleeves are tinted by caliber here, to tell them apart.</p>
-    ${n ? `<table><tr><th>Caliber</th><th>Boxes</th><th>Rounds</th></tr>
-    ${[...per.values()].map(p => row(`${swatch(p.c.color)}${esc(p.c.name)} <small>${height(p.c)}${p.v ? ", " + esc((variantNames()[p.v] || p.v).toLowerCase()) : ""}</small>`, p.n, p.n * p.c.capacity)).join("")}
-    <tr class="tot"><td>Total</td><td>${n}</td><td>${PL.boxes.reduce((a, { c }) => a + c.capacity, 0)}</td></tr></table>
-    ${accN.size ? `<table class="more-parts"><tr><th>Bases &amp; keys</th><th>Parts</th></tr>${[...accN.values()].map(a => row(esc(a.name), a.n)).join("")}</table>` : ""}
-    <dl>${terms({
-      Size: `${size.map(v => v.toFixed(1)).join(" × ")} mm (W × D × H)`,
-      Print: `${hm(sum.t)}, ${g1(sum.tray)} g PLA, ${g1(sum.petg)} g PETG${sum.tpu ? `, ${sum.tpu.toFixed(1)} g TPU` : ""} ${nozzleMenu("pl-noz", k => k + " mm nozzle")}`,
-      "Sponge strip": sum.strip && `${(sum.strip / 1000).toFixed(2)} m`,
-      "Foam pads": sum.pad && `${sum.pad.toFixed(0)} cm² of 6.35 mm sheet`,
-      "Silica gel": sum.silica && `${g1(sum.silica)} g, one cassette per box`,
-    })}</dl>
-    <p class="fine">Slicer estimates per box (sleeve, drawer and its deck, front, cassette and lid, bumpers)${accN.size ? (sliced ? " and per base and key" : ", without the bases and keys (not sliced yet)") : ""}, one after another; the test pieces not included. Boxes join side by side by the dovetail at their foot.</p>`
-    : `<p><b>No boxes yet.</b> Click a grey tile.</p>`}
-    <div class="shelf"><b>Shelf</b> <small>inside, mm</small><br>
-      ${WDH.map((k, i) => `<input type="number" min="0" step="1" id="pl-s${i}" aria-label="Shelf ${k}, mm" placeholder="${k[0].toUpperCase()}" value="${S ? S[i] : ""}">`).join(" × ")}
-      ${S ? `<button id="pl-snone" title="No shelf">✕</button>` : ""}
-      ${S && n ? `<p>${over.every(v => v <= 0.005) ? `<b class="good">The layout fits</b>: ${over.map(v => (-v).toFixed(1)).join(" / ")} mm to spare (W / D / H)`
-        : `<b class="bad">Too big</b> by ${over.map((v, k) => v > 0.005 ? `${v.toFixed(1)} mm in ${WDH[k]}` : "").filter(Boolean).join(", ")}; ${plural(PL.over.size, "box", "boxes")} past it glow`}.
-        Leave room in front to pull the drawers out.</p>` : ""}
-      ${fit ? `<p>${esc(cal.name)} only: ${fit.cols} across × ${fit.levels} high${fit.rows === 2 ? " × 2 back to back" : ""} = <b>${fit.n} boxes</b>, ${fit.n * cal.capacity} rounds${fit.rows === 2 ? " (the back row opens to the back: a shelf open at the back)" : fit.rows ? "" : ` (a box needs ${fit.depth.toFixed(1)} mm of depth)`}${playAcc() ? ", with bases" : ""}.</p>` : ""}
-    </div>`;
+  const o = playOutline(), size = o ? sub(o[1], o[0]) : NOWHERE, S = PL.shelf, cal = playCal(playTok()), n = PL.boxes.length, rounds = PL.boxes.reduce((a, { c }) => a + c.capacity, 0);
+  const fit = S && cal && playShelfFit(S, cal), over = S && sub(size, S), row = (name, more, ...td) => `<tr><th scope="row">${name}<small>${esc(more)}</small></th><td>${td.join("</td><td>")}</td></tr>`;
+  const height = c => c.module.height === "1" ? "Full height" : "Half height", verdict = (ok, html) => `<p class="verdict ${ok ? "ok" : "no"}">${icon(ok ? "check" : "alert")}<span>${html}</span></p>`;
+  grab(plural(n, "box", "boxes"), plural(rounds, "round"));
+  fill($("play"), `<h2 class="name dup">${n ? plural(n, "box", "boxes") : "Playground"}</h2>
+    ${n ? figures([[rounds, "rounds"], [hm(sum.t), "to print"], [g1(sum.tray + sum.petg + sum.tpu) + " g", "of filament"]]) + `
+    <table class="parts"><thead><tr><th>Caliber</th><th>Boxes</th><th>Rounds</th></tr></thead><tbody>
+    ${[...per.values()].map(p => row(swatch(p.c.color) + esc(p.c.name), height(p.c) + (p.v ? ", " + (variantNames()[p.v] || p.v).toLowerCase() : ""), p.n, p.n * p.c.capacity)).join("")}</tbody></table>`
+    : `<p class="soft">No boxes yet. Pick a caliber, then a tile on the grid. The next box goes on top of a box, beside it or behind it, wherever you pick it.</p>`}
+    <div>${nozzleMenu("pl-noz")}${n ? facts([
+      ["Size", `${size.map(v => v.toFixed(1)).join(" × ")} mm`],
+      ["Filament", `${g1(sum.tray)} g of PLA<br>${g1(sum.petg)} g of PETG${sum.tpu ? `<br>${sum.tpu.toFixed(1)} g of TPU` : ""}`],
+      ["Bases, keys", [...accN.values()].map(a => `${a.n} × ${esc(a.name)}`).join("<br>")],
+      ["Sponge strip", sum.strip && `${(sum.strip / 1000).toFixed(2)} m`],
+      ["Foam pads", sum.pad && `${sum.pad.toFixed(0)} cm² of 6.35 mm sheet`],
+      ["Silica gel", sum.silica && `${g1(sum.silica)} g, one cassette per box`],
+    ], false) : ""}</div>
+    <h3>Shelf inside, mm</h3>
+    <div class="wdh">${WDH.map((k, i) => `<label class="input"><span>${k[0].toUpperCase()}</span><input type="number" min="0" step="1" id="pl-s${i}" inputmode="decimal" aria-label="Shelf ${k}, mm" value="${S ? S[i] : ""}"></label>`).join("")}</div>
+    ${S && n ? (over.every(v => v <= 0.005) ? verdict(true, `<b>The wall fits.</b> <span class="soft">${over.map((v, k) => `${(-v).toFixed(1)} mm to spare in ${WDH[k]}`).join(", ")}. Leave room in front to pull the drawers out.</span>`)
+      : verdict(false, `<b>Too big by ${over.map((v, k) => v > 0.005 ? `${v.toFixed(1)} mm in ${WDH[k]}` : "").filter(Boolean).join(", ")}.</b> <span class="soft">${plural(PL.over.size, "box", "boxes")} past it glow${PL.over.size === 1 ? "s" : ""}.</span>`)) : ""}
+    ${fit ? `<p class="soft">It takes <b class="num">${fit.n}</b> ${esc(cal.name)} boxes (${fit.n * cal.capacity} rounds): ${fit.cols} across, ${fit.levels} high${fit.rows === 2 ? ", 2 back to back in a shelf that opens at the back" : ""}${fit.rows ? "" : `; a box needs ${fit.depth.toFixed(1)} mm of depth`}${playAcc() ? ", with bases" : ""}.</p>` : ""}
+    ${S ? `<button class="btn" id="pl-snone">Remove the shelf</button>` : ""}
+    <p class="note">Slicer estimates per box (sleeve, drawer and its deck, front, cassette and lid, bumpers)${accN.size ? (sliced ? " and per base and key" : ", without the bases and keys (not sliced yet)") : ""}, one after another; the test pieces not included. Sleeves are tinted by caliber here to tell them apart.</p>`);
   if ($("pl-noz")) $("pl-noz").onchange = ev => { plan.nozzle = ev.target.value; playPanel(); };
   const setShelf = shelf => { PL.shelf = shelf; playShelf(); playScene(); playPanel(); playHash(); };
   const shelfIn = () => {
@@ -267,17 +262,19 @@ function playPanel() {
   for (const i of [0, 1, 2]) $("pl-s" + i).onchange = shelfIn;
   if ($("pl-snone")) $("pl-snone").onclick = () => setShelf(null);
 }
-$("play").addEventListener("click", e => { if (phone() && e.target.closest("h2")) $("play").classList.toggle("shut"); });
 function playCals() {
-  $("pcals").replaceChildren(...set.calibers.map(c => {
-    const b = calButton(c, c.label || c.name, () => { PL.cal = c.id; playTool("add"); playCals(); playHash(); });
-    b.title = `${c.name}: ${c.capacity} rounds, ${c.module.height === "1" ? "full" : "half"} height`; press(b, c.id === PL.cal);
-    return b;
-  }));
+  $("pcals").replaceChildren(...set.calibers.map(c => calButton(c, `${c.name}: ${c.capacity} rounds, ${c.module.height === "1" ? "full" : "half"} height`, () => { PL.cal = c.id; playTool("add"); playPick(); playHash(); if (PL.shelf) playPanel(); })));
+  $("pcals").classList.remove("ready");
+  playPick();
+}
+function playPick() {                                 // the picked caliber: its cartridge, and the interface in its colour
+  for (const b of $("pcals").children) press(b, b.dataset.id === PL.cal);
+  tint(playCal(PL.cal).color); glide();
 }
 function playTool(t) {
   PL.tool = t; PL.ghostSig = null;
   for (const b of $("ptools").children) press(b, b.dataset.tool === t);
+  glide();
   playHover(PL.last);
 }
 for (const b of $("ptools").children) b.onclick = () => playTool(b.dataset.tool);
@@ -286,7 +283,8 @@ $("prounds").onchange = () => { PL.rounds = $("prounds").checked; playBuild(fals
 $("pacc").onchange = () => { PL.acc = $("pacc").checked; playBuild(false); };
 $("pundo").onclick = () => { if (!PL.undo.length) return; PL.cols = playParse(PL.undo.pop()); PL.ghostSig = null; playBuild(false); };
 $("pclear").onclick = () => { if (PL.cols.size) playDo(() => PL.cols.clear()); };
-$("pfit").onclick = () => frameAll(false);
+canvas.addEventListener("pointermove", e => { if (mode === "playground" && !MS.on && !ptrs.size && e.pointerType === "mouse") playHover(e); });
+canvas.addEventListener("pointerleave", () => { if (mode === "playground") playHover(null); });
 addEventListener("keydown", e => {
   if (mode === "playground" && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); $("pundo").click(); }
 });
@@ -307,7 +305,6 @@ function playEnter(hash, restored) {
   if (![...$("pvariant").options].some(o => o.value === PL.variant)) PL.variant = "insert";
   $("pvariant").value = PL.variant; $("pvariant").hidden = $("pvariant").options.length < 2;
   $("prounds").checked = PL.rounds; $("pacc").checked = PL.acc; $("paccl").hidden = !set.accessories;
-  playCals(); playTool(PL.tool);
-  $("play").classList.toggle("shut", phone());
+  playCals(); playTool(PL.tool); sync();
   playBuild(!restored);
 }

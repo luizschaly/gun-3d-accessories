@@ -71,7 +71,7 @@ Naming rules:
 3. Add one folder per model with its STL files. That's enough for the viewer to show each part and all parts laid out.
 4. Optional: add `model.json` for names, specs, an assembled view and a service view, and `renders/` images.
 5. Commit and push to `main`. GitHub Pages republishes in a minute or two (the CDN can hold old files for up to 10 minutes),
-   and the viewer's **Prototypes** list shows L6. The ↻ button in the list looks again.
+   and the viewer's **Prototypes** list shows L6. The button beside the search looks again.
 
 Never change or delete the files of an earlier iteration; add a new one. To reuse a production part, reference it from
 `model.json` (for example `../../../../models/v10/9mm-luger/9mm-luger_insert.stl`) instead of copying it.
@@ -135,7 +135,7 @@ Every field is optional. Paths are relative to the model folder.
   `"stand": true` lays down a part printed standing on its end (a slider sleeve), its top end to the front at y = 0, z = 0.
   The viewer adds **All parts, laid out** and one view per part from `parts` (or from the STL files in the folder).
 - `animations` (optional): step-by-step animations, listed under **Animations** in the view menu and played by
-  **▶ Animate**. Each has `name`, `description`, `items` and `steps`:
+  **Animate**. Each has `name`, `description`, `items` and `steps`:
   ```json
   "animations": { "open": { "name": "Opening and shutting", "items": [
       { "id": "sleeve", "file": "x_sleeve.stl", "stand": true, "color": "#7E8A94" },
@@ -150,10 +150,10 @@ Every field is optional. Paths are relative to the model folder.
   `overlay` (a copy of part of another item, drawn over it and shown only while highlighted) and `arrow` (a vector
   from `at`, drawn as an orange arrow). Each step changes items by id or group: `at` (absolute), `move` (relative),
   `alpha`, `hl` (1: glow), over `duration` seconds, then holds for `hold` seconds. Highlights and arrows last only the
-  step that names them. The viewer frames everything the animation passes through.
+  step that names them. The viewer frames each step's parts.
 - `role` sorts items into groups the viewer can hide: `part` (printed), `product` (production inserts and supports),
   `fill` (silica gel), `accessory` (cards, windows, purchased parts) and `context` (reference objects such as your
-  existing box; hidden until ticked).
+  existing box; hidden until switched on).
 - `roles` (in `model.json`) renames the groups for that model, and can name groups of its own:
   `"roles": {"silica": "v8 silica cassettes", "rounds": "Rounds (stand-ins)"}`. Only `context` starts hidden.
 - `compare` names the current product shown next to the prototype in **Compare with current** (version/caliber id from

@@ -38,21 +38,19 @@ function assetURL(path) {                             // URL for an image or a l
 
 async function boot() {
   try { INDEX = parseJSON(await readRoot("products.json")); }
-  catch { $("open").style.display = "grid"; return; }
-  $("product").replaceChildren(...INDEX.products.map(p => new Option(p.name, p.id)));
-  $("product").title = "Product";
+  catch { $("open").hidden = false; return; }
   const { prod, rest } = splitHash(location.hash);
   useProduct(prod, rest);
 }
 
 async function openFiles(list) {
   if (!useFiles(list)) { status("No products.json in that folder: pick the repository folder.", 4000); return; }
-  $("open").style.display = "none";
+  $("open").hidden = true;
   meshes.clear(); meshIndexes.clear();               // the picked files may differ from the server's
   boot();
 }
 
-$("pick").onclick = $("pick2").onclick = () => $("folder").click();
+$("pick").onclick = () => $("folder").click();
 $("folder").onchange = e => openFiles([...e.target.files].map(f => ({ path: f.webkitRelativePath || f.name, file: f })));
 
 // Dropping a folder (or files) anywhere on the page.

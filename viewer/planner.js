@@ -1,18 +1,20 @@
 "use strict";
-// The print planner.
-// ------------------------------------------------------------------ print planner
+// The print planner: the side panel's Plan page.
 // How many trays and supports a number of rounds needs, and what printing them takes, for the nozzle chosen. Times and
 // filament are the slicer estimates in config.json: print_estimate (trays) or print_parts (boxes), each with a 0.4 mm and a
 // 0.6 mm figure ("nozzle_0.6" beside a part's 0.4 mm time and grams); the nozzles are cfg.print.profiles. Prices stay in this browser.
-const plan = { open: false, rounds: {}, nozzle: "0.4" };
+const plan = { rounds: {}, nozzle: "0.4" };
 const minutes = t => { const m = /^(\d+)h(\d+)$/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : NaN; };
 const hm = m => { m = Math.round(m); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
 const g1 = g => g >= 100 ? Math.round(g).toLocaleString() : g.toFixed(1);
-const terms = o => Object.entries(o).filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");     // a <dl>'s lines, without the empty ones
 const swatch = color => `<span class="swatch" style="background:${color}"></span>`;
 const atNozzle = r => r["nozzle_" + plan.nozzle] || r;
-const nozzleMenu = (id, text) => cfg.print && cfg.print.profiles ? `<select id="${id}" aria-label="Nozzle">${Object.entries(cfg.print.profiles).map(([k, p]) =>
-  `<option value="${k}"${k === plan.nozzle ? " selected" : ""}>${text(k, p)}</option>`).join("")}</select>` : "";
+const nozzleMenu = id => cfg.print && cfg.print.profiles ? `<div class="field"><span>Nozzle</span><div><select id="${id}" data-seg aria-label="Nozzle">${Object.entries(cfg.print.profiles).map(([k, p]) =>
+  `<option value="${k}"${k === plan.nozzle ? " selected" : ""} data-short="${k} mm">${k} mm, ${p.layer_height} mm layers</option>`).join("")}</select></div></div>` : "";
+// The parts as a table, a row per [name, small print, quantity, grams, minutes], and its totals.
+const partsTable = (rows, total) => `<table class="parts"><thead><tr><th>Part</th><th>Qty</th><th>Grams</th><th>Time</th></tr></thead><tbody>${rows.map(([name, more, qty, g, t]) =>
+  `<tr><th scope="row">${esc(name)}${more ? `<small>${esc(more)}</small>` : ""}</th><td>${qty}</td><td>${g != null ? g1(g) : "–"}</td><td>${isNaN(t) ? "–" : hm(t)}</td></tr>`).join("")}</tbody>
+  <tfoot><tr><th scope="row">Printed</th><td>${total[0]}</td><td>${g1(total[1])}</td><td>${isNaN(total[2]) ? "–" : hm(total[2])}</td></tr></tfoot></table>`;
 function planParts(c, trays) {                        // [{name, mat, qty, g (each), t (minutes each), ...}]
   if (c.print_parts) {                                // another product: its parts per box, for the chosen variant ("once": not per box)
     const v = $("variant").value;
@@ -42,44 +44,28 @@ function planner() {
   const printed = rows.filter(r => r.mat !== "foam"), time = total(r => r.t, printed), petg = rows.some(r => r.mat === "petg"), foam = rows.find(r => r.area), strip = rows.find(r => r.length);
   const cost = mat => { const p = parseFloat(stored("planner.price." + mat)); return p > 0 ? ` (cost ${(grams(mat) / 1000 * p).toFixed(2)})` : ""; };
   const stack = trays * c.layer_pitch + (sup ? sup.pin_height || 0 : c.stack_extra || 0), many = trays > 1, one = `, one ${unit.toLowerCase()}`;
-  const num = (id, label, v, extra) => `<label for="${id}">${label}</label><input type="number" id="${id}" value="${esc(v)}" ${extra}>`;
-  const price = (id, label, mat) => num(id, label + ", price / kg", stored("planner.price." + mat), 'min="0" step="any" inputmode="decimal" placeholder="optional"');
-  const nozzle = (c.print_estimate || c.print_parts) && nozzleMenu("p-noz", (k, p) => `${k} mm, ${p.layer_height} mm layers`), source = c.print_estimate ? c.print_estimate.source : c.print_parts && (c.print_source || "slicer estimates");
-  el.innerHTML = heading("Print planner · " + c.name, set.version, '<button id="planx" aria-label="Close the planner">✕</button>', c.color) + `
-    <div class="in">${num("p-rounds", "Rounds to store", R, 'min="1" step="1" inputmode="numeric"')}
-      ${nozzle ? `<label for="p-noz">Nozzle</label>` + nozzle : ""}
-      ${price("p-ptray", c.print_parts ? "PLA" : "Tray filament", "tray")}${petg ? price("p-ppetg", "PETG", "petg") : ""}</div>
-    <table><tr><th>Part</th><th>Qty</th><th>g each</th><th>g total</th><th>Time</th></tr>
-    ${rows.map(r => `<tr><td>${esc(r.name)}${r.mat === "petg" || r.mat === "tpu" ? ` <small>${r.mat.toUpperCase()}</small>` : ""}</td><td>${r.qty}</td><td>${r.g != null ? g1(r.g) : "–"}</td><td>${r.g != null ? g1(r.qty * r.g) : "–"}</td><td>${isNaN(r.t) ? "–" : hm(r.qty * r.t)}</td></tr>`).join("")}
-    <tr class="tot"><td>Total printed</td><td>${total(() => 1, printed)}</td><td></td><td>${g1(grams())}</td><td>${isNaN(time) ? "–" : hm(time)}</td></tr></table>
-    <dl>${terms({
-      [many || unit === "Tray" ? all : unit]: `${trays} × ${cap} rounds${last < cap ? `; the last one holds ${last}` : ""}${isOn("split", c) ? "; each in two halves for a 180 mm bed" : ""}`,
-      "Sponge strip": strip && `${strip.qty} × ${strip.length} mm (${(strip.qty * strip.length / 1000).toFixed(2)} m) of self-adhesive closed-cell sponge strip (EPDM or silicone), plus waste`,
-      Foam: foam && `${plural(foam.qty, "pad")}, ${(foam.area * foam.qty).toFixed(0)} cm² of ${foam.thickness} mm closed-cell foam sheet, plus waste`,
-      "Side by side": c.row_pitch && `${(trays * c.row_pitch + (c.row_extra || 0)).toFixed(1)} mm wide${many ? ` for ${units(trays)} in a row` : one}`,
-      Filament: `${g1(grams("tray"))} g ${c.print_parts ? "of PLA" : "for trays"}${cost("tray")}${petg ? ` · ${g1(grams("petg"))} g PETG${cost("petg")}` : ""}${grams("tpu") ? ` · ${grams("tpu").toFixed(1)} g TPU` : ""}`,
-      "Silica gel": c.silica_g ? `${g1(trays * c.silica_g)} g to fill the cassette${many ? "s" : ""} (${c.silica_g} g per ${unit.toLowerCase()})`
-        : sup && sup.silica_g_per_layer && `${g1(trays * sup.silica_g_per_layer)} g to fill the cassette${many ? "s" : ""} (${sup.silica_g_per_layer} g per layer)`,
-      "Stack height": c.layer_pitch && (sup ? `${stack.toFixed(1)} mm with the pins on top; a box needs ${(stack + 0.2).toFixed(1)} mm inside` : `${stack.toFixed(1)} mm${many ? ` for ${units(trays)} stacked` : one}`),
-      Colour: sup && sup.items.some(i => i.flip) && swatch(c.color) + "Lids in the caliber colour; centre lid lettering: filament change at Z 0.6 mm",
-    })}</dl>
-    <p class="fine">${source ? `Times and filament: ${esc(source)}. Total time is every part printed one after another; brims not included.`
-      : "No slicer estimate for this version: grams are CAD masses (PLA 1.24, PETG 1.27 g/cm³)."}</p>`;
-  el.hidden = mode !== "current";
-  press($("planbtn"), true); $("planbtn").setAttribute("aria-expanded", "true"); $("hint").hidden = !el.hidden;
-  $("planx").onclick = () => togglePlanner(false);
+  const price = (id, label, mat) => `<label class="input"><span>${label}</span><input type="number" id="${id}" value="${esc(stored("planner.price." + mat))}" min="0" step="any" inputmode="decimal" placeholder="per kg"></label>`;
+  const nozzle = (c.print_estimate || c.print_parts) && nozzleMenu("p-noz"), source = c.print_estimate ? c.print_estimate.source : c.print_parts && (c.print_source || "slicer estimates");
+  fill(el, `<div><div class="field"><label for="p-rounds">Rounds to store</label>${stepper("p-rounds", "Rounds to store", R, cap)}</div>${nozzle || ""}</div>
+    <h2 class="name">${esc(units(trays))}</h2>
+    ${partsTable(rows.map(r => [r.name, [r.mat === "petg" || r.mat === "tpu" ? r.mat.toUpperCase() : "", r.g != null && r.qty > 1 ? g1(r.g) + " g each" : ""].filter(Boolean).join(", "), r.qty, r.g != null ? r.qty * r.g : null, r.qty * r.t]), [total(() => 1, printed), grams(), time])}
+    <div>${facts([
+      [many || unit === "Tray" ? all : unit, `${trays} × ${cap} rounds${last < cap ? `; the last one holds ${last}` : ""}${isOn("split", c) ? "; each in two halves for a 180 mm bed" : ""}`],
+      ["Sponge strip", strip && `${strip.qty} × ${strip.length} mm (${(strip.qty * strip.length / 1000).toFixed(2)} m) of self-adhesive closed-cell sponge strip (EPDM or silicone), plus waste`],
+      ["Foam", foam && `${plural(foam.qty, "pad")}, ${(foam.area * foam.qty).toFixed(0)} cm² of ${foam.thickness} mm closed-cell foam sheet, plus waste`],
+      ["Side by side", c.row_pitch && `${(trays * c.row_pitch + (c.row_extra || 0)).toFixed(1)} mm wide${many ? ` for ${units(trays)} in a row` : one}`],
+      ["Filament", `${g1(grams("tray"))} g ${c.print_parts ? "of PLA" : "for trays"}${cost("tray")}${petg ? `<br>${g1(grams("petg"))} g of PETG${cost("petg")}` : ""}${grams("tpu") ? `<br>${grams("tpu").toFixed(1)} g of TPU` : ""}`],
+      ["Silica gel", c.silica_g ? `${g1(trays * c.silica_g)} g to fill the cassette${many ? "s" : ""} (${c.silica_g} g per ${unit.toLowerCase()})`
+        : sup && sup.silica_g_per_layer && `${g1(trays * sup.silica_g_per_layer)} g to fill the cassette${many ? "s" : ""} (${sup.silica_g_per_layer} g per layer)`],
+      ["Stack height", c.layer_pitch && (sup ? `${stack.toFixed(1)} mm with the pins on top; a box needs ${(stack + 0.2).toFixed(1)} mm inside` : `${stack.toFixed(1)} mm${many ? ` for ${units(trays)} stacked` : one}`)],
+      ["Colour", sup && sup.items.some(i => i.flip) && swatch(c.color) + "Lids in the caliber colour; centre lid lettering: filament change at Z 0.6 mm"],
+    ], false)}</div>
+    <h3>Filament price</h3><div class="row">${price("p-ptray", c.print_parts ? "PLA" : "Trays", "tray")}${petg ? price("p-ppetg", "PETG", "petg") : ""}</div>
+    <p class="note">${source ? `Times and filament: ${esc(source)}. Total time is every part printed one after another; brims not included.`
+      : "No slicer estimate for this version: grams are CAD masses (PLA 1.24, PETG 1.27 g/cm³)."} Prices stay in this browser.</p>`);
   const change = (id, f) => { if ($(id)) $(id).onchange = e => { f(e.target.value); planner(); }; };
   change("p-rounds", v => plan.rounds[c.id] = Math.max(1, Math.round(+v) || cap));
   change("p-noz", v => plan.nozzle = v);
   change("p-ptray", v => store("planner.price.tray", v));
   change("p-ppetg", v => store("planner.price.petg", v));
 }
-function togglePlanner(open = !plan.open) {
-  plan.open = open;
-  if (open) { planner(); if (phone() && document.querySelector("header").classList.contains("open")) $("menu").click(); }
-  else { $("planner").hidden = true; press($("planbtn"), false); $("planbtn").setAttribute("aria-expanded", "false"); }
-  $("hint").hidden = open;
-  if (cal) saveCurrentHash();
-  if (items.length) frameAll(true);
-}
-$("planbtn").onclick = () => togglePlanner();

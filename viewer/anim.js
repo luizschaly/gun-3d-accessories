@@ -4,12 +4,12 @@
 // An animation plays the items of a scene through a list of steps, each with a caption: parts move (at, move), fade
 // (alpha: 0 hidden, about 0.2 see-through, 1 solid) and glow (hl: 1 pulses the part orange for that step). Prototypes
 // write theirs in model.json ("animations"); the current products' assembly is built here from config.json.
-// spec: { name, label, items: [{ id, group: [names], at, alpha, overlay, arrow }], steps: [{ caption, duration, hold,
+// spec: { name, items: [{ id, group: [names], at, alpha, overlay, arrow }], steps: [{ caption, duration, hold,
 //         set: { <id or group>: { at, move, alpha, hl } } }] }, with one drawn item per spec item (see playAnim).
 // overlay: a copy of part of another item (a latch, a hook, a rib) drawn over it, shown only while highlighted.
 // arrow: [dx, dy, dz], a pointer (a push, a pull, a press) from at; arrows show only in the steps that set them.
 // Highlights also last only their step.
-const A = { spec: null, list: [], states: [], ends: [], t: 0, total: 0, playing: false, last: 0, speed: 1, raf: 0, restore: null, bar: "" };
+const A = { spec: null, list: [], states: [], ends: [], t: 0, total: 0, playing: false, last: 0, speed: 1, raf: 0, restore: null, bar: "", hand: false };      // hand: the camera was moved by hand, so it stays there
 const ARROW = "#E8542F";
 // An animation item's own fields, from config.json or model.json
 const animItem = (i, n) => ({ id: i.id || "i" + n, group: [].concat(i.group || []), arrow: i.arrow || null, overlay: !!i.overlay, at: i.at || NOWHERE, alpha: i.alpha });
@@ -65,20 +65,27 @@ function animFrame(ts) {
     if (A.t >= A.total) { A.t = A.total; A.playing = false; }
   }
   const k = animApply();
-  animBar(k);
+  animBar(k); animLook(k);
   draw();
   if (A.playing) A.raf = requestAnimationFrame(animFrame);
 }
+// The camera follows: each step's parts, where they start and where they go, fill the view. It stays put while they still
+// do so well enough, and once it was moved by hand.
+function animLook(k, first) {
+  if (A.hand || !first && A.look === k) return;
+  A.look = k;
+  const box = A.boxes[k], F = freeArea(), d = box && fitDist(box, F, cam.theta, cam.phi), in_view = box && cam.box && box[0].every((v, i) => v >= cam.box[0][i] - 1 && box[1][i] <= cam.box[1][i] + 1);
+  if (box && (first || !in_view || d < 0.72 * cam.fit)) frameAll(true, box, first ? undefined : 1000);
+}
 function animKick() { A.last = 0; if (!A.raf) A.raf = requestAnimationFrame(animFrame); }
-function animBar(k) {                                // the caption and buttons; only when they change
-  const icon = A.playing ? "⏸" : A.t >= A.total ? "↻" : "▶";
-  if (A.bar === k + icon) return;
-  A.bar = k + icon;
-  $("animcap").textContent = A.spec.steps[k].caption || "";
-  $("animstep").textContent = `${k + 1} / ${A.spec.steps.length}`;
-  $("animplay").textContent = icon;
-  $("animplay").title = { "⏸": "Pause", "↻": "Play again", "▶": "Play" }[icon];
-  [...$("animdots").children].forEach((d, i) => d.setAttribute("aria-current", i === k));
+function animBar(k) {                                // the caption, the buttons and how far each step is
+  const e = A.ends[k], state = A.playing ? "pause" : A.t >= A.total ? "restart" : "play", bars = $("animdots").children;
+  if (bars[k]) bars[k].style.setProperty("--f", Math.min(1, (A.t - e.start) / (e.end - e.start)));
+  if (A.bar === k + state) return;
+  A.bar = k + state;
+  [...bars].forEach((d, i) => { if (i !== k) d.style.setProperty("--f", i < k ? 1 : 0); d.setAttribute("aria-current", i === k ? "step" : "false"); });
+  if ($("animcap").textContent !== A.spec.steps[k].caption) $("animcap").textContent = A.spec.steps[k].caption || "";
+  $("animplay").innerHTML = icon(state); $("animplay").title = { pause: "Pause", restart: "Play again", play: "Play" }[state];
 }
 // Play spec on its items (list: the drawn items, one per spec item). restore(): what closing the animation shows again.
 function playAnim(spec, list, restore) {
@@ -88,25 +95,23 @@ function playAnim(spec, list, restore) {
   A.ends = spec.steps.map(s => { const dur = s.duration ?? 1.2, hold = s.hold ?? 1.2, e = { start: t, dur, end: t + dur + hold }; t = e.end; return e; });
   A.total = t; A.t = 0; A.playing = true; A.last = 0; A.bar = "";
   items = list; cmpItems = null;
-  // frame every state the animation passes through
-  const boxes = A.states.flatMap(st => list.flatMap((it, n) => spec.items[n].overlay || spec.items[n].arrow || st[n].alpha < 0.05 ? [] : [boxOf(it, st[n].at)]));
+  const box = st => list.flatMap((it, n) => spec.items[n].overlay || spec.items[n].arrow || st[n].alpha < 0.05 ? [] : [boxOf(it, st[n].at)]);
+  A.boxes = spec.steps.map((_, k) => around([...box(A.states[k]), ...box(A.states[k + 1])])); A.hand = false; cam.box = null;
   $("animname").textContent = spec.name || "Animation";
   $("animdots").replaceChildren(...spec.steps.map((s, i) => {
-    const b = document.createElement("button"); b.title = s.caption || `Step ${i + 1}`; b.setAttribute("aria-label", `Step ${i + 1}`);
+    const b = document.createElement("button"), e = A.ends[i]; b.title = s.caption || `Step ${i + 1}`; b.style.setProperty("--d", e.end - e.start); b.setAttribute("aria-label", `Step ${i + 1}`);
     b.onclick = () => { A.t = A.ends[i].start; A.playing = true; animKick(); }; return b;
   }));
-  $("anim").hidden = false; document.body.classList.add("animating");
-  labels(`<b>${esc(spec.name || "Animation")}</b>${spec.label ? " · " + esc(spec.label) : ""}`);
+  $("anim").hidden = false; $("app").classList.add("animating"); $("animplay").focus({ preventScroll: true }); tool(); labels();
   animApply();
-  frameAll(true, around(boxes));
-  cam.dist *= 0.82;                                   // the whole path is framed: a little closer still keeps it in view
+  animLook(0, true);
   animKick();
 }
 function stopAnim(restore = true) {
   if (!A.spec) return;
   if (A.raf) cancelAnimationFrame(A.raf);
   A.raf = 0; A.spec = null; A.playing = false;
-  $("anim").hidden = true; document.body.classList.remove("animating");
+  $("anim").hidden = true; $("app").classList.remove("animating"); sheetTo(); glide(); relayout();
   const r = A.restore; A.restore = null;
   if (restore && r) r();
 }
@@ -115,7 +120,7 @@ $("animrestart").onclick = () => { if (!A.spec) return; A.t = 0; A.playing = tru
 $("animspeed").onclick = () => { A.speed = A.speed === 1 ? 2 : A.speed === 2 ? 0.5 : 1; $("animspeed").textContent = (A.speed === 0.5 ? "½" : A.speed) + "×"; };
 $("animclose").onclick = () => stopAnim(true);
 addEventListener("keydown", e => {
-  if (!A.spec || e.target.closest("input, select, textarea")) return;
+  if (!A.spec || e.target.closest("input, select, button, summary")) return;
   if (e.key === " ") { e.preventDefault(); $("animplay").click(); } else if (e.key === "Escape") stopAnim(true);
 });
 
@@ -128,7 +133,7 @@ async function configAnim() {
   status("Loading " + c.name + "…");
   let got;
   try { got = await Promise.all(a.items.map(i => i.rounds ? null : animMesh(i))); }
-  catch (err) { loadFailed(err); return; }
+  catch (err) { loadFailed(err, configAnim); return; }
   if (mode !== "current" || cal !== c) return;
   status("");
   const specItems = [], list = [];
@@ -138,7 +143,7 @@ async function configAnim() {
       : c.holes ? roundsAt(c, c.holes.length, base.at, { role: "rounds" }) : [];                     // cases and bullets move as one
     for (const it of drawn) { specItems.push(base); list.push(it); }
   });
-  playAnim({ name: a.name, label: `${c.name}, ${$("variant").selectedOptions[0].text.toLowerCase()}`, items: specItems, steps: a.steps }, list, () => show(true));
+  playAnim({ name: a.name, items: specItems, steps: a.steps }, list, () => show(true));
 }
 
 // The current product, assembled layer by layer: each tray (or its two halves, joined), foam pads, rounds, supports and
@@ -150,7 +155,7 @@ async function assemblyAnim() {
   status("Loading " + c.name + "…");
   let list;
   try { list = await productItems(c, c.files[chosen] ? chosen : "insert", layers); }
-  catch (err) { loadFailed(err); return; }
+  catch (err) { loadFailed(err, assemblyAnim); return; }
   status("");
   list = list.concat(roundItems(c, layers, c.holes ? c.holes.length : 0));
   const drop = [0, 0, Math.max(40, (c.layer_pitch || c.height || 20) * 1.3)], steps = [];
@@ -175,5 +180,5 @@ async function assemblyAnim() {
     place("Their lids close them.", kind("lid"));
   }
   steps[steps.length - 1].hold = 2.5;
-  playAnim({ name: "Assembly", label: `${c.name}, ${plural(layers, "layer")}${sp ? ", split" : ""}`, items: specItems, steps }, list, () => show(true));
+  playAnim({ name: "Assembly", items: specItems, steps }, list, () => show(true));
 }

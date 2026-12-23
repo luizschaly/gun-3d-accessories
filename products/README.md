@@ -17,13 +17,13 @@ product's folder changes another.
 
 Design iterations go in `products/<id>/prototype/` and show up under **Prototypes** by themselves; see
 [`cartridge-inserts/prototype/README.md`](cartridge-inserts/prototype/README.md) for the layout. A product with
-prototypes only has a `config.json` without `versions`: the viewer then opens it on its prototypes and hides **Current
-models**.
+prototypes only has a `config.json` without `versions`: the viewer then opens it on its prototypes and hides
+**Models**.
 
 ## `config.json`
 
-The smallest config the viewer can show: a version with the models of its button row (with more than one version the
-viewer adds a version menu and **Compare**). Paths are
+The smallest config the viewer can show: a version with the models of its caliber row (with more than one version the
+viewer adds a version and a compare menu to its view options). Paths are
 relative to the product folder.
 
 ```json
@@ -50,36 +50,36 @@ relative to the product folder.
 ```
 
 - `color` is `#rrggbb`. `parts` are drawn with the main model; `at` moves a part (mm) and `flip` turns a part that is
-  stored in its print pose (upside down) over about X. `specs` fills the info panel, `mass_g.insert` adds a mass line.
+  stored in its print pose (upside down) over about X. `specs` fills the Details page, `mass_g.insert` adds a mass line.
 - Everything else is optional. The cartridge inserts' config uses more fields (calibers, layers, supports, hole
   positions, print estimates) that switch on the viewer's stacking, rounds and print planner controls; a product
   without them simply doesn't show those controls.
 - `split` (optional, per item) adds the **Split in half** switch: the tray drawn as two halves instead of the whole.
   `files.half` is one half printed twice (the viewer turns the second copy 180° about `turn_about`, `[x, y]`), or
   `files.front` and `files.back` are two different halves. `mass_g` (`half`, or `front` and `back`), `size_mm`,
-  `assembly` and `print_estimate` (as the item's own, per half) fill the info panel and the planner. `joining`
+  `assembly` and `print_estimate` (as the item's own, per half) fill the Details page and the planner. `joining`
   (optional) is the second half's moves from apart to joined, `[[x, y, z], …, [0, 0, 0]]` in mm, for the animation.
 - File paths are relative to the product folder; they may lead into another product's (`../cartridge-inserts/…`).
   `python3 tools/check.py` checks that every file a config names exists.
-- **▶ Animate** builds an assembly animation from these fields by itself: each layer's insert (or halves),
+- **Animate** builds an assembly animation from these fields by itself: each layer's insert (or halves),
   `parts`, rounds (`holes`), `supports` and lids drop in, layer by layer. Nothing to add.
 - `light_deck` (per item; the inserts' foam deck): `{posts, post_diameter_min, floor, saves_g}` adds an **Under the pads**
-  row to the info panel for a tray with nothing under its foam pads but the floor and posts.
+  row to the Details page for a tray with nothing under its foam pads but the floor and posts.
 - More for products that aren't trays (the cartridge slider uses them all):
   - `"variants": {"insert": "Standard drawer", "foam": "Foam drawer"}` at the top of the config names the variant
-    menu's entries: `insert` is the item as written, any other key a variant in the items' `variant_fields` (below)
+    choices: `insert` is the item as written, any other key a variant in the items' `variant_fields` (below)
     or a `files` key holding another main model. `"default_variant"` is the one the viewer opens with.
   - `"unit": "Box"` at the top: what one item is called in the layer menu and the planner (default: tray).
   - In `parts`: `"variants": [...]` draws a part only with those variants; `"stand": true` lays down a part stored
     standing on its end (as for prototypes); `"with_drawer": true` moves it with the main model when the drawer is open.
   - `"open": [x, y, z]`: how far the main model slides out; adds the **Drawer open** switch (the top item of a stack).
-  - `"variant_specs": {"<variant>": {label: text}}`: info panel lines that replace or add to `specs` for that variant.
+  - `"variant_specs": {"<variant>": {label: text}}`: Details page lines that replace or add to `specs` for that variant.
   - `"print_parts": [{name, time, g, variants, once, mat}]` and `"print_source"`: the planner's parts per item (`once`:
     one for the whole order, like a fit test; `mat: "foam"` with `area_cm2` and `thickness` for a cut foam pad;
     `mat: "petg"` or `"tpu"`, totalled apart from the PLA); `"options"`: the same entries for parts that are printed
     instead of another (not counted); `"silica_g"`: silica gel per item (planner);
     `"stack_extra"`: mm a stack adds on top of `layer_pitch` × items (ribs).
-  - `"animations": [{name, variants, items, steps}]`: **▶ Animate** plays the first one for the chosen variant instead
+  - `"animations": [{name, variants, items, steps}]`: **Animate** plays the first one for the chosen variant instead
     of building an assembly. Items and steps as in a prototype's `model.json` (see
     [`cartridge-inserts/prototype/README.md`](cartridge-inserts/prototype/README.md)), with files relative to the
     product folder; an item `{"id": "rounds", "rounds": true, "at": [...]}` is the stand-in rounds of `holes`.
