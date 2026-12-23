@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Viewer component sheet</title>
+<meta name="claude:search" content="A component sheet for a dark 3D model viewer of cartridge storage trays and slider boxes. It opens on the whole interface with a working caliber line-up, then shows every control, panel, message and phone sheet on its own. Picking a caliber re-tints the page. Matte gunmetal grey with brass cartridges; also a UI kit or design system page.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2B302F">
+<link rel="stylesheet" href="ui.css">
+<style>
+/* the sheet itself; the components are in ui.css */
+html { background: var(--stage); }
+body { margin: 0; overflow-x: clip; background: var(--stage); }
+.band { padding-block: clamp(44px, 7vw, 92px); padding-inline: max(4vw, 16px, (100% - 1280px) / 2, env(safe-area-inset-left), env(safe-area-inset-right)); }
+.band:nth-of-type(even) { background: #252A29; }
+.lead { padding: 22px max(20px, env(safe-area-inset-right)) 18px max(20px, env(safe-area-inset-left)); padding-top: max(22px, env(safe-area-inset-top)); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
+.lead h1 { margin: 0; font-size: 21px; font-weight: 620; font-stretch: 114%; letter-spacing: -.01em; }
+.lead p { color: var(--soft); }
+#hero { height: max(600px, min(860px, calc(100svh - 76px))); }
+h2 { margin: 0 0 6px; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.08; font-weight: 600; font-stretch: 112%; letter-spacing: -.02em; }
+.why { max-width: 62ch; font-size: 17px; line-height: 1.5; color: var(--soft); margin-bottom: clamp(28px, 4vw, 48px) !important; }
+.set { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 32px; align-items: start; }
+.s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s5 { grid-column: span 5; } .s6 { grid-column: span 6; } .s7 { grid-column: span 7; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+figure { margin: 0; display: grid; gap: 14px; justify-items: start; }
+figure > .wide { width: 100%; }
+figcaption { font-size: 14px; color: var(--soft); max-width: 46ch; }
+.swatches { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.swatches div { min-height: 120px; padding: 12px; display: grid; align-content: end; font-size: 14px; line-height: 1.3; }
+.swatches div:first-child { border-radius: 20px 0 0 20px; } .swatches div:last-child { border-radius: 0 20px 20px 0; }
+.type .stack { gap: 18px; }
+.big .lineup { --mm: 1.9px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.pic { position: relative; width: 100%; border-radius: 20px; background: radial-gradient(80% 90% at 50% 45%, var(--stage-lit), #2B302F 80%); overflow: clip; display: grid; grid-template-rows: minmax(0, 1fr); }
+.pic > img { width: 100%; height: 100%; object-fit: contain; padding: 28px; }
+.over { position: absolute; }
+.open { min-height: 236px; align-content: start; } .open .pop { position: static; margin-top: 8px; animation: none; }
+.phones { display: flex; gap: clamp(20px, 3vw, 44px); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; scrollbar-width: none; justify-content: safe center; }
+.phones figure { flex: 0 0 min(375px, 84vw); scroll-snap-align: center; }
+.phone { width: 100%; height: 760px; border-radius: 44px; overflow: clip; box-shadow: 0 0 0 8px #151817, 0 0 0 9.5px #4C5552, var(--lift); }
+.phones { padding: 12px 10px; }
+.versus { grid-template-columns: 1fr 1fr; height: clamp(240px, 34vw, 420px); } .versus img + img { border-left: 1px solid var(--line); }
+.versus .toast { padding: 8px 14px; left: 14px; top: 14px; } .versus .two { left: calc(50% + 14px); }
+.build { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; justify-content: center; }
+.build .card { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 6px; border-radius: 17px; }
+.build .btn:not(.main) { background: none; } .build .btn[aria-pressed=true] { background: var(--wash); }
+@media (max-width: 980px) { .s3 { grid-column: span 6; } .s4, .s5, .s6, .s7, .s8 { grid-column: span 12; } .t6 { grid-column: span 6; } }
+@media (max-width: 600px) {
+  .s3, .t6 { grid-column: span 12; }
+  .lead p { font-size: 14px; }
+  .swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: 20px; overflow: clip; } .swatches div { min-height: 92px; border-radius: 0 !important; }
+  .phone { height: 660px; }
+  .build .btn:not(.icon) { padding-inline: 13px; } .build .btn:not(.icon) svg { display: none; } .build .card { flex-wrap: nowrap; }
+  .versus { grid-template: repeat(2, minmax(0, 1fr)) / 1fr; height: 480px; } .versus img + img { border: 0; border-top: 1px solid var(--line); } .versus .two { left: 14px; top: calc(50% + 14px); }
+}
+</style>
+</head>
+<body class="ui">
+<header class="lead"><h1>Viewer component sheet</h1><p>Pick a caliber: the whole page takes its colour. Menus, choices, sliders and the phone sheet all work. The models are still pictures, so the tools don’t change them yet.</p></header>
+<div id="hero"></div>
+
+<section class="band"><h2>Colour and type</h2><p class="why">Matte gunmetal, dark but not black, so the model is the brightest thing on screen. Brass belongs to the rounds. Everything chosen or adjustable takes the caliber’s own colour.</p>
+  <div class="set"><div class="s12 swatches" id="swatches"></div>
+    <figure class="s6 type"><div class="stack"><p style="font-size:34px;line-height:1.1;font-weight:620;font-stretch:114%;letter-spacing:-.02em">.308 Winchester</p><p style="font-size:17px;max-width:44ch">The rounds stand on the floor of the tray and the foam holds them upright.</p><p class="num" style="font-size:25px;font-weight:600">85 × 250 × 31.6 mm</p></div><figcaption>One typeface, Archivo. Its width does the work: wide for names, normal for reading, slightly narrow for figures.</figcaption></figure>
+    <figure class="s6"><div class="row" id="icons"></div><figcaption>Icons: one line weight, 20 px, always with a name on hover and for screen readers.</figcaption></figure></div>
+</section>
+
+<section class="band"><h2>Choosing</h2><p class="why">What you’re looking at: the product, the caliber, the kind of tray and how many are stacked.</p>
+  <div class="set" id="choose"></div></section>
+
+<section class="band"><h2>Adjusting</h2><p class="why">Ways to look at the model. The tools sit beside it and open only what they need.</p>
+  <div class="set" id="adjust"></div></section>
+
+<section class="band"><h2>Reading and printing</h2><p class="why">The three pages of the side panel. Figures come from the project’s own files and slicer estimates.</p>
+  <div class="set" id="read"></div></section>
+
+<section class="band"><h2>Playing and building</h2><p class="why">The animation player, and the tools for building a wall of slider boxes.</p>
+  <div class="set" id="build"></div></section>
+
+<section class="band"><h2>Finding and telling</h2><p class="why">Prototypes to open, and what the viewer says when it’s busy, empty or stuck.</p>
+  <div class="set" id="tell"></div></section>
+
+<section class="band"><h2>On a phone</h2><p class="why">The model keeps the top half. The line-up stays under your thumb, and the rest is one sheet: drag it up, or tap its top.</p>
+  <div class="phones" id="phones"></div></section>
+
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+"use strict";
+{
+  const fig = (cls, body, cap) => `<figure class="${cls}">${body}<figcaption>${cap}</figcaption></figure>`, put = (id, html) => document.getElementById(id).innerHTML = html;
+  const card = (body, cls = "") => `<div class="card stack wide ${cls}">${body}</div>`;
+  put("hero", viewer()); document.querySelector("#hero .viewer").style.height = "100%";
+  put("swatches", [["Stage", "var(--stage-lit)"], ["Panel", "#1F2322"], ["Raised", "#39403E"], ["Soft", "#A7B0AB", 1], ["Ink", "#EDF0EB", 1], ["Brass", "#DDB866", 1], ["", "var(--cal)"], ["Caliber, and its lighter tint for controls", "var(--tint)", 1]]
+    .map(([n, c, d]) => `<div style="background:${c};color:${d ? "#171A19" : "#EDF0EB"}">${n}</div>`).join(""));
+  put("icons", ["section", "measure", "fit", "play", "pause", "restart", "drawer", "undo", "link", "download", "folder", "search", "flip", "sliders", "alert", "check", "close"].map(icon).join(""));
+  put("choose", fig("s7", card(lineup(), "big"), "Caliber line-up: every cartridge at the same scale, so you recognise yours by its shape. The mark on the shelf slides to your pick.")
+    + fig("s5 open", menu("Cartridge inserts", PRODUCTS), "Product menu: each choice says what it is.")
+    + fig("s4 t6", variants(), "Tray variant") + fig("s4 t6", layers(), "Layers in the stack") + fig("s4 t6", seg("Show", ["Models", "Playground", "Prototypes"]), "Modes, shown when a product has them"));
+  put("adjust", fig("s4", card(sectionTool()), "Section tool")
+    + fig("s4", card(`<div>${toggle("Drawer open", true)}${toggle("Side by side", false)}${toggle("Taken apart", false)}${toggle("Two-colour labels", true)}</div>`), "View switches")
+    + fig("s4", card(range("Rounds", 100, 100, { kind: "rounds", of: true }) + range("Section position", 250, 90, { unit: " mm" })), "Sliders: brass for rounds, the caliber’s colour for the rest")
+    + fig("s7", `<div class="pic" style="aspect-ratio:16/9"><img src="img/exploded.webp" alt="A slider box taken apart: sleeve, drawer, hole deck, cassette and front"><div class="over readout card" style="right:16px;bottom:16px"><b class="num">39.35 mm</b><span class="num">x 0.00, y 0.00, z 39.35</span></div>
+      <div class="over rail card" style="left:14px;top:50%;translate:0 -50%">${iconBtn("Animate", "play")}${iconBtn("Section", "section", { act: "press", pressed: false })}${iconBtn("Measure", "measure", { act: "press", pressed: true })}${iconBtn("Fit view", "fit")}</div></div>`, "Tool rail with Measure on, and its reading")
+    + fig("s5", `<div class="stack"><div class="row">${btn("Download all", { kind: "main", icon: "download" })}${btn("Open folder", { icon: "folder" })}${btn("Clear", { kind: "bare" })}</div><div class="row">${iconBtn("Undo", "undo")}${iconBtn("Fit view", "fit")}${iconBtn("Copy a link", "link", { kind: "bare" })}<button type="button" class="btn" disabled>Undo</button></div></div>`, "Buttons: one main action to a view, the rest quiet. All are at least 44 px tall."));
+  put("read", fig("s4", card(say("title") + sayStack("details")), "Details") + fig("s4", card(say("files") + btn("Download all", { kind: "main", icon: "download" })), "Print: files ready for the slicer")
+    + fig("s4", card(`<div>${planForm()}</div>` + sayStack("plan")), "Plan: change the rounds or the nozzle and the list follows"));
+  put("build", fig("s7", player(), "Animation player: each bar is a step, as long as it lasts. Tap one to jump to it.")
+    + fig("s5", card(`<h4 class="name" style="font-size:17px">Shelf inside, mm</h4><div class="row" style="flex-wrap:nowrap">${[["Width", 400], ["Depth", 250], ["Height", 200]].map(([n, v]) => `<label class="input" style="padding:0 10px"><span>${n[0]}</span><input class="num" type="number" value="${v}" aria-label="${n}, mm"></label>`).join("")}</div>
+      <p class="verdict ok">${icon("check")}<span><b>The wall fits.</b> <span class="soft">18.5 mm to spare in width.</span></span></p><p class="verdict no">${icon("alert")}<span><b>Too tall by 12.4 mm.</b> <span class="soft">Take away a full-height box, or use two half-height ones.</span></span></p>`), "Shelf check, with its two answers (sample figures)")
+    + fig("s12", `<div class="pic" style="height:clamp(380px,48vw,560px)"><img src="img/wall.webp" alt="A wall of slider boxes in five calibers, two with open drawers" style="padding:20px 20px 92px"><div class="build"><div class="card">${[["Add", "plus", true], ["Remove", "minus", false], ["Drawer", "drawer", false]].map(([t, i, p]) => btn(t, { icon: i, act: "one", pressed: p })).join("")}${"" }</div><div class="card" style="margin-left:8px">${iconBtn("Undo", "undo", { kind: "bare" })}${iconBtn("Fit view", "fit", { kind: "bare" })}</div></div></div>`, "Playground tools: one at a time, always in reach at the bottom"));
+  put("tell", fig("s4", card(`<label class="input">${icon("search")}<input type="search" placeholder="Name, caliber or status" aria-label="Search prototypes"></label><div>${[["C4 Lock and service", "Approved", 1, "21 Dec 2026, 9mm Luger"], ["C3 One joint on all faces", "In progress", 0, "20 Dec 2026, 5 models"], ["K2 End supports", "Archived", 0, "9mm Luger, 5 models"]].map(([n, t, go, m], i) => `<button type="button" class="proto" aria-current="${!i}"><b>${n}</b><span class="tag ${go ? "go" : ""}">${t}</span><small>${m}</small></button>`).join("")}</div>`), "Prototype list, with sample entries")
+    + fig("s4", `<div class="stack"><div class="toast card"><span class="spin"></span>Loading .45 ACP</div><div class="toast card">${icon("measure")}Click a point on the model, then another</div><div class="toast card">Link copied</div><div class="toast card"><span style="color:var(--bad);display:grid">${icon("alert")}</span>The tray didn’t load. ${btn("Try again", { kind: "bare" })}</div></div>`, "Messages: what’s happening or what to do, then they leave")
+    + fig("s4", `<div class="empty drop wide">${icon("folder")}<h4 class="name">Open the project folder</h4><p class="soft">Your browser can’t read the files beside this page. Pick the folder with products.json, or drop it here. Nothing is uploaded.</p>${btn("Open folder", { kind: "main" })}</div>`, "When the page is opened from disk")
+    + fig("s12", `<div class="pic versus"><img src="img/tray-9mm-luger.webp" alt="9mm Luger tray"><img src="img/tray-308-win.webp" alt=".308 Winchester tray"><span class="over toast card one"><b>9mm Luger</b></span><span class="over toast card two"><b>.308 Winchester</b></span></div>`, "Compare: two models, one camera, a name on each. On a phone they stack."));
+  put("phones", [["Resting: the model, and the calibers one tap away", 0, 0], ["Half open: details under the choices", 1, 0], ["Pulled up: planning a print", 2, 2]].map(([cap, , tab]) => `<figure><div class="phone">${viewer(tab)}</div><figcaption>${cap}</figcaption></figure>`).join(""));
+  document.querySelectorAll(".phone .viewer").forEach(v => v.style.height = "100%");
+  document.querySelector(".open .menu").open = true;
+  start();
+  const inPhones = document.querySelectorAll(".phone .sheet"); requestAnimationFrame(() => { inPhones[1].go(1); inPhones[2].go(2); });
+  document.querySelectorAll(".empty, .proto").forEach(el => el.addEventListener("click", e => { if (e.target.closest(".proto")) for (const o of el.parentElement.children) o.setAttribute("aria-current", o === el); }));
+}
+</script>
+</body>
+</html>

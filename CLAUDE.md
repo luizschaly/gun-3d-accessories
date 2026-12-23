@@ -19,6 +19,8 @@
   `viewer_meshes.py`, `estimates.py`, `check.py`.
 - `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html` (see `viewer/README.md`); manual in
   `docs/viewer.md`.
+- `docs/design/`: the viewer's redesign as a component sheet (`index.html`; `ui.css` and `ui.js` are the kit, `data.js` sample figures
+  copied from the configs). Not used by the viewer yet.
 - Each product's `README.md` is the design record: what was decided, what is untested.
 
 ## Generated: don't hand-edit, don't read whole
