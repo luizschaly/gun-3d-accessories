@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import configpack as CP                                              # noqa: E402
 import stamp                                                         # noqa: E402
 
-EXT = (".stl", ".svg", ".3mf", ".jpg", ".png")
+EXT = (".stl", ".svg", ".3mf", ".jpg", ".png", ".gz")
 
 
 def strings(o):

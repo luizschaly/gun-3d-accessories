@@ -16,14 +16,16 @@ function labels(a, b) {                              // captions over the two ha
 
 // Three categories with their own scene, camera and address; switching keeps them.
 let mode = "current", tab = "info";                  // tab: the side panel's page for the current products
-const saved = { current: null, prototype: null, playground: null };
+const saved = { current: null, prototype: null, playground: null, simulate: null };
 const TOUCH = matchMedia("(pointer: coarse)").matches;
-const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it", playground: "Tap a tile or a box to place the next one" }
-  : { current: "Drag to turn it, Shift-drag to move it, scroll to zoom", playground: "Click a tile or a box to place the next one" };
+const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it", playground: "Tap a tile or a box to place the next one", simulate: "Tap a case to follow it" }
+  : { current: "Drag to turn it, Shift-drag to move it, scroll to zoom", playground: "Click a tile or a box to place the next one", simulate: "Click a case to follow it" };
 function showMode() {                                  // what belongs to this category: elements marked data-for
   for (const el of document.querySelectorAll("[data-for]")) el.classList.toggle("off", el.dataset.for !== mode);
-  for (const [b, m] of [["m-current", "current"], ["m-play", "playground"], ["m-proto", "prototype"]]) press($(b), m === mode);
-  $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : mode === "playground" ? ": playground" : ": prototypes");
+  for (const [b, m] of [["m-current", "current"], ["m-play", "playground"], ["m-sim", "simulate"], ["m-proto", "prototype"]]) press($(b), m === mode);
+  $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation" }[mode] || ": prototypes");
+  $("dock").classList.toggle("slim", mode === "current" && simOK());      // no variants, layers or rounds to choose
+  for (const id of ["opttool", "measure"]) $(id).hidden = mode === "simulate" || id === "opttool" && simOK();      // nothing there for them
   if (mode !== "prototype") $("dock").hidden = false;
   hint(mode, HINTS[mode]);
   sync(); sheetTo();
@@ -33,11 +35,13 @@ function setMode(m, hash) {
   MS.pts = [];
   if (A.spec) { stopAnim(false); items = []; }          // an animation isn't kept: coming back shows the view again
   if (mode === "playground" && m !== mode) { PL.ghost = []; PL.hover = null; items = playItems(); }
+  if (mode === "simulate" && m !== mode) SIM.playing = false;
+  if (m === "simulate") { if (MS.on) measureMode(false); tool(); }
   arrive();
   if (m !== mode) saved[mode] = !items.length ? null : { items, cmpItems, cam: { ...cam }, hash: location.hash, lblA: $("lblA").innerHTML, lblB: $("lblB").innerHTML };
   const mode0 = mode, s = m !== mode0 ? saved[m] : null;
   mode = m;
-  $("animbtn").hidden = m === "current" ? !cal : m === "playground" || !(P.model && P.model.views && P.model.views.some(v => v.anim));
+  $("animbtn").hidden = m === "current" ? !cal : m !== "prototype" || !(P.model && P.model.views && P.model.views.some(v => v.anim));
   if (m !== mode0) {
     items = s ? s.items : []; cmpItems = s ? s.cmpItems : null; drawn = !!s;
     if (s) { Object.assign(cam, s.cam); labels(s.lblA, s.cmpItems && s.lblB); } else labels();
@@ -51,6 +55,7 @@ function setMode(m, hash) {
     else if (s) { history.replaceState(null, "", s.hash); about(); }
     else if (cal) show(false);
   } else if (m === "playground") playEnter(hash, !!s);
+  else if (m === "simulate") simEnter(hash, !!s);
   else {
     sheetTo(1);                                        // the list is what this category is about
     if (hash) protoEnter(hash);
@@ -58,9 +63,10 @@ function setMode(m, hash) {
     else protoEnter("#prototype");
   }
 }
-for (const [b, m] of [["m-current", "current"], ["m-proto", "prototype"], ["m-play", "playground"]]) $(b).onclick = () => setMode(m);
+for (const [b, m] of [["m-current", "current"], ["m-proto", "prototype"], ["m-play", "playground"], ["m-sim", "simulate"]]) $(b).onclick = () => setMode(m);
 $("reset").onclick = () => { if (A.spec) { A.hand = false; animLook(A.look, true); } else frameAll(false); };
 $("animbtn").onclick = () => {
+  if (mode === "current" && simOK()) { setMode("simulate"); return; }
   if (mode === "current") { if (cal && productAnim(cal)) configAnim(); else assemblyAnim(); return; }
   const m = P.model, a = m && m.views.find(v => v.anim && v.key === P.view) || m && m.views.find(v => v.anim);
   if (a) { P.view = a.key; $("pview").value = a.key; showProto(true); }
@@ -126,6 +132,7 @@ addEventListener("hashchange", () => {                // a link or the address b
   if (prod !== PRODUCT) { useProduct(prod, rest); return; }
   if (isProtoHash(rest)) setMode("prototype", rest);
   else if (isPlayHash(rest) && playOK()) setMode("playground", rest);
+  else if (simOK() && (isSimHash(rest) || rest === "#")) setMode("simulate", rest);
   else setMode("current", rest || "#");
 });
 const pickProduct = p => p !== PRODUCT && useProduct(p, mode === "playground" ? "#playground" : "#");
@@ -137,7 +144,9 @@ async function useProduct(prod, rest) {
   stopAnim(false);
   PRODUCT = prod; BASE = prod.path;
   document.title = `${prod.name}: viewer`;
-  items = []; cmpItems = null; shown = { a: null, b: null }; saved.current = saved.prototype = saved.playground = null; cal = null; cfg = null; expanded.clear();
+  items = []; cmpItems = null; shown = { a: null, b: null }; for (const k in saved) saved[k] = null;
+  Object.assign(SIM, { run: null, playing: false, shapes: null, token: SIM.token + 1 });
+  cal = null; cfg = null; expanded.clear();
   Object.assign(P, { catalog: null, source: "", error: "", it: null, model: null, view: "", cmp: "", level: "list", scroll: {} });
   cam.box = null; drawn = false; labels(); $("title").textContent = prod.name; redraw();
   let config;
@@ -146,7 +155,7 @@ async function useProduct(prod, rest) {
     config = await readJSON("config.json");
   } catch (e) { if (t === productToken) status(`Couldn't read ${prod.name}: ${e.message}`, 0, () => useProduct(prod, rest)); return; }
   if (t !== productToken) return;
-  mode = "current"; showMode();
+  mode = "current";
   start(config, rest);
 }
 // A product's config.json may use the generic names: "items" for the button row and "files.main" for the model, "parts"
@@ -155,6 +164,8 @@ async function useProduct(prod, rest) {
 function start(config, hash = "#") {
   cfg = config; expanded.clear();
   VERSIONS = Object.keys(cfg.versions || {});
+  showMode();
+  $("m-sim").hidden = !simOK(); $("m-proto").hidden = simOK();
   $("m-current").hidden = !VERSIONS.length;           // a product with prototypes only opens on them
   if (!VERSIONS.length) { cal = null; set = null; setMode("prototype", isProtoHash(hash) ? hash : "#prototype"); return; }
   $("version").replaceChildren(...VERSIONS.map(v => new Option(`${v}: ${cfg.versions[v].title}`, v)));
@@ -163,6 +174,7 @@ function start(config, hash = "#") {
     applyCurrentHash("", true);
     setMode("prototype", hash);
   } else if (isPlayHash(hash) && (applyCurrentHash("", true), playOK())) setMode("playground", hash);
+  else if (simOK() && (isSimHash(hash) || hash === "#")) { applyCurrentHash("", true); setMode("simulate", hash); }      // it opens on this
   else applyCurrentHash(isPlayHash(hash) ? "#" : hash);
 }
 
@@ -196,7 +208,7 @@ function useVersion(version, id, variant, quiet) {
   $("variant").value = keys.includes(variant) ? variant : keys.includes(cfg.default_variant) ? cfg.default_variant : "insert";
   $("variant").hidden = keys.length < 2;
   set = versionSet(version);
-  $("cals").replaceChildren(...set.calibers.map(c => calButton(c, c.name, () => select(c.id)))); $("cals").classList.remove("ready");
+  $("cals").replaceChildren(...set.calibers.map(c => calButton(c, c.name, () => select(c.id), simOK()))); $("cals").classList.remove("ready");
   for (const [box, field] of SWITCHES) $(box + "l").hidden = !set.calibers.some(c => c[field]);
   $("layers").hidden = !set.calibers.some(c => c.layer_pitch);         // stacking products only
   $("layers").options[0].text = cfg.unit ? "1 " + cfg.unit.toLowerCase() : "1 layer";
@@ -247,7 +259,7 @@ async function productItems(c, variant, layers, cas = $("cas").checked, split = 
     const put = (m, at, color, name, kind, more) => out.push({ m, off: add(box, at), col: color, name, kind, layer: k, ...more });
     tray.forEach((i, n) => put(mTray[n], drawer, n ? col.map(v => v * 0.72) : col, `${i.name} ${k + 1}`, "tray", { half: n }));
     sup.forEach((i, n) => put(mSup[n], add(i.at, [0, 0, c.height]), hex(i.color), `${i.name}, layer ${k + 1}`, i.flip || /lid/i.test(i.name) ? "lid" : "support"));
-    parts.forEach((i, n) => put(mParts[n], add(add(i.at || NOWHERE, i.with_drawer ? drawer : NOWHERE), ex && i.explode || NOWHERE), hex(i.color || c.color), i.name || "Part", "part"));
+    parts.forEach((i, n) => put(mParts[n], add(add(i.at || NOWHERE, i.with_drawer ? drawer : NOWHERE), ex && i.explode || NOWHERE), hex(i.color || c.color), i.name || "Part", "part", { alpha: i.alpha }));
   }
   return out;
 }
@@ -303,9 +315,9 @@ function info(c, variant) {
     for (const [k, v] of Object.entries({ ...c.specs, ...(c.variant_specs || {})[variant] })) row(esc(k), esc(v));
     if (c.mass_g && c.mass_g[variant] !== undefined) row("Mass", `${c.mass_g[variant]} g`);
   }
-  if (c.note) row("Notes", esc(c.note));
+  if (c.note && !cfg.simulation) row("Notes", esc(c.note));
   fill($("info"), `<div><h2 class="name dup">${esc(c.name)}</h2><p class="soft">${esc(names.filter(Boolean).join(", "))}</p></div>` + toPrint(c)
-    + (/untested|printed yet/i.test(c.note || "") ? `<p class="note">Not printed yet: every fit is an estimate. Print the test pieces first.</p>` : "") + `<div>${facts(rows)}</div>`);
+    + (cfg.simulation ? `<p class="note">${esc(c.note)}</p>` : "") + (/untested|printed yet/i.test(c.note || "") ? `<p class="note">Not printed yet: every fit is an estimate. Print the test pieces first.</p>` : "") + `<div>${facts(rows)}</div>`);
 }
 function toPrint(c) {                                 // rounds, time and filament: the tray alone, or the whole box
   if (!c.capacity) return "";

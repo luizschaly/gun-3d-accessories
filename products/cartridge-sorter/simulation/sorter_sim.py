@@ -31,6 +31,7 @@ SHORTER = {"9mm-luger": .48, "38-tpc": .45}                  # how much shorter 
 BINS = [".22", ".38 TPC", "9mm", ".357", ".45", ".308"]
 BIN = {"22-lr": 0, "38-tpc": 1, "9mm-luger": 2, "357-mag": 3, "45-acp": 4, "308-win": 5}
 FLUNG = -9
+FREE, ROLL = 4, 6                                            # qpos and bodies before the cases: rollers, fingers, step
 
 PARAMS = dict(
     # rollers: radius of the first section, gap and length of each section, slope, speed
@@ -229,8 +230,11 @@ def build(p, order, lengths, rng, colors):
 <position joint="fingers" kp="1e6" kv="1.5e4" forcerange="-5e5 5e5"/></actuator></mujoco>'''), (hx, hy, he, fl), wheels
 
 
-def run(seed, each=5, film=None, view="film", **changes):
-    """Pour `each` cases of every caliber and return where they went."""
+def run(seed, each=5, film=None, view="film", watch=None, **changes):
+    """Pour `each` cases of every caliber and return where they went.
+
+    watch(d, i): called 25 times a second (i None), and for case i as it is counted, before it is taken away.
+    """
     p = {**PARAMS, **changes}
     known = json.loads((Path(__file__).resolve().parents[3] / "calibers.json").read_text())["calibers"]
     colors = {c["id"]: " ".join(f"{int(c['color'][i:i + 2], 16) / 255:.3f}" for i in (1, 3, 5)) + " 1" for c in known}
@@ -240,7 +244,7 @@ def run(seed, each=5, film=None, view="film", **changes):
     m, (hx, hy, he, fl), wheels = build(p, order, lengths, rng, colors); d = mujoco.MjData(m)
     ends, W = np.cumsum(p["sections"]), p["width"]; w = p["rpm"] * 2 * np.pi / 60
     # a case counts for a bin once it is 10 mm short of the next one: it falls while still moving on
-    dividers = ends - np.array([10, 10, 2, 0]); t = np.radians(p["tilt"]); FREE = 4; ROLL = 6
+    dividers = ends - np.array([10, 10, 2, 0]); t = np.radians(p["tilt"])
     to_sloped = np.array([[1, 0, 0], [0, np.cos(t), np.sin(t)], [0, -np.sin(t), np.cos(t)]])
     got = [None] * n; poured = steps = 0; every = int(.01 / p["dt"]); last = 0.
     writer = renderer = None; frames = 0
@@ -275,12 +279,15 @@ def run(seed, each=5, film=None, view="film", **changes):
                 if b is not None:
                     got[i] = b
                     last = d.time
+                    if watch: watch(d, i)
                     if not film:                             # out of the way; a film lets it fall
                         q[i, :3] = [100 + 4 * i, -100, 0]; m.body_gravcomp[i + ROLL] = 1; d.qvel[FREE + 6 * i:FREE + 6 + 6 * i] = 0
-        if film and d.time > frames / 25:
-            renderer.update_scene(d, view); writer.stdin.write(renderer.render().tobytes()); frames += 1
+        if (film or watch) and d.time > frames / 25:
+            frames += 1
+            if watch: watch(d, None)
+            if film: renderer.update_scene(d, view); writer.stdin.write(renderer.render().tobytes())
     if film: writer.stdin.close(); writer.wait()
-    return dict(seed=seed, cases=n, right=sum(g == BIN[c] for g, c in zip(got, order)),
+    return dict(seed=seed, cases=n, order=order, lengths=lengths, bins=got, right=sum(g == BIN[c] for g, c in zip(got, order)),
                 wrong=[[c, g] for g, c in zip(got, order) if g is not None and g != BIN[c]],
                 stuck=[(c, *(d.qpos[FREE + 7 * i:FREE + 7 * i + 3] * 10).round().astype(int).tolist()) for i, (g, c) in enumerate(zip(got, order)) if g is None], seconds=round(last - p["start"], 1))
 

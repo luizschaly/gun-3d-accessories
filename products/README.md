@@ -85,6 +85,11 @@ relative to the product folder.
     product folder; an item `{"id": "rounds", "rounds": true, "at": [...]}` is the stand-in rounds of `holes`.
   - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see
     [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the items have a `module`.
+  - `"simulation": {pours, views}`: recorded runs of a machine; adds **Simulate**, which the product then opens on (the
+    sorter, whose generator writes it; the recordings' format is in
+    [`cartridge-sorter/simulation/record.py`](cartridge-sorter/simulation/record.py)). Moving `parts` have `"spin": [axis]`
+    with `rpm`, or `"slide": [direction]`, or either with a `track` of the recording.
+  - `alpha` in `parts`: how solid it is drawn (0 to 1). `"angle": [round, up]` at the top: the first view, in radians.
 
 ## Variants and the packed form
 

@@ -4,7 +4,8 @@
 
 Order: the cartridge inserts first (trays, centre cassettes and rail columns, then their split halves, then the foam
 deck variant, which reuses their geometry and supports); then the cartridge slider (both drawers), which sizes its holes
-from the inserts' config; last the calibration plate, cut from all of them. After the generators:
+from the inserts' config; the cartridge sorter's display models (its recorded pours are not remade: that takes minutes,
+products/cartridge-sorter/simulation/record.py); last the calibration plate, cut from the inserts and sliders. After the generators:
 
     tools/print_3mf.py     the print-ready 3MF files, one per print, from the STL files
     tools/viewer_meshes.py the viewer's small copies (the generators skip it while this runs)
@@ -12,7 +13,7 @@ from the inserts' config; last the calibration plate, cut from all of them. Afte
     tools/stamp.py         the viewer.html links carry the fingerprints of the files in viewer/
     tools/check.py         every file a config.json or model.json names exists, and those links are right
 
-The generators need manifold3d, trimesh, numpy and matplotlib (products/cartridge-inserts/generator/requirements.txt).
+The generators need manifold3d, trimesh, numpy, matplotlib and mujoco (products/cartridge-inserts/generator/requirements.txt).
 A rebuild with nothing changed leaves `git status` clean. Stops at the first step that fails.
 """
 import os
@@ -24,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GENERATORS = ["products/cartridge-inserts/generator/build.py", "products/cartridge-inserts/generator/split.py",
               "products/cartridge-inserts/generator/build_foam.py", "products/cartridge-slider/generator/build.py",
-              "calibration/build.py"]
+              "products/cartridge-sorter/generator/build.py", "calibration/build.py"]
 AFTER = ["tools/print_3mf.py", "tools/viewer_meshes.py --now", "tools/estimates.py", "tools/stamp.py", "tools/check.py"]
 
 

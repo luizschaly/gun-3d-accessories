@@ -1,0 +1,77 @@
+{
+ "sim": "862c67ef29711505",
+ "pours": [
+  {
+   "seed": 700,
+   "file": "pours/700.pour.gz",
+   "cases": 30,
+   "right": 24,
+   "wrong": 5,
+   "stuck": 1,
+   "seconds": 75.3
+  },
+  {
+   "seed": 701,
+   "file": "pours/701.pour.gz",
+   "cases": 30,
+   "right": 22,
+   "wrong": 4,
+   "stuck": 4,
+   "seconds": 56.3
+  },
+  {
+   "seed": 702,
+   "file": "pours/702.pour.gz",
+   "cases": 30,
+   "right": 26,
+   "wrong": 3,
+   "stuck": 1,
+   "seconds": 75.2
+  },
+  {
+   "seed": 703,
+   "file": "pours/703.pour.gz",
+   "cases": 30,
+   "right": 23,
+   "wrong": 2,
+   "stuck": 5,
+   "seconds": 65.4
+  },
+  {
+   "seed": 704,
+   "file": "pours/704.pour.gz",
+   "cases": 30,
+   "right": 30,
+   "wrong": 0,
+   "stuck": 0,
+   "seconds": 70.2
+  },
+  {
+   "seed": 705,
+   "file": "pours/705.pour.gz",
+   "cases": 30,
+   "right": 26,
+   "wrong": 2,
+   "stuck": 2,
+   "seconds": 62.2
+  },
+  {
+   "seed": 706,
+   "file": "pours/706.pour.gz",
+   "cases": 30,
+   "right": 27,
+   "wrong": 2,
+   "stuck": 1,
+   "seconds": 90.0
+  },
+  {
+   "seed": 707,
+   "file": "pours/707.pour.gz",
+   "cases": 30,
+   "right": 26,
+   "wrong": 0,
+   "stuck": 4,
+   "seconds": 52.0
+  }
+ ]
+}

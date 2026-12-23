@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2B302F">
 <title>Gun 3D accessories: viewer</title>
-<meta name="description" content="3D-printable cartridge storage for 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win: stackable trays and modular slider boxes, with hexagonal holes or foam. Turn the models, fill them with rounds, build a wall and plan the print.">
+<meta name="description" content="3D-printable cartridge storage for 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win: stackable trays and modular slider boxes, with hexagonal holes or foam. Turn the models, fill them with rounds, build a wall and plan the print, or watch a case sorter at work.">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <!-- link previews in chat apps and social sites (they need absolute addresses) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gun 3D accessories">
 <meta property="og:title" content="Gun 3D accessories: 3D viewer">
-<meta property="og:description" content="3D-printable cartridge storage for 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win: stackable trays and modular slider boxes, with hexagonal holes or foam. Turn the models, fill them with rounds, build a wall and plan the print.">
+<meta property="og:description" content="3D-printable cartridge storage for 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win: stackable trays and modular slider boxes, with hexagonal holes or foam. Turn the models, fill them with rounds, build a wall and plan the print, or watch a case sorter at work.">
 <meta property="og:url" content="https://luizschaly.github.io/gun-3d-accessories/viewer.html">
 <meta property="og:image" content="https://luizschaly.github.io/gun-3d-accessories/assets/preview.png">
 <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
   (viewer/README.md says what each file does) and the manual in docs/viewer.md. Products: products.json lists them,
   each with its own folder (products/<id>/) holding config.json, models/, viewer-meshes/ and prototype/.
 -->
-<link rel="stylesheet" href="viewer/viewer.css?v=d6e7dc6c">
+<link rel="stylesheet" href="viewer/viewer.css?v=e395ec1f">
 </head>
 <body>
 <main id="app">
@@ -41,6 +41,7 @@
     <div class="seg" id="modes" role="group" aria-label="Show">
       <button id="m-current" aria-pressed="true">Models</button>
       <button id="m-play" aria-pressed="false" hidden title="Build a wall of boxes">Playground</button>
+      <button id="m-sim" aria-pressed="false" hidden title="Watch recorded pours of the physics test">Simulate</button>
       <button id="m-proto" aria-pressed="false">Prototypes</button>
     </div>
     <span class="push"></span>
@@ -111,6 +112,15 @@
         </div>
         <select id="pvariant" data-seg aria-label="Drawer of the next box"></select>
       </div>
+      <div class="lineup bins" id="bins" data-for="simulate" role="group" aria-label="Trays"></div>
+      <div class="stack" data-for="simulate" data-peek>
+        <div class="range" id="simline"><label for="simpos" id="simname"></label><output id="simtime" for="simpos"></output><div id="simticks" aria-hidden="true"></div><input type="range" id="simpos" min="0" max="1" step="0.04" value="0"></div>
+        <div class="row">
+          <button class="btn main icon" id="simplay" aria-label="Play"></button>
+          <button class="btn num" id="simspeed" title="Speed" aria-label="Speed">1×</button>
+          <button class="btn" id="simnext">Next pour</button>
+        </div>
+      </div>
       <div class="stack" data-for="prototype" id="g-proto" data-peek>
         <select class="select" id="pview" aria-label="View"></select>
         <select class="select" id="pcmp" aria-label="Compare with"></select>
@@ -127,6 +137,7 @@
         <div class="files" id="files" data-for="current" hidden></div>
         <div class="stack" id="planner" data-for="current" hidden></div>
         <div class="stack" id="play" data-for="playground"></div>
+        <div class="stack" id="sim" data-for="simulate"></div>
         <div class="stack" id="browser" data-for="prototype"></div>
       </div>
     </section>
@@ -155,12 +166,13 @@
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
 <script src="viewer/files.js?v=461e811f"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
-<script src="viewer/ui.js?v=0b5f3e1d"></script>
-<script src="viewer/render.js?v=79625180"></script>
-<script src="viewer/products.js?v=11936650"></script>
+<script src="viewer/ui.js?v=02c9d204"></script>
+<script src="viewer/render.js?v=ef440b41"></script>
+<script src="viewer/products.js?v=4501ee33"></script>
 <script src="viewer/anim.js?v=968da25b"></script>
 <script src="viewer/planner.js?v=6f009b56"></script>
 <script src="viewer/playground.js?v=b467a7ae"></script>
+<script src="viewer/simulate.js?v=a9c4b411"></script>
 <script src="viewer/prototypes.js?v=770e80e7"></script>
 <script src="viewer/start.js?v=2dc7489c"></script>
 </body>

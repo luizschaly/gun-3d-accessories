@@ -1,0 +1,275 @@
+{
+ "about": "Written by generator/build.py: don't edit by hand.",
+ "angle": [-1.25, 0.45],
+ "versions": {
+  "v1": {
+   "title": "design",
+   "version": "1 (design)",
+   "templates": {
+    "common": {
+     "files": {"insert": "models/v1/{id}_route.stl"},
+     "parts": [
+      {"file": "models/v1/hopper.stl", "at": [0.0, 0.0, 268.0], "name": "Hopper", "color": "#66706C"},
+      {"file": "models/v1/trough.stl", "at": [0.0, 0.0, 268.0], "name": "V trough", "color": "#7F8985"},
+      {
+       "file": "models/v1/trough-front.stl",
+       "at": [0.0, 0.0, 268.0],
+       "name": "V trough, front side",
+       "color": "#7F8985",
+       "alpha": 0.3
+      },
+      {"file": "models/v1/strip.stl", "at": [0.0, 0.0, 268.0], "name": "Strip over the rollers", "color": "#C2C9C5"},
+      {"file": "models/v1/slot.stl", "at": [0.0, 0.0, 268.0], "name": "Slot", "color": "#7F8985"},
+      {
+       "file": "models/v1/wheel-house.stl",
+       "at": [0.0, 0.0, 268.0],
+       "name": "Height wheel, floor and wall",
+       "color": "#7F8985"
+      },
+      {
+       "file": "models/v1/roller0.stl",
+       "at": [0.0, -15.85, 268.0],
+       "name": "Roller",
+       "color": "#C2C9C5",
+       "spin": [0.984808, 0.0, -0.173648],
+       "rpm": 90
+      },
+      {
+       "file": "models/v1/roller1.stl",
+       "at": [0.0, 15.85, 268.0],
+       "name": "Roller",
+       "color": "#C2C9C5",
+       "spin": [0.984808, 0.0, -0.173648],
+       "rpm": -90
+      },
+      {
+       "file": "models/v1/step.stl",
+       "at": [0.0, 0.0, 268.0],
+       "name": "Step",
+       "color": "#C2C9C5",
+       "slide": [0, 0, 1],
+       "track": "step"
+      },
+      {
+       "file": "models/v1/fingers.stl",
+       "at": [0.0, 0.0, 268.0],
+       "name": "Fingers",
+       "color": "#C2C9C5",
+       "slide": [0, -1, 0],
+       "track": "fingers"
+      },
+      {
+       "file": "models/v1/wheel.stl",
+       "at": [93.0, -26.0, 127.3],
+       "name": "Height wheel",
+       "color": "#C2C9C5",
+       "spin": [0, 0, -1],
+       "rpm": 7.2
+      },
+      {
+       "file": "models/v1/flap.stl",
+       "at": [98.8, 0.0, 165.0],
+       "name": "Sprung flap",
+       "color": "#66706C",
+       "spin": [0, -1, 0],
+       "track": "flap"
+      },
+      {"file": "models/v1/tray-{id}.stl", "at": [0.0, 0.0, 268.0], "name": "Tray, .22", "color": "#593F65"},
+      {"file": "models/v1/tray-38-tpc.stl", "at": [0.0, 0.0, 268.0], "name": "Tray, .38 TPC", "color": "#315F3F"},
+      {"file": "models/v1/tray-9mm-luger.stl", "at": [0.0, 0.0, 268.0], "name": "Tray, 9mm", "color": "#31496A"},
+      {"file": "models/v1/tray-357-mag.stl", "at": [0.0, 0.0, 268.0], "name": "Tray, .357", "color": "#27585B"},
+      {"file": "models/v1/tray-45-acp.stl", "at": [0.0, 0.0, 268.0], "name": "Tray, .45", "color": "#763530"},
+      {"file": "models/v1/tray-308-win.stl", "at": [0.0, 0.0, 268.0], "name": "Tray, .308", "color": "#7E5327"},
+      {"file": "models/v1/chutes.stl", "at": [0.0, 0.0, 268.0], "name": "Chutes", "color": "#C2C9C5", "alpha": 0.14},
+      {
+       "file": "models/v1/dividers.stl",
+       "at": [0.0, 0.0, 268.0],
+       "name": "Dividers",
+       "color": "#C2C9C5",
+       "alpha": 0.08
+      },
+      {"file": "models/v1/wheel-tube.stl", "at": [0.0, 0.0, 268.0], "name": "Tube", "color": "#C2C9C5", "alpha": 0.22},
+      {
+       "file": "models/v1/wheel-bar.stl",
+       "at": [0.0, 0.0, 268.0],
+       "name": "Height bar",
+       "color": "#C2C9C5",
+       "alpha": 0.42
+      },
+      {
+       "file": "models/v1/slot-end.stl",
+       "at": [0.0, 0.0, 268.0],
+       "name": "End wall",
+       "color": "#C2C9C5",
+       "alpha": 0.25
+      },
+      {
+       "file": "models/v1/walls.stl",
+       "at": [0.0, 0.0, 268.0],
+       "name": "Clear walls",
+       "color": "#C2C9C5",
+       "alpha": 0.09
+      }
+     ],
+     "note": "A design, tested in a physics simulation only. There is nothing to print so far: these shapes are the ones the test runs on, and the gears, crank and frame are still to be designed. For fired, empty cases: check the pile for live rounds before pouring."
+    }
+   },
+   "calibers": [
+    {
+     "template": ["common"],
+     "id": "22-lr",
+     "name": ".22 Long Rifle",
+     "label": ".22 LR",
+     "color": "#8E5BA6",
+     "cartridge": {
+      "rim_diameter": 7.06,
+      "overall_length": 25.4,
+      "case_base_diameter": 5.74,
+      "case_base_source": "0.226 in, .22 LR tables"
+     },
+     "specs": {
+      "Falls at": "the first gap, 7.7 mm",
+      "Then": "straight down",
+      "Rim": "7.06 mm",
+      "Case length": "up to 15.6 mm",
+      "In the test": "36 of 40 reached the right tray"
+     },
+     "case": {"rim": 7.06, "body": 5.74, "length": 15.6}
+    },
+    {
+     "template": ["common"],
+     "id": "38-tpc",
+     "name": ".38 TPC (Taurus)",
+     "label": ".38 TPC",
+     "color": "#3F9A5B",
+     "cartridge": {
+      "rim_diameter": 9.95,
+      "overall_length": 29.69,
+      "case_base_diameter": 9.93,
+      "case_base_source": "provisional: the 9mm Luger parent case's 0.391 in; no published .38 TPC figure found"
+     },
+     "specs": {
+      "Falls at": "the second gap, 10.4 mm",
+      "Then": "under the height bar, through the hole",
+      "Rim": "9.95 mm",
+      "Case length": "up to 18.3 mm",
+      "In the test": "32 of 40 reached the right tray"
+     },
+     "case": {"rim": 9.95, "body": 9.8, "length": 18.3},
+     "patch": {
+      "/parts/12/file": "models/v1/tray-22-lr.stl",
+      "/parts/13/file": "models/v1/tray-38-tpc.stl",
+      "/parts/13/name": "Tray, .38 TPC"
+     }
+    },
+    {
+     "template": ["common"],
+     "id": "9mm-luger",
+     "name": "9mm Luger",
+     "label": "9MM",
+     "color": "#3E6FB0",
+     "cartridge": {
+      "rim_diameter": 9.96,
+      "overall_length": 29.69,
+      "case_base_diameter": 9.93,
+      "case_base_source": "0.391 in, 9mm Luger tables"
+     },
+     "specs": {
+      "Falls at": "the second gap, 10.4 mm",
+      "Then": "too tall for the height bar, pushed off the edge",
+      "Rim": "9.96 mm",
+      "Case length": "up to 19.15 mm",
+      "In the test": "34 of 40 reached the right tray"
+     },
+     "case": {"rim": 9.96, "body": 9.8, "length": 19.15},
+     "patch": {"/parts/12/file": "models/v1/tray-22-lr.stl", "/parts/14/file": "models/v1/tray-9mm-luger.stl"}
+    },
+    {
+     "template": ["common"],
+     "id": "357-mag",
+     "name": ".357 Magnum",
+     "label": ".357 MAG",
+     "color": "#2B8C93",
+     "cartridge": {
+      "rim_diameter": 11.18,
+      "overall_length": 40.39,
+      "case_base_diameter": 9.63,
+      "case_base_source": "0.379 in, .357 Magnum tables"
+     },
+     "specs": {
+      "Falls at": "the third gap, 11.6 mm",
+      "Then": "straight down",
+      "Rim": "11.18 mm",
+      "Case length": "up to 32.77 mm",
+      "In the test": "38 of 40 reached the right tray"
+     },
+     "case": {"rim": 11.18, "body": 9.63, "length": 32.77},
+     "patch": {"/parts/12/file": "models/v1/tray-22-lr.stl", "/parts/15/file": "models/v1/tray-357-mag.stl"}
+    },
+    {
+     "template": ["common"],
+     "id": "45-acp",
+     "name": ".45 ACP",
+     "label": ".45 ACP",
+     "color": "#C8463D",
+     "cartridge": {
+      "rim_diameter": 12.19,
+      "overall_length": 32.39,
+      "case_base_diameter": 12.09,
+      "case_base_source": "0.476 in, .45 ACP tables"
+     },
+     "specs": {
+      "Falls at": "the last gap, 12.8 mm",
+      "Then": "short enough to fall through the slot",
+      "Rim": "12.19 mm",
+      "Case length": "up to 22.81 mm",
+      "In the test": "35 of 40 reached the right tray"
+     },
+     "case": {"rim": 12.19, "body": 12.05, "length": 22.81},
+     "patch": {"/parts/12/file": "models/v1/tray-22-lr.stl", "/parts/16/file": "models/v1/tray-45-acp.stl"}
+    },
+    {
+     "template": ["common"],
+     "id": "308-win",
+     "name": ".308 Winchester",
+     "label": ".308 WIN",
+     "color": "#D9822B",
+     "cartridge": {
+      "rim_diameter": 12.01,
+      "overall_length": 71.12,
+      "case_base_diameter": 11.96,
+      "case_base_source": "0.4709 in, .308 Winchester tables"
+     },
+     "specs": {
+      "Falls at": "the last gap, 12.8 mm",
+      "Then": "lies across the slot, pushed off by the fingers",
+      "Rim": "12.01 mm",
+      "Case length": "up to 51.18 mm",
+      "In the test": "29 of 40 reached the right tray"
+     },
+     "case": {"rim": 12.01, "body": 11.8, "length": 51.18, "neck": [8.72, 39.6]},
+     "patch": {"/parts/12/file": "models/v1/tray-22-lr.stl", "/parts/17/file": "models/v1/tray-308-win.stl"}
+    }
+   ]
+  }
+ },
+ "simulation": {
+  "pours": [
+   {"seed": 700, "file": "pours/700.pour.gz", "cases": 30, "right": 24, "wrong": 5, "stuck": 1, "seconds": 75.3},
+   {"seed": 701, "file": "pours/701.pour.gz", "cases": 30, "right": 22, "wrong": 4, "stuck": 4, "seconds": 56.3},
+   {"seed": 702, "file": "pours/702.pour.gz", "cases": 30, "right": 26, "wrong": 3, "stuck": 1, "seconds": 75.2},
+   {"seed": 703, "file": "pours/703.pour.gz", "cases": 30, "right": 23, "wrong": 2, "stuck": 5, "seconds": 65.4},
+   {"seed": 704, "file": "pours/704.pour.gz", "cases": 30, "right": 30, "wrong": 0, "stuck": 0, "seconds": 70.2},
+   {"seed": 705, "file": "pours/705.pour.gz", "cases": 30, "right": 26, "wrong": 2, "stuck": 2, "seconds": 62.2},
+   {"seed": 706, "file": "pours/706.pour.gz", "cases": 30, "right": 27, "wrong": 2, "stuck": 1, "seconds": 90.0},
+   {"seed": 707, "file": "pours/707.pour.gz", "cases": 30, "right": 26, "wrong": 0, "stuck": 4, "seconds": 52.0}
+  ],
+  "views": {
+   "All": [[-128, -170, 0], [292, 60, 330]],
+   "Hopper": [[-110, -10, 225], [5, 110, 350]],
+   "Rollers": [[0, -35, 205], [250, 35, 295]],
+   "Wheel": [[55, -65, 110], [130, 15, 245]],
+   "Slot": [[185, -60, 150], [262, 30, 250]]
+  }
+ }
+}

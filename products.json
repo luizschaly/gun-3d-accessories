@@ -16,6 +16,12 @@
    "name": "Cartridge slider",
    "path": "products/cartridge-slider/",
    "summary": "A sealed, modular 50-round box (100 .22 LR) for six calibers, all the .308 box's width and depth at its full or half height, so any of them stack or join side by side: a sleeve and a click drawer, a sealing front with a foam strip, rails along the floor and a silica cassette on the drawer. Two drawers: hexagonal holes, or a light drawer with a drop-in foam pad."
+  },
+  {
+   "id": "cartridge-sorter",
+   "name": "Cartridge sorter",
+   "path": "products/cartridge-sorter/",
+   "summary": "A hand-cranked machine that sorts fired, empty cases of six calibers into six trays: a step lifts them out of a hopper, two rollers drop each one where its rim fits, and a height wheel tells 9mm from .38 TPC. A design tested in a physics simulation, with nothing to print so far; the viewer plays the recorded pours."
   }
  ],
  "moved": {

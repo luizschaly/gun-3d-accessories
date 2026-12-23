@@ -1,9 +1,13 @@
-# Cartridge sorter (design, not built yet)
+# Cartridge sorter (v1, a design, not built yet)
 
 Pour a mixed handful of **fired, empty** cases into a hopper, turn a crank, and they drop into bins by caliber. Hand
 powered, printed, for the six calibers in [`calibers.json`](../../calibers.json).
 
-There are no models yet: this is the design and the physics test behind it. Nothing here has been printed.
+**[Watch it sort](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-sorter)**: the viewer plays the eight scored
+pours of the physics test, misses included.
+
+Nothing here has been printed, and there is nothing to print yet. The STL files in `models/` are pictures for the viewer:
+the shapes the test runs on, without the gears, crank and frame, which are still to be designed.
 
 > For empty cases only. Look through the pile for live rounds before pouring it in.
 
@@ -81,11 +85,16 @@ used for tuning (seeds 700–707 and 710–713):
 | All six calibers, eight pours | 204 of 240 (85%) | 18 | 18 | 44–85 s |
 | Only 9mm and .38 TPC, four pours | 103 of 120 (86%) | 12 | 5 | 58–85 s |
 
-**9mm against .38 TPC:** over both rows, 169 reached the right bin and 1 the other's. The rest of the losses are around the
-wheel, not in the gauge: cases thrown clear of it (it has no housing yet), or passing over the chute into the .357 bin.
+**9mm against .38 TPC:** over both rows, 169 reached the right bin and 1 the other's. The other
+losses are not in the gauge: cases flicked out of the hopper, passing over the chute into the .357 bin, or never leaving.
 
 Still weak:
 
+- **The step flicks cases out of the hopper.** Seven of the 240 cases in the mixed pours left this way, and they were all
+  the cases thrown clear in those pours. A case caught beside the rising step holds it up while the spring behind the step
+  builds up force; when it slips free, it flies over the hopper wall. (This page first blamed the height wheel. Following
+  the recorded cases showed otherwise. The two-caliber pours were not traced.) A lid, or a softer spring, is the next
+  thing to try.
 - Seven .308s ended up with the .45s.
 - Two of the eight mixed pours blocked at the strip, with .45s side by side.
 - The last one or two cases often stay standing at the bottom of the hopper.
@@ -101,6 +110,14 @@ It can't tell:
 - How long fired .38 TPC cases really are, which decides where the bar goes and how much room it has.
 - Whether printed rollers are straight enough. The gaps differ by about 1 mm, and the .22 to .357 gaps clear the rims by
   0.4–0.6 mm.
+
+## The recording
+
+`simulation/record.py` runs those eight pours again and writes `pours/*.pour.gz`, 25 frames a second. The test follows a
+case only until it leaves the machine, so the chutes and trays below are a second, simpler run that starts from where and how
+fast each case left. They are there to show the result; they are not part of the design yet, and don't change a score.
+`generator/build.py` then writes the display models and `config.json`, and warns when the test has changed since the
+recording.
 
 ## Ideas that were dropped
 

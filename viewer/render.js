@@ -62,7 +62,7 @@ const FS = `precision highp float; varying vec3 vn; varying vec3 vw; uniform vec
   uniform float alpha; uniform float glow; uniform vec4 tt; uniform float ton; uniform vec3 col2;
   void main() {
     if (dot(vw, clip.xyz) > clip.w) discard;
-    if (sec > 0.5 && !gl_FrontFacing) { gl_FragColor = vec4(mix(col, vec3(0.78, 0.16, 0.14), 0.55) * 0.8, 1.0); return; }
+    if (sec > 0.5 && !gl_FrontFacing) { gl_FragColor = vec4(mix(col, vec3(0.78, 0.16, 0.14), 0.55) * 0.8, alpha); return; }
     vec3 N = normalize(vn), V = normalize(eye - vw); if (dot(N, V) < 0.0) N = -N;
     vec3 L1 = normalize(vec3(0.45, -0.55, 0.75)), L2 = normalize(vec3(-0.4, 0.5, -0.5));
     float d = 0.72 * max(dot(N, L1), 0.0) + 0.22 * max(dot(N, L2), 0.0);
@@ -255,10 +255,11 @@ function fitDist([lo, hi], F, theta, phi) {
   return d || 100;
 }
 function frameAll(keepAngle, given, ms) {
+  if (mode === "simulate" && !given) { simLook("All", keepAngle); return; }      // the machine, not the cases that flew off
   const all = items.concat(cmpItems || []), b = given || bounds(all) || bounds(all, true);
   if (!b) { redraw(); return; }
   const [lo, hi] = b, to = { target: lo.map((x, a) => (x + hi[a]) / 2) }, now = { ...cam, ...(move && move.to) };
-  if (!keepAngle) { to.theta = now.theta + ((-1.05 - now.theta + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; to.phi = 0.6; }      // the short way round
+  if (!keepAngle) { const [theta, phi] = cfg && cfg.angle || [-1.05, 0.6]; to.theta = now.theta + ((theta - now.theta + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; to.phi = phi; }      // the short way round
   cam.space = freeArea(); cam.box = b;
   to.fit = to.dist = fitDist(b, cam.space, to.theta ?? now.theta, to.phi ?? now.phi); to.free = cam.space;
   moveTo(to, !drawn, ms);
@@ -319,6 +320,7 @@ canvas.addEventListener("pointerup", e => {
   ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null;
   if (MS.on) { if (click) measureClick(e); }
   else if (mode === "playground") { if (click) playClick(e); }   // a click (or tap) that didn't move places, removes or opens a box
+  else if (mode === "simulate" && click && simClick(e)) lastTap = 0;      // on a case: follow it
   // double-tap resets the view (touch screens don't send dblclick reliably)
   else if (e.pointerType !== "mouse" && ms < 300 && moved < 12) {
     if (performance.now() - lastTap < 350) { frameAll(false); lastTap = 0; } else lastTap = performance.now();

@@ -45,6 +45,7 @@ small, .small { font-size: 13.5px; color: var(--soft); }
 /* segmented choice: a plate glides to the chosen option (ui.js sets --x and --w) */
 .seg { position: relative; display: flex; padding: 4px; border-radius: 13px; background: var(--well); isolation: isolate; }
 .seg::before { content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 0; width: var(--w, 0); border-radius: 9px; background: var(--raised-hi); translate: var(--x, 0); }
+.seg:not(:has([aria-pressed=true]))::before { opacity: 0; }
 .seg.ready::before { transition: translate .45s var(--spring), width .45s var(--spring); }
 .seg button { flex: 1 0 auto; min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: none; font-weight: 540; color: var(--soft); white-space: nowrap; transition: color .2s; }
 .seg button:hover, .seg button[aria-pressed=true] { color: var(--ink); }
@@ -66,6 +67,16 @@ select[data-seg] { display: none; }
 .lineup::before { width: 100%; background: var(--line); }
 .lineup::after { width: calc(var(--w, 12px) - 12px); margin-left: 6px; translate: var(--x, 0); background: var(--tint); }
 .lineup.ready::after { transition: translate .5s var(--spring), width .5s var(--spring); }
+
+/* the sorter's trays: the empty cases in their own colours, and a mark for each that landed (hollow: still to come) */
+.lineup.bins button { gap: 8px; min-height: calc(var(--mm) * 52 + 62px); --case: color-mix(in oklab, var(--own) 78%, white); }
+.lineup.bins button:hover { --case: color-mix(in oklab, var(--own) 60%, white); }
+.lineup.bins::before, .lineup.bins::after { bottom: 58px; }
+.lineup.bins:not(:has([aria-pressed=true]))::after { opacity: 0; }
+.lineup.bins:has([aria-pressed=true]) button[aria-pressed=false] svg { opacity: .35; }
+.pips { display: flex; flex-wrap: wrap; align-content: start; justify-content: center; gap: 4px 3px; width: 50px; height: 26px; }
+.pips i { width: 7px; height: 11px; border-radius: 2px; box-shadow: 0 0 0 1.5px var(--raised-hi) inset; }
+.pips .in { background: color-mix(in oklab, var(--own) 78%, white); box-shadow: none; }
 
 .switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; cursor: pointer; }
 .switch input { appearance: none; flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--raised); cursor: pointer; transition: background .25s; }
@@ -158,6 +169,22 @@ summary .i:last-child { width: 16px; transition: rotate .3s var(--out); }
 .tag.go { background: var(--wash); color: var(--tint); }
 .warn { color: var(--bad); }
 
+/* the sorter's time line (a tick for each landing, a tall one for a stray) and its list of pours */
+#simticks { grid-column: 1 / -1; position: relative; height: 16px; margin: 8px 11px -9px; }
+#simticks i { position: absolute; bottom: 0; left: calc(var(--at) * 100%); width: 3px; height: 8px; margin-left: -1.5px; border-radius: 1.5px; background: color-mix(in oklab, var(--own) 78%, white); }
+#simticks .stray { height: 16px; }
+#simnext { margin-left: auto; }
+#dock .row #simplay { background: var(--ink); color: var(--well); }
+#dock .row #simplay:hover { background: white; }
+#simplay .i { fill: currentColor; } #simplay:is([data-state=restart], [data-state=pause]) .i { fill: none; }
+#simplay[data-state=pause] .i { stroke-width: 3; }
+#sim .seg button { padding: 0 8px; }
+.pours { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pours button { display: grid; justify-items: center; align-content: center; min-height: 56px; padding: 0; border: 0; border-radius: 11px; background: var(--well); transition: background .15s; }
+.pours button:hover { background: var(--raised); }
+.pours button[aria-current=true] { background: var(--raised-hi); }
+.pours b { font-size: 19px; line-height: 1.2; font-weight: 600; font-stretch: 88%; font-variant-numeric: tabular-nums; }
+
 /* prototypes */
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: -8px -10px 0; color: var(--soft); }
 .crumbs .btn { min-height: 36px; padding: 0 10px; }
@@ -192,6 +219,8 @@ canvas:active { cursor: grabbing; }
 #grab { display: none; }
 #dock { position: absolute; z-index: 2; left: 16px; right: 372px; bottom: 16px; width: fit-content; max-width: calc(100% - 388px); margin-inline: auto; display: grid; grid-template-columns: minmax(340px, 400px) minmax(290px, 340px); gap: 28px; align-items: end; }
 #dock .seg button { padding: 0 9px; }
+#dock.slim { grid-template-columns: minmax(300px, 400px); }
+#dock.slim > .stack { display: none; }
 #dock .stack { gap: 12px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
 .row > .seg { flex: 1 1 auto; }
@@ -261,7 +290,8 @@ canvas:active { cursor: grabbing; }
   #side { display: block; margin-top: 20px; }
   .noside #side { display: block; }
   #panels { overflow: visible; padding-inline: 2px; }
-  #panels .name.dup { display: none; }
+  #panels .name.dup, #simname { display: none; }
+  #simtime { grid-column: 2; }
   .lineup { --mm: 1.08px; }
   #g-proto { grid-template-columns: minmax(0, 1fr); margin-top: 10px; }
   #anim { bottom: max(12px, env(safe-area-inset-bottom)); width: calc(100% - 24px); }
@@ -283,6 +313,7 @@ canvas:active { cursor: grabbing; }
   #sidebtn { display: none; }
   .toasts { left: 76px; right: 344px; top: 66px; }
   #dock .seg button { padding: 0 6px; }
+  .pips { width: 38px; gap: 4px 2px; } .pips i { width: 5.5px; }
   #anim { bottom: 12px; } #animcap { min-height: 2.8em; font-size: 15px; } #animdots button { height: 28px; padding: 12px 0; }
 }
 @media (pointer: coarse) { .seg button { min-height: 40px; } }

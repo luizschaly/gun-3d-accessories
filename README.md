@@ -12,6 +12,7 @@ old viewer address (`luizschaly.github.io/cartridge-inserts/…`): use the one a
 |---|---|---|
 | **Cartridge inserts** (v10) | Stackable storage trays for 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win in a 90 × 255 mm box; each layer carries the next on a silica gel cassette in the middle and light rail columns at the ends, and every tray also comes split in two halves for 180 mm print beds. Two variants: the **foam deck** (drop-in closed-cell foam pads with cut files and tighter holes; nothing under the pads but the floor and a few posts; the default) and the **standard** tray with hexagonal holes | [`products/cartridge-inserts/`](products/cartridge-inserts/) |
 | **Cartridge slider** (v11) | A modular, sealed 50-round box (100 .22 LR) for the same six calibers that builds into a wall, every one the .308 box's width and depth and its full or half height: one low dovetail on all four faces joins it to the boxes above, below and beside it, and a seat lock clicks it in place; a drawer runs on floor rails, clicks shut, locks itself and stops on soft bumpers when open, all from the front; a base keeps a box on its own from tipping over and a small key locks it there, or to the box below; a sealing front with a sponge strip closes it; the silica cassette rides on the drawer. Two drawers: the **standard** drawer with hexagonal holes, and a light **foam** drawer with a drop-in foam pad | [`products/cartridge-slider/`](products/cartridge-slider/) |
+| **Cartridge sorter** (a design, nothing to print so far) | Pour in a mixed handful of fired, empty cases, turn a crank, and they drop into six trays by caliber: a step lifts them out of a hopper, two rollers let each one fall where its rim fits, and a height wheel tells 9mm from .38 TPC. Tested in a physics simulation only; the viewer's **Simulate** page [plays the recorded pours](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-sorter), misses included | [`products/cartridge-sorter/`](products/cartridge-sorter/) |
 
 The foam inserts and the foam slider used to be products of their own; their old viewer links open the foam variant.
 
@@ -45,10 +46,10 @@ _config.yml               link preview for the GitHub Pages front page
 version replaces it, and older versions and prototypes stay in the repository's history (`git log -- products/<product>`).
 
 **Rebuilding.** `python3 tools/build_all.py` runs every generator in the order they depend on each other (cartridge
-inserts, their split halves and the foam deck; the cartridge slider with both drawers; the calibration plate), then
+inserts, their split halves and the foam deck; the cartridge slider with both drawers; the cartridge sorter's display models; the calibration plate), then
 `tools/print_3mf.py`, `tools/viewer_meshes.py`, `tools/estimates.py`,
 `tools/stamp.py` and `tools/check.py`. With nothing changed it
-leaves `git status` clean (about 3 minutes). The generators need manifold3d, trimesh, numpy and matplotlib
+leaves `git status` clean (about 3 minutes). The generators need manifold3d, trimesh, numpy, matplotlib and mujoco
 (`pip install -r products/cartridge-inserts/generator/requirements.txt`).
 
 **Slicer estimates.** Each print time and filament mass in a config.json was read off PrusaSlicer for one file.

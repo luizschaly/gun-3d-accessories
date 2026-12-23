@@ -13,7 +13,8 @@
 The model fills the window. Drag to turn it, Shift-drag (or the right button) to move it, scroll to zoom.
 
 - **Top bar.** The first button is the menu: the **product**, and opening a folder. Beside it, **Models** shows the
-  product's current version, **Playground** builds with the sliders, and **Prototypes** shows the design iterations. On
+  product's current version, **Playground** builds with the sliders, **Simulate** plays the sorter's
+  test pours, and **Prototypes** shows the design iterations. On
   the right: copy a link to this view, and hide or show the side panel.
 - **Bottom.** The cartridges, drawn to one scale, pick the caliber. Next to them: the variant (the inserts' foam deck,
   the default, or standard tray; the slider's standard or foam drawer), how many layers or boxes, and **Rounds**, which
@@ -58,6 +59,23 @@ box with the foam drawer and `*` an open drawer. Flags after the next `/`, comma
 `s:<w>x<d>x<h>` (the shelf), `c:<caliber>` (the picked caliber), `v:foam` (the drawer the next box gets). The default
 build is `playground.default` in the slider's `config.json`.
 
+## Simulate (the sorter)
+
+Plays eight pours of the cartridge sorter's physics test: 30 empty cases each, five per caliber, in their calibers' colours.
+They are recordings of the test, all the scored ones, including what went wrong. The sorter opens on this page.
+
+- **Below:** a mark under each caliber fills in when a case lands in its tray; a stray from another caliber adds one in its own
+  colour. Click a caliber to see only its cases. The time line has a tick for every landing (tall: a stray): drag it,
+  pause (space), change the speed, or go to the **next pour**.
+- **Click a case** to follow it (Esc lets go).
+- **Side panel:** the count so far, close-ups of the hopper, rollers, wheel and slot, and **What went wrong**: click a line to
+  watch it happen. Below it, all the pours with their scores.
+- **Models** shows the machine standing still, with the way one case of the chosen caliber took through it.
+
+Its address is `#cartridge-sorter/simulate/<pour>/<seconds>/<view>/<caliber>`, all but the pour optional:
+[`#cartridge-sorter/simulate/1/48/hopper`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-sorter/simulate/1/48/hopper).
+With a time it waits there, paused.
+
 ## Addresses
 
 The view is kept in the address, starting with the product:
@@ -76,7 +94,7 @@ Old links keep working:
 
 Everything sits in one sheet at the bottom. At rest it shows the calibers and the variant; drag it up, or tap its top
 line, for the rounds and the panels. The tools are in a row above it, and the button at the top left also holds
-**Models**, **Playground** and **Prototypes**. One finger turns the model, two zoom and move it, a double-tap resets the
+**Models**, **Playground**, **Simulate** and **Prototypes**. One finger turns the model, two zoom and move it, a double-tap resets the
 view. A phone held sideways has the sheet as a panel on the right. Comparing puts one model above the other in portrait.
 
 ## Small downloads

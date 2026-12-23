@@ -14,6 +14,10 @@
   `generator/slider.py` holds the geometry and checks; the box's parameters are the UPPER_CASE constants near its top
   (`set_caliber()` sizes the per-caliber ones). `generator/build.py` exports both drawers, a second sleeve for columns, and the base, key and stop bumper (`models/v11/accessories/`), and writes the config, with
   the hand-entered slicer estimates in `SLICED`.
+- `products/cartridge-sorter/`: a machine that sorts fired, empty cases, v1; a design, nothing printable yet.
+  `simulation/sorter_sim.py` is the design and its physics test (MuJoCo); `simulation/record.py` records its pours for the
+  viewer's Simulate page (`pours/`, about 5 min; rerun it after any change to the test); `generator/build.py` writes the
+  display models, taken from the test's geometry, and the config.
 - `calibration/`: one plate that tests every fit. Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`,
   `viewer_meshes.py`, `estimates.py`, `stamp.py`, `check.py`.
@@ -30,6 +34,7 @@
   cfg = CP.load("products/cartridge-slider/config.json")
   c = cfg["versions"]["v11"]["calibers"][0]; foam = dict(CP.variants(c))["foam"]
   ```
+- `products/cartridge-sorter/pours/`: written by `simulation/record.py`. Never leave out a bad pour.
 - `products/*/models/**` (STL, 3MF, SVG, `checks.json`), `products/*/viewer-meshes/**`, `tools/estimates.json`.
 - To change any of these, change the generator (or `calibers.json`) and rebuild.
 
@@ -48,11 +53,11 @@ git status                        # with no design change, nothing may differ
 - After any change in `viewer/`, run `python3 tools/stamp.py`: `viewer.html` links each file with its fingerprint
   (`?v=…`), so browsers don't mix a new page with cached old scripts (a blank screen). `check.py` fails without it.
 - `viewer/config.js` mirrors `tools/configpack.py`'s expansion rules; change both together.
-- Viewer check: `python3 -m http.server`, open `viewer.html` with Playwright and watch the console. Try both products,
-  both variants, Animate, a phone size, the planner, the playground and an old link (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`).
+- Viewer check: `python3 -m http.server`, open `viewer.html` with Playwright and watch the console. Try every product,
+  both variants, Animate, a phone size, the planner, the playground, the sorter's Simulate and an old link (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`).
 
 ## Conventions
 
 - Only the current version of a product is kept; older ones live in git history. READMEs link to commits for them.
 - Every fit and clearance is unprinted until the README says otherwise; keep that honest in docs.
-- Scope: storage and presentation only.
+- Scope: storage, presentation, and sorting fired, empty cases. Nothing about reloading or live ammunition.
