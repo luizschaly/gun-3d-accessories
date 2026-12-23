@@ -51,7 +51,7 @@ relative to the product folder.
 
 - `color` is `#rrggbb`. `parts` are drawn with the main model; `at` moves a part (mm) and `flip` turns a part that is
   stored in its print pose (upside down) over about X. `specs` fills the info panel, `mass_g.insert` adds a mass line.
-- Everything else is optional. The cartridge inserts' config uses more fields (calibers, layers, cassettes, hole
+- Everything else is optional. The cartridge inserts' config uses more fields (calibers, layers, supports, hole
   positions, print estimates) that switch on the viewer's stacking, rounds and print planner controls; a product
   without them simply doesn't show those controls.
 - `split` (optional, per item) adds the **Split in half** switch: the tray drawn as two halves instead of the whole.
@@ -61,8 +61,8 @@ relative to the product folder.
   (optional) is the second half's moves from apart to joined, `[[x, y, z], …, [0, 0, 0]]` in mm, for the animation.
 - File paths are relative to the product folder; they may lead into another product's (`../cartridge-inserts/…`).
   `python3 tools/check.py` checks that every file a config names exists.
-- **▶ Animate** builds an assembly animation from these fields by itself: each layer's insert (or halves), `post`s,
-  `parts`, rounds (`holes`), cassettes and lids drop in, layer by layer. Nothing to add.
+- **▶ Animate** builds an assembly animation from these fields by itself: each layer's insert (or halves),
+  `parts`, rounds (`holes`), `supports` and lids drop in, layer by layer. Nothing to add.
 - `light_deck` (per item; the inserts' foam deck): `{posts, post_diameter_min, floor, saves_g}` adds an **Under the pads**
   row to the info panel for a tray with nothing under its foam pads but the floor and posts.
 - More for products that aren't trays (the cartridge slider uses them all):

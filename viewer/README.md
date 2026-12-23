@@ -11,7 +11,7 @@ define (the others only define functions and hook up controls); `start.js` start
 | `viewer.css` | All the styles, phone layout included |
 | `files.js` | Helpers (`$`, `esc`) and reading files: from the web server, or a picked or dropped folder |
 | `config.js` | Expands a packed `config.json` the way [`tools/configpack.py`](../tools/configpack.py) does (templates, `variant_fields`, `patch`); the two must stay in step |
-| `render.js` | Meshes (STL and the small `viewer-meshes/` copies), WebGL drawing, camera, section, pointer controls, measuring |
+| `render.js` | Meshes (STL and the small `viewer-meshes/` copies; each file is decoded and uploaded once, and turned over, laid down or turned round by the shader), WebGL drawing, camera, section, pointer controls, measuring |
 | `products.js` | Status line, product menu, address (`#<product>/<version>/<caliber>/<variant>/…`, `moved` products, old links), versions, calibers and variants, the info panel, stand-in rounds, compare |
 | `anim.js` | **▶ Animate**: plays a list of steps; a config's own animations, or the tray assembly it builds |
 | `planner.js` | The print planner |

@@ -46,5 +46,3 @@ function expandCal(c, T = {}, variant = null) {
   r = cfgClean(r);
   return cfgFill(r, CFG_SUBST.filter(k => typeof r[k] === "string").map(k => [k, r[k]]));
 }
-// The variants a caliber has besides its own ("insert"): from variant_fields, or (older configs) extra files keys.
-const calVariants = c => Object.keys(c.variant_fields || {});

@@ -126,7 +126,7 @@ Every field is optional. Paths are relative to the model folder.
  },
  "renders": { "iso": "renders/9mm-luger_h1e_iso.jpg" },
  "thumbnail": "renders/9mm-luger_h1e_thumb.jpg",
- "compare": { "product": "v10/9mm-luger", "variant": "foam", "layers": 2, "posts": true }
+ "compare": { "product": "v10/9mm-luger", "variant": "foam", "layers": 2 }
 }
 ```
 
@@ -151,14 +151,14 @@ Every field is optional. Paths are relative to the model folder.
   from `at`, drawn as an orange arrow). Each step changes items by id or group: `at` (absolute), `move` (relative),
   `alpha`, `hl` (1: glow), over `duration` seconds, then holds for `hold` seconds. Highlights and arrows last only the
   step that names them. The viewer frames everything the animation passes through.
-- `role` sorts items into groups the viewer can hide: `part` (printed), `product` (production inserts and posts),
+- `role` sorts items into groups the viewer can hide: `part` (printed), `product` (production inserts and supports),
   `fill` (silica gel), `accessory` (cards, windows, purchased parts) and `context` (reference objects such as your
   existing box; hidden until ticked).
 - `roles` (in `model.json`) renames the groups for that model, and can name groups of its own:
   `"roles": {"silica": "v8 silica cassettes", "rounds": "Rounds (stand-ins)"}`. Only `context` starts hidden.
 - `compare` names the current product shown next to the prototype in **Compare with current** (version/caliber id from
-  `config.json`, variant: `insert` or `foam`, layers, posts). Without it the viewer uses the newest version of the model's caliber, 2 layers
-  with posts.
+  `config.json`, variant: `insert` or `foam`, layers; `"cassettes": false` hides the supports between them). Without it the viewer uses
+  the newest version of the model's caliber, 2 layers.
 
 ## How the viewer finds prototypes
 

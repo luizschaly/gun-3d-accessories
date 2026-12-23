@@ -46,9 +46,8 @@
         <option value="2">Stack of 2</option>
         <option value="3">Stack of 3</option>
       </select>
-      <label id="postsl"><input type="checkbox" id="posts"> Posts</label>
-      <label id="casl" hidden><input type="checkbox" id="cas" checked> <span id="casn">Cassettes</span></label>
-      <label id="openl" hidden title="The top box's drawer pulled out, so you can see the holes"><input type="checkbox" id="dopen" checked> Drawer open</label>
+      <label id="casl" hidden><input type="checkbox" id="cas" checked> Supports</label>
+      <label id="dopenl" hidden title="The top box's drawer pulled out, so you can see the holes"><input type="checkbox" id="dopen" checked> Drawer open</label>
       <label id="rowl" hidden title="The boxes side by side, joined by the dovetail on their sides, instead of stacked"><input type="checkbox" id="row"> Side by side</label>
       <label id="explodel" hidden title="The top box taken apart: every part pulled away from the others"><input type="checkbox" id="explode"> Exploded</label>
       <label id="splitl" hidden title="The tray cut in two halves that fit a 180 mm print bed, joined by slide-lock hooks"><input type="checkbox" id="split"> Split in half</label>
@@ -118,7 +117,7 @@
     <p><b>Choose the repository folder</b> (the one with <code>products.json</code>) to view the models.</p>
     <p>Your browser doesn't let a page opened from disk read the files next to it. Picking or dropping the folder works without uploading anything.</p>
     <p><button id="pick2">Open folder…</button></p>
-    <p style="color:#5b636d">Or serve the folder: <code>python3 -m http.server</code> in it, then open <code>http://localhost:8000/viewer.html</code>.</p>
+    <p class="soft">Or serve the folder: <code>python3 -m http.server</code> in it, then open <code>http://localhost:8000/viewer.html</code>.</p>
   </div>
 </main>
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->

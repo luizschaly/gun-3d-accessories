@@ -3,14 +3,10 @@
 // ------------------------------------------------------------------ STL -> flat-shaded triangle arrays
 function parseSTL(buf) {
   const dv = new DataView(buf), n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0;
-  let v;                                            // 9 floats per triangle
-  if (84 + 50 * n === buf.byteLength) {             // binary
-    v = new Float32Array(9 * n);
-    for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) v[9 * i + k] = dv.getFloat32(84 + 50 * i + 12 + 4 * k, true);
-  } else {                                          // ASCII
-    const nums = [...new TextDecoder().decode(buf).matchAll(/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g)].flatMap(m => [+m[1], +m[2], +m[3]]);
-    v = new Float32Array(nums);
-  }
+  if (84 + 50 * n !== buf.byteLength)               // ASCII
+    return finish(new Float32Array([...new TextDecoder().decode(buf).matchAll(/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g)].flatMap(m => m.slice(1).map(Number))));
+  const v = new Float32Array(9 * n);                // 9 floats per triangle
+  for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) v[9 * i + k] = dv.getFloat32(84 + 50 * i + 12 + 4 * k, true);
   return finish(v);
 }
 // Small copies made by tools/viewer_meshes.py (see its header for the format): quantised vertices and triangle indices
@@ -23,40 +19,44 @@ async function gunzip(buf) {
 function parseMesh(buf) {
   const dv = new DataView(buf), b = new Uint8Array(buf);
   if (dv.getUint32(0, true) !== 0x3148534d) throw new Error("not a viewer mesh");      // "MSH1"
-  const nv = dv.getUint32(4, true), nt = dv.getUint32(8, true);
+  const nv = dv.getUint32(4, true), nt = dv.getUint32(8, true), verts = new Float32Array(nv * 3), v = new Float32Array(nt * 9);
   const lo = [0, 1, 2].map(a => dv.getFloat32(12 + 4 * a, true)), hi = [0, 1, 2].map(a => dv.getFloat32(24 + 4 * a, true));
-  const step = lo.map((l, a) => (hi[a] - l) / 65535);
   let p = 36;
-  const next = () => { let x = 0, s = 0, c; do { c = b[p++]; x += (c & 127) * 2 ** s; s += 7; } while (c & 128); return x; };
-  const verts = new Float32Array(nv * 3), q = [0, 0, 0];
-  for (let i = 0; i < nv; i++) for (let a = 0; a < 3; a++) { const z = next(); q[a] += (z >>> 1) ^ -(z & 1); verts[3 * i + a] = lo[a] + q[a] * step[a]; }
-  const v = new Float32Array(nt * 9);
-  for (let k = 0, hw = 0; k < nt * 3; k++) {
-    const j = hw - next(); if (j >= hw) hw = j + 1;
-    v[3 * k] = verts[3 * j]; v[3 * k + 1] = verts[3 * j + 1]; v[3 * k + 2] = verts[3 * j + 2];
+  const next = () => { let c = b[p++], x = c & 127; for (let s = 7; c & 128; s += 7) { c = b[p++]; x |= (c & 127) << s; } return x; };
+  const q = [0, 0, 0], step = lo.map((l, a) => (hi[a] - l) / 65535);
+  for (let i = 0; i < nv * 3;) for (let a = 0; a < 3; a++) { const z = next(); q[a] += (z >>> 1) ^ -(z & 1); verts[i++] = lo[a] + q[a] * step[a]; }
+  for (let k = 0, hw = 0; k < nt * 9;) {
+    let j = hw - next(); if (j === hw) hw++;
+    j *= 3; v[k++] = verts[j]; v[k++] = verts[j + 1]; v[k++] = verts[j + 2];
   }
   if (p !== b.length) throw new Error("viewer mesh: bad length");
-  return finish(v);
+  return finish(v, undefined, lo, hi);
 }
-function finish(v) {                                // per-face normals and bounds for 9-floats-per-triangle arrays
-  const nrm = new Float32Array(v.length), min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < v.length; i += 9) {
+function faceNormals(v) {                            // a normal per face, as four signed bytes per corner
+  const nrm = new Int8Array(v.length / 3 * 4);
+  for (let i = 0, o = 0; i < v.length; i += 9) {
     const ax = v[i+3]-v[i], ay = v[i+4]-v[i+1], az = v[i+5]-v[i+2], bx = v[i+6]-v[i], by = v[i+7]-v[i+1], bz = v[i+8]-v[i+2];
-    let x = ay*bz - az*by, y = az*bx - ax*bz, z = ax*by - ay*bx; const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l;
-    for (let k = 0; k < 9; k += 3) {
-      nrm[i+k] = x; nrm[i+k+1] = y; nrm[i+k+2] = z;
-      for (let a = 0; a < 3; a++) { const c = v[i+k+a]; if (c < min[a]) min[a] = c; if (c > max[a]) max[a] = c; }
-    }
+    const x = ay*bz - az*by, y = az*bx - ax*bz, z = ax*by - ay*bx, l = 127 / (Math.sqrt(x*x + y*y + z*z) || 1);
+    const nx = Math.round(x * l), ny = Math.round(y * l), nz = Math.round(z * l);
+    for (const end = o + 12; o < end; o += 4) { nrm[o] = nx; nrm[o+1] = ny; nrm[o+2] = nz; }
   }
-  return { v, nrm, min, max, tris: v.length / 9 };
+  return nrm;
+}
+// A mesh ready to draw, from 9 floats per triangle; the normals and the bounds are worked out unless given.
+function finish(v, nrm = faceNormals(v), min = null, max = null) {
+  if (!min) {
+    min = [Infinity, Infinity, Infinity]; max = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < v.length; i += 3) for (let a = 0; a < 3; a++) { const c = v[i+a]; if (c < min[a]) min[a] = c; if (c > max[a]) max[a] = c; }
+  }
+  return { pos: buffer(v), nrm: buffer(nrm), count: v.length / 3, v, min, max, pose: AS_FILED, rot: PLAIN };
 }
 
 // ------------------------------------------------------------------ WebGL
 const canvas = $("view");
 const gl = canvas.getContext("webgl", { antialias: true });
-const VS = `attribute vec3 p; attribute vec3 n; uniform mat4 vp; uniform vec3 off;
+const VS = `attribute vec3 p; attribute vec3 n; uniform mat4 vp; uniform mat3 rot; uniform vec3 off;
   varying vec3 vn; varying vec3 vw;
-  void main() { vw = p + off; vn = n; gl_Position = vp * vec4(vw, 1.0); }`;
+  void main() { vw = rot * p + off; vn = rot * n; gl_Position = vp * vec4(vw, 1.0); }`;
 // clip: section plane (points with dot(p, clip.xyz) > clip.w are cut away); sec = 1 paints the inside faces as the cut colour.
 const FS = `precision highp float; varying vec3 vn; varying vec3 vw; uniform vec3 col; uniform vec3 eye; uniform vec4 clip; uniform float sec;
   uniform float alpha; uniform float glow; uniform vec4 tt; uniform float ton; uniform vec3 col2;
@@ -72,69 +72,65 @@ const FS = `precision highp float; varying vec3 vn; varying vec3 vw; uniform vec
     vec3 c = mix(base, vec3(1.0, 0.42, 0.17), glow);         // glow: an animation's highlight
     gl_FragColor = vec4(c * (0.32 + 0.22 * (0.5 + 0.5 * N.z) + d) + s, alpha);
   }`;
-function shader(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
-const prog = gl && gl.createProgram();
-let at, un;
+const un = {};                                       // the shader's uniforms, by name
 if (gl) {
-  gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
-  gl.useProgram(prog);
-  at = { p: gl.getAttribLocation(prog, "p"), n: gl.getAttribLocation(prog, "n") };
-  un = Object.fromEntries(["vp", "off", "col", "eye", "clip", "sec", "alpha", "glow", "tt", "ton", "col2"].map(k => [k, gl.getUniformLocation(prog, k)]));
+  const prog = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); }
+  gl.bindAttribLocation(prog, 0, "p"); gl.bindAttribLocation(prog, 1, "n");
+  gl.linkProgram(prog); gl.useProgram(prog);
+  gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
+  for (const [, name] of (VS + FS).matchAll(/uniform \w+ (\w+)/g)) un[name] = gl.getUniformLocation(prog, name);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   gl.uniform3fv(un.col2, [0.93, 0.905, 0.855]);                      // the labels' second colour: a light ivory
 }
+function buffer(arr) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b; }
+const release = m => { if (m) { gl.deleteBuffer(m.pos); gl.deleteBuffer(m.nrm); } };
 
-const up = arr => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b; };   // a GPU buffer
-const meshes = new Map();                            // path -> Promise<{pos, nrm, count, min, max, tris}>
-// flip: the file is stored in its print pose (from v8 the lids lie plate-down); turn it 180 degrees about X inside
-// its own bounding box to show it assembled. turn: [x, y], turn it 180 degrees about the vertical line through that
-// point (the second copy of a split tray's half). stand: the file is stored standing on its end, the way it prints
-// (a slider sleeve, closed end down); lay it down, its top end towards -y, at y = 0 and z = 0.
-// Prefers the product's small copy in viewer-meshes/ when viewer-meshes/index.json lists the file; falls back to the STL.
-let meshIndex = {};
-const small = path => "viewer-meshes/" + path.replace(/\.stl$/i, ".mesh.gz");
-const otherIndex = new Map();                        // another product's viewer-meshes/index.json, for files it holds
-async function loadGeometry(path) {
-  const full = normPath(BASE + path), m = /^(products\/[^/]+\/)(.*)$/.exec(full);
-  let dir = BASE, rel = path, index = meshIndex;
-  if (m && m[1] !== BASE) {
-    [dir, rel] = [m[1], m[2]];
-    if (!otherIndex.has(dir)) otherIndex.set(dir, readRoot(dir + "viewer-meshes/index.json").then(b => JSON.parse(new TextDecoder().decode(b))).catch(() => ({})));
-    index = await otherIndex.get(dir);
-  }
-  if (!index[rel]) return readRoot(full).then(parseSTL);
-  return readRoot(dir + small(rel) + "?v=" + String(index[rel]).slice(0, 10)).then(gunzip).then(parseMesh).catch(err => { console.warn(small(rel), err); return readRoot(full).then(parseSTL); });
+// ------------------------------------------------------------------ loading meshes
+// A file is decoded and sent to the GPU once; each way of showing it is a "pose" of that one mesh, which the shader and
+// pickPoint apply. pose: for x, y and z as shown, [the file's axis, its sign, a shift] (only quarter and half turns).
+const AS_FILED = [[0, 1, 0], [1, 1, 0], [2, 1, 0]], PLAIN = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+const shifts = (m, off) => m.pose.map(([, , t], a) => t + off[a]);                       // the shift of a mesh drawn at off
+const shown3 = (pose, off, v, i) => pose.map(([k, s], a) => s * v[i + k] + off[a]);      // the file's point v[i..] as shown
+// how.flip: the file is stored in its print pose (from v8 the lids lie plate-down); turn it 180 degrees about X inside
+// its own bounding box to show it assembled. how.stand: the file is stored standing on its end, the way it prints
+// (a slider sleeve, closed end down); lay it down, its top end towards -y, at y = 0 and z = 0. how.turn: [x, y], turn
+// it 180 degrees about the vertical line through that point (the second copy of a split tray's half). In that order.
+function posed(m, { flip, stand, turn }, path = "") {
+  let { min, max, pose } = m;
+  const step = (...to) => {
+    pose = to.map(([k, s, t]) => [pose[k][0], s * pose[k][1], s * pose[k][2] + t]);
+    [min, max] = [[min, max], [max, min]].map(([lo, hi]) => to.map(([k, s, t]) => s * (s > 0 ? lo : hi)[k] + t));
+  };
+  if (flip) step([0, 1, 0], [1, -1, min[1] + max[1]], [2, -1, min[2] + max[2]]);
+  if (stand) step([0, 1, 0], [2, -1, max[2]], [1, 1, -min[1]]);
+  if (turn) step([0, -1, 2 * turn[0]], [1, -1, 2 * turn[1]], [2, 1, 0]);
+  const rot = new Float32Array(9);                   // the pose's axes as the shader's matrix, by columns
+  pose.forEach(([k, s], a) => rot[3 * k + a] = s);
+  return { ...m, min, max, pose, rot, tone: labelFace(path, flip, turn) };
 }
-function mesh(path, flip = false, turn = null, stand = false) {
-  const key = BASE + path + (flip ? "#flip" : "") + (turn ? "#turn" + turn.join(",") : "") + (stand ? "#stand" : "");
-  if (!meshes.has(key)) {
-    const p = loadGeometry(path).then(m => {
-      if (flip) {
-        const sy = m.min[1] + m.max[1], sz = m.min[2] + m.max[2];
-        for (let i = 0; i < m.v.length; i += 3) { m.v[i+1] = sy - m.v[i+1]; m.v[i+2] = sz - m.v[i+2]; m.nrm[i+1] = -m.nrm[i+1]; m.nrm[i+2] = -m.nrm[i+2]; }
-      }
-      if (stand) {                                  // (x, y, z) -> (x, zmax - z, y - ymin)
-        const zt = m.max[2], yb = m.min[1];
-        for (let i = 0; i < m.v.length; i += 3) {
-          const y = m.v[i+1], z = m.v[i+2], ny = m.nrm[i+1], nz = m.nrm[i+2];
-          m.v[i+1] = zt - z; m.v[i+2] = y - yb; m.nrm[i+1] = -nz; m.nrm[i+2] = ny;
-        }
-        const lo = m.min, hi = m.max;
-        m.min = [lo[0], 0, 0]; m.max = [hi[0], hi[2] - lo[2], hi[1] - lo[1]];
-      }
-      if (turn) {
-        const tx = 2 * turn[0], ty = 2 * turn[1];
-        for (let i = 0; i < m.v.length; i += 3) { m.v[i] = tx - m.v[i]; m.v[i+1] = ty - m.v[i+1]; m.nrm[i] = -m.nrm[i]; m.nrm[i+1] = -m.nrm[i+1]; }
-        const lo = m.min, hi = m.max;
-        m.min = [tx - hi[0], ty - hi[1], lo[2]]; m.max = [tx - lo[0], ty - lo[1], hi[2]];
-      }
-      return { pos: up(m.v), nrm: up(m.nrm), count: m.v.length / 3, min: m.min, max: m.max, tris: m.tris, v: m.v, tone: labelFace(path, flip, turn) };
-    });
-    p.catch(() => meshes.delete(key));              // a failed load may be retried later
-    meshes.set(key, p);
+// Prefers the product's small copy in viewer-meshes/ when viewer-meshes/index.json lists the file; falls back to the STL.
+const meshes = new Map();                            // path from the repository root -> Promise<mesh>
+const meshIndexes = new Map();                       // product folder -> Promise<its viewer-meshes/index.json>
+function meshIndex(dir) {
+  if (!meshIndexes.has(dir)) meshIndexes.set(dir, readRoot(dir + "viewer-meshes/index.json").then(parseJSON).catch(() => (meshIndexes.delete(dir), {})));
+  return meshIndexes.get(dir);
+}
+async function loadGeometry(full) {
+  const [, dir, rel] = /^(products\/[^/]+\/|)(.*)$/.exec(full), stl = () => readRoot(full).then(parseSTL), hash = (await meshIndex(dir))[rel];
+  if (!hash) return stl();
+  const small = dir + "viewer-meshes/" + rel.replace(/\.stl$/i, ".mesh.gz");
+  return readRoot(small + "?v=" + String(hash).slice(0, 10)).then(gunzip).then(parseMesh).catch(err => { console.warn(small, err); return stl(); });
+}
+function mesh(path, how = {}) {                      // how: {flip, stand, turn}, or an item that has them
+  const full = normPath(BASE + path);
+  if (!meshes.has(full)) {
+    const p = loadGeometry(full);
+    p.catch(() => meshes.delete(full));              // a failed load may be retried later
+    meshes.set(full, p);
   }
-  return meshes.get(key);
+  return meshes.get(full).then(m => posed(m, how, path));
 }
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 // The face a part's two-colour label is engraved in, as [axis, sign] in the mesh as shown (after flip / turn): the
@@ -171,52 +167,54 @@ const visible = it => !(it.role && hiddenRoles.has(it.role));
 let frame = 0;
 function draw() {
   frame = 0;
-  const w = Math.round(canvas.clientWidth * DPR()), h = Math.round(canvas.clientHeight * DPR());
+  const cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = DPR(), w = Math.round(cw * dpr), h = Math.round(ch * dpr);
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   // with the prototype panel open on a wide screen, the view uses the space to its right
-  const cw = canvas.clientWidth, insetCss = panelInset(), x0 = Math.round(insetCss * DPR()), rCss = rightInset(), xr = Math.round(rCss * DPR());
-  const half = x0 + Math.floor((w - x0 - xr) / 2), hh = Math.floor(h / 2), vert = stacked();
+  const inset = panelInset(), rInset = rightInset(), x0 = Math.round(inset * dpr), x1 = w - Math.round(rInset * dpr);
   // panes: [items, x, y, width, height]; a comparison is side by side, or top (A) and bottom (B) on a portrait screen
-  const panes = !cmpItems ? [[items, x0, 0, w - x0 - xr, h]]
-    : vert ? [[items, 0, hh, w, h - hh], [cmpItems, 0, 0, w, hh]]
-    : [[items, x0, 0, half - x0, h], [cmpItems, half, 0, w - xr - half, h]];
-  const splitCss = insetCss + (cw - insetCss - rCss) / 2;
-  $("divider").classList.toggle("h", vert);
-  $("divider").style.left = vert ? "" : splitCss + "px";
-  $("lblA").style.right = vert ? "8px" : (cw - splitCss + 12) + "px";
-  $("lblB").style.top = vert ? (canvas.clientHeight / 2 + 8) + "px" : "";
-  $("lblB").style.right = vert ? "" : (rCss + 12) + "px";
-  const clip = clipPlane();
-  gl.uniform4fv(un.clip, clip); gl.uniform1f(un.sec, $("sec").value ? 1 : 0);
-  gl.enable(gl.SCISSOR_TEST);
+  let panes = [[items, x0, 0, x1 - x0, h]];
+  if (cmpItems) {
+    const vert = stacked(), half = x0 + Math.floor((x1 - x0) / 2), hh = Math.floor(h / 2), mid = inset + (cw - inset - rInset) / 2;
+    panes = vert ? [[items, 0, hh, w, h - hh], [cmpItems, 0, 0, w, hh]] : [[items, x0, 0, half - x0, h], [cmpItems, half, 0, x1 - half, h]];
+    $("divider").classList.toggle("h", vert);
+    $("divider").style.left = vert ? "" : mid + "px";
+    $("lblA").style.right = vert ? "8px" : cw - mid + 12 + "px";
+    $("lblB").style.top = vert ? ch / 2 + 8 + "px" : "";
+    $("lblB").style.right = vert ? "" : rInset + 12 + "px";
+  }
+  gl.uniform4fv(un.clip, clipPlane()); gl.uniform1f(un.sec, $("sec").value ? 1 : 0);
+  gl.enable(gl.SCISSOR_TEST); gl.clearColor(0.933, 0.941, 0.953, 1);
+  const tones = $("tone").checked;
   for (const [list, x, y, pw, ph] of panes) {
-    gl.viewport(x, y, pw, ph); gl.scissor(x, y, pw, ph);
-    gl.clearColor(0.933, 0.941, 0.953, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.viewport(x, y, pw, ph); gl.scissor(x, y, pw, ph); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const { eye, vp } = matrices(pw / ph);
     gl.uniformMatrix4fv(un.vp, false, vp); gl.uniform3fv(un.eye, eye);
     // an animation may fade items (alpha), make them glow, or draw an overlay: a copy of part of an item (a latch, a
     // rib) shown over it while highlighted
-    const pass = (pick, f) => { for (const it of list) if (visible(it) && pick(it)) { f && f(it); drawItem(it); } };
-    const a = it => it.alpha ?? 1;
-    pass(it => !it.overlay && a(it) > 0.985);
+    const solid = [], over = [], faded = [];
+    for (const it of list) {
+      const a = it.alpha ?? 1;
+      if (a > 0.01 && visible(it)) (it.overlay ? over : a > 0.985 ? solid : faded).push(it);
+    }
+    for (const it of solid) drawItem(it, tones);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -6);
-    pass(it => it.overlay && a(it) > 0.01);
+    for (const it of over) drawItem(it, tones);
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.enable(gl.BLEND); gl.depthMask(false);
-    pass(it => !it.overlay && a(it) > 0.01 && a(it) <= 0.985);
+    for (const it of faded) drawItem(it, tones);
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
   measureDraw();
 }
-function drawItem(it) {
-  gl.bindBuffer(gl.ARRAY_BUFFER, it.m.pos); gl.enableVertexAttribArray(at.p); gl.vertexAttribPointer(at.p, 3, gl.FLOAT, false, 0, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, it.m.nrm); gl.enableVertexAttribArray(at.n); gl.vertexAttribPointer(at.n, 3, gl.FLOAT, false, 0, 0);
-  gl.uniform3fv(un.off, it.off); gl.uniform3fv(un.col, it.col);
-  gl.uniform1f(un.alpha, it.overlay ? 1 : it.alpha ?? 1); gl.uniform1f(un.glow, it.overlay ? Math.max(0.55, it.glow || 0) : it.glow || 0);
-  const f = $("tone").checked && it.m.tone;
+function drawItem({ m, off, col, overlay, alpha = 1, glow = 0 }, tones) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.pos); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.nrm); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 4, 0);
+  gl.uniformMatrix3fv(un.rot, false, m.rot); gl.uniform3fv(un.off, shifts(m, off)); gl.uniform3fv(un.col, col);
+  gl.uniform1f(un.alpha, overlay ? 1 : alpha); gl.uniform1f(un.glow, overlay ? Math.max(0.55, glow) : glow);
+  const f = tones && m.tone;
   gl.uniform1f(un.ton, f ? 1 : 0);
-  if (f) { const [a, sg] = f, n = [0, 0, 0]; n[a] = sg; gl.uniform4fv(un.tt, [...n, sg * ((sg > 0 ? it.m.max[a] : it.m.min[a]) + it.off[a])]); }
-  gl.drawArrays(gl.TRIANGLES, 0, it.m.count);
+  if (f) { const [a, s] = f, tt = [0, 0, 0, s * ((s > 0 ? m.max : m.min)[a] + off[a])]; tt[a] = s; gl.uniform4fv(un.tt, tt); }
+  gl.drawArrays(gl.TRIANGLES, 0, m.count);
 }
 const redraw = () => { if (gl && !frame) frame = requestAnimationFrame(draw); };
 // phones have 3x screens and big meshes: 2x is sharp enough and keeps rotating smooth
@@ -225,25 +223,22 @@ const DPR = () => Math.min(devicePixelRatio || 1, 2);
 const stacked = () => !!cmpItems && canvas.clientHeight > canvas.clientWidth * 1.05;
 
 // On a wide screen the view leaves room for the panel on the left: the prototype panel, or the info panel during a comparison.
-function panelInset() {
-  const cw = canvas.clientWidth, br = $("browser"), inf = $("info");
-  const el = !br.hidden ? br : cmpItems && !inf.hidden ? inf : null;
-  return el && cw > 820 ? Math.min(el.offsetWidth + 24, cw / 2) : 0;
-}
-// ... and room on the right for the print planner
-function rightInset() {
-  const cw = canvas.clientWidth, el = $("planner");
-  return !el.hidden && mode === "current" && cw > 820 ? Math.min(el.offsetWidth + 24, cw / 2) : 0;
-}
-function bounds(list, all) {
+const insetOf = el => el && !el.hidden && canvas.clientWidth > 820 ? Math.min(el.offsetWidth + 24, canvas.clientWidth / 2) : 0;
+const panelInset = () => insetOf($("browser").hidden ? cmpItems && $("info") : $("browser"));
+const rightInset = () => insetOf(mode === "current" && $("planner"));       // ... and room on the right for the print planner
+// Boxes as [lo, hi]: the one around all of these (null: none), and an item's
+function around(boxes) {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-  for (const it of list) if (all || (visible(it) && !it.overlay && (it.alpha ?? 1) > 0.01)) for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], it.m.min[a] + it.off[a]); hi[a] = Math.max(hi[a], it.m.max[a] + it.off[a]); }
+  for (const [a, b] of boxes) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], a[k]); hi[k] = Math.max(hi[k], b[k]); }
   return lo[0] <= hi[0] ? [lo, hi] : null;
 }
+const add = (a, b) => a.map((x, i) => x + b[i]);
+const boxOf = (it, off = it.off) => [add(it.m.min, off), add(it.m.max, off)];
+const bounds = (list, all) => around(list.filter(it => all || (visible(it) && !it.overlay && (it.alpha ?? 1) > 0.01)).map(it => boxOf(it)));
 const size = b => b ? sub(b[1], b[0]).map(v => +v.toFixed(1)).join(" × ") + " mm" : "";
 
 function frameAll(keepAngle, given) {
-  const b = given || bounds(items.concat(cmpItems || [])) || bounds(items.concat(cmpItems || []), true);
+  const all = items.concat(cmpItems || []), b = given || bounds(all) || bounds(all, true);
   if (!b) { redraw(); return; }
   const [lo, hi] = b;
   cam.target = lo.map((x, a) => (x + hi[a]) / 2);
@@ -260,9 +255,7 @@ function frameAll(keepAngle, given) {
 // The cut keeps the side away from the default camera: x below the plane, y above it, z below it. "Flip" keeps the other side.
 const SEC_SIGN = { x: 1, y: -1, z: 1 };
 function clipPlane() {
-  const a = $("sec").value;
-  if (!a) return [0, 0, 0, 1];
-  const b = bounds(items.concat(cmpItems || []), true);
+  const a = $("sec").value, b = a && bounds(items.concat(cmpItems || []), true);
   if (!b) return [0, 0, 0, 1];
   const i = "xyz".indexOf(a), pos = b[0][i] + (b[1][i] - b[0][i]) * (+$("secpos").value / 1000);
   const n = [0, 0, 0]; n[i] = SEC_SIGN[a] * ($("secflip").checked ? -1 : 1);
@@ -279,20 +272,15 @@ canvas.addEventListener("pointerdown", e => {
   tap = ptrs.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
 });
 canvas.addEventListener("pointerup", e => {
-  const single = ptrs.size === 1;
-  ptrs.delete(e.pointerId); pinch = 0; mid = null;
-  const click = single && tap && e.button === 0 && performance.now() - tap.t < 700 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 6;
-  if (MS.on) { if (click) measureClick(e); tap = null; return; }
-  // the playground: a click (or tap) that didn't move places, removes or opens a box
-  if (mode === "playground") {
-    if (click) playClick(e);
-    tap = null; return;
-  }
+  const ms = performance.now() - (tap ? tap.t : 0), moved = tap ? Math.hypot(e.clientX - tap.x, e.clientY - tap.y) : Infinity;
+  const click = ptrs.size === 1 && e.button === 0 && ms < 700 && moved < 6;
+  ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null;
+  if (MS.on) { if (click) measureClick(e); }
+  else if (mode === "playground") { if (click) playClick(e); }   // a click (or tap) that didn't move places, removes or opens a box
   // double-tap resets the view (touch screens don't send dblclick reliably)
-  if (e.pointerType !== "mouse" && tap && performance.now() - tap.t < 300 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 12) {
+  else if (e.pointerType !== "mouse" && ms < 300 && moved < 12) {
     if (performance.now() - lastTap < 350) { frameAll(false); lastTap = 0; } else lastTap = performance.now();
   }
-  tap = null;
 });
 canvas.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null; });
 function pan(dx, dy) {
@@ -304,12 +292,11 @@ canvas.addEventListener("pointermove", e => {
   const [x0, y0] = ptrs.get(e.pointerId), dx = e.clientX - x0, dy = e.clientY - y0;
   ptrs.set(e.pointerId, [e.clientX, e.clientY]);
   if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) tap = null;
+  if (ptrs.size > 2) return;
   if (ptrs.size === 2) {                                   // two fingers: pinch zoom and pan
     const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     if (pinch) zoom(pinch / d); pinch = d;
     if (mid) pan(m[0] - mid[0], m[1] - mid[1]); mid = m;
-  } else if (ptrs.size > 2) {
-    return;
   } else if (e.buttons & 2 || e.shiftKey) {               // pan
     pan(dx, dy);
   } else {                                                // orbit
@@ -341,13 +328,14 @@ function toScreen(p) {                                 // a world point -> [x, y
   return c[3] > 1e-6 ? [x0 + (c[0] / c[3] + 1) / 2 * w, (1 - c[1] / c[3]) / 2 * h] : null;
 }
 function pickPoint(e) {
-  const ray = rayAt(e), d = ray.d, clip = clipPlane();
+  const ray = rayAt(e), clip = clipPlane();
   let best = null;
   for (const it of items) {
     if (!visible(it) || it.overlay || it.tile || (it.alpha ?? 1) < 0.3 || !it.m.v) continue;
-    const lo = it.m.min.map((v, a) => v + it.off[a]), hi = it.m.max.map((v, a) => v + it.off[a]), hb = hitAABB(ray, lo, hi);
+    const hb = hitAABB(ray, ...boxOf(it));
     if (!hb || (best && hb.t > best.t)) continue;
-    const v = it.m.v, o = ray.o.map((x, a) => x - it.off[a]);
+    const { v, pose } = it.m, off = shifts(it.m, it.off), o = [], d = [];
+    pose.forEach(([k, s], a) => { o[k] = s * (ray.o[a] - off[a]); d[k] = s * ray.d[a]; });      // the ray in the file's coordinates
     for (let i = 0; i < v.length; i += 9) {          // Möller–Trumbore
       const e1x = v[i+3] - v[i], e1y = v[i+4] - v[i+1], e1z = v[i+5] - v[i+2], e2x = v[i+6] - v[i], e2y = v[i+7] - v[i+1], e2z = v[i+8] - v[i+2];
       const px = d[1] * e2z - d[2] * e2y, py = d[2] * e2x - d[0] * e2z, pz = d[0] * e2y - d[1] * e2x, det = e1x * px + e1y * py + e1z * pz;
@@ -358,17 +346,17 @@ function pickPoint(e) {
       if (w < 0 || u + w > 1) continue;
       const t = (e2x * qx + e2y * qy + e2z * qz) * inv;
       if (t <= 0 || (best && t >= best.t)) continue;
-      const p = [0, 1, 2].map(a => ray.o[a] + t * d[a]);
-      if (p[0] * clip[0] + p[1] * clip[1] + p[2] * clip[2] > clip[3]) continue;   // cut away by the section
-      best = { t, p, it, i };
+      const p = ray.o.map((x, a) => x + t * ray.d[a]);
+      if (dot(p, clip) > clip[3]) continue;   // cut away by the section
+      best = { t, p, it, corners: [0, 3, 6].map(k => shown3(pose, off, v, i + k)) };
     }
   }
   if (!best) return null;
   const { r } = paneCss(), at = [e.clientX - r.left, e.clientY - r.top];
   let snap = null, dmin = 8;
-  for (let k = 0; k < 3; k++) {
-    const q = [0, 1, 2].map(a => best.it.m.v[best.i + 3 * k + a] + best.it.off[a]), s = toScreen(q);
-    if (s && Math.hypot(s[0] - at[0], s[1] - at[1]) < dmin) { dmin = Math.hypot(s[0] - at[0], s[1] - at[1]); snap = q; }
+  for (const q of best.corners) {
+    const s = toScreen(q), px = s ? Math.hypot(s[0] - at[0], s[1] - at[1]) : Infinity;
+    if (px < dmin) { dmin = px; snap = q; }
   }
   return { p: snap || best.p, snap: !!snap, name: best.it.name || "" };
 }
@@ -385,16 +373,13 @@ function measureDraw() {
   if (!MS.on || !MS.pts.length) { if (svg.childElementCount) svg.replaceChildren(); return; }
   const sp = MS.pts.map(q => toScreen(q.p));
   let h = "";
-  if (sp.length === 2 && sp[0] && sp[1]) {
-    const [a, b] = MS.pts.map(q => q.p), dv = sub(b, a), dist = Math.hypot(...dv), m = [(sp[0][0] + sp[1][0]) / 2, (sp[0][1] + sp[1][1]) / 2];
-    h += `<line x1="${sp[0][0]}" y1="${sp[0][1]}" x2="${sp[1][0]}" y2="${sp[1][1]}" stroke="#fff" stroke-width="4"/>`
-       + `<line x1="${sp[0][0]}" y1="${sp[0][1]}" x2="${sp[1][0]}" y2="${sp[1][1]}" stroke="#d8432a" stroke-width="2"/>`
-       + `<text x="${m[0] + 10}" y="${m[1] - 8}">${f2(dist)} mm</text>`
-       + `<text class="sub" x="${m[0] + 10}" y="${m[1] + 8}">Δx ${f2(dv[0])} · Δy ${f2(dv[1])} · Δz ${f2(dv[2])}</text>`;
+  if (sp[0] && sp[1]) {
+    const [[ax, ay], [bx, by]] = sp, dv = sub(MS.pts[1].p, MS.pts[0].p), x = (ax + bx) / 2 + 10, y = (ay + by) / 2;
+    for (const [col, w] of [["#fff", 4], ["#d8432a", 2]]) h += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${w}"/>`;
+    h += `<text x="${x}" y="${y - 8}">${f2(Math.hypot(...dv))} mm</text><text class="sub" x="${x}" y="${y + 8}">${dv.map((v, a) => `Δ${"xyz"[a]} ${f2(v)}`).join(" · ")}</text>`;
   }
-  MS.pts.forEach((q, k) => { const s = sp[k]; if (!s) return;
-    h += q.snap ? `<rect x="${s[0] - 4.5}" y="${s[1] - 4.5}" width="9" height="9" fill="#d8432a" stroke="#fff" stroke-width="2"/>`
-                : `<circle cx="${s[0]}" cy="${s[1]}" r="4.5" fill="#d8432a" stroke="#fff" stroke-width="2"/>`; });
+  const mark = 'fill="#d8432a" stroke="#fff" stroke-width="2"/>';
+  sp.forEach((s, k) => { if (s) h += MS.pts[k].snap ? `<rect x="${s[0] - 4.5}" y="${s[1] - 4.5}" width="9" height="9" ${mark}` : `<circle cx="${s[0]}" cy="${s[1]}" r="4.5" ${mark}`; });
   svg.innerHTML = h;
 }
 function measureMode(on) {
@@ -406,7 +391,7 @@ function measureMode(on) {
 }
 $("measure").onclick = () => measureMode(!MS.on);
 addEventListener("keydown", e => { if (e.key === "Escape" && MS.on && MS.pts.length) { MS.pts = []; redraw(); } });
-$("tone").checked = (() => { try { return localStorage.getItem("tone") !== "0"; } catch { return true; } })();
-$("tone").onchange = () => { try { localStorage.setItem("tone", $("tone").checked ? "1" : "0"); } catch {} redraw(); };
+$("tone").checked = stored("tone") !== "0";
+$("tone").onchange = () => { store("tone", $("tone").checked ? "1" : "0"); redraw(); };
 canvas.addEventListener("pointermove", e => { if (mode === "playground" && !MS.on && !ptrs.size && e.pointerType === "mouse") playHover(e); });
 canvas.addEventListener("pointerleave", () => { if (mode === "playground") playHover(null); });

@@ -2,6 +2,8 @@
 // Helpers ($, esc) and reading files: from the web server, or from a picked or dropped folder.
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const stored = k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };          // settings kept in this browser
+const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 
 // ------------------------------------------------------------------ files
 // readRoot(path) -> Promise<ArrayBuffer>, from the web server or from a picked/dropped folder, with paths relative to the
@@ -11,7 +13,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 let readRoot = path => fetch(path, { cache: /\.json$/i.test(path) ? "no-cache" : "default" }).then(r => { if (!r.ok) throw new Error(path + ": " + r.status); return r.arrayBuffer(); });
 let BASE = "";
 // "a/b/../c" -> "a/c": a product's file may live in another product ("../cartridge-inserts/models/v10/…")
-const normPath = p => p.split("/").reduce((o, s) => (s === ".." ? o.pop() : s !== "." && o.push(s), o), []).join("/");
+const normPath = p => p.split("/").reduce((o, s) => (s === ".." && o.length && o[o.length - 1] !== ".." ? o.pop() : s && s !== "." && o.push(s), o), []).join("/");
 const read = path => readRoot(normPath(BASE + path));
 let localFiles = null;                                // [{path, file}] with repo-relative paths, in folder mode
 
@@ -24,8 +26,8 @@ function useFiles(files) {           // files: [{path, file}] with paths relativ
   readRoot = p => { const f = byPath.get(p.split("?")[0]); return f ? f.file.arrayBuffer() : Promise.reject(new Error("missing " + p)); };
   return idx;
 }
-const readText = p => read(p).then(b => new TextDecoder().decode(b));
-const readJSON = p => readText(p).then(JSON.parse);
+const text = buf => new TextDecoder().decode(buf), parseJSON = buf => JSON.parse(text(buf));
+const readText = p => read(p).then(text), readJSON = p => read(p).then(parseJSON);
 const blobs = new Map();
 function assetURL(path) {                             // URL for an image or a link to a product file
   path = normPath(BASE + path);
@@ -35,7 +37,7 @@ function assetURL(path) {                             // URL for an image or a l
 }
 
 async function boot() {
-  try { INDEX = JSON.parse(new TextDecoder().decode(await readRoot("products.json"))); }
+  try { INDEX = parseJSON(await readRoot("products.json")); }
   catch { $("open").style.display = "grid"; return; }
   $("product").replaceChildren(...INDEX.products.map(p => new Option(p.name, p.id)));
   $("product").title = "Product";
@@ -46,7 +48,7 @@ async function boot() {
 async function openFiles(list) {
   if (!useFiles(list)) { status("No products.json in that folder: pick the repository folder.", 4000); return; }
   $("open").style.display = "none";
-  meshes.clear(); otherIndex.clear();               // the picked files may differ from the server's
+  meshes.clear(); meshIndexes.clear();               // the picked files may differ from the server's
   boot();
 }
 
