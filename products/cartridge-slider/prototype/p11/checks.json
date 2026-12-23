@@ -1,0 +1,1846 @@
+{
+ "308-win": {
+  "click": {
+   "shut_overlap_mm3": 0.0,
+   "arm_drawer_overlap_mm3": 0.0,
+   "pulled_0_5_overlap_mm3": 0.62,
+   "flex_mm": 0.3,
+   "arm_mm": [
+    9.0,
+    1.2,
+    14.3
+   ],
+   "strain_pct": 0.26,
+   "spring_n_per_mm_est": 2.79,
+   "pull_out_force_n_est": 1.6,
+   "rubs_mm": 14.3
+  },
+  "seat": {
+   "floor": {
+    "tongue_mm": [
+     10.0,
+     1.0,
+     20.0
+    ],
+    "gap_mm": 0.9,
+    "bump_mm": 0.8,
+    "dimple_mm": 0.55,
+    "seated_flex_mm": 0.25,
+    "flush_overlap_mm3": 0.0,
+    "held_along_mm3": {
+     "forward": 1.777,
+     "back": 1.777
+    },
+    "spring_n_per_mm_est": 0.66,
+    "push_seated_n_est": 0.16,
+    "push_sliding_n_est": 0.53,
+    "strain_pct": 0.3,
+    "release_n_est": 1.0,
+    "flatten_n_est": 0.53,
+    "joint_play_up_mm": 0.41
+   },
+   "side": {
+    "tongue_mm": [
+     10.0,
+     1.9,
+     30.0
+    ],
+    "gap_mm": 1.25,
+    "bump_mm": 1.1,
+    "dimple_mm": 0.55,
+    "seated_flex_mm": 0.55,
+    "flush_overlap_mm3": 0.0,
+    "held_along_mm3": {
+     "forward": 1.778,
+     "back": 1.778
+    },
+    "spring_n_per_mm_est": 1.33,
+    "push_seated_n_est": 0.73,
+    "push_sliding_n_est": 1.47,
+    "strain_pct": 0.35,
+    "release_n_est": 2.7,
+    "joint_play_mm": 0.41,
+    "flex_left_at_full_play_mm": 0.14,
+    "push_at_full_play_n_est": 0.19
+   },
+   "side_tongue_z_mm": [
+    8.0,
+    47.35
+   ]
+  },
+  "cap_click": {
+   "finger_mm": [
+    10.0,
+    0.66,
+    6.1
+   ],
+   "gap_mm": 0.64,
+   "ridge_mm": 0.58,
+   "dimple_mm": 0.25,
+   "seated_flex_mm": 0.08,
+   "flush_overlap_mm3": 0.0,
+   "held_along_mm3": {
+    "forward": 0.836,
+    "back": 0.836
+   },
+   "spring_n_per_mm_est": 0.92,
+   "push_seated_n_est": 0.07,
+   "push_sliding_n_est": 0.3,
+   "strain_pct": 0.33,
+   "release_n_est": 0.6
+  },
+  "stop": {
+   "shut_mm3": 0.0,
+   "at_stop_mm3": 0.0,
+   "held_0_5mm_past_mm3": 7.03,
+   "slides_mm3": 0.0,
+   "stop_face_mm2": 15.6,
+   "relief_to_features_mm3": 0.0,
+   "pinch_deg": 3.17,
+   "pinch_travel_mm": 1.65,
+   "pinch_n_est": 2.9,
+   "hinge_strain_pct": 0.4,
+   "pinched_hits_drawer_mm3": 0.0,
+   "pinched_hits_rounds_mm3": 0.0,
+   "pinched_out_mm3": -0.0,
+   "grip_out_of_mouth_mm": 10.8,
+   "stops_open_mm": 130.8,
+   "groove_to_foam_mm": 1.75,
+   "finger_cut_in_arms_mm3": 0.0
+  },
+  "bumper": {
+   "size_mm": [
+    1.65,
+    4.0,
+    9.3
+   ],
+   "in_drawer_mm3": 0.0,
+   "shut_mm3": 0.0,
+   "slides_mm3": 0.0,
+   "stops_mm3": 5.022,
+   "pinched_out_mm3": 0.0,
+   "touches_open_mm": 126.8,
+   "gives_mm": 1.4,
+   "about_hard_at_mm": 128.2,
+   "face_mm2_each": 5.6,
+   "peak_n_est": {
+    "85A": 64,
+    "95A": 116
+   },
+   "crush_mm_est": {
+    "85A": 1.91,
+    "95A": 1.04
+   }
+  },
+  "deck": {
+   "rounds_in_tray_mm3": 0.0,
+   "rounds_in_deck_mm3": 0.0,
+   "deck_in_tray_mm3": 0.0,
+   "shut_mm3": 0.0,
+   "cassette_mm3": 0.0,
+   "deck_held_mm3": 4.807,
+   "guided_mm": 29.0,
+   "posts": 15,
+   "stop": {
+    "fingers_missing_mm3": 0.0,
+    "shut_mm3": 0.0,
+    "at_stop_mm3": 0.0,
+    "held_0_5mm_past_mm3": 7.027,
+    "pinched_hits_drawer_mm3": 0.0,
+    "pinched_hits_pad_mm3": 0.0,
+    "pinched_hits_rounds_mm3": 0.0
+   },
+   "strength_est": {
+    "open_drawer": {
+     "stress_mpa": 1.1,
+     "sag_mm": 0.07
+    },
+    "roof": {
+     "stress_mpa": 5.6,
+     "sag_mm": 1.73
+    },
+    "floor": {
+     "stress_mpa": 3.6,
+     "sag_mm": 2.23
+    },
+    "deck": {
+     "stress_mpa": 13.2,
+     "sag_mm": 0.09
+    }
+   }
+  },
+  "deck_click_test": {
+   "tray_mm": [
+    22.0,
+    150.8,
+    31.6
+   ],
+   "tray_g": 12.9,
+   "deck_g": 3.5,
+   "overlap_mm3": 0.0,
+   "held_mm3": 2.404,
+   "held_pushed_to_one_end_mm3": 3.69
+  },
+  "column": {
+   "width_mm": 95.36,
+   "beside_mm3": 0.0,
+   "slides_out_between_mm3": 0.0,
+   "stacked_mm3": 0.0,
+   "stack_held_mm3": {
+    "side": 44.207,
+    "forward": 2.613,
+    "back": 6.181,
+    "up": 23.064
+   },
+   "drawer_mm3": 0.0,
+   "less_g": 1.6
+  },
+  "key": {
+   "key_in_box_mm3": 0.0,
+   "key_on_box_below_mm3": 0.0,
+   "key_on_base_mm3": 0.0,
+   "tongue_in_pocket_mm3": 0.0,
+   "slides_in_mm3": 0.0,
+   "held_mm3": {
+    "on_box": 1.83,
+    "on_base": 1.83
+   },
+   "held_lifted_mm3": 1.343,
+   "drawer_above_mm3": 0.0,
+   "drawer_below_mm3": 0.0,
+   "unlocked_slides_on_mm3": 0.0,
+   "engaged_mm": 1.0,
+   "engaged_box_lifted_mm": 0.68,
+   "tongue_strain_pct": 0.37,
+   "tongue_push_n_est": 0.8,
+   "leg_strain_pct": 0.59,
+   "key_pull_out_n_est": 2.4,
+   "tongue_buckles_n_est": 101.4,
+   "end_crushes_n_est": 218,
+   "floor_skin_missing_mm3": 0.0,
+   "roof_skin_missing_mm3": 0.0
+  },
+  "key_parking": {
+   "bumps_press_mm3": 0.666,
+   "top_over_base_mm": -0.25,
+   "drawer_above_mm3": 0.0,
+   "box_mm3": 0.0,
+   "floor_under_mm": 1.5
+  },
+  "base": {
+   "overlap_mm3": 0.0,
+   "held_up_mm3": 23.329,
+   "slides_on_mm3": 0.0,
+   "drawer_open_overlap_mm3": 0.0,
+   "size_mm": [
+    94.4,
+    161.4,
+    5.3
+   ],
+   "alone_weight_in_front_of_edge_mm": [
+    26.9
+   ],
+   "on_base_weight_behind_toes_mm": [
+    18.1
+   ]
+  },
+  "slides_on_shelf": {
+   "full": {
+    "opens_at_n": 5.6,
+    "feet_hold_n": 12.3
+   },
+   "empty": {
+    "opens_at_n": 2.1,
+    "feet_hold_n": 2.9
+   },
+   "strip_drag_n": [
+    13,
+    31
+   ]
+  },
+  "module": {
+   "width_mm": 95.355,
+   "depth_mm": 174.237,
+   "height_mm": 78.7,
+   "outline_mm": [
+    96.655,
+    174.237,
+    80.0
+   ],
+   "width_factor": "1",
+   "height_factor": "1",
+   "width_mm_expected": 95.355
+  },
+  "hook_arm_strain_pct": 0.89,
+  "hook_toward_release_25n_mm": -0.08,
+  "barb_catch_mm": 0.55,
+  "foam_reach_mm": 0.75,
+  "foam_squeeze_pct": 25,
+  "strip_length_mm": 306,
+  "arms": {
+   "free_mm": 41.8,
+   "panel": true,
+   "panel_g": 4.8,
+   "panel_rounds_overlap_mm3": 0.0
+  },
+  "layout": {
+   "rows": 10,
+   "per_row": 5,
+   "alternate": false,
+   "pitch_mm": [
+    14.81,
+    14.246
+   ],
+   "thinnest_wall_mm": 1.8,
+   "rounds": 50,
+   "head_mm": 1.18
+  },
+  "hook_mm": [
+   1.5,
+   10.0
+  ],
+  "pockets": {
+   "whole": 86,
+   "of": 144,
+   "all": 86
+  }
+ },
+ "9mm-luger": {
+  "click": {
+   "shut_overlap_mm3": 0.0,
+   "arm_drawer_overlap_mm3": 0.0,
+   "pulled_0_5_overlap_mm3": 0.62,
+   "flex_mm": 0.3,
+   "arm_mm": [
+    9.0,
+    1.2,
+    14.3
+   ],
+   "strain_pct": 0.26,
+   "spring_n_per_mm_est": 2.79,
+   "pull_out_force_n_est": 1.6,
+   "rubs_mm": 14.3
+  },
+  "seat": {
+   "floor": {
+    "tongue_mm": [
+     10.0,
+     1.0,
+     20.0
+    ],
+    "gap_mm": 0.9,
+    "bump_mm": 0.8,
+    "dimple_mm": 0.55,
+    "seated_flex_mm": 0.25,
+    "flush_overlap_mm3": 0.0,
+    "held_along_mm3": {
+     "forward": 1.777,
+     "back": 1.777
+    },
+    "spring_n_per_mm_est": 0.66,
+    "push_seated_n_est": 0.16,
+    "push_sliding_n_est": 0.53,
+    "strain_pct": 0.3,
+    "release_n_est": 1.0,
+    "flatten_n_est": 0.53,
+    "joint_play_up_mm": 0.41
+   },
+   "side": {
+    "tongue_mm": [
+     10.0,
+     1.9,
+     30.0
+    ],
+    "gap_mm": 1.25,
+    "bump_mm": 1.1,
+    "dimple_mm": 0.55,
+    "seated_flex_mm": 0.55,
+    "flush_overlap_mm3": 0.0,
+    "held_along_mm3": {
+     "forward": 1.778,
+     "back": 1.778
+    },
+    "spring_n_per_mm_est": 1.33,
+    "push_seated_n_est": 0.73,
+    "push_sliding_n_est": 1.47,
+    "strain_pct": 0.35,
+    "release_n_est": 2.7,
+    "joint_play_mm": 0.41,
+    "flex_left_at_full_play_mm": 0.14,
+    "push_at_full_play_n_est": 0.19
+   },
+   "side_tongue_z_mm": [
+    8.0
+   ]
+  },
+  "cap_click": {
+   "finger_mm": [
+    10.0,
+    0.66,
+    6.1
+   ],
+   "gap_mm": 0.64,
+   "ridge_mm": 0.58,
+   "dimple_mm": 0.25,
+   "seated_flex_mm": 0.08,
+   "flush_overlap_mm3": 0.0,
+   "held_along_mm3": {
+    "forward": 0.836,
+    "back": 0.836
+   },
+   "spring_n_per_mm_est": 0.92,
+   "push_seated_n_est": 0.07,
+   "push_sliding_n_est": 0.3,
+   "strain_pct": 0.33,
+   "release_n_est": 0.6
+  },
+  "stop": {
+   "shut_mm3": 0.0,
+   "at_stop_mm3": 0.0,
+   "held_0_5mm_past_mm3": 7.03,
+   "slides_mm3": 0.0,
+   "stop_face_mm2": 15.6,
+   "relief_to_features_mm3": 0.0,
+   "pinch_deg": 3.17,
+   "pinch_travel_mm": 1.65,
+   "pinch_n_est": 1.9,
+   "hinge_strain_pct": 0.4,
+   "pinched_hits_drawer_mm3": 0.0,
+   "pinched_hits_rounds_mm3": 0.0,
+   "pinched_out_mm3": -0.0,
+   "grip_out_of_mouth_mm": 10.8,
+   "stops_open_mm": 130.8,
+   "groove_to_foam_mm": 1.75,
+   "finger_cut_in_arms_mm3": 0.0
+  },
+  "bumper": {
+   "size_mm": [
+    1.65,
+    4.0,
+    9.3
+   ],
+   "in_drawer_mm3": 0.0,
+   "shut_mm3": 0.0,
+   "slides_mm3": 0.0,
+   "stops_mm3": 5.022,
+   "pinched_out_mm3": 0.0,
+   "touches_open_mm": 126.8,
+   "gives_mm": 1.4,
+   "about_hard_at_mm": 128.2,
+   "face_mm2_each": 5.6,
+   "peak_n_est": {
+    "85A": 48,
+    "95A": 87
+   },
+   "crush_mm_est": {
+    "85A": 1.42,
+    "95A": 0.78
+   }
+  },
+  "deck": {
+   "rounds_in_tray_mm3": 0.0,
+   "rounds_in_deck_mm3": 0.0,
+   "deck_in_tray_mm3": 0.0,
+   "shut_mm3": 0.0,
+   "cassette_mm3": 0.0,
+   "deck_held_mm3": 4.807,
+   "guided_mm": 12.36,
+   "posts": 15,
+   "stop": {
+    "fingers_missing_mm3": 0.0,
+    "shut_mm3": 0.0,
+    "at_stop_mm3": 0.0,
+    "held_0_5mm_past_mm3": 7.027,
+    "pinched_hits_drawer_mm3": 0.0,
+    "pinched_hits_pad_mm3": 0.0,
+    "pinched_hits_rounds_mm3": 0.0
+   },
+   "strength_est": {
+    "open_drawer": {
+     "stress_mpa": 2.1,
+     "sag_mm": 0.29
+    },
+    "roof": {
+     "stress_mpa": 5.6,
+     "sag_mm": 1.73
+    },
+    "floor": {
+     "stress_mpa": 2.0,
+     "sag_mm": 1.23
+    },
+    "deck": {
+     "stress_mpa": 12.5,
+     "sag_mm": 0.12
+    }
+   }
+  },
+  "deck_click_test": {
+   "tray_mm": [
+    22.0,
+    150.8,
+    15.0
+   ],
+   "tray_g": 9.7,
+   "deck_g": 3.7,
+   "overlap_mm3": 0.0,
+   "held_mm3": 2.404,
+   "held_pushed_to_one_end_mm3": 3.69
+  },
+  "column": {
+   "width_mm": 95.36,
+   "beside_mm3": 0.0,
+   "slides_out_between_mm3": 0.0,
+   "stacked_mm3": 0.0,
+   "stack_held_mm3": {
+    "side": 44.207,
+    "forward": 2.613,
+    "back": 6.181,
+    "up": 23.064
+   },
+   "drawer_mm3": 0.0,
+   "less_g": -0.7
+  },
+  "key": {
+   "key_in_box_mm3": 0.0,
+   "key_on_box_below_mm3": 0.0,
+   "key_on_base_mm3": 0.0,
+   "tongue_in_pocket_mm3": 0.0,
+   "slides_in_mm3": 0.0,
+   "held_mm3": {
+    "on_box": 1.83,
+    "on_base": 1.83
+   },
+   "held_lifted_mm3": 1.343,
+   "drawer_above_mm3": 0.0,
+   "drawer_below_mm3": 0.0,
+   "unlocked_slides_on_mm3": 0.0,
+   "engaged_mm": 1.0,
+   "engaged_box_lifted_mm": 0.68,
+   "tongue_strain_pct": 0.37,
+   "tongue_push_n_est": 0.8,
+   "leg_strain_pct": 0.59,
+   "key_pull_out_n_est": 2.4,
+   "tongue_buckles_n_est": 101.4,
+   "end_crushes_n_est": 218,
+   "floor_skin_missing_mm3": 0.0,
+   "roof_skin_missing_mm3": 0.0
+  },
+  "key_parking": {
+   "bumps_press_mm3": 0.666,
+   "top_over_base_mm": -0.25,
+   "drawer_above_mm3": 0.0,
+   "box_mm3": 0.0,
+   "floor_under_mm": 1.5
+  },
+  "base": {
+   "overlap_mm3": 0.0,
+   "held_up_mm3": 23.329,
+   "slides_on_mm3": 0.0,
+   "drawer_open_overlap_mm3": 0.0,
+   "size_mm": [
+    94.4,
+    161.4,
+    5.3
+   ],
+   "alone_weight_in_front_of_edge_mm": [
+    22.2
+   ],
+   "on_base_weight_behind_toes_mm": [
+    22.8
+   ]
+  },
+  "slides_on_shelf": {
+   "full": {
+    "opens_at_n": 3.7,
+    "feet_hold_n": 6.7
+   },
+   "empty": {
+    "opens_at_n": 1.9,
+    "feet_hold_n": 2.0
+   },
+   "strip_drag_n": [
+    10,
+    23
+   ]
+  },
+  "module": {
+   "width_mm": 95.355,
+   "depth_mm": 174.237,
+   "height_mm": 39.35,
+   "outline_mm": [
+    96.655,
+    174.237,
+    40.65
+   ],
+   "width_factor": "1",
+   "height_factor": "1/2",
+   "width_mm_expected": 95.355
+  },
+  "hook_arm_strain_pct": 0.89,
+  "hook_toward_release_25n_mm": -0.08,
+  "barb_catch_mm": 0.55,
+  "foam_reach_mm": 0.75,
+  "foam_squeeze_pct": 25,
+  "strip_length_mm": 227,
+  "arms": {
+   "free_mm": 19.1,
+   "panel": false,
+   "panel_g": 0,
+   "panel_rounds_overlap_mm3": 0.0
+  },
+  "layout": {
+   "rows": 10,
+   "per_row": 5,
+   "alternate": false,
+   "pitch_mm": [
+    15.266,
+    14.509
+   ],
+   "thinnest_wall_mm": 4.31,
+   "rounds": 50,
+   "head_mm": 3.26
+  },
+  "hook_mm": [
+   1.5,
+   10.0
+  ],
+  "pockets": {
+   "whole": 60,
+   "of": 96,
+   "all": 60
+  }
+ },
+ "357-mag": {
+  "click": {
+   "shut_overlap_mm3": 0.0,
+   "arm_drawer_overlap_mm3": 0.0,
+   "pulled_0_5_overlap_mm3": 0.62,
+   "flex_mm": 0.3,
+   "arm_mm": [
+    9.0,
+    1.2,
+    14.3
+   ],
+   "strain_pct": 0.26,
+   "spring_n_per_mm_est": 2.79,
+   "pull_out_force_n_est": 1.6,
+   "rubs_mm": 14.3
+  },
+  "seat": {
+   "floor": {
+    "tongue_mm": [
+     10.0,
+     1.0,
+     20.0
+    ],
+    "gap_mm": 0.9,
+    "bump_mm": 0.8,
+    "dimple_mm": 0.55,
+    "seated_flex_mm": 0.25,
+    "flush_overlap_mm3": 0.0,
+    "held_along_mm3": {
+     "forward": 1.777,
+     "back": 1.777
+    },
+    "spring_n_per_mm_est": 0.66,
+    "push_seated_n_est": 0.16,
+    "push_sliding_n_est": 0.53,
+    "strain_pct": 0.3,
+    "release_n_est": 1.0,
+    "flatten_n_est": 0.53,
+    "joint_play_up_mm": 0.41
+   },
+   "side": {
+    "tongue_mm": [
+     10.0,
+     1.9,
+     30.0
+    ],
+    "gap_mm": 1.25,
+    "bump_mm": 1.1,
+    "dimple_mm": 0.55,
+    "seated_flex_mm": 0.55,
+    "flush_overlap_mm3": 0.0,
+    "held_along_mm3": {
+     "forward": 1.778,
+     "back": 1.778
+    },
+    "spring_n_per_mm_est": 1.33,
+    "push_seated_n_est": 0.73,
+    "push_sliding_n_est": 1.47,
+    "strain_pct": 0.35,
+    "release_n_est": 2.7,
+    "joint_play_mm": 0.41,
+    "flex_left_at_full_play_mm": 0.14,
+    "push_at_full_play_n_est": 0.19
+   },
+   "side_tongue_z_mm": [
+    8.0,
+    47.35
+   ]
+  },
+  "cap_click": {
+   "finger_mm": [
+    10.0,
+    0.66,
+    6.1
+   ],
+   "gap_mm": 0.64,
+   "ridge_mm": 0.58,
+   "dimple_mm": 0.25,
+   "seated_flex_mm": 0.08,
+   "flush_overlap_mm3": 0.0,
+   "held_along_mm3": {
+    "forward": 0.836,
+    "back": 0.836
+   },
+   "spring_n_per_mm_est": 0.92,
+   "push_seated_n_est": 0.07,
+   "push_sliding_n_est": 0.3,
+   "strain_pct": 0.33,
+   "release_n_est": 0.6
+  },
+  "stop": {
+   "shut_mm3": 0.0,
+   "at_stop_mm3": 0.0,
+   "held_0_5mm_past_mm3": 7.03,
+   "slides_mm3": 0.0,
+   "stop_face_mm2": 15.6,
+   "relief_to_features_mm3": 0.0,
+   "pinch_deg": 3.17,
+   "pinch_travel_mm": 1.65,
+   "pinch_n_est": 2.0,
+   "hinge_strain_pct": 0.4,
+   "pinched_hits_drawer_mm3": 0.0,
+   "pinched_hits_rounds_mm3": 0.0,
+   "pinched_out_mm3": -0.0,
+   "grip_out_of_mouth_mm": 10.8,
+   "stops_open_mm": 130.8,
+   "groove_to_foam_mm": 1.75,
+   "finger_cut_in_arms_mm3": 0.0
+  },
+  "bumper": {
+   "size_mm": [
+    1.65,
+    4.0,
+    9.3
+   ],
+   "in_drawer_mm3": 0.0,
+   "shut_mm3": 0.0,
+   "slides_mm3": 0.0,
+   "stops_mm3": 5.022,
+   "pinched_out_mm3": 0.0,
+   "touches_open_mm": 126.8,
+   "gives_mm": 1.4,
+   "about_hard_at_mm": 128.2,
+   "face_mm2_each": 5.6,
+   "peak_n_est": {
+    "85A": 54,
+    "95A": 98
+   },
+   "crush_mm_est": {
+    "85A": 1.6,
+    "95A": 0.88
+   }
+  },
+  "deck": {
+   "rounds_in_tray_mm3": 0.0,
+   "rounds_in_deck_mm3": 0.0,
+   "deck_in_tray_mm3": 0.0,
+   "shut_mm3": 0.0,
+   "cassette_mm3": 0.0,
+   "deck_held_mm3": 4.807,
+   "guided_mm": 17.18,
+   "posts": 15,
+   "stop": {
+    "fingers_missing_mm3": 0.0,
+    "shut_mm3": 0.0,
+    "at_stop_mm3": 0.0,
+    "held_0_5mm_past_mm3": 7.027,
+    "pinched_hits_drawer_mm3": 0.0,
+    "pinched_hits_pad_mm3": 0.0,
+    "pinched_hits_rounds_mm3": 0.0
+   },
+   "strength_est": {
+    "open_drawer": {
+     "stress_mpa": 1.5,
+     "sag_mm": 0.16
+    },
+    "roof": {
+     "stress_mpa": 5.6,
+     "sag_mm": 1.73
+    },
+    "floor": {
+     "stress_mpa": 2.6,
+     "sag_mm": 1.57
+    },
+    "deck": {
+     "stress_mpa": 19.1,
+     "sag_mm": 0.19
+    }
+   }
+  },
+  "deck_click_test": {
+   "tray_mm": [
+    22.0,
+    150.8,
+    19.8
+   ],
+   "tray_g": 10.5,
+   "deck_g": 2.9,
+   "overlap_mm3": 0.0,
+   "held_mm3": 2.404,
+   "held_pushed_to_one_end_mm3": 3.69
+  },
+  "column": {
+   "width_mm": 95.36,
+   "beside_mm3": 0.0,
+   "slides_out_between_mm3": 0.0,
+   "stacked_mm3": 0.0,
+   "stack_held_mm3": {
+    "side": 44.207,
+    "forward": 2.613,
+    "back": 6.181,
+    "up": 23.064
+   },
+   "drawer_mm3": 0.0,
+   "less_g": 1.6
+  },
+  "key": {
+   "key_in_box_mm3": 0.0,
+   "key_on_box_below_mm3": 0.0,
+   "key_on_base_mm3": 0.0,
+   "tongue_in_pocket_mm3": 0.0,
+   "slides_in_mm3": 0.0,
+   "held_mm3": {
+    "on_box": 1.83,
+    "on_base": 1.83
+   },
+   "held_lifted_mm3": 1.343,
+   "drawer_above_mm3": 0.0,
+   "drawer_below_mm3": 0.0,
+   "unlocked_slides_on_mm3": 0.0,
+   "engaged_mm": 1.0,
+   "engaged_box_lifted_mm": 0.68,
+   "tongue_strain_pct": 0.37,
+   "tongue_push_n_est": 0.8,
+   "leg_strain_pct": 0.59,
+   "key_pull_out_n_est": 2.4,
+   "tongue_buckles_n_est": 101.4,
+   "end_crushes_n_est": 218,
+   "floor_skin_missing_mm3": 0.0,
+   "roof_skin_missing_mm3": 0.0
+  },
+  "key_parking": {
+   "bumps_press_mm3": 0.666,
+   "top_over_base_mm": -0.25,
+   "drawer_above_mm3": 0.0,
+   "box_mm3": 0.0,
+   "floor_under_mm": 1.5
+  },
+  "base": {
+   "overlap_mm3": 0.0,
+   "held_up_mm3": 23.329,
+   "slides_on_mm3": 0.0,
+   "drawer_open_overlap_mm3": 0.0,
+   "size_mm": [
+    94.4,
+    161.4,
+    5.3
+   ],
+   "alone_weight_in_front_of_edge_mm": [
+    21.4
+   ],
+   "on_base_weight_behind_toes_mm": [
+    23.6
+   ]
+  },
+  "slides_on_shelf": {
+   "full": {
+    "opens_at_n": 4.4,
+    "feet_hold_n": 9.1
+   },
+   "empty": {
+    "opens_at_n": 2.0,
+    "feet_hold_n": 2.8
+   },
+   "strip_drag_n": [
+    13,
+    31
+   ]
+  },
+  "module": {
+   "width_mm": 95.355,
+   "depth_mm": 174.237,
+   "height_mm": 78.7,
+   "outline_mm": [
+    96.655,
+    174.237,
+    80.0
+   ],
+   "width_factor": "1",
+   "height_factor": "1",
+   "width_mm_expected": 95.355
+  },
+  "hook_arm_strain_pct": 0.89,
+  "hook_toward_release_25n_mm": -0.08,
+  "barb_catch_mm": 0.55,
+  "foam_reach_mm": 0.75,
+  "foam_squeeze_pct": 25,
+  "strip_length_mm": 306,
+  "arms": {
+   "free_mm": 53.6,
+   "panel": true,
+   "panel_g": 5.9,
+   "panel_rounds_overlap_mm3": 0.0
+  },
+  "layout": {
+   "rows": 10,
+   "per_row": 5,
+   "alternate": false,
+   "pitch_mm": [
+    14.994,
+    14.352
+   ],
+   "thinnest_wall_mm": 2.81,
+   "rounds": 50,
+   "head_mm": 31.91
+  },
+  "hook_mm": [
+   1.5,
+   10.0
+  ],
+  "pockets": {
+   "whole": 86,
+   "of": 144,
+   "all": 86
+  }
+ },
+ "22-lr": {
+  "click": {
+   "shut_overlap_mm3": 0.0,
+   "arm_drawer_overlap_mm3": 0.0,
+   "pulled_0_5_overlap_mm3": 0.62,
+   "flex_mm": 0.3,
+   "arm_mm": [
+    9.0,
+    1.2,
+    14.3
+   ],
+   "strain_pct": 0.26,
+   "spring_n_per_mm_est": 2.79,
+   "pull_out_force_n_est": 1.6,
+   "rubs_mm": 14.3
+  },
+  "seat": {
+   "floor": {
+    "tongue_mm": [
+     10.0,
+     1.0,
+     20.0
+    ],
+    "gap_mm": 0.9,
+    "bump_mm": 0.8,
+    "dimple_mm": 0.55,
+    "seated_flex_mm": 0.25,
+    "flush_overlap_mm3": 0.0,
+    "held_along_mm3": {
+     "forward": 1.777,
+     "back": 1.777
+    },
+    "spring_n_per_mm_est": 0.66,
+    "push_seated_n_est": 0.16,
+    "push_sliding_n_est": 0.53,
+    "strain_pct": 0.3,
+    "release_n_est": 1.0,
+    "flatten_n_est": 0.53,
+    "joint_play_up_mm": 0.41
+   },
+   "side": {
+    "tongue_mm": [
+     10.0,
+     1.9,
+     30.0
+    ],
+    "gap_mm": 1.25,
+    "bump_mm": 1.1,
+    "dimple_mm": 0.55,
+    "seated_flex_mm": 0.55,
+    "flush_overlap_mm3": 0.0,
+    "held_along_mm3": {
+     "forward": 1.778,
+     "back": 1.778
+    },
+    "spring_n_per_mm_est": 1.33,
+    "push_seated_n_est": 0.73,
+    "push_sliding_n_est": 1.47,
+    "strain_pct": 0.35,
+    "release_n_est": 2.7,
+    "joint_play_mm": 0.41,
+    "flex_left_at_full_play_mm": 0.14,
+    "push_at_full_play_n_est": 0.19
+   },
+   "side_tongue_z_mm": [
+    8.0
+   ]
+  },
+  "cap_click": {
+   "finger_mm": [
+    10.0,
+    0.66,
+    6.1
+   ],
+   "gap_mm": 0.64,
+   "ridge_mm": 0.58,
+   "dimple_mm": 0.25,
+   "seated_flex_mm": 0.08,
+   "flush_overlap_mm3": 0.0,
+   "held_along_mm3": {
+    "forward": 0.836,
+    "back": 0.836
+   },
+   "spring_n_per_mm_est": 0.92,
+   "push_seated_n_est": 0.07,
+   "push_sliding_n_est": 0.3,
+   "strain_pct": 0.33,
+   "release_n_est": 0.6
+  },
+  "stop": {
+   "shut_mm3": 0.0,
+   "at_stop_mm3": -0.0,
+   "held_0_5mm_past_mm3": 7.03,
+   "slides_mm3": 0.0,
+   "stop_face_mm2": 15.6,
+   "relief_to_features_mm3": 0.0,
+   "pinch_deg": 3.17,
+   "pinch_travel_mm": 1.65,
+   "pinch_n_est": 1.9,
+   "hinge_strain_pct": 0.4,
+   "pinched_hits_drawer_mm3": 0.0,
+   "pinched_hits_rounds_mm3": 0.0,
+   "pinched_out_mm3": -0.0,
+   "grip_out_of_mouth_mm": 10.8,
+   "stops_open_mm": 130.8,
+   "groove_to_foam_mm": 1.75,
+   "finger_cut_in_arms_mm3": 0.0
+  },
+  "bumper": {
+   "size_mm": [
+    1.65,
+    4.0,
+    9.3
+   ],
+   "in_drawer_mm3": 0.0,
+   "shut_mm3": 0.0,
+   "slides_mm3": 0.0,
+   "stops_mm3": 5.022,
+   "pinched_out_mm3": 0.0,
+   "touches_open_mm": 126.8,
+   "gives_mm": 1.4,
+   "about_hard_at_mm": 128.2,
+   "face_mm2_each": 5.6,
+   "peak_n_est": {
+    "85A": 38,
+    "95A": 70
+   },
+   "crush_mm_est": {
+    "85A": 1.15,
+    "95A": 0.63
+   }
+  },
+  "deck": {
+   "rounds_in_tray_mm3": 0.0,
+   "rounds_in_deck_mm3": 0.0,
+   "deck_in_tray_mm3": 0.0,
+   "shut_mm3": 0.0,
+   "cassette_mm3": 0.0,
+   "deck_held_mm3": 4.807,
+   "guided_mm": 10.43,
+   "posts": 18,
+   "stop": {
+    "fingers_missing_mm3": 0.0,
+    "shut_mm3": 0.0,
+    "at_stop_mm3": 0.0,
+    "held_0_5mm_past_mm3": 7.027,
+    "pinched_hits_drawer_mm3": 0.0,
+    "pinched_hits_pad_mm3": 0.0,
+    "pinched_hits_rounds_mm3": 0.0
+   },
+   "strength_est": {
+    "open_drawer": {
+     "stress_mpa": 3.1,
+     "sag_mm": 0.49
+    },
+    "roof": {
+     "stress_mpa": 5.6,
+     "sag_mm": 1.73
+    },
+    "floor": {
+     "stress_mpa": 1.3,
+     "sag_mm": 0.82
+    },
+    "deck": {
+     "stress_mpa": 6.8,
+     "sag_mm": 0.07
+    }
+   }
+  },
+  "deck_click_test": {
+   "tray_mm": [
+    22.0,
+    150.8,
+    13.0
+   ],
+   "tray_g": 10.1,
+   "deck_g": 3.5,
+   "overlap_mm3": 0.0,
+   "held_mm3": 2.404,
+   "held_pushed_to_one_end_mm3": 3.69
+  },
+  "column": {
+   "width_mm": 95.36,
+   "beside_mm3": 0.0,
+   "slides_out_between_mm3": 0.0,
+   "stacked_mm3": 0.0,
+   "stack_held_mm3": {
+    "side": 44.207,
+    "forward": 2.613,
+    "back": 6.181,
+    "up": 23.064
+   },
+   "drawer_mm3": 0.0,
+   "less_g": -0.7
+  },
+  "key": {
+   "key_in_box_mm3": 0.0,
+   "key_on_box_below_mm3": 0.0,
+   "key_on_base_mm3": 0.0,
+   "tongue_in_pocket_mm3": 0.0,
+   "slides_in_mm3": 0.0,
+   "held_mm3": {
+    "on_box": 1.83,
+    "on_base": 1.83
+   },
+   "held_lifted_mm3": 1.343,
+   "drawer_above_mm3": 0.0,
+   "drawer_below_mm3": 0.0,
+   "unlocked_slides_on_mm3": 0.0,
+   "engaged_mm": 1.0,
+   "engaged_box_lifted_mm": 0.68,
+   "tongue_strain_pct": 0.37,
+   "tongue_push_n_est": 0.8,
+   "leg_strain_pct": 0.59,
+   "key_pull_out_n_est": 2.4,
+   "tongue_buckles_n_est": 101.4,
+   "end_crushes_n_est": 218,
+   "floor_skin_missing_mm3": 0.0,
+   "roof_skin_missing_mm3": 0.0
+  },
+  "key_parking": {
+   "bumps_press_mm3": 0.666,
+   "top_over_base_mm": -0.25,
+   "drawer_above_mm3": 0.0,
+   "box_mm3": 0.0,
+   "floor_under_mm": 1.5
+  },
+  "base": {
+   "overlap_mm3": 0.0,
+   "held_up_mm3": 23.329,
+   "slides_on_mm3": 0.0,
+   "drawer_open_overlap_mm3": 0.0,
+   "size_mm": [
+    94.4,
+    161.4,
+    5.3
+   ],
+   "alone_weight_in_front_of_edge_mm": [
+    13.4
+   ],
+   "on_base_weight_behind_toes_mm": [
+    31.6
+   ]
+  },
+  "slides_on_shelf": {
+   "full": {
+    "opens_at_n": 2.9,
+    "feet_hold_n": 4.7
+   },
+   "empty": {
+    "opens_at_n": 1.9,
+    "feet_hold_n": 2.0
+   },
+   "strip_drag_n": [
+    10,
+    23
+   ]
+  },
+  "module": {
+   "width_mm": 95.355,
+   "depth_mm": 174.237,
+   "height_mm": 39.35,
+   "outline_mm": [
+    96.655,
+    174.237,
+    40.65
+   ],
+   "width_factor": "1",
+   "height_factor": "1/2",
+   "width_mm_expected": 95.355
+  },
+  "hook_arm_strain_pct": 0.89,
+  "hook_toward_release_25n_mm": -0.08,
+  "barb_catch_mm": 0.55,
+  "foam_reach_mm": 0.75,
+  "foam_squeeze_pct": 25,
+  "strip_length_mm": 227,
+  "arms": {
+   "free_mm": 21.0,
+   "panel": false,
+   "panel_g": 0,
+   "panel_rounds_overlap_mm3": 0.0
+  },
+  "layout": {
+   "rows": 20,
+   "per_row": 5,
+   "alternate": false,
+   "pitch_mm": [
+    15.91,
+    7.049
+   ],
+   "thinnest_wall_mm": 2.02,
+   "rounds": 100,
+   "head_mm": 7.55
+  },
+  "hook_mm": [
+   1.5,
+   10.0
+  ],
+  "pockets": {
+   "whole": 60,
+   "of": 96,
+   "all": 60
+  }
+ },
+ "45-acp": {
+  "click": {
+   "shut_overlap_mm3": 0.0,
+   "arm_drawer_overlap_mm3": 0.0,
+   "pulled_0_5_overlap_mm3": 0.62,
+   "flex_mm": 0.3,
+   "arm_mm": [
+    9.0,
+    1.2,
+    14.3
+   ],
+   "strain_pct": 0.26,
+   "spring_n_per_mm_est": 2.79,
+   "pull_out_force_n_est": 1.6,
+   "rubs_mm": 14.3
+  },
+  "seat": {
+   "floor": {
+    "tongue_mm": [
+     10.0,
+     1.0,
+     20.0
+    ],
+    "gap_mm": 0.9,
+    "bump_mm": 0.8,
+    "dimple_mm": 0.55,
+    "seated_flex_mm": 0.25,
+    "flush_overlap_mm3": 0.0,
+    "held_along_mm3": {
+     "forward": 1.777,
+     "back": 1.777
+    },
+    "spring_n_per_mm_est": 0.66,
+    "push_seated_n_est": 0.16,
+    "push_sliding_n_est": 0.53,
+    "strain_pct": 0.3,
+    "release_n_est": 1.0,
+    "flatten_n_est": 0.53,
+    "joint_play_up_mm": 0.41
+   },
+   "side": {
+    "tongue_mm": [
+     10.0,
+     1.9,
+     30.0
+    ],
+    "gap_mm": 1.25,
+    "bump_mm": 1.1,
+    "dimple_mm": 0.55,
+    "seated_flex_mm": 0.55,
+    "flush_overlap_mm3": 0.0,
+    "held_along_mm3": {
+     "forward": 1.778,
+     "back": 1.778
+    },
+    "spring_n_per_mm_est": 1.33,
+    "push_seated_n_est": 0.73,
+    "push_sliding_n_est": 1.47,
+    "strain_pct": 0.35,
+    "release_n_est": 2.7,
+    "joint_play_mm": 0.41,
+    "flex_left_at_full_play_mm": 0.14,
+    "push_at_full_play_n_est": 0.19
+   },
+   "side_tongue_z_mm": [
+    8.0
+   ]
+  },
+  "cap_click": {
+   "finger_mm": [
+    10.0,
+    0.66,
+    6.1
+   ],
+   "gap_mm": 0.64,
+   "ridge_mm": 0.58,
+   "dimple_mm": 0.25,
+   "seated_flex_mm": 0.08,
+   "flush_overlap_mm3": 0.0,
+   "held_along_mm3": {
+    "forward": 0.836,
+    "back": 0.836
+   },
+   "spring_n_per_mm_est": 0.92,
+   "push_seated_n_est": 0.07,
+   "push_sliding_n_est": 0.3,
+   "strain_pct": 0.33,
+   "release_n_est": 0.6
+  },
+  "stop": {
+   "shut_mm3": -0.0,
+   "at_stop_mm3": 0.0,
+   "held_0_5mm_past_mm3": 7.03,
+   "slides_mm3": -0.0,
+   "stop_face_mm2": 15.6,
+   "relief_to_features_mm3": 0.0,
+   "pinch_deg": 3.17,
+   "pinch_travel_mm": 1.65,
+   "pinch_n_est": 1.9,
+   "hinge_strain_pct": 0.4,
+   "pinched_hits_drawer_mm3": 0.0,
+   "pinched_hits_rounds_mm3": 0.0,
+   "pinched_out_mm3": -0.0,
+   "grip_out_of_mouth_mm": 10.8,
+   "stops_open_mm": 130.8,
+   "groove_to_foam_mm": 1.75,
+   "finger_cut_in_arms_mm3": 0.0
+  },
+  "bumper": {
+   "size_mm": [
+    1.65,
+    4.0,
+    9.3
+   ],
+   "in_drawer_mm3": 0.0,
+   "shut_mm3": 0.0,
+   "slides_mm3": 0.0,
+   "stops_mm3": 5.022,
+   "pinched_out_mm3": 0.0,
+   "touches_open_mm": 126.8,
+   "gives_mm": 1.4,
+   "about_hard_at_mm": 128.2,
+   "face_mm2_each": 5.6,
+   "peak_n_est": {
+    "85A": 60,
+    "95A": 110
+   },
+   "crush_mm_est": {
+    "85A": 1.8,
+    "95A": 0.98
+   }
+  },
+  "deck": {
+   "rounds_in_tray_mm3": 0.0,
+   "rounds_in_deck_mm3": 0.0,
+   "deck_in_tray_mm3": 0.0,
+   "shut_mm3": 0.0,
+   "cassette_mm3": 0.0,
+   "deck_held_mm3": 4.826,
+   "guided_mm": 13.58,
+   "posts": 15,
+   "stop": {
+    "fingers_missing_mm3": 0.0,
+    "shut_mm3": 0.0,
+    "at_stop_mm3": 0.0,
+    "held_0_5mm_past_mm3": 7.027,
+    "pinched_hits_drawer_mm3": 0.0,
+    "pinched_hits_pad_mm3": 0.0,
+    "pinched_hits_rounds_mm3": 0.0
+   },
+   "strength_est": {
+    "open_drawer": {
+     "stress_mpa": 2.7,
+     "sag_mm": 0.33
+    },
+    "roof": {
+     "stress_mpa": 5.6,
+     "sag_mm": 1.73
+    },
+    "floor": {
+     "stress_mpa": 3.2,
+     "sag_mm": 1.98
+    },
+    "deck": {
+     "stress_mpa": 15.7,
+     "sag_mm": 0.15
+    }
+   }
+  },
+  "deck_click_test": {
+   "tray_mm": [
+    22.0,
+    150.8,
+    16.2
+   ],
+   "tray_g": 9.2,
+   "deck_g": 2.2,
+   "overlap_mm3": 0.0,
+   "held_mm3": 2.413,
+   "held_pushed_to_one_end_mm3": 3.829
+  },
+  "column": {
+   "width_mm": 95.36,
+   "beside_mm3": 0.0,
+   "slides_out_between_mm3": 0.0,
+   "stacked_mm3": 0.0,
+   "stack_held_mm3": {
+    "side": 44.207,
+    "forward": 2.613,
+    "back": 6.181,
+    "up": 23.064
+   },
+   "drawer_mm3": 0.0,
+   "less_g": -0.7
+  },
+  "key": {
+   "key_in_box_mm3": 0.0,
+   "key_on_box_below_mm3": 0.0,
+   "key_on_base_mm3": 0.0,
+   "tongue_in_pocket_mm3": 0.0,
+   "slides_in_mm3": 0.0,
+   "held_mm3": {
+    "on_box": 1.83,
+    "on_base": 1.83
+   },
+   "held_lifted_mm3": 1.343,
+   "drawer_above_mm3": 0.0,
+   "drawer_below_mm3": 0.0,
+   "unlocked_slides_on_mm3": 0.0,
+   "engaged_mm": 1.0,
+   "engaged_box_lifted_mm": 0.68,
+   "tongue_strain_pct": 0.37,
+   "tongue_push_n_est": 0.8,
+   "leg_strain_pct": 0.59,
+   "key_pull_out_n_est": 2.4,
+   "tongue_buckles_n_est": 101.4,
+   "end_crushes_n_est": 218,
+   "floor_skin_missing_mm3": 0.0,
+   "roof_skin_missing_mm3": 0.0
+  },
+  "key_parking": {
+   "bumps_press_mm3": 0.666,
+   "top_over_base_mm": -0.25,
+   "drawer_above_mm3": 0.0,
+   "box_mm3": 0.0,
+   "floor_under_mm": 1.5
+  },
+  "base": {
+   "overlap_mm3": 0.0,
+   "held_up_mm3": 23.329,
+   "slides_on_mm3": 0.0,
+   "drawer_open_overlap_mm3": 0.0,
+   "size_mm": [
+    94.4,
+    161.4,
+    5.3
+   ],
+   "alone_weight_in_front_of_edge_mm": [
+    28.9
+   ],
+   "on_base_weight_behind_toes_mm": [
+    16.1
+   ]
+  },
+  "slides_on_shelf": {
+   "full": {
+    "opens_at_n": 5.0,
+    "feet_hold_n": 10.2
+   },
+   "empty": {
+    "opens_at_n": 1.9,
+    "feet_hold_n": 1.9
+   },
+   "strip_drag_n": [
+    10,
+    23
+   ]
+  },
+  "module": {
+   "width_mm": 95.355,
+   "depth_mm": 174.237,
+   "height_mm": 39.35,
+   "outline_mm": [
+    96.655,
+    174.237,
+    40.65
+   ],
+   "width_factor": "1",
+   "height_factor": "1/2",
+   "width_mm_expected": 95.355
+  },
+  "hook_arm_strain_pct": 0.89,
+  "hook_toward_release_25n_mm": -0.08,
+  "barb_catch_mm": 0.55,
+  "foam_reach_mm": 0.75,
+  "foam_squeeze_pct": 25,
+  "strip_length_mm": 227,
+  "arms": {
+   "free_mm": 17.9,
+   "panel": false,
+   "panel_g": 0,
+   "panel_rounds_overlap_mm3": 0.0
+  },
+  "layout": {
+   "rows": 11,
+   "per_row": 5,
+   "alternate": true,
+   "pitch_mm": [
+    16.616,
+    12.801
+   ],
+   "thinnest_wall_mm": 2.05,
+   "rounds": 50,
+   "head_mm": 0.56
+  },
+  "hook_mm": [
+   1.5,
+   10.0
+  ],
+  "pockets": {
+   "whole": 60,
+   "of": 96,
+   "all": 60
+  }
+ },
+ "38-tpc": {
+  "click": {
+   "shut_overlap_mm3": 0.0,
+   "arm_drawer_overlap_mm3": 0.0,
+   "pulled_0_5_overlap_mm3": 0.62,
+   "flex_mm": 0.3,
+   "arm_mm": [
+    9.0,
+    1.2,
+    14.3
+   ],
+   "strain_pct": 0.26,
+   "spring_n_per_mm_est": 2.79,
+   "pull_out_force_n_est": 1.6,
+   "rubs_mm": 14.3
+  },
+  "seat": {
+   "floor": {
+    "tongue_mm": [
+     10.0,
+     1.0,
+     20.0
+    ],
+    "gap_mm": 0.9,
+    "bump_mm": 0.8,
+    "dimple_mm": 0.55,
+    "seated_flex_mm": 0.25,
+    "flush_overlap_mm3": 0.0,
+    "held_along_mm3": {
+     "forward": 1.777,
+     "back": 1.777
+    },
+    "spring_n_per_mm_est": 0.66,
+    "push_seated_n_est": 0.16,
+    "push_sliding_n_est": 0.53,
+    "strain_pct": 0.3,
+    "release_n_est": 1.0,
+    "flatten_n_est": 0.53,
+    "joint_play_up_mm": 0.41
+   },
+   "side": {
+    "tongue_mm": [
+     10.0,
+     1.9,
+     30.0
+    ],
+    "gap_mm": 1.25,
+    "bump_mm": 1.1,
+    "dimple_mm": 0.55,
+    "seated_flex_mm": 0.55,
+    "flush_overlap_mm3": 0.0,
+    "held_along_mm3": {
+     "forward": 1.778,
+     "back": 1.778
+    },
+    "spring_n_per_mm_est": 1.33,
+    "push_seated_n_est": 0.73,
+    "push_sliding_n_est": 1.47,
+    "strain_pct": 0.35,
+    "release_n_est": 2.7,
+    "joint_play_mm": 0.41,
+    "flex_left_at_full_play_mm": 0.14,
+    "push_at_full_play_n_est": 0.19
+   },
+   "side_tongue_z_mm": [
+    8.0
+   ]
+  },
+  "cap_click": {
+   "finger_mm": [
+    10.0,
+    0.66,
+    6.1
+   ],
+   "gap_mm": 0.64,
+   "ridge_mm": 0.58,
+   "dimple_mm": 0.25,
+   "seated_flex_mm": 0.08,
+   "flush_overlap_mm3": 0.0,
+   "held_along_mm3": {
+    "forward": 0.836,
+    "back": 0.836
+   },
+   "spring_n_per_mm_est": 0.92,
+   "push_seated_n_est": 0.07,
+   "push_sliding_n_est": 0.3,
+   "strain_pct": 0.33,
+   "release_n_est": 0.6
+  },
+  "stop": {
+   "shut_mm3": 0.0,
+   "at_stop_mm3": -0.0,
+   "held_0_5mm_past_mm3": 7.03,
+   "slides_mm3": 0.0,
+   "stop_face_mm2": 15.6,
+   "relief_to_features_mm3": 0.0,
+   "pinch_deg": 3.17,
+   "pinch_travel_mm": 1.65,
+   "pinch_n_est": 1.9,
+   "hinge_strain_pct": 0.4,
+   "pinched_hits_drawer_mm3": 0.0,
+   "pinched_hits_rounds_mm3": 0.0,
+   "pinched_out_mm3": -0.0,
+   "grip_out_of_mouth_mm": 10.8,
+   "stops_open_mm": 130.8,
+   "groove_to_foam_mm": 1.75,
+   "finger_cut_in_arms_mm3": 0.0
+  },
+  "bumper": {
+   "size_mm": [
+    1.65,
+    4.0,
+    9.3
+   ],
+   "in_drawer_mm3": 0.0,
+   "shut_mm3": 0.0,
+   "slides_mm3": 0.0,
+   "stops_mm3": 5.022,
+   "pinched_out_mm3": 0.0,
+   "touches_open_mm": 126.8,
+   "gives_mm": 1.4,
+   "about_hard_at_mm": 128.2,
+   "face_mm2_each": 5.6,
+   "peak_n_est": {
+    "85A": 52,
+    "95A": 95
+   },
+   "crush_mm_est": {
+    "85A": 1.56,
+    "95A": 0.85
+   }
+  },
+  "deck": {
+   "rounds_in_tray_mm3": 0.0,
+   "rounds_in_deck_mm3": 0.0,
+   "deck_in_tray_mm3": 0.0,
+   "shut_mm3": 0.0,
+   "cassette_mm3": 0.0,
+   "deck_held_mm3": 4.807,
+   "guided_mm": 12.36,
+   "posts": 15,
+   "stop": {
+    "fingers_missing_mm3": 0.0,
+    "shut_mm3": 0.0,
+    "at_stop_mm3": 0.0,
+    "held_0_5mm_past_mm3": 7.027,
+    "pinched_hits_drawer_mm3": 0.0,
+    "pinched_hits_pad_mm3": 0.0,
+    "pinched_hits_rounds_mm3": 0.0
+   },
+   "strength_est": {
+    "open_drawer": {
+     "stress_mpa": 2.5,
+     "sag_mm": 0.35
+    },
+    "roof": {
+     "stress_mpa": 5.6,
+     "sag_mm": 1.73
+    },
+    "floor": {
+     "stress_mpa": 2.4,
+     "sag_mm": 1.48
+    },
+    "deck": {
+     "stress_mpa": 12.4,
+     "sag_mm": 0.12
+    }
+   }
+  },
+  "deck_click_test": {
+   "tray_mm": [
+    22.0,
+    150.8,
+    15.0
+   ],
+   "tray_g": 9.7,
+   "deck_g": 3.7,
+   "overlap_mm3": 0.0,
+   "held_mm3": 2.404,
+   "held_pushed_to_one_end_mm3": 3.69
+  },
+  "column": {
+   "width_mm": 95.36,
+   "beside_mm3": 0.0,
+   "slides_out_between_mm3": 0.0,
+   "stacked_mm3": 0.0,
+   "stack_held_mm3": {
+    "side": 44.207,
+    "forward": 2.613,
+    "back": 6.181,
+    "up": 23.064
+   },
+   "drawer_mm3": 0.0,
+   "less_g": -0.7
+  },
+  "key": {
+   "key_in_box_mm3": 0.0,
+   "key_on_box_below_mm3": 0.0,
+   "key_on_base_mm3": 0.0,
+   "tongue_in_pocket_mm3": 0.0,
+   "slides_in_mm3": 0.0,
+   "held_mm3": {
+    "on_box": 1.83,
+    "on_base": 1.83
+   },
+   "held_lifted_mm3": 1.343,
+   "drawer_above_mm3": 0.0,
+   "drawer_below_mm3": 0.0,
+   "unlocked_slides_on_mm3": 0.0,
+   "engaged_mm": 1.0,
+   "engaged_box_lifted_mm": 0.68,
+   "tongue_strain_pct": 0.37,
+   "tongue_push_n_est": 0.8,
+   "leg_strain_pct": 0.59,
+   "key_pull_out_n_est": 2.4,
+   "tongue_buckles_n_est": 101.4,
+   "end_crushes_n_est": 218,
+   "floor_skin_missing_mm3": 0.0,
+   "roof_skin_missing_mm3": 0.0
+  },
+  "key_parking": {
+   "bumps_press_mm3": 0.666,
+   "top_over_base_mm": -0.25,
+   "drawer_above_mm3": 0.0,
+   "box_mm3": 0.0,
+   "floor_under_mm": 1.5
+  },
+  "base": {
+   "overlap_mm3": 0.0,
+   "held_up_mm3": 23.329,
+   "slides_on_mm3": 0.0,
+   "drawer_open_overlap_mm3": 0.0,
+   "size_mm": [
+    94.4,
+    161.4,
+    5.3
+   ],
+   "alone_weight_in_front_of_edge_mm": [
+    25.2
+   ],
+   "on_base_weight_behind_toes_mm": [
+    19.8
+   ]
+  },
+  "slides_on_shelf": {
+   "full": {
+    "opens_at_n": 4.1,
+    "feet_hold_n": 7.9
+   },
+   "empty": {
+    "opens_at_n": 1.9,
+    "feet_hold_n": 2.0
+   },
+   "strip_drag_n": [
+    10,
+    23
+   ]
+  },
+  "module": {
+   "width_mm": 95.355,
+   "depth_mm": 174.237,
+   "height_mm": 39.35,
+   "outline_mm": [
+    96.655,
+    174.237,
+    40.65
+   ],
+   "width_factor": "1",
+   "height_factor": "1/2",
+   "width_mm_expected": 95.355
+  },
+  "hook_arm_strain_pct": 0.89,
+  "hook_toward_release_25n_mm": -0.08,
+  "barb_catch_mm": 0.55,
+  "foam_reach_mm": 0.75,
+  "foam_squeeze_pct": 25,
+  "strip_length_mm": 227,
+  "arms": {
+   "free_mm": 19.1,
+   "panel": false,
+   "panel_g": 0,
+   "panel_rounds_overlap_mm3": 0.0
+  },
+  "layout": {
+   "rows": 10,
+   "per_row": 5,
+   "alternate": false,
+   "pitch_mm": [
+    15.268,
+    14.51
+   ],
+   "thinnest_wall_mm": 4.32,
+   "rounds": 50,
+   "head_mm": 3.26
+  },
+  "hook_mm": [
+   1.5,
+   10.0
+  ],
+  "pockets": {
+   "whole": 60,
+   "of": 96,
+   "all": 60
+  }
+ },
+ "walls": {
+  "9mm-luger": {
+   "overlap_mm3": 0.0,
+   "slide_on_max_mm3": 0.0,
+   "held_min_mm3": 4.809
+  },
+  "308-win": {
+   "overlap_mm3": 0.0,
+   "slide_on_max_mm3": 0.0,
+   "held_min_mm3": 7.005
+  }
+ }
+}

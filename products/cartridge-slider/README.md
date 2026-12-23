@@ -67,6 +67,9 @@ the PLA parts with two perimeters, the perimeters and solid layers are per-objec
 them, so PrusaSlicer uses yours. Made by
 `tools/print_3mf.py`; the viewer links them under **Print files**.
 
+**Prototype.** [P11](prototype/p11/) fixes sixteen of the weak points below (a PETG sleeve with thicker sides, four stronger hooks, a stop bumper, looser
+fits); v10 is unchanged.
+
 ## What changed since v7
 
 | Problem in v7 | v8 |
