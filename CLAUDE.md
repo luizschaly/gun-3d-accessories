@@ -16,7 +16,7 @@
   the hand-entered slicer estimates in `SLICED`.
 - `calibration/`: one plate that tests every fit. Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`,
-  `viewer_meshes.py`, `estimates.py`, `check.py`.
+  `viewer_meshes.py`, `estimates.py`, `stamp.py`, `check.py`.
 - `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html`, its styles and font (see `viewer/README.md`);
   manual in `docs/viewer.md`.
 - Each product's `README.md` is the design record: what was decided, what is untested.
@@ -45,6 +45,8 @@ git status                        # with no design change, nothing may differ
   in `tools/build_all.py`'s order.
 - When `tools/estimates.py` reports a changed file, its slicer estimate needs re-slicing by hand; say so, don't invent
   numbers.
+- After any change in `viewer/`, run `python3 tools/stamp.py`: `viewer.html` links each file with its fingerprint
+  (`?v=…`), so browsers don't mix a new page with cached old scripts (a blank screen). `check.py` fails without it.
 - `viewer/config.js` mirrors `tools/configpack.py`'s expansion rules; change both together.
 - Viewer check: `python3 -m http.server`, open `viewer.html` with Playwright and watch the console. Try both products,
   both variants, Animate, a phone size, the planner, the playground and an old link (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`).

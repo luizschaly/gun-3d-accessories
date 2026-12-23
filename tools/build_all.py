@@ -9,7 +9,8 @@ from the inserts' config; last the calibration plate, cut from all of them. Afte
     tools/print_3mf.py     the print-ready 3MF files, one per print, from the STL files
     tools/viewer_meshes.py the viewer's small copies (the generators skip it while this runs)
     tools/estimates.py     warn about slicer estimates whose file changed
-    tools/check.py         every file a config.json or model.json names exists
+    tools/stamp.py         the viewer.html links carry the fingerprints of the files in viewer/
+    tools/check.py         every file a config.json or model.json names exists, and those links are right
 
 The generators need manifold3d, trimesh, numpy and matplotlib (products/cartridge-inserts/generator/requirements.txt).
 A rebuild with nothing changed leaves `git status` clean. Stops at the first step that fails.
@@ -24,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GENERATORS = ["products/cartridge-inserts/generator/build.py", "products/cartridge-inserts/generator/split.py",
               "products/cartridge-inserts/generator/build_foam.py", "products/cartridge-slider/generator/build.py",
               "calibration/build.py"]
-AFTER = ["tools/print_3mf.py", "tools/viewer_meshes.py --now", "tools/estimates.py", "tools/check.py"]
+AFTER = ["tools/print_3mf.py", "tools/viewer_meshes.py --now", "tools/estimates.py", "tools/stamp.py", "tools/check.py"]
 
 
 def run(step, env):

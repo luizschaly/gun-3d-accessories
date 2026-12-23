@@ -1,6 +1,7 @@
-"""Check that every file a config.json (every caliber and variant) or a prototype's model.json names exists.
+"""Check that every file a config.json (every caliber and variant) or a prototype's model.json names exists, and that
+viewer.html asks for the viewer's files as they are now (tools/stamp.py).
 
-    python3 tools/check.py          (tools/build_all.py runs it last; exit 1 when a file is missing)
+    python3 tools/check.py          (tools/build_all.py runs it last; exit 1 when something is wrong)
 
 Each product keeps its own files: a variant (the foam deck, the foam drawer) uses the standard parts' files where they
 are the same part, so nothing is stored twice.
@@ -12,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import configpack as CP                                              # noqa: E402
+import stamp                                                         # noqa: E402
 
 EXT = (".stl", ".svg", ".3mf", ".jpg", ".png")
 
@@ -48,7 +50,10 @@ def missing():
 def main():
     m = missing()
     print("\n".join(m) if m else "every referenced file exists")
-    return 1 if m else 0
+    old = stamp.stamped() != stamp.PAGE.read_text()
+    if old:
+        print("viewer/ changed: run python3 tools/stamp.py, or returning visitors get old scripts with the new page")
+    return 1 if m or old else 0
 
 
 if __name__ == "__main__":

@@ -33,6 +33,7 @@ tools/configpack.py       reads and writes the packed config.json files (templat
 tools/print_3mf.py        writes the print-ready 3MF projects (one per print) from the STL files
 tools/viewer_meshes.py    makes the small copies of the models the viewer downloads
 tools/estimates.py        warns when a slicer estimate's file changed (fingerprints in tools/estimates.json)
+tools/stamp.py            puts the viewer files' fingerprints in viewer.html, so browsers don't mix old and new ones
 tools/check.py            checks that every file a config.json or model.json names exists
 assets/                   link preview image and icons
 _config.yml               link preview for the GitHub Pages front page
@@ -45,7 +46,8 @@ version replaces it, and older versions and prototypes stay in the repository's 
 
 **Rebuilding.** `python3 tools/build_all.py` runs every generator in the order they depend on each other (cartridge
 inserts, their split halves and the foam deck; the cartridge slider with both drawers; the calibration plate), then
-`tools/print_3mf.py`, `tools/viewer_meshes.py`, `tools/estimates.py` and `tools/check.py`. With nothing changed it
+`tools/print_3mf.py`, `tools/viewer_meshes.py`, `tools/estimates.py`,
+`tools/stamp.py` and `tools/check.py`. With nothing changed it
 leaves `git status` clean (about 3 minutes). The generators need manifold3d, trimesh, numpy and matplotlib
 (`pip install -r products/cartridge-inserts/generator/requirements.txt`).
 

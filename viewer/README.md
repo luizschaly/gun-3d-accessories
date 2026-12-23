@@ -30,7 +30,8 @@ How it finds files:
 - Opened from disk, when the browser blocks reading local files, the page asks for the repository folder (**Open
   a folder…** or drop it on the page).
 
-To check a change, serve the repository (`python3 -m http.server`) and open `viewer.html` in a browser with the
+After a change here, run `python3 tools/stamp.py`: it puts each file's fingerprint in `viewer.html`'s links (`?v=…`), so
+a browser that has the old files asks for the new ones. To check it, serve the repository (`python3 -m http.server`) and open `viewer.html` in a browser with the
 console open: the products, both variants, **Animate**, the planner, the playground and an old link
 (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`), at desktop and phone sizes.
 
