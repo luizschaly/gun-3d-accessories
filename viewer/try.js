@@ -1,10 +1,11 @@
 "use strict";
 // Try it: the chosen boxes or trays as loose things with their real weights, worked out live by MuJoCo (viewer/mujoco/,
-// loaded when the page is first opened). Pick a part and drag it: it hangs from that point, and lets go with its speed.
+// loaded when the page is first opened). Pick a part and drag it: it hangs from that point, and lets go with its speed. A
+// drawer is pulled along its rails, by any part of it.
 // Weights: each part's filament (config.json print_parts, or mass_g and supports), its silica gel and its rounds; where the
 // weight sits and how hard a body is to turn come from the part's own mesh. Collisions use plain boxes, not the meshes.
 // Address: #<product>/try/<caliber>/<variant>/<layers>/<flags>, as the Models page's, with the flag "base".
-const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, pull: null, raf: 0, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: false, hash: "" };
+const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, pull: null, noise: null, raf: 0, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: false, hash: "" };
 const DT = 0.002, FEET = 0.8, SLICK = 0.35, INNER = 0.3;      // the step, s; friction: rubber feet, plastic on a table, the drawer in its sleeve (assumed)
 const tryOK = () => !!(cfg && !cfg.simulation && set && set.calibers.some(c => c.layer_pitch && c.round_g && c.holes));
 const isTryHash = h => /^#?try(\/|$)/.test(splitHash(h).rest);
@@ -59,12 +60,11 @@ function rounds(c, n, off) {                           // the rounds in their ho
 }
 const roundsTop = c => c.height - c.hole_depth + c.cartridge.overall_length;
 async function sliderBodies(c, layers, list, n) {      // boxes joined by their rails and keys: one body, with a drawer sliding in each
-  const col = { name: layers > 1 ? "Boxes" : "Box", pieces: [], geoms: "", items: [], drawers: [], weights: [] }, w = new Map(c.print_parts.filter(p => !p.once && p.g).map(p => [p.name, p.g]));
-  const grams = it => w.get(it.kind === "tray" ? [...w.keys()].find(k => /drawer/i.test(k)) : [...w.keys()].find(k => k.toLowerCase().startsWith(it.part.name.toLowerCase()) && (it.part.name.length > 15 || !/lid$/i.test(k)))) || 0;
+  const col = { name: layers > 1 ? "Boxes" : "Box", pieces: [], geoms: "", items: [], drawers: [] };
   for (let k = 0; k < layers; k++) {
     const d = { name: "Drawer", pieces: rounds(c, n, [0, 0, k * c.layer_pitch]), geoms: "", items: [], open: c.stop || -c.open[1] }, up = [0, 0, k * c.layer_pitch]; let sleeve;
     for (const it of list.filter(i => i.layer === k)) {
-      const inside = it.kind !== "part" || it.part.with_drawer, B = inside ? d : col, g = it.kind === "rounds" ? 0 : grams(it), b = boxOf(it);
+      const inside = it.kind !== "part" || it.part.with_drawer, B = inside ? d : col, g = it.kind === "rounds" ? 0 : partGrams(c, it), b = boxOf(it);
       B.items.push(it); if (g) B.pieces.push(meshPiece(it, g));
       if (it.kind === "tray") d.geoms += solid([b[0], [b[1][0], b[1][1], n ? Math.max(b[1][2], roundsTop(c) + up[2]) : b[1][2]]]);
       else if (it.kind === "part" && /front$/i.test(it.part.name)) { d.geoms += solid(b); col.mid = (b[0][0] + b[1][0]) / 2; }
@@ -75,9 +75,6 @@ async function sliderBodies(c, layers, list, n) {      // boxes joined by their 
     col.geoms += solid([[x, lo[1], lo[2]], [x + c.row_pitch, hi[1], lo[2] + c.layer_pitch]]);
     col.drawers.push(d);
   }
-  const each = f => layers * f;
-  for (const [name, g] of w) col.weights.push([name.replace(/ \(.*/, ""), each(g)]);
-  col.weights.push(["Silica gel", each(c.silica_g)]); if (n) col.weights.push([plural(each(n), "round"), each(n * c.round_g)]);
   const A = set.accessories;
   if (TR.base && A) {
     const got = await Promise.all(A.items.map(a => mesh(a.view, a)));
@@ -87,7 +84,6 @@ async function sliderBodies(c, layers, list, n) {      // boxes joined by their 
       const [lo, hi] = boxOf(it), y = lo[1] + A.toe, leg = (hi[0] - lo[0] - 46) / 2, f = `friction="${FEET} 0.005 0.0001"`;      // a plate, and two toes in front with a gap between them
       col.geoms += solid([[lo[0], y, lo[2]], [hi[0], hi[1], lo[2] + A.base_t]], f) + solid([lo, [lo[0] + leg, y, lo[2] + A.base_t]], f) + solid([[hi[0] - leg, lo[1], lo[2]], [hi[0], y, lo[2] + A.base_t]], f); col.toes = lo;
     } });
-    col.weights.push(["Base", A.items[0].g]);
   }
   return [col];
 }
@@ -100,16 +96,15 @@ const ends = (it, h) => {                              // the pins on top of a s
   }
   return out.map(q => [(q.lo[0] + q.hi[0]) / 2, (q.lo[1] + q.hi[1]) / 2, top + 0.4 - h]);
 };
-function trayBodies(c, layers, list, n, variant) {     // trays with their supports on top; the pins of one stand in the holes of the next
-  const st = set.stacking, r = st.pin_diameter / 2, h = c.supports.pin_height, g = c.supports.mass_g_petg, out = []; let pins = null;
-  const mass = i => /cassette lid|^lid/i.test(i) ? g["centre-cassette-lid"] : /cassette/i.test(i) ? g["centre-cassette"] : g["rail-columns"];
+function trayBodies(c, layers, list, n) {     // trays with their supports on top; the pins of one stand in the holes of the next
+  const st = set.stacking, r = st.pin_diameter / 2, h = c.supports.pin_height, out = []; let pins = null;
   for (let k = 0; k < layers; k++) {
-    const up = k * c.layer_pitch, b = { name: layers > 1 ? `Tray ${k + 1}` : "Tray", pieces: rounds(c, n, [0, 0, up]), geoms: "", items: list.filter(i => i.layer === k), drawers: [], weights: [] }, tops = [];
+    const up = k * c.layer_pitch, b = { name: layers > 1 ? `Tray ${k + 1}` : "Tray", pieces: rounds(c, n, [0, 0, up]), geoms: "", items: list.filter(i => i.layer === k), drawers: [] }, tops = [];
     for (const it of b.items) {
       const B = boxOf(it);
-      if (it.kind === "tray") { b.pieces.push(meshPiece(it, c.mass_g[variant] ?? c.mass_g.insert)); b.geoms += solid([B[0], [B[1][0], B[1][1], up + c.height]]); b.foot = B[0]; }
+      if (it.kind === "tray") { b.pieces.push(meshPiece(it, partGrams(c, it))); b.geoms += solid([B[0], [B[1][0], B[1][1], up + c.height]]); b.foot = B[0]; }
       else if (it.kind === "support" || it.kind === "lid") {
-        b.pieces.push(meshPiece(it, mass(it.name)));
+        b.pieces.push(meshPiece(it, partGrams(c, it)));
         if (it.kind === "lid") continue;
         const own = ends(it, h); tops.push(...own);
         if (/cassette/i.test(it.name)) { b.pieces.push(boxPiece(B, c.supports.silica_g_per_layer)); b.geoms += solid([[B[0][0], B[0][1], up + c.height], [B[1][0], B[1][1], B[1][2] - h]]); }
@@ -126,7 +121,6 @@ function trayBodies(c, layers, list, n, variant) {     // trays with their suppo
     for (const [x, y] of pins) b.geoms += wall(x - q - 2 * t, x - q, y - q, y + q) + wall(x + q, x + q + 2 * t, y - q, y + q) + wall(x - q, x + q, y - q - 2 * t, y - q) + wall(x - q, x + q, y + q, y + q + 2 * t);
     out.push(b);
   }
-  out[0].weights = [["Tray", c.mass_g[variant] ?? c.mass_g.insert], ["Cassette, lid and columns", g["centre-cassette"] + g["centre-cassette-lid"] + g["rail-columns"]], ["Silica gel", c.supports.silica_g_per_layer], ...(n ? [[plural(n, "round"), n * c.round_g]] : [])].map(([k, v]) => [layers > 1 && !/round/.test(k) ? `${k}, ×${layers}` : k.replace(/^\d+/, d => d * layers), v * layers]);
   return out;
 }
 function scene(bodies, floor) {                        // as MuJoCo's XML
@@ -154,20 +148,20 @@ async function tryEnter(hash) {
 }
 async function tryBuild(keep = true) {
   const t = ++TR.token, c = cal, layers = layersOf(c), variant = c.files[$("variant").value] ? $("variant").value : "insert";
-  tryStop(); $("tbase").hidden = $("tdrawer").hidden = !c.open; if (!c.open) TR.base = false;
-  tint(c.color); roundsSlider(c); press($("tbase"), TR.base); sync(); tryHash();
+  tryStop(); $("tbasel").hidden = !c.open; if (!c.open) TR.base = false;
+  tint(c.color); roundsSlider(c); $("tbase").checked = TR.base; sync(); tryHash();
   $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3";
   const n = roundsWanted(); status(TR.data ? "Loading " + c.name + "…" : "Loading the physics…");
   let mj, list, bodies;
   try {
-    [mj, list] = await Promise.all([physics(), productItems(c, variant, layers, true, false)]);
+    [mj, list] = await Promise.all([physics(), productItems(c, variant, layers, false)]);
     list.push(...roundItems(c, layers, n));
-    bodies = c.open ? await sliderBodies(c, layers, list, n) : trayBodies(c, layers, list, n, variant);
+    bodies = c.open ? await sliderBodies(c, layers, list, n) : trayBodies(c, layers, list, n);
   } catch (err) { if (t === TR.token) status("Couldn't load the physics: " + err.message, 0, () => tryBuild(keep)); return; }
   if (t !== TR.token || mode !== "try") return;
   status("");
   tryFree();
-  items = bodies.flatMap(b => [b, ...b.drawers].flatMap(d => d.items.map(it => Object.assign(it, { of: d })))); cmpItems = null; labels();
+  items = bodies.flatMap(b => [b, ...b.drawers].flatMap(d => d.items.map(it => Object.assign(it, { of: d }))));
   TR.floor = LOOK.floor = Math.min(...items.map(it => boxOf(it)[0][2]));
   TR.bodies = bodies; TR.all = bodies.flatMap(b => [b, ...b.drawers]); TR.click = c.click_n || 0;
   TR.sim = mj.MjModel.from_xml_string(scene(bodies, TR.floor)); TR.data = new mj.MjData(TR.sim); TR.lib = mj;
@@ -192,9 +186,9 @@ const tryKick = () => { TR.still = 0; if (!TR.raf && TR.data) { TR.last = 0; TR.
 function tryFrame(ts) {
   TR.raf = 0; if (mode !== "try" || !TR.data) return;
   TR.owed = Math.min(0.05, TR.owed + (TR.last ? (ts - TR.last) / 1000 : DT)); TR.last = ts;
-  const t0 = performance.now();                        // a slow device gets slow motion, not a frozen page
+  const t0 = performance.now(), was = tryPace();       // a slow device gets slow motion, not a frozen page
   while (TR.owed >= DT && performance.now() - t0 < 14) { tryForces(); TR.lib.mj_step(TR.sim, TR.data); TR.owed -= DT; }
-  tryApply(); tryLive(); draw();
+  tryKnock(was); tryApply(); tryLive(); draw();
   const speed = TR.data.qvel.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
   TR.still = speed < 0.004 && !TR.hand && !TR.pull ? TR.still + 1 : 0;
   if (TR.still < 30) TR.raf = requestAnimationFrame(tryFrame);      // at rest: nothing to work out until it is touched
@@ -224,6 +218,7 @@ function tryForces() {
   const c = [0, 1, 2].map(a => D.xipos[3 * b.id + a] * 1000), r = sub(p, c), w = [0, 1, 2].map(a => D.cvel[root + a]), rc = [0, 1, 2].map(a => D.subtree_com[3 * b.root + a] * 1000);
   const v = add([0, 1, 2].map(a => D.cvel[root + 3 + a] * 1000), cross(w, sub(p, rc)));      // cvel is about the whole tree's centre
   let F = [0, 1, 2].map(a => kg * (320 * (H.to[a] - p[a]) - 26 * v[a]) / 1000); const f = Math.hypot(...F), top = Math.max(12, 40 * kg); if (f > top) F = F.map(k => k * top / f);
+  if (H.a) { const a = railOf(H), along = dot(F, a); F = a.map(v => v * along); }      // a drawer: only along its rails
   const T = cross(r, F).map((k, a) => k / 1000 - w[a] * kg * 0.004);
   F.forEach((k, a) => { x[root + a] = k; x[root + 3 + a] = T[a]; });
   H.n = H.n * 0.98 + Math.hypot(...F) * 0.02; H.now = p;
@@ -235,15 +230,17 @@ function tryGrab(e) {                                  // true: the pointer has 
   if (!TR.data || TR.hand || e.button || e.shiftKey) return false;
   const hit = pickPoint(e); if (!hit || !hit.it.of) return false;
   const { f } = matrices(), b = hit.it.of;
-  TR.hand = { id: e.pointerId, b, at: carryBack(b.body, hit.at), plane: dot(hit.at, f), to: hit.at, now: hit.at, n: 0 }; TR.pull = null;
+  TR.hand = { id: e.pointerId, b, at: carryBack(b.body, hit.at), plane: dot(hit.at, f), to: hit.at, now: hit.at, n: 0, a: b.open ? [0, -1, 0] : null, from: hit.at, y: e.clientY }; TR.pull = null; soundOn();
   canvas.style.cursor = "grabbing"; tryKick(); return true;
 }
 canvas.addEventListener("pointermove", e => {
   const H = TR.hand; if (mode !== "try" || !H || H.id !== e.pointerId) return;
+  if (H.a) { const a = railOf(H), mm = along(e, H.from, a, H.y); H.to = H.from.map((v, i) => v + a[i] * mm); tryKick(); return; }
   const { o, d } = rayAt(e), { f } = matrices(), t = (H.plane - dot(o, f)) / dot(d, f);
   H.to = o.map((v, a) => v + d[a] * t); H.to[2] = Math.max(TR.floor + 1, H.to[2]); tryKick();
 });
 for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, e => { if (TR.hand && TR.hand.id === e.pointerId) { TR.hand = null; canvas.style.cursor = ""; tryKick(); } });
+const railOf = H => carry({ R: H.b.body.R, t: NOWHERE }, H.a);      // the way out of its box, as the box stands now
 function tryMarks() {                                  // the pull, drawn from the held point to the pointer
   const H = TR.hand; if (!H) return;
   const [a, b] = [H.now, H.to].map(toScreen); if (!a || !b) return;
@@ -252,23 +249,54 @@ function tryMarks() {                                  // the pull, drawn from t
 }
 $("trestart").onclick = tryRestart;
 $("tdrop").onclick = () => {                           // everything 10 cm up, and let go
-  if (!TR.data) return;
+  if (!TR.data) return; soundOn();
   tryRestart(); TR.bodies.forEach((b, i) => TR.data.qpos[7 * i + 2] += 0.1); TR.lib.mj_forward(TR.sim, TR.data);
 };
-$("tdrawer").onclick = () => {
-  if (!TR.data) return;
-  const ds = TR.bodies[0].drawers, d = ds[ds.length - 1]; TR.pull = { d, out: slid(d) < d.open / 2, t: 0 }; tryKick();
-};
-$("tbase").onclick = () => { TR.base = !TR.base; tryBuild(); };
+function tryDrawer() {                                 // the O key (parts.js): the top drawer out or in
+  const ds = TR.data ? TR.bodies[0].drawers : [], d = ds[ds.length - 1]; if (!d) return;
+  TR.pull = { d, out: slid(d) < d.open / 2, t: 0 }; tryKick();
+}
+$("tbase").onchange = () => { TR.base = $("tbase").checked; tryBuild(); };
 addEventListener("keydown", e => { if (mode === "try" && e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest("input, select")) tryRestart(); });
 
+// ------------------------------------------------------------------ sound
+// Knocks, from what the physics says: a body that suddenly changes speed has hit something, a drawer that stops at either
+// end has clicked shut or met its stop. Hollow plastic is two short ringing notes and a bit of noise; heavier is lower.
+let sound = stored("sound") !== "0";
+const soundOn = () => { if (sound && !TR.noise) try {
+  const ac = new AudioContext(), buf = ac.createBuffer(1, ac.sampleRate / 10, ac.sampleRate), v = buf.getChannelData(0); for (let i = 0; i < v.length; i++) v[i] = (Math.random() * 2 - 1) * (1 - i / v.length) ** 3;
+  TR.noise = { ac, buf, last: 0 };
+} catch {} };
+function knock(loud, low) {                            // loud: 0 to 1; low: the lower note, Hz
+  const N = TR.noise; if (!sound || !N || N.ac.currentTime - N.last < 0.05) return; N.last = N.ac.currentTime;
+  const { ac } = N, t = ac.currentTime, to = (node, g, s) => { const k = ac.createGain(); k.gain.setValueAtTime(g * loud, t); k.gain.exponentialRampToValueAtTime(1e-4, t + s); node.connect(k).connect(ac.destination); node.start(t); node.stop(t + s); };
+  for (const [f, g, s] of [[low, 0.5, 0.09], [low * 2.7, 0.18, 0.045]]) { const o = ac.createOscillator(); o.frequency.setValueAtTime(f * 1.2, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.03); to(o, g, s); }
+  const n = ac.createBufferSource(); n.buffer = N.buf; to(n, 0.16, 0.05);
+}
+const tryPace = () => TR.bodies.map(b => ({ v: Math.hypot(...[3, 4, 5].map(k => TR.data.cvel[6 * b.id + k])), at: b.drawers.map(slid) }));
+function tryKnock(was) {
+  if (!TR.noise) return;
+  const now = tryPace();
+  TR.bodies.forEach((b, i) => {
+    const dv = was[i].v - now[i].v, g = b.w.g + b.drawers.reduce((a, d) => a + d.w.g, 0);
+    if (dv > 0.12 && !(TR.hand && TR.hand.b.root === b.id)) knock(Math.min(1, dv * 0.6), 210 / (1 + g / 700) + 70);
+    b.drawers.forEach((d, k) => {
+      const a = was[i].at[k], z = now[i].at[k];
+      if (a > 0.8 && z <= 0.8) knock(0.35, 620); else if (a < 1.6 && z >= 1.6 && TR.hand) knock(0.12, 900); else if (a < d.open - 1 && z >= d.open - 1) knock(0.3, 330);
+    });
+  });
+}
+$("tsound").onclick = () => { sound = !sound; store("sound", sound ? "1" : "0"); soundOn(); trySound(); if (sound) knock(0.35, 620); };
+function trySound() { const b = $("tsound"); b.innerHTML = icon(sound ? "sound" : "muted"); b.title = sound ? "Mute" : "Turn the sound on"; b.setAttribute("aria-label", b.title); }
+trySound();
+
 // ------------------------------------------------------------------ the panel
-const kg = g => g < 1000 ? `${Math.round(g)} g` : `${(g / 1000).toFixed(2)} kg`;
 function tryPanel() {
-  const c = cal, rows = TR.bodies[0].weights, total = TR.all.reduce((a, b) => a + b.w.g, 0), names = variantNames();
-  grab(c.name, kg(total));
+  const c = cal, rows = partRows().filter(p => p.g).map(p => [p.kind === "rounds" ? plural(p.n, "round") : p.name + (p.n > 1 ? ` ×${p.n}` : ""), p.n * p.g]), total = TR.all.reduce((a, b) => a + b.w.g, 0), names = variantNames();
+  rows.push(["Silica gel", layersOf(c) * (c.silica_g || c.supports.silica_g_per_layer)]);
+  grab(c.name, grams(total));
   fill($("try"), `<div><h2 class="name dup">${esc(c.name)}</h2><p class="soft">${esc([names[$("variant").value], c.open ? TR.base ? "on its base" : "straight on the table" : ""].filter(Boolean).join(", "))}</p></div><div id="tryfigs"></div><p class="note" id="trysay"></p>
-    <div class="stack"><h3>What it weighs</h3><table class="parts"><tbody>${rows.map(([k, g]) => `<tr><th scope="row">${esc(k)}</th><td>${g < 100 ? g1(g) + " g" : kg(g)}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">In all</th><td>${kg(total)}</td></tr></tfoot></table></div>
+    <div class="stack"><h3>What it weighs</h3><table class="parts"><tbody>${rows.map(([k, g]) => `<tr><th scope="row">${esc(k)}</th><td>${grams(g)}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">In all</th><td>${grams(total)}</td></tr></tfoot></table></div>
     <p class="note">${c.open ? "The prints’ weights are the slicer’s, the rounds’ are typical. " : "The prints’ weights are from the models, the rounds’ are typical. Foam pads weigh next to nothing and are left out. "}Friction is assumed, and nothing has been printed to check it against. Things bump into each other as plain boxes${c.open ? ", a stack holds together by its rails and keys" : ""}, and the rounds stay in their holes even upside down.</p>`);
   tryLive(true);
 }
@@ -276,13 +304,12 @@ function tryPanel() {
 function tryLive(force) {
   if (!$("tryfigs")) return;
   const b = TR.bodies[0], up = Math.acos(Math.max(-1, Math.min(1, b.body.R[8]))) * 180 / Math.PI, figs = [], tilts = TR.bodies.map(k => Math.acos(Math.max(-1, Math.min(1, k.body.R[8]))) * 180 / Math.PI), tilt = Math.max(...tilts);
-  figs.push([`${tilt.toFixed(tilt < 9.95 ? 1 : 0)}°`, "tilt"]); let say = "";
+  figs.push(["Tilt", `${tilt.toFixed(tilt < 9.95 ? 1 : 0)}°`]); let say = "";
   if (b.drawers.length) {
     const d = b.drawers[b.drawers.length - 1], out = slid(d), com = carryBack(b.body, [0, 1, 2].map(a => TR.data.subtree_com[3 * b.id + a] * 1000)), over = com[1] - (b.toes || b.foot)[1]; TR.over = over;
-    figs.push([`${Math.max(0, out).toFixed(0)} mm`, "drawer out"], [up < 3 ? `${over.toFixed(0)} mm`.replace("-", "−") : "–", "to spare"]);
-    const label = out < d.open / 2 ? "Open the drawer" : "Shut the drawer"; if ($("tdrawer").textContent !== label) $("tdrawer").textContent = label;
-    say = TR.hand ? `You are pulling with ${TR.hand.n.toFixed(0)} N, about ${kg(TR.hand.n / 9.81e-3)}.` : up > 20 ? "It tipped over. Restart puts it back." : up > 3 ? "Coming to rest." : over < 0 ? `Its weight is ${(-over).toFixed(0)} mm in front of its foot, so it leans on the open drawer’s front.` : `Its weight is ${over.toFixed(0)} mm behind the front of its ${b.toes ? "base" : "foot"}, so it stays up.`;
-  } else say = TR.hand ? `You are pulling with ${TR.hand.n.toFixed(0)} N, about ${kg(TR.hand.n / 9.81e-3)}.` : tilt > 20 ? "Restart puts everything back." : "Pick a tray up by any point and let go.";
-  const html = figures(figs); if (force || TR.figs !== html) $("tryfigs").innerHTML = TR.figs = html;
+    figs.push(["Drawer out", `${Math.max(0, out).toFixed(0)} mm`], ["To spare", up < 3 ? `${over.toFixed(0)} mm`.replace("-", "−") : "–"]);
+    say = TR.hand ? `You are pulling with ${TR.hand.n.toFixed(0)} N, about ${grams(TR.hand.n / 9.81e-3)}.` : up > 20 ? "It tipped over. Restart puts it back." : up > 3 ? "Coming to rest." : out < 1 && over > 0 ? "Pull the drawer by its front, or pick the box up." : over < 0 ? `Its weight is ${(-over).toFixed(0)} mm in front of its foot, so it leans on the open drawer’s front.` : `Its weight is ${over.toFixed(0)} mm behind the front of its ${b.toes ? "base" : "foot"}, so it stays up.`;
+  } else say = TR.hand ? `You are pulling with ${TR.hand.n.toFixed(0)} N, about ${grams(TR.hand.n / 9.81e-3)}.` : tilt > 20 ? "Restart puts everything back." : "Pick a tray up by any point and let go.";
+  const html = facts(figs, false); if (force || TR.figs !== html) $("tryfigs").innerHTML = TR.figs = html;
   if (force || $("trysay").textContent !== say) $("trysay").textContent = say;
 }

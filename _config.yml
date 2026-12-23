@@ -9,8 +9,6 @@ defaults:
       path: ""
     values:
       image: /assets/preview.png
-# Jekyll leaves out folders starting with "_"; prototypes keep files several models use in _shared/ and view-only
-# copies in _assembly/ (any depth). A new "_" folder name has to be listed here too.
+# Jekyll leaves out folders starting with "_": the slider's view-only models are in _assembly/.
 include:
-  - _shared
   - _assembly

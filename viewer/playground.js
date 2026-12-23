@@ -4,25 +4,26 @@
 // columns on a grid, one box on top of the other. Row 0 faces the front (-y); row 1 stands behind it turned round, back to
 // back. A column is a list of boxes from the bottom up: taking one away brings the ones above it down.
 // Address: #<product>/playground/<i>,<j>=<caliber>+<caliber>~foam*;.../<flags>: "~<variant>" a box with that drawer, "*" an
-// open drawer; flags: "r" rounds, "c:<caliber>", "v:<variant>" (the next box's drawer), "nobase" no bases,
+// open drawer ("*40": 40 mm out); flags: "r" rounds, "c:<caliber>", "v:<variant>" (the next box's drawer), "nobase" no bases,
 // "s:<W>x<D>x<H>" a shelf (mm).
 const PL = { cols: new Map(), tool: "add", cal: null, variant: "insert", rounds: false, acc: true, shelf: null, over: new Set(), shelfItems: [], undo: [], items: [], tileItems: [], ghost: [], hover: null, boxes: [], token: 0, dims: null, last: null };
 const playItems = () => PL.items.concat(PL.tileItems, PL.shelfItems);
 const WDH = ["width", "depth", "height"];
 const PLAY_MAX_H = 4;                                  // full module heights in one column
+const playTravel = () => travel(set.calibers[0]);      // how far a drawer comes out: b.open is where it is, mm
 const playOK = () => !!(set && set.calibers.length && set.calibers.every(c => c.module && c.row_pitch && c.layer_pitch && c.open));
 // A box's caliber, expanded for its drawer: tok is "<caliber>" or "<caliber>~<variant>".
-const playCal = tok => { const [id, v = "insert"] = String(tok || "").split("~"), s = versionSet($("version").value, v); return s && s.calibers.find(c => c.id === id); };
+const playCal = tok => { const [id, v = "insert"] = String(tok || "").split("~"), c = set && versionSet(v).calibers.find(c => c.id === id); return c; };
 const playTok = () => PL.cal + (PL.variant && PL.variant !== "insert" ? "~" + PL.variant : "");   // the next box
 const playRoom = (key, c) => playColHeight(key) + c.layer_pitch <= PLAY_MAX_H * Math.max(...set.calibers.map(x => x.layer_pitch)) + 0.01;
 function playSerial() {
-  return [...PL.cols].filter(([, st]) => st.length).map(([k, st]) => k + "=" + st.map(b => b.id + (b.open ? "*" : "")).join("+")).join(";");
+  return [...PL.cols].filter(([, st]) => st.length).map(([k, st]) => k + "=" + st.map(b => b.id + (b.open ? "*" + (b.open < playTravel() - 0.5 ? Math.round(b.open) : "") : "")).join("+")).join(";");
 }
 function playParse(str) {
   const cols = new Map();
   for (const part of (str || "").split(";")) {
     const m = /^(-?\d+),([01])=(.+)$/.exec(part.trim()); if (!m) continue;
-    const st = m[3].split("+").map(t => ({ id: t.replace(/\*$/, ""), open: t.endsWith("*") })).filter(b => playCal(b.id));
+    const st = m[3].split("+").map(t => /^([^*]*)(\*(\d*))?$/.exec(t)).filter(Boolean).map(([, id, open, mm]) => ({ id, open: open ? Math.min(playTravel(), +mm || Infinity) : 0 })).filter(b => playCal(b.id));
     if (st.length) cols.set(`${+m[1]},${m[2]}`, st);
   }
   return cols;
@@ -46,13 +47,13 @@ const playAt = (i, j, a) => ({ turn: j ? [PL.dims.wx - a[0], PL.dims.wy - a[1]] 
 // The items of one box at column i, row j, its drawer's z; ghost: the sleeve and front only, see-through.
 async function playBoxItems(c, i, j, z, open, ghost) {
   const parts = [{ file: c.files.insert, color: c.color, with_drawer: true, name: "Drawer" }, ...c.parts].filter(p => !ghost || p.stand || /front/i.test(p.name));
-  const own = hex(c.color), dm = open ? c.open : NOWHERE;
+  const own = hex(c.color), dm = c.open.map(v => v / travel(c) * open);
   const out = await Promise.all(parts.map(async p => {
     const at = playAt(i, j, p.at || NOWHERE), col = hex(p.color || c.color);
-    return { m: await mesh(p.file, { flip: p.flip, stand: p.stand, turn: at.turn }), off: at.off(z, p.with_drawer ? dm : NOWHERE), name: `${p.name}, ${c.name}`, alpha: ghost ? 0.38 : 1,
+    return { m: await mesh(p.file, { flip: p.flip, stand: p.stand, turn: at.turn }), off: at.off(z, p.with_drawer ? dm : NOWHERE), name: p.name, slides: p.with_drawer, alpha: ghost ? 0.38 : 1,
       col: !p.stand ? col : ghost ? own : col.map((v, a) => v * 0.45 + own[a] * 0.55) };              // the sleeve, tinted by caliber
   }));
-  if (PL.rounds && !ghost && c.holes && c.cartridge) { const at = playAt(i, j, NOWHERE); out.push(...roundsAt(c, c.holes.length, at.off(z, dm), {}, at.turn)); }
+  if (PL.rounds && !ghost && c.holes && c.cartridge) { const at = playAt(i, j, NOWHERE); out.push(...roundsAt(c, c.holes.length, at.off(z, dm), { slides: true }, at.turn)); }
   return out;
 }
 const playCol = key => PL.cols.get(key) || [];
@@ -106,7 +107,7 @@ async function playBuild(reframe) {
   status("");
   PL.boxes = boxes; PL.items = lists.flat(); playTiles(); playShelf();
   PL.hover = null; PL.ghost = [];
-  cmpItems = null; playScene();
+  playScene();
   playPanel(); playHash();
   if (reframe) frameAll(false); else relayout();
   if (PL.last) playHover(PL.last);
@@ -127,20 +128,32 @@ function hitAABB(ray, lo, hi) {                        // slab test: the entry d
 // What a click there would do: {box} (the box under the pointer) and, for the add tool, {key, z} (where the new box goes).
 function playTarget(e) {
   const ray = rayAt(e); let best = null;
-  for (const box of PL.boxes) { const h = hitAABB(ray, ...box.aabb); if (h && (!best || h.t < best.t)) best = { ...h, box }; }
+  for (const box of PL.boxes) {
+    const h = hitAABB(ray, ...box.aabb), d = box.b.open && hitAABB(ray, ...playDrawerBox(box));      // the box, or its drawer standing out of it
+    if (h && (!best || h.t < best.t)) best = { ...h, box };
+    if (d && (!best || d.t < best.t)) best = { ...d, box, drawer: true };
+  }
   if (!best && ray.d[2] < -1e-6) {                     // the grid
     const z = playFloor(), t = (z - ray.o[2]) / ray.d[2], p = ray.o.map((o, a) => o + t * ray.d[a]);
     const cell = PL.cells.find(c => p[0] >= c.lo[0] && p[0] <= c.hi[0] && p[1] >= c.lo[1] && p[1] <= c.hi[1]);
     if (cell) return { key: `${cell.i},${cell.j}` };
   }
   if (!best) return null;
-  const { box, n } = best;
-  if (PL.tool !== "add") return { box };
+  const { box, n } = best, front = best.drawer || (box.j ? n[1] > 0.5 : n[1] < -0.5), p = ray.o.map((v, a) => v + best.t * ray.d[a]);
+  if (PL.tool !== "add" || best.drawer) return { box, front, p };
   let key = null;
   if (n[2] > 0.5) key = box.key;                                     // its top: on top of its column
   else if (Math.abs(n[0]) > 0.5) key = `${box.i + n[0]},${box.j}`;   // its side: the next column
   else if (box.j === 0 ? n[1] > 0.5 : n[1] < -0.5) key = `${box.i},${1 - box.j}`;   // its back: the other row
-  return key ? { key, box } : { box };
+  return key ? { key, box } : { box, front, p };
+}
+const playDrawerBox = ({ aabb: [a, b], b: { open }, j }) => j ? [[a[0], b[1], a[2]], [b[0], b[1] + open, b[2]]] : [[a[0], a[1] - open, a[2]], [b[0], a[1], b[2]]];
+function playDrawerAt(e) {                             // the drawer under the pointer, to be pulled (parts.js drawerPull)
+  const tg = PL.dims && playTarget(e); if (!tg || !tg.front) return null;
+  const { box } = tg, a = [0, box.j ? 1 : -1, 0], was = playSerial();
+  return { p: tg.p, a, full: playTravel(), x: e.clientX, y: e.clientY, mm: box.b.open,
+    start() { PL.undo.push(was); playHover(null); },
+    set(mm) { const by = (mm - box.b.open) * a[1]; box.b.open = mm; for (const it of PL.items) if (it.box === box && it.slides) it.off = add(it.off, [0, by, 0]); redraw(); }, done: playHash };
 }
 async function playHover(e) {
   PL.last = e;
@@ -155,12 +168,12 @@ async function playHover(e) {
     if (PL.ghostSig !== sig || mode !== "playground") return;
   } else if (PL.tool !== "add" && tg && tg.box) hover = tg.box;
   if (!ghost.length) PL.ghostSig = null;
+  canvas.style.cursor = ghost.length || hover ? "pointer" : tg && tg.front ? "grab" : "";
   if (hover === PL.hover && !ghost.length && !PL.ghost.length) return;
   PL.ghost = ghost; PL.hover = hover; playScene();
-  canvas.style.cursor = ghost.length || hover ? "pointer" : "";
 }
 function playScene() {
-  for (const it of PL.items) it.glow = PL.hover && it.box === PL.hover ? (PL.tool === "remove" ? 0.6 : 0.4) : PL.over.has(it.box) ? 0.5 : 0;
+  for (const it of PL.items) it.glow = PL.hover && it.box === PL.hover ? 0.6 : PL.over.has(it.box) ? 0.5 : 0;
   items = playItems().concat(PL.ghost);
   redraw();
 }
@@ -174,11 +187,10 @@ function playClick(e) {
   if (PL.tool === "add") {
     const c = playCal(playTok()); if (!tg.key || !c) return;
     if (!playRoom(tg.key, c)) { status(`A column is at most ${PLAY_MAX_H} full boxes tall here`, 2500); return; }
-    playDo(() => PL.cols.set(tg.key, [...playCol(tg.key), { id: playTok(), open: false }]));
+    playDo(() => PL.cols.set(tg.key, [...playCol(tg.key), { id: playTok(), open: 0 }]));
   } else if (tg.box) playDo(() => {
     const { key, k } = tg.box, st = playCol(key);
-    if (PL.tool === "drawer") st[k].open = !st[k].open;
-    else { st.splice(k, 1); if (!st.length) PL.cols.delete(key); }
+    st.splice(k, 1); if (!st.length) PL.cols.delete(key);
   });
 }
 // A box's outline, drawers shut: its module, the rail out of one side and the ribs on top.
@@ -234,7 +246,7 @@ function playPanel() {
   const height = c => c.module.height === "1" ? "Full height" : "Half height", verdict = (ok, html) => `<p class="verdict ${ok ? "ok" : "no"}">${icon(ok ? "check" : "alert")}<span>${html}</span></p>`;
   grab(plural(n, "box", "boxes"), plural(rounds, "round"));
   fill($("play"), `<h2 class="name dup">${n ? plural(n, "box", "boxes") : "Playground"}</h2>
-    ${n ? figures([[rounds, "rounds"], [hm(sum.t), "to print"], [g1(sum.tray + sum.petg + sum.tpu) + " g", "of filament"]]) + `
+    ${n ? `<p class="lead">Holds ${plural(rounds, "round")}. Printing it takes ${hm(sum.t)} and ${g1(sum.tray + sum.petg + sum.tpu)} g of filament.</p>` + `
     <table class="parts"><thead><tr><th>Caliber</th><th>Boxes</th><th>Rounds</th></tr></thead><tbody>
     ${[...per.values()].map(p => row(swatch(p.c.color) + esc(p.c.name), height(p.c) + (p.v ? ", " + (variantNames()[p.v] || p.v).toLowerCase() : ""), p.n, p.n * p.c.capacity)).join("")}</tbody></table>`
     : `<p class="soft">No boxes yet. Pick a caliber, then a tile on the grid. The next box goes on top of a box, beside it or behind it, wherever you pick it.</p>`}
@@ -301,7 +313,7 @@ function playEnter(hash, restored) {
     PL.variant = flag("v") || currentVariant();
   }
   // the drawers new boxes get: the product's variants (the main view's menu)
-  $("pvariant").replaceChildren(...[...$("variant").options].map(o => new Option(o.text, o.value)));
+  $("pvariant").replaceChildren(...[...$("variant").options].map(o => o.cloneNode(true)));
   if (![...$("pvariant").options].some(o => o.value === PL.variant)) PL.variant = "insert";
   $("pvariant").value = PL.variant; $("pvariant").hidden = $("pvariant").options.length < 2;
   $("prounds").checked = PL.rounds; $("pacc").checked = PL.acc; $("paccl").hidden = !set.accessories;

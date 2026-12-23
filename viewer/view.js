@@ -2,7 +2,9 @@
 // Looking at the model: the display's choices, the view cube and the keys. render.js has the camera, shade.js the drawing.
 $("look").value = LOOK.style = ["standard", "realistic", "parts"].includes(stored("look")) ? stored("look") : "standard";
 $("grid").checked = LOOK.grid = stored("grid") !== "0";
-$("look").onchange = () => { store("look", LOOK.style = $("look").value); redraw(); };
+$("edges").checked = LOOK.edges = stored("edges") ? stored("edges") === "1" : LOOK.style !== "realistic";
+$("look").onchange = () => { store("look", LOOK.style = $("look").value); $("edges").checked = LOOK.style !== "realistic"; $("edges").onchange(); };      // Realistic comes without lines
+$("edges").onchange = () => { store("edges", (LOOK.edges = $("edges").checked) ? "1" : "0"); redraw(); };
 $("grid").onchange = () => { LOOK.grid = $("grid").checked; store("grid", LOOK.grid ? "1" : "0"); redraw(); };
 $("ghost").onchange = () => { LOOK.ghost = $("ghost").checked; redraw(); };
 
@@ -27,12 +29,14 @@ function lookFrom(name) {
 function cubeTurn() {                                  // as the camera sees it, in the corner of the space the model has
   const { r, u, f } = matrices(), [x, y, w, h] = cam.free, el = $("cube"), wide = el.offsetWidth;
   el.firstChild.style.transform = `matrix3d(${[0, 1, 2].map(a => [r[a], -u[a], -f[a], 0].map(v => v.toFixed(5)).join()).join()},0,0,0,1)`;
-  el.style.translate = `${x + w - wide}px ${y + (cmpItems ? CAPTION : 0)}px`;
+  el.style.translate = `${x + w - wide}px ${y}px`;
   $("scale").style.translate = `${x}px ${y + h - 18}px`;
-  $("scale").hidden = !LOOK.grid || f[2] > -0.02 || !!cmpItems;
+  $("scale").hidden = !LOOK.grid || f[2] > -0.02;
 }
 
 // ------------------------------------------------------------------ keys
+$("keys").querySelector("dl").innerHTML = [["O", "Drawer out or in"], ["E", "Take it apart"], ["X", "Cut it open"], ["M", "Measure"], ["H, I, Z", "Hide the picked part, show only it, go closer"], ["Shift H", "Show every part"], ["1 to 7", "Look from a side"], ["0, F", "First view, fit"], ["G", "Floor grid"], ["R", "Restart (Try it)"], ["Space", "Play or pause"], ["Esc", "Let go, close"]]
+  .map(([k, what]) => `<dt>${k}</dt><dd>${what}</dd>`).join("");
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select, textarea") || !$("open").hidden) return;
   const k = e.key.toLowerCase(), click = id => $(id).offsetWidth && $(id).click();
@@ -41,6 +45,9 @@ addEventListener("keydown", e => {
   else if (k === "f") frameAll(true);
   else if (k === "m") click("measure");
   else if (k === "x") click("sectool");
+  else if (k === "e") click("aparttool");
+  else if (k === "o") drawerKey();
+  else if (mode === "current" && partKey(k, e.shiftKey)) ;
   else if (k === "g") $("grid").click();
   else return;
   e.preventDefault();

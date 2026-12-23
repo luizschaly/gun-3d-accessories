@@ -7,7 +7,8 @@ const ICONS = {
   section: "M3 7l7-4 7 4v6l-7 4-7-4zM10 1.5v17", measure: "M3 4v12M17 4v12M3 10h14M6 7.5L3.5 10L6 12.5M14 7.5l2.5 2.5l-2.5 2.5", fit: "M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4",
   play: "M6.5 4v12l9.5-6z", pause: "M7 4.5v11M13 4.5v11", restart: "M4 10a6 6 0 1 0 2-4.5M6 2.5v3.2h3.2", undo: "M7 4L3.5 7.5L7 11M4 7.5h7.5a4.5 4.5 0 0 1 0 9H8", drawer: "M3 4h14v12H3zM3 10h14M8.5 13h3M8.5 7h3",
   folder: "M3 5.5h5l1.5 2H17v8.5H3z", alert: "M10 3L18 16.5H2zM10 8v4M10 14.2v.1", flip: "M10 3v14M7 6L3 14h4zM13 6l4 8h-4z", sliders: "M3 6h8M15 6h2M3 14h2M9 14h8M13 4v4M7 12v4",
-  base: "M5 3h10v10H5zM2 13h16v3H2z", panel: "M3 4h14v12H3zM12 4v12", trash: "M4 6h12M8 6V4h4v2M5.5 6l.8 10.5h7.4L14.5 6",
+  apart: "M4 3.5h12M4 16.5h12M5 8h10v4H5zM10 3.5V6M10 14v2.5", eye: "M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10zM10 7.6a2.4 2.4 0 1 0 0 4.8a2.4 2.4 0 1 0 0-4.8", hidden: "M3 3l14 14M8 4.8A8 8 0 0 1 10 4.5c5 0 8 5.5 8 5.5a14 14 0 0 1-2.4 3M5 6.4A14 14 0 0 0 2 10s3 5.5 8 5.5a8 8 0 0 0 3.6-.9",
+  sound: "M3 8v4h3l4 3.5v-11L6 8zM13 7.5a3.6 3.6 0 0 1 0 5M15.3 5.2a6.8 6.8 0 0 1 0 9.6", muted: "M3 8v4h3l4 3.5v-11L6 8zM13.5 8l4 4M17.5 8l-4 4", panel: "M3 4h14v12H3zM12 4v12", trash: "M4 6h12M8 6V4h4v2M5.5 6l.8 10.5h7.4L14.5 6",
 };
 const icon = n => `<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
 for (const el of document.querySelectorAll("[data-icon]")) el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon));
@@ -44,14 +45,14 @@ function sync() {
     }
     g.hidden = s.hidden;
     const list = [...s.options].map(o => `<button value="${esc(o.value)}" id="${s.id}-${esc(o.value)}" title="${esc(o.text)}">${esc(o.dataset.short || o.text)}</button>`).join("");
-    if (g.list !== list) { g.innerHTML = g.list = list; g.classList.remove("ready"); }
+    if (g.list !== list) g.innerHTML = g.list = list;
     for (const b of g.children) press(b, b.value === s.value);
   }
   for (const r of document.querySelectorAll(".range input")) r.style.setProperty("--f", r.max > 0 ? r.value / r.max : 0);
   glide();
 }
-function glide() {                                    // the plate under a chosen option, or the mark under a cartridge, moves to it
-  for (const el of document.querySelectorAll(".seg, .lineup")) {
+function glide() {                                    // the mark under the chosen cartridge moves to it
+  for (const el of document.querySelectorAll(".lineup")) {
     const b = el.querySelector("[aria-pressed=true]");
     if (!b || !b.offsetWidth) continue;
     el.style.setProperty("--x", b.offsetLeft + "px"); el.style.setProperty("--w", b.offsetWidth + "px");
@@ -70,13 +71,12 @@ function fill(el, html) {
   if (id && $(id)) $(id).focus({ preventScroll: true });
 }
 const fold = (title, html, first = "") => `<details class="fold" data-k="${title}"><summary><span>${title}</span>${first && `<span class="first">${first}</span>`}${icon("down")}</summary><div>${html}</div></details>`;
-// Facts, from [label, html] pairs: a short one is a line, a long one folds and shows how it starts.
+// Facts, from [label, html] pairs: a short one is a line, a long one folds and shows its first clause.
 function facts(pairs, folds = true) {
   const long = ([, v]) => folds && String(v).replace(/<[^>]*>/g, "").length > 74, list = pairs.filter(([, v]) => v);
   const lines = list.filter(p => !long(p)).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
-  return (lines && `<dl class="facts">${lines}</dl>`) + list.filter(long).map(([k, v]) => fold(k, v, v.replace(/<[^>]*>/g, " "))).join("");
+  return (lines && `<dl class="facts">${lines}</dl>`) + list.filter(long).map(([k, v]) => fold(k, v, /^.{12,}?(?=[:(]|[;,] |$)/.exec(v.replace(/<[^>]*>/g, " "))[0].trim())).join("");
 }
-const figures = list => `<div class="figs">${list.filter(([v]) => v).map(([v, k]) => `<div><b>${v}</b><span>${k}</span></div>`).join("")}</div>`;
 const stepper = (id, label, value, step) => `<div class="stepper"><button id="${id}-less" class="btn icon bare" aria-label="${step} fewer" data-step="-${step}" data-of="${id}">${icon("minus")}</button><input
   type="number" id="${id}" value="${value}" min="1" step="1" inputmode="numeric" aria-label="${label}"><button id="${id}-more" class="btn icon bare" aria-label="${step} more" data-step="${step}" data-of="${id}">${icon("plus")}</button></div>`;
 addEventListener("click", e => {
@@ -110,11 +110,11 @@ const tint = color => color && document.documentElement.style.setProperty("--cal
 // ------------------------------------------------------------------ the product menu (on small screens it holds the categories too)
 $("menu").addEventListener("toggle", () => {
   if (!$("menu").open) return;
-  const item = (i, act, title, on, text = "") => `<button class="opt" data-act="${act}" data-n="${i}" aria-current="${on}"><b>${esc(title)}</b>${icon("check")}${text && `<small>${esc(text)}</small>`}</button>`;
+  const item = (i, act, title, on) => `<button class="opt" data-act="${act}" data-n="${i}" aria-current="${on}">${esc(title)}${icon("check")}</button>`;
   const modes = $("modes").offsetWidth ? [] : [...$("modes").children].filter(b => !b.hidden);
-  $("menulist").innerHTML = (INDEX ? INDEX.products : []).map((p, i) => item(i, "product", p.name, p === PRODUCT, p.tagline)).join("")
+  $("menulist").innerHTML = (INDEX ? INDEX.products : []).map((p, i) => item(i, "product", p.name, p === PRODUCT)).join("")
     + (modes.length ? "<hr>" + modes.map(b => item(b.id, "mode", b.textContent, b.getAttribute("aria-pressed"))).join("") : "")
-    + `<hr><button class="opt" data-act="folder"><b>Open a folder…</b>${icon("folder")}</button>`;
+    + `<hr><button class="opt" data-act="folder">Open a folder…${icon("folder")}</button>`;
 });
 $("menulist").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -126,9 +126,9 @@ $("menulist").onclick = e => {
 addEventListener("pointerdown", e => { if (!$("menu").contains(e.target)) $("menu").open = false; });
 addEventListener("keydown", e => { if (e.key === "Escape") { $("menu").open = false; tool(); } });
 
-// ------------------------------------------------------------------ the cards beside the tools: section, view options
-const TOOLS = { sectip: "sectool", opttip: "opttool" };
-function tool(id) {                                   // open this one, or shut it; none: shut both
+// ------------------------------------------------------------------ the cards under the tools: take apart, section, view options
+const TOOLS = { aparttip: "aparttool", sectip: "sectool", opttip: "opttool" };
+function tool(id) {                                   // open this one, or shut it; none: shut them all
   for (const [t, b] of Object.entries(TOOLS)) { const on = t === id && $(t).hidden; $(t).hidden = !on; $(b).setAttribute("aria-expanded", on); }
   if (!$("sectip").hidden && !$("sec").value) { $("sec").value = "x"; $("sec").onchange(); }      // opening it cuts at once
   sync();
@@ -143,7 +143,7 @@ const SHEET = { at: 0, y: 0, drag: null };
 const sheetOn = () => $("grab").offsetWidth > 0;
 function sheetStops() {
   const el = $("sheet"), h = el.offsetHeight, top = el.getBoundingClientRect().top, safe = parseFloat(getComputedStyle(el).getPropertyValue("--safe")) || 0;
-  const last = [...el.querySelectorAll("[data-peek]")].filter(e => e.offsetWidth).pop(), rest = last ? last.getBoundingClientRect().bottom - top + $("scroll").scrollTop + 14 : 180;
+  const last = [...el.querySelectorAll("[data-peek]")].filter(e => e.offsetWidth).pop(), rest = last ? last.getBoundingClientRect().bottom - top + $("scroll").scrollTop + 8 : 180;
   return [Math.max(0, h - rest - safe), Math.max(0, h - $("app").offsetHeight * .6), 0];
 }
 function sheetTo(at = SHEET.at) {
@@ -182,20 +182,17 @@ const grab = (title, right = "") => $("grab").innerHTML = `<span class="name">${
 // ------------------------------------------------------------------ the space left for the model
 // [x, y, width, height] of the canvas that no panel covers, in CSS pixels: the model is framed in it (render.js).
 function freeArea() {
-  const W = canvas.clientWidth, H = canvas.clientHeight, on = id => $(id).offsetWidth > 0, top = $("top").offsetTop + $("top").offsetHeight + 12;
-  let l = 16, r = W - 16, b = H - 16;
-  if (sheetOn() || phone()) {
-    if (on("anim")) b = $("anim").offsetTop - 12;
-    else if (SHEET.at) b = H * .4 - 8;
-    else b = $("rail").offsetTop - 12;
+  const W = canvas.clientWidth, H = canvas.clientHeight, on = id => $(id).offsetWidth > 0, end = id => $(id).offsetTop + $(id).offsetHeight;
+  const l = 18, low = on("rail") && $("rail").offsetTop > H / 2; let top = end("top") + 8, r = W - 18, b = H - 16;      // low: the tools are under the model, not over it
+  if (on("rail") && !low) top = Math.max(top, end("rail") + 8);
+  if (on("anim")) b = $("anim").offsetTop - 12;
+  else if (sheetOn() || phone()) {
+    b = SHEET.at ? H * .4 - 8 : $("rail").offsetTop - 8;
     for (const t in TOOLS) if (on(t) && !SHEET.at) b = $(t).offsetTop - 12;
-    l = 12; r = W - 12;
   } else {
-    if (on("rail")) l = $("rail").offsetLeft + $("rail").offsetWidth + 14;
-    const side = on("sheet") ? $("sheet").offsetLeft : on("side") ? $("side").offsetLeft : W;      // held sideways, a phone has both in the sheet
-    r = Math.min(r, side - 16);
-    for (const t in TOOLS) if (on(t)) { const x = $(t).offsetLeft + $(t).offsetWidth + 14; if (r - x > 380) l = x; }
-    for (const id of ["dock", "anim"]) if (on(id) && getComputedStyle($(id)).position === "absolute") b = $(id).offsetTop - 14;
+    r = (on("sheet") ? $("sheet") : on("side") ? $("side") : { offsetLeft: W }).offsetLeft - 18;      // held sideways, a phone has both in the sheet
+    b = low ? $("rail").offsetTop - 6 : $("dock").offsetTop - 14;
+    for (const t in TOOLS) if (on(t) && !low && $(t).offsetLeft - l > 420) r = $(t).offsetLeft - 16;
   }
   return [l, top, Math.max(120, r - l), Math.max(120, b - top)];
 }

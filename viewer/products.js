@@ -1,51 +1,44 @@
 "use strict";
-// The current products: modes, address, versions, calibers and variants, the details and print files, stand-in rounds.
+// The products: categories, address, calibers and variants, the details and print files, stand-in rounds.
 // ------------------------------------------------------------------ shared UI
-let cfg, set, cal;                                  // set: the chosen version's {version, stacking, calibers}
+let cfg, set, cal, VERSION = "";                    // VERSION: the current one ("v10"); set: its {version, stacking, calibers}, for the variant
 const variantNames = () => ({ insert: "Standard", ...(cfg && cfg.variants) });      // a product can name its own: "variants": {file key: name}
 
 // Small builders shared by the panels and menus.
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const loadFailed = (err, again = () => show(true)) => status("Couldn't load the models: " + err.message, 0, again);
 
-const caption = (name, text) => `<b>${esc(name)}</b><small>${text}</small>`;
-function labels(a, b) {                              // captions over the two halves of a comparison
-  $("lblA").hidden = $("lblB").hidden = $("divider").hidden = !b;
-  if (b) { $("lblA").innerHTML = a; $("lblB").innerHTML = b; }
-}
-
-// Three categories with their own scene, camera and address; switching keeps them.
+// Each category has its own scene, camera and address; switching keeps them.
 let mode = "current", tab = "info";                  // tab: the side panel's page for the current products
-const saved = { current: null, prototype: null, playground: null, simulate: null, try: null };
-const TOUCH = matchMedia("(pointer: coarse)").matches;
-const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it", playground: "Tap a tile or a box to place the next one", simulate: "Tap a case to follow it", try: "Drag a part to pick it up" }
-  : { current: "Drag to turn it, Shift-drag to move it, scroll to zoom", playground: "Click a tile or a box to place the next one", simulate: "Click a case to follow it", try: "Drag a part to pick it up, drag beside it to turn the view" };
+const saved = { current: null, playground: null, simulate: null };
+const TOUCH = matchMedia("(pointer: coarse)").matches, MODES = { "m-current": "current", "m-play": "playground", "m-try": "try", "m-sim": "simulate" };
+const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap a part to pick it", playground: "Tap a tile or a box to place the next one", simulate: "Tap a case to follow it", try: "Drag a part to pick it up" }
+  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a box to place the next one", simulate: "Click a case to follow it", try: "Drag a part to pick it up, drag beside it to turn the view" };
 function showMode() {                                  // what belongs to this category: elements marked data-for
   for (const el of document.querySelectorAll("[data-for]")) el.classList.toggle("off", !el.dataset.for.split(" ").includes(mode));
-  for (const [b, m] of [["m-current", "current"], ["m-play", "playground"], ["m-try", "try"], ["m-sim", "simulate"], ["m-proto", "prototype"]]) press($(b), m === mode);
-  $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", try: ": try it" }[mode] || ": prototypes");
+  for (const b in MODES) press($(b), MODES[b] === mode);
+  $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", try: ": try it" }[mode]);
   $("dock").classList.toggle("slim", mode === "current" && simOK());      // no variants, layers or rounds to choose
   $("measure").hidden = mode === "simulate" || mode === "try";      // things that move
-  if (mode !== "prototype") $("dock").hidden = false;
   hint(mode, HINTS[mode]);
-  sync(); sheetTo();
+  sync(); sheetTo(); pickBar();
 }
 function setMode(m, hash) {
   if (m === mode && !hash) return;
-  MS.pts = [];
+  MS.pts = []; partPick(null);
   if (A.spec) { stopAnim(false); items = []; }          // an animation isn't kept: coming back shows the view again
   if (mode === "playground" && m !== mode) { PL.ghost = []; PL.hover = null; items = playItems(); }
   if (mode === "simulate" && m !== mode) SIM.playing = false;
   if (m === "simulate" || m === "try") { if (MS.on) measureMode(false); tool(); }
   arrive();
-  if (m !== mode) saved[mode] = !items.length ? null : { items, cmpItems, cam: { ...cam }, hash: location.hash, lblA: $("lblA").innerHTML, lblB: $("lblB").innerHTML };
+  if (m !== mode) saved[mode] = !items.length ? null : { items, cam: { ...cam }, hash: location.hash };
   if (mode === "try" && m !== mode) { tryLeave(); saved.try = null; }      // built again when coming back
   const mode0 = mode, s = m !== mode0 ? saved[m] : null;
   mode = m;
-  $("animbtn").hidden = m === "current" ? !cal : m !== "prototype" || !(P.model && P.model.views && P.model.views.some(v => v.anim));
+  $("animbtn").hidden = m !== "current" || !cal;
   if (m !== mode0) {
-    items = s ? s.items : []; cmpItems = s ? s.cmpItems : null; drawn = !!s;
-    if (s) { Object.assign(cam, s.cam); labels(s.lblA, s.cmpItems && s.lblB); } else labels();
+    items = s ? s.items : []; drawn = !!s;
+    if (s) Object.assign(cam, s.cam);
     SHEET.at = 0;
   }
   showMode();
@@ -58,49 +51,37 @@ function setMode(m, hash) {
     else if (cal) show(false);
   } else if (m === "playground") playEnter(hash, !!s);
   else if (m === "simulate") simEnter(hash, !!s);
-  else if (m === "try") tryEnter(hash);
-  else {
-    sheetTo(1);                                        // the list is what this category is about
-    if (hash) protoEnter(hash);
-    else if (P.catalog) { renderBrowser(); saveHash(); if (!s && P.model) showProto(false); }
-    else protoEnter("#prototype");
-  }
+  else tryEnter(hash);
 }
-for (const [b, m] of [["m-current", "current"], ["m-proto", "prototype"], ["m-play", "playground"], ["m-try", "try"], ["m-sim", "simulate"]]) $(b).onclick = () => setMode(m);
+for (const b in MODES) $(b).onclick = () => setMode(MODES[b]);
 $("reset").onclick = () => { if (A.spec) { A.hand = false; animLook(A.look, true); } else frameAll(false); };
 $("animbtn").onclick = () => {
-  if (mode === "current" && simOK()) { setMode("simulate"); return; }
-  if (mode === "current") { if (cal && productAnim(cal)) configAnim(); else assemblyAnim(); return; }
-  const m = P.model, a = m && m.views.find(v => v.anim && v.key === P.view) || m && m.views.find(v => v.anim);
-  if (a) { P.view = a.key; $("pview").value = a.key; showProto(true); }
+  if (simOK()) { setMode("simulate"); return; }
+  if (cal && productAnim(cal)) configAnim(); else assemblyAnim();
 };
 $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.tab; about(); if (cal) saveCurrentHash(); if (SHEET.at === 0) sheetTo(1); } };
 
-// ------------------------------------------------------------------ current products
-// Hash: #<version>/<caliber>/<variant>/<layers>/<flags>[/<compare version>]. flags, comma separated: those of SWITCHES,
-// "r<n>" (rounds shown) and "plan" (the side panel's Plan page).
-// The versions come from config.json ("versions", newest first: the first is the current design). Links without a version
-// are v3.2 links (from before v4).
-// Every address starts with the product: #<product>/<the rest as above>. Links without a known product are the first
-// product's (all links from before products.json).
-let VERSIONS = [], INDEX = null, PRODUCT = null;
-// The view's switches: [checkbox (its label is <id>l), the caliber field it needs, its flag in the address, on by default]
-const SWITCHES = [["cas", "supports", "nocas", true], ["split", "split", "split"], ["dopen", "open", "shut", true], ["explode", "explode", "exploded"], ["row", "row_pitch", "row"]];
+// ------------------------------------------------------------------ the address
+// Every address starts with the product: #<product>/<version>/<caliber>/<variant>/<layers>/<flags>. flags, comma
+// separated: those of SWITCHES, "r<n>" (rounds shown), "plan" (the side panel's Plan page) and those of parts.js. Only the
+// current version is kept, the first in config.json: a link to an older one opens it. Links without a known product are
+// the first product's (from before products.json).
+let INDEX = null, PRODUCT = null;
+// The view's switches: [checkbox (its label is <id>l), the caliber field it needs, its flag in the address]
+const SWITCHES = [["split", "split", "split"], ["row", "row_pitch", "row"]];
 const isOn = (id, c) => mode !== "try" && !!(c && c[SWITCHES.find(s => s[0] === id)[1]] && $(id).checked);
-// A version with its calibers expanded (viewer/config.js) for a variant: the chosen one unless named.
+// The version with its calibers expanded (viewer/config.js) for a variant: the chosen one unless named.
 const expanded = new Map();
 const currentVariant = () => $("variant").value || (cfg && cfg.default_variant) || "insert";
-function versionSet(v, variant = currentVariant()) {
-  const raw = (cfg.versions || {})[v];
-  if (!raw) return raw;
-  const key = v + "|" + variant;
-  if (!expanded.has(key)) {
+function versionSet(variant = currentVariant()) {
+  if (!expanded.has(variant)) {
+    const raw = cfg.versions[VERSION];
     const s = { ...raw, calibers: (raw.calibers || raw.items || []).map(c => expandCal(c, raw.templates, variant)) };
     delete s.templates;
     for (const c of s.calibers) { c.files = c.files || {}; if (!c.files.insert && c.files.main) c.files.insert = c.files.main; }
-    expanded.set(key, s);
+    expanded.set(variant, s);
   }
-  return expanded.get(key);
+  return expanded.get(variant);
 }
 function splitHash(h) {
   const raw = decodeURIComponent((h || "").replace(/^#/, "")), first = raw.split(/[/?]/)[0];
@@ -115,7 +96,6 @@ function splitHash(h) {
 }
 function movedRest(rest, variant) {
   const p = rest.split("/");
-  if (p[0] === "prototype") return "#" + rest;
   if (p[0] === "playground") {                         // every box of the layout, and the next one placed, in the variant
     if (p[1] && p[1] !== "-") p[1] = p[1].split(";").map(col => col.replace(/=(.*)$/, (m, st) => "=" + st.split("+").map(t => t.replace(/(\*?)$/, "~" + variant + "$1")).join("+"))).join(";");
     p[2] = [p[2], "v:" + variant].filter(Boolean).join(",");
@@ -126,15 +106,13 @@ function movedRest(rest, variant) {
   p[2] = variant;
   return "#" + p.join("/");
 }
-const isProtoHash = h => /^#?prototype(\/|\?|$)/.test(splitHash(h).rest);
 const isPlayHash = h => /^#?playground(\/|$)/.test(splitHash(h).rest);
 const withProduct = rest => "#" + PRODUCT.id + (rest.replace(/^#/, "") ? "/" + rest.replace(/^#/, "") : "");
 addEventListener("hashchange", () => {                // a link or the address bar changed the view (replaceState doesn't fire this)
   if (!cfg) return;
   const { prod, rest } = splitHash(location.hash);
   if (prod !== PRODUCT) { useProduct(prod, rest); return; }
-  if (isProtoHash(rest)) setMode("prototype", rest);
-  else if (isPlayHash(rest) && playOK()) setMode("playground", rest);
+  if (isPlayHash(rest) && playOK()) setMode("playground", rest);
   else if (isTryHash(rest) && tryOK()) setMode("try", rest);
   else if (simOK() && (isSimHash(rest) || rest === "#")) setMode("simulate", rest);
   else setMode("current", rest || "#");
@@ -148,11 +126,11 @@ async function useProduct(prod, rest) {
   stopAnim(false); tryLeave(); TR.hash = "";
   PRODUCT = prod; BASE = prod.path;
   document.title = `${prod.name}: viewer`;
-  items = []; cmpItems = null; shown = { a: null, b: null }; for (const k in saved) saved[k] = null;
+  items = []; shown = null; for (const k in saved) saved[k] = null;
+  partPick(null); HIDDEN.clear(); DRAWERS.out = null; APART.by = 0;
   Object.assign(SIM, { run: null, playing: false, shapes: null, token: SIM.token + 1 });
   cal = null; cfg = null; expanded.clear();
-  Object.assign(P, { catalog: null, source: "", error: "", it: null, model: null, view: "", cmp: "", level: "list", scroll: {} });
-  cam.box = null; drawn = false; labels(); $("title").textContent = prod.name; redraw();
+  cam.box = null; drawn = false; $("title").textContent = prod.name; redraw();
   let config;
   try {
     meshIndex(BASE);                                  // fetched alongside
@@ -167,63 +145,52 @@ async function useProduct(prod, rest) {
 // them as calibers and files.insert).
 function start(config, hash = "#") {
   cfg = config; expanded.clear();
-  VERSIONS = Object.keys(cfg.versions || {});
+  VERSION = Object.keys(cfg.versions)[0];
   showMode();
-  $("m-sim").hidden = !simOK(); $("m-proto").hidden = simOK();
-  $("m-current").hidden = !VERSIONS.length;           // a product with prototypes only opens on them
-  if (!VERSIONS.length) { cal = null; set = null; setMode("prototype", isProtoHash(hash) ? hash : "#prototype"); return; }
-  $("version").replaceChildren(...VERSIONS.map(v => new Option(`${v}: ${cfg.versions[v].title}`, v)));
-  $("version").hidden = VERSIONS.length < 2;
-  if (isProtoHash(hash)) {
-    applyCurrentHash("", true);
-    setMode("prototype", hash);
-  } else if (isPlayHash(hash) && (applyCurrentHash("", true), playOK())) setMode("playground", hash);
+  $("m-sim").hidden = !simOK();
+  if (isPlayHash(hash) && (applyCurrentHash("", true), playOK())) setMode("playground", hash);
   else if (isTryHash(hash) && (applyCurrentHash("", true), tryOK())) setMode("try", hash === "#try" ? "" : hash);
   else if (simOK() && (isSimHash(hash) || hash === "#")) { applyCurrentHash("", true); setMode("simulate", hash); }      // it opens on this
   else applyCurrentHash(isPlayHash(hash) || isTryHash(hash) ? "#" : hash);
 }
 
 function applyCurrentHash(hash, quiet) {
-  if (!VERSIONS.length) { if (!quiet) setMode("prototype", "#prototype"); return; }
-  hash = splitHash(hash).rest;
-  let parts = decodeURIComponent(hash.replace(/^#/, "")).split("/").filter((x, i) => x || i);
-  let version = VERSIONS[0];
-  if (VERSIONS.includes(parts[0])) version = parts.shift();
-  else if (/^v\d+(\.\d+)*$/.test(parts[0] || "")) parts.shift();   // a version that is gone: the current one, same caliber
-  const [id, variant, layers, flags = "", cmp] = parts;
+  const parts = decodeURIComponent(splitHash(hash).rest.replace(/^#/, "")).split("/").filter((x, i) => x || i);
+  if (/^v\d+(\.\d+)*$/.test(parts[0] || "")) parts.shift();
+  const [id, variant, layers, flags = ""] = parts;
   const fl = flags.split(",");
-  if (layers) $("layers").value = layers;
-  for (const [box, , flag, on = false] of SWITCHES) $(box).checked = fl.includes(flag) !== on;
+  if (/^[123]$/.test(layers)) $("layers").value = layers;
+  for (const [box, , flag] of SWITCHES) $(box).checked = fl.includes(flag);
+  partFlags(fl);
   const r = fl.find(f => /^r\d+$/.test(f));
   pendingRounds = r ? +r.slice(1) : 0;
   if (fl.includes("plan")) tab = "planner";
-  pendingCmp = cmp || "";
-  useVersion(version, id, variant, quiet);
+  useCalibers(id, variant, quiet);
 }
-let pendingCmp = "", pendingRounds = null;
+let pendingRounds = null;
 
-function useVersion(version, id, variant, quiet) {
-  if (!cfg.versions[version]) version = VERSIONS[0];
-  $("version").value = version;
-  const raw = cfg.versions[version], rawCals = raw.calibers || raw.items || [];
-  const names = variantNames(), base = versionSet(version, "insert");
+function useCalibers(id, variant, quiet) {
+  const raw = cfg.versions[VERSION], rawCals = raw.calibers || raw.items || [];
+  const names = variantNames(), base = versionSet("insert");
   const keys = Object.keys(names).filter(k => k === "insert" || rawCals.some(c => (c.variant_fields || {})[k]) || base.calibers.some(c => c.files[k]));
-  const last = names.insert.match(/ \S+$/), same = last && keys.every(k => names[k].endsWith(last[0]));      // "Standard drawer", "Foam drawer": the buttons leave the shared word out
-  $("variant").replaceChildren(...keys.map(k => { const o = new Option(names[k], k); if (same) o.dataset.short = names[k].slice(0, -last[0].length); return o; }));
+  const word = (keys.map(k => names[k].match(/ (\S+)$/)).find(Boolean) || ["", "type"])[1], stack = cfg.unit === "Box" ? "Boxes" : "Trays";      // "Foam drawer": the row is called Drawer, the button Foam
+  $("variant").replaceChildren(...keys.map(k => { const o = new Option(names[k], k); o.dataset.short = names[k].replace(" " + word, ""); return o; }));
+  for (const id of ["variant", "pvariant"]) $(id).previousElementSibling.textContent = word[0].toUpperCase() + word.slice(1);
+  $("layers").previousElementSibling.textContent = stack; $("layers").options[0].dataset.short = "1";
   $("variant").value = keys.includes(variant) ? variant : keys.includes(cfg.default_variant) ? cfg.default_variant : "insert";
   $("variant").hidden = keys.length < 2;
-  set = versionSet(version);
+  set = versionSet();
   $("cals").replaceChildren(...set.calibers.map(c => calButton(c, c.name, () => select(c.id), simOK()))); $("cals").classList.remove("ready");
   for (const [box, field] of SWITCHES) $(box + "l").hidden = !set.calibers.some(c => c[field]);
   $("layers").hidden = !set.calibers.some(c => c.layer_pitch);         // stacking products only
   $("layers").options[0].text = cfg.unit ? "1 " + cfg.unit.toLowerCase() : "1 layer";
   $("m-play").hidden = !playOK(); $("m-try").hidden = !tryOK();
+  $("aparttool").hidden = !set.calibers.some(c => c.layer_pitch);
   select(set.calibers.some(c => c.id === id) ? id : set.calibers[0].id, quiet);
 }
-$("version").onchange = () => { pendingCmp = $("ccmp").value === $("version").value ? "" : $("ccmp").value; useVersion($("version").value, cal && cal.id, $("variant").value); };
-for (const id of ["layers", "ccmp", ...SWITCHES.map(s => s[0])]) $(id).onchange = () => show(true);
+for (const id of ["layers", ...SWITCHES.map(s => s[0])]) $(id).onchange = () => show(true);
 $("variant").onchange = () => {                       // the calibers again, expanded for the variant
-  set = versionSet($("version").value); cal = set.calibers.find(c => c.id === (cal && cal.id)) || set.calibers[0];
+  set = versionSet(); cal = set.calibers.find(c => c.id === (cal && cal.id)) || set.calibers[0];
   show(true);
 };
 function select(id, quiet) {
@@ -231,91 +198,76 @@ function select(id, quiet) {
   $("animbtn").hidden = !cal || mode !== "current";
   for (const b of $("cals").children) press(b, b.dataset.id === id);
   if (mode === "current" || mode === "try") tint(cal.color);
-  // versions to compare with: the others that have this caliber
-  const others = VERSIONS.filter(v => v !== $("version").value && versionSet(v).calibers.some(c => c.id === id));
-  const keep = pendingCmp || $("ccmp").value;
-  $("ccmp").replaceChildren(new Option("Don't compare", ""), ...others.map(v => new Option("Compare with " + v, v)));
-  $("ccmp").value = others.includes(keep) ? keep : "";
-  $("ccmp").disabled = !others.length; $("ccmp").hidden = !others.length; pendingCmp = "";   // one version: nothing to compare
   if (!quiet) show(true);
 }
 
-// The items of a product stack: the insert (or drawer) of every layer, its supports (c.supports: the parts between the
-// layers, placed relative to the layer's deck at z = height) and c.parts, drawn on every layer: "variants" limits a part
-// to some variants, "stand" lays down a part stored in its print pose, and "with_drawer" moves it with the main model
-// when the drawer is open (c.open: how far).
-// split: the tray as its two halves (c.split): one file drawn twice, the second copy turned round, or front and back files.
-// Exploded (c.explode): the top box taken apart, its drawer moved by c.explode.drawer instead of c.open and each part
-// by its own "explode" on top of that (a part "with_drawer") or of its place.
+// The parts of a product stack, shut and together: the insert (or drawer) of every layer, its supports (c.supports: the
+// parts between the layers, placed relative to the layer's deck at z = height) and c.parts, drawn on every layer:
+// "variants" limits a part to some variants, "stand" lays down a part stored in its print pose. A part "with_drawer" slides
+// with the drawer. split: the tray as its two halves (c.split): one file drawn twice, the second copy turned round, or
+// front and back files. arrange() (parts.js) then opens the drawers and takes things apart: base is a part's place, ex how
+// far it goes when apart.
 const NOWHERE = [0, 0, 0];
 const layersOf = c => c.layer_pitch ? +$("layers").value : 1;
 const boxOff = (c, k) => isOn("row", c) ? [k * c.row_pitch, 0, 0] : [0, 0, k * (c.layer_pitch || 0)];   // box k: beside or above box 1
-const drawerMove = (c, k, layers) => mode === "try" || k < layers - 1 ? NOWHERE : isOn("explode", c) ? c.explode.drawer : isOn("dopen", c) ? c.open : NOWHERE;   // only the top box
-async function productItems(c, variant, layers, cas = $("cas").checked, split = isOn("split", c)) {
-  const sup = cas && c.supports ? c.supports.items : [], parts = (c.parts || []).filter(i => !i.variants || i.variants.includes(variant));
-  const tray = !split ? [{ file: c.files[variant], name: c.open ? "Drawer, box" : "Insert, layer" }]
-    : c.split.files.half ? [{ file: c.split.files.half, name: "Tray half, layer" }, { file: c.split.files.half, turn: c.split.turn_about, name: "Tray half (second copy, turned), layer" }]
-    : [{ file: c.split.files.front, name: "Front half, layer" }, { file: c.split.files.back, name: "Back half, layer" }];
+async function productItems(c, variant, layers, split = isOn("split", c)) {
+  const sup = c.supports ? c.supports.items : [], parts = (c.parts || []).filter(i => !i.variants || i.variants.includes(variant));
+  const tray = !split ? [{ file: c.files[variant], name: c.open ? "Drawer" : c.layer_pitch ? "Tray" : c.name }]
+    : c.split.files.half ? [{ file: c.split.files.half, name: "Tray half" }, { file: c.split.files.half, turn: c.split.turn_about, name: "Tray half" }]
+    : [{ file: c.split.files.front, name: "Front half" }, { file: c.split.files.back, name: "Back half" }];
   const load = list => Promise.all(list.map(i => mesh(i.file, i)));
   const [mTray, mSup, mParts] = await Promise.all([tray, sup, parts].map(load)), col = hex(c.color), out = [];
   for (let k = 0; k < layers; k++) {
-    const box = boxOff(c, k), drawer = drawerMove(c, k, layers), ex = isOn("explode", c) && k === layers - 1;
-    // kind and layer: for the assembly animation
-    const put = (m, at, color, name, kind, more) => out.push({ m, off: add(box, at), col: color, name, kind, layer: k, ...more });
-    tray.forEach((i, n) => put(mTray[n], drawer, n ? col.map(v => v * 0.72) : col, `${i.name} ${k + 1}`, "tray", { half: n }));
-    sup.forEach((i, n) => put(mSup[n], add(i.at, [0, 0, c.height]), hex(i.color), `${i.name}, layer ${k + 1}`, i.flip || /lid/i.test(i.name) ? "lid" : "support"));
-    parts.forEach((i, n) => put(mParts[n], add(add(i.at || NOWHERE, i.with_drawer ? drawer : NOWHERE), ex && i.explode || NOWHERE), hex(i.color || c.color), i.name || "Part", "part", { alpha: i.alpha, part: i }));
+    const box = boxOff(c, k), put = (m, at, color, name, kind, more) => { const base = add(box, at); out.push({ m, off: base, base, col: color, name, kind, layer: k, ex: lifted(c, kind, k), ...more }); };
+    tray.forEach((i, n) => put(mTray[n], NOWHERE, n ? col.map(v => v * 0.72) : col, i.name, "tray", { slides: !!c.open }));
+    sup.forEach((i, n) => put(mSup[n], add(i.at, [0, 0, c.height]), hex(i.color), i.name.replace(/, (front|back)$/, ""), i.flip || /lid/i.test(i.name) ? "lid" : "support"));
+    parts.forEach((i, n) => put(mParts[n], i.at || NOWHERE, hex(i.color || c.color), (i.name || "Part").replace(/, (front|back)$/, ""), "part", { alpha: i.alpha, part: i, slides: !!i.with_drawer, ...(c.open && { ex: k === layers - 1 && i.explode || NOWHERE }) }));
   }
   return out;
 }
 
 function saveCurrentHash() {
-  const c = cal, n = roundsWanted(), fl = SWITCHES.filter(([box, field, , on = false]) => c[field] && $(box).checked !== on).map(s => s[2]);
+  const c = cal, n = roundsWanted(), fl = SWITCHES.filter(([box, field]) => c[field] && $(box).checked).map(s => s[2]).concat(partFlagsNow(c));
   if (n) fl.push("r" + n);
   if (tab === "planner") fl.push("plan");
-  const at = [$("version").value, c.id, $("variant").value, $("layers").value, fl.join(",")];
-  if ($("ccmp").value) at.push($("ccmp").value);
+  const at = [VERSION, c.id, $("variant").value, $("layers").value, fl.join(",")];
   history.replaceState(null, "", withProduct(at.join("/")));
 }
 
-let token = 0, shown = { a: null, b: null };
+let token = 0, shown = null;                          // shown: the caliber whose parts are on screen, and its layers
 async function show(keepAngle) {
   if (mode === "try") { tryBuild(keepAngle); return; }
   if (mode !== "current") return;
   stopAnim(false);
-  const t = ++token, c = cal, chosen = $("variant").value, pick = c => c.files[chosen] ? chosen : "insert", layers = layersOf(c);
+  const t = ++token, c = cal, chosen = $("variant").value, layers = layersOf(c);
   [2, 3].forEach(n => $("layers").options[n - 1].text = (isOn("row", c) ? "Row of " : "Stack of ") + n);
   tint(c.color);
-  const cv = $("ccmp").value, cc = cv && versionSet(cv).calibers.find(x => x.id === c.id);
   roundsSlider(c);
   saveCurrentHash();
   about(); sync();
   status("Loading " + c.name + "…");
-  let list, other;
-  try { [list, other] = await Promise.all([productItems(c, pick(c), layers), cc ? productItems(cc, pick(cc), layers) : null]); }
+  let list;
+  try { list = await productItems(c, c.files[chosen] ? chosen : "insert", layers); }
   catch (err) { if (t === token) loadFailed(err); return; }
   if (t !== token || mode !== "current") return;      // a newer selection won
   status("");
-  shown = { a: { c, layers }, b: cc ? { c: cc, layers } : null };
-  items = list.concat(roundItems(c, layers)); cmpItems = other && other.concat(roundItems(cc, layers));
-  labels(caption(`${c.name}, ${$("version").value}`, size(bounds(items))), other && caption(`${cc.name}, ${cv}`, size(bounds(other))));
+  shown = { c, layers }; items = list.concat(roundItems(c, layers)); partsShown();
   frameAll(keepAngle);
 }
 
-// The side panel's three pages for the chosen caliber and variant.
+// The side panel's pages for the chosen caliber and variant.
 function about() {
   const c = cal, variant = c && c.files[$("variant").value] ? $("variant").value : "insert";
   if (!c || mode !== "current") return;
-  const pages = { info: true, files: !!c.print_files, planner: !!(c.capacity && (c.mass_g || c.print_parts)) };
+  const pages = { info: true, partlist: true, files: !!c.print_files, planner: !!(c.capacity && (c.mass_g || c.print_parts)) };
   if (!pages[tab]) tab = "info";
-  $("tabs").hidden = !pages.files && !pages.planner;
   for (const b of $("tabs").children) { b.hidden = !pages[b.dataset.tab]; press(b, b.dataset.tab === tab); }
   for (const p in pages) $(p).hidden = p !== tab;
   grab(c.name, c.capacity ? plural(c.capacity, "round") : "");
-  if (tab === "info") info(c, variant); else if (tab === "files") files(c); else planner();
+  if (tab === "info") info(c, variant); else if (tab === "partlist") partList(); else if (tab === "files") files(c); else planner();
 }
 function info(c, variant) {
-  const rows = [], row = (k, v) => v && rows.push([k, v]), names = [$("variant").hidden ? "" : $("variant").selectedOptions[0].text, `version ${set.version || $("version").value}`];
+  const rows = [], row = (k, v) => v && rows.push([k, v]), names = [$("variant").hidden ? "" : $("variant").selectedOptions[0].text, `version ${set.version || VERSION}`];
   if (c.hole_diameter !== undefined) trayRows(c, row);
   else {                                             // another product: its "specs" (and "variant_specs" over them) and mass
     for (const [k, v] of Object.entries({ ...c.specs, ...(c.variant_specs || {})[variant] })) row(esc(k), esc(v));
@@ -328,7 +280,7 @@ function info(c, variant) {
 function toPrint(c) {                                 // rounds, time and filament: the tray alone, or the whole box
   if (!c.capacity) return "";
   const rows = c.mass_g || c.print_parts ? planParts(c, 1).filter(r => c.print_parts ? r.mat !== "foam" : r.mat === "tray") : [], sum = f => rows.reduce((a, r) => a + r.qty * (f(r) || 0), 0), t = sum(r => r.t), g = sum(r => r.g);
-  return figures([[c.capacity, "rounds"], [t && hm(t), `to print a ${(cfg.unit || "Tray").toLowerCase()}`], [g && g1(g) + " g", c.print_parts ? "of filament" : "of PLA"]]);
+  return `<p class="lead">Holds ${c.capacity} rounds.${t && g ? ` A ${(cfg.unit || "Tray").toLowerCase()} takes ${hm(t)} to print and ${g1(g)} g of ${c.print_parts ? "filament" : "PLA"}.` : ""}</p>`;
 }
 function files(c) {
   fill($("files"), c.print_files.map(f => `<details class="fold" data-k="${esc(f.name)}"><summary><span><b>${esc(f.name)}</b><small>${esc(f.material)}${f.bed_mm ? `, bed ${by(f.bed_mm)} mm` : ""}</small></span>${icon("down")}</summary><div>${esc(f.note)}</div></details>`).join("")
@@ -373,7 +325,7 @@ function roundsSlider(c) {
   if (!max) return;
   const want = pendingRounds !== null ? pendingRounds : was && was === wasMax ? max : was;   // a full tray stays full
   s.max = max; s.value = Math.min(want, max); pendingRounds = null;
-  $("nroundsv").textContent = `${s.value} of ${max}`;
+  $("nroundsv").textContent = `${s.value} of ${max}`; s.style.setProperty("--n", max); s.style.setProperty("--gap", max > 60 ? "1px" : "1.5px");
 }
 // one lathed surface, copied to every place, one after the other: prof [[r, z], ...] bottom to top, about +z or dir (a
 // unit vector); normals smooth around, flat along
@@ -407,15 +359,13 @@ const roundsAt = (c, n, off, more, turn) => roundMeshes(c).map((m, i) =>
   ({ m: { ...posed(m, { turn }), count: m.count / c.holes.length * n }, off, col: i ? COPPER : BRASS, name: "Rounds", ...more }));
 function roundItems(c, layers, want = roundsWanted()) {
   const n = Math.min(want, c && c.holes ? c.holes.length : 0), out = [];
-  if (n) for (let k = 0; k < layers; k++) out.push(...roundsAt(c, n, add(boxOff(c, k), drawerMove(c, k, layers)), { round: true, kind: "rounds", layer: k }));
+  if (n) for (let k = 0; k < layers; k++) { const base = boxOff(c, k); out.push(...roundsAt(c, n, base, { base, kind: "rounds", layer: k, slides: !!c.open, ex: lifted(c, "rounds", k) })); }
   return out;
 }
 $("nrounds").oninput = () => {
   if (mode === "try") { $("nroundsv").textContent = `${$("nrounds").value} of ${$("nrounds").max}`; clearTimeout(TR.wait); TR.wait = setTimeout(tryBuild, 120); return; }
-  if (!shown.a) return;
+  if (!shown) return;
   $("nroundsv").textContent = `${$("nrounds").value} of ${$("nrounds").max}`;
-  items = items.filter(i => !i.round).concat(roundItems(shown.a.c, shown.a.layers));
-  if (cmpItems && shown.b) cmpItems = cmpItems.filter(i => !i.round).concat(roundItems(shown.b.c, shown.b.layers));
-  saveCurrentHash();
-  redraw();
+  items = items.filter(i => i.kind !== "rounds").concat(roundItems(shown.c, shown.layers));
+  partsShown(); saveCurrentHash();
 };

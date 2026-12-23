@@ -50,7 +50,7 @@ async function openFiles(list) {
   boot();
 }
 
-$("pick").onclick = () => $("folder").click();
+$("pick-folder").onclick = () => $("folder").click();
 $("folder").onchange = e => openFiles([...e.target.files].map(f => ({ path: f.webkitRelativePath || f.name, file: f })));
 
 // Dropping a folder (or files) anywhere on the page.

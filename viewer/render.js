@@ -1,11 +1,9 @@
 "use strict";
-// Meshes (STL and the small viewer copies), the scene, camera, section, pointer controls and measuring. shade.js draws.
+// Meshes (the small viewer copies, or the STL), the scene, camera, section, pointer controls and measuring. shade.js draws.
 // ------------------------------------------------------------------ STL -> flat-shaded triangle arrays
 function parseSTL(buf) {
-  const dv = new DataView(buf), n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0;
-  if (84 + 50 * n !== buf.byteLength)               // ASCII
-    return finish(new Float32Array([...new TextDecoder().decode(buf).matchAll(/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g)].flatMap(m => m.slice(1).map(Number))));
-  const v = new Float32Array(9 * n);                // 9 floats per triangle
+  const dv = new DataView(buf), n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0, v = new Float32Array(9 * n);      // 9 floats per triangle
+  if (84 + 50 * n !== buf.byteLength) throw new Error("not a binary STL");
   for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) v[9 * i + k] = dv.getFloat32(84 + 50 * i + 12 + 4 * k, true);
   return finish(v);
 }
@@ -113,13 +111,14 @@ function labelFace(path, flip, turn) {
 const cam = { theta: -1.05, phi: 0.6, dist: 400, target: [0, 0, 0], fit: 400, free: null, space: null, box: null };
 const LENS = Math.tan(0.3);                            // half the free height, seen from a distance of 1
 const backward = (theta, phi) => [Math.cos(phi) * Math.cos(theta), Math.cos(phi) * Math.sin(theta), Math.sin(phi)];      // from the target to the eye
-function matrices({ rect: R, free: F } = panes()[0]) {
+function matrices() {
+  const W = canvas.clientWidth, H = canvas.clientHeight, F = cam.free || [0, 0, W, H];
   const { theta, phi, dist, target: t } = cam, eye = add(t, backward(theta, phi).map(v => v * dist));
   const f = backward(theta, phi).map(v => -v), r = [-Math.sin(theta), Math.cos(theta), 0], u = cross(r, f);
   const view = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, eye), -dot(u, eye), dot(f, eye), 1];
   const near = dist / 100, far = dist * 10, k = F[3] / LENS;           // the lens is shifted: its middle is the free part's
-  const sx = (2 * F[0] + F[2] - 2 * R[0]) / R[2] - 1, sy = 1 - (2 * F[1] + F[3] - 2 * R[1]) / R[3];
-  const proj = [k / R[2], 0, 0, 0, 0, k / R[3], 0, 0, -sx, -sy, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
+  const sx = (2 * F[0] + F[2]) / W - 1, sy = 1 - (2 * F[1] + F[3]) / H;
+  const proj = [k / W, 0, 0, 0, 0, k / H, 0, 0, -sx, -sy, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
   return { eye, vp: mul(proj, view), r, u, f };
 }
 const sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
@@ -128,23 +127,10 @@ const norm = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); }
 function mul(a, b) { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c*4+r] += a[k*4+r] * b[c*4+k]; return o; }
 
 // ------------------------------------------------------------------ scene + drawing
-// An item: {m, off, col, name?, role?}. role (prototype items only) lets the panel hide groups: part, product, fill, accessory, context.
-let items = [];                                      // main view
-let cmpItems = null;                                 // second view for comparison (same camera), or null
-const hiddenRoles = new Set(["context"]);
-const visible = it => !(it.role && hiddenRoles.has(it.role));
-// What is drawn where: a comparison is side by side, or top (A) and bottom (B) where the free part is upright.
-function panes() {
-  const W = canvas.clientWidth, H = canvas.clientHeight, F = cam.free || [0, 0, W, H];
-  if (!cmpItems) return [{ list: items, rect: [0, 0, W, H], free: F }];
-  const [a, b] = halves(F), x = b[0], y = b[1] - CAPTION;
-  return stacked(F) ? [{ list: items, rect: [0, 0, W, y], free: a }, { list: cmpItems, rect: [0, y, W, H - y], free: b }]
-    : [{ list: items, rect: [0, 0, x, H], free: a }, { list: cmpItems, rect: [x, 0, W - x, H], free: b }];
-}
-const CAPTION = 66;                                    // over each half of a comparison: its name and size
-const halves = ([x, y, w, h]) => stacked([x, y, w, h]) ? [0, 1].map(i => [x, y + i * h / 2 + CAPTION, w, h / 2 - CAPTION]) : [0, 1].map(i => [x + i * w / 2, y + CAPTION, w / 2, h - CAPTION]);
-const stacked = F => F[3] > F[2] * 1.05;
-const place = (el, x, y, w) => Object.assign(el.style, { left: x + "px", top: y + "px", maxWidth: w + "px" });
+// An item: {m, off, col, name, ...}. The parts of a product also have kind, layer and what moves them (parts.js).
+let items = [];
+const HIDDEN = new Set();                              // the names of the parts put out of sight on the Models page (parts.js)
+const visible = it => mode !== "current" || A.spec || !HIDDEN.has(it.name);
 let frame = 0;
 function draw(rested) {
   frame = 0; if (rested !== true) pace();
@@ -152,18 +138,8 @@ function draw(rested) {
   if (!w || !h || !cam.free) return;
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   moveCam();
-  const views = panes();
-  if (cmpItems) {
-    const [{ free: a }, { rect: R, free: b }] = views, up = R[1] > 0, px = v => v + "px";
-    Object.assign($("divider").style, up ? { left: px(a[0]), top: px(R[1]), width: px(a[2]), height: "1px" } : { left: px(R[0]), top: px(a[1] - CAPTION), width: "1px", height: px(a[3] + CAPTION) });
-    place($("lblA"), a[0], a[1] - CAPTION, a[2] - 24); place($("lblB"), b[0] + (up ? 0 : 14), b[1] - CAPTION + (up ? 12 : 0), b[2] - 24);
-  }
-  gl.enable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0);
-  views.forEach((pane, n) => {
-    const { rect: R } = pane, [x, y, x1, y1] = [R[0], ch - R[1] - R[3], R[0] + R[2], ch - R[1]].map(v => Math.round(v * dpr)), M = matrices(pane), box = [x, y, x1 - x, y1 - y];
-    pane.port = box; gl.viewport(...box); gl.scissor(...box); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    paint(pane, n, M, $("tone").checked, dpr);
-  });
+  gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  paint(items.filter(it => (it.alpha ?? 1) > 0.01 && visible(it)), matrices(), $("tone").checked, dpr);
   measureDraw(); cubeTurn(); if (mode === "try") tryMarks();
 }
 const redraw = () => { if (gl && !frame) frame = requestAnimationFrame(draw); };
@@ -191,8 +167,7 @@ const size = b => b ? sub(b[1], b[0]).map(v => +v.toFixed(1)).join(" × ") + " m
 // ------------------------------------------------------------------ framing
 // The distance from which a box just fits a space of the canvas, seen from this angle.
 function fitDist([lo, hi], F, theta, phi) {
-  const [, , w, h] = cmpItems ? halves(F)[0] : F;
-  const b = backward(theta, phi), r = [-Math.sin(theta), Math.cos(theta), 0], u = cross(b, r), half = sub(hi, lo).map(v => v / 2);
+  const [, , w, h] = F, b = backward(theta, phi), r = [-Math.sin(theta), Math.cos(theta), 0], u = cross(b, r), half = sub(hi, lo).map(v => v / 2);
   let d = 0;
   for (let i = 0; i < 8; i++) {
     const c = half.map((v, a) => i >> a & 1 ? v : -v);
@@ -203,7 +178,7 @@ function fitDist([lo, hi], F, theta, phi) {
 function frameAll(keepAngle, given, ms) {
   if (mode === "simulate" && !given) { simLook("All", keepAngle); return; }      // the machine, not the cases that flew off
   if (mode === "try" && !given) given = TR.box;      // the whole scene as it starts, wherever things are now
-  const all = items.concat(cmpItems || []), b = given || bounds(all) || bounds(all, true);
+  const b = given || bounds(items) || bounds(items, true);
   if (!b) { redraw(); return; }
   const [lo, hi] = b, to = { target: lo.map((x, a) => (x + hi[a]) / 2) }, now = { ...cam, ...(move && move.to) };
   if (!keepAngle) { const [theta, phi] = cfg && cfg.angle || [-1.05, 0.6]; to.theta = now.theta + ((theta - now.theta + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; to.phi = phi; }      // the short way round
@@ -243,7 +218,7 @@ const arrive = () => { A.hand = true; if (move) { Object.assign(cam, move.to); m
 // The cut keeps the side away from the default camera: x below the plane, y above it, z below it. "Flip" keeps the other side.
 const SEC_SIGN = { x: 1, y: -1, z: 1 };
 function clipPlane() {
-  const a = $("sec").value, b = a && bounds(items.concat(cmpItems || []), true);
+  const a = $("sec").value, b = a && bounds(items, true);
   if (!b) return [0, 0, 0, 1];
   const i = "xyz".indexOf(a), into = (b[1][i] - b[0][i]) * (+$("secpos").value / 1000), pos = b[0][i] + into;
   $("secposv").textContent = into.toFixed(1) + " mm";
@@ -255,28 +230,31 @@ $("secpos").oninput = redraw;
 $("secflip").onclick = () => { press($("secflip"), $("secflip").getAttribute("aria-pressed") !== "true"); redraw(); };
 
 // ------------------------------------------------------------------ controls
-const ptrs = new Map(); let pinch = 0, mid = null, tap = null, lastTap = 0;
+const ptrs = new Map(); let pinch = 0, mid = null, tap = null, lastTap = 0, held = null;      // held: the drawer under the pointer (parts.js)
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 canvas.addEventListener("pointerdown", e => {
   arrive(); cancelAnimationFrame(glideBy.raf); glideBy.v = [0, 0]; canvas.setPointerCapture(e.pointerId);
   if (mode === "try" && !ptrs.size && tryGrab(e)) return;      // a hand on a part (try.js)
   ptrs.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; mid = null;
   tap = ptrs.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+  held = tap && !e.button && !e.shiftKey ? drawerAt(e) : null;
 });
 canvas.addEventListener("pointerup", e => {
   const ms = performance.now() - (tap ? tap.t : 0), moved = tap ? Math.hypot(e.clientX - tap.x, e.clientY - tap.y) : Infinity;
   const click = ptrs.size === 1 && e.button === 0 && ms < 700 && moved < 6;
-  if (ptrs.size === 1 && moved > 6 && performance.now() - glideBy.t < 40 && !calmed.matches) coast();
+  if (held) { if (held.on) drawerLet(held); held = null; }
+  else if (ptrs.size === 1 && moved > 6 && performance.now() - glideBy.t < 40 && !calmed.matches) coast();
   ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null;
   if (MS.on) { if (click) measureClick(e); }
   else if (mode === "playground") { if (click) playClick(e); }   // a click (or tap) that didn't move places, removes or opens a box
   else if (mode === "simulate" && click && simClick(e)) lastTap = 0;      // on a case: follow it
+  else if (mode === "current" && click && e.pointerType === "mouse") partClick(e);
   // double-tap resets the view (touch screens don't send dblclick reliably)
   else if (e.pointerType !== "mouse" && ms < 300 && moved < 12) {
-    if (performance.now() - lastTap < 350) { frameAll(false); lastTap = 0; } else lastTap = performance.now();
+    if (performance.now() - lastTap < 350) { look2(e); lastTap = 0; } else { lastTap = performance.now(); if (mode === "current") partClick(e); }
   }
 });
-canvas.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null; });
+canvas.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null; if (held && held.on) drawerLet(held); held = null; });
 function turnBy(a, b) { cam.theta += a; cam.phi = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cam.phi + b)); }
 const glideBy = { v: [0, 0], t: 0, raf: 0 };           // let go while turning: the view coasts to a stop
 function coast() {
@@ -293,14 +271,16 @@ function pan(dx, dy) {
   cam.target = cam.target.map((t, a) => t - (r[a] * dx - u[a] * dy) * s);
 }
 canvas.addEventListener("pointermove", e => {
-  if (!ptrs.has(e.pointerId)) return;
+  if (!ptrs.has(e.pointerId)) { if (mode === "current" && e.pointerType === "mouse") partHover(e); return; }
   const [x0, y0] = ptrs.get(e.pointerId), dx = e.clientX - x0, dy = e.clientY - y0;
   ptrs.set(e.pointerId, [e.clientX, e.clientY]);
   if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) tap = null;
   if (ptrs.size > 2) return;
+  if (held && ptrs.size === 1) { if (held.on || Math.hypot(e.clientX - held.x, e.clientY - held.y) > 4) drawerPull(held, e); return; }
+  held = null;
   if (ptrs.size === 2) {                                   // two fingers: pinch zoom and pan
     const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    if (pinch) zoom(pinch / d, cmpItems ? null : { clientX: m[0], clientY: m[1] }); pinch = d;
+    if (pinch) zoom(pinch / d, { clientX: m[0], clientY: m[1] }); pinch = d;
     if (mid) pan(m[0] - mid[0], m[1] - mid[1]); mid = m;
   } else if (e.buttons & 2 || e.shiftKey) {               // pan
     pan(dx, dy);
@@ -313,23 +293,29 @@ canvas.addEventListener("pointermove", e => {
 });
 function zoom(f, e) {                                  // e: towards what is under the pointer
   arrive(); const d = Math.max(cam.fit * 0.05, Math.min(cam.fit * 5, cam.dist * f)), k = 1 - d / cam.dist;
-  if (e) { const { r, u } = matrices(), [x, y, w, h] = panes()[0].free, c = canvas.getBoundingClientRect(), s = cam.dist * LENS / (h / 2) * k, dx = (e.clientX - c.left - x - w / 2) * s, dy = (y + h / 2 - e.clientY + c.top) * s; cam.target = cam.target.map((t, a) => t + r[a] * dx + u[a] * dy); }
+  if (e) { const { r, u } = matrices(), [x, y, w, h] = cam.free, c = canvas.getBoundingClientRect(), s = cam.dist * LENS / (h / 2) * k, dx = (e.clientX - c.left - x - w / 2) * s, dy = (y + h / 2 - e.clientY + c.top) * s; cam.target = cam.target.map((t, a) => t + r[a] * dx + u[a] * dy); }
   cam.dist = d; redraw();
 }
-canvas.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012), cmpItems ? null : e); }, { passive: false });
-canvas.addEventListener("dblclick", () => { if (mode !== "playground" && !MS.on) frameAll(false); });
+canvas.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012), e); }, { passive: false });
+canvas.addEventListener("dblclick", e => { if (mode !== "playground" && mode !== "try" && !MS.on) look2(e); });
+const look2 = e => { if (mode !== "current" || !partZoom(e)) frameAll(false); };      // twice on a part: closer to it; beside the model: the first view
 
 // ------------------------------------------------------------------ measuring
 // Two points picked on the models (a ray against every visible triangle; a point within 8 px of a triangle's corner
 // snaps to it), the distance between them and its x, y, z parts, drawn over the view.
 const MS = { on: false, pts: [] };
 function rayAt(e) {                                    // a ray through a point of the canvas, world coordinates
-  const pane = panes()[0], [x, y, w, h] = pane.free, k = LENS / (h / 2), c = canvas.getBoundingClientRect(), { eye, r, u, f } = matrices(pane);
+  const [x, y, w, h] = cam.free, k = LENS / (h / 2), c = canvas.getBoundingClientRect(), { eye, r, u, f } = matrices();
   const dx = (e.clientX - c.left - x - w / 2) * k, dy = (y + h / 2 - e.clientY + c.top) * k;
   return { o: eye, d: norm([0, 1, 2].map(i => f[i] + dx * r[i] + dy * u[i])) };
 }
+// How far along a line (through p, direction a) the pointer has gone; looking along it, by how far down the screen it is
+function along(e, p, a, y0) {
+  const { o, d } = rayAt(e), b = dot(a, d), w = sub(p, o);
+  return Math.abs(b) > 0.95 ? (e.clientY - y0) * cam.dist * 2 * LENS / cam.free[3] * -Math.sign(b) : (b * dot(w, d) - dot(w, a)) / (1 - b * b);
+}
 function toScreen(p) {                                 // a world point -> [x, y] in the canvas, CSS pixels (null: behind)
-  const pane = panes()[0], [, , w, h] = pane.rect, { vp } = matrices(pane);
+  const w = canvas.clientWidth, h = canvas.clientHeight, { vp } = matrices();
   const c = [0, 1, 2, 3].map(i => vp[i] * p[0] + vp[4 + i] * p[1] + vp[8 + i] * p[2] + vp[12 + i]);
   return c[3] > 1e-6 ? [(c[0] / c[3] + 1) / 2 * w, (1 - c[1] / c[3]) / 2 * h] : null;
 }
@@ -364,10 +350,9 @@ function pickPoint(e) {
     const s = toScreen(q), px = s ? Math.hypot(s[0] - at[0], s[1] - at[1]) : Infinity;
     if (px < dmin) { dmin = px; snap = q; }
   }
-  return { p: snap || best.p, snap: !!snap, name: best.it.name || "", it: best.it, at: best.p };
+  return { p: snap || best.p, snap: !!snap, it: best.it, at: best.p };
 }
 function measureClick(e) {
-  if (cmpItems) { status("Measuring works on one model at a time: close the comparison", 2500); return; }
   const hit = pickPoint(e);
   if (!hit) { status("Nothing there: pick a point on a model", 1500); return; }
   if (MS.pts.length >= 2) MS.pts = [];
@@ -392,7 +377,7 @@ function measureDraw() {
 function measureMode(on) {
   MS.on = on; MS.pts = [];
   press($("measure"), on);
-  canvas.style.cursor = on ? "crosshair" : "";
+  canvas.style.cursor = on ? "crosshair" : ""; if (on) partPick(null);
   if (on) { status("Pick a point on the model, then another", 2500); if (mode === "playground") playHover(null); }
   redraw();
 }

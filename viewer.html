@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2B302F">
+<meta name="theme-color" content="#202423">
 <title>Gun 3D accessories: viewer</title>
 <meta name="description" content="3D-printable cartridge storage for 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win: stackable trays and modular slider boxes, with hexagonal holes or foam. Turn the models, fill them with rounds, build a wall and plan the print, or watch a case sorter at work.">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -22,180 +22,174 @@
 <!--
   The 3D viewer for this repository: no build step; its one library is MuJoCo (viewer/mujoco/), loaded for "Try it" only. The page is the markup; the code is in viewer/
   (viewer/README.md says what each file does) and the manual in docs/viewer.md. Products: products.json lists them,
-  each with its own folder (products/<id>/) holding config.json, models/, viewer-meshes/ and prototype/.
+  each with its own folder (products/<id>/) holding config.json, models/ and viewer-meshes/.
 -->
-<link rel="stylesheet" href="viewer/viewer.css?v=aefaef1a">
+<link rel="stylesheet" href="viewer/viewer.css?v=f1a1520c">
 </head>
 <body>
 <main id="app">
   <canvas id="view"></canvas>
-  <div id="divider" hidden></div>
-  <div class="lbl card" id="lblA" hidden></div>
-  <div class="lbl card" id="lblB" hidden></div>
   <svg id="msvg" aria-hidden="true"></svg>
-  <div class="card" id="readout" hidden></div>
+  <div id="readout" hidden></div>
   <div id="cube" role="group" aria-label="Look from"></div>
   <div id="scale" class="small num" hidden></div>
 
   <header id="top">
-    <details class="menu" id="menu"><summary class="btn"><span id="title">Viewer</span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary>
-      <div class="pop card" id="menulist"></div></details>
+    <details class="menu" id="menu"><summary><span id="title">Viewer</span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary>
+      <div class="pop" id="menulist"></div></details>
     <div class="seg" id="modes" role="group" aria-label="Show">
       <button id="m-current" aria-pressed="true">Models</button>
       <button id="m-play" aria-pressed="false" hidden title="Build a wall of boxes">Playground</button>
       <button id="m-try" aria-pressed="false" hidden title="Pick it up, open it, tip it over: live physics">Try it</button>
       <button id="m-sim" aria-pressed="false" hidden title="Watch recorded pours of the physics test">Simulate</button>
-      <button id="m-proto" aria-pressed="false">Prototypes</button>
     </div>
     <span class="push"></span>
     <button class="btn icon" id="share" data-icon="link" title="Copy a link to this view" aria-label="Copy a link to this view"></button>
     <button class="btn icon" id="sidebtn" data-icon="panel" title="Side panel" aria-label="Side panel" aria-pressed="true"></button>
   </header>
 
-  <!-- the tools beside the model; two of them open a card -->
-  <div class="card" id="rail" role="toolbar" aria-label="Tools">
+  <!-- the tools over the model; three of them open a card -->
+  <div id="rail" role="toolbar" aria-label="Tools">
     <button class="btn icon" id="animbtn" data-icon="play" title="Animate: how it goes together" aria-label="Animate" hidden></button>
-    <button class="btn icon" id="sectool" data-icon="section" title="Section: cut the model open" aria-label="Section" aria-expanded="false" aria-pressed="false"></button>
-    <button class="btn icon" id="measure" data-icon="measure" title="Measure between two points (Esc clears)" aria-label="Measure" aria-pressed="false"></button>
+    <button class="btn icon" id="aparttool" data-icon="apart" data-for="current" title="Take it apart (E)" aria-label="Take it apart" aria-expanded="false" aria-pressed="false" hidden></button>
+    <button class="btn icon" id="sectool" data-icon="section" title="Section: cut the model open (X)" aria-label="Section" aria-expanded="false" aria-pressed="false"></button>
+    <button class="btn icon" id="measure" data-icon="measure" title="Measure between two points (M, Esc clears)" aria-label="Measure" aria-pressed="false"></button>
     <button class="btn icon" id="opttool" data-icon="sliders" title="View options" aria-label="View options" aria-expanded="false"></button>
-    <button class="btn icon" id="reset" data-icon="fit" title="Fit the view" aria-label="Fit the view"></button>
+    <button class="btn icon" id="reset" data-icon="fit" title="Fit the view (0)" aria-label="Fit the view"></button>
   </div>
-  <div class="tip card" id="sectip" hidden>
-    <div class="field"><h3>Section</h3><button class="btn icon" id="secflip" data-icon="flip" title="Keep the other side" aria-label="Keep the other side" aria-pressed="false"></button></div>
-    <select id="sec" data-seg aria-label="Cut">
-      <option value="">Off</option>
-      <option value="x" data-short="Across">Across (X)</option>
-      <option value="y" data-short="Along">Along (Y)</option>
-      <option value="z" data-short="Level">Level (Z)</option>
-    </select>
+  <div class="tip" id="aparttip" hidden>
+    <div class="range"><label for="apart">Taken apart</label><output id="apartv" for="apart"></output><input type="range" id="apart" min="0" max="100" value="0"></div>
+  </div>
+  <div class="tip" id="sectip" hidden>
+    <div class="line"><span>Cut</span>
+      <select id="sec" data-seg aria-label="Cut">
+        <option value="">Off</option>
+        <option value="x" data-short="Across">Across (X)</option>
+        <option value="y" data-short="Along">Along (Y)</option>
+        <option value="z" data-short="Level">Level (Z)</option>
+      </select></div>
     <div class="range"><label for="secpos">Position</label><output id="secposv"></output><input type="range" id="secpos" min="0" max="1000" value="500"></div>
+    <button class="btn bare" id="secflip" data-icon="flip" aria-pressed="false">Keep the other side</button>
   </div>
-  <div class="tip card" id="opttip" hidden>
-    <select id="look" data-seg aria-label="Style">
-      <option value="standard">Standard</option>
-      <option value="realistic">Realistic</option>
-      <option value="parts" data-short="By part">Each part in its own colour</option>
-    </select>
+  <div class="tip" id="opttip" hidden>
+    <div class="line"><span>Style</span>
+      <select id="look" data-seg aria-label="Style">
+        <option value="standard">Standard</option>
+        <option value="realistic">Realistic</option>
+        <option value="parts" data-short="By part">Each part in its own colour</option>
+      </select></div>
     <div>
-      <label class="switch">See-through<input type="checkbox" role="switch" id="ghost"></label>
-      <label class="switch">Floor grid<input type="checkbox" role="switch" id="grid" checked></label>
+      <label class="check"><input type="checkbox" id="edges">Edges</label>
+      <label class="check"><input type="checkbox" id="ghost">See-through</label>
+      <label class="check"><input type="checkbox" id="grid" checked>Floor grid</label>
+      <label class="check" title="The engraved labels in a second colour, as printed with the filament change"><input type="checkbox" id="tone" checked>Two-colour labels</label>
     </div>
     <div data-for="current">
-      <label class="switch" id="casl" hidden>Supports<input type="checkbox" role="switch" id="cas" checked></label>
-      <label class="switch" id="dopenl" hidden title="The top box's drawer pulled out, so you can see the holes">Drawer open<input type="checkbox" role="switch" id="dopen" checked></label>
-      <label class="switch" id="rowl" hidden title="The boxes joined in a row instead of stacked">Side by side<input type="checkbox" role="switch" id="row"></label>
-      <label class="switch" id="explodel" hidden title="The top box taken apart">Taken apart<input type="checkbox" role="switch" id="explode"></label>
-      <label class="switch" id="splitl" hidden title="The tray in two halves that fit a 180 mm print bed">Split in half<input type="checkbox" role="switch" id="split"></label>
+      <label class="check" id="rowl" hidden title="The boxes joined in a row instead of stacked"><input type="checkbox" id="row">Side by side</label>
+      <label class="check" id="splitl" hidden title="The tray in two halves that fit a 180 mm print bed"><input type="checkbox" id="split">Split in half</label>
     </div>
     <div data-for="playground">
-      <label class="switch">Rounds in the drawers<input type="checkbox" role="switch" id="prounds"></label>
-      <label class="switch" id="paccl" title="A base under every column and a key under every box">Bases and keys<input type="checkbox" role="switch" id="pacc"></label>
+      <label class="check"><input type="checkbox" id="prounds">Rounds in the drawers</label>
+      <label class="check" id="paccl" title="A base under every column and a key under every box"><input type="checkbox" id="pacc">Bases and keys</label>
     </div>
-    <label class="switch" title="The engraved labels in a second colour, as printed with the filament change">Two-colour labels<input type="checkbox" role="switch" id="tone" checked></label>
-    <select class="select" id="version" data-for="current" aria-label="Model version"></select>
-    <select class="select" id="ccmp" data-for="current" aria-label="Compare with another version"></select>
+    <details class="fold" id="keys"><summary><span>Keys</span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary><dl></dl></details>
   </div>
+  <div id="pick" hidden></div>
 
   <!-- the choices (dock) and the side panel; on a phone they share one sheet -->
   <div id="sheet"><button id="grab" aria-expanded="false"></button><div id="scroll">
-    <section class="card" id="dock" aria-label="Choices">
+    <section id="dock" aria-label="Choices">
       <div class="lineup" id="cals" data-for="current try" role="group" aria-label="Caliber"></div>
-      <div class="stack" data-for="current try">
-        <div class="row" data-for="try" id="tacts">
-          <button class="btn" id="tdrawer" hidden>Open the drawer</button>
-          <button class="btn" id="tbase" aria-pressed="false" title="Stand the box on its base" hidden>Base</button>
-          <button class="btn" id="tdrop" title="Lift it 10 cm and let go">Drop it</button>
-          <button class="btn icon" id="trestart" data-icon="restart" title="Put everything back (R)" aria-label="Put everything back"></button>
-        </div>
-        <div class="row" data-peek>
-          <select id="variant" data-seg aria-label="Variant"></select>
+      <div class="lines" data-for="current try">
+        <div class="line" data-peek><span>Drawer</span><select id="variant" data-seg aria-label="Variant"></select></div>
+        <div class="line" data-peek><span>Layers</span>
           <select id="layers" data-seg aria-label="Layers">
             <option value="1">1 layer</option>
             <option value="2" data-short="2">Stack of 2</option>
             <option value="3" data-short="3">Stack of 3</option>
-          </select>
+          </select></div>
+        <div class="range rounds" id="roundsl" hidden><label for="nrounds">Rounds</label><input type="range" id="nrounds" min="0" max="100" value="0"><output id="nroundsv" for="nrounds"></output></div>
+        <div class="acts" data-for="try" id="tacts">
+          <button class="btn" id="tdrop" title="Lift it 10 cm and let go">Drop it</button>
+          <button class="btn" id="trestart" title="Put everything back (R)">Restart</button>
+          <label class="check" id="tbasel" title="Stand the box on its base" hidden><input type="checkbox" id="tbase">On its base</label>
+          <button class="btn icon bare" id="tsound"></button>
         </div>
-        <div class="range rounds" id="roundsl" hidden><label for="nrounds">Rounds</label><output id="nroundsv" for="nrounds"></output><input type="range" id="nrounds" min="0" max="100" value="0"></div>
       </div>
       <div class="lineup" id="pcals" data-for="playground" role="group" aria-label="Caliber of the next box"></div>
-      <div class="stack" data-for="playground">
-        <div class="row" data-peek>
-          <div class="seg" id="ptools" role="group" aria-label="Tool">
+      <div class="lines" data-for="playground">
+        <div class="line"><span>Drawer</span><select id="pvariant" data-seg aria-label="Drawer of the next box"></select></div>
+        <div class="line" data-peek><span>Click to</span>
+          <div class="seg" id="ptools" role="group" aria-label="Click to">
             <button data-tool="add" aria-pressed="true" title="Click the grid or a box: on top of it, beside it or behind it">Add</button>
             <button data-tool="remove" aria-pressed="false" title="Click a box to take it away: the boxes above it come down">Remove</button>
-            <button data-tool="drawer" aria-pressed="false" title="Click a box to open or shut its drawer">Drawer</button>
           </div>
-          <button class="btn icon" id="pundo" data-icon="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
-          <button class="btn icon" id="pclear" data-icon="trash" title="Take every box away" aria-label="Take every box away"></button>
-        </div>
-        <select id="pvariant" data-seg aria-label="Drawer of the next box"></select>
+          <button class="btn icon bare" id="pundo" data-icon="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+          <button class="btn icon bare" id="pclear" data-icon="trash" title="Take every box away" aria-label="Take every box away"></button></div>
       </div>
       <div class="lineup bins" id="bins" data-for="simulate" role="group" aria-label="Trays"></div>
-      <div class="stack" data-for="simulate" data-peek>
-        <div class="range" id="simline"><label for="simpos" id="simname"></label><output id="simtime" for="simpos"></output><div id="simticks" aria-hidden="true"></div><input type="range" id="simpos" min="0" max="1" step="0.04" value="0"></div>
-        <div class="row">
+      <div class="lines" data-for="simulate" data-peek>
+        <div class="range time"><label for="simpos" id="simname"></label><output id="simtime" for="simpos"></output><div id="simticks" aria-hidden="true"></div><input type="range" id="simpos" min="0" max="1" step="0.04" value="0"></div>
+        <div class="acts">
           <button class="btn main icon" id="simplay" aria-label="Play"></button>
-          <button class="btn num" id="simspeed" title="Speed" aria-label="Speed">1×</button>
+          <button class="btn bare num" id="simspeed" title="Speed" aria-label="Speed">1×</button>
           <button class="btn" id="simnext">Next pour</button>
         </div>
       </div>
-      <div class="stack" data-for="prototype" id="g-proto" data-peek>
-        <select class="select" id="pview" aria-label="View"></select>
-        <select class="select" id="pcmp" aria-label="Compare with"></select>
-      </div>
     </section>
-    <section class="card" id="side" aria-label="About the model">
+    <section id="side" aria-label="About the model">
       <div class="seg" id="tabs" data-for="current" role="group" aria-label="Panel">
         <button data-tab="info" aria-pressed="true">Details</button>
+        <button data-tab="partlist" aria-pressed="false">Parts</button>
         <button data-tab="files" aria-pressed="false">Print</button>
         <button data-tab="planner" aria-pressed="false">Plan</button>
       </div>
       <div id="panels">
         <div class="stack" id="info" data-for="current"></div>
+        <div class="stack" id="partlist" data-for="current" hidden></div>
         <div class="files" id="files" data-for="current" hidden></div>
         <div class="stack" id="planner" data-for="current" hidden></div>
         <div class="stack" id="play" data-for="playground"></div>
         <div class="stack" id="try" data-for="try"></div>
         <div class="stack" id="sim" data-for="simulate"></div>
-        <div class="stack" id="browser" data-for="prototype"></div>
       </div>
     </section>
   </div></div>
 
-  <section class="card" id="anim" aria-label="Animation" hidden>
+  <section id="anim" aria-label="Animation" hidden>
     <div class="bar"><span class="name" id="animname"></span>
       <button class="btn icon bare" id="animrestart" data-icon="restart" title="From the start" aria-label="From the start"></button>
-      <button class="btn icon" id="animplay" aria-label="Play or pause"></button>
+      <button class="btn icon main" id="animplay" aria-label="Play or pause"></button>
       <button class="btn bare num" id="animspeed" title="Speed" aria-label="Speed">1×</button>
       <button class="btn icon bare" id="animclose" data-icon="close" title="Close the animation (Esc)" aria-label="Close the animation"></button></div>
     <div id="animdots"></div>
     <p id="animcap" aria-live="polite"></p>
   </section>
 
-  <div class="toasts"><div class="toast card" id="status" role="status" hidden></div></div>
-  <div class="toasts low"><div class="toast card" id="hint" hidden></div></div>
+  <div class="toasts"><div class="toast" id="status" role="status" hidden></div></div>
+  <div class="toasts low"><p id="hint" hidden></p></div>
   <div id="open" data-icon="folder" hidden>
     <h2 class="name">Open the project folder</h2>
     <p class="soft">Your browser can’t read the files beside this page. Pick the folder with <code>products.json</code>, or drop it here. Nothing is uploaded.</p>
-    <button class="btn main" id="pick">Open a folder…</button>
+    <button class="btn main" id="pick-folder">Open a folder…</button>
     <p class="note">Or serve the folder: run <code>python3 -m http.server</code> in it and open <code>localhost:8000/viewer.html</code>.</p>
   </div>
   <input type="file" id="folder" webkitdirectory multiple hidden>
 </main>
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
-<script src="viewer/files.js?v=461e811f"></script>
+<script src="viewer/files.js?v=cd18dac3"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
-<script src="viewer/ui.js?v=5ba9675b"></script>
-<script src="viewer/shade.js?v=d24f824a"></script>
-<script src="viewer/render.js?v=a681c035"></script>
-<script src="viewer/view.js?v=f10bb3cc"></script>
-<script src="viewer/products.js?v=b66169ea"></script>
-<script src="viewer/anim.js?v=968da25b"></script>
+<script src="viewer/ui.js?v=bded9419"></script>
+<script src="viewer/shade.js?v=5efcbb04"></script>
+<script src="viewer/render.js?v=8b9ff52d"></script>
+<script src="viewer/view.js?v=6fffbc2a"></script>
+<script src="viewer/products.js?v=5527d2f0"></script>
+<script src="viewer/parts.js?v=b0f47a33"></script>
+<script src="viewer/anim.js?v=a589bb91"></script>
 <script src="viewer/planner.js?v=6f009b56"></script>
-<script src="viewer/playground.js?v=b467a7ae"></script>
-<script src="viewer/simulate.js?v=a9c4b411"></script>
-<script src="viewer/try.js?v=d6977196"></script>
-<script src="viewer/prototypes.js?v=770e80e7"></script>
-<script src="viewer/start.js?v=8b988d15"></script>
+<script src="viewer/playground.js?v=66c8ad90"></script>
+<script src="viewer/simulate.js?v=5751ef47"></script>
+<script src="viewer/try.js?v=a209bf2a"></script>
+<script src="viewer/start.js?v=20ea1dd9"></script>
 </body>
 </html>

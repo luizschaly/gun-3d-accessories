@@ -1,4 +1,4 @@
-"""Check that every file a config.json (every caliber and variant) or a prototype's model.json names exists, and that
+"""Check that every file a config.json (every caliber and variant) names exists, and that
 viewer.html asks for the viewer's files as they are now (tools/stamp.py).
 
     python3 tools/check.py          (tools/build_all.py runs it last; exit 1 when something is wrong)
@@ -6,7 +6,6 @@ viewer.html asks for the viewer's files as they are now (tools/stamp.py).
 Each product keeps its own files: a variant (the foam deck, the foam drawer) uses the standard parts' files where they
 are the same part, so nothing is stored twice.
 """
-import json
 import sys
 from pathlib import Path
 
@@ -34,8 +33,6 @@ def json_files():
     for prod in sorted((ROOT / "products").iterdir()):
         if (prod / "config.json").exists():
             yield prod / "config.json", CP.load(prod / "config.json"), prod
-        for mj in sorted((prod / "prototype").rglob("model.json")) if (prod / "prototype").exists() else []:
-            yield mj, json.loads(mj.read_text()), mj.parent
 
 
 def missing():

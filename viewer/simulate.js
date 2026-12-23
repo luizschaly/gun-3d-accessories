@@ -5,12 +5,11 @@
 // "slide": [direction] by a track (mm). The files' format is in products/cartridge-sorter/simulation/record.py.
 // Address: #<product>/simulate/<pour>[/<seconds>[/<view or c<case>>[/<caliber>]]]; the time only while paused.
 const SIM = { n: -1, run: null, t: 0, playing: false, speed: 1, last: 0, raf: 0, view: "All", follow: -1, only: "", token: 0, tally: "", runs: new Map() };
-const simOK = () => !!(cfg && cfg.simulation && VERSIONS.length);
+const simOK = () => !!(cfg && cfg.simulation && cfg.versions);
 const isSimHash = h => /^#?simulate(\/|$)/.test(splitHash(h).rest);
 const simPours = () => cfg.simulation.pours;
 const simCal = id => set.calibers.find(c => c.id === id);
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-const shortName = id => (SHAPES[id] || [id])[0];
 
 // ------------------------------------------------------------------ reading a pour
 function parsePour(buf) {
@@ -107,7 +106,7 @@ async function simPour(n, { t, look } = {}) {
   SIM.shapes = SIM.shapes || new Map(set.calibers.map(c => [c.id, caseMesh(c.case)]));
   SIM.run = run; SIM.machine = machine.filter(i => i.part.spin || i.part.slide);
   SIM.cases = run.cases.map(c => { const cal = simCal(c.id); return { m: { ...SIM.shapes.get(c.id) }, off: NOWHERE, col: hex(cal.color).map(v => v * .8 + .2), name: cal.name, stretch: c.length / cal.case.length }; });
-  items = [...SIM.cases, ...machine]; cmpItems = null; labels();
+  items = [...SIM.cases, ...machine];
   $("simpos").max = simEnd();
   $("simticks").innerHTML = run.cases.filter(c => c.at).map(c => `<i class="${simRight(c) ? "" : "stray"}" style="--at:${c.at / simEnd()};--own:${simCal(c.id).color}"></i>`).join("");
   const still = calmed.matches || t !== undefined;    // asked for less motion, or a link to a moment: wait for Play
@@ -156,7 +155,7 @@ function simTally(force) {                            // what has landed so far;
     const label = `${c.name}: ${own} of ${of} in the tray${strays.length ? ", " + plural(strays.length, "stray") : ""}. Show only these`;
     b.title = label; b.setAttribute("aria-label", label);
   });
-  if ($("simfigs")) $("simfigs").innerHTML = figures([[String(right), "in the right tray"], [String(landed.length - right), "astray"], [String(total - landed.length), "in the machine"]]);
+  if ($("simfigs")) $("simfigs").innerHTML = facts([["Sorted right", String(right)], ["Astray", String(landed.length - right)], ["Still in it", String(total - landed.length)]], false);
   grab(`Pour ${SIM.n + 1} of ${simPours().length}`, `${right} of ${total} sorted`);
 }
 function simBar() {
@@ -176,7 +175,7 @@ function simMarks() {                                 // what is chosen, in the 
 function simPanel() {
   const pours = simPours(), sum = k => pours.reduce((a, p) => a + p[k], 0), run = SIM.run && SIM.runs.has(BASE + pours[SIM.n].file) ? SIM.run : null;
   $("simname").textContent = `Pour ${SIM.n + 1} of ${pours.length}`;
-  const wrong = run ? run.misses.map(m => `<button class="proto" data-case="${m.case}" data-at="${m.at}"><b>${esc(simCal(run.cases[m.case].id).name)}</b><span class="tag num">${clock(m.at)}</span><small>${esc(m.why)}</small></button>`).join("") : "";
+  const wrong = run ? run.misses.map(m => `<button class="miss" data-case="${m.case}" data-at="${m.at}"><b>${esc(simCal(run.cases[m.case].id).name)}</b><span class="soft num">${clock(m.at)}</span><small>${esc(m.why)}</small></button>`).join("") : "";
   fill($("sim"), `<div><h2 class="name dup">Pour ${SIM.n + 1}</h2><p class="soft">30 empty cases, five of each</p></div><div id="simfigs"></div>
     <div class="seg" role="group" aria-label="Look at">${Object.keys(cfg.simulation.views).map(v => `<button data-look="${v}">${v}</button>`).join("")}</div>
     <div>${wrong ? `<h3>What went wrong</h3>${wrong}` : run ? '<h3>What went wrong</h3><p class="note">Nothing: every case reached its tray.</p>' : ""}</div>

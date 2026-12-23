@@ -263,7 +263,7 @@ TAN22 = math.tan(math.radians(22.5))
 REF_CAL = G.caliber(next(c for c in CI_CALS if c["id"] == REF_CID))
 set_caliber("9mm-luger")
 
-C_SLEEVE, C_ROUND = "#7E8A94", "#C9A54C"
+C_SLEEVE = "#7E8A94"
 C_FRONT, C_STRIP, C_TPU = "#5E6B75", "#1E2328", "#E8542F"
 
 
@@ -419,7 +419,7 @@ class Box:
     def pockets(self, S):
         """The pockets that fit; a cell that doesn't is tried again as its halves and quarters."""
         cells, make = self.pocket_cells()
-        good, whole = [], 0
+        good = []
 
         def half(a, b):
             m, h = (a + b) / 2, P_RIB / 2
@@ -433,14 +433,12 @@ class Box:
             return False
         for face, u0, u1, y0, y1 in cells:
             if put(face, u0, u1, y0, y1):
-                whole += 1
                 continue
             for a, b in half(y0, y1):
                 if not put(face, u0, u1, a, b):
                     for u in half(u0, u1):
                         if u != (u0, u1):
                             put(face, *u, a, b)
-        self.n_pockets = dict(whole=whole, of=len(cells), all=len(good))
         return add(good)
 
     def side_line(self):
@@ -1648,7 +1646,7 @@ def seal_checks(box, S, D, plain, rep):
     perimeter; the hooks pass their slots flexed and catch when pulled; the skirt stops on the plate when pushed; the
     drawer with its front comes out through the mouth (plain: the drawer without its click bumps, which flex); boxes stack
     with their fronts on. Returns (front, strip)."""
-    front, strip = box.front_parts = box.make_front()
+    front, strip = box.make_front()
     hk, _ = box.hooks()
     assert components(front) == 1, components(front)
     rounds = stand_ins(box)
