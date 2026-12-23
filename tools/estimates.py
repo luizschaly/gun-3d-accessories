@@ -40,6 +40,8 @@ def slider_files(c, part):
         return [f["seal_test"]]
     if n in ("silica cassette", "silica cassette lid"):
         return [f[n.replace(" ", "_")]]
+    if n == "hole deck":
+        return [f["hole_deck"]]
     if n in ("drawer", "foam drawer"):
         return [f["insert"]]
     raise KeyError(f"no file known for the part {part['name']!r}")

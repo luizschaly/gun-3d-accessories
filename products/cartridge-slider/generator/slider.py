@@ -1,8 +1,10 @@
 """The cartridge slider's geometry: a 50-round box made of a sleeve and a drawer, for any caliber of the cartridge
 inserts, built to stand in a wall of boxes. Used by generator/build.py.
 
-The drawer is a tray with our hexagonal holes (the cartridge inserts' hole: 1.0 mm over the rim, 45 % of the round
-deep, flats facing the sides, round opening in the floor) in 10 staggered rows of 5, at the cartridge inserts' pitch. A
+The drawer is a light tray (prototype P10): a floor with a round opening and a low ring for each case base, and posts that
+carry a thin deck with our hexagonal holes (the cartridge inserts': 1.0 mm over the rim, flats facing the sides) in 10
+staggered rows of 5, at the cartridge inserts' pitch; the deck clicks in. box.drawer() is the drawer with a solid hole block,
+that light_drawer() hollows; the checks of its outside and springs use it. The sleeve's walls have pockets inside. A
 sealing front clicks onto the drawer's plate once and stays there (two hooks): it carries the caliber name and a finger
 pull, and seals inside the sleeve's mouth with a self-adhesive closed-cell foam strip in a channel round its skirt.
 Two low rails along the sleeve floor run in grooves under the drawer.
@@ -174,6 +176,15 @@ KEY_IN = 6.0        # it reaches this far over the tongue
 KEY_LEG = (1.0, 0.7, 14.0, 0.4)  # its two spring legs: wide, the slot beside each, long, the bump that clicks behind the slot
 BASE_FOOT = (10.0, 0.8, 3.0)     # stick-on rubber feet: across, the recess's depth, thick (a common size)
 BASE_SCREW = (4.4, 8.6, 45.0)    # screw holes for 4 mm countersunk screws: hole, head; their place along the box
+# less plastic (prototype P10; assumptions). 0.9 = two lines of a 0.4 mm nozzle, 1.35 = three
+SKIN = dict(roof=1.35, floor=1.6, left=0.9, right=0.9)     # the sleeve's walls behind a pocket
+P_RIB, P_CELL, P_SMALL = 4.0, (13.0, 21.0), 6.5     # between the pockets; a pocket across the wall and along the box (about); one
+                    # that doesn't fit is tried as its quarters, down to this size
+P_LANE = 24.0       # the floor keeps its thickness this far in from the bore's sides: the drawer slides there
+DECK, DECK_LOW, DECK_CLR = 2.0, 1.0, 0.25   # the hole deck: thick, its top under the drawer's rim, its play per side
+DECK_CLICK = (0.6, 10.0)    # the bumps in the tray's end walls over the deck: out of the wall, wide
+RING = (0.9, 2.5)   # the ring round each case base: wall, over the floor
+POST_SPACING = 22.0     # the posts under the deck or the pad: at least this far apart, as the inserts' foam deck
 CUP_IN = 4.0        # seal test cup: room behind y = 0 for the front's hooks (they reach 1.45 mm), then a WALL back
 # floor rails, in grooves under the drawer's side walls
 RAIL = (2.6, 1.4, 0.6)   # base, top, height (45 degree flanks)
@@ -293,6 +304,7 @@ class Box:
         self.bay = BAY
         self.ls = LD + REAR_CLR + self.bay + WALL
         self.key_d = 0.0        # the key's tongue pressed down this far
+        self._pockets = None    # the sleeve's pockets, placed once
         self.flexed = False     # the front's springs flexed (the arm down, the lock strip up): for the slide checks
         self.seat_d = (0.0, 0.0)   # how far the seat tongues (floor, side) are pushed in: as printed, none
         self.cap_d = 0.0        # how far the cap fingers are pushed in toward the face: as printed, none
@@ -306,7 +318,8 @@ class Box:
     # sleeve ----------------------------------------------------------
     def sleeve(self):
         """The sleeve: the module's full width, the mouth with its lead-in, the floor rails, the sill under the face with
-        the lock's hole, the joint, the roof groove for the click, and the seat lock's tongues and dimples."""
+        the lock's hole, the joint, the roof groove for the click, the seat lock's tongues and dimples, the key's tongue and
+        pocket, and the pockets in the walls' inner faces."""
         ls, fl = self.ls, self.floor
         body = along_y(self.outline(), 0, ls) - along_y(rect(WALL, fl, WS - WALL, fl + self.hin), -1, ls - WALL)
         body -= self.roof_label()
@@ -321,7 +334,67 @@ class Box:
         # the key: over its slot the mouth's lead-in is filled up to the sill's height (it would leave 0.2 mm of floor)
         x, w = self.key_x(), KEY_TONGUE[0] / 2 + KEY_SLIT + 0.5
         fill = ext(rect(x - w, -POCKET - 0.2, x + w, -POCKET + LEAD + 0.1), KEY_SLOT, self.floor - SILL_CLR)
-        return body + fill - self.key_cuts() + self.key_tongue(self.key_d) - self.key_pocket(self.hs)
+        body = body + fill - self.key_cuts() + self.key_tongue(self.key_d) - self.key_pocket(self.hs)
+        if self._pockets is None:
+            self._pockets = self.pockets(body)
+        return body - self._pockets
+
+    # the pockets in the sleeve's walls ----------------------------------
+    def pocket_cells(self):
+        """Every pocket, as (face, u0, u1, y0, y1, make): make gives (solid, the wall it needs solid: the skin behind
+        it and 1 mm round it)."""
+        fl, ls, out = self.floor, self.ls, []
+        ztop, xr = fl + self.hin, WS - WALL
+        depth = dict(roof=WALL, floor=fl, left=WALL + EDGE, right=WALL)
+
+        def make(face, u0, u1, y0, y1):
+            d = depth[face] - SKIN[face]
+
+            def solid(pts, a, b):
+                return Manifold.hull_points(np.array([self._at(face, y, q, u, ztop, xr) for u in (a, b) for y, q in pts], float))
+            # its front end (up, as the sleeve prints) slopes 45 degrees: no bridge
+            return (solid([(y0, -0.01), (y1, -0.01), (y1, d), (min(y0 + d, y1 - 0.5), d)], u0, u1),
+                    solid([(y0 - 1, 0.05), (y1 + 1, 0.05), (y1 + 1, d + SKIN[face] - 0.05), (y0 - 1, d + SKIN[face] - 0.05)], u0 - 1, u1 + 1))
+
+        def split(a, b, w):
+            n = max(1, round((b - a + P_RIB) / (w + P_RIB)))
+            s = (b - a + P_RIB) / n
+            return [(a + k * s, a + (k + 1) * s - P_RIB) for k in range(n)]
+        us = dict(roof=split(WALL + 4, xr - 4, P_CELL[0]), floor=split(WALL + P_LANE, xr - P_LANE, P_CELL[0]),
+                  left=split(fl + 3, ztop - 3, P_CELL[0]), right=split(fl + 3, ztop - 3, P_CELL[0]))
+        for y in split(3.0, ls - 6.0, P_CELL[1]):
+            out += [(f, *u, *y) for f, q in us.items() for u in q]
+        return out, make
+
+    def _at(self, face, y, q, u, ztop, xr):
+        return {"roof": (u, y, ztop + q), "floor": (u, y, self.floor - q), "left": (WALL - q, y, u), "right": (xr + q, y, u)}[face]
+
+    def pockets(self, S):
+        """The pockets that fit; a cell that doesn't is tried again as its halves and quarters."""
+        cells, make = self.pocket_cells()
+        good, whole = [], 0
+
+        def half(a, b):
+            m, h = (a + b) / 2, P_RIB / 2
+            return [(a, m - h), (m + h, b)] if m - h - a >= P_SMALL else [(a, b)]
+
+        def put(face, u0, u1, y0, y1):
+            p, t = make(face, u0, u1, y0, y1)
+            if (t - S).volume() < 0.01:
+                good.append(p)
+                return True
+            return False
+        for face, u0, u1, y0, y1 in cells:
+            if put(face, u0, u1, y0, y1):
+                whole += 1
+                continue
+            for a, b in half(y0, y1):
+                if not put(face, u0, u1, a, b):
+                    for u in half(u0, u1):
+                        if u != (u0, u1):
+                            put(face, *u, a, b)
+        self.n_pockets = dict(whole=whole, of=len(cells), all=len(good))
+        return add(good)
 
     def side_line(self):
         """The colour line along each long side, engraved SIDE_LINE deep: in the top run clear of the side joints, between
@@ -896,12 +969,15 @@ class Box:
         countersunk screw holes."""
         yf = self.front_edge()
         x0, x1 = -EDGE + 0.5, WS - 0.5
+        jl, jr = jx()[0] - J[2] / 2 - 3, jx()[1] + J[2] / 2 + 3
+        side = union([rect(a, u, c, v).offset(-2, JoinType.Round).offset(2, JoinType.Round)
+                      for a, c in ((x0 + 4, jl), (jr, x1 - 4)) for u, v in ((-6, 36), (54, 82))])      # clear of the feet and screws
         out = rect(x0, yf - BASE_TOE, x1, BASE_BACK).offset(-3, JoinType.Round).offset(3, JoinType.Round)
         xm = (x0 + x1) / 2
         cut = rect(xm - BASE_NOTCH / 2, yf - BASE_TOE - 10, xm + BASE_NOTCH / 2, yf - 1).offset(-4, JoinType.Round).offset(4, JoinType.Round)
         mid = rect(xm - BASE_NOTCH / 2, 12, xm + BASE_NOTCH / 2, BASE_BACK - 14).offset(-4, JoinType.Round).offset(4, JoinType.Round)   # saves plastic
         under = union([rect(xc - J[2] / 2 - 0.5, 5, xc + J[2] / 2 + 0.5, BASE_BACK - 5) for xc in jx()])     # the rails' whole width
-        p = ext((out - cut - mid) + under, -BASE_T, 0)
+        p = ext((out - cut - mid - side) + under, -BASE_T, 0)
         h, n, t = J
         y0, y1 = -POCKET + 1.0 + J_CLR, BASE_BACK - 2
         for xc in jx():
@@ -947,9 +1023,7 @@ def foam_pad(box, D):
     pts = holes()
     zt = box.floor + HD
     rec = rect(X0 + PAD_INSET, 0.8, X0 + WD - PAD_INSET, LD - 1.2)
-    D = D - ext(rec, zt - F.RECESS, zt + 1)
-    y = LD - 1.2                                       # a tie panel stands 0.8 mm over the recess: from there on 45 degrees
-    D -= along_x(poly([(y - 0.9, zt + 0.9), (y + 0.01, zt + 0.9), (y + 0.01, zt + 1), (y - 0.9, zt + 1.91)]), X0 + PAD_INSET, X0 + WD - PAD_INSET)
+    D = recess(D, zt - F.RECESS, zt)
     dp = round(0.90 * case_base(), 2)
     pad_cs = rec.offset(-F.PAD_CLR, JoinType.Round) - F.circles(pts, dp)
     pads = dict(cs=pad_cs, solid=ext(pad_cs, zt - F.RECESS, zt - F.RECESS + F.SHEET_PAD), dia=dp, web=F.min_web(pad_cs))
@@ -958,10 +1032,106 @@ def foam_pad(box, D):
     return D, pads
 
 
-def foam_wall(box):
+def light_drawer(box, D, zp):
+    """D (its recess cut) without its hole block under zp, where a pad or the deck lies: the floor with its round openings,
+    posts, and the wall behind the stop's fingers. Returns (the tray, the posts, the region hollowed)."""
+    fl = box.floor
+    cav = rect(X0 + PAD_INSET, 0.8, X0 + WD - PAD_INSET, LD - 1.2)
+    light, posts = F.lighten(D, cav, holes(), CAL["rim"], CAL["opening"], fl, fl + CAL["floor"], zp, POST_SPACING,
+                             near_f=1.6 if NROWS > ROWS else 1.25)      # the .22 LR's 20 close rows: wider triangles
+    strip, thin = foam_wall(box, zp)
+    return light + (strip - both_sides(box.stop_cut())) - thin, posts, cav
+
+
+def recess(D, zp, zt):
+    """The drawer with a recess for a pad or the deck, from zp up; zt: the top of its hole block."""
+    D = D - ext(rect(X0 + PAD_INSET, 0.8, X0 + WD - PAD_INSET, LD - 1.2), zp, zt + 1)
+    y = LD - 1.2                                       # a tie panel stands 0.8 mm over the recess: from there on 45 degrees
+    return D - along_x(poly([(y - 0.9, zt + 0.9), (y + 0.01, zt + 0.9), (y + 0.01, zt + 1), (y - 0.9, zt + 1.91)]), X0 + PAD_INSET, X0 + WD - PAD_INSET)
+
+
+def deck_z():
+    """The hole deck's underside over the drawer's bottom."""
+    return HD - DECK_LOW - DECK
+
+
+def hole_deck(box, D):
+    """The standard drawer: the light tray with a low ring round each case base and the bumps that hold the deck, and the
+    deck: a flat plate with the holes. Returns (tray, deck, posts)."""
+    fl, pts = box.floor, holes()
+    fz, zd, top = fl + CAL["floor"], fl + deck_z(), fl + HD
+    tray, posts, cav = light_drawer(box, recess(D, zd, top), zd)
+
+    def hexes(af):
+        r = af / 3 ** 0.5
+        h = poly([(r * math.sin(math.radians(60 * k)), r * math.cos(math.radians(60 * k))) for k in range(6)])
+        return union([h.translate(p) for p in pts])
+    tray += ext((hexes(AF + 2 * RING[0]) - hexes(AF)) ^ cav, fz - 0.01, fz + RING[1])
+    c, w = DECK_CLICK
+    bump = poly([(-0.01, -c), (c, 0), (-0.01, c)])      # (out of the wall, z): 45 degrees above and below
+    zb, bumps = zd + DECK + 0.1 + c / 2, []
+    for x in (X0 + 18, X0 + WD - 18):
+        bumps += [along_x(bump.translate((0.8, zb)), x - w / 2, x + w / 2),
+                  along_x(bump.mirror((1, 0)).translate((LD - 1.2, zb)), x - w / 2, x + w / 2)]
+    tray += add(bumps) ^ ext(rect(-50, 0, 200, LD), fl, top)
+    deck = ext(cav.offset(-DECK_CLR, JoinType.Miter) - foam_wall(box, zd)[1].project(), zd, zd + DECK)
+    return tray, deck - hole_cutters(pts, zd + DECK - HD), posts
+
+
+def section(m, cut, at, wall=0.9, face=0.6, infill=0.10):
+    """The bending stiffness of a printed section of m, as its solid equivalent (mm4), and the distance to its outermost
+    edge: walls and flat faces solid, the infill inside with its density squared of the plastic's stiffness (gyroid,
+    assumed). cut "y": bending along the box, (x, z); "x": across it, (y, z)."""
+    M = {"y": [[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0]], "x": [[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 0]]}[cut]
+    cs = m.transform(M).slice(-at if cut == "y" else at)
+    core = cs.scale((1, wall / face)).offset(-wall, JoinType.Miter).scale((1, face / wall))
+    A = S = I = 0.0
+    for c, f in ((cs, 1.0), (core, infill ** 2 - 1)):
+        for p in c.to_polygons():
+            x, y = np.asarray(p)[:, 0], np.asarray(p)[:, 1]
+            u, v = np.roll(x, -1), np.roll(y, -1)
+            k = x * v - u * y
+            A, S, I = A + f * k.sum() / 2, S + f * ((y + v) * k).sum() / 6, I + f * ((y * y + y * v + v * v) * k).sum() / 12
+    if A <= 0:
+        return 0.0, 0.0
+    b, yc = cs.bounds(), S / A
+    return I - A * yc * yc, max(b[3] - yc, yc - b[1])
+
+
+def deck_checks(box, S, D, deck, posts, cas, round_g, rep):
+    """The tray and its deck: clear of the rounds, the sleeve and the cassette; the deck held; the stop's fingers clear. And
+    what they and the sleeve carry, on the weakest printed sections (estimates): the full drawer open as a cantilever, the
+    roof with 2 kg on it and the floor under the full drawer as strips freely supported on the side walls (they are clamped:
+    the worse case), a 2 kg push on the deck between two posts."""
+    fl = box.floor
+    rounds = F.stand_in_rounds(CAL, holes(), fl + CAL["floor"])
+    r = dict(rounds_in_tray_mm3=ov(rounds, D), rounds_in_deck_mm3=ov(rounds, deck), deck_in_tray_mm3=ov(deck, D),
+             shut_mm3=ov(box.seated, D + deck), cassette_mm3=ov(cas, D + deck), deck_held_mm3=ov(deck.translate((0, 0, 0.8)), D),
+             guided_mm=round(deck_z() + DECK - CAL["floor"], 2), posts=len(posts))
+    assert max(v for k, v in r.items() if k.endswith("mm3") and k != "deck_held_mm3") < 0.01 and r["deck_held_mm3"] > 1, r
+    assert components(D) == 1 and components(deck) == 1
+    was = rep.get("foam_stop")
+    foam_stop_checks(box, S, D, deck, rep)
+    r["stop"], rep["foam_stop"] = rep["foam_stop"], was
+    w = len(holes()) * round_g / 1000 * 9.81 + 1.5                 # N: the rounds and the drawer
+    i, e = min(section(D, "y", y) for y in np.arange(4.0, LD - 3, 1.0))
+    L, span = -open_y(), WS - 2 * WALL
+    st = {"open_drawer": (w * L / LD * L / 2 * e / i, w * L / LD * L ** 3 / (8 * E_PLA * i))}
+    for nm, z0, z1, p in (("roof", fl + box.hin - 0.01, box.hs, 20.0), ("floor", 0.0, fl, w)):
+        band = S ^ ext(rect(WALL + 1, 0, WS - WALL - 1, box.ls - 3), z0, z1)
+        i, e = min(section(band, "x", x, face=0.9) for x in np.arange(6.0, WS - 6, 1.0))    # it prints standing: both faces are walls
+        st[nm] = (p * span / 8 * e / i, 5 * p * span ** 3 / (384 * E_PLA * i))
+    web, L = max(2, round(12 / PX) + 1) * (PX - AF), 1.3 * POST_SPACING     # the webs under a 12 mm fingertip
+    st["deck"] = (20.0 * L / 8 / (web * DECK ** 2 / 6), 20.0 * L ** 3 / (192 * E_PLA * web * DECK ** 3 / 12))
+    r["strength_est"] = {k: dict(stress_mpa=round(a, 1), sag_mm=round(b, 2)) for k, (a, b) in st.items()}
+    assert max(a for a, _ in st.values()) < 32 and max(b for _, b in st.values()) < 1.5, r      # PLA breaks at about 50 MPa
+    rep["deck"] = r
+
+
+def foam_wall(box, zp=None):
     """The foam drawer's wall behind the stop's fingers, where their slot leaves it thin: (a strip that thickens it, under
     the pad, clear of the rounds; what is taken away beside the pad, where there is no room for the strip)."""
-    zp = box.floor + HD - F.RECESS
+    zp = zp or box.floor + HD - F.RECESS
     y0, y1 = FIN_Y0 - 3.0, LD - 1.5
     strip = ext(rect(X0 + PAD_INSET - 0.2, y0, X0 + PAD_INSET + 0.5, y1), box.floor, zp)
     thin = ext(rect(X0 + FIN_T + 0.01, FIN_Y0 - 1.0, X0 + PAD_INSET + 0.01, FIN_Y0 + 14.0), zp, box.floor + HD + 0.5)

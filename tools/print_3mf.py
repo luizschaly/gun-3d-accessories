@@ -3,7 +3,7 @@
     python3 tools/print_3mf.py          (tools/build_all.py runs it after the generators)
 
 One 3MF per print: the parts of one material laid out on the bed in their print pose, with per-object settings that
-PrusaSlicer keeps (the brims, 15 % gyroid infill) and, for the lids and the sliders' fronts, the filament change for
+PrusaSlicer keeps (the brims, the infill and, for the sliders' PLA parts, the perimeters and solid layers) and, for the lids and the sliders' fronts, the filament change for
 the two-colour label at Z = 0.6 mm. The files hold no printer, filament or print profile: PrusaSlicer uses the ones
 selected when the project is opened (pick PETG for the PETG files). Each is laid out for a 180 x 180 mm bed when it fits (config.json "bed_mm"),
 else for a 250 x 210 mm bed (MK3S / MK4 class), centred on the 250 x 210 bed either way. On another bed, press A
@@ -12,7 +12,7 @@ else for a 250 x 210 mm bed (MK3S / MK4 class), centred on the 250 x 210 bed eit
 Plates per caliber:
   trays            tray (PLA);  tray halves (PLA);  supports: centre cassette and two rail column parts (PETG);
                    centre cassette lid (PETG, two colours)
-  sliders          box: sleeve and drawer (PLA);  sealing front (PETG, two colours);  silica cassette (PETG);
+  sliders          box: sleeve and drawer (PLA);  the standard drawer's hole deck (PLA);  sealing front (PETG, two colours);  silica cassette (PETG);
                    its lid (PETG, two colours);  fit test (PLA);  seal test cup (PLA);  the base and key (PLA)
 
 Written next to the caliber's STL files as <caliber>_print-<plate>.3mf, byte for byte the same on every run (fixed zip
@@ -37,6 +37,9 @@ COLOUR_Z = 0.6                          # lid labels: the letters are the bottom
 CHANGE_AT = 0.7                         # ... so the filament changes before the first layer above 0.7 mm: before 0.8 mm
                                         # at 0.2 mm layers, before 0.9 mm at 0.3 mm (checked in PrusaSlicer 2.7.2's G-code)
 INFILL = {"fill_density": "15%", "fill_pattern": "gyroid"}   # the products' profiles (both nozzles)
+LIGHT = {"fill_density": "10%", "fill_pattern": "gyroid", "perimeters": 2, "top_solid_layers": 4, "bottom_solid_layers": 3}
+                                        # the sliders' PLA parts (but the seal test cup)
+LIGHT_PLATES = {"box", "hole-deck", "fit-test"}
 DATE = (2026, 1, 1, 0, 0, 0)
 
 
@@ -46,10 +49,13 @@ def plates(c):
     f, cid = c["files"], c["id"]
     if c.get("print_parts"):                                         # a slider
         drawer = "Foam drawer" if "foam" in f["insert"] else "Drawer"
+        deck = [("hole-deck", "Hole deck", "PLA", [(f["hole_deck"], "Hole deck", 0)], False,
+                 "flat; it clicks into the drawer. Any colour")] if f.get("hole_deck") else []
         return [
             ("box", "Box: sleeve and " + drawer.lower(), "PLA", [(f["sleeve"], "Sleeve", 5), (f["insert"], drawer, 3)], False,
              "the sleeve standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base), the drawer flat "
              "with a 3 mm brim (the rail grooves underneath take some of its bed contact)"),
+            *deck,
             ("front", "Sealing front, two colours", "PETG", [(f["front"], "Sealing front", 0)], True,
              f"face down; filament change at Z {COLOUR_Z} mm: the engraved caliber and round count show in the second colour (one colour: "
              "skip the change)"),
@@ -236,7 +242,7 @@ def build_caliber(prod, c, cache, variant="insert", shared=None):
         where, used = arrange(meshes, [b for _, _, b in parts])
         objs = []
         for (file, pname, brim), m, at in zip(parts, meshes, where):
-            settings = dict(INFILL)
+            settings = dict(LIGHT if key in LIGHT_PLATES else INFILL)
             if brim:
                 settings["brim_width"] = brim
             objs.append((m, pname, at, settings))
@@ -259,7 +265,7 @@ def build_accessories(prod, acc, cache):
             cache[p] = load(p)
         meshes.append(cache[p])
     where, used = arrange(meshes, [0] * len(meshes))
-    objs = [(m, name, at, dict(INFILL)) for (_, name, _), m, at in zip(parts, meshes, where)]
+    objs = [(m, name, at, dict(LIGHT)) for (_, name, _), m, at in zip(parts, meshes, where)]
     path = (prod / acc["items"][0]["file"]).parent / "print-accessories.3mf"
     write_3mf(path, "Base and key (PLA)", objs, False)
     return {"name": "Base and key", "file": path.relative_to(prod).as_posix(), "material": "PLA",

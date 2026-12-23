@@ -109,7 +109,7 @@ To see an item whole, load it in Python:
 ```python
 import sys; sys.path.insert(0, "tools"); import configpack as CP
 cfg = CP.load("products/cartridge-slider/config.json")          # every item whole, variants under variant_fields
-dict(CP.variants(cfg["versions"]["v9"]["calibers"][0]))["foam"]  # one caliber's foam drawer, whole
+dict(CP.variants(cfg["versions"]["v10"]["calibers"][0]))["foam"]  # one caliber's foam drawer, whole
 ```
 
 `viewer/config.js` expands the same way; the two must stay in step. `CP.save` checks that what it writes expands back

@@ -10,9 +10,9 @@ value and one step tighter and one looser, so the print says what to change.
 
 ## Print
 
-`calibration-plate.stl`, as laid out: 142 × 90 mm, the tallest piece 54 mm (44 mm in the picture and when it
-was sliced: the slider's v8 sleeve piece is 10 mm longer, so these figures are due for slicing again). PrusaSlicer 2.7.2 estimates, PLA, 15 %
-gyroid, MK3S-class speeds: **4h40, 49.4 g** with a 0.4 mm nozzle (0.2 mm layers, 3 perimeters); 2h24, 51.7 g with a
+`calibration-plate.stl`, as laid out: 142 × 90 mm, the tallest piece 54 mm (44 mm in the picture, which is older).
+PrusaSlicer 2.7.2 estimates, PLA, 15 %
+gyroid, MK3S-class speeds: **4h53, 52.6 g** with a 0.4 mm nozzle (0.2 mm layers, 3 perimeters); 2h30, 54.8 g with a
 0.6 mm nozzle (0.3 mm layers, 2 perimeters). Not timed prints. PrusaSlicer warns about stability: put a brim on the
 standing sleeve piece (the tallest one), as on the slider's own fit test, and a 3 mm brim on the drawer piece and
 on the two side joint pieces (narrow and standing: with a 3 mm brim they slice without the warning).

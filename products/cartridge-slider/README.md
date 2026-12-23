@@ -5,12 +5,12 @@ the sleeve joins the boxes above, below and beside it. Inspired by sliding ammo 
 caliber on the front), drawn in our own visual identity: the cartridge inserts' hexagonal holes, chamfered edges,
 0.8 mm flutes and the caliber colours, with a front in Swiss-style type ([Look](#look)).
 
-**Current version: v9, six calibers**: 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win. Open it in the
+**Current version: v10, six calibers**: 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win. Open it in the
 [viewer](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider). Two drawers fit the same box:
-the standard drawer with hexagonal holes, and a light [foam drawer](#foam-drawer) with a drop-in foam pad (until v7
-its own product, the foam cartridge slider; its old viewer links open it here). v9 is v8 with
-prototype P9's [key](#key) and feet on the base; v8 was v7 with the structural fixes of prototype P8
-([what they changed](#what-v8-and-v9-changed)); v7 was prototypes C3 and C4 with a seat lock added (both in the
+the standard drawer, with a [deck](#light-drawer-and-sleeve) of hexagonal holes, and a [foam drawer](#foam-drawer) with a drop-in foam pad (until v7
+its own product, the foam cartridge slider; its old viewer links open it here). v10 is v9 with
+prototype P10's [lighter sleeve and drawer](#light-drawer-and-sleeve); v9 was v8 with prototype P9's [key](#key) and feet on the base; v8 was v7 with the structural fixes of prototype P8
+([what they changed](#what-changed-since-v7)); v7 was prototypes C3 and C4 with a seat lock added (both in the
 repository's history: [`7776c96`](https://github.com/luizschaly/gun-3d-accessories/tree/7776c96/products/cartridge-slider/prototype)).
 
 - **One joint on every face** (from C3): two low dovetail rails on the roof and one on the right side per half-height
@@ -29,6 +29,8 @@ repository's history: [`7776c96`](https://github.com/luizschaly/gun-3d-accessori
   level with it or without it.
 - **Drawer stop** (new in v8): pulled open, the drawer stops solid with its last rows still in the sleeve; pinch the two
   side fingers that stand out of the mouth to take it out (below).
+- **Light** (new in v10): the drawer is a thin tray with a click-in deck of holes, and the sleeve's walls have pockets inside:
+  a quarter to a third less plastic than v9 (below).
 - **Key** (new in v9): a small flat key locks a box to its base or to the box below, so pulling the drawer doesn't pull the box off (below).
 - **Base** (new in v8): a plate with two toes for a box on its own, which would tip over with its full drawer open (below).
 - **Rails:** two 0.6 mm rails along the sleeve floor run in grooves under the drawer and steer it.
@@ -40,33 +42,32 @@ repository's history: [`7776c96`](https://github.com/luizschaly/gun-3d-accessori
 - One thing changes with the caliber besides the size: the roof label shows the short label (".22 LR") where the full
   name would shrink under 3.5 mm.
 
-| Caliber | Rounds | Module (width × height) | Box (with front and rails), mm | Stack / row pitch | Sleeve | Drawer | Sealing front (PETG) | Cassette (PETG) | Lid (PETG) | Foam strip | Silica | A box with the cassette | 0.6 mm nozzle | Fit test (3 pieces) | Seal test cup |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 9mm Luger | 50 | 1 × 1/2 | 96.7 × 174.2 × 40.6 | 39.35 / 95.36 | 13h30, 138.9 g | 9h15, 101.6 g | 1h16, 14.5 g | 1h09, 7.6 g | 0h08, 1.3 g | 228 mm | 7.4 g | 25h18, 263.9 g | 12h45, 270.7 g | 7h47, 74.7 g | 1h40, 21.1 g |
-| .45 ACP | 50 | 1 × 1/2 | 96.7 × 174.2 × 40.6 | 39.35 / 95.36 | 13h31, 138.9 g | 10h37, 102.9 g | 1h17, 14.6 g | 1h09, 7.6 g | 0h08, 1.3 g | 228 mm | 7.4 g | 26h42, 265.3 g | 13h31, 269.0 g | 7h51, 74.7 g | 1h40, 21.1 g |
-| .38 TPC (Taurus) | 50 | 1 × 1/2 | 96.7 × 174.2 × 40.6 | 39.35 / 95.36 | 13h33, 138.9 g | 9h16, 101.6 g | 1h17, 14.6 g | 1h09, 7.6 g | 0h08, 1.3 g | 228 mm | 7.4 g | 25h23, 264.0 g | 12h46, 270.8 g | 7h49, 74.7 g | 1h40, 21.1 g |
-| .357 Magnum | 50 | 1 × 1 | 96.7 × 174.2 × 80.0 | 78.7 / 95.36 | 17h56, 191.0 g | 12h33, 139.8 g | 1h58, 25.2 g | 2h14, 17.3 g | 0h08, 1.3 g | 307 mm | 16.7 g | 34h49, 374.6 g | 17h27, 382.9 g | 10h05, 98.7 g | 2h28, 33.1 g |
-| .22 Long Rifle | 100 | 1 × 1/2 | 96.7 × 174.2 × 40.6 | 39.35 / 95.36 | 13h33, 138.9 g | 15h00, 121.5 g | 1h17, 14.6 g | 1h10, 7.6 g | 0h08, 1.3 g | 228 mm | 7.4 g | 31h08, 283.9 g | 15h26, 288.9 g | 7h53, 75.1 g | 1h40, 21.1 g |
-| .308 Winchester | 50 | 1 × 1 | 96.7 × 174.2 × 80.0 | 78.7 / 95.36 | 17h56, 191.0 g | 17h27, 189.7 g | 1h58, 25.2 g | 2h15, 17.4 g | 0h08, 1.3 g | 307 mm | 16.7 g | 39h44, 424.6 g | 20h12, 429.3 g | 10h22, 101.3 g | 2h28, 33.1 g |
+| Caliber | Rounds | Module (width × height) | Box (with front and rails), mm | Stack / row pitch | Sleeve | Drawer | Hole deck | Sealing front (PETG) | Cassette (PETG) | Lid (PETG) | Foam strip | Silica | A box with the cassette | 0.6 mm nozzle | Fit test (3 pieces) | Seal test cup |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 9mm Luger | 50 | 1 × 1/2 | 96.7 × 174.2 × 40.6 | 39.35 / 95.36 | 12h13, 118.4 g | 5h09, 53.8 g | 1h12, 13.4 g | 1h14, 15.0 g | 1h09, 7.6 g | 0h08, 1.3 g | 228 mm | 7.4 g | 21h05, 209.5 g | 11h34, 226.1 g | 8h53, 85.2 g | 1h40, 21.1 g |
+| .45 ACP | 50 | 1 × 1/2 | 96.7 × 174.2 × 40.6 | 39.35 / 95.36 | 12h14, 118.4 g | 5h18, 52.9 g | 0h55, 9.2 g | 1h15, 15.0 g | 1h09, 7.6 g | 0h08, 1.3 g | 228 mm | 7.4 g | 20h59, 204.4 g | 11h24, 218.6 g | 8h52, 84.5 g | 1h40, 21.1 g |
+| .38 TPC (Taurus) | 50 | 1 × 1/2 | 96.7 × 174.2 × 40.6 | 39.35 / 95.36 | 12h14, 118.4 g | 5h09, 53.8 g | 1h12, 13.4 g | 1h14, 15.1 g | 1h09, 7.6 g | 0h08, 1.3 g | 228 mm | 7.4 g | 21h06, 209.6 g | 11h36, 226.2 g | 8h55, 85.2 g | 1h40, 21.1 g |
+| .357 Magnum | 50 | 1 × 1 | 96.7 × 174.2 × 80.0 | 78.7 / 95.36 | 15h46, 159.3 g | 7h26, 75.0 g | 1h03, 11.1 g | 1h53, 26.0 g | 2h14, 17.3 g | 0h08, 1.3 g | 307 mm | 16.7 g | 28h30, 290.0 g | 15h49, 322.9 g | 11h11, 109.2 g | 2h28, 33.1 g |
+| .22 Long Rifle | 100 | 1 × 1/2 | 96.7 × 174.2 × 40.6 | 39.35 / 95.36 | 12h15, 118.4 g | 5h28, 54.5 g | 1h40, 14.4 g | 1h14, 15.0 g | 1h10, 7.6 g | 0h08, 1.3 g | 228 mm | 7.4 g | 21h55, 211.2 g | 12h00, 225.3 g | 8h57, 85.5 g | 1h40, 21.1 g |
+| .308 Winchester | 50 | 1 × 1 | 96.7 × 174.2 × 80.0 | 78.7 / 95.36 | 15h49, 159.3 g | 8h52, 87.0 g | 0h51, 9.3 g | 1h53, 26.0 g | 2h15, 17.4 g | 0h08, 1.3 g | 307 mm | 16.7 g | 29h48, 300.3 g | 16h34, 334.0 g | 11h44, 112.7 g | 2h28, 33.1 g |
 
-PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, 3 perimeters, 15 % gyroid; "0.6 mm
-nozzle" is the whole box with the front and the cassette at 0.3 mm layers and 2 perimeters (the viewer's print
-planner has a nozzle choice). Sleeve, drawer, fit test and seal test cup in PLA, the sealing front, cassette and lid with the
-cartridge inserts' PETG cassette settings; not timed prints. The sealing front's figures (and the whole box's) were
-sliced with the front in PLA and are due for slicing again in PETG. **The sleeve, drawer, front and fit test figures are
-still v7's:** v8 and v9 changed those parts a little, so they are due for slicing again too, and the base and key haven't been sliced. Every part fits a 180 mm bed (every sleeve stands
+PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers. The sleeve, drawer, hole deck and fit test in PLA with
+two perimeters, 10 % gyroid and 4 top / 3 bottom layers; the sealing front, cassette and lid in PETG and the seal test cup in PLA
+with three perimeters, 15 % and 5 / 4. "0.6 mm nozzle" is the whole box at 0.3 mm layers and two perimeters (the viewer's print
+planner has a nozzle choice). Not timed prints, and without brims. The base takes 1h40 and 23.4 g and the key 0h02 and 0.25 g. Every part fits a 180 mm bed (every sleeve stands
 174.2 mm tall; the half-height ones on a 97.7 × 41.4 mm footprint).
 
 **Print files (3MF).** One PrusaSlicer project per print, the parts laid out in their print pose:
-`<caliber>_print-box.3mf` (PLA: the sleeve standing with a 5 mm brim, the drawer flat with a 3 mm brim), `_print-front.3mf` (PETG, face
+`<caliber>_print-box.3mf` (PLA: the sleeve standing with a 5 mm brim, the drawer flat with a 3 mm brim), `_print-hole-deck.3mf` (PLA, flat), `_print-front.3mf` (PETG, face
 down, two colours as the lid), `_print-cassette.3mf` (PETG, on its pads),
 `_print-lid.3mf` (PETG, 3 mm brim, with the filament change for the two-colour label: the bottom 0.6 mm in the first
 colour), `_print-fit-test.3mf` (PLA: two standing sleeve pieces with a 5 mm brim, the drawer piece with 3 mm) and
-`_print-seal-test.3mf` (PLA, the seal test cup). The base and the key have one for every caliber, `accessories/print-accessories.3mf`. Brims and 15 % gyroid infill are
-per-object settings; there is no printer or filament profile in them, so PrusaSlicer uses yours. Made by
+`_print-seal-test.3mf` (PLA, the seal test cup). The base and the key have one for every caliber, `accessories/print-accessories.3mf`. Brims, infill and, for
+the PLA parts with two perimeters, the perimeters and solid layers are per-object settings; there is no printer or filament profile in
+them, so PrusaSlicer uses yours. Made by
 `tools/print_3mf.py`; the viewer links them under **Print files**.
 
-## What v8 and v9 changed
+## What changed since v7
 
 | Problem in v7 | v8 |
 |---|---|
@@ -82,8 +83,53 @@ per-object settings; there is no printer or filament profile in them, so PrusaSl
 | A full .22 LR box on its base slides on the shelf at about 2 N | Recesses for rubber feet and two screw holes in the base |
 | The base's rails overhung its cut-out by 1.4 mm | The plate is wider under them |
 
-v8 and v9 drawers and fronts are the same; they need a v8 or v9 sleeve. Boxes from v7 on join in a wall and fit the base, but
-the key needs v9 sleeves (and the v9 base).
+| v9 | v10 |
+|---|---|
+| The standard drawer is a deep block with holes: 106 to 200 g | A light tray and a [hole deck](#light-drawer-and-sleeve) |
+| Solid sleeve walls, the left one 5.5 mm thick | Pockets between ribs on their inner faces |
+| Three perimeters and 15 % infill everywhere | Two and 10 % for the PLA parts but the seal test cup |
+
+v8, v9 and v10 drawers, fronts and sleeves fit each other. Boxes from v7 on join in a wall and fit the base, but the key needs a
+v9 or v10 sleeve (and base).
+
+## Light drawer and sleeve
+
+The box with its standard drawer takes 24 to 35 % less PLA than v9 (sleeve and drawer, both sliced the same way):
+
+| Caliber | Sleeve, v9 → v10 | Drawer, v9 → v10 (tray + deck) | Less |
+|---|---|---|---|
+| 9mm Luger | 137.3 → 118.4 g | 105.6 → 67.2 g | 24 % |
+| .45 ACP | 137.3 → 118.4 g | 106.6 → 62.1 g | 26 % |
+| .38 TPC (Taurus) | 137.3 → 118.4 g | 105.6 → 67.2 g | 24 % |
+| .357 Magnum | 191.8 → 159.3 g | 151.4 → 86.1 g | 28 % |
+| .22 Long Rifle | 137.3 → 118.4 g | 126.8 → 68.9 g | 29 % |
+| .308 Winchester | 191.8 → 159.3 g | 200.3 → 96.3 g | 35 % |
+
+- **Tray and deck.** The drawer is the [foam drawer](#foam-drawer)'s tray: a 1.6 mm floor with a round opening under each round
+  and 15 to 18 posts. A low ring (0.9 mm wall, 2.5 mm high) on the floor holds each case base where v9's hole did. A 2 mm deck
+  with the hexagonal holes rests on the posts, 1 mm under the drawer's rim, and clicks in under four 0.6 mm bumps in the end walls:
+  put one end under its bumps, bend the deck a little and press the other end down. It stays in.
+- **The rounds** stand in the same places and are held 1 mm less high than in v9 (12.4 mm in 9mm, 29 mm in .308). The outer holes are
+  open at the deck's edge; the tray's wall closes them.
+- **Sleeve.** Pockets of about 13 × 21 mm in the walls' inner faces, 4 mm ribs between them, 45 degrees at the end that prints last.
+  The build puts one only where the wall is solid 1 mm round it: clear of the joint, the seat lock, the key, the grooves, the
+  roof label and the side line. Behind them the roof is 1.35 mm, the floor 1.6 mm and the sides 0.9 mm thick. The drawer slides on
+  flat lanes, 24 mm wide on each side of the floor.
+- **Base:** four more cut-outs, clear of the feet and the screws.
+- **Strength** (`deck.strength_est` in `checks.json`; calculated on the printed sections, PLA at 3.5 GPa, which breaks at about
+  50 MPa): the full drawer open at the stop 3.1 MPa at most and 0.5 mm of sag; the roof with 2 kg on it 5.6 MPa and 1.0 mm; the floor
+  under the full drawer 3.4 MPa and 1.2 mm. It is less stiff than v9: the open drawer has 14 % (.22 LR) to 39 % (.308) of its
+  stiffness, the roof half, the sleeve lengthways three quarters.
+- **The springs** in these parts (stop fingers, seat, cap and key tongues) are 0.7 to 2.2 mm thick, so two perimeters from
+  each side still print them solid or nearly so.
+- **Known weak points:** the .308 deck's webs are 1.8 mm wide, and a 2 kg push between two posts loads them to about 30 MPa
+  (7 to 19 MPa in the others): don't lean on it. The sides are two lines thick behind the pockets: a hard knock could crack one, and
+  a gap in a line would leak air into the sealed box. One more part to print and click in.
+- **Assumptions:** the deck's bumps and 0.25 mm of play, the skins, and all of the above: nothing is printed. With a 0.6 mm nozzle the
+  0.9 mm walls are under two lines: print the fit test (its sleeve piece has pockets too) first.
+- **Tried and dropped:** a tube round each hole, joined by webs. The 9mm drawer came out heavier than v9's and took 6 h longer: its
+  block printed mostly hollow already.
+- **Constants** in `slider.py`: `SKIN`, `P_…`, `DECK…`, `RING`, `POST_SPACING`.
 
 ## Module
 
@@ -98,7 +144,7 @@ drawer.
 | .308 Win, .357 Magnum | 1 (95.355 mm) | 1 (174.237 mm) | 1 (78.7 mm) |
 | 9mm Luger, .45 ACP, .38 TPC, .22 LR | 1 (95.355 mm) | 1 (174.237 mm) | 1/2 (39.35 mm) |
 
-- **Rules** (the build asserts them, in each `checks.json` under `module` and in `models/v9/module.json`): the width and
+- **Rules** (the build asserts them, in each `checks.json` under `module` and in `models/v10/module.json`): the width and
   depth are the .308's to 0.01 mm; the height is 78.7 mm ÷ 2ⁿ, the smallest that leaves 0.5 mm over the longest
   round (maximum overall length); the rounds are a multiple of 50; no hole wall is thinner than 1.72 mm (the 9mm
   cartridge inserts' wall).
@@ -109,7 +155,7 @@ drawer.
 - **Half width doesn't fit any caliber:** a box half as wide (44.2 mm inside) holds at most 45 .22 LR or 26 9mm
   rounds with walls of 1.72 mm or more, under 50; so every box is width 1.
 - **.357 Magnum** is full height: at half height its rounds (40.4 mm maximum length) would be 7.4 mm too tall. At full
-  height they have 31.9 mm over them, more than their holes are deep (18.2 mm), so the roof no longer keeps them in
+  height they have 31.9 mm over them, more than their holes are deep (17.2 mm), so the roof no longer keeps them in
   their holes if the box is turned over (the foam drawer holds them in foam).
 - **.45 ACP** has 0.56 mm over its rounds at half height (the .308 has 1.2 mm).
 
@@ -141,7 +187,7 @@ the joint's 0.2 mm all round, a 45 degree step at its front, and a 0.2 mm dimple
 - **Building a wall:** from the bottom left. Put the next box in front of its place, line its channels up with the rails
   of the box below and the box to its left, and slide it back until the channels' closed ends stop it: the fronts are
   in line and the seat lock clicks. Take a wall apart from the top right: each box slides off to the front.
-- The build checks walls of real boxes with their fronts on (`models/v9/walls.json`): a mixed wall of .308 and 9mm
+- The build checks walls of real boxes with their fronts on (`models/v10/walls.json`): a mixed wall of .308 and 9mm
   boxes and a 2 × 2 of each. No two boxes overlap, each one slides on over its whole travel without touching the
   others, and with all on, each box moved 0.5 mm in any of six directions hits another (at least 4.3 mm³ of overlap).
 - The sleeve prints standing on its closed end, so the rails and channels print upright, without overhangs.
@@ -220,19 +266,19 @@ box where it seated.
 ## Base
 
 A box on its own tips forward when its full drawer is open at the stop: with typical cartridge weights the weight is then
-14 mm (.22 LR) to 28 mm (.45 ACP) in front of the sleeve's foot. The base is a 4 mm plate (94.4 × 161.4 × 5.3 mm, one part
+16 mm (.22 LR) to 30 mm (.45 ACP) in front of the sleeve's foot. The base is a 4 mm plate with cut-outs (94.4 × 161.4 × 5.3 mm, one part
 for every caliber) with the roof's two rails, so the box slides onto it from the front as onto a box below and clicks in its
 seat dimple. Two toes reach 45 mm in front of the box, with a 46 mm gap between them for a thumb under the lock strip.
 
-- With the drawer open the weight stays at least 16.6 mm behind the toes' ends (.45 ACP; the .22 LR 30.9 mm), and the open
+- With the drawer open the weight stays at least 14.9 mm behind the toes' ends (.45 ACP; the .22 LR 29.3 mm), and the open
   drawer clears the base (checked for every caliber, both drawers).
 - Use one under a box on its own or the bottom box of a stack. How a wall behaves with several full drawers open at once
   isn't checked: open one at a time.
-- **Feet and screws:** four recesses under it take Ø10 × 3 mm stick-on rubber feet, on which a full box slides at about 5 to
-  13 N (friction 0.8 assumed); the weight then stays 13.6 mm or more behind the front feet. A nearly empty half-height box
-  can still slide (2.5 N against about 3 N to open it): hold it, or screw the base down with two 4 mm countersunk screws.
+- **Feet and screws:** four recesses under it take Ø10 × 3 mm stick-on rubber feet, on which a full box slides at about 4.5
+  (.22 LR, little more than the 4 N that open it) to 12 N (friction 0.8 assumed); the weight then stays 11.9 mm or more behind the front feet. A nearly empty half-height box
+  can still slide (1.8 N against about 3 N to open it): hold it, or screw the base down with two 4 mm countersunk screws.
 - Prints flat, rails up, in PLA. In the viewer's playground, every column stands on one, with a key under every box (untick **Bases & keys** to hide them).
-- **Assumptions:** the cartridge weights (`ROUND_G` in `generator/build.py`); the sleeve's and drawer's weights are v7's slices.
+- **Assumptions:** the cartridge weights (`ROUND_G` in `generator/build.py`).
 
 ## Key
 
@@ -322,11 +368,11 @@ locating lip, 8 mm thick, 79.05 mm wide, as tall as the box allows (0.5 mm under
 
 ## Foam drawer
 
-The same box with a light drawer: a drop-in 6.35 mm closed-cell foam pad holds the rounds upright. The sleeve, sealing
+The same box with foam instead of the hole deck: a drop-in 6.35 mm closed-cell foam pad holds the rounds upright. The sleeve, sealing
 front, silica cassette, fit test and seal test cup are the standard box's files.
 
-- Under the pad there's only the 1.6 mm floor, with a round opening under each round (the cartridge inserts'
-  opening), and a few posts (up to Ø4.0, at least 22 mm apart) that carry the pad. The rounds stand on the floor and
+- The tray is the standard one without its rings and deck: the 1.6 mm floor, with a round opening under each round (the
+  cartridge inserts' opening), and a few posts (up to Ø4.0, at least 22 mm apart), here up to the pad. The rounds stand on the floor and
   the foam alone holds them upright.
 - Behind the stop's fingers the wall is thickened inwards under the pad, so it is at least 0.9 mm. Beside the pad there is
   no room for that, so the wall stops at the pad's underside for 14 mm at the fingers' free ends: the pad's edge shows there.
@@ -337,27 +383,26 @@ front, silica cassette, fit test and seal test cup are the standard box's files.
 
 | Caliber | Posts | Pad | Foam drawer | A box with the cassette | 0.6 mm nozzle |
 |---|---|---|---|---|---|
-| 9mm Luger | 15 | 83.5 cm², holes Ø8.94 | 4h26, 51.3 g | 20h29, 213.6 g | 10h12, 214.2 g |
-| .45 ACP | 16 | 68.4 cm², holes Ø10.88 | 4h33, 49.9 g | 20h38, 212.3 g | 10h17, 213.2 g |
-| .38 TPC (Taurus) | 15 | 83.5 cm², holes Ø8.94 | 4h26, 51.3 g | 20h33, 213.7 g | 10h13, 214.2 g |
-| .357 Magnum | 15 | 85.4 cm², holes Ø8.67 | 6h11, 69.4 g | 28h27, 304.2 g | 14h13, 308.5 g |
-| .22 Long Rifle | 18 | 93.9 cm², holes Ø5.17 | 4h25, 48.8 g | 20h33, 211.2 g | 10h15, 211.6 g |
-| .308 Winchester | 15 | 69.4 cm², holes Ø10.76 | 7h56, 85.8 g | 30h13, 320.7 g | 15h02, 325.2 g |
+| 9mm Luger | 15 | 83.5 cm², holes Ø8.94 | 4h20, 47.2 g | 19h04, 189.5 g | 10h25, 202.8 g |
+| .45 ACP | 16 | 68.4 cm², holes Ø10.88 | 4h24, 45.6 g | 19h10, 187.9 g | 10h27, 201.1 g |
+| .38 TPC (Taurus) | 15 | 83.5 cm², holes Ø8.94 | 4h20, 47.3 g | 19h05, 189.7 g | 10h26, 202.9 g |
+| .357 Magnum | 15 | 85.4 cm², holes Ø8.67 | 6h39, 68.5 g | 26h40, 272.4 g | 14h51, 302.3 g |
+| .22 Long Rifle | 18 | 93.9 cm², holes Ø5.17 | 4h17, 45.8 g | 19h04, 188.1 g | 10h28, 200.9 g |
+| .308 Winchester | 15 | 69.4 cm², holes Ø10.76 | 7h59, 80.2 g | 28h04, 284.2 g | 15h34, 315.8 g |
 
 PrusaSlicer 2.7.2 estimates as for the standard box (the drawer: `SLICED["drawer-light"]` in `generator/build.py`).
 The pad is cut from 6.35 mm (1/4 in) closed-cell polyethylene (XLPE) or EVA foam, not printed. Whether the foam alone
 keeps the rounds upright is untested: cut the fit strip first.
 
-**Prototype.** [P10](prototype/p10/) uses 24 to 35 % less plastic in the sleeve and drawer; v9 is unchanged.
-
 ## Files
 
-In `models/v9/<caliber>/`:
+In `models/v10/<caliber>/`:
 
 | File | What |
 |---|---|
 | `<caliber>_sleeve.stl` | sleeve, stored standing on its closed end, as it prints |
-| `<caliber>_drawer.stl` | drawer with the cassette's arms, flat |
+| `<caliber>_drawer.stl` | drawer (the light tray with the cassette's arms), flat |
+| `<caliber>_hole-deck.stl` | the deck with the holes, flat: it clicks into the drawer |
 | `<caliber>_drawer-foam.stl` | light foam drawer, flat |
 | `<caliber>_foam-pad_6.35mm.svg` | foam pad and fit strip, 1:1 cut sheet (`<caliber>_foam-pad.stl` is the pad, for viewing) |
 | `<caliber>_sealing-front.stl` | sealing front with the click arm and the lock strip, face down (its type, e.g. `.22 LR` and `100`, is engraved in its bed face); the foam strip is bought |
@@ -365,15 +410,15 @@ In `models/v9/<caliber>/`:
 | `<caliber>_silica-cassette.stl`, `<caliber>_silica-cassette-lid.stl` | the silica cassette (standing, as it prints, with its four print pads) and its lid (plate down: the label is in its bed face) |
 | `<caliber>_coupon-sleeve.stl`, `<caliber>_coupon-drawer.stl` | fit test: the sleeve's first 38 mm with the mouth, the sill, the joint's front rails and channel ends and the seat lock (standing; print two, they join like two boxes), and the drawer's back end with the stop's fingers and a stretch of the rails' grooves (3 mm brim): push it into a sleeve piece from the back, it should slide, stop at the mouth and come out with its two fingers pinched. Print these first |
 | `_assembly/` | the front and its foam strip as assembled, the cassette without its pads, and copies of the parts that act (click arm and groove, lock strip and sill, carrier arms, rails and channels, seat tongues and dimples), for the viewer |
-| `<caliber>_print-box.3mf` (`_print-box-foam.3mf` with the foam drawer), `_print-front.3mf`, `_print-cassette.3mf`, `_print-lid.3mf`, `_print-fit-test.3mf`, `_print-seal-test.3mf` | print-ready PrusaSlicer projects (above) |
-| `checks.json` | the build's checks, for both drawers: the module, the hole layout, the seat lock (flush sliding on, held seated, springs), the joint's play, the click, the lock, the seal closing all round, hooks catching and passing their slots, rails steering, the cassette (held, lifts off, comes out), the drawer's tip, print sizes |
+| `<caliber>_print-box.3mf` (`_print-box-foam.3mf` with the foam drawer), `_print-hole-deck.3mf`, `_print-front.3mf`, `_print-cassette.3mf`, `_print-lid.3mf`, `_print-fit-test.3mf`, `_print-seal-test.3mf` | print-ready PrusaSlicer projects (above) |
+| `checks.json` | the build's checks, for both drawers: the module, the hole layout, the seat lock (flush sliding on, held seated, springs), the joint's play, the click, the lock, the seal closing all round, hooks catching and passing their slots, rails steering, the hole deck (clear, held, what it, the drawer and the sleeve carry), the cassette (held, lifts off, comes out), the drawer's tip, print sizes |
 
-In `models/v9/accessories/`: `stack-base.stl` and `key.stl`, the base and the key for every caliber (flat), and `print-accessories.3mf`,
+In `models/v10/accessories/`: `stack-base.stl` and `key.stl`, the base and the key for every caliber (flat), and `print-accessories.3mf`,
 one of each.
-`models/v9/module.json` checks every box against the .308's; `models/v9/walls.json` the walls.
+`models/v10/module.json` checks every box against the .308's; `models/v10/walls.json` the walls.
 
-**Not printed yet.** Nothing of v9 (or v7 and v8) has been printed. The 0.3 mm clearance per side, the joint's 0.2 mm, the springs (seat tongues, click arm, lock
-strip, stop fingers), the rails' 0.15 mm, and the front's hooks and foam squeeze are assumptions for a 0.4 mm nozzle (PLA, the front PETG): print
+**Not printed yet.** Nothing of v10 (or v7 to v9) has been printed. The 0.3 mm clearance per side, the joint's 0.2 mm, the springs (seat tongues, click arm, lock
+strip, stop fingers), the rails' 0.15 mm, the hole deck's bumps, and the front's hooks and foam squeeze are assumptions for a 0.4 mm nozzle (PLA, the front PETG): print
 the fit test first (or the [calibration plate](../../calibration/)) and the seal test cup with one front, and change
 them if a part is too tight, too loose or doesn't click, or the front doesn't seal.
 
@@ -381,13 +426,13 @@ them if a part is too tight, too loose or doesn't click, or the front doesn't se
 
 ```
 config.json                 the product for the viewer (written by generator/build.py)
-generator/build.py          builds v9 for every caliber, both drawers: models/v9/ and config.json (the foam drawer
+generator/build.py          builds v10 for every caliber, both drawers: models/v10/ and config.json (the foam drawer
                             under each caliber's variant_fields.foam; see ../README.md)
 generator/slider.py         the geometry (sleeve, joint, seat lock, drawer, sealing front with its click and lock, rails,
                             fit test, seal test cup, foam drawer) and its checks; set_caliber() sizes it for a caliber
                             (needs manifold3d, trimesh, numpy, matplotlib; reuses the cartridge inserts' generator and
                             its foam helpers, generator/foam.py there); the box's parameters are near its top
-models/v9/                  the files above
+models/v10/                  the files above
 viewer-meshes/              small copies of the STL files for the viewer (tools/viewer_meshes.py)
 ```
 
@@ -401,7 +446,8 @@ v5 (each caliber its own size) in [`74f3072`](https://github.com/luizschaly/gun-
 v6 (ribs, a side dovetail at the foot, bumps on the drawer's sides, the cassette in a bay, a stack base and row end
 covers) and prototypes C3 and C4 (with their builders) in [`7776c96`](https://github.com/luizschaly/gun-3d-accessories/tree/7776c96/products/cartridge-slider);
 v7 (a stop a firm pull went past, straight hook barbs, no base) and prototype P8 in [`44ebed4`](https://github.com/luizschaly/gun-3d-accessories/tree/44ebed4/products/cartridge-slider);
-v8 (no key) and prototype P9 in [`52c6a72`](https://github.com/luizschaly/gun-3d-accessories/tree/52c6a72/products/cartridge-slider).
+v8 (no key) and prototype P9 in [`52c6a72`](https://github.com/luizschaly/gun-3d-accessories/tree/52c6a72/products/cartridge-slider);
+v9 (a solid hole block and sleeve walls) and prototype P10 in [`3877c6f`](https://github.com/luizschaly/gun-3d-accessories/tree/3877c6f/products/cartridge-slider).
 The foam cartridge slider's versions (v1 to v5, the foam drawer in the slider's boxes) are in the same commits under
 `products/foam-cartridge-slider/`, v5 last in [`c24e806`](https://github.com/luizschaly/gun-3d-accessories/tree/c24e806/products/foam-cartridge-slider).
 
@@ -410,7 +456,7 @@ top drawer out, **Exploded** takes the top box apart (drawer, front, foam strip,
 sleeve), **Rounds** fills it, **Print planner** counts boxes, time, PLA, the cassettes' PETG and silica for a
 number of rounds (with the foam strip, and the pads with the foam drawer), **⟷ Measure** gives the distance between two points you click on the models,
 **Two-colour labels** shows the engraved caliber and count on the fronts and cassette lids in a second colour, as they
-print with the filament change, and **▶ Animate** shows the front and the silica cassette (and the foam pad) going on, locking, opening,
+print with the filament change, and **▶ Animate** shows the front and the silica cassette (and the hole deck or the foam pad) going on, locking, opening,
 changing the silica, and boxes sliding on above and beside along the joint until the seat lock clicks. **Playground**
 builds with the boxes: mix calibers, stack them, line them up side by side or back to back, open drawers, and see the
 totals for the build; any box can have either drawer. **Shelf** takes a shelf's inside width, depth and height: the layout fits or not (by how much,
@@ -420,7 +466,7 @@ back when the shelf is deep enough and open at the back).
 Scope: storage and presentation only. The drawer holds rounds standing in their holes; nothing here feeds, loads or
 retains ammunition for use.
 
-Viewer addresses: `#cartridge-slider/v9/<caliber>/<insert or foam>/<boxes>/<flags>` (flags: `shut`, `exploded`, `row`, `r<rounds>`, `plan`).
+Viewer addresses: `#cartridge-slider/v10/<caliber>/<insert or foam>/<boxes>/<flags>` (flags: `shut`, `exploded`, `row`, `r<rounds>`, `plan`).
 The playground: `#cartridge-slider/playground/<columns>/<flags>`. A column is `<i>,<row>=<caliber>+<caliber>…`, from the
 bottom up, separated by `;`, where `<i>` is its place along the row and row 1 is behind, turned round. `~foam` after a
 caliber gives that box the foam drawer, `*` means its drawer is open. Flags: `r` (rounds), `a` (bases and covers),
