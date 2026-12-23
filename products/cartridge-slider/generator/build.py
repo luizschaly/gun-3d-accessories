@@ -49,7 +49,7 @@ C_CAS, C_LID = "#E3A33B", "#C98A2A"                    # the cartridge inserts' 
 PAD_R, PAD_T = 5.0, 0.4                                # cassette print pads (mouse ears): radius, thickness; snip them off
 LABEL_W, LABEL_H, LABEL_D = 34.0, 4.0, 0.6             # caliber on the cassette lid: band width, cap height, depth
 # typical loaded weights, g (assumptions: they set how far the base's toes must reach)
-ROUND_G = {"22-lr": 3.4, "9mm-luger": 12.0, "38-tpc": 15.0, "45-acp": 21.0, "357-mag": 16.0, "308-win": 24.0}
+ROUND_G = {c["id"]: c["round_g"] for c in C.CI_CALS}
 HALF, FULL = "9mm-luger", "308-win"                    # the walls' boxes: a half-height and a full-height caliber
 
 # PrusaSlicer 2.7.2 estimates of the files below, per nozzle, caliber and part: time, grams. "0.4": 0.2 mm layers, 0.45 mm
@@ -256,7 +256,7 @@ def animation(box, ov, rel, pos, rep, foam, pads):
         S_("Back on, and back in: it locks itself again.", {**GHOST, "cassette": {"move": [0, 0, -lift]}, "drawer": {"move": [0, -full - 1.2, 0]},
                                                           "latch": {"move": [0, 0, tooth]}, "push": {}}, 2.4, 0.2),
         S_("Locked.", {**SOLID, "drawer": {"move": [0, 1.2, 0]}, "latch": {"move": [0, 0, -tooth]}}, 0.5, 0.8),
-        S_(f"A box on its own would tip over with its full drawer open, so it stands on a base: it slides on as onto a box below, and "
+        S_(f"A box on its own would tip forward with its full drawer open, so it stands on a base: it slides on as onto a box below, and "
            f"two toes reach {C.BASE_TOE:g} mm in front of it.", {"base": {"alpha": 1, "move": [0, -BASE_SLIDE, 0], "hl": 1}}, 2.2, 2.4),
         S_("Push the key in at the front, in the seam: it holds a tongue in the box's floor down in a pocket in the base, so pulling the "
            "drawer can't pull the box off. The same key goes between two stacked boxes, and parks in the slot in the base's toe.",
@@ -417,7 +417,7 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
                  "back in, the bumps' 45 degree backs let it in by itself"),
         "Base": (f"for a box on its own, or the bottom box of a stack (models/{VERSION['key']}/accessories/stack-base.stl, one part for every "
                  f"caliber, {base['size_mm'][0]:g} × {base['size_mm'][1]:g} × {base['size_mm'][2]:g} mm): with its full drawer open at the stop a "
-                 f"box alone tips over (its weight is then {base['alone_weight_in_front_of_edge_mm'][1 if foam else 0]:g} mm in front of its "
+                 f"box alone tips forward onto the drawer (its weight is then {base['alone_weight_in_front_of_edge_mm'][1 if foam else 0]:g} mm in front of its "
                  f"foot); the box slides onto the base as onto a box below, and two toes reach {C.BASE_TOE:g} mm forward, "
                  f"{base['on_base_weight_behind_toes_mm'][1 if foam else 0]:g} mm past the weight (typical cartridge weights). Recesses for four Ø{C.BASE_FOOT[0]:g} × {C.BASE_FOOT[2]:g} mm "
                  f"stick-on rubber feet hold it with about {op['full']['feet_hold_n']:g} N under a full box ({op['empty']['feet_hold_n']:g} N empty), against {op['full']['opens_at_n']:g} N to "
@@ -527,6 +527,7 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
     return {
         "id": cid, "name": INS["name"], "label": INS["label"], "color": INS["color"], "capacity": n,
         "cartridge": {"rim_diameter": CAL["rim"], "overall_length": CAL["oal"], "case_base_diameter": C.case_base()},
+        "round_g": ROUND_G[cid], "click_n": rep["click"]["pull_out_force_n_est"], "stop": round(-C.open_y(), 2),
         "height": round(C.HD, 2), "hole_depth": round(CAL["depth"], 2),
         "holes": [[round(x, 2), round(y, 2)] for x, y in C.holes()],
         "layer_pitch": pitch,
@@ -630,7 +631,7 @@ def build_base():
                        "note": "one under each box, pushed in at the front, to lock it to its base or the box below; it parks in the base's toe; prints flat", **acc_est("key")}],
             "base_t": C.BASE_T, "toe": C.BASE_TOE, "bumper": BUMPER_FILE,
             "note": f"PLA, the same parts for every caliber: the base is a {C.BASE_T:g} mm plate with the roof's two rails and two toes that reach "
-                    f"{C.BASE_TOE:g} mm in front of the box, so it doesn't tip over with its full drawer open. Not printed yet."}
+                    f"{C.BASE_TOE:g} mm in front of the box, so it doesn't tip forward with its full drawer open. Not printed yet."}
 
 
 def run(job):

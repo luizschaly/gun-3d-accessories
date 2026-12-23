@@ -20,11 +20,11 @@
 <meta property="og:image:alt" content="A stack of two 9mm cartridge trays with their silica gel cassettes, filled with rounds">
 <meta name="twitter:card" content="summary_large_image">
 <!--
-  The 3D viewer for this repository: no libraries, no build step. The page is the markup; the code is in viewer/
+  The 3D viewer for this repository: no build step; its one library is MuJoCo (viewer/mujoco/), loaded for "Try it" only. The page is the markup; the code is in viewer/
   (viewer/README.md says what each file does) and the manual in docs/viewer.md. Products: products.json lists them,
   each with its own folder (products/<id>/) holding config.json, models/, viewer-meshes/ and prototype/.
 -->
-<link rel="stylesheet" href="viewer/viewer.css?v=e395ec1f">
+<link rel="stylesheet" href="viewer/viewer.css?v=aefaef1a">
 </head>
 <body>
 <main id="app">
@@ -34,6 +34,8 @@
   <div class="lbl card" id="lblB" hidden></div>
   <svg id="msvg" aria-hidden="true"></svg>
   <div class="card" id="readout" hidden></div>
+  <div id="cube" role="group" aria-label="Look from"></div>
+  <div id="scale" class="small num" hidden></div>
 
   <header id="top">
     <details class="menu" id="menu"><summary class="btn"><span id="title">Viewer</span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary>
@@ -41,6 +43,7 @@
     <div class="seg" id="modes" role="group" aria-label="Show">
       <button id="m-current" aria-pressed="true">Models</button>
       <button id="m-play" aria-pressed="false" hidden title="Build a wall of boxes">Playground</button>
+      <button id="m-try" aria-pressed="false" hidden title="Pick it up, open it, tip it over: live physics">Try it</button>
       <button id="m-sim" aria-pressed="false" hidden title="Watch recorded pours of the physics test">Simulate</button>
       <button id="m-proto" aria-pressed="false">Prototypes</button>
     </div>
@@ -68,6 +71,15 @@
     <div class="range"><label for="secpos">Position</label><output id="secposv"></output><input type="range" id="secpos" min="0" max="1000" value="500"></div>
   </div>
   <div class="tip card" id="opttip" hidden>
+    <select id="look" data-seg aria-label="Style">
+      <option value="standard">Standard</option>
+      <option value="realistic">Realistic</option>
+      <option value="parts" data-short="By part">Each part in its own colour</option>
+    </select>
+    <div>
+      <label class="switch">See-through<input type="checkbox" role="switch" id="ghost"></label>
+      <label class="switch">Floor grid<input type="checkbox" role="switch" id="grid" checked></label>
+    </div>
     <div data-for="current">
       <label class="switch" id="casl" hidden>Supports<input type="checkbox" role="switch" id="cas" checked></label>
       <label class="switch" id="dopenl" hidden title="The top box's drawer pulled out, so you can see the holes">Drawer open<input type="checkbox" role="switch" id="dopen" checked></label>
@@ -87,8 +99,14 @@
   <!-- the choices (dock) and the side panel; on a phone they share one sheet -->
   <div id="sheet"><button id="grab" aria-expanded="false"></button><div id="scroll">
     <section class="card" id="dock" aria-label="Choices">
-      <div class="lineup" id="cals" data-for="current" role="group" aria-label="Caliber"></div>
-      <div class="stack" data-for="current">
+      <div class="lineup" id="cals" data-for="current try" role="group" aria-label="Caliber"></div>
+      <div class="stack" data-for="current try">
+        <div class="row" data-for="try" id="tacts">
+          <button class="btn" id="tdrawer" hidden>Open the drawer</button>
+          <button class="btn" id="tbase" aria-pressed="false" title="Stand the box on its base" hidden>Base</button>
+          <button class="btn" id="tdrop" title="Lift it 10 cm and let go">Drop it</button>
+          <button class="btn icon" id="trestart" data-icon="restart" title="Put everything back (R)" aria-label="Put everything back"></button>
+        </div>
         <div class="row" data-peek>
           <select id="variant" data-seg aria-label="Variant"></select>
           <select id="layers" data-seg aria-label="Layers">
@@ -137,6 +155,7 @@
         <div class="files" id="files" data-for="current" hidden></div>
         <div class="stack" id="planner" data-for="current" hidden></div>
         <div class="stack" id="play" data-for="playground"></div>
+        <div class="stack" id="try" data-for="try"></div>
         <div class="stack" id="sim" data-for="simulate"></div>
         <div class="stack" id="browser" data-for="prototype"></div>
       </div>
@@ -166,14 +185,17 @@
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
 <script src="viewer/files.js?v=461e811f"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
-<script src="viewer/ui.js?v=02c9d204"></script>
-<script src="viewer/render.js?v=ef440b41"></script>
-<script src="viewer/products.js?v=4501ee33"></script>
+<script src="viewer/ui.js?v=5ba9675b"></script>
+<script src="viewer/shade.js?v=d24f824a"></script>
+<script src="viewer/render.js?v=a681c035"></script>
+<script src="viewer/view.js?v=f10bb3cc"></script>
+<script src="viewer/products.js?v=b66169ea"></script>
 <script src="viewer/anim.js?v=968da25b"></script>
 <script src="viewer/planner.js?v=6f009b56"></script>
 <script src="viewer/playground.js?v=b467a7ae"></script>
 <script src="viewer/simulate.js?v=a9c4b411"></script>
+<script src="viewer/try.js?v=d6977196"></script>
 <script src="viewer/prototypes.js?v=770e80e7"></script>
-<script src="viewer/start.js?v=2dc7489c"></script>
+<script src="viewer/start.js?v=8b988d15"></script>
 </body>
 </html>

@@ -398,6 +398,7 @@
       [74.21, 229.27]
      ],
      "note": "Per layer: the centre silica cassette (6.7 g of silica) and a rail column pair at each end, 12.3 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested.",
+     "round_g": 12,
      "variant_fields": {
       "foam": {
        "template": ["foam"],
@@ -596,6 +597,7 @@
       [65.88, 230.38]
      ],
      "note": "Per layer: the centre silica cassette (7.3 g of silica) and a rail column pair at each end, 13.0 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested.",
+     "round_g": 21,
      "variant_fields": {
       "foam": {
        "template": ["foam"],
@@ -845,6 +847,7 @@
       [61.53, 229.28],
       [74.22, 229.28]
      ],
+     "round_g": 15,
      "variant_fields": {
       "foam": {
        "template": ["foam"],
@@ -1071,6 +1074,7 @@
       [60.5, 228.47],
       [74.9, 228.47]
      ],
+     "round_g": 16,
      "patch": {"/print_files/1/note": "both halves of one tray"},
      "variant_fields": {
       "foam": {
@@ -1369,6 +1373,7 @@
       [78.52, 229.75]
      ],
      "note": "Per layer: the centre silica cassette (5.7 g of silica) and a rail column pair at each end, 11.1 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested.",
+     "round_g": 3.4,
      "variant_fields": {
       "foam": {
        "template": ["foam"],
@@ -1571,6 +1576,7 @@
       [64.72, 226.89]
      ],
      "note": "Per layer: the centre silica cassette (16.7 g of silica) and a rail column pair at each end, 27.3 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested.",
+     "round_g": 24,
      "patch": {
       "/print_files/1/note": "both halves of one tray",
       "/print_files/2/note": "the centre cassette and the rail columns for both ends; brims on the rail columns and the cassette"

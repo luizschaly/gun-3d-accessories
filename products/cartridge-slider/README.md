@@ -34,7 +34,7 @@ repository's history: [`7776c96`](https://github.com/luizschaly/gun-3d-accessori
 - **Tough where it is handled** (new in v11): a PETG sleeve with thicker sides, four hooks on the front, looser fits ([v11](#v11-the-weak-points-fixed)).
 - **Two sleeves:** the standard one, joined on every face, and one without the side joint for [separate columns](#separate-columns).
 - **Key** (new in v9): a small flat key locks a box to its base or to the box below, so pulling the drawer doesn't pull the box off (below).
-- **Base** (new in v8): a plate with two toes for a box on its own, which would tip over with its full drawer open (below).
+- **Base** (new in v8): a plate with two toes for a box on its own, which would tip forward with its full drawer open (below).
 - **Rails:** two 0.6 mm rails along the sleeve floor run in grooves under the drawer and steer it.
 - **One module for every caliber** (below): every box is the .308 Win box's width and depth, and its full height or
   half of it, so any boxes stack and join side by side: a full-height box takes two half-height boxes beside it.
@@ -111,7 +111,7 @@ What it costs, the box with the cassette (0.4 mm nozzle):
 
 | Problem in v7 | v8 |
 |---|---|
-| A box on its own tips over with its full drawer open | A [base](#base) with toes |
+| A box on its own tips forward with its full drawer open | A [base](#base) with toes |
 | A drawer pulled out fast rides over the stop | A [solid stop](#drawer-click-and-lock); pinch two fingers to take the drawer out |
 | A hard pull bends the front's hooks toward letting go | Hooks and plate meet on a 10 degree rake: a pull draws them in |
 | The .308 and .357 boxes' cassette arms print as thin free posts | A tie panel between them |
@@ -319,6 +319,10 @@ A box on its own tips forward when its full drawer is open at the stop: with typ
 11.7 mm (.22 Long Rifle) to 28.9 mm (.45 ACP) in front of the sleeve's foot. The base is a 4 mm plate with cut-outs (94.4 × 161.4 × 5.3 mm, one part
 for every caliber) with the roof's two rails, so the box slides onto it from the front as onto a box below and clicks in its
 seat dimple. Two toes reach 45 mm in front of the box, with a 46 mm gap between them for a thumb under the lock strip.
+
+On a flat table it doesn't fall: the front hangs 1.35 mm above the table, so the box leans about half a degree and rests on the
+open drawer's front (found with the viewer's Try it page, which works it out live; not printed). That still puts the load on the
+front and the drawer's rails, and at a table's edge there is nothing for the front to rest on: the base is for both.
 
 - With the drawer open the weight stays at least 16.1 mm behind the toes' ends (.45 ACP), 33.3 mm (.22 Long Rifle) at best, and the open
   drawer clears the base (checked for every caliber, both drawers).

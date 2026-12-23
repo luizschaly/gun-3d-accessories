@@ -227,6 +227,10 @@ canvas:active { cursor: grabbing; }
 .row > .input { flex: 1 1 0; }
 #g-proto { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
 #dock .row .btn { background: var(--well); }
+#dock .row .btn:hover { background: var(--raised); }
+#dock .row .btn[aria-pressed=true] { background: var(--wash); color: var(--tint); }
+#trestart { margin-left: auto; }
+#dock:has(#tacts:not(.off)) .btn { padding: 0 13px; }
 #side { position: absolute; z-index: 2; right: 16px; top: 76px; bottom: 16px; width: 340px; display: flex; flex-direction: column; padding: 12px; }
 #panels { flex: 1; overflow: auto; padding: 16px 6px 8px; scrollbar-width: thin; scrollbar-color: var(--raised) transparent; }
 #side > .seg.off + #panels { padding-top: 8px; }
@@ -256,10 +260,20 @@ canvas:active { cursor: grabbing; }
 #open > .i { width: 30px; height: 30px; color: var(--soft); }
 #open p { max-width: 46ch; text-wrap: balance; }
 
+/* the view cube, and the grid's scale */
+#cube { --half: 27px; position: absolute; z-index: 1; left: 0; top: 0; width: 88px; height: 88px; perspective: 420px; pointer-events: none; }
+#cube > div { position: absolute; inset: 0; transform-style: preserve-3d; }
+#cube button { position: absolute; left: calc(50% - var(--half)); top: calc(50% - var(--half)); width: calc(2 * var(--half)); height: calc(2 * var(--half)); padding: 0; border: 0; border-radius: 7px; background: color-mix(in oklab, var(--raised) 92%, transparent); box-shadow: 0 0 0 1px rgb(237 240 235 / .16) inset; color: var(--ink); font-size: 13px; font-weight: 560; font-stretch: 84%; backface-visibility: hidden; pointer-events: auto; transition: background .15s, color .15s; }
+#cube button:hover { background: var(--tint); color: var(--well); }
+#scale { position: absolute; left: 0; top: 0; line-height: 18px; pointer-events: none; }
+.animating #cube { display: none; }
+
 /* measuring and comparing */
 #msvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 #msvg line { stroke: var(--ink); stroke-width: 2; }
 #msvg line.under { stroke: var(--well); stroke-width: 5; }
+#msvg .pull { stroke: var(--tint); }
+#msvg text { fill: var(--ink); font: 600 17px Archivo, system-ui, sans-serif; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--stage); stroke-width: 5; }
 #msvg .mark { fill: var(--tint); stroke: var(--well); stroke-width: 2; }
 #readout { position: absolute; left: 0; top: 0; display: grid; gap: 1px; padding: 9px 14px 10px; border-radius: 14px; pointer-events: none; white-space: nowrap; }
 #readout b { font-size: 21px; font-weight: 600; line-height: 1.2; }
@@ -276,6 +290,7 @@ canvas:active { cursor: grabbing; }
   #rail { flex-direction: row; left: 50%; top: auto; bottom: calc(var(--rest, 242px) + 12px); translate: -50% 0; }
   .tip { left: 12px; right: 12px; top: auto; bottom: calc(var(--rest, 242px) + 78px); width: auto; max-width: 440px; margin: 0 auto; }
   .toasts { top: calc(max(12px, env(safe-area-inset-top)) + 54px); left: 12px; right: 12px; }
+  #cube { --half: 21px; width: 68px; height: 68px; } #cube button { font-size: 11px; }
   #sheet { --safe: env(safe-area-inset-bottom, 0px); position: absolute; z-index: 4; inset: auto 0 0; height: calc(100% - 64px - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; background: var(--panel); border-radius: 26px 26px 0 0; box-shadow: var(--lift); touch-action: none; will-change: transform;
     transform: translateY(var(--y, calc(100% - 242px))); transition: transform .5s var(--spring); }
   #sheet::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 60px; background: var(--panel); }      /* under it when the spring overshoots */

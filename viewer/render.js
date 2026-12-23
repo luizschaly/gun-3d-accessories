@@ -1,5 +1,5 @@
 "use strict";
-// Meshes (STL and the small viewer copies), WebGL drawing, camera, section, pointer controls and measuring.
+// Meshes (STL and the small viewer copies), the scene, camera, section, pointer controls and measuring. shade.js draws.
 // ------------------------------------------------------------------ STL -> flat-shaded triangle arrays
 function parseSTL(buf) {
   const dv = new DataView(buf), n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0;
@@ -42,50 +42,15 @@ function faceNormals(v) {                            // a normal per face, as fo
   }
   return nrm;
 }
+let made = 0;
 // A mesh ready to draw, from 9 floats per triangle; the normals and the bounds are worked out unless given.
 function finish(v, nrm = faceNormals(v), min = null, max = null) {
   if (!min) {
     min = [Infinity, Infinity, Infinity]; max = [-Infinity, -Infinity, -Infinity];
     for (let i = 0; i < v.length; i += 3) for (let a = 0; a < 3; a++) { const c = v[i+a]; if (c < min[a]) min[a] = c; if (c > max[a]) max[a] = c; }
   }
-  return { pos: buffer(v), nrm: buffer(nrm), count: v.length / 3, v, min, max, pose: AS_FILED, rot: PLAIN };
+  return { pos: buffer(v), nrm: buffer(nrm), count: v.length / 3, v, min, max, pose: AS_FILED, rot: PLAIN, geo: { id: ++made } };      // geo: what the copies of a mesh share (shade.js)
 }
-
-// ------------------------------------------------------------------ WebGL
-const canvas = $("view");
-const gl = canvas.getContext("webgl", { antialias: true });
-const VS = `attribute vec3 p; attribute vec3 n; uniform mat4 vp; uniform mat3 rot; uniform vec3 off;
-  varying vec3 vn; varying vec3 vw;
-  void main() { vw = rot * p + off; vn = rot * n; gl_Position = vp * vec4(vw, 1.0); }`;
-// clip: section plane (points with dot(p, clip.xyz) > clip.w are cut away); sec = 1 paints the inside faces as the cut colour.
-const FS = `precision highp float; varying vec3 vn; varying vec3 vw; uniform vec3 col; uniform vec3 eye; uniform vec4 clip; uniform float sec;
-  uniform float alpha; uniform float glow; uniform vec4 tt; uniform float ton; uniform vec3 col2;
-  void main() {
-    if (dot(vw, clip.xyz) > clip.w) discard;
-    if (sec > 0.5 && !gl_FrontFacing) { gl_FragColor = vec4(mix(col, vec3(0.78, 0.16, 0.14), 0.55) * 0.8, alpha); return; }
-    vec3 N = normalize(vn), V = normalize(eye - vw); if (dot(N, V) < 0.0) N = -N;
-    vec3 L1 = normalize(vec3(0.45, -0.55, 0.75)), L2 = normalize(vec3(-0.4, 0.5, -0.5));
-    float d = 0.72 * max(dot(N, L1), 0.0) + 0.22 * max(dot(N, L2), 0.0);
-    float s = 0.18 * pow(max(dot(N, normalize(L1 + V)), 0.0), 48.0);
-    // two-colour labels: past the first 0.6 mm behind the labelled face (tt: its plane) the print is in the second colour
-    vec3 base = ton > 0.5 && tt.w - dot(vw, tt.xyz) > 0.55 ? col2 : col;
-    vec3 c = mix(base, vec3(1.0, 0.42, 0.17), glow);         // glow: an animation's highlight
-    gl_FragColor = vec4(c * (0.32 + 0.22 * (0.5 + 0.5 * N.z) + d) + s, alpha);
-  }`;
-const un = {};                                       // the shader's uniforms, by name
-if (gl) {
-  const prog = gl.createProgram();
-  for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); }
-  gl.bindAttribLocation(prog, 0, "p"); gl.bindAttribLocation(prog, 1, "n");
-  gl.linkProgram(prog); gl.useProgram(prog);
-  gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
-  for (const [, name] of (VS + FS).matchAll(/uniform \w+ (\w+)/g)) un[name] = gl.getUniformLocation(prog, name);
-  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);     // the canvas is see-through: the page's gradient shows behind the model
-  gl.uniform3fv(un.col2, [0.93, 0.905, 0.855]);                      // the labels' second colour: a light ivory
-}
-function buffer(arr) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b; }
-const release = m => { if (m) { gl.deleteBuffer(m.pos); gl.deleteBuffer(m.nrm); } };
 
 // ------------------------------------------------------------------ loading meshes
 // A file is decoded and sent to the GPU once; each way of showing it is a "pose" of that one mesh, which the shader and
@@ -108,7 +73,7 @@ function posed(m, { flip, stand, turn }, path = "") {
   if (turn) step([0, -1, 2 * turn[0]], [1, -1, 2 * turn[1]], [2, 1, 0]);
   const rot = new Float32Array(9);                   // the pose's axes as the shader's matrix, by columns
   pose.forEach(([k, s], a) => rot[3 * k + a] = s);
-  return { ...m, min, max, pose, rot, tone: labelFace(path, flip, turn) };
+  return { ...m, min, max, pose, rot, tone: labelFace(path, flip, turn), printed: !!path && !/\/_assembly\//.test(path) && !(cfg && cfg.simulation) };      // printed: the file's z is the printer's
 }
 // Prefers the product's small copy in viewer-meshes/ when viewer-meshes/index.json lists the file; falls back to the STL.
 const meshes = new Map();                            // path from the repository root -> Promise<mesh>
@@ -150,7 +115,7 @@ const LENS = Math.tan(0.3);                            // half the free height, 
 const backward = (theta, phi) => [Math.cos(phi) * Math.cos(theta), Math.cos(phi) * Math.sin(theta), Math.sin(phi)];      // from the target to the eye
 function matrices({ rect: R, free: F } = panes()[0]) {
   const { theta, phi, dist, target: t } = cam, eye = add(t, backward(theta, phi).map(v => v * dist));
-  const f = norm(sub(t, eye)), r = norm(cross(f, [0, 0, 1])), u = cross(r, f);
+  const f = backward(theta, phi).map(v => -v), r = [-Math.sin(theta), Math.cos(theta), 0], u = cross(r, f);
   const view = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, eye), -dot(u, eye), dot(f, eye), 1];
   const near = dist / 100, far = dist * 10, k = F[3] / LENS;           // the lens is shifted: its middle is the free part's
   const sx = (2 * F[0] + F[2] - 2 * R[0]) / R[2] - 1, sy = 1 - (2 * F[1] + F[3] - 2 * R[1]) / R[3];
@@ -181,10 +146,10 @@ const halves = ([x, y, w, h]) => stacked([x, y, w, h]) ? [0, 1].map(i => [x, y +
 const stacked = F => F[3] > F[2] * 1.05;
 const place = (el, x, y, w) => Object.assign(el.style, { left: x + "px", top: y + "px", maxWidth: w + "px" });
 let frame = 0;
-function draw() {
-  frame = 0;
+function draw(rested) {
+  frame = 0; if (rested !== true) pace();
   const cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = DPR(), w = Math.round(cw * dpr), h = Math.round(ch * dpr);
-  if (!w || !h) return;
+  if (!w || !h || !cam.free) return;
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   moveCam();
   const views = panes();
@@ -193,44 +158,17 @@ function draw() {
     Object.assign($("divider").style, up ? { left: px(a[0]), top: px(R[1]), width: px(a[2]), height: "1px" } : { left: px(R[0]), top: px(a[1] - CAPTION), width: "1px", height: px(a[3] + CAPTION) });
     place($("lblA"), a[0], a[1] - CAPTION, a[2] - 24); place($("lblB"), b[0] + (up ? 0 : 14), b[1] - CAPTION + (up ? 12 : 0), b[2] - 24);
   }
-  gl.uniform4fv(un.clip, clipPlane()); gl.uniform1f(un.sec, $("sec").value ? 1 : 0);
   gl.enable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0);
-  const tones = $("tone").checked;
-  for (const pane of views) {
-    const { list, rect: R } = pane, [x, y, x1, y1] = [R[0], ch - R[1] - R[3], R[0] + R[2], ch - R[1]].map(v => Math.round(v * dpr));
-    gl.viewport(x, y, x1 - x, y1 - y); gl.scissor(x, y, x1 - x, y1 - y); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const { eye, vp } = matrices(pane);
-    gl.uniformMatrix4fv(un.vp, false, vp); gl.uniform3fv(un.eye, eye);
-    // an animation may fade items (alpha), make them glow, or draw an overlay: a copy of part of an item (a latch, a
-    // rib) shown over it while highlighted
-    const solid = [], over = [], faded = [];
-    for (const it of list) {
-      const a = it.alpha ?? 1;
-      if (a > 0.01 && visible(it)) (it.overlay ? over : a > 0.985 ? solid : faded).push(it);
-    }
-    for (const it of solid) drawItem(it, tones);
-    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -6);
-    for (const it of over) drawItem(it, tones);
-    gl.disable(gl.POLYGON_OFFSET_FILL);
-    gl.enable(gl.BLEND); gl.depthMask(false);
-    for (const it of faded) drawItem(it, tones);
-    gl.depthMask(true); gl.disable(gl.BLEND);
-  }
-  measureDraw();
-}
-function drawItem({ m, off, col, overlay, alpha = 1, glow = 0 }, tones) {
-  gl.bindBuffer(gl.ARRAY_BUFFER, m.pos); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, m.nrm); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 4, 0);
-  gl.uniformMatrix3fv(un.rot, false, m.rot); gl.uniform3fv(un.off, shifts(m, off)); gl.uniform3fv(un.col, col);
-  gl.uniform1f(un.alpha, overlay ? 1 : alpha); gl.uniform1f(un.glow, overlay ? Math.max(0.55, glow) : glow);
-  const f = tones && m.tone;
-  gl.uniform1f(un.ton, f ? 1 : 0);
-  if (f) { const [a, s] = f, tt = [0, 0, 0, s * ((s > 0 ? m.max : m.min)[a] + off[a])]; tt[a] = s; gl.uniform4fv(un.tt, tt); }
-  gl.drawArrays(gl.TRIANGLES, 0, m.count);
+  views.forEach((pane, n) => {
+    const { rect: R } = pane, [x, y, x1, y1] = [R[0], ch - R[1] - R[3], R[0] + R[2], ch - R[1]].map(v => Math.round(v * dpr)), M = matrices(pane), box = [x, y, x1 - x, y1 - y];
+    pane.port = box; gl.viewport(...box); gl.scissor(...box); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    paint(pane, n, M, $("tone").checked, dpr);
+  });
+  measureDraw(); cubeTurn(); if (mode === "try") tryMarks();
 }
 const redraw = () => { if (gl && !frame) frame = requestAnimationFrame(draw); };
 // phones have 3x screens and big meshes: 2x is sharp enough and keeps rotating smooth
-const DPR = () => Math.min(devicePixelRatio || 1, 2);
+const DPR = () => Math.min(devicePixelRatio || 1, 2) * LOOK.scale;
 // Boxes as [lo, hi]: the one around all of these (null: none), and an item's
 function around(boxes) {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
@@ -238,7 +176,15 @@ function around(boxes) {
   return lo[0] <= hi[0] ? [lo, hi] : null;
 }
 const add = (a, b) => a.map((x, i) => x + b[i]);
-const boxOf = (it, off = it.off) => [add(it.m.min, off), add(it.m.max, off)];
+// body: {R, t}, where physics has put the item's assembly: a turn (by columns) and a shift
+const carry = ({ R, t }, p) => [0, 1, 2].map(a => R[a] * p[0] + R[3 + a] * p[1] + R[6 + a] * p[2] + t[a]);
+const carryBack = ({ R, t }, p) => { const d = sub(p, t); return [0, 1, 2].map(a => R[3 * a] * d[0] + R[3 * a + 1] * d[1] + R[3 * a + 2] * d[2]); };
+function boxOf(it, off = it.off) {
+  const lo = add(it.m.min, off), hi = add(it.m.max, off);
+  if (!it.body) return [lo, hi];
+  const q = Array.from({ length: 8 }, (_, i) => carry(it.body, lo.map((v, a) => i >> a & 1 ? hi[a] : v)));
+  return around(q.map(p => [p, p]));
+}
 const bounds = (list, all) => around(list.filter(it => all || (visible(it) && !it.overlay && (it.alpha ?? 1) > 0.01)).map(it => boxOf(it)));
 const size = b => b ? sub(b[1], b[0]).map(v => +v.toFixed(1)).join(" × ") + " mm" : "";
 
@@ -246,7 +192,7 @@ const size = b => b ? sub(b[1], b[0]).map(v => +v.toFixed(1)).join(" × ") + " m
 // The distance from which a box just fits a space of the canvas, seen from this angle.
 function fitDist([lo, hi], F, theta, phi) {
   const [, , w, h] = cmpItems ? halves(F)[0] : F;
-  const b = backward(theta, phi), r = norm(cross([0, 0, 1], b)), u = cross(b, r), half = sub(hi, lo).map(v => v / 2);
+  const b = backward(theta, phi), r = [-Math.sin(theta), Math.cos(theta), 0], u = cross(b, r), half = sub(hi, lo).map(v => v / 2);
   let d = 0;
   for (let i = 0; i < 8; i++) {
     const c = half.map((v, a) => i >> a & 1 ? v : -v);
@@ -256,6 +202,7 @@ function fitDist([lo, hi], F, theta, phi) {
 }
 function frameAll(keepAngle, given, ms) {
   if (mode === "simulate" && !given) { simLook("All", keepAngle); return; }      // the machine, not the cases that flew off
+  if (mode === "try" && !given) given = TR.box;      // the whole scene as it starts, wherever things are now
   const all = items.concat(cmpItems || []), b = given || bounds(all) || bounds(all, true);
   if (!b) { redraw(); return; }
   const [lo, hi] = b, to = { target: lo.map((x, a) => (x + hi[a]) / 2) }, now = { ...cam, ...(move && move.to) };
@@ -311,12 +258,15 @@ $("secflip").onclick = () => { press($("secflip"), $("secflip").getAttribute("ar
 const ptrs = new Map(); let pinch = 0, mid = null, tap = null, lastTap = 0;
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 canvas.addEventListener("pointerdown", e => {
-  arrive(); canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; mid = null;
+  arrive(); cancelAnimationFrame(glideBy.raf); glideBy.v = [0, 0]; canvas.setPointerCapture(e.pointerId);
+  if (mode === "try" && !ptrs.size && tryGrab(e)) return;      // a hand on a part (try.js)
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; mid = null;
   tap = ptrs.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
 });
 canvas.addEventListener("pointerup", e => {
   const ms = performance.now() - (tap ? tap.t : 0), moved = tap ? Math.hypot(e.clientX - tap.x, e.clientY - tap.y) : Infinity;
   const click = ptrs.size === 1 && e.button === 0 && ms < 700 && moved < 6;
+  if (ptrs.size === 1 && moved > 6 && performance.now() - glideBy.t < 40 && !calmed.matches) coast();
   ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null;
   if (MS.on) { if (click) measureClick(e); }
   else if (mode === "playground") { if (click) playClick(e); }   // a click (or tap) that didn't move places, removes or opens a box
@@ -327,6 +277,17 @@ canvas.addEventListener("pointerup", e => {
   }
 });
 canvas.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null; });
+function turnBy(a, b) { cam.theta += a; cam.phi = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cam.phi + b)); }
+const glideBy = { v: [0, 0], t: 0, raf: 0 };           // let go while turning: the view coasts to a stop
+function coast() {
+  let last = performance.now();
+  const step = now => {
+    const dt = Math.min(50, now - last); last = now; glideBy.raf = 0;
+    turnBy(...glideBy.v.map(v => v * dt)); glideBy.v = glideBy.v.map(v => v * Math.exp(-dt / 160)); redraw();
+    if (Math.hypot(...glideBy.v) > 2e-5) glideBy.raf = requestAnimationFrame(step);
+  };
+  cancelAnimationFrame(glideBy.raf); glideBy.raf = requestAnimationFrame(step);
+}
 function pan(dx, dy) {
   const { r, u } = matrices(), s = cam.dist * 2 * LENS / cam.free[3];      // the model stays under the finger
   cam.target = cam.target.map((t, a) => t - (r[a] * dx - u[a] * dy) * s);
@@ -339,17 +300,23 @@ canvas.addEventListener("pointermove", e => {
   if (ptrs.size > 2) return;
   if (ptrs.size === 2) {                                   // two fingers: pinch zoom and pan
     const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    if (pinch) zoom(pinch / d); pinch = d;
+    if (pinch) zoom(pinch / d, cmpItems ? null : { clientX: m[0], clientY: m[1] }); pinch = d;
     if (mid) pan(m[0] - mid[0], m[1] - mid[1]); mid = m;
   } else if (e.buttons & 2 || e.shiftKey) {               // pan
     pan(dx, dy);
   } else {                                                // orbit
-    cam.theta -= dx * 0.008; cam.phi = Math.max(-1.5, Math.min(1.5, cam.phi + dy * 0.008));
+    turnBy(-dx * 0.008, dy * 0.008);
+    const now = performance.now(), dt = Math.max(1, now - glideBy.t), k = Math.min(1, dt / 40); glideBy.t = now;
+    glideBy.v = [-dx * 0.008, dy * 0.008].map((v, i) => glideBy.v[i] * (1 - k) + v / dt * k);
   }
   redraw();
 });
-function zoom(f) { arrive(); cam.dist = Math.max(cam.fit * 0.05, Math.min(cam.fit * 5, cam.dist * f)); redraw(); }
-canvas.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+function zoom(f, e) {                                  // e: towards what is under the pointer
+  arrive(); const d = Math.max(cam.fit * 0.05, Math.min(cam.fit * 5, cam.dist * f)), k = 1 - d / cam.dist;
+  if (e) { const { r, u } = matrices(), [x, y, w, h] = panes()[0].free, c = canvas.getBoundingClientRect(), s = cam.dist * LENS / (h / 2) * k, dx = (e.clientX - c.left - x - w / 2) * s, dy = (y + h / 2 - e.clientY + c.top) * s; cam.target = cam.target.map((t, a) => t + r[a] * dx + u[a] * dy); }
+  cam.dist = d; redraw();
+}
+canvas.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012), cmpItems ? null : e); }, { passive: false });
 canvas.addEventListener("dblclick", () => { if (mode !== "playground" && !MS.on) frameAll(false); });
 
 // ------------------------------------------------------------------ measuring
@@ -373,8 +340,8 @@ function pickPoint(e) {
     if (!visible(it) || it.overlay || it.tile || (it.alpha ?? 1) < 0.3 || !it.m.v) continue;
     const hb = hitAABB(ray, ...boxOf(it));
     if (!hb || (best && hb.t > best.t)) continue;
-    const { v, pose } = it.m, off = shifts(it.m, it.off), o = [], d = [];
-    pose.forEach(([k, s], a) => { o[k] = s * (ray.o[a] - off[a]); d[k] = s * ray.d[a]; });      // the ray in the file's coordinates
+    const { v, pose } = it.m, off = shifts(it.m, it.off), o = [], d = [], B = it.body, ro = B ? carryBack(B, ray.o) : ray.o, rd = B ? carryBack({ R: B.R, t: NOWHERE }, ray.d) : ray.d;
+    pose.forEach(([k, s], a) => { o[k] = s * (ro[a] - off[a]); d[k] = s * rd[a]; });      // the ray in the file's coordinates
     for (let i = 0; i < v.length; i += 9) {          // Möller–Trumbore
       const e1x = v[i+3] - v[i], e1y = v[i+4] - v[i+1], e1z = v[i+5] - v[i+2], e2x = v[i+6] - v[i], e2y = v[i+7] - v[i+1], e2z = v[i+8] - v[i+2];
       const px = d[1] * e2z - d[2] * e2y, py = d[2] * e2x - d[0] * e2z, pz = d[0] * e2y - d[1] * e2x, det = e1x * px + e1y * py + e1z * pz;
@@ -387,7 +354,7 @@ function pickPoint(e) {
       if (t <= 0 || (best && t >= best.t)) continue;
       const p = ray.o.map((x, a) => x + t * ray.d[a]);
       if (dot(p, clip) > clip[3]) continue;   // cut away by the section
-      best = { t, p, it, corners: [0, 3, 6].map(k => shown3(pose, off, v, i + k)) };
+      best = { t, p, it, corners: [0, 3, 6].map(k => shown3(pose, off, v, i + k)).map(q => B ? carry(B, q) : q) };
     }
   }
   if (!best) return null;
@@ -397,7 +364,7 @@ function pickPoint(e) {
     const s = toScreen(q), px = s ? Math.hypot(s[0] - at[0], s[1] - at[1]) : Infinity;
     if (px < dmin) { dmin = px; snap = q; }
   }
-  return { p: snap || best.p, snap: !!snap, name: best.it.name || "" };
+  return { p: snap || best.p, snap: !!snap, name: best.it.name || "", it: best.it, at: best.p };
 }
 function measureClick(e) {
   if (cmpItems) { status("Measuring works on one model at a time: close the comparison", 2500); return; }

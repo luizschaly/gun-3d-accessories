@@ -1,12 +1,12 @@
 # Gun 3D accessories
 
 3D-printable cartridge storage: Python generators (manifold3d, trimesh) write STL/3MF files and each product's
-`config.json`, and a library-free WebGL viewer (`viewer.html` + `viewer/`) shows them. GitHub Pages serves `main`.
+`config.json`, and a WebGL viewer without a build step (`viewer.html` + `viewer/`; its one library is MuJoCo, for Try it) shows them. GitHub Pages serves `main`.
 
 ## Map
 
 - `products.json`: the products (viewer menu); `moved` sends retired product links to a variant.
-- `calibers.json`: the six calibers' name, label, colour and cartridge dimensions. Edit calibers here, then rebuild.
+- `calibers.json`: the six calibers' name, label, colour, cartridge dimensions and a round's typical weight. Edit calibers here, then rebuild.
 - `products/cartridge-inserts/`: stackable trays, v10. Variants `insert` (standard) and `foam` (foam deck, the default).
   Generators in `generator/`: `build.py` (tray, supports), `split.py` (halves), `build_foam.py` (foam deck), shared
   geometry in `geometry.py`, `layout.py`, `foam.py`.
@@ -21,7 +21,7 @@
 - `calibration/`: one plate that tests every fit. Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`,
   `viewer_meshes.py`, `estimates.py`, `stamp.py`, `check.py`.
-- `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html`, its styles and font (see `viewer/README.md`);
+- `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html`, its styles and font, and `mujoco/`, the published library behind Try it (don't read or edit it) (see `viewer/README.md`);
   manual in `docs/viewer.md`.
 - Each product's `README.md` is the design record: what was decided, what is untested.
 
@@ -54,7 +54,7 @@ git status                        # with no design change, nothing may differ
   (`?v=…`), so browsers don't mix a new page with cached old scripts (a blank screen). `check.py` fails without it.
 - `viewer/config.js` mirrors `tools/configpack.py`'s expansion rules; change both together.
 - Viewer check: `python3 -m http.server`, open `viewer.html` with Playwright and watch the console. Try every product,
-  both variants, Animate, a phone size, the planner, the playground, the sorter's Simulate and an old link (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`).
+  both variants, Animate, a phone size, the planner, the playground, Try it, the three styles (View options), the sorter's Simulate and an old link (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`).
 
 ## Conventions
 

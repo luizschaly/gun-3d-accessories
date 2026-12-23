@@ -1,0 +1,288 @@
+"use strict";
+// Try it: the chosen boxes or trays as loose things with their real weights, worked out live by MuJoCo (viewer/mujoco/,
+// loaded when the page is first opened). Pick a part and drag it: it hangs from that point, and lets go with its speed.
+// Weights: each part's filament (config.json print_parts, or mass_g and supports), its silica gel and its rounds; where the
+// weight sits and how hard a body is to turn come from the part's own mesh. Collisions use plain boxes, not the meshes.
+// Address: #<product>/try/<caliber>/<variant>/<layers>/<flags>, as the Models page's, with the flag "base".
+const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, pull: null, raf: 0, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: false, hash: "" };
+const DT = 0.002, FEET = 0.8, SLICK = 0.35, INNER = 0.3;      // the step, s; friction: rubber feet, plastic on a table, the drawer in its sleeve (assumed)
+const tryOK = () => !!(cfg && !cfg.simulation && set && set.calibers.some(c => c.layer_pitch && c.round_g && c.holes));
+const isTryHash = h => /^#?try(\/|$)/.test(splitHash(h).rest);
+const mjc = (...mm) => mm.map(v => (v / 1000).toFixed(6)).join(" ");      // millimetres to MuJoCo's metres
+
+function physics() {                                   // MuJoCo, once; a failed load may be tried again
+  if (!TR.mj) {
+    TR.mj = (async () => {
+      const [js, wasm] = await Promise.all([readRoot("viewer/mujoco/mujoco.js?v=4.2.0"), readRoot("viewer/mujoco/mujoco.wasm.gz?v=4.2.0").then(gunzip)]);
+      const url = URL.createObjectURL(new Blob([js], { type: "text/javascript" }));
+      try { return await (await import(url)).default({ wasmBinary: wasm, locateFile: f => f }); } finally { URL.revokeObjectURL(url); }
+    })();
+    TR.mj.catch(() => TR.mj = null);
+  }
+  return TR.mj;
+}
+
+// ------------------------------------------------------------------ weights
+// A piece of a body: {g, at: its centre (mm), s: its spread, the mean of (p - at)(p - at) as [xx, yy, zz, xy, xz, yz]}
+const spreads = new Map();
+function meshSpread(m) {                               // of a mesh as if it were solid, in the file's coordinates
+  if (!spreads.has(m.geo.id)) {
+    const { v } = m; let V = 0; const c = [0, 0, 0], q = [0, 0, 0, 0, 0, 0], IJ = [[0, 0], [1, 1], [2, 2], [0, 1], [0, 2], [1, 2]], [ox, oy, oz] = [v[0], v[1], v[2]];
+    for (let i = 0; i < v.length; i += 9) {            // the tetrahedra between the first point and every triangle
+      const a = [v[i] - ox, v[i+1] - oy, v[i+2] - oz], b = [v[i+3] - ox, v[i+4] - oy, v[i+5] - oz], d = [v[i+6] - ox, v[i+7] - oy, v[i+8] - oz], w = dot(a, cross(b, d)) / 6, s = [a[0] + b[0] + d[0], a[1] + b[1] + d[1], a[2] + b[2] + d[2]];
+      V += w; for (let k = 0; k < 3; k++) c[k] += w * s[k] / 4;
+      IJ.forEach(([k, l], n) => q[n] += w / 20 * (s[k] * s[l] + a[k] * a[l] + b[k] * b[l] + d[k] * d[l]));
+    }
+    const at = c.map(x => x / V); spreads.set(m.geo.id, { at: at.map((x, k) => x + v[k]), s: IJ.map(([k, l], n) => q[n] / V - at[k] * at[l]) });
+  }
+  return spreads.get(m.geo.id);
+}
+const SPOT = [[0, 3, 4], [3, 1, 5], [4, 5, 2]];        // where [row][column] is in a spread
+function meshPiece(it, g) {
+  const { at, s } = meshSpread(it.m), P = it.m.pose, off = shifts(it.m, it.off);
+  return { g, at: P.map(([k, sg], a) => sg * at[k] + off[a]), s: [[0, 0], [1, 1], [2, 2], [0, 1], [0, 2], [1, 2]].map(([a, b]) => P[a][1] * P[b][1] * s[SPOT[P[a][0]][P[b][0]]]) };
+}
+const boxPiece = ([lo, hi], g) => ({ g, at: lo.map((v, a) => (v + hi[a]) / 2), s: [...lo.map((v, a) => (hi[a] - v) ** 2 / 12), 0, 0, 0] });
+function inertial(pieces) {                            // all of a body's pieces as MuJoCo's <inertial>
+  const g = pieces.reduce((a, p) => a + p.g, 0), at = [0, 1, 2].map(a => pieces.reduce((s, p) => s + p.g * p.at[a], 0) / g), S = [0, 0, 0, 0, 0, 0];
+  for (const p of pieces) { const d = sub(p.at, at); [[0, 0], [1, 1], [2, 2], [0, 1], [0, 2], [1, 2]].forEach(([a, b], n) => S[n] += p.g * (p.s[n] + d[a] * d[b])); }
+  const I = [S[1] + S[2], S[0] + S[2], S[0] + S[1], -S[3], -S[4], -S[5]].map(v => (v * 1e-9).toExponential(6));
+  return { g, at, xml: `<inertial pos="${mjc(...at)}" mass="${g / 1000}" fullinertia="${I.join(" ")}"/>` };
+}
+
+// ------------------------------------------------------------------ the bodies
+// The scene's items sorted into bodies, with the weights and the collision boxes. body: {name, pieces, geoms, items, drawers}
+const solid = ([lo, hi], more = "") => `<geom type="box" pos="${mjc(...lo.map((v, a) => (v + hi[a]) / 2))}" size="${mjc(...lo.map((v, a) => Math.max(0.2, (hi[a] - v) / 2)))}" ${more}/>`;
+function rounds(c, n, off) {                           // the rounds in their holes: a cylinder's weight each
+  const R = c.cartridge.rim_diameter / 2, L = c.cartridge.overall_length, z = c.height - c.hole_depth, s = [R * R / 4, R * R / 4, L * L / 12, 0, 0, 0];
+  return c.holes.slice(0, n).map(([x, y]) => ({ g: c.round_g, at: add([x, y, z + L / 2], off), s }));
+}
+const roundsTop = c => c.height - c.hole_depth + c.cartridge.overall_length;
+async function sliderBodies(c, layers, list, n) {      // boxes joined by their rails and keys: one body, with a drawer sliding in each
+  const col = { name: layers > 1 ? "Boxes" : "Box", pieces: [], geoms: "", items: [], drawers: [], weights: [] }, w = new Map(c.print_parts.filter(p => !p.once && p.g).map(p => [p.name, p.g]));
+  const grams = it => w.get(it.kind === "tray" ? [...w.keys()].find(k => /drawer/i.test(k)) : [...w.keys()].find(k => k.toLowerCase().startsWith(it.part.name.toLowerCase()) && (it.part.name.length > 15 || !/lid$/i.test(k)))) || 0;
+  for (let k = 0; k < layers; k++) {
+    const d = { name: "Drawer", pieces: rounds(c, n, [0, 0, k * c.layer_pitch]), geoms: "", items: [], open: c.stop || -c.open[1] }, up = [0, 0, k * c.layer_pitch]; let sleeve;
+    for (const it of list.filter(i => i.layer === k)) {
+      const inside = it.kind !== "part" || it.part.with_drawer, B = inside ? d : col, g = it.kind === "rounds" ? 0 : grams(it), b = boxOf(it);
+      B.items.push(it); if (g) B.pieces.push(meshPiece(it, g));
+      if (it.kind === "tray") d.geoms += solid([b[0], [b[1][0], b[1][1], n ? Math.max(b[1][2], roundsTop(c) + up[2]) : b[1][2]]]);
+      else if (it.kind === "part" && /front$/i.test(it.part.name)) { d.geoms += solid(b); col.mid = (b[0][0] + b[1][0]) / 2; }
+      else if (it.kind === "part" && /cassette$/i.test(it.part.name)) d.pieces.push(boxPiece(b, c.silica_g));
+      else if (!inside) { sleeve = b; if (!k) col.foot = b[0]; }
+    }
+    const x = col.mid - c.row_pitch / 2, [lo, hi] = sleeve;      // the module, without the tongues and rails that stick out of it
+    col.geoms += solid([[x, lo[1], lo[2]], [x + c.row_pitch, hi[1], lo[2] + c.layer_pitch]]);
+    col.drawers.push(d);
+  }
+  const each = f => layers * f;
+  for (const [name, g] of w) col.weights.push([name.replace(/ \(.*/, ""), each(g)]);
+  col.weights.push(["Silica gel", each(c.silica_g)]); if (n) col.weights.push([plural(each(n), "round"), each(n * c.round_g)]);
+  const A = set.accessories;
+  if (TR.base && A) {
+    const got = await Promise.all(A.items.map(a => mesh(a.view, a)));
+    A.items.forEach((a, i) => { for (let k = 0; k < (a.id === "key" ? layers : 1); k++) {
+      const it = { m: got[i], off: add(a.at, [0, 0, k * c.layer_pitch]), col: hex(a.color), name: a.name, kind: "part", part: a }; col.items.push(it); col.pieces.push(meshPiece(it, a.g));
+      if (a.id === "key") continue;
+      const [lo, hi] = boxOf(it), y = lo[1] + A.toe, leg = (hi[0] - lo[0] - 46) / 2, f = `friction="${FEET} 0.005 0.0001"`;      // a plate, and two toes in front with a gap between them
+      col.geoms += solid([[lo[0], y, lo[2]], [hi[0], hi[1], lo[2] + A.base_t]], f) + solid([lo, [lo[0] + leg, y, lo[2] + A.base_t]], f) + solid([[hi[0] - leg, lo[1], lo[2]], [hi[0], y, lo[2] + A.base_t]], f); col.toes = lo;
+    } });
+    col.weights.push(["Base", A.items[0].g]);
+  }
+  return [col];
+}
+const ends = (it, h) => {                              // the pins on top of a support: the middles of what is highest
+  const { m, off } = it, s = shifts(m, off), top = boxOf(it)[1][2] - 0.4, out = [];
+  for (let i = 0; i < m.v.length; i += 3) {
+    const p = shown3(m.pose, s, m.v, i); if (p[2] < top) continue;
+    const near = out.find(q => Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < 5);
+    if (near) { near.lo = near.lo.map((v, a) => Math.min(v, p[a])); near.hi = near.hi.map((v, a) => Math.max(v, p[a])); } else out.push({ p, lo: p, hi: p });
+  }
+  return out.map(q => [(q.lo[0] + q.hi[0]) / 2, (q.lo[1] + q.hi[1]) / 2, top + 0.4 - h]);
+};
+function trayBodies(c, layers, list, n, variant) {     // trays with their supports on top; the pins of one stand in the holes of the next
+  const st = set.stacking, r = st.pin_diameter / 2, h = c.supports.pin_height, g = c.supports.mass_g_petg, out = []; let pins = null;
+  const mass = i => /cassette lid|^lid/i.test(i) ? g["centre-cassette-lid"] : /cassette/i.test(i) ? g["centre-cassette"] : g["rail-columns"];
+  for (let k = 0; k < layers; k++) {
+    const up = k * c.layer_pitch, b = { name: layers > 1 ? `Tray ${k + 1}` : "Tray", pieces: rounds(c, n, [0, 0, up]), geoms: "", items: list.filter(i => i.layer === k), drawers: [], weights: [] }, tops = [];
+    for (const it of b.items) {
+      const B = boxOf(it);
+      if (it.kind === "tray") { b.pieces.push(meshPiece(it, c.mass_g[variant] ?? c.mass_g.insert)); b.geoms += solid([B[0], [B[1][0], B[1][1], up + c.height]]); b.foot = B[0]; }
+      else if (it.kind === "support" || it.kind === "lid") {
+        b.pieces.push(meshPiece(it, mass(it.name)));
+        if (it.kind === "lid") continue;
+        const own = ends(it, h); tops.push(...own);
+        if (/cassette/i.test(it.name)) { b.pieces.push(boxPiece(B, c.supports.silica_g_per_layer)); b.geoms += solid([[B[0][0], B[0][1], up + c.height], [B[1][0], B[1][1], B[1][2] - h]]); }
+        else for (const [x, y, z] of own) b.geoms += solid([[x - 3.5, y - 3.5, up + c.height], [x + 3.5, y + 3.5, z]]);
+      }
+    }
+    if (n) for (const half of [0, 1]) {                // what stands up out of the holes, in front of the cassette and behind it
+      const hs = c.holes.slice(0, n).filter(q => q[1] > c.supports.centre_footprint[2] === !!half), R = c.cartridge.rim_diameter / 2, xs = hs.map(q => q[0]), ys = hs.map(q => q[1]);
+      if (hs.length) b.geoms += solid([[Math.min(...xs) - R, Math.min(...ys) - R, up + c.height], [Math.max(...xs) + R, Math.max(...ys) + R, up + roundsTop(c)]]);
+    }
+    for (const [x, y, z] of tops) b.geoms += `<geom type="cylinder" pos="${mjc(x, y, z + h / 2)}" size="${mjc(r, h / 2)}" contype="2" conaffinity="0"/>`;
+    pins = pins || tops.map(p => [p[0], p[1]]);
+    const q = r + 0.3, t = 0.8, wall = (x0, x1, y0, y1) => solid([[x0, y0, up], [x1, y1, up + h]], 'contype="0" conaffinity="2"');
+    for (const [x, y] of pins) b.geoms += wall(x - q - 2 * t, x - q, y - q, y + q) + wall(x + q, x + q + 2 * t, y - q, y + q) + wall(x - q, x + q, y - q - 2 * t, y - q) + wall(x - q, x + q, y + q, y + q + 2 * t);
+    out.push(b);
+  }
+  out[0].weights = [["Tray", c.mass_g[variant] ?? c.mass_g.insert], ["Cassette, lid and columns", g["centre-cassette"] + g["centre-cassette-lid"] + g["rail-columns"]], ["Silica gel", c.supports.silica_g_per_layer], ...(n ? [[plural(n, "round"), n * c.round_g]] : [])].map(([k, v]) => [layers > 1 && !/round/.test(k) ? `${k}, ×${layers}` : k.replace(/^\d+/, d => d * layers), v * layers]);
+  return out;
+}
+function scene(bodies, floor) {                        // as MuJoCo's XML
+  let id = 0;
+  const xml = bodies.map(b => {
+    const root = Object.assign(b, { id: ++id, root: id, w: inertial(b.pieces) });
+    const inner = b.drawers.map(d => {
+      Object.assign(d, { id: ++id, root: root.id, w: inertial(d.pieces) });
+      return `<body>${d.w.xml}<joint type="slide" axis="0 -1 0" range="0 ${d.open / 1000}" frictionloss="${(INNER * d.w.g * 9.81e-3).toFixed(4)}" damping="0.4" solreflimit="0.006 0.6"/>${d.geoms}</body>`;
+    }).join("");
+    return `<body>${root.w.xml}<freejoint/>${b.geoms}${inner}</body>`;
+  }).join("");
+  return `<mujoco><compiler balanceinertia="true"/><option timestep="${DT}" integrator="implicitfast" cone="elliptic" impratio="5"/><size memory="24M"/>
+    <default><geom mass="0" friction="${INNER} 0.005 0.0001" solref="0.006 0.9" solimp="0.9 0.98 0.0005"/></default>
+    <worldbody><geom type="plane" size="0 0 1" pos="${mjc(0, 0, floor)}" friction="${SLICK} 0.005 0.0001" conaffinity="3"/>${xml}</worldbody></mujoco>`;
+}
+
+// ------------------------------------------------------------------ entering, building, starting again
+async function tryEnter(hash) {
+  const h = hash || TR.hash;
+  TR.base = /(^|[/,])base(,|$)/.test(h);
+  if (h) applyCurrentHash("#" + splitHash(h).rest.replace(/^#?try\/?/, ""), true);
+  else if (cal && !+$("nrounds").value) pendingRounds = 1e4;      // full: the weight is what this page is about
+  await tryBuild(false);
+}
+async function tryBuild(keep = true) {
+  const t = ++TR.token, c = cal, layers = layersOf(c), variant = c.files[$("variant").value] ? $("variant").value : "insert";
+  tryStop(); $("tbase").hidden = $("tdrawer").hidden = !c.open; if (!c.open) TR.base = false;
+  tint(c.color); roundsSlider(c); press($("tbase"), TR.base); sync(); tryHash();
+  $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3";
+  const n = roundsWanted(); status(TR.data ? "Loading " + c.name + "…" : "Loading the physics…");
+  let mj, list, bodies;
+  try {
+    [mj, list] = await Promise.all([physics(), productItems(c, variant, layers, true, false)]);
+    list.push(...roundItems(c, layers, n));
+    bodies = c.open ? await sliderBodies(c, layers, list, n) : trayBodies(c, layers, list, n, variant);
+  } catch (err) { if (t === TR.token) status("Couldn't load the physics: " + err.message, 0, () => tryBuild(keep)); return; }
+  if (t !== TR.token || mode !== "try") return;
+  status("");
+  tryFree();
+  items = bodies.flatMap(b => [b, ...b.drawers].flatMap(d => d.items.map(it => Object.assign(it, { of: d })))); cmpItems = null; labels();
+  TR.floor = LOOK.floor = Math.min(...items.map(it => boxOf(it)[0][2]));
+  TR.bodies = bodies; TR.all = bodies.flatMap(b => [b, ...b.drawers]); TR.click = c.click_n || 0;
+  TR.sim = mj.MjModel.from_xml_string(scene(bodies, TR.floor)); TR.data = new mj.MjData(TR.sim); TR.lib = mj;
+  mj.mj_forward(TR.sim, TR.data); tryApply();
+  const b = bounds(items, true); TR.box = c.open ? [add(b[0], [0, -bodies[0].drawers[0].open, 0]), b[1]] : [b[0], add(b[1], [0, 0, 25])];
+  frameAll(keep); tryPanel(); tryKick();
+}
+function tryStop() { cancelAnimationFrame(TR.raf); TR.raf = 0; TR.hand = TR.pull = null; TR.owed = TR.last = 0; }
+function tryFree() { if (TR.data) { TR.data.delete(); TR.sim.delete(); } TR.data = TR.sim = null; }
+function tryLeave() { TR.token++; tryStop(); tryFree(); TR.bodies = []; LOOK.floor = null; }
+function tryHash() {
+  const c = cal, at = [c.id, $("variant").value, $("layers").value, [roundsWanted() && "r" + roundsWanted(), TR.base && "base"].filter(Boolean).join(",")];
+  TR.hash = "try/" + at.join("/").replace(/\/+$/, ""); history.replaceState(null, "", withProduct(TR.hash));
+}
+function tryRestart() {
+  if (!TR.data) return;
+  TR.hand = TR.pull = null; TR.lib.mj_resetData(TR.sim, TR.data); TR.lib.mj_forward(TR.sim, TR.data); tryKick();
+}
+
+// ------------------------------------------------------------------ running
+const tryKick = () => { TR.still = 0; if (!TR.raf && TR.data) { TR.last = 0; TR.raf = requestAnimationFrame(tryFrame); } };
+function tryFrame(ts) {
+  TR.raf = 0; if (mode !== "try" || !TR.data) return;
+  TR.owed = Math.min(0.05, TR.owed + (TR.last ? (ts - TR.last) / 1000 : DT)); TR.last = ts;
+  const t0 = performance.now();                        // a slow device gets slow motion, not a frozen page
+  while (TR.owed >= DT && performance.now() - t0 < 14) { tryForces(); TR.lib.mj_step(TR.sim, TR.data); TR.owed -= DT; }
+  tryApply(); tryLive(); draw();
+  const speed = TR.data.qvel.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
+  TR.still = speed < 0.004 && !TR.hand && !TR.pull ? TR.still + 1 : 0;
+  if (TR.still < 30) TR.raf = requestAnimationFrame(tryFrame);      // at rest: nothing to work out until it is touched
+}
+function tryApply() {                                  // where MuJoCo has every body
+  const { xpos, xmat } = TR.data;
+  for (const b of TR.all) {
+    const p = 3 * b.id, m = 9 * b.id;
+    b.body = { R: new Float32Array([0, 3, 6, 1, 4, 7, 2, 5, 8].map(i => xmat[m + i])), t: [0, 1, 2].map(a => xpos[p + a] * 1000) };
+    for (const it of b.items) it.body = b.body;
+  }
+}
+const slideAt = d => 7 + d.id - 2;                     // a drawer's place in qpos (one box or stack: its free joint is first)
+const slid = d => TR.data.qpos[slideAt(d)] * 1000;
+function tryForces() {
+  const D = TR.data, x = D.xfrc_applied, q = D.qfrc_applied; x.fill(0); q.fill(0);
+  for (const b of TR.bodies) b.drawers.forEach(d => {
+    const at = slid(d), v = 6 + d.id - 2, u = D.qvel[v];
+    if (at < 2.4) q[v] -= TR.click * Math.min(1, Math.max(0, at) / 0.4) * (at < 1.2 ? 1 : (2.4 - at) / 1.2);      // the click that holds it shut lets go within 2.4 mm
+    if (TR.pull && TR.pull.d === d) {
+      const go = TR.pull.out ? 0.32 : -0.32, left = TR.pull.out ? d.open - at : at;
+      if (left < 0.5 || (TR.pull.t += DT) > 2) TR.pull = null; else q[v] += Math.max(-14, Math.min(14, (go - u) * d.w.g * 0.12 + Math.sign(go) * (INNER * d.w.g * 9.81e-3 + (at < 3 ? TR.click : 0))));
+    }
+  });
+  const H = TR.hand; if (!H) return;                   // a spring from the held point to the pointer, as strong as the thing is heavy
+  const b = H.b, p = carry(bodyNow(b), H.at), root = 6 * b.id, m = TR.bodies.find(r => r.id === b.root), kg = [m, ...m.drawers].reduce((a, r) => a + r.w.g, 0) / 1000;
+  const c = [0, 1, 2].map(a => D.xipos[3 * b.id + a] * 1000), r = sub(p, c), w = [0, 1, 2].map(a => D.cvel[root + a]), rc = [0, 1, 2].map(a => D.subtree_com[3 * b.root + a] * 1000);
+  const v = add([0, 1, 2].map(a => D.cvel[root + 3 + a] * 1000), cross(w, sub(p, rc)));      // cvel is about the whole tree's centre
+  let F = [0, 1, 2].map(a => kg * (320 * (H.to[a] - p[a]) - 26 * v[a]) / 1000); const f = Math.hypot(...F), top = Math.max(12, 40 * kg); if (f > top) F = F.map(k => k * top / f);
+  const T = cross(r, F).map((k, a) => k / 1000 - w[a] * kg * 0.004);
+  F.forEach((k, a) => { x[root + a] = k; x[root + 3 + a] = T[a]; });
+  H.n = H.n * 0.98 + Math.hypot(...F) * 0.02; H.now = p;
+}
+const bodyNow = b => { const { xpos, xmat } = TR.data, p = 3 * b.id, m = 9 * b.id; return { R: [0, 3, 6, 1, 4, 7, 2, 5, 8].map(i => xmat[m + i]), t: [0, 1, 2].map(a => xpos[p + a] * 1000) }; };
+
+// ------------------------------------------------------------------ a hand on it
+function tryGrab(e) {                                  // true: the pointer has a part, so it doesn't turn the view
+  if (!TR.data || TR.hand || e.button || e.shiftKey) return false;
+  const hit = pickPoint(e); if (!hit || !hit.it.of) return false;
+  const { f } = matrices(), b = hit.it.of;
+  TR.hand = { id: e.pointerId, b, at: carryBack(b.body, hit.at), plane: dot(hit.at, f), to: hit.at, now: hit.at, n: 0 }; TR.pull = null;
+  canvas.style.cursor = "grabbing"; tryKick(); return true;
+}
+canvas.addEventListener("pointermove", e => {
+  const H = TR.hand; if (mode !== "try" || !H || H.id !== e.pointerId) return;
+  const { o, d } = rayAt(e), { f } = matrices(), t = (H.plane - dot(o, f)) / dot(d, f);
+  H.to = o.map((v, a) => v + d[a] * t); H.to[2] = Math.max(TR.floor + 1, H.to[2]); tryKick();
+});
+for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, e => { if (TR.hand && TR.hand.id === e.pointerId) { TR.hand = null; canvas.style.cursor = ""; tryKick(); } });
+function tryMarks() {                                  // the pull, drawn from the held point to the pointer
+  const H = TR.hand; if (!H) return;
+  const [a, b] = [H.now, H.to].map(toScreen); if (!a || !b) return;
+  const at = `x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"`;
+  $("msvg").innerHTML = `<line class="under" ${at}/><line class="pull" ${at}/><circle class="mark" cx="${a[0]}" cy="${a[1]}" r="5"/><text x="${b[0] + 14}" y="${b[1] - 14}">${H.n.toFixed(1)} N</text>`;
+}
+$("trestart").onclick = tryRestart;
+$("tdrop").onclick = () => {                           // everything 10 cm up, and let go
+  if (!TR.data) return;
+  tryRestart(); TR.bodies.forEach((b, i) => TR.data.qpos[7 * i + 2] += 0.1); TR.lib.mj_forward(TR.sim, TR.data);
+};
+$("tdrawer").onclick = () => {
+  if (!TR.data) return;
+  const ds = TR.bodies[0].drawers, d = ds[ds.length - 1]; TR.pull = { d, out: slid(d) < d.open / 2, t: 0 }; tryKick();
+};
+$("tbase").onclick = () => { TR.base = !TR.base; tryBuild(); };
+addEventListener("keydown", e => { if (mode === "try" && e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest("input, select")) tryRestart(); });
+
+// ------------------------------------------------------------------ the panel
+const kg = g => g < 1000 ? `${Math.round(g)} g` : `${(g / 1000).toFixed(2)} kg`;
+function tryPanel() {
+  const c = cal, rows = TR.bodies[0].weights, total = TR.all.reduce((a, b) => a + b.w.g, 0), names = variantNames();
+  grab(c.name, kg(total));
+  fill($("try"), `<div><h2 class="name dup">${esc(c.name)}</h2><p class="soft">${esc([names[$("variant").value], c.open ? TR.base ? "on its base" : "straight on the table" : ""].filter(Boolean).join(", "))}</p></div><div id="tryfigs"></div><p class="note" id="trysay"></p>
+    <div class="stack"><h3>What it weighs</h3><table class="parts"><tbody>${rows.map(([k, g]) => `<tr><th scope="row">${esc(k)}</th><td>${g < 100 ? g1(g) + " g" : kg(g)}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">In all</th><td>${kg(total)}</td></tr></tfoot></table></div>
+    <p class="note">${c.open ? "The prints’ weights are the slicer’s, the rounds’ are typical. " : "The prints’ weights are from the models, the rounds’ are typical. Foam pads weigh next to nothing and are left out. "}Friction is assumed, and nothing has been printed to check it against. Things bump into each other as plain boxes${c.open ? ", a stack holds together by its rails and keys" : ""}, and the rounds stay in their holes even upside down.</p>`);
+  tryLive(true);
+}
+// How it stands: the tilt; for a box, how far its drawer is out and where its weight is over its foot
+function tryLive(force) {
+  if (!$("tryfigs")) return;
+  const b = TR.bodies[0], up = Math.acos(Math.max(-1, Math.min(1, b.body.R[8]))) * 180 / Math.PI, figs = [], tilts = TR.bodies.map(k => Math.acos(Math.max(-1, Math.min(1, k.body.R[8]))) * 180 / Math.PI), tilt = Math.max(...tilts);
+  figs.push([`${tilt.toFixed(tilt < 9.95 ? 1 : 0)}°`, "tilt"]); let say = "";
+  if (b.drawers.length) {
+    const d = b.drawers[b.drawers.length - 1], out = slid(d), com = carryBack(b.body, [0, 1, 2].map(a => TR.data.subtree_com[3 * b.id + a] * 1000)), over = com[1] - (b.toes || b.foot)[1]; TR.over = over;
+    figs.push([`${Math.max(0, out).toFixed(0)} mm`, "drawer out"], [up < 3 ? `${over.toFixed(0)} mm`.replace("-", "−") : "–", "to spare"]);
+    const label = out < d.open / 2 ? "Open the drawer" : "Shut the drawer"; if ($("tdrawer").textContent !== label) $("tdrawer").textContent = label;
+    say = TR.hand ? `You are pulling with ${TR.hand.n.toFixed(0)} N, about ${kg(TR.hand.n / 9.81e-3)}.` : up > 20 ? "It tipped over. Restart puts it back." : up > 3 ? "Coming to rest." : over < 0 ? `Its weight is ${(-over).toFixed(0)} mm in front of its foot, so it leans on the open drawer’s front.` : `Its weight is ${over.toFixed(0)} mm behind the front of its ${b.toes ? "base" : "foot"}, so it stays up.`;
+  } else say = TR.hand ? `You are pulling with ${TR.hand.n.toFixed(0)} N, about ${kg(TR.hand.n / 9.81e-3)}.` : tilt > 20 ? "Restart puts everything back." : "Pick a tray up by any point and let go.";
+  const html = figures(figs); if (force || TR.figs !== html) $("tryfigs").innerHTML = TR.figs = html;
+  if (force || $("trysay").textContent !== say) $("trysay").textContent = say;
+}

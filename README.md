@@ -25,7 +25,7 @@ them on its **Print** page. They use your own printer and filament profiles.
 
 ```
 products.json             the products (the viewer's product menu), and where retired product links go ("moved")
-calibers.json             the six calibers: id, name, label, colour, cartridge dimensions; every generator reads it
+calibers.json             the six calibers: id, name, label, colour, cartridge dimensions, a round's typical weight; every generator reads it
 products/<product>/       one folder per product: README.md, config.json, generator/, models/, viewer-meshes/, prototype/
 calibration/              one print that checks every fit (pins, pocket, split joint, drawer, side joint) before a set
 viewer.html, viewer/      the 3D viewer (manual: docs/viewer.md; code: viewer/README.md)

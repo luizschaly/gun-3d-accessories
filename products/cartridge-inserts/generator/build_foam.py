@@ -108,7 +108,7 @@ def build_caliber(c):
              "cut_sheet": rel(svg_name)}
     files.update({k: c["files"][k] for k in ("centre_cassette", "centre_cassette_lid", "rail_columns")})   # the standard tray's
 
-    entry = {k: c[k] for k in ("id", "name", "label", "color", "cartridge", "capacity", "layout", "finger_notches", "height",
+    entry = {k: c[k] for k in ("id", "name", "label", "color", "cartridge", "round_g", "capacity", "layout", "finger_notches", "height",
                                  "hole_shape", "hole_diameter", "hole_depth", "floor_opening", "round_exposed_above_insert",
                                  "layer_pitch", "stacks", "centre_pocket", "deck_over_core", "holes")}
     entry["hole_label"] = f"Foam pad Ø{dp:.2f}; no hex holes under it"

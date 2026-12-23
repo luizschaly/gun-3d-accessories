@@ -152,7 +152,7 @@ def export(c, p, bearing):
              item("rail-columns", "Rail columns, front", [0, 0, place["rail-columns"]], C_CAS),
              item("rail-columns", "Rail columns, back", [0, round(p["back"], 2), place["rail-columns"]], C_CAS)]
     P, G = cal["layer_pitch"], p["G"]
-    c.update(cartridge=dict(CALIBERS[cid]["cartridge"]), height=cal["H"], hole_diameter=cal["d"],
+    c.update(cartridge=dict(CALIBERS[cid]["cartridge"]), round_g=CALIBERS[cid]["round_g"], height=cal["H"], hole_diameter=cal["d"],
              hole_depth=cal["depth"], floor_opening=cal["opening"], round_exposed_above_insert=cal["exposed"], layer_pitch=P)
     c["layout"].update(rows=d.notes["rows"], pitch_x_y=[d.notes["px"], d.notes["s"]], min_wall_between_holes=d.notes["wall"])
     c["holes"] = [[round(x, 2), round(y, 2)] for x, y in sorted(d.holes, key=lambda h: (round(h[1], 3), h[0]))]
@@ -184,7 +184,7 @@ def load_config():
     cfg = CP.load(REPO / "config.json")
     for c in cfg["versions"][VERSION]["calibers"]:
         src = CALIBERS[c["id"]]
-        c.update({k: src[k] for k in ("name", "label", "color")}, cartridge=dict(src["cartridge"]))
+        c.update({k: src[k] for k in ("name", "label", "color")}, cartridge=dict(src["cartridge"]), round_g=src["round_g"])
     return cfg
 
 

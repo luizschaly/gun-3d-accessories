@@ -84,7 +84,8 @@ relative to the product folder.
     [`cartridge-inserts/prototype/README.md`](cartridge-inserts/prototype/README.md)), with files relative to the
     product folder; an item `{"id": "rounds", "rounds": true, "at": [...]}` is the stand-in rounds of `holes`.
   - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see
-    [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the items have a `module`.
+    [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the items have a `module`,
+    **Try it** when they have `holes`, `layer_pitch` and `round_g` (a round's weight; `click_n` and `stop` are the drawer's click, N, and travel, mm).
   - `"simulation": {pours, views}`: recorded runs of a machine; adds **Simulate**, which the product then opens on (the
     sorter, whose generator writes it; the recordings' format is in
     [`cartridge-sorter/simulation/record.py`](cartridge-sorter/simulation/record.py)). Moving `parts` have `"spin": [axis]`
