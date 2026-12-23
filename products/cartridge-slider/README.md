@@ -348,6 +348,8 @@ PrusaSlicer 2.7.2 estimates as for the standard box (the drawer: `SLICED["drawer
 The pad is cut from 6.35 mm (1/4 in) closed-cell polyethylene (XLPE) or EVA foam, not printed. Whether the foam alone
 keeps the rounds upright is untested: cut the fit strip first.
 
+**Prototype.** [P10](prototype/p10/) uses 24 to 35 % less plastic in the sleeve and drawer; v9 is unchanged.
+
 ## Files
 
 In `models/v9/<caliber>/`:
