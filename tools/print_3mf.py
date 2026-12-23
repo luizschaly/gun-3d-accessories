@@ -13,7 +13,7 @@ Plates per caliber:
   trays            tray (PLA);  tray halves (PLA);  supports: centre cassette and two rail column parts (PETG);
                    centre cassette lid (PETG, two colours)
   sliders          box: sleeve and drawer (PLA);  sealing front (PETG, two colours);  silica cassette (PETG);
-                   its lid (PETG, two colours);  fit test (PLA);  seal test cup (PLA);  the base (PLA)
+                   its lid (PETG, two colours);  fit test (PLA);  seal test cup (PLA);  the base and key (PLA)
 
 Written next to the caliber's STL files as <caliber>_print-<plate>.3mf, byte for byte the same on every run (fixed zip
 dates). A variant (the foam deck, the foam drawer) shares the plates whose parts are the same files and gets its own
@@ -250,7 +250,7 @@ def build_caliber(prod, c, cache, variant="insert", shared=None):
 
 
 def build_accessories(prod, acc, cache):
-    """One plate with the product's accessories (the slider's base), PLA."""
+    """One plate with the product's accessories (the slider's base and key), PLA."""
     parts = [(it["file"], it["name"], 0) for it in acc["items"]]
     meshes = []
     for file, _, _ in parts:
@@ -261,9 +261,9 @@ def build_accessories(prod, acc, cache):
     where, used = arrange(meshes, [0] * len(meshes))
     objs = [(m, name, at, dict(INFILL)) for (_, name, _), m, at in zip(parts, meshes, where)]
     path = (prod / acc["items"][0]["file"]).parent / "print-accessories.3mf"
-    write_3mf(path, "Base (PLA)", objs, False)
-    return {"name": "Base, for a box on its own", "file": path.relative_to(prod).as_posix(), "material": "PLA",
-            "bed_mm": [int(used[0]), int(used[1])], "note": "flat, rails up; one for a box on its own or for the bottom box of a stack, the same for every caliber"}
+    write_3mf(path, "Base and key (PLA)", objs, False)
+    return {"name": "Base and key", "file": path.relative_to(prod).as_posix(), "material": "PLA",
+            "bed_mm": [int(used[0]), int(used[1])], "note": "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber"}
 
 
 def main(args):

@@ -22,6 +22,8 @@ repository's history):
   the lock       a spring strip in the front's bottom edge drops its tooth into a hole in a sill under the face as the
                  drawer shuts; lift the strip to open.
   the stop       a square bump on a spring finger in each drawer side stops the drawer, open; pinch the fingers to let it go.
+  the key        pushed in at the front, in the seam under a box, it presses a tongue in the floor into a pocket below: the
+                 box stays put when its drawer is pulled.
   the silica     two arms behind the drawer carry the silica cassette: it comes out with the drawer and lifts off.
 
 Coordinates of the assembled box: x across, y along (the open end at y = 0, the closed end at y = LS), z up. The drawer's
@@ -158,6 +160,20 @@ PANEL = (1.8, 25.0)    # its thickness; the free height from which there is one
 # onto a box below, and the plate's two toes reach forward
 BASE_T, BASE_BACK, BASE_TOE, BASE_NOTCH = 4.0, 100.0, 45.0, 46.0   # thick; its back; the toes in front of the box; the gap
                     # between them (a thumb reaches the lock strip)
+# the key (prototype P9; assumptions): pushed in at the front, in the seam under a box, it presses a tongue in the box's
+# floor down into a pocket in the roof below or in the base: the tongue's square end holds the box while its drawer is pulled
+KEY_X = 11.0        # the key's centre, right of the box's: between the floor's seat tongue and the right floor channel
+KEY_TONGUE = (8.0, 1.2, 22.0)   # the locking tongue in the floor: wide, thick, long; its free end in front, its root behind
+KEY_TIP = -9.0        # its free end: 5 mm behind the front of the roof below
+KEY_SLIT = 0.6          # round it
+KEY_SLOT = 1.8       # the key's slot and the chamber over the tongue: this high over the seam (0.9 mm of floor over it)
+KEY_DROP = 1.0          # the key presses the tongue's end this far down, into ...
+KEY_POCKET = (0.2, 1.1, 0.35)   # ... the pocket: in front of the tongue's end, deep (0.9 mm of roof under it), beside it
+KEY = (8.0, 0.15, 9.0)      # the key: wide, clear all round, its tab in front of the box
+KEY_IN = 6.0        # it reaches this far over the tongue
+KEY_LEG = (1.0, 0.7, 14.0, 0.4)  # its two spring legs: wide, the slot beside each, long, the bump that clicks behind the slot
+BASE_FOOT = (10.0, 0.8, 3.0)     # stick-on rubber feet: across, the recess's depth, thick (a common size)
+BASE_SCREW = (4.4, 8.6, 45.0)    # screw holes for 4 mm countersunk screws: hole, head; their place along the box
 CUP_IN = 4.0        # seal test cup: room behind y = 0 for the front's hooks (they reach 1.45 mm), then a WALL back
 # floor rails, in grooves under the drawer's side walls
 RAIL = (2.6, 1.4, 0.6)   # base, top, height (45 degree flanks)
@@ -276,6 +292,7 @@ class Box:
         self.head = self.hin - CAL["floor"] - CAL["oal"]    # room over the round's maximum length
         self.bay = BAY
         self.ls = LD + REAR_CLR + self.bay + WALL
+        self.key_d = 0.0        # the key's tongue pressed down this far
         self.flexed = False     # the front's springs flexed (the arm down, the lock strip up): for the slide checks
         self.seat_d = (0.0, 0.0)   # how far the seat tongues (floor, side) are pushed in: as printed, none
         self.cap_d = 0.0        # how far the cap fingers are pushed in toward the face: as printed, none
@@ -300,7 +317,11 @@ class Box:
         body = body + self.rails() + rails - chans - self.click_groove()
         body -= self.side_line() + self.stop_relief()
         cuts, tongues, dimples = self.seat()
-        return body - dimples - cuts + tongues
+        body = body - dimples - cuts + tongues
+        # the key: over its slot the mouth's lead-in is filled up to the sill's height (it would leave 0.2 mm of floor)
+        x, w = self.key_x(), KEY_TONGUE[0] / 2 + KEY_SLIT + 0.5
+        fill = ext(rect(x - w, -POCKET - 0.2, x + w, -POCKET + LEAD + 0.1), KEY_SLOT, self.floor - SILL_CLR)
+        return body + fill - self.key_cuts() + self.key_tongue(self.key_d) - self.key_pocket(self.hs)
 
     def side_line(self):
         """The colour line along each long side, engraved SIDE_LINE deep: in the top run clear of the side joints, between
@@ -801,6 +822,69 @@ class Box:
         back = along_y(txt.mirror((1, 0)).translate((WS, 0)), ln + WALL - 0.6, ln + WALL + 1)
         return m - self.lead_in() - back, ln + WALL
 
+    # the key ----------------------------------------------------------
+    def key_x(self):
+        return WS / 2 + KEY_X
+
+    def key_cuts(self):
+        """In the floor: the slot from the front, the chamber over the tongue and the slits round it."""
+        x, (w, _, L), yf = self.key_x(), KEY_TONGUE, self.front_edge()
+        s = KEY[0] / 2 + KEY[1]
+        slot = ext(rect(x - s, yf - 1, x + s, KEY_TIP - KEY_SLIT + 0.01), -1, KEY_SLOT)
+        c = w / 2 + KEY_SLIT                                    # 45 degrees from the slot out to the chamber: the key's bumps come out again
+        room = ext(poly([(x - s, KEY_TIP - KEY_SLIT), (x + s, KEY_TIP - KEY_SLIT), (x + c, KEY_TIP - KEY_SLIT + c - s), (x + c, KEY_TIP + L), (x - c, KEY_TIP + L),
+                         (x - c, KEY_TIP - KEY_SLIT + c - s)]), -1, KEY_SLOT)
+        return slot + room
+
+    def bend(self, y, d):
+        """The tongue's drop at y with its end dropped d (a cantilever pressed at its end)."""
+        s = max(0.0, (y - KEY_TIP) / KEY_TONGUE[2])
+        return d * (1 - 1.5 * s + 0.5 * s ** 3)
+
+    def key_tongue(self, d=0.0):
+        x, (w, t, L) = self.key_x(), KEY_TONGUE
+        ys = [KEY_TIP + L * k / 11 for k in range(12)]
+        top = [(y, t - self.bend(y, d)) for y in ys]
+        top = [(KEY_TIP, top[0][1] - 0.4), (KEY_TIP + 0.4, t - self.bend(KEY_TIP + 0.4, d))] + top[1:]     # a chamfer the key rides onto
+        low = [(y, -self.bend(y, d)) for y in ys]
+        return along_x(poly(low + [(KEY_TIP + L + 1, 0), (KEY_TIP + L + 1, t)] + top[::-1]), x - w / 2, x + w / 2)
+
+    def key_pocket(self, z):
+        """In the roof below (or the base), whose top is at z."""
+        x, w = self.key_x(), KEY_TONGUE[0] / 2 + KEY_POCKET[2]
+        y0, y1 = KEY_TIP - KEY_POCKET[0], KEY_TIP + KEY_TONGUE[2]          # its floor rises along the bent tongue, behind a square front
+        return along_x(poly([(y0, z + 1), (y0, z - KEY_POCKET[1]), (KEY_TIP, z - KEY_POCKET[1]), (y1, z - 0.1), (y1, z + 1)]), x - w, x + w)
+
+    def key(self):
+        """The key, in place: its bottom presses the tongue 1.5 mm behind its end; a thin nose leads it in."""
+        x, yf, (w, _, tab) = self.key_x(), self.front_edge(), KEY
+        t = KEY_TONGUE[1]
+        y0, y1, yp = yf - tab, KEY_TIP + KEY_IN, KEY_TIP + 1.5
+        zt, zb = KEY_SLOT - 0.1, t - self.bend(yp, KEY_DROP)
+        prof = poly([(y0, zb), (yp, zb), (y1, t + 0.05), (y1, zt), (y0, zt)])
+        body = along_x(prof, x - w / 2, x + w / 2)
+        lw, ls, ll, lb = KEY_LEG
+        yr = y1 - ll
+        out = Manifold()
+        for s in (-1, 1):
+            a = x + s * (w / 2 - lw)
+            out += ext(rect(min(a, a - s * ls), yr, max(a, a - s * ls), y1 + 1), -5, 5)
+        k = body - out
+        yb = KEY_TIP - KEY_SLIT + 0.15                              # the bumps, just behind the slot's end
+        for s in (-1, 1):
+            e = x + s * w / 2
+            k += ext(poly([(e - s * 0.01, yb), (e + s * lb, yb + lb), (e + s * lb, yb + lb + 0.6), (e - s * 0.01, yb + 2 * lb + 1.0)]), zb, zt) ^ body.translate((s * lb, 0, 0))
+        hole = ext(F.circle(1.6, x, yf - tab + 3.6), -5, 5)       # a nail, a hook or a loop of string pulls it
+        corners = ext(rect(x - w / 2 - 1, y0 - 1, x + w / 2 + 1, y1 + 1) ^ rect(x - w / 2, y0, x + w / 2, y1).offset(-1.5, JoinType.Round).offset(1.5, JoinType.Round), -5, 5)
+        bumps = ext(rect(x - w, KEY_TIP - 2, x + w, y1 - 1), -5, 5)
+        return k ^ (corners + bumps) - hole
+
+    def feet(self):
+        """The rubber feet's centres under the base: near the toes' ends and the back corners."""
+        yf, m = self.front_edge(), 8.0
+        x0, x1 = -EDGE + 0.5, WS - 0.5
+        return [(x, y) for x in (x0 + 12, x1 - 12) for y in (yf - BASE_TOE + m, BASE_BACK - m)]
+
     # base ---------------------------------------------------------------
     def front_edge(self):
         """The front of the sleeve's foot: what a box on its own tips over."""
@@ -808,14 +892,16 @@ class Box:
 
     def base(self):
         """The base plate, under the box (its top at z = 0): the roof's rails in one piece each, the floor tongue's
-        dimple, and two toes in front."""
+        dimple, the key's pocket, two toes in front, recesses for stick-on rubber feet underneath and two
+        countersunk screw holes."""
         yf = self.front_edge()
         x0, x1 = -EDGE + 0.5, WS - 0.5
         out = rect(x0, yf - BASE_TOE, x1, BASE_BACK).offset(-3, JoinType.Round).offset(3, JoinType.Round)
         xm = (x0 + x1) / 2
         cut = rect(xm - BASE_NOTCH / 2, yf - BASE_TOE - 10, xm + BASE_NOTCH / 2, yf - 1).offset(-4, JoinType.Round).offset(4, JoinType.Round)
         mid = rect(xm - BASE_NOTCH / 2, 12, xm + BASE_NOTCH / 2, BASE_BACK - 14).offset(-4, JoinType.Round).offset(4, JoinType.Round)   # saves plastic
-        p = ext(out - cut - mid, -BASE_T, 0)
+        under = union([rect(xc - J[2] / 2 - 0.5, 5, xc + J[2] / 2 + 0.5, BASE_BACK - 5) for xc in jx()])     # the rails' whole width
+        p = ext((out - cut - mid) + under, -BASE_T, 0)
         h, n, t = J
         y0, y1 = -POCKET + 1.0 + J_CLR, BASE_BACK - 2
         for xc in jx():
@@ -824,7 +910,15 @@ class Box:
             p += Manifold.batch_hull([along_y(foot, y0, y0 + 0.01), along_y(prof, y0 + h, y0 + h + 0.01)]) + along_y(prof, y0 + h, y1 - h) \
                 + Manifold.batch_hull([along_y(prof, y1 - h - 0.01, y1 - h), along_y(foot, y1 - 0.01, y1)])
         dimple = self.seat()[2].translate((0, 0, -self.hs)) ^ ext(rect(-50, -50, 200, 200), -3, 1)
-        return p - dimple
+        p -= dimple
+        p -= self.key_pocket(0.0)
+        for x, y in self.feet():
+            p -= ext(F.circle(BASE_FOOT[0] / 2 + 0.3, x, y), -BASE_T - 1, -BASE_T + BASE_FOOT[1])
+        d, h, y = BASE_SCREW
+        for x in (x0 + 9, x1 - 9):
+            p -= ext(F.circle(d / 2, x, y), -9, 9)
+            p -= Manifold.batch_hull([ext(F.circle(d / 2, x, y), -0.4 - (h - d) / 2, -0.39 - (h - d) / 2), ext(F.circle(h / 2, x, y), -0.4, 0.5)])
+        return p
 
     def rounds_z(self):
         return self.floor + CAL["floor"]
@@ -925,6 +1019,7 @@ def build():
     cap_d = cap_checks(box, rep)
     box.seat_d, box.cap_d = seat["seated_d_mm"], cap_d
     box.seated = box.sleeve()
+    box.seated_d = (box.seat_d, box.cap_d)
     box.seat_d, box.cap_d = (FLOOR_SEAT[2], SIDE_SEAT[2]), CAP_BUMP[0]
     box.flush = box.sleeve()
     box.seat_d, box.cap_d = (0.0, 0.0), 0.0
@@ -1179,6 +1274,51 @@ def base_checks(box, S, D, drawers, sleeve_g, front_g, round_g):
     assert max(r["overlap_mm3"], r["slides_on_mm3"], r["drawer_open_overlap_mm3"]) < 0.02 and r["held_up_mm3"] > 1, r
     assert min(r["on_base_weight_behind_toes_mm"]) > 10 and max(r["size_mm"]) <= 180 and components(b) == 1, r
     return b, r
+
+
+def key_checks(box, S, D, rep):
+    """The key between this box and what is under it: a box or the base."""
+    box.seat_d, box.cap_d, box.key_d = box.seated_d + (KEY_DROP,)
+    up = box.sleeve()                                          # as it sits, keyed
+    box.key_d, box.seat_d, box.cap_d = 0.0, (0.0, 0.0), 0.0
+    k, base, below = box.key(), box.base(), box.seated.translate((0, 0, -box.hs))
+    w, t, L = KEY_TONGUE
+    hole = S - box.key_tongue()     # the sleeve without the tongue
+    legs_in = k ^ ext(rect(box.key_x() - KEY[0] / 2, -100, box.key_x() + KEY[0] / 2, 100), -5, 5)
+    lift = 0.32                                                 # the joint's play upwards (joint_play)
+    a = L - 1.5
+    lw, _, ll, lb = KEY_LEG
+    lever = (KEY_TIP - KEY_SLIT + 0.15 + lb) - (KEY_TIP + KEY_IN - ll)   # the bump from the leg's root
+    flex = lb - KEY[1]
+    fl_n = 3 * E_PLA * (1.5 * lw ** 3 / 12) * flex / lever ** 3
+    front_g = box.front + D
+    r = {"key_in_box_mm3": ov(k, up), "key_on_box_below_mm3": ov(k, below + box.front.translate((0, 0, -box.hs))), "key_on_base_mm3": ov(k, base),
+         "tongue_in_pocket_mm3": max(ov(up, below), ov(up, base)),
+         "slides_in_mm3": sweep(hole + below, legs_in, (0, -1, 0), 30, 1.0),
+         "held_mm3": {nm: ov(up.translate((0, -0.5, 0)), m) - ov(box.seated.translate((0, -0.5, 0)), m) for nm, m in (("on_box", below), ("on_base", base))},
+         "held_lifted_mm3": ov(up.translate((0, -0.5, lift)) ^ ext(rect(box.key_x() - 6, -30, box.key_x() + 6, 30), -5, 5), base),
+         "drawer_above_mm3": max(ov(k, front_g.translate((0, -v, 0))) for v in range(0, 60, 2)),
+         "drawer_below_mm3": max(ov(k, front_g.translate((0, -v, -box.hs))) for v in range(0, 60, 2)),
+         "unlocked_slides_on_mm3": sweep(base, box.flush, (0, -1, 0), 170),
+         "engaged_mm": KEY_DROP, "engaged_box_lifted_mm": round(KEY_DROP - lift, 2),
+         "tongue_strain_pct": round(100 * 1.5 * t * KEY_DROP / L ** 2, 2),
+         "tongue_push_n_est": round(3 * E_PLA * (w * t ** 3 / 12) * KEY_DROP / a ** 3, 1),
+         "leg_strain_pct": round(100 * 1.5 * lw * flex / lever ** 2, 2), "key_pull_out_n_est": round(2 * fl_n * (1 + MU) / (1 - MU), 1),
+         # the tongue is pushed along itself: it buckles (root fixed, end guided by the key and the pocket; Euler), or its end crushes
+         "tongue_buckles_n_est": round(2.05 * math.pi ** 2 * E_PLA * (w * t ** 3 / 12) / L ** 2), "end_crushes_n_est": round(w * (KEY_DROP - lift) * 40)}
+    # the floor left over the key: a 0.65 mm skin just over the slot and the chamber must be solid (but for the lock's hole)
+    skin = ext(rect(box.key_x() - 4, box.front_edge() + 0.1, box.key_x() + 4, KEY_TIP + L), KEY_SLOT + 0.01, KEY_SLOT + 0.65)
+    r["floor_skin_missing_mm3"] = round((skin - S).volume(), 3)
+    roof = ext(rect(box.key_x() - 4, KEY_TIP, box.key_x() + 4, KEY_TIP + L), box.hs - 1.95, box.hs - KEY_POCKET[1] - 0.05)
+    r["roof_skin_missing_mm3"] = round((roof - S).volume(), 3)
+    assert max(r["floor_skin_missing_mm3"], r["roof_skin_missing_mm3"]) < 0.01, r
+    r["held_mm3"] = {q: round(v, 2) for q, v in r["held_mm3"].items()}
+    bad = max(r[q] for q in ("key_in_box_mm3", "key_on_box_below_mm3", "key_on_base_mm3", "tongue_in_pocket_mm3", "slides_in_mm3", "drawer_above_mm3",
+                             "drawer_below_mm3", "unlocked_slides_on_mm3"))
+    assert bad < 0.02 and min(r["held_mm3"].values()) > 1 and r["held_lifted_mm3"] > 1 and components(k) == 1, r
+    assert max(r["tongue_strain_pct"], r["leg_strain_pct"]) < 0.8, r
+    rep["key"] = r
+    return k
 
 
 def droop(box, S, D, oy):

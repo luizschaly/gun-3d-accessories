@@ -4,7 +4,7 @@ caliber; the silica cassette rides on the drawer.
     cd products/cartridge-slider
     python3 generator/build.py
 
-Writes models/v8/<caliber>/ (both drawers), models/v8/accessories/ (the base), models/v8/module.json and walls.json, and
+Writes models/v9/<caliber>/ (both drawers), models/v9/accessories/ (the base and the key), models/v9/module.json and walls.json, and
 config.json, then refreshes the viewer's small copies. The geometry is in generator/slider.py: the sleeve (the module's full
 width, the same dovetail joint on all four faces, the seat lock's tongues and dimples, the mouth, the sill and the
 lock's hole, the floor rails), the drawer (the hole block, a plate with slots for the front's hooks and arm, the rails'
@@ -32,15 +32,17 @@ from geometry import refresh_viewer                                  # noqa: E40
 PROD = C.PROD
 C_PAD = F.C_FOAM
 ALL = [c["id"] for c in C.CI_CALS]                                   # 9mm, .45, .38 TPC, .357, .22 LR, .308
-VERSION = dict(key="v8", title="A wall of boxes, with a solid drawer stop and a base for a box on its own", version="8.0",
+VERSION = dict(key="v9", title="A wall of boxes, with a key that locks each box to what is under it", version="9.0",
                description="A sleeve and a drawer in one modular size: every caliber's box has the .308 box's width and depth and "
                            "its height or half of it, and the same low dovetail joins it to the boxes above, below and beside it, "
                            "sliding on from the front. A seat lock clicks each box into place, so a wall holds together and doesn't "
                            "rattle. The drawer clicks shut and locks itself; a sealing front closes the sleeve's mouth with a foam "
                            "strip; the silica cassette rides behind the drawer and comes out with it. The open drawer stops solid; pinch its "
-                           "two side fingers to take it out. A base keeps a box on its own from tipping over. 50 rounds (the .22 LR 100) in "
+                           "two side fingers to take it out. A base keeps a box on its own from tipping over, and a small key locks a box to "
+                           "its base or to the box below. 50 rounds (the .22 LR 100) in "
                            "staggered rows of hexagonal holes.")
-DESIGN = "C3 + C4 + seat lock + P8"
+DESIGN = "C3 + C4 + seat lock + P8 + P9"
+C_KEY = "#E3A33B"
 C_CAS, C_LID = "#E3A33B", "#C98A2A"                    # the cartridge inserts' cassette colours
 PAD_R, PAD_T = 5.0, 0.4                                # cassette print pads (mouse ears): radius, thickness; snip them off
 LABEL_W, LABEL_H, LABEL_D = 34.0, 4.0, 0.6             # caliber on the cassette lid: band width, cap height, depth
@@ -54,8 +56,8 @@ HALF, FULL = "9mm-luger", "308-win"                    # the walls' boxes: a hal
 # (standing), the drawers (flat; "drawer-light": the foam drawer), the seal test cup (on its back) and the fit test
 # pieces; PETG with the cartridge inserts' cassette settings for the sealing front (face down; its "front" values
 # below were sliced in PLA until it moved to PETG: slice it again) and the silica cassette and lid (standing on its pads). Brims are not in the estimates. Refreshed by hand after a change (see the
-# README; tools/estimates.py tells which). v8 changed the sleeves, the drawers, the fronts and the fit test pieces: their
-# values are still v7's, and the base has none yet.
+# README; tools/estimates.py tells which). v8 and v9 changed the sleeves, the drawers, the fronts and the fit test
+# pieces: their values are still v7's, and the base and the key have none yet.
 SLICED = {
     "0.4": {
         "9mm-luger": {"sleeve": ("13h30", 138.9), "front": ("1h16", 14.5), "seal-cup": ("1h40", 21.1), "coupon-sleeve": ("3h35", 34.1), "coupon-drawer": ("0h37", 6.5), "cassette": ("1h09", 7.6), "cassette-lid": ("0h08", 1.3), "drawer": ("9h15", 101.6), "drawer-light": ("4h26", 51.3)},
@@ -146,6 +148,8 @@ def d_full():
 FIT = 30.0                                             # the animation starts with the sealing front this far off the drawer
 BASE_SLIDE = 120.0                                     # ... and the base this far behind its place
 BASE_FILE = f"models/{VERSION['key']}/accessories/stack-base.stl"
+KEY_VIEW, KEY_FILE = (f"models/{VERSION['key']}/accessories/{n}.stl" for n in ("_assembly/key", "key"))   # in place; as it prints
+KEY_OUT = 30.0                                         # ... and the key this far in front of its place
 GHOST, SOLID = {"sleeve": {"alpha": 0.3}}, {"sleeve": {"alpha": 1}}
 
 
@@ -191,6 +195,7 @@ def animation(box, ov, rel, pos, rep, foam=False, pads=None, posts=None):
              C.A_item("rails", rel + ov["rails"], "Rails", C.C_SLEEVE, (0, 0, -fl), ["joint"], overlay=True),
              C.A_item("fingers", rel + ov["fingers"], "Stop fingers", C.C_DRAWER, (0, start, -fl), dr + ["stopf"], overlay=True),
              C.A_item("base", BASE_FILE, "Base", C.C_SLEEVE, (0, BASE_SLIDE, -fl - C.BASE_T), ["base"], alpha=0),
+             C.A_item("key", KEY_VIEW, "Key", C_KEY, (0, -KEY_OUT, -fl), ["key"], alpha=0),
              C.arrow("pull", (0, -30, 0), (C.WS / 2, start - C.POCKET - C.FACE_T - 3, zc), dr),
              C.arrow("push", (0, 30, 0), (C.WS / 2, start - C.POCKET - C.FACE_T - 35, zc), dr)]
     if foam:
@@ -237,8 +242,11 @@ def animation(box, ov, rel, pos, rep, foam=False, pads=None, posts=None):
         S_("Locked.", {**SOLID, "drawer": {"move": [0, 1.2, 0]}, "latch": {"move": [0, 0, -tooth]}}, 0.5, 0.8),
         S_(f"A box on its own would tip over with its full drawer open, so it stands on a base: it slides on as onto a box below, and "
            f"two toes reach {C.BASE_TOE:g} mm in front of it.", {"base": {"alpha": 1, "move": [0, -BASE_SLIDE, 0], "hl": 1}}, 2.2, 2.4),
+        S_("Push the key in at the front, in the seam: it holds a tongue in the box's floor down in a pocket in the base, so pulling the "
+           "drawer can't pull the box off. The same key goes between two stacked boxes.",
+           {"key": {"alpha": 1, "move": [0, KEY_OUT, 0], "hl": 1}}, 1.8, 2.6),
         S_(f"A wall: one {C.J[0]:g} mm dovetail on every face. Two rails on the roof, one on the right side (two on a full-height "
-           "box); channels to match in the floor and the left side, closed at the front.", {"joint": {"hl": 1}, "box2s": {"alpha": 1}, "box3s": {"alpha": 1}, "base": {"alpha": 0}}, 0.6, 2.6),
+           "box); channels to match in the floor and the left side, closed at the front.", {"joint": {"hl": 1}, "box2s": {"alpha": 1}, "box3s": {"alpha": 1}, "base": {"alpha": 0}, "key": {"alpha": 0}}, 0.6, 2.6),
         S_("Another box slides on from the front, its floor channels over the roof rails…", {"box2": {"move": [0, far - 8, 0]}, "joint": {"hl": 1}}, 2.2, 0.2),
         S_(f"…and the bump on a spring tongue in its floor rides flush over the roof, then clicks into a dimple in it as the fronts "
            f"come into line. Seated: held back and forward (about {seat['floor']['release_n_est']:g} N to pull it off, an estimate).",
@@ -296,6 +304,7 @@ def build_caliber(prod, ver, cid):
     assert max(rep["foam_shut_overlap_mm3"], rep["foam_cassette_overlap_mm3"]) < 0.01, rep
     rep["pad_overlap_mm3"], rep["pad_hole"], rep["thinnest_foam_mm"] = pads["overlap"], pads["dia"], pads["web"]
     rep["drawer_foam_g"] = grams(Df, PLA)
+    C.key_checks(box, S, D, rep)
     rep["base"] = C.base_checks(box, S, D, [sliced(cid, k)[1] for k in ("drawer", "drawer-light")], sliced(cid, "sleeve")[1],
                                 sliced(cid, "front")[1], ROUND_G[cid])[1]
     save(Df, out / f"{st}_drawer-foam.stl")
@@ -313,7 +322,7 @@ def build_caliber(prod, ver, cid):
     ov = C.overlays(box, S, D, out, st)
     ov["front_body"] = f"_assembly/{st}_sealing-front-body.stl"
     save(box.front - box.latch(), out / ov["front_body"], rest=False)
-    print(ver, cid, json.dumps({k: rep[k] for k in ("stop", "foam_stop", "base")}), flush=True)
+    print(ver, cid, json.dumps({k: rep[k] for k in ("stop", "foam_stop", "base", "key")}), flush=True)
 
     (out / "checks.json").write_text(json.dumps(rep, indent=1) + "\n")
     std = entry(cid, rel, box, rep, pos, ov, gel_g, False)
@@ -341,7 +350,7 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
     files.update(silica_cassette=rel + f"{st}_silica-cassette.stl", silica_cassette_lid=rel + f"{st}_silica-cassette-lid.stl")
     rows, n = C.layout_text(), len(C.holes())
     area = round(pads["cs"].area() / 100, 1) if pads else None
-    st_, base = rep["stop"], rep["base"]
+    st_, base, key = rep["stop"], rep["base"], rep["key"]
     seat, ck, lk, cs = rep["seat"], rep["click"], rep["lock"], rep["cassette"]
     zs = ", ".join(f"{z:g}" for z in rep["side_joint_z_mm"])
     specs = {
@@ -382,7 +391,12 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
                  f"caliber, {base['size_mm'][0]:g} × {base['size_mm'][1]:g} × {base['size_mm'][2]:g} mm): with its full drawer open at the stop a "
                  f"box alone tips over (its weight is then {base['alone_weight_in_front_of_edge_mm'][1 if foam else 0]:g} mm in front of its "
                  f"foot); the box slides onto the base as onto a box below, and two toes reach {C.BASE_TOE:g} mm forward, "
-                 f"{base['on_base_weight_behind_toes_mm'][1 if foam else 0]:g} mm past the weight (typical cartridge weights)"),
+                 f"{base['on_base_weight_behind_toes_mm'][1 if foam else 0]:g} mm past the weight (typical cartridge weights). Recesses for four Ø{C.BASE_FOOT[0]:g} × {C.BASE_FOOT[2]:g} mm "
+                 "stick-on rubber feet keep it from sliding, or two 4 mm countersunk screws hold it down"),
+        "Key": (f"a flat {C.KEY[0]:g} mm wide key (models/{VERSION['key']}/accessories/key.stl, one part for every caliber) pushed in at the "
+                f"front, in the seam under the box, presses a tongue in the floor {key['engaged_mm']:g} mm down into a pocket in the base or the "
+                f"roof below: its square end holds the box while the drawer is pulled. Pull the key by its tab (about "
+                f"{key['key_pull_out_n_est']:g} N, an estimate) to take the box off"),
         "Seal": (f"a sealing front clicks onto the drawer's plate (two hooks, {C.BARB:g} mm barbs, raked {C.HOOK_RAKE:g} degrees so a pull draws them in) and fills the sleeve's {C.POCKET:g} mm mouth; "
                  f"a finger pull ({rep['pull_mm'][0]:g} × {C.PULL[0]:g} mm, {C.PULL[1]:g} mm lip) under the engraved caliber and round count; "
                  f"a {C.FOAM[0]:g} × {C.FOAM[1]:g} mm self-adhesive closed-cell foam strip (about {rep['strip_length_mm']} mm) in a channel "
@@ -412,13 +426,13 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
         "Print": (f"about {tsum(T['sleeve'][0], T['drawer'][0], T['front'][0])}: {round(T['sleeve'][1] + T['drawer'][1], 1)} g "
                   f"PLA, sleeve {T['sleeve'][0]}, {T['sleeve'][1]} g standing on its closed end, {'foam drawer' if foam else 'drawer'} "
                   f"{T['drawer'][0]}, {T['drawer'][1]} g flat; sealing front {T['front'][0]}, {T['front'][1]} g PETG face down (slicer "
-                  f"estimates from before v8's changes, the front's in PLA: due for slicing again); "
+                  f"estimates from before v8's and v9's changes, the front's in PLA: due for slicing again); "
                   f"with a 0.6 mm nozzle about {tsum(T6['sleeve'][0], T6['drawer'][0], T6['front'][0])}"),
         "Use": (("Cut the pad from the cut sheet (try the fit strip first) and drop it into the drawer. " if foam else "") +
                 "Click the sealing front onto the drawer once. Drop the silica cassette between the arms behind the drawer and push "
                 "the drawer in: it locks itself. To open, lift the lock strip under the face and pull by the finger pull: the drawer "
                 f"stops with its last {C.LD + C.open_y() + C.POCKET:.0f} mm still in the sleeve; pinch its two side fingers to take it out. Put a "
-                "box on its own on the base. Build a "
+                "box on its own on the base and push the key in under it. Build a "
                 "wall from the bottom left: slide each box on from the front until it clicks; take it apart from the top right."),
         "Fit": (f"{C.CLR} mm per side drawer to sleeve; rounds {rep['rounds_to_roof_mm']} mm under the roof: the longest that fits is "
                 f"{CAL['oal'] + rep['rounds_to_roof_mm'] - 0.3:.1f} mm overall ({CAL['oal']:.2f} mm maximum), 0.3 mm left under the roof"),
@@ -454,7 +468,7 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
     a = animation(box, ov, rel, pos, rep, foam, pads, posts)
     note = ("From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica "
             "cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the "
-            "longer side tongues, the tie panel, the base), prototyped in 9mm Luger and .308 Win" + (". " if cid in (HALF, FULL) else ": this caliber is the same box sized from the cartridge inserts' hole, pitch and height. "))
+            "longer side tongues, the tie panel, the base) and P9's key, prototyped in 9mm Luger and .308 Win" + (". " if cid in (HALF, FULL) else ": this caliber is the same box sized from the cartridge inserts' hole, pitch and height. "))
     if cid == FULL:
         note += (f"The .308 box is the module: every caliber's box has its width and depth, and its height or half of it. Like the other "
                  f"calibers it holds 50 rounds (10 rows of 5), which makes a tall box: the rounds stand {CAL['oal']} mm high. ")
@@ -485,7 +499,7 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
         "files": files, "parts": parts, "specs": specs, "silica_g": gel_g, "print_parts": print_parts,
         "print_source": ("PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, 3 perimeters, or 0.6 mm nozzle, "
                          "0.3 mm layers, 2 perimeters; 15 % gyroid; PLA, the sealing front, silica cassette and lid PETG; not a timed print. The sleeve, drawer, front and fit test were "
-                         "last sliced as v7: v8's differ a little and are due for slicing again"),
+                         "last sliced as v7: v9's differ a little and are due for slicing again"),
         "stack_extra": C.J[0], "animations": [a], "note": note}
     return cal
 
@@ -538,19 +552,26 @@ def wall_validation(prod, ver):
 
 
 def build_base(prod, ver):
-    """The base (slider.Box.base), one part for every caliber: writes models/<ver>/accessories/ and returns the version's
-    "accessories" entry (the playground puts one under each column). Its place is in a box's drawer frame. No time or mass
+    """The base and the key (slider.Box.base, .key), one part each for every caliber: writes models/<ver>/accessories/ and returns the version's
+    "accessories" entry (the playground puts a base under each column and a key under each box). Their places are in a box's drawer frame. No time or mass
     until it has been sliced."""
     C.set_caliber(C.REF_CID)
     box = C.Box()
     b = box.base()
     save(b, prod / BASE_FILE)
+    k = box.key()
+    save(k, prod / KEY_VIEW, rest=False)
+    save(k, prod / KEY_FILE, flip_it=True)                             # its flat side down
+    kb = k.bounding_box()
     bb = b.bounding_box()
     return {"items": [{"id": "stack-base", "name": "Base", "file": BASE_FILE, "view": BASE_FILE, "at": [0, 0, round(-box.floor - C.BASE_T, 2)],
                        "color": C.C_SLEEVE, "size_mm": [round(bb[k + 3] - bb[k], 1) for k in range(3)], "solid_g": grams(b, PLA),
-                       "note": "under a box on its own, or the bottom box of a stack; prints flat, rails up"}],
+                       "note": "under a box on its own, or the bottom box of a stack; prints flat, rails up"},
+                      {"id": "key", "name": "Key", "file": KEY_FILE, "view": KEY_VIEW, "at": [0, 0, round(-box.floor, 2)], "color": C_KEY,
+                       "size_mm": [round(kb[j + 3] - kb[j], 1) for j in range(3)], "solid_g": grams(k, PLA),
+                       "note": "one under each box, pushed in at the front, to lock it to its base or the box below; prints flat"}],
             "base_t": C.BASE_T, "toe": C.BASE_TOE,
-            "note": f"PLA, the same part for every caliber: a {C.BASE_T:g} mm plate with the roof's two rails and two toes that reach "
+            "note": f"PLA, the same parts for every caliber: the base is a {C.BASE_T:g} mm plate with the roof's two rails and two toes that reach "
                     f"{C.BASE_TOE:g} mm in front of the box, so it doesn't tip over with its full drawer open. Not sliced and not printed yet."}
 
 
