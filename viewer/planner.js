@@ -46,7 +46,7 @@ function planner() {
   const price = { tray: parseFloat(stored("planner.price.tray")), petg: parseFloat(stored("planner.price.petg")) };
   const sum = mat => rows.filter(r => !mat || r.mat === mat).reduce((a, r) => a + r.qty * (r.g || 0), 0);
   const printed = rows.filter(r => r.mat !== "foam"), time = printed.reduce((a, r) => a + r.qty * r.t, 0), cost = m => price[m] > 0 ? ` (cost ${(sum(m) / 1000 * price[m]).toFixed(2)})` : "";
-  const petg = !!sup(c) || rows.some(r => r.mat === "petg");                 // slider: a silica cassette in PETG
+  const petg = !!sup(c) || rows.some(r => r.mat === "petg");                 // slider: the sleeve, front and cassette in PETG
   const pin = sup(c) ? sup(c).pin_height || 0 : 0, stack = trays * c.layer_pitch + pin, foam = rows.find(r => r.mat === "foam" && r.area), strip = rows.find(r => r.length);
   const num = (id, label, v, extra = "") => `<label for="${id}">${label}</label><input type="number" id="${id}" value="${esc(v)}" ${extra}>`;
   el.innerHTML = `<h2><span style="color:${c.color}">Print planner · ${esc(c.name)} <small style="color:#5b636d;font-weight:400">v${esc(set.version)}</small></span><button id="planx" aria-label="Close the planner">✕</button></h2>
@@ -55,16 +55,16 @@ function planner() {
       ${num("p-ptray", `${c.print_parts ? "PLA" : "Tray filament"}, price / kg`, stored("planner.price.tray"), 'min="0" step="any" inputmode="decimal" placeholder="optional"')}
       ${petg ? num("p-ppetg", "PETG, price / kg", stored("planner.price.petg"), 'min="0" step="any" inputmode="decimal" placeholder="optional"') : ""}</div>
     <table><tr><th>Part</th><th>Qty</th><th>g each</th><th>g total</th><th>Time</th></tr>
-    ${rows.map(r => `<tr><td>${esc(r.name)}${r.mat === "petg" ? " <small>PETG</small>" : ""}</td><td>${r.qty}</td><td>${r.g != null ? g1(r.g) : "–"}</td><td>${r.g != null ? g1(r.qty * r.g) : "–"}</td><td>${isNaN(r.t) ? "–" : hm(r.qty * r.t)}</td></tr>`).join("")}
+    ${rows.map(r => `<tr><td>${esc(r.name)}${r.mat === "petg" || r.mat === "tpu" ? ` <small>${r.mat.toUpperCase()}</small>` : ""}</td><td>${r.qty}</td><td>${r.g != null ? g1(r.g) : "–"}</td><td>${r.g != null ? g1(r.qty * r.g) : "–"}</td><td>${isNaN(r.t) ? "–" : hm(r.qty * r.t)}</td></tr>`).join("")}
     <tr class="tot"><td>Total printed</td><td>${printed.reduce((a, r) => a + r.qty, 0)}</td><td></td><td>${g1(sum())}</td><td>${isNaN(time) ? "–" : hm(time)}</td></tr></table>
     <dl class="sum">
       <dt>${unit === "Tray" ? "Trays" : unit + (trays > 1 ? (unit === "Box" ? "es" : "s") : "")}</dt><dd>${trays} × ${cap} rounds${last < cap ? `; the last one holds ${last}` : ""}${split ? `; each in two halves for a 180 mm bed` : ""}</dd>
-      ${strip ? `<dt>Foam strip</dt><dd>${strip.qty} × ${strip.length} mm (${(strip.qty * strip.length / 1000).toFixed(2)} m) of self-adhesive closed-cell foam strip, plus waste</dd>` : ""}
+      ${strip ? `<dt>Sponge strip</dt><dd>${strip.qty} × ${strip.length} mm (${(strip.qty * strip.length / 1000).toFixed(2)} m) of self-adhesive closed-cell sponge strip (EPDM or silicone), plus waste</dd>` : ""}
       ${foam ? `<dt>Foam</dt><dd>${foam.qty} pad${foam.qty > 1 ? "s" : ""}, ${(foam.area * foam.qty).toFixed(0)} cm² of ${foam.thickness} mm closed-cell foam sheet, plus waste</dd>` : ""}
       ${c.row_pitch ? `<dt>Side by side</dt><dd>${(trays * c.row_pitch + (c.row_extra || 0)).toFixed(1)} mm wide${trays > 1 ? ` for ${trays} ${units} in a row` : ", one " + unit.toLowerCase()}</dd>` : ""}
       ${c.print_parts && c.layer_pitch ? `<dt>Stack height</dt><dd>${(trays * c.layer_pitch + (c.stack_extra || 0)).toFixed(1)} mm${trays > 1 ? ` for ${trays} ${units} stacked` : ", one " + unit.toLowerCase()}</dd>` : ""}
       ${c.pad && !c.print_parts ? `<dt>Foam</dt><dd>${c.pad.count * trays} pads, ${(c.pad.area_cm2 * trays).toFixed(0)} cm² of ${c.pad.thickness} mm closed-cell foam sheet, plus waste</dd>` : ""}
-      <dt>Filament</dt><dd>${g1(sum("tray"))} g ${c.print_parts ? "of PLA" : "for trays"}${cost("tray")}${petg ? ` · ${g1(sum("petg"))} g PETG${cost("petg")}` : ""}</dd>
+      <dt>Filament</dt><dd>${g1(sum("tray"))} g ${c.print_parts ? "of PLA" : "for trays"}${cost("tray")}${petg ? ` · ${g1(sum("petg"))} g PETG${cost("petg")}` : ""}${sum("tpu") ? ` · ${sum("tpu").toFixed(1)} g TPU` : ""}</dd>
       ${c.silica_g ? `<dt>Silica gel</dt><dd>${g1(trays * c.silica_g)} g to fill the cassette${trays > 1 ? "s" : ""} (${c.silica_g} g per ${unit.toLowerCase()})</dd>` : ""}
       ${sup(c) ? `${sup(c).silica_g_per_layer ? `<dt>Silica gel</dt><dd>${g1(trays * sup(c).silica_g_per_layer)} g to fill the cassette${c.supports ? "" : "s"} (${sup(c).silica_g_per_layer} g per layer)</dd>` : ""}
       <dt>Stack height</dt><dd>${stack.toFixed(1)} mm with the pins on top; a box needs ${(stack + 0.2).toFixed(1)} mm inside</dd>` : ""}

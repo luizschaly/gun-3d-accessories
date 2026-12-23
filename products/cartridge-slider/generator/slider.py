@@ -5,8 +5,8 @@ The drawer is a light tray (prototype P10): a floor with a round opening and a l
 carry a thin deck with our hexagonal holes (the cartridge inserts': 1.0 mm over the rim, flats facing the sides) in 10
 staggered rows of 5, at the cartridge inserts' pitch; the deck clicks in. box.drawer() is the drawer with a solid hole block,
 that light_drawer() hollows; the checks of its outside and springs use it. The sleeve's walls have pockets inside. A
-sealing front clicks onto the drawer's plate once and stays there (two hooks): it carries the caliber name and a finger
-pull, and seals inside the sleeve's mouth with a self-adhesive closed-cell foam strip in a channel round its skirt.
+sealing front clicks onto the drawer's plate once and stays there (four hooks): it carries the caliber name and a finger
+pull, and seals inside the sleeve's mouth with a self-adhesive closed-cell sponge strip in a channel round its skirt.
 Two low rails along the sleeve floor run in grooves under the drawer.
 
 In a wall, a box's sides can't be reached, so everything works from the front (prototypes C3 and C4, in the
@@ -23,7 +23,8 @@ repository's history):
                  across the roof.
   the lock       a spring strip in the front's bottom edge drops its tooth into a hole in a sill under the face as the
                  drawer shuts; lift the strip to open.
-  the stop       a square bump on a spring finger in each drawer side stops the drawer, open; pinch the fingers to let it go.
+  the stop       a square bump on a spring finger in each drawer side stops the drawer, open; a TPU bumper in front of it takes
+                 the knock; pinch the fingers to let it go.
   the key        pushed in at the front, in the seam under a box, it presses a tongue in the floor into a pocket below: the
                  box stays put when its drawer is pulled.
   the silica     two arms behind the drawer carry the silica cassette: it comes out with the drawer and lifts off.
@@ -35,7 +36,10 @@ config.json shows it laid down with "stand": true. The drawer prints flat, as as
 Why the seal is on a separate front and not the drawer's own plate: the drawer prints flat, so a seal channel round its
 plate would cross the plate's bottom edge, on the bed. The front prints face down and its seal runs all the way round.
 
-Every number below marked "assumption" is an engineering choice, not a measured one: print the fit test first.
+Materials: the sleeve, the front and the cassette in PETG, the drawer, its deck, the base and the key in PLA, the bumpers in TPU.
+
+Every number below marked "assumption" is an engineering choice, not a measured one: print the fit test first. The fits are
+0.05 mm looser than v10's (prototype P11), and what clicks or catches is as much bigger, so it holds as before.
 """
 import math
 import sys
@@ -82,7 +86,7 @@ def hex_wall(px, py, af):
 
 def set_caliber(cid):
     """Size everything below for one caliber of the cartridge inserts: its hole and block height, in the module."""
-    global CID, INS, CAL, PX, PY, AF, AC, BLOCK_W, BLOCK_L, WD, LD, HD, WS, MW, C_DRAWER, NROWS, NCOLS, ALT
+    global CID, INS, CAL, PX, PY, AF, AC, BLOCK_W, BLOCK_L, WD, LD, HD, WS, MW, C_DRAWER, NROWS, NCOLS, ALT, DECK, HOOK
     ref = next(c for c in CI_CALS if c["id"] == REF_CID)
     rcal = G.caliber(ref)
     rpx, rpy = ref["layout"]["pitch_x_y"]
@@ -104,10 +108,22 @@ def set_caliber(cid):
     assert hex_wall(PX, PY, AF) >= WALL_MIN - 1e-9, (cid, PX, PY, hex_wall(PX, PY, AF))
     HD = CAL["H"]                                      # drawer height = the inserts' hole block height (9mm: 14.96)
     C_DRAWER = INS["color"]
+    DECK = DECKS.get(cid, 2.0)
+    hs, _ = box_height()                               # the front's hooks: as tall as fits under its skirt
+    room = hs - FLOOR_D - WALL - HD - 1.0 - HOOK_CLR - GAP - SKIRT - 0.6
+    HOOK = (HOOK_T, min(HOOK_H, round(room - 0.05, 1)))
+
+
+def box_height():
+    """The box's height and k: it is the module's (the .308's, 78.7) over 2^k, the smallest that holds the round."""
+    ref = FLOOR_D + round(REF_CAL["floor"] + REF_CAL["oal"] + HEAD - 0.01, 1) + WALL
+    need = FLOOR_D + CAL["floor"] + CAL["oal"] + HEAD_MIN + WALL
+    k = max(k for k in range(5) if ref / 2 ** k >= need)
+    return ref / 2 ** k, k
 
 
 WALL = 2.0          # sleeve walls, roof, floor and closed end (assumption)
-CLR = 0.3           # drawer to sleeve, per side and over the drawer (assumption for a 0.4 mm nozzle)
+CLR = 0.35          # drawer to sleeve, per side and over the drawer (assumption for a 0.4 mm nozzle)
 SIDE = 3.8          # drawer side walls; behind the drawer they carry the silica cassette
 FRONT_GAP = 1.6     # drawer: front plate to the first hole
 REAR = 2.0          # drawer: last hole to the rear face
@@ -126,18 +142,18 @@ PAD_INSET = 3.6     # foam drawer: the recess this far in from the drawer sides
 POCKET = 14.0       # the mouth: the sleeve this much longer in front of the drawer's plate
 LEAD = 0.8          # lead-in chamfer at the mouth
 FACE_T = 2.4        # sealing front: face thickness
-GAP = 0.4           # ... its skirt to the sleeve's bore, per side
+GAP = 0.45          # ... its skirt to the sleeve's bore, per side
 PULL = (11.0, 3.5, 30.0)   # ... finger pull in its face: opening tall, undercut behind the lip above it, widest (assumptions)
 PULL_WALL = 1.2     # ... the pull's walls behind the face
-PLATE_IN = 0.3      # drawer plate to the bore, per side (the drawer's own clearance)
-FOAM = (6.0, 3.0)   # self-adhesive closed-cell foam strip, wide x thick (a common weatherstrip size)
-CHAN_D = 1.7        # its channel's depth: the strip stands FOAM[1] - (GAP + CHAN_D) = 0.9 mm proud of the bore (30 %)
+PLATE_IN = 0.35     # drawer plate to the bore, per side (the drawer's own clearance)
+FOAM = (6.0, 3.0)   # self-adhesive closed-cell sponge strip (EPDM or silicone), wide x thick (a common size)
+CHAN_D = 1.8        # its channel's depth: the strip stands FOAM[1] - (GAP + CHAN_D) = 0.75 mm proud of the bore (25 %)
 SKIRT = 3.0         # skirt wall
-HOOK = (1.2, 8.0)   # hooks: arm thickness (x, the way it flexes), height: 1.2 keeps the strain across the
-                    # front's layers (it prints face down) under 0.7 %
-BARB = 0.8          # the barb stands this far out of the arm: the arm flexes this much going through the plate
+HOOK_T, HOOK_H = 1.5, 10.0   # hooks: arm thickness (x, the way it flexes); height, at most (HOOK, per caliber: under the skirt)
+HOOK_IN = 9.0       # two hooks a quarter of the way in from the drawer's sides, two more this far in
+BARB = 0.85         # the barb stands this far out of the arm: the arm flexes this much going through the plate
 HOOK_RAKE = 10.0    # ... its catching face and the plate behind it lean this many degrees, so that a pull draws the barb in
-HOOK_CLR = 0.25     # hook to slot, barb to the plate's back, skirt to the plate's front
+HOOK_CLR = 0.3      # hook to slot, barb to the plate's back, skirt to the plate's front
 SKIRT_END = -PLATE - HOOK_CLR                          # the front's play on the drawer: 2 x HOOK_CLR along the box
 TYPE = ("DejaVu Sans:bold", 14.0, 3.5)   # the front's type: font, the caliber and count (at most), the small lines
 RULE = (1.2, 2.6)   # the rule under them: thick, its centre over the pull's opening
@@ -147,8 +163,8 @@ SIDE_LINE = (1.2, 0.6)   # the colour line along each long side of the sleeve: w
 # the drawer's stop (prototype P8; assumptions): a square bump on a spring finger in each drawer side wall runs in a
 # groove in the sleeve and stops, solid, on the groove's front end; pinching the fingers' free ends, which stand out of
 # the mouth with the drawer at the stop, lets it go. Each finger turns about its thin root (along the print's layers).
-STOP_OUT, STOP_CLR = 0.7, 0.2      # the bump past the bore; its groove round it
-STOP_Y = -5.5       # the groove's front end in the sleeve: 2 mm behind the foam strip's band in the mouth
+STOP_OUT, STOP_CLR = 0.7, 0.25     # the bump past the bore; its groove round it
+STOP_Y = -5.5       # the groove's front end in the sleeve: 2 mm behind the sponge strip's band in the mouth
 STOP_Z = (15.2, 26.0)   # the bump's square face, bottom and top over the sleeve's foot: over the lower side dimple, under
                     # the half-height box's colour line
 FIN_T, HINGE_T, HINGE_L = 1.2, 1.0, 7.0   # finger; its root, that bends: thick, long
@@ -156,6 +172,9 @@ FIN_Y0 = 106.0      # its free end (drawer): 11 mm of it stand in front of the m
 FIN_SLOT = (1.0, 2.0)   # the slot behind it, at the root and at the free end
 FIN_RIB = 2.3       # over the drawer's body the finger is this thick, so that it turns about its root
 FIN_TOP = (28.0, 6.0)   # its top: at least this high over the sleeve's foot, and this far over the drawer's body
+# a soft bumper (TPU) in a pocket in each finger, in front of its bump: it meets the groove's end first
+BUMPER = (4.0, 0.7)    # along the box; how deep it sits in the finger
+CRUSH = 0.35        # it gives about this much of its length before the stop is hard (assumption)
 # the tie panel (prototype P8): where the cassette's arms stand PANEL[1] or more over the drawer's body they are joined
 PANEL = (1.8, 25.0)    # its thickness; the free height from which there is one
 # the base (prototype P8; assumptions): a box on its own tips over with its full drawer open; it slides onto this plate as
@@ -170,30 +189,34 @@ KEY_TIP = -9.0        # its free end: 5 mm behind the front of the roof below
 KEY_SLIT = 0.6          # round it
 KEY_SLOT = 1.8       # the key's slot and the chamber over the tongue: this high over the seam (0.9 mm of floor over it)
 KEY_DROP = 1.0          # the key presses the tongue's end this far down, into ...
-KEY_POCKET = (0.2, 1.1, 0.35)   # ... the pocket: in front of the tongue's end, deep (0.9 mm of roof under it), beside it
-KEY = (8.0, 0.15, 9.0)      # the key: wide, clear all round, its tab in front of the box
+KEY_POCKET = (0.25, 1.1, 0.4)   # ... the pocket: in front of the tongue's end, deep (0.9 mm of roof under it), beside it
+KEY = (8.0, 0.2, 9.0)       # the key: wide, clear all round, its tab in front of the box
 KEY_IN = 6.0        # it reaches this far over the tongue
-KEY_LEG = (1.0, 0.7, 14.0, 0.4)  # its two spring legs: wide, the slot beside each, long, the bump that clicks behind the slot
+KEY_LEG = (1.0, 0.7, 14.0, 0.45) # its two spring legs: wide, the slot beside each, long, the bump that clicks behind the slot
 BASE_FOOT = (10.0, 0.8, 3.0)     # stick-on rubber feet: across, the recess's depth, thick (a common size)
 BASE_SCREW = (4.4, 8.6, 45.0)    # screw holes for 4 mm countersunk screws: hole, head; their place along the box
-# less plastic (prototype P10; assumptions). 0.9 = two lines of a 0.4 mm nozzle, 1.35 = three
-SKIN = dict(roof=1.35, floor=1.6, left=0.9, right=0.9)     # the sleeve's walls behind a pocket
+PARK = (0.2, 1.7)   # the key's parking slot in the base's right toe: play per side, deep
+TETHER = 3.5        # ... and the hole beside it, for a loop of string to the key
+# less plastic (prototype P10; assumptions). 1.35 = three lines of a 0.4 mm nozzle
+SKIN = dict(roof=1.35, floor=1.6, left=1.35, right=1.35)   # the sleeve's walls behind a pocket
 P_RIB, P_CELL, P_SMALL = 4.0, (13.0, 21.0), 6.5     # between the pockets; a pocket across the wall and along the box (about); one
                     # that doesn't fit is tried as its quarters, down to this size
+SIDE_CELL = (9.0, 14.0)    # ... the sides' pockets are smaller: they take the knocks
 P_LANE = 24.0       # the floor keeps its thickness this far in from the bore's sides: the drawer slides there
-DECK, DECK_LOW, DECK_CLR = 2.0, 1.0, 0.25   # the hole deck: thick, its top under the drawer's rim, its play per side
-DECK_CLICK = (0.6, 10.0)    # the bumps in the tray's end walls over the deck: out of the wall, wide
+DECKS = {"308-win": 3.0}   # the hole deck's thickness where it isn't 2 mm (its webs are 1.8 mm wide)
+DECK_LOW, DECK_CLR = 1.0, 0.3   # the hole deck: its top under the drawer's rim, its play per side
+DECK_CLICK = (0.65, 10.0)   # the bumps in the tray's end walls over the deck: out of the wall, wide
 RING = (0.9, 2.5)   # the ring round each case base: wall, over the floor
 POST_SPACING = 22.0     # the posts under the deck or the pad: at least this far apart, as the inserts' foam deck
 CUP_IN = 4.0        # seal test cup: room behind y = 0 for the front's hooks (they reach 1.45 mm), then a WALL back
 # floor rails, in grooves under the drawer's side walls
 RAIL = (2.6, 1.4, 0.6)   # base, top, height (45 degree flanks)
-RAIL_CLR = 0.15     # rail to groove, per flank and over the rail: less than CLR, so the rails steer the drawer
+RAIL_CLR = 0.2      # rail to groove, per flank and over the rail: less than CLR, so the rails steer the drawer
 RAIL_RAMP = 3.0     # the rails start at the drawer plate's front with a ramp this long
 # the joint (prototype C3; assumptions): one low dovetail, the same on every face
-EDGE = 3.5          # the sleeve's left wall this much thicker than the others: the module's width is WS + EDGE
+EDGE = 3.4          # the sleeve's left wall this much thicker than the others: the module's width is WS + EDGE
 J = (1.3, 4.5, 6.5)     # rail: height, neck (at the face), tip. Low: the floor under its channel is only FLOOR_D - 1.5
-J_CLR = 0.2         # rail to channel, all round
+J_CLR = 0.25        # rail to channel, all round
 J_SEG = 30.0        # the rails in two pieces this long, at the front and the back (less to slide)
 J_CAP = (1.0, 2.5)  # end cap on each rail's back end: the same dovetail this much wider per side; its root block this
                     # long. It sits in a dovetail pocket at the back of the channel above or beside it, J_CLR all round
@@ -201,10 +224,10 @@ J_CAP = (1.0, 2.5)  # end cap on each rail's back end: the same dovetail this mu
 # the cap click (assumptions): a spring finger (a plain bar, so it flexes past the pocket's undercut) reaches forward
 # from the cap's root block over a gap; a ridge across it
 # rides under the pocket's roof while the box slides on and drops into a dimple in it when the box is fully back
-CAP_FINGER = (10.0, 0.6)    # the finger: free length; the gap under it (it is J[0] - gap thick)
-CAP_BUMP = (0.5, 1.0, 2.0)  # the ridge: tall, flat top along the box, its centre this far from the finger's free end
+CAP_FINGER = (10.0, 0.64)   # the finger: free length; the gap under it (it is J[0] - gap thick)
+CAP_BUMP = (0.58, 1.0, 2.0) # the ridge: tall, flat top along the box, its centre this far from the finger's free end
 CAP_DEPTH = 0.15    # the dimple: this deep over the pocket's roof, CAP_CLR round the ridge; the finger stays flexed
-CAP_CLR = 0.05
+CAP_CLR = 0.1
 # the seat lock (assumptions): a tongue cut free in the floor and in the left wall (one per half-height step), along y,
 # its root behind and its free end near the front; a bump with 45 degree flanks on its outer face clicks into a dimple
 # in the roof or the right side of the box below or beside it
@@ -213,27 +236,27 @@ SEAT_L = {"floor": 20.0, "side": 30.0}   # ... long: the side one more, it bends
 SEAT_Y = 2.0        # its free end, behind the mouth; the bump's centre SEAT_YB further back
 SEAT_YB = 1.7
 FLOOR_SEAT = (1.0, 0.9, 0.8)    # floor tongue: thick, the gap behind it, the bump (its flex while sliding on)
-SIDE_SEAT = (2.2, 1.1, 1.0)     # side tongue: the same; stiffer, it presses the side joint against its flanks
+SIDE_SEAT = (1.9, 1.25, 1.1)    # side tongue: the same; stiffer, it presses the side joint against its flanks
 SIDE_Z = 8.0        # the side tongues' centres over each half-height step's foot (the side rails are at its middle)
 SEAT_DEPTH = 0.4    # the dimples: as deep as the bump's top SEAT_DEPTH, SEAT_CLR round it: the tongues stay flexed
-SEAT_CLR = 0.1
+SEAT_CLR = 0.15
 # holds shut (prototype C3-A; assumptions): a spring arm on the front, its bump in a groove across the roof
-ARM = (10.0, 1.4)   # the arm: wide, thick
-BUMP_H = 0.6        # its bump: 45 degree flanks, 0.8 top; stands 0.3 into the roof while it slides
-ROOF_CLR = 0.3      # the arm's riser to the roof
-GROOVE_CLR = 0.15   # the roof groove round the bump
+ARM = (9.0, 1.2)    # the arm: wide, thick
+BUMP_H = 0.65       # its bump: 45 degree flanks, 0.8 top; stands 0.3 into the roof while it slides
+ROOF_CLR = 0.35     # the arm's riser to the roof
+GROOVE_CLR = 0.2    # the roof groove round the bump
 # the lock (prototype C3-B; assumptions)
-SILL_CLR = 0.3      # the face's bottom edge over the sill
+SILL_CLR = 0.35     # the face's bottom edge over the sill
 STRIP = (26.0, 1.4, 1.9)   # the spring strip in the face's bottom edge: long, tall; the slot over it (its lift)
 TOOTH = (4.0, 1.1)  # the strip's tooth: wide, into the sill hole
 # the silica cassette on the drawer (prototype C3-D; assumptions)
 SILICA_T = 8.0      # cassette thickness along the box, 1.2 mm walls
 SILICA_CLR = 0.5    # ... to the sleeve's closed end and under the roof
 BAY = SILICA_T + SILICA_CLR   # the sleeve this much longer behind the drawer: the cassette's room
-CAS_CLR = 0.3       # cassette to the carrier arms
-CAS_RIB = (0.6, 3.0, 0.2)   # cassette ribs into the arms' slots: out, wide, clearance
+CAS_CLR = 0.35      # cassette to the carrier arms
+CAS_RIB = (0.6, 3.0, 0.25)  # cassette ribs into the arms' slots: out, wide, clearance
 E_PLA = 3500.0      # PLA's stiffness for the spring estimates, MPa (an assumed typical value)
-E_PETG = 2100.0     # PETG's: the sealing front's material (an assumed typical value)
+E_PETG = 2100.0     # PETG's: the sleeve and the sealing front (an assumed typical value)
 MU = 0.3            # friction, for the force estimates (assumption)
 FIT_L = 38.0        # the fit test's sleeve piece: the sleeve's first FIT_L mm (its side tongues whole)
 TAN22 = math.tan(math.radians(22.5))
@@ -241,7 +264,7 @@ REF_CAL = G.caliber(next(c for c in CI_CALS if c["id"] == REF_CID))
 set_caliber("9mm-luger")
 
 C_SLEEVE, C_ROUND = "#7E8A94", "#C9A54C"
-C_FRONT, C_STRIP = "#5E6B75", "#1E2328"
+C_FRONT, C_STRIP, C_TPU = "#5E6B75", "#1E2328", "#E8542F"
 
 
 def along_y(cs, y0, y1):
@@ -294,15 +317,13 @@ def hole_cutters(pts, z0):
 class Box:
     def __init__(self):
         self.floor = FLOOR_D
-        hs_ref = self.floor + round(REF_CAL["floor"] + REF_CAL["oal"] + HEAD - 0.01, 1) + WALL   # the module: 78.7
-        need = self.floor + CAL["floor"] + CAL["oal"] + HEAD_MIN + WALL
-        self.module_h = max(k for k in range(5) if hs_ref / 2 ** k >= need)   # height 1 / 2^k of the module
-        self.hs = hs_ref / 2 ** self.module_h
-        self.hm = hs_ref / 2                                # a half-height step: the side joints sit in each one
+        self.hs, self.module_h = box_height()               # height 1 / 2^module_h of the module
+        self.hm = self.hs * 2 ** self.module_h / 2                                # a half-height step: the side joints sit in each one
         self.hin = self.hs - self.floor - WALL              # inside height over the floor
         self.head = self.hin - CAL["floor"] - CAL["oal"]    # room over the round's maximum length
         self.bay = BAY
         self.ls = LD + REAR_CLR + self.bay + WALL
+        self.alone = False      # without the side joint, for separate columns (the sleeve-column file)
         self.key_d = 0.0        # the key's tongue pressed down this far
         self._pockets = None    # the sleeve's pockets, placed once
         self.flexed = False     # the front's springs flexed (the arm down, the lock strip up): for the slide checks
@@ -361,9 +382,9 @@ class Box:
             s = (b - a + P_RIB) / n
             return [(a + k * s, a + (k + 1) * s - P_RIB) for k in range(n)]
         us = dict(roof=split(WALL + 4, xr - 4, P_CELL[0]), floor=split(WALL + P_LANE, xr - P_LANE, P_CELL[0]),
-                  left=split(fl + 3, ztop - 3, P_CELL[0]), right=split(fl + 3, ztop - 3, P_CELL[0]))
-        for y in split(3.0, ls - 6.0, P_CELL[1]):
-            out += [(f, *u, *y) for f, q in us.items() for u in q]
+                  left=split(fl + 3, ztop - 3, SIDE_CELL[0]), right=split(fl + 3, ztop - 3, SIDE_CELL[0]))
+        for f, q in us.items():
+            out += [(f, *u, *y) for y in split(3.0, ls - 6.0, (P_CELL if f in ("roof", "floor") else SIDE_CELL)[1]) for u in q]
         return out, make
 
     def _at(self, face, y, q, u, ztop, xr):
@@ -423,7 +444,7 @@ class Box:
         rail_uv = [(-n / 2, -0.01), (n / 2, -0.01), (t / 2, h), (-t / 2, h)]
         root_uv = [(-n / 2, -0.01), (n / 2, -0.01), (n / 2, 0.01), (-n / 2, 0.01)]
         slit_uv = [(-n / 2 - c, -1.0), (n / 2 + c, -1.0), (n / 2 + c, 0.01), (-n / 2 - c, 0.01)]
-        zs = self.side_zs(self.hm / 2, t / 2 + c + 2.0)
+        zs = [] if self.alone else self.side_zs(self.hm / 2, t / 2 + c + 2.0)
         y_c = -POCKET + 1.0                                  # the channels' closed ends
         y_r = y_c + c                                        # the rails' fronts: on the channels' ends, fronts in line
         y_end = ls - 1.0
@@ -502,7 +523,7 @@ class Box:
         """[(kind, placement)]: the floor tongue at the module's middle, a side tongue in each half-height step."""
         xm = -EDGE + MW / 2
         out = [("floor", lambda m: m.translate((xm, 0, 0)))]
-        for zc in self.side_zs(SIDE_Z, SEAT_W / 2 + SEAT_SLIT):
+        for zc in [] if self.alone else self.side_zs(SIDE_Z, SEAT_W / 2 + SEAT_SLIT):
             out.append(("side", lambda m, zc=zc: m.transform([[0, 0, 1, -EDGE], [0, 1, 0, 0], [-1, 0, 0, zc]])))
         return out
 
@@ -592,7 +613,7 @@ class Box:
     def arm_notch(self):
         """The slot in the drawer's plate the arm's end goes through, deep enough for the arm flexed."""
         a = self.arm() ^ ext(rect(-200, -PLATE - 0.6, 400, 0.6), -10, 200)
-        zn = a.bounding_box()[2] - 0.35 - 0.3
+        zn = a.bounding_box()[2] - (ROOF_CLR + BUMP_H - 0.25)      # as far as make_front lowers it, flexed
         assert zn > self.floor + HD + 1.0, zn
         return ext(rect(WS / 2 - ARM[0] / 2 - 0.4, -PLATE - 1, WS / 2 + ARM[0] / 2 + 0.4, 0.01), zn, self.zr() + 1)
 
@@ -680,7 +701,7 @@ class Box:
 
     def stop_y(self):
         """Along y (drawer, shut): the finger's free end, the bump's flat top (front, back), the finger's root. The bump's
-        square front meets the groove's end when the drawer is open by -open_y(): the viewer's open drawer."""
+        square front meets the groove's end when the drawer is open by -open_y()."""
         yb0 = STOP_Y - open_y() + 0.05
         return FIN_Y0, yb0, yb0 + 1.0, LD - 2.5            # the root 0.5 mm in front of the cassette arms: they stay whole
 
@@ -695,7 +716,7 @@ class Box:
         return Manifold.batch_hull([along_x(face(d), xo, xo + 0.01), along_x(face(0), xi - 0.01, xi)])
 
     def fin(self):
-        """The left finger alone, as printed, with its bump."""
+        """The left finger alone, as printed, without its bump; with the bumper's pocket."""
         y0, _, _, root = self.stop_y()
         fl, top, zb = self.floor, self.fin_top(), self.floor + HD
         h0 = root - HINGE_L
@@ -705,7 +726,12 @@ class Box:
         grip = add([ext(rect(X0 - 1, y0 + 3 + 3 * k, X0 + 0.4, y0 + 4 + 3 * k), fl + 4, top - 3) for k in range(3)])
         # pinched, the finger moves over the sleeve's floor rail: its bottom is clear of it there (a 13 mm bridge)
         over_rail = ext(rect(X0 - 1, -PLATE - open_y() - 1, X0 + 9, h0 + 4.5), fl - 1, fl + RAIL[2] + RAIL_CLR)
-        return low + rib + foot - grip - over_rail
+        return low + rib + foot - grip - over_rail - self.bumper(0.05)
+
+    def bumper(self, grow=0.0):
+        """The left bumper (TPU), in its pocket in the finger, against the stop bump's square front."""
+        yb0, (za, zb) = self.stop_y()[1], STOP_Z
+        return ext(rect(X0 - CLR - STOP_OUT + 0.1, yb0 - BUMPER[0] - grow, X0 + BUMPER[1] + grow, yb0), za + 1.2 - grow, zb - 0.3 + grow)
 
     def stop_cut(self):
         """Behind the left finger and across its free end."""
@@ -768,8 +794,8 @@ class Box:
 
     # sealing front ----------------------------------------------------
     def hooks(self):
-        """The front's two hooks (assembled) and their slots in the drawer's plate. They sit above the drawer's hole
-        block, a quarter of the way in from each side, where there's nothing behind the plate: each is an arm from the
+        """The front's four hooks (assembled) and their slots in the drawer's plate. They sit above the drawer's hole
+        block, a quarter of the way in from each side and HOOK_IN in, where there's nothing behind the plate: each is an arm from the
         front's face to 1.45 mm behind the plate, with a barb on its outer side that catches on the plate's back; both
         faces lean HOOK_RAKE, so a pull draws the barb outward, into the plate. It flexes BARB going through its slot,
         which has a 45 degree peaked top (the drawer prints flat: no bridge).
@@ -779,7 +805,7 @@ class Box:
         z1 = z0 + h
         assert z1 + c < fl + self.hin - GAP - SKIRT - 0.5, (CID, z1)   # under the skirt's top wall
         out, slots = [], []
-        for g, s in ((X0 + WD / 4, -1), (X0 + WD * 3 / 4, 1)):
+        for g, s in ((X0 + WD / 4, -1), (X0 + WD * 3 / 4, 1), (X0 + HOOK_IN, -1), (X0 + WD - HOOK_IN, 1)):
             arm = rect(g - t / 2, -POCKET - 0.5, g + t / 2, c + 0.4 + BARB)
             e, i = g + s * t / 2, g - s * t / 2               # the arm's outer and inner faces
             k = math.tan(math.radians(HOOK_RAKE))
@@ -869,8 +895,8 @@ class Box:
 
     def make_front(self):
         """The sealing front, assembled: face, a skirt SKIRT thick into the mouth with a CHAN_D deep channel for the
-        foam strip (its far wall 45 degrees: it prints face down), the hooks, the click arm and the lock strip. Flexed: the
-        arm 0.35 mm down and the strip lifted clear of the sill, for the slide checks. Returns (front, strip uncompressed)."""
+        sponge strip (its far wall 45 degrees: it prints face down), the hooks, the click arm and the lock strip. Flexed: the
+        arm down and the strip lifted clear of the sill, for the slide checks. Returns (front, strip uncompressed)."""
         out = self.bore().offset(-GAP, JoinType.Miter)
         y0 = -POCKET + 0.4
         y1 = y0 + FOAM[0] + 0.2
@@ -965,7 +991,7 @@ class Box:
 
     def base(self):
         """The base plate, under the box (its top at z = 0): the roof's rails in one piece each, the floor tongue's
-        dimple, the key's pocket, two toes in front, recesses for stick-on rubber feet underneath and two
+        dimple, the key's pocket and its parking slot, two toes in front, recesses for stick-on rubber feet underneath and two
         countersunk screw holes."""
         yf = self.front_edge()
         x0, x1 = -EDGE + 0.5, WS - 0.5
@@ -994,7 +1020,21 @@ class Box:
         for x in (x0 + 9, x1 - 9):
             p -= ext(F.circle(d / 2, x, y), -9, 9)
             p -= Manifold.batch_hull([ext(F.circle(d / 2, x, y), -0.4 - (h - d) / 2, -0.39 - (h - d) / 2), ext(F.circle(h / 2, x, y), -0.4, 0.5)])
-        return p
+        x, y = self.park_xy()                                  # the key's parking slot, a nail's recess at its tab, the tether hole
+        w = KEY[0] / 2 + PARK[0]
+        ln = KEY_TIP + KEY_IN - (yf - KEY[2])
+        p -= ext(rect(x - w, y - 0.3, x + w, y + ln + 0.3), -PARK[1], 1) + ext(F.circle(6.0, x + w, y + 4.0), -PARK[1], 1)
+        return p - ext(F.circle(TETHER / 2, x - w - 5.0, y + 2.0), -9, 9)
+
+    def park_xy(self):
+        """The parked key's middle and front end, in the base's right toe."""
+        return WS - 0.5 - 13.0, self.front_edge() - BASE_TOE + 9.0
+
+    def parked_key(self):
+        x, y0 = self.park_xy()
+        k = self.key()
+        b = k.bounding_box()
+        return k.translate((x - self.key_x(), y0 - b[1], -PARK[1] + 0.05 - b[2]))
 
     def rounds_z(self):
         return self.floor + CAL["floor"]
@@ -1119,12 +1159,12 @@ def deck_checks(box, S, D, deck, posts, cas, round_g, rep):
     st = {"open_drawer": (w * L / LD * L / 2 * e / i, w * L / LD * L ** 3 / (8 * E_PLA * i))}
     for nm, z0, z1, p in (("roof", fl + box.hin - 0.01, box.hs, 20.0), ("floor", 0.0, fl, w)):
         band = S ^ ext(rect(WALL + 1, 0, WS - WALL - 1, box.ls - 3), z0, z1)
-        i, e = min(section(band, "x", x, face=0.9) for x in np.arange(6.0, WS - 6, 1.0))    # it prints standing: both faces are walls
-        st[nm] = (p * span / 8 * e / i, 5 * p * span ** 3 / (384 * E_PLA * i))
+        i, e = min(section(band, "x", x, wall=1.35, face=1.35) for x in np.arange(6.0, WS - 6, 1.0))    # it prints standing: both faces
+        st[nm] = (p * span / 8 * e / i, 5 * p * span ** 3 / (384 * E_PETG * i))                         # are walls, of three lines
     web, L = max(2, round(12 / PX) + 1) * (PX - AF), 1.3 * POST_SPACING     # the webs under a 12 mm fingertip
     st["deck"] = (20.0 * L / 8 / (web * DECK ** 2 / 6), 20.0 * L ** 3 / (192 * E_PLA * web * DECK ** 3 / 12))
     r["strength_est"] = {k: dict(stress_mpa=round(a, 1), sag_mm=round(b, 2)) for k, (a, b) in st.items()}
-    assert max(a for a, _ in st.values()) < 32 and max(b for _, b in st.values()) < 1.5, r      # PLA breaks at about 50 MPa
+    assert max(a for a, _ in st.values()) < 32 and max(b for _, b in st.values()) < 2.5, r      # PLA and PETG break at about 50 MPa
     rep["deck"] = r
 
 
@@ -1181,7 +1221,7 @@ def components(m):
 def build():
     """The sleeve, the drawer and the front for the current caliber, with their checks. Returns (box, sleeve as printed,
     drawer, report); box.seated is the sleeve with its seat tongues pushed in as they sit in a wall, box.flush with
-    them pushed flush (sliding on), box.front and box.strip the front and its foam strip."""
+    them pushed flush (sliding on), box.front and box.strip the front and its sponge strip."""
     box = Box()
     S, D = box.sleeve(), box.drawer()
     rep = {}
@@ -1238,7 +1278,7 @@ def build():
     rep["arms"] = dict(free_mm=round(free, 1), panel=free >= PANEL[1], panel_g=grams(box.panel(), PLA) if free >= PANEL[1] else 0,
                        panel_rounds_overlap_mm3=ov(box.panel(), rounds))
     assert rep["arms"]["panel_rounds_overlap_mm3"] < 0.01, rep["arms"]
-    rep["droop_deg_and_front_drop_mm_without_cassette"] = droop(box, Sw, D, open_y())
+    rep["droop_deg_and_front_drop_mm_without_cassette"] = droop(box, Sw, D, open_soft())
     rep["box_mm"] = [round(MW + J[0], 1), round(box.ls + POCKET + FACE_T, 1), round(box.hs + J[0], 1)]
     rep["module"] = module_check(box, box.flush, box.front)
     rep["side_joint_z_mm"] = [round(z, 2) for z in box.joint()[2]]
@@ -1268,8 +1308,8 @@ def sweep(S, m, vec, upto, step=5.0):
     return max(ov(S, m.translate(tuple(v * min(k * step, upto) for v in vec))) for k in range(n + 1))
 
 
-def spring(w, t, L, d, E=E_PLA):
-    """A cantilever w wide, t thick, L long, flexed d at its end: (N/mm, N, root strain %), stiffness E (PLA's: assumed)."""
+def spring(w, t, L, d, E=E_PETG):
+    """A cantilever w wide, t thick, L long, flexed d at its end: (N/mm, N, root strain %), stiffness E (PETG's, the sleeve's and the front's: assumed)."""
     k = 3 * E * (w * t ** 3 / 12) / L ** 3
     return round(k, 2), round(k * d, 2), round(100 * 1.5 * t * d / L ** 2, 2)
 
@@ -1387,7 +1427,7 @@ def stop_checks(box, S, D, rep):
     """The drawer's stop: shut and sliding, the bumps touch nothing; open by -open_y() they stand at their grooves' square
     ends, and further they hit them. Pinched (each finger turned about its root until its bump is clear of the bore) they
     come out touching nothing: not the sleeve, its rails, the drawer or the rounds. The groove stays 1 mm clear of the
-    seat lock, the joint and the side line. The pinch force is an estimate (PLA)."""
+    seat lock, the joint and the side line. The pinch force is an estimate (PLA: the drawer's)."""
     T = -open_y()
     cuts, _, dimples = box.seat()
     feats = add([box.joint()[1], cuts, dimples, box.side_line(), box.click_groove()])
@@ -1455,7 +1495,7 @@ def key_checks(box, S, D, rep):
     w, t, L = KEY_TONGUE
     hole = S - box.key_tongue()     # the sleeve without the tongue
     legs_in = k ^ ext(rect(box.key_x() - KEY[0] / 2, -100, box.key_x() + KEY[0] / 2, 100), -5, 5)
-    lift = 0.32                                                 # the joint's play upwards (joint_play)
+    lift = rep["seat"]["floor"]["joint_play_up_mm"]             # the joint's play upwards
     a = L - 1.5
     lw, _, ll, lb = KEY_LEG
     lever = (KEY_TIP - KEY_SLIT + 0.15 + lb) - (KEY_TIP + KEY_IN - ll)   # the bump from the leg's root
@@ -1472,10 +1512,10 @@ def key_checks(box, S, D, rep):
          "unlocked_slides_on_mm3": sweep(base, box.flush, (0, -1, 0), 170),
          "engaged_mm": KEY_DROP, "engaged_box_lifted_mm": round(KEY_DROP - lift, 2),
          "tongue_strain_pct": round(100 * 1.5 * t * KEY_DROP / L ** 2, 2),
-         "tongue_push_n_est": round(3 * E_PLA * (w * t ** 3 / 12) * KEY_DROP / a ** 3, 1),
+         "tongue_push_n_est": round(3 * E_PETG * (w * t ** 3 / 12) * KEY_DROP / a ** 3, 1),
          "leg_strain_pct": round(100 * 1.5 * lw * flex / lever ** 2, 2), "key_pull_out_n_est": round(2 * fl_n * (1 + MU) / (1 - MU), 1),
          # the tongue is pushed along itself: it buckles (root fixed, end guided by the key and the pocket; Euler), or its end crushes
-         "tongue_buckles_n_est": round(2.05 * math.pi ** 2 * E_PLA * (w * t ** 3 / 12) / L ** 2), "end_crushes_n_est": round(w * (KEY_DROP - lift) * 40)}
+         "tongue_buckles_n_est": round(2.05 * math.pi ** 2 * E_PETG * (w * t ** 3 / 12) / L ** 2), "end_crushes_n_est": round(w * (KEY_DROP - lift) * 40)}
     # the floor left over the key: a 0.65 mm skin just over the slot and the chamber must be solid (but for the lock's hole)
     skin = ext(rect(box.key_x() - 4, box.front_edge() + 0.1, box.key_x() + 4, KEY_TIP + L), KEY_SLOT + 0.01, KEY_SLOT + 0.65)
     r["floor_skin_missing_mm3"] = round((skin - S).volume(), 3)
@@ -1489,6 +1529,74 @@ def key_checks(box, S, D, rep):
     assert max(r["tongue_strain_pct"], r["leg_strain_pct"]) < 0.8, r
     rep["key"] = r
     return k
+
+
+def size(m):
+    b = m.bounding_box()
+    return [round(b[k + 3] - b[k], 2) for k in range(3)]
+
+
+def bumper_checks(box, S, drawers, round_g, rep):
+    """The bumpers: held in their pockets (drawers: the standard and the foam one), sliding free, first at the groove's end,
+    and coming out with the fingers pinched. The knock is an estimate: the full drawer at 0.3 m/s, TPU 85A or 95A."""
+    T, b = -open_y(), both_sides(box.bumper())
+    soft = T - BUMPER[0]                               # here they touch
+    face = (S ^ b.translate((0, -soft - 0.5, 0))).volume() / 2 / 0.45                      # mm2 per bumper that meets the sleeve
+    ks = [2 * E * face / BUMPER[0] for E in (12.0, 40.0)]                                  # N/mm, both; the stiffnesses assumed
+    e = 0.5 * (len(holes()) * round_g + 150) / 1000 * 0.3 ** 2 * 1000                      # N mm
+    yc, xc = box.stop_y()[3] - HINGE_L / 2, X0 + HINGE_T / 2
+    out = both_sides(box.bumper().translate((-xc, -yc, 0)).rotate((0, 0, rep["stop"]["pinch_deg"])).translate((xc, yc, 0)))
+    r = dict(size_mm=size(box.bumper()), in_drawer_mm3=max(ov(b, d) for d in drawers), shut_mm3=ov(b, S),
+             slides_mm3=max(ov(S, b.translate((0, -v, 0))) for v in [*range(0, int(soft), 5), soft - 0.1]),
+             stops_mm3=ov(S, b.translate((0, -soft - 0.5, 0))), pinched_out_mm3=max(ov(S, out.translate((0, -soft - v, 0))) for v in range(0, 40, 2)),
+             touches_open_mm=round(soft, 1), gives_mm=round(BUMPER[0] * CRUSH, 1), about_hard_at_mm=round(T - BUMPER[0] * (1 - CRUSH), 1),
+             grip_out_of_mouth_mm=round(-POCKET - (FIN_Y0 - soft), 1), face_mm2_each=round(face, 1),
+             peak_n_est={n: round((2 * e * k) ** 0.5) for n, k in zip(("85A", "95A"), ks)})
+    assert max(r[q] for q in ("in_drawer_mm3", "shut_mm3", "slides_mm3", "pinched_out_mm3")) < 0.02 and r["stops_mm3"] > 2, r
+    rep["bumper"] = r
+
+
+def deck_test(box, D, deck, rep):
+    """The deck-click test: a strip of the tray along its whole length, with one bump at each end, and the deck's strip."""
+    fl, x = box.floor, X0 + 18
+    t = D ^ ext(rect(x - 11, -PLATE, x + 11, LD), -1, fl + HD + 0.01)
+    d = max((deck ^ ext(rect(x - 10, -9, x + 10, LD), -1, 200)).decompose(), key=lambda m: m.volume())
+    r = dict(tray_mm=size(t), overlap_mm3=ov(t, d), held_mm3=ov(d.translate((0, 0, 0.8)), t),
+             held_pushed_to_one_end_mm3=min(ov(d.translate((0, s * DECK_CLR, 0.8)), t) for s in (-1, 1)))
+    assert components(t) == 1 and r["overlap_mm3"] < 0.01 and r["held_pushed_to_one_end_mm3"] > 0.3, (components(t), r)
+    rep["deck_click_test"] = r
+    return t, d
+
+
+def column(box, D, rep):
+    """The sleeve without the side joint, for separate columns, and its checks: two stand side by side, touching, and one
+    slides out alone; they stack, locked, as the others. Returns it as printed (its tongues relaxed)."""
+    c = Box()
+    c.alone = True
+    S = c.sleeve()
+    c.seat_d, c.cap_d = box.seated_d
+    Sw = c.sleeve()
+    c.seat_d, c.cap_d = (FLOOR_SEAT[2], SIDE_SEAT[2]), CAP_BUMP[0]
+    Sf = c.sleeve()
+    r = dict(width_mm=size(Sw)[0], beside_mm3=ov(Sw, Sw.translate((MW, 0, 0))),
+             slides_out_between_mm3=max(ov(Sw.translate((s * MW, 0, 0)), Sf.translate((0, -v, 0))) for s in (-1, 1) for v in range(0, 180, 10)),
+             stacked_mm3=ov(Sw, Sw.translate((0, 0, c.hs))), drawer_mm3=ov(Sw, D),
+             stack_held_mm3={k: ov(Sw, Sw.translate((dx, dy, c.hs + dz))) for k, dx, dy, dz in
+                             (("side", 0.6, 0, 0), ("forward", 0, -0.5, 0), ("back", 0, 0.5, 0), ("up", 0, 0, 0.6))})
+    assert max(r[k] for k in ("beside_mm3", "slides_out_between_mm3", "stacked_mm3", "drawer_mm3")) < 0.02 and min(r["stack_held_mm3"].values()) > 0.05, r
+    assert components(S) == 1
+    rep["column"] = r
+    return S
+
+
+def key_parking(box, D, rep):
+    """The key parked in the base's toe: its two bumps press on the slot's sides; the box and the open drawer clear it."""
+    k, base = box.parked_key(), box.base()
+    r = dict(bumps_press_mm3=ov(k, base), top_over_base_mm=round(k.bounding_box()[5], 2), box_mm3=ov(k, box.seated),
+             drawer_above_mm3=max(ov(k, (box.front + D).translate((0, -v, 0))) for v in range(0, 140, 5)),
+             floor_under_mm=round(BASE_T - PARK[1] - BASE_FOOT[1], 2))
+    assert 0 < r["bumps_press_mm3"] < 1 and r["drawer_above_mm3"] == 0 and r["box_mm3"] == 0, r
+    rep["key_parking"] = r
 
 
 def droop(box, S, D, oy):
@@ -1534,7 +1642,7 @@ def wall_checks(units, boxes):
 
 
 def seal_checks(box, S, D, plain, rep):
-    """The sealing front and its checks: it clears the sleeve, the drawer and the rounds; the foam strip closes the whole
+    """The sealing front and its checks: it clears the sleeve, the drawer and the rounds; the sponge strip closes the whole
     perimeter; the hooks pass their slots flexed and catch when pulled; the skirt stops on the plate when pushed; the
     drawer with its front comes out through the mouth (plain: the drawer without its click bumps, which flex); boxes stack
     with their fronts on. Returns (front, strip)."""
@@ -1643,6 +1751,7 @@ def overlays(box, S, D, folder, stem):
         "rails": ("rails", rails),
         "channels": ("channels", S ^ near(chans, 0.6)),
         "tongues": ("seat-tongues", tongues),
+        "bumpers": ("stop-bumpers", both_sides(box.bumper())),
         "fingers": ("stop-fingers", both_sides(box.fin() + box.stop_bump()) - box.grooves()),
         "dimples": ("seat-dimples", S ^ near(dimples, 1.5)),
     }
@@ -1678,5 +1787,10 @@ def rows_out(dy):
 
 
 def open_y():
-    """How far the drawer opens in the viewer: 30 mm of it left in the sleeve, mouth included."""
+    """How far the drawer opens to the hard stop: 30 mm of it left in the sleeve, mouth included."""
     return -(LD - 30.0 + POCKET)
+
+
+def open_soft():
+    """... and where its bumpers touch: the viewer's open drawer."""
+    return open_y() + BUMPER[0]

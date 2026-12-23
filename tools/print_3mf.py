@@ -3,17 +3,19 @@
     python3 tools/print_3mf.py          (tools/build_all.py runs it after the generators)
 
 One 3MF per print: the parts of one material laid out on the bed in their print pose, with per-object settings that
-PrusaSlicer keeps (the brims, the infill and, for the sliders' PLA parts, the perimeters and solid layers) and, for the lids and the sliders' fronts, the filament change for
+PrusaSlicer keeps (the brims, the infill and, for the sliders' PLA parts and sleeves, the perimeters and solid layers) and, for the lids and the sliders' fronts, the filament change for
 the two-colour label at Z = 0.6 mm. The files hold no printer, filament or print profile: PrusaSlicer uses the ones
-selected when the project is opened (pick PETG for the PETG files). Each is laid out for a 180 x 180 mm bed when it fits (config.json "bed_mm"),
+selected when the project is opened (pick PETG for the PETG files, TPU for the bumpers). Each is laid out for a 180 x 180 mm bed when it fits (config.json "bed_mm"),
 else for a 250 x 210 mm bed (MK3S / MK4 class), centred on the 250 x 210 bed either way. On another bed, press A
 (arrange) after opening. Other slicers import the parts and the layout.
 
 Plates per caliber:
   trays            tray (PLA);  tray halves (PLA);  supports: centre cassette and two rail column parts (PETG);
                    centre cassette lid (PETG, two colours)
-  sliders          box: sleeve and drawer (PLA);  the standard drawer's hole deck (PLA);  sealing front (PETG, two colours);  silica cassette (PETG);
-                   its lid (PETG, two colours);  fit test (PLA);  seal test cup (PLA);  the base and key (PLA)
+  sliders          sleeve (PETG);  drawer (PLA);  the standard drawer's hole deck (PLA);  sealing front (PETG, two colours);  silica
+                   cassette (PETG);  its lid (PETG, two colours);  fit test: two sleeve pieces (PETG), drawer piece (PLA);
+                   deck-click test (PLA);  seal test cup (PLA);  the sleeve for columns (PETG);  for every caliber the base and
+                   key (PLA) and eight stop bumpers (TPU)
 
 Written next to the caliber's STL files as <caliber>_print-<plate>.3mf, byte for byte the same on every run (fixed zip
 dates). A variant (the foam deck, the foam drawer) shares the plates whose parts are the same files and gets its own
@@ -39,7 +41,10 @@ CHANGE_AT = 0.7                         # ... so the filament changes before the
 INFILL = {"fill_density": "15%", "fill_pattern": "gyroid"}   # the products' profiles (both nozzles)
 LIGHT = {"fill_density": "10%", "fill_pattern": "gyroid", "perimeters": 2, "top_solid_layers": 4, "bottom_solid_layers": 3}
                                         # the sliders' PLA parts (but the seal test cup)
-LIGHT_PLATES = {"box", "hole-deck", "fit-test"}
+SLEEVE = {**LIGHT, "perimeters": 3}     # ... and their PETG sleeves
+PLATE_SETTINGS = {**dict.fromkeys(("drawer", "hole-deck", "fit-test-drawer", "deck-click"), LIGHT),
+                  **dict.fromkeys(("sleeve", "sleeve-column", "fit-test-sleeves"), SLEEVE)}   # by plate; the others: INFILL
+BUMPERS = 8                             # on one plate: four boxes'
 DATE = (2026, 1, 1, 0, 0, 0)
 
 
@@ -51,10 +56,14 @@ def plates(c):
         drawer = "Foam drawer" if "foam" in f["insert"] else "Drawer"
         deck = [("hole-deck", "Hole deck", "PLA", [(f["hole_deck"], "Hole deck", 0)], False,
                  "flat; it clicks into the drawer. Any colour")] if f.get("hole_deck") else []
+        click = [("deck-click", "Deck-click test", "PLA", [(f["deck_click_tray"], "Deck-click test, drawer strip", 3),
+                                                           (f["deck_click_deck"], "Deck-click test, deck strip", 0)], False,
+                  "print it before a drawer: the deck strip should click in under the drawer strip's two bumps and stay")] if f.get("hole_deck") else []
+        stands = "standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters"
         return [
-            ("box", "Box: sleeve and " + drawer.lower(), "PLA", [(f["sleeve"], "Sleeve", 5), (f["insert"], drawer, 3)], False,
-             "the sleeve standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base), the drawer flat "
-             "with a 3 mm brim (the rail grooves underneath take some of its bed contact)"),
+            ("sleeve", "Sleeve", "PETG", [(f["sleeve"], "Sleeve", 5)], False, stands),
+            ("drawer", drawer, "PLA", [(f["insert"], drawer, 3)], False,
+             "flat, with a 3 mm brim (the rail grooves underneath take some of its bed contact)"),
             *deck,
             ("front", "Sealing front, two colours", "PETG", [(f["front"], "Sealing front", 0)], True,
              f"face down; filament change at Z {COLOUR_Z} mm: the engraved caliber and round count show in the second colour (one colour: "
@@ -63,12 +72,15 @@ def plates(c):
              "standing on its four print pads: snip them off"),
             ("lid", "Silica cassette lid, two colours", "PETG", [(f["silica_cassette_lid"], "Silica cassette lid", 3)], True,
              f"plate down; filament change at Z {COLOUR_Z} mm: the caliber shows in the second colour"),
-            ("fit-test", "Fit test", "PLA", [(f["coupon_sleeve"], "Fit test, sleeve piece", 5), (f["coupon_sleeve"], "Fit test, sleeve piece", 5),
-                                             (f["coupon_drawer"], "Fit test, drawer piece", 3)],
-             False, "print it first; the two sleeve pieces standing, with a 5 mm brim, join like two boxes (the joint and the seat "
-             "lock); a 3 mm brim on the drawer piece, which slides in from behind, stops at the mouth and comes out pinched"),
+            ("fit-test-sleeves", "Fit test, sleeve pieces", "PETG", [(f["coupon_sleeve"], "Fit test, sleeve piece", 5)] * 2, False,
+             "print it first: the two pieces, standing with a 5 mm brim, join like two boxes (the joint and the seat lock)"),
+            ("fit-test-drawer", "Fit test, drawer piece", "PLA", [(f["coupon_drawer"], "Fit test, drawer piece", 3)], False,
+             "print it first, with a 3 mm brim: it slides into a sleeve piece from behind, stops at the mouth and comes out pinched"),
+            *click,
             ("seal-test", "Seal test cup", "PLA", [(f["seal_test"], "Seal test cup", 0)], False,
              "optional, once: standing on its back; push a sealing front with its foam strip in to feel the seal"),
+            ("sleeve-column", "Sleeve for columns (instead of the sleeve)", "PETG", [(f["sleeve_column"], "Sleeve for columns", 5)], False,
+             "optional: the sleeve without the side joint, so columns stand side by side and come apart one by one; " + stands),
         ]
     sp = c["split"]
     halves = [(sp["files"]["half"], "Tray half", 0)] * 2 if sp.get("same_half") else \
@@ -242,7 +254,7 @@ def build_caliber(prod, c, cache, variant="insert", shared=None):
         where, used = arrange(meshes, [b for _, _, b in parts])
         objs = []
         for (file, pname, brim), m, at in zip(parts, meshes, where):
-            settings = dict(LIGHT if key in LIGHT_PLATES else INFILL)
+            settings = dict(PLATE_SETTINGS.get(key, INFILL))
             if brim:
                 settings["brim_width"] = brim
             objs.append((m, pname, at, settings))
@@ -256,7 +268,7 @@ def build_caliber(prod, c, cache, variant="insert", shared=None):
 
 
 def build_accessories(prod, acc, cache):
-    """One plate with the product's accessories (the slider's base and key), PLA."""
+    """Two plates for every caliber: the slider's base and key (PLA) and its stop bumpers (TPU)."""
     parts = [(it["file"], it["name"], 0) for it in acc["items"]]
     meshes = []
     for file, _, _ in parts:
@@ -268,8 +280,14 @@ def build_accessories(prod, acc, cache):
     objs = [(m, name, at, dict(LIGHT)) for (_, name, _), m, at in zip(parts, meshes, where)]
     path = (prod / acc["items"][0]["file"]).parent / "print-accessories.3mf"
     write_3mf(path, "Base and key (PLA)", objs, False)
-    return {"name": "Base and key", "file": path.relative_to(prod).as_posix(), "material": "PLA",
-            "bed_mm": [int(used[0]), int(used[1])], "note": "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber"}
+    bump = load(prod / acc["bumper"])
+    bpath = path.with_name("print-bumpers.3mf")
+    write_3mf(bpath, "Stop bumpers (TPU)", [(bump, "Stop bumper", (BED[0] / 2 + 12 * (i % 4 - 1.5), BED[1] / 2 + 14 * (i // 4 - 0.5), False),
+                                             {**INFILL, "brim_width": 3}) for i in range(BUMPERS)], False)
+    return [{"name": "Base and key", "file": path.relative_to(prod).as_posix(), "material": "PLA",
+            "bed_mm": [int(used[0]), int(used[1])], "note": "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber"},
+            {"name": f"Stop bumpers, {BUMPERS} (four boxes)", "file": bpath.relative_to(prod).as_posix(), "material": "TPU",
+             "bed_mm": [int(SMALL[0]), int(SMALL[1])], "note": "lying on their side, each with a 3 mm brim: trim it off; two per box; the same for every caliber"}]
 
 
 def main(args):
@@ -288,12 +306,12 @@ def main(args):
                     shared = shared or mine
                     n |= {f["file"] for f in target["print_files"]}
             if ver.get("accessories"):
-                ver["accessories"]["print_file"] = build_accessories(prod, ver["accessories"], cache)
-                n.add(ver["accessories"]["print_file"]["file"])
+                ver["accessories"]["print_files"] = build_accessories(prod, ver["accessories"], cache)
+                n |= {f["file"] for f in ver["accessories"]["print_files"]}
                 for c in ver["calibers"]:                            # listed with every caliber's plates
                     for e in [c, *(c.get("variant_fields") or {}).values()]:
                         if e.get("print_files"):
-                            e["print_files"] = [*e["print_files"], ver["accessories"]["print_file"]]
+                            e["print_files"] = [*e["print_files"], *ver["accessories"]["print_files"]]
         CP.save(cfg_path, cfg)
         print(f"{prod.name}: {len(n)} 3MF files")
     return 0

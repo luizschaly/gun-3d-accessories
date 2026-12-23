@@ -10,9 +10,9 @@
 - `products/cartridge-inserts/`: stackable trays, v10. Variants `insert` (standard) and `foam` (foam deck, the default).
   Generators in `generator/`: `build.py` (tray, supports), `split.py` (halves), `build_foam.py` (foam deck), shared
   geometry in `geometry.py`, `layout.py`, `foam.py`.
-- `products/cartridge-slider/`: modular slider boxes, v10. Variants `insert` (standard drawer, a light tray with a click-in hole deck) and `foam` (foam drawer).
+- `products/cartridge-slider/`: modular slider boxes, v11. Variants `insert` (standard drawer, a light tray with a click-in hole deck) and `foam` (foam drawer).
   `generator/slider.py` holds the geometry and checks; the box's parameters are the UPPER_CASE constants near its top
-  (`set_caliber()` sizes the per-caliber ones). `generator/build.py` exports both drawers and the base and key (`models/v10/accessories/`) and writes the config, with
+  (`set_caliber()` sizes the per-caliber ones). `generator/build.py` exports both drawers, a second sleeve for columns, and the base, key and stop bumper (`models/v11/accessories/`), and writes the config, with
   the hand-entered slicer estimates in `SLICED`.
 - `calibration/`: one plate that tests every fit. Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `configpack.py` (config read/write), `print_3mf.py`,
@@ -28,7 +28,7 @@
   ```python
   import sys; sys.path.insert(0, "tools"); import configpack as CP
   cfg = CP.load("products/cartridge-slider/config.json")
-  c = cfg["versions"]["v10"]["calibers"][0]; foam = dict(CP.variants(c))["foam"]
+  c = cfg["versions"]["v11"]["calibers"][0]; foam = dict(CP.variants(c))["foam"]
   ```
 - `products/*/models/**` (STL, 3MF, SVG, `checks.json`), `products/*/viewer-meshes/**`, `tools/estimates.json`.
 - To change any of these, change the generator (or `calibers.json`) and rebuild.

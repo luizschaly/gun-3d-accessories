@@ -31,7 +31,13 @@ def slider_files(c, part):
     if part.get("mat") == "foam":
         return []                                   # cut from a sheet, not printed
     if n.startswith("fit test"):
-        return [f[k] for k in ("coupon_sleeve", "coupon_drawer")]
+        return [f["coupon_sleeve" if "sleeve" in n else "coupon_drawer"]]
+    if n.startswith("deck-click test"):
+        return [f["deck_click_tray"], f["deck_click_deck"]]
+    if n.startswith("stop bumpers"):
+        return [f["bumper"]]
+    if n == "sleeve for columns":
+        return [f["sleeve_column"]]
     if n == "sleeve":
         return [f["sleeve"]]
     if n == "sealing front":
@@ -60,7 +66,7 @@ def caliber_estimates(c):
         est = next(spe[k] for k in spe if k.startswith("nozzle_"))
         for part in est:
             yield f"split {part}", [c["split"]["files"][part]], spe
-    for part in c.get("print_parts", []):
+    for part in c.get("print_parts", []) + c.get("options", []):
         files = slider_files(c, part)
         if files:
             yield part["name"], files, part

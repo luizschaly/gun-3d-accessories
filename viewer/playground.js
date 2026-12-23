@@ -246,7 +246,7 @@ function playShelfFit(S, c) {
 }
 function playPanel() {
   const per = new Map(), nozzle = plan.nozzle, D = PL.dims, accN = new Map();
-  let unsliced = false, t = 0, pla = 0, petg = 0, strip = 0, pad = 0, silica = 0;
+  let unsliced = false, t = 0, pla = 0, petg = 0, tpu = 0, strip = 0, pad = 0, silica = 0;
   for (const it of PL.items) if (it.acc) {
     const a = it.acc, e = a["nozzle_" + nozzle] || a, q = accN.get(a.id) || { a, n: 0 }; q.n++; accN.set(a.id, q);
     t += minutes(e.time) || 0; pla += e.g || 0; if (!e.time) unsliced = true;
@@ -257,7 +257,7 @@ function playPanel() {
       if (r.once) continue;
       const e = r["nozzle_" + nozzle] || r;
       if (r.mat === "foam") { strip += r.length_mm || 0; pad += r.area_cm2 || 0; continue; }
-      t += minutes(e.time) || 0; if (r.mat === "petg") petg += e.g || 0; else pla += e.g || 0;
+      t += minutes(e.time) || 0; if (r.mat === "petg") petg += e.g || 0; else if (r.mat === "tpu") tpu += e.g || 0; else pla += e.g || 0;
     }
     silica += c.silica_g || 0;
   }
@@ -272,10 +272,10 @@ function playPanel() {
     <tr class="tot"><td>Total</td><td>${n}</td><td>${rounds}</td></tr></table>
     ${accN.size ? `<table style="margin-top:8px"><tr><th>Bases &amp; keys</th><th>Parts</th></tr>${[...accN.values()].map(q => `<tr><td>${esc(q.a.name)}</td><td>${q.n}</td></tr>`).join("")}</table>` : ""}
     <dl><dt>Size</dt><dd>${size.map(v => v.toFixed(1)).join(" × ")} mm (W × D × H)</dd>
-      <dt>Print</dt><dd>${hm(t)}, ${g1(pla)} g PLA, ${g1(petg)} g PETG ${noz}</dd>
-      ${strip ? `<dt>Foam strip</dt><dd>${(strip / 1000).toFixed(2)} m</dd>` : ""}${pad ? `<dt>Foam pads</dt><dd>${pad.toFixed(0)} cm² of 6.35 mm sheet</dd>` : ""}
+      <dt>Print</dt><dd>${hm(t)}, ${g1(pla)} g PLA, ${g1(petg)} g PETG${tpu ? `, ${tpu.toFixed(1)} g TPU` : ""} ${noz}</dd>
+      ${strip ? `<dt>Sponge strip</dt><dd>${(strip / 1000).toFixed(2)} m</dd>` : ""}${pad ? `<dt>Foam pads</dt><dd>${pad.toFixed(0)} cm² of 6.35 mm sheet</dd>` : ""}
       ${silica ? `<dt>Silica gel</dt><dd>${g1(silica)} g, one cassette per box</dd>` : ""}</dl>
-    <p style="font-size:12px;margin-top:8px">Slicer estimates per box (sleeve, drawer and its deck, front, cassette and lid)${accN.size ? (unsliced ? ", without the bases and keys (not sliced yet)" : " and per base and key") : ""}, one after another; the fit test and seal cup not included. Boxes join side by side by the dovetail at their foot.</p>`
+    <p style="font-size:12px;margin-top:8px">Slicer estimates per box (sleeve, drawer and its deck, front, cassette and lid, bumpers)${accN.size ? (unsliced ? ", without the bases and keys (not sliced yet)" : " and per base and key") : ""}, one after another; the test pieces not included. Boxes join side by side by the dovetail at their foot.</p>`
     : `<p><b>No boxes yet.</b> Click a grey tile.</p>`}
     <div class="shelf"><b>Shelf</b> <small style="color:#5b636d">inside, mm</small><br>
       ${["W", "D", "H"].map((k, i) => `<input type="number" min="0" step="1" id="pl-s${i}" aria-label="Shelf ${["width", "depth", "height"][i]}, mm" placeholder="${k}" value="${S ? S[i] : ""}">`).join(" × ")}

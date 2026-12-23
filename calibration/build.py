@@ -14,11 +14,11 @@ The pieces take their geometry from the generators, so they follow any change th
                         holes under the support pins are Ø3.7, between the last two.
   3, 4 Split joint (PLA) the split trays' slide-lock hooks (S1-D) cut from a short block instead of a whole tray: the
                         same hooks, bump and 0.15 mm clearance.
-  5, 6 Drawer slide (PLA) the cartridge slider's fit test pieces (.22 LR, a half-module drawer), with the middle taken out so
-                        they are 23.6 mm wide: the same 0.3 mm clearance per side and floor rails in their grooves. The
+  5, 6 Drawer slide (PLA, the sleeve piece PETG) the cartridge slider's fit test pieces (.22 LR, a half-module drawer), with the middle taken out so
+                        they are 23.6 mm wide: the same 0.35 mm clearance per side and floor rails in their grooves. The
                         sleeve piece prints standing, as the sleeve does.
-  7, 8 Side joint (PLA)  the slider's dovetail (the same on all four faces): a piece of sleeve wall with one 30 mm side
-                        rail, and a channel block with three channels, 0.1, 0.2 (the products' value) and 0.3 mm
+  7, 8 Side joint (PETG) the slider's dovetail (the same on all four faces): a piece of sleeve wall with one 30 mm side
+                        rail, and a channel block with three channels, 0.15, 0.25 (the products' value) and 0.35 mm
                         clearance, the value engraved on its back. Both print standing, as the sleeve does: the channels
                         closed at the bed end (the front), open at the top.
 
@@ -47,7 +47,7 @@ PLUG = (30.0, 12.0, 2.0)                      # plug footprint: length, width, c
 PLATE_T = B.POCKET_D + 1.6                    # tray plate: pocket depth over a 1.6 mm floor
 TEXT_D, TEXT_H = 0.4, 3.2                     # engraving depth, cap height
 SLIDE_CAL, SLIDE_KEEP = "22-lr", 11.8         # drawer slide: caliber, and how much of each side is kept (x)
-JOINT_CLRS = (0.1, C.J_CLR, 0.3)              # side joint: channel clearance all round
+JOINT_CLRS = (0.15, C.J_CLR, 0.35)             # side joint: channel clearance all round
 JOINT_CHAN, JOINT_LIP = 36.0, 2.5             # side joint: channel piece length, wall each side of a channel
 
 
@@ -190,7 +190,7 @@ def main():
     dn, sn, f5 = drawer_slide()
     dr, dc, f7 = side_joint()
     pieces = [("tray plate", plate_t, PLA), ("support plug", plug, PETG), ("joint front", jf, PLA), ("joint back", jb, PLA),
-              ("slide drawer", dn, PLA), ("slide sleeve", sn, PLA), ("joint rail", dr, PLA), ("joint channels", dc, PLA)]
+              ("slide drawer", dn, PLA), ("slide sleeve", sn, PETG), ("joint rail", dr, PETG), ("joint channels", dc, PETG)]
     pieces = [(nm, on_bed(m), mat) for nm, m, mat in pieces]
     size = {nm: [round(v, 1) for v in (lambda b: (b[3] - b[0], b[4] - b[1], b[5] - b[2]))(m.bounding_box())] for nm, m, _ in pieces}
     # rows: the long tray plate; the two joint halves; the slide pieces and the plug

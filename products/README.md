@@ -76,7 +76,8 @@ relative to the product folder.
   - `"variant_specs": {"<variant>": {label: text}}`: info panel lines that replace or add to `specs` for that variant.
   - `"print_parts": [{name, time, g, variants, once, mat}]` and `"print_source"`: the planner's parts per item (`once`:
     one for the whole order, like a fit test; `mat: "foam"` with `area_cm2` and `thickness` for a cut foam pad;
-    `mat: "petg"` for a PETG part, totalled apart from the PLA); `"silica_g"`: silica gel per item (planner);
+    `mat: "petg"` or `"tpu"`, totalled apart from the PLA); `"options"`: the same entries for parts that are printed
+    instead of another (not counted); `"silica_g"`: silica gel per item (planner);
     `"stack_extra"`: mm a stack adds on top of `layer_pitch` × items (ribs).
   - `"animations": [{name, variants, items, steps}]`: **▶ Animate** plays the first one for the chosen variant instead
     of building an assembly. Items and steps as in a prototype's `model.json` (see
@@ -109,7 +110,7 @@ To see an item whole, load it in Python:
 ```python
 import sys; sys.path.insert(0, "tools"); import configpack as CP
 cfg = CP.load("products/cartridge-slider/config.json")          # every item whole, variants under variant_fields
-dict(CP.variants(cfg["versions"]["v10"]["calibers"][0]))["foam"]  # one caliber's foam drawer, whole
+dict(CP.variants(cfg["versions"]["v11"]["calibers"][0]))["foam"]  # one caliber's foam drawer, whole
 ```
 
 `viewer/config.js` expands the same way; the two must stay in step. `CP.save` checks that what it writes expands back
