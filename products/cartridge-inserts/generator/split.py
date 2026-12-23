@@ -29,7 +29,7 @@ from manifold3d import CrossSection, JoinType
 
 import build as B
 import geometry as G
-from geometry import W, PLA, add, circle, cut_from_top, ext, grams, rect, refresh_viewer, save
+from geometry import W, PLA, add, block, circle, cut_from_top, ext, grams, rect, refresh_viewer, save
 
 REPO = Path(__file__).resolve().parent.parent
 Y0 = 125.0              # the cut, half way along the 250 mm tray
@@ -64,8 +64,8 @@ def joint():
 
 def cut(T, slabs, back=False):
     """One half of tray T: the front half, or (back=True) the back half from the turned regions."""
-    mine = (lambda o: rot2(o)) if back else (lambda o: o)
-    other = (lambda o: o) if back else (lambda o: rot2(o))
+    same = lambda o: o
+    mine, other = (rot2, same) if back else (same, rot2)
     half = T ^ add([ext(mine(o).offset(-CLR / 2, JoinType.Miter), z0, z1) for z0, z1, o in slabs])
     # height clearance where the other half's region changes from one band to the next
     return half - add([ext(other(o).offset(CLR / 2, JoinType.Miter), z0 - CLR / 2, z1 + CLR / 2) for z0, z1, o in slabs])
@@ -96,11 +96,6 @@ def split_body(d):
     return G.make_tray_body(d, core=solid_band)
 
 
-def tray_for_split(c, wrap=None):
-    """B.parts(c) with the tray to cut. wrap: a further tray builder wrapper (the foam deck's recess)."""
-    return B.parts(c, body=wrap(split_body) if wrap else split_body)
-
-
 def same_turned(p):
     """True when holes, pins and notches are the same turned 180 degrees about the tray's centre."""
     key = lambda pts: sorted((round(x, 2), round(y, 2)) for x, y in pts)
@@ -112,7 +107,7 @@ def same_turned(p):
 
 # ---------------------------------------------------------------- build and check
 def split_caliber(p, extra_check=None):
-    """Cut the tray of parts p (from tray_for_split) in two and check the result. Returns halves and facts."""
+    """Cut the tray of parts p (B.parts with split_body) in two and check the result. Returns halves and facts."""
     T, cal = p["tray"], p["cal"]
     slabs = joint()
     front = cut(T, slabs)
@@ -121,11 +116,9 @@ def split_caliber(p, extra_check=None):
     both = front + back
     facts = {"same_half": same}
     for nm, h in (("front", front), ("back", back)):
-        n = len(h.decompose())
-        assert n == 1, (cal["id"], nm, n)
-        b = h.bounding_box()
-        assert b[3] - b[0] <= 180 and b[4] - b[1] <= 180, (cal["id"], nm, b)
-        facts[nm] = {"size_mm": [round(b[3] - b[0], 1), round(b[4] - b[1], 1), round(b[5] - b[2], 2)], "mass_g": grams(h, PLA)}
+        x, y, z = G.size(h)
+        assert len(h.decompose()) == 1 and max(x, y) <= 180, (cal["id"], nm, x, y)
+        facts[nm] = {"size_mm": [*G.size(h, 1)[:2], z], "mass_g": grams(h, PLA)}
     over = (front ^ back).volume()
     assert over < 0.05, (cal["id"], "halves overlap", over)
     clashes, bosses_ok, _ = B.check({**p, "tray": both})
@@ -135,7 +128,7 @@ def split_caliber(p, extra_check=None):
     # the cassettes stand on the deck as on the full tray: the assembled top matches the full tray's within the gaps
     if extra_check:
         extra_check(both)
-    facts["gap_mm3"] = round(((T - both) ^ ext(rect(-5, Y0 - 12, W + 5, Y0 + 12), -1, 200)).volume(), 1)
+    facts["gap_mm3"] = round(((T - both) ^ block(-5, Y0 - 12, W + 5, Y0 + 12, -1, 200)).volume(), 1)
     return front, back, facts
 
 
@@ -143,20 +136,16 @@ def write(c, front, back, facts, folder, rel, old=None, stem="insert"):
     """Write the half STL file(s) and return the caliber's "split" entry (keeping old slicer estimates). stem: the
     tray's file name after the caliber ("insert", the foam deck's "insert-foam")."""
     cid = c["id"]
-    if facts["same_half"]:
-        names = {"half": f"{cid}_{stem}-half.stl"}
-        assert save(front, folder / names["half"]) == 0
-        for stale in ("front", "back"):
-            (folder / f"{cid}_{stem}-half-{stale}.stl").unlink(missing_ok=True)
-    else:
-        names = {"front": f"{cid}_{stem}-half-front.stl", "back": f"{cid}_{stem}-half-back.stl"}
-        assert save(front, folder / names["front"]) == save(back, folder / names["back"]) == 0
-        (folder / f"{cid}_{stem}-half.stl").unlink(missing_ok=True)
+    halves = {"half": front} if facts["same_half"] else {"half-front": front, "half-back": back}
+    for old_file in folder.glob(f"{cid}_{stem}-half*.stl"):
+        old_file.unlink()
+    for nm, h in halves.items():
+        assert save(h, folder / f"{cid}_{stem}-{nm}.stl") == 0
     f, b = facts["front"], facts["back"]
     entry = {
         "design": DESIGN,
         "same_half": facts["same_half"],
-        "files": {k: rel(v) for k, v in names.items()},
+        "files": {nm.split("-")[-1]: rel(f"{cid}_{stem}-{nm}.stl") for nm in halves},
         "turn_about": [W / 2, Y0],
         "cut_at_y": Y0,
         "size_mm": f["size_mm"],
@@ -172,19 +161,14 @@ def write(c, front, back, facts, folder, rel, old=None, stem="insert"):
     return entry
 
 
-def main(only):
-    cfg = B.load_config()
-    for c in cfg["versions"][B.VERSION]["calibers"]:
-        if only and c["id"] not in only:
-            continue
-        p = tray_for_split(c)
-        front, back, facts = split_caliber(p)
-        folder = REPO / "models" / B.VERSION / c["id"]
-        c["split"] = write(c, front, back, facts, folder, lambda n: f"models/{B.VERSION}/{c['id']}/{n}", c.get("split"))
-        print(c["id"], json.dumps(facts), flush=True)
-    B.write_config(cfg)
+def build_caliber(c):
+    front, back, facts = split_caliber(B.parts(c, body=split_body))
+    folder = f"models/{B.VERSION}/{c['id']}/"
+    c["split"] = write(c, front, back, facts, REPO / folder, lambda n: folder + n, c.get("split"))
+    print(c["id"], json.dumps(facts), flush=True)
+    return c
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    B.write_config(B.each_caliber(build_caliber, sys.argv[1:]))
     refresh_viewer()

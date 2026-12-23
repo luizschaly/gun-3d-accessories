@@ -22,6 +22,7 @@ dates). A variant (the foam deck, the foam drawer) shares the plates whose parts
 <caliber>_print-<plate>-<variant>.3mf for the others. config.json gets "print_files": [{name, file, material, bed_mm,
 note}] per caliber and variant, which the viewer links to.
 """
+import functools
 import itertools
 import sys
 import zipfile
@@ -32,6 +33,7 @@ import trimesh
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import configpack as CP                                              # noqa: E402
+from pool import pmap                                                # noqa: E402
 BED = (250.0, 210.0)                    # MK3S / MK4 class
 SMALL = (180.0, 180.0)                  # the split trays' bed
 GAP = 8.0
@@ -101,16 +103,11 @@ def plates(c):
 
 
 # ---------------------------------------------------------------- layout
-def footprint(m, brim):
-    e = m.extents
-    return e[0] + 2 * brim, e[1] + 2 * brim
-
-
 def layout(sizes, bed):
     """Rows, left to right, centred on the bed; a part turns 90 degrees when that fits better. Returns
     [(x, y, turned)] (centres) or None when they don't fit."""
     w, h = bed
-    placed, rows, x, y, row_h, row = [], [], 0.0, 0.0, 0.0, []
+    rows, x, y, row_h, row = [], 0.0, 0.0, 0.0, []
     for sx, sy in sizes:
         turn = (sx > w or sy > h) and sy <= w and sx <= h             # turned 90 degrees only when it doesn't fit as it is
         if turn:
@@ -127,7 +124,7 @@ def layout(sizes, bed):
     if total_h > h:
         return None
     oy = (bed[1] - total_h) / 2 + (BED[1] - bed[1]) / 2
-    y = 0.0
+    placed, y = [], 0.0
     for row, rh in rows:
         row_w = row[-1][0] + row[-1][1]
         ox = (bed[0] - row_w) / 2 + (BED[0] - bed[0]) / 2
@@ -164,8 +161,9 @@ def columns(sizes, bed):
     return placed
 
 
-def arrange(meshes, brims):
-    sizes = [footprint(m, b) for m, b in zip(meshes, brims)]
+def arrange(parts):
+    """Where the parts [(load()'s, brim)] go: [(x, y, turned)], and the bed they fit."""
+    sizes = [(ex + 2 * brim, ey + 2 * brim) for (_, (ex, ey), _), brim in parts]
     for b in (SMALL, BED):                                           # a 180 mm bed if they fit, else the big one
         p = layout(sizes, b)
         if p is not None:
@@ -180,10 +178,16 @@ def arrange(meshes, brims):
 
 
 # ---------------------------------------------------------------- 3MF
-def mesh_xml(m):
-    v = "".join(f'<vertex x="{a:.4f}" y="{b:.4f}" z="{c:.4f}"/>' for a, b, c in m.vertices)
-    t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
-    return f"<mesh><vertices>{v}</vertices><triangles>{t}</triangles></mesh>"
+@functools.cache
+def load(path):
+    """The STL file as (its triangles' XML, footprint, triangle count), centred on x, y with z from 0."""
+    m = trimesh.load(path, force="mesh")
+    b = m.bounds
+    m.apply_translation([-(b[0][0] + b[1][0]) / 2, -(b[0][1] + b[1][1]) / 2, -b[0][2]])
+    v, t = m.vertices, m.faces
+    xml = ("<mesh><vertices>" + '<vertex x="%.4f" y="%.4f" z="%.4f"/>' * len(v) % tuple(v.ravel().tolist()) + "</vertices><triangles>"
+           + '<triangle v1="%d" v2="%d" v3="%d"/>' * len(t) % tuple(t.ravel().tolist()) + "</triangles></mesh>")
+    return xml, m.extents[:2], len(t)
 
 
 def esc(s):
@@ -191,14 +195,14 @@ def esc(s):
 
 
 def write_3mf(path, title, objects, colour):
-    """objects: [(mesh centred on x, y with z from 0, name, (x, y, turned), {setting: value})]."""
+    """objects: [(load()'s part, name, (x, y, turned), {setting: value})]."""
     res, build, cfg = [], [], []
-    for i, (m, name, (x, y, turned), settings) in enumerate(objects, 1):
-        res.append(f'<object id="{i}" type="model">{mesh_xml(m)}</object>')
+    for i, ((xml, _, n), name, (x, y, turned), settings) in enumerate(objects, 1):
+        res.append(f'<object id="{i}" type="model">{xml}</object>')
         r = "0 1 0 -1 0 0" if turned else "1 0 0 0 1 0"
         build.append(f'<item objectid="{i}" transform="{r} 0 0 1 {x:.4f} {y:.4f} 0" printable="1"/>')
         meta = "".join(f'<metadata type="object" key="{k}" value="{esc(str(v))}"/>' for k, v in [("name", name), *settings.items()])
-        cfg.append(f' <object id="{i}" instances_count="1">{meta}<volume firstid="0" lastid="{len(m.faces) - 1}">'
+        cfg.append(f' <object id="{i}" instances_count="1">{meta}<volume firstid="0" lastid="{n - 1}">'
                    f'<metadata type="volume" key="name" value="{esc(name)}"/><metadata type="volume" key="volume_type" value="ModelPart"/>'
                    f'<metadata type="volume" key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/></volume></object>')
     model = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" '
@@ -229,93 +233,66 @@ def write_3mf(path, title, objects, colour):
             z.writestr(info, text, compresslevel=9)
 
 
-def load(path):
-    m = trimesh.load(path, force="mesh")
-    b = m.bounds
-    m.apply_translation([-(b[0][0] + b[1][0]) / 2, -(b[0][1] + b[1][1]) / 2, -b[0][2]])
-    return m
+def plate(prod, path, name, mat, title, parts, colour, note, settings):
+    """Write one plate, parts [(file, name, brim)], and return its config.json entry."""
+    meshes = [load((prod / file).resolve()) for file, _, _ in parts]
+    where, bed = arrange([(m, brim) for m, (_, _, brim) in zip(meshes, parts)])
+    write_3mf(path, title, [(m, pname, at, {**settings, "brim_width": brim} if brim else settings)
+                            for m, (_, pname, brim), at in zip(meshes, parts, where)], colour)
+    return {"name": name, "file": path.relative_to(prod).as_posix(), "material": mat, "bed_mm": [int(v) for v in bed], "note": note}
 
 
-def build_caliber(prod, c, cache, variant="insert", shared=None):
-    """The plates of one caliber entry (a variant's: those whose parts differ from the standard ones in `shared`, a
-    {plate key: (parts, entry)} map; the others are the standard plate's entry). Returns (entries, shared)."""
-    out, entries, mine = None, [], {}
-    for key, name, mat, parts, colour, note in plates(c):
-        if shared and key in shared and shared[key][0] == parts:
-            entries.append(shared[key][1])
-            continue
-        meshes = []
-        for file, _, _ in parts:
-            p = (prod / file).resolve()
-            if p not in cache:
-                cache[p] = load(p)
-            meshes.append(cache[p])
-            out = out or p.parent
-        where, used = arrange(meshes, [b for _, _, b in parts])
-        objs = []
-        for (file, pname, brim), m, at in zip(parts, meshes, where):
-            settings = dict(PLATE_SETTINGS.get(key, INFILL))
-            if brim:
-                settings["brim_width"] = brim
-            objs.append((m, pname, at, settings))
-        folder = (prod / c["files"]["insert"]).parent                 # the caliber's own folder in this product
-        path = folder / f"{c['id']}_print-{key}{'' if variant == 'insert' else '-' + variant}.3mf"
-        write_3mf(path, f"{c['name']}: {name} ({mat})", objs, colour)
-        entries.append({"name": name, "file": path.relative_to(prod).as_posix(), "material": mat,
-                        "bed_mm": [int(used[0]), int(used[1])], "note": note})
-        mine[key] = (parts, entries[-1])
-    return entries, mine
+def build_caliber(job):
+    """{variant: its plates' entries} for the caliber entry c of a product. A variant shares the standard plates whose
+    parts are the same files."""
+    prod, c = job
+    out, std = {}, {}
+    for variant, e in CP.variants(c):
+        out[variant] = []
+        for key, name, mat, parts, colour, note in plates(e):
+            entry = std[key][1] if key in std and std[key][0] == parts else None
+            if not entry:
+                path = (prod / e["files"]["insert"]).parent / f"{e['id']}_print-{key}{'' if variant == 'insert' else '-' + variant}.3mf"
+                entry = plate(prod, path, name, mat, f"{e['name']}: {name} ({mat})", parts, colour, note, PLATE_SETTINGS.get(key, INFILL))
+            if variant == "insert":
+                std[key] = parts, entry
+            out[variant].append(entry)
+    return out
 
 
-def build_accessories(prod, acc, cache):
+def build_accessories(prod, acc):
     """Two plates for every caliber: the slider's base and key (PLA) and its stop bumpers (TPU)."""
-    parts = [(it["file"], it["name"], 0) for it in acc["items"]]
-    meshes = []
-    for file, _, _ in parts:
-        p = (prod / file).resolve()
-        if p not in cache:
-            cache[p] = load(p)
-        meshes.append(cache[p])
-    where, used = arrange(meshes, [0] * len(meshes))
-    objs = [(m, name, at, dict(LIGHT)) for (_, name, _), m, at in zip(parts, meshes, where)]
-    path = (prod / acc["items"][0]["file"]).parent / "print-accessories.3mf"
-    write_3mf(path, "Base and key (PLA)", objs, False)
-    bump = load(prod / acc["bumper"])
-    bpath = path.with_name("print-bumpers.3mf")
-    write_3mf(bpath, "Stop bumpers (TPU)", [(bump, "Stop bumper", (BED[0] / 2 + 12 * (i % 4 - 1.5), BED[1] / 2 + 14 * (i // 4 - 0.5), False),
-                                             {**INFILL, "brim_width": 3}) for i in range(BUMPERS)], False)
-    return [{"name": "Base and key", "file": path.relative_to(prod).as_posix(), "material": "PLA",
-            "bed_mm": [int(used[0]), int(used[1])], "note": "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber"},
-            {"name": f"Stop bumpers, {BUMPERS} (four boxes)", "file": bpath.relative_to(prod).as_posix(), "material": "TPU",
-             "bed_mm": [int(SMALL[0]), int(SMALL[1])], "note": "lying on their side, each with a 3 mm brim: trim it off; two per box; the same for every caliber"}]
+    folder = (prod / acc["items"][0]["file"]).parent
+    base = plate(prod, folder / "print-accessories.3mf", "Base and key", "PLA", "Base and key (PLA)", [(it["file"], it["name"], 0) for it in acc["items"]], False,
+                 "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber", LIGHT)
+    path = folder / "print-bumpers.3mf"
+    write_3mf(path, "Stop bumpers (TPU)", [(load(prod / acc["bumper"]), "Stop bumper", (BED[0] / 2 + 12 * (i % 4 - 1.5), BED[1] / 2 + 14 * (i // 4 - 0.5), False),
+                                            {**INFILL, "brim_width": 3}) for i in range(BUMPERS)], False)
+    return [base, {"name": f"Stop bumpers, {BUMPERS} (four boxes)", "file": path.relative_to(prod).as_posix(), "material": "TPU",
+                   "bed_mm": [int(v) for v in SMALL], "note": "lying on their side, each with a 3 mm brim: trim it off; two per box; the same for every caliber"}]
 
 
-def main(args):
-    for cfg_path in sorted(ROOT.glob("products/*/config.json")):
-        prod = cfg_path.parent
-        cfg = CP.load(cfg_path)
-        cache, n = {}, set()
+def main():
+    cfgs = [(p, CP.load(p)) for p in sorted(ROOT.glob("products/*/config.json"))]
+    jobs = [(p.parent, c) for p, cfg in cfgs for ver in cfg["versions"].values() for c in ver["calibers"] if c.get("print_parts") or c.get("split")]
+    for (_, c), done in zip(jobs, pmap(build_caliber, jobs)):
+        for variant, entries in done.items():
+            (c if variant == "insert" else c["variant_fields"][variant])["print_files"] = entries
+    for p, cfg in cfgs:
+        n = set()
         for ver in cfg["versions"].values():
-            for c in ver["calibers"]:
-                if not c.get("print_parts") and not c.get("split"):
-                    continue
-                shared = None
-                for vn, e in CP.variants(c):
-                    target = c if vn == "insert" else c["variant_fields"][vn]
-                    target["print_files"], mine = build_caliber(prod, e, cache, vn, shared)
-                    shared = shared or mine
-                    n |= {f["file"] for f in target["print_files"]}
-            if ver.get("accessories"):
-                ver["accessories"]["print_files"] = build_accessories(prod, ver["accessories"], cache)
-                n |= {f["file"] for f in ver["accessories"]["print_files"]}
-                for c in ver["calibers"]:                            # listed with every caliber's plates
-                    for e in [c, *(c.get("variant_fields") or {}).values()]:
-                        if e.get("print_files"):
-                            e["print_files"] = [*e["print_files"], *ver["accessories"]["print_files"]]
-        CP.save(cfg_path, cfg)
-        print(f"{prod.name}: {len(n)} 3MF files")
-    return 0
+            acc = ver.get("accessories")
+            extra = build_accessories(p.parent, acc) if acc else []
+            if acc:
+                acc["print_files"] = extra
+            for c in ver["calibers"]:                                # listed with every caliber's plates
+                for e in [c, *(c.get("variant_fields") or {}).values()]:
+                    if e.get("print_files"):
+                        e["print_files"] = e["print_files"] + extra
+                        n |= {f["file"] for f in e["print_files"]}
+        CP.save(p, cfg)
+        print(f"{p.parent.name}: {len(n)} 3MF files")
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    main()

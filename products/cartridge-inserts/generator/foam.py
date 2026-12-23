@@ -9,10 +9,10 @@ import numpy as np
 CI = Path(__file__).resolve().parent.parent                    # products/cartridge-inserts
 sys.path.insert(0, str(CI / "generator"))
 
-from manifold3d import CrossSection, JoinType, Manifold, OpType   # noqa: E402
+from manifold3d import JoinType, Manifold, OpType   # noqa: E402
 
 import build as B                                                  # noqa: E402
-from geometry import L, W, circle, ext, text2d, union              # noqa: E402
+from geometry import L, W, circle, ext, rect, text2d, union              # noqa: E402
 
 SHEET_PAD = 6.35          # 1/4 inch: a common closed-cell foam sheet thickness
 RIM_WALL = 1.2           # printed wall kept round a foam region
@@ -31,16 +31,15 @@ def inside_pts(region, pts):
 
 
 # ---------------------------------------------------------------- the foam regions
-def foam_regions(p):
+def foam_regions(d):
     """The two hole blocks as foam regions: the deck outline less RIM_WALL (with straight long sides), from the end cassette band to the centre
     pocket (front block) and mirrored (back block). Every hole of a block lies inside its region."""
-    d, bd = p["d"], p["bd"]
+    bd = B.bands(d)
     y0 = bd["end"][3] + 0.6                                   # 0.6 mm past the end cassette footprint
     y1 = bd["centre"][2] - B.POCKET_CLR - 0.8                 # 0.8 mm wall to the centre pocket
     side = 0.8 + RIM_WALL                                     # straight long sides, RIM_WALL behind v8's 0.8 mm flutes
-    inner = d.deck_outline().offset(-RIM_WALL, JoinType.Round) ^ CrossSection.square((W - 2 * side, L + 2)).translate((side, -1))
-    band = lambda a, b: CrossSection.square((W + 2, b - a)).translate((-1, a))
-    return [inner ^ band(y0, y1), inner ^ band(L - y1, L - y0)]
+    inner = d.deck_outline().offset(-RIM_WALL, JoinType.Round) ^ rect(side, -1, W - side, L + 1)
+    return [inner ^ rect(-1, a, W + 1, b) for a, b in ((y0, y1), (L - y1, L - y0))]
 
 
 def stand_in_rounds(cal, holes, z):
@@ -75,12 +74,8 @@ def svg(path, layers, note):
 
     def d_of(cs):
         return " ".join("M" + " L".join(f"{x - ox:.3f},{h - (y - oy):.3f}" for x, y in poly) + "Z" for poly in cs.to_polygons())
-    body = []
-    for cs, kind in layers:
-        if kind == "cut":
-            body.append(f'<path d="{d_of(cs)}" fill="none" stroke="#ff0000" stroke-width="0.1"/>')
-        else:
-            body.append(f'<path d="{d_of(cs)}" fill="#000000" fill-rule="evenodd"/>')
+    style = {"cut": 'fill="none" stroke="#ff0000" stroke-width="0.1"', "engrave": 'fill="#000000" fill-rule="evenodd"'}
+    body = [f'<path d="{d_of(cs)}" {style[kind]}/>' for cs, kind in layers]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<!-- {note} Red hairlines: cut through. Black: engrave or '
                     f'mark. Units: mm, 1:1. -->\n<svg xmlns="http://www.w3.org/2000/svg" width="{w:.2f}mm" height="{h:.2f}mm" '
@@ -99,16 +94,15 @@ def labels(xs, y, dias, cap=2.4):
     return union([text2d(f"{dd:.2f}", cap).translate((x, y)) for x, dd in zip(xs, dias)])
 
 
-def recess_wrap(rec):
-    """Wrap a tray builder: recess `rec` from the top by RECESS, core pockets stop 1.6 mm under it."""
-    def wrap(orig):
-        def body(d):
-            d.zone = d.zone + rec.offset(1.0, JoinType.Round)
-            d.zone_top = min(d.zone_top, d.H - RECESS - 1.6)     # 1.6 mm deck under the pad, over the core pockets
-            d.extra = d.extra + [ext(rec, d.H - RECESS, d.H + 1)]
-            return orig(d)
-        return body
-    return wrap
+def with_recess(builder):
+    """builder's tray with a recess RECESS deep over the foam regions, the core pockets stopping 1.6 mm under it."""
+    def body(d):
+        rec = union(foam_regions(d))
+        d.zone = d.zone + rec.offset(1.0, JoinType.Round)
+        d.zone_top = min(d.zone_top, d.H - RECESS - 1.6)
+        d.extra = d.extra + [ext(rec, d.H - RECESS, d.H + 1)]
+        return builder(d)
+    return body
 
 
 # ---------------------------------------------------------------- light deck: nothing under the foam but the floor
@@ -124,15 +118,11 @@ def pad_posts(cav, holes, rim, spacing, near_f=1.25):
     D = np.hypot(*(P[:, None, :] - P[None, :, :]).transpose(2, 0, 1))
     dmin = D[D > 0].min()
     near = D <= dmin * near_f
+    after = lambda i, ok: i + 1 + np.nonzero(ok[i + 1:])[0]
     cand = {}
-    n = len(P)
-    for i in range(n):
-        for j in np.nonzero(near[i])[0]:
-            if j <= i:
-                continue
-            for k in np.nonzero(near[i] & near[j])[0]:
-                if k <= j:
-                    continue
+    for i in range(len(P)):
+        for j in after(i, near[i]):
+            for k in after(j, near[i] & near[j]):
                 c = P[[i, j, k]].mean(axis=0)
                 cand[(round(c[0], 2), round(c[1], 2))] = c
     inner = cav.offset(-0.3, JoinType.Round)

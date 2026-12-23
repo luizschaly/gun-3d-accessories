@@ -1,6 +1,7 @@
 """2D and 3D building blocks: shapes, text, the tray body (holes, texture, lettering, core pockets) and the silica
 cassette. Coordinates: x across the tray (0..W), y along it (0..L, front end at y = 0), z up; millimetres.
 """
+import functools
 import math
 import subprocess
 import sys
@@ -88,59 +89,56 @@ def sector(ri, ro, a_deg, half_deg, x=0.0, y=0.0, n=16):
 _T2P = TextToPath()
 
 
-def text2d(text, cap, font=FONT, max_w=None):
-    """Text as a CrossSection centred on the origin, cap height `cap`, shrunk to max_w if wider."""
+def _font(font):
+    """The font's properties at size 1, and the extents of its H (the cap height)."""
     family, _, weight = font.partition(":")
     fp = FontProperties(family=family, weight=weight or "normal", size=1.0)
-    ref = TextPath((0, 0), "H", size=1.0, prop=fp).get_extents()
-    s = cap / ref.height
-    chars = []
-    for i, ch in enumerate(text):
-        if ch.isspace():
-            continue
-        x0 = _T2P.get_text_width_height_descent(text[:i], fp, ismath=False)[0] if i else 0.0
-        cs = CrossSection()
-        for p in TextPath((x0, 0), ch, size=1.0, prop=fp).to_polygons():
-            if len(p) < 3:
-                continue
+    return fp, TextPath((0, 0), "H", size=1.0, prop=fp).get_extents()
+
+
+def _glyphs(text, fp, x0=0.0):
+    cs = CrossSection()
+    for p in TextPath((x0, 0), text, size=1.0, prop=fp).to_polygons():
+        if len(p) >= 3:
             c = poly(p)
             cs = (cs - c) + (c - cs)        # even-odd: counters stay open
-        chars.append(cs)
-    cs = union(chars).translate((0, -ref.y0)).scale((s, s))
-    b = cs.bounds()
-    cs = cs.translate((-(b[0] + b[2]) / 2, -cap / 2))
-    w = b[2] - b[0]
-    if max_w and w > max_w:
-        cs = cs.scale((max_w / w, max_w / w))
     return cs
 
 
-def text_cutter(text, height, depth, max_w=None, font=FONT):
+@functools.cache
+def text2d(text, cap, font=FONT, max_w=None):
+    """Text as a CrossSection centred on the origin, cap height `cap`, shrunk to max_w if wider."""
+    fp, ref = _font(font)
+    s = cap / ref.height
+    cs = union([_glyphs(ch, fp, _T2P.get_text_width_height_descent(text[:i], fp, ismath=False)[0] if i else 0.0)
+                for i, ch in enumerate(text) if not ch.isspace()]).translate((0, -ref.y0)).scale((s, s))
+    b = cs.bounds()
+    cs, w = cs.translate((-(b[0] + b[2]) / 2, -cap / 2)), b[2] - b[0]
+    return cs.scale((max_w / w, max_w / w)) if max_w and w > max_w else cs
+
+
+def text_cutter(text, height, depth, max_w, font=FONT):
     """Text for the tray end faces, extruded along +Z, centred in XY, occupying z in [-depth, 1]."""
-    family, _, weight = font.partition(":")
-    fp = FontProperties(family=family, weight=weight or "normal")
-    cs = CrossSection()
-    for p in TextPath((0, 0), text, size=1.0, prop=fp).to_polygons():
-        if len(p) >= 3:
-            c = poly(p)
-            cs = (cs - c) + (c - cs)
-    ref = TextPath((0, 0), "H", size=1.0, prop=fp).get_extents()
-    lo = np.array(cs.bounds()[:2])
-    s = height / ref.height
-    cs = cs.translate((-lo[0], -ref.y0)).scale((s, s))
+    fp, ref = _font(font)
+    cs, s = _glyphs(text, fp), height / ref.height
+    cs = cs.translate((-cs.bounds()[0], -ref.y0)).scale((s, s))
     b = cs.bounds()
     tw = b[2] - b[0]
-    if max_w and tw > max_w:
-        k = max_w / tw
-        cs, tw = cs.scale((k, k)), tw * k
-    cap = height if not max_w or tw <= max_w else height * (max_w / tw)
-    cs = cs.translate((-tw / 2, -cap / 2))
-    return Manifold.extrude(cs, depth + 1).translate((0, 0, -depth))
+    if tw > max_w:
+        cs, tw = cs.scale((max_w / tw, max_w / tw)), max_w
+    return ext(cs.translate((-tw / 2, -height / 2)), -depth, 1)
 
 
 # ---------------------------------------------------------------- 3D
 def ext(cs, z0, z1):
     return Manifold.extrude(cs, z1 - z0).translate((0, 0, z0))
+
+
+def block(x0, y0, x1, y1, z0, z1):
+    return ext(rect(x0, y0, x1, y1), z0, z1)
+
+
+hull = Manifold.batch_hull
 
 
 def prism(cs, z0, z1, top=None, bottom=None, step=0.1):
@@ -180,10 +178,9 @@ def grams(m, rho):
     return round(m.volume() / 1000.0 * rho, 1)
 
 
-def drop(m):
-    """Rest a part on z = 0; returns it and the z it was moved from."""
+def size(m, digits=2):
     b = m.bounding_box()
-    return m.translate((0, 0, -b[2])), b[2]
+    return [round(b[k + 3] - b[k], digits) for k in range(3)]
 
 
 def flip(m):
@@ -196,8 +193,9 @@ def save(m, path, flip_it=False, rest=True):
     """Write a part as STL: resting on z = 0 (turned over if flip_it), or where it is (rest=False). Returns the z it was
     moved from."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    z = m.bounding_box()[2] if rest else 0.0
+    z = 0.0
     if rest:
+        z = m.bounding_box()[2]
         m = m.translate((0, 0, -z))
     if flip_it:
         m = flip(m)
@@ -366,26 +364,19 @@ def core_pocket(d):
     pocket -= union(ribs)
     pocket = pocket.offset(-0.5, JoinType.Round).offset(0.5, JoinType.Round)      # drop slivers
     top = d.H - d.deck
-    if d.zone is not None:
-        zt = min(top, d.zone_top)
-        m = Manifold.extrude(pocket - d.zone, top + 1).translate((0, 0, -1)) + Manifold.extrude(pocket ^ d.zone, zt + 1).translate((0, 0, -1))
-    else:
-        m = Manifold.extrude(pocket, top + 1).translate((0, 0, -1))
-    win = c.get("windows")
-    if win:
-        r, t = d.cal["r"], c["tube"]
-        reach = pocket.offset(t + 0.05, JoinType.Round)
-        cuts = []
-        for i, (x, y) in enumerate(d.holes):
-            wedge = union([sector(0.0, hole_R(d) + t + 1.0, a, win["half"], x, y) for a in win["angles"]])
-            sec = wedge ^ hole_shape(d, x, y, t + 0.2)
-            others = union([hole_shape(d, u, v, t + 1.0) for j, (u, v) in enumerate(d.holes)
-                            if j != i and (u - x) ** 2 + (v - y) ** 2 < (4 * r + 4) ** 2])
-            cuts.append((sec - others) ^ reach)
-        w2 = union(cuts)
-        z0, z1 = d.cal["floor"] + win["cup"], d.H - 2.4 - win["collar"]
-        if not w2.is_empty() and z1 > z0 + 1:
-            m += Manifold.extrude(w2, z1 - z0).translate((0, 0, z0))
+    m = ext(pocket - d.zone, -1, top) + ext(pocket ^ d.zone, -1, min(top, d.zone_top))
+    win, r, t = c["windows"], d.cal["r"], c["tube"]
+    reach = pocket.offset(t + 0.05, JoinType.Round)
+    cuts = []
+    for i, (x, y) in enumerate(d.holes):
+        wedge = union([sector(0.0, hole_R(d) + t + 1.0, a, win["half"], x, y) for a in win["angles"]])
+        others = union([hole_shape(d, u, v, t + 1.0) for j, (u, v) in enumerate(d.holes)
+                        if j != i and (u - x) ** 2 + (v - y) ** 2 < (4 * r + 4) ** 2])
+        cuts.append(((wedge ^ hole_shape(d, x, y, t + 0.2)) - others) ^ reach)
+    w2 = union(cuts)
+    z0, z1 = d.cal["floor"] + win["cup"], d.H - 2.4 - win["collar"]
+    if not w2.is_empty() and z1 > z0 + 1:
+        m += ext(w2, z0, z1)
     return m, pocket
 
 
@@ -395,16 +386,10 @@ def make_tray_body(d, core=core_pocket):
     H, nf = d.H, d.notch_floor
     body = prism(d.outline, 0, nf + 0.01, bottom=d.bottom_edge) + prism(d.deck_outline(), nf, H, top=d.top_edge)
     hc = hole_cutter(d)
-    cut = [hc.translate((x, y, 0)) for x, y in d.holes]
-    if d.texture:
-        cut.append(texture_cutters(d))
-    if d.end_label:
-        text, cap = d.end_label
-        rx = text_cutter(text, cap, 0.6, max_w=W - 20).rotate((90, 0, 0))
-        zc = (H + nf) / 2 if nf > 2 else H / 2
-        cut += [rx.translate((W / 2, 0, zc)), rx.rotate((0, 0, 180)).translate((W / 2, L, zc))]
-    cut.append(core(d)[0])
-    cut += d.extra
+    text, cap = d.end_label
+    rx, zc = text_cutter(text, cap, 0.6, max_w=W - 20).rotate((90, 0, 0)), (H + nf) / 2
+    cut = [hc.translate((x, y, 0)) for x, y in d.holes] + [
+        texture_cutters(d), rx.translate((W / 2, 0, zc)), rx.rotate((0, 0, 180)).translate((W / 2, L, zc)), core(d)[0], *d.extra]
     return body - Manifold.batch_boolean(cut, OpType.Add)
 
 

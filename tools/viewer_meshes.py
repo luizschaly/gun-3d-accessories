@@ -23,6 +23,8 @@ from pathlib import Path
 
 import numpy as np
 
+from pool import pmap
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = "viewer-meshes"
 STL_DTYPE = np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("attr", "<u2")])
@@ -75,33 +77,30 @@ def product_dirs():
     return [ROOT / p["path"] for p in index["products"]]
 
 
+def write(job):
+    stl, target = job
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(encode(stl.read_bytes()))
+
+
 def update(pdir, check):
     out_dir = pdir / OUT
     index_path = out_dir / "index.json"
     old = json.loads(index_path.read_text()) if index_path.exists() else {}
-    new, todo = {}, []
-    for stl in sorted(pdir.rglob("*.stl")):
-        rel = stl.relative_to(pdir).as_posix()
-        if rel.startswith(OUT + "/"):
-            continue
-        data = stl.read_bytes()
-        sha = hashlib.sha1(data).hexdigest()
-        new[rel] = sha
-        target = out_dir / (rel[:-4] + ".mesh.gz")
-        if old.get(rel) != sha or not target.exists():
-            todo.append(rel)
-            if not check:
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(encode(data))
+    small = lambda rel: out_dir / (rel[:-4] + ".mesh.gz")
+    stls = {p.relative_to(pdir).as_posix(): p for p in sorted(pdir.rglob("*.stl")) if out_dir not in p.parents}
+    new = {rel: hashlib.sha1(p.read_bytes()).hexdigest() for rel, p in stls.items()}
+    todo = [rel for rel in new if old.get(rel) != new[rel] or not small(rel).exists()]
     gone = [rel for rel in old if rel not in new]
     if not check:
+        pmap(write, [(stls[rel], small(rel)) for rel in todo])
         for rel in gone:
-            (out_dir / (rel[:-4] + ".mesh.gz")).unlink(missing_ok=True)
+            small(rel).unlink(missing_ok=True)
         if new != old:
             out_dir.mkdir(exist_ok=True)
             index_path.write_text(json.dumps(new, indent=0, sort_keys=True) + "\n")
     stl_mb = sum((pdir / r).stat().st_size for r in new) / 1e6
-    small_mb = sum((out_dir / (r[:-4] + ".mesh.gz")).stat().st_size for r in new if (out_dir / (r[:-4] + ".mesh.gz")).exists()) / 1e6
+    small_mb = sum(small(r).stat().st_size for r in new if small(r).exists()) / 1e6
     verb = "out of date" if check else "rebuilt"
     print(f"{pdir.relative_to(ROOT)}: {len(new)} STL files, {len(todo)} {verb}, {len(gone)} removed; "
           f"{stl_mb:.1f} MB of STL, {small_mb:.1f} MB for the viewer")

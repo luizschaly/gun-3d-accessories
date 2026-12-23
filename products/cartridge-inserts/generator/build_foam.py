@@ -17,7 +17,6 @@ Writes the foam files into models/v10/<caliber>/ (<caliber>_insert-foam*.stl, tw
 sheet) and each caliber's "variant_fields": {"foam": ...} in config.json, then refreshes the viewer's small copies. The
 case base diameters (the pad holes) come from ../../calibers.json; the helpers are in foam.py.
 """
-import json
 import sys
 from pathlib import Path
 
@@ -36,27 +35,22 @@ STRIP = (0.84, 0.87, 0.90, 0.93, 0.96)
 C_FOAM = "#2E3742"
 
 
-
-def build_caliber(c, ver):
-    """One caliber from the cartridge inserts' entry c: writes models/<ver>/<id>/ and returns the config entry."""
-    cid = c["id"]
-    p0 = B.parts(c)
-    cal = p0["cal"]
-    H, holes = cal["H"], p0["d"].holes
-    regions = F.foam_regions(p0)
+def build_caliber(c):
+    """One caliber from the cartridge inserts' entry c: writes models/<ver>/<id>/ and returns c with the foam variant."""
+    cid, ver, old = c["id"], B.VERSION, (c.get("variant_fields") or {}).get(VARIANT, {})
+    p = B.parts(c, body=F.with_recess(make_tray_body))
+    cal = p["cal"]
+    H, holes = cal["H"], p["d"].holes
+    regions = F.foam_regions(p["d"])
     block_holes = [F.inside_pts(r, holes) for r in regions]
     assert sum(map(len, block_holes)) == len(holes) == c["capacity"], (cid, [len(b) for b in block_holes])
-    p = B.parts(c, body=F.recess_wrap(union(regions))(make_tray_body))
-    zpad = H - F.RECESS
-    spacing = POST_SPACING
-
-    rec = union(regions)
-    # the tray's hollow cores reach 1 mm past the pads (recess_wrap): that band is made solid up to the pads, so nothing is
+    zpad, rec = H - F.RECESS, union(regions)
+    # the tray's hollow cores reach 1 mm past the pads (with_recess): that band is made solid up to the pads, so nothing is
     # left roofed over an empty core
     band = (rec.offset(1.0 + 0.05, JoinType.Round) - rec) ^ p["d"].deck_outline().offset(-0.4, JoinType.Round)
 
     def lighten(tray):                   # nothing under the pads but the floor and the posts
-        return F.lighten(tray, rec, holes, cal["rim"], cal["opening"], 0.0, H - cal["depth"], zpad, spacing, solid=band)
+        return F.lighten(tray, rec, holes, cal["rim"], cal["opening"], 0.0, H - cal["depth"], zpad, POST_SPACING, solid=band)
     full_g = grams(p["tray"], PLA)
     p["tray"], posts = lighten(p["tray"])
     assert len(p["tray"].decompose()) == 1, cid
@@ -112,10 +106,7 @@ def build_caliber(c, ver):
     files = {"insert": rel(f"{cid}_insert-foam.stl"), "foam_pad_front": rel(f"{cid}_foam-pad-front.stl"),
              "foam_pad_back": rel(f"{cid}_foam-pad-back.stl"), "fit_strip": rel(f"{cid}_fit-strip.stl"),
              "cut_sheet": rel(svg_name)}
-    for k in ("centre_cassette", "centre_cassette_lid", "rail_columns"):
-        files[k] = c["files"][k]                         # the standard tray's supports
-    pad_items = [{"file": files["foam_pad_front"], "name": "Foam pad, front", "at": [0, 0, round(zpad, 2)], "color": C_FOAM},
-                 {"file": files["foam_pad_back"], "name": "Foam pad, back", "at": [0, 0, round(zpad, 2)], "color": C_FOAM}]
+    files.update({k: c["files"][k] for k in ("centre_cassette", "centre_cassette_lid", "rail_columns")})   # the standard tray's
 
     entry = {k: c[k] for k in ("id", "name", "label", "color", "cartridge", "capacity", "layout", "finger_notches", "height",
                                  "hole_shape", "hole_diameter", "hole_depth", "floor_opening", "round_exposed_above_insert",
@@ -127,7 +118,7 @@ def build_caliber(c, ver):
                     "material": "closed-cell polyethylene (XLPE) or EVA foam sheet, 6.35 mm (1/4 in)"}
     entry["mass_g"] = {"insert": tray_g, "supports_per_layer": c["mass_g"]["supports_per_layer"]}
     entry["files"] = files
-    entry["parts"] = pad_items
+    entry["parts"] = [{"file": files[f"foam_pad_{k}"], "name": f"Foam pad, {k}", "at": [0, 0, round(zpad, 2)], "color": C_FOAM} for k in ("front", "back")]
     entry["supports"] = c["supports"]
     rmin = min(r for _, _, r in posts)
     entry["light_deck"] = {"posts": len(posts), "post_diameter_min": round(2 * rmin, 1), "floor": round(H - cal["depth"], 2),
@@ -150,35 +141,20 @@ def build_caliber(c, ver):
 
     def pads_fit(both):
         assert sum((sp ^ both).volume() for sp in solid_pads) < 0.5, (cid, "pads in the split tray")
-    ps = SPLIT.tray_for_split(c, wrap=F.recess_wrap(union(regions)))
+    ps = B.parts(c, body=F.with_recess(SPLIT.split_body))
     ps["tray"] = lighten(ps["tray"])[0]
     front, back, facts = SPLIT.split_caliber(ps, extra_check=pads_fit)
-    entry["split"] = SPLIT.write(c, front, back, facts, out, rel, stem="insert-foam")
-    return entry, {"tray_g": tray_g, "full_deck_g": full_g, "pad_hole": dp, "pad_cm2": round(pad_area, 1),
-                   "thinnest_foam": min(webs), "holes": len(holes), "posts": len(posts), "saves_g": entry["light_deck"]["saves_g"]}
+    entry["split"] = SPLIT.write(c, front, back, facts, out, rel, old.get("split"), stem="insert-foam")
+    # refreshed by hand with the slicer (see the README); written by tools/print_3mf.py
+    entry.update({k: old[k] for k in ("print_estimate", "print_files") if k in old})
+    c.setdefault("variant_fields", {})[VARIANT] = entry
+    print(cid, {"tray_g": tray_g, "full_deck_g": full_g, "pad_hole": dp, "pad_cm2": round(pad_area, 1), "thinnest_foam": min(webs),
+                "holes": len(holes), "posts": len(posts), "saves_g": entry["light_deck"]["saves_g"]}, flush=True)
+    return c
 
 
 def main(only):
-    cfg = B.load_config()
-    ver = B.VERSION
-    cals = cfg["versions"][ver]["calibers"]
-    report = {}
-    for c in cals:
-        cid = c["id"]
-        if only and cid not in only:
-            continue
-        old = (c.get("variant_fields") or {}).get(VARIANT, {})
-        base = {k: v for k, v in c.items() if k != "variant_fields"}
-        entry, rep = build_caliber(base, ver)
-        if "print_estimate" in old:
-            entry["print_estimate"] = old["print_estimate"]   # refreshed by hand with the slicer; see the README
-        if "print_estimate" in old.get("split", {}):
-            entry["split"]["print_estimate"] = old["split"]["print_estimate"]
-        if "print_files" in old:
-            entry["print_files"] = old["print_files"]          # tools/print_3mf.py writes them
-        c.setdefault("variant_fields", {})[VARIANT] = entry
-        report[cid] = rep
-        print(cid, rep, flush=True)
+    cfg = B.each_caliber(build_caliber, only)
     cfg["variants"] = {"insert": "Standard", VARIANT: "Foam deck"}
     cfg["default_variant"] = VARIANT
     cfg["print"] = {**cfg["print"],
@@ -187,10 +163,8 @@ def main(only):
                             "or a craft knife round a 1:1 print of the SVG. Laser: check the sheet's safety data sheet, and "
                             "never laser foam that contains PVC. Pads can also be printed in a foaming TPU from the pad STL files."}
     B.write_config(cfg)
-    return report
 
 
 if __name__ == "__main__":
-    rep = main(sys.argv[1:])
-    print(json.dumps(rep, indent=1))
+    main(sys.argv[1:])
     refresh_viewer()

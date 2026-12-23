@@ -21,22 +21,23 @@ tall, and a 2 mm rail along the deck that ties the two columns, so the part can'
 blind holes under the tray above. The same rail column file goes at both ends. The lid is exported plate-down, the way
 it prints.
 """
+import itertools
 import json
 import math
 import sys
-import time
 from pathlib import Path
 
-from manifold3d import CrossSection, JoinType, Manifold
+from manifold3d import JoinType, Manifold
 
 import layout as LAY
-from geometry import (W, L, PLA, PETG, add, rrect, circle, ext, prism, cut_from_top, to_mesh, grams, drop, flip, hexagon,
+from geometry import (W, L, PLA, PETG, add, rrect, rect, circle, block, ext, prism, cut_from_top, grams, save, size, hexagon,
                       caliber, make_tray_body, hole_disks, cassette, refresh_viewer)
 
 REPO = Path(__file__).resolve().parent.parent          # the product folder, products/cartridge-inserts
 ROOT = REPO.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import configpack as CP                                # noqa: E402  (reads and writes config.json)
+from pool import pmap                                  # noqa: E402
 CALIBERS = {c["id"]: c for c in json.loads((ROOT / "calibers.json").read_text())["calibers"]}
 VERSION = "v10"
 PIN_H = 2.4                  # support pins stand this far above the supports (into the tray above)
@@ -110,7 +111,7 @@ def rail_columns(pins, G):
     """A rail column pair over the two pins of an end band, in tray coordinates (z = 0 on the deck)."""
     (xa, y), (xb, _) = sorted(pins)
     af = col_af(G)
-    rail = CrossSection.square((xb - xa, RAIL_T)).translate((xa, y - RAIL_T / 2))
+    rail = rect(xa, y - RAIL_T / 2, xb, y + RAIL_T / 2)
     m = add([ext(hexagon(af, xa, y, 0.0), 0.0, G), ext(hexagon(af, xb, y, 0.0), 0.0, G), ext(rail, 0.0, RAIL_H)])
     m -= add([ext(circle(SOCKET_R, x, y0), -1, 2.6) for x, y0 in pins])
     return m + add([prism(circle(PIN_R, x, y0), G - 0.01, G + PIN_H, top=("chamfer", 0.5)) for x, y0 in pins])
@@ -127,41 +128,24 @@ def check(p):
     placed = [("rails", p["rails"].translate((0, 0, H))), ("rails_back", p["rails"].translate((0, p["back"], H))),
               ("centre", cb.translate((0, 0, H))), ("lid", cl.translate((0, 0, H)))]
     solids = [("tray0", p["tray"]), ("tray1", p["tray"].translate((0, 0, P))), ("rounds0", rnd), ("rounds1", rnd.translate((0, 0, P)))] + placed
-    clashes = []
-    for i in range(len(solids)):
-        for j in range(i + 1, len(solids)):
-            if solids[i][0].startswith("rounds") and solids[j][0].startswith("rounds"):
-                continue
-            v = (solids[i][1] ^ solids[j][1]).volume()
-            if v > 0.05:
-                clashes.append((solids[i][0], solids[j][0], round(v, 2)))
+    clashes = [(a, b, round(v, 2)) for (a, m), (b, n) in itertools.combinations(solids, 2)
+               if not (a.startswith("rounds") and b.startswith("rounds")) and (v := (m ^ n).volume()) > 0.05]
     if len(p["rails"].decompose()) != 1:
         clashes.append(("rails", "in pieces", 0))
     boss = add([ext(circle(4.6, x, y), 0, H) for x, y in p["tray_pins"] + p["pins_cen"]])
     pins = add([ext(circle(PIN_R + 0.01, x, y), P - 0.5, P + 5) for x, y in p["tray_pins"] + p["pins_cen"]])
-    top = (add([m for _, m in placed]) - pins) ^ ext(CrossSection.square((350, 350)).translate((-50, -50)), P - 0.05, P + 0.05)
+    top = (add([m for _, m in placed]) - pins) ^ block(-50, -50, 300, 300, P - 0.05, P + 0.05)
     return clashes, (boss ^ ext(hole_disks(p["d"]), 0, H)).volume() < 1e-3, round(top.volume() / 0.1)
 
 
 def export(c, p, bearing):
     cid, cal, d = c["id"], p["cal"], p["d"]
-    out = REPO / "models" / VERSION / cid
-    out.mkdir(parents=True, exist_ok=True)
     cb, cl, cs = p["centre"]
-    files, mass, size, place, watertight = {}, {}, {}, {}, True
+    files, mass, sizes, place = {}, {}, {}, {}
     for name, m in (("insert", p["tray"]), ("centre-cassette", cb), ("centre-cassette-lid", cl), ("rail-columns", p["rails"])):
-        mz, z0 = drop(m)
-        if name.endswith("-lid"):
-            mz = flip(mz)                       # plate on the bed, lip up
-        mesh = to_mesh(mz)
-        watertight &= bool(mesh.is_watertight)
-        fn = f"{cid}_{name}.stl"
-        mesh.export(out / fn)
-        files[name] = f"models/{VERSION}/{cid}/{fn}"
-        mass[name] = grams(m, PLA if name == "insert" else PETG)
-        b = mz.bounding_box()
-        size[name] = [round(b[3] - b[0], 2), round(b[4] - b[1], 2), round(b[5] - b[2], 2)]
-        place[name] = round(z0, 3)
+        files[name] = f"models/{VERSION}/{cid}/{cid}_{name}.stl"
+        place[name] = save(m, REPO / files[name], flip_it=name.endswith("-lid"))   # the lid: plate on the bed, lip up
+        mass[name], sizes[name] = grams(m, PLA if name == "insert" else PETG), size(m)
     item = lambda f, n, at, col, fl=False: dict(file=files[f], name=n, at=at, color=col, **({"flip": True} if fl else {}))
     items = [item("centre-cassette", "Centre cassette", [0, 0, place["centre-cassette"]], C_CAS),
              item("centre-cassette-lid", "Centre cassette lid", [0, 0, place["centre-cassette-lid"]], C_LID, True),
@@ -181,7 +165,7 @@ def export(c, p, bearing):
         per_layer="the centre silica cassette (with its lid) and a rail column pair at each end; they carry the tray above",
         caption="The centre cassette drops into its pocket; a rail column pair goes on the pins at each end.",
         height=G, pin_height=PIN_H, silica_g_per_layer=cs, centre_footprint=[round(x, 2) for x in p["bd"]["centre"]],
-        column_across_flats=col_af(G), mass_g_petg={k: mass[k] for k in sup}, size_mm={k: size[k] for k in sup}, items=items,
+        column_across_flats=col_af(G), mass_g_petg={k: mass[k] for k in sup}, size_mm={k: sizes[k] for k in sup}, items=items,
         print="PETG. The cassette open side up (pins up), the lid plate-down, lip up, as exported; the rail columns standing as "
               "they are used (pins up), rail on the bed. No supports. PrusaSlicer warns about stability on the tall, slender "
               "rail columns: use a brim.",
@@ -193,7 +177,6 @@ def export(c, p, bearing):
     c["note"] = (f"Per layer: the centre silica cassette ({cs} g of silica) and a rail column pair at each end, {per_layer} g of "
                  "PETG. Not printed yet: the rail columns' load in a tall stack is untested." +
                  "".join(" " + n for n in (CALIBERS[cid].get("source"), NOTES.get(cid)) if n))
-    return watertight
 
 
 def load_config():
@@ -209,24 +192,27 @@ def write_config(cfg):
     CP.save(REPO / "config.json", cfg)
 
 
-def main(only):
+def each_caliber(fn, only):
+    """The config with fn's entry for each caliber (or those named in only) in place of the caliber's."""
     cfg = load_config()
-    ok = True
-    for c in cfg["versions"][VERSION]["calibers"]:
-        if only and c["id"] not in only:
-            continue
-        t0 = time.time()
-        p = parts(c)
-        clashes, bosses_clear, bearing = check(p)
-        watertight = export(c, p, bearing)
-        ok &= not clashes and bosses_clear and watertight
-        print(f"{c['id']:9s} tray {c['mass_g']['insert']:6.1f} g  supports {c['mass_g']['supports_per_layer']:5.1f} g  "
-              f"silica {c['supports']['silica_g_per_layer']:5.1f} g/layer  walls {c['layout']['min_wall_between_holes']}  "
-              f"watertight {watertight}  bosses clear {bosses_clear}  clashes {clashes or 'none'}  ({time.time() - t0:.0f} s)", flush=True)
-    write_config(cfg)
-    refresh_viewer()
-    return ok
+    cals = cfg["versions"][VERSION]["calibers"]
+    ix = [i for i, c in enumerate(cals) if not only or c["id"] in only]
+    for i, c in zip(ix, pmap(fn, [cals[i] for i in ix])):
+        cals[i] = c
+    return cfg
+
+
+def build_caliber(c):
+    p = parts(c)
+    clashes, bosses_clear, bearing = check(p)
+    export(c, p, bearing)
+    print(f"{c['id']:9s} tray {c['mass_g']['insert']:6.1f} g  supports {c['mass_g']['supports_per_layer']:5.1f} g  "
+          f"silica {c['supports']['silica_g_per_layer']:5.1f} g/layer  walls {c['layout']['min_wall_between_holes']}  "
+          f"bosses clear {bosses_clear}  clashes {clashes or 'none'}", flush=True)
+    assert bosses_clear and not clashes, c["id"]
+    return c
 
 
 if __name__ == "__main__":
-    sys.exit(0 if main(sys.argv[1:]) else 1)
+    write_config(each_caliber(build_caliber, sys.argv[1:]))
+    refresh_viewer()

@@ -56,11 +56,10 @@ import foam as F                                                     # noqa: E40
 from foam import JoinType, Manifold, ext, union                      # noqa: E402
 import configpack as CP                                              # noqa: E402
 import geometry as G                                                 # noqa: E402
-from geometry import PLA, add, grams, poly, rect, save               # noqa: E402
+from geometry import PLA, add, block, grams, hull, poly, rect, save, size               # noqa: E402
 
 # ---------------------------------------------------------------- sizes
-CI_CFG = CP.load(ROOT / "products" / "cartridge-inserts" / "config.json")
-CI_CALS = next(iter(CI_CFG["versions"].values()))["calibers"]   # the current version
+CI_CALS = next(iter(CP.load(PROD.parent / "cartridge-inserts" / "config.json")["versions"].values()))["calibers"]   # the current version
 # ---------------------------------------------------------------- the module
 # Every box is one module: the .308 Win box, which sets it (its 50 rounds in 10 staggered rows of 5 at the cartridge
 # inserts' .308 pitch), is the full module. Every caliber's box has the module's width and depth exactly, and its
@@ -259,6 +258,7 @@ E_PLA = 3500.0      # PLA's stiffness for the spring estimates, MPa (an assumed 
 E_PETG = 2100.0     # PETG's: the sleeve and the sealing front (an assumed typical value)
 MU = 0.3            # friction, for the force estimates (assumption)
 FIT_L = 38.0        # the fit test's sleeve piece: the sleeve's first FIT_L mm (its side tongues whole)
+FLUSH = (FLOOR_SEAT[2], SIDE_SEAT[2]), CAP_BUMP[0]   # the seat tongues and cap fingers pushed flush
 TAN22 = math.tan(math.radians(22.5))
 REF_CAL = G.caliber(next(c for c in CI_CALS if c["id"] == REF_CID))
 set_caliber("9mm-luger")
@@ -285,6 +285,25 @@ def mirror_box(m, xc):
 def both_sides(m):
     """A drawer or sleeve feature on the left, and mirrored on the right."""
     return m + mirror_box(m, WS / 2)
+
+
+def trap(w0, v0, w1, v1):
+    """A symmetric profile in (u across, v out of a face): w0 either side at v0, w1 at v1."""
+    return [(-w0, v0), (w0, v0), (w1, v1), (-w1, v1)]
+
+
+def rail_piece(place, y0, y1):
+    """A piece of the joint's rail with 45 degree ends; place(u, v) puts its profile on a face."""
+    h, n, t = J
+    prof, root = (poly([place(*p) for p in uv]) for uv in (trap(n / 2, -0.01, t / 2, h), trap(n / 2, -0.01, n / 2, 0.01)))
+    return (hull([along_y(root, y0, y0 + 0.01), along_y(prof, y0 + h, y0 + h + 0.01)]) + along_y(prof, y0 + h, y1 - h)
+            + hull([along_y(prof, y1 - h - 0.01, y1 - h), along_y(root, y1 - 0.01, y1)]))
+
+
+def hexagon_up(af):
+    """A hexagon by across-flats, points up (along the second axis)."""
+    r = af / 3 ** 0.5
+    return poly([(r * math.sin(math.radians(60 * k)), r * math.cos(math.radians(60 * k))) for k in range(6)])
 
 
 def holes():
@@ -354,11 +373,18 @@ class Box:
         body = body - dimples - cuts + tongues
         # the key: over its slot the mouth's lead-in is filled up to the sill's height (it would leave 0.2 mm of floor)
         x, w = self.key_x(), KEY_TONGUE[0] / 2 + KEY_SLIT + 0.5
-        fill = ext(rect(x - w, -POCKET - 0.2, x + w, -POCKET + LEAD + 0.1), KEY_SLOT, self.floor - SILL_CLR)
+        fill = block(x - w, -POCKET - 0.2, x + w, -POCKET + LEAD + 0.1, KEY_SLOT, self.floor - SILL_CLR)
         body = body + fill - self.key_cuts() + self.key_tongue(self.key_d) - self.key_pocket(self.hs)
         if self._pockets is None:
             self._pockets = self.pockets(body)
         return body - self._pockets
+
+    def posed(self, seat_d, cap_d, key_d=0.0):
+        """The sleeve with its seat tongues, cap fingers and key tongue pushed in this far."""
+        self.seat_d, self.cap_d, self.key_d = seat_d, cap_d, key_d
+        S = self.sleeve()
+        self.seat_d, self.cap_d, self.key_d = (0.0, 0.0), 0.0, 0.0
+        return S
 
     # the pockets in the sleeve's walls ----------------------------------
     def pocket_cells(self):
@@ -441,9 +467,6 @@ class Box:
         hs, ls = self.hs, self.ls
         h, n, t = J
         c = clr
-        rail_uv = [(-n / 2, -0.01), (n / 2, -0.01), (t / 2, h), (-t / 2, h)]
-        root_uv = [(-n / 2, -0.01), (n / 2, -0.01), (n / 2, 0.01), (-n / 2, 0.01)]
-        slit_uv = [(-n / 2 - c, -1.0), (n / 2 + c, -1.0), (n / 2 + c, 0.01), (-n / 2 - c, 0.01)]
         zs = [] if self.alone else self.side_zs(self.hm / 2, t / 2 + c + 2.0)
         y_c = -POCKET + 1.0                                  # the channels' closed ends
         y_r = y_c + c                                        # the rails' fronts: on the channels' ends, fronts in line
@@ -452,49 +475,43 @@ class Box:
         lf, g = CAP_FINGER
         hb, bt, bc = CAP_BUMP
         d = self.cap_d
-        cap_uv = [(-n / 2 - e, -0.01), (n / 2 + e, -0.01), (t / 2 + e, h), (-t / 2 - e, h)]
-        cap_root = [(-n / 2 - e, -0.01), (n / 2 + e, -0.01), (n / 2 + e, 0.01), (-n / 2 - e, 0.01)]
         wf = n / 2 + e - 0.2                                 # the finger: a plain bar, 0.4 clear of the pocket's
-        finger_uv = [(-wf, g - d), (wf, g - d), (wf, h - d), (-wf, h - d)]   # narrowest, so it flexes past the undercut
-        pslit_uv = [(-n / 2 - e - c, -1.0), (n / 2 + e + c, -1.0), (n / 2 + e + c, 0.01), (-n / 2 - e - c, 0.01)]
+                                                             # narrowest, so it flexes past the undercut
         y_f = y_end - cl - lf                                # the finger's free end: the cap's front
         y_b = y_f + bc                                       # the ridge's centre (the dimple's, with the fronts in line)
         wb = wf - 0.3                                        # the ridge's half width across
         y_p = y_f - c                                        # the pocket's front, full width from here back
-        step = e                                             # channel to pocket: e wider per side, a 45 degree taper
+
+        def prof(m, *uv):
+            return poly([m(*p) for p in trap(*uv)])
 
         def slab(m, w, v0, v1, y0, y1):
-            return along_y(poly([m(*p) for p in [(-w, v0), (w, v0), (w, v1), (-w, v1)]]), y0, y1)
-
-        def seg(prof, root, y0, y1):
-            return (Manifold.batch_hull([along_y(root, y0, y0 + 0.01), along_y(prof, y0 + h, y0 + h + 0.01)]) + along_y(prof, y0 + h, y1 - h)
-                    + Manifold.batch_hull([along_y(prof, y1 - h - 0.01, y1 - h), along_y(root, y1 - 0.01, y1)]))
+            return along_y(prof(m, w, v0, w, v1), y0, y1)
 
         def rail(m):
-            prof, root = poly([m(*p) for p in rail_uv]), poly([m(*p) for p in root_uv])
-            cap, croot = poly([m(*p) for p in cap_uv]), poly([m(*p) for p in cap_root])
-            end = along_y(cap, y_end - cl, y_end - h) + Manifold.batch_hull([along_y(cap, y_end - h - 0.01, y_end - h), along_y(croot, y_end - 0.01, y_end)])
-            finger = along_y(poly([m(*p) for p in finger_uv]), y_f, y_end - cl + 0.5)
-            ridge = Manifold.batch_hull([slab(m, wb, h - d - 0.01, h - d, y_b - bt / 2 - hb, y_b + bt / 2 + hb),
-                                         slab(m, wb, h - d + hb - 0.01, h - d + hb, y_b - bt / 2, y_b + bt / 2)])
-            return seg(prof, root, y_r, y_r + J_SEG) + seg(prof, root, y_f - 1.0 - J_SEG, y_f - 1.0) + end + finger + ridge
+            cap, croot = prof(m, n / 2 + e, -0.01, t / 2 + e, h), prof(m, n / 2 + e, -0.01, n / 2 + e, 0.01)
+            end = along_y(cap, y_end - cl, y_end - h) + hull([along_y(cap, y_end - h - 0.01, y_end - h), along_y(croot, y_end - 0.01, y_end)])
+            finger = slab(m, wf, g - d, h - d, y_f, y_end - cl + 0.5)
+            ridge = hull([slab(m, wb, h - d - 0.01, h - d, y_b - bt / 2 - hb, y_b + bt / 2 + hb),
+                          slab(m, wb, h - d + hb - 0.01, h - d + hb, y_b - bt / 2, y_b + bt / 2)])
+            return rail_piece(m, y_r, y_r + J_SEG) + rail_piece(m, y_f - 1.0 - J_SEG, y_f - 1.0) + end + finger + ridge
 
         def dimple(m):                                       # the ridge's top CAP_DEPTH, seated, grown CAP_CLR
             r0, r1 = h + c, h + c + CAP_DEPTH + CAP_CLR
             w0 = bt / 2 + CAP_DEPTH + CAP_CLR * TAN22
-            return Manifold.batch_hull([slab(m, wb + CAP_CLR, r0 - 0.3, r0, y_b - w0 - 0.3, y_b + w0 + 0.3),
-                                        slab(m, wb + CAP_CLR, r1 - 0.01, r1, y_b - bt / 2 - CAP_CLR * TAN22, y_b + bt / 2 + CAP_CLR * TAN22)])
+            return hull([slab(m, wb + CAP_CLR, r0 - 0.3, r0, y_b - w0 - 0.3, y_b + w0 + 0.3),
+                         slab(m, wb + CAP_CLR, r1 - 0.01, r1, y_b - bt / 2 - CAP_CLR * TAN22, y_b + bt / 2 + CAP_CLR * TAN22)])
 
         def channel(m):
-            cav = poly([m(*p) for p in rail_uv]).offset(c, JoinType.Miter) + poly([m(*p) for p in slit_uv])
-            slit = poly([m(*p) for p in slit_uv])
-            pocket = poly([m(*p) for p in cap_uv]).offset(c, JoinType.Miter) + poly([m(*p) for p in pslit_uv])
-            return (Manifold.batch_hull([along_y(slit, y_c, y_c + 0.01), along_y(cav, y_c + h + c, y_c + h + c + 0.01)])
+            slit = prof(m, n / 2 + c, -1.0, n / 2 + c, 0.01)
+            cav = prof(m, n / 2, -0.01, t / 2, h).offset(c, JoinType.Miter) + slit
+            pocket = prof(m, n / 2 + e, -0.01, t / 2 + e, h).offset(c, JoinType.Miter) + prof(m, n / 2 + e + c, -1.0, n / 2 + e + c, 0.01)
+            return (hull([along_y(slit, y_c, y_c + 0.01), along_y(cav, y_c + h + c, y_c + h + c + 0.01)])
                     + along_y(cav, y_c + h + c, y_p)
-                    + Manifold.batch_hull([along_y(cav, y_p - step - 0.01, y_p - step), along_y(pocket, y_p, y_p + 0.01)])
+                    + hull([along_y(cav, y_p - e - 0.01, y_p - e), along_y(pocket, y_p, y_p + 0.01)])     # e wider per side: 45 degrees
                     + along_y(pocket, y_p, ls + 1)
                     + dimple(m)
-                    + Manifold.batch_hull([along_y(pocket, ls - 0.6, ls - 0.59), along_y(pocket.offset(0.5, JoinType.Miter), ls + 0.01, ls + 1)]))
+                    + hull([along_y(pocket, ls - 0.6, ls - 0.59), along_y(pocket.offset(0.5, JoinType.Miter), ls + 0.01, ls + 1)]))
         rails = [rail(lambda u, v, xc=xc: (xc + u, hs + v)) for xc in jx()] + [rail(lambda u, v, zc=zc: (WS + v, zc + u)) for zc in zs]
         chans = [channel(lambda u, v, xc=xc: (xc + u, v)) for xc in jx()] + [channel(lambda u, v, zc=zc: (-EDGE + v, zc + u)) for zc in zs]
         return add(rails), add(chans), zs
@@ -509,8 +526,8 @@ class Box:
         outside): (pocket, tongue with its bump as printed, the dimple it clicks into, cut in the neighbour's face)."""
         t, g, h = FLOOR_SEAT if kind == "floor" else SIDE_SEAT
         W, L, s, y0 = SEAT_W, SEAT_L[kind], SEAT_SLIT, SEAT_Y
-        pocket = ext(rect(-W / 2 - s, y0 - s, W / 2 + s, y0 + L), -1.0, t + g)
-        tongue = ext(rect(-W / 2, y0, W / 2, y0 + L + 1.0), 0.0, t)          # 1 mm into its root
+        pocket = block(-W / 2 - s, y0 - s, W / 2 + s, y0 + L, -1.0, t + g)
+        tongue = block(-W / 2, y0, W / 2, y0 + L + 1.0, 0.0, t)          # 1 mm into its root
         bump_cs = seat_bump_cs(h)
         bump = along_x(bump_cs, -W / 2 + 1.0, W / 2 - 1.0)
         prot = bump_cs.translate((0, h - SEAT_DEPTH)) ^ rect(-100, -10, 100, 0)  # the bump's top SEAT_DEPTH, seated
@@ -543,8 +560,8 @@ class Box:
         return rect(WALL, self.floor, WS - WALL, self.floor + self.hin)
 
     def lead_in(self):
-        return Manifold.batch_hull([along_y(self.bore().offset(LEAD, JoinType.Miter), -POCKET - 1, -POCKET),
-                                    along_y(self.bore(), -POCKET + LEAD, -POCKET + LEAD + 0.01)])
+        return hull([along_y(self.bore().offset(LEAD, JoinType.Miter), -POCKET - 1, -POCKET),
+                     along_y(self.bore(), -POCKET + LEAD, -POCKET + LEAD + 0.01)])
 
     def rail_xs(self):
         return (X0 + SIDE / 2, X0 + WD - SIDE / 2)        # under the drawer's side walls
@@ -555,9 +572,8 @@ class Box:
         fl, y0, y1 = self.floor, -PLATE, self.ls - WALL + 0.01
         out = []
         for x in self.rail_xs():
-            prof = poly([(x - b / 2, fl - 0.01), (x + b / 2, fl - 0.01), (x + t / 2, fl + h), (x - t / 2, fl + h)])
-            flat = poly([(x - b / 2, fl - 0.01), (x + b / 2, fl - 0.01), (x + b / 2, fl + 0.001), (x - b / 2, fl + 0.001)])
-            out += [Manifold.batch_hull([along_y(flat, y0, y0 + 0.01), along_y(prof, y0 + RAIL_RAMP, y0 + RAIL_RAMP + 0.01)]),
+            prof, flat = (poly([(x + u, fl + v) for u, v in uv]) for uv in (trap(b / 2, -0.01, t / 2, h), trap(b / 2, -0.01, b / 2, 0.001)))
+            out += [hull([along_y(flat, y0, y0 + 0.01), along_y(prof, y0 + RAIL_RAMP, y0 + RAIL_RAMP + 0.01)]),
                     along_y(prof, y0 + RAIL_RAMP, y1)]
         return add(out)
 
@@ -612,10 +628,10 @@ class Box:
 
     def arm_notch(self):
         """The slot in the drawer's plate the arm's end goes through, deep enough for the arm flexed."""
-        a = self.arm() ^ ext(rect(-200, -PLATE - 0.6, 400, 0.6), -10, 200)
+        a = self.arm() ^ block(-200, -PLATE - 0.6, 400, 0.6, -10, 200)
         zn = a.bounding_box()[2] - (ROOF_CLR + BUMP_H - 0.25)      # as far as make_front lowers it, flexed
         assert zn > self.floor + HD + 1.0, zn
-        return ext(rect(WS / 2 - ARM[0] / 2 - 0.4, -PLATE - 1, WS / 2 + ARM[0] / 2 + 0.4, 0.01), zn, self.zr() + 1)
+        return block(WS / 2 - ARM[0] / 2 - 0.4, -PLATE - 1, WS / 2 + ARM[0] / 2 + 0.4, 0.01, zn, self.zr() + 1)
 
     # the lock: a strip in the face's bottom edge, its tooth in a hole in the sill under the face ----------------
     def sill(self):
@@ -641,7 +657,7 @@ class Box:
     def sill_hole(self):
         x0, _ = self.strip_x()
         zb = self.floor - SILL_CLR - TOOTH[1]
-        return ext(rect(x0 + 1.5 - 0.3, -15.4, x0 + 1.5 + TOOTH[0] + 0.3, -13.9), zb - 0.3, self.floor + 1)
+        return block(x0 + 1.5 - 0.3, -15.4, x0 + 1.5 + TOOTH[0] + 0.3, -13.9, zb - 0.3, self.floor + 1)
 
     def strip_cuts(self):
         """Frees the strip from the face: a slot over it, one at its free end and a gap behind it (to the skirt). All in
@@ -713,7 +729,7 @@ class Box:
         d = xi - xo
         y0, y1 = y0 - g, y1 + g + back
         face = lambda e: rect(y0, za - g - (d - e), y1 + (d - e), zb + g)                    # noqa: E731
-        return Manifold.batch_hull([along_x(face(d), xo, xo + 0.01), along_x(face(0), xi - 0.01, xi)])
+        return hull([along_x(face(d), xo, xo + 0.01), along_x(face(0), xi - 0.01, xi)])
 
     def fin(self):
         """The left finger alone, as printed, without its bump; with the bumper's pocket."""
@@ -721,17 +737,17 @@ class Box:
         fl, top, zb = self.floor, self.fin_top(), self.floor + HD
         h0 = root - HINGE_L
         low = ext(poly([(X0, y0), (X0 + FIN_T, y0), (X0 + FIN_T, h0), (X0 + HINGE_T, h0 + 1), (X0 + HINGE_T, root + 0.5), (X0, root + 0.5)]), fl, top)
-        rib = ext(rect(X0, y0, X0 + FIN_RIB, h0), zb + 0.6 + FIN_RIB - FIN_T, top)                   # over the body, on a 45 degree foot
-        foot = Manifold.batch_hull([ext(rect(X0, y0, X0 + FIN_T, h0), zb + 0.6, zb + 0.61), ext(rect(X0, y0, X0 + FIN_RIB, h0), zb + 0.59 + FIN_RIB - FIN_T, zb + 0.6 + FIN_RIB - FIN_T)])
-        grip = add([ext(rect(X0 - 1, y0 + 3 + 3 * k, X0 + 0.4, y0 + 4 + 3 * k), fl + 4, top - 3) for k in range(3)])
+        rib = block(X0, y0, X0 + FIN_RIB, h0, zb + 0.6 + FIN_RIB - FIN_T, top)                   # over the body, on a 45 degree foot
+        foot = hull([block(X0, y0, X0 + FIN_T, h0, zb + 0.6, zb + 0.61), block(X0, y0, X0 + FIN_RIB, h0, zb + 0.59 + FIN_RIB - FIN_T, zb + 0.6 + FIN_RIB - FIN_T)])
+        grip = add([block(X0 - 1, y0 + 3 + 3 * k, X0 + 0.4, y0 + 4 + 3 * k, fl + 4, top - 3) for k in range(3)])
         # pinched, the finger moves over the sleeve's floor rail: its bottom is clear of it there (a 13 mm bridge)
-        over_rail = ext(rect(X0 - 1, -PLATE - open_y() - 1, X0 + 9, h0 + 4.5), fl - 1, fl + RAIL[2] + RAIL_CLR)
+        over_rail = block(X0 - 1, -PLATE - open_y() - 1, X0 + 9, h0 + 4.5, fl - 1, fl + RAIL[2] + RAIL_CLR)
         return low + rib + foot - grip - over_rail - self.bumper(0.05)
 
     def bumper(self, grow=0.0):
         """The left bumper (TPU), in its pocket in the finger, against the stop bump's square front."""
         yb0, (za, zb) = self.stop_y()[1], STOP_Z
-        return ext(rect(X0 - CLR - STOP_OUT + 0.1, yb0 - BUMPER[0] - grow, X0 + BUMPER[1] + grow, yb0), za + 1.2 - grow, zb - 0.3 + grow)
+        return block(X0 - CLR - STOP_OUT + 0.1, yb0 - BUMPER[0] - grow, X0 + BUMPER[1] + grow, yb0, za + 1.2 - grow, zb - 0.3 + grow)
 
     def stop_cut(self):
         """Behind the left finger and across its free end."""
@@ -746,13 +762,13 @@ class Box:
         y1 = self.stop_y()[2]
         T = -open_y()
         b = self.stop_bump(STOP_CLR, back=T).translate((0, -T, 0))                               # from the stop to shut
-        b = b ^ ext(rect(-10, STOP_Y, WALL + 0.001, y1 + 5), 0, 100)
+        b = b ^ block(-10, STOP_Y, WALL + 0.001, y1 + 5, 0, 100)
         return both_sides(b)
 
     def bent(self, turn):
         """Both fingers with their bumps, turned by turn degrees about their roots' middle: pinched."""
         yc, xc = self.stop_y()[3] - HINGE_L / 2, X0 + HINGE_T / 2
-        f = (self.fin() + self.stop_bump() - self.grooves()) ^ ext(rect(-50, 0, 50, yc), -1, 300)
+        f = (self.fin() + self.stop_bump() - self.grooves()) ^ block(-50, 0, 50, yc, -1, 300)
         return both_sides(f.translate((-xc, -yc, 0)).rotate((0, 0, turn)).translate((xc, yc, 0)))
 
     def panel(self):
@@ -763,12 +779,11 @@ class Box:
         if top - z0 < PANEL[1]:
             return Manifold()
         y0, z1 = LD - 2.0, top - 1.0
-        p = ext(rect(X0 + 1, y0, X0 + WD - 1, y0 + PANEL[0]), z0 - 0.5, z1)
+        p = block(X0 + 1, y0, X0 + WD - 1, y0 + PANEL[0], z0 - 0.5, z1)
         af, px = 10.0, 12.6                                    # windows: points up (no bridges)
-        r = af / 3 ** 0.5
         pz, xm = px * 3 ** 0.5 / 2, WS / 2
-        hexa = poly([(r * math.sin(math.radians(60 * k)), r * math.cos(math.radians(60 * k))) for k in range(6)])
-        n = int((z1 - z0 - 5 - 2 * r) / pz) + 1
+        hexa = hexagon_up(af)
+        n = int((z1 - z0 - 5 - 2 * (af / 3 ** 0.5)) / pz) + 1
         zs = [(z0 + z1) / 2 + (j - (n - 1) / 2) * pz for j in range(n)]
         win = [hexa.translate((xm + (i + (j % 2) / 2) * px, z)) for j, z in enumerate(zs) for i in range(-4, 5)
                if abs((i + (j % 2) / 2) * px) + af / 2 + 6 < WD / 2]
@@ -789,7 +804,7 @@ class Box:
         arms = left + mirror_box(left, WS / 2)
         yc, xa = (y0 + y1) / 2, X0 + SIDE
         w = CAS_RIB[1] / 2 + CAS_RIB[2]
-        slot = ext(rect(xa - CAS_RIB[0] - CAS_RIB[2], yc - w, xa + 0.01, yc + w), fl + 0.7, top + 1)
+        slot = block(xa - CAS_RIB[0] - CAS_RIB[2], yc - w, xa + 0.01, yc + w, fl + 0.7, top + 1)
         return arms, slot + mirror_box(slot, WS / 2), self.carrier_fp()
 
     # sealing front ----------------------------------------------------
@@ -903,7 +918,7 @@ class Box:
         solid = along_y(out, -POCKET - 0.01, SKIRT_END)
         floor_cs = out.offset(-CHAN_D, JoinType.Miter)
         core = add([along_y(floor_cs, y0 - 1, y1 + 0.01),
-                    Manifold.batch_hull([along_y(floor_cs, y1, y1 + 0.01), along_y(out, y1 + CHAN_D, y1 + CHAN_D + 1)])])
+                    hull([along_y(floor_cs, y1, y1 + 0.01), along_y(out, y1 + CHAN_D, y1 + CHAN_D + 1)])])
         chan = along_y(out.offset(1, JoinType.Miter), y0, y1 + CHAN_D) - core
         skirt = (solid - chan) - along_y(out.offset(-SKIRT, JoinType.Miter), -POCKET, SKIRT_END + 1)
         strip = along_y(floor_cs.offset(FOAM[1], JoinType.Miter) - floor_cs, y0 + 0.1, y0 + 0.1 + FOAM[0])
@@ -929,7 +944,7 @@ class Box:
         """In the floor: the slot from the front, the chamber over the tongue and the slits round it."""
         x, (w, _, L), yf = self.key_x(), KEY_TONGUE, self.front_edge()
         s = KEY[0] / 2 + KEY[1]
-        slot = ext(rect(x - s, yf - 1, x + s, KEY_TIP - KEY_SLIT + 0.01), -1, KEY_SLOT)
+        slot = block(x - s, yf - 1, x + s, KEY_TIP - KEY_SLIT + 0.01, -1, KEY_SLOT)
         c = w / 2 + KEY_SLIT                                    # 45 degrees from the slot out to the chamber: the key's bumps come out again
         room = ext(poly([(x - s, KEY_TIP - KEY_SLIT), (x + s, KEY_TIP - KEY_SLIT), (x + c, KEY_TIP - KEY_SLIT + c - s), (x + c, KEY_TIP + L), (x - c, KEY_TIP + L),
                          (x - c, KEY_TIP - KEY_SLIT + c - s)]), -1, KEY_SLOT)
@@ -967,7 +982,7 @@ class Box:
         out = Manifold()
         for s in (-1, 1):
             a = x + s * (w / 2 - lw)
-            out += ext(rect(min(a, a - s * ls), yr, max(a, a - s * ls), y1 + 1), -5, 5)
+            out += block(min(a, a - s * ls), yr, max(a, a - s * ls), y1 + 1, -5, 5)
         k = body - out
         yb = KEY_TIP - KEY_SLIT + 0.15                              # the bumps, just behind the slot's end
         for s in (-1, 1):
@@ -975,7 +990,7 @@ class Box:
             k += ext(poly([(e - s * 0.01, yb), (e + s * lb, yb + lb), (e + s * lb, yb + lb + 0.6), (e - s * 0.01, yb + 2 * lb + 1.0)]), zb, zt) ^ body.translate((s * lb, 0, 0))
         hole = ext(F.circle(1.6, x, yf - tab + 3.6), -5, 5)       # a nail, a hook or a loop of string pulls it
         corners = ext(rect(x - w / 2 - 1, y0 - 1, x + w / 2 + 1, y1 + 1) ^ rect(x - w / 2, y0, x + w / 2, y1).offset(-1.5, JoinType.Round).offset(1.5, JoinType.Round), -5, 5)
-        bumps = ext(rect(x - w, KEY_TIP - 2, x + w, y1 - 1), -5, 5)
+        bumps = block(x - w, KEY_TIP - 2, x + w, y1 - 1, -5, 5)
         return k ^ (corners + bumps) - hole
 
     def feet(self):
@@ -1004,14 +1019,10 @@ class Box:
         mid = rect(xm - BASE_NOTCH / 2, 12, xm + BASE_NOTCH / 2, BASE_BACK - 14).offset(-4, JoinType.Round).offset(4, JoinType.Round)   # saves plastic
         under = union([rect(xc - J[2] / 2 - 0.5, 5, xc + J[2] / 2 + 0.5, BASE_BACK - 5) for xc in jx()])     # the rails' whole width
         p = ext((out - cut - mid - side) + under, -BASE_T, 0)
-        h, n, t = J
         y0, y1 = -POCKET + 1.0 + J_CLR, BASE_BACK - 2
         for xc in jx():
-            prof = poly([(xc - n / 2, -0.01), (xc + n / 2, -0.01), (xc + t / 2, h), (xc - t / 2, h)])
-            foot = rect(xc - n / 2, -0.01, xc + n / 2, 0.01)
-            p += Manifold.batch_hull([along_y(foot, y0, y0 + 0.01), along_y(prof, y0 + h, y0 + h + 0.01)]) + along_y(prof, y0 + h, y1 - h) \
-                + Manifold.batch_hull([along_y(prof, y1 - h - 0.01, y1 - h), along_y(foot, y1 - 0.01, y1)])
-        dimple = self.seat()[2].translate((0, 0, -self.hs)) ^ ext(rect(-50, -50, 200, 200), -3, 1)
+            p += rail_piece(lambda u, v, xc=xc: (xc + u, v), y0, y1)
+        dimple = self.seat()[2].translate((0, 0, -self.hs)) ^ block(-50, -50, 200, 200, -3, 1)
         p -= dimple
         p -= self.key_pocket(0.0)
         for x, y in self.feet():
@@ -1019,11 +1030,11 @@ class Box:
         d, h, y = BASE_SCREW
         for x in (x0 + 9, x1 - 9):
             p -= ext(F.circle(d / 2, x, y), -9, 9)
-            p -= Manifold.batch_hull([ext(F.circle(d / 2, x, y), -0.4 - (h - d) / 2, -0.39 - (h - d) / 2), ext(F.circle(h / 2, x, y), -0.4, 0.5)])
+            p -= hull([ext(F.circle(d / 2, x, y), -0.4 - (h - d) / 2, -0.39 - (h - d) / 2), ext(F.circle(h / 2, x, y), -0.4, 0.5)])
         x, y = self.park_xy()                                  # the key's parking slot, a nail's recess at its tab, the tether hole
         w = KEY[0] / 2 + PARK[0]
         ln = KEY_TIP + KEY_IN - (yf - KEY[2])
-        p -= ext(rect(x - w, y - 0.3, x + w, y + ln + 0.3), -PARK[1], 1) + ext(F.circle(6.0, x + w, y + 4.0), -PARK[1], 1)
+        p -= block(x - w, y - 0.3, x + w, y + ln + 0.3, -PARK[1], 1) + ext(F.circle(6.0, x + w, y + 4.0), -PARK[1], 1)
         return p - ext(F.circle(TETHER / 2, x - w - 5.0, y + 2.0), -9, 9)
 
     def park_xy(self):
@@ -1052,6 +1063,11 @@ def seat_bump_cs(h):
 
 
 # ---------------------------------------------------------------- the foam drawer
+def stand_ins(box):
+    """Stand-in rounds in every hole."""
+    return F.stand_in_rounds(CAL, holes(), box.rounds_z())
+
+
 def case_base():
     """The case base diameter, from calibers.json (the foam pad's holes are 0.90 x this)."""
     return F.B.CALIBERS[CID]["cartridge"]["case_base_diameter"]
@@ -1062,12 +1078,12 @@ def foam_pad(box, D):
     cartridge inserts. Returns the drawer with the recess and the pad {cs, solid, dia, web, overlap}."""
     pts = holes()
     zt = box.floor + HD
-    rec = rect(X0 + PAD_INSET, 0.8, X0 + WD - PAD_INSET, LD - 1.2)
+    rec = recess_cs()
     D = recess(D, zt - F.RECESS, zt)
     dp = round(0.90 * case_base(), 2)
     pad_cs = rec.offset(-F.PAD_CLR, JoinType.Round) - F.circles(pts, dp)
     pads = dict(cs=pad_cs, solid=ext(pad_cs, zt - F.RECESS, zt - F.RECESS + F.SHEET_PAD), dia=dp, web=F.min_web(pad_cs))
-    pads["overlap"] = round((pads["solid"] ^ D).volume(), 3)
+    pads["overlap"] = ov(pads["solid"], D)
     assert pads["overlap"] < 0.5, pads["overlap"]
     return D, pads
 
@@ -1076,16 +1092,20 @@ def light_drawer(box, D, zp):
     """D (its recess cut) without its hole block under zp, where a pad or the deck lies: the floor with its round openings,
     posts, and the wall behind the stop's fingers. Returns (the tray, the posts, the region hollowed)."""
     fl = box.floor
-    cav = rect(X0 + PAD_INSET, 0.8, X0 + WD - PAD_INSET, LD - 1.2)
+    cav = recess_cs()
     light, posts = F.lighten(D, cav, holes(), CAL["rim"], CAL["opening"], fl, fl + CAL["floor"], zp, POST_SPACING,
                              near_f=1.6 if NROWS > ROWS else 1.25)      # the .22 LR's 20 close rows: wider triangles
     strip, thin = foam_wall(box, zp)
     return light + (strip - both_sides(box.stop_cut())) - thin, posts, cav
 
 
+def recess_cs():
+    return rect(X0 + PAD_INSET, 0.8, X0 + WD - PAD_INSET, LD - 1.2)
+
+
 def recess(D, zp, zt):
     """The drawer with a recess for a pad or the deck, from zp up; zt: the top of its hole block."""
-    D = D - ext(rect(X0 + PAD_INSET, 0.8, X0 + WD - PAD_INSET, LD - 1.2), zp, zt + 1)
+    D = D - ext(recess_cs(), zp, zt + 1)
     y = LD - 1.2                                       # a tie panel stands 0.8 mm over the recess: from there on 45 degrees
     return D - along_x(poly([(y - 0.9, zt + 0.9), (y + 0.01, zt + 0.9), (y + 0.01, zt + 1), (y - 0.9, zt + 1.91)]), X0 + PAD_INSET, X0 + WD - PAD_INSET)
 
@@ -1103,9 +1123,7 @@ def hole_deck(box, D):
     tray, posts, cav = light_drawer(box, recess(D, zd, top), zd)
 
     def hexes(af):
-        r = af / 3 ** 0.5
-        h = poly([(r * math.sin(math.radians(60 * k)), r * math.cos(math.radians(60 * k))) for k in range(6)])
-        return union([h.translate(p) for p in pts])
+        return union([hexagon_up(af).translate(p) for p in pts])
     tray += ext((hexes(AF + 2 * RING[0]) - hexes(AF)) ^ cav, fz - 0.01, fz + RING[1])
     c, w = DECK_CLICK
     bump = poly([(-0.01, -c), (c, 0), (-0.01, c)])      # (out of the wall, z): 45 degrees above and below
@@ -1113,7 +1131,7 @@ def hole_deck(box, D):
     for x in (X0 + 18, X0 + WD - 18):
         bumps += [along_x(bump.translate((0.8, zb)), x - w / 2, x + w / 2),
                   along_x(bump.mirror((1, 0)).translate((LD - 1.2, zb)), x - w / 2, x + w / 2)]
-    tray += add(bumps) ^ ext(rect(-50, 0, 200, LD), fl, top)
+    tray += add(bumps) ^ block(-50, 0, 200, LD, fl, top)
     deck = ext(cav.offset(-DECK_CLR, JoinType.Miter) - foam_wall(box, zd)[1].project(), zd, zd + DECK)
     return tray, deck - hole_cutters(pts, zd + DECK - HD), posts
 
@@ -1144,7 +1162,7 @@ def deck_checks(box, S, D, deck, posts, cas, round_g, rep):
     roof with 2 kg on it and the floor under the full drawer as strips freely supported on the side walls (they are clamped:
     the worse case), a 2 kg push on the deck between two posts."""
     fl = box.floor
-    rounds = F.stand_in_rounds(CAL, holes(), fl + CAL["floor"])
+    rounds = stand_ins(box)
     r = dict(rounds_in_tray_mm3=ov(rounds, D), rounds_in_deck_mm3=ov(rounds, deck), deck_in_tray_mm3=ov(deck, D),
              shut_mm3=ov(box.seated, D + deck), cassette_mm3=ov(cas, D + deck), deck_held_mm3=ov(deck.translate((0, 0, 0.8)), D),
              guided_mm=round(deck_z() + DECK - CAL["floor"], 2), posts=len(posts))
@@ -1158,7 +1176,7 @@ def deck_checks(box, S, D, deck, posts, cas, round_g, rep):
     L, span = -open_y(), WS - 2 * WALL
     st = {"open_drawer": (w * L / LD * L / 2 * e / i, w * L / LD * L ** 3 / (8 * E_PLA * i))}
     for nm, z0, z1, p in (("roof", fl + box.hin - 0.01, box.hs, 20.0), ("floor", 0.0, fl, w)):
-        band = S ^ ext(rect(WALL + 1, 0, WS - WALL - 1, box.ls - 3), z0, z1)
+        band = S ^ block(WALL + 1, 0, WS - WALL - 1, box.ls - 3, z0, z1)
         i, e = min(section(band, "x", x, wall=1.35, face=1.35) for x in np.arange(6.0, WS - 6, 1.0))    # it prints standing: both faces
         st[nm] = (p * span / 8 * e / i, 5 * p * span ** 3 / (384 * E_PETG * i))                         # are walls, of three lines
     web, L = max(2, round(12 / PX) + 1) * (PX - AF), 1.3 * POST_SPACING     # the webs under a 12 mm fingertip
@@ -1173,8 +1191,8 @@ def foam_wall(box, zp=None):
     the pad, clear of the rounds; what is taken away beside the pad, where there is no room for the strip)."""
     zp = zp or box.floor + HD - F.RECESS
     y0, y1 = FIN_Y0 - 3.0, LD - 1.5
-    strip = ext(rect(X0 + PAD_INSET - 0.2, y0, X0 + PAD_INSET + 0.5, y1), box.floor, zp)
-    thin = ext(rect(X0 + FIN_T + 0.01, FIN_Y0 - 1.0, X0 + PAD_INSET + 0.01, FIN_Y0 + 14.0), zp, box.floor + HD + 0.5)
+    strip = block(X0 + PAD_INSET - 0.2, y0, X0 + PAD_INSET + 0.5, y1, box.floor, zp)
+    thin = block(X0 + FIN_T + 0.01, FIN_Y0 - 1.0, X0 + PAD_INSET + 0.01, FIN_Y0 + 14.0, zp, box.floor + HD + 0.5)
     return both_sides(strip), both_sides(thin)
 
 
@@ -1184,7 +1202,7 @@ def foam_stop_checks(box, S, D, pad, rep):
     T = -open_y()
     fingers = both_sides(box.fin() + box.stop_bump()) - box.grooves()
     pinched, rest = box.bent(rep["stop"]["pinch_deg"]), D - fingers - both_sides(box.stop_cut())
-    rounds = F.stand_in_rounds(CAL, holes(), box.floor + CAL["floor"])
+    rounds = stand_ins(box)
     r = {"fingers_missing_mm3": round((fingers - D).volume(), 3), "shut_mm3": ov(S, D), "at_stop_mm3": ov(S, D.translate((0, -T, 0))),
          "held_0_5mm_past_mm3": ov(S, D.translate((0, -T - 0.5, 0))), "pinched_hits_drawer_mm3": ov(pinched, rest),
          "pinched_hits_pad_mm3": ov(pinched, pad), "pinched_hits_rounds_mm3": ov(pinched, rounds)}
@@ -1218,22 +1236,22 @@ def components(m):
     return len(m.decompose())
 
 
+def pose(box, rep):
+    """The sleeve in its three poses: as printed (returned); box.seated, its tongues and cap fingers pushed in as they sit in a
+    wall; box.flush, pushed flush (sliding on). With the checks that find how far."""
+    S = box.sleeve()
+    box.seated_d = seat_checks(box, rep), cap_checks(box, rep)
+    box.seated = box.posed(*box.seated_d)
+    box.flush = box.posed(*FLUSH)
+    joint_play(box, rep["seat"])
+    return S
+
+
 def build():
     """The sleeve, the drawer and the front for the current caliber, with their checks. Returns (box, sleeve as printed,
-    drawer, report); box.seated is the sleeve with its seat tongues pushed in as they sit in a wall, box.flush with
-    them pushed flush (sliding on), box.front and box.strip the front and its sponge strip."""
-    box = Box()
-    S, D = box.sleeve(), box.drawer()
-    rep = {}
-    seat = seat_checks(box, rep)
-    cap_d = cap_checks(box, rep)
-    box.seat_d, box.cap_d = seat["seated_d_mm"], cap_d
-    box.seated = box.sleeve()
-    box.seated_d = (box.seat_d, box.cap_d)
-    box.seat_d, box.cap_d = (FLOOR_SEAT[2], SIDE_SEAT[2]), CAP_BUMP[0]
-    box.flush = box.sleeve()
-    box.seat_d, box.cap_d = (0.0, 0.0), 0.0
-    joint_play(box, rep["seat"])
+    drawer, report); box.front and box.strip are the front and its sponge strip, the sleeve's other poses pose()'s."""
+    box, rep = Box(), {}
+    S, D = pose(box, rep), box.drawer()
     Sw = box.seated                                       # the sleeve as it sits in a wall: the checks below use it
     rails, chans, _ = box.joint(J_CLR + 1.0)               # the side line stays 1 mm clear of the joint and the seat lock
     cuts, tongues, dimples = box.seat()
@@ -1243,19 +1261,14 @@ def build():
     # ---- checks
     for nm, part in (("sleeve", S), ("drawer", D), ("seated sleeve", Sw)):
         assert components(part) == 1, (nm, components(part))
-    rep["shut_overlap_mm3"] = round((S ^ D).volume(), 3)
+    rep["shut_overlap_mm3"] = ov(S, D)
     assert rep["shut_overlap_mm3"] < 0.01, rep
-    rz = box.rounds_z()
-    rep["rounds_to_roof_mm"] = round(box.floor + box.hin - (rz + CAL["oal"]), 2)
+    rep["rounds_to_roof_mm"] = round(box.zr() - (box.rounds_z() + CAL["oal"]), 2)
     assert rep["rounds_to_roof_mm"] >= HEAD_MIN, rep
-    rep["stacked_overlap_mm3"] = round((Sw ^ Sw.translate((0, 0, box.hs))).volume(), 3)
-    rep["side_by_side_overlap_mm3"] = round((Sw ^ Sw.translate((MW, 0, 0))).volume(), 3)
+    rep["stacked_overlap_mm3"] = ov(Sw, Sw.translate((0, 0, box.hs)))
+    rep["side_by_side_overlap_mm3"] = ov(Sw, Sw.translate((MW, 0, 0)))
     assert max(rep["stacked_overlap_mm3"], rep["side_by_side_overlap_mm3"]) < 0.01, rep
-    sp = stand_pose(S, box.ls)
-    b = sp.bounding_box()
-    rep["sleeve_print_mm"] = [round(b[3] - b[0], 1), round(b[4] - b[1], 1), round(b[5] - b[2], 1)]
-    bd = D.bounding_box()
-    rep["drawer_print_mm"] = [round(bd[3] - bd[0], 1), round(bd[4] - bd[1], 1), round(bd[5] - bd[2], 1)]
+    rep["sleeve_print_mm"], rep["drawer_print_mm"] = size(stand_pose(S, box.ls), 1), size(D, 1)
     assert max(rep["sleeve_print_mm"][:2] + rep["drawer_print_mm"][:2]) <= 180 and rep["sleeve_print_mm"][2] <= 180, rep
     rep["layout"] = dict(rows=NROWS, per_row=NCOLS, alternate=ALT, pitch_mm=[round(PX, 3), round(PY, 3)],
                          thinnest_wall_mm=round(hex_wall(PX, PY, AF), 2), rounds=len(holes()), head_mm=round(box.head, 2))
@@ -1274,7 +1287,7 @@ def build():
     click_checks(box, Sw, D, box.front, rep)
     latch_checks(box, Sw, rep)
     free = box.hin - SILICA_CLR - HD
-    rounds = F.stand_in_rounds(CAL, holes(), rz)
+    rounds = stand_ins(box)
     rep["arms"] = dict(free_mm=round(free, 1), panel=free >= PANEL[1], panel_g=grams(box.panel(), PLA) if free >= PANEL[1] else 0,
                        panel_rounds_overlap_mm3=ov(box.panel(), rounds))
     assert rep["arms"]["panel_rounds_overlap_mm3"] < 0.01, rep["arms"]
@@ -1322,9 +1335,9 @@ def cap_checks(box, rep):
     hb = CAP_BUMP[0]
     lf, g = CAP_FINGER
     h, n, t = J
-    keep = ext(rect(-EDGE - 1, box.ls - J_CAP[1] - lf - 3, MW, box.ls + 2), box.hs - 1, box.hs + 3)   # the back end
+    keep = block(-EDGE - 1, box.ls - J_CAP[1] - lf - 3, MW, box.ls + 2, box.hs - 1, box.hs + 3)   # the back end
     _, chans, _ = box.joint()
-    upper = (keep - chans.translate((0, 0, box.hs))) - ext(rect(-50, -50, MW + 50, box.ls + 50), -50, box.hs)
+    upper = (keep - chans.translate((0, 0, box.hs))) - block(-50, -50, MW + 50, box.ls + 50, -50, box.hs)
 
     def caps(d):
         box.cap_d = d
@@ -1352,13 +1365,13 @@ def seat_checks(box, rep):
     pushed in when the box sits in its place (it presses the bump into the dimple's flanks); flush, it slides on
     touching nothing; seated, moving 0.5 mm along the box either way hits the dimple's flanks. The side joint's play
     (how far the box beside can move away before the dovetail's flanks meet) and the tongue's push left at it. The
-    forces are estimates. Returns {"seated_d_mm": (floor, side)}."""
+    forces are estimates. Returns the seated push, (floor, side) in mm."""
     r = {}
     seated = []
     for kind, (t, g, h) in (("floor", FLOOR_SEAT), ("side", SIDE_SEAT)):
         _, tongue, dimple = box.seat_local(kind)
-        bump = tongue ^ ext(rect(-50, -50, 50, 50), -5, 0)
-        face = ext(rect(-SEAT_W, -10, SEAT_W, 40), -3, 0) - dimple          # the neighbour, its face at z = 0
+        bump = tongue ^ block(-50, -50, 50, 50, -5, 0)
+        face = block(-SEAT_W, -10, SEAT_W, 40, -3, 0) - dimple          # the neighbour, its face at z = 0
         d = next(k / 100 for k in range(0, int(h * 100) + 1) if ov(face, bump.translate((0, 0, k / 100))) < 0.001)
         ds = round(d + 0.02, 2)                                             # seated: 0.02 clear of the flanks
         q = dict(tongue_mm=[SEAT_W, t, SEAT_L[kind]], gap_mm=g, bump_mm=h, dimple_mm=SEAT_DEPTH + SEAT_CLR, seated_flex_mm=d,
@@ -1375,7 +1388,7 @@ def seat_checks(box, rep):
     r["floor"]["flatten_n_est"] = r["floor"]["push_sliding_n_est"]
     r["side_tongue_z_mm"] = [round(z, 2) for z in box.side_zs(SIDE_Z, SEAT_W / 2 + SEAT_SLIT)]
     rep["seat"] = r
-    return {"seated_d_mm": tuple(seated)}
+    return tuple(seated)
 
 
 def joint_play(box, r):
@@ -1437,7 +1450,7 @@ def stop_checks(box, S, D, rep):
     past = D.translate((0, -T - 0.5, 0)) ^ S
     turn = math.degrees((STOP_OUT + 0.1) / (yc - yb1))      # the bump clear of the bore, all of it
     pinched, rest = box.bent(turn), box.drawer_body() - both_sides(box.stop_cut())
-    rounds = F.stand_in_rounds(CAL, holes(), box.floor + CAL["floor"])
+    rounds = stand_ins(box)
     hh = box.fin_top() - box.floor
     th, lp = math.radians(turn), yc - (FIN_Y0 + 5)
     M = E_PLA * hh * HINGE_T ** 3 / 12 * th / HINGE_L
@@ -1476,25 +1489,22 @@ def base_checks(box, S, D, drawers, sleeve_g, front_g, round_g):
         md = sum(p[0] for p in parts)
         yd = sum(p[0] * p[1] for p in parts) / md + open_y()
         tip.append(((sleeve_g * ys + md * yd) / (sleeve_g + md)))
-    bb = b.bounding_box()
     r = {"overlap_mm3": ov(b, box.seated), "held_up_mm3": ov(b.translate((0, 0, -0.5)), box.seated),
          "slides_on_mm3": sweep(b, box.flush, (0, -1, 0), 170), "drawer_open_overlap_mm3": ov(b, (D + box.front).translate((0, open_y(), 0))),
-         "size_mm": [round(bb[k + 3] - bb[k], 1) for k in range(3)],
+         "size_mm": size(b, 1),
          "alone_weight_in_front_of_edge_mm": [round(yf - y, 1) for y in tip], "on_base_weight_behind_toes_mm": [round(y - (yf - BASE_TOE), 1) for y in tip]}
     assert max(r["overlap_mm3"], r["slides_on_mm3"], r["drawer_open_overlap_mm3"]) < 0.02 and r["held_up_mm3"] > 1, r
     assert min(r["on_base_weight_behind_toes_mm"]) > 10 and max(r["size_mm"]) <= 180 and components(b) == 1, r
-    return b, r
+    return r
 
 
 def key_checks(box, S, D, rep):
     """The key between this box and what is under it: a box or the base."""
-    box.seat_d, box.cap_d, box.key_d = box.seated_d + (KEY_DROP,)
-    up = box.sleeve()                                          # as it sits, keyed
-    box.key_d, box.seat_d, box.cap_d = 0.0, (0.0, 0.0), 0.0
+    up = box.posed(*box.seated_d, KEY_DROP)                    # as it sits, keyed
     k, base, below = box.key(), box.base(), box.seated.translate((0, 0, -box.hs))
     w, t, L = KEY_TONGUE
     hole = S - box.key_tongue()     # the sleeve without the tongue
-    legs_in = k ^ ext(rect(box.key_x() - KEY[0] / 2, -100, box.key_x() + KEY[0] / 2, 100), -5, 5)
+    legs_in = k ^ block(box.key_x() - KEY[0] / 2, -100, box.key_x() + KEY[0] / 2, 100, -5, 5)
     lift = rep["seat"]["floor"]["joint_play_up_mm"]             # the joint's play upwards
     a = L - 1.5
     lw, _, ll, lb = KEY_LEG
@@ -1506,7 +1516,7 @@ def key_checks(box, S, D, rep):
          "tongue_in_pocket_mm3": max(ov(up, below), ov(up, base)),
          "slides_in_mm3": sweep(hole + below, legs_in, (0, -1, 0), 30, 1.0),
          "held_mm3": {nm: ov(up.translate((0, -0.5, 0)), m) - ov(box.seated.translate((0, -0.5, 0)), m) for nm, m in (("on_box", below), ("on_base", base))},
-         "held_lifted_mm3": ov(up.translate((0, -0.5, lift)) ^ ext(rect(box.key_x() - 6, -30, box.key_x() + 6, 30), -5, 5), base),
+         "held_lifted_mm3": ov(up.translate((0, -0.5, lift)) ^ block(box.key_x() - 6, -30, box.key_x() + 6, 30, -5, 5), base),
          "drawer_above_mm3": max(ov(k, front_g.translate((0, -v, 0))) for v in range(0, 60, 2)),
          "drawer_below_mm3": max(ov(k, front_g.translate((0, -v, -box.hs))) for v in range(0, 60, 2)),
          "unlocked_slides_on_mm3": sweep(base, box.flush, (0, -1, 0), 170),
@@ -1517,9 +1527,9 @@ def key_checks(box, S, D, rep):
          # the tongue is pushed along itself: it buckles (root fixed, end guided by the key and the pocket; Euler), or its end crushes
          "tongue_buckles_n_est": round(2.05 * math.pi ** 2 * E_PETG * (w * t ** 3 / 12) / L ** 2), "end_crushes_n_est": round(w * (KEY_DROP - lift) * 40)}
     # the floor left over the key: a 0.65 mm skin just over the slot and the chamber must be solid (but for the lock's hole)
-    skin = ext(rect(box.key_x() - 4, box.front_edge() + 0.1, box.key_x() + 4, KEY_TIP + L), KEY_SLOT + 0.01, KEY_SLOT + 0.65)
+    skin = block(box.key_x() - 4, box.front_edge() + 0.1, box.key_x() + 4, KEY_TIP + L, KEY_SLOT + 0.01, KEY_SLOT + 0.65)
     r["floor_skin_missing_mm3"] = round((skin - S).volume(), 3)
-    roof = ext(rect(box.key_x() - 4, KEY_TIP, box.key_x() + 4, KEY_TIP + L), box.hs - 1.95, box.hs - KEY_POCKET[1] - 0.05)
+    roof = block(box.key_x() - 4, KEY_TIP, box.key_x() + 4, KEY_TIP + L, box.hs - 1.95, box.hs - KEY_POCKET[1] - 0.05)
     r["roof_skin_missing_mm3"] = round((roof - S).volume(), 3)
     assert max(r["floor_skin_missing_mm3"], r["roof_skin_missing_mm3"]) < 0.01, r
     r["held_mm3"] = {q: round(v, 2) for q, v in r["held_mm3"].items()}
@@ -1529,11 +1539,6 @@ def key_checks(box, S, D, rep):
     assert max(r["tongue_strain_pct"], r["leg_strain_pct"]) < 0.8, r
     rep["key"] = r
     return k
-
-
-def size(m):
-    b = m.bounding_box()
-    return [round(b[k + 3] - b[k], 2) for k in range(3)]
 
 
 def bumper_checks(box, S, drawers, round_g, rep):
@@ -1559,8 +1564,8 @@ def bumper_checks(box, S, drawers, round_g, rep):
 def deck_test(box, D, deck, rep):
     """The deck-click test: a strip of the tray along its whole length, with one bump at each end, and the deck's strip."""
     fl, x = box.floor, X0 + 18
-    t = D ^ ext(rect(x - 11, -PLATE, x + 11, LD), -1, fl + HD + 0.01)
-    d = max((deck ^ ext(rect(x - 10, -9, x + 10, LD), -1, 200)).decompose(), key=lambda m: m.volume())
+    t = D ^ block(x - 11, -PLATE, x + 11, LD, -1, fl + HD + 0.01)
+    d = max((deck ^ block(x - 10, -9, x + 10, LD, -1, 200)).decompose(), key=lambda m: m.volume())
     r = dict(tray_mm=size(t), overlap_mm3=ov(t, d), held_mm3=ov(d.translate((0, 0, 0.8)), t),
              held_pushed_to_one_end_mm3=min(ov(d.translate((0, s * DECK_CLR, 0.8)), t) for s in (-1, 1)))
     assert components(t) == 1 and r["overlap_mm3"] < 0.01 and r["held_pushed_to_one_end_mm3"] > 0.3, (components(t), r)
@@ -1574,10 +1579,7 @@ def column(box, D, rep):
     c = Box()
     c.alone = True
     S = c.sleeve()
-    c.seat_d, c.cap_d = box.seated_d
-    Sw = c.sleeve()
-    c.seat_d, c.cap_d = (FLOOR_SEAT[2], SIDE_SEAT[2]), CAP_BUMP[0]
-    Sf = c.sleeve()
+    Sw, Sf = c.posed(*box.seated_d), c.posed(*FLUSH)
     r = dict(width_mm=size(Sw)[0], beside_mm3=ov(Sw, Sw.translate((MW, 0, 0))),
              slides_out_between_mm3=max(ov(Sw.translate((s * MW, 0, 0)), Sf.translate((0, -v, 0))) for s in (-1, 1) for v in range(0, 180, 10)),
              stacked_mm3=ov(Sw, Sw.translate((0, 0, c.hs))), drawer_mm3=ov(Sw, D),
@@ -1602,7 +1604,7 @@ def key_parking(box, D, rep):
 def droop(box, S, D, oy):
     """How far the drawer, open by oy, tips forward before it touches the roof (rigid parts; the drawer pivots on the
     mouth's floor edge), with its rounds: (degrees, the front's drop in mm)."""
-    rounds = F.stand_in_rounds(CAL, holes(), box.floor + CAL["floor"])
+    rounds = stand_ins(box)
     unit = (D + rounds).translate((0, oy, 0))
     yp, zp = -POCKET + LEAD, box.floor
     for k in range(1, 121):
@@ -1648,11 +1650,10 @@ def seal_checks(box, S, D, plain, rep):
     with their fronts on. Returns (front, strip)."""
     front, strip = box.front_parts = box.make_front()
     hk, _ = box.hooks()
-    fl = box.floor
     assert components(front) == 1, components(front)
-    rounds = F.stand_in_rounds(CAL, holes(), fl + CAL["floor"])
+    rounds = stand_ins(box)
     for k, m in (("sleeve", S), ("drawer", D), ("rounds", rounds), ("strip", strip)):
-        rep[f"front_{k}_overlap_mm3"] = round((front ^ m).volume(), 3)
+        rep[f"front_{k}_overlap_mm3"] = ov(front, m)
         assert rep[f"front_{k}_overlap_mm3"] < 0.01, (k, rep)
     reach = FOAM[1] - GAP - CHAN_D
     ring = box.bore().offset(reach - 0.02, JoinType.Miter) - box.bore().offset(-GAP - SKIRT + 0.02, JoinType.Miter)
@@ -1665,16 +1666,16 @@ def seal_checks(box, S, D, plain, rep):
     rep["skirt_stops_pushed_mm3"] = round((D ^ front.translate((0, HOOK_CLR + 0.1, 0))).volume(), 2)
     assert rep["barbs_catch_pulled_mm3"] > 0.5 and rep["skirt_stops_pushed_mm3"] > 0.5, rep
     flexed = add([h.translate((BARB if h.bounding_box()[0] < WS / 2 else -BARB, 0, 0)) for h in hk.decompose()])
-    rep["flexed_hooks_through_slots_mm3"] = round((D ^ flexed).volume(), 3)
+    rep["flexed_hooks_through_slots_mm3"] = ov(D, flexed)
     assert rep["flexed_hooks_through_slots_mm3"] < 0.01, rep
     cav, walls = box.pull()
-    rep["pull_cuts_hooks_mm3"] = round((cav ^ hk).volume(), 3)
-    rep["flexed_hooks_to_pull_mm3"] = round((flexed ^ walls).volume(), 3)
+    rep["pull_cuts_hooks_mm3"] = ov(cav, hk)
+    rep["flexed_hooks_to_pull_mm3"] = ov(flexed, walls)
     assert rep["pull_cuts_hooks_mm3"] < 0.01 and rep["flexed_hooks_to_pull_mm3"] < 0.01, rep
     pb = cav.bounding_box()
     rep["pull_mm"] = [round(pb[3] - pb[0], 1), PULL[0], PULL[1]]           # opening wide, tall; undercut
     cup, _ = box.seal_cup()
-    rep["front_in_cup_overlap_mm3"] = round((cup ^ front).volume(), 3)     # the front alone, pushed in to its face
+    rep["front_in_cup_overlap_mm3"] = ov(cup, front)     # the front alone, pushed in to its face
     assert rep["front_in_cup_overlap_mm3"] < 0.01, rep
     # a 25 N pull and no friction: how far the barb moves toward letting go (< 0: into the plate). The arm is a cantilever
     # under tension: the load off its middle bends it in, the rake pushes it out (PETG)
@@ -1685,10 +1686,10 @@ def seal_checks(box, S, D, plain, rep):
     assert rep["hook_toward_release_25n_mm"] < 0, rep
     rep["hook_arm_strain_pct"] = round(100 * 1.5 * HOOK[0] * BARB / (POCKET + HOOK_CLR + 0.4) ** 2, 2)   # cantilever root
     unit = plain + front
-    rep["drawer_out_overlap_mm3"] = max(round((S ^ unit.translate((0, -dy, 0))).volume(), 3) for dy in range(0, int(LD + POCKET) + 6, 5))
+    rep["drawer_out_overlap_mm3"] = max(ov(S, unit.translate((0, -dy, 0))) for dy in range(0, int(LD + POCKET) + 6, 5))
     assert rep["drawer_out_overlap_mm3"] < 0.01, rep
     boxf = S + front
-    rep["stacked_with_fronts_overlap_mm3"] = round((boxf ^ boxf.translate((0, 0, box.hs))).volume(), 3)
+    rep["stacked_with_fronts_overlap_mm3"] = ov(boxf, boxf.translate((0, 0, box.hs)))
     assert rep["stacked_with_fronts_overlap_mm3"] < 0.01, rep
     assert abs(front.bounding_box()[2] - D.bounding_box()[2]) < 0.01            # the front stands level with the drawer
     rep["rail_flank_clearance_mm"] = RAIL_CLR
@@ -1713,9 +1714,9 @@ def coupons(box, S, D, rep=None, stop=True):
     piece's back end)."""
     big, fl = 400, box.floor
     ya = FIN_Y0 - 5.0 if stop else 0.5
-    dc = D ^ (ext(rect(-big, ya, big, LD), -1, box.fin_top()) if stop else ext(rect(-big, ya, big, 24.0), -1, 200))
-    dc -= ext(rect(X0 + 9.0, -big, X0 + WD - 9.0, big), fl + 1.6, 200)
-    sc = S ^ ext(rect(-big, -50, big, FIT_L), -50, 300)
+    dc = D ^ (block(-big, ya, big, LD, -1, box.fin_top()) if stop else block(-big, ya, big, 24.0, -1, 200))
+    dc -= block(X0 + 9.0, -big, X0 + WD - 9.0, big, fl + 1.6, 200)
+    sc = S ^ block(-big, -50, big, FIT_L, -50, 300)
     if rep is not None and stop:
         T = -open_y()
         r = {"drawer_piece_mm": round(LD - ya, 1), "at_stop_mm3": ov(sc, dc.translate((0, -T, 0))),
@@ -1727,11 +1728,6 @@ def coupons(box, S, D, rep=None, stop=True):
 
 
 # ---------------------------------------------------------------- animations (config.json "animations", played by the viewer)
-def zone(x0, y0, x1, y1, z0, z1):
-    b = ext(rect(x0, y0, x1, y1), z0, z1)
-    return add([b, mirror_box(b, WS / 2)])
-
-
 def overlays(box, S, D, folder, stem):
     """Copies of the parts that do the work, drawn over the parts and highlighted while they act: the click arm and its
     roof groove, the lock strip and the sill, the cassette's carrier arms, the joint's rails and channels, the seat
@@ -1740,14 +1736,14 @@ def overlays(box, S, D, folder, stem):
     _, _, _, yb, _ = box.arm_y()
     rails, chans, _ = box.joint()
     _, tongues, dimples = box.seat()
-    near = lambda m, g: add([ext(rect(b[0] - g, b[1] - g, b[3] + g, b[4] + g), b[2] - g, b[5] + g) for b in (c.bounding_box() for c in m.decompose())])
+    near = lambda m, g: add([block(b[0] - g, b[1] - g, b[3] + g, b[4] + g, b[2] - g, b[5] + g) for b in (c.bounding_box() for c in m.decompose())])
     arms, aslots, _ = box.carrier()
     parts = {
         "arm": ("click-arm", box.arm()),
-        "groove": ("click-groove", S ^ ext(rect(xc - ARM[0] / 2 - 3, yb - 4, xc + ARM[0] / 2 + 3, yb + 4), box.zr() - 0.01, box.hs + 0.01)),
+        "groove": ("click-groove", S ^ block(xc - ARM[0] / 2 - 3, yb - 4, xc + ARM[0] / 2 + 3, yb + 4, box.zr() - 0.01, box.hs + 0.01)),
         "latch": ("lock-strip", box.latch()),
-        "sill": ("sill", S ^ ext(rect(xc - 20, -POCKET - FACE_T - 0.1, xc + 20, -POCKET + 1.5), -0.1, fl)),
-        "carrier": ("carrier", D ^ (arms - aslots).translate((0, 0, 0))),
+        "sill": ("sill", S ^ block(xc - 20, -POCKET - FACE_T - 0.1, xc + 20, -POCKET + 1.5, -0.1, fl)),
+        "carrier": ("carrier", D ^ (arms - aslots)),
         "rails": ("rails", rails),
         "channels": ("channels", S ^ near(chans, 0.6)),
         "tongues": ("seat-tongues", tongues),

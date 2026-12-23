@@ -25,46 +25,29 @@ import configpack as CP                             # noqa: E402
 STORE = ROOT / "tools" / "estimates.json"
 
 
+# the files a slider's print_parts entry was sliced from, by the start of its name (the names are the generator's)
+SLIDER_FILES = {"fit test, two sleeve": ["coupon_sleeve"], "fit test, drawer": ["coupon_drawer"], "deck-click test": ["deck_click_tray", "deck_click_deck"],
+                "stop bumpers": ["bumper"], "sleeve for columns": ["sleeve_column"], "sleeve": ["sleeve"], "sealing front": ["front"],
+                "seal test cup": ["seal_test"], "silica cassette lid": ["silica_cassette_lid"], "silica cassette": ["silica_cassette"],
+                "hole deck": ["hole_deck"], "drawer": ["insert"], "foam drawer": ["insert"]}
+
+
 def slider_files(c, part):
-    """The files a slider's print_parts entry was sliced from (the names are the generator's)."""
-    f, n = c["files"], part["name"].lower()
     if part.get("mat") == "foam":
         return []                                   # cut from a sheet, not printed
-    if n.startswith("fit test"):
-        return [f["coupon_sleeve" if "sleeve" in n else "coupon_drawer"]]
-    if n.startswith("deck-click test"):
-        return [f["deck_click_tray"], f["deck_click_deck"]]
-    if n.startswith("stop bumpers"):
-        return [f["bumper"]]
-    if n == "sleeve for columns":
-        return [f["sleeve_column"]]
-    if n == "sleeve":
-        return [f["sleeve"]]
-    if n == "sealing front":
-        return [f["front"]]
-    if n.startswith("seal test cup"):
-        return [f["seal_test"]]
-    if n in ("silica cassette", "silica cassette lid"):
-        return [f[n.replace(" ", "_")]]
-    if n == "hole deck":
-        return [f["hole_deck"]]
-    if n in ("drawer", "foam drawer"):
-        return [f["insert"]]
-    raise KeyError(f"no file known for the part {part['name']!r}")
+    return [c["files"][k] for k in next(ks for n, ks in SLIDER_FILES.items() if part["name"].lower().startswith(n))]
 
 
 def caliber_estimates(c):
     """Yield (part, [files relative to the product], estimate) for one caliber entry."""
-    pe = c.get("print_estimate")
+    first = lambda pe: next(v for k, v in pe.items() if k.startswith("nozzle_"))
+    pe, spe = c.get("print_estimate"), (c.get("split") or {}).get("print_estimate")
     if pe:
-        est = next(pe[k] for k in pe if k.startswith("nozzle_"))
         yield "tray", [c["files"]["insert"]], pe
-        for part in est.get("parts", {}):
-            yield part, [c["files"][part.replace("-", "_")]], est["parts"][part]
-    spe = (c.get("split") or {}).get("print_estimate")
+        for part, est in first(pe).get("parts", {}).items():
+            yield part, [c["files"][part.replace("-", "_")]], est
     if spe:
-        est = next(spe[k] for k in spe if k.startswith("nozzle_"))
-        for part in est:
+        for part in first(spe):
             yield f"split {part}", [c["split"]["files"][part]], spe
     for part in c.get("print_parts", []) + c.get("options", []):
         files = slider_files(c, part)

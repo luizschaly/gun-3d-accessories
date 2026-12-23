@@ -26,8 +26,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import slider as C                                                   # noqa: E402
-from slider import CP, F, PLA, ext, grams, save                     # noqa: E402
+from slider import CP, F, PLA, ext, grams, save, size               # noqa: E402
 from geometry import refresh_viewer                                  # noqa: E402
+from pool import pmap                                                # noqa: E402
 
 PROD = C.PROD
 C_PAD = F.C_FOAM
@@ -113,9 +114,9 @@ def cassette(box, D, rep):
     yc = (fp[2] + fp[3]) / 2
     o, w, _ = C.CAS_RIB
     x = fp[0]
-    full = ext(C.rect(x - o, yc - w / 2, x + 0.01, yc + w / 2), fl + 1.6, fl + C.HD - 0.5)
-    foot = C.Manifold.batch_hull([ext(C.rect(x - 0.01, yc - w / 2, x + 0.01, yc + w / 2), fl + 1.0, fl + 1.01),
-                                  ext(C.rect(x - o, yc - w / 2, x + 0.01, yc + w / 2), fl + 1.6, fl + 1.61)])
+    full = C.block(x - o, yc - w / 2, x + 0.01, yc + w / 2, fl + 1.6, fl + C.HD - 0.5)
+    foot = C.hull([C.block(x - 0.01, yc - w / 2, x + 0.01, yc + w / 2, fl + 1.0, fl + 1.01),
+                   C.block(x - o, yc - w / 2, x + 0.01, yc + w / 2, fl + 1.6, fl + 1.61)])
     rib = full + foot
     body += rib + C.mirror_box(rib, C.WS / 2)
     top = fl + box.hin - C.SILICA_CLR
@@ -167,14 +168,14 @@ def other_box(n, rel, foam, pos, x, y, z, ov):
              C.A_item(f"drawer{n}", rel + f"{cid}_drawer{'-foam' if foam else ''}.stl", "Drawer" + b, C.C_DRAWER, (x, y, z), g, alpha=0)]
     if not foam:
         items.append(C.A_item(f"deck{n}", rel + f"{cid}_hole-deck.stl", "Hole deck" + b, C.C_DRAWER, (x, y, z + C.deck_z()), g, alpha=0))
-    if foam:
+    else:
         items.append(C.A_item(f"pad{n}", rel + f"{cid}_foam-pad.stl", "Foam pad" + b, C_PAD, (x, y, z + C.HD - F.RECESS), g, alpha=0))
     return items + [C.A_item(f"front{n}", rel + f"_assembly/{cid}_sealing-front.stl", "Sealing front" + b, C.C_FRONT, (x, y, z - fl), g, alpha=0),
                     C.A_item(f"tongues{n}", rel + ov["tongues"], "Seat tongues" + b, C.C_SLEEVE, (x, y, z - fl), [f"box{n}", "tongues"], overlay=True),
                     C.A_item(f"chans{n}", rel + ov["channels"], "Channels" + b, C.C_SLEEVE, (x, y, z - fl), [f"box{n}", "joint"], overlay=True)]
 
 
-def animation(box, ov, rel, pos, rep, foam=False, pads=None, posts=None):
+def animation(box, ov, rel, pos, rep, foam, pads):
     """The sealing front once; the silica cassette onto the drawer; the hole deck (foam: the pad) and the rounds; in, locked and
     sealed; unlocked and open; the cassette off and back; then two more boxes slide on, on top and beside, and the seat
     lock clicks them in place."""
@@ -278,43 +279,41 @@ def animation(box, ov, rel, pos, rep, foam=False, pads=None, posts=None):
 
 
 # ---------------------------------------------------------------- one caliber
-def build_caliber(prod, ver, cid):
-    """One caliber: writes <prod>/models/<ver>/<cid>/ and returns its config.json entry, the standard drawer's, with the
+def build_caliber(cid):
+    """One caliber: writes models/<version>/<cid>/ and returns its config.json entry, the standard drawer's, with the
     foam drawer's under "variant_fields": {"foam": ...}. The box is the same for both."""
     C.set_caliber(cid)
-    CAL, INS = C.CAL, C.INS
-    out, rel, st = prod / "models" / ver / cid, f"models/{ver}/{cid}/", cid
-    for f in out.rglob("*") if out.exists() else []:
+    ver, rel = VERSION["key"], f"models/{VERSION['key']}/{cid}/"
+    out = PROD / rel
+    for f in out.rglob("*"):
         if f.is_file():
             f.unlink()
+
+    def put(name, m, **kw):
+        save(m, out / f"{cid}_{name}.stl", **kw)
+
+    def view(name, m, **kw):                             # a part as assembled, for the viewer
+        save(m, out / "_assembly" / f"{cid}_{name}.stl", **kw)
     box, S, D, rep = C.build()
     fl = box.floor
     cb, cl, cp, gel_g = cassette(box, D, rep)
     rep["silica_g"] = gel_g
-    save(C.stand_pose(S, box.ls), out / f"{st}_sleeve.stl")
     Dt, deck, dposts = C.hole_deck(box, D)               # the standard drawer: the light tray, and the deck with the holes
     C.deck_checks(box, S, Dt, deck, dposts, cb + cl, ROUND_G[cid], rep)
     rep["drawer_g"], rep["deck_g"] = grams(Dt, PLA), grams(deck, PLA)
     dc, sc, sy1 = C.coupons(box, S, Dt, rep)
-    save(cp, out / f"{st}_silica-cassette.stl")                                             # as printed: with its pads
-    save(cb, out / "_assembly" / f"{st}_silica-cassette.stl")                               # as used, for the viewer
-    save(cl, out / f"{st}_silica-cassette-lid.stl", flip_it=True)                          # plate on the bed, lip up
     pos = dict(fl=fl, sl_y=round(S.bounding_box()[1], 2), cas_z=round(cb.bounding_box()[2] - fl, 2), lid_z=round(cl.bounding_box()[2] - fl, 2))
     # the foam drawer: under a drop-in pad only the floor with the round openings and a few posts that carry the pad
-    Df, pads = C.foam_pad(box, D)
-    light, posts, _ = C.light_drawer(box, Df, fl + C.HD - F.RECESS)
-    rep["light_saves_g"] = round(grams(Df, PLA) - grams(light, PLA), 1)
-    rep["posts"] = [[round(x, 2), round(y, 2), round(r, 2)] for x, y, r in posts]
-    rounds = F.stand_in_rounds(CAL, C.holes(), fl + CAL["floor"])
-    rep["rounds_overlap_mm3"] = round((rounds ^ light).volume(), 3)
-    assert rep["rounds_overlap_mm3"] < 0.01, rep
-    Df = light
-    pads["overlap"] = round((pads["solid"] ^ Df).volume(), 3)
-    assert pads["overlap"] < 0.5, pads["overlap"]
-    assert C.components(Df) == 1
+    full, pads = C.foam_pad(box, D)
+    Df, posts, _ = C.light_drawer(box, full, fl + C.HD - F.RECESS)
+    rep["light_saves_g"] = round(grams(full, PLA) - grams(Df, PLA), 1)
+    rep["posts"] = [[round(v, 2) for v in p] for p in posts]
+    rep["rounds_overlap_mm3"] = C.ov(C.stand_ins(box), Df)
+    pads["overlap"] = C.ov(pads["solid"], Df)
+    assert C.components(Df) == 1 and rep["rounds_overlap_mm3"] < 0.01 and pads["overlap"] < 0.5, (rep, pads["overlap"])
     C.foam_stop_checks(box, S, Df, pads["solid"], rep)
-    rep["foam_shut_overlap_mm3"] = round((box.seated ^ Df).volume(), 3)
-    rep["foam_cassette_overlap_mm3"] = round((cb ^ Df).volume(), 3)
+    rep["foam_shut_overlap_mm3"] = C.ov(box.seated, Df)
+    rep["foam_cassette_overlap_mm3"] = C.ov(cb, Df)
     assert max(rep["foam_shut_overlap_mm3"], rep["foam_cassette_overlap_mm3"]) < 0.01, rep
     rep["pad_overlap_mm3"], rep["pad_hole"], rep["thinnest_foam_mm"] = pads["overlap"], pads["dia"], pads["web"]
     rep["drawer_foam_g"] = grams(Df, PLA)
@@ -322,31 +321,34 @@ def build_caliber(prod, ver, cid):
     C.key_parking(box, Dt + deck, rep)
     C.bumper_checks(box, S, (Dt, Df), ROUND_G[cid], rep)
     tt, td = C.deck_test(box, Dt, deck, rep)
-    save(tt, out / f"{st}_deck-click-tray.stl")
-    save(td, out / f"{st}_deck-click-deck.stl")
-    save(C.stand_pose(C.column(box, Dt + deck, rep), box.ls), out / f"{st}_sleeve-column.stl")
+    column = C.column(box, Dt + deck, rep)
     rep["opening"] = opening(cid, rep, gel_g)
-    rep["base"] = C.base_checks(box, S, Dt + deck, [sliced(cid, "drawer")[1] + sliced(cid, "deck")[1], sliced(cid, "drawer-light")[1]], sliced(cid, "sleeve")[1],
-                                sliced(cid, "front")[1], ROUND_G[cid])[1]
-    save(Df, out / f"{st}_drawer-foam.stl")
-    save(pads["solid"], out / f"{st}_foam-pad.stl")
-    tag, title = f"{INS['name']} foam slider {ver}", f"Cartridge slider {ver}, foam drawer, {INS['name']}"
-    dias = C.pad_svg(out / f"{st}_foam-pad_6.35mm.svg", pads, tag, title)
-    save(Dt, out / f"{st}_drawer.stl")
-    save(deck, out / f"{st}_hole-deck.stl")
-    save(dc, out / f"{st}_coupon-drawer.stl")
-    save(C.stand_pose(sc, sy1), out / f"{st}_coupon-sleeve.stl")
-    save(C.front_print(box.front), out / f"{st}_sealing-front.stl")                     # face down
-    save(box.front, out / "_assembly" / f"{st}_sealing-front.stl", rest=False)             # assembled, for the viewer
-    save(box.strip, out / "_assembly" / f"{st}_foam-strip.stl", rest=False)
+    g = lambda *ks: sum(sliced(cid, k)[1] for k in ks)
+    rep["base"] = C.base_checks(box, S, Dt + deck, [g("drawer", "deck"), g("drawer-light")], g("sleeve"), g("front"), ROUND_G[cid])
     cup, cup_l = box.seal_cup()
-    save(C.stand_pose(cup, cup_l), out / f"{st}_seal-test-cup.stl")                     # standing on its back
-    ov = C.overlays(box, S, D, out, st)
-    ov["front_body"] = f"_assembly/{st}_sealing-front-body.stl"
-    save(box.front - box.latch(), out / ov["front_body"], rest=False)
-    print(ver, cid, json.dumps({k: rep[k] for k in ("stop", "deck", "foam_stop", "base", "key")}), flush=True)
 
+    put("sleeve", C.stand_pose(S, box.ls))
+    put("sleeve-column", C.stand_pose(column, box.ls))
+    put("drawer", Dt)
+    put("hole-deck", deck)
+    put("drawer-foam", Df)
+    put("foam-pad", pads["solid"])
+    put("silica-cassette", cp)                           # as printed: with its pads
+    put("silica-cassette-lid", cl, flip_it=True)         # plate on the bed, lip up
+    put("sealing-front", C.front_print(box.front))       # face down
+    put("seal-test-cup", C.stand_pose(cup, cup_l))       # standing on its back
+    put("coupon-drawer", dc)
+    put("coupon-sleeve", C.stand_pose(sc, sy1))
+    put("deck-click-tray", tt)
+    put("deck-click-deck", td)
+    view("silica-cassette", cb)
+    view("sealing-front", box.front, rest=False)
+    view("foam-strip", box.strip, rest=False)
+    view("sealing-front-body", box.front - box.latch(), rest=False)
+    ov = {**C.overlays(box, S, D, out, cid), "front_body": f"_assembly/{cid}_sealing-front-body.stl"}
+    dias = C.pad_svg(out / f"{cid}_foam-pad_6.35mm.svg", pads, f"{C.INS['name']} foam slider {ver}", f"Cartridge slider {ver}, foam drawer, {C.INS['name']}")
     (out / "checks.json").write_text(json.dumps(rep, indent=1) + "\n")
+    print(f"{cid}: sleeve {rep['sleeve_g']} g, drawer {rep['drawer_g']} g + deck {rep['deck_g']} g, foam drawer {rep['drawer_foam_g']} g solid PLA; every check passed", flush=True)
     std = entry(cid, rel, box, rep, pos, ov, gel_g, False)
     std["variant_fields"] = {"foam": entry(cid, rel, box, rep, pos, ov, gel_g, True, pads, posts, dias)}
     return std
@@ -354,7 +356,7 @@ def build_caliber(prod, ver, cid):
 
 def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=None):
     """The caliber's config.json entry with the standard drawer, or the foam drawer (foam)."""
-    CAL, INS, st, fl = C.CAL, C.INS, cid, box.floor
+    CAL, INS, fl, file = C.CAL, C.INS, box.floor, lambda name: f"{rel}{cid}_{name}.stl"
     T = {nz: {k: sliced(cid, k, nz) for k in ("sleeve", "sleeve-column", "front", "seal-cup", "coupon-sleeve", "coupon-drawer", "deck-click",
                                              "cassette", "cassette-lid")} for nz in SLICED}
     for nz in SLICED:
@@ -365,16 +367,14 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
     T6, T = T["0.6"], T["0.4"]
     pitch = round(box.hs, 2)
     oy = round(C.open_soft(), 2)
-    files = {"insert": rel + f"{st}_drawer{'-foam' if foam else ''}.stl", "sleeve": rel + f"{st}_sleeve.stl",
-             "front": rel + f"{st}_sealing-front.stl", "seal_test": rel + f"{st}_seal-test-cup.stl",
-             "coupon_sleeve": rel + f"{st}_coupon-sleeve.stl", "coupon_drawer": rel + f"{st}_coupon-drawer.stl"}
-    files.update(sleeve_column=rel + f"{st}_sleeve-column.stl", bumper=BUMPER_FILE)
-    files.update(silica_cassette=rel + f"{st}_silica-cassette.stl", silica_cassette_lid=rel + f"{st}_silica-cassette-lid.stl")
-    if not foam:                                       # the drawer's own files last: configpack keeps the shared keys' order
-        files.update(hole_deck=rel + f"{st}_hole-deck.stl", deck_click_tray=rel + f"{st}_deck-click-tray.stl",
-                     deck_click_deck=rel + f"{st}_deck-click-deck.stl")
+    files = {"insert": file("drawer-foam" if foam else "drawer"), "sleeve": file("sleeve"), "front": file("sealing-front"),
+             "seal_test": file("seal-test-cup"), "coupon_sleeve": file("coupon-sleeve"), "coupon_drawer": file("coupon-drawer"),
+             "sleeve_column": file("sleeve-column"), "bumper": BUMPER_FILE, "silica_cassette": file("silica-cassette"),
+             "silica_cassette_lid": file("silica-cassette-lid")}         # the drawer's own files last: configpack keeps the shared keys' order
     if foam:
-        files.update(foam_pad=rel + f"{st}_foam-pad.stl", cut_sheet=rel + f"{st}_foam-pad_6.35mm.svg")
+        files.update(foam_pad=file("foam-pad"), cut_sheet=rel + f"{cid}_foam-pad_6.35mm.svg")
+    else:
+        files.update(hole_deck=file("hole-deck"), deck_click_tray=file("deck-click-tray"), deck_click_deck=file("deck-click-deck"))
     rows, n = C.layout_text(), len(C.holes())
     area = round(pads["cs"].area() / 100, 1) if pads else None
     st_, base, key, bu, op = rep["stop"], rep["base"], rep["key"], rep["bumper"], rep["opening"]
@@ -441,7 +441,7 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
                            f"Ø{CAL['opening']:.2f} openings and {len(posts)} posts (Ø{2 * min(r for _, _, r in posts):.1f}) that carry the pad; "
                            "the rounds stand on the floor and the foam holds them upright")
         specs["Foam pad"] = (f"{area} cm² of {F.SHEET_PAD} mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø{pads['dia']:.2f} (0.90 × the "
-                             f"{C.case_base()} mm case base; fit strip {dias[0]}–{dias[-1]}); cut sheet {st}_foam-pad_6.35mm.svg")
+                             f"{C.case_base()} mm case base; fit strip {dias[0]}–{dias[-1]}); cut sheet {cid}_foam-pad_6.35mm.svg")
     else:
         dk = rep["deck"]
         specs["Drawer"] = (f"a light tray and a {C.DECK:g} mm deck that clicks in on its {dk['posts']} posts: hexagonal holes {CAL['d']:.2f} "
@@ -461,7 +461,7 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
                   + f"sealing front {T['front'][0]}, {T['front'][1]} g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the "
                   "sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); "
                   f"with a 0.6 mm nozzle about {tsum(T6['sleeve'][0], T6['drawer'][0], T6['deck'][0], T6['front'][0])}"),
-        "Columns": (f"optional: {st}_sleeve-column.stl is the same sleeve without the side joint ({T['sleeve-column'][0]}, {T['sleeve-column'][1]} g PETG): "
+        "Columns": (f"optional: {cid}_sleeve-column.stl is the same sleeve without the side joint ({T['sleeve-column'][0]}, {T['sleeve-column'][1]} g PETG): "
                     "columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same"),
         "Use": (("Cut the pad from the cut sheet (try the fit strip first) and drop it into the drawer. " if foam else
                  "Press the hole deck into the drawer once, one end under its bumps first, until it clicks. ") +
@@ -472,30 +472,26 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
                 "wall from the bottom left: slide each box on from the front until it clicks; take it apart from the top right."),
         "Fit": (f"{C.CLR} mm per side drawer to sleeve; rounds {rep['rounds_to_roof_mm']} mm under the roof: the longest that fits is "
                 f"{CAL['oal'] + rep['rounds_to_roof_mm'] - 0.3:.1f} mm overall ({CAL['oal']:.2f} mm maximum), 0.3 mm left under the roof"),
-        "Fit test": (f"print two {st}_coupon-sleeve.stl (PETG, standing, with a brim) and one {st}_coupon-drawer.stl (PLA, a 3 mm brim) first: about "
+        "Fit test": (f"print two {cid}_coupon-sleeve.stl (PETG, standing, with a brim) and one {cid}_coupon-drawer.stl (PLA, a 3 mm brim) first: about "
                      f"{T['fit-sleeves'][0]}, {T['fit-sleeves'][1]} g and {T['coupon-drawer'][0]}, {T['coupon-drawer'][1]} g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it "
                      "stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the "
-                     "seat lock)" + ("" if foam else f". The deck's click: {st}_deck-click-tray.stl and {st}_deck-click-deck.stl, a strip of the drawer and of its deck "
+                     "seat lock)" + ("" if foam else f". The deck's click: {cid}_deck-click-tray.stl and {cid}_deck-click-deck.stl, a strip of the drawer and of its deck "
                      f"(PLA, {T['deck-click'][0]}, {T['deck-click'][1]} g)")),
-        "Seal test": (f"optional: {st}_seal-test-cup.stl is the sleeve's mouth closed at the back ({T['seal-cup'][0]}, {T['seal-cup'][1]} g, "
+        "Seal test": (f"optional: {cid}_seal-test-cup.stl is the sleeve's mouth closed at the back ({T['seal-cup'][0]}, {T['seal-cup'][1]} g, "
                       "standing on its back): push the front with its strip in and feel it seal before printing a set")})
-    ex_front, ex_back = -EXPLODE, EXPLODE
-    parts = [{"file": files["sleeve"], "name": "Sleeve", "color": C.C_SLEEVE, "at": [0, pos["sl_y"], -round(fl, 2)], "stand": True},
-             {"file": rel + f"_assembly/{st}_sealing-front.stl", "name": "Sealing front", "color": C.C_FRONT, "at": [0, 0, -round(fl, 2)],
-              "with_drawer": True, "explode": [0, ex_front, 0]},
-             {"file": rel + f"_assembly/{st}_foam-strip.stl", "name": "Sponge strip", "color": C.C_STRIP, "at": [0, 0, -round(fl, 2)],
-              "with_drawer": True, "explode": [0, round(ex_front / 2 + 4, 2), 0]},
-             {"file": rel + ov["bumpers"], "name": "Stop bumpers", "color": C.C_TPU, "at": [0, 0, -round(fl, 2)], "with_drawer": True}]
-    if foam:
-        parts.append({"file": files["foam_pad"], "name": "Foam pad", "color": C_PAD, "at": [0, 0, round(C.HD - F.RECESS, 2)], "with_drawer": True,
-                      "explode": [0, 0, EXPLODE]})
-    else:
-        parts.append({"file": files["hole_deck"], "name": "Hole deck", "color": INS["color"], "at": [0, 0, round(C.deck_z(), 2)], "with_drawer": True,
-                      "explode": [0, 0, EXPLODE]})
-    parts += [{"file": rel + f"_assembly/{st}_silica-cassette.stl", "name": "Silica cassette", "color": C_CAS, "at": [0, 0, pos["cas_z"]],
-               "with_drawer": True, "explode": [0, ex_back, 0]},
-              {"file": files["silica_cassette_lid"], "name": "Silica cassette lid", "color": C_LID, "at": [0, 0, pos["lid_z"]], "flip": True,
-               "with_drawer": True, "explode": [0, ex_back, EXPLODE]}]
+
+    def part(f, name, color, z, explode=None, **kw):       # a part as assembled, riding with the drawer (the sleeve stays)
+        ride = {} if name == "Sleeve" else {"with_drawer": True, **({"explode": explode} if explode else {})}
+        return {"file": f, "name": name, "color": color, "at": [0, pos["sl_y"] if name == "Sleeve" else 0, round(z, 2)], **kw, **ride}
+    view = lambda name: f"{rel}_assembly/{cid}_{name}.stl"
+    up, back = [0, 0, EXPLODE], [0, EXPLODE, 0]
+    parts = [part(files["sleeve"], "Sleeve", C.C_SLEEVE, -fl, stand=True),
+             part(view("sealing-front"), "Sealing front", C.C_FRONT, -fl, [0, -EXPLODE, 0]),
+             part(view("foam-strip"), "Sponge strip", C.C_STRIP, -fl, [0, round(4 - EXPLODE / 2, 2), 0]),
+             part(rel + ov["bumpers"], "Stop bumpers", C.C_TPU, -fl),
+             part(files["foam_pad"], "Foam pad", C_PAD, C.HD - F.RECESS, up) if foam else part(files["hole_deck"], "Hole deck", INS["color"], C.deck_z(), up),
+             part(view("silica-cassette"), "Silica cassette", C_CAS, pos["cas_z"], back),
+             part(files["silica_cassette_lid"], "Silica cassette lid", C_LID, pos["lid_z"], [0, EXPLODE, EXPLODE], flip=True)]
 
     def pp(name, k, **kw):                             # a printed part: the 0.4 mm estimate, and the 0.6 mm one beside it
         return {"name": name, "time": T[k][0], "g": T[k][1], **kw, "nozzle_0.6": {"time": T6[k][0], "g": T6[k][1]}}
@@ -509,7 +505,6 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
     if not foam:
         print_parts.append(pp("Deck-click test (once)", "deck-click", once=True))
     print_parts.append(pp("Seal test cup (once, optional)", "seal-cup", once=True))
-    a = animation(box, ov, rel, pos, rep, foam, pads, posts)
     note = ("From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica "
             "cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the "
             "longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win" + (". " if cid in (HALF, FULL) else ": this caliber is the same box sized from the cartridge inserts' hole, pitch and height. "))
@@ -529,7 +524,7 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
     if foam:
         note += " Light foam drawer: whether the foam alone keeps the rounds upright is untested; cut the fit strip first."
     note += f" The {C.SILICA_T:g} mm silica cassette's size is an assumption, not a tested humidity figure."
-    cal = {
+    return {
         "id": cid, "name": INS["name"], "label": INS["label"], "color": INS["color"], "capacity": n,
         "cartridge": {"rim_diameter": CAL["rim"], "overall_length": CAL["oal"], "case_base_diameter": C.case_base()},
         "height": round(C.HD, 2), "hole_depth": round(CAL["depth"], 2),
@@ -545,8 +540,7 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
         "print_source": ("PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. "
                          "PLA parts 2 perimeters, 10 % gyroid; the PETG sleeve 3 perimeters, 10 %; the sealing front, silica cassette and lid (PETG), the "
                          "seal test cup (PLA) and the bumpers (TPU) 3 perimeters, 15 % (all 2 perimeters with the 0.6 mm nozzle); not a timed print"),
-        "stack_extra": C.J[0], "animations": [a], "note": note}
-    return cal
+        "stack_extra": C.J[0], "animations": [animation(box, ov, rel, pos, rep, foam, pads)], "note": note}
 
 
 def opening(cid, rep, gel_g):
@@ -554,7 +548,7 @@ def opening(cid, rep, gel_g):
     sliding, against what the feet hold, full and empty. The strip's drag comes on top: over the first millimetres its band is
     pressed on the mouth at the 14 to 34 kPa a soft closed-cell sponge gives at 25 % (ASTM D1056, 2C1), friction 0.5 assumed.
     All estimates, N."""
-    g = lambda *ks: sum(sliced(cid, k)[1] for k in ks)                                     # noqa: E731
+    g = lambda *ks: sum(sliced(cid, k)[1] for k in ks)
     inner, out = g("drawer", "deck", "front", "cassette", "cassette-lid") + gel_g, {}
     for k, n in (("full", len(C.holes())), ("empty", 0)):
         d = inner + n * ROUND_G[cid]
@@ -567,10 +561,11 @@ def opening(cid, rep, gel_g):
 EXPLODE = 30.0                                         # exploded view: the gap between parts pulled apart
 
 
-def module_validation(prod, ver, cals):
+def module_validation(cals):
     """Every box against the .308's, from each caliber's checks.json (the boxes as built): the same width and depth, a
     power-of-two share of its height, rounds in fifties. Written to models/<ver>/module.json."""
-    chk = {c["id"]: json.loads((prod / c["files"]["insert"]).parent.joinpath("checks.json").read_text()) for c in cals}
+    models = PROD / "models" / VERSION["key"]
+    chk = {c["id"]: json.loads((models / c["id"] / "checks.json").read_text()) for c in cals}
     ref = chk[C.REF_CID]["module"]
     rows = []
     for c in cals:
@@ -585,18 +580,19 @@ def module_validation(prod, ver, cals):
         assert all(row["checks"].values()), row
         rows.append(row)
     out = dict(reference=C.REF_CID, module_mm=dict(width=ref["width_mm"], depth=ref["depth_mm"], height=ref["height_mm"]), boxes=rows)
-    (prod / "models" / ver / "module.json").write_text(json.dumps(out, indent=1) + "\n")
+    (models / "module.json").write_text(json.dumps(out, indent=1) + "\n")
 
 
-def wall_validation(prod, ver):
+def wall_validation():
     """Walls of real boxes, with their fronts on (slider.wall_checks): a mixed wall of 9mm (half height) and .308 (full
     height) boxes, and a 2 x 2 wall of each. Every caliber's sleeve outside is one of these two (the same joint, seat lock
     and length; only the roof's lettering differs). Written to models/<ver>/walls.json."""
     units, hs = {}, {}
     for cid in (HALF, FULL):
         C.set_caliber(cid)
-        box, _, _, _ = C.build()
-        units[cid], hs[cid] = (box.seated, box.flush, box.front), box.hs
+        box = C.Box()
+        C.pose(box, {})
+        units[cid], hs[cid] = (box.seated, box.flush, box.make_front()[0]), box.hs
     P, H = C.MW, hs[HALF]
     walls = {
         "mixed": ("A .308 with two 9mm boxes stacked to its right; on top, two 9mm boxes on the .308 and a .308 on the 9mm pair",
@@ -606,9 +602,8 @@ def wall_validation(prod, ver):
     out = {}
     for k, (desc, boxes) in walls.items():
         out[k] = {"description": desc, **C.wall_checks(units, boxes)}
-        print(ver, "wall", k, {q: v for q, v in out[k].items() if q != "boxes"}, flush=True)
-    (prod / "models" / ver / "walls.json").write_text(json.dumps(out, indent=1) + "\n")
-    return out
+        print("wall", k, {q: v for q, v in out[k].items() if q != "boxes"}, flush=True)
+    (PROD / "models" / VERSION["key"] / "walls.json").write_text(json.dumps(out, indent=1) + "\n")
 
 
 def acc_est(k):
@@ -616,58 +611,50 @@ def acc_est(k):
     return {"time": t[0], "g": t[1], "nozzle_0.6": {"time": t6[0], "g": t6[1]}}
 
 
-def build_base(prod, ver):
-    """The base and the key (slider.Box.base, .key), one part each for every caliber: writes models/<ver>/accessories/ and returns the version's
+def build_base():
+    """The base and the key (slider.Box.base, .key), one part each for every caliber: writes models/<version>/accessories/ and returns the version's
     "accessories" entry (the playground puts a base under each column and a key under each box). Their places are in a box's drawer frame. Time and mass from SLICED."""
     C.set_caliber(C.REF_CID)
     box = C.Box()
     b = box.base()
-    save(b, prod / BASE_FILE)
+    save(b, PROD / BASE_FILE)
     k = box.key()
-    save(k, prod / KEY_VIEW, rest=False)
-    save(k, prod / KEY_FILE, flip_it=True)                             # its flat side down
-    save(box.bumper().rotate((0, 90, 0)), prod / BUMPER_FILE)          # lying on its side
-    kb = k.bounding_box()
-    bb = b.bounding_box()
+    save(k, PROD / KEY_VIEW, rest=False)
+    save(k, PROD / KEY_FILE, flip_it=True)                             # its flat side down
+    save(box.bumper().rotate((0, 90, 0)), PROD / BUMPER_FILE)          # lying on its side
     return {"items": [{"id": "stack-base", "name": "Base", "file": BASE_FILE, "view": BASE_FILE, "at": [0, 0, round(-box.floor - C.BASE_T, 2)],
-                       "color": C.C_SLEEVE, "size_mm": [round(bb[k + 3] - bb[k], 1) for k in range(3)], "solid_g": grams(b, PLA),
+                       "color": C.C_SLEEVE, "size_mm": size(b, 1), "solid_g": grams(b, PLA),
                        "note": "under a box on its own, or the bottom box of a stack; prints flat, rails up", **acc_est("stack-base")},
                       {"id": "key", "name": "Key", "file": KEY_FILE, "view": KEY_VIEW, "at": [0, 0, round(-box.floor, 2)], "color": C_KEY,
-                       "size_mm": [round(kb[j + 3] - kb[j], 1) for j in range(3)], "solid_g": grams(k, PLA),
+                       "size_mm": size(k, 1), "solid_g": grams(k, PLA),
                        "note": "one under each box, pushed in at the front, to lock it to its base or the box below; it parks in the base's toe; prints flat", **acc_est("key")}],
             "base_t": C.BASE_T, "toe": C.BASE_TOE, "bumper": BUMPER_FILE,
             "note": f"PLA, the same parts for every caliber: the base is a {C.BASE_T:g} mm plate with the roof's two rails and two toes that reach "
                     f"{C.BASE_TOE:g} mm in front of the box, so it doesn't tip over with its full drawer open. Not printed yet."}
 
 
-def write_config(prod, spec, top):
-    """Build version spec["key"] for every caliber and write config.json; `top` holds the product's own fields (title,
-    description, variants, unit)."""
-    ver = spec["key"]
-    cals = [build_caliber(prod, ver, cid) for cid in ALL]
-    module_validation(prod, ver, cals)
-    wall_validation(prod, ver)
-    acc = build_base(prod, ver)
-    C.set_caliber(ALL[0])
-    cfg = {"title": top["title"], "description": top["description"], "status": ver, "calibers": {c["id"]: c["name"] for c in cals},
-           "variants": top["variants"], "unit": top["unit"], "print": {"profiles": PROFILES},
-           "pack": {"group_by": "module.height"},                   # configpack: one template per box height
-           "playground": {"default": f"0,0={C.REF_CID};1,0=9mm-luger+22-lr;2,0=357-mag;3,0=45-acp+38-tpc"},   # the viewer's first layout
-           "versions": {ver: {"title": spec["title"], "version": spec["version"], "design": DESIGN,
-                              "description": spec["description"], "calibers": cals, "accessories": acc}}}
-    CP.save(prod / "config.json", cfg)
-    refresh_viewer()
+def run(job):
+    fn, *args = job
+    return fn(*args)
 
 
 def main():
-    write_config(PROD, VERSION, {
+    ver = VERSION["key"]
+    *cals, acc, _ = pmap(run, [*((build_caliber, cid) for cid in ALL), (build_base,), (wall_validation,)])
+    module_validation(cals)
+    CP.save(PROD / "config.json", {
         "title": "Cartridge slider",
         "description": "A box for 50 rounds in six calibers that builds into a wall: a sleeve and a drawer with our hexagonal holes, "
                        "joined to the boxes around it by one dovetail on every face and clicked in place by a seat lock. The drawer "
                        "locks itself shut, a sealing front with a sponge strip closes the sleeve, and the silica cassette rides out "
                        "with the drawer. The foam drawer variant holds the rounds upright in a drop-in closed-cell foam pad.",
-        "variants": {"insert": "Standard drawer", "foam": "Foam drawer"},
-        "unit": "Box"})
+        "status": ver, "calibers": {c["id"]: c["name"] for c in cals}, "variants": {"insert": "Standard drawer", "foam": "Foam drawer"},
+        "unit": "Box", "print": {"profiles": PROFILES},
+        "pack": {"group_by": "module.height"},                   # configpack: one template per box height
+        "playground": {"default": f"0,0={C.REF_CID};1,0=9mm-luger+22-lr;2,0=357-mag;3,0=45-acp+38-tpc"},   # the viewer's first layout
+        "versions": {ver: {"title": VERSION["title"], "version": VERSION["version"], "design": DESIGN,
+                           "description": VERSION["description"], "calibers": cals, "accessories": acc}}})
+    refresh_viewer()
 
 
 if __name__ == "__main__":

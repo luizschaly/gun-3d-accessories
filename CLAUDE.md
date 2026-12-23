@@ -15,7 +15,7 @@
   (`set_caliber()` sizes the per-caliber ones). `generator/build.py` exports both drawers, a second sleeve for columns, and the base, key and stop bumper (`models/v11/accessories/`), and writes the config, with
   the hand-entered slicer estimates in `SLICED`.
 - `calibration/`: one plate that tests every fit. Its README maps each test to the constant it tunes.
-- `tools/`: `build_all.py` (rebuild everything), `configpack.py` (config read/write), `print_3mf.py`,
+- `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`,
   `viewer_meshes.py`, `estimates.py`, `check.py`.
 - `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html` (see `viewer/README.md`); manual in
   `docs/viewer.md`.
@@ -37,7 +37,7 @@
 
 ```
 pip install -r products/cartridge-inserts/generator/requirements.txt
-python3 tools/build_all.py        # about 3 min; ends with estimates.py and check.py
+python3 tools/build_all.py        # about 1 min on 4 cores; ends with estimates.py and check.py
 git status                        # with no design change, nothing may differ
 ```
 

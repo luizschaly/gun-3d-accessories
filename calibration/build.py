@@ -36,7 +36,7 @@ sys.path.append(str(ROOT / "products" / "cartridge-slider" / "generator"))
 import build as B                                                    # noqa: E402  (the cartridge inserts' builder)
 import split as SP                                                   # noqa: E402
 import geometry as G                                                 # noqa: E402
-from geometry import PLA, PETG, add, rrect, rect, circle, ext, patched, prism, grams, to_mesh   # noqa: E402
+from geometry import PLA, PETG, add, block, rrect, circle, ext, patched, prism, grams, save, size   # noqa: E402
 from manifold3d import JoinType                                      # noqa: E402
 import slider as C                                                   # noqa: E402
 
@@ -49,10 +49,6 @@ TEXT_D, TEXT_H = 0.4, 3.2                     # engraving depth, cap height
 SLIDE_CAL, SLIDE_KEEP = "22-lr", 11.8         # drawer slide: caliber, and how much of each side is kept (x)
 JOINT_CLRS = (0.15, C.J_CLR, 0.35)             # side joint: channel clearance all round
 JOINT_CHAN, JOINT_LIP = 36.0, 2.5             # side joint: channel piece length, wall each side of a channel
-
-
-def box(x0, y0, x1, y1, z0, z1):
-    return ext(rect(x0, y0, x1, y1), z0, z1)
 
 
 def label(text, x, y, z_top, cap=TEXT_H, max_w=None):
@@ -102,11 +98,11 @@ def split_joint():
     W puts both hooks in a 68 mm block."""
     w = 96.0
     y0 = SP.Y0
-    block = box(14, y0 - 14, w - 14, y0 + 14, 0, 10.0)                # over LOCK_Z, so the top roofs the hooks over
+    blk = block(14, y0 - 14, w - 14, y0 + 14, 0, 10.0)                # over LOCK_Z, so the top roofs the hooks over
     with patched((SP, "W", w)):
         slabs = SP.joint()
-        front = SP.cut(block, slabs)
-        back = SP.cut(block, slabs, back=True)
+        front = SP.cut(blk, slabs)
+        back = SP.cut(blk, slabs, back=True)
     for nm, h in (("front", front), ("back", back)):
         assert len(h.decompose()) == 1, nm
     over = (front ^ back).volume()
@@ -122,8 +118,8 @@ def split_joint():
 # ---------------------------------------------------------------- 5 and 6: drawer slide
 def narrow(m, ws, k):
     """Keep x < k and x > ws - k, closed up: the sides of a slider part without its middle."""
-    left = m ^ box(-50, -500, k, 500, -500, 500)
-    right = (m ^ box(ws - k, -500, ws + 50, 500, -500, 500)).translate((-(ws - 2 * k), 0, 0))
+    left = m ^ block(-50, -500, k, 500, -500, 500)
+    right = (m ^ block(ws - k, -500, ws + 50, 500, -500, 500)).translate((-(ws - 2 * k), 0, 0))
     return left + right
 
 
@@ -154,18 +150,18 @@ def side_joint():
     zc = bx.joint()[2][0]                                          # the first side joint's height
     pz = t + 2 * max(JOINT_CLRS) + 2 * JOINT_LIP                    # one channel each
     h0 = zc - pz / 2
-    win = lambda x0, x1, y1: box(x0, y0 - 1, x1, y1, zc - pz / 2, zc + pz / 2)   # noqa: E731
+    win = lambda x0, x1, y1: block(x0, y0 - 1, x1, y1, zc - pz / 2, zc + pz / 2)   # noqa: E731
     bx.ls = 400.0                                                  # a long box: the channel's cap pocket stays far back
     chans = [bx.joint(c)[1] ^ win(-ex - 2, -ex + h + 1, y0 + JOINT_CHAN + 2) for c in JOINT_CLRS]   # open at the back
     y_r = y0 + 1.0 + C.J_CLR                                       # the rail's front, as on the sleeve
     rail = bx.joint()[0] ^ win(C.WS - 0.5, C.WS + h + 1, y_r + C.J_SEG + 0.5)
-    rail_piece = box(C.WS - 4.0, y_r, C.WS, y_r + C.J_SEG, zc - 8.0, zc + 8.0) + rail
+    rail_piece = block(C.WS - 4.0, y_r, C.WS, y_r + C.J_SEG, zc - 8.0, zc + 8.0) + rail
     back = -ex + 4.0
-    block = box(-ex, y0, back, y0 + JOINT_CHAN, h0, h0 + len(JOINT_CLRS) * pz)
+    blk = block(-ex, y0, back, y0 + JOINT_CHAN, h0, h0 + len(JOINT_CLRS) * pz)
     cuts = [ch.translate((0, 0, k * pz)) for k, ch in enumerate(chans)]
     marks = [C.along_x(G.text2d(f"{c:g}", TEXT_H).translate((y0 + JOINT_CHAN / 2, zc + k * pz)), back - TEXT_D, back + 1)
              for k, c in enumerate(JOINT_CLRS)]
-    chan_piece = block - add(cuts) - add(marks)
+    chan_piece = blk - add(cuts) - add(marks)
     for nm, m in (("rail", rail_piece), ("channels", chan_piece)):
         assert len(m.decompose()) == 1, nm
     # the channel block slides on from the front over the rail touching nothing, and once on can't move apart, up, down
@@ -192,7 +188,7 @@ def main():
     pieces = [("tray plate", plate_t, PLA), ("support plug", plug, PETG), ("joint front", jf, PLA), ("joint back", jb, PLA),
               ("slide drawer", dn, PLA), ("slide sleeve", sn, PETG), ("joint rail", dr, PETG), ("joint channels", dc, PETG)]
     pieces = [(nm, on_bed(m), mat) for nm, m, mat in pieces]
-    size = {nm: [round(v, 1) for v in (lambda b: (b[3] - b[0], b[4] - b[1], b[5] - b[2]))(m.bounding_box())] for nm, m, _ in pieces}
+    dims = {nm: size(m, 1) for nm, m, _ in pieces}
     # rows: the long tray plate; the two joint halves; the slide pieces and the plug
     rows = [["tray plate"], ["joint front", "joint back"], ["slide drawer", "slide sleeve", "support plug", "joint rail", "joint channels"]]
     by = {nm: m for nm, m, _ in pieces}
@@ -201,16 +197,13 @@ def main():
         x = 0.0
         for nm in row:
             placed.append(by[nm].translate((x, y, 0)))
-            x += size[nm][0] + GAP
-        y += max(size[nm][1] for nm in row) + GAP
+            x += dims[nm][0] + GAP
+        y += max(dims[nm][1] for nm in row) + GAP
     plate = add(placed)
-    b = plate.bounding_box()
-    bed = [round(b[3] - b[0], 1), round(b[4] - b[1], 1), round(b[5] - b[2], 1)]
+    bed = size(plate, 1)
     assert bed[0] <= 170 and bed[1] <= 170, bed                         # a 180 mm bed with room for a brim
-    mesh = to_mesh(plate)
-    assert mesh.is_watertight
-    mesh.export(HERE / "calibration-plate.stl")
-    checks = {"plate_mm": bed, "pieces": {nm: {"size_mm": size[nm], "mass_g": grams(m, mat), "material": "PETG" if mat == PETG else "PLA"}
+    save(plate, HERE / "calibration-plate.stl", rest=False)
+    checks = {"plate_mm": bed, "pieces": {nm: {"size_mm": dims[nm], "mass_g": grams(m, mat), "material": "PETG" if mat == PETG else "PLA"}
                                          for nm, m, mat in pieces},
               "pin_and_pocket": f1, "sockets": f2, "split_joint": f3, "drawer_slide": f5, "side_joint": f7}
     (HERE / "checks.json").write_text(json.dumps(checks, indent=1) + "\n")
