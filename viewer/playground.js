@@ -133,6 +133,7 @@ function hitAABB(ray, lo, hi) {                        // slab test: the entry d
 }
 // What a click there would do: {box} (the box under the pointer) and, for the add tool, {key, z} (where the new box goes).
 function playTarget(e) {
+  if (!PL.dims || !cam.free) return null;              // the wall isn't there yet
   const ray = rayAt(e); let best = null;
   for (const box of PL.boxes) {
     const h = hitAABB(ray, ...box.aabb), d = box.b.open && hitAABB(ray, ...playDrawerBox(box));      // the box, or its drawer standing out of it
@@ -159,7 +160,7 @@ function playSlide(box, mm) {                          // its drawer, so far out
   redraw();
 }
 function playDrawerAt(e) {                             // the drawer under the pointer, to be pulled (parts.js drawerPull)
-  const tg = PL.dims && playTarget(e); if (!tg || !tg.front) return null;
+  const tg = playTarget(e); if (!tg || !tg.front) return null;
   const { box } = tg, a = [0, box.j ? 1 : -1, 0], was = playSerial();
   return { p: tg.p, a, full: playTravel(), x: e.clientX, y: e.clientY, mm: box.b.open,
     start() { PL.undo.push(was); playHover(null); },

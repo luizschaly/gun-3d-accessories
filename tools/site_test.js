@@ -5,6 +5,7 @@
 // - stress: green to red, more load is more stress, the playground's switch and its shelf
 // - hands: a hole in a part in the Editor, a box dropped in Try it, a number of rounds in the Plan, a case followed in Simulate
 // - phone: every page at a phone's size, and the sheet
+// - windows: at every width, a phone held sideways included, no plate lies over another, and no text behind a phone's notch
 // - home: the front page's chapters, its search, and the files the docs' list names
 // Needs Playwright and its Chromium; without a graphics card it draws in software, which is enough.
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
@@ -47,6 +48,11 @@ const PARTS = {
     await press("#m-current"); await box.wait(there("current")); await press('#cals [data-id="357-mag"]'); await press("#m-try"); await box.wait(there("try", 'cal.id === "357-mag"')); await press('#cals [data-id="38-tpc"]'); await press("#m-current"); await box.wait(there("current", 'cal.id === "38-tpc"')); ok("pages", "the chosen caliber goes along from page to page", true); await box.close();
     const early = await visit(browser, "pages", {}, "viewer.html#cartridge-inserts", /config\.json/); const calm = await early.evaluate(h => { const calm = !!cfg || !$("status").hidden && [...document.querySelectorAll("[data-for]")].every(e => !e.offsetWidth); location.hash = h; setAddress("#cartridge-inserts"); return calm; }, link("cartridge-slider", "stress", "45-acp", "foam"));      // the page is about to write its own
     await early.wait(there("stress", 'PRODUCT.id === "cartridge-slider" && cal.id === "45-acp"')); ok("pages", "a link opened while another product still loads", true); ok("pages", "no controls before there is something to control", calm); await early.close();
+    for (const at of ["#cartridge-inserts", "?embed#cartridge-slider/playground/0,0=308-win"]) {      // clicked, zoomed and hovered while the models are on their way: visit() reports what goes wrong
+      const eager = await visit(browser, "pages", {}, "viewer.html" + at, /viewer-meshes|config\.json/); let n = 0;
+      while (!await eager.evaluate("items.length")) { await eager.mouse.move(300 + n % 40, 220); await (n++ % 2 ? eager.mouse.dblclick(320, 220) : eager.mouse.click(320, 220)); await eager.mouse.wheel(0, 9); }
+      ok("pages", `clicked before the model is there, ${at[0] === "?" ? "home page" : "viewer"}`, n > 3, n + " times"); await eager.close();
+    }
     const page = await visit(browser, "pages"); let n = 0;
     for (const [product, pages] of Object.entries(PAGES)) for (const variant of ["insert", "foam"]) for (const name of pages) if (name !== "build") {      // Build it has a part of its own
       const caliber = CALIBERS[n++ % CALIBERS.length], more = `PRODUCT.id === "${product}"` + (name === "playground" ? "" : ` && cal.id === "${caliber}" && $("variant").value === "${variant}"`);
@@ -58,6 +64,8 @@ const PARTS = {
     await page.close();
   },
   async build(browser) {
+    const early = await visit(browser, "build", {}, "viewer.html#cartridge-slider/build/9mm-luger/foam/1/files", /viewer-meshes/); await early.wait('typeof mode !== "undefined" && mode === "build"');      // its models come late
+    const [tabs, files] = await early.evaluate(() => [[...$("tabs").children].filter(b => b.offsetWidth).map(b => b.textContent).join(", "), !BD.steps.length && $("files").offsetWidth && $("files").childElementCount]); ok("build", "its own pages, and the files, before the models are there", tabs === "Steps, Files, Plan" && files > 0, tabs); await early.close();
     const page = await visit(browser, "build");
     for (const product of Object.keys(PAGES)) for (const variant of ["insert", "foam"]) {
       const name = `${product}, ${variant}`; await page.open(link(product, "build", "9mm-luger", variant), "build", `PRODUCT.id === "${product}" && $("variant").value === "${variant}"`);
@@ -89,6 +97,9 @@ const PARTS = {
     await page.evaluate(`(async () => { const nap = ms => new Promise(r => setTimeout(r, ms)), real = sums; await new Promise(there => { sums = async () => { const w = await real(); there(); await nap(500); return w; }; $("m-stress").click(); });
       for (let i = 0; i < 3; i++) { $("m-current").click(); await nap(30); $("m-stress").click(); await nap(120); } sums = real; })()`);      // left and opened again while the solver is on its way
     await page.wait(there("stress")); ok("stress", "left and opened again while it is worked out", true);
+    await page.open("#cartridge-inserts/stress/308-win/insert/1/top0,kg2,table", "stress", 'PRODUCT.id === "cartridge-inserts"');
+    const low = await page.evaluate(() => { const c = canvas.getBoundingClientRect(); for (let y = c.height - 6; y > 60; y -= 6) for (let x = 6; x < c.width; x += 6) { const e = { clientX: c.left + x, clientY: c.top + y }, hit = pickPoint(e), z = hit && hit.it.M ? hit.at[2] - hit.it.off[2] : 9; if (z < 8) { stressClick(e); return z; } } });
+    await page.wait('!ST.busy && !ST.again'); ok("stress", "a press low on a tray's side is one on its top", low < 8 && await page.evaluate('$("status").hidden && ST.bodies.length === 1 && ST.spot.z > 8'), `clicked at ${(low || 0).toFixed(1)} mm`);
     await page.open("#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam", "playground", "PL.boxes.length === 3"); ok("stress", "off in the playground until asked for", !await page.evaluate("SH.on || items.some(i => i.felt)"));
     await page.click("#pload"); await page.wait(there("playground", "SH.on")); ok("stress", "its switch colours the wall", await page.evaluate("items.some(i => i.felt)"), await page.evaluate('$("shelfres").querySelector(".lead").textContent'));
     await page.set("pstand", "shelf"); await page.wait(there("playground", "SH.res && SH.res.B")); ok("stress", "and a shelf", true, await page.evaluate('$("shelfres").querySelector(".lead").textContent'));
@@ -109,6 +120,36 @@ const PARTS = {
     const page = await visit(browser, "phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     for (const name of PAGES["cartridge-slider"]) { await page.open(link("cartridge-slider", name, "9mm-luger", "foam"), name, 'PRODUCT.id === "cartridge-slider"'); ok("phone", name, await page.evaluate("cover()") > 2 && await page.wide(), "nothing wider than the screen"); }
     await page.tap("#grab"); await page.wait('$("sheet").classList.contains("open") && $("sheet").getBoundingClientRect().top < innerHeight * .5'); ok("phone", "a tap brings the sheet up", true); await page.close();
+  },
+  async windows(browser) {
+    const page = await visit(browser, "windows", { viewport: { width: 1440, height: 800 }, reducedMotion: "reduce" });
+    const crossed = () => page.evaluate(async () => {      // which lie over each other, once the page has settled; one inside another is as it should be
+      for (let n = 0; n < 5; n++) await new Promise(requestAnimationFrame);
+      const seen = ["cube", "dock", "hint", "legend", "rail", "scale", "sheet", "side", "top"].map($).filter(e => e.offsetWidth && getComputedStyle(e).visibility !== "hidden").map(e => [e, e.getBoundingClientRect()]);
+      return seen.flatMap(([a, p], i) => seen.slice(i + 1).filter(([b, q]) => !a.contains(b) && !b.contains(a) && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1).map(([b]) => a.id + " and " + b.id)).join(", ");
+    });
+    const sizes = [[1920, 900], [1536, 800], [1440, 800], [1366, 768], [1291, 800], [1180, 800], [1080, 800], [900, 800], [844, 390], [740, 360], [667, 375], [390, 844], [320, 568]];
+    for (const [name, hash, more] of [["stress", link("cartridge-slider", "stress", "9mm-luger", "insert")], ["playground", "#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger/on:chip18", "SH.res"], ["try", link("cartridge-slider", "try", "9mm-luger", "insert")]]) {
+      await page.setViewportSize({ width: 1440, height: 800 }); await page.open(hash, name, more); const wrong = [];
+      for (const [width, height] of sizes) { await page.setViewportSize({ width, height }); const c = await crossed(); if (c) wrong.push(`${width} by ${height}: ${c}`); }
+      ok("windows", `${name}: nothing over anything else in ${sizes.length} sizes`, !wrong.length, wrong.join("; "));
+    }
+    await page.close();
+    const phone = await visit(browser, "windows", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, "index.html"), beside = { left: 47, leftMax: 47, right: 47, rightMax: 47, top: 0, topMax: 0, bottom: 21, bottomMax: 21 };
+    await (await phone.context().newCDPSession(phone)).send("Emulation.setSafeAreaInsetsOverride", { insets: beside });
+    const hidden = () => phone.evaluate(() => {
+      const out = new Set(), words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+      for (let t; (t = words.nextNode());) {
+        const e = t.parentElement; if (!t.data.trim() || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; range.selectNodeContents(t);
+        for (const r of range.getClientRects()) {
+          let [a, b] = [Math.max(0, r.left), Math.min(innerWidth, r.right)]; for (let p = e; p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== "visible") { const c = p.getBoundingClientRect(); a = Math.max(a, c.left); b = Math.min(b, c.right); }      // what a box cuts off isn't there
+          if (b - a > 1 && r.bottom > 0 && (a < 46.5 || b > innerWidth - 46.5)) out.add(t.data.trim().slice(0, 30));
+        }
+      }
+      return [...out].join(", ");
+    });
+    let lost = await hidden(); ok("windows", "the home page keeps clear of a notch", !lost, lost);
+    await phone.goto(site + "viewer.html" + link("cartridge-slider", "stress", "9mm-luger", "insert")); await phone.wait(there("stress")); lost = await hidden(); ok("windows", "the viewer keeps clear of a notch", !lost, lost); await phone.close();
   },
   async home(browser) {
     const page = await visit(browser, "home", { viewport: { width: 1000, height: 620 } }, "index.html"); await page.waitForSelector(".stage.live", { timeout: 60000 });

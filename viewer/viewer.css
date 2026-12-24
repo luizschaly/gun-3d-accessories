@@ -1,6 +1,6 @@
 /* The viewer's own styles, over the site's (site/site.css: colours, type, buttons, .seg, .check, .plate, the navbar). The model has
    the whole window; the tools, the dock (what is acted with) and the side panel (choices, and what there is to read) lie over it as
-   plates. --side is the width the panel takes, --dock the dock's height (start.js). The small-screen layouts come last. */
+   plates. --side is the width the panel takes; --dock is the dock's height and --push how far it moves aside (start.js). The small-screen layouts come last. */
 :root { --side: 354px; --gap: 14px; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { font-size: 14.5px; line-height: 1.45; }
@@ -115,14 +115,14 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #top .logo { margin-right: 2px; } #top summary { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 10px; font-size: 16px; font-weight: 580; font-stretch: 110%; letter-spacing: -.015em; white-space: nowrap; transition: background var(--quick); } #top summary:hover, [open] > summary { background: rgb(255 255 255 / .08); }
 #modes { position: absolute; left: 50%; translate: -50% 0; }
 /* .fresh: until the first product's data is here (showMode() takes it off) none of this has anything to show. Then it all comes at once, the phone's sheet from below. */
-.fresh [data-for] { display: none !important; } .fresh :is(#modes, #rail, #dock) { opacity: 0; } :is(#modes, #rail, #dock) { transition: opacity .3s; }
+.fresh [data-for] { display: none !important; } .fresh :is(#modes, #rail, #dock) { opacity: 0; } :is(#modes, #rail, #dock) { transition: opacity .3s, translate .3s var(--out); }
 #rail { position: absolute; z-index: 4; left: var(--gap); top: calc(var(--nav) + var(--gap)); display: grid; gap: 2px; padding: 5px; border-radius: 15px; }
 #rail .btn:is([aria-pressed=true], [aria-expanded=true]) { background: color-mix(in oklab, var(--tint) 22%, transparent); color: var(--tint); }
 .tip { z-index: 4; left: calc(var(--gap) * 2 + 48px); top: calc(var(--nav) + var(--gap)); width: 296px; display: grid; gap: 8px; padding: 14px 16px; }
 .tip .line { grid-template-columns: 56px 1fr; } .tip #secflip { justify-self: start; margin-left: -10px; } #keys:last-child { margin-bottom: -6px; border-bottom: 0; }
 #keys dl { display: grid; grid-template-columns: 74px 1fr; gap: 7px 0; align-items: center; padding: 2px 0 4px; font-size: 14px; } #keys dt { display: flex; gap: 3px; } #keys dd { color: var(--soft); }
 #sheet, #scroll { display: contents; } #grab { display: none; }
-#dock { position: absolute; z-index: 2; bottom: var(--gap); left: calc((100% - var(--side)) / 2); translate: -50% 0; display: flex; align-items: center; gap: 22px; width: max-content; max-width: calc(100% - var(--side) - 2 * var(--gap)); padding: 16px 20px 12px; }
+#dock { position: absolute; z-index: 2; bottom: var(--gap); left: calc((100% - var(--side)) / 2); translate: calc(var(--push, 0px) - 50%) 0; display: flex; align-items: center; gap: 22px; width: max-content; max-width: calc(100% - var(--side) - 2 * var(--gap)); padding: 16px 20px 12px; }
 .editing #dock { display: none; } #dock > .acts { flex: none; width: 248px; padding-left: 22px; border-left: 1px solid var(--line); } #tacts .check { width: 100%; }
 #tsound { margin-left: auto; } #ptools { width: 100%; } #ptools button { flex: 1; } #pclear { margin-left: auto; }
 #side { position: absolute; z-index: 2; right: var(--gap); top: calc(var(--nav) + var(--gap)); bottom: var(--gap); width: calc(var(--side) - var(--gap)); display: flex; flex-direction: column; gap: 16px; padding: 18px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--raised-hi) transparent; }
@@ -137,6 +137,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #ramp { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 4px; background: var(--heat); }
 #tick { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: #FFF; box-shadow: 0 0 0 2px var(--plate); transition: left .12s var(--out); }
 .ends { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 10px; margin-top: -4px; font-size: 13.5px; color: var(--soft); } #broke { display: flex; align-items: center; gap: 6px; font-weight: 560; color: #C79BFF; } #broke .i { width: 16px; height: 16px; }
+/* .crowded (start.js): small screens, and windows without room for the colours beside the dock. They stand in one row then, above the dock */
+:where(.crowded) #legend { bottom: calc(var(--dock) + var(--gap) + 10px); width: min(330px, calc(100% - 90px)); gap: 7px 12px; padding: 7px 12px 7px 8px; } .crowded #legend .seg { grid-row: 1 / 3; } .crowded #legend .seg button { min-height: 32px; } .crowded :is(#legend > .soft, #rampt span) { display: none; } .crowded :is(#ramp, .ends) { grid-column: 2; } .crowded #ramp { align-self: end; }
 
 /* Build it: the step on screen, a bar for each step (wider apart where printing ends and putting together begins), and the list of them all */
 #bstep { width: min(640px, calc(100vw - var(--side) - 4 * var(--gap) - 14px)); } #bstep .bar { display: flex; align-items: center; gap: 4px; } #bstep .name { flex: 1; font-size: 19px; overflow-wrap: anywhere; } #bnum { margin-inline: 12px 8px; white-space: nowrap; }
@@ -175,7 +177,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #cube { --half: 24px; position: absolute; z-index: 1; right: calc(var(--side) + var(--gap)); top: calc(var(--nav) + var(--gap) - 4px); width: 78px; height: 78px; perspective: 420px; pointer-events: none; }
 #cube > div { position: absolute; inset: 0; transform-style: preserve-3d; } #cube > div:not([style]) { visibility: hidden; }
 #cube button { position: absolute; left: calc(50% - var(--half)); top: calc(50% - var(--half)); width: calc(2 * var(--half)); height: calc(2 * var(--half)); padding: 0; border: 1px solid rgb(0 0 0 / .8); border-radius: 5px; background: linear-gradient(135deg, #323837, #1F2423); color: #D5DBD8; font-size: 12px; font-weight: 540; letter-spacing: -.01em; backface-visibility: hidden; pointer-events: auto; transition: background .15s, color .15s; } #cube button:hover { background: var(--tint); color: #050606; } #cube:has(:focus-visible) { border-radius: 14px; outline: 2px solid var(--tint); } #cube button:focus-visible { outline: 0; background: var(--tint); color: #050606; }
-#scale { position: absolute; left: calc(var(--gap) + 6px); bottom: calc(var(--gap) + 2px); font-size: 13px; line-height: 18px; color: var(--faint); pointer-events: none; } #legend:not([hidden]) ~ #scale, #app:has(#legend:not([hidden])) #scale { bottom: calc(var(--gap) + 118px); }
+#scale { position: absolute; left: calc(var(--gap) + 6px); bottom: calc(var(--gap) + 2px); font-size: 13px; line-height: 18px; color: var(--faint); pointer-events: none; } #app:has(#legend:not([hidden])) #scale { bottom: calc(var(--gap) + 118px); }
+:where(.crowded) #scale { bottom: calc(var(--dock) + var(--gap) + 8px); } #app:where(.crowded):has(#legend:not([hidden])) #scale { bottom: calc(var(--dock) + var(--gap) + 68px); }
 
 /* measuring, and what is drawn over the parts */
 #msvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
@@ -191,17 +194,11 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 .embed :is(#top, #rail, .tip, #pick, #dock, #side, #grab, #legend, #cube, #scale, .toasts, #palette) { display: none !important; } .embed #sheet { display: contents !important; }
 
 /* less room: a narrower panel, and what sits beside the line-up goes under it */
-@media (max-width: 1290px) { #scale { bottom: calc(var(--dock, 170px) + var(--gap) + 8px); } #legend { bottom: calc(var(--dock, 170px) + var(--gap) + 10px); } #app:has(#legend:not([hidden])) #scale { bottom: calc(var(--dock, 170px) + var(--gap) + 128px); } }
-@media (min-width: 1100px) and (max-width: 1290px) {      /* in Stress the colours fit beside the line-up */
-  #app:has(#m-stress[aria-pressed=true]) #dock { left: auto; right: calc(var(--side) + var(--gap)); translate: none; } #app:has(#m-stress[aria-pressed=true]) #legend { bottom: var(--gap); } #app:has(#m-stress[aria-pressed=true]) #scale { bottom: calc(var(--gap) + 118px); }
-}
 @media (max-width: 1180px) { :root { --side: 324px; } #modes { position: relative; left: auto; translate: none; margin-left: 10px; } .lineup { --mm: 1.05px; grid-auto-columns: minmax(0, 74px); } .lineup.bins { grid-auto-columns: minmax(0, 62px); } }
 @media (max-width: 1080px) { #dock { flex-wrap: wrap; justify-content: center; gap: 12px; padding: 14px 14px 10px; } #dock > .acts, #pour { width: 100%; padding: 10px 0 0; border: 0; border-top: 1px solid var(--line); } #tacts .check { width: auto; } #ptools { width: auto; flex: 1; } #modes button { padding: 0 9px; } #top .logo { margin: 0; } #top .search { display: none; } }
 
-/* small screens have the colours in one row at the top */
-@media (max-width: 860px) and (min-height: 521px), (max-width: 599px), (max-height: 520px) and (min-width: 600px) {
-  #legend { bottom: auto; width: min(330px, calc(100% - 90px)); gap: 7px 12px; padding: 7px 12px 7px 8px; } #legend > .soft { display: none; } #legend .seg { grid-row: 1 / 3; } #legend .seg button { min-height: 32px; } #ramp, .ends { grid-column: 2; } #ramp { align-self: end; } #rampt span { display: none; }
-}
+/* small screens have the colours at the top */
+@media (max-width: 860px) and (min-height: 521px), (max-width: 599px), (max-height: 520px) and (min-width: 600px) { #legend { bottom: auto; } #app:has(#legend:not([hidden])):has(#hint:not([hidden])) #scale { visibility: hidden; } }
 /* ------------------------------------------------ phones, and tablets held upright: one sheet from the bottom */
 @media (max-width: 860px) and (min-height: 521px), (max-width: 599px) {
   #app, #app.noside { --side: 0px; }
@@ -214,7 +211,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #pick { bottom: calc(var(--rest, 242px) + 64px); left: 50%; max-width: calc(100% - 24px); padding-block: 8px 3px; }
   #cube { --half: 19px; width: 60px; height: 60px; right: 10px; top: calc(var(--nav) + 54px + env(safe-area-inset-top, 0px)); } #cube button { font-size: 10px; }
   #legend { left: 10px; top: calc(var(--nav) + 56px + env(safe-area-inset-top, 0px)); }
-  #scale, #app:has(#legend:not([hidden])) #scale { left: 14px; bottom: calc(var(--rest, 242px) + 62px); } #app:has(#legend:not([hidden])):has(#hint:not([hidden])) #scale { visibility: hidden; }
+  #scale, #app:has(#legend:not([hidden])) #scale { left: 14px; bottom: calc(var(--rest, 242px) + 62px); }
   #sheet { --safe: env(safe-area-inset-bottom, 0px); position: absolute; z-index: 5; inset: auto 0 0; height: calc(100% - var(--nav) - 56px - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; border-width: 1px 0 0; border-radius: 20px 20px 0 0; box-shadow: 0 -20px 60px rgb(0 0 0 / .55); touch-action: none; will-change: transform;
     transform: translateY(var(--y, calc(100% - 242px))); transition: transform .42s var(--out); }
   #sheet.drag { transition: none; } .fresh #sheet { transform: translateY(100%); }
@@ -234,18 +231,19 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 /* phones held sideways: everything in one panel on the right */
 @media (max-height: 520px) and (min-width: 600px) {
   :root { --nav: 46px; --gap: 8px; }
-  #app, #app.noside { --side: 318px; }
-  #top { padding-left: max(12px, env(safe-area-inset-left)); } #sidebtn, #getfiles, #top .search { display: none; } #modes { margin-left: 4px; } #modes button { padding: 0 9px; min-height: 30px; } #top summary { padding: 0 6px; font-size: 15px; }
-  #rail { left: max(8px, env(safe-area-inset-left)); top: calc(var(--nav) + 8px); gap: 0; padding: 3px; } #rail .btn { min-height: 38px; width: 38px; }
-  .tip { left: calc(max(8px, env(safe-area-inset-left)) + 54px); max-height: calc(100% - var(--nav) - 16px); overflow: auto; }
-  #sheet { position: absolute; z-index: 3; display: block; right: 8px; top: calc(var(--nav) + 8px); bottom: 8px; width: calc(var(--side) - 8px); overflow: hidden auto; padding: 14px 16px; scrollbar-width: none; }
+  #app, #app.noside { --left: max(8px, var(--notch)); --side: calc(310px + max(8px, var(--notch))); }
+  #top { padding-inline: max(12px, var(--notch)); } #sidebtn, #getfiles, #top .search { display: none; } #modes { margin-left: 4px; } #modes button { padding: 0 9px; min-height: 30px; } #top summary { padding: 0 6px; font-size: 15px; }
+  #rail { left: var(--left); top: calc(var(--nav) + 8px); gap: 0; padding: 3px; } #rail .btn { min-height: 38px; width: 38px; }
+  .tip { left: calc(var(--left) + 54px); max-height: calc(100% - var(--nav) - 16px); overflow: auto; }
+  #sheet { position: absolute; z-index: 3; display: block; right: calc(var(--side) - 310px); top: calc(var(--nav) + 8px); bottom: 8px; width: 310px; overflow: hidden auto; padding: 14px 16px; scrollbar-width: none; }
   #dock, #side, .noside #side { position: static; display: block; width: auto; max-width: none; translate: none; padding: 0; border: 0; background: none; overflow: visible; }
   #side { margin-top: 12px; } #side > * + * { margin-top: 12px; }
   #dock > .acts, #pour { width: auto; margin-top: 10px; padding: 0; border: 0; } #tacts .check { width: auto; margin-left: auto; gap: 10px; } #tsound { margin-left: 0; } #ptools { flex: 1; width: auto; }
-  #pick { bottom: 10px; } .lineup, .lineup.bins { --mm: .95px; grid-auto-columns: minmax(0, 1fr); } .toasts { left: 66px; }
-  #legend { left: calc(max(8px, env(safe-area-inset-left)) + 52px); top: calc(var(--nav) + 8px); } #app:has(#legend:not([hidden])) #hint { position: fixed; bottom: 10px; } #scale, #app:has(#legend:not([hidden])) #scale { left: auto; right: calc(var(--side) + 12px); bottom: 8px; } #cube { --half: 19px; width: 60px; height: 60px; }
+  #pick { bottom: 10px; } .lineup, .lineup.bins { --mm: .95px; grid-auto-columns: minmax(0, 1fr); } .lineup.bins span { font-size: 12.5px; } .toasts { left: calc(var(--left) + 58px); }
+  #legend { left: calc(var(--left) + 52px); top: calc(var(--nav) + 8px); width: min(330px, calc(100% - var(--side) - var(--left) - 140px)); } #app:has(#legend:not([hidden])) #hint { position: fixed; bottom: 10px; } #scale, #app:has(#legend:not([hidden])) #scale { left: auto; right: calc(var(--side) + 12px); bottom: 8px; } #cube { --half: 19px; width: 60px; height: 60px; }
   .pips { width: 38px; gap: 4px 2px; } .pips i { width: 5.5px; }
   #bstep { width: auto; } #bstep .bar { flex-wrap: wrap; } #bstep .name { flex: 1 0 100%; min-height: 2.3em; font-size: 17px; } #bnum { margin: 0 auto 0 0; } #bsay { height: 5.8em; }
 }
+@media (max-height: 520px) and (min-width: 600px) and (max-width: 735px) { #legend { width: calc(100% - var(--side) - var(--left) - 70px); } #app:has(#legend:not([hidden])) #cube { display: none; } }      /* no room for it beside the colours */
 @media (hover: none) { #keys { display: none; } .parts-list li:not(:hover) .btn { opacity: 1; } }
 @media (pointer: coarse) { .line, .rounds, .load { min-height: 44px; } .fold summary { min-height: 42px; align-items: center; } .stepper { grid-template-columns: 42px minmax(44px, 62px) 42px; } }

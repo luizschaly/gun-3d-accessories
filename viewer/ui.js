@@ -156,6 +156,6 @@ function freeArea() {
   }
   const side = small ? box("sheet").left : on("side") ? box("side").left : W, l = small ? 62 : W < 1180 ? 40 : 66;      // held sideways, a phone has both in the sheet
   let x = l; for (const t in TOOLS) if (on(t) && side - box(t).right > 420) x = box(t).right + 14;
-  const b = small || !on("dock") ? H - 12 : box("dock").top - 12;
+  const b = small || !on("dock") ? H - 12 : box(on("legend") && $("app").classList.contains("crowded") ? "legend" : "dock").top - 12;
   return [x, top, Math.max(120, side - (small ? 16 : l) - x), Math.max(120, b - top)];
 }

@@ -76,7 +76,7 @@ function buildHash() {
 async function buildBuild(want) {
   const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c), was = BD.steps[BD.at], nth = was ? BD.at - BD.steps.findIndex(s => s.phase === was.phase) : 0;
   BD.go++; BD.playing = BD.run = false; BD.want = want ?? BD.want ?? -1;
-  tint(c.color); grab(c.name, "");
+  tint(c.color); grab(c.name, ""); about();
   $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3"; sync(); status("Loading " + c.name + "…");
   let made; try { made = await (own ? ownAssembly(c, own) : trayAssembly(c, variant, layers)); } catch (err) { if (t === BD.token) loadFailed(err, () => buildBuild()); return; }
   if (t !== BD.token || mode !== "build") return;

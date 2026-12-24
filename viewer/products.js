@@ -282,7 +282,7 @@ function about() {
   const c = cal, variant = c && c.files[$("variant").value] ? $("variant").value : "insert";
   if (!c || mode !== "current" && mode !== "build" || ED.on) return;
   const make = { steps: stepList, files: () => files(c), planner }, look = { info: () => info(c, variant), partlist: partList }, pages = mode === "build" ? make : look, on = mode === "build" ? BD.tab : tab;
-  for (const b of $("tabs").children) { b.hidden = !pages[b.dataset.tab]; press(b, b.dataset.tab === on); }
+  for (const b of $("tabs").children) press(b, b.dataset.tab === on);
   for (const p in { ...make, ...look }) $(p).hidden = p !== on;
   if (mode === "current") grab(c.name, c.capacity ? plural(c.capacity, "round") : "");
   pages[on]();

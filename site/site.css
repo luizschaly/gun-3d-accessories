@@ -11,6 +11,7 @@
   --line: rgb(255 255 255 / .08); --edge: linear-gradient(160deg, rgb(255 255 255 / .22), rgb(255 255 255 / .08) 34%, rgb(255 255 255 / .05));
   --ink: #F3F6F4; --soft: #A2AAA6; --faint: #78807C; --brass: #C8A052; --copper: #AF6D44; --good: #7CC48E; --bad: #EC8472;
   --cal: #3E6FB0; --tint: color-mix(in oklab, var(--cal) 62%, white); --nav: 60px;
+  --notch: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --gutter: max(20px, var(--notch));      /* beside a page's text; wider on a phone held sideways that has a notch */
   --out: cubic-bezier(.2, .8, .2, 1); --quick: .16s;
   transition: --cal .6s var(--out);
 }
@@ -81,9 +82,10 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 .lineup::before { width: 100%; background: rgb(255 255 255 / .1); }
 .lineup::after { width: var(--w, 0); translate: var(--x, 0); background: var(--tint); box-shadow: 0 0 14px var(--tint); }
 .lineup.ready::after { transition: translate .4s var(--out), width .4s var(--out); }
+@media (max-width: 350px) { .lineup span { font-size: 12.5px; } }      /* the names would touch */
 
 /* ------------------------------------------------ the navbar: the same bar on every page, the viewer's with its own middle */
-.nav { position: fixed; z-index: 20; inset: 0 0 auto; height: var(--nav); display: flex; align-items: center; gap: 6px; padding: 0 max(16px, calc((100vw - 1240px) / 2)); view-transition-name: nav; }
+.nav { position: fixed; z-index: 20; inset: 0 0 auto; height: var(--nav); display: flex; align-items: center; gap: 6px; padding: 0 max(16px, var(--notch), calc((100vw - 1240px) / 2)); view-transition-name: nav; }
 :has(> .nav)::before { content: ""; position: fixed; z-index: 19; inset: 0 0 auto; height: var(--nav); border-bottom: 1px solid var(--line); background: rgb(0 0 0 / .66); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); opacity: var(--glass, 1); transition: opacity .3s; pointer-events: none; }      /* the bar's glass, beside it in its parent (the page, or the viewer's #app): in the bar itself, which has a view-transition-name, it would see nothing behind it to blur */
 .logo { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-right: 14px; border-radius: 8px; color: var(--ink); font-size: 16px; font-weight: 620; font-stretch: 116%; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
 .logo svg { width: 26px; height: 26px; overflow: visible; } .logo .mid { fill: var(--brass); } .logo .dot { fill: var(--copper); }
@@ -125,7 +127,7 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 #tipbox { position: fixed; z-index: 90; left: 0; top: 0; display: flex; align-items: center; gap: 9px; max-width: 280px; padding: 6px 9px 6px 11px; border-radius: 9px; background: #1D2121; box-shadow: 0 0 0 1px rgb(255 255 255 / .1) inset, 0 10px 30px rgb(0 0 0 / .6); font-size: 13.5px; line-height: 1.35; color: var(--ink); pointer-events: none; opacity: 0; transition: opacity .12s; } #tipbox.on { opacity: 1; } #tipbox span { display: flex; gap: 3px; } #tipbox span:empty { display: none; }
 
 /* ------------------------------------------------ the home page and the docs: a way past what comes first, a product's picture, the foot */
-.skip { position: fixed; z-index: 30; left: 16px; top: -60px; background: var(--raised); } .skip:focus-visible { top: 12px; }
+.skip { position: fixed; z-index: 30; left: var(--gutter); top: -60px; background: var(--raised); } .skip:focus-visible { top: 12px; }
 /* the product stands on a shelf, whose line lights up under it (site/shots.js turns it) */
 .shot { --h: clamp(220px, 26vw, 340px); position: relative; display: block; height: var(--h); cursor: ew-resize; border-radius: 4px; }
 .shot::before { content: ""; position: absolute; inset: 0 0 -1px; background: radial-gradient(52% 46% at 50% 100%, color-mix(in oklab, var(--tint) 26%, transparent), transparent); opacity: 0; transition: opacity .4s; }
@@ -135,7 +137,7 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 
 
 .foot { position: relative; border-top: 1px solid var(--line); background: #000; }
-.foot > div { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px 32px; max-width: 1280px; margin: 0 auto; padding: 60px 20px 44px; }
+.foot > div { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px 32px; max-width: 1280px; margin: 0 auto; padding: 60px var(--gutter) 44px; }
 .foot h2 { margin-bottom: 12px; font-size: 14px; font-weight: 580; line-height: 1.15; font-stretch: 104%; letter-spacing: -.005em; } .foot ul { display: grid; gap: 9px; list-style: none; } .foot p { max-width: 34ch; margin-top: 12px; color: var(--soft); }
 .foot li a { color: var(--soft); text-decoration: none; } .foot li a:hover { color: var(--ink); }
 

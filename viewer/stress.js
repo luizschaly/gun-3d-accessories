@@ -225,7 +225,9 @@ function stressStage() {
 const stressFloor = () => { LOOK.floor = !cal.open && !ST.table ? -34 : null; };      // lifted: clear of the floor
 const stressSoon = () => { if (ST.wait) return; if (ST.busy) ST.again = true; else stressRun(); };      // wait: the parts are on their way, and are worked out as soon as they are here
 async function stressRun() {                           // the newest loads win: while one is worked out, only the last change is remembered
-  const t = ST.token, { c, layers } = shown, P = ST.P, n = roundsWanted(), kg = N(1000 * stressKg()), s = ST.spot, press = s && kg ? { ...s, n: kg } : null, spread = press ? 0 : kg;
+  const t = ST.token, { c, layers } = shown, P = ST.P, n = roundsWanted(), kg = N(1000 * stressKg()), s = ST.spot, on = s && ST.list.find(it => it.M && it.layer === s.k && it.own === s.on);
+  if (on) s.z = roofAt(on, s.x, s.y) ?? 1e3;           // it presses on what faces up there, also when a side was clicked
+  const press = on && kg ? { ...s, n: kg } : null, spread = press ? 0 : kg;
   ST.busy = true; ST.again = false; stressSays();
   try {
     const col = c.open ? await boxColumn(Array.from({ length: layers }, (_, k) => ({ P, n, out: outOf(c, k, layers), press: press && press.k === k ? press : null })), { spread, over: N(ST.above * P.full) }) : (await trayStack(P, layers, { n, over: ST.above, table: ST.table, spread, press })).map(tray => ({ tray }));

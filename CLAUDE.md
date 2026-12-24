@@ -65,8 +65,8 @@ git status                        # with no design change, nothing may differ
 - After a change to `strength.js` or `carve.js`: `node tools/strength_test.js`, `node tools/carve_test.js`. After one to
   `strength.cpp`: `sh tools/build_wasm.sh` first (it needs `pip install ziglang`), and both `node tools/strength_test.js` and `… plain`.
 - After any change in `viewer/` or `site/`: `node tools/site_test.js` (Playwright; a minute and a half without a graphics
-  card). It works every product, both variants, every page and step of the viewer, a phone size, the styles, old links and
-  the home page; `node tools/site_test.js build` runs one part. Then look at what you changed: `python3 -m http.server`.
+  card). It works every product, both variants, every page and step of the viewer, a phone size, windows of every width, the styles,
+  old links and the home page; `node tools/site_test.js build` runs one part. Then look at what you changed: `python3 -m http.server`.
 
 ## Conventions
 

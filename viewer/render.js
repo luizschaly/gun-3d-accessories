@@ -204,7 +204,7 @@ canvas.addEventListener("pointermove", e => {
 });
 function zoom(f, e) {                                  // e: towards what is under the pointer
   arrive(); const d = Math.max(cam.fit * 0.05, Math.min(cam.fit * 5, cam.dist * f)), k = 1 - d / cam.dist;
-  if (e) { const { r, u } = matrices(), [x, y, w, h] = cam.free, c = canvas.getBoundingClientRect(), s = cam.dist * LENS / (h / 2) * k, dx = (e.clientX - c.left - x - w / 2) * s, dy = (y + h / 2 - e.clientY + c.top) * s; cam.target = cam.target.map((t, a) => t + r[a] * dx + u[a] * dy); }
+  if (e && cam.free) { const { r, u } = matrices(), [x, y, w, h] = cam.free, c = canvas.getBoundingClientRect(), s = cam.dist * LENS / (h / 2) * k, dx = (e.clientX - c.left - x - w / 2) * s, dy = (y + h / 2 - e.clientY + c.top) * s; cam.target = cam.target.map((t, a) => t + r[a] * dx + u[a] * dy); }
   cam.dist = d; redraw();
 }
 canvas.addEventListener("wheel", e => { if (EMBED.on && !e.ctrlKey) return; e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012), e); }, { passive: false });
@@ -236,6 +236,7 @@ function toScreen(p) {                                 // a world point -> [x, y
   return c[3] > 1e-6 ? [(c[0] / c[3] + 1) / 2 * w, (1 - c[1] / c[3]) / 2 * h] : null;
 }
 function pickPoint(e) {
+  if (!cam.free) return null;                          // nothing is on screen yet
   const ray = rayAt(e), clip = clipPlane(); let best = null;
   for (const it of items) {
     if (!visible(it) || it.overlay || it.tile || it.ghost || (it.alpha ?? 1) < 0.3 || it.m.geo.through) continue;
@@ -253,6 +254,12 @@ function pickPoint(e) {
     if (px < dmin) { dmin = px; snap = q; }
   }
   return { p: snap || best.p, snap: !!snap, it: best.it, at: best.p, n: best.n };      // n: its triangle's first corner (cornersOf)
+}
+// How high a part is at (x, y), both in its own coordinates, seen from above; null where there is nothing of it
+function roofAt({ m }, x, y) {
+  const from = [x, y, m.max[2] + 1], off = shifts(m, NOWHERE), o = [], d = [];
+  m.pose.forEach(([k, s], a) => { o[k] = s * (from[a] - off[a]); d[k] = a === 2 ? -s : 0; });
+  const hit = meet(m.geo, o, d, Infinity, () => true); return hit && from[2] - hit.t;
 }
 function measureClick(e) {
   const hit = pickPoint(e);

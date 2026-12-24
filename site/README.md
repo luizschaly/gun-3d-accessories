@@ -20,6 +20,8 @@ then, and where there is no WebGL or the visitor saves data, there is a picture.
 **The docs** are the repository's own Markdown files. `../_layouts/default.html` is the page around them and `../_data/docs.json`
 the list of pages, in reading order: add a new page there.
 
+**Beside the text** a page keeps `--gutter` free: 20 px, and more on a phone held sideways, whose notch would cover it. Use it instead of a number.
+
 ## After a change
 
 - `python3 tools/pages.py` writes what the pages share, so nothing is typed twice: the numbers on the home page (from the configs), the navbar and the foot of

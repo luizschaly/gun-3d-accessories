@@ -7,11 +7,11 @@ h3 { font-size: 20px; font-stretch: 114%; }
 .lead { max-width: 44ch; font-size: clamp(17px, 1.32vw, 19px); line-height: 1.5; color: var(--soft); text-wrap: pretty; }
 .note { font-size: 14px; color: var(--faint); } .note a { color: var(--soft); }
 .acts { display: flex; flex-wrap: wrap; gap: 10px; }
-.wrap { max-width: 1280px; margin: 0 auto; padding: clamp(70px, 9.5vw, 136px) 20px 0; } .wrap:last-child { padding-bottom: clamp(70px, 9.5vw, 136px); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: clamp(70px, 9.5vw, 136px) var(--gutter) 0; } .wrap:last-child { padding-bottom: clamp(70px, 9.5vw, 136px); }
 .wrap > h2 { max-width: 16ch; margin-bottom: clamp(30px, 4vw, 56px); }
 
 /* ------------------------------------------------ the stage, and what is said in front of it */
-.show { position: relative; --side: max(20px, calc((100vw - 1240px) / 2)); }
+.show { position: relative; --side: max(var(--gutter), calc((100vw - 1240px) / 2)); }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; contain: paint; }
 .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .45s; } .stage.live iframe { opacity: 1; } .stage.live.busy iframe { opacity: .16; transition-duration: .16s; }
 .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #000 8%, rgb(0 0 0 / .72) 32%, transparent 50%), linear-gradient(0deg, #000, transparent 15%); }
@@ -86,7 +86,7 @@ input[type=range]:is(:hover, :active)::-webkit-slider-thumb { box-shadow: 0 1px 
   .stage { z-index: 3; top: 0; height: calc(var(--nav) + 40svh); background: #000; } .stage::after { background: linear-gradient(0deg, #000, transparent 12%); } .stage iframe { top: var(--nav); height: calc(100% - var(--nav)); }
   .stage .room, .stage:not([data-act=wall]) .room { inset: auto; left: 50%; right: auto; top: var(--nav); bottom: auto; translate: -50%; width: auto; height: calc(100% - var(--nav)); aspect-ratio: 1; } .stage:not([data-act=wall]) .room { width: 100%; aspect-ratio: auto; }
   .chapters { display: none; }
-  .act { min-height: min(80svh, 700px); align-content: start; padding: 26px max(20px, calc((100vw - 600px) / 2)) 60px; gap: 18px; } .act > *, .hero > h1, .hero > .lead, .hero .lineup { width: 100%; } .hero { margin: 0 0 12svh; min-height: 58svh; padding-top: 14px; } .act:not(.hero) { scroll-margin-top: calc(var(--nav) + 40svh); }
+  .act { min-height: min(80svh, 700px); align-content: start; padding: 26px max(var(--gutter), calc((100vw - 600px) / 2)) 60px; gap: 18px; } .act > *, .hero > h1, .hero > .lead, .hero .lineup { width: 100%; } .hero { margin: 0 0 12svh; min-height: 58svh; padding-top: 14px; } .act:not(.hero) { scroll-margin-top: calc(var(--nav) + 40svh); }
   .hero .btn.big { flex: 1; } .hero .lineup { order: -1; --mm: .78px; margin-top: 0; } .hero > h1 { font-size: clamp(38px, 11.4vw, 54px); }
   .steps #stepsay { min-height: 6em; }
 }

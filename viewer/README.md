@@ -56,4 +56,5 @@ console open: the products, both variants, the **Editor** (a face, a hole, undo)
 Interface rules worth keeping: `--cal` is the chosen caliber's colour and everything chosen or adjustable is drawn in
 `--tint`, made from it; brass is for the rounds; an element marked `data-for="current|edit|try|build|stress|playground|simulate"` shows only on
 that page (or several: `data-for="current try"`; `current` is the Editor, `edit` while a part is being changed); `data-peek` marks the last thing the phone's sheet shows at rest. The breakpoint for phones is written
-twice, in `viewer.css` and as `PHONE` in `ui.js`.
+twice, in `viewer.css` and as `PHONE` in `ui.js`. Stress's colours and the note about the grid stand at the dock's left: `dockAside()` in `start.js` moves the dock
+aside for them, and where there is no room for that the page is `.crowded` and they stand above it.
