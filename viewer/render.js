@@ -28,14 +28,14 @@ let items = [];
 const HIDDEN = new Set();                              // the names of the parts put out of sight in the Editor (parts.js)
 const visible = it => mode !== "current" || !HIDDEN.has(it.name);
 // One picture for each frame of the screen: redraw() asks for it, unless a page's own clock runs (tick(): Build it, Simulate, Try it), which draws anyway.
-let frame = 0, ticking = 0;
+let frame = 0, ticking = 0, blank = true;              // blank: nothing drawn yet. An empty stage isn't worth the wait for the shaders: the first picture is the first with something on it
 function draw(rested) {
   cancelAnimationFrame(frame); frame = 0; if (rested !== true) pace();
   const cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = DPR(), w = Math.round(cw * dpr), h = Math.round(ch * dpr);
-  if (!w || !h || !cam.free || gl.isContextLost()) return;
+  if (!w || !h || !cam.free || blank && !items.length || gl.isContextLost()) return;
   if (!programs()) { setTimeout(redraw, 20); return; }
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-  moveCam();
+  moveCam(); blank = false;
   gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   paint(items.filter(it => (it.alpha ?? 1) > 0.01 && visible(it)), matrices(), $("tone").checked, dpr);
   measureDraw(); cubeTurn(); if (mode === "try") tryMarks(); else if (mode === "stress") stressMarks(); else if (SH.res && mode === "playground") shelfMarks(); else if (ED.on && !MS.on) editMarks();

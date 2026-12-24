@@ -99,13 +99,16 @@ function geometer() {
 // ------------------------------------------------------------------ asking it
 const SMITHS = { all: [], asked: 0, waits: new Map(), url: null };
 const SMITHS_MOST = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
+function smith() {
+  SMITHS.url = SMITHS.url || URL.createObjectURL(new Blob([`const RUN = ${RUN}; ${runs}; (${geometer})()`], { type: "text/javascript" }));
+  const w = { W: new Worker(SMITHS.url), busy: 0 }; SMITHS.all.push(w);
+  w.W.onmessage = ({ data }) => { const [ok, no] = SMITHS.waits.get(data.id); SMITHS.waits.delete(data.id); w.busy--; if (data.error) no(new Error(data.error)); else ok(data); };
+  return w;
+}
+if (gl) for (let i = Math.min(2, SMITHS_MOST); i--;) smith();      // the first two start with the page, while the files are on their way
 function geometry(job, give = []) {                    // to the worker with the least to do
   let w = SMITHS.all.reduce((a, b) => !a || b.busy < a.busy ? b : a, null);
-  if (!w || w.busy && SMITHS.all.length < SMITHS_MOST) {
-    SMITHS.url = SMITHS.url || URL.createObjectURL(new Blob([`const RUN = ${RUN}; ${runs}; (${geometer})()`], { type: "text/javascript" }));
-    w = { W: new Worker(SMITHS.url), busy: 0 }; SMITHS.all.push(w);
-    w.W.onmessage = ({ data }) => { const [ok, no] = SMITHS.waits.get(data.id); SMITHS.waits.delete(data.id); w.busy--; if (data.error) no(new Error(data.error)); else ok(data); };
-  }
+  if (!w || w.busy && SMITHS.all.length < SMITHS_MOST) w = smith();
   w.busy++;
   return new Promise((ok, no) => { SMITHS.waits.set(++SMITHS.asked, [ok, no]); w.W.postMessage({ id: SMITHS.asked, ...job }, give); });
 }

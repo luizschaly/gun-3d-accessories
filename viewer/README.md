@@ -9,7 +9,7 @@ define (the others only define functions and hook up controls); `start.js` start
 | File | What it does |
 |---|---|
 | `viewer.css` | All the styles: colours and type first, then the parts, the page, and the small-screen layouts. `fonts/` holds Archivo (SIL Open Font License) |
-| `files.js` | Helpers (`$`, `esc`) and reading files: from the web server (a hiccup is tried again twice), or a picked or dropped folder |
+| `files.js` | Helpers (`$`, `esc`) and reading files: from the web server (a hiccup is tried again twice; `viewer.html` asks for the first three before the scripts are here), or a picked or dropped folder |
 | `config.js` | Expands a packed `config.json` the way [`tools/configpack.py`](../tools/configpack.py) does (templates, `variant_fields`, `patch`); the two must stay in step |
 | `ui.js` | The interface's parts: icons, segmented controls (each mirrors a hidden `<select data-seg>`, which keeps the value), the caliber line-up, facts and folds, the product menu, messages, the tools' cards, the phone's sheet, and `freeArea()`, the space the panels leave for the model |
 | `shade.js` | How the scene is drawn (WebGL 2, on a see-through canvas over the page's background): the shaders, the light and its two maps (what the lamp sees; the height of everything from straight above, which darkens holes and gaps), the floor and its grid, the drawn edges, the styles, the buffers (kept, so the picture comes back when the browser takes the graphics memory away), and `PACE`, which lowers the detail on a device that can't keep up and brings it back at rest |

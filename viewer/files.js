@@ -10,11 +10,11 @@ const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 // repository root; read(path) is the same inside the chosen product's folder (BASE).
 // JSON (products.json, config.json, the mesh index) is revalidated on every load, so a new deploy shows at once;
 // meshes carry their fingerprint in the URL (?v=, see loadGeometry), so a changed one is never served from the cache.
-// A hiccup (the line gone for a moment, a busy server) is tried again twice, a little later.
+// The first few are asked for by viewer.html, before the scripts are here (EARLY). A hiccup (the line gone for a moment, a busy server) is tried again twice, a little later.
 let readRoot = async path => {
   for (let n = 0; ; n++) {
     let status = 0, why = "no connection";
-    try { const r = await fetch(path, { cache: /\.json$/i.test(path) ? "no-cache" : "default" }); status = r.status; if (r.ok) return await r.arrayBuffer(); why = status; } catch { /* no connection, or it broke off */ }
+    try { const asked = EARLY.get(path); EARLY.delete(path); const r = await (asked || fetch(path, { cache: /\.json$/i.test(path) ? "no-cache" : "default" })); status = r.status; if (r.ok) return await r.arrayBuffer(); why = status; } catch { /* no connection, or it broke off */ }
     if (n === 2 || status >= 400 && status < 500 && status !== 429 || location.protocol === "file:") throw Object.assign(new Error(`${path}: ${why}`), { status });
     await new Promise(r => setTimeout(r, 300 * 3 ** n));
   }
