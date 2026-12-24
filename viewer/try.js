@@ -139,8 +139,7 @@ function scene(bodies, floor) {                        // as MuJoCo's XML
 
 // ------------------------------------------------------------------ entering, building, starting again
 async function tryEnter(hash) {
-  const h = hash || TR.hash;
-  TR.base = /(^|[/,])base(,|$)/.test(h);
+  const h = hash || kept(TR.hash); if (h) TR.base = /(^|[/,])base(,|$)/.test(h);
   if (h) applyCurrentHash("#" + splitHash(h).rest.replace(/^#?try\/?/, ""), true);
   else if (cal && !+$("nrounds").value) pendingRounds = 1e4;      // full: the weight is what this page is about
   await tryBuild(false);
@@ -170,7 +169,7 @@ async function tryBuild(keep = true) {
 }
 function tryStop() { stopClock(); TR.hand = TR.pull = null; TR.owed = TR.last = 0; }
 function tryFree() { if (TR.data) { TR.data.delete(); TR.sim.delete(); } TR.data = TR.sim = null; }
-function tryLeave() { TR.token++; tryStop(); tryFree(); TR.bodies = []; LOOK.floor = null; }
+function tryLeave() { TR.token++; clearTimeout(TR.wait); tryStop(); tryFree(); TR.bodies = []; LOOK.floor = null; }
 function tryHash() {
   const c = cal, at = [c.id, $("variant").value, $("layers").value, [roundsWanted() && "r" + roundsWanted(), TR.base && "base", ...editFlags(c.id)].filter(Boolean).join(",")];
   TR.hash = "try/" + at.join("/").replace(/\/+$/, ""); setAddress(withProduct(TR.hash));

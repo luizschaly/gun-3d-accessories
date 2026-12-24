@@ -147,6 +147,8 @@ const Site = (() => {
     const typing = e.target.closest && e.target.closest("input:not([type=range]):not([type=checkbox]), textarea, select");
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k" || e.key === "/" && !typing && !e.ctrlKey && !e.metaKey) { e.preventDefault(); palette(); }
   });
+  for (const t of ["pageswap", "pagereveal"]) addEventListener(t, e => { const v = e.viewTransition; if (v) for (const k of ["ready", "finished"]) v[k].catch(() => {}); });      // the fade between two pages may be cut short
+  addEventListener("hashchange", () => { if (P.box && P.box.open) P.box.close(); });      // Back, with the search open: its entries were for the view that was here
   for (const b of document.querySelectorAll(".search")) { b.addEventListener("click", palette); const s = b.querySelector("span"); if (s) s.innerHTML = caps("Ctrl+K"); }
 
   return { root, units, goTo, esc, icon, icons, keep, tint, slide, palette, commands, caps, calm };

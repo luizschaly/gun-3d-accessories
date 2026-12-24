@@ -116,6 +116,9 @@ function moveCam() {                                   // draw() asks where it i
   for (const k in move.to) if (k !== "fit") cam[k] = mix(move.from[k], move.to[k]);
   if (f < 1) redraw(); else move = null;
 }
+function camFollow(to) {                               // the camera goes along with something that moves; on its way elsewhere, that way ends there
+  if (move) { move.from.target ??= cam.target; move.to.target = to; } else cam.target = cam.target.map((v, i) => v + (to[i] - v) * 0.25);
+}
 const arrive = () => { A.hand = true; if (move) { Object.assign(cam, move.to); move = null; } };      // a hand on the model ends the move
 
 // ------------------------------------------------------------------ section tool

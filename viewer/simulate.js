@@ -57,7 +57,7 @@ function simApply() {
     it.glow = SIM.follow === n ? .35 : 0;
   });
   const seen = SIM.cases[SIM.follow];
-  if (seen && seen.mid) { const to = simNear(seen.mid); if (move) move.to.target = to; else cam.target = cam.target.map((v, i) => v + (to[i] - v) * .25); }
+  if (seen && seen.mid) camFollow(simNear(seen.mid));
 }
 // Where the camera looks for a case at p: it stays at the machine when one is flicked out of it
 function simNear(p) { const [lo, hi] = cfg.simulation.views.All; return p.map((v, i) => Math.max(lo[i] + 30, Math.min(hi[i] - 30, v))); }

@@ -67,12 +67,13 @@ async function shelfRun() {
     if (t !== SH.token || mode !== "playground" || !SH.on) return;
     status(""); if (boxes !== PL.boxes) { SH.again = true; return; }
     const at = boxes.length ? shelfPlace() : null, B = at && !SH.flat && beam(at.W, at.D, SH.thick, BOARDS[SH.board], loads.map(([a, b, w]) => [a - at.x, b - at.x, w]));
-    SH.res = { at, B, felt, load: loads.reduce((s, l) => s + l[2], 0) }; shelfShow(); if (first) frameAll(true);
+    SH.res = { boxes, at, B, felt, load: loads.reduce((s, l) => s + l[2], 0) }; shelfShow(); if (first) frameAll(true);
   } catch (e) { if (t === SH.token && e !== STALE) { console.error(e); status("Couldn't work out the stress: " + e.message, 0, shelfSoon); } }
   finally { if (t === SH.token) { SH.busy = false; if (SH.again) shelfRun(); else shelfSays(); } }
 }
 function shelfShow() {                                 // the board, and every box's parts in place of the plain ones
-  const { at, B, felt } = SH.res; shelfDrop(); if (!at) { playScene(); return; }
+  const { boxes, at, B, felt } = SH.res; if (boxes !== PL.boxes) return;      // the wall changed since: it is being worked out
+  shelfDrop(); if (!at) { playScene(); return; }
   const all = [...felt.values()].flat(), D = PL.dims, board = B ? x => -B.down(x - at.x) : () => 0, most = B ? B.share : 0; SH.worst = all.reduce((a, b) => b.share > a.share ? b : a);
   ST.top = ST.limit ? 1 : Math.max(most, SH.worst.share); SH.items = B ? [boardItem(at, B), ...props(at)] : [];
   for (const it of PL.items) {

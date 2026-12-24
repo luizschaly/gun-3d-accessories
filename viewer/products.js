@@ -35,18 +35,20 @@ function showMode() {                                  // what belongs to this c
   hint(mode, HINTS[mode]);
   sync(); sheetTo(); pickBar();
 }
+// What a page was at (its rounds, its step) holds for the box it had then; with another one chosen since, it opens on that one
+const kept = h => h && cal && `${h}/`.includes(`/${cal.id}/${$("variant").value}/${$("layers").value}/`) ? h : "";
 function setMode(m, hash) {
-  if (!cfg || m === mode && !hash) return;
+  if (!cfg || m === mode && !hash || PAGES[m] && !PAGES[m].ok()) return;
   editOff(true); MS.pts = []; partPick(null);
   const from = PAGES[mode], mode0 = mode;
   if (from && !from.again && m !== mode) from.leave();
   if (["simulate", "try", "build"].includes(m)) { if (MS.on) measureMode(false); tool(); }
   arrive(); if (m !== mode) stopClock();
   if (m !== mode) { saved[mode] = !items.length || from && from.again ? null : { items, cam: { ...cam }, hash: address() }; if (from && from.again) from.leave(); }
-  const s = m !== mode0 ? saved[m] : null;
+  const s = m === mode0 || m === "current" && saved[m] && !kept(saved[m].hash) ? null : saved[m];
   mode = m;
   if (m !== mode0) {
-    items = s ? s.items : []; drawn = !!s;
+    status(""); items = s ? s.items : []; drawn = !!s;      // what was said was about the page left
     if (s) Object.assign(cam, s.cam);
     SHEET.at = 0;
   }
@@ -55,7 +57,7 @@ function setMode(m, hash) {
   if (m === "current") {
     if (cal) tint(cal.color);
     if (hash) applyCurrentHash(hash);
-    else if (s && from && from.again) applyCurrentHash(s.hash);      // that page has its own caliber and rounds
+    else if (s && from && from.again) { applyCurrentHash(s.hash, true); show(true, true); }      // that page has its own rounds, and parts pulled out or hidden
     else if (s) { setAddress(s.hash); about(); }
     else if (cal) show(false);
   } else PAGES[m].enter(hash, !!s);
@@ -252,7 +254,7 @@ function saveCurrentHash() {
 }
 
 let token = 0, shown = null;                          // shown: the caliber whose parts are on screen, and its layers
-async function show(keepAngle) {
+async function show(keepAngle, keepView) {
   if (mode === "try") { tryBuild(keepAngle); return; }
   if (mode === "stress") { stressBuild(keepAngle); return; }
   if (mode === "build") { showMode(); buildBuild(); return; }
@@ -271,7 +273,7 @@ async function show(keepAngle) {
   if (t !== token || mode !== "current") return;      // a newer selection won
   status("");
   shown = { c, layers }; items = list.concat(roundItems(c, layers)); partsShown();
-  frameAll(keepAngle);
+  if (keepView) relayout(); else frameAll(keepAngle);
 }
 
 // The side panel's pages for the chosen caliber and variant.

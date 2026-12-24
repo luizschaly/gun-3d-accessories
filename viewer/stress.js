@@ -21,13 +21,16 @@ const CREW = { models: new Map(), busy: 0, wait: [], url: null, wasm: null, era:
 async function aHand(M, ask, job) {                    // so many at a time. ask: {era}, moved on when the same is asked again
   while (CREW.busy >= HANDS) await new Promise(r => CREW.wait.push(r));
   CREW.busy++; M.using++;
-  try { if (ask.era !== CREW.era) throw STALE; M.era = CREW.era; return await job(); }
+  try { if (ask.era !== CREW.era) throw STALE; return await job(); }
   finally { CREW.busy--; M.using--; const next = CREW.wait.shift(); if (next) next(); }
 }
 function newEra() { CREW.era++; for (const M of CREW.models.values()) if (M.using && !M.done) stop(M, STALE); }      // half made ready for nothing
-function stop(M, why) { if (M.W) M.W.terminate(); M.W = M.ready = null; M.done = false; const all = [...M.waits.values()]; M.waits.clear(); for (const [, no] of all) no(why); }
+function stop(M, why) {                                 // its worker, and what it was asked and hasn't answered: asked again, that begins anew
+  if (M.W) M.W.terminate(); M.W = M.ready = null; M.done = false;
+  const all = [...M.waits.values()]; M.waits.clear(); for (const [, no] of all) no(why); for (const [key, c] of M.cases) if (!c.done) M.cases.delete(key);
+}
 function model(m, base, E, size = phone() ? 5 : 4) {
-  const key = [m.geo.id, E, size].join("/"), M = CREW.models.get(key) || { key, src: m, base, E, size, cases: new Map(), waits: new Map(), asked: 0, using: 0, era: 0, W: null, ready: null, done: false, m: null };
+  const key = [m.geo.id, E, size].join("/"), M = CREW.models.get(key) || { key, src: m, base, E, size, cases: new Map(), waits: new Map(), asked: 0, using: 0, W: null, ready: null, done: false, m: null };
   CREW.models.delete(key); CREW.models.set(key, M); return M;      // the last used comes last
 }
 const tell = (M, msg, give = []) => new Promise((ok, no) => { M.waits.set(++M.asked, [ok, no]); M.W.postMessage({ id: M.asked, part: 1, ...msg }, give); });
@@ -38,21 +41,23 @@ function sums() {
   return CREW.wasm;
 }
 function readied(M) {                                  // in a job of its own hand's: made ready, unless it is
-  return M.ready = M.ready || (async () => {
+  if (M.ready) return M.ready;
+  const still = () => { if (M.ready !== run) throw STALE; }, run = M.ready = (async () => {      // still: it wasn't stopped while something was waited for
     const idle = [...CREW.models.values()].filter(k => k.W && !k.using); if (idle.length >= KEEP) stop(idle[0], STALE);      // the longest unused makes room
     CREW.url = CREW.url || URL.createObjectURL(new Blob([`(${strength})()`], { type: "text/javascript" }));
-    const wasm = await sums(); if (M.era !== CREW.era) throw STALE; M.W = new Worker(CREW.url); M.W.postMessage({ wasm }); M.W.onmessage = ({ data }) => { const w = M.waits.get(data.id); M.waits.delete(data.id); if (data.error) w[1](new Error(data.error)); else w[0](data); };
+    const wasm = await sums(); still(); M.W = new Worker(CREW.url); M.W.postMessage({ wasm }); M.W.onmessage = ({ data }) => { const w = M.waits.get(data.id); M.waits.delete(data.id); if (data.error) w[1](new Error(data.error)); else w[0](data); };
     const v = loose(M.src), { pose } = M.src, off = shifts(M.src, M.base), out = new Float32Array(v.length); for (let i = 0; i < v.length; i += 3) pose.forEach(([k, s], a) => out[i + a] = s * v[i + k] + off[a]);
     const { ready: r } = await tell(M, { prepare: { v: out, size: M.size, E: M.E, fine: M.size > 6 ? 10 : 6.5, nodes: M.size > 4.5 ? 14000 : M.size === 4 ? 18000 : 90000 } }, [out.buffer]);
-    if (!M.m) { const g = await geometry({ P: r.at, I: r.map }); M.count = r.count; M.at = r.at; M.of = g.of; M.m = asMesh(g); }
+    if (!M.m) { const g = await geometry({ P: r.at, I: r.map }); still(); M.count = r.count; M.at = r.at; M.of = g.of; M.m = asMesh(g); }
     M.done = true; CREW.made(M);
-  })().catch(e => { stop(M, e); throw e; });
+  })();
+  run.catch(e => { if (M.ready === run) stop(M, e); }); return run;
 }
 const warm = M => { if (!M.ready) aHand(M, { era: CREW.era }, () => readied(M)).catch(() => {}); };      // begun ahead: what loads it is still being worked out
 function solved(M, key, load, rest, probe) {           // one load's answer, kept: {at, push, set, probe}
   const old = M.cases.get(key); if (old) { M.cases.delete(key); M.cases.set(key, old); old.ask.era = CREW.era; return old.p; }
-  const ask = { era: CREW.era }, p = aHand(M, ask, async () => { await readied(M); return tell(M, { load, rest, probe }); }); p.catch(() => M.cases.delete(key));
-  M.cases.set(key, { p, ask }); if (M.cases.size > 24) M.cases.delete(M.cases.keys().next().value);
+  const ask = { era: CREW.era }, p = aHand(M, ask, async () => { await readied(M); return tell(M, { load, rest, probe }); }), c = { p, ask, done: false };
+  p.then(() => c.done = true, () => { if (M.cases.get(key) === c) M.cases.delete(key); }); M.cases.set(key, c); if (M.cases.size > 24) M.cases.delete(M.cases.keys().next().value);
   return p;
 }
 // Several loads at once: their answers added up, each so many times. mix: [[answer, times], …]
@@ -179,7 +184,7 @@ function bendTo(to) {                                  // the drawn bending grow
 // ------------------------------------------------------------------ the page
 const SLATE = hex("#59676A"), stressKg = () => +$("sload").value, KNOCKS = { 1: "", 2: "Set down at once" }, GHOSTS = 3;      // GHOSTS: so many of the full boxes on top are drawn
 async function stressEnter(hash) {
-  const h = hash || ST.hash; let fl = [], rest = "";
+  const h = hash || kept(ST.hash); let fl = [], rest = "";
   if (h) {
     rest = splitHash(h).rest.replace(/^#?stress\/?/, ""); fl = (rest.split("/")[3] || "").split(",");
     const num = (re, most) => { const f = fl.find(f => re.test(f)); return f ? Math.min(most, parseFloat(f.replace(/^\D+/, ""))) : null; }, kg = num(/^kg[\d.]+$/, 20), top = num(/^top\d+$/, 10), at = /(?:^|,)at(\d)-([tds])-(-?\d+)-(-?\d+)/.exec(fl.join());
@@ -281,8 +286,8 @@ function stressPanel() {
   stressSays();
 }
 function stressSays() {
-  if (!$("sfigs")) return; const { c } = shown, box = c.open ? "box" : "tray";
-  $("sloadv").textContent = `${stressKg()} kg`; $("sabovev").textContent = ST.above ? `${ST.above} full` : "none"; $("sload").style.setProperty("--f", stressKg() / 20); $("sabove").style.setProperty("--f", ST.above / 10); $("sfigs").classList.toggle("stale", ST.busy); pickBar();
+  $("sloadv").textContent = `${stressKg()} kg`; $("sabovev").textContent = ST.above ? `${ST.above} full` : "none"; $("sload").style.setProperty("--f", stressKg() / 20); $("sabove").style.setProperty("--f", ST.above / 10);
+  if (!shown || !$("sfigs")) return; const { c } = shown, box = c.open ? "box" : "tray"; $("sfigs").classList.toggle("stale", ST.busy); pickBar();
   const rows = carries(), all = rows.reduce((s, r) => s + r[1], 0); $("sweighs").textContent = `${ST.table || c.open ? "Under" : "Hands under"} the lowest ${box}: ${grams(all)}${ST.knock > 1 ? ", twice that for a moment" : ""}`;
   $("sloads").innerHTML = rows.map(([what, g]) => `<div style="--f:${(g / all).toFixed(3)}"><dt>${what}</dt><dd>${grams(g)}</dd></div>`).join("");
   const w = ST.worst; if (!w || !ST.bodies.length) return;

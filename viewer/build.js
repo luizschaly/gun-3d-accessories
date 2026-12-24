@@ -59,7 +59,7 @@ function shopping(c) {                                 // [what, how much], for 
 
 // ------------------------------------------------------------------ entering, and the scene of each step
 function buildEnter(hash) {
-  const h = hash || BD.hash; let want = 0;
+  const h = hash || kept(BD.hash); let want = 0;
   if (h) {
     const rest = splitHash(h).rest.replace(/^#?build\/?/, ""), fl = (rest.split("/")[3] || "").split(","), s = fl.find(f => /^s\d+$/.test(f)); want = s ? Math.max(0, +s.slice(1) - 1) : 0; if (fl.includes("plan")) BD.tab = "planner"; else if (fl.includes("files")) BD.tab = "files"; else if (hash) BD.tab = "steps";
     applyCurrentHash("#" + rest, true);
@@ -120,7 +120,7 @@ async function buildGo(n, play = true) {               // to a step; play: show 
   if (BD.want !== null) { BD.want = Math.max(0, n); return; }      // other steps are on their way: there, once they are here
   const t = ++BD.go, S = BD.steps[n]; if (!S) return;
   BD.at = n; BD.playing = false; buildHash(); buildSays();
-  const slow = setTimeout(() => status(`Loading “${S.title}”…`), 200); let scene;
+  const slow = setTimeout(() => t === BD.go && status(`Loading “${S.title}”…`), 200); let scene;
   try { scene = await sceneOf(S); } catch (err) { if (t === BD.go) { BD.run = false; loadFailed(err, () => buildGo(n, play)); } return; } finally { clearTimeout(slow); }
   if (t !== BD.go || mode !== "build") return;
   status(""); buildStage(scene, play && !calmed.matches);

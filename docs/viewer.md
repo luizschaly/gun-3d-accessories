@@ -35,7 +35,7 @@ corner shows which way you look: click a side to look from there.
     second colour, as printed with a filament change); **Side by side** (the sliders in a row instead of a stack) and **Split in half**
     (the trays). The style, the edges and the grid are remembered. The list of **Keys** is here too.
 - **The dock**, at the bottom: the cartridges, drawn to one scale, pick the caliber. Beside them is what a page does: drop the box, go
-  through the steps, add or remove boxes.
+  through the steps, add or remove boxes. The box you choose stays the same from page to page; its load, step and view stay with the page.
 - **The side panel**, at the right. First the choices: the variant (the inserts' foam deck, the default, or standard tray; the slider's
   standard or foam drawer), how many trays or boxes, and **Rounds**, which fills the holes. Then **Details**, the figures and facts (a long
   one unfolds), and **Parts**, every part with its weight and an eye to hide it, and the total weight and size. A part lights up on

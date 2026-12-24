@@ -103,7 +103,7 @@ async function playBuild(reframe) {
       jobs.push(playBoxItems(c, i, j, z, b.open, false).then(list => { list.forEach(it => it.box = box); return list; })); z += c.layer_pitch; });
   }
   for (const box of boxes) jobs.push(playAccItems(box, playAccFor(box)));
-  const slow = setTimeout(() => t === PL.token && status("Loading the boxes…"), 250);
+  const slow = setTimeout(() => t === PL.token && mode === "playground" && status("Loading the boxes…"), 250);
   let lists;
   try { lists = await Promise.all(jobs); } catch (err) { if (t === PL.token && mode === "playground") loadFailed(err, () => playBuild(reframe)); return; } finally { clearTimeout(slow); }
   if (t !== PL.token || mode !== "playground") return;

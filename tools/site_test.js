@@ -3,7 +3,7 @@
 // - pages: every product, design and page of the viewer draws its model; every caliber; the three styles; old links
 // - build: every step of Build it shows its words and its picture, also after hurrying through them faster than they load
 // - stress: green to red, more load is more stress, the playground's switch and its shelf
-// - hands: a hole in a part in the Editor, a box dropped in Try it, a number of rounds in the Plan
+// - hands: a hole in a part in the Editor, a box dropped in Try it, a number of rounds in the Plan, a case followed in Simulate
 // - phone: every page at a phone's size, and the sheet
 // - home: the front page's chapters, its search, and the files the docs' list names
 // Needs Playwright and its Chromium; without a graphics card it draws in software, which is enough.
@@ -43,6 +43,8 @@ const link = (product, page, caliber, variant, more = "") => `#${product}/${page
 
 const PARTS = {
   async pages(browser) {
+    const box = await visit(browser, "pages"), press = id => box.evaluate(id => { document.querySelector(id).click(); }, id); await box.open(link("cartridge-inserts", "try", "9mm-luger", "foam"), "try");
+    await press("#m-current"); await box.wait(there("current")); await press('#cals [data-id="357-mag"]'); await press("#m-try"); await box.wait(there("try", 'cal.id === "357-mag"')); await press('#cals [data-id="38-tpc"]'); await press("#m-current"); await box.wait(there("current", 'cal.id === "38-tpc"')); ok("pages", "the chosen caliber goes along from page to page", true); await box.close();
     const early = await visit(browser, "pages", {}, "viewer.html#cartridge-inserts", /config\.json/); await early.open(link("cartridge-slider", "stress", "45-acp", "foam"), "stress", 'PRODUCT.id === "cartridge-slider" && cal.id === "45-acp"'); ok("pages", "a link opened while another product still loads", true); await early.close();
     const page = await visit(browser, "pages"); let n = 0;
     for (const [product, pages] of Object.entries(PAGES)) for (const variant of ["insert", "foam"]) for (const name of pages) if (name !== "build") {      // Build it has a part of its own
@@ -82,6 +84,10 @@ const PARTS = {
     const few = await after("nrounds", 10); ok("stress", "a fifth of the rounds, less stress", few < full, `${(100 * few).toFixed(1)} % of what breaks it instead of ${(100 * full).toFixed(1)}`); await after("nrounds", 50);
     await page.open(link("cartridge-slider", "stress", "9mm-luger", "insert", "/shut"), "stress", "DRAWERS.out && !DRAWERS.out[0]"); const sleeve = () => page.evaluate('ST.bodies.find(b => b.it.own === "s").share'), two = await sleeve(); await after("sabove", 10); const ten = await sleeve();
     ok("stress", "a shut box under ten full ones carries more than under two", ten > 3 * two, `${(100 * ten).toFixed(1)} % instead of ${(100 * two).toFixed(1)}`);
+    await page.open(link("cartridge-slider", "current", "45-acp", "foam"), "current");
+    await page.evaluate(`(async () => { const nap = ms => new Promise(r => setTimeout(r, ms)), real = sums; await new Promise(there => { sums = async () => { const w = await real(); there(); await nap(500); return w; }; $("m-stress").click(); });
+      for (let i = 0; i < 3; i++) { $("m-current").click(); await nap(30); $("m-stress").click(); await nap(120); } sums = real; })()`);      // left and opened again while the solver is on its way
+    await page.wait(there("stress")); ok("stress", "left and opened again while it is worked out", true);
     await page.open("#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam", "playground", "PL.boxes.length === 3"); ok("stress", "off in the playground until asked for", !await page.evaluate("SH.on || items.some(i => i.felt)"));
     await page.click("#pload"); await page.wait(there("playground", "SH.on")); ok("stress", "its switch colours the wall", await page.evaluate("items.some(i => i.felt)"), await page.evaluate('$("shelfres").querySelector(".lead").textContent'));
     await page.set("pstand", "shelf"); await page.wait(there("playground", "SH.res && SH.res.B")); ok("stress", "and a shelf", true, await page.evaluate('$("shelfres").querySelector(".lead").textContent'));
@@ -94,7 +100,9 @@ const PARTS = {
     await page.evaluate(() => { location.hash = "#cartridge-slider/v11/9mm-luger/insert/1/edit~9mm-luger_sleeve~oY_34_40.35_29.237_2.6_20"; }); await page.wait(there("current", `!ED.busy && items.find(i => i.name === "Sleeve")?.m.count > ${plain}`)); ok("hands", "a link with a hole in the sleeve cuts it", true, `${await sleeve() - plain} corners more`);
     const high = 'TR.data.qpos[2]'; await page.open("#cartridge-slider/try/9mm-luger/foam/1/r50", "try", "TR.bodies.length"); await page.waitForTimeout(500); const down = await page.evaluate(high);
     await page.evaluate('$("tdrop").click()'); const up = await page.evaluate(high); await page.wait(`Math.abs(${high} - ${down}) < .004`); ok("hands", "a box lifted 10 cm falls and lands", up > down + .08, `from ${(1000 * (up - down)).toFixed(0)} mm`);
-    await page.open("#cartridge-slider/build/9mm-luger/foam/1/plan", "build", '!$("planner").hidden && $("p-rounds")'); await page.set("p-rounds", 130); await page.wait('boxesPlanned(cal) === 3 && /3/.test($("planner").textContent)'); ok("hands", "130 rounds take 3 boxes in the Plan", true); await page.close();
+    await page.open("#cartridge-slider/build/9mm-luger/foam/1/plan", "build", '!$("planner").hidden && $("p-rounds")'); await page.set("p-rounds", 130); await page.wait('boxesPlanned(cal) === 3 && /3/.test($("planner").textContent)'); ok("hands", "130 rounds take 3 boxes in the Plan", true);
+    const seen = 'SIM.cases.findIndex(c => c.alpha > .5 && c.mid)'; await page.open("#cartridge-sorter/simulate/1", "simulate", "SIM.cases.length"); await page.evaluate("simPlay(true)"); await page.wait(`${seen} >= 0`); await page.evaluate(`simFollow(${seen})`); await page.waitForTimeout(900);
+    await page.setViewportSize({ width: 900, height: 560 }); await page.evaluate('$("sidebtn").click()'); await page.waitForTimeout(900); ok("hands", "the camera follows a case while a panel shuts", await page.evaluate("SIM.follow >= 0 && [].concat(cam.target).every(Number.isFinite)")); await page.close();
   },
   async phone(browser) {
     const page = await visit(browser, "phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

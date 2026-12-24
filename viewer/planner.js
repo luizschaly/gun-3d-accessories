@@ -63,7 +63,7 @@ function planner() {
     <h3>Filament price</h3><div class="row">${price("p-ptray", c.print_parts ? "PLA" : "Trays", "tray")}${petg ? price("p-ppetg", "PETG", "petg") : ""}</div>
     <p class="note">${source ? `Times and filament: ${esc(source)}. Total time is every part printed one after another; brims not included.`
       : "No slicer estimate for this version: grams are CAD masses (PLA 1.24, PETG 1.27 g/cm³)."} Prices stay in this browser.</p>`);
-  const change = (id, f) => { if ($(id)) $(id).onchange = e => { f(e.target.value); buildPlanned(); }; };
+  const change = (id, f) => { if ($(id)) $(id).onchange = e => { f(e.target.value); if (c === cal) buildPlanned(); }; };      // typed, and gone to another product: kept for later
   change("p-rounds", v => plan.rounds[c.id] = Math.max(1, Math.round(+v) || cap));
   change("p-noz", v => plan.nozzle = v);
   change("p-ptray", v => store("planner.price.tray", v));

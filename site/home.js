@@ -26,9 +26,9 @@
       const b = S.steps(); if (!b.all) return; this_step = `s${b.at + 1}`; say("stepname", b.title); say("stepnum", `${b.at + 1} of ${b.all}`); say("stepsay", b.say); $("stepbar").style.setProperty("--f", (b.at + 1) / b.all);
       $("stepback").disabled = !b.at; $("stepnext").disabled = b.at === b.all - 1; $("stepplay").disabled = false; $("stepplay").innerHTML = icon(b.playing ? "pause" : b.at === b.all - 1 ? "restart" : "play") + (b.playing ? "Stop" : b.at === b.all - 1 ? "From the start" : "Play");
     } },
-    stress: { name: "Stress", hash: () => at("stress/", `out127,top${$("ontop").value}`), says() { say("stresssay", text("slead") + (text("sweighs") ? ` ${text("sweighs")}.` : "")); say("rampt", text("rampt")); } },
+    stress: { name: "Stress", hash: () => at("stress/", `out127,top${$("ontop").value}`), ready() { if (S.state("sabove", "value") !== $("ontop").value) S.set("sabove", $("ontop").value); }, says() { say("stresssay", text("slead") + (text("sweighs") ? ` ${text("sweighs")}.` : "")); say("rampt", text("rampt")); } },
     drop: { name: "Drop it", hash: () => physics ? at("try/", `r${cal.box.n}${$("onbase").checked ? ",base" : ""}`) : at("", `r${cal.box.n},shut`), ready() { if (!physics) { S.apart(0, 0); return; } $("dropit").disabled = false; $("dropit").textContent = "Drop it"; $("putback").hidden = $("basel").hidden = false; if (this.go) { this.go = false; S.drop(); } this.says(); }, says() { if (physics && text("trysay")) say("dropsay", text("trysay")); } },
-    plan: { name: "Plan yours", hash: () => plan, more: true, ready() { S.press(`#pcals [data-id="${cal.id}"]`); S.look(-1.05, 0.42, 1.02, 700); this.says(); }, says() { plan = S.address(); $("planlink").href = "viewer.html" + plan; say("plansay", $("planload").checked && text("#shelfres .lead") || text("#play .lead") || text("#play > .soft")); } },
+    plan: { name: "Plan yours", hash: () => plan, more: true, ready() { S.press(`#pcals [data-id="${cal.id}"]`); S.set("pload", $("planload").checked); S.look(-1.05, 0.42, 1.02, 700); this.says(); }, says() { plan = S.address(); $("planlink").href = "viewer.html" + plan; say("plansay", $("planload").checked && text("#shelfres .lead") || text("#play .lead") || text("#play > .soft")); } },
   };
   let this_step = "";
   function place() { const a = stage.getBoundingClientRect(), r = $("room").getBoundingClientRect(), top = small.matches ? r.top : a.top; if (S && r.width) S.room(r.left - a.left, r.top - top, r.width, r.height); }
@@ -71,11 +71,11 @@
   const apart = v => { $("apart").value = v; $("apartv").textContent = `${Math.round(v)} %`; fillTrack($("apart")); };
   $("apart").oninput = e => { const v = +e.target.value; apart(v); if (S) S.apart(v / 100, 0); }; $("apart").onchange = e => { if (S) S.apart(e.target.value / 100, 420); };
   $("kind").addEventListener("pick", () => { if (S) show(act, true); });
-  $("stepback").onclick = () => S.press("bback"); $("stepnext").onclick = () => S.press("bnext"); $("stepplay").onclick = () => S.press("bplay");
-  $("ontop").oninput = e => { $("ontopv").textContent = e.target.value; fillTrack(e.target); if (S && act === "stress") S.set("sabove", e.target.value); };
+  for (const [id, b] of [["stepback", "bback"], ["stepnext", "bnext"], ["stepplay", "bplay"], ["putback", "trestart"], ["planundo", "pundo"], ["planclear", "pclear"]]) $(id).onclick = () => { if (S) S.press(b); };
+  $("ontop").oninput = e => { $("ontopv").textContent = e.target.value; fillTrack(e.target); if (on === "stress") S.set("sabove", e.target.value); };
   $("dropit").onclick = () => { if (!S) return; if (physics) { S.drop(); return; } physics = ACTS.drop.go = true; $("dropit").disabled = true; $("dropit").textContent = "Loading the physics"; show("drop", true); };
-  $("putback").onclick = () => S.press("trestart"); $("onbase").onchange = () => show("drop", true);
-  $("planundo").onclick = () => S.press("pundo"); $("planclear").onclick = () => S.press("pclear"); $("planload").onchange = e => S.set("pload", e.target.checked);
+  $("onbase").onchange = () => show("drop", true);
+  $("planload").onchange = e => { if (on === "plan") S.set("pload", e.target.checked); };
 
   // ---------------------------------------------------------------- the caliber, for the whole page
   for (const l of all("[data-line]")) l.append(...CALS.map(c => calButton(c, c.name, () => choose(c.id))));
