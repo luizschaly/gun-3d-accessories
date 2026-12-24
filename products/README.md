@@ -15,16 +15,10 @@ product's folder changes another.
 4. Run `python3 tools/viewer_meshes.py` from the repository root, so the viewer gets the small copies of the models.
 5. Push. The viewer's product menu lists it; its address starts with `#<id>/`.
 
-Design iterations go in `products/<id>/prototype/` and show up under **Prototypes** by themselves; see
-[`cartridge-inserts/prototype/README.md`](cartridge-inserts/prototype/README.md) for the layout. A product with
-prototypes only has a `config.json` without `versions`: the viewer then opens it on its prototypes and hides
-**Models**.
-
 ## `config.json`
 
-The smallest config the viewer can show: a version with the models of its caliber row (with more than one version the
-viewer adds a version and a compare menu to its view options). Paths are
-relative to the product folder.
+The smallest config the viewer can show: a version with the models of its caliber row (the viewer shows the first version listed).
+Paths are relative to the product folder.
 
 ```json
 {
@@ -61,7 +55,7 @@ relative to the product folder.
   (optional) is the second half's moves from apart to joined, `[[x, y, z], …, [0, 0, 0]]` in mm, for the animation.
 - File paths are relative to the product folder; they may lead into another product's (`../cartridge-inserts/…`).
   `python3 tools/check.py` checks that every file a config names exists.
-- **Animate** builds an assembly animation from these fields by itself: each layer's insert (or halves),
+- **Build it** shows up when an item has `print_files`. It builds the assembly's steps from these fields by itself: each layer's insert (or halves),
   `parts`, rounds (`holes`), `supports` and lids drop in, layer by layer. Nothing to add.
 - `light_deck` (per item; the inserts' foam deck): `{posts, post_diameter_min, floor, saves_g}` adds an **Under the pads**
   row to the Details page for a tray with nothing under its foam pads but the floor and posts.
@@ -71,21 +65,35 @@ relative to the product folder.
     or a `files` key holding another main model. `"default_variant"` is the one the viewer opens with.
   - `"unit": "Box"` at the top: what one item is called in the layer menu and the planner (default: tray).
   - In `parts`: `"variants": [...]` draws a part only with those variants; `"stand": true` lays down a part stored
-    standing on its end (as for prototypes); `"with_drawer": true` moves it with the main model when the drawer is open.
-  - `"open": [x, y, z]`: how far the main model slides out; adds the **Drawer open** switch (the top item of a stack).
+    standing on its end, its top end to the front at y = 0, z = 0; `"with_drawer": true` moves it with the main model when the drawer is open.
+  - `"open": [x, y, z]`: how far the main model slides out when it is pulled.
   - `"variant_specs": {"<variant>": {label: text}}`: Details page lines that replace or add to `specs` for that variant.
   - `"print_parts": [{name, time, g, variants, once, mat}]` and `"print_source"`: the planner's parts per item (`once`:
     one for the whole order, like a fit test; `mat: "foam"` with `area_cm2` and `thickness` for a cut foam pad;
     `mat: "petg"` or `"tpu"`, totalled apart from the PLA); `"options"`: the same entries for parts that are printed
     instead of another (not counted); `"silica_g"`: silica gel per item (planner);
     `"stack_extra"`: mm a stack adds on top of `layer_pitch` × items (ribs).
-  - `"animations": [{name, variants, items, steps}]`: **Animate** plays the first one for the chosen variant instead
-    of building an assembly. Items and steps as in a prototype's `model.json` (see
-    [`cartridge-inserts/prototype/README.md`](cartridge-inserts/prototype/README.md)), with files relative to the
-    product folder; an item `{"id": "rounds", "rounds": true, "at": [...]}` is the stand-in rounds of `holes`.
+  - `"animations": [{name, variants, items, steps}]`: **Build it** plays the first one for the chosen variant instead
+    of building an assembly: `name`, `items` and `steps`, with files relative to the product folder:
+    ```json
+    {"name": "Opening and shutting", "items": [
+      {"id": "sleeve", "file": "x_sleeve.stl", "stand": true, "color": "#7E8A94"},
+      {"id": "drawer", "file": "x_drawer.stl", "at": [0, 0, 2], "group": ["drawer"]},
+      {"id": "latch", "file": "_assembly/x_latch.stl", "at": [0, 0, 2], "group": ["drawer"], "overlay": true},
+      {"id": "pull", "arrow": [0, -30, 0], "at": [40, -7, 19], "group": ["drawer"]}],
+     "steps": [
+      {"caption": "Shut.", "set": {"sleeve": {"alpha": 0.3}, "latch": {"hl": 1}}, "duration": 1, "hold": 2},
+      {"caption": "Pull the plate.", "set": {"drawer": {"move": [0, -80, 0]}, "pull": {}}}]}
+    ```
+    An item has an `id`, optional `group` names, `at` (mm), `flip` or `stand` for a part in its print pose, a starting
+    `alpha` (0 hidden, 1 solid), and two extras: `overlay` (a copy of part of another item, drawn over it and shown only while
+    highlighted) and `arrow` (a vector from `at`, drawn as an orange arrow). `{"id": "rounds", "rounds": true, "at": [...]}` is the
+    stand-in rounds of `holes`. Each step changes items by id or group: `at` (absolute), `move` (relative), `alpha`, `hl`
+    (1: glow), over `duration` seconds, then holds for `hold` seconds; highlights and arrows last only the step that names them. The
+    caption's first clause is the step's name in the list.
   - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see
     [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the items have a `module`,
-    **Try it** when they have `holes`, `layer_pitch` and `round_g` (a round's weight; `click_n` and `stop` are the drawer's click, N, and travel, mm).
+    **Try it** and **Stress** when they have `holes`, `layer_pitch` and `round_g` (a round's weight; `click_n` and `stop` are the drawer's click, N, and travel, mm).
   - `"simulation": {pours, views}`: recorded runs of a machine; adds **Simulate**, which the product then opens on (the
     sorter, whose generator writes it; the recordings' format is in
     [`cartridge-sorter/simulation/record.py`](cartridge-sorter/simulation/record.py)). Moving `parts` have `"spin": [axis]`

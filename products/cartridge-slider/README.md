@@ -515,17 +515,16 @@ v10 (a PLA sleeve with 0.9 mm sides, two hooks, no bumpers, tighter fits) and pr
 The foam cartridge slider's versions (v1 to v5, the foam drawer in the slider's boxes) are in the same commits under
 `products/foam-cartridge-slider/`, v5 last in [`c24e806`](https://github.com/luizschaly/gun-3d-accessories/tree/c24e806/products/foam-cartridge-slider).
 
-In the viewer ([manual](../../docs/viewer.md)): the cartridges pick the caliber, **Standard** or **Foam** the drawer, **1 box**, **2** or **3** stacks them. In the view options, **Side by side** puts them in a row instead, **Drawer open** pulls the
-top drawer out and **Taken apart** takes the top box apart (drawer, front, sponge strip, cassette and lid pulled away from the
-sleeve). **Rounds** fills it, **Plan** counts boxes, time, PLA, PETG, TPU and silica for a
-number of rounds (with the sponge strip, and the pads with the foam drawer), **Measure** gives the distance between two points you click on the models,
-**Two-colour labels** shows the engraved caliber and count on the fronts and cassette lids in a second colour, as they
-print with the filament change, and **Animate** shows the front and the silica cassette (and the hole deck or the foam pad) going on, locking, opening,
-changing the silica, and boxes sliding on above and beside along the joint until the seat lock clicks. **Playground**
+In the viewer ([manual](../../docs/viewer.md)): the cartridges pick the caliber, **Standard** or **Foam** the drawer, **1**, **2** or **3** stacks the boxes. Drag a drawer to
+open it; **Take it apart** pulls the parts away from each other, **Rounds** fills the box and **Side by side** (view options) puts the boxes in a row.
+**Editor** changes a part's shape. **Try it** gives the boxes their weight: open the drawer, tip one over, drop it. **Build it** goes from what to buy, through the
+test pieces and each print, to the front, the silica cassette and the hole deck or foam pad going on, locking, opening, changing the silica, and boxes
+sliding on above and beside until the seat lock clicks; its **Plan** page counts boxes, time, PLA, PETG, TPU and silica for a number of
+rounds (with the sponge strip, and the pads with the foam drawer). **Stress** shows what a full drawer and its sleeve carry (estimates, like the figures above). **Playground**
 builds with the boxes: mix calibers, stack them, line them up side by side or back to back, open drawers, and see the
-totals for the build; any box can have either drawer. **Shelf** takes a shelf's inside width, depth and height: the layout fits or not (by how much,
-the boxes past it glow), and how many boxes of the caliber being placed fit (side by side, stacked, and two back to
-back when the shelf is deep enough and open at the back).
+totals; any box can have either drawer. Its **Shelf** takes a shelf's inside width, depth and height: the layout fits or not (by how much,
+the boxes past it glow), how many boxes of the caliber being placed fit (side by side, stacked, and two back to
+back when the shelf is deep enough and open at the back), and, with **Stress, on a shelf**, how the board bends under them.
 
 Scope: storage and presentation only. The drawer holds rounds standing in their holes; nothing here feeds, loads or
 retains ammunition for use.

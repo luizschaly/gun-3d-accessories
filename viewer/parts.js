@@ -1,5 +1,5 @@
 "use strict";
-// The parts by hand: pulling drawers in and out with the pointer (Models and the playground), and on the Models page
+// The parts by hand: pulling drawers in and out with the pointer (the Editor, Stress and the playground), and in the Editor
 // taking the product apart, picking a part, hiding parts and the list of them.
 // Flags in the address: "shut" or "out<mm>-<mm>…" (the drawers, bottom box first), "apart<percent>", "hide<n>-<n>…" (which
 // parts of the list). Old links' "exploded" and "nocas" (no supports) still work.

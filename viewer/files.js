@@ -8,7 +8,7 @@ const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 // ------------------------------------------------------------------ files
 // readRoot(path) -> Promise<ArrayBuffer>, from the web server or from a picked/dropped folder, with paths relative to the
 // repository root; read(path) is the same inside the chosen product's folder (BASE).
-// JSON (products.json, config.json, the mesh index, model.json) is revalidated on every load, so a new deploy shows at once;
+// JSON (products.json, config.json, the mesh index) is revalidated on every load, so a new deploy shows at once;
 // meshes carry their fingerprint in the URL (?v=, see loadGeometry), so a changed one is never served from the cache.
 let readRoot = path => fetch(path, { cache: /\.json$/i.test(path) ? "no-cache" : "default" }).then(r => { if (!r.ok) throw new Error(path + ": " + r.status); return r.arrayBuffer(); });
 let BASE = "";
@@ -27,7 +27,7 @@ function useFiles(files) {           // files: [{path, file}] with paths relativ
   return idx;
 }
 const text = buf => new TextDecoder().decode(buf), parseJSON = buf => JSON.parse(text(buf));
-const readText = p => read(p).then(text), readJSON = p => read(p).then(parseJSON);
+const readJSON = p => read(p).then(parseJSON);
 const blobs = new Map();
 function assetURL(path) {                             // URL for an image or a link to a product file
   path = normPath(BASE + path);

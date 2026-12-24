@@ -18,15 +18,15 @@ The foam inserts and the foam slider used to be products of their own; their old
 
 **Printing.** Start with the [calibration plate](calibration/): one print that checks every fit at three clearances.
 Then each caliber has print-ready 3MF projects for PrusaSlicer next to its STL files (`<caliber>_print-*.3mf`): one per
-print, the parts laid out in their print pose with their brims and, for the lids, the colour change; the viewer links
-them on its **Print** page. They use your own printer and filament profiles.
+print, the parts laid out in their print pose with their brims and, for the lids, the colour change; the viewer goes through
+them one by one on its **Build it** page. They use your own printer and filament profiles.
 
 ## What's here
 
 ```
 products.json             the products (the viewer's product menu), and where retired product links go ("moved")
 calibers.json             the six calibers: id, name, label, colour, cartridge dimensions, a round's typical weight; every generator reads it
-products/<product>/       one folder per product: README.md, config.json, generator/, models/, viewer-meshes/, prototype/
+products/<product>/       one folder per product: README.md, config.json, generator/, models/, viewer-meshes/
 calibration/              one print that checks every fit (pins, pocket, split joint, drawer, side joint) before a set
 viewer.html, viewer/      the 3D viewer (manual: docs/viewer.md; code: viewer/README.md)
 tools/build_all.py        rebuilds every product from its generators in order, then the steps below
@@ -35,7 +35,9 @@ tools/print_3mf.py        writes the print-ready 3MF projects (one per print) fr
 tools/viewer_meshes.py    makes the small copies of the models the viewer downloads
 tools/estimates.py        warns when a slicer estimate's file changed (fingerprints in tools/estimates.json)
 tools/stamp.py            puts the viewer files' fingerprints in viewer.html, so browsers don't mix old and new ones
-tools/check.py            checks that every file a config.json or model.json names exists
+tools/strength_test.js    checks the viewer's stress sums against exact answers (node)
+tools/carve_test.js       checks the viewer's Editor against volumes worked out by hand (node)
+tools/check.py            checks that every file a config.json names exists
 assets/                   link preview image and icons
 _config.yml               link preview for the GitHub Pages front page
 ```
@@ -49,7 +51,7 @@ version replaces it, and older versions and prototypes stay in the repository's 
 inserts, their split halves and the foam deck; the cartridge slider with both drawers; the cartridge sorter's display models; the calibration plate), then
 `tools/print_3mf.py`, `tools/viewer_meshes.py`, `tools/estimates.py`,
 `tools/stamp.py` and `tools/check.py`. With nothing changed it
-leaves `git status` clean (about 3 minutes). The generators need manifold3d, trimesh, numpy, matplotlib and mujoco
+leaves `git status` clean (1 to 2 minutes on four cores). The generators need manifold3d, trimesh, numpy, matplotlib and mujoco
 (`pip install -r products/cartridge-inserts/generator/requirements.txt`).
 
 **Slicer estimates.** Each print time and filament mass in a config.json was read off PrusaSlicer for one file.

@@ -15,32 +15,36 @@ define (the others only define functions and hook up controls); `start.js` start
 | `shade.js` | How the scene is drawn (WebGL 2, on a see-through canvas over the page's background): the shaders, the light and its two maps (what the lamp sees; the height of everything from straight above, which darkens holes and gaps), the floor and its grid, smooth normals and drawn edges (a worker works them out after a mesh first shows), the styles, and `PACE`, which lowers the detail on a device that can't keep up and brings it back at rest |
 | `render.js` | Meshes (STL and the small `viewer-meshes/` copies; each file is decoded and uploaded once, and turned over, laid down or turned round by the shader), the scene's items (`body` on one: where physics has put it), camera and framing in the free area, section, pointer controls, measuring |
 | `view.js` | The display's choices, the view cube and the keys |
-| `products.js` | The categories (models, playground, try it, simulate, prototypes), address (`#<product>/<version>/<caliber>/<variant>/…`, `moved` products, old links), versions, calibers and variants, the side panel's Details and Print pages, stand-in rounds, compare |
-| `anim.js` | **Animate**: plays a list of steps; a config's own animations, or the tray assembly it builds |
-| `planner.js` | The print planner, the side panel's Plan page |
+| `products.js` | The pages (`PAGES`: whether a product has one, entering, leaving), addresses (`#<product>/<version>/<caliber>/<variant>/…`, `moved` products, old links), calibers and variants, the side panel's Details and Files, stand-in rounds |
+| `carve.js` | The Editor's worker: cuts, blocks and pulled faces, with Manifold. [`tools/carve_test.js`](../tools/carve_test.js) checks it |
+| `edit.js` | The Editor: the changes to each file (`EDITS`), the handles, the numbers, undo, the address's `edit~` flags, the STL to download. `changedMesh()` gives every page the changed part |
+| `parts.js` | The parts by hand: pulling drawers, taking apart, picking, hiding, the parts list |
+| `anim.js` | How a product goes together, as a list of steps: a config's own animation, or the tray assembly it builds. `build.js` plays them |
+| `planner.js` | The print planner, Build it's Plan page |
 | `playground.js` | The sliders' playground: building walls of boxes |
 | `simulate.js` | The sorter's Simulate page: reads recorded pours and plays them on the machine's models |
 | `try.js` | **Try it**: sorts the shown parts into bodies, weighs them, and runs them live in MuJoCo; dragging, the drawer, dropping, the read-outs |
-| `mujoco/` | [MuJoCo](https://mujoco.org) 4.2.0 for the browser, as published in the npm package `@mujoco/mujoco` (`mujoco.wasm` gzipped), with its licences (Apache 2.0 and others). The one library here; `try.js` loads it when that page is first opened, 1.8 MB |
-| `prototypes.js` | Prototypes: finding them, loading `prototype.json` and `model.json`, the browser panel, compare with the product |
+| `mujoco/` | [MuJoCo](https://mujoco.org) 4.2.0 for the browser, as published in the npm package `@mujoco/mujoco` (`mujoco.wasm` gzipped), with its licences (Apache 2.0 and others); `try.js` loads it when that page is first opened, 1.8 MB |
+| `manifold/` | [Manifold](https://github.com/elalish/manifold) 4.0.0, as published in the npm package `manifold-3d` (the `.wasm` gzipped), with its licence (Apache 2.0); `edit.js` loads it with the first change, 0.3 MB |
+| `strength.js` | How a part carries a load: finite elements in a worker. [`tools/strength_test.js`](../tools/strength_test.js) checks it against exact answers |
+| `stress.js` | **Stress**: the loads on a full tray or box, asking the workers, drawing the answer, the page |
+| `shelf.js` | The playground's wall on a shelf: the board's bend, and every box's stress |
+| `build.js` | **Build it**: the steps from the shopping list to the finished product, and playing them |
 | `start.js` | Last: starts the viewer once everything is defined |
 
 How it finds files:
 
 - **Current models:** `products.json`, then the product's `config.json`; each STL is loaded as its small copy in
   `viewer-meshes/` (made by `tools/viewer_meshes.py`), or the STL itself when there is none.
-- **Prototypes:** the folders under `prototype/`, from the picked folder, the local server's directory listing, or the
-  GitHub API when served from GitHub Pages; see
-  [`../products/cartridge-inserts/prototype/README.md`](../products/cartridge-inserts/prototype/README.md).
 - Opened from disk, when the browser blocks reading local files, the page asks for the repository folder (**Open
   a folder…** or drop it on the page).
 
 After a change here, run `python3 tools/stamp.py`: it puts each file's fingerprint in `viewer.html`'s links (`?v=…`), so
 a browser that has the old files asks for the new ones. To check it, serve the repository (`python3 -m http.server`) and open `viewer.html` in a browser with the
-console open: the products, both variants, **Animate**, the planner, the playground, **Try it** (pick a part up, open the drawer, the base, a stack), the three styles, the sorter's **Simulate** and an old link
+console open: the products, both variants, the **Editor** (a face, a hole, undo), **Try it** (pick a part up, open the drawer, the base, a stack), **Build it** (play it, the Plan page), **Stress**, the playground and its shelf, the three styles, the sorter's **Simulate** and an old link
 (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`), at desktop and phone sizes.
 
 Interface rules worth keeping: `--cal` is the chosen caliber's colour and everything chosen or adjustable is drawn in
-`--tint`, made from it; brass is for the rounds; an element marked `data-for="current|playground|try|simulate|prototype"` shows only in
-that category (or several: `data-for="current try"`); `data-peek` marks the last thing the phone's sheet shows at rest. The breakpoint for phones is written
+`--tint`, made from it; brass is for the rounds; an element marked `data-for="current|edit|try|build|stress|playground|simulate"` shows only on
+that page (or several: `data-for="current try"`; `current` is the Editor, `edit` while a part is being changed); `data-peek` marks the last thing the phone's sheet shows at rest. The breakpoint for phones is written
 twice, in `viewer.css` and as `PHONE` in `ui.js`.

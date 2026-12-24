@@ -4,7 +4,7 @@
 //
 // Every part is free and its forces balance: a drawer by its rounds and by what the sleeve's floor and roof push back, a sleeve by the drawer, by
 // what stands on it and by its two long feet. So a part is made ready once (1 to 2 s) and each new load on it takes a moment.
-// Address: #<product>/stress/<caliber>/<variant>/<layers>/<flags>, the flags the Models page's and "kg<n>" (on top), "table"
+// Address: #<product>/stress/<caliber>/<variant>/<layers>/<flags>, the flags the Editor's and "kg<n>" (on top), "table"
 // (a tray on a table, not lifted) and "at<layer>-<t|d|s>-<x>-<y>" (pressed there, not spread out).
 const ST = { token: 0, kg: 2, spot: null, table: false, show: true, bodies: [], top: 5, busy: false, again: false, hash: "", worst: null, hover: null };
 const FLAT = 50, ACROSS = 25, STIFF = { PLA: 3500, PETG: 2100 };      // MPa, typical of prints: what breaks them, what parts their layers, how stiff they are (the last two as in slider.py)
@@ -246,6 +246,7 @@ function stressSays() {
 }
 const bentAt = (b, i) => [0, 1, 2].map(a => b.it.M.at[3 * i + a] + b.it.off[a] + b.at[9 * i + 6 + a] * LOOK.bend), worstAt = b => bentAt(b, b.worst);
 function stressMarks() {                               // the most loaded spot, and where it is pressed
+  if (ST.read && !MS.on && (ST.read[0] !== viewNow() || ST.read[1] !== ST.bodies)) { $("readout").hidden = true; ST.read = null; }      // the view turned, or new numbers: what the pointer read is old
   if (!ST.bodies.length) return; let h = "";
   const w = ST.worst, a = toScreen(worstAt(w)), s = ST.spot, kg = stressKg(), b = s && kg && ST.bodies.find(b => b.it.layer === s.k && b.it.own === s.on);
   const say = (p, t, dy) => `<text x="${p[0] + 13}" y="${p[1] + dy}">${t}</text>`;
@@ -258,9 +259,10 @@ function stressAt(e) {                                 // the stress under the p
   const p = sub(hit.at, b.it.off), { at, count } = b.it.M; let i = 0, d = Infinity; for (let k = 0; k < count; k++) { const q = (at[3 * k] - p[0]) ** 2 + (at[3 * k + 1] - p[1]) ** 2 + (at[3 * k + 2] - p[2]) ** 2; if (q < d) { d = q; i = k; } }
   return { b, i, hit };
 }
+const viewNow = () => [cam.theta, cam.phi, cam.dist, ...cam.target].join();
 function stressHover(e) {
   if (ST.hover) return; ST.hover = requestAnimationFrame(() => {
-    ST.hover = null; if (mode !== "stress") return; const s = ptrs.size ? null : stressAt(e), out = $("readout"); out.hidden = !(s && s.b); if (out.hidden) return;
+    ST.hover = null; if (mode !== "stress") return; const s = ptrs.size ? null : stressAt(e), out = $("readout"); out.hidden = MS.on || !(s && s.b); if (out.hidden) return; ST.read = [viewNow(), ST.bodies];
     out.innerHTML = `<b class="num">${mpaOf(s.b.mpa[s.i])} MPa</b><small>${partName(s.b)}</small>`; const c = canvas.getBoundingClientRect(); out.style.transform = `translate(${Math.min(c.width - out.offsetWidth - 8, e.clientX - c.left + 18)}px, ${Math.max(8, e.clientY - c.top - 58)}px)`;
   });
 }

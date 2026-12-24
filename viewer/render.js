@@ -130,7 +130,7 @@ function mul(a, b) { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++
 // ------------------------------------------------------------------ scene + drawing
 // An item: {m, off, col, name, ...}. The parts of a product also have kind, layer and what moves them (parts.js).
 let items = [];
-const HIDDEN = new Set();                              // the names of the parts put out of sight on the Models page (parts.js)
+const HIDDEN = new Set();                              // the names of the parts put out of sight in the Editor (parts.js)
 const visible = it => mode !== "current" || !HIDDEN.has(it.name);
 let frame = 0;
 function draw(rested) {
@@ -366,7 +366,7 @@ function measureClick(e) {
 const f2 = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
 function measureDraw() {
   const svg = $("msvg"), out = $("readout"), sp = MS.on ? MS.pts.map(q => toScreen(q.p)) : [], [a, b] = sp;
-  out.hidden = !(a && b);
+  if (MS.on) out.hidden = !(a && b);      // else it is the Stress page's
   if (!sp.length) { if (svg.childElementCount) svg.replaceChildren(); return; }
   let h = "";
   if (a && b) {
@@ -380,7 +380,7 @@ function measureDraw() {
   svg.innerHTML = h;
 }
 function measureMode(on) {
-  MS.on = on; MS.pts = [];
+  MS.on = on; MS.pts = []; $("readout").hidden = true;
   press($("measure"), on);
   canvas.style.cursor = on ? "crosshair" : ""; if (on) partPick(null);
   if (on) { status("Pick a point on the model, then another", 2500); if (mode === "playground") playHover(null); }

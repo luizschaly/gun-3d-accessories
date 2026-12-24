@@ -123,7 +123,7 @@ addEventListener("hashchange", () => {                // a link or the address b
 });
 const pickProduct = p => p !== PRODUCT && useProduct(p, "#" + (mode === "simulate" || mode === "current" ? "" : mode));      // the same page of it
 
-// Switch to a product: forget the other product's scene and prototype list, read its config.json and show it.
+// Switch to a product: forget the other product's scene, read its config.json and show it.
 let productToken = 0;
 async function useProduct(prod, rest) {
   const t = ++productToken;

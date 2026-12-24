@@ -4,7 +4,7 @@
 // drawer is pulled along its rails, by any part of it.
 // Weights: each part's filament (config.json print_parts, or mass_g and supports), its silica gel and its rounds; where the
 // weight sits and how hard a body is to turn come from the part's own mesh. Collisions use plain boxes, not the meshes.
-// Address: #<product>/try/<caliber>/<variant>/<layers>/<flags>, as the Models page's, with the flag "base".
+// Address: #<product>/try/<caliber>/<variant>/<layers>/<flags>, as the Editor's, with the flag "base".
 const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, pull: null, noise: null, raf: 0, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: false, hash: "" };
 const DT = 0.002, FEET = 0.8, SLICK = 0.35, INNER = 0.3;      // the step, s; friction: rubber feet, plastic on a table, the drawer in its sleeve (assumed)
 const tryOK = () => !!(cfg && !cfg.simulation && set && set.calibers.some(c => c.layer_pitch && c.round_g && c.holes));

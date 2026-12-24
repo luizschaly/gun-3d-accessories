@@ -1,8 +1,8 @@
 # The 3D viewer
 
-`viewer.html` has its own renderer: no install, no build step, and one library, the physics engine behind
-[Try it](#try-it-trays-and-sliders), loaded only there. It needs a browser with WebGL 2. Its code is in [`viewer/`](../viewer/) (see
-[`viewer/README.md`](../viewer/README.md)). It shows the models of every product.
+`viewer.html` has its own renderer: no install, no build step, and two libraries, each loaded only when it is first needed: the
+physics engine behind [Try it](#try-it-trays-and-sliders) and the solid modeller behind the [Editor](#editor). It needs a browser with
+WebGL 2. Its code is in [`viewer/`](../viewer/) (see [`viewer/README.md`](../viewer/README.md)). It shows the models of every product.
 
 - **Online:** https://luizschaly.github.io/gun-3d-accessories/viewer.html, published by GitHub Pages from `main` a minute
   or two after every push.
@@ -15,43 +15,91 @@ The model fills the window. Drag to turn it, Shift-drag (or the right button) to
 towards the pointer. It stands on a floor whose grid says how big its squares are (1, 10 or 100 mm, by the zoom). The **cube** in the
 corner shows which way you look: click a side to look from there.
 
-Keys: **1** front, **2** top, **3** right, **5** back, **6** left, **7** bottom, **0** the first angle, **F** fit, **M** measure,
-**X** section, **G** grid.
-
-- **Top bar.** The first button is the menu: the **product**, and opening a folder. Beside it, **Models** shows the
-  product's current version, **Playground** builds with the sliders, **Try it** lets you handle the trays and boxes, **Simulate** plays the sorter's
-  test pours, and **Prototypes** shows the design iterations. On
-  the right: copy a link to this view, and hide or show the side panel.
-- **Bottom.** The cartridges, drawn to one scale, pick the caliber. Next to them: the variant (the inserts' foam deck,
-  the default, or standard tray; the slider's standard or foam drawer), how many layers or boxes, and **Rounds**, which
-  fills the holes.
-- **Side panel.** **Details** has the figures and facts (a long one unfolds), **Print** the 3MF projects to download, and
-  **Plan** the parts, filament, time, foam and silica for a number of rounds, with optional prices.
-- **Tools**, on the left:
-  - **Animate** plays how a model goes together, step by step with a caption: the trays layer by layer (split halves
-    joined, foam pads, rounds, cassettes, lids and the other supports dropping in, the next layer on top) and the sliders
-    locking, opening, sealing, changing the silica and joining a wall (with the foam drawer, the pad going in). For
-    prototypes it plays what their model files define, listed under **Animations** in the view menu. Moving parts glow
-    orange, arrows show where to push, pull or press, and parts in the way turn see-through. The view follows each step
-    until you move it yourself. Pause (space), pick a step (the bars), change the speed or close it (Esc).
-  - **Section** cuts the models across, along or level, at the position you drag to; the button in its corner keeps the
-    other side.
+- **Drawers** move by hand: drag a slider's drawer or its front out and in, on the Editor, Stress and Try it pages and in the
+  playground. **O** moves the top one all the way.
+- **Click a part** to pick it: a bar says its name, size and weight, and offers **Edit** (below), **Only this**, **Hide** and **Zoom in**.
+- **Top bar.** The first button is the menu: the **product**, and opening a folder. Beside it, the product's pages:
+  [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders), [**Build it**](#build-it), [**Stress**](#stress),
+  [**Playground**](#playground-the-sliders) (the sliders) and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
+  called **Model**).
+- **Tools**, at the top right:
+  - **Take it apart**: a slider pulls the parts away from each other.
+  - **Section** cuts the models across, along or level, at the position you drag to, and can keep the other side.
   - **Measure**: click two points on the models for the distance between them and its x, y and z parts (a point near a
     corner snaps to it, and is drawn as a square; Esc clears).
   - **View options**: the style: **Standard** (edges drawn), **Realistic** (plastic with its printed layers, metal rounds) or **By part**
-    (each part in its own colour); **See-through**; and the **Floor grid**. The style and the grid are remembered. Below them, the inserts' supports and **Split in half**; on the sliders **Drawer open** pulls the top drawer
-    out, **Taken apart** separates the top box and **Side by side** joins the boxes in a row. **Two-colour labels** shows
-    the engraved labels in a second colour, as printed with a filament change. When a product has more than one version,
-    the version and the one to compare with are here too.
-  - **Fit the view** goes back to the first angle; so does a double-click.
+    (each part in its own colour); **Edges**, **See-through** and the **Floor grid**; **Two-colour labels** (the engraved labels in a
+    second colour, as printed with a filament change); **Side by side** (the sliders in a row instead of a stack) and **Split in half**
+    (the trays). The style, the edges and the grid are remembered. The list of **Keys** is here too.
+  - **Fit the view** goes back to the first angle; so does a double-click beside the model.
+  - **Copy a link** to this view, and hide or show the side panel.
+- **Bottom.** The cartridges, drawn to one scale, pick the caliber. Next to them: the variant (the inserts' foam deck,
+  the default, or standard tray; the slider's standard or foam drawer), how many trays or boxes, and **Rounds**, which
+  fills the holes.
+- **Side panel.** **Details** has the figures and facts (a long one unfolds); **Parts** lists every part with its weight, an eye to
+  hide it, and the total weight and size.
 
-Comparing (two versions, or a prototype with another or with the product) shows both side by side with one camera.
+## Editor
+
+The first page. Pick a part of a tray or a box and press **Edit** (or **C**): the caliber row makes way for five tools.
+
+- **Pull a face**: click a flat face, then drag the arrow out to add material or in to take it away.
+- **Hole** and **Pocket** cut, **Block** and **Post** add: click where it goes, then drag its dots, or type the numbers under the
+  tools: its size, depth or height, place and turn. A hole starts as deep as the wall it is put in.
+- The side panel lists the changes (click one to change it again, or take it away), the part's new weight, and **Download STL**.
+  Undo and redo are in the bar over the part (Ctrl+Z, Ctrl+Y); **Done** or Esc leaves.
+
+The shapes are worked out exactly, by [Manifold](https://github.com/elalish/manifold), the library the generators use too. A changed part is changed on
+every page: Try it weighs it, Stress loads it, Build it prints it and the playground builds with it. The changes last as long as the
+page is open, and a link carries them.
+
+What it doesn't do: rounded edges and chamfers; moving a caliber's holes or resizing a box (those are the generators' parameters, and
+the parts would no longer fit each other); parts that aren't printed (foam, sponge) and the rounds. A whole tray and its two halves
+are separate models, so a change to one isn't in the other. The 3MF files and the slicer's times never have your changes: slice the STL. Rails, clicks, pins and lids only fit where you leave them as they are; the
+page tells you when a part has come loose in pieces, not whether it still fits.
+
+## Build it
+
+From the shopping list to the finished tray or box, a step at a time.
+
+1. **Get the material**: filament by kind, sponge strip or foam, silica gel, for the rounds set on the **Plan** page. **Copy the list** puts it on the clipboard.
+2. **Print** each file: the part in the pose it prints in, growing from the bed (the smallest bed the 3MF is laid out for), with its material, time, filament and the **3MF** to download.
+   For the sliders the test pieces come first. A part changed in the Editor offers its STL instead. With the foam variant,
+   cutting the foam comes after the prints, with its cut sheet.
+3. **Put it together**: the trays layer by layer (split halves joined, foam pads, rounds, the cassette, lids and columns dropping in, the
+   next layer on top); the sliders' front, silica cassette and deck going on, locking, opening, changing the silica and joining a wall. Moving parts glow
+   orange, arrows show where to push, pull or press, and parts in the way turn see-through.
+
+The arrow keys (or the buttons) go from step to step and space plays on from one to the next; each step has a bar to click, and a line in the
+side panel's **Steps**. The view follows until you move it yourself. The other two pages of the panel: **Files**, every 3MF project of the caliber,
+also those no step needs (the seal test cup, the sleeve for columns), and **Plan**, the parts, filament, time, foam and silica for a number of rounds and a nozzle, with
+optional prices.
+
+Its address is `#<product>/build/<caliber>/<variant>/<layers>/<flags>`, with the flags `s<n>` (the step) and `plan`:
+[`#cartridge-slider/build/9mm-luger/foam/1/s4`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build/9mm-luger/foam/1/s4).
+
+## Stress
+
+What a full tray or box carries, drawn on it: grey where the plastic hardly works, through red and orange to pale yellow where it works hardest, with the most loaded spot
+ringed. The bend is drawn larger than it is; the side panel has the true figures, and how much there is to spare.
+
+- **Trays**: lifted by their two ends, or standing on a table. **Sliders**: the drawer, full, wherever you pull it, and the sleeve around it.
+- **On top** puts weight on the stack, spread out; click a spot to press there instead, on 2 × 2 cm.
+- Move the pointer over a part to read the stress under it.
+
+The parts' own STL files are worked out by finite elements in the browser, a second or two for each part and then a moment for each new load.
+`node tools/strength_test.js` checks the sums against beams and plates that have an exact answer.
+**These are estimates.** They take solid plastic with typical figures (it breaks at 50 MPa, and at 25 between the printed layers); infill, warmth, years
+under load and the thin springs and clips are left out, and nothing has been printed to check them against.
+
+Its address is `#<product>/stress/<caliber>/<variant>/<layers>/<flags>`, with the flags `kg<n>` (on top), `table`, and `at…` (the spot pressed):
+[`#cartridge-slider/stress/308-win/insert/1/kg5`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/stress/308-win/insert/1/kg5).
 
 ## Playground (the sliders)
 
 Build with the boxes. Pick a caliber and a drawer, then click a tile or a box: the new box goes on top of that
 column (a box's top), in the next column (its side) or behind it, turned back to back (its back). **Remove** takes a box
-away and the ones above it come down; **Drawer** opens or shuts one. Any calibers and drawers mix, since every box is the
+away and the ones above it come down; drag a drawer to open it. Any calibers and drawers mix, since every box is the
 same module. The panel counts the boxes, rounds, overall size, print time, filament, foam and silica.
 
 **Shelf** (width × depth × height inside, mm) says whether the layout fits, makes the boxes past it glow, and counts
@@ -59,11 +107,15 @@ how many boxes of the picked caliber a shelf takes. Undo (Ctrl+Z) and
 clear are next to the tools; the view options have **Bases and keys** (a base under every column and a key under every
 box, on unless you switch it off) and **Rounds in the drawers**.
 
+**Stress, on a shelf** puts the wall on a board held at both ends and shows how the board bends and what the boxes carry, all full. Pick the
+board (chipboard, MDF, plywood or pine) and its thickness; its width and depth are the shelf's above, or a little more than the wall. The
+panel says how far it sags now and after years, and how close it is to breaking. The board is worked out by the beam formulas with typical figures for each material.
+
 The build is kept in the address, so a link shares it:
 [`#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam).
 Each column is `x,y=` (`y` 0 front row, 1 the row behind) and its boxes bottom to top, joined by `+`; `~foam` marks a
-box with the foam drawer and `*` an open drawer. Flags after the next `/`, comma separated: `r` (rounds shown), `nobase` (no bases and keys),
-`s:<w>x<d>x<h>` (the shelf), `c:<caliber>` (the picked caliber), `v:foam` (the drawer the next box gets). The default
+box with the foam drawer, `*` an open drawer and `*40` one that is 40 mm out. Flags after the next `/`, comma separated: `r` (rounds shown), `nobase` (no bases and keys),
+`s:<w>x<d>x<h>` (the shelf), `on:<board><mm>` (the stress, on a board that thick), `c:<caliber>` (the picked caliber), `v:foam` (the drawer the next box gets). The default
 build is `playground.default` in the slider's `config.json`.
 
 ## Try it (trays and sliders)
@@ -72,9 +124,9 @@ The trays or boxes as loose things on a table, with their real weights, worked o
 physics engine the sorter was tested with.
 
 - **Drag a part** to pick it up: it hangs from the point you took, and flies on if you let go while moving. The line shows the pull in
-  newtons. Drag a slider's front to open the drawer. Drag beside the model to turn the view.
-- **Below:** **Open the drawer** (the top one), **Base** (stands the boxes on the printed base), **Drop it** (from 10 cm) and
-  **Put everything back** (R); the caliber, variant, layers and rounds are chosen as on Models.
+  newtons. Drag a slider's drawer to open it. Drag beside the model to turn the view.
+- **Below:** **Drop it** (from 10 cm), **Restart** (R), **On its base** (stands the boxes on the printed base) and the sound of things
+  landing; the caliber, variant, layers and rounds are chosen as in the Editor.
 - **Side panel:** the tilt, how far the drawer is out, and how far the weight is behind the front of the foot: below zero, the box
   leans forward. Under it, what everything weighs.
 
@@ -98,7 +150,7 @@ They are recordings of the test, all the scored ones, including what went wrong.
 - **Click a case** to follow it (Esc lets go).
 - **Side panel:** the count so far, close-ups of the hopper, rollers, wheel and slot, and **What went wrong**: click a line to
   watch it happen. Below it, all the pours with their scores.
-- **Models** shows the machine standing still, with the way one case of the chosen caliber took through it.
+- **Model** shows the machine standing still, with the way one case of the chosen caliber took through it.
 
 Its address is `#cartridge-sorter/simulate/<pour>/<seconds>/<view>/<caliber>`, all but the pour optional:
 [`#cartridge-sorter/simulate/1/48/hopper`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-sorter/simulate/1/48/hopper).
@@ -108,22 +160,32 @@ With a time it waits there, paused.
 
 The view is kept in the address, starting with the product:
 [`#cartridge-inserts/v10/308-win/foam/2`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/308-win/foam/2)
-is `#<product>/<version>/<caliber>/<variant>/<layers>/<flags>[/<compare version>]`. A product's README lists its
-flags.
+is `#<product>/<version>/<caliber>/<variant>/<layers>/<flags>`; the other pages put their name where the version is. Flags, comma separated:
+
+| Flag | What |
+|---|---|
+| `r<n>` | rounds shown |
+| `split` | the trays in halves |
+| `row` | the sliders side by side |
+| `out<mm>-<mm>…`, `shut` | how far each drawer is out, the bottom box first |
+| `apart<n>` | taken apart, percent |
+| `hide<n>-<n>…` | parts hidden, by their place in the Parts list |
+| `edit~<file>~<change>~…` | a part changed in the Editor; on every page |
 
 Old links keep working:
 
 - without a product (`#v8/…`, made before the product menu): the cartridge inserts;
 - `#foam-cartridge-inserts/…` and `#foam-cartridge-slider/…` (the foam products before they became variants): the
   same view with the foam variant (`moved` in `products.json`);
-- a version that is gone: the current one.
+- a version that is gone: the current one;
+- the flag `plan`: Build it, on its Plan page.
 
 ## Phones and tablets
 
 Everything sits in one sheet at the bottom. At rest it shows the calibers and the variant; drag it up, or tap its top
 line, for the rounds and the panels. The tools are in a row above it, and the button at the top left also holds
-**Models**, **Playground**, **Try it**, **Simulate** and **Prototypes**. One finger turns the model, two zoom and move it, a double-tap resets the
-view. A phone held sideways has the sheet as a panel on the right. Comparing puts one model above the other in portrait.
+the product's pages. One finger turns the model, two zoom and move it, a tap picks a part, a double-tap resets the
+view. A phone held sideways has the sheet as a panel on the right.
 
 ## Small downloads
 

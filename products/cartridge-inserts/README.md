@@ -223,8 +223,8 @@ with every version; the foam deck's earlier versions (foam inserts v1, v2 with e
 [there too](https://github.com/luizschaly/gun-3d-accessories/tree/a538232/products/foam-cartridge-inserts), and its
 last version as a product of its own (v4) in
 [`c24e806`](https://github.com/luizschaly/gun-3d-accessories/tree/c24e806/products/foam-cartridge-inserts). The rail
-columns come from prototype K2 and the split trays from S1, both of the foam inserts. New design iterations go in [`prototype/`](prototype/), one folder per iteration, and show up in
-the viewer under **Prototypes** without any other change; [`prototype/README.md`](prototype/README.md) explains how.
+columns come from prototype K2 and the split trays from S1, both of the foam inserts. [`prototype/README.md`](prototype/README.md) says what each prototype was
+for.
 
 ## What's here
 
@@ -241,7 +241,7 @@ models/v10/<caliber>/<caliber>_foam-pad-front.stl      the foam pads (+ _foam-pa
 models/v10/<caliber>/<caliber>_foam-pads_6.35mm.svg    the foam cut sheet: both pads and a fit strip, 1:1
 models/v10/<caliber>/<caliber>_fit-strip.stl           the fit strip
 models/v10/<caliber>/<caliber>_print-*.3mf             print-ready projects: tray, tray halves (each also -foam), supports, lid
-prototype/                                             design iterations (empty for now)
+prototype/README.md                                    the prototypes the trays came from (their files are in the history)
 generator/                                             the code that builds them (see generator/README.md)
 config.json                                            every dimension, capacity, mass and file path; the foam deck
                                                        under each caliber's variant_fields.foam (see ../README.md)
