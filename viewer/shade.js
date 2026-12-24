@@ -48,7 +48,7 @@ const LIGHT = `
   }`;
 // clip: section plane (points with dot(p, clip.xyz) > clip.w are cut away); sec = 1 paints the inside faces as the cut.
 // The stress colours: like metal warming up, lighter all the way; and one that is none of them, for plastic past breaking.
-const HEAT = ["#66767A", "#8E5A50", "#C2552F", "#EB8630", "#F8C355", "#FFF3CC"], BROKEN = "#FF3388", heatRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+const HEAT = ["#2F9E6C", "#86BD4C", "#EBC53E", "#F28C2F", "#E5512B", "#CF1B27"], BROKEN = "#9B45F0", heatRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 document.documentElement.style.setProperty("--heat", `linear-gradient(90deg, ${HEAT.join()})`);
 const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; in float heat; flat in vec3 up; out vec4 color;
   uniform vec3 col, col2, eye, hot, ramp[6], broken; uniform vec4 clip, tt, mat; uniform float sec, alpha, glow, ton, px;
@@ -256,6 +256,8 @@ function paint(all, { eye, vp }, tones, px) {
     bind(floorQuad); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.depthMask(true); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
+  const skins = LOOK.ghost ? [] : faded.filter(it => it.skin);      // seen through as one skin: only what is in front of them all, not every layer behind it
+  if (skins.length) { gl.disable(gl.BLEND); const d = depths(clip); gl.uniformMatrix4fv(d.vp, false, vp); gl.colorMask(false, false, false, false); for (const it of skins) { put(d, it); faces(it.m); } gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); }
   gl.depthMask(false); start(); faded.forEach(part); gl.disableVertexAttribArray(1);
   if (LOOK.ghost) edges(faded, vp, clip, [0.85, 0.92, 0.9, 0.26]);
   gl.depthMask(true); gl.disable(gl.BLEND);

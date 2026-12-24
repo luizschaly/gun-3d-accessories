@@ -54,5 +54,13 @@ const E = 2000, F = 5;
   let s = 0; for (let o = 0; o < at.length; o += 9) s = Math.max(s, at[o]);
   near("its sag, mm", -probe[0], F * span ** 3 / (4 * E * b * h ** 3), 0.03); near("its stress, MPa", s, 1.5 * F * (span - 2.5) / (b * h * h), 0.05); near("each strip, N", push[0], F / 2, 0.001);
 }
+{ // the same beam with two things standing on it, a quarter of the way in from each strip: sag Fa(3L²−4a²)/48EI, stress 3Fa/bh² all the way between them
+  const L = 120, b = 12, h = 4, a = 30, v = tris([[0, 0, 0], [L, b, h]]), strip = x => region([2, -1], [x - 1.6, -1, -1], [x + 1.6, b + 1, 9]);
+  ask({ part: 6, prepare: { v, size: 3, E, nu: 0 } });
+  const { at, probe, push } = ask({ part: 6, load: [{ spots: [[a, b / 2], [L - a, b / 2]], z: h, r: 2.5, force: [0, 0, -F] }], rest: [[strip(0), strip(L)]], probe: [strip(L / 2)] }), span = L - 3, x = a - 1.5; let s = 0;
+  for (let o = 0; o < at.length; o += 9) s = Math.max(s, at[o]);
+  console.log(`     two things standing on a beam: the strips push ${push.map(p => p.toFixed(3)).join(" and ")} N`);
+  near("its sag, mm", -probe[0], F * x * (3 * span ** 2 - 4 * x * x) / (4 * E * b * h ** 3), 0.03); near("its stress, MPa", s, 3 * F * x / (b * h * h), 0.05); near("each strip, N", push[0], F / 2, 0.001);
+}
 console.log(bad ? `${bad} off` : "the stress worker agrees with the book");
 process.exit(bad ? 1 : 0);

@@ -378,7 +378,8 @@ function roundItems(c, layers, want = roundsWanted()) {
 $("nrounds").oninput = () => {
   if (mode === "try") { $("nroundsv").textContent = `${$("nrounds").value} of ${$("nrounds").max}`; clearTimeout(TR.wait); TR.wait = setTimeout(tryBuild, 120); return; }
   if (!shown) return;
-  $("nroundsv").textContent = `${$("nrounds").value} of ${$("nrounds").max}`;
+  $("nroundsv").textContent = `${$("nrounds").value} of ${$("nrounds").max}`; if (mode === "stress") { stressRounds(); return; }
   items = items.filter(i => i.kind !== "rounds").concat(roundItems(shown.c, shown.layers));
   partsShown(); saveCurrentHash();
 };
+$("nrounds").onchange = () => { if (mode === "stress") stressHash(); };

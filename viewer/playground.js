@@ -5,7 +5,7 @@
 // back. A column is a list of boxes from the bottom up: taking one away brings the ones above it down.
 // Address: #<product>/playground/<i>,<j>=<caliber>+<caliber>~foam*;.../<flags>: "~<variant>" a box with that drawer, "*" an
 // open drawer ("*40": 40 mm out); flags: "r" rounds, "c:<caliber>", "v:<variant>" (the next box's drawer), "nobase" no bases,
-// "s:<W>x<D>x<H>" a shelf (mm), "on:<board><mm>" the stress, on a board this thick (shelf.js).
+// "s:<W>x<D>x<H>" a shelf (mm), "stress" or "on:<board><mm>" the stress, on a table or on a board this thick (shelf.js).
 const PL = { cols: new Map(), tool: "add", cal: null, variant: "insert", rounds: false, acc: true, shelf: null, over: new Set(), shelfItems: [], undo: [], items: [], tileItems: [], ghost: [], hover: null, boxes: [], cells: [], token: 0, dims: null, last: null };
 const playItems = () => PL.items.concat(SH.items.length ? SH.items : PL.tileItems, PL.shelfItems);
 const WDH = ["width", "depth", "height"];
@@ -50,10 +50,10 @@ async function playBoxItems(c, i, j, z, open, ghost) {
   const own = hex(c.color), dm = c.open.map(v => v / travel(c) * open);
   const out = await Promise.all(parts.map(async p => {
     const at = playAt(i, j, p.at || NOWHERE), col = hex(p.color || c.color);
-    return { m: await mesh(p.file, { flip: p.flip, stand: p.stand, turn: at.turn }), off: at.off(z, p.with_drawer ? dm : NOWHERE), name: p.name, slides: p.with_drawer, alpha: ghost ? 0.38 : 1,
+    return { m: await mesh(p.file, { flip: p.flip, stand: p.stand, turn: at.turn }), off: at.off(z, p.with_drawer ? dm : NOWHERE), name: p.name, slides: p.with_drawer, alpha: ghost ? 0.38 : 1, ghost,
       col: SH.on && !ghost ? SLATE : !p.stand ? col : ghost ? own : col.map((v, a) => v * 0.45 + own[a] * 0.55) };              // the sleeve, tinted by caliber
   }));
-  if (PL.rounds && !SH.on && !ghost && c.holes && c.cartridge) { const at = playAt(i, j, NOWHERE); out.push(...roundsAt(c, c.holes.length, at.off(z, dm), { slides: true }, at.turn)); }
+  if ((PL.rounds || SH.on) && !ghost && c.holes && c.cartridge) { const at = playAt(i, j, NOWHERE); out.push(...roundsAt(c, c.holes.length, at.off(z, dm), { slides: true }, at.turn).map(it => SH.on ? veil(it, 0.5) : it)); }
   return out;
 }
 const playCol = key => PL.cols.get(key) || [];
@@ -302,7 +302,7 @@ $("prounds").onchange = () => { PL.rounds = $("prounds").checked; playBuild(fals
 $("pacc").onchange = () => { PL.acc = $("pacc").checked; playBuild(false); };
 $("pundo").onclick = () => { if (!PL.undo.length) return; PL.cols = playParse(PL.undo.pop()); PL.ghostSig = null; playBuild(false); };
 $("pclear").onclick = () => { if (PL.cols.size) playDo(() => PL.cols.clear()); };
-canvas.addEventListener("pointermove", e => { if (mode === "playground" && !MS.on && !ptrs.size && e.pointerType === "mouse") playHover(e); });
+canvas.addEventListener("pointermove", e => { if (mode === "playground" && !MS.on && !ptrs.size && e.pointerType === "mouse") { playHover(e); if (SH.on) shelfHover(e); } });
 canvas.addEventListener("pointerleave", () => { if (mode === "playground") playHover(null); });
 addEventListener("keydown", e => {
   if (mode === "playground" && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); $("pundo").click(); }
@@ -317,7 +317,7 @@ function playEnter(hash, restored) {
     PL.rounds = fl.includes("r"); PL.acc = !fl.includes("nobase");
     PL.shelf = shelf.length === 3 && shelf.every(x => x > 0) ? shelf : null;
     PL.cal = playCal(want) ? want : PL.cal && playCal(PL.cal) ? PL.cal : set.calibers[0].id;
-    PL.variant = flag("v") || currentVariant(); shelfRead(flag("on"));
+    PL.variant = flag("v") || currentVariant(); shelfRead(flag("on"), fl.includes("stress")); if (SH.on) ST.limit = fl.includes("limit");
   }
   // the drawers new boxes get: the product's variants (the main view's menu)
   $("pvariant").replaceChildren(...[...$("variant").options].map(o => o.cloneNode(true)));

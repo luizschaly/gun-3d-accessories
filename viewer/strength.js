@@ -18,6 +18,8 @@
 // region: {lo, hi, face: [axis, sign]}: the part's faces towards sign along axis inside the box lo to hi. holds: the same,
 // with "way" (the axes held; all three without it). A part without holds is free, and carried by its "rest": the regions
 // that push back up (or, from above, down) so that the forces balance. The first rest that only pushes is taken, or the last.
+// A load can also stand on a floor at many places instead of a region: {spots: [[x, y], …], z: the floor's height, r: how far
+// around each it reaches, force}, the same share at each place.
 function strength() {
   const parts = new Map(); let wasm = null;
   onmessage = ({ data }) => {
@@ -198,6 +200,16 @@ function strength() {
     return [...share].map(([x, w]) => [x, w / all]);
   }
 
+  function seats(P, { spots, z, r }) {                 // as faces(), for things standing at these places: each on a ring, wherever the grid's lines are
+    const { G, n, node } = P, share = new Map(), find = (L, v) => { let i = 0; while (i < L.length - 2 && L[i + 1] <= v) i++; return i; }, k = G[2].reduce((b, v, i) => Math.abs(v - z) < Math.abs(G[2][b] - z) ? i : b, 0); let all = 0;
+    for (const [x, y] of spots) for (let q = 0; q < 8; q++) {
+      const p = [x + r * Math.cos(q * Math.PI / 4), y + r * Math.sin(q * Math.PI / 4)], c = p.map((v, a) => find(G[a], v)), t = p.map((v, a) => Math.max(0, Math.min(1, (v - G[a][c[a]]) / (G[a][c[a] + 1] - G[a][c[a]])))), on = [];
+      for (let i = 0; i < 4; i++) { const a = node[c[0] + (i & 1) + n[0] * (c[1] + (i >> 1) + n[1] * k)]; if (a >= 0) on.push([a, (i & 1 ? t[0] : 1 - t[0]) * (i >> 1 ? t[1] : 1 - t[1]) + 1e-6]); }
+      const sum = on.reduce((s, [, w]) => s + w, 0); if (sum) all++; for (const [a, w] of on) share.set(a, (share.get(a) || 0) + w / sum);
+    }
+    return [...share].map(([a, w]) => [a, w / all]);
+  }
+
   // ---------------------------------------------------------------- solving
   // Room in the C++ module's memory for lists of numbers, one after another: {name: [kind, how many]} -> {name: the list, with .at: where it is}
   function roomFor(C, lists) {
@@ -282,7 +294,7 @@ function strength() {
   }
   function answer(P, loads, rest, probe) {
     const { G, n, node, nn, els, eight } = P, v = P.show.at, f = new Float64Array(3 * nn);
-    for (const { region, force } of loads) { const on = faces(P, region); if (!on.length) throw new Error("the load touches nothing"); for (const [a, w] of on) for (let r = 0; r < 3; r++) f[3 * a + r] += w * force[r]; }
+    for (const L of loads) { const { force } = L, on = L.spots ? seats(P, L) : faces(P, L.region); if (!on.length) throw new Error("the load touches nothing"); for (const [a, w] of on) for (let r = 0; r < 3; r++) f[3 * a + r] += w * force[r]; }
     const held = rest && carried(P, f, rest), x = solve(P, f); if (held) level(P, x, held);
     const sig = new Float64Array(6 * nn), much = new Float64Array(nn), own = new Float64Array(24);
     for (let e = 0; e < els.length / 4; e++) {

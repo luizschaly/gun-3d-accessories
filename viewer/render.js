@@ -225,7 +225,7 @@ function toScreen(p) {                                 // a world point -> [x, y
 function pickPoint(e) {
   const ray = rayAt(e), clip = clipPlane(); let best = null;
   for (const it of items) {
-    if (!visible(it) || it.overlay || it.tile || (it.alpha ?? 1) < 0.3 || it.m.geo.through) continue;
+    if (!visible(it) || it.overlay || it.tile || it.ghost || (it.alpha ?? 1) < 0.3 || it.m.geo.through) continue;
     const box = hitAABB(ray, ...boxOf(it)); if (!box || best && box.t > best.t) continue;
     const { geo, pose } = it.m, off = shifts(it.m, it.off), o = [], d = [], B = it.body, ro = B ? carryBack(B, ray.o) : ray.o, rd = B ? carryBack({ R: B.R, t: NOWHERE }, ray.d) : ray.d;
     pose.forEach(([k, s], a) => { o[k] = s * (ro[a] - off[a]); d[k] = s * rd[a]; });      // the ray in the file's coordinates
@@ -250,7 +250,7 @@ function measureClick(e) {
 const f2 = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
 function measureDraw() {
   const svg = $("msvg"), out = $("readout"), sp = MS.on ? MS.pts.map(q => toScreen(q.p)) : [], [a, b] = sp;
-  if (MS.on) out.hidden = !(a && b);      // else it is the Stress page's
+  if (MS.on) out.hidden = !(a && b);      // else it is the stress pages'
   if (!sp.length) { if (svg.childElementCount) svg.replaceChildren(); return; }
   let h = "";
   if (a && b) {

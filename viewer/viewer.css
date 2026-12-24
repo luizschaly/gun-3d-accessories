@@ -51,7 +51,7 @@ small, .small, .note { font-size: 13.5px; color: var(--soft); }
 select[data-seg] { display: none; }
 .line { display: flex; align-items: center; min-height: 36px; }
 .line > span:first-child, .range label { flex: none; width: 74px; color: var(--soft); }
-.line:has(> select[hidden]) { display: none; }
+.line:not(.two):has(> select[hidden]) { display: none; } .two { gap: 0 14px; } .two > span:first-child { margin-right: -14px; }      /* two: a switch and what comes with it */
 .line > .btn { margin-block: -4px; } .line > .seg + .btn { margin-left: auto; }
 
 /* every caliber's cartridge at one scale (--mm: pixels to a millimetre), standing on a shelf */
@@ -111,9 +111,12 @@ button:disabled { opacity: .35; pointer-events: none; }
 
 /* the stress page: how much weighs on it, and what the colours say */
 .load { grid-template-columns: 74px 1fr 76px; min-height: 36px; } .load input { grid-column: auto; } .load output { text-align: right; }
-#legend { position: absolute; z-index: 1; left: 18px; bottom: calc(var(--dock, 170px) + 44px); display: flex; align-items: center; gap: 10px; pointer-events: none; }
-#legend i { width: 190px; height: 8px; border-radius: 1px; background: var(--heat); }
-#legend .broke { display: flex; align-items: center; gap: 6px; margin-left: 8px; font-weight: 560; color: #FF7FB3; } #legend .broke .i { width: 16px; height: 16px; }
+#legend { position: absolute; z-index: 1; left: 18px; bottom: calc(var(--dock, 170px) + 44px); width: 290px; display: grid; gap: 6px; pointer-events: none; }
+#legend .line { pointer-events: auto; } #ramp { position: relative; height: 8px; border-radius: 1px; background: var(--heat); }
+#tick { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 1px; background: var(--ink); box-shadow: 0 0 0 1.5px var(--stage); transition: left .12s var(--out); }
+.ends { display: flex; justify-content: space-between; gap: 10px; } #broke { display: flex; align-items: center; gap: 6px; font-weight: 560; color: #C79BFF; } #broke .i { width: 16px; height: 16px; }
+#legend .line { grid-template-columns: auto 1fr; gap: 12px; }
+.bars { display: grid; gap: 10px; margin-top: 8px; } .bars div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 5px; background: linear-gradient(90deg, var(--tint) calc(var(--f) * 100%), var(--raised) 0) 0 100% / 100% 3px no-repeat; } .bars dd { font-variant-numeric: tabular-nums; }
 #sfigs { display: grid; gap: 16px; transition: opacity .2s; } #sfigs.stale { opacity: .5; }
 #sgo { justify-self: start; margin-top: 8px; }
 

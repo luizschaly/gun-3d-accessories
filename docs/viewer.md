@@ -80,20 +80,29 @@ Its address is `#<product>/build/<caliber>/<variant>/<layers>/<flags>`, with the
 
 ## Stress
 
-What a full tray or box carries, drawn on it: grey where the plastic hardly works, through red and orange to pale yellow where it works hardest, with the most loaded spot
-ringed. The bend is drawn larger than it is; the side panel has the true figures, and how much there is to spare.
+What a tray or box carries with its rounds in it, drawn on it from **green** (it hardly works) through yellow and orange to **red** (the most), with
+the most loaded spot ringed. Anything past breaking turns violet. The bend is drawn larger than it is; the side panel has the true figures, how much there is
+to spare, and a list of everything that weighs on the lowest box.
 
-- **Trays**: lifted by their two ends, or standing on a table. **Sliders**: the drawer, full, wherever you pull it, and the sleeve around it.
-- **On top** puts weight on the stack, spread out; click a spot to press there instead, on 2 × 2 cm.
-- Move the pointer over a part to read the stress under it.
+What it counts:
+
+- **Rounds**: each one stands on its own place in the drawer with a typical round's weight (`calibers.json`). All of them, unless you move the slider.
+- **The box itself**: the drawer with its deck, the front, the cassette with its silica gel, and the sleeve, as sliced. The drawer counts wherever you pull it: the further out, the more it tips.
+- **On top**: up to ten more full boxes of the same kind, standing on the sleeve's two walls (or trays, on the supports), and up to 20 kg of anything else. Without boxes on top you can click a roof, an open drawer or a tray to press the kilos there, on 2 × 2 cm.
+- **Handling**: standing still, or set down all at once, when every weight counts twice for a moment. A fall does more than that; it isn't worked out.
+- **Held** (trays): lifted by the lowest one's two ends, or standing on a table.
+
+**Red is** either the most loaded spot of what you see, so that the weak places show, or what breaks the plastic, so that the colours say how near to it everything is.
+Move the pointer over a part to read a spot: its stress, and how much of what breaks it that is.
 
 The parts' own STL files are worked out by finite elements in the browser, a second or two for each part and then a moment for each new load.
 `node tools/strength_test.js` checks the sums against beams and plates that have an exact answer.
 **These are estimates.** They take solid plastic with typical figures (it breaks at 50 MPa, and at 25 between the printed layers); infill, warmth, years
 under load and the thin springs and clips are left out, and nothing has been printed to check them against.
 
-Its address is `#<product>/stress/<caliber>/<variant>/<layers>/<flags>`, with the flags `kg<n>` (on top), `table`, and `at…` (the spot pressed):
-[`#cartridge-slider/stress/308-win/insert/1/kg5`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/stress/308-win/insert/1/kg5).
+Its address is `#<product>/stress/<caliber>/<variant>/<layers>/<flags>`, with the flags `r<n>` (rounds, all without it), `top<n>` (full boxes on top), `kg<n>` (more on top), `drop` (set down at once),
+`limit` (red is what breaks it), `table`, and `at…` (the spot pressed):
+[`#cartridge-slider/stress/308-win/insert/1/top4`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/stress/308-win/insert/1/top4).
 
 ## Playground (the sliders)
 
@@ -107,7 +116,8 @@ how many boxes of the picked caliber a shelf takes. Undo (Ctrl+Z) and
 clear are next to the tools; the view options have **Bases and keys** (a base under every column and a key under every
 box, on unless you switch it off) and **Rounds in the drawers**.
 
-**Stress, on a shelf** puts the wall on a board held at both ends and shows how the board bends and what the boxes carry, all full. Pick the
+**Stress** colours the wall from green to red, as on the [Stress](#stress) page: every box counts as full and carries the ones above it, and a drawer you
+pull is worked out as it moves. The wall stands **on a table**, or **on a shelf**: a board held at both ends, which bends under it. Pick the
 board (chipboard, MDF, plywood or pine) and its thickness; its width and depth are the shelf's above, or a little more than the wall. The
 panel says how far it sags now and after years, and how close it is to breaking. The board is worked out by the beam formulas with typical figures for each material.
 
@@ -115,7 +125,7 @@ The build is kept in the address, so a link shares it:
 [`#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam).
 Each column is `x,y=` (`y` 0 front row, 1 the row behind) and its boxes bottom to top, joined by `+`; `~foam` marks a
 box with the foam drawer, `*` an open drawer and `*40` one that is 40 mm out. Flags after the next `/`, comma separated: `r` (rounds shown), `nobase` (no bases and keys),
-`s:<w>x<d>x<h>` (the shelf), `on:<board><mm>` (the stress, on a board that thick), `c:<caliber>` (the picked caliber), `v:foam` (the drawer the next box gets). The default
+`s:<w>x<d>x<h>` (the shelf), `stress` (on a table) or `on:<board><mm>` (on a board that thick), `limit` (red is what breaks it), `c:<caliber>` (the picked caliber), `v:foam` (the drawer the next box gets). The default
 build is `playground.default` in the slider's `config.json`.
 
 ## Try it (trays and sliders)

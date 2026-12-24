@@ -29,8 +29,8 @@ define (the others only define functions and hook up controls); `start.js` start
 | `manifold/` | [Manifold](https://github.com/elalish/manifold) 4.0.0, as published in the npm package `manifold-3d` (the `.wasm` gzipped), with its licence (Apache 2.0); `edit.js` loads it with the first change, 0.3 MB |
 | `strength.js` | How a part carries a load: finite elements in a worker. [`tools/strength_test.js`](../tools/strength_test.js) checks it against exact answers |
 | `strength.cpp`, `.wasm` | Its two heaviest sums in C++, as WebAssembly: 3 to 5 times faster than the same in JavaScript, with the same answers. [`tools/build_wasm.sh`](../tools/build_wasm.sh) builds `strength.wasm` and, for browsers without SIMD, `strength-plain.wasm` |
-| `stress.js` | **Stress**: the loads on a full tray or box, asking the workers, drawing the answer, the page. What was asked for parts no longer shown is dropped (`newEra()`) |
-| `shelf.js` | The playground's wall on a shelf: the board's bend, and every box's stress |
+| `stress.js` | **Stress**: the loads on a tray or box with its rounds in it and full ones on top, asking the workers, drawing the answer (green to red, `HEAT` in `shade.js`), the page. What was asked for parts no longer shown is dropped (`newEra()`) |
+| `shelf.js` | The playground's **Stress**: every box's, on a table or on a shelf, and that board's bend |
 | `build.js` | **Build it**: the steps from the shopping list to the finished product, and playing them. A step's scene is made whole before it replaces the one on the stage (`sceneOf()`, `BD.on`); the last step asked for wins |
 | `start.js` | Last: starts the viewer once everything is defined |
 
