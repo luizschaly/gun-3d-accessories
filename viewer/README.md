@@ -50,7 +50,7 @@ How it finds files:
 
 After a change here, run `python3 tools/stamp.py`: it puts each file's fingerprint in the pages' links (`?v=…`), so
 a browser that has the old files asks for the new ones. To check it, serve the repository (`python3 -m http.server`) and open `viewer.html` in a browser with the
-console open: the products, both variants, the **Editor** (a face, a hole, undo), **Try it** (pick a part up, open the drawer, the base, a stack), **Build it** (play it, the Plan page), **Stress**, the playground and its shelf, the three styles, the sorter's **Simulate** and an old link
+console open: the products, both variants, the **Editor** (a face, a hole, undo), **Try it** (pick a part up, open the drawer, the base, a stack), **Build it** (play it, the Plan page), **Stress**, the playground and its shelf, the three styles, the sorter's **Simulate** and **Build it**, and an old link
 (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`), at desktop and phone sizes.
 
 Interface rules worth keeping: `--cal` is the chosen caliber's colour and everything chosen or adjustable is drawn in

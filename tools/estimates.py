@@ -11,7 +11,7 @@ this script says which, so the part can be sliced again.
 
 An estimate's key is "<product> <version> <caliber> <part>", with the variant after the caliber for a variant's own
 estimates ("cartridge-inserts v10 9mm-luger foam tray"; a variant's part sliced from the same file as the standard one
-is the standard estimate). The fingerprint follows the file's content, not its path, and the part's material when its
+is the standard estimate). The sorter's parts are one machine's, not a caliber's: "cartridge-sorter v2 cup". The fingerprint follows the file's content, not its path, and the part's material when its
 estimate names one.
 """
 import hashlib
@@ -61,7 +61,10 @@ def estimates():
         prod = cfg_path.parent
         rel = lambda p: (prod / p).resolve().relative_to(ROOT).as_posix()
         for ver, v in CP.load(cfg_path)["versions"].items():
-            for c in v["calibers"]:
+            machine = [p for p in v["calibers"][0].get("print_parts", []) if p.get("file")]      # each caliber lists the same ones
+            for p in machine:
+                yield f"{prod.name} {ver} {Path(p['file']).stem}", [rel(p["file"])], p.get("mat")
+            for c in [] if machine else v["calibers"]:
                 key = f"{prod.name} {ver} {c['id']}"
                 std = {}
                 for vn, e in CP.variants(c):

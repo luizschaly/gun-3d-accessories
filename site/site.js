@@ -99,7 +99,7 @@ const Site = (() => {
   const groups = [], commands = (name, list, first) => groups[first ? "unshift" : "push"]([name, list]);
   const page = (title, sub, href, icon, words = "") => ({ title, sub, href: root + href, icon, words });
   commands("Viewer", () => [
-    page("Cartridge slider", "Locking drawer boxes that stack and join", "viewer.html#cartridge-slider", "box", "drawer box product"), page("Cartridge inserts", "Stackable trays", "viewer.html#cartridge-inserts", "box", "tray product"), page("Cartridge sorter", "A design, tested in simulation", "viewer.html#cartridge-sorter", "simulate", "machine product cases"),
+    page("Cartridge slider", "Locking drawer boxes that stack and join", "viewer.html#cartridge-slider", "box", "drawer box product"), page("Cartridge inserts", "Stackable trays", "viewer.html#cartridge-inserts", "box", "tray product"), page("Cartridge sorter", "Sorts empty cases by their height", "viewer.html#cartridge-sorter", "simulate", "machine product cases"),
     page("Try it", "Pick a box up, open it, drop it", "viewer.html#cartridge-slider/try", "try", "physics"), page("Build it", "What to buy, print and put together", "viewer.html#cartridge-slider/build", "build", "assembly steps print files download"), page("Stress", "What a loaded box carries, and where", "viewer.html#cartridge-slider/stress", "stress", "strength load"), page("Playground", "Plan a wall of boxes", "viewer.html#cartridge-slider/playground", "wall", "shelf layout"),
   ]);
   commands("Site", () => [

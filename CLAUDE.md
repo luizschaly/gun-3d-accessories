@@ -15,18 +15,19 @@ the home page (`index.html`), the viewer, and the README.md files and `docs/` as
   `generator/slider.py` holds the geometry and checks; the box's parameters are the UPPER_CASE constants near its top
   (`set_caliber()` sizes the per-caliber ones). `generator/build.py` exports both drawers, a second sleeve for columns, and the base, key and stop bumper (`models/v11/accessories/`), and writes the config, with
   the hand-entered slicer estimates in `SLICED`.
-- `products/cartridge-sorter/`: a machine that sorts fired, empty cases, v1; a design, nothing printable yet.
-  `simulation/sorter_sim.py` is the design and its physics test (MuJoCo); `simulation/record.py` records its pours for the
-  viewer's Simulate page (`pours/`, about 5 min; rerun it after any change to the test); `generator/build.py` writes the
-  display models, taken from the test's geometry, and the config.
+- `products/cartridge-sorter/`: a hand-cranked machine that sorts fired, empty cases by their height, v2.
+  `generator/sorter.py` is the design: the shapes a case touches, and their numbers. `generator/parts.py` makes the printed parts from them,
+  `generator/build.py` writes the models and the config, with the hand-entered slicer estimates in `SLICED`; run `tools/print_3mf.py` after it (it adds each plate's layout to the config).
+  `simulation/sorter_sim.py` is the physics test (MuJoCo) on the same shapes; `simulation/record.py` runs it and records pours for the
+  viewer's Simulate page (`pours/`, about 14 min; rerun it after any change to the test or to `sorter.py`, then `build.py`).
 - `calibration/`: one plate that tests every fit. Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`,
   `viewer_meshes.py`, `estimates.py`, `pages.py` (the website's numbers, navbars and search), `stamp.py`, `check.py`, `build_wasm.sh` (Stress's C++),
   `pictures.js` (takes the website's pictures from the viewer), `site_test.js` (the website in a browser), and two node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor).
-- `index.html` + `site/`: the home page, and the look and behaviour every page shares, the viewer included (`site.css`, `site.js`); see `site/README.md`.
+- `index.html` + `site/`: the home page, and the look and behaviour every page shares, the viewer included (`site.css`, `site.js`, `fonts/`); see `site/README.md`.
   The home page's 3D is the viewer in a frame (`viewer.html?embed`, `viewer/embed.js`).
 - `_layouts/default.html`, `_data/docs.json`, `site/docs.*`: the page around the docs, and their list (a new README.md page goes in it). `404.html`.
-- `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html`, its styles and font, and `mujoco/` and `manifold/`, the published libraries (don't read or edit them) (see `viewer/README.md`);
+- `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html`, its styles, and `mujoco/` and `manifold/`, the published libraries (don't read or edit them) (see `viewer/README.md`);
   manual in `docs/viewer.md`.
 - Each product's `README.md` is the design record: what was decided, what is untested.
 

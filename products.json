@@ -21,7 +21,7 @@
    "id": "cartridge-sorter",
    "name": "Cartridge sorter",
    "path": "products/cartridge-sorter/",
-   "summary": "A hand-cranked machine that sorts fired, empty cases of six calibers into six trays: a step lifts them out of a hopper, two rollers drop each one where its rim fits, and a height wheel tells 9mm from .38 TPC. A design tested in a physics simulation, with nothing to print so far; the viewer plays the recorded pours."
+   "summary": "A hand-cranked machine that sorts fired, empty cases of six calibers into boxes: a leaning cup picks them up one at a time, a chute stands them in the pockets of a wheel, and seven blades, each lower than the last, push them out by their height. Every part prints on a 256 mm bed. Tested in a physics simulation, not built yet; the viewer plays the recorded pours."
   }
  ],
  "moved": {

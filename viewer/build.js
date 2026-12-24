@@ -6,7 +6,7 @@
 // (sceneOf()); it changes in one go, when a step's models are there. t: seconds into that; playing: it runs; run: and goes on to the next
 // step by itself. want: where to open the steps that are on their way (after another caliber was chosen); null: none are
 const BD = { steps: [], at: 0, on: null, t: 0, playing: false, run: false, last: 0, token: 0, go: 0, want: null, tab: "steps", hash: "" };
-const buildOK = () => !!(cfg && !cfg.simulation && set && set.calibers.some(c => c.print_files));
+const buildOK = () => !!(cfg && set && set.calibers.some(c => c.print_files));
 const PHASES = { get: "Get", print: "Print", join: "Put it together" }, BED_T = 1.6;
 
 // ------------------------------------------------------------------ the steps
@@ -24,7 +24,13 @@ function partFiles(c) {                                // every file a caliber's
   const all = [...Object.values(c.files), ...Object.values(c.split ? c.split.files : {}), ...(set.accessories ? set.accessories.items.map(a => a.file) : [])].filter(f => /\.stl$/i.test(f));
   return new Map(all.map(f => [baseName(f).replace(c.id + "_", ""), f]));
 }
+// A machine (the sorter): its print files name their parts and where each lies on the bed
+const machineSteps = c => c.print_files.map(f => {
+  const rows = f.parts.map(p => c.print_parts.find(r => r.file === p)), sum = get => rows.reduce((a, r) => a + get(atNozzle(r)), 0);
+  return { phase: "print", title: "Print the " + f.name[0].toLowerCase() + f.name.slice(1), say: sentence(f.note), files: [f], parts: f.parts, rows, g: sum(r => r.g), t: sum(r => minutes(r.time)), bed: f.bed_mm };
+});
 function printSteps(c) {
+  if (c.print_files[0].layout) return machineSteps(c);
   const files = partFiles(c), rows = planParts(c, 1), halves = c.split && (c.split.files.half ? [c.split.files.half, c.split.files.half] : [c.split.files.front, c.split.files.back]), out = [];
   const parts = names => names.map(n => files.get(n)).filter(Boolean), sum = list => list.length ? { g: list.reduce((a, r) => a + r.qty * (r.g || 0), 0), t: list.reduce((a, r) => a + r.qty * r.t, 0) } : {};
   const tests = c.print_files.filter(f => TESTS.test(f.file));
@@ -41,7 +47,7 @@ function printSteps(c) {
   }
   return out.map(s => ({ phase: "print", ...s }));
 }
-const headSteps = c => [{ phase: "get", title: "Get the material", say: `For ${plural(boxesPlanned(c) * c.capacity, "round")}, in ${plural(boxesPlanned(c), (cfg.unit || "Tray").toLowerCase(), cfg.unit === "Box" ? "boxes" : "trays")}${set.accessories ? ", with the test pieces" : ""}. The Plan page works it out for more.` }, ...printSteps(c)];
+const headSteps = c => [{ phase: "get", title: "Get the material", say: !c.capacity ? `For one ${cfg.unit.toLowerCase()}. Every print fits a bed of ${by(c.print_files[0].bed_mm)} mm. The Plan page lists the parts, and has the figures for a 0.6 mm nozzle.` : `For ${plural(boxesPlanned(c) * c.capacity, "round")}, in ${plural(boxesPlanned(c), (cfg.unit || "Tray").toLowerCase(), cfg.unit === "Box" ? "boxes" : "trays")}${set.accessories ? ", with the test pieces" : ""}. The Plan page works it out for more.` }, ...printSteps(c)];
 function buildPlanned() { headSteps(cal).forEach((s, i) => { const S = BD.steps[i]; if (S && S.phase === s.phase) Object.assign(S, s); }); buildSays(); }      // other rounds or another nozzle: the same steps, other figures
 // A caption told as a title and the rest: "…and it drops into the sill's hole; the click arm's bump drops…" -> "It drops into the sill's hole", "The click arm's bump drops…"
 function told(t) {
@@ -49,10 +55,10 @@ function told(t) {
   const rest = s.slice(head.length).replace(/^[\s.:;,…]+|…$/g, "").replace(/^\(([^)]*)\)\.?$/, "$1").replace(/^\(([^)]*)\) /, "$1, ");
   return { title: up(head.trim()), say: rest && up(rest) + (/[.!?]$/.test(rest) ? "" : ".") };
 }
-const boxesPlanned = c => Math.max(1, Math.ceil((plan.rounds[c.id] || c.capacity) / c.capacity));
+const boxesPlanned = c => !c.capacity ? 1 : Math.max(1, Math.ceil((plan.rounds[c.id] || c.capacity) / c.capacity));
 function shopping(c) {                                 // [what, how much], for the rounds on the Plan page
   const n = boxesPlanned(c), rows = planParts(c, n), of = mat => rows.filter(r => r.mat === mat).reduce((a, r) => a + r.qty * (r.g || 0), 0), strip = rows.find(r => r.length), foam = rows.find(r => r.area), base = set.accessories && set.accessories.items.find(a => /base/i.test(a.name));
-  return [["PLA", grams(of("tray"))], ["PETG", of("petg") && grams(of("petg"))], ["TPU", of("tpu") && `${of("tpu").toFixed(1)} g`], ["For a base", base && `${g1(atNozzle(base).g)} g more PLA, one for each stack`],
+  return [["PLA", grams(of("tray"))], ["PETG", of("petg") && grams(of("petg"))], ...(c.buy || []), ["TPU", of("tpu") && `${of("tpu").toFixed(1)} g`], ["For a base", base && `${g1(atNozzle(base).g)} g more PLA, one for each stack`],
     ["Sponge strip", strip && `${(strip.qty * strip.length / 1000).toFixed(2)} m, 6 × 3 mm, self-adhesive, closed-cell (EPDM or silicone)`], ["Foam sheet", foam && `${Math.ceil(foam.area * foam.qty)} cm², ${foam.thickness} mm, closed-cell`],
     ["Silica gel", (c.silica_g || c.supports && c.supports.silica_g_per_layer) && `${g1(n * (c.silica_g || c.supports.silica_g_per_layer))} g of beads`]].filter(r => r[1]);
 }
@@ -76,14 +82,15 @@ function buildHash() {
 async function buildBuild(want) {
   const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c), was = BD.steps[BD.at], nth = was ? BD.at - BD.steps.findIndex(s => s.phase === was.phase) : 0;
   BD.go++; BD.playing = BD.run = false; BD.want = want ?? BD.want ?? -1;
-  tint(c.color); grab(c.name, ""); about();
-  $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3"; sync(); status("Loading " + c.name + "…");
+  const name = c.capacity ? c.name : PRODUCT.name;
+  tint(c.color); grab(name, ""); about();
+  $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3"; sync(); status("Loading " + name + "…");
   let made; try { made = await (own ? ownAssembly(c, own) : trayAssembly(c, variant, layers)); } catch (err) { if (t === BD.token) loadFailed(err, () => buildBuild()); return; }
   if (t !== BD.token || mode !== "build") return;
   status(""); animSet(...made); BD.variant = variant;
   const steps = BD.steps = [...headSteps(c), ...made[0].steps.map((s, j) => ({ phase: "join", ...told(s.caption), j }))], first = was ? steps.findIndex(s => s.phase === was.phase) : 0, last = was ? steps.reduce((a, s, i) => s.phase === was.phase ? i : a, 0) : 0;
   const same = was ? steps.findIndex((s, i) => s.phase === was.phase && s.title === was.title && (was.phase !== "join" || i === BD.at)) : 0, n = BD.want >= 0 ? BD.want : same >= 0 ? same : Math.min(first + nth, last);
-  BD.want = null; grab(c.name, plural(steps.length, "step")); await buildGo(Math.min(n, steps.length - 1), !n);
+  BD.want = null; grab(name, plural(steps.length, "step")); await buildGo(Math.min(n, steps.length - 1), !n);
   if (t === BD.token) for (const s of steps) if (s.parts) for (const f of s.parts) mesh(f).catch(() => {});      // the other steps' models, ahead
 }
 // What a step shows: {S, items, box, len: how long it plays, s, high: the height it prints up to, floor}
@@ -93,18 +100,19 @@ function sceneOf(S) {
   return S.scene;
 }
 async function apartScene(S) {                         // all the parts of one, apart
-  const c = cal, list = await productItems(c, BD.variant, 1); for (const it of list) it.off = it.base.map((v, a) => v + it.ex[a] + (it.slides && c.explode ? c.explode.drawer[a] : 0));
+  const c = cal, list = (await productItems(c, BD.variant, 1)).filter(it => !it.through); for (const it of list) it.off = it.base.map((v, a) => v + it.ex[a] + (it.slides && c.explode ? c.explode.drawer[a] : 0));
   return { S, items: list, box: bounds(list, true), len: 0.01 };
 }
 async function printScene(S) {                         // the parts of one print file, in rows on the printer's bed
   const c = cal, edited = S.drawn && changesTo(S.drawn) > 0, ms = await Promise.all(S.parts.map(f => edited ? mesh(S.drawn, { stand: S.down }) : mesh(f))), gap = 10, side = m => sub(m.max, m.min);
-  const turned = S.bed && ms.length === 1 && side(ms[0])[1] > S.bed[1] && side(ms[0])[1] <= S.bed[0], [W, D] = !S.bed ? [230, 0] : turned ? [S.bed[1], S.bed[0]] : S.bed, rows = [[]];      // rows of parts, as they fit
+  const across = S.bed && ms.length === 1 && side(ms[0])[1] > S.bed[1] && side(ms[0])[1] <= S.bed[0], [W, D] = !S.bed ? [230, 0] : across ? [S.bed[1], S.bed[0]] : S.bed, rows = [[]];      // rows of parts, as they fit
   for (const m of ms) { const r = rows[rows.length - 1], w = r.reduce((a, q) => a + side(q)[0] + gap, 0); if (r.length && w + side(m)[0] > W) rows.push([m]); else r.push(m); }
-  const deep = rows.map(r => Math.max(...r.map(m => side(m)[1]))), items = []; let y = -(deep.reduce((a, b) => a + b, 0) + gap * (rows.length - 1)) / 2;
+  const deep = rows.map(r => Math.max(...r.map(m => side(m)[1]))), items = [], spots = S.bed && S.files[0].layout; let y = -(deep.reduce((a, b) => a + b, 0) + gap * (rows.length - 1)) / 2;
   const colours = new Map([...(c.parts || []), ...(c.supports ? c.supports.items : []), ...(set.accessories ? set.accessories.items : [])].map(p => [baseName(p.file).replace(c.id + "_", ""), p.color])), colour = m => hex(colours.get(baseName(S.parts[ms.indexOf(m)]).replace(c.id + "_", "").replace("coupon-", "")) || c.color);      // as in the finished box
-  rows.forEach((r, i) => { let x = -(r.reduce((a, m) => a + side(m)[0], 0) + gap * (r.length - 1)) / 2; for (const m of r) { const s = side(m); items.push({ m, off: [x - m.min[0], y + (deep[i] - s[1]) / 2 - m.min[1], -m.min[2]], col: colour(m), name: S.title }); x += s[0] + gap; } y += deep[i] + gap; });
+  if (spots) ms.forEach((m, i) => { const [x, y, deg] = spots[i]; items.push({ m, off: [0, 1].map(a => -(m.min[a] + m.max[a]) / 2).concat(-m.min[2]), body: { R: turned([0, 0, 1], deg), t: [x, y, 0] }, col: hex(S.rows[i].color), name: S.rows[i].name }); });
+  else rows.forEach((r, i) => { let x = -(r.reduce((a, m) => a + side(m)[0], 0) + gap * (r.length - 1)) / 2; for (const m of r) { const s = side(m); items.push({ m, off: [x - m.min[0], y + (deep[i] - s[1]) / 2 - m.min[1], -m.min[2]], col: colour(m), name: S.title }); x += s[0] + gap; } y += deep[i] + gap; });
   const box = bounds(items, true), room = Math.max(6, 0.3 * Math.max(...sub(box[1], box[0]))), bed = [[-W / 2, -D / 2, -BED_T], [W / 2, D / 2, 0]];
-  const all = !S.bed ? box : around([box, [box[0].map((v, a) => Math.max(v - room, bed[0][a])), box[1].map((v, a) => a < 2 ? Math.min(v + room, bed[1][a]) : v)]]);      // with some of the bed around it: a small part beside the whole bed would be hard to see
+  const all = !S.bed ? box : spots ? around([box, bed]) : around([box, [box[0].map((v, a) => Math.max(v - room, bed[0][a])), box[1].map((v, a) => a < 2 ? Math.min(v + room, bed[1][a]) : v)]]);      // with some of the bed around it: a small part beside the whole bed would be hard to see
   if (S.bed) items.push(bedItem(W, D));
   return { S, items, box: all, len: 2.6, high: box[1][2], floor: S.bed ? -BED_T : null };
 }
@@ -181,8 +189,8 @@ function stepList() {                                  // the side panel's Steps
 }
 function stepMore(S) {                                 // what the open step needs: amounts, figures, files
   const c = cal;
-  if (S.phase === "get") return `<div class="more">${facts(shopping(c), false)}<div class="acts"><button class="btn" data-do="copy">Copy the list</button><button class="btn bare" data-do="plan">Change the rounds or nozzle</button></div>
-    <p class="note">Filament as the slicer counts it, without brims and waste. Sponge and foam: add some for the cuts.</p></div>`;
+  if (S.phase === "get") return `<div class="more">${facts(shopping(c), false)}<div class="acts"><button class="btn" data-do="copy">Copy the list</button><button class="btn bare" data-do="plan">Change the ${c.capacity ? "rounds or " : ""}nozzle</button></div>
+    <p class="note">Filament as the slicer counts it, without brims and waste.${c.capacity ? " Sponge and foam: add some for the cuts." : ""}</p></div>`;
   if (S.phase !== "print") return "";
   const n = S.loose ? 1 : boxesPlanned(c), own = S.drawn ? [S.drawn] : S.parts, changed = own.some(f => changesTo(f)), k = changed && own.length === 1 ? grown(own[0]) : 1, link = (f, label, main) => `<a class="btn${main ? " main" : ""}" href="${esc(assetURL(f))}" download="${esc(f.split("/").pop())}">${icon("download")}${label}</a>`;
   const names = f => S.files.length > 1 ? esc(f.name.replace(/^Fit test, /, "").replace(/^./, x => x.toUpperCase())) : "3MF", stl = [...new Set(own)].filter(f => changesTo(f)).map(f => `<button class="btn main" data-stl="${esc(f)}">${icon("download")}Changed STL</button>`).join("");
@@ -194,5 +202,5 @@ $("steps").onclick = e => {
   if (b.dataset.n) { BD.run = false; if (+b.dataset.n !== BD.at) buildGo(+b.dataset.n); if (sheetOn()) sheetTo(0); }
   else if (b.dataset.stl) saveSTL(b.dataset.stl);
   else if (b.dataset.do === "plan") { BD.tab = "planner"; about(); buildHash(); }
-  else if (b.dataset.do === "copy") (navigator.clipboard ? navigator.clipboard.writeText([`${PRODUCT.name}, ${cal.name}`, ...shopping(cal).map(r => r.join(": "))].join("\n")) : Promise.reject()).then(() => status("List copied", 1600), () => status("Couldn't copy it", 2500));
+  else if (b.dataset.do === "copy") (navigator.clipboard ? navigator.clipboard.writeText([PRODUCT.name + (cal.capacity ? `, ${cal.name}` : ""), ...shopping(cal).map(r => r.join(": "))].join("\n")) : Promise.reject()).then(() => status("List copied", 1600), () => status("Couldn't copy it", 2500));
 };

@@ -94,10 +94,14 @@ Paths are relative to the product folder.
   - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see
     [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the items have a `module`,
     **Try it** and **Stress** when they have `holes`, `layer_pitch` and `round_g` (a round's weight; `click_n` and `stop` are the drawer's click, N, and travel, mm).
-  - `"simulation": {pours, views}`: recorded runs of a machine; adds **Simulate**, which the product then opens on (the
+  - `"simulation": {pours, test, views}`: recorded runs of a machine; adds **Simulate**, which the product then opens on (the
     sorter, whose generator writes it; the recordings' format is in
-    [`cartridge-sorter/simulation/record.py`](cartridge-sorter/simulation/record.py)). Moving `parts` have `"spin": [axis]`
-    with `rpm`, or `"slide": [direction]`, or either with a `track` of the recording.
+    [`cartridge-sorter/simulation/record.py`](cartridge-sorter/simulation/record.py)). `test` has the score of the whole test, the
+    runs that aren't recorded included. A view has a `box` (mm) to frame, a `look` (as `angle` below) and `faint`, the names of the
+    parts to look through. Moving `parts` have `"spin": [axis]`, the `track` of the recording that turns them, and `times`, how far
+    they turn with it; `clear` is how solid a part is drawn there (0 to 1).
+  - A machine's `print_files` name their `parts` (STL files, each with its row in `print_parts`) and get their `layout` from
+    `tools/print_3mf.py`: **Build it** shows each plate as it prints. `"buy": [[what, how much]]` adds to its shopping list.
   - `alpha` in `parts`: how solid it is drawn (0 to 1). `"angle": [round, up]` at the top: the first view, in radians.
 
 ## Variants and the packed form

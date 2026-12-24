@@ -67,9 +67,9 @@ From the shopping list to the finished tray or box, a step at a time.
 1. **Get the material**: filament by kind, sponge strip or foam, silica gel, for the rounds set on the **Plan** page. **Copy the list** puts it on the clipboard.
 2. **Print** each file: the part in the pose it prints in, growing from the bed (the smallest bed the 3MF is laid out for), with its material, time, filament and the **3MF** to download.
    For the sliders the test pieces come first. A part changed in the Editor offers its STL instead. With the foam variant,
-   cutting the foam comes after the prints, with its cut sheet.
+   cutting the foam comes after the prints, with its cut sheet. The sorter's plates show every part where the 3MF has it on the bed.
 3. **Put it together**: the trays layer by layer (split halves joined, foam pads, rounds, the cassette, lids and columns dropping in, the
-   next layer on top); the sliders' front, silica cassette and deck going on, locking, opening, changing the silica and joining a wall. Moving parts glow
+   next layer on top); the sliders' front, silica cassette and deck going on, locking, opening, changing the silica and joining a wall; the sorter from its base up. Moving parts glow
    orange, arrows show where to push, pull or press, and parts in the way turn see-through.
 
 The arrow keys (or the buttons) go from step to step and space plays on from one to the next; each step has a bar to click, and a line in the
@@ -153,19 +153,20 @@ Its address is `#<product>/try/<caliber>/<variant>/<layers>/<flags>`, with the f
 
 ## Simulate (the sorter)
 
-Plays eight pours of the cartridge sorter's physics test: 30 empty cases each, five per caliber, in their calibers' colours.
-They are recordings of the test, all the scored ones, including what went wrong. The sorter opens on this page.
+Plays pours of the cartridge sorter's physics test: 24 empty cases each, four per caliber, in their calibers' colours. The test is 32
+pours; recorded are the first eight and every later one in which a case didn't reach its own box. The sorter opens on this page.
 
-- **The dock:** a mark under each caliber fills in when a case lands in its tray; a stray from another caliber adds one in its own
+- **The dock:** a mark under each caliber fills in when a case lands in its box; a stray from another caliber adds one in its own
   colour. Click a caliber to see only its cases. The time line has a tick for every landing (tall: a stray): drag it,
   pause (space), change the speed, or go to the **next pour**.
 - **Click a case** to follow it (Esc lets go).
-- **Side panel:** the count so far, close-ups of the hopper, rollers, wheel and slot, and **What went wrong**: click a line to
-  watch it happen. Below it, all the pours with their scores.
+- **Side panel:** the count so far, close-ups of the cup, the chute, the wheel and the two fine blades (what stands in the way turns
+  see-through), and **What went wrong**: click a line to watch it happen. Below it, the recorded pours with their scores.
 - **Model** shows the machine standing still, with the way one case of the chosen caliber took through it.
 
 Its address is `#cartridge-sorter/simulate/<pour>/<seconds>/<view>/<caliber>`, all but the pour optional:
-[`#cartridge-sorter/simulate/1/48/hopper`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-sorter/simulate/1/48/hopper).
+[`#cartridge-sorter/simulate/1/65.2/blades`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-sorter/simulate/1/65.2/blades)
+shows a .38 TPC passing under the 9mm blade.
 With a time it waits there, paused.
 
 ## Addresses

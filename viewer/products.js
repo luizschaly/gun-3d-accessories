@@ -31,7 +31,7 @@ function showMode() {                                  // what belongs to this c
   tabAt = phone() ? mode : "";
   $("getfiles").hidden = !buildOK() || mode === "build" && BD.tab === "files";
   $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", try: ": try it", build: ": build it", stress: ": stress" }[mode]);
-  $("side").classList.toggle("slim", mode === "current" && simOK());      // no variants, layers or rounds to choose
+  $("side").classList.toggle("slim", simOK());         // a machine: no variants, layers or rounds to choose
   $("layersl").hidden = mode === "build" && !!(cal && productAnim(cal));      // one box is put together at a time
   $("measure").hidden = ["simulate", "try", "build"].includes(mode);      // things that move
   hint(mode, HINTS[mode]);
@@ -168,7 +168,7 @@ const awake = on => { for (const id of ["modes", "rail", "sheet"]) $(id).inert =
 // for extra parts ({file, at, color, name, flip}) and "specs" ({label: text}) for the info panel (versionSet() reads
 // them as calibers and files.insert).
 function start(config, hash = "#") {
-  cfg = config; expanded.clear();
+  cfg = config; expanded.clear(); [cam.theta, cam.phi] = cfg.angle || FIRST;      // the side it is first seen from
   VERSION = Object.keys(cfg.versions)[0]; editRead(hash);
   $("m-sim").hidden = !simOK();
   applyCurrentHash("", true);
@@ -232,14 +232,14 @@ const layersOf = c => c.layer_pitch ? +$("layers").value : 1;
 const boxOff = (c, k) => isOn("row", c) ? [k * c.row_pitch, 0, 0] : [0, 0, k * (c.layer_pitch || 0)];   // box k: beside or above box 1
 async function productItems(c, variant, layers, split = isOn("split", c)) {
   const sup = c.supports ? c.supports.items : [], parts = (c.parts || []).filter(i => !i.variants || i.variants.includes(variant));
-  const tray = !split ? [{ file: c.files[variant], name: c.open ? "Drawer" : c.layer_pitch ? "Tray" : c.name }]
+  const tray = !split ? [{ file: c.files[variant], name: c.open ? "Drawer" : c.layer_pitch ? "Tray" : cfg.simulation ? `Route, ${c.name}` : c.name }]
     : c.split.files.half ? [{ file: c.split.files.half, name: "Tray half" }, { file: c.split.files.half, turn: c.split.turn_about, name: "Tray half" }]
     : [{ file: c.split.files.front, name: "Front half" }, { file: c.split.files.back, name: "Back half" }];
   const load = list => Promise.all(list.map(i => mesh(i.file, i)));
   const [mTray, mSup, mParts] = await Promise.all([tray, sup, parts].map(load)), col = hex(c.color), out = [];
   for (let k = 0; k < layers; k++) {
     const box = boxOff(c, k), put = (m, at, color, name, kind, src, more) => { const base = add(box, at); out.push({ m, src, off: base, base, col: color, name, kind, layer: k, ex: lifted(c, kind, k), ...more }); };
-    tray.forEach((i, n) => put(mTray[n], NOWHERE, n ? col.map(v => v * 0.72) : col, i.name, "tray", i, { slides: !!c.open }));
+    tray.forEach((i, n) => put(mTray[n], NOWHERE, n ? col.map(v => v * 0.72) : col, i.name, "tray", i, { slides: !!c.open, through: !!cfg.simulation }));
     sup.forEach((i, n) => put(mSup[n], add(i.at, [0, 0, c.height]), hex(i.color), i.name.replace(/, (front|back)$/, ""), i.flip || /lid/i.test(i.name) ? "lid" : "support", i));
     parts.forEach((i, n) => put(mParts[n], i.at || NOWHERE, hex(i.color || c.color), (i.name || "Part").replace(/, (front|back)$/, ""), "part", i, { alpha: i.alpha, part: i, slides: !!i.with_drawer, ...(c.open && { ex: k === layers - 1 && i.explode || NOWHERE }) }));
   }
@@ -288,7 +288,7 @@ function about() {
   pages[on]();
 }
 function info(c, variant) {
-  const rows = [], row = (k, v) => v && rows.push([k, v]), names = [$("variant").hidden ? "" : $("variant").selectedOptions[0].text, `version ${set.version || VERSION}`];
+  const rows = [], row = (k, v) => v && rows.push([k, v]), names = [$("variant").hidden ? "" : $("variant").selectedOptions[0].text, `${$("variant").hidden ? "V" : "v"}ersion ${set.version || VERSION}`];
   if (c.hole_diameter !== undefined) trayRows(c, row);
   else {                                             // another product: its "specs" (and "variant_specs" over them) and mass
     for (const [k, v] of Object.entries({ ...c.specs, ...(c.variant_specs || {})[variant] })) row(esc(k), esc(v));
@@ -298,14 +298,15 @@ function info(c, variant) {
   fill($("info"), `<p class="soft">${esc(names.filter(Boolean).join(", "))}</p>` + toPrint(c)
     + (cfg.simulation ? `<p class="note">${esc(c.note)}</p>` : "") + (/untested|printed yet/i.test(c.note || "") ? `<p class="note">Not printed yet: every fit is an estimate. Print the test pieces first.</p>` : "") + `<div>${facts(rows)}</div>`);
 }
-function toPrint(c) {                                 // rounds, time and filament: the tray alone, or the whole box
-  if (!c.capacity) return "";
+function toPrint(c) {                                 // rounds, time and filament: the tray alone, or the whole box or machine
+  if (!c.capacity && !c.print_parts) return "";
   const rows = c.mass_g || c.print_parts ? planParts(c, 1).filter(r => c.print_parts ? r.mat !== "foam" : r.mat === "tray") : [], sum = f => rows.reduce((a, r) => a + r.qty * (f(r) || 0), 0), t = sum(r => r.t), g = sum(r => r.g);
+  if (!c.capacity) return `<p class="lead">${sum(() => 1)} printed parts, ${hm(t)} and ${grams(g)} of filament in all.</p>`;
   return `<p class="lead">Holds ${c.capacity} rounds.${t && g ? ` A ${(cfg.unit || "Tray").toLowerCase()} takes ${hm(t)} to print and ${g1(g)} g of ${c.print_parts ? "filament" : "PLA"}.` : ""}</p>`;
 }
 function files(c) {
   fill($("files"), c.print_files.map(f => `<details class="fold" data-k="${esc(f.name)}"><summary><span><b>${esc(f.name)}</b><small>${esc(f.material)}${f.bed_mm ? `, bed ${by(f.bed_mm)} mm` : ""}</small></span>${icon("down")}</summary><div>${esc(f.note)}</div></details>`).join("")
-    + `<p class="note">3MF projects for PrusaSlicer, with the parts laid out, their brims and the lid's colour change. Your own printer and filament profiles apply.</p>`);
+    + `<p class="note">3MF projects for PrusaSlicer, with the parts laid out${c.capacity ? ", their brims and the lid's colour change" : ", their brims and their infill"}. Your own printer and filament profiles apply.${c.capacity ? "" : " Another slicer opens the parts: set the brims and the infill there yourself."}</p>`);
   $("files").querySelectorAll("details").forEach((d, i) => {          // beside the title, not in it: a link in a <summary> would fold it too
     const a = document.createElement("a"), f = c.print_files[i], box = document.createElement("div");
     Object.assign(a, { className: "btn icon", href: assetURL(f.file), download: f.file.split("/").pop(), title: "Download " + f.name, innerHTML: icon("download") }); a.setAttribute("aria-label", a.title);

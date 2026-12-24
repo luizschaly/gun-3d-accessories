@@ -4,7 +4,8 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 // ------------------------------------------------------------------ camera (Z up, orbit around a target)
 // free: the part of the canvas the model is framed in, [x, y, width, height] in CSS pixels (ui.js freeArea()); the
 // drawing itself fills the canvas. box: what was last framed, for the space "space".
-const cam = { theta: -1.05, phi: 0.6, dist: 400, target: [0, 0, 0], fit: 400, free: null, space: null, box: null };
+const FIRST = [-1.05, 0.6];                             // a product's first view, unless its config.json has its own "angle"
+const cam = { theta: FIRST[0], phi: FIRST[1], dist: 400, target: [0, 0, 0], fit: 400, free: null, space: null, box: null };
 const LENS = Math.tan(0.3);                            // half the free height, seen from a distance of 1
 const backward = (theta, phi) => [Math.cos(phi) * Math.cos(theta), Math.cos(phi) * Math.sin(theta), Math.sin(phi)];      // from the target to the eye
 function matrices() {
@@ -79,13 +80,13 @@ function inRoom([lo, hi]) {                            // how much of a box's pl
   const [x0, x1, y0, y1] = [0, 1].flatMap(a => [Math.min(...q.map(p => p[a])), Math.max(...q.map(p => p[a]))]);
   return Math.max(0, Math.min(x1, x + w) - Math.max(x0, x)) * Math.max(0, Math.min(y1, y + h) - Math.max(y0, y)) / Math.max(1, (x1 - x0) * (y1 - y0));
 }
-function frameAll(keepAngle, given, ms) {
+function frameAll(keepAngle, given, ms, look) {        // look: from these two angles
   if (mode === "simulate" && !given) { simLook("All", keepAngle); return; }      // the machine, not the cases that flew off
   if (!given) given = mode === "try" ? TR.box : mode === "build" ? BD.on && BD.on.box : null;      // the whole scene as it starts, wherever things are now; or a step's
   const b = given || bounds(items) || bounds(items, true);
   if (!b) { redraw(); return; }
   const [lo, hi] = b, to = { target: lo.map((x, a) => (x + hi[a]) / 2) }, now = { ...cam, ...(move && move.to) };
-  if (!keepAngle) { const [theta, phi] = cfg && cfg.angle || [-1.05, 0.6]; to.theta = now.theta + ((theta - now.theta + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; to.phi = phi; }      // the short way round
+  if (!keepAngle) { const [theta, phi] = look || cfg && cfg.angle || FIRST; to.theta = now.theta + ((theta - now.theta + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; to.phi = phi; }      // the short way round
   cam.space = freeArea(); cam.box = b;
   to.fit = to.dist = fitDist(b, cam.space, to.theta ?? now.theta, to.phi ?? now.phi); to.free = cam.space;
   moveTo(to, !drawn, ms);

@@ -161,7 +161,7 @@ function partList() {
   fill($("partlist"), `<ul class="parts-list">${rows.map((p, i) => `<li><button class="pickrow" id="pl${i}" data-pick="${esc(p.name)}"><i class="swatch" style="background:${css(p.col)}"></i><span>${esc(p.name)}</span>${p.n > 1 ? `<small class="num">×${p.n}</small>` : ""}${changesTo(p.it.src && p.it.src.file) ? "<small>changed</small>" : ""}</button><span class="num soft">${p.g ? grams(p.g * p.n) : ""}</span>
     <button class="btn icon bare" id="pe${i}" data-eye="${esc(p.name)}"></button></li>`).join("")}</ul>
     ${facts([["Weight", sum && `${grams(sum)}${seen.some(p => p.kind === "rounds") ? ", rounds included" : ""}`], ["Size", all && all]])}
-    <p class="note">${sum ? (cal.print_parts ? "Printed parts weigh what the slicer says. " : "Printed parts weigh what their models say. ") : ""}Pick a part here or on the model, then Edit to change its shape.</p>`);
+    <p class="note">${sum ? (cal.print_parts ? "Printed parts weigh what the slicer says. " : "Printed parts weigh what their models say. ") : ""}Pick a part here or on the model${rows.some(p => editable(p.it)) ? ", then Edit to change its shape" : " to see it alone"}.</p>`);
   partMarks();
 }
 function partMarks() {

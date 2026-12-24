@@ -7,7 +7,7 @@
 The cases fall on the machine's own parts: generator/sorter.py makes the convex pieces that both this test and the printed
 parts are built from. Its axes, in millimetres; MuJoCo gets cm, grams and seconds.
 
-The hand at the crank feels a jam: over 5 N m on the cup (8 N on the knob) it turns back half a turn of the crank, then goes on.
+The hand at the crank feels a jam: over 5 N m on the cup (10 N on the knob) it turns back half a turn of the crank, then goes on.
 
 It is a feasibility test, not proof. Cases are solid cylinders, so they can't nest in each other as real ones can; walls are
 rigid and smooth; brass on plastic is taken as friction 0.3, and a case that hits something as hardly bouncing. Friction uses MuJoCo's
@@ -44,7 +44,7 @@ AGAIN, SIDE, LOST = "again", "side", "lost"                  # boxes: to be pour
 PARAMS = dict(
     rpm=3.5,                                                 # of the cup and the wheel
     pour=.05, start=0.,                                      # seconds between poured cases; the crank starts then
-    give=5., back=1.,                                        # the hand: what it pushes the cup or the wheel with at most, N m (8 N on the
+    give=5., back=1.,                                        # the hand: what it pushes the cup or the wheel with at most, N m (10 N on the
     #                                                          knob for the cup), and how long it turns back then: half a turn of the crank
     phase=D.PHASE, only=None,                                # the wheel's lead; pour only these calibers
     # contact: friction, time step, how fast an overlap is pushed out (s), damping (1: no bounce), the spread of the case diameters

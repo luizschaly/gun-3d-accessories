@@ -4,7 +4,7 @@
 
 Order: the cartridge inserts first (trays, centre cassettes and rail columns, then their split halves, then the foam
 deck variant, which reuses their geometry and supports); then the cartridge slider (both drawers), which sizes its holes
-from the inserts' config; the cartridge sorter's display models (its recorded pours are not remade: that takes minutes,
+from the inserts' config; the cartridge sorter's parts (its recorded pours are not remade: that takes minutes,
 products/cartridge-sorter/simulation/record.py); last the calibration plate, cut from the inserts and sliders. After the generators:
 
     tools/print_3mf.py     the print-ready 3MF files, one per print, from the STL files

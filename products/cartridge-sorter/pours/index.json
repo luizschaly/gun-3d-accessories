@@ -1,7 +1,15 @@
 {
- "sim": "fd6545170758bce9",
+ "sim": "d30e7942c7236727",
  "test": {
   "pours": 32,
+  "calibers": {
+   "22-lr": 127,
+   "308-win": 128,
+   "357-mag": 125,
+   "38-tpc": 126,
+   "45-acp": 127,
+   "9mm-luger": 125
+  },
   "cases": 768,
   "right": 758,
   "again": 1,

@@ -6,8 +6,8 @@ One 3MF per print: the parts of one material laid out on the bed in their print 
 PrusaSlicer keeps (the brims, the infill and, for the sliders' PLA parts and sleeves, the perimeters and solid layers) and, for the lids and the sliders' fronts, the filament change for
 the two-colour label at Z = 0.6 mm. The files hold no printer, filament or print profile: PrusaSlicer uses the ones
 selected when the project is opened (pick PETG for the PETG files, TPU for the bumpers). Each is laid out for a 180 x 180 mm bed when it fits (config.json "bed_mm"),
-else for a 250 x 210 mm bed (MK3S / MK4 class), centred on the 250 x 210 bed either way. On another bed, press A
-(arrange) after opening. Other slicers import the parts and the layout.
+else for a 250 x 210 mm bed (MK3S / MK4 class), centred on the 250 x 210 bed either way; the sorter's for a 256 x 256 mm bed. On another
+bed, press A (arrange) after opening. Other slicers import the parts and the layout.
 
 Plates per caliber:
   trays            tray (PLA);  tray halves (PLA);  supports: centre cassette and two rail column parts (PETG);
@@ -16,6 +16,8 @@ Plates per caliber:
                    cassette (PETG);  its lid (PETG, two colours);  fit test: two sleeve pieces (PETG), drawer piece (PLA);
                    deck-click test (PLA);  seal test cup (PLA);  the sleeve for columns (PETG);  for every caliber the base and
                    key (PLA) and eight stop bumpers (TPU)
+  sorter           the plates its generator lists (config.json "print_files", each with its "parts"), nested by the parts' outlines;
+                   each entry gets their places, "layout": [[x, y, degrees], ...] from the bed's middle, which Build it draws
 
 Written next to the caliber's STL files as <caliber>_print-<plate>.3mf, byte for byte the same on every run (fixed zip
 dates). A variant (the foam deck, the foam drawer) shares the plates whose parts are the same files and gets its own
@@ -24,11 +26,14 @@ note}] per caliber and variant, which the viewer links to.
 """
 import functools
 import itertools
+import math
 import sys
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import trimesh
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -46,6 +51,8 @@ LIGHT = {"fill_density": "10%", "fill_pattern": "gyroid", "perimeters": 2, "top_
 SLEEVE = {**LIGHT, "perimeters": 3}     # ... and their PETG sleeves
 PLATE_SETTINGS = {**dict.fromkeys(("drawer", "hole-deck", "fit-test-drawer", "deck-click"), LIGHT),
                   **dict.fromkeys(("sleeve", "sleeve-column", "fit-test-sleeves"), SLEEVE)}   # by plate; the others: INFILL
+FULL = {**INFILL, "perimeters": 3, "top_solid_layers": 5, "bottom_solid_layers": 4}      # the sorter's parts, but its big ones: those are LIGHT
+WIDE, CORNER, APART = 256, (18, 28), 5  # the sorter's bed; its front left corner, which some printers of that size can't reach; between its parts
 BUMPERS = 8                             # on one plate: four boxes'
 DATE = (2026, 1, 1, 0, 0, 0)
 
@@ -105,11 +112,11 @@ def plates(c):
 # ---------------------------------------------------------------- layout
 def layout(sizes, bed):
     """Rows, left to right, centred on the bed; a part turns 90 degrees when that fits better. Returns
-    [(x, y, turned)] (centres) or None when they don't fit."""
+    [(x, y, degrees turned)] (centres) or None when they don't fit."""
     w, h = bed
     rows, x, y, row_h, row = [], 0.0, 0.0, 0.0, []
     for sx, sy in sizes:
-        turn = (sx > w or sy > h) and sy <= w and sx <= h             # turned 90 degrees only when it doesn't fit as it is
+        turn = 90 if (sx > w or sy > h) and sy <= w and sx <= h else 0      # turned only when it doesn't fit as it is
         if turn:
             sx, sy = sy, sx
         if row and x + sx > w:
@@ -135,7 +142,7 @@ def layout(sizes, bed):
 
 
 def columns(sizes, bed):
-    """Columns, bottom to top, left to right, centred on the bed (parts not turned). Returns [(x, y, False)] or None."""
+    """Columns, bottom to top, left to right, centred on the bed (parts not turned). Returns [(x, y, 0)] or None."""
     w, h = bed
     cols, col = [], []
     for sx, sy in sizes:
@@ -155,7 +162,7 @@ def columns(sizes, bed):
         col_h = sum(c[1] for c in col) + GAP * (len(col) - 1)
         y = (bed[1] - col_h) / 2 + (BED[1] - bed[1]) / 2
         for sx, sy in col:
-            placed.append((x + cw / 2, y + sy / 2, False))
+            placed.append((x + cw / 2, y + sy / 2, 0))
             y += sy + GAP
         x += cw + GAP
     return placed
@@ -177,6 +184,56 @@ def arrange(parts):
     raise ValueError(f"parts don't fit a {BED} bed: {sizes}")
 
 
+# ---------------------------------------------------------------- nesting: parts by their outlines from above, as pictures of 1 mm dots
+def covered(a, b):
+    """How many dots of picture b lie on dots of picture a, for every place of b's lower left corner in a."""
+    s = [m + n for m, n in zip(a.shape, b.shape)]
+    return np.fft.irfft2(np.fft.rfft2(a, s) * np.fft.rfft2(b[::-1, ::-1], s), s)[b.shape[0] - 1:a.shape[0], b.shape[1] - 1:a.shape[1]].round()
+
+
+def grown(m, r):
+    """A picture with r mm more around everything in it, and that much larger."""
+    y, x = np.mgrid[-r:r + 1, -r:r + 1]
+    return covered(np.pad(m, 2 * r), x * x + y * y <= r * r) > 0
+
+
+def outline(path, turned, brim=0):
+    """A part from above, its middle in the picture's."""
+    m = trimesh.load(path, force="mesh"); a = math.radians(turned); c, s = math.cos(a), math.sin(a)
+    v = (m.vertices - m.bounds.mean(0))[:, :2] @ [[c, s], [-s, c]]; r = math.ceil(np.abs(v).max()) + 1; im = Image.new("1", (2 * r, 2 * r)); draw = ImageDraw.Draw(im)
+    for t in (v[m.faces] + r - .5).reshape(-1, 6).tolist():
+        draw.polygon(t, fill=1)
+    return grown(np.array(im), brim)
+
+
+def nest(parts):
+    """Where parts, [(file, brim)], go on the WIDE bed: [(x, y, degrees)] from its middle. The largest first, and each where the plate
+    stays smallest; then the whole of it in the middle of the bed, turned so that CORNER stays free."""
+    pics = [{d: outline(f, d, b) for d in (0, 90, 180, 270)} for f, b in parts]; N = 2 * WIDE; taken = np.zeros((N, N), bool); lo = hi = None; at = {}
+    for i in sorted(range(len(parts)), key=lambda i: (-int(pics[i][0].sum()), i)):
+        best = None
+        for d, m in pics[i].items():
+            corners = np.argwhere(covered(taken, m) == 0) if at else np.array([[(N - m.shape[0]) // 2] * 2]); on = np.argwhere(m)
+            low, high = corners + on.min(0), corners + on.max(0); size = np.maximum(high, hi if at else high) - np.minimum(low, lo if at else low)
+            cost = size.max(1) + .01 * size.min(1) + .001 * np.hypot(*(corners + m.shape[0] / 2 - N / 2).T); k = int(np.argmin(cost))
+            if best is None or cost[k] < best[0] - 1e-6:
+                best = cost[k], d, corners[k], low[k], high[k]
+        _, d, c, low, high = best; m = pics[i][d]; g = grown(m, APART); r = APART; taken[c[0] - r:c[0] - r + g.shape[0], c[1] - r:c[1] - r + g.shape[1]] |= g
+        lo, hi = (np.minimum(lo, low), np.maximum(hi, high)) if at else (low, high); at[i] = c + m.shape[0] / 2, d
+    half = [np.array(load(f)[1][::-1 if at[i][1] % 180 == 0 else 1]) / 2 + b for i, (f, b) in enumerate(parts)]      # exactly, y before x like the pictures
+    lo, hi = (fn([at[i][0] + side * half[i] for i in at], 0) for fn, side in ((np.min, -1), (np.max, 1)))
+    if (hi - lo).max() > WIDE:
+        raise ValueError(f"parts don't fit a {WIDE} mm bed: {parts}")
+    for turned in (0, 90, 180, 270):                                 # the whole plate
+        a = math.radians(turned); c, s = round(math.cos(a)), round(math.sin(a)); out = []; bed = np.zeros((N, N), bool)
+        for i in range(len(parts)):
+            (y, x), d = at[i][0] - (lo + hi) / 2, (at[i][1] + turned) % 360; out.append((round(float(c * x - s * y), 2) + 0.0, round(float(s * x + c * y), 2) + 0.0, d))
+            m = pics[i][d]; y0, x0 = (int(out[-1][k] + (N - m.shape[0]) / 2) for k in (1, 0)); bed[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] |= m
+        if not bed[:(N - WIDE) // 2 + CORNER[1], :(N - WIDE) // 2 + CORNER[0]].any():
+            return out
+    raise ValueError(f"parts take the corner of the bed: {parts}")
+
+
 # ---------------------------------------------------------------- 3MF
 @functools.cache
 def load(path):
@@ -195,11 +252,11 @@ def esc(s):
 
 
 def write_3mf(path, title, objects, colour):
-    """objects: [(load()'s part, name, (x, y, turned), {setting: value})]."""
+    """objects: [(load()'s part, name, (x, y, degrees), {setting: value})]."""
     res, build, cfg = [], [], []
     for i, ((xml, _, n), name, (x, y, turned), settings) in enumerate(objects, 1):
         res.append(f'<object id="{i}" type="model">{xml}</object>')
-        r = "0 1 0 -1 0 0" if turned else "1 0 0 0 1 0"
+        a = math.radians(turned); c, s = round(math.cos(a), 6) + 0.0, round(math.sin(a), 6) + 0.0; r = f"{c:g} {s:g} 0 {0.0 - s:g} {c:g} 0"
         build.append(f'<item objectid="{i}" transform="{r} 0 0 1 {x:.4f} {y:.4f} 0" printable="1"/>')
         meta = "".join(f'<metadata type="object" key="{k}" value="{esc(str(v))}"/>' for k, v in [("name", name), *settings.items()])
         cfg.append(f' <object id="{i}" instances_count="1">{meta}<volume firstid="0" lastid="{n - 1}">'
@@ -266,18 +323,33 @@ def build_accessories(prod, acc):
     base = plate(prod, folder / "print-accessories.3mf", "Base and key", "PLA", "Base and key (PLA)", [(it["file"], it["name"], 0) for it in acc["items"]], False,
                  "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber", LIGHT)
     path = folder / "print-bumpers.3mf"
-    write_3mf(path, "Stop bumpers (TPU)", [(load(prod / acc["bumper"]), "Stop bumper", (BED[0] / 2 + 12 * (i % 4 - 1.5), BED[1] / 2 + 14 * (i // 4 - 0.5), False),
+    write_3mf(path, "Stop bumpers (TPU)", [(load(prod / acc["bumper"]), "Stop bumper", (BED[0] / 2 + 12 * (i % 4 - 1.5), BED[1] / 2 + 14 * (i // 4 - 0.5), 0),
                                             {**INFILL, "brim_width": 3}) for i in range(BUMPERS)], False)
     return [base, {"name": f"Stop bumpers, {BUMPERS} (four boxes)", "file": path.relative_to(prod).as_posix(), "material": "TPU",
                    "bed_mm": [int(v) for v in SMALL], "note": "lying on their side, each with a 3 mm brim: trim it off; two per box; the same for every caliber"}]
 
 
+def build_nested(job):
+    """A plate that lists its parts: its config.json entry, with their places."""
+    prod, f, rows = job; rows = [rows[p] for p in f["parts"]]; where = nest([(prod / r["file"], r.get("brim", 0)) for r in rows])
+    write_3mf(prod / f["file"], f"{f['name']} ({f['material']})", [(load(prod / r["file"]), r["name"], (WIDE / 2 + x, WIDE / 2 + y, d), {
+        **(LIGHT if r.get("light") else FULL), **({"brim_width": r["brim"]} if r.get("brim") else {})}) for r, (x, y, d) in zip(rows, where)], False)
+    return {**f, "bed_mm": [WIDE, WIDE], "layout": [list(w) for w in where]}
+
+
 def main():
     cfgs = [(p, CP.load(p)) for p in sorted(ROOT.glob("products/*/config.json"))]
-    jobs = [(p.parent, c) for p, cfg in cfgs for ver in cfg["versions"].values() for c in ver["calibers"] if c.get("print_parts") or c.get("split")]
+    jobs = [(p.parent, c) for p, cfg in cfgs for ver in cfg["versions"].values() for c in ver["calibers"] if c.get("split") or c["files"].get("sleeve")]
     for (_, c), done in zip(jobs, pmap(build_caliber, jobs)):
         for variant, entries in done.items():
             (c if variant == "insert" else c["variant_fields"][variant])["print_files"] = entries
+    for p, cfg in cfgs:                                              # the sorter: the same plates for every caliber
+        for ver in cfg["versions"].values():
+            c = ver["calibers"][0]
+            if any("parts" in f for f in c.get("print_files") or []):
+                done = pmap(build_nested, [(p.parent, f, {r["file"]: r for r in c["print_parts"]}) for f in c["print_files"]])
+                for c in ver["calibers"]:
+                    c["print_files"] = done
     for p, cfg in cfgs:
         n = set()
         for ver in cfg["versions"].values():

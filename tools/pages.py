@@ -69,8 +69,8 @@ def facts():
             for c in json.loads((ROOT / "calibers.json").read_text())["calibers"]]
     acc = list(slider["versions"].values())[0]["accessories"]
     base, key = (next({n: [minutes(p["time"]), p["g"]] for n, p in (("0.4", i), ("0.6", i["nozzle_0.6"]))} for i in acc["items"] if i["id"] == k) for k in ("stack-base", "key"))
-    pours = sorter["simulation"]["pours"]
-    return {"calibers": cals, "base": base | {"t": acc["base_t"], "toe": acc["toe"]}, "key": key, "rail": next(iter(boxes.values()))["row_extra"]}, {"pours": len(pours), "poured": sum(p["cases"] for p in pours), "sorted": sum(p["right"] for p in pours)}
+    test = sorter["simulation"]["test"]
+    return {"calibers": cals, "base": base | {"t": acc["base_t"], "toe": acc["toe"]}, "key": key, "rail": next(iter(boxes.values()))["row_extra"]}, {"pours": test["pours"], "poured": test["cases"], "sorted": test["right"]}
 
 
 def table(numbers):

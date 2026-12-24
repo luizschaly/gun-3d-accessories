@@ -25,7 +25,7 @@ Nothing here has been printed yet.
   ([Try it](viewer.md#try-it-trays-and-sliders)). The sums are checked against exact answers; the plastic's figures are typical ones.
 - **Assumed:** every clearance, for a 0.4 mm nozzle. Your printer decides, which is what the [calibration plate](../calibration/README.md) is for.
 - **Estimated by PrusaSlicer:** print times and filament.
-- **The sorter** is a design. It has only sorted cases in a [simulation](../products/cartridge-sorter/README.md#what-the-test-says-and-doesnt), misses included.
+- **The sorter** has only sorted cases in a [simulation](../products/cartridge-sorter/README.md#what-the-test-says-and-doesnt), misses included.
 
 ## Words used here
 

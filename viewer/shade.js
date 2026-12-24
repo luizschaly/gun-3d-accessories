@@ -262,6 +262,8 @@ function paint(all, { eye, vp }, tones, px) {
   if (skins.length) { gl.disable(gl.BLEND); const d = depths(clip); gl.uniformMatrix4fv(d.vp, false, vp); gl.colorMask(false, false, false, false); for (const it of skins) { put(d, it); faces(it.m); } gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); }
   gl.depthMask(false); start(); faded.forEach(part); gl.disableVertexAttribArray(1);
   if (LOOK.ghost) edges(faded, vp, clip, [0.85, 0.92, 0.9, 0.26]);
+  const ways = all.filter(it => it.through);           // a route through a machine: faintly on top of what hides it
+  if (ways.length) { start(); gl.disable(gl.DEPTH_TEST); for (const it of ways) part({ ...it, alpha: 0.42 }); gl.enable(gl.DEPTH_TEST); gl.disableVertexAttribArray(1); }
   gl.depthMask(true); gl.disable(gl.BLEND);
 }
 function edges(list, vp, clip, ink) {

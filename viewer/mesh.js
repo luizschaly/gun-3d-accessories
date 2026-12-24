@@ -173,7 +173,7 @@ function posed(m, { flip, stand, turn }, path = "") {
   if (turn) step([0, -1, 2 * turn[0]], [1, -1, 2 * turn[1]], [2, 1, 0]);
   const rot = new Float32Array(9);                   // the pose's axes as the shader's matrix, by columns
   pose.forEach(([k, s], a) => rot[3 * k + a] = s);
-  return { ...m, min, max, home, pose, rot, tone: labelFace(path, flip, turn), printed: !!path && !/\/_assembly\//.test(path) && !(cfg && cfg.simulation) };      // printed: the file's z is the printer's
+  return { ...m, min, max, home, pose, rot, tone: labelFace(path, flip, turn), printed: !!path && !/\/_assembly\/|_route\.stl$/.test(path) };      // printed: the file's z is the printer's
 }
 // The face a part's two-colour label is engraved in, as [axis, sign] in the mesh as shown (after flip / turn): the
 // sliders' sealing fronts (assembled: the face towards -y; as printed: face down) and the cassette lids (plate down in

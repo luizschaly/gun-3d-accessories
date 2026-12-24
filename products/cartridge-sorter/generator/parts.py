@@ -321,7 +321,8 @@ def cap_to_axle():
 def base():
     z, t = BASE_Z, D.ARM_T
     m = cyl(30, z, z + t) + cyl(20, z, -FLOOR_T) + cyl(26, z + t - .1, z + t + 6, r1=20) + add([beam(b, 0, 118, z, z + t, -6, 6) for b in POSTS])
-    return m - ext(round_flat(AXLE + PLAY / 2, FLAT + PLAY / 2), z + 4, 10) - base_to_axle() - base_to_posts()
+    number = lambda k: Manifold.extrude(text2d(str(k + 1), 8.0), 2).translate((0, 48, z + t - .6))              # noqa: E731  each arm's post
+    return m - ext(round_flat(AXLE + PLAY / 2, FLAT + PLAY / 2), z + 4, 10) - base_to_axle() - base_to_posts() - add([turned(number(k), b) for k, b in enumerate(POSTS)])
 
 
 def post(k):

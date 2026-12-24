@@ -18,7 +18,7 @@ const partsTable = (rows, total) => `<table class="parts"><thead><tr><th>Part</t
 function planParts(c, trays) {                        // [{name, mat, qty, g (each), t (minutes each), ...}]
   if (c.print_parts) {                                // another product: its parts per box, for the chosen variant ("once": not per box)
     const v = $("variant").value;
-    return c.print_parts.filter(r => !r.variants || r.variants.includes(v)).map(r => ({ name: r.name, mat: r.mat || "tray", qty: r.once ? 1 : trays,
+    return c.print_parts.filter(r => !r.variants || r.variants.includes(v)).map(r => ({ name: r.name, mat: r.mat || "tray", qty: r.once ? 1 : trays * (r.qty || 1),
       g: r.mat === "foam" ? null : atNozzle(r).g, t: minutes(atNozzle(r).time), area: r.area_cm2, thickness: r.thickness, length: r.length_mm }));
   }
   const pe = c.print_estimate && c.print_estimate["nozzle_" + plan.nozzle], sup = c.supports, rows = [];
@@ -39,18 +39,18 @@ function planParts(c, trays) {                        // [{name, mat, qty, g (ea
 }
 function planner() {
   const c = cal, el = $("planner"), cap = c.capacity, unit = cfg.unit || "Tray", all = unit + (unit === "Box" ? "es" : "s"), units = n => plural(n, unit.toLowerCase(), all.toLowerCase());
-  const R = Math.max(1, Math.round(plan.rounds[c.id] || cap)), trays = Math.ceil(R / cap), last = R - (trays - 1) * cap, rows = planParts(c, trays), sup = c.supports;
+  const R = Math.max(1, Math.round(plan.rounds[c.id] || cap)), trays = cap ? Math.ceil(R / cap) : 1, last = R - (trays - 1) * cap, rows = planParts(c, trays), sup = c.supports;
   const total = (f, list = rows) => list.reduce((a, r) => a + r.qty * f(r), 0), grams = mat => total(r => r.g || 0, rows.filter(r => !mat || r.mat === mat));
   const printed = rows.filter(r => r.mat !== "foam"), time = total(r => r.t, printed), petg = rows.some(r => r.mat === "petg"), foam = rows.find(r => r.area), strip = rows.find(r => r.length);
   const cost = mat => { const p = parseFloat(stored("planner.price." + mat)); return p > 0 ? ` (cost ${(grams(mat) / 1000 * p).toFixed(2)})` : ""; };
   const stack = trays * c.layer_pitch + (sup ? sup.pin_height || 0 : c.stack_extra || 0), many = trays > 1, one = `, one ${unit.toLowerCase()}`;
   const price = (id, label, mat) => `<label class="input"><span>${label}</span><input type="number" id="${id}" value="${esc(stored("planner.price." + mat))}" min="0" step="any" inputmode="decimal" placeholder="per kg"></label>`;
   const nozzle = (c.print_estimate || c.print_parts) && nozzleMenu("p-noz"), source = c.print_estimate ? c.print_estimate.source : c.print_parts && (c.print_source || "slicer estimates");
-  fill(el, `<div><div class="field"><label for="p-rounds">Rounds to store</label>${stepper("p-rounds", "Rounds to store", R, cap)}</div>${nozzle || ""}</div>
+  fill(el, `<div>${cap ? `<div class="field"><label for="p-rounds">Rounds to store</label>${stepper("p-rounds", "Rounds to store", R, cap)}</div>` : ""}${nozzle || ""}</div>
     <h2 class="name">${esc(units(trays))}</h2>
     ${partsTable(rows.map(r => [r.name, [r.mat === "petg" || r.mat === "tpu" ? r.mat.toUpperCase() : "", r.g != null && r.qty > 1 ? g1(r.g) + " g each" : ""].filter(Boolean).join(", "), r.qty, r.g != null ? r.qty * r.g : null, r.qty * r.t]), [total(() => 1, printed), grams(), time])}
     <div>${facts([
-      [many || unit === "Tray" ? all : unit, `${trays} × ${cap} rounds${last < cap ? `; the last one holds ${last}` : ""}${isOn("split", c) ? "; each in two halves for a 180 mm bed" : ""}`],
+      [many || unit === "Tray" ? all : unit, cap && `${trays} × ${cap} rounds${last < cap ? `; the last one holds ${last}` : ""}${isOn("split", c) ? "; each in two halves for a 180 mm bed" : ""}`],
       ["Sponge strip", strip && `${strip.qty} × ${strip.length} mm (${(strip.qty * strip.length / 1000).toFixed(2)} m) of self-adhesive closed-cell sponge strip (EPDM or silicone), plus waste`],
       ["Foam", foam && `${plural(foam.qty, "pad")}, ${(foam.area * foam.qty).toFixed(0)} cm² of ${foam.thickness} mm closed-cell foam sheet, plus waste`],
       ["Side by side", c.row_pitch && `${(trays * c.row_pitch + (c.row_extra || 0)).toFixed(1)} mm wide${many ? ` for ${units(trays)} in a row` : one}`],

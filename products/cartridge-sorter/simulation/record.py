@@ -98,7 +98,8 @@ NAMES = {c["id"]: c["name"] for c in json.loads((HERE.parents[2] / "calibers.jso
 
 
 def score(r):
-    return dict(cases=r["cases"], right=r["right"], again=len(r["again"]), wrong=len(r["wrong"]), stuck=len(r["stuck"]), backs=r["backs"])
+    good = [c for c, box in zip(r["order"], r["boxes"]) if S.right(c, box)]
+    return dict(calibers={c: good.count(c) for c in sorted(S.CASES)}, cases=r["cases"], right=r["right"], again=len(r["again"]), wrong=len(r["wrong"]), stuck=len(r["stuck"]), backs=r["backs"])
 
 
 def record(job):
@@ -118,7 +119,7 @@ def record(job):
     h = json.dumps(head, separators=(",", ":")).encode()
     data = gzip.compress(b"POUR" + len(h).to_bytes(4, "little") + h + body, 9, mtime=0)
     OUT.mkdir(exist_ok=True); (OUT / f"{seed}.pour.gz").write_bytes(data)
-    out = dict(seed=seed, file=f"pours/{seed}.pour.gz", **score(r), seconds=round(frames / FPS, 1))
+    out = dict(seed=seed, file=f"pours/{seed}.pour.gz", **{k: v for k, v in score(r).items() if k != "calibers"}, seconds=round(frames / FPS, 1))
     print(out, f"{len(data) / 1000:.0f} kB", [(cases[m["case"]]["id"], m["at"], m["why"]) for m in head["misses"]], flush=True)
     return score(r), out
 
@@ -128,7 +129,8 @@ if __name__ == "__main__":
     ap.add_argument("--raw", help="folder that keeps the physics runs")
     o = ap.parse_args()
     with ProcessPoolExecutor(4) as pool: scores, pours = zip(*pool.map(record, [(s, o.raw) for s in SEEDS]))
-    pours = [p for p in pours if p]; test = dict(pours=len(scores), **{k: sum(s[k] for s in scores) for k in scores[0]})
+    pours = [p for p in pours if p]; total = lambda ss: {k: total([s[k] for s in ss]) if isinstance(v, dict) else sum(s[k] for s in ss) for k, v in ss[0].items()}      # noqa: E731
+    test = dict(pours=len(scores), **total(scores))
     for f in OUT.glob("*.pour.gz"):
         if f.name not in {Path(p["file"]).name for p in pours}: f.unlink()      # an earlier test's
     (OUT / "index.json").write_text(json.dumps(dict(sim=fingerprint(), test=test, pours=pours), indent=1) + "\n")
