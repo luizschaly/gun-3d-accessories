@@ -189,7 +189,7 @@ $("sim").onclick = e => {
 };
 $("simplay").onclick = () => SIM.run && simPlay(!SIM.playing);
 $("simnext").onclick = () => simPour((SIM.n + 1) % simPours().length);
-$("simspeed").onclick = () => { SIM.speed = { 1: 2, 2: 4, 4: .5, .5: 1 }[SIM.speed]; $("simspeed").textContent = (SIM.speed === .5 ? "½" : SIM.speed) + "×"; };
+$("simspeed").onclick = () => { SIM.speed = { 1: 2, 2: 4, 4: .5, .5: 1 }[SIM.speed]; const b = $("simspeed"); b.textContent = (SIM.speed === .5 ? "½" : SIM.speed) + "×"; b.setAttribute("aria-label", "Speed " + b.textContent); };
 $("simpos").oninput = () => { if (SIM.run) simSeek(+$("simpos").value); };
 $("simpos").onchange = () => { if (SIM.run && !SIM.playing) simHash(); };
 addEventListener("keydown", e => {

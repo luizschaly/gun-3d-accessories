@@ -2,7 +2,7 @@
 // The caliber line-up, on the home page and in the viewer.
 // Every cartridge at one scale, from its rim diameter and overall length; the outline is a sketch per caliber: its short
 // name, then the case's length and the bodies' widths (case, bullet) as parts of the overall length and the rim.
-const SHAPES = { "9mm-luger": ["9 mm", .645, 1, .9], "45-acp": [".45", .70, 1, .96], "38-tpc": [".38 TPC", .66, 1, .9], "357-mag": [".357", .81, .86, .82, "flat"], "22-lr": [".22 LR", .615, .81, .8, "rimmed"], "308-win": [".308", .72, .98, .66, "neck"] };
+const SHAPES = { "9mm-luger": ["9mm", .645, 1, .9], "45-acp": [".45", .70, 1, .96], "38-tpc": [".38 TPC", .66, 1, .9], "357-mag": [".357", .81, .86, .82, "flat"], "22-lr": [".22 LR", .615, .81, .8, "rimmed"], "308-win": [".308", .72, .98, .66, "neck"] };
 function cartridge({ id, cartridge: size }, empty) {      // empty: the fired case alone
   if (!size || !size.overall_length) return '<i class="dot"></i>';
   const [, cl, bw, blw, kind] = SHAPES[id] || ["", .66, 1, .9], rim = size.rim_diameter, oal = size.overall_length;
@@ -17,7 +17,7 @@ function cartridge({ id, cartridge: size }, empty) {      // empty: the fired ca
 // A button for one caliber: its cartridge over its short name
 function calButton(c, title, onclick, empty) {
   const b = document.createElement("button"), short = (SHAPES[c.id] || [c.label || c.name])[0];
-  b.dataset.id = c.id; b.title = title; b.setAttribute("aria-label", title); b.onclick = onclick;
+  b.dataset.id = c.id; b.title = title; b.setAttribute("aria-label", title.includes(short) ? title : `${short}, ${title}`); b.onclick = onclick;
   b.innerHTML = cartridge(c, empty) + `<span>${Site.esc(short)}</span>`;
   return b;
 }

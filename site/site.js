@@ -107,7 +107,7 @@ const Site = (() => {
   function palette() {
     if (!P.box) {
       P.box = document.createElement("dialog"); P.box.id = "palette"; P.box.className = "plate"; P.box.setAttribute("aria-label", "Search and commands");
-      P.box.innerHTML = `<label>${icon("search")}<span class="sr">Search</span><input type="text" role="combobox" aria-expanded="true" aria-controls="found" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="${document.getElementById("app") ? "Search, or type what to do" : "Search the site"}"><kbd>Esc</kbd></label><ul id="found" role="listbox" aria-label="Results"></ul><footer><span><kbd>↑</kbd><kbd>↓</kbd>choose</span><span><kbd>Enter</kbd>go</span></footer>`;
+      P.box.innerHTML = `<label>${icon("search")}<span class="sr">Search</span><input type="text" role="combobox" aria-expanded="true" aria-controls="found" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="${document.getElementById("app") ? "Search, or type what to do" : "Search the site"}"><kbd>Esc</kbd></label><ul id="found" role="listbox" aria-label="Results"></ul><p><span><kbd>↑</kbd><kbd>↓</kbd>choose</span><span><kbd>Enter</kbd>go</span></p>`;
       document.body.append(P.box); P.input = P.box.querySelector("input"); P.ul = P.box.querySelector("ul");
       P.input.oninput = () => { find(); if (!P.texts) { P.texts = []; fetch(root + "search.json").then(r => r.ok ? r.json() : []).then(t => { P.texts = t; find(); }).catch(() => {}); } };
       P.box.onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { mark((P.at + d + P.list.length) % Math.max(1, P.list.length), true); e.preventDefault(); } else if (e.key === "Enter") { go(P.at, e.ctrlKey || e.metaKey); e.preventDefault(); } e.stopPropagation(); };
@@ -127,13 +127,13 @@ const Site = (() => {
     const row = (e, title, sub) => `<li role="option" id="found${n}" data-n="${n++}">${e.color ? `<i class="dot" style="--c:${e.color}"></i>` : icon(e.icon || "next")}<span><b>${title}</b><small>${sub}</small></span>${e.keys ? caps(e.keys) : e.on ? icon("check") : ""}</li>`;
     let found = P.all.map(([name, list]) => [name, words.length ? list.map(e => [rank(e, words), e]).filter(r => r[0]).sort((a, b) => b[0] - a[0]) : list.map(e => [0, e])]).filter(g => g[1].length);
     if (words.length) found.sort((a, b) => b[1][0][0] - a[1][0][0]);
-    for (const [name, list] of found) { html += `<li role="presentation"><h3>${esc(name)}</h3></li>`; for (const [, e] of list.slice(0, words.length ? 7 : 12)) { P.list.push(e); html += row(e, esc(e.title), esc(e.sub || "")); } }
+    for (const [name, list] of found) { html += `<li role="presentation" class="of">${esc(name)}</li>`; for (const [, e] of list.slice(0, words.length ? 7 : 12)) { P.list.push(e); html += row(e, esc(e.title), esc(e.sub || "")); } }
     if (words.length && q.length > 1 && P.texts && P.texts.length) {      // the docs' sections that have all the words, the ones with them in the title first
       const hits = P.texts.map(d => { const t = (d.t + " " + d.p).toLowerCase(), x = d.x.toLowerCase(); return words.every(w => t.includes(w) || x.includes(w)) ? [words.filter(w => t.includes(w)).length, d] : null; }).filter(Boolean).sort((a, b) => b[0] - a[0]).slice(0, 8);
-      if (hits.length) html += '<li role="presentation"><h3>In the docs</h3></li>';
-      for (const [, d] of hits) { const i = Math.max(0, d.x.toLowerCase().indexOf(words.find(w => d.x.toLowerCase().includes(w)) || "") - 26), e = { title: d.t, href: root + d.u, icon: "book" }; P.list.push(e); html += row(e, esc(d.t), esc((i ? "…" : "") + d.x.slice(i, i + 120)).replace(new RegExp("(" + words.map(w => w.replace(/[^\p{L}\p{N}]/gu, "\\$&")).join("|") + ")", "gi"), "<mark>$1</mark>")); }
+      if (hits.length) html += '<li role="presentation" class="of">In the docs</li>';
+      for (const [, d] of hits) { const at = Math.max(0, d.x.toLowerCase().indexOf(words.find(w => d.x.toLowerCase().includes(w)) || "")), i = at > 26 ? Math.min(at, d.x.indexOf(" ", at - 26) + 1 || at) : 0, e = { title: d.t, href: root + d.u, icon: "book" }; P.list.push(e); html += row(e, esc(d.t), esc((i ? "…" : "") + d.x.slice(i, i + 120)).replace(new RegExp("(" + words.map(w => w.replace(/[^\p{L}\p{N}]/gu, "\\$&")).join("|") + ")", "gi"), "<mark>$1</mark>")); }
     }
-    P.ul.innerHTML = html || `<li class="none">Nothing here for “${esc(P.input.value.trim())}”. Try a caliber, a tool or a part.</li>`; P.ul.scrollTop = 0; mark(0);
+    P.ul.innerHTML = html || `<li role="presentation" class="none">Nothing here for “${esc(P.input.value.trim())}”. Try a caliber, a tool or a part.</li>`; P.ul.scrollTop = 0; mark(0);
   }
   function mark(n, show) {
     P.at = n; for (const o of P.ul.querySelectorAll("[role=option]")) o.setAttribute("aria-selected", +o.dataset.n === n);

@@ -36,7 +36,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 </script>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
-<link rel="stylesheet" href="site/site.css?v=518a6fe4">
+<link rel="stylesheet" href="site/site.css?v=af8eccd0">
 <link rel="stylesheet" href="viewer/viewer.css?v=f98293ee">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
@@ -63,7 +63,7 @@ document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.s
       <button id="m-sim" aria-pressed="false" hidden title="Watch recorded pours of the physics test">Simulate</button>
     </div>
     <span class="push"></span>
-    <button class="btn bare search" data-icon="search" aria-label="Search and commands"><b>Search</b><span></span></button>
+    <button class="btn bare search" data-icon="search" aria-label="Search"><b>Search</b><span aria-hidden="true"></span></button>
     <button class="btn icon bare" id="share" data-icon="link" title="Copy a link to this view" aria-label="Copy a link to this view"></button>
     <button class="btn icon bare" id="sidebtn" data-icon="panel" title="Side panel (P)" aria-label="Side panel" aria-pressed="true"></button>
     <button class="btn main" id="getfiles" data-icon="download" title="What to print for this one, and its files" hidden>Files</button>
@@ -154,7 +154,7 @@ document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.s
         <div class="range time"><label for="simpos" id="simname"></label><output id="simtime" for="simpos"></output><div id="simticks" aria-hidden="true"></div><input type="range" id="simpos" min="0" max="1" step="0.04" value="0"></div>
         <div class="acts">
           <button class="btn main icon" id="simplay" aria-label="Play"></button>
-          <button class="btn bare num" id="simspeed" title="Speed" aria-label="Speed">1×</button>
+          <button class="btn bare num" id="simspeed" title="Speed" aria-label="Speed 1×">1×</button>
           <button class="btn" id="simnext">Next pour</button>
         </div>
       </div>
@@ -223,23 +223,23 @@ document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.s
   <input type="file" id="folder" webkitdirectory multiple hidden>
 </main>
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
-<script src="site/site.js?v=cfd078cf"></script>
-<script src="site/lineup.js?v=e55ef3f2"></script>
-<script src="viewer/files.js?v=ccba352e"></script>
+<script src="site/site.js?v=3f2a49ab"></script>
+<script src="site/lineup.js?v=ae72b196"></script>
+<script src="viewer/files.js?v=ef087acf"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
 <script src="viewer/ui.js?v=00ed998e"></script>
 <script src="viewer/shade.js?v=42021f16"></script>
 <script src="viewer/mesh.js?v=bbbde972"></script>
 <script src="viewer/render.js?v=7ec32f17"></script>
 <script src="viewer/view.js?v=a87d3fea"></script>
-<script src="viewer/products.js?v=5b45d75d"></script>
+<script src="viewer/products.js?v=132a4c66"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
 <script src="viewer/edit.js?v=b572a3a7"></script>
 <script src="viewer/parts.js?v=7d2b2b1b"></script>
 <script src="viewer/anim.js?v=d71999a7"></script>
 <script src="viewer/planner.js?v=ac9eda39"></script>
 <script src="viewer/playground.js?v=a56124c7"></script>
-<script src="viewer/simulate.js?v=333b2809"></script>
+<script src="viewer/simulate.js?v=f632b648"></script>
 <script src="viewer/try.js?v=2d8b6aed"></script>
 <script src="viewer/strength.js?v=0ce61d9e"></script>
 <script src="viewer/stress.js?v=5f42f82c"></script>

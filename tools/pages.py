@@ -112,11 +112,11 @@ def shared(page, source, here=""):
 # ---------------------------------------------------------------- the docs' search
 def plain(md):
     """Markdown as the words a reader sees."""
-    md = re.sub(r"```.*?```|<[^>]+>|\{[%:{].*?\}", " ", md, flags=re.S)
+    md = re.sub(r"```.*?```|(`[^`]*`)|<[^>]+>|\{[%:{].*?\}", lambda m: m[1] or " ", md, flags=re.S)      # what stands in code stays as it is
     md = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", md)
     md = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", md)
     md = re.sub(r"^\s*(?:[-*>]|\d+\.)\s+|^\s*\|?[\s:|-]+\|?\s*$", "", md, flags=re.M)
-    return re.sub(r"\s+", " ", re.sub(r"[*`|]|(?<!\w)_|_(?!\w)", " ", md)).strip()
+    return re.sub(r"\s+", " ", re.sub(r"[*`]|(?<!\w)_|_(?!\w)", "", md).replace("|", " ")).strip()
 
 
 def anchor(title, seen):

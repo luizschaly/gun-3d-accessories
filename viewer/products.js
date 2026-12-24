@@ -119,11 +119,11 @@ function pageOf(rest) {                                // [the page an address i
 }
 const withProduct = rest => "#" + PRODUCT.id + (rest.replace(/^#/, "") ? "/" + rest.replace(/^#/, "") : "");
 // The address follows what is on screen: at once, or a moment later while something is dragged (Safari allows 100 changes in half a minute).
-const ADDRESS = { next: null, mine: null, t: -1e3, wait: 0 };      // mine: what it was set to last; anything else is a link just opened, which wins
+const ADDRESS = { next: null, mine: null, t: -1e3, wait: 0 };      // mine: what the start read, or what it was set to last; anything else is a link just opened, which wins
 function setAddress(hash) { ADDRESS.next = hash; if (!ADDRESS.wait) { const ms = ADDRESS.t + 320 - performance.now(); if (ms <= 0) address(); else ADDRESS.wait = setTimeout(address, ms); } }
 function address() {                                   // -> the address, with the last change in it
   const { next, mine } = ADDRESS; clearTimeout(ADDRESS.wait); ADDRESS.wait = 0; ADDRESS.next = null;
-  if (next === null || mine !== null && mine !== location.hash) return location.hash;
+  if (next === null || mine !== location.hash) return location.hash;
   ADDRESS.t = performance.now();
   try { history.replaceState(null, "", next); ADDRESS.mine = location.hash; } catch { ADDRESS.next = next; ADDRESS.wait = setTimeout(address, 5000); }
   return next;

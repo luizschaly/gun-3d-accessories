@@ -26,8 +26,8 @@ async function visit(browser, part, size, file = "viewer.html", held) {      // 
     window.land = () => { if (move) { Object.assign(cam, move.to); move = null; } };      // the camera at once where it is going
     window.atStep = i => new Promise(done => { const t0 = performance.now(), t = setInterval(() => { const here = BD.at === i && BD.on && BD.on.S === BD.steps[i] && !BD.playing; if (here || performance.now() - t0 > 20000) { clearInterval(t); land(); done(here); } else if (BD.at === i && BD.playing && BD.on.S === BD.steps[i]) BD.t = BD.on.len; }, 10); });      // that step of Build it, at its end
     window.cover = () => {                               // how much of the picture is model, in %: only its pixels are opaque
-    const beds = items.filter(i => i.tile), was = beds.map(i => i.alpha), [w, h] = [canvas.width, canvas.height], px = new Uint8Array(w * h * 4); let n = 0;
-    for (const b of beds) b.alpha = 0; draw(true); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); beds.forEach((b, i) => b.alpha = was[i]);
+    const beds = items.filter(i => i.tile), was = beds.map(i => i.alpha); let n = 0;
+    for (const b of beds) b.alpha = 0; draw(true); const [w, h] = [canvas.width, canvas.height], px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); beds.forEach((b, i) => b.alpha = was[i]);
     for (let i = 3; i < px.length; i += 4) if (px[i] === 255) n++; return 100 * n / (w * h); }; });
   if (held) await page.route(held, async r => { await new Promise(later => setTimeout(later, 1000)); await r.continue(); });
   await page.goto(site + file);
@@ -45,7 +45,8 @@ const PARTS = {
   async pages(browser) {
     const box = await visit(browser, "pages"), press = id => box.evaluate(id => { document.querySelector(id).click(); }, id); await box.open(link("cartridge-inserts", "try", "9mm-luger", "foam"), "try");
     await press("#m-current"); await box.wait(there("current")); await press('#cals [data-id="357-mag"]'); await press("#m-try"); await box.wait(there("try", 'cal.id === "357-mag"')); await press('#cals [data-id="38-tpc"]'); await press("#m-current"); await box.wait(there("current", 'cal.id === "38-tpc"')); ok("pages", "the chosen caliber goes along from page to page", true); await box.close();
-    const early = await visit(browser, "pages", {}, "viewer.html#cartridge-inserts", /config\.json/); await early.open(link("cartridge-slider", "stress", "45-acp", "foam"), "stress", 'PRODUCT.id === "cartridge-slider" && cal.id === "45-acp"'); ok("pages", "a link opened while another product still loads", true); await early.close();
+    const early = await visit(browser, "pages", {}, "viewer.html#cartridge-inserts", /config\.json/); await early.evaluate(h => { location.hash = h; setAddress("#cartridge-inserts"); }, link("cartridge-slider", "stress", "45-acp", "foam"));      // the page is about to write its own
+    await early.wait(there("stress", 'PRODUCT.id === "cartridge-slider" && cal.id === "45-acp"')); ok("pages", "a link opened while another product still loads", true); await early.close();
     const page = await visit(browser, "pages"); let n = 0;
     for (const [product, pages] of Object.entries(PAGES)) for (const variant of ["insert", "foam"]) for (const name of pages) if (name !== "build") {      // Build it has a part of its own
       const caliber = CALIBERS[n++ % CALIBERS.length], more = `PRODUCT.id === "${product}"` + (name === "playground" ? "" : ` && cal.id === "${caliber}" && $("variant").value === "${variant}"`);
