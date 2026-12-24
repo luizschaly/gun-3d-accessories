@@ -35,12 +35,12 @@ function showMode() {                                  // what belongs to this c
   sync(); sheetTo(); pickBar();
 }
 function setMode(m, hash) {
-  if (m === mode && !hash) return;
+  if (!cfg || m === mode && !hash) return;
   editOff(true); MS.pts = []; partPick(null);
   const from = PAGES[mode], mode0 = mode;
   if (from && !from.again && m !== mode) from.leave();
   if (["simulate", "try", "build"].includes(m)) { if (MS.on) measureMode(false); tool(); }
-  arrive();
+  arrive(); if (m !== mode) stopClock();
   if (m !== mode) { saved[mode] = !items.length || from && from.again ? null : { items, cam: { ...cam }, hash: address() }; if (from && from.again) from.leave(); }
   const s = m !== mode0 ? saved[m] : null;
   mode = m;
@@ -133,19 +133,19 @@ addEventListener("hashchange", () => {                // a link or the address b
   editOff(true); editRead(rest);
   setMode(...pageOf(rest));
 });
-const pickProduct = p => p !== PRODUCT && useProduct(p, "#" + (mode === "simulate" || mode === "current" ? "" : mode));      // the same page of it
+const pickProduct = p => p !== PRODUCT && useProduct(p, mode ? "#" + (mode === "simulate" || mode === "current" ? "" : mode) : asked);      // the same page of it
 
 // Switch to a product: forget the other product's scene, read its config.json and show it.
-let productToken = 0;
+let productToken = 0, asked = "#";                    // asked: the page of the product that is on its way
 async function useProduct(prod, rest) {
-  const t = ++productToken;
-  editOff(true); tryLeave(); stressLeave(); buildLeave(); shelfOff(); TR.hash = ST.hash = BD.hash = "";
+  const t = ++productToken; asked = rest;
+  stopClock(); editOff(true); tryLeave(); stressLeave(); buildLeave(); shelfOff(); TR.hash = ST.hash = BD.hash = "";
   PRODUCT = prod; BASE = prod.path;
   document.title = `${prod.name}: viewer`;
   items = []; shown = null; for (const k in saved) saved[k] = null;
   partPick(null); HIDDEN.clear(); DRAWERS.out = null; APART.by = 0;
   Object.assign(SIM, { run: null, playing: false, shapes: null, follow: -1, token: SIM.token + 1 });
-  cal = null; cfg = null; expanded.clear(); awake(false);
+  cal = null; cfg = null; expanded.clear(); awake(false); mode = "";      // no page until it is here: nothing on the stage or the keyboard has anything to act on
   cam.box = null; drawn = false; $("title").textContent = prod.name; redraw();
   let config;
   try {

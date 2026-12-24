@@ -27,9 +27,10 @@ function mul(a, b) { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++
 let items = [];
 const HIDDEN = new Set();                              // the names of the parts put out of sight in the Editor (parts.js)
 const visible = it => mode !== "current" || !HIDDEN.has(it.name);
-let frame = 0;
+// One picture for each frame of the screen: redraw() asks for it, unless a page's own clock runs (tick(): Build it, Simulate, Try it), which draws anyway.
+let frame = 0, ticking = 0;
 function draw(rested) {
-  frame = 0; if (rested !== true) pace();
+  cancelAnimationFrame(frame); frame = 0; if (rested !== true) pace();
   const cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = DPR(), w = Math.round(cw * dpr), h = Math.round(ch * dpr);
   if (!w || !h || !cam.free || gl.isContextLost()) return;
   if (!programs()) { setTimeout(redraw, 20); return; }
@@ -39,7 +40,8 @@ function draw(rested) {
   paint(items.filter(it => (it.alpha ?? 1) > 0.01 && visible(it)), matrices(), $("tone").checked, dpr);
   measureDraw(); cubeTurn(); if (mode === "try") tryMarks(); else if (mode === "stress") stressMarks(); else if (SH.res && mode === "playground") shelfMarks(); else if (ED.on && !MS.on) editMarks();
 }
-const redraw = () => { if (gl && !frame) frame = requestAnimationFrame(draw); };
+const redraw = () => { if (gl && !frame && !ticking) frame = requestAnimationFrame(draw); };
+const tick = f => { if (!ticking) ticking = requestAnimationFrame(ts => { ticking = 0; f(ts); }); }, stopClock = () => { cancelAnimationFrame(ticking); ticking = 0; };      // f asks for its next frame before it draws
 // phones have 3x screens and big meshes: 2x is sharp enough and keeps rotating smooth
 const DPR = () => Math.min(devicePixelRatio || 1, 2) * LOOK.scale;
 // Boxes as [lo, hi]: the one around all of these (null: none), and an item's
@@ -74,7 +76,7 @@ function fitDist([lo, hi], F, theta, phi) {
 }
 function frameAll(keepAngle, given, ms) {
   if (mode === "simulate" && !given) { simLook("All", keepAngle); return; }      // the machine, not the cases that flew off
-  if (!given) given = mode === "try" ? TR.box : mode === "build" ? BD.box : null;      // the whole scene as it starts, wherever things are now; or a step's
+  if (!given) given = mode === "try" ? TR.box : mode === "build" ? BD.on && BD.on.box : null;      // the whole scene as it starts, wherever things are now; or a step's
   const b = given || bounds(items) || bounds(items, true);
   if (!b) { redraw(); return; }
   const [lo, hi] = b, to = { target: lo.map((x, a) => (x + hi[a]) / 2) }, now = { ...cam, ...(move && move.to) };

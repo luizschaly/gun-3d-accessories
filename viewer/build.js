@@ -2,7 +2,10 @@
 // Build it: from the shopping list to the finished box or stack, step by step. What to buy; each print, in the pose it prints in,
 // growing from the bed; cutting the foam; then how it goes together (anim.js).
 // Address: #<product>/build/<caliber>/<variant>/<layers>/<flags>, as the Editor's, with "s<n>" (the step) and "plan" (the side panel's Plan page).
-const BD = { steps: [], at: 0, t: 0, want: 0, playing: false, run: false, raf: 0, last: 0, token: 0, go: 0, tab: "steps", box: null, hash: "" };      // t: seconds into the step; run: go on to the next one by itself
+// steps, at: all of them, and the one chosen, which the dock and the list show. on: what the stage shows, all that the picture depends on
+// (sceneOf()); it changes in one go, when a step's models are there. t: seconds into that; playing: it runs; run: and goes on to the next
+// step by itself. want: where to open the steps that are on their way (after another caliber was chosen); null: none are
+const BD = { steps: [], at: 0, on: null, t: 0, playing: false, run: false, last: 0, token: 0, go: 0, want: null, tab: "steps", hash: "" };
 const buildOK = () => !!(cfg && !cfg.simulation && set && set.calibers.some(c => c.print_files));
 const PHASES = { get: "Get", print: "Print", join: "Put it together" }, BED_T = 1.6;
 
@@ -39,7 +42,7 @@ function printSteps(c) {
   return out.map(s => ({ phase: "print", ...s }));
 }
 const headSteps = c => [{ phase: "get", title: "Get the material", say: `For ${plural(boxesPlanned(c) * c.capacity, "round")}, in ${plural(boxesPlanned(c), (cfg.unit || "Tray").toLowerCase(), cfg.unit === "Box" ? "boxes" : "trays")}${set.accessories ? ", with the test pieces" : ""}. The Plan page works it out for more.` }, ...printSteps(c)];
-function buildPlanned() { headSteps(cal).forEach((s, i) => Object.assign(BD.steps[i], s)); buildSays(); }      // other rounds or another nozzle: the same steps, other figures
+function buildPlanned() { headSteps(cal).forEach((s, i) => { const S = BD.steps[i]; if (S && S.phase === s.phase) Object.assign(S, s); }); buildSays(); }      // other rounds or another nozzle: the same steps, other figures
 // A caption's first clause, for the list: "…and it drops into the sill's hole as…" -> "It drops into the sill's hole"
 const clause = t => { const s = t.replace(/^…\s*(and )?|^(first, )?once: /i, ""), m = /^.{12,}?(?=[:;,(…]|\.(\s|$)|$)/.exec(s); return s[0].toUpperCase() + (m ? m[0] : s).trim().slice(1); };
 const boxesPlanned = c => Math.max(1, Math.ceil((plan.rounds[c.id] || c.capacity) / c.capacity));
@@ -51,86 +54,102 @@ function shopping(c) {                                 // [what, how much], for 
 }
 
 // ------------------------------------------------------------------ entering, and the scene of each step
-async function buildEnter(hash) {
-  const h = hash || BD.hash;
+function buildEnter(hash) {
+  const h = hash || BD.hash; let want = 0;
   if (h) {
-    const rest = splitHash(h).rest.replace(/^#?build\/?/, ""), fl = (rest.split("/")[3] || "").split(","), s = fl.find(f => /^s\d+$/.test(f)); BD.want = s ? +s.slice(1) - 1 : 0; BD.tab = fl.includes("plan") ? "planner" : BD.tab;
+    const rest = splitHash(h).rest.replace(/^#?build\/?/, ""), fl = (rest.split("/")[3] || "").split(","), s = fl.find(f => /^s\d+$/.test(f)); want = s ? Math.max(0, +s.slice(1) - 1) : 0; if (fl.includes("plan")) BD.tab = "planner"; else if (hash) BD.tab = "steps";
     applyCurrentHash("#" + rest, true);
-  } else BD.want = 0;
-  await buildBuild();
+  }
+  return buildBuild(want);
 }
-function buildLeave() { BD.token++; BD.go++; BD.playing = BD.run = false; cancelAnimationFrame(BD.raf); BD.raf = 0; BD.steps = []; A.spec = null; A.list = []; LOOK.grow = LOOK.floor = null; }
+function buildLeave() { BD.token++; BD.go++; BD.playing = BD.run = false; BD.steps = []; BD.on = BD.want = null; A.spec = null; A.list = []; LOOK.grow = LOOK.floor = null; }
 function buildHash() {
   const c = cal; BD.hash = ["build", c.id, $("variant").value, $("layers").value, [isOn("split", c) && "split", BD.at && "s" + (BD.at + 1), BD.tab === "planner" && "plan", ...editFlags(c.id)].filter(Boolean).join(",")].join("/");
   setAddress(withProduct(BD.hash));
 }
-async function buildBuild() {                          // the steps for what is chosen, at the step it was at
-  const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c); if (BD.steps.length) BD.want = BD.at;
+// The steps for what is chosen. want: the step to open them at; without it, the one they were at: the same print, or as far into putting it together
+async function buildBuild(want) {
+  const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c), was = BD.steps[BD.at], nth = was ? BD.at - BD.steps.findIndex(s => s.phase === was.phase) : 0;
+  BD.go++; BD.playing = BD.run = false; BD.want = want ?? BD.want ?? -1;
   tint(c.color); $("bcal").replaceChildren(...set.calibers.map(k => { const o = new Option(k.name, k.id); o.dataset.short = (SHAPES[k.id] || [k.label || k.name])[0]; return o; })); $("bcal").value = c.id;
   $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3"; sync(); status("Loading " + c.name + "…");
-  let made; try { made = await (own ? ownAssembly(c, own) : trayAssembly(c, variant, layers)); } catch (err) { if (t === BD.token) loadFailed(err, buildBuild); return; }
+  let made; try { made = await (own ? ownAssembly(c, own) : trayAssembly(c, variant, layers)); } catch (err) { if (t === BD.token) loadFailed(err, () => buildBuild()); return; }
   if (t !== BD.token || mode !== "build") return;
   status(""); animSet(...made); BD.variant = variant;
-  BD.steps = [...headSteps(c), ...made[0].steps.map((s, j) => ({ phase: "join", title: clause(s.caption), say: s.caption, j }))];
-  buildGo(Math.min(BD.want, BD.steps.length - 1), !BD.want, true);
+  const steps = BD.steps = [...headSteps(c), ...made[0].steps.map((s, j) => ({ phase: "join", title: clause(s.caption), say: s.caption, j }))], first = was ? steps.findIndex(s => s.phase === was.phase) : 0, last = was ? steps.reduce((a, s, i) => s.phase === was.phase ? i : a, 0) : 0;
+  const same = was ? steps.findIndex((s, i) => s.phase === was.phase && s.title === was.title && (was.phase !== "join" || i === BD.at)) : 0, n = BD.want >= 0 ? BD.want : same >= 0 ? same : Math.min(first + nth, last);
+  BD.want = null; await buildGo(Math.min(n, steps.length - 1), !n);
+  if (t === BD.token) for (const s of steps) if (s.parts) for (const f of s.parts) mesh(f).catch(() => {});      // the other steps' models, ahead
 }
-async function sceneOf(S) {                            // what a step of the first two kinds shows: {items, box}
-  const c = cal;
-  if (S.phase === "get") {                             // all the parts of one, apart
-    const list = await productItems(c, BD.variant, 1); for (const it of list) it.off = it.base.map((v, a) => v + it.ex[a] + (it.slides && c.explode ? c.explode.drawer[a] : 0));
-    return { items: list, box: bounds(list, true) };
-  }
-  const edited = S.drawn && changesTo(S.drawn) > 0, ms = await Promise.all(S.parts.map(f => edited ? mesh(S.drawn, { stand: S.down }) : mesh(f))), gap = 10, side = m => sub(m.max, m.min);
+// What a step shows: {S, items, box, len: how long it plays, s, high: the height it prints up to, floor}
+function sceneOf(S) {
+  if (S.j !== undefined) { const e = A.ends[S.j]; return { S, items: A.list, box: A.boxes[S.j], len: e.end - e.start }; }
+  if (!S.scene) { S.scene = (S.phase === "print" && S.parts.length ? printScene(S) : apartScene(S)); S.scene.catch(() => { S.scene = null; }); }      // a failed one can be asked for again
+  return S.scene;
+}
+async function apartScene(S) {                         // all the parts of one, apart
+  const c = cal, list = await productItems(c, BD.variant, 1); for (const it of list) it.off = it.base.map((v, a) => v + it.ex[a] + (it.slides && c.explode ? c.explode.drawer[a] : 0));
+  return { S, items: list, box: bounds(list, true), len: 0.01 };
+}
+async function printScene(S) {                         // the parts of one print file, in rows on the printer's bed
+  const c = cal, edited = S.drawn && changesTo(S.drawn) > 0, ms = await Promise.all(S.parts.map(f => edited ? mesh(S.drawn, { stand: S.down }) : mesh(f))), gap = 10, side = m => sub(m.max, m.min);
   const turned = S.bed && ms.length === 1 && side(ms[0])[1] > S.bed[1] && side(ms[0])[1] <= S.bed[0], [W, D] = !S.bed ? [230, 0] : turned ? [S.bed[1], S.bed[0]] : S.bed, rows = [[]];      // rows of parts, as they fit
   for (const m of ms) { const r = rows[rows.length - 1], w = r.reduce((a, q) => a + side(q)[0] + gap, 0); if (r.length && w + side(m)[0] > W) rows.push([m]); else r.push(m); }
   const deep = rows.map(r => Math.max(...r.map(m => side(m)[1]))), items = []; let y = -(deep.reduce((a, b) => a + b, 0) + gap * (rows.length - 1)) / 2;
   const colours = new Map([...(c.parts || []), ...(c.supports ? c.supports.items : []), ...(set.accessories ? set.accessories.items : [])].map(p => [baseName(p.file).replace(c.id + "_", ""), p.color])), colour = m => hex(colours.get(baseName(S.parts[ms.indexOf(m)]).replace(c.id + "_", "").replace("coupon-", "")) || c.color);      // as in the finished box
   rows.forEach((r, i) => { let x = -(r.reduce((a, m) => a + side(m)[0], 0) + gap * (r.length - 1)) / 2; for (const m of r) { const s = side(m); items.push({ m, off: [x - m.min[0], y + (deep[i] - s[1]) / 2 - m.min[1], -m.min[2]], col: colour(m), name: S.title }); x += s[0] + gap; } y += deep[i] + gap; });
-  const box = bounds(items, true); S.high = box[1][2];
+  const box = bounds(items, true), room = Math.max(6, 0.3 * Math.max(...sub(box[1], box[0]))), bed = [[-W / 2, -D / 2, -BED_T], [W / 2, D / 2, 0]];
+  const all = !S.bed ? box : around([box, [box[0].map((v, a) => Math.max(v - room, bed[0][a])), box[1].map((v, a) => a < 2 ? Math.min(v + room, bed[1][a]) : v)]]);      // with some of the bed around it: a small part beside the whole bed would be hard to see
   if (S.bed) items.push(bedItem(W, D));
-  const small = Math.max(...sub(box[1], box[0])) < 60;      // too small to see beside the whole bed
-  return { items, box: !S.bed ? box : small ? [box[0].map(v => v - 14), box[1].map(v => v + 14)] : around([box, [[-W / 2, -D / 2, -BED_T], [W / 2, D / 2, 0]]]) };
+  return { S, items, box: all, len: 2.6, high: box[1][2], floor: S.bed ? -BED_T : null };
 }
+const beds = new Map();
 function bedItem(W, D) {
   const a = [-W / 2, -D / 2, -BED_T], b = [W / 2, D / 2, 0], c = i => [i & 1 ? b[0] : a[0], i & 2 ? b[1] : a[1], i & 4 ? b[2] : a[2]], v = [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]].flatMap(([p, q, r, s]) => [p, q, r, p, r, s]).flatMap(c);
-  const m = finish(new Float32Array(v)); BD.bed = m; return { m, off: NOWHERE, col: [0.2, 0.225, 0.22], name: "Print bed", tile: true };
+  const key = W + "x" + D; if (!beds.has(key)) beds.set(key, finish(new Float32Array(v)));
+  return { m: beds.get(key), off: NOWHERE, col: [0.2, 0.225, 0.22], name: "Print bed", tile: true };
 }
 
 // ------------------------------------------------------------------ playing them
-async function buildGo(n, play = true, first) {        // to a step; play: show it happening
+async function buildGo(n, play = true) {               // to a step; play: show it happening
+  if (BD.want !== null) { BD.want = Math.max(0, n); return; }      // other steps are on their way: there, once they are here
   const t = ++BD.go, S = BD.steps[n]; if (!S) return;
-  const was = BD.steps[BD.at], bed = BD.bed; BD.at = n; BD.t = 0; BD.playing = false; buildHash(); buildSays();
-  if (S.j === undefined) {
-    let got; try { got = await sceneOf(S); } catch (err) { if (t === BD.go) loadFailed(err, () => buildGo(n)); return; }
-    if (t !== BD.go || mode !== "build") return;
-    items = got.items; BD.box = got.box; LOOK.floor = S.bed ? -BED_T : null; S.len = S.phase === "print" && S.high ? 2.6 : 0.01; A.hand = false; if (S.phase === "print") LOOK.grow = 0;
-    frameAll(!first, got.box); if (BD.steps[n + 1] && BD.steps[n + 1].parts) for (const f of BD.steps[n + 1].parts) mesh(f).catch(() => {});      // the next one's, ahead
-  } else {
-    const fresh = first || !was || was.j === undefined || items !== A.list; items = A.list; LOOK.grow = LOOK.floor = null; S.len = A.ends[S.j].end - A.ends[S.j].start; BD.box = A.boxes[S.j]; if (fresh) { A.hand = false; A.look = -1; }
-    A.t = A.ends[S.j].start; animApply(); animLook(S.j, fresh);
-  }
-  if (bed && bed !== BD.bed) release(bed);
-  BD.playing = play && !calmed.matches; if (!BD.playing) { BD.t = S.len; BD.run = false; }
-  BD.last = 0; buildKick(); buildSays();
+  BD.at = n; BD.playing = false; buildHash(); buildSays();
+  const slow = setTimeout(() => status(`Loading “${S.title}”…`), 200); let scene;
+  try { scene = await sceneOf(S); } catch (err) { if (t === BD.go) { BD.run = false; loadFailed(err, () => buildGo(n, play)); } return; } finally { clearTimeout(slow); }
+  if (t !== BD.go || mode !== "build") return;
+  status(""); buildStage(scene, play && !calmed.matches);
 }
-const buildKick = () => { if (!BD.raf) BD.raf = requestAnimationFrame(buildFrame); };
+function buildStage(scene, play) {                     // the only place where the picture changes to another step
+  const { S, items: list, box, len } = scene, was = BD.on, joins = S.j !== undefined, fresh = !was || !joins || was.items !== list;
+  BD.on = scene; BD.t = play ? 0 : len; BD.playing = play; BD.run = BD.run && play; BD.last = 0;
+  items = list; LOOK.floor = scene.floor ?? null; buildPose();
+  if (fresh) A.hand = false;
+  if (joins) animLook(S.j, fresh, !play); else frameAll(!!was, box);
+  buildKick(); buildSays();
+}
+function buildPose() {                                 // the stage as it is BD.t seconds into its step
+  const { S, items: list, len, high } = BD.on, f = high ? BD.t / (len - 0.2) : 1;
+  LOOK.grow = f < 1 ? high * f ** 1.4 : null;          // slow over the first layers
+  if (list === A.list) { A.t = A.ends[S.j].start + Math.min(BD.t, len - 0.001); animApply(); if (!BD.playing) for (const it of list) if (!it.overlay) it.glow = 0; }
+}
+const buildKick = () => tick(buildFrame);
 function buildFrame(ts) {
-  BD.raf = 0; const S = BD.steps[BD.at]; if (mode !== "build" || !S || S.len === undefined) return;
+  const on = BD.on; if (mode !== "build" || !on) { redraw(); return; }
   if (BD.playing) {
     BD.t += Math.min(0.1, BD.last ? (ts - BD.last) / 1000 : 0); BD.last = ts;
-    if (BD.t >= S.len + (BD.run && S.j === undefined ? 1.6 : 0)) { if (BD.run && BD.at < BD.steps.length - 1) { buildGo(BD.at + 1); return; } BD.t = S.len; BD.playing = BD.run = false; buildSays(); }
+    if (BD.t >= on.len + (BD.run && on.S.j === undefined ? 1.6 : 0)) { if (BD.run && BD.at < BD.steps.length - 1) { buildGo(BD.at + 1); return; } BD.t = on.len; BD.playing = BD.run = false; buildSays(); if (on.S.j !== undefined) animLook(on.S.j, false, true); }
+    if (BD.playing) buildKick();
   }
-  if (S.j !== undefined) { A.t = A.ends[S.j].start + Math.min(BD.t, S.len - 0.001); animApply(); if (!BD.playing) for (const it of items) if (!it.overlay) it.glow = 0; }
-  else if (S.phase === "print") { const f = BD.t / (S.len - 0.2); LOOK.grow = f < 1 ? S.high * f ** 1.4 : null; }      // slow over the first layers
-  const d = $("bdots").children[BD.at]; if (d) d.style.setProperty("--f", Math.min(1, BD.t / S.len));
-  draw(); if (BD.playing) buildKick();
+  buildPose(); const d = $("bdots").children[BD.at]; if (d && on.S === BD.steps[BD.at]) d.style.setProperty("--f", Math.min(1, BD.t / on.len));
+  draw();
 }
 $("bnext").onclick = () => { BD.run = false; buildGo(BD.at + 1); };
 $("bback").onclick = () => { BD.run = false; buildGo(BD.at - 1); };
 $("bplay").onclick = () => {                           // on from here, step after step; or stop
   if (BD.playing) { BD.playing = BD.run = false; buildSays(); return; }
-  BD.run = true; const S = BD.steps[BD.at], last = BD.at === BD.steps.length - 1;
-  if (BD.t < (S.len || 0)) { BD.playing = true; BD.last = 0; buildKick(); buildSays(); } else buildGo(last ? 0 : BD.at + 1);
+  const on = BD.on, last = BD.at === BD.steps.length - 1; if (!on || calmed.matches) { buildGo(last ? 0 : BD.at + 1); return; }      // without motion: a step at a time
+  BD.run = true; if (on.S !== BD.steps[BD.at]) buildGo(BD.at); else if (BD.t < on.len) { BD.playing = true; BD.last = 0; buildKick(); buildSays(); } else buildGo(last ? 0 : BD.at + 1);
 };
 $("bdots").onclick = e => { const b = e.target.closest("button"); if (b) { BD.run = false; buildGo(+b.dataset.n); } };
 $("bcal").onchange = () => select($("bcal").value);
@@ -144,7 +163,7 @@ addEventListener("keydown", e => {
 function buildSays() {
   const S = BD.steps[BD.at], n = BD.steps.length; if (!S) return;
   $("bname").textContent = S.phase === "join" ? PHASES.join : S.title; $("bnum").textContent = `${BD.at + 1} of ${n}`; if ($("bsay").textContent !== S.say) $("bsay").textContent = S.say;
-  const state = BD.playing ? "pause" : BD.at === n - 1 && BD.t >= S.len ? "restart" : "play"; if ($("bplay").dataset.state !== state) { $("bplay").dataset.state = state; $("bplay").innerHTML = icon(state); $("bplay").title = { pause: "Stop", restart: "From the start", play: "Play on from here (space)" }[state]; $("bplay").setAttribute("aria-label", $("bplay").title); }
+  const state = BD.playing ? "pause" : BD.at === n - 1 && BD.on && BD.on.S === S && BD.t >= BD.on.len ? "restart" : "play"; if ($("bplay").dataset.state !== state) { $("bplay").dataset.state = state; $("bplay").innerHTML = icon(state); $("bplay").title = { pause: "Stop", restart: "From the start", play: "Play on from here (space)" }[state]; $("bplay").setAttribute("aria-label", $("bplay").title); }
   $("bback").disabled = !BD.at; $("bnext").disabled = BD.at === n - 1;
   const dots = $("bdots"); if (dots.childElementCount !== n) dots.innerHTML = BD.steps.map((s, i) => `<button data-n="${i}" title="${esc(s.title)}" aria-label="Step ${i + 1}: ${esc(s.title)}"${i && s.phase !== BD.steps[i - 1].phase ? ' class="part"' : ""}></button>`).join("");
   [...dots.children].forEach((d, i) => { if (i !== BD.at) d.style.setProperty("--f", i < BD.at ? 1 : 0); d.setAttribute("aria-current", i === BD.at ? "step" : "false"); });

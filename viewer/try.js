@@ -5,7 +5,7 @@
 // Weights: each part's filament (config.json print_parts, or mass_g and supports), its silica gel and its rounds; where the
 // weight sits and how hard a body is to turn come from the part's own mesh. Collisions use plain boxes, not the meshes.
 // Address: #<product>/try/<caliber>/<variant>/<layers>/<flags>, as the Editor's, with the flag "base".
-const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, pull: null, noise: null, raf: 0, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: false, hash: "" };
+const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, pull: null, noise: null, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: false, hash: "" };
 const DT = 0.002, FEET = 0.8, SLICK = 0.35, INNER = 0.3;      // the step, s; friction: rubber feet, plastic on a table, the drawer in its sleeve (assumed)
 const tryOK = () => !!(cfg && !cfg.simulation && set && set.calibers.some(c => c.layer_pitch && c.round_g && c.holes));
 const mjc = (...mm) => mm.map(v => (v / 1000).toFixed(6)).join(" ");      // millimetres to MuJoCo's metres
@@ -168,7 +168,7 @@ async function tryBuild(keep = true) {
   const b = bounds(items, true); TR.box = c.open ? [add(b[0], [0, -bodies[0].drawers[0].open, 0]), b[1]] : [b[0], add(b[1], [0, 0, 25])];
   frameAll(keep); tryPanel(); tryKick();
 }
-function tryStop() { cancelAnimationFrame(TR.raf); TR.raf = 0; TR.hand = TR.pull = null; TR.owed = TR.last = 0; }
+function tryStop() { stopClock(); TR.hand = TR.pull = null; TR.owed = TR.last = 0; }
 function tryFree() { if (TR.data) { TR.data.delete(); TR.sim.delete(); } TR.data = TR.sim = null; }
 function tryLeave() { TR.token++; tryStop(); tryFree(); TR.bodies = []; LOOK.floor = null; }
 function tryHash() {
@@ -181,16 +181,17 @@ function tryRestart() {
 }
 
 // ------------------------------------------------------------------ running
-const tryKick = () => { TR.still = 0; if (!TR.raf && TR.data) { TR.last = 0; TR.raf = requestAnimationFrame(tryFrame); } };
+const tryKick = () => { TR.still = 0; if (!ticking && TR.data) { TR.last = 0; tick(tryFrame); } };
 function tryFrame(ts) {
-  TR.raf = 0; if (mode !== "try" || !TR.data) return;
+  if (mode !== "try" || !TR.data) return;
   TR.owed = Math.min(0.05, TR.owed + (TR.last ? (ts - TR.last) / 1000 : DT)); TR.last = ts;
   const t0 = performance.now(), was = tryPace();       // a slow device gets slow motion, not a frozen page
   while (TR.owed >= DT && performance.now() - t0 < 14) { tryForces(); TR.lib.mj_step(TR.sim, TR.data); TR.owed -= DT; }
-  tryKnock(was); tryApply(); tryLive(); draw();
+  tryKnock(was); tryApply(); tryLive();
   const speed = TR.data.qvel.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
   TR.still = speed < 0.004 && !TR.hand && !TR.pull ? TR.still + 1 : 0;
-  if (TR.still < 30) TR.raf = requestAnimationFrame(tryFrame);      // at rest: nothing to work out until it is touched
+  if (TR.still < 30) tick(tryFrame);                   // at rest: nothing to work out until it is touched
+  draw();
 }
 function tryApply() {                                  // where MuJoCo has every body
   const { xpos, xmat } = TR.data;

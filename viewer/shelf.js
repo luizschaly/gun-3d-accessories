@@ -67,7 +67,7 @@ async function shelfRun() {
     status(""); if (boxes !== PL.boxes) { SH.again = true; return; }
     const at = boxes.length ? shelfPlace() : null, B = at && beam(at.W, at.D, SH.thick, BOARDS[SH.board], loads.map(([a, b, w]) => [a - at.x, b - at.x, w]));
     SH.res = { at, B, felt, load: loads.reduce((s, l) => s + l[2], 0) }; shelfShow(); if (first) frameAll(true);
-  } catch (e) { if (t === SH.token) { console.error(e); status("Couldn't work out the stress: " + e.message, 0, shelfSoon); } }
+  } catch (e) { if (t === SH.token && e !== STALE) { console.error(e); status("Couldn't work out the stress: " + e.message, 0, shelfSoon); } }
   finally { if (t === SH.token) { SH.busy = false; if (SH.again) shelfRun(); else shelfSays(); } }
 }
 function shelfShow() {                                 // the board, and every box's parts in place of the plain ones
@@ -91,7 +91,8 @@ function shelfShow() {                                 // the board, and every b
   LOOK.floor = at.z - SH.thick - 34; legend(`${SH.top} % of what breaks it`, top >= 100); bendTo(SH.big); playScene(); shelfSays();
 }
 function shelfDrop() { for (const it of PL.items) feltDrop(it); for (const it of SH.items) { feltDrop(it); release(it.m); } SH.items = []; }
-function shelfOff() { SH.token++; shelfDrop(); SH.busy = SH.again = false; SH.res = null; SH.big = 0; cancelAnimationFrame(bending); LOOK.bend = 0; LOOK.floor = null; $("legend").hidden = true; $("msvg").innerHTML = ""; }
+function shelfStop() { SH.token++; if (SH.busy) newEra(); SH.busy = SH.again = false; SH.res = null; SH.big = 0; $("legend").hidden = true; $("msvg").innerHTML = ""; status(""); }
+function shelfOff() { shelfStop(); shelfDrop(); cancelAnimationFrame(bending); LOOK.bend = 0; LOOK.floor = null; }
 
 // ------------------------------------------------------------------ the panel and the marks
 function shelfPanel() {                                // part of the playground's panel
@@ -117,4 +118,4 @@ function shelfMarks() {                                // how far the board has 
   const m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], d = low[n / 2];
   $("msvg").innerHTML = `<line class="straight" x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}"/><text x="${d[0] - 26}" y="${Math.max(m[1], d[1]) + 24}">${B.sag.toFixed(1)} mm</text>`;
 }
-$("pload").onchange = () => { SH.on = $("pload").checked; if (!SH.on) shelfOff(); playBuild(false); };
+$("pload").onchange = () => { SH.on = $("pload").checked; if (!SH.on) { shelfStop(); bendTo(0); LOOK.floor = null; } playBuild(false); };      // its picture stays until the plain one is there (playBuild)

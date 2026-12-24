@@ -10,7 +10,7 @@
 // overlay: a copy of part of another item (a latch, a hook, a rib) drawn over it, shown only while highlighted.
 // arrow: [dx, dy, dz], a pointer (a push, a pull, a press) from at; arrows show only in the steps that set them.
 // Highlights also last only their step.
-const A = { spec: null, list: [], states: [], ends: [], boxes: [], t: 0, look: -1, hand: false };      // hand: the camera was moved by hand, so it stays there
+const A = { spec: null, list: [], states: [], ends: [], boxes: [], rests: [], t: 0, hand: false };      // hand: the camera was moved by hand, so it stays there
 const ARROW = "#E8542F";
 // An animation item's own fields
 const animItem = (i, n) => ({ id: i.id || "i" + n, group: [].concat(i.group || []), arrow: i.arrow || null, overlay: !!i.overlay, at: i.at || NOWHERE, alpha: i.alpha });
@@ -59,18 +59,17 @@ function animApply() {
   return k;
 }
 // The camera follows: each step's parts, where they start and where they go, fill the view. It stays put while they still
-// do so well enough, and once it was moved by hand.
-function animLook(k, first) {
-  if (A.hand || !first && A.look === k) return;
-  A.look = k;
-  const box = A.boxes[k], F = freeArea(), d = box && fitDist(box, F, cam.theta, cam.phi), in_view = box && cam.box && box[0].every((v, i) => v >= cam.box[0][i] - 1 && box[1][i] <= cam.box[1][i] + 1);
-  if (box && (first || !in_view || d < 0.72 * cam.fit)) frameAll(true, box, first ? undefined : 1000);
+// do so well enough; and where a hand put it, as long as they are inside what it was framed for. rest: only where they end up.
+function animLook(k, first, rest) {
+  const box = (rest ? A.rests : A.boxes)[k]; if (!box) return;
+  const seen = cam.box && box[0].every((v, i) => v >= cam.box[0][i] - 1 && box[1][i] <= cam.box[1][i] + 1);
+  if (first || !seen || !A.hand && fitDist(box, freeArea(), cam.theta, cam.phi) < 0.8 * cam.fit) frameAll(true, box, first ? undefined : 1000);
 }
 // The items (list: one per spec item) and steps to play; animApply() then puts them where they are at A.t, in seconds
 function animSet(spec, list) {
   let t = 0; const states = animStates(spec), box = st => list.flatMap((it, n) => spec.items[n].overlay || spec.items[n].arrow || st[n].alpha < 0.05 ? [] : [boxOf(it, st[n].at)]);
   const ends = spec.steps.map(s => { const dur = s.duration ?? 1.2, e = { start: t, dur, end: t + dur + (s.hold ?? 1.2) }; t = e.end; return e; });
-  Object.assign(A, { spec, list, states, ends, t: 0, look: -1, hand: false, boxes: spec.steps.map((_, k) => around([...box(states[k]), ...box(states[k + 1])])) });
+  Object.assign(A, { spec, list, states, ends, t: 0, hand: false, boxes: spec.steps.map((_, k) => around([...box(states[k]), ...box(states[k + 1])])), rests: spec.steps.map((_, k) => around(box(states[k + 1]))) });
 }
 
 // A product's own animation (config.json "animations": [{name, variants, items, steps}], the first for the chosen variant),

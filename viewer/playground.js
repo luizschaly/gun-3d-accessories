@@ -6,7 +6,7 @@
 // Address: #<product>/playground/<i>,<j>=<caliber>+<caliber>~foam*;.../<flags>: "~<variant>" a box with that drawer, "*" an
 // open drawer ("*40": 40 mm out); flags: "r" rounds, "c:<caliber>", "v:<variant>" (the next box's drawer), "nobase" no bases,
 // "s:<W>x<D>x<H>" a shelf (mm), "on:<board><mm>" the stress, on a board this thick (shelf.js).
-const PL = { cols: new Map(), tool: "add", cal: null, variant: "insert", rounds: false, acc: true, shelf: null, over: new Set(), shelfItems: [], undo: [], items: [], tileItems: [], ghost: [], hover: null, boxes: [], token: 0, dims: null, last: null };
+const PL = { cols: new Map(), tool: "add", cal: null, variant: "insert", rounds: false, acc: true, shelf: null, over: new Set(), shelfItems: [], undo: [], items: [], tileItems: [], ghost: [], hover: null, boxes: [], cells: [], token: 0, dims: null, last: null };
 const playItems = () => PL.items.concat(SH.items.length ? SH.items : PL.tileItems, PL.shelfItems);
 const WDH = ["width", "depth", "height"];
 const PLAY_MAX_H = 4;                                  // full module heights in one column
@@ -92,7 +92,10 @@ function playSolid(old, v, col, name) {                // a drawn aid (the grid,
 }
 async function playBuild(reframe) {
   const t = ++PL.token;
-  if (!PL.dims) PL.dims = await playDims();
+  if (!PL.dims) {
+    let dims; try { dims = await playDims(); } catch (err) { if (t === PL.token && mode === "playground") loadFailed(err, () => playBuild(reframe)); return; }
+    if (t !== PL.token || mode !== "playground") return; PL.dims = dims;
+  }
   const jobs = [], boxes = [];
   for (const [key, st] of PL.cols) {
     const [i, j] = key.split(",").map(Number); let z = 0;
@@ -102,10 +105,11 @@ async function playBuild(reframe) {
   for (const box of boxes) jobs.push(playAccItems(box, playAccFor(box)));
   const slow = setTimeout(() => t === PL.token && status("Loading the boxes…"), 250);
   let lists;
-  try { lists = await Promise.all(jobs); } catch (err) { if (t === PL.token) loadFailed(err, () => playBuild(reframe)); return; } finally { clearTimeout(slow); }
+  try { lists = await Promise.all(jobs); } catch (err) { if (t === PL.token && mode === "playground") loadFailed(err, () => playBuild(reframe)); return; } finally { clearTimeout(slow); }
   if (t !== PL.token || mode !== "playground") return;
   status("");
   for (const it of PL.items) feltDrop(it);
+  if (!SH.on) shelfDrop();
   PL.boxes = boxes; PL.items = lists.flat(); playTiles(); playShelf();
   PL.hover = null; PL.ghost = [];
   playScene();
@@ -306,7 +310,7 @@ addEventListener("keydown", e => {
 function playEnter(hash, restored) {
   const parts = (hash ? splitHash(hash).rest : "").replace(/^#/, "").split("/");
   if (parts[0] === "playground" || !restored) {
-    if (PL.product !== PRODUCT.id) { PL.dims = null; PL.undo = []; PL.product = PRODUCT.id; }
+    if (PL.product !== PRODUCT.id) { Object.assign(PL, { dims: null, undo: [], items: [], boxes: [], cells: [], product: PRODUCT.id }); }
     const layout = parts[0] === "playground" ? parts[1] : undefined, fl = (parts[2] || "").split(",");
     PL.cols = playParse(layout === undefined || layout === "" ? (cfg.playground || {}).default || "" : layout === "-" ? "" : layout);   // config.json "playground": {"default": layout}
     const flag = k => (fl.find(f => f.startsWith(k + ":")) || "").slice(k.length + 1), shelf = flag("s").split("x").map(Number), want = flag("c");

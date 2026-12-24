@@ -4,7 +4,7 @@
 // machine is the items' parts, some of which move: "spin": [axis] at "rpm" or by a track of the recording (degrees),
 // "slide": [direction] by a track (mm). The files' format is in products/cartridge-sorter/simulation/record.py.
 // Address: #<product>/simulate/<pour>[/<seconds>[/<view or c<case>>[/<caliber>]]]; the time only while paused.
-const SIM = { n: -1, run: null, t: 0, playing: false, speed: 1, last: 0, raf: 0, view: "All", follow: -1, only: "", token: 0, tally: "", runs: new Map() };
+const SIM = { n: -1, run: null, t: 0, playing: false, speed: 1, last: 0, view: "All", follow: -1, only: "", token: 0, tally: "", runs: new Map() };
 const simOK = () => !!(cfg && cfg.simulation && cfg.versions);
 const simPours = () => cfg.simulation.pours;
 const simCal = id => set.calibers.find(c => c.id === id);
@@ -62,17 +62,16 @@ function simApply() {
 // Where the camera looks for a case at p: it stays at the machine when one is flicked out of it
 function simNear(p) { const [lo, hi] = cfg.simulation.views.All; return p.map((v, i) => Math.max(lo[i] + 30, Math.min(hi[i] - 30, v))); }
 function simFrame(ts) {
-  SIM.raf = 0;
   if (mode !== "simulate" || !SIM.run) return;
   if (SIM.playing) {
     SIM.t += Math.min(.1, SIM.last ? (ts - SIM.last) / 1000 : 0) * SIM.speed; SIM.last = ts;
     if (SIM.t >= simEnd()) { SIM.t = simEnd(); simPlay(false); }
   }
+  if (SIM.playing || move && SIM.follow >= 0) tick(simFrame);
   simApply(); simBar(); draw();
-  if (SIM.playing || move && SIM.follow >= 0) SIM.raf = requestAnimationFrame(simFrame);
 }
 const simEnd = () => (SIM.run.frames - 1) / SIM.run.fps;
-const simKick = () => { if (!SIM.raf) SIM.raf = requestAnimationFrame(simFrame); };
+const simKick = () => tick(simFrame);
 function simPlay(on) {
   if (on && SIM.run && SIM.t >= simEnd()) SIM.t = 0;
   SIM.playing = on; SIM.last = 0;

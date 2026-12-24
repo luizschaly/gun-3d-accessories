@@ -14,9 +14,9 @@ define (the others only define functions and hook up controls); `start.js` start
 | `ui.js` | The interface's parts: icons, segmented controls (each mirrors a hidden `<select data-seg>`, which keeps the value), the caliber line-up, facts and folds, the product menu, messages, the tools' cards, the phone's sheet, and `freeArea()`, the space the panels leave for the model |
 | `shade.js` | How the scene is drawn (WebGL 2, on a see-through canvas over the page's background): the shaders, the light and its two maps (what the lamp sees; the height of everything from straight above, which darkens holes and gaps), the floor and its grid, the drawn edges, the styles, the buffers (kept, so the picture comes back when the browser takes the graphics memory away), and `PACE`, which lowers the detail on a device that can't keep up and brings it back at rest |
 | `mesh.js` | Meshes: a worker reads the files (the small `viewer-meshes/` copies, or an STL), puts the triangles in order and works out smooth normals and edges; each file is decoded and uploaded once, and turned over, laid down or turned round by the shader. `meet()`: what is under the pointer |
-| `render.js` | The scene's items (`body` on one: where physics has put it), camera and framing in the free area, section, pointer controls, measuring |
+| `render.js` | The scene's items (`body` on one: where physics has put it), camera and framing in the free area, section, pointer controls, measuring. One picture per frame: a page with something moving runs on `tick()`, and `redraw()` waits for it |
 | `view.js` | The display's choices, the view cube and the keys |
-| `products.js` | The pages (`PAGES`: whether a product has one, entering, leaving), addresses (`#<product>/<version>/<caliber>/<variant>/…`, `moved` products, old links; every page changes its address through `setAddress()`), calibers and variants, the side panel's Details and Files, stand-in rounds |
+| `products.js` | The pages (`PAGES`: whether a product has one, entering, leaving), addresses (`#<product>/<version>/<caliber>/<variant>/…`, `moved` products, old links; every page changes its address through `setAddress()`), calibers and variants, the side panel's Details and Files, stand-in rounds. While a product loads there is no page (`mode` is empty), so nothing acts on parts that aren't there |
 | `carve.js` | The Editor's worker: cuts, blocks and pulled faces, with Manifold. [`tools/carve_test.js`](../tools/carve_test.js) checks it |
 | `edit.js` | The Editor: the changes to each file (`EDITS`), the handles, the numbers, undo, the address's `edit~` flags, the STL to download. `changedMesh()` gives every page the changed part |
 | `parts.js` | The parts by hand: pulling drawers, taking apart, picking, hiding, the parts list |
@@ -29,9 +29,9 @@ define (the others only define functions and hook up controls); `start.js` start
 | `manifold/` | [Manifold](https://github.com/elalish/manifold) 4.0.0, as published in the npm package `manifold-3d` (the `.wasm` gzipped), with its licence (Apache 2.0); `edit.js` loads it with the first change, 0.3 MB |
 | `strength.js` | How a part carries a load: finite elements in a worker. [`tools/strength_test.js`](../tools/strength_test.js) checks it against exact answers |
 | `strength.cpp`, `.wasm` | Its two heaviest sums in C++, as WebAssembly: 3 to 5 times faster than the same in JavaScript, with the same answers. [`tools/build_wasm.sh`](../tools/build_wasm.sh) builds `strength.wasm` and, for browsers without SIMD, `strength-plain.wasm` |
-| `stress.js` | **Stress**: the loads on a full tray or box, asking the workers, drawing the answer, the page |
+| `stress.js` | **Stress**: the loads on a full tray or box, asking the workers, drawing the answer, the page. What was asked for parts no longer shown is dropped (`newEra()`) |
 | `shelf.js` | The playground's wall on a shelf: the board's bend, and every box's stress |
-| `build.js` | **Build it**: the steps from the shopping list to the finished product, and playing them |
+| `build.js` | **Build it**: the steps from the shopping list to the finished product, and playing them. A step's scene is made whole before it replaces the one on the stage (`sceneOf()`, `BD.on`); the last step asked for wins |
 | `start.js` | Last: starts the viewer once everything is defined |
 
 How it finds files:

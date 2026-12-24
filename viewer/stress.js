@@ -6,20 +6,25 @@
 // what stands on it and by its two long feet. So a part is made ready once (1 to 2 s) and each new load on it takes a moment.
 // Address: #<product>/stress/<caliber>/<variant>/<layers>/<flags>, the flags the Editor's and "kg<n>" (on top), "table"
 // (a tray on a table, not lifted) and "at<layer>-<t|d|s>-<x>-<y>" (pressed there, not spread out).
-const ST = { token: 0, kg: 2, spot: null, table: false, show: true, bodies: [], top: 5, busy: false, again: false, hash: "", worst: null, hover: null };
+const ST = { token: 0, kg: 2, spot: null, table: false, show: true, bodies: [], top: 5, busy: false, again: false, wait: false, hash: "", worst: null, hover: null };
 const FLAT = 50, ACROSS = 25, STIFF = { PLA: 3500, PETG: 2100 };      // MPa, typical of prints: what breaks them, what parts their layers, how stiff they are (the last two as in slider.py)
 const N = g => g * 9.81e-3;
 const stressOK = () => !!(cfg && !cfg.simulation && set && set.calibers.some(c => c.layer_pitch && c.round_g && c.holes));
 
 // ------------------------------------------------------------------ the workers
 // A model is a part made ready in a worker of its own: {src: its mesh, count, at: the places it has figures for, m: the mesh to draw, of: which place each of its corners is}
-const CREW = { models: new Map(), busy: 0, wait: [], url: null, wasm: null, made() {} }, HANDS = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), KEEP = 8;
-async function aHand(job) {                            // so many at a time
+// era: goes up when other parts are shown; what was asked for the ones before is dropped, begun or not
+const CREW = { models: new Map(), busy: 0, wait: [], url: null, wasm: null, era: 0, made() {} }, STALE = new Error("no longer shown"), HANDS = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), KEEP = 8;
+async function aHand(M, ask, job) {                    // so many at a time. ask: {era}, moved on when the same is asked again
   while (CREW.busy >= HANDS) await new Promise(r => CREW.wait.push(r));
-  CREW.busy++; try { return await job(); } finally { CREW.busy--; const next = CREW.wait.shift(); if (next) next(); }
+  CREW.busy++; M.using++;
+  try { if (ask.era !== CREW.era) throw STALE; M.era = CREW.era; return await job(); }
+  finally { CREW.busy--; M.using--; const next = CREW.wait.shift(); if (next) next(); }
 }
+function newEra() { CREW.era++; for (const M of CREW.models.values()) if (M.using && !M.done) stop(M, STALE); }      // half made ready for nothing
+function stop(M, why) { if (M.W) M.W.terminate(); M.W = M.ready = null; M.done = false; const all = [...M.waits.values()]; M.waits.clear(); for (const [, no] of all) no(why); }
 function model(m, base, E, size = phone() ? 5 : 4) {
-  const key = [m.geo.id, E, size].join("/"), M = CREW.models.get(key) || { key, src: m, base, E, size, cases: new Map(), waits: new Map(), asked: 0, using: 0, W: null, ready: null, m: null };
+  const key = [m.geo.id, E, size].join("/"), M = CREW.models.get(key) || { key, src: m, base, E, size, cases: new Map(), waits: new Map(), asked: 0, using: 0, era: 0, W: null, ready: null, done: false, m: null };
   CREW.models.delete(key); CREW.models.set(key, M); return M;      // the last used comes last
 }
 const tell = (M, msg, give = []) => new Promise((ok, no) => { M.waits.set(++M.asked, [ok, no]); M.W.postMessage({ id: M.asked, part: 1, ...msg }, give); });
@@ -31,21 +36,20 @@ function sums() {
 }
 function readied(M) {                                  // in a job of its own hand's: made ready, unless it is
   return M.ready = M.ready || (async () => {
-    const idle = [...CREW.models.values()].filter(k => k.W && !k.using); if (idle.length >= KEEP) { idle[0].W.terminate(); idle[0].W = idle[0].ready = null; }      // the longest unused makes room
+    const idle = [...CREW.models.values()].filter(k => k.W && !k.using); if (idle.length >= KEEP) stop(idle[0], STALE);      // the longest unused makes room
     CREW.url = CREW.url || URL.createObjectURL(new Blob([`(${strength})()`], { type: "text/javascript" }));
-    const wasm = await sums(); M.W = new Worker(CREW.url); M.W.postMessage({ wasm }); M.W.onmessage = ({ data }) => { const w = M.waits.get(data.id); M.waits.delete(data.id); if (data.error) w[1](new Error(data.error)); else w[0](data); };
+    const wasm = await sums(); if (M.era !== CREW.era) throw STALE; M.W = new Worker(CREW.url); M.W.postMessage({ wasm }); M.W.onmessage = ({ data }) => { const w = M.waits.get(data.id); M.waits.delete(data.id); if (data.error) w[1](new Error(data.error)); else w[0](data); };
     const v = loose(M.src), { pose } = M.src, off = shifts(M.src, M.base), out = new Float32Array(v.length); for (let i = 0; i < v.length; i += 3) pose.forEach(([k, s], a) => out[i + a] = s * v[i + k] + off[a]);
     const { ready: r } = await tell(M, { prepare: { v: out, size: M.size, E: M.E, fine: M.size > 6 ? 10 : 6.5, nodes: M.size > 4.5 ? 14000 : M.size === 4 ? 18000 : 90000 } }, [out.buffer]);
     if (!M.m) { const g = await geometry({ P: r.at, I: r.map }); M.count = r.count; M.at = r.at; M.of = g.of; M.m = asMesh(g); }
-    CREW.made(M);
-  })().catch(e => { M.ready = null; if (M.W) M.W.terminate(); M.W = null; throw e; });
+    M.done = true; CREW.made(M);
+  })().catch(e => { stop(M, e); throw e; });
 }
+const warm = M => { if (!M.ready) aHand(M, { era: CREW.era }, () => readied(M)).catch(() => {}); };      // begun ahead: what loads it is still being worked out
 function solved(M, key, load, rest, probe) {           // one load's answer, kept: {at, push, set, probe}
-  let p = M.cases.get(key);
-  if (!p) {
-    p = aHand(async () => { M.using++; try { await readied(M); return await tell(M, { load, rest, probe }); } finally { M.using--; } }); p.catch(() => M.cases.delete(key));
-    M.cases.set(key, p); if (M.cases.size > 24) M.cases.delete(M.cases.keys().next().value);
-  }
+  const old = M.cases.get(key); if (old) { old.ask.era = CREW.era; return old.p; }
+  const ask = { era: CREW.era }, p = aHand(M, ask, async () => { await readied(M); return tell(M, { load, rest, probe }); }); p.catch(() => M.cases.delete(key));
+  M.cases.set(key, { p, ask }); if (M.cases.size > 24) M.cases.delete(M.cases.keys().next().value);
   return p;
 }
 // Several loads at once: their answers added up, each so many times. mix: [[answer, times], …]
@@ -91,6 +95,7 @@ async function drawerCase(P, out, press) {
 // Every box of a column, from the bottom up. boxes: [{P, out, press: {on: "d" or "s", x, y, z, n}}]; spread: N laid evenly on the top box
 // -> [{drawer: mix, sleeve: mix, under: N on what is under it}]. The lowest box's floor lies flat on something, so nothing bends it.
 async function boxColumn(boxes, spread = 0) {
+  for (const { P } of boxes) { warm(P.drawer); warm(P.sleeve); }
   const drawers = await Promise.all(boxes.map(({ P, out, press }) => drawerCase(P, out, press && press.on === "d" ? press : null))), res = []; let above = 0;
   for (let k = boxes.length; k--;) {
     const { P, out, press } = boxes[k], { r, on } = drawers[k], M = P.sleeve, feet = [cross2(P.sides, P.ends, (x, y) => near(UNDER, x, y, -P.fl))], mix = [], last = k === boxes.length - 1;
@@ -106,7 +111,7 @@ async function boxColumn(boxes, spread = 0) {
 }
 // A tray and what is between two trays: the supports at both ends and the cassette in the middle, all three at the same places on every tray
 async function trayPlan(c, file, size) {
-  const m = await mesh(file), M = model(m, NOWHERE, STIFF.PLA, size), sup = (await Promise.all(c.supports.items.map(async i => ({ i, m: await mesh(i.file, i) })))).filter(s => !(s.i.flip || /lid/i.test(s.i.name))), W = m.max[0], L = m.max[1], halves = [[-1, W / 2], [W / 2, W + 1]];
+  const [m, ...ms] = await Promise.all([mesh(file), ...c.supports.items.map(i => mesh(i.file, i))]), M = model(m, NOWHERE, STIFF.PLA, size), sup = c.supports.items.map((i, k) => ({ i, m: ms[k] })).filter(s => !(s.i.flip || /lid/i.test(s.i.name))), W = m.max[0], L = m.max[1], halves = [[-1, W / 2], [W / 2, W + 1]];
   const spans = sup.map(({ i, m }) => [m.home[0][1] + i.at[1] - 0.5, m.home[1][1] + i.at[1] + 0.5]), centre = spans.find(([a, b]) => a < L / 2 && b > L / 2), ends = spans.filter(s => s !== centre), xs = c.holes.map(h => h[0]), ys = c.holes.map(h => h[1]), R = c.cartridge.rim_diameter / 2, [q0, q1] = centre;
   const g = { tray: weigh(c, "Tray", "tray") + c.holes.length * c.round_g, between: (c.supports.mass_g_petg ? Object.values(c.supports.mass_g_petg).reduce((a, b) => a + b, 0) : 0) + (c.supports.silica_g_per_layer || 0) };
   return { c, M, g, W, L, floor: near(TOP, [Math.min(...xs) - R, Math.max(...xs) + R], [Math.min(...ys) - R, Math.max(...ys) + R], c.height - c.hole_depth),
@@ -175,14 +180,14 @@ async function stressEnter(hash) {
   }
   $("sload").value = ST.kg; await stressBuild(false);
 }
-function stressLeave() { ST.token++; for (const b of items) feltDrop(b); cancelAnimationFrame(bending); LOOK.bend = 0; LOOK.floor = null; ST.bodies = []; ST.worst = ST.hover = null; ST.busy = ST.again = false; ST.spot = null; $("legend").hidden = $("readout").hidden = true; $("msvg").innerHTML = ""; pickBar(); }
+function stressLeave() { ST.token++; newEra(); for (const b of items) feltDrop(b); cancelAnimationFrame(bending); LOOK.bend = 0; LOOK.floor = null; ST.bodies = []; ST.worst = ST.hover = null; ST.busy = ST.again = false; ST.spot = null; $("legend").hidden = $("readout").hidden = true; $("msvg").innerHTML = ""; pickBar(); }
 function stressHash() {
   const c = cal, fl = [...partFlagsNow(c).filter(f => /^(out|shut)/.test(f)), "kg" + stressKg(), ST.table && !c.open && "table", ST.spot && `at${ST.spot.k}-${ST.spot.on}-${Math.round(ST.spot.x)}-${Math.round(ST.spot.y)}`, ...editFlags(c.id)].filter(Boolean);
   ST.hash = ["stress", c.id, $("variant").value, $("layers").value, fl.join(",")].join("/"); setAddress(withProduct(ST.hash));
 }
 async function stressBuild(keep = true) {              // the chosen parts, then what they feel
   const t = ++ST.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", layers = layersOf(c);
-  tint(c.color); $("sheldl").hidden = !!c.open; $("sheld").value = ST.table ? "table" : "lift"; $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3"; sync();
+  newEra(); ST.busy = ST.again = false; ST.wait = true; tint(c.color); $("sheldl").hidden = !!c.open; $("sheld").value = ST.table ? "table" : "lift"; $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3"; sync();
   if (ST.spot && (ST.spot.k >= layers || (ST.spot.on === "t") === !!c.open)) ST.spot = null;
   status("Loading " + c.name + "…"); let list, P;
   try { [list, P] = await Promise.all([productItems(c, variant, layers, false), c.open ? boxPlan(c, c.files[variant]) : trayPlan(c, c.files[variant])]); } catch (e) { if (t === ST.token) loadFailed(e, () => stressBuild(keep)); return; }
@@ -190,11 +195,11 @@ async function stressBuild(keep = true) {              // the chosen parts, then
   for (const it of items) feltDrop(it);
   for (const it of list) { it.M = c.open ? it.kind === "tray" ? P.drawer : it.part && it.part.stand ? P.sleeve : null : it.kind === "tray" ? P.M : null; it.own = it.kind === "tray" ? c.open ? "d" : "t" : "s"; it.col = it.M ? hex(HEAT[0]) : SLATE; }
   items = list.filter(it => !/deck|pad|strip/i.test(it.name));      // these lie over what is worth seeing: only their weight counts here
- shown = { c, layers }; ST.P = P; ST.bodies = []; ST.worst = null; ST.big = 0; LOOK.bend = 0;
+  shown = { c, layers }; ST.P = P; ST.wait = false; ST.bodies = []; ST.worst = null; ST.big = 0; LOOK.bend = 0;
   stressFloor(); arrange(); frameAll(keep); stressHash(); stressPanel(); status("Working out the stress…"); stressSoon();
 }
 const stressFloor = () => { LOOK.floor = !cal.open && !ST.table ? -34 : null; };      // lifted: clear of the floor
-const stressSoon = () => { if (ST.busy) ST.again = true; else stressRun(); };
+const stressSoon = () => { if (ST.wait) return; if (ST.busy) ST.again = true; else stressRun(); };      // wait: the parts are on their way, and are worked out as soon as they are here
 async function stressRun() {                           // the newest loads win: while one is worked out, only the last change is remembered
   const t = ST.token, { c, layers } = shown, P = ST.P, n = N(1000 * stressKg()), s = ST.spot, press = s && n ? { ...s, n } : null, spread = press ? 0 : n;
   ST.busy = true; ST.again = false; stressSays();
@@ -203,7 +208,7 @@ async function stressRun() {                           // the newest loads win: 
     if (t !== ST.token) return;
     ST.bodies = items.filter(it => it.M).map(it => { const mix = col[it.layer][c.open ? it.kind === "tray" ? "drawer" : "sleeve" : "tray"], at = blend(it.M, mix); return { it, M: it.M, at, ...judge(it.M, at) }; });
     status(""); stressShow();
-  } catch (e) { if (t === ST.token) { console.error(e); status("Couldn't work out the stress: " + e.message, 0, stressSoon); } }
+  } catch (e) { if (t === ST.token && e !== STALE) { console.error(e); status("Couldn't work out the stress: " + e.message, 0, stressSoon); } }
   finally { if (t === ST.token) { ST.busy = false; if (ST.again) stressRun(); else stressSays(); } }
 }
 function stressShow() {
