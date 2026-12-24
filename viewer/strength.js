@@ -10,8 +10,8 @@
 // Cholesky): slow once for a part and the way it is held, then each load on it takes a moment.
 //
 // Messages: {wasm: the compiled module}, first; then {id, prepare: {v: triangles, mm (9 floats each), size: the boxes' size, mm, nodes: at most about so many, E: MPa,
-//   nu, fine: the longest edge to draw, mm, holds: [region] or none}} -> {id, ready: {nodes, boxes, v: the triangles cut to
-//   "fine", so colours have corners to sit on, map: each corner's number, count: how many different ones}}
+//   nu, fine: the longest edge to draw, mm, holds: [region] or none}} -> {id, ready: {nodes, boxes, for its triangles cut to "fine", so
+//   colours have corners to sit on: count: how many corners, at: their places, map: the three corners of every triangle}}
 //   {id, load: [{region, force: [N, N, N]}, …], rest: [[region, …], …], probe: [region, …]} -> {id, at: 9 floats for each
 //   numbered corner, the stress (xx yy zz xy yz zx, MPa) and the movement (mm), push: what the rest pushes, N upwards, a number
 //   for each of its regions, set: which rest it was, probe: how far each region moved up, mm}
@@ -23,7 +23,7 @@ function strength() {
   onmessage = ({ data }) => {
     try {
       if (data.wasm) { wasm = data.wasm; return; }
-      if (data.prepare) { const P = prepare(data.prepare); parts.set(data.part, P); const { v, map, count } = P.show; P.show.v = P.show.map = null; postMessage({ id: data.id, ready: { nodes: P.nn, boxes: P.els.length / 4, v, map, count } }, [v.buffer, map.buffer]); return; }
+      if (data.prepare) { const P = prepare(data.prepare); parts.set(data.part, P); const { map, count } = P.show, at = P.show.at.slice(); P.show.map = null; postMessage({ id: data.id, ready: { nodes: P.nn, boxes: P.els.length / 4, at, map, count } }, [at.buffer, map.buffer]); return; }
       const P = parts.get(data.part); if (!P) throw new Error("the part is gone");
       const r = answer(P, data.load, data.rest, data.probe); postMessage({ id: data.id, ...r }, [r.at.buffer]);
     } catch (e) { postMessage({ id: data.id, error: e.message }); }
@@ -169,7 +169,7 @@ function strength() {
       for (;; h = h + 1 & mask) { const k = table[h]; if (k < 0) { map[i] = table[h] = first.length; first.push(i); break; } const j = 3 * first[k]; if (w[j] === a && w[j + 1] === b && w[j + 2] === c) { map[i] = k; break; } }
     }
     const at = new Float32Array(3 * first.length); first.forEach((i, k) => at.set(v.subarray(3 * i, 3 * i + 3), 3 * k));
-    return { v: Float32Array.from(v), map, at, count: first.length };
+    return { map, at, count: first.length };
   }
   function joined(full, n) {                           // the boxes with enough in them that hang together with the biggest lump
     const [X, Y, Z] = n.map(q => q - 1), lump = new Int32Array(full.length).fill(-1), sizes = [], ok = e => full[e] > 0.06;

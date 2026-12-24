@@ -119,7 +119,7 @@ const simRight = c => set.calibers[c.bin] && set.calibers[c.bin].id === c.id;
 function simHash() {
   const look = SIM.follow >= 0 ? "c" + SIM.follow : SIM.view.toLowerCase(), at = ["simulate", SIM.n + 1];
   if (!SIM.playing && SIM.run || look !== "all" || SIM.only) at.push(SIM.playing || !SIM.run ? "" : SIM.t.toFixed(1), look, SIM.only);
-  history.replaceState(null, "", withProduct(at.join("/").replace(/\/+$/, "")));
+  setAddress(withProduct(at.join("/").replace(/\/+$/, "")));
 }
 
 // ------------------------------------------------------------------ looking at it

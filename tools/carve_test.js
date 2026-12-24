@@ -9,7 +9,7 @@ const [W, L, H] = [40, 60, 10], c = i => [i & 1 ? W : 0, i & 2 ? L : 0, i & 4 ? 
 (async () => {
   globalThis.onmessage({ data: { wasm: new Uint8Array(zlib.gunzipSync(fs.readFileSync(dir + "manifold/manifold.wasm.gz"))) } });
   const V = W * L * H, top = [0, 0, 1], hole = { k: "cut", p: [10, 20, H], n: top, d: H + 1, round: true, a: 6 }, pocket = { k: "cut", p: [28, 40, H], n: top, d: 4, a: 10, b: 12, turn: 30 };
-  let r = await ask({ base: new Float32Array(box), ops: [] }); if (r.error) throw new Error(r.error); near("the box", r.vol[1], V); near("its triangles", r.v.length / 9, 12);
+  let r = await ask({ base: new Float32Array(box), ops: [] }); if (r.error) throw new Error(r.error); near("the box", r.vol[1], V); near("its triangles", r.I.length / 3, 12);
   r = await ask({ ops: [hole] }); near("a hole through it", r.vol[1], V - Math.PI * 9 * H, 2e-3);
   r = await ask({ ops: [hole, pocket] }); const two = r.vol[1]; near("and a turned pocket", two, V - Math.PI * 9 * H - 480, 2e-3);
   r = await ask({ ops: [hole, pocket, { k: "pull", p: [2, 2, H], n: top, d: 5 }] }); near("the top pulled out 5 mm, holes and all", r.vol[1], two + 5 * (W * L - Math.PI * 9 - 120), 2e-3);

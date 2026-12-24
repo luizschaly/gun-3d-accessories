@@ -6,7 +6,7 @@ const variantNames = () => ({ insert: "Standard", ...(cfg && cfg.variants) });  
 
 // Small builders shared by the panels and menus.
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
-const loadFailed = (err, again = () => show(true)) => status("Couldn't load the models: " + err.message, 0, again);
+const loadFailed = (err, again = () => show(true)) => { console.warn(err); status(err.status === 0 ? "No connection: the models didn't load" : err.status ? `The server didn't send ${err.message.split("/").pop().replace(/\?.*/, "")}` : "Couldn't load the models: " + err.message, 0, again); };
 
 // Each category has its own scene, camera and address; switching keeps them.
 let mode = "current", tab = "info";                  // tab: the side panel's page for the current products
@@ -41,7 +41,7 @@ function setMode(m, hash) {
   if (from && !from.again && m !== mode) from.leave();
   if (["simulate", "try", "build"].includes(m)) { if (MS.on) measureMode(false); tool(); }
   arrive();
-  if (m !== mode) { saved[mode] = !items.length || from && from.again ? null : { items, cam: { ...cam }, hash: location.hash }; if (from && from.again) from.leave(); }
+  if (m !== mode) { saved[mode] = !items.length || from && from.again ? null : { items, cam: { ...cam }, hash: address() }; if (from && from.again) from.leave(); }
   const s = m !== mode0 ? saved[m] : null;
   mode = m;
   if (m !== mode0) {
@@ -55,7 +55,7 @@ function setMode(m, hash) {
     if (cal) tint(cal.color);
     if (hash) applyCurrentHash(hash);
     else if (s && from && from.again) applyCurrentHash(s.hash);      // that page has its own caliber and rounds
-    else if (s) { history.replaceState(null, "", s.hash); about(); }
+    else if (s) { setAddress(s.hash); about(); }
     else if (cal) show(false);
   } else PAGES[m].enter(hash, !!s);
 }
@@ -114,7 +114,19 @@ function pageOf(rest) {                                // [the page an address i
   return PAGES[page] && !PAGES[page].ok() ? [simOK() ? "simulate" : "current", "#"] : PAGES[page] ? [page, h] : ["current", h || "#"];
 }
 const withProduct = rest => "#" + PRODUCT.id + (rest.replace(/^#/, "") ? "/" + rest.replace(/^#/, "") : "");
+// The address follows what is on screen: at once, or a moment later while something is dragged (Safari allows 100 changes in half a minute).
+const ADDRESS = { next: null, mine: null, t: -1e3, wait: 0 };      // mine: what it was set to last; anything else is a link just opened, which wins
+function setAddress(hash) { ADDRESS.next = hash; if (!ADDRESS.wait) { const ms = ADDRESS.t + 320 - performance.now(); if (ms <= 0) address(); else ADDRESS.wait = setTimeout(address, ms); } }
+function address() {                                   // -> the address, with the last change in it
+  const { next, mine } = ADDRESS; clearTimeout(ADDRESS.wait); ADDRESS.wait = 0; ADDRESS.next = null;
+  if (next === null || mine !== null && mine !== location.hash) return location.hash;
+  ADDRESS.t = performance.now();
+  try { history.replaceState(null, "", next); ADDRESS.mine = location.hash; } catch { ADDRESS.next = next; ADDRESS.wait = setTimeout(address, 5000); }
+  return next;
+}
+addEventListener("pagehide", address);
 addEventListener("hashchange", () => {                // a link or the address bar changed the view (replaceState doesn't fire this)
+  clearTimeout(ADDRESS.wait); Object.assign(ADDRESS, { next: null, wait: 0, mine: location.hash });
   if (!cfg) return;
   const { prod, rest } = splitHash(location.hash);
   if (prod !== PRODUCT) { useProduct(prod, rest); return; }
@@ -132,8 +144,8 @@ async function useProduct(prod, rest) {
   document.title = `${prod.name}: viewer`;
   items = []; shown = null; for (const k in saved) saved[k] = null;
   partPick(null); HIDDEN.clear(); DRAWERS.out = null; APART.by = 0;
-  Object.assign(SIM, { run: null, playing: false, shapes: null, token: SIM.token + 1 });
-  cal = null; cfg = null; expanded.clear();
+  Object.assign(SIM, { run: null, playing: false, shapes: null, follow: -1, token: SIM.token + 1 });
+  cal = null; cfg = null; expanded.clear(); awake(false);
   cam.box = null; drawn = false; $("title").textContent = prod.name; redraw();
   let config;
   try {
@@ -141,9 +153,10 @@ async function useProduct(prod, rest) {
     config = await readJSON("config.json");
   } catch (e) { if (t === productToken) status(`Couldn't read ${prod.name}: ${e.message}`, 0, () => useProduct(prod, rest)); return; }
   if (t !== productToken) return;
-  mode = "current";
+  mode = "current"; awake(true);
   start(config, rest);
 }
+const awake = on => { for (const id of ["modes", "rail", "sheet"]) $(id).inert = !on; };      // while a product loads there is nothing its controls could act on
 // A product's config.json may use the generic names: "items" for the button row and "files.main" for the model, "parts"
 // for extra parts ({file, at, color, name, flip}) and "specs" ({label: text}) for the info panel (versionSet() reads
 // them as calibers and files.insert).
@@ -232,7 +245,7 @@ function saveCurrentHash() {
   if (n) fl.push("r" + n);
   fl.push(...editFlags(c.id));
   const at = [VERSION, c.id, $("variant").value, $("layers").value, fl.join(",")];
-  history.replaceState(null, "", withProduct(at.join("/")));
+  setAddress(withProduct(at.join("/")));
 }
 
 let token = 0, shown = null;                          // shown: the caliber whose parts are on screen, and its layers
@@ -332,18 +345,16 @@ function roundsSlider(c) {
 // one lathed surface, copied to every place, one after the other: prof [[r, z], ...] bottom to top, about +z or dir (a
 // unit vector); normals smooth around, flat along
 function lathe(prof, places, seg = 18, dir = [0, 0, 1]) {
-  const x = norm(cross(dir, Math.abs(dir[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0])), y = cross(dir, x), one = [], n = [];
+  const x = norm(cross(dir, Math.abs(dir[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0])), y = cross(dir, x), one = [], n = [], tri = [];
   const ring = Array.from({ length: seg + 1 }, (_, i) => { const a = 2 * Math.PI * i / seg; return [0, 1, 2].map(k => Math.cos(a) * x[k] + Math.sin(a) * y[k]); });
   for (let j = 0; j + 1 < prof.length; j++) {
-    const p0 = prof[j], p1 = prof[j + 1], l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1, nr = (p1[1] - p0[1]) / l, nz = (p0[0] - p1[0]) / l;
-    for (let i = 0; i < seg; i++) for (const [[r, z], u] of [[p0, ring[i]], [p1, ring[i]], [p1, ring[i + 1]], [p0, ring[i]], [p1, ring[i + 1]], [p0, ring[i + 1]]]) {
-      for (let k = 0; k < 3; k++) { one.push(r * u[k] + z * dir[k]); n.push(127 * (nr * u[k] + nz * dir[k])); }
-      n.push(0);
-    }
+    const p0 = prof[j], p1 = prof[j + 1], l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1, nr = (p1[1] - p0[1]) / l, nz = (p0[0] - p1[0]) / l, at = one.length / 3;
+    for (const u of ring) for (const [r, z] of [p0, p1]) { for (let k = 0; k < 3; k++) { one.push(r * u[k] + z * dir[k]); n.push(127 * (nr * u[k] + nz * dir[k])); } n.push(0); }
+    for (let i = 0; i < seg; i++) { const a = at + 2 * i; if (p0[0]) tri.push(a, a + 3, a + 2); if (p1[0]) tri.push(a, a + 1, a + 3); }
   }
-  const v = new Float32Array(one.length * places.length), nrm = new Int8Array(n.length * places.length);
-  places.forEach((p, j) => { for (let i = 0, o = j * one.length; i < one.length; i++, o++) v[o] = one[i] + p[i % 3]; nrm.set(n, j * n.length); });
-  return { ...finish(v, nrm), v: null };                // no triangles kept: measuring skips the rounds
+  const nv = one.length / 3, P = new Float32Array(one.length * places.length), N = new Int8Array(n.length * places.length), I = new (nv * places.length < 65536 ? Uint16Array : Uint32Array)(tri.length * places.length), lo = [Infinity, Infinity, Infinity], hi = lo.map(v => -v);
+  places.forEach((p, j) => { for (let i = 0, o = j * one.length; i < one.length; i++, o++) { const a = i % 3, v = P[o] = one[i] + p[a]; if (v < lo[a]) lo[a] = v; if (v > hi[a]) hi[a] = v; } N.set(n, j * n.length); for (let i = 0; i < tri.length; i++) I[j * tri.length + i] = tri[i] + j * nv; });
+  const m = asMesh({ P, I, N, E: new Uint16Array(0), lo, hi }); m.geo.through = true; return m;      // the pointer goes through them
 }
 const roundCache = new Map();                        // insert file -> [cases, bullets]: one tray's rounds, all of them
 function roundMeshes(c) {

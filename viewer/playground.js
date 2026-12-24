@@ -30,7 +30,7 @@ function playParse(str) {
 }
 function playHash() {
   const fl = [PL.rounds && "r", !PL.acc && set.accessories && "nobase", PL.shelf && "s:" + PL.shelf.join("x"), shelfFlag(), PL.cal && "c:" + PL.cal, PL.variant !== "insert" && "v:" + PL.variant, ...editFlags()].filter(Boolean).join(",");
-  history.replaceState(null, "", withProduct(["playground", playSerial() || "-"].concat(fl ? [fl] : []).join("/")));
+  setAddress(withProduct(["playground", playSerial() || "-"].concat(fl ? [fl] : []).join("/")));
 }
 // The box's size from its sleeve and front (drawer shut), in the drawer's frame: the module's left side x0 (the channel
 // block's face), front y0, back y1, the sleeve's floor below the drawer (fl). Row 1 turns round about (x0 + P/2, y1).

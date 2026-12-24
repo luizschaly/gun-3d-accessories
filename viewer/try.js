@@ -27,7 +27,7 @@ function physics() {                                   // MuJoCo, once; a failed
 const spreads = new Map();
 function meshSpread(m) {                               // of a mesh as if it were solid, in the file's coordinates
   if (!spreads.has(m.geo.id)) {
-    const { v } = m; let V = 0; const c = [0, 0, 0], q = [0, 0, 0, 0, 0, 0], IJ = [[0, 0], [1, 1], [2, 2], [0, 1], [0, 2], [1, 2]], [ox, oy, oz] = [v[0], v[1], v[2]];
+    const v = loose(m); let V = 0; const c = [0, 0, 0], q = [0, 0, 0, 0, 0, 0], IJ = [[0, 0], [1, 1], [2, 2], [0, 1], [0, 2], [1, 2]], [ox, oy, oz] = [v[0], v[1], v[2]];
     for (let i = 0; i < v.length; i += 9) {            // the tetrahedra between the first point and every triangle
       const a = [v[i] - ox, v[i+1] - oy, v[i+2] - oz], b = [v[i+3] - ox, v[i+4] - oy, v[i+5] - oz], d = [v[i+6] - ox, v[i+7] - oy, v[i+8] - oz], w = dot(a, cross(b, d)) / 6, s = [a[0] + b[0] + d[0], a[1] + b[1] + d[1], a[2] + b[2] + d[2]];
       V += w; for (let k = 0; k < 3; k++) c[k] += w * s[k] / 4;
@@ -86,11 +86,11 @@ async function sliderBodies(c, layers, list, n) {      // boxes joined by their 
   }
   return [col];
 }
-const ends = (it, h) => {                              // the pins on top of a support: the middles of what is highest
-  const { m, off } = it, s = shifts(m, off), top = boxOf(it)[1][2] - 0.4, out = [];
-  for (let i = 0; i < m.v.length; i += 3) {
-    const p = shown3(m.pose, s, m.v, i); if (p[2] < top) continue;
-    const near = out.find(q => Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < 5);
+const ends = (it, h, wide) => {                        // the pins on top of a support, this wide: the middles of what is highest
+  const { m, off } = it, s = shifts(m, off), { P } = m.geo, top = boxOf(it)[1][2] - 0.4, out = [];
+  for (let i = 0; i < P.length; i += 3) {
+    const p = shown3(m.pose, s, P, i); if (p[2] < top) continue;
+    const near = out.find(q => Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < wide + 1);
     if (near) { near.lo = near.lo.map((v, a) => Math.min(v, p[a])); near.hi = near.hi.map((v, a) => Math.max(v, p[a])); } else out.push({ p, lo: p, hi: p });
   }
   return out.map(q => [(q.lo[0] + q.hi[0]) / 2, (q.lo[1] + q.hi[1]) / 2, top + 0.4 - h]);
@@ -105,7 +105,7 @@ function trayBodies(c, layers, list, n) {     // trays with their supports on to
       else if (it.kind === "support" || it.kind === "lid") {
         b.pieces.push(meshPiece(it, partGrams(c, it)));
         if (it.kind === "lid") continue;
-        const own = ends(it, h); tops.push(...own);
+        const own = ends(it, h, st.pin_diameter); tops.push(...own);
         if (/cassette/i.test(it.name)) { b.pieces.push(boxPiece(B, c.supports.silica_g_per_layer)); b.geoms += solid([[B[0][0], B[0][1], up + c.height], [B[1][0], B[1][1], B[1][2] - h]]); }
         else for (const [x, y, z] of own) b.geoms += solid([[x - 3.5, y - 3.5, up + c.height], [x + 3.5, y + 3.5, z]]);
       }
@@ -173,7 +173,7 @@ function tryFree() { if (TR.data) { TR.data.delete(); TR.sim.delete(); } TR.data
 function tryLeave() { TR.token++; tryStop(); tryFree(); TR.bodies = []; LOOK.floor = null; }
 function tryHash() {
   const c = cal, at = [c.id, $("variant").value, $("layers").value, [roundsWanted() && "r" + roundsWanted(), TR.base && "base", ...editFlags(c.id)].filter(Boolean).join(",")];
-  TR.hash = "try/" + at.join("/").replace(/\/+$/, ""); history.replaceState(null, "", withProduct(TR.hash));
+  TR.hash = "try/" + at.join("/").replace(/\/+$/, ""); setAddress(withProduct(TR.hash));
 }
 function tryRestart() {
   if (!TR.data) return;

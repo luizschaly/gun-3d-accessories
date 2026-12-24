@@ -34,8 +34,9 @@ function boardItem(at, B) {                            // drawn in slices, so th
     quad([p, y, z - T], [q, y, z - T], [q, y, z], [p, y, z]); quad([q, y + D, z - T], [p, y + D, z - T], [p, y + D, z], [q, y + D, z]);
   }
   quad([x, y + D, z - T], [x, y, z - T], [x, y, z], [x, y + D, z]); quad([x + W, y, z - T], [x + W, y + D, z - T], [x + W, y + D, z], [x + W, y, z]);
-  const m = finish(new Float32Array(v)), side = p => { const l = new Float32Array(p.length / 3 * 4); for (let i = 0, o = 0; i < p.length; i += 3, o += 4) { const s = B.stress(p[i] - x) / BOARDS[SH.board].breaks; l[o + 2] = -B.down(p[i] - x); l[o + 3] = s >= 1 ? 2 : Math.min(1, s * 100 / SH.top); } return buffer(l); };
-  return { m, off: NOWHERE, col: hex(HEAT[0]), name: "Board", board: true, felt: { id: ++felts, buf: side(m.v), lines: null, along: side } };
+  const m = finish(new Float32Array(v)), l = new Float32Array(v.length / 3 * 4);
+  for (let i = 0, o = 0; i < v.length; i += 3, o += 4) { const s = B.stress(v[i] - x) / BOARDS[SH.board].breaks; l[o + 2] = -B.down(v[i] - x); l[o + 3] = s >= 1 ? 2 : Math.min(1, s * 100 / SH.top); }
+  return { m, off: NOWHERE, col: hex(HEAT[0]), name: "Board", board: true, felt: { id: ++felts, buf: buffer(l) } };
 }
 function props({ x, y, z, W, D }) {                    // what holds it at both ends
   return [x + 6, x + W - 6].map(p => {

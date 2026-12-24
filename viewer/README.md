@@ -9,13 +9,14 @@ define (the others only define functions and hook up controls); `start.js` start
 | File | What it does |
 |---|---|
 | `viewer.css` | All the styles: colours and type first, then the parts, the page, and the small-screen layouts. `fonts/` holds Archivo (SIL Open Font License) |
-| `files.js` | Helpers (`$`, `esc`) and reading files: from the web server, or a picked or dropped folder |
+| `files.js` | Helpers (`$`, `esc`) and reading files: from the web server (a hiccup is tried again twice), or a picked or dropped folder |
 | `config.js` | Expands a packed `config.json` the way [`tools/configpack.py`](../tools/configpack.py) does (templates, `variant_fields`, `patch`); the two must stay in step |
 | `ui.js` | The interface's parts: icons, segmented controls (each mirrors a hidden `<select data-seg>`, which keeps the value), the caliber line-up, facts and folds, the product menu, messages, the tools' cards, the phone's sheet, and `freeArea()`, the space the panels leave for the model |
-| `shade.js` | How the scene is drawn (WebGL 2, on a see-through canvas over the page's background): the shaders, the light and its two maps (what the lamp sees; the height of everything from straight above, which darkens holes and gaps), the floor and its grid, smooth normals and drawn edges (a worker works them out after a mesh first shows), the styles, and `PACE`, which lowers the detail on a device that can't keep up and brings it back at rest |
-| `render.js` | Meshes (STL and the small `viewer-meshes/` copies; each file is decoded and uploaded once, and turned over, laid down or turned round by the shader), the scene's items (`body` on one: where physics has put it), camera and framing in the free area, section, pointer controls, measuring |
+| `shade.js` | How the scene is drawn (WebGL 2, on a see-through canvas over the page's background): the shaders, the light and its two maps (what the lamp sees; the height of everything from straight above, which darkens holes and gaps), the floor and its grid, the drawn edges, the styles, the buffers (kept, so the picture comes back when the browser takes the graphics memory away), and `PACE`, which lowers the detail on a device that can't keep up and brings it back at rest |
+| `mesh.js` | Meshes: a worker reads the files (the small `viewer-meshes/` copies, or an STL), puts the triangles in order and works out smooth normals and edges; each file is decoded and uploaded once, and turned over, laid down or turned round by the shader. `meet()`: what is under the pointer |
+| `render.js` | The scene's items (`body` on one: where physics has put it), camera and framing in the free area, section, pointer controls, measuring |
 | `view.js` | The display's choices, the view cube and the keys |
-| `products.js` | The pages (`PAGES`: whether a product has one, entering, leaving), addresses (`#<product>/<version>/<caliber>/<variant>/…`, `moved` products, old links), calibers and variants, the side panel's Details and Files, stand-in rounds |
+| `products.js` | The pages (`PAGES`: whether a product has one, entering, leaving), addresses (`#<product>/<version>/<caliber>/<variant>/…`, `moved` products, old links; every page changes its address through `setAddress()`), calibers and variants, the side panel's Details and Files, stand-in rounds |
 | `carve.js` | The Editor's worker: cuts, blocks and pulled faces, with Manifold. [`tools/carve_test.js`](../tools/carve_test.js) checks it |
 | `edit.js` | The Editor: the changes to each file (`EDITS`), the handles, the numbers, undo, the address's `edit~` flags, the STL to download. `changedMesh()` gives every page the changed part |
 | `parts.js` | The parts by hand: pulling drawers, taking apart, picking, hiding, the parts list |

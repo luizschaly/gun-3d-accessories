@@ -12,7 +12,7 @@ const N = g => g * 9.81e-3;
 const stressOK = () => !!(cfg && !cfg.simulation && set && set.calibers.some(c => c.layer_pitch && c.round_g && c.holes));
 
 // ------------------------------------------------------------------ the workers
-// A model is a part made ready in a worker of its own: {src: its mesh, m: the mesh to draw, map: its corners' numbers, at: their places}
+// A model is a part made ready in a worker of its own: {src: its mesh, count, at: the places it has figures for, m: the mesh to draw, of: which place each of its corners is}
 const CREW = { models: new Map(), busy: 0, wait: [], url: null, wasm: null, made() {} }, HANDS = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), KEEP = 8;
 async function aHand(job) {                            // so many at a time
   while (CREW.busy >= HANDS) await new Promise(r => CREW.wait.push(r));
@@ -34,9 +34,9 @@ function readied(M) {                                  // in a job of its own ha
     const idle = [...CREW.models.values()].filter(k => k.W && !k.using); if (idle.length >= KEEP) { idle[0].W.terminate(); idle[0].W = idle[0].ready = null; }      // the longest unused makes room
     CREW.url = CREW.url || URL.createObjectURL(new Blob([`(${strength})()`], { type: "text/javascript" }));
     const wasm = await sums(); M.W = new Worker(CREW.url); M.W.postMessage({ wasm }); M.W.onmessage = ({ data }) => { const w = M.waits.get(data.id); M.waits.delete(data.id); if (data.error) w[1](new Error(data.error)); else w[0](data); };
-    const { v, pose } = M.src, off = shifts(M.src, M.base), out = new Float32Array(v.length); for (let i = 0; i < v.length; i += 3) pose.forEach(([k, s], a) => out[i + a] = s * v[i + k] + off[a]);
+    const v = loose(M.src), { pose } = M.src, off = shifts(M.src, M.base), out = new Float32Array(v.length); for (let i = 0; i < v.length; i += 3) pose.forEach(([k, s], a) => out[i + a] = s * v[i + k] + off[a]);
     const { ready: r } = await tell(M, { prepare: { v: out, size: M.size, E: M.E, fine: M.size > 6 ? 10 : 6.5, nodes: M.size > 4.5 ? 14000 : M.size === 4 ? 18000 : 90000 } }, [out.buffer]);
-    if (!M.m) { M.m = finish(r.v); M.map = r.map; M.count = r.count; M.at = new Float32Array(3 * r.count); for (let i = 0; i < r.map.length; i++) M.at.set(r.v.subarray(3 * i, 3 * i + 3), 3 * r.map[i]); }
+    if (!M.m) { const g = await geometry({ P: r.at, I: r.map }); M.count = r.count; M.at = r.at; M.of = g.of; M.m = asMesh(g); }
     CREW.made(M);
   })().catch(e => { M.ready = null; if (M.W) M.W.terminate(); M.W = null; throw e; });
 }
@@ -135,23 +135,21 @@ async function trayStack(P, layers, { table, spread = 0, press }) {
 
 // ------------------------------------------------------------------ onto the model
 let felts = 0;
-const spotKey = (x, y, z) => ((Math.round(x * 500) + 131072) * 262144 + Math.round(y * 500) + 131072) * 262144 + Math.round(z * 500) + 131072;
 // What an item feels, for shade.js. b: {M, at: how its corners move (blend's), shares: what breaks}; val: its colours' figures, of top;
 // more(x, y): how much further up or down it is carried; turned: it stands back to front
 function feel(it, { M, at, shares }, val, top, more, turned) {
-  const n = M.map.length, out = new Float32Array(4 * n), heat = Float32Array.from(val, (v, i) => shares[i] >= 1 ? 2 : Math.min(1, v / top)), way = turned ? -1 : 1, lift = more ? Float32Array.from({ length: M.count }, (_, i) => more(M.at[3 * i], M.at[3 * i + 1])) : null;
-  const write = (o, i, to) => { const k = 9 * i + 6; to[o] = way * at[k]; to[o + 1] = way * at[k + 1]; to[o + 2] = at[k + 2] + (lift ? lift[i] : 0); to[o + 3] = heat[i]; };
-  for (let c = 0; c < n; c++) write(4 * c, M.map[c], out);
-  feltDrop(it); it.felt = { id: ++felts, buf: buffer(out), lines: null, along(ends) {
-    if (!M.find) { M.find = new Map(); for (let i = 0; i < M.count; i++) M.find.set(spotKey(M.at[3 * i], M.at[3 * i + 1], M.at[3 * i + 2]), i); }
-    const l = new Float32Array(ends.length / 3 * 4); for (let i = 0, o = 0; i < ends.length; i += 3, o += 4) { const k = M.find.get(spotKey(ends[i], ends[i + 1], ends[i + 2])); if (k !== undefined) write(o, k, l); } return buffer(l);
-  } };
+  const n = M.of.length, out = new Float32Array(4 * n), way = turned ? -1 : 1;
+  for (let c = 0, o = 0; c < n; c++, o += 4) {
+    const i = M.of[c], k = 9 * i + 6; out[o] = way * at[k]; out[o + 1] = way * at[k + 1]; out[o + 2] = at[k + 2] + (more ? more(M.at[3 * i], M.at[3 * i + 1]) : 0); out[o + 3] = shares[i] >= 1 ? 2 : Math.min(1, val[i] / top);
+  }
+  feltDrop(it); it.felt = { id: ++felts, buf: buffer(out) };
 }
 function follow(it, dz) {                              // a part that isn't worked out goes along with the one that carries it
-  const { v, pose } = it.m, off = shifts(it.m, it.base || it.off), at = (p, i) => dz(...[0, 1].map(a => pose[a][1] * p[i + pose[a][0]] + off[a])), over = p => { const l = new Float32Array(p.length / 3 * 4); for (let i = 0, o = 0; i < p.length; i += 3, o += 4) { l[o + 2] = at(p, i); l[o + 3] = -1; } return buffer(l); };
-  feltDrop(it); it.felt = { id: ++felts, buf: over(v), lines: null, along: over };
+  const { geo: { P }, pose: [[kx, sx], [ky, sy]] } = it.m, [ox, oy] = shifts(it.m, it.base || it.off), out = new Float32Array(P.length / 3 * 4);
+  for (let i = 0, o = 0; i < P.length; i += 3, o += 4) { out[o + 2] = dz(sx * P[i + kx] + ox, sy * P[i + ky] + oy); out[o + 3] = -1; }
+  feltDrop(it); it.felt = { id: ++felts, buf: buffer(out) };
 }
-const feltDrop = it => { if (it.felt) { gl.deleteBuffer(it.felt.buf); if (it.felt.lines) gl.deleteBuffer(it.felt.lines); it.felt = null; } };
+const feltDrop = it => { if (it.felt) { drop(it.felt.buf); it.felt = null; } };
 function sagOf(M, at) {                                // how far a part has moved up or down along its length: its mean at every 4 mm of y
   const lo = M.m.min[1], n = Math.ceil((M.m.max[1] - lo) / 4) + 1, sum = new Float64Array(n), many = new Float64Array(n);
   for (let i = 0; i < M.count; i++) { const k = Math.round((M.at[3 * i + 1] - lo) / 4); sum[k] += at[9 * i + 8]; many[k]++; }
@@ -180,7 +178,7 @@ async function stressEnter(hash) {
 function stressLeave() { ST.token++; for (const b of items) feltDrop(b); cancelAnimationFrame(bending); LOOK.bend = 0; LOOK.floor = null; ST.bodies = []; ST.worst = ST.hover = null; ST.busy = ST.again = false; ST.spot = null; $("legend").hidden = $("readout").hidden = true; $("msvg").innerHTML = ""; pickBar(); }
 function stressHash() {
   const c = cal, fl = [...partFlagsNow(c).filter(f => /^(out|shut)/.test(f)), "kg" + stressKg(), ST.table && !c.open && "table", ST.spot && `at${ST.spot.k}-${ST.spot.on}-${Math.round(ST.spot.x)}-${Math.round(ST.spot.y)}`, ...editFlags(c.id)].filter(Boolean);
-  ST.hash = ["stress", c.id, $("variant").value, $("layers").value, fl.join(",")].join("/"); history.replaceState(null, "", withProduct(ST.hash));
+  ST.hash = ["stress", c.id, $("variant").value, $("layers").value, fl.join(",")].join("/"); setAddress(withProduct(ST.hash));
 }
 async function stressBuild(keep = true) {              // the chosen parts, then what they feel
   const t = ++ST.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", layers = layersOf(c);

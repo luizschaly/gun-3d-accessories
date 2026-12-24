@@ -10,7 +10,15 @@ const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 // repository root; read(path) is the same inside the chosen product's folder (BASE).
 // JSON (products.json, config.json, the mesh index) is revalidated on every load, so a new deploy shows at once;
 // meshes carry their fingerprint in the URL (?v=, see loadGeometry), so a changed one is never served from the cache.
-let readRoot = path => fetch(path, { cache: /\.json$/i.test(path) ? "no-cache" : "default" }).then(r => { if (!r.ok) throw new Error(path + ": " + r.status); return r.arrayBuffer(); });
+// A hiccup (the line gone for a moment, a busy server) is tried again twice, a little later.
+let readRoot = async path => {
+  for (let n = 0; ; n++) {
+    let status = 0, why = "no connection";
+    try { const r = await fetch(path, { cache: /\.json$/i.test(path) ? "no-cache" : "default" }); status = r.status; if (r.ok) return await r.arrayBuffer(); why = status; } catch { /* no connection, or it broke off */ }
+    if (n === 2 || status >= 400 && status < 500 && status !== 429 || location.protocol === "file:") throw Object.assign(new Error(`${path}: ${why}`), { status });
+    await new Promise(r => setTimeout(r, 300 * 3 ** n));
+  }
+};
 let BASE = "";
 // "a/b/../c" -> "a/c": a product's file may live in another product ("../cartridge-inserts/models/v10/…")
 const normPath = p => p.split("/").reduce((o, s) => (s === ".." && o.length && o[o.length - 1] !== ".." ? o.pop() : s && s !== "." && o.push(s), o), []).join("/");
@@ -25,6 +33,10 @@ function useFiles(files) {           // files: [{path, file}] with paths relativ
   const byPath = new Map(localFiles.map(f => [f.path, f]));
   readRoot = p => { const f = byPath.get(p.split("?")[0]); return f ? f.file.arrayBuffer() : Promise.reject(new Error("missing " + p)); };
   return idx;
+}
+async function gunzip(buf) {
+  const u = new Uint8Array(buf); if (u[0] !== 0x1f || u[1] !== 0x8b) return buf;      // a server may have unpacked it already
+  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 }
 const text = buf => new TextDecoder().decode(buf), parseJSON = buf => JSON.parse(text(buf));
 const readJSON = p => read(p).then(parseJSON);

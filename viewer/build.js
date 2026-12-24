@@ -62,7 +62,7 @@ async function buildEnter(hash) {
 function buildLeave() { BD.token++; BD.go++; BD.playing = BD.run = false; cancelAnimationFrame(BD.raf); BD.raf = 0; BD.steps = []; A.spec = null; A.list = []; LOOK.grow = LOOK.floor = null; }
 function buildHash() {
   const c = cal; BD.hash = ["build", c.id, $("variant").value, $("layers").value, [isOn("split", c) && "split", BD.at && "s" + (BD.at + 1), BD.tab === "planner" && "plan", ...editFlags(c.id)].filter(Boolean).join(",")].join("/");
-  history.replaceState(null, "", withProduct(BD.hash));
+  setAddress(withProduct(BD.hash));
 }
 async function buildBuild() {                          // the steps for what is chosen, at the step it was at
   const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c); if (BD.steps.length) BD.want = BD.at;

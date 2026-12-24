@@ -4,7 +4,7 @@
 // after it; tools/carve_test.js runs it in node.
 //
 // In:  {id, wasm}  once; then
-//      {id, part, base: Float32 triangles, in the first message about a part only, ops: [...]}  -> {id, v: triangles, vol: [before, after, mm³], pieces: [before, after],
+//      {id, part, base: Float32 triangles, in the first message about a part only, ops: [...]}  -> {id, P: the corners' places, I: three corners to a triangle, vol: [before, after, mm³], pieces: [before, after],
 //        bad: {index of a change: what is wrong with it}}
 //      {id, part, ops, face: {p, n}}  -> {id, v: the flat face's triangles, area, curved: it is one facet of a round surface}
 // A change (op), in the part's own file coordinates: p a point on a face, n the way out of it, d mm;
@@ -34,10 +34,10 @@ function carver() {
     const mesh = new lib.Mesh({ numProp: 3, vertProperties: new Float32Array(pts), triVerts: new Uint32Array(tri) });
     try { return new lib.Manifold(mesh); } catch { mesh.merge(); return new lib.Manifold(mesh); }
   }
-  function loose(man) {
-    const m = man.getMesh(), { vertProperties: p, triVerts: t, numProp: k } = m, v = new Float32Array(3 * t.length);
-    for (let i = 0; i < t.length; i++) { const o = k * t[i]; v[3 * i] = p[o]; v[3 * i + 1] = p[o + 1]; v[3 * i + 2] = p[o + 2]; }
-    return v;
+  function shape(man) {                                // {P: the corners' places, I: three corners to a triangle}
+    const { vertProperties: p, triVerts: t, numProp: k } = man.getMesh(), n = p.length / k, P = new Float32Array(3 * n);
+    for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) P[3 * i + a] = p[k * i + a];
+    return { P, I: Uint32Array.from(t) };
   }
   // The flat face around a point: its triangles and its outline, [across, along] in the frame of n; null: there is none
   function face(man, { p, n }) {
@@ -87,12 +87,12 @@ function carver() {
     const { man } = stages[stages.length - 1];
     if (ask) { const f = face(man, ask); return f ? { v: f.v, area: f.area, curved: f.curved } : { v: new Float32Array(0), area: 0 }; }
     if (!stages[0].n) stages[0].n = count(stages[0].man);
-    return { v: loose(man), vol: [stages[0].man.volume(), man.volume()], pieces: [stages[0].n, stages.length > 1 && !quick ? count(man) : stages[0].n], bad: Object.fromEntries(stages.flatMap((s, i) => s.bad ? [[i - 1, s.bad]] : [])) };
+    return { ...shape(man), vol: [stages[0].man.volume(), man.volume()], pieces: [stages[0].n, stages.length > 1 && !quick ? count(man) : stages[0].n], bad: Object.fromEntries(stages.flatMap((s, i) => s.bad ? [[i - 1, s.bad]] : [])) };
   }
   let line = Promise.resolve();                        // one at a time, in order
   globalThis.onmessage = ({ data }) => {
     if (data.wasm) { ready = Module({ wasmBinary: data.wasm, locateFile: f => f }).then(m => { m.setup(); lib = m; }); ready.catch(() => {}); return; }
-    line = line.then(() => work(data)).then(r => postMessage({ id: data.id, ...r }, [r.v.buffer]), e => postMessage({ id: data.id, error: String(e && e.message || e) }));
+    line = line.then(() => work(data)).then(r => postMessage({ id: data.id, ...r }, r.v ? [r.v.buffer] : [r.P.buffer, r.I.buffer]), e => postMessage({ id: data.id, error: String(e && e.message || e) }));
   };
 }
 if (typeof module !== "undefined") module.exports = carver;

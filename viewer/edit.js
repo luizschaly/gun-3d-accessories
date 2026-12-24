@@ -31,29 +31,23 @@ function carving() {                                   // Manifold, with carve.j
 }
 const askCarver = m => new Promise((ok, no) => { CARVE.waits.set(++CARVE.asked, [ok, no]); CARVE.W.postMessage({ id: CARVE.asked, ...m }); });
 function partBase(E) {                                 // the part's STL, sent to the worker once
-  if (!E.base) { E.base = Promise.all([readRoot(E.file).then(triangles), carving()]).then(([base]) => askCarver({ part: E.file, base, ops: [] })); E.base.catch(() => E.base = null); }
+  if (!E.base) { E.base = Promise.all([readRoot(E.file).then(stlTriangles), carving()]).then(([base]) => askCarver({ part: E.file, base, ops: [] })); E.base.catch(() => E.base = null); }
   return E.base;
 }
 function shaped(E, quick) {                            // its mesh with the changes made; the same promise until they change
   const key = JSON.stringify(E.ops);
   if (E.key !== key || E.quick && !quick) {
     E.key = key; E.quick = quick;
-    E.made = Promise.all([originalMesh(E.file), partBase(E).then(() => askCarver({ part: E.file, ops: E.ops, quick }))]).then(([was, r]) => {
-      const m = finish(r.v); m.home = E.home = [was.min, was.max]; E.vol = r.vol; E.bad = r.bad; if (!quick) E.pieces = r.pieces; E.all.add(m); return m;
+    E.made = Promise.all([originalMesh(E.file), partBase(E).then(() => askCarver({ part: E.file, ops: E.ops, quick })).then(async r => ({ ...r, g: await geometry({ P: r.P, I: r.I }, [r.P.buffer, r.I.buffer]) }))]).then(([was, r]) => {
+      const m = asMesh(r.g); m.home = E.home = [was.min, was.max]; E.vol = r.vol; E.bad = r.bad; if (!quick) E.pieces = r.pieces; E.all.add(m); return m;
     });
     E.made.catch(() => { if (E.key === key) E.key = ""; });
   }
   return E.made;
 }
 const changedMesh = file => { const E = EDITS.get(file); return E && E.ops.length ? shaped(E) : meshes.get(file); };
-function lend(a, b) {                                  // the edges of the shape before, until the new one's own are worked out
-  if (!a.lines || b.lines || a === b) return;
-  Object.assign(b, { lines: a.lines, ends: a.ends, count: a.count, lent: a.lent || !a.own }); if (!b.lent) a.lines = null;
-}
 async function putShape(E, quick) {                    // the newest shape, on everything here that shows the part
   const m = E.ops.length ? await shaped(E, quick) : await originalMesh(E.file), on = items.filter(it => it.src && it.src.file === E.path && !it.overlay);
-  if (E.ops.length) { m.geo.own = true; if (quick) m.geo.asked = true; }      // still under the hand: no time for its own edges
-  if (on.length && on[0].m.geo !== m.geo) lend(on[0].m.geo, m.geo);
   for (const it of on) it.m = posed(m, it.src, E.path);
   for (const old of E.all) if (old !== m) { release(old); E.all.delete(old); }
   if (saved.playground) saved.playground.items = [];   // built again when it is opened
@@ -160,7 +154,7 @@ function wallAt(v, p, n) {                             // how far it is from p o
   return best;
 }
 function faceAt(hit) {                                 // the point and the way out of the face there, in the file's coordinates; rough: the knurl of a tray's deck, taken as flat
-  const { v } = hit.it.m, i = hit.n, c = [0, 3, 6].map(k => [v[i + k], v[i + k + 1], v[i + k + 2]]), x = cross(sub(c[1], c[0]), sub(c[2], c[0])), area = Math.hypot(...x) / 2;
+  const c = cornersOf(hit.it.m.geo, hit.n), x = cross(sub(c[1], c[0]), sub(c[2], c[0])), area = Math.hypot(...x) / 2;
   let n = norm(x), rough = false; const a = [0, 1, 2].reduce((m, k) => Math.abs(n[k]) > Math.abs(n[m]) ? k : m, 0), square = Math.abs(n[a]) > 0.9999;
   if (!square && area < 1.5 && Math.abs(n[a]) > 0.6) rough = true;
   if (square || rough) n = [0, 1, 2].map(k => k === a ? Math.sign(n[a]) : 0);
@@ -179,7 +173,7 @@ async function editClick(e) {
   const hit = pickPoint(e), E = ED.on, on = hit && hit.it.src && hit.it.src.file === E.path;
   if (!on) { editPick(null); return; }
   if (hit.it !== ED.it) { ED.it = hit.it; }
-  const { p, n, rough } = faceAt(hit), wall = wallAt(hit.it.m.v, p, n);
+  const { p, n, rough } = faceAt(hit), wall = wallAt(loose(hit.it.m), p, n);
   if (ED.tool === "pull") {
     const op = { k: "pull", p: p.map(v => +v.toFixed(3)), n, d: 0 }; ED.sel = op; ED.wall = wall; editSays();
     const no = why => { if (ED.sel === op) { editPick(null); status(why, 3000); } };
@@ -304,7 +298,7 @@ addEventListener("keydown", e => { if (ED.on && (e.ctrlKey || e.metaKey) && /^[z
 // A few parts are drawn as they sit in the box, not as they print: how to turn one, said in words (printed) or done here
 const FACE_DOWN = /_assembly\/[^/]*sealing-front\.stl$/i, printTurn = path => /_assembly\/[^/]*silica-cassette\.stl$/i.test(path) ? "It leaves out the original's four print pads: give it a brim." : "";
 async function saveSTL(path) {
-  const E = EDITS.get(normPath(BASE + path)), m = E && E.ops.length ? await shaped(E) : await originalMesh(normPath(BASE + path)), { v } = m, n = v.length / 9, out = new DataView(new ArrayBuffer(84 + 50 * n)), down = FACE_DOWN.test(path), nrm = [0, 0, 0];
+  const E = EDITS.get(normPath(BASE + path)), m = E && E.ops.length ? await shaped(E) : await originalMesh(normPath(BASE + path)), v = loose(m), n = v.length / 9, out = new DataView(new ArrayBuffer(84 + 50 * n)), down = FACE_DOWN.test(path), nrm = [0, 0, 0];
   const lift = down ? -m.min[1] : 0, at = i => down ? [v[i], -v[i + 2], v[i + 1] + lift] : [v[i], v[i + 1], v[i + 2]];
   out.setUint32(80, n, true);
   for (let i = 0, o = 84; i < v.length; i += 9, o += 50) { const c = [at(i), at(i + 3), at(i + 6)]; [norm(cross(sub(c[1], c[0]), sub(c[2], c[0]))), ...c].forEach((p, j) => p.forEach((x, k) => out.setFloat32(o + 12 * j + 4 * k, x, true))); }

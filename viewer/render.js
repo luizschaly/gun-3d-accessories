@@ -1,111 +1,6 @@
 "use strict";
-// Meshes (the small viewer copies, or the STL), the scene, camera, section, pointer controls and measuring. shade.js draws.
-// ------------------------------------------------------------------ STL -> flat-shaded triangle arrays
-function triangles(buf) {
-  const dv = new DataView(buf), n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0, v = new Float32Array(9 * n);      // 9 floats per triangle
-  if (84 + 50 * n !== buf.byteLength) throw new Error("not a binary STL");
-  for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) v[9 * i + k] = dv.getFloat32(84 + 50 * i + 12 + 4 * k, true);
-  return v;
-}
-const parseSTL = buf => finish(triangles(buf));
-// Small copies made by tools/viewer_meshes.py (see its header for the format): quantised vertices and triangle indices
-// as varints, gzipped. Decoded to the same flat triangle arrays as an STL.
-async function gunzip(buf) {
-  const u = new Uint8Array(buf);
-  if (u[0] !== 0x1f || u[1] !== 0x8b) return buf;  // a server may have unpacked it already
-  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-}
-function parseMesh(buf) {
-  const dv = new DataView(buf), b = new Uint8Array(buf);
-  if (dv.getUint32(0, true) !== 0x3148534d) throw new Error("not a viewer mesh");      // "MSH1"
-  const nv = dv.getUint32(4, true), nt = dv.getUint32(8, true), verts = new Float32Array(nv * 3), v = new Float32Array(nt * 9);
-  const lo = [0, 1, 2].map(a => dv.getFloat32(12 + 4 * a, true)), hi = [0, 1, 2].map(a => dv.getFloat32(24 + 4 * a, true));
-  let p = 36;
-  const next = () => { let c = b[p++], x = c & 127; for (let s = 7; c & 128; s += 7) { c = b[p++]; x |= (c & 127) << s; } return x; };
-  const q = [0, 0, 0], step = lo.map((l, a) => (hi[a] - l) / 65535);
-  for (let i = 0; i < nv * 3;) for (let a = 0; a < 3; a++) { const z = next(); q[a] += (z >>> 1) ^ -(z & 1); verts[i++] = lo[a] + q[a] * step[a]; }
-  for (let k = 0, hw = 0; k < nt * 9;) {
-    let j = hw - next(); if (j === hw) hw++;
-    j *= 3; v[k++] = verts[j]; v[k++] = verts[j + 1]; v[k++] = verts[j + 2];
-  }
-  if (p !== b.length) throw new Error("viewer mesh: bad length");
-  return finish(v, undefined, lo, hi);
-}
-function faceNormals(v) {                            // a normal per face, as four signed bytes per corner
-  const nrm = new Int8Array(v.length / 3 * 4);
-  for (let i = 0, o = 0; i < v.length; i += 9) {
-    const ax = v[i+3]-v[i], ay = v[i+4]-v[i+1], az = v[i+5]-v[i+2], bx = v[i+6]-v[i], by = v[i+7]-v[i+1], bz = v[i+8]-v[i+2];
-    const x = ay*bz - az*by, y = az*bx - ax*bz, z = ax*by - ay*bx, l = 127 / (Math.sqrt(x*x + y*y + z*z) || 1);
-    const nx = Math.round(x * l), ny = Math.round(y * l), nz = Math.round(z * l);
-    for (const end = o + 12; o < end; o += 4) { nrm[o] = nx; nrm[o+1] = ny; nrm[o+2] = nz; }
-  }
-  return nrm;
-}
-let made = 0;
-// A mesh ready to draw, from 9 floats per triangle; the normals and the bounds are worked out unless given.
-function finish(v, nrm = faceNormals(v), min = null, max = null) {
-  if (!min) {
-    min = [Infinity, Infinity, Infinity]; max = [-Infinity, -Infinity, -Infinity];
-    for (let i = 0; i < v.length; i += 3) for (let a = 0; a < 3; a++) { const c = v[i+a]; if (c < min[a]) min[a] = c; if (c > max[a]) max[a] = c; }
-  }
-  return { pos: buffer(v), nrm: buffer(nrm), count: v.length / 3, v, min, max, pose: AS_FILED, rot: PLAIN, geo: { id: ++made } };      // geo: what the copies of a mesh share (shade.js)
-}
-
-// ------------------------------------------------------------------ loading meshes
-// A file is decoded and sent to the GPU once; each way of showing it is a "pose" of that one mesh, which the shader and
-// pickPoint apply. pose: for x, y and z as shown, [the file's axis, its sign, a shift] (only quarter and half turns).
-const AS_FILED = [[0, 1, 0], [1, 1, 0], [2, 1, 0]], PLAIN = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
-const shifts = (m, off) => m.pose.map(([, , t], a) => t + off[a]);                       // the shift of a mesh drawn at off
-const shown3 = (pose, off, v, i) => pose.map(([k, s], a) => s * v[i + k] + off[a]);      // the file's point v[i..] as shown
-// how.flip: the file is stored in its print pose (from v8 the lids lie plate-down); turn it 180 degrees about X inside
-// its own bounding box to show it assembled. how.stand: the file is stored standing on its end, the way it prints
-// (a slider sleeve, closed end down); lay it down, its top end towards -y, at y = 0; the file's y is its height, 0 at the floor's underside (the seat tongue reaches lower). how.turn: [x, y], turn
-// it 180 degrees about the vertical line through that point (the second copy of a split tray's half). In that order.
-function posed(m, { flip, stand, turn }, path = "") {
-  let { min, max, pose } = m, home = m.home || [min, max];      // home: the bounds before the part was changed (edit.js), so it stays where it sits
-  const step = (...to) => {
-    const over = ([lo, hi]) => [[lo, hi], [hi, lo]].map(([a, b]) => to.map(([k, s, t]) => s * (s > 0 ? a : b)[k] + t));
-    pose = to.map(([k, s, t]) => [pose[k][0], s * pose[k][1], s * pose[k][2] + t]); [min, max] = over([min, max]); home = over(home);
-  };
-  if (flip) step([0, 1, 0], [1, -1, home[0][1] + home[1][1]], [2, -1, home[0][2] + home[1][2]]);
-  if (stand) step([0, 1, 0], [2, -1, home[1][2]], [1, 1, 0]);
-  if (turn) step([0, -1, 2 * turn[0]], [1, -1, 2 * turn[1]], [2, 1, 0]);
-  const rot = new Float32Array(9);                   // the pose's axes as the shader's matrix, by columns
-  pose.forEach(([k, s], a) => rot[3 * k + a] = s);
-  return { ...m, min, max, home, pose, rot, tone: labelFace(path, flip, turn), printed: !!path && !/\/_assembly\//.test(path) && !(cfg && cfg.simulation) };      // printed: the file's z is the printer's
-}
-// Prefers the product's small copy in viewer-meshes/ when viewer-meshes/index.json lists the file; falls back to the STL.
-const meshes = new Map();                            // path from the repository root -> Promise<mesh>
-const meshIndexes = new Map();                       // product folder -> Promise<its viewer-meshes/index.json>
-function meshIndex(dir) {
-  if (!meshIndexes.has(dir)) meshIndexes.set(dir, readRoot(dir + "viewer-meshes/index.json").then(parseJSON).catch(() => (meshIndexes.delete(dir), {})));
-  return meshIndexes.get(dir);
-}
-async function loadGeometry(full) {
-  const [, dir, rel] = /^(products\/[^/]+\/|)(.*)$/.exec(full), stl = () => readRoot(full).then(parseSTL), hash = (await meshIndex(dir))[rel];
-  if (!hash) return stl();
-  const small = dir + "viewer-meshes/" + rel.replace(/\.stl$/i, ".mesh.gz");
-  return readRoot(small + "?v=" + String(hash).slice(0, 10)).then(gunzip).then(parseMesh).catch(err => { console.warn(small, err); return stl(); });
-}
-function mesh(path, how = {}) {                      // how: {flip, stand, turn}, or an item that has them
-  const full = normPath(BASE + path);
-  if (!meshes.has(full)) {
-    const p = loadGeometry(full);
-    p.catch(() => meshes.delete(full));              // a failed load may be retried later
-    meshes.set(full, p);
-  }
-  return changedMesh(full).then(m => posed(m, how, path));
-}
+// The scene, the camera, the section, the pointer and measuring. mesh.js has the meshes, shade.js draws.
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-// The face a part's two-colour label is engraved in, as [axis, sign] in the mesh as shown (after flip / turn): the
-// sliders' sealing fronts (assembled: the face towards -y; as printed: face down) and the cassette lids (plate down in
-// the file, up when flipped). The generators engrave these 0.6 mm deep and the 3MF files change filament at 0.6 mm.
-function labelFace(path, flip, turn) {
-  const f = /_assembly\/[^/]*sealing-front\.stl$/i.test(path) ? [1, -1] : /sealing-front\.stl$/i.test(path) ? [2, -1]
-    : /cassette-lid\.stl$/i.test(path) ? [2, flip ? 1 : -1] : null;
-  return f && turn && f[0] < 2 ? [f[0], -f[1]] : f;
-}
-
 // ------------------------------------------------------------------ camera (Z up, orbit around a target)
 // free: the part of the canvas the model is framed in, [x, y, width, height] in CSS pixels (ui.js freeArea()); the
 // drawing itself fills the canvas. box: what was last framed, for the space "space".
@@ -136,7 +31,8 @@ let frame = 0;
 function draw(rested) {
   frame = 0; if (rested !== true) pace();
   const cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = DPR(), w = Math.round(cw * dpr), h = Math.round(ch * dpr);
-  if (!w || !h || !cam.free) return;
+  if (!w || !h || !cam.free || gl.isContextLost()) return;
+  if (!programs()) { setTimeout(redraw, 20); return; }
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   moveCam();
   gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -325,28 +221,14 @@ function toScreen(p) {                                 // a world point -> [x, y
   return c[3] > 1e-6 ? [(c[0] / c[3] + 1) / 2 * w, (1 - c[1] / c[3]) / 2 * h] : null;
 }
 function pickPoint(e) {
-  const ray = rayAt(e), clip = clipPlane();
-  let best = null;
+  const ray = rayAt(e), clip = clipPlane(); let best = null;
   for (const it of items) {
-    if (!visible(it) || it.overlay || it.tile || (it.alpha ?? 1) < 0.3 || !it.m.v) continue;
-    const hb = hitAABB(ray, ...boxOf(it));
-    if (!hb || (best && hb.t > best.t)) continue;
-    const { v, pose } = it.m, off = shifts(it.m, it.off), o = [], d = [], B = it.body, ro = B ? carryBack(B, ray.o) : ray.o, rd = B ? carryBack({ R: B.R, t: NOWHERE }, ray.d) : ray.d;
+    if (!visible(it) || it.overlay || it.tile || (it.alpha ?? 1) < 0.3 || it.m.geo.through) continue;
+    const box = hitAABB(ray, ...boxOf(it)); if (!box || best && box.t > best.t) continue;
+    const { geo, pose } = it.m, off = shifts(it.m, it.off), o = [], d = [], B = it.body, ro = B ? carryBack(B, ray.o) : ray.o, rd = B ? carryBack({ R: B.R, t: NOWHERE }, ray.d) : ray.d;
     pose.forEach(([k, s], a) => { o[k] = s * (ro[a] - off[a]); d[k] = s * rd[a]; });      // the ray in the file's coordinates
-    for (let i = 0; i < v.length; i += 9) {          // Möller–Trumbore
-      const e1x = v[i+3] - v[i], e1y = v[i+4] - v[i+1], e1z = v[i+5] - v[i+2], e2x = v[i+6] - v[i], e2y = v[i+7] - v[i+1], e2z = v[i+8] - v[i+2];
-      const px = d[1] * e2z - d[2] * e2y, py = d[2] * e2x - d[0] * e2z, pz = d[0] * e2y - d[1] * e2x, det = e1x * px + e1y * py + e1z * pz;
-      if (Math.abs(det) < 1e-12) continue;
-      const inv = 1 / det, tx = o[0] - v[i], ty = o[1] - v[i+1], tz = o[2] - v[i+2], u = (tx * px + ty * py + tz * pz) * inv;
-      if (u < 0 || u > 1) continue;
-      const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x, w = (d[0] * qx + d[1] * qy + d[2] * qz) * inv;
-      if (w < 0 || u + w > 1) continue;
-      const t = (e2x * qx + e2y * qy + e2z * qz) * inv;
-      if (t <= 0 || (best && t >= best.t)) continue;
-      const p = ray.o.map((x, a) => x + t * ray.d[a]);
-      if (dot(p, clip) > clip[3]) continue;   // cut away by the section
-      best = { t, p, it, n: i, corners: [0, 3, 6].map(k => shown3(pose, off, v, i + k)).map(q => B ? carry(B, q) : q) };
-    }
+    const reach = t => ray.o.map((x, a) => x + t * ray.d[a]), hit = meet(geo, o, d, best ? best.t : Infinity, t => dot(reach(t), clip) <= clip[3]); if (!hit) continue;      // not what the section cut away
+    best = { ...hit, p: reach(hit.t), it, corners: cornersOf(geo, hit.n).map(c => shown3(pose, off, c, 0)).map(q => B ? carry(B, q) : q) };
   }
   if (!best) return null;
   const r = canvas.getBoundingClientRect(), at = [e.clientX - r.left, e.clientY - r.top];
@@ -355,7 +237,7 @@ function pickPoint(e) {
     const s = toScreen(q), px = s ? Math.hypot(s[0] - at[0], s[1] - at[1]) : Infinity;
     if (px < dmin) { dmin = px; snap = q; }
   }
-  return { p: snap || best.p, snap: !!snap, it: best.it, at: best.p, n: best.n };      // n: where its triangle starts in it.m.v
+  return { p: snap || best.p, snap: !!snap, it: best.it, at: best.p, n: best.n };      // n: its triangle's first corner (cornersOf)
 }
 function measureClick(e) {
   const hit = pickPoint(e);
