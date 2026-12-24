@@ -38,7 +38,7 @@ const inPage = {                                         // what runs in the vie
   const jobs = {
     async wall() {
       for (const [name, wall, w, h] of [["wall", "WALL", 1100, 990], ["wall-small", "WALL_SMALL", 760, 760]]) {
-        const page = await stage(w / 2, h / 2, 2); await page.evaluate(h => T.open(h), word(wall)); await page.evaluate(v => Stage.look(...v, 0), VIEW);
+        const page = await stage(w / 2, h / 2, 2); await page.evaluate(h => T.open(h), word(wall)); await page.evaluate(([v, small]) => Stage.look(...v, 0, small), [VIEW, w < 1000]);
         save(`site/${name.replace("wall", "wall-lines")}.webp`, await page.evaluate(() => { gl.bare = true; return T.lines(); }));
         save(`site/${name}.webp`, await page.evaluate(async () => { Stage.drawers("45-acp"); await new Promise(r => setTimeout(r, 2500)); return T.shot().toDataURL("image/webp", .8); })); await page.close();
       }

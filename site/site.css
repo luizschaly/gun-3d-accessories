@@ -135,7 +135,7 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 
 
 .foot { position: relative; border-top: 1px solid var(--line); background: #000; }
-.foot > div { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px 32px; max-width: 1240px; margin: 0 auto; padding: 60px 20px 44px; }
+.foot > div { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px 32px; max-width: 1280px; margin: 0 auto; padding: 60px 20px 44px; }
 .foot h2 { margin-bottom: 12px; font-size: 14px; font-weight: 580; line-height: 1.15; font-stretch: 104%; letter-spacing: -.005em; } .foot ul { display: grid; gap: 9px; list-style: none; } .foot p { max-width: 34ch; margin-top: 12px; color: var(--soft); }
 .foot li a { color: var(--soft); text-decoration: none; } .foot li a:hover { color: var(--ink); }
 

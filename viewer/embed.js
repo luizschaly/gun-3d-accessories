@@ -29,8 +29,8 @@ if (EMBED.on) {
       if (cfg) open(hash); else late = hash !== location.hash;      // still loading: this one once it can be opened, unless it is what the page starts with
       wait();
     },
-    look(theta, phi, near = 1, ms = 900) {             // from this side; near: 1 just fits the room, less is closer
-      const b = mode === "playground" ? bounds(PL.items) : cam.box; if (!b) return; cam.box = b; cam.space = freeArea(); const fit = fitDist(b, cam.space, theta, phi), turn = 2 * Math.PI, now = cam.theta;
+    look(theta, phi, near = 1, ms = 900, out) {        // from this side; near: 1 just fits the room, less is closer; out: with room for a shut wall's drawers
+      const b = mode === "playground" ? bounds(PL.items) : cam.box; if (!b) return; if (out) b[0][1] -= playTravel(); cam.box = b; cam.space = freeArea(); const fit = fitDist(b, cam.space, theta, phi), turn = 2 * Math.PI, now = cam.theta;
       moveTo({ theta: now + ((theta - now + Math.PI) % turn + turn) % turn - Math.PI, phi, fit, dist: fit * near, target: b[0].map((v, a) => (v + b[1][a]) / 2), free: cam.space }, !ms, ms);
     },
     rise(ms = 2600) {                                  // the wall prints itself, once: from the floor up

@@ -18,7 +18,7 @@
   // What each part shows: its address in the viewer, what happens once it is there, and what its controls say
   const ACTS = {
     wall: { name: "The wall", hash: () => small.matches ? WALL_SMALL : WALL, ready() {
-      S.look(...VIEW, risen ? 900 : 0);
+      S.look(...VIEW, risen ? 900 : 0, small.matches);
       if (risen) S.drawers(cal.id); else { risen = true; S.rise(); }
     } },
     inside: { name: "Inside", hash: () => at("", `r${cal.box.n},shut`), ready() { const to = +$("apart").value || (this.seen ? 0 : 88); this.seen = true; apart(to); S.look(-0.98, 0.52, 1, 0); if (to) S.apart(to / 100, 1300); } },
