@@ -102,6 +102,7 @@ const PARTS = {
     await page.wait('!ST.busy && !ST.again'); ok("stress", "a press low on a tray's side is one on its top", low < 8 && await page.evaluate('$("status").hidden && ST.bodies.length === 1 && ST.spot.z > 8'), `clicked at ${(low || 0).toFixed(1)} mm`);
     await page.open("#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam", "playground", "PL.boxes.length === 3"); ok("stress", "off in the playground until asked for", !await page.evaluate("SH.on || items.some(i => i.felt)"));
     await page.click("#pload"); await page.wait(there("playground", "SH.on")); ok("stress", "its switch colours the wall", await page.evaluate("items.some(i => i.felt)"), await page.evaluate('$("shelfres").querySelector(".lead").textContent'));
+    const [marked, box] = await page.evaluate('[$("msvg").querySelector(".ring + text").textContent, SH.worst.box.c.name]'); ok("stress", "the mark names its box", marked.includes(" MPa,") && marked.endsWith(box), marked);
     await page.set("pstand", "shelf"); await page.wait(there("playground", "SH.res && SH.res.B")); ok("stress", "and a shelf", true, await page.evaluate('$("shelfres").querySelector(".lead").textContent'));
     await page.click("#pload"); await page.wait(there("playground", "!SH.on && !items.some(i => i.felt)")); ok("stress", "switched off again", true);
     await page.close();

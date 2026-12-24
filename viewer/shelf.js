@@ -123,7 +123,7 @@ function feltAt({ M, it, turn, at }, i) {              // where a corner of a bo
 }
 function shelfMarks() {                                // the most loaded spot, and how far the board has come down, against where it would be straight
   if (ST.read && ST.read[0] !== viewNow()) { $("readout").hidden = true; legendAt(); ST.read = null; }
-  const R = SH.res; if (!R || !R.at) return; const w = SH.worst, spot = w && w.it && toScreen(feltAt(w, w.worst)), ring = spot ? `<circle class="ring" cx="${spot[0]}" cy="${spot[1]}" r="8"/>` + label(spot, `${mpaOf(w.mpa[w.worst])} MPa`) : "";
+  const R = SH.res; if (!R || !R.at) return; const w = SH.worst, spot = w && w.it && toScreen(feltAt(w, w.worst)), ring = spot ? `<circle class="ring" cx="${spot[0]}" cy="${spot[1]}" r="8"/>` + label(spot, `${mpaOf(w.mpa[w.worst])} MPa, ${esc(w.box.c.name)}`) : "";      // it can be inside a box, seen through the others: the name says which
   if (!R.B || !SH.items.length) { $("msvg").innerHTML = ring; return; }
   const { at, B } = R, n = 40, line = f => Array.from({ length: n + 1 }, (_, i) => toScreen([at.x + at.W * i / n, at.y, at.z - SH.thick + f(at.W * i / n)])), [a, c] = [toScreen([at.x, at.y, at.z - SH.thick]), toScreen([at.x + at.W, at.y, at.z - SH.thick])], low = line(x => -B.down(x) * LOOK.bend); if (!a || !c || low.some(p => !p)) return;
   const m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], d = low[n / 2];
