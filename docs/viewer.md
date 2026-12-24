@@ -73,7 +73,7 @@ From the shopping list to the finished tray or box, a step at a time.
    orange, arrows show where to push, pull or press, and parts in the way turn see-through.
 
 The arrow keys (or the buttons) go from step to step and space plays on from one to the next; each step has a bar to click, and a line in the
-side panel's **Steps**. The view follows until you move it yourself. The panel's other two tabs: **Files**, every 3MF project of the caliber,
+side panel's **Steps**. The view follows the steps. Turn it or go closer and it stays that way, as long as what a step is about is in view. The panel's other two tabs: **Files**, every 3MF project of the caliber,
 also those no step needs (the seal test cup, the sleeve for columns), and **Plan**, the parts, filament, time, foam and silica for a number of rounds and a nozzle, with
 optional prices.
 

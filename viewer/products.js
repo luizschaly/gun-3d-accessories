@@ -129,9 +129,10 @@ function address() {                                   // -> the address, with t
 addEventListener("pagehide", address);
 addEventListener("hashchange", () => {                // a link or the address bar changed the view (replaceState doesn't fire this)
   clearTimeout(ADDRESS.wait); Object.assign(ADDRESS, { next: null, wait: 0, mine: location.hash });
-  if (!cfg) return;
+  if (!INDEX) return;                                  // the start reads the address itself
   const { prod, rest } = splitHash(location.hash);
   if (prod !== PRODUCT) { useProduct(prod, rest); return; }
+  if (!cfg) { asked = rest; return; }                  // its config.json is on the way: this page of it, then
   editOff(true); editRead(rest);
   setMode(...pageOf(rest));
 });
@@ -156,7 +157,7 @@ async function useProduct(prod, rest) {
   } catch (e) { if (t === productToken) status(`Couldn't read ${prod.name}: ${e.message}`, 0, () => useProduct(prod, rest)); return; }
   if (t !== productToken) return;
   mode = "current"; awake(true);
-  start(config, rest);
+  start(config, asked);
 }
 const awake = on => { for (const id of ["modes", "rail", "sheet"]) $(id).inert = !on; };      // while a product loads there is nothing its controls could act on
 // A product's config.json may use the generic names: "items" for the button row and "files.main" for the model, "parts"

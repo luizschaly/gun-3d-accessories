@@ -68,7 +68,8 @@ function buildEnter(hash) {
 }
 function buildLeave() { BD.token++; BD.go++; BD.playing = BD.run = false; BD.steps = []; BD.on = BD.want = null; A.spec = null; A.list = []; LOOK.grow = LOOK.floor = null; }
 function buildHash() {
-  const c = cal; BD.hash = ["build", c.id, $("variant").value, $("layers").value, [isOn("split", c) && "split", BD.at && "s" + (BD.at + 1), { planner: "plan", files: "files" }[BD.tab], ...editFlags(c.id)].filter(Boolean).join(",")].join("/");
+  const c = cal, flags = [isOn("split", c) && "split", BD.at && "s" + (BD.at + 1), { planner: "plan", files: "files" }[BD.tab], ...editFlags(c.id)].filter(Boolean).join(",");
+  BD.hash = ["build", c.id, $("variant").value, $("layers").value].concat(flags || []).join("/");
   setAddress(withProduct(BD.hash));
 }
 // The steps for what is chosen. want: the step to open them at; without it, the one they were at: the same print, or as far into putting it together
@@ -142,7 +143,7 @@ function buildFrame(ts) {
   const on = BD.on; if (mode !== "build" || !on) { redraw(); return; }
   if (BD.playing) {
     BD.t += Math.min(0.1, BD.last ? (ts - BD.last) / 1000 : 0); BD.last = ts;
-    if (BD.t >= on.len + (BD.run && on.S.j === undefined ? 1.6 : 0)) { if (BD.run && BD.at < BD.steps.length - 1) { buildGo(BD.at + 1); return; } BD.t = on.len; BD.playing = BD.run = false; buildSays(); if (on.S.j !== undefined) animLook(on.S.j, false, true); }
+    if (BD.t >= on.len + (BD.run && on.S.j === undefined ? 1.6 : 0)) { if (BD.run && BD.at < BD.steps.length - 1) { buildGo(BD.at + 1); return; } BD.t = on.len; BD.playing = BD.run = false; buildSays(); if (on.S.j !== undefined && !A.hand) animLook(on.S.j, false, true); }
     if (BD.playing) buildKick();
   }
   buildPose(); const d = $("bdots").children[BD.at]; if (d && on.S === BD.steps[BD.at]) d.style.setProperty("--f", Math.min(1, BD.t / on.len));

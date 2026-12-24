@@ -223,7 +223,7 @@ def animation(box, ov, rel, pos, rep, foam, pads):
            {"cassette": {"move": [0, 0, -lift]}, "carry": {"hl": 1}}, 1.4, 1.8)]
     if foam:
         steps += [
-            S_(f"Cut the pad from {F.SHEET_PAD} mm closed-cell foam (cut sheet included) and drop it into the drawer's recess.",
+            S_(f"Drop the foam pad into the drawer's recess: {F.SHEET_PAD} mm of closed-cell foam. It lies loose, so a worn one is cut anew, not reprinted.",
                {"pad": {"alpha": 1, "move": [0, 0, -lift], "hl": 1}}, 1.4, 1.4),
             S_(f"The rounds go in through the pad's Ø{pads['dia']:.2f} holes and stand on the floor; the foam holds them upright.",
                {"rounds": {"alpha": 1, "move": [0, 0, -lift - 30]}}, 1.6, 1.8)]
@@ -235,7 +235,7 @@ def animation(box, ov, rel, pos, rep, foam, pads):
                {"rounds": {"alpha": 1, "move": [0, 0, -lift - 30]}}, 1.6, 1.8)]
     steps += [
         S_("Push the drawer in by its front (sleeve shown see-through)…", {**GHOST, "drawer": {"move": [0, -2.6 - start, 0]}, "push": {}}, 2.6, 0.2),
-        S_("…the sill under the face lifts the lock's tooth…", {**GHOST, "drawer": {"move": [0, 1.4, 0]}, "latch": {"move": [0, 0, tooth], "hl": 1},
+        S_("…the sill under the face lifts the lock's tooth: the tooth's back slopes 45°, so pushing bends the spring strip up by itself…", {**GHOST, "drawer": {"move": [0, 1.4, 0]}, "latch": {"move": [0, 0, tooth], "hl": 1},
                                                                "lockzone": {"hl": 1}, "push": {}}, 0.6, 0.6),
         S_(f"…and it drops into the sill's hole as the face meets the sleeve; the click arm's bump drops into its groove in the roof. "
            f"Shut, locked, and sealed by the {C.FOAM[0]:g} × {C.FOAM[1]:g} mm sponge strip all round the mouth.",
@@ -253,9 +253,9 @@ def animation(box, ov, rel, pos, rep, foam, pads):
         S_(f"To change the silica, pinch the two fingers where they stand out of the mouth (about {stop['pinch_travel_mm']:g} mm each), pull "
            "the drawer all the way out and lift the cassette off its arms. Nothing is reached at the box's sides.",
            {**SOLID, "stopf": {"hl": 1}, "drawer": {"move": [0, full - oy, 0]}, "cassette": {"move": [0, 0, lift], "hl": 1}, "pull": {}}, 1.8, 2.2),
-        S_("Back on, and back in: it locks itself again.", {**GHOST, "cassette": {"move": [0, 0, -lift]}, "drawer": {"move": [0, -full - 1.2, 0]},
+        S_("Back on, and back in: the cassette on its arms, then the drawer by its front.", {**GHOST, "cassette": {"move": [0, 0, -lift]}, "drawer": {"move": [0, -full - 1.2, 0]},
                                                           "latch": {"move": [0, 0, tooth]}, "push": {}}, 2.4, 0.2),
-        S_("Locked.", {**SOLID, "drawer": {"move": [0, 1.2, 0]}, "latch": {"move": [0, 0, -tooth]}}, 0.5, 0.8),
+        S_("Locked again: the tooth drops into the sill's hole, and the drawer stays shut until the strip is lifted.", {**SOLID, "drawer": {"move": [0, 1.2, 0]}, "latch": {"move": [0, 0, -tooth]}}, 0.5, 0.8),
         S_(f"A box on its own would tip forward with its full drawer open, so it stands on a base: it slides on as onto a box below, and "
            f"two toes reach {C.BASE_TOE:g} mm in front of it.", {"base": {"alpha": 1, "move": [0, -BASE_SLIDE, 0], "hl": 1}}, 2.2, 2.4),
         S_("Push the key in at the front, in the seam: it holds a tongue in the box's floor down in a pocket in the base, so pulling the "

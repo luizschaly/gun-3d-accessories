@@ -74,6 +74,11 @@ function fitDist([lo, hi], F, theta, phi) {
   }
   return d || 100;
 }
+function inRoom([lo, hi]) {                            // how much of a box's place on the screen is in the space for the model, 0 … 1
+  const [x, y, w, h] = freeArea(), q = Array.from({ length: 8 }, (_, i) => toScreen(lo.map((v, a) => i >> a & 1 ? hi[a] : v))); if (q.some(p => !p)) return 0;
+  const [x0, x1, y0, y1] = [0, 1].flatMap(a => [Math.min(...q.map(p => p[a])), Math.max(...q.map(p => p[a]))]);
+  return Math.max(0, Math.min(x1, x + w) - Math.max(x0, x)) * Math.max(0, Math.min(y1, y + h) - Math.max(y0, y)) / Math.max(1, (x1 - x0) * (y1 - y0));
+}
 function frameAll(keepAngle, given, ms) {
   if (mode === "simulate" && !given) { simLook("All", keepAngle); return; }      // the machine, not the cases that flew off
   if (!given) given = mode === "try" ? TR.box : mode === "build" ? BD.on && BD.on.box : null;      // the whole scene as it starts, wherever things are now; or a step's

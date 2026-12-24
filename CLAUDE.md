@@ -22,7 +22,7 @@ the home page (`index.html`), the viewer, and the README.md files and `docs/` as
 - `calibration/`: one plate that tests every fit. Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`,
   `viewer_meshes.py`, `estimates.py`, `pages.py` (the website's numbers, navbars and search), `stamp.py`, `check.py`, `build_wasm.sh` (Stress's C++),
-  `pictures.js` (takes the website's pictures from the viewer), and two node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor).
+  `pictures.js` (takes the website's pictures from the viewer), `site_test.js` (the website in a browser), and two node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor).
 - `index.html` + `site/`: the home page, and the look and behaviour every page shares, the viewer included (`site.css`, `site.js`); see `site/README.md`.
   The home page's 3D is the viewer in a frame (`viewer.html?embed`, `viewer/embed.js`).
 - `_layouts/default.html`, `_data/docs.json`, `site/docs.*`: the page around the docs, and their list (a new README.md page goes in it). `404.html`.
@@ -64,8 +64,9 @@ git status                        # with no design change, nothing may differ
 - `viewer/config.js` mirrors `tools/configpack.py`'s expansion rules; change both together.
 - After a change to `strength.js` or `carve.js`: `node tools/strength_test.js`, `node tools/carve_test.js`. After one to
   `strength.cpp`: `sh tools/build_wasm.sh` first (it needs `pip install ziglang`), and both `node tools/strength_test.js` and `… plain`.
-- Viewer check: `python3 -m http.server`, open `viewer.html` with Playwright and watch the console. Try every product,
-  both variants, every page (Editor with a change to a part, Try it, Build it with its Plan, Stress, the playground and its shelf), a phone size, the three styles (View options), the sorter's Simulate and an old link (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`).
+- After any change in `viewer/` or `site/`: `node tools/site_test.js` (Playwright; a minute and a half without a graphics
+  card). It works every product, both variants, every page and step of the viewer, a phone size, the styles, old links and
+  the home page; `node tools/site_test.js build` runs one part. Then look at what you changed: `python3 -m http.server`.
 
 ## Conventions
 

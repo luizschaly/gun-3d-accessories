@@ -10,7 +10,7 @@
 // overlay: a copy of part of another item (a latch, a hook, a rib) drawn over it, shown only while highlighted.
 // arrow: [dx, dy, dz], a pointer (a push, a pull, a press) from at; arrows show only in the steps that set them.
 // Highlights also last only their step.
-const A = { spec: null, list: [], states: [], ends: [], boxes: [], rests: [], t: 0, hand: false };      // hand: the camera was moved by hand, so it stays there
+const A = { spec: null, list: [], states: [], ends: [], boxes: [], rests: [], acts: [], t: 0, hand: false };      // hand: the camera was moved by hand
 const ARROW = "#E8542F";
 // An animation item's own fields
 const animItem = (i, n) => ({ id: i.id || "i" + n, group: [].concat(i.group || []), arrow: i.arrow || null, overlay: !!i.overlay, at: i.at || NOWHERE, alpha: i.alpha });
@@ -59,17 +59,23 @@ function animApply() {
   return k;
 }
 // The camera follows: each step's parts, where they start and where they go, fill the view. It stays put while they still
-// do so well enough; and where a hand put it, as long as they are inside what it was framed for. rest: only where they end up.
+// do so well enough. Where a hand put it, it stays while what the step is about is in view and not too small; its angle
+// is kept either way. rest: only where they end up.
 function animLook(k, first, rest) {
   const box = (rest ? A.rests : A.boxes)[k]; if (!box) return;
-  const seen = cam.box && box[0].every((v, i) => v >= cam.box[0][i] - 1 && box[1][i] <= cam.box[1][i] + 1);
-  if (first || !seen || !A.hand && fitDist(box, freeArea(), cam.theta, cam.phi) < 0.8 * cam.fit) frameAll(true, box, first ? undefined : 1000);
+  const seen = cam.box && box[0].every((v, i) => v >= cam.box[0][i] - 1 && box[1][i] <= cam.box[1][i] + 1), fit = fitDist(box, freeArea(), cam.theta, cam.phi);
+  if (!first && seen && (A.hand ? fit > 0.5 * cam.dist && (!A.acts[k] || inRoom(A.acts[k]) > 0.7) : fit >= 0.8 * cam.fit)) return;
+  A.hand = false; frameAll(true, box, first ? undefined : 1000);
 }
 // The items (list: one per spec item) and steps to play; animApply() then puts them where they are at A.t, in seconds
 function animSet(spec, list) {
   let t = 0; const states = animStates(spec), box = st => list.flatMap((it, n) => spec.items[n].overlay || spec.items[n].arrow || st[n].alpha < 0.05 ? [] : [boxOf(it, st[n].at)]);
   const ends = spec.steps.map(s => { const dur = s.duration ?? 1.2, e = { start: t, dur, end: t + dur + (s.hold ?? 1.2) }; t = e.end; return e; });
-  Object.assign(A, { spec, list, states, ends, t: 0, hand: false, boxes: spec.steps.map((_, k) => around([...box(states[k]), ...box(states[k + 1])])), rests: spec.steps.map((_, k) => around(box(states[k + 1]))) });
+  const acts = spec.steps.map((_, k) => {              // what a step is about: the parts it points out, or those that move or appear
+    const [a, b] = [states[k], states[k + 1]], solid = list.map((_, n) => n).filter(n => !spec.items[n].arrow), lit = solid.filter(n => b[n].hl), moved = solid.filter(n => !spec.items[n].overlay && b[n].alpha > 0.05 && (b[n].alpha > a[n].alpha || b[n].at.some((v, i) => v !== a[n].at[i])));
+    return around((lit.length ? lit : moved).map(n => boxOf(list[n], b[n].at)));
+  });
+  Object.assign(A, { spec, list, states, ends, acts, t: 0, hand: false, boxes: spec.steps.map((_, k) => around([...box(states[k]), ...box(states[k + 1])])), rests: spec.steps.map((_, k) => around(box(states[k + 1]))) });
 }
 
 // A product's own animation (config.json "animations": [{name, variants, items, steps}], the first for the chosen variant),
@@ -101,15 +107,16 @@ async function trayAssembly(c, variant, layers) {      // -> [spec, its items]
     if (sp) {
       const joining = sp.joining || [[0, 22, 0], NOWHERE], aside = Math.abs(joining[0][0]), second = tray[1], [apart, ...joins] = joining.map(d => add(second.off, d));
       specItems[list.indexOf(second)].at = add(apart, drop);
-      place(above + (sp.same_half ? "The first tray half." : "The front half."), [tray[0]]);
-      step(`${sp.same_half ? "The second copy of the half, turned round," : "The back half"} goes end to end with it${aside ? `, ${aside} mm out of line` : ""}.`, { [id(second)]: { at: apart, alpha: 1 } });
-      joins.forEach((at, i) => step(i ? "…then slide them into line until the bump clicks." : "Push the halves together…", { [id(second)]: { at, alpha: 1, hl: 1 } }, 1.2));
-    } else place((above || `Layer 1: the ${c.name} insert.`).trim(), tray);
-    place(parts.some(it => /foam/i.test(it.name)) ? "The foam pads drop into the recesses over the holes." :
+      place(above + (above ? "First one half of the tray." : "Set down one half of the tray: its pins and pockets face up."), [tray[0]]);
+      step(`The other half goes end to end with it: ${sp.same_half ? "the same print, turned round" : "the back half"}${aside ? `, ${aside} mm out of line` : ""}.`, { [id(second)]: { at: apart, alpha: 1 } });
+      joins.forEach((at, i) => step(i ? "Slide them into line until the bump clicks: now nothing moves them sideways, apart, or up and down. Slide them back to separate them." : `Push the halves together: ${aside ? `still ${aside} mm out of line, so each one's hook runs into the other's tunnel` : "until they meet"}.`, { [id(second)]: { at, alpha: 1, hl: 1 } }, 1.2));
+    } else place((above || `Set down the first tray: ${st.pins_per_layer ? "the pins at its ends and the pocket in the middle face up" : c.name}.`).trim(), tray);
+    const foam = parts.some(it => /foam/i.test(it.name));
+    place(foam ? "The foam pads drop into the recesses: they are a little smaller, so a worn one lifts out and a new one is cut." :
           `The ${[...new Set(parts.map(it => it.name.toLowerCase()))].join(" and ")} go${parts.length > 1 ? "" : "es"} in.`, parts);
-    place(`${c.holes ? c.holes.length : ""} rounds go in, case head down.`, kind("rounds"), 1.2);
+    place(`${c.holes ? c.holes.length : ""} rounds go in, case head down: they stand on the floor, and the ${foam ? "foam holds" : "holes hold"} them upright.`, kind("rounds"), 1.2);
     place(c.supports && c.supports.caption || "The supports go in.", kind("support"));
-    place("Their lids close them.", kind("lid"));
+    place(c.supports && c.supports.silica_g_per_layer ? "The lid closes the cassette: fill it with silica beads first, about 85 % full. The caliber stands on the lid." : "The lids go on.", kind("lid"));
   }
   return [{ name: "Assembly", items: specItems, steps }, list];
 }

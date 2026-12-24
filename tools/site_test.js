@@ -1,0 +1,121 @@
+"use strict";
+// node tools/site_test.js [part …]: the website, worked by hand in a browser; about a minute for all of it. It serves the files itself.
+// - pages: every product, design and page of the viewer draws its model; every caliber; the three styles; old links
+// - build: every step of Build it shows its words and its picture, also after hurrying through them faster than they load
+// - stress: green to red, more load is more stress, the playground's switch and its shelf
+// - hands: a hole in a part in the Editor, a box dropped in Try it, a number of rounds in the Plan
+// - phone: every page at a phone's size, and the sheet
+// - home: the front page's chapters, its search, and the files the docs' list names
+// Needs Playwright and its Chromium; without a graphics card it draws in software, which is enough.
+const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
+const server = http.createServer((ask, res) => {
+  const p = decodeURIComponent(new URL(ask.url, "http://x").pathname), file = path.join(root, p.endsWith("/") ? p + "index.html" : p);
+  fs.readFile(file, (err, data) => { res.writeHead(err ? 404 : 200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" }); res.end(data); });
+});
+let site = "", fails = 0;
+const ok = (part, what, good, more = "") => { if (!good) fails++; if (!good || more !== null) console.log(`${good ? "ok  " : "FAIL"} ${part}: ${what}${more ? ", " + more : ""}`); };
+
+// ------------------------------------------------------------------ a page of the viewer, and what counts as being there
+const READY = { current: "true", try: "TR.data", build: "BD.on && BD.on.S === BD.steps[BD.at] && !BD.playing && BD.want === null", stress: "ST.bodies.length && !ST.busy && !ST.again && !ST.wait", playground: "PL.items.length && (!SH.on || SH.res && !SH.busy && !SH.again)", simulate: "SIM.run" };
+const there = (page, more = "true") => `typeof mode !== "undefined" && mode === "${page}" && items.length && $("status").hidden && (${READY[page]}) && (${more})`;
+async function visit(browser, part, size, file = "viewer.html", held) {      // held: files that come a second late
+  const page = await (await browser.newContext({ viewport: { width: 640, height: 440 }, ...size })).newPage(), bad = e => ok(part, "no error on the page", false, e);
+  page.on("pageerror", e => bad(e.message)); page.on("console", m => { if (m.type() === "error") bad(m.text()); }); page.on("response", r => { if (r.status() > 399) bad(r.status() + " " + r.url()); });
+  await page.addInitScript(() => {
+    window.land = () => { if (move) { Object.assign(cam, move.to); move = null; } };      // the camera at once where it is going
+    window.atStep = i => new Promise(done => { const t0 = performance.now(), t = setInterval(() => { const here = BD.at === i && BD.on && BD.on.S === BD.steps[i] && !BD.playing; if (here || performance.now() - t0 > 20000) { clearInterval(t); land(); done(here); } else if (BD.at === i && BD.playing && BD.on.S === BD.steps[i]) BD.t = BD.on.len; }, 10); });      // that step of Build it, at its end
+    window.cover = () => {                               // how much of the picture is model, in %: only its pixels are opaque
+    const beds = items.filter(i => i.tile), was = beds.map(i => i.alpha), [w, h] = [canvas.width, canvas.height], px = new Uint8Array(w * h * 4); let n = 0;
+    for (const b of beds) b.alpha = 0; draw(true); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); beds.forEach((b, i) => b.alpha = was[i]);
+    for (let i = 3; i < px.length; i += 4) if (px[i] === 255) n++; return 100 * n / (w * h); }; });
+  if (held) await page.route(held, async r => { await new Promise(later => setTimeout(later, 1000)); await r.continue(); });
+  await page.goto(site + file);
+  return Object.assign(page, {
+    wait: (f, ms = 60000) => page.waitForFunction(f, null, { timeout: ms, polling: 40 }),
+    async open(hash, name, more) { await page.evaluate(h => { location.hash = h; }, hash); await page.wait(there(name, more)); await page.evaluate("land()"); },
+    set: (id, v) => page.evaluate(([id, v]) => { const e = $(id); if (e.type === "checkbox") e.checked = v; else e.value = v; for (const t of ["input", "change"]) e.dispatchEvent(new Event(t, { bubbles: true })); }, [id, v]),
+    wide: () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll("#top, #modes, #rail, #dock, #side, #sheet")].every(e => { const r = e.getBoundingClientRect(); return !r.width || r.left > -2 && r.right < innerWidth + 2; })),
+  });
+}
+const CALIBERS = JSON.parse(fs.readFileSync(path.join(root, "calibers.json"))).calibers.map(c => c.id), PAGES = { "cartridge-slider": ["current", "try", "stress", "playground", "build"], "cartridge-inserts": ["current", "try", "stress", "build"] };
+const link = (product, page, caliber, variant, more = "") => `#${product}/${page === "current" ? "" : page + "/"}${page === "playground" ? "" : `${caliber}/${variant}/1${more}`}`;
+
+const PARTS = {
+  async pages(browser) {
+    const early = await visit(browser, "pages", {}, "viewer.html#cartridge-inserts", /config\.json/); await early.open(link("cartridge-slider", "stress", "45-acp", "foam"), "stress", 'PRODUCT.id === "cartridge-slider" && cal.id === "45-acp"'); ok("pages", "a link opened while another product still loads", true); await early.close();
+    const page = await visit(browser, "pages"); let n = 0;
+    for (const [product, pages] of Object.entries(PAGES)) for (const variant of ["insert", "foam"]) for (const name of pages) if (name !== "build") {      // Build it has a part of its own
+      const caliber = CALIBERS[n++ % CALIBERS.length], more = `PRODUCT.id === "${product}"` + (name === "playground" ? "" : ` && cal.id === "${caliber}" && $("variant").value === "${variant}"`);
+      await page.open(link(product, name, caliber, variant), name, more); const c = await page.evaluate("cover()"); ok("pages", `${product}, ${variant}, ${name}, ${caliber}`, c > 2, `the model covers ${c.toFixed(0)} %`);
+    }
+    for (const [hash, name] of [["#cartridge-sorter/v1", "current"], ["#cartridge-sorter/simulate/3/4", "simulate"]]) { await page.open(hash, name, 'PRODUCT.id === "cartridge-sorter"'); ok("pages", hash.slice(1), await page.evaluate("cover()") > 2, null); }
+    for (const [hash, name, more] of [["#foam-cartridge-slider/playground", "playground", 'PRODUCT.id === "cartridge-slider" && $("pvariant").value === "foam"'], ["#v8/45-acp/insert/1", "current", 'PRODUCT.id === "cartridge-inserts" && cal.id === "45-acp"']]) { await page.open(hash, name, more); ok("pages", "the old link " + hash, true); }
+    for (const style of ["realistic", "parts", "standard"]) { await page.set("look", style); ok("pages", "drawn as " + style, await page.evaluate("cover()") > 2, null); }
+    await page.close();
+  },
+  async build(browser) {
+    const page = await visit(browser, "build");
+    for (const product of Object.keys(PAGES)) for (const variant of ["insert", "foam"]) {
+      const name = `${product}, ${variant}`; await page.open(link(product, "build", "9mm-luger", variant), "build", `PRODUCT.id === "${product}" && $("variant").value === "${variant}"`);
+      const seen = await page.evaluate(async () => {
+        const out = []; for (let i = 0; i < BD.steps.length; i++) { buildGo(i, false); const here = await atStep(i); out.push([here && $("bname").textContent && $("bsay").textContent && $("bnum").textContent === `${i + 1} of ${BD.steps.length}` && !!$("steps").querySelector('[aria-current="step"]'), cover()]); }
+        return out;
+      }), n = seen.length, empty = seen.flatMap(([words, c], i) => words && c > .3 ? [] : [i + 1]);
+      ok("build", `${name}: all ${n} steps have their words and a picture`, !empty.length, empty.length ? "not " + empty.join(", ") : "");
+      let seed = 7; const rand = k => (seed = seed * 16807 % 2147483647) % k, moves = Array.from({ length: 5 }, () => [rand(n), Array.from({ length: 8 }, () => [rand(6), rand(n), rand(90)])]);
+      const then = await page.evaluate(async moves => {      // hurried: eight moves, some in the middle of a step that plays; then where it stops is what shows
+        const out = [], press = [() => $("bnext").click(), () => $("bnext").click(), () => $("bback").click(), () => $("bplay").click()];
+        for (const [end, list] of moves) { for (const [how, i, ms] of list) { if (press[how]) press[how](); else buildGo(i, i % 2 > 0); await new Promise(later => setTimeout(later, ms)); } $("bdots").children[end].click(); out.push([end, await atStep(end) ? cover() : 0]); }
+        return out;
+      }, moves), wrong = then.filter(([at, c]) => c < seen[at][1] * .7 || c > seen[at][1] * 1.4).map(([at, c]) => `step ${at + 1} covers ${c.toFixed(1)} % instead of ${seen[at][1].toFixed(1)}`);
+      ok("build", `${name}: and look the same after hurrying through them`, !wrong.length, wrong.join("; "));
+    }
+    await page.close();
+  },
+  async stress(browser) {
+    const page = await visit(browser, "stress"), most = () => page.evaluate("ST.worst.share");
+    await page.open(link("cartridge-slider", "stress", "9mm-luger", "insert"), "stress"); const full = await most();
+    const ends = await page.evaluate(() => { const c = getComputedStyle($("ramp")).backgroundImage.match(/rgb\([^)]+\)/g).map(s => s.match(/\d+/g).map(Number)); return [c[0], c[c.length - 1]]; });
+    ok("stress", "from green to red", ends[0][1] > 1.4 * ends[0][0] && ends[1][0] > 3 * ends[1][1], ends.map(c => `rgb ${c.join(" ")}`).join(" to "));
+    const after = async (id, v) => { await page.set(id, v); await page.wait(there("stress")); return most(); };
+    const few = await after("nrounds", 10); ok("stress", "a fifth of the rounds, less stress", few < full, `${(100 * few).toFixed(1)} % of what breaks it instead of ${(100 * full).toFixed(1)}`); await after("nrounds", 50);
+    await page.open(link("cartridge-slider", "stress", "9mm-luger", "insert", "/shut"), "stress", "DRAWERS.out && !DRAWERS.out[0]"); const sleeve = () => page.evaluate('ST.bodies.find(b => b.it.own === "s").share'), two = await sleeve(); await after("sabove", 10); const ten = await sleeve();
+    ok("stress", "a shut box under ten full ones carries more than under two", ten > 3 * two, `${(100 * ten).toFixed(1)} % instead of ${(100 * two).toFixed(1)}`);
+    await page.open("#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam", "playground", "PL.boxes.length === 3"); ok("stress", "off in the playground until asked for", !await page.evaluate("SH.on || items.some(i => i.felt)"));
+    await page.click("#pload"); await page.wait(there("playground", "SH.on")); ok("stress", "its switch colours the wall", await page.evaluate("items.some(i => i.felt)"), await page.evaluate('$("shelfres").querySelector(".lead").textContent'));
+    await page.set("pstand", "shelf"); await page.wait(there("playground", "SH.res && SH.res.B")); ok("stress", "and a shelf", true, await page.evaluate('$("shelfres").querySelector(".lead").textContent'));
+    await page.click("#pload"); await page.wait(there("playground", "!SH.on && !items.some(i => i.felt)")); ok("stress", "switched off again", true);
+    await page.close();
+  },
+  async hands(browser) {
+    const page = await visit(browser, "hands"), sleeve = () => page.evaluate('items.find(i => i.name === "Sleeve").m.count');
+    await page.open("#cartridge-slider/9mm-luger/insert/1", "current", 'items.some(i => i.name === "Sleeve")'); const plain = await sleeve();
+    await page.evaluate(() => { location.hash = "#cartridge-slider/v11/9mm-luger/insert/1/edit~9mm-luger_sleeve~oY_34_40.35_29.237_2.6_20"; }); await page.wait(there("current", `!ED.busy && items.find(i => i.name === "Sleeve")?.m.count > ${plain}`)); ok("hands", "a link with a hole in the sleeve cuts it", true, `${await sleeve() - plain} corners more`);
+    const high = 'TR.data.qpos[2]'; await page.open("#cartridge-slider/try/9mm-luger/foam/1/r50", "try", "TR.bodies.length"); await page.waitForTimeout(500); const down = await page.evaluate(high);
+    await page.evaluate('$("tdrop").click()'); const up = await page.evaluate(high); await page.wait(`Math.abs(${high} - ${down}) < .004`); ok("hands", "a box lifted 10 cm falls and lands", up > down + .08, `from ${(1000 * (up - down)).toFixed(0)} mm`);
+    await page.open("#cartridge-slider/build/9mm-luger/foam/1/plan", "build", '!$("planner").hidden && $("p-rounds")'); await page.set("p-rounds", 130); await page.wait('boxesPlanned(cal) === 3 && /3/.test($("planner").textContent)'); ok("hands", "130 rounds take 3 boxes in the Plan", true); await page.close();
+  },
+  async phone(browser) {
+    const page = await visit(browser, "phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    for (const name of PAGES["cartridge-slider"]) { await page.open(link("cartridge-slider", name, "9mm-luger", "foam"), name, 'PRODUCT.id === "cartridge-slider"'); ok("phone", name, await page.evaluate("cover()") > 2 && await page.wide(), "nothing wider than the screen"); }
+    await page.tap("#grab"); await page.wait('$("sheet").classList.contains("open") && $("sheet").getBoundingClientRect().top < innerHeight * .5'); ok("phone", "a tap brings the sheet up", true); await page.close();
+  },
+  async home(browser) {
+    const page = await visit(browser, "home", { viewport: { width: 1000, height: 620 } }, "index.html"); await page.waitForSelector(".stage.live", { timeout: 60000 });
+    for (const [act, mode] of [["wall", "playground"], ["inside", "current"], ["build", "build"], ["stress", "stress"], ["drop", "current"], ["plan", "playground"]]) {
+      await page.evaluate(a => { const e = document.querySelector(`section[data-act=${a}]`), r = e.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) / 2, behavior: "instant" }); }, act); await page.wait(`document.getElementById("stage").dataset.act === "${act}" && document.querySelector(".stage.live:not(.busy)") && document.querySelector("iframe").contentWindow.eval('mode === "${mode}" && items.length > 0')`);
+      ok("home", "the chapter " + act, true);
+    }
+    await page.keyboard.press("Control+k"); await page.keyboard.type("stress"); await page.waitForTimeout(500); ok("home", "the search finds Stress", await page.evaluate(() => document.getElementById("palette").open && /stress/i.test(document.getElementById("found").textContent)));
+    const gone = JSON.parse(fs.readFileSync(path.join(root, "_data/docs.json"))).flatMap(g => g.pages).filter(p => !fs.existsSync(path.join(root, p.file))); ok("home", "every page in the docs' list exists", !gone.length, gone.map(p => p.file).join(", ")); await page.close();
+  },
+};
+
+(async () => {
+  await new Promise(done => server.listen(0, "127.0.0.1", done)); site = `http://127.0.0.1:${server.address().port}/`;
+  const want = process.argv.slice(2), browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const todo = Object.entries(PARTS).filter(([n]) => !want.length || want.includes(n)), worker = async () => { for (let t; (t = todo.shift());) await t[1](browser).catch(e => ok(t[0], "got to the end", false, e.message.split("\n")[0])); };
+  await Promise.all([worker(), worker(), worker()]);     // three at a time: more would only wait for each other
+  await browser.close(); server.close(); console.log(fails ? fails + " FAILED" : "the website works"); process.exit(fails ? 1 : 0);
+})();

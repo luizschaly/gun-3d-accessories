@@ -1,11 +1,13 @@
 """Check that every file a config.json (every caliber and variant) names exists, that the website says what the configs and
-the docs say (tools/pages.py), and that its pages ask for the scripts and styles as they are now (tools/stamp.py).
+the docs say (tools/pages.py), that its pages ask for the scripts and styles as they are now (tools/stamp.py), and that no
+two of the viewer's scripts give the same name to something.
 
     python3 tools/check.py          (tools/build_all.py runs it last; exit 1 when something is wrong)
 
 Each product keeps its own files: a variant (the foam deck, the foam drawer) uses the standard parts' files where they
 are the same part, so nothing is stored twice.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -45,16 +47,31 @@ def missing():
     return sorted(set(out))
 
 
+def twice():
+    """Names that two scripts of viewer.html declare: they share one scope, where the later function silently replaces the
+    first (and a const stops the page)."""
+    seen, out = {}, []
+    for f in re.findall(r'<script src="([\w./-]+?\.js)', (ROOT / "viewer.html").read_text()):
+        for n in set(re.findall(r"^(?:async )?(?:function\*?|const|let|var|class) (\w+)", (ROOT / f).read_text(), re.M)):
+            if n in seen:
+                out.append(f"{n}: in {seen[n]} and in {f}")
+            seen[n] = f
+    return out if seen else ["viewer.html: none of its scripts found"]
+
+
 def main():
     m = missing()
     print("\n".join(m) if m else "every referenced file exists")
     behind = pages.stale()
     if behind:
         print("a config, the docs or index.html changed: run python3 tools/pages.py (" + ", ".join(str(p.relative_to(ROOT)) for p in behind) + ")")
+    same = twice()
+    if same:
+        print("two of the viewer's scripts use one name for something:\n  " + "\n  ".join(same))
     old = stamp.stale()
     if old:
         print("viewer/ or site/ changed: run python3 tools/stamp.py, or returning visitors get old scripts with the new page")
-    return 1 if m or behind or old else 0
+    return 1 if m or behind or same or old else 0
 
 
 if __name__ == "__main__":

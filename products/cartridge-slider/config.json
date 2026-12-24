@@ -470,7 +470,7 @@
          "hold": 0.2
         },
         {
-         "caption": "…the sill under the face lifts the lock's tooth…",
+         "caption": "…the sill under the face lifts the lock's tooth: the tooth's back slopes 45°, so pushing bends the spring strip up by itself…",
          "set": {
           "sleeve": {"alpha": 0.3},
           "drawer": {"move": [0, 1.4, 0]},
@@ -542,7 +542,7 @@
          "hold": 2.2
         },
         {
-         "caption": "Back on, and back in: it locks itself again.",
+         "caption": "Back on, and back in: the cassette on its arms, then the drawer by its front.",
          "set": {
           "sleeve": {"alpha": 0.3},
           "cassette": {"move": [0, 0, -30.0]},
@@ -554,7 +554,7 @@
          "hold": 0.2
         },
         {
-         "caption": "Locked.",
+         "caption": "Locked again: the tooth drops into the sill's hole, and the drawer stays shut until the strip is lifted.",
          "set": {"sleeve": {"alpha": 1}, "drawer": {"move": [0, 1.2, 0]}, "latch": {"move": [0, 0, -1.3]}},
          "duration": 0.5,
          "hold": 0.8
@@ -1328,7 +1328,7 @@
          "hold": 1.8
         },
         {
-         "caption": "Cut the pad from 6.35 mm closed-cell foam (cut sheet included) and drop it into the drawer's recess.",
+         "caption": "Drop the foam pad into the drawer's recess: 6.35 mm of closed-cell foam. It lies loose, so a worn one is cut anew, not reprinted.",
          "set": {"pad": {"alpha": 1, "move": [0, 0, -30.0], "hl": 1}},
          "duration": 1.4,
          "hold": 1.4
@@ -1346,7 +1346,7 @@
          "hold": 0.2
         },
         {
-         "caption": "…the sill under the face lifts the lock's tooth…",
+         "caption": "…the sill under the face lifts the lock's tooth: the tooth's back slopes 45°, so pushing bends the spring strip up by itself…",
          "set": {
           "sleeve": {"alpha": 0.3},
           "drawer": {"move": [0, 1.4, 0]},
@@ -1418,7 +1418,7 @@
          "hold": 2.2
         },
         {
-         "caption": "Back on, and back in: it locks itself again.",
+         "caption": "Back on, and back in: the cassette on its arms, then the drawer by its front.",
          "set": {
           "sleeve": {"alpha": 0.3},
           "cassette": {"move": [0, 0, -30.0]},
@@ -1430,7 +1430,7 @@
          "hold": 0.2
         },
         {
-         "caption": "Locked.",
+         "caption": "Locked again: the tooth drops into the sill's hole, and the drawer stays shut until the strip is lifted.",
          "set": {"sleeve": {"alpha": 1}, "drawer": {"move": [0, 1.2, 0]}, "latch": {"move": [0, 0, -1.3]}},
          "duration": 0.5,
          "hold": 0.8
