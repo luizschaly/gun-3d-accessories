@@ -3,7 +3,7 @@
    One lamp lights all of it, the one over the 3D stage, above and to the left: surfaces are black plates whose thin edges catch
    it, and the pointer carries a second lamp along (site.js). --cal is the chosen caliber's colour, kept from page to page, and
    --tint, made from it, marks what is on, chosen or can be moved. Brass is for the rounds alone. */
-@font-face { font-family: "Slide Sans"; src: url(fonts/slide-sans.woff2) format("woff2"); font-weight: 400 700; font-stretch: 100% 125%; font-display: swap; }
+@font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format("woff2"); font-weight: 400 700; font-stretch: 84% 125%; font-display: swap; }
 @property --cal { syntax: "<color>"; inherits: true; initial-value: #3E6FB0; }
 :root {
   color-scheme: dark;
@@ -19,11 +19,11 @@
 ::view-transition-group(*) { animation-duration: .22s; }
 *, ::before, ::after { box-sizing: border-box; min-width: 0; }
 html { background: var(--black); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; font: 420 15px/1.5 "Slide Sans", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { margin: 0; font: 440 15px/1.5 Archivo, system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 button, input, select { font: inherit; letter-spacing: inherit; color: inherit; margin: 0; }
 button { cursor: pointer; }
 h1, h2, h3, p, dl, dd, ul, ol, hr, figure { margin: 0; padding: 0; }
-h1, h2, h3, .name { font-weight: 580; font-stretch: 112%; letter-spacing: -.025em; line-height: 1.15; text-wrap: balance; }
+h1, h2, h3, .name { font-weight: 640; font-stretch: 118%; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance; }
 a { color: var(--tint); text-underline-offset: 3px; text-decoration-color: color-mix(in oklab, var(--tint) 40%, transparent); transition: text-decoration-color var(--quick), color var(--quick); }
 a:hover { text-decoration-color: currentColor; }
 code { padding: 1px 5px; border-radius: 5px; background: rgb(255 255 255 / .08); font: .9em/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
@@ -31,7 +31,7 @@ code { padding: 1px 5px; border-radius: 5px; background: rgb(255 255 255 / .08);
 :focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; border-radius: 6px; }
 [hidden], .off { display: none !important; }
 .i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.num, output { font-variant-numeric: tabular-nums; }
+.num, output { font-variant-numeric: tabular-nums; font-stretch: 92%; }
 .soft { color: var(--soft); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -39,7 +39,7 @@ code { padding: 1px 5px; border-radius: 5px; background: rgb(255 255 255 / .08);
 .plate { border: 1px solid transparent; border-radius: 16px; background: linear-gradient(var(--plate), var(--plate)) padding-box, radial-gradient(260px circle at var(--mx, -400px) var(--my, -400px), color-mix(in oklab, var(--tint) 85%, transparent), transparent 72%) border-box, var(--edge) border-box; background-color: var(--plate); }
 
 /* ------------------------------------------------ controls */
-.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 1px solid rgb(255 255 255 / .09); border-radius: 10px; background: rgb(255 255 255 / .06); font-weight: 540; line-height: 1.2; color: var(--ink); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background var(--quick), border-color var(--quick), color var(--quick), box-shadow .25s, scale .2s var(--out); }
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 1px solid rgb(255 255 255 / .09); border-radius: 10px; background: rgb(255 255 255 / .06); font-weight: 560; line-height: 1.2; color: var(--ink); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background var(--quick), border-color var(--quick), color var(--quick), box-shadow .25s, scale .2s var(--out); }
 .btn:hover { background: rgb(255 255 255 / .11); border-color: rgb(255 255 255 / .18); }
 .btn:active { scale: .965; transition-duration: .05s; }
 .btn.main { border-color: transparent; background: var(--ink); color: #050606; }
@@ -50,7 +50,7 @@ code { padding: 1px 5px; border-radius: 5px; background: rgb(255 255 255 / .08);
 .btn .i { width: 18px; height: 18px; }
 .btn.big { min-height: 46px; padding: 0 20px; border-radius: 13px; font-size: 16px; }
 button:disabled, .btn:disabled { opacity: .32; pointer-events: none; }
-kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 5px; background: linear-gradient(#2A2F2E, #1A1E1D); box-shadow: 0 0 0 1px rgb(255 255 255 / .1) inset, 0 -1.5px 0 rgb(0 0 0 / .55) inset; font: 540 11.5px/1 "Slide Sans", system-ui, sans-serif; color: #CDD3D0; }
+kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 5px; background: linear-gradient(#2A2F2E, #1A1E1D); box-shadow: 0 0 0 1px rgb(255 255 255 / .1) inset, 0 -1.5px 0 rgb(0 0 0 / .55) inset; font: 540 11.5px/1 Archivo, system-ui, sans-serif; color: #CDD3D0; }
 
 /* one of a few: a slide runs in its rail to the chosen one (--x, --w: Site.slide()) */
 .seg { position: relative; display: inline-flex; align-items: center; padding: 3px; border-radius: 11px; background: rgb(255 255 255 / .055); box-shadow: 0 1px 2px rgb(0 0 0 / .5) inset; }
@@ -75,9 +75,9 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 .lineup svg * { transition: fill .35s; }
 .lineup .case { fill: var(--case); } .lineup .bullet { fill: var(--bullet); } .lineup .shade { fill: rgb(0 0 0 / .24); } .lineup .shine { fill: rgb(255 255 255 / .22); }
 .lineup .dot { width: 18px; height: 18px; border-radius: 9px; background: var(--case); }
-.lineup span { font-weight: 520; line-height: 18px; white-space: nowrap; }
+.lineup span { font-weight: 480; font-stretch: 84%; line-height: 18px; white-space: nowrap; transition: font-stretch .3s var(--out), font-weight .3s var(--out); }
 .lineup button:hover { color: var(--ink); --case: #828C88; --bullet: #69726E; } .lineup button:hover svg { translate: 0 -3px; } .lineup button:active svg { translate: 0 0; }
-.lineup button[aria-pressed=true] { color: var(--ink); --case: var(--brass); --bullet: var(--copper); } .lineup button[aria-pressed=true]::before { opacity: 1; }
+.lineup button[aria-pressed=true] { color: var(--ink); --case: var(--brass); --bullet: var(--copper); } .lineup button[aria-pressed=true]::before { opacity: 1; } .lineup button[aria-pressed=true] span { font-weight: 680; font-stretch: 112%; }
 .lineup::before, .lineup::after { content: ""; position: absolute; bottom: 23px; left: 0; height: 2px; border-radius: 1px; pointer-events: none; }
 .lineup::before { width: 100%; background: rgb(255 255 255 / .1); }
 .lineup::after { width: var(--w, 0); translate: var(--x, 0); background: var(--tint); box-shadow: 0 0 14px var(--tint); }
@@ -87,7 +87,7 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 /* ------------------------------------------------ the navbar: the same bar on every page, the viewer's with its own middle */
 .nav { position: fixed; z-index: 20; inset: 0 0 auto; height: var(--nav); display: flex; align-items: center; gap: 6px; padding: 0 max(16px, var(--notch), calc((100vw - 1240px) / 2)); view-transition-name: nav; }
 :has(> .nav)::before { content: ""; position: fixed; z-index: 19; inset: 0 0 auto; height: var(--nav); border-bottom: 1px solid var(--line); background: rgb(0 0 0 / .66); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); opacity: var(--glass, 1); transition: opacity .3s; pointer-events: none; }      /* the bar's glass, beside it in its parent (the page, or the viewer's #app): in the bar itself, which has a view-transition-name, it would see nothing behind it to blur */
-.logo { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-right: 14px; border-radius: 8px; color: var(--ink); font-size: 16px; font-weight: 620; font-stretch: 116%; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
+.logo { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-right: 14px; border-radius: 8px; color: var(--ink); font-size: 16px; font-weight: 640; font-stretch: 118%; letter-spacing: -.015em; text-decoration: none; white-space: nowrap; }
 .logo svg { width: 26px; height: 26px; overflow: visible; } .logo .mid { fill: var(--brass); } .logo .dot { fill: var(--copper); }
 .logo .hex { transform-box: fill-box; transform-origin: center; transition: translate .5s var(--out), scale .5s var(--out); }
 .logo:hover .hex { translate: calc(var(--dx) * 1.6px) calc(var(--dy) * 1.6px); scale: 1.08; }
@@ -138,7 +138,7 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 
 .foot { position: relative; border-top: 1px solid var(--line); background: #000; }
 .foot > div { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px 32px; max-width: 1280px; margin: 0 auto; padding: 60px var(--gutter) 44px; }
-.foot h2 { margin-bottom: 12px; font-size: 14px; font-weight: 580; line-height: 1.15; font-stretch: 104%; letter-spacing: -.005em; } .foot ul { display: grid; gap: 9px; list-style: none; } .foot p { max-width: 34ch; margin-top: 12px; color: var(--soft); }
+.foot h2 { margin-bottom: 12px; font-size: 14px; line-height: 1.15; font-stretch: 108%; letter-spacing: 0; } .foot ul { display: grid; gap: 9px; list-style: none; } .foot p { max-width: 34ch; margin-top: 12px; color: var(--soft); }
 .foot li a { color: var(--soft); text-decoration: none; } .foot li a:hover { color: var(--ink); }
 
 @media (max-width: 1000px) { .nav .search { min-width: 0; width: 38px; padding: 0; justify-content: center; } .nav .search b, .nav .search span { display: none; } }

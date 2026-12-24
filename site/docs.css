@@ -7,7 +7,7 @@ html { scroll-padding-top: calc(var(--nav) + 28px); }
 /* ------------------------------------------------ the list of pages, and the parts of this one */
 .list, .parts { position: sticky; top: var(--nav); max-height: calc(100vh - var(--nav)); overflow: auto; overscroll-behavior: contain; padding: 38px 0 40px; scrollbar-width: thin; scrollbar-color: transparent transparent; } :is(.list, .parts):hover { scrollbar-color: var(--raised-hi) transparent; }
 .list { view-transition-name: list; margin-left: -12px; }
-.list h2, .parts h2 { margin: 26px 0 8px; font-size: 14px; font-weight: 580; font-stretch: 104%; letter-spacing: -.005em; line-height: 20px; color: var(--ink); } .list h2 { padding-left: 12px; } :is(.list, .parts) h2:first-of-type { margin-top: 0; }
+.list h2, .parts h2 { margin: 26px 0 8px; font-size: 14px; font-stretch: 108%; letter-spacing: 0; line-height: 20px; color: var(--ink); } .list h2 { padding-left: 12px; } :is(.list, .parts) h2:first-of-type { margin-top: 0; }
 .list ul, .parts ul { list-style: none; }
 .list a, .parts a { position: relative; display: block; color: var(--soft); text-decoration: none; transition: color var(--quick); } .list a { padding: 6px 12px; border-radius: 9px; font-weight: 480; } :is(.list, .parts) a:is(:hover, [aria-current]) { color: var(--ink); }
 .list a[aria-current=page] { background: rgb(255 255 255 / .075); box-shadow: 0 0 0 1px rgb(255 255 255 / .05) inset; }
@@ -23,8 +23,8 @@ html { scroll-padding-top: calc(var(--nav) + 28px); }
 .stand { position: relative; margin-bottom: 40px; } .stand .shot { --h: 218px; } .stand .shot:is([data-frames=inserts], [data-frames=sorter]) { --h: 280px; } .stand .shot i { left: 0; translate: none; width: min(64%, var(--h) * var(--ar)); }
 .stand .acts { position: absolute; right: 0; bottom: 20px; display: grid; gap: 8px; }
 .text article > :first-child { margin-top: 0; }
-.text h1 { margin-bottom: 22px; font-size: clamp(32px, 3.6vw, 46px); font-weight: 600; font-stretch: 121%; letter-spacing: -.037em; line-height: 1.04; }
-.text h2 { margin: 62px 0 16px; font-size: 26px; font-stretch: 116%; letter-spacing: -.03em; } .text h3 { margin: 36px 0 12px; font-size: 19px; font-stretch: 112%; }
+.text h1 { margin-bottom: 22px; font-size: clamp(32px, 3.6vw, 46px); font-stretch: 122%; letter-spacing: -.03em; line-height: 1.05; }
+.text h2 { margin: 62px 0 16px; font-size: 26px; letter-spacing: -.025em; } .text h3 { margin: 36px 0 12px; font-size: 19px; font-stretch: 114%; }
 .text article :is(p, ul, ol, pre, table, blockquote, .grid, .pre) { margin: 0 0 18px; } .text article p { color: #C6CCC9; text-wrap: pretty; } .text article strong { font-weight: 580; color: var(--ink); } .text article a:not(.hash) { overflow-wrap: anywhere; }
 .text article :is(ul, ol) { padding-left: 20px; color: #C6CCC9; } .text article li { margin-bottom: 9px; padding-left: 4px; } .text article li::marker { color: var(--faint); } .text article li > :is(ul, ol) { margin: 9px 0 0; }
 .text article img { display: block; max-width: 100%; height: auto; border-radius: 12px; } .text blockquote { padding: 2px 0 2px 18px; border-left: 2px solid var(--brass); }

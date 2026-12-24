@@ -11,7 +11,7 @@ What every page of the website shares, the home page and the docs. The viewer is
 | `shots.js` | The product pictures that move under the pointer |
 | `home.css`, `home.js` | The home page, `../index.html`: the stage with the live viewer, the chapters that use it, the storage planner, the caliber table |
 | `docs.css`, `docs.js` | The docs: the list of pages, the parts of a page, copy buttons, tables |
-| `fonts/` | The typeface: a cut of [Mona Sans](https://github.com/github/mona-sans) (weights 400 to 700, widths 100 to 125 %), renamed as its licence asks, `OFL.txt` |
+| `fonts/` | The typeface: a cut of [Archivo](https://github.com/Omnibus-Type/Archivo) (weights 400 to 700, widths 84 to 125 %; licence in `OFL.txt`). What is chosen in a line-up or a list turns wider and heavier |
 
 **The home page's stage** is the viewer itself in a frame, `viewer.html?embed#…`, without its panels. The page talks to it through `Stage`
 ([`../viewer/embed.js`](../viewer/embed.js)): open an address, turn the camera, pull a caliber's drawers, step through Build it, press on a box. It loads after the page; until

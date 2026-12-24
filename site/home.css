@@ -1,9 +1,9 @@
 /* The home page, over site.css. Its stage is the viewer itself, in a frame behind the text (home.js); .room is where the model stands in it. */
 html { scroll-padding-top: calc(var(--nav) + 12px); }
 .home { overflow-x: clip; }
-h1 { font-size: clamp(42px, 5.5vw, 82px); font-weight: 610; font-stretch: 125%; letter-spacing: -.041em; line-height: .98; }
-h2 { font-size: clamp(30px, 3.5vw, 50px); font-weight: 590; font-stretch: 119%; letter-spacing: -.036em; line-height: 1.04; }
-h3 { font-size: 20px; font-stretch: 114%; }
+h1 { font-size: clamp(42px, 5.3vw, 80px); font-weight: 640; font-stretch: 125%; letter-spacing: -.035em; line-height: .98; }
+h2 { font-size: clamp(30px, 3.5vw, 50px); font-stretch: 122%; letter-spacing: -.03em; line-height: 1.05; }
+h3 { font-size: 20px; font-stretch: 116%; }
 .lead { max-width: 44ch; font-size: clamp(17px, 1.32vw, 19px); line-height: 1.5; color: var(--soft); text-wrap: pretty; }
 .note { font-size: 14px; color: var(--faint); } .note a { color: var(--soft); }
 .acts { display: flex; flex-wrap: wrap; gap: 10px; }
