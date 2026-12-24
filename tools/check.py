@@ -1,5 +1,5 @@
 """Check that every file a config.json (every caliber and variant) names exists, and that
-viewer.html asks for the viewer's files as they are now (tools/stamp.py).
+the pages ask for the scripts and styles as they are now (tools/stamp.py).
 
     python3 tools/check.py          (tools/build_all.py runs it last; exit 1 when something is wrong)
 
@@ -47,9 +47,9 @@ def missing():
 def main():
     m = missing()
     print("\n".join(m) if m else "every referenced file exists")
-    old = stamp.stamped() != stamp.PAGE.read_text()
+    old = stamp.stale()
     if old:
-        print("viewer/ changed: run python3 tools/stamp.py, or returning visitors get old scripts with the new page")
+        print("viewer/ or site/ changed: run python3 tools/stamp.py, or returning visitors get old scripts with the new page")
     return 1 if m or old else 0
 
 

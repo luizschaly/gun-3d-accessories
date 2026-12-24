@@ -4,14 +4,16 @@
 
 They are plain classic scripts (no modules, no build), so the page also works opened straight from disk (`file://`).
 All of them share one global scope, and `viewer.html` loads them in this order: each file uses what the ones before it
-define (the others only define functions and hook up controls); `start.js` starts the viewer.
+define (the others only define functions and hook up controls); `start.js` starts the viewer. Before them comes
+[`../site/`](../site/), which every page of the website shares: `site.css` (colours, type, buttons, choices, the navbar),
+`site.js` (icons, tooltips, the command palette; all of it in one name, `Site`) and the typeface.
 
 | File | What it does |
 |---|---|
-| `viewer.css` | All the styles: colours and type first, then the parts, the page, and the small-screen layouts. `fonts/` holds Archivo (SIL Open Font License) |
+| `viewer.css` | The viewer's own styles, over the site's: the plates over the stage (tools, dock, side panel), what is in them, and the small-screen layouts |
 | `files.js` | Helpers (`$`, `esc`) and reading files: from the web server (a hiccup is tried again twice; `viewer.html` asks for the first three before the scripts are here), or a picked or dropped folder |
 | `config.js` | Expands a packed `config.json` the way [`tools/configpack.py`](../tools/configpack.py) does (templates, `variant_fields`, `patch`); the two must stay in step |
-| `ui.js` | The interface's parts: icons, segmented controls (each mirrors a hidden `<select data-seg>`, which keeps the value), the caliber line-up, facts and folds, the product menu, messages, the tools' cards, the phone's sheet, and `freeArea()`, the space the panels leave for the model |
+| `ui.js` | The interface's parts: segmented controls (each mirrors a hidden `<select data-seg>`, which keeps the value), the caliber line-up, facts and folds, the product menu, messages, the tools' cards, the phone's sheet, and `freeArea()`, the space the panels leave for the model |
 | `shade.js` | How the scene is drawn (WebGL 2, on a see-through canvas over the page's background): the shaders, the light and its two maps (what the lamp sees; the height of everything from straight above, which darkens holes and gaps), the floor and its grid, the drawn edges, the styles, the buffers (kept, so the picture comes back when the browser takes the graphics memory away), and `PACE`, which lowers the detail on a device that can't keep up and brings it back at rest |
 | `mesh.js` | Meshes: a worker reads the files (the small `viewer-meshes/` copies, or an STL), puts the triangles in order and works out smooth normals and edges; each file is decoded and uploaded once, and turned over, laid down or turned round by the shader. `meet()`: what is under the pointer |
 | `render.js` | The scene's items (`body` on one: where physics has put it), camera and framing in the free area, section, pointer controls, measuring. One picture per frame: a page with something moving runs on `tick()`, and `redraw()` waits for it |
@@ -32,6 +34,7 @@ define (the others only define functions and hook up controls); `start.js` start
 | `stress.js` | **Stress**: the loads on a tray or box with its rounds in it and full ones on top, asking the workers, drawing the answer (green to red, `HEAT` in `shade.js`), the page. What was asked for parts no longer shown is dropped (`newEra()`) |
 | `shelf.js` | The playground's **Stress**: every box's, on a table or on a shelf, and that board's bend |
 | `build.js` | **Build it**: the steps from the shopping list to the finished product, and playing them. A step's scene is made whole before it replaces the one on the stage (`sceneOf()`, `BD.on`); the last step asked for wins |
+| `commands.js` | What the command palette (Ctrl K, or `/`) can do here: go to a page, a product or a caliber, use a tool, change how it is drawn |
 | `start.js` | Last: starts the viewer once everything is defined |
 
 How it finds files:

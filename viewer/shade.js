@@ -96,17 +96,19 @@ const MAP_VS = HEAD + PLACE + `out vec3 vw; invariant gl_Position; void main() {
 const MAP_FS = HEAD + `in vec3 vw; uniform vec4 clip; void main() { if (dot(vw, clip.xyz) > clip.w) discard; }`, BARE_FS = HEAD + `void main() {}`;      // BARE: when nothing is cut; without a discard the card can skip what is hidden
 const LINE_VS = HEAD + PLACE + `out vec3 vw; void main() { vec3 vl = rot * p + off + felt.xyz * bend; vw = brot * vl + boff; gl_Position = vp * vec4(vw, 1.0); }`;
 const LINE_FS = HEAD + `in vec3 vw; uniform vec4 clip, ink; out vec4 color; void main() { if (dot(vw, clip.xyz) > clip.w) discard; color = ink; }`;
-// The floor: lines every step and every ten steps (mm), the shadows, all fading into the page's background
+// The floor: a pool of light around the parts, their shadows in it, lines every step and every ten steps (mm); all of it fades into the page's black
 const FLOOR_VS = HEAD + `in vec3 p; uniform mat4 vp; uniform vec4 spot; out vec3 vw; void main() { vw = vec3(spot.xy + p.xy * spot.w, spot.z); gl_Position = vp * vec4(vw, 1.0); }`;
 const FLOOR_FS = HEAD + LIGHT + `in vec3 vw; out vec4 color; uniform vec4 spot; uniform vec3 grid;
   float lines(float s) { vec2 q = vw.xy / s, w = fwidth(q), d = abs(fract(q - 0.5) - 0.5) / w; vec2 v = (1.0 - min(d, 1.0)) * (1.0 - smoothstep(0.12, 0.5, w)); return max(v.x, v.y); }
   void main() {
     mat2 turn = grain(); float away = length(vw.xy - spot.xy) / spot.w, edge = 1.0 - smoothstep(0.12, 0.85, away);
     if (edge < 0.004) discard;
+    float pool = 1.0 - smoothstep(0.0, 0.62, away); pool *= pool;
     float shade = 0.44 * (1.0 - sun(vw + vec3(0.0, 0.0, 0.15), 2.2, turn)) + 0.5 * (1.0 - sky(vw, reach * 1.7, 0.035, turn));
     float a = grid.z * max(lines(grid.x) * grid.y * 0.10, lines(grid.x * 10.0) * 0.2) * edge;
     shade = min(shade, 0.72) * edge;
-    color = vec4(vec3(0.93, 0.97, 0.95) * a * (1.0 - shade), a + shade * (1.0 - a));
+    vec3 lit = vec3(0.150, 0.160, 0.163) * pool + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;      // the grain keeps the fade from showing steps
+    color = vec4((max(lit, 0.0) * (1.0 - a) + vec3(0.93, 0.97, 0.95) * a) * (1.0 - 1.15 * shade), max(pool * 0.92, a + shade * (1.0 - a)));
   }`;
 
 // ------------------------------------------------------------------ on the graphics card

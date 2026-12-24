@@ -269,9 +269,9 @@ function editSays() {                                  // the dock's words and n
   editFields(); pickBar();
   const c = cal, p = { name: ED.it.name, kind: ED.it.kind, part: ED.it.part, file: E.path }, now = partGrams(c, p), k = grown(E.path), extra = E.pieces[1] - E.pieces[0], print = printTurn(E.path), names = variantNames(), whole = size([ED.it.m.min, ED.it.m.max]);
   grab(ED.it.name, E.ops.length ? plural(E.ops.length, "change") : "");
-  fill($("edit"), `<div><h2 class="name dup">${esc(ED.it.name)}</h2><p class="soft">${esc([c.name, names[$("variant").value]].filter(Boolean).join(", "))}</p></div>
+  fill($("edit"), `<p class="soft">${esc([c.name, names[$("variant").value]].filter(Boolean).join(", "))}</p>
     ${E.ops.length ? `<ul class="parts-list">${E.ops.map((o, n) => { const [a, b] = opName(o); return `<li><button class="pickrow two" id="eo${n}" data-op="${n}" aria-pressed="${o === op}"><span>${a}</span><small class="num">${E.bad[n] ? "does nothing" : b}</small></button><button class="btn icon bare" id="ex${n}" data-drop="${n}" title="Take this change away" aria-label="Take this change away: ${a}">${icon("trash")}</button></li>`; }).join("")}</ul>`
-      : `<p class="soft">No changes yet. Choose a tool below the part, then click where it goes.</p>`}
+      : `<p class="soft">No changes yet. Choose a tool, then click the part where it goes.</p>`}
     ${extra > 0 ? `<p class="verdict no">${icon("alert")}<span>It is now in ${E.pieces[1]} loose pieces.</span></p>` : ""}
     ${facts([["Weight", now && `${k !== 1 ? "about " : ""}${grams(now)}${k !== 1 ? `, ${grams(Math.abs(now - now / k))} ${k > 1 ? "more" : "less"}` : ""}`], ["Size", whole]], false)}
     ${E.ops.length ? `<div class="acts"><button class="btn main" id="estl" data-icon2>${icon("download")}Download STL</button><button class="btn bare" id="eclear">Undo all</button></div>

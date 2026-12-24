@@ -89,9 +89,9 @@ function drawerKey() {                                 // the O key: the top dra
 }
 
 // ------------------------------------------------------------------ picking a part
-let PICK = null, over = null;                          // the picked part's name; the drawer the pointer is over
+let PICK = null, over = null, inList = null;           // the picked part's name; the drawer the pointer is over; the part whose row of the list it is over
 const tintRGB = () => cal ? hex(cal.color).map(v => v * 0.62 + 0.38) : [1, 1, 1];      // near --tint (viewer.css)
-const markPick = () => { for (const it of items) it.mark = mode === "current" && !ED.on && it.name === PICK; redraw(); };
+const markPick = () => { for (const it of items) it.mark = mode === "current" && !ED.on && (it.name === PICK || it.name === inList); redraw(); };
 function partPick(name) {
   if (PICK === name && !name) return;
   PICK = name; markPick(); pickBar(); if (tab === "partlist" && mode === "current") partMarks();
@@ -168,6 +168,9 @@ function partMarks() {
   for (const b of $("partlist").querySelectorAll("[data-pick]")) press(b, b.dataset.pick === PICK);
   for (const b of $("partlist").querySelectorAll("[data-eye]")) { const off = HIDDEN.has(b.dataset.eye); if (b.dataset.off !== String(off)) { b.innerHTML = icon(off ? "hidden" : "eye"); b.dataset.off = off; } b.title = (off ? "Show " : "Hide ") + b.dataset.eye; b.setAttribute("aria-label", b.title); b.closest("li").classList.toggle("away", off); }
 }
+const listOver = name => { if (name !== inList) { inList = name; markPick(); } };      // its part lights up on the model
+$("partlist").onpointerover = e => { const row = e.pointerType === "mouse" && e.target.closest("li"), b = row && row.querySelector("[data-pick]"); listOver(b ? b.dataset.pick : null); };
+$("partlist").onpointerleave = () => listOver(null);
 $("partlist").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.eye) partHide(b.dataset.eye); else partPick(b.dataset.pick === PICK ? null : b.dataset.pick); };
 // The line over the dock: the picked part with what can be done to it, or how many parts are hidden
 function pickBar() {

@@ -26,17 +26,15 @@ function lookFrom(name) {
   if (b) { to.target = b[0].map((v, a) => (v + b[1][a]) / 2); to.fit = to.dist = fitDist(b, cam.free, to.theta, phi); }      // all of it in view from there
   moveTo(to);
 }
-function cubeTurn() {                                  // as the camera sees it, in the corner of the space the model has
-  const { r, u, f } = matrices(), [x, y, w, h] = cam.free, el = $("cube"), wide = el.offsetWidth;
-  el.firstChild.style.transform = `matrix3d(${[0, 1, 2].map(a => [r[a], -u[a], -f[a], 0].map(v => v.toFixed(5)).join()).join()},0,0,0,1)`;
-  el.style.translate = `${x + w - wide}px ${y}px`;
-  $("scale").style.translate = `${x}px ${y + h - 18}px`;
+function cubeTurn() {                                  // as the camera sees it
+  const { r, u, f } = matrices();
+  $("cube").firstChild.style.transform = `matrix3d(${[0, 1, 2].map(a => [r[a], -u[a], -f[a], 0].map(v => v.toFixed(5)).join()).join()},0,0,0,1)`;
   $("scale").hidden = !LOOK.grid || f[2] > -0.02;
 }
 
 // ------------------------------------------------------------------ keys
-$("keys").querySelector("dl").innerHTML = [["O", "Drawer out or in"], ["C", "Change the picked part"], ["E", "Take it apart"], ["X", "Cut it open"], ["M", "Measure"], ["H, I, Z", "Hide the picked part, show only it, go closer"], ["Shift H", "Show every part"], ["1 to 7", "Look from a side"], ["0, F", "First view, fit"], ["G", "Floor grid"], ["R", "Restart (Try it)"], ["Space", "Play or pause"], ["← →", "Step by step (Build it)"], ["Esc", "Let go, close"]]
-  .map(([k, what]) => `<dt>${k}</dt><dd>${what}</dd>`).join("");
+$("keys").querySelector("dl").innerHTML = [["O", "Drawer out or in"], ["C", "Change the picked part"], ["E", "Take it apart"], ["X", "Cut it open"], ["M", "Measure"], ["H, I, Z", "Hide the picked part, show only it, go closer"], ["Shift H", "Show every part"], ["1 to 7", "Look from a side"], ["0, F", "First view, fit"], ["G", "Floor grid"], ["V", "How it is drawn"], ["P", "The side panel"], ["/", "Search and commands"], ["R", "Restart (Try it)"], ["Space", "Play or pause"], ["← →", "Step by step (Build it)"], ["Esc", "Let go, close"]]
+  .map(([k, what]) => `<dt>${k.split(/, | to | (?=\S)/).map(c => `<kbd>${c}</kbd>`).join("")}</dt><dd>${what}</dd>`).join("");
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select, textarea") || !$("open").hidden || $("app").inert || !cfg) return;
   const k = e.key.toLowerCase(), click = id => $(id).offsetWidth && $(id).click();
@@ -49,6 +47,8 @@ addEventListener("keydown", e => {
   else if (k === "o") drawerKey();
   else if (mode === "current" && partKey(k, e.shiftKey)) ;
   else if (k === "g") $("grid").click();
+  else if (k === "v") click("opttool");
+  else if (k === "p") click("sidebtn");
   else return;
   e.preventDefault();
 });

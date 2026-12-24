@@ -26,9 +26,10 @@ function showMode() {                                  // what belongs to this c
   const page = ED.on ? "edit" : mode;                  // changing a part: tools of its own (edit.js)
   for (const el of document.querySelectorAll("[data-for]")) el.classList.toggle("off", !el.dataset.for.split(" ").includes(page));
   $("m-current").textContent = cfg && cfg.simulation ? "Model" : "Editor"; $("app").classList.toggle("editing", !!ED.on);
-  for (const b in MODES) press($(b), MODES[b] === mode);
+  for (const b in MODES) { press($(b), MODES[b] === mode); if (MODES[b] === mode && phone()) $(b).scrollIntoView({ inline: "center", block: "nearest" }); }
+  $("getfiles").hidden = !buildOK() || mode === "build" && BD.tab === "files";
   $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", try: ": try it", build: ": build it", stress: ": stress" }[mode]);
-  $("dock").classList.toggle("slim", mode === "current" && simOK());      // no variants, layers or rounds to choose
+  $("side").classList.toggle("slim", mode === "current" && simOK());      // no variants, layers or rounds to choose
   $("layersl").hidden = mode === "build" && !!(cal && productAnim(cal));      // one box is put together at a time
   $("measure").hidden = ["simulate", "try", "build"].includes(mode);      // things that move
   hint(mode, HINTS[mode]);
@@ -60,6 +61,7 @@ function setMode(m, hash) {
   } else PAGES[m].enter(hash, !!s);
 }
 for (const b in MODES) $(b).onclick = () => setMode(MODES[b]);
+$("getfiles").onclick = () => { BD.tab = "files"; if (mode === "build") { about(); buildHash(); } else setMode("build", withProduct(["build", cal.id, $("variant").value, $("layers").value, "files"].join("/"))); };
 $("reset").onclick = () => { A.hand = false; frameAll(false); };
 $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { if (mode === "build") { BD.tab = b.dataset.tab; about(); buildHash(); } else { tab = b.dataset.tab; about(); } if (SHEET.at === 0) sheetTo(1); } };
 
@@ -195,7 +197,7 @@ function useCalibers(id, variant, quiet) {
   $("variant").value = keys.includes(variant) ? variant : keys.includes(cfg.default_variant) ? cfg.default_variant : "insert";
   $("variant").hidden = keys.length < 2;
   set = versionSet();
-  $("cals").replaceChildren(...set.calibers.map(c => calButton(c, c.name, () => select(c.id), simOK()))); $("cals").classList.remove("ready");
+  for (const id of ["cals", "bcals"]) { $(id).replaceChildren(...set.calibers.map(c => calButton(c, c.name, () => select(c.id), simOK()))); $(id).classList.remove("ready"); }
   for (const [box, field] of SWITCHES) $(box + "l").hidden = !set.calibers.some(c => c[field]);
   $("layers").hidden = !set.calibers.some(c => c.layer_pitch);         // stacking products only
   $("layers").options[0].text = cfg.unit ? "1 " + cfg.unit.toLowerCase() : "1 layer";
@@ -210,7 +212,7 @@ $("variant").onchange = () => {                       // the calibers again, exp
 };
 function select(id, quiet) {
   cal = set.calibers.find(c => c.id === id);
-  for (const b of $("cals").children) press(b, b.dataset.id === id);
+  for (const b of [...$("cals").children, ...$("bcals").children]) press(b, b.dataset.id === id);
   if (mode !== "playground") tint(cal.color);
   if (!quiet) show(true);
 }
@@ -244,7 +246,7 @@ function saveCurrentHash() {
   const c = cal, n = roundsWanted(), fl = SWITCHES.filter(([box, field]) => c[field] && $(box).checked).map(s => s[2]).concat(partFlagsNow(c));
   if (n) fl.push("r" + n);
   fl.push(...editFlags(c.id));
-  const at = [VERSION, c.id, $("variant").value, $("layers").value, fl.join(",")];
+  const at = [VERSION, c.id, $("variant").value, $("layers").value]; if (fl.length) at.push(fl.join(","));
   setAddress(withProduct(at.join("/")));
 }
 
@@ -289,7 +291,7 @@ function info(c, variant) {
     if (c.mass_g && c.mass_g[variant] !== undefined) row("Mass", `${c.mass_g[variant]} g`);
   }
   if (c.note && !cfg.simulation) row("Notes", esc(c.note));
-  fill($("info"), `<div><h2 class="name dup">${esc(c.name)}</h2><p class="soft">${esc(names.filter(Boolean).join(", "))}</p></div>` + toPrint(c)
+  fill($("info"), `<p class="soft">${esc(names.filter(Boolean).join(", "))}</p>` + toPrint(c)
     + (cfg.simulation ? `<p class="note">${esc(c.note)}</p>` : "") + (/untested|printed yet/i.test(c.note || "") ? `<p class="note">Not printed yet: every fit is an estimate. Print the test pieces first.</p>` : "") + `<div>${facts(rows)}</div>`);
 }
 function toPrint(c) {                                 // rounds, time and filament: the tray alone, or the whole box
@@ -340,7 +342,7 @@ function roundsSlider(c) {
   if (!max) return;
   const want = pendingRounds !== null ? pendingRounds : was && was === wasMax ? max : was;   // a full tray stays full
   s.max = max; s.value = Math.min(want, max); pendingRounds = null;
-  $("nroundsv").textContent = `${s.value} of ${max}`; s.style.setProperty("--n", max); s.style.setProperty("--gap", max > 60 ? "1px" : "1.5px");
+  $("nroundsv").textContent = `${s.value} of ${max}`; s.style.setProperty("--n", max); s.style.setProperty("--gap-n", max > 60 ? "1px" : "1.5px");
 }
 // one lathed surface, copied to every place, one after the other: prof [[r, z], ...] bottom to top, about +z or dir (a
 // unit vector); normals smooth around, flat along

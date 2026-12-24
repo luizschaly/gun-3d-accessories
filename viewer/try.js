@@ -295,7 +295,7 @@ function tryPanel() {
   const c = cal, rows = partRows().filter(p => p.g).map(p => [p.kind === "rounds" ? plural(p.n, "round") : p.name + (p.n > 1 ? ` ×${p.n}` : ""), p.n * p.g]), total = TR.all.reduce((a, b) => a + b.w.g, 0), names = variantNames();
   rows.push(["Silica gel", layersOf(c) * (c.silica_g || c.supports.silica_g_per_layer)]);
   grab(c.name, grams(total));
-  fill($("try"), `<div><h2 class="name dup">${esc(c.name)}</h2><p class="soft">${esc([names[$("variant").value], c.open ? TR.base ? "on its base" : "straight on the table" : ""].filter(Boolean).join(", "))}</p></div><div id="tryfigs"></div><p class="note" id="trysay"></p>
+  fill($("try"), `<p class="soft">${esc([names[$("variant").value], c.open ? TR.base ? "on its base" : "straight on the table" : ""].filter(Boolean).join(", "))}</p><div id="tryfigs"></div><p class="note" id="trysay"></p>
     <div class="stack"><h3>What it weighs</h3><table class="parts"><tbody>${rows.map(([k, g]) => `<tr><th scope="row">${esc(k)}</th><td>${grams(g)}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">In all</th><td>${grams(total)}</td></tr></tfoot></table></div>
     <p class="note">${c.open ? "The prints’ weights are the slicer’s, the rounds’ are typical. " : "The prints’ weights are from the models, the rounds’ are typical. Foam pads weigh next to nothing and are left out. "}Friction is assumed, and nothing has been printed to check it against. Things bump into each other as plain boxes${c.open ? ", a stack holds together by its rails and keys" : ""}, and the rounds stay in their holes even upside down.</p>`);
   tryLive(true);

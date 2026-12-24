@@ -1,17 +1,7 @@
 "use strict";
-// The interface's parts: icons, segmented controls, the caliber line-up, menus, messages, the phone's bottom sheet, and
-// the space they leave for the model. The styles are in viewer.css.
-const ICONS = {
-  down: "M5 8l5 5 5-5", check: "M4 10.5l4 4 8-9", close: "M5 5l10 10M15 5L5 15", plus: "M10 4v12M4 10h12", minus: "M4 10h12",
-  download: "M10 3v9M6 8.5l4 4 4-4M4 16.5h12", link: "M8.5 11.5l3-3M9 6l1.8-1.8a3.2 3.2 0 0 1 5 5L14 11M11 14l-1.8 1.8a3.2 3.2 0 0 1-5-5L6 9",
-  section: "M3 7l7-4 7 4v6l-7 4-7-4zM10 1.5v17", measure: "M3 4v12M17 4v12M3 10h14M6 7.5L3.5 10L6 12.5M14 7.5l2.5 2.5l-2.5 2.5", fit: "M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4",
-  back: "M12 5l-5 5 5 5", next: "M8 5l5 5-5 5", play: "M6.5 4v12l9.5-6z", pause: "M7 4.5v11M13 4.5v11", restart: "M4 10a6 6 0 1 0 2-4.5M6 2.5v3.2h3.2", undo: "M7 4L3.5 7.5L7 11M4 7.5h7.5a4.5 4.5 0 0 1 0 9H8", redo: "M13 4l3.5 3.5L13 11M16 7.5H8.5a4.5 4.5 0 0 0 0 9H12",
-  folder: "M3 5.5h5l1.5 2H17v8.5H3z", alert: "M10 3L18 16.5H2zM10 8v4M10 14.2v.1", flip: "M10 3v14M7 6L3 14h4zM13 6l4 8h-4z", sliders: "M3 6h8M15 6h2M3 14h2M9 14h8M13 4v4M7 12v4",
-  apart: "M4 3.5h12M4 16.5h12M5 8h10v4H5zM10 3.5V6M10 14v2.5", eye: "M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10zM10 7.6a2.4 2.4 0 1 0 0 4.8a2.4 2.4 0 1 0 0-4.8", hidden: "M3 3l14 14M8 4.8A8 8 0 0 1 10 4.5c5 0 8 5.5 8 5.5a14 14 0 0 1-2.4 3M5 6.4A14 14 0 0 0 2 10s3 5.5 8 5.5a8 8 0 0 0 3.6-.9",
-  sound: "M3 8v4h3l4 3.5v-11L6 8zM13 7.5a3.6 3.6 0 0 1 0 5M15.3 5.2a6.8 6.8 0 0 1 0 9.6", muted: "M3 8v4h3l4 3.5v-11L6 8zM13.5 8l4 4M17.5 8l-4 4", panel: "M3 4h14v12H3zM12 4v12", trash: "M4 6h12M8 6V4h4v2M5.5 6l.8 10.5h7.4L14.5 6",
-};
-const icon = n => `<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
-for (const el of document.querySelectorAll("[data-icon]")) el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon));
+// The interface's parts: segmented controls, the caliber line-up, menus, messages, the phone's bottom sheet, and the space they
+// leave for the model. The styles are in viewer.css, over the site's (site/site.css).
+const { icon, tint } = Site;                            // the icons and the caliber's colour are the whole site's (site/site.js)
 const press = (el, on) => el.setAttribute("aria-pressed", on);
 const PHONE = "(max-width: 860px) and (min-height: 521px), (max-width: 599px)";      // as in viewer.css
 const phone = () => matchMedia(PHONE).matches;
@@ -51,14 +41,7 @@ function sync() {
   for (const r of document.querySelectorAll(".range input")) r.style.setProperty("--f", r.max > 0 ? r.value / r.max : 0);
   glide();
 }
-function glide() {                                    // the mark under the chosen cartridge moves to it
-  for (const el of document.querySelectorAll(".lineup")) {
-    const b = el.querySelector("[aria-pressed=true]");
-    if (!b || !b.offsetWidth) continue;
-    el.style.setProperty("--x", b.offsetLeft + "px"); el.style.setProperty("--w", b.offsetWidth + "px");
-    if (!el.classList.contains("ready")) requestAnimationFrame(() => el.classList.add("ready"));      // its first place: no slide
-  }
-}
+const glide = () => { for (const el of document.querySelectorAll(".seg, .lineup")) Site.slide(el); };      // the slide of each choice, and the mark under the chosen cartridge, go to it
 addEventListener("input", e => { if (e.target.type === "range") e.target.style.setProperty("--f", e.target.value / e.target.max); });
 if (document.fonts) document.fonts.ready.then(glide);
 
@@ -105,7 +88,6 @@ function calButton(c, title, onclick, empty) {
   b.innerHTML = cartridge(c, empty) + `<span>${esc(short)}</span>`;
   return b;
 }
-const tint = color => color && document.documentElement.style.setProperty("--cal", color);      // the chosen caliber's colour, for the whole interface
 
 // ------------------------------------------------------------------ the product menu (on small screens it holds the categories too)
 $("menu").addEventListener("toggle", () => {
@@ -143,8 +125,10 @@ const SHEET = { at: 0, y: 0, drag: null };
 const sheetOn = () => $("grab").offsetWidth > 0;
 function sheetStops() {
   const el = $("sheet"), h = el.offsetHeight, top = el.getBoundingClientRect().top, safe = parseFloat(getComputedStyle(el).getPropertyValue("--safe")) || 0;
-  const last = mode === "build" ? $("bstep") : [...el.querySelectorAll("[data-peek]")].filter(e => e.offsetWidth).pop(), rest = last ? last.getBoundingClientRect().bottom - top + $("scroll").scrollTop + 8 : 180;
-  return [Math.max(0, h - rest - safe), Math.max(0, h - $("app").offsetHeight * .6), 0];
+  const H = $("app").offsetHeight, to = e => e.getBoundingClientRect().bottom - top + $("scroll").scrollTop + 8, peeks = (mode === "build" ? [$("bstep")] : [...el.querySelectorAll("[data-peek]")].filter(e => e.offsetWidth)).map(to);
+  while (peeks.length > 1 && peeks[peeks.length - 1] > H * .38) peeks.pop();      // a short screen: less of it, or the model has no room
+  const rest = peeks.pop() || 180;
+  return [Math.max(0, h - rest - safe), Math.max(0, h - H * .6), 0];
 }
 function sheetTo(at = SHEET.at) {
   if (!sheetOn()) return;
@@ -177,21 +161,18 @@ for (const type of ["pointerup", "pointercancel"]) addEventListener(type, e => {
 $("sheet").addEventListener("click", e => {
   if (SHEET.dragged) { e.preventDefault(); e.stopPropagation(); } else if (sheetOn() && e.target.closest("#grab")) sheetTo(SHEET.at ? 0 : 1);
 }, true);
-const grab = (title, right = "") => $("grab").innerHTML = `<span class="name">${esc(title)}</span><span class="soft num">${esc(right)}</span>`;
+const grab = (title, right = "") => { $("grab").innerHTML = `<span class="name">${esc(title)}</span><span class="soft num">${esc(right)}</span>`; [$("head").firstChild.textContent, $("head").lastChild.textContent] = [title, right]; };      // the title of the panel, and of the phone's sheet
 
 // ------------------------------------------------------------------ the space left for the model
 // [x, y, width, height] of the canvas that no panel covers, in CSS pixels: the model is framed in it (render.js).
 function freeArea() {
-  const W = canvas.clientWidth, H = canvas.clientHeight, on = id => $(id).offsetWidth > 0, end = id => $(id).offsetTop + $(id).offsetHeight;
-  const l = 18, low = on("rail") && $("rail").offsetTop > H / 2; let top = end("top") + 8, r = W - 18, b = H - 16;      // low: the tools are under the model, not over it
-  if (on("rail") && !low) top = Math.max(top, end("rail") + 8);
-  if (sheetOn() || phone()) {
-    b = SHEET.at ? H * .4 - 8 : $("rail").offsetTop - 8;
-    for (const t in TOOLS) if (on(t) && !SHEET.at) b = $(t).offsetTop - 12;
-  } else {
-    r = (on("sheet") ? $("sheet") : on("side") ? $("side") : { offsetLeft: W }).offsetLeft - 18;      // held sideways, a phone has both in the sheet
-    b = low ? $("rail").offsetTop - 6 : $("dock").offsetTop - 14;
-    for (const t in TOOLS) if (on(t) && !low && $(t).offsetLeft - l > 420) r = $(t).offsetLeft - 16;
+  const W = canvas.clientWidth, H = canvas.clientHeight, on = id => $(id).offsetWidth > 0, box = id => $(id).getBoundingClientRect(), small = on("sheet"), top = box(small && on("legend") ? "legend" : "top").bottom + 10;
+  if (sheetOn() || phone()) {                          // the tools are over the sheet, and their card over them
+    let b = SHEET.at ? H * .4 - 8 : box("rail").top - 8; for (const t in TOOLS) if (on(t) && !SHEET.at) b = box(t).top - 12;
+    return [16, top, W - 32, Math.max(120, b - top)];
   }
-  return [l, top, Math.max(120, r - l), Math.max(120, b - top)];
+  const side = small ? box("sheet").left : on("side") ? box("side").left : W, l = small ? 62 : W < 1180 ? 40 : 66;      // held sideways, a phone has both in the sheet
+  let x = l; for (const t in TOOLS) if (on(t) && side - box(t).right > 420) x = box(t).right + 14;
+  const b = small || !on("dock") ? H - 12 : box("dock").top - 12;
+  return [x, top, Math.max(120, side - (small ? 16 : l) - x), Math.max(120, b - top)];
 }

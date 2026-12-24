@@ -251,7 +251,7 @@ function playPanel() {
   const fit = S && cal && playShelfFit(S, cal), over = S && sub(size, S), row = (name, more, ...td) => `<tr><th scope="row">${name}<small>${esc(more)}</small></th><td>${td.join("</td><td>")}</td></tr>`;
   const height = c => c.module.height === "1" ? "Full height" : "Half height", verdict = (ok, html) => `<p class="verdict ${ok ? "ok" : "no"}">${icon(ok ? "check" : "alert")}<span>${html}</span></p>`;
   grab(plural(n, "box", "boxes"), plural(rounds, "round"));
-  fill($("play"), `<h2 class="name dup">${n ? plural(n, "box", "boxes") : "Playground"}</h2>${SH.on && n ? shelfPanel() : ""}
+  fill($("play"), `${SH.on && n ? shelfPanel() : ""}
     ${n ? `<p class="lead">Holds ${plural(rounds, "round")}. Printing it takes ${hm(sum.t)} and ${g1(sum.tray + sum.petg + sum.tpu)} g of filament.</p>` + `
     <table class="parts"><thead><tr><th>Caliber</th><th>Boxes</th><th>Rounds</th></tr></thead><tbody>
     ${[...per.values()].map(p => row(swatch(p.c.color) + esc(p.c.name), height(p.c) + (p.v ? ", " + (variantNames()[p.v] || p.v).toLowerCase() : ""), p.n, p.n * p.c.capacity)).join("")}</tbody></table>`

@@ -1,0 +1,17 @@
+"use strict";
+// What the command palette (Ctrl K, site/site.js) can do on this page: its pages, products, calibers and tools, as they are now.
+Site.commands("Do", () => {
+  if (!cfg || $("sheet").inert) return [];
+  const here = [], add = (title, id, icon, keys, words) => { const b = $(id); if (!b.hidden && !b.closest(".off")) here.push({ title, icon, keys, words, run: () => b.click() }); };
+  if (tryOK() && mode === "try") add("Drop it", "tdrop", "try", "", "fall let go");
+  add("Take it apart", "aparttool", "apart", "E", "explode"); add("Cut it open", "sectool", "section", "X", "section slice"); add("Measure", "measure", "measure", "M", "distance size"); add("The first view again", "reset", "fit", "0", "reset fit camera");
+  if (mode === "current" && shown && shown.c.open || mode === "stress" || mode === "try") here.push({ title: "Drawer out or in", icon: "box", keys: "O", words: "open close shut pull", run: drawerKey });
+  if (buildOK()) here.push({ title: "Files to print", sub: cal && cal.name, icon: "download", words: "download 3mf stl", run: () => $("getfiles").click() }, { title: "Plan a print", sub: "Rounds, filament, time", icon: "build", words: "planner filament grams hours", run: () => setMode("build", withProduct(["build", cal.id, $("variant").value, $("layers").value, "plan"].join("/"))) });
+  here.push({ title: "Copy a link to this view", icon: "link", words: "share address", run: () => $("share").click() }, { title: "Side panel", icon: "panel", keys: "P", words: "hide show", run: () => $("sidebtn").click() });
+  return here;
+}, true);
+Site.commands("Look", () => !cfg ? [] : [...[...$("look").options].map(o => ({ title: o.text, sub: "How it is drawn", icon: "sliders", on: $("look").value === o.value, words: "style view", run: () => { $("look").value = o.value; $("look").onchange(); sync(); } })),
+  ...[["edges", "Edges"], ["ghost", "See-through"], ["grid", "Floor grid"]].map(([id, title]) => ({ title, sub: $(id).checked ? "On" : "Off", icon: "sliders", on: $(id).checked, words: "view option", run: () => $(id).click() }))], true);
+Site.commands("Caliber", () => cfg && !cfg.simulation && set ? set.calibers.map(c => ({ title: c.name, sub: plural(c.capacity || 0, "round"), color: c.color, on: cal === c && mode !== "playground", run: () => mode === "playground" ? $("pcals").querySelector(`[data-id="${c.id}"]`).click() : select(c.id) })) : [], true);
+Site.commands("Go to", () => !cfg ? [] : [...$("modes").children].filter(b => !b.hidden && b.getAttribute("aria-pressed") !== "true").map(b => ({ title: b.textContent, sub: b.title || b.dataset.about || "", icon: { "m-current": "editor", "m-play": "wall", "m-try": "try", "m-build": "build", "m-stress": "stress", "m-sim": "simulate" }[b.id], run: () => b.click() }))
+  .concat((INDEX ? INDEX.products : []).filter(p => p !== PRODUCT).map(p => ({ title: p.name, sub: "Another product", icon: "box", run: () => pickProduct(p) }))), true);

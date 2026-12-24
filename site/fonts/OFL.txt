@@ -1,4 +1,8 @@
-Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo) Archivo-Italic[wdth,wght].ttf: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+Slide Sans is a cut of Mona Sans for this site: the characters it uses, weights 400 to 700, widths 100 to 125, and a plain
+zero among the table figures. The licence below asks for another name on a changed version, hence this one. Made from
+@fontsource-variable/mona-sans 5.3.1 (mona-sans-latin-standard-normal.woff2) with fontTools.
+
+Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona" MonaSans-Italic[wdth,wght].ttf: Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

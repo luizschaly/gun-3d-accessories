@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#202423">
+<meta name="theme-color" content="#000000">
 <title>Gun 3D accessories: viewer</title>
 <meta name="description" content="3D-printable cartridge storage for 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win: stackable trays and modular slider boxes, with hexagonal holes or foam. Turn the models, fill them with rounds, build a wall and plan the print, or watch a case sorter at work.">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -35,19 +35,22 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 </script>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
-<link rel="stylesheet" href="viewer/viewer.css?v=782b2382">
+<link rel="stylesheet" href="site/site.css?v=5b68d321">
+<link rel="stylesheet" href="viewer/viewer.css?v=30332e13">
+<script>try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}</script>
 </head>
 <body>
 <main id="app" inert>
   <canvas id="view"></canvas>
   <svg id="msvg" aria-hidden="true"></svg>
-  <div id="readout" hidden></div>
+  <div id="readout" class="plate" hidden></div>
   <div id="cube" role="group" aria-label="Look from"></div>
-  <div id="scale" class="small num" hidden></div>
+  <div id="scale" class="num" hidden></div>
 
-  <header id="top">
+  <header id="top" class="nav">
+    <a class="logo" href="./" title="Home" aria-label="Gun 3D accessories, home"><svg viewBox="-28 -28 56 56" aria-hidden="true"><polygon class="mid" points="8.0,4.6 0.0,9.2 -8.0,4.6 -8.0,-4.6 -0.0,-9.2 8.0,-4.6"/><circle class="dot" r="4.6"/><polygon class="hex" style="--dx:1.00;--dy:0" fill="#3E6FB0" points="26.1,4.6 18.1,9.2 10.2,4.6 10.2,-4.6 18.1,-9.2 26.1,-4.6"/><polygon class="hex" style="--dx:0.50;--dy:0.87" fill="#C8463D" points="17.0,20.3 9.1,24.9 1.1,20.3 1.1,11.1 9.1,6.5 17.0,11.1"/><polygon class="hex" style="--dx:-0.50;--dy:0.87" fill="#3F9A5B" points="-1.1,20.3 -9.1,24.9 -17.0,20.3 -17.0,11.1 -9.1,6.5 -1.1,11.1"/><polygon class="hex" style="--dx:-1.00;--dy:0" fill="#2B8C93" points="-10.2,4.6 -18.1,9.2 -26.1,4.6 -26.1,-4.6 -18.1,-9.2 -10.2,-4.6"/><polygon class="hex" style="--dx:-0.50;--dy:-0.87" fill="#8E5BA6" points="-1.1,-11.1 -9.1,-6.5 -17.0,-11.1 -17.0,-20.3 -9.1,-24.9 -1.1,-20.3"/><polygon class="hex" style="--dx:0.50;--dy:-0.87" fill="#D9822B" points="17.0,-11.1 9.1,-6.5 1.1,-11.1 1.1,-20.3 9.1,-24.9 17.0,-20.3"/></svg></a>
     <details class="menu" id="menu"><summary><span id="title">Viewer</span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary>
-      <div class="pop" id="menulist"></div></details>
+      <div class="pop plate" id="menulist"></div></details>
     <div class="seg" id="modes" role="group" aria-label="Show">
       <button id="m-current" aria-pressed="true" title="Look at it, and change its parts">Editor</button>
       <button id="m-try" aria-pressed="false" hidden title="Pick it up, open it, tip it over: live physics">Try it</button>
@@ -57,22 +60,24 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
       <button id="m-sim" aria-pressed="false" hidden title="Watch recorded pours of the physics test">Simulate</button>
     </div>
     <span class="push"></span>
-    <button class="btn icon" id="share" data-icon="link" title="Copy a link to this view" aria-label="Copy a link to this view"></button>
-    <button class="btn icon" id="sidebtn" data-icon="panel" title="Side panel" aria-label="Side panel" aria-pressed="true"></button>
+    <button class="btn bare search" data-icon="search" aria-label="Search and commands"><b>Search</b><span></span></button>
+    <button class="btn icon bare" id="share" data-icon="link" title="Copy a link to this view" aria-label="Copy a link to this view"></button>
+    <button class="btn icon bare" id="sidebtn" data-icon="panel" title="Side panel (P)" aria-label="Side panel" aria-pressed="true"></button>
+    <button class="btn main" id="getfiles" data-icon="download" title="What to print for this one, and its files" hidden>Files</button>
   </header>
 
   <!-- the tools over the model; three of them open a card -->
-  <div id="rail" role="toolbar" aria-label="Tools">
-    <button class="btn icon" id="aparttool" data-icon="apart" data-for="current" title="Take it apart (E)" aria-label="Take it apart" aria-expanded="false" aria-pressed="false" hidden></button>
-    <button class="btn icon" id="sectool" data-icon="section" title="Section: cut the model open (X)" aria-label="Section" aria-expanded="false" aria-pressed="false"></button>
-    <button class="btn icon" id="measure" data-icon="measure" title="Measure between two points (M, Esc clears)" aria-label="Measure" aria-pressed="false"></button>
-    <button class="btn icon" id="opttool" data-icon="sliders" title="View options" aria-label="View options" aria-expanded="false"></button>
-    <button class="btn icon" id="reset" data-icon="fit" title="Fit the view (0)" aria-label="Fit the view"></button>
+  <div id="rail" class="plate" role="toolbar" aria-label="Tools" data-tips="right">
+    <button class="btn icon bare" id="aparttool" data-icon="apart" data-for="current" title="Take it apart (E)" aria-label="Take it apart" aria-expanded="false" aria-pressed="false" hidden></button>
+    <button class="btn icon bare" id="sectool" data-icon="section" title="Cut the model open (X)" aria-label="Section" aria-expanded="false" aria-pressed="false"></button>
+    <button class="btn icon bare" id="measure" data-icon="measure" title="Measure between two points (M)" aria-label="Measure" aria-pressed="false"></button>
+    <button class="btn icon bare" id="reset" data-icon="fit" title="The first view again (0)" aria-label="The first view again"></button>
+    <button class="btn icon bare" id="opttool" data-icon="sliders" title="How it is drawn (V)" aria-label="View options" aria-expanded="false"></button>
   </div>
-  <div class="tip" id="aparttip" hidden>
+  <div class="tip plate" id="aparttip" hidden>
     <div class="range"><label for="apart">Taken apart</label><output id="apartv" for="apart"></output><input type="range" id="apart" min="0" max="100" value="0"></div>
   </div>
-  <div class="tip" id="sectip" hidden>
+  <div class="tip plate" id="sectip" hidden>
     <div class="line"><span>Cut</span>
       <select id="sec" data-seg aria-label="Cut">
         <option value="">Off</option>
@@ -83,7 +88,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
     <div class="range"><label for="secpos">Position</label><output id="secposv"></output><input type="range" id="secpos" min="0" max="1000" value="500"></div>
     <button class="btn bare" id="secflip" data-icon="flip" aria-pressed="false">Keep the other side</button>
   </div>
-  <div class="tip" id="opttip" hidden>
+  <div class="tip plate" id="opttip" hidden>
     <div class="line"><span>Style</span>
       <select id="look" data-seg aria-label="Style">
         <option value="standard">Standard</option>
@@ -106,27 +111,54 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
     </div>
     <details class="fold" id="keys"><summary><span>Keys</span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary><dl></dl></details>
   </div>
-  <div id="pick" hidden></div>
-  <div id="legend" class="small" role="group" aria-label="What the colours say" hidden>
-    <div class="line"><span>Red is</span><select id="sscale" data-seg aria-label="What red stands for"><option value="here" data-short="the most loaded spot">The most loaded spot here</option><option value="limit" data-short="breaking">What breaks the plastic</option></select></div>
+  <div id="pick" class="plate" hidden></div>
+  <div id="legend" class="plate" role="group" aria-label="What the colours say" hidden>
+    <span class="soft">Red is</span><select id="sscale" data-seg aria-label="What red stands for"><option value="here" data-short="Most here">The most loaded spot here</option><option value="limit" data-short="Breaking">What breaks the plastic</option></select>
     <i id="ramp"><b id="tick" hidden></b></i>
     <div class="ends num"><span>0</span><b id="broke" data-icon="alert" hidden>Past breaking</b><span id="rampt"></span></div>
   </div>
 
-  <!-- the choices (dock) and the side panel; on a phone they share one sheet -->
-  <div id="sheet"><button id="grab" aria-expanded="false"></button><div id="scroll">
-    <section id="dock" aria-label="Choices">
-      <div class="lineup" id="cals" data-for="current try stress" role="group" aria-label="Caliber"></div>
+  <!-- the dock, what is acted with; and the side panel, its choices and what there is to read. On a phone they share one sheet -->
+  <div id="sheet" class="plate"><button id="grab" aria-expanded="false"></button><div id="scroll">
+    <section id="dock" class="plate" aria-label="Choose and play">
+      <div class="lineup" id="cals" data-for="current try stress" role="group" aria-label="Caliber" data-peek></div>
+      <div class="acts" data-for="try" id="tacts" data-peek>
+        <button class="btn main" id="tdrop" title="Lift it 10 cm and let go">Drop it</button>
+        <button class="btn" id="trestart" title="Put everything back (R)">Restart</button>
+        <button class="btn icon bare" id="tsound"></button>
+        <label class="check" id="tbasel" title="Stand the box on its base" hidden><input type="checkbox" id="tbase">On its base</label>
+      </div>
       <div id="bstep" data-for="build">
         <div class="bar"><h2 class="name" id="bname"></h2><span class="soft num" id="bnum"></span>
-          <button class="btn icon bare" id="bback" data-icon="back" title="The step before (left arrow)" aria-label="The step before"></button>
+          <button class="btn icon bare" id="bback" data-icon="back" title="The step before (←)" aria-label="The step before"></button>
           <button class="btn icon main" id="bplay" aria-label="Play"></button>
-          <button class="btn icon bare" id="bnext" data-icon="next" title="The next step (right arrow)" aria-label="The next step"></button></div>
+          <button class="btn icon bare" id="bnext" data-icon="next" title="The next step (→)" aria-label="The next step"></button></div>
         <div id="bdots"></div>
         <p id="bsay" aria-live="polite"></p>
       </div>
+      <div class="lineup" id="pcals" data-for="playground" role="group" aria-label="Caliber of the next box"></div>
+      <div class="acts" data-for="playground" data-peek>
+        <div class="seg" id="ptools" role="group" aria-label="Click to">
+          <button data-tool="add" data-icon="plus" aria-pressed="true" title="Click the grid or a box: on top of it, beside it or behind it">Add</button>
+          <button data-tool="remove" data-icon="minus" aria-pressed="false" title="Click a box to take it away: the boxes above it come down">Remove</button>
+        </div>
+        <button class="btn icon bare" id="pundo" data-icon="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+        <button class="btn icon bare" id="pclear" data-icon="trash" title="Take every box away" aria-label="Take every box away"></button>
+      </div>
+      <div class="lineup bins" id="bins" data-for="simulate" role="group" aria-label="Trays"></div>
+      <div id="pour" data-for="simulate" data-peek>
+        <div class="range time"><label for="simpos" id="simname"></label><output id="simtime" for="simpos"></output><div id="simticks" aria-hidden="true"></div><input type="range" id="simpos" min="0" max="1" step="0.04" value="0"></div>
+        <div class="acts">
+          <button class="btn main icon" id="simplay" aria-label="Play"></button>
+          <button class="btn bare num" id="simspeed" title="Speed" aria-label="Speed">1×</button>
+          <button class="btn" id="simnext">Next pour</button>
+        </div>
+      </div>
+    </section>
+    <section id="side" class="plate" aria-label="About the model">
+      <header id="head"><h2 class="name"></h2><span class="soft num"></span></header>
       <div class="lines" data-for="current try build stress">
-        <div class="line" data-for="build"><span>Caliber</span><select id="bcal" data-seg aria-label="Caliber"></select></div>
+        <div class="lineup mini" id="bcals" data-for="build" role="group" aria-label="Caliber"></div>
         <div class="line" data-peek><span>Drawer</span><select id="variant" data-seg aria-label="Variant"></select></div>
         <div class="line" data-peek id="layersl"><span>Layers</span>
           <select id="layers" data-seg aria-label="Layers">
@@ -136,50 +168,25 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
           </select></div>
         <div class="range rounds" id="roundsl" data-for="current try stress" hidden><label for="nrounds">Rounds</label><input type="range" id="nrounds" min="0" max="100" value="0"><output id="nroundsv" for="nrounds"></output></div>
         <div class="line" id="sheldl" data-for="stress" hidden><span>Held</span><select id="sheld" data-seg aria-label="Held"><option value="lift" data-short="Lifted">Lifted by its two ends</option><option value="table" data-short="On a table">Standing on a table</option></select></div>
-        <div class="range load" data-for="stress" data-peek title="Full ones of the same kind, standing on it"><label for="sabove">On top</label><input type="range" id="sabove" min="0" max="10" step="1" value="2"><output id="sabovev" for="sabove"></output></div>
+        <div class="range load" data-for="stress" title="Full ones of the same kind, standing on it"><label for="sabove">On top</label><input type="range" id="sabove" min="0" max="10" step="1" value="2"><output id="sabovev" for="sabove"></output></div>
         <div class="range load" data-for="stress" title="Anything else that lies on top"><label for="sload">And</label><input type="range" id="sload" min="0" max="20" step="0.5" value="0"><output id="sloadv" for="sload"></output></div>
         <div class="line" data-for="stress"><span>Handling</span><select id="sknock" data-seg aria-label="Handling"><option value="1" data-short="Standing">Standing still</option><option value="2" data-short="Set down">Set down all at once: every weight counts twice for a moment</option></select></div>
-        <div class="acts" data-for="try" id="tacts">
-          <button class="btn" id="tdrop" title="Lift it 10 cm and let go">Drop it</button>
-          <button class="btn" id="trestart" title="Put everything back (R)">Restart</button>
-          <label class="check" id="tbasel" title="Stand the box on its base" hidden><input type="checkbox" id="tbase">On its base</label>
-          <button class="btn icon bare" id="tsound"></button>
-        </div>
       </div>
-      <div class="lines" data-for="edit" data-peek>
-        <div class="line"><span>Tool</span><div class="seg" id="etools" role="group" aria-label="Tool">
-          <button data-tool="pull" aria-pressed="true" title="Pull a flat face out, or push it in">Pull a face</button>
-          <button data-tool="hole" aria-pressed="false" title="A round hole">Hole</button>
-          <button data-tool="pocket" aria-pressed="false" title="A square-cornered pocket">Pocket</button>
-          <button data-tool="block" aria-pressed="false" title="A block on a face">Block</button>
-          <button data-tool="post" aria-pressed="false" title="A round post on a face">Post</button></div></div>
-        <p id="esay" class="soft"></p>
+      <div class="lines" data-for="edit">
+        <div class="tiles" id="etools" role="group" aria-label="Tool" data-peek>
+          <button data-tool="pull" data-icon="pull" aria-pressed="true" title="Pull a flat face out, or push it in">Pull</button>
+          <button data-tool="hole" data-icon="hole" aria-pressed="false" title="A round hole">Hole</button>
+          <button data-tool="pocket" data-icon="pocket" aria-pressed="false" title="A square-cornered pocket">Pocket</button>
+          <button data-tool="block" data-icon="block" aria-pressed="false" title="A block on a face">Block</button>
+          <button data-tool="post" data-icon="post" aria-pressed="false" title="A round post on a face">Post</button></div>
+        <p id="esay" class="soft" data-peek></p>
       </div>
       <div class="enums" id="enums" data-for="edit" data-peek></div>
-      <div class="lineup" id="pcals" data-for="playground" role="group" aria-label="Caliber of the next box"></div>
       <div class="lines" data-for="playground">
         <div class="line"><span>Drawer</span><select id="pvariant" data-seg aria-label="Drawer of the next box"></select></div>
-        <div class="line" data-peek><span>Click to</span>
-          <div class="seg" id="ptools" role="group" aria-label="Click to">
-            <button data-tool="add" aria-pressed="true" title="Click the grid or a box: on top of it, beside it or behind it">Add</button>
-            <button data-tool="remove" aria-pressed="false" title="Click a box to take it away: the boxes above it come down">Remove</button>
-          </div>
-          <button class="btn icon bare" id="pundo" data-icon="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
-          <button class="btn icon bare" id="pclear" data-icon="trash" title="Take every box away" aria-label="Take every box away"></button></div>
-        <div class="line two"><span>Stress</span><label class="check" title="What every box carries, all of them full, from green to red"><input type="checkbox" id="pload" aria-label="Stress"></label>
+        <div class="line two"><label class="check" title="What every box carries, all of them full, from green to red"><input type="checkbox" id="pload" aria-label="Stress">Stress</label>
           <select id="pstand" data-seg aria-label="The wall stands on" hidden><option value="flat" data-short="On a table">Standing on a table</option><option value="shelf" data-short="On a shelf">On a shelf, whose board bends</option></select></div>
       </div>
-      <div class="lineup bins" id="bins" data-for="simulate" role="group" aria-label="Trays"></div>
-      <div class="lines" data-for="simulate" data-peek>
-        <div class="range time"><label for="simpos" id="simname"></label><output id="simtime" for="simpos"></output><div id="simticks" aria-hidden="true"></div><input type="range" id="simpos" min="0" max="1" step="0.04" value="0"></div>
-        <div class="acts">
-          <button class="btn main icon" id="simplay" aria-label="Play"></button>
-          <button class="btn bare num" id="simspeed" title="Speed" aria-label="Speed">1×</button>
-          <button class="btn" id="simnext">Next pour</button>
-        </div>
-      </div>
-    </section>
-    <section id="side" aria-label="About the model">
       <div class="seg" id="tabs" data-for="current build" role="group" aria-label="Panel">
         <button data-tab="info" aria-pressed="true">Details</button>
         <button data-tab="partlist" aria-pressed="false">Parts</button>
@@ -202,8 +209,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
     </section>
   </div></div>
 
-  <div class="toasts"><div class="toast" id="status" role="status" hidden></div></div>
-  <div class="toasts low"><p id="hint" hidden></p></div>
+  <div class="toasts"><div class="toast plate" id="status" role="status" hidden></div><p class="toast plate" id="hint" hidden></p></div>
   <div id="open" data-icon="folder" hidden>
     <h2 class="name">Open the project folder</h2>
     <p class="soft">Your browser can’t read the files beside this page. Pick the folder with <code>products.json</code>, or drop it here. Nothing is uploaded.</p>
@@ -213,26 +219,28 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
   <input type="file" id="folder" webkitdirectory multiple hidden>
 </main>
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
+<script src="site/site.js?v=91d73e58"></script>
 <script src="viewer/files.js?v=c4cbea7a"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
-<script src="viewer/ui.js?v=6f3047c9"></script>
-<script src="viewer/shade.js?v=4ab2d29a"></script>
+<script src="viewer/ui.js?v=38a961a2"></script>
+<script src="viewer/shade.js?v=42021f16"></script>
 <script src="viewer/mesh.js?v=bbbde972"></script>
-<script src="viewer/render.js?v=d228b797"></script>
-<script src="viewer/view.js?v=655139e1"></script>
-<script src="viewer/products.js?v=336e26d9"></script>
+<script src="viewer/render.js?v=436bc357"></script>
+<script src="viewer/view.js?v=a87d3fea"></script>
+<script src="viewer/products.js?v=249f3eb0"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
-<script src="viewer/edit.js?v=bff99973"></script>
-<script src="viewer/parts.js?v=b5103a39"></script>
+<script src="viewer/edit.js?v=b572a3a7"></script>
+<script src="viewer/parts.js?v=7d2b2b1b"></script>
 <script src="viewer/anim.js?v=ac0ce01a"></script>
 <script src="viewer/planner.js?v=2a1ccdb1"></script>
-<script src="viewer/playground.js?v=b191a7b9"></script>
-<script src="viewer/simulate.js?v=debeeead"></script>
-<script src="viewer/try.js?v=3e393981"></script>
+<script src="viewer/playground.js?v=5cff4985"></script>
+<script src="viewer/simulate.js?v=f5b93262"></script>
+<script src="viewer/try.js?v=dd08374d"></script>
 <script src="viewer/strength.js?v=0ce61d9e"></script>
-<script src="viewer/stress.js?v=b32ad5d7"></script>
-<script src="viewer/shelf.js?v=0ba5755c"></script>
-<script src="viewer/build.js?v=1c9db68a"></script>
-<script src="viewer/start.js?v=3b73ccf9"></script>
+<script src="viewer/stress.js?v=403c8270"></script>
+<script src="viewer/shelf.js?v=8a1a23aa"></script>
+<script src="viewer/build.js?v=b90ca9d8"></script>
+<script src="viewer/commands.js?v=9e77319d"></script>
+<script src="viewer/start.js?v=510b15ac"></script>
 </body>
 </html>

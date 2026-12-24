@@ -1,7 +1,7 @@
 "use strict";
 // Build it: from the shopping list to the finished box or stack, step by step. What to buy; each print, in the pose it prints in,
 // growing from the bed; cutting the foam; then how it goes together (anim.js).
-// Address: #<product>/build/<caliber>/<variant>/<layers>/<flags>, as the Editor's, with "s<n>" (the step) and "plan" (the side panel's Plan page).
+// Address: #<product>/build/<caliber>/<variant>/<layers>/<flags>, as the Editor's, with "s<n>" (the step), and "files" or "plan" (that page of the side panel).
 // steps, at: all of them, and the one chosen, which the dock and the list show. on: what the stage shows, all that the picture depends on
 // (sceneOf()); it changes in one go, when a step's models are there. t: seconds into that; playing: it runs; run: and goes on to the next
 // step by itself. want: where to open the steps that are on their way (after another caliber was chosen); null: none are
@@ -43,8 +43,12 @@ function printSteps(c) {
 }
 const headSteps = c => [{ phase: "get", title: "Get the material", say: `For ${plural(boxesPlanned(c) * c.capacity, "round")}, in ${plural(boxesPlanned(c), (cfg.unit || "Tray").toLowerCase(), cfg.unit === "Box" ? "boxes" : "trays")}${set.accessories ? ", with the test pieces" : ""}. The Plan page works it out for more.` }, ...printSteps(c)];
 function buildPlanned() { headSteps(cal).forEach((s, i) => { const S = BD.steps[i]; if (S && S.phase === s.phase) Object.assign(S, s); }); buildSays(); }      // other rounds or another nozzle: the same steps, other figures
-// A caption's first clause, for the list: "…and it drops into the sill's hole as…" -> "It drops into the sill's hole"
-const clause = t => { const s = t.replace(/^…\s*(and )?|^(first, )?once: /i, ""), m = /^.{12,}?(?=[:;,(…]|\.(\s|$)|$)/.exec(s); return s[0].toUpperCase() + (m ? m[0] : s).trim().slice(1); };
+// A caption told as a title and the rest: "…and it drops into the sill's hole; the click arm's bump drops…" -> "It drops into the sill's hole", "The click arm's bump drops…"
+function told(t) {
+  const s = t.replace(/^…\s*(and )?|^(first, )?once: /i, ""), head = (/^.{12,}?(?=[:;,(…]|\.(\s|$)|$)/.exec(s) || [s.replace(/\.$/, "")])[0], up = x => x && x[0].toUpperCase() + x.slice(1);
+  const rest = s.slice(head.length).replace(/^[\s.:;,…]+|…$/g, "").replace(/^\(([^)]*)\)\.?$/, "$1").replace(/^\(([^)]*)\) /, "$1, ");
+  return { title: up(head.trim()), say: rest && up(rest) + (/[.!?]$/.test(rest) ? "" : ".") };
+}
 const boxesPlanned = c => Math.max(1, Math.ceil((plan.rounds[c.id] || c.capacity) / c.capacity));
 function shopping(c) {                                 // [what, how much], for the rounds on the Plan page
   const n = boxesPlanned(c), rows = planParts(c, n), of = mat => rows.filter(r => r.mat === mat).reduce((a, r) => a + r.qty * (r.g || 0), 0), strip = rows.find(r => r.length), foam = rows.find(r => r.area), base = set.accessories && set.accessories.items.find(a => /base/i.test(a.name));
@@ -57,28 +61,28 @@ function shopping(c) {                                 // [what, how much], for 
 function buildEnter(hash) {
   const h = hash || BD.hash; let want = 0;
   if (h) {
-    const rest = splitHash(h).rest.replace(/^#?build\/?/, ""), fl = (rest.split("/")[3] || "").split(","), s = fl.find(f => /^s\d+$/.test(f)); want = s ? Math.max(0, +s.slice(1) - 1) : 0; if (fl.includes("plan")) BD.tab = "planner"; else if (hash) BD.tab = "steps";
+    const rest = splitHash(h).rest.replace(/^#?build\/?/, ""), fl = (rest.split("/")[3] || "").split(","), s = fl.find(f => /^s\d+$/.test(f)); want = s ? Math.max(0, +s.slice(1) - 1) : 0; if (fl.includes("plan")) BD.tab = "planner"; else if (fl.includes("files")) BD.tab = "files"; else if (hash) BD.tab = "steps";
     applyCurrentHash("#" + rest, true);
   }
   return buildBuild(want);
 }
 function buildLeave() { BD.token++; BD.go++; BD.playing = BD.run = false; BD.steps = []; BD.on = BD.want = null; A.spec = null; A.list = []; LOOK.grow = LOOK.floor = null; }
 function buildHash() {
-  const c = cal; BD.hash = ["build", c.id, $("variant").value, $("layers").value, [isOn("split", c) && "split", BD.at && "s" + (BD.at + 1), BD.tab === "planner" && "plan", ...editFlags(c.id)].filter(Boolean).join(",")].join("/");
+  const c = cal; BD.hash = ["build", c.id, $("variant").value, $("layers").value, [isOn("split", c) && "split", BD.at && "s" + (BD.at + 1), { planner: "plan", files: "files" }[BD.tab], ...editFlags(c.id)].filter(Boolean).join(",")].join("/");
   setAddress(withProduct(BD.hash));
 }
 // The steps for what is chosen. want: the step to open them at; without it, the one they were at: the same print, or as far into putting it together
 async function buildBuild(want) {
   const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c), was = BD.steps[BD.at], nth = was ? BD.at - BD.steps.findIndex(s => s.phase === was.phase) : 0;
   BD.go++; BD.playing = BD.run = false; BD.want = want ?? BD.want ?? -1;
-  tint(c.color); $("bcal").replaceChildren(...set.calibers.map(k => { const o = new Option(k.name, k.id); o.dataset.short = (SHAPES[k.id] || [k.label || k.name])[0]; return o; })); $("bcal").value = c.id;
+  tint(c.color); grab(c.name, "");
   $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3"; sync(); status("Loading " + c.name + "…");
   let made; try { made = await (own ? ownAssembly(c, own) : trayAssembly(c, variant, layers)); } catch (err) { if (t === BD.token) loadFailed(err, () => buildBuild()); return; }
   if (t !== BD.token || mode !== "build") return;
   status(""); animSet(...made); BD.variant = variant;
-  const steps = BD.steps = [...headSteps(c), ...made[0].steps.map((s, j) => ({ phase: "join", title: clause(s.caption), say: s.caption, j }))], first = was ? steps.findIndex(s => s.phase === was.phase) : 0, last = was ? steps.reduce((a, s, i) => s.phase === was.phase ? i : a, 0) : 0;
+  const steps = BD.steps = [...headSteps(c), ...made[0].steps.map((s, j) => ({ phase: "join", ...told(s.caption), j }))], first = was ? steps.findIndex(s => s.phase === was.phase) : 0, last = was ? steps.reduce((a, s, i) => s.phase === was.phase ? i : a, 0) : 0;
   const same = was ? steps.findIndex((s, i) => s.phase === was.phase && s.title === was.title && (was.phase !== "join" || i === BD.at)) : 0, n = BD.want >= 0 ? BD.want : same >= 0 ? same : Math.min(first + nth, last);
-  BD.want = null; await buildGo(Math.min(n, steps.length - 1), !n);
+  BD.want = null; grab(c.name, plural(steps.length, "step")); await buildGo(Math.min(n, steps.length - 1), !n);
   if (t === BD.token) for (const s of steps) if (s.parts) for (const f of s.parts) mesh(f).catch(() => {});      // the other steps' models, ahead
 }
 // What a step shows: {S, items, box, len: how long it plays, s, high: the height it prints up to, floor}
@@ -152,7 +156,6 @@ $("bplay").onclick = () => {                           // on from here, step aft
   BD.run = true; if (on.S !== BD.steps[BD.at]) buildGo(BD.at); else if (BD.t < on.len) { BD.playing = true; BD.last = 0; buildKick(); buildSays(); } else buildGo(last ? 0 : BD.at + 1);
 };
 $("bdots").onclick = e => { const b = e.target.closest("button"); if (b) { BD.run = false; buildGo(+b.dataset.n); } };
-$("bcal").onchange = () => select($("bcal").value);
 addEventListener("keydown", e => {
   if (mode !== "build" || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select, summary")) return;
   if (e.key === "ArrowRight") $("bnext").click(); else if (e.key === "ArrowLeft") $("bback").click(); else if (e.key === " " && !e.target.closest("button")) $("bplay").click(); else return;
@@ -162,7 +165,7 @@ addEventListener("keydown", e => {
 // ------------------------------------------------------------------ the dock and the side panel
 function buildSays() {
   const S = BD.steps[BD.at], n = BD.steps.length; if (!S) return;
-  $("bname").textContent = S.phase === "join" ? PHASES.join : S.title; $("bnum").textContent = `${BD.at + 1} of ${n}`; if ($("bsay").textContent !== S.say) $("bsay").textContent = S.say;
+  $("bname").textContent = S.title; $("bnum").textContent = `${BD.at + 1} of ${n}`; if ($("bsay").textContent !== S.say) $("bsay").textContent = S.say;
   const state = BD.playing ? "pause" : BD.at === n - 1 && BD.on && BD.on.S === S && BD.t >= BD.on.len ? "restart" : "play"; if ($("bplay").dataset.state !== state) { $("bplay").dataset.state = state; $("bplay").innerHTML = icon(state); $("bplay").title = { pause: "Stop", restart: "From the start", play: "Play on from here (space)" }[state]; $("bplay").setAttribute("aria-label", $("bplay").title); }
   $("bback").disabled = !BD.at; $("bnext").disabled = BD.at === n - 1;
   const dots = $("bdots"); if (dots.childElementCount !== n) dots.innerHTML = BD.steps.map((s, i) => `<button data-n="${i}" title="${esc(s.title)}" aria-label="Step ${i + 1}: ${esc(s.title)}"${i && s.phase !== BD.steps[i - 1].phase ? ' class="part"' : ""}></button>`).join("");
@@ -172,8 +175,8 @@ function buildSays() {
 function stepList() {                                  // the side panel's Steps page: all of them, the one on screen opened up
   const el = $("steps"), S = BD.steps[BD.at]; if (!S) return;
   fill(el, Object.entries(PHASES).map(([p, name]) => { const list = BD.steps.map((s, i) => [s, i]).filter(([s]) => s.phase === p); return list.length ? `<section><h3>${name}</h3><ol class="steps">${list.map(([s, i]) =>
-    `<li${s === S ? ' aria-current="step"' : ""}><button class="pickrow" id="bs${i}" data-n="${i}"><span class="num">${i + 1}</span><span>${esc(s.title)}</span></button>${s === S ? stepMore(s) : ""}</li>`).join("")}</ol></section>` : ""; }).join(""));
-  const row = $("bs" + BD.at), box = $("panels"); if (row && box.scrollHeight > box.clientHeight && !sheetOn()) { const y = row.offsetTop - box.offsetTop; if (y < box.scrollTop + 30 || y > box.scrollTop + box.clientHeight - 160) box.scrollTo({ top: y - 90, behavior: calmed.matches ? "auto" : "smooth" }); }
+    `<li${s === S ? ' aria-current="step"' : i < BD.at ? ' class="done"' : ""}><button class="pickrow" id="bs${i}" data-n="${i}"><span class="num">${i < BD.at ? icon("check") : i + 1}</span><span>${esc(s.title)}</span></button>${s === S ? stepMore(s) : ""}</li>`).join("")}</ol></section>` : ""; }).join(""));
+  const row = $("bs" + BD.at), box = $("side"); if (row && box.scrollHeight > box.clientHeight && !sheetOn()) { const y = row.getBoundingClientRect().top - box.getBoundingClientRect().top; if (y < 30 || y > box.clientHeight - 160) box.scrollTo({ top: box.scrollTop + y - 90, behavior: calmed.matches ? "auto" : "smooth" }); }
 }
 function stepMore(S) {                                 // what the open step needs: amounts, figures, files
   const c = cal;

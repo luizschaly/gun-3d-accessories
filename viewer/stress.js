@@ -252,7 +252,7 @@ function stressShow() {
 // What the colours say, here and in the playground. worst: the most loaded part (judge's); red is its worst spot, or what breaks the plastic
 function legend(worst) {
   $("legend").hidden = false; $("sscale").value = ST.limit ? "limit" : "here"; sync();
-  $("rampt").textContent = ST.limit ? "100 % of what breaks it" : `${percent(worst.share)} of what breaks it`; $("broke").hidden = worst.share < 1;
+  $("rampt").innerHTML = `${ST.limit ? "100 %" : percent(worst.share)}<span> of what breaks it</span>`; $("broke").hidden = worst.share < 1;
 }
 function legendAt(share) { $("tick").hidden = share === undefined; if (share !== undefined) $("tick").style.left = Math.min(1, share / ST.top) * 100 + "%"; }      // where the spot under the pointer is on it
 const percent = s => `${(100 * s).toFixed(s < 0.0995 ? 1 : 0)} %`;
@@ -270,7 +270,7 @@ function carries() {
 }
 function stressPanel() {
   const c = cal, names = variantNames(), foam = $("variant").value === "foam"; grab(c.name, "");
-  fill($("stress"), `<div><h2 class="name dup">${esc(c.name)}</h2><p class="soft" id="sname">${esc(names[$("variant").value] || "")}</p></div><p class="lead" id="slead">Working it out…</p><div id="sfigs"></div>
+  fill($("stress"), `<p class="soft" id="sname">${esc(names[$("variant").value] || "")}</p><p class="lead" id="slead">Working it out…</p><div id="sfigs"></div>
     <div><h3 id="sweighs"></h3><dl class="bars" id="sloads"></dl></div>
     <div><label class="check"><input type="checkbox" id="sbend" ${ST.show ? "checked" : ""}><span id="sbendl">Show it bending</span></label><button class="btn" id="sgo">Go to the most loaded spot</button></div>
     <p class="note">${c.open ? `The drawer and the sleeve are worked out, every round standing on its own place; the front, the cassette and the ${foam ? "foam" : "hole deck"} only add their weight. Boxes on top stand on the sleeve’s two walls. Pull the drawer, or click a roof or an open drawer to press there.` : `The trays are worked out, every round standing on its own place; the supports between them${foam ? " and the foam" : ""} only add their weight. Click a tray to press there.`}</p>
@@ -298,11 +298,10 @@ function stressMarks() {                               // the most loaded spot, 
   if (ST.read && !MS.on && (ST.read[0] !== viewNow() || ST.read[1] !== ST.bodies)) { $("readout").hidden = true; legendAt(); ST.read = null; }      // the view turned, or new numbers: what the pointer read is old
   if (!ST.bodies.length) return; let h = "";
   const w = ST.worst, a = toScreen(worstAt(w)), s = ST.spot, kg = stressKg(), b = s && kg && ST.bodies.find(b => b.it.layer === s.k && b.it.own === s.on);
-  const say = (p, t, dy) => `<text x="${p[0] + 13}" y="${p[1] + dy}">${t}</text>`;
-  if (a) h += `<circle class="ring" cx="${a[0]}" cy="${a[1]}" r="8"/>` + say(a, `${mpaOf(w.mpa[w.worst])} MPa`, 5);
+  if (a) h += `<circle class="ring" cx="${a[0]}" cy="${a[1]}" r="8"/>` + label(a, `${mpaOf(w.mpa[w.worst])} MPa`);
   const { c, layers } = shown, over = ST.above && [c.open ? ST.P.mid : ST.P.W / 2, c.open ? (ST.P.S[0][1] + ST.P.S[1][1]) / 2 : ST.P.L / 2, (layers - 1 + Math.min(GHOSTS, ST.above)) * c.layer_pitch + (c.open ? ST.P.top : c.height)], on = over && toScreen(over), off = over && toScreen(add(over, [0, 0, 22]));
-  if (on && off) h += `<path class="press" d="M${off[0]} ${off[1]}L${on[0]} ${on[1]}m-6 -9l6 9l6 -9"/>` + say(off, `${plural(ST.above, "full " + (c.open ? "box" : "tray"), "full " + (c.open ? "boxes" : "trays"))}, ${grams(ST.above * ST.P.full)}${kg && !s ? ` and ${kg} kg` : ""}`, 4);
-  if (b) { const p = [s.x + b.it.off[0], s.y + b.it.off[1], Math.min(s.z, b.it.M.m.max[2]) + b.it.off[2]], u = toScreen(p), v = toScreen(add(p, [0, 0, 26])); if (u && v) h += `<path class="press" d="M${v[0]} ${v[1]}L${u[0]} ${u[1]}m-6 -9l6 9l6 -9"/>` + say(v, `${kg} kg`, 4); }
+  if (on && off) h += `<path class="press" d="M${off[0]} ${off[1]}L${on[0]} ${on[1]}m-6 -9l6 9l6 -9"/>` + label(off, `${plural(ST.above, "full " + (c.open ? "box" : "tray"), "full " + (c.open ? "boxes" : "trays"))}, ${grams(ST.above * ST.P.full)}${kg && !s ? ` and ${kg} kg` : ""}`, 4);
+  if (b) { const p = [s.x + b.it.off[0], s.y + b.it.off[1], Math.min(s.z, b.it.M.m.max[2]) + b.it.off[2]], u = toScreen(p), v = toScreen(add(p, [0, 0, 26])); if (u && v) h += `<path class="press" d="M${v[0]} ${v[1]}L${u[0]} ${u[1]}m-6 -9l6 9l6 -9"/>` + label(v, `${kg} kg`, 4); }
   $("msvg").innerHTML = h;
 }
 function stressAt(e) {                                 // the stress under the pointer: {b, i, hit}

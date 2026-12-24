@@ -217,6 +217,11 @@ function along(e, p, a, y0) {
   const { o, d } = rayAt(e), b = dot(a, d), w = sub(p, o);
   return Math.abs(b) > 0.95 ? (e.clientY - y0) * cam.dist * 2 * LENS / cam.free[3] * -Math.sign(b) : (b * dot(w, d) - dot(w, a)) / (1 - b * b);
 }
+// Words beside a point of the picture: to its right; where they would run off the page or under the side panel, in two lines (at a comma) or to its left
+function label(p, text, dy = 5) {
+  const room = (Math.min(canvas.clientWidth, cam.free[0] + cam.free[2] + 58) - p[0] - 18) / 9, two = text.length > room ? text.split(/(?<=,) /) : [text], left = Math.max(...two.map(t => t.length)) > room, x = p[0] + (left ? -13 : 13);
+  return `<text x="${x}" y="${p[1] + dy - 9 * (two.length - 1)}"${left ? ' text-anchor="end"' : ""}>${two.map((t, i) => i ? `<tspan x="${x}" dy="19">${t}</tspan>` : t).join("")}</text>`;
+}
 function toScreen(p) {                                 // a world point -> [x, y] in the canvas, CSS pixels (null: behind)
   const w = canvas.clientWidth, h = canvas.clientHeight, { vp } = matrices();
   const c = [0, 1, 2, 3].map(i => vp[i] * p[0] + vp[4 + i] * p[1] + vp[8 + i] * p[2] + vp[12 + i]);

@@ -174,7 +174,7 @@ function simPanel() {
   const pours = simPours(), sum = k => pours.reduce((a, p) => a + p[k], 0), run = SIM.run && SIM.runs.has(BASE + pours[SIM.n].file) ? SIM.run : null;
   $("simname").textContent = `Pour ${SIM.n + 1} of ${pours.length}`;
   const wrong = run ? run.misses.map(m => `<button class="miss" data-case="${m.case}" data-at="${m.at}"><b>${esc(simCal(run.cases[m.case].id).name)}</b><span class="soft num">${clock(m.at)}</span><small>${esc(m.why)}</small></button>`).join("") : "";
-  fill($("sim"), `<div><h2 class="name dup">Pour ${SIM.n + 1}</h2><p class="soft">30 empty cases, five of each</p></div><div id="simfigs"></div>
+  fill($("sim"), `<p class="soft">30 empty cases, five of each</p><div id="simfigs"></div>
     <div class="seg" role="group" aria-label="Look at">${Object.keys(cfg.simulation.views).map(v => `<button data-look="${v}">${v}</button>`).join("")}</div>
     <div>${wrong ? `<h3>What went wrong</h3>${wrong}` : run ? '<h3>What went wrong</h3><p class="note">Nothing: every case reached its tray.</p>' : ""}</div>
     <div class="stack"><h3>All ${pours.length} pours: ${sum("right")} of ${sum("cases")} right</h3><div class="pours">${pours.map((p, i) => `<button data-pour="${i}" aria-current="${i === SIM.n}" aria-label="Pour ${i + 1}: ${p.right} of ${p.cases} right"><b>${p.right}</b><small>Pour ${i + 1}</small></button>`).join("")}</div>
