@@ -23,6 +23,12 @@ const Site = (() => {
   // ---------------------------------------------------------------- the caliber's colour, on every page
   const tint = color => { if (color) { document.documentElement.style.setProperty("--cal", color); keep.set("tint", color); } };
 
+  // ---------------------------------------------------------------- going to a part of the page: it slides there, the last screen of the way; a link from elsewhere opens on its part
+  const near = el => { const d = el.getBoundingClientRect().top; if (Math.abs(d) > innerHeight * 1.4) scrollBy({ top: d - Math.sign(d) * innerHeight, behavior: "instant" }); };
+  const partOf = hash => { try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return null; } }, goTo = id => { const el = partOf("#" + id); if (el) near(el); location.hash = id; };
+  addEventListener("load", () => requestAnimationFrame(() => document.documentElement.classList.add("slides")));
+  document.addEventListener("click", e => { const a = e.target.closest("a[href]"), el = a && a.hash && a.href.split("#")[0] === location.href.split("#")[0] && partOf(a.hash); if (el && !e.ctrlKey && !e.metaKey && !e.shiftKey) near(el); });
+
   // ---------------------------------------------------------------- the pointer's light on the plate under it
   let lit = null, at = null;
   addEventListener("pointermove", e => {
@@ -62,7 +68,7 @@ const Site = (() => {
     links.addEventListener("click", e => { if (e.target.closest("a") && nav.classList.contains("open")) menu.click(); else if (e.target.closest(".sheet a")) shut(); });
     addEventListener("keydown", e => { if (e.key === "Escape") { shut(); if (nav.classList.contains("open")) menu.click(); } });
   }
-  if (nav && nav.dataset.clear !== undefined) { const f = () => nav.style.setProperty("--glass", Math.min(1, scrollY / 60)); addEventListener("scroll", f, { passive: true }); f(); }      // over the home page's stage it is clear at first
+  if (nav && nav.dataset.clear !== undefined) { const f = () => document.body.style.setProperty("--glass", Math.min(1, scrollY / 60)); addEventListener("scroll", f, { passive: true }); f(); }      // over the home page's stage it is clear at first
 
   // ---------------------------------------------------------------- tooltips: an element's title, shown near it at once when its neighbour's just was
   // "Cut it open (X)": the key goes in a cap. The title itself steps aside meanwhile, or the browser would show its own as well.
@@ -142,5 +148,5 @@ const Site = (() => {
   });
   for (const b of document.querySelectorAll(".search")) { b.addEventListener("click", palette); const s = b.querySelector("span"); if (s) s.innerHTML = caps("Ctrl+K"); }
 
-  return { root, esc, icon, icons, keep, tint, slide, palette, commands, caps, calm };
+  return { root, goTo, esc, icon, icons, keep, tint, slide, palette, commands, caps, calm };
 })();

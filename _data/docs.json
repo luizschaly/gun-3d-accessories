@@ -1,0 +1,22 @@
+[
+  {"title": "Start here", "pages": [
+    {"title": "Overview", "url": "docs/", "file": "docs/README.md", "about": "What to read for what you want to do"},
+    {"title": "The 3D viewer", "url": "docs/viewer.html", "file": "docs/viewer.md", "about": "Its pages, tools, keys and addresses"},
+    {"title": "Calibration plate", "url": "calibration/", "file": "calibration/README.md", "about": "One print that checks every fit"}
+  ]},
+  {"title": "Design notes", "pages": [
+    {"title": "Cartridge slider", "url": "products/cartridge-slider/", "file": "products/cartridge-slider/README.md", "about": "Drawer boxes that lock into a wall",
+     "frames": "slider", "open": "cartridge-slider", "say": "Open it in 3D", "print": "cartridge-slider/build/9mm-luger/foam/1/files"},
+    {"title": "Cartridge inserts", "url": "products/cartridge-inserts/", "file": "products/cartridge-inserts/README.md", "about": "Trays that stack in a box",
+     "frames": "inserts", "open": "cartridge-inserts", "say": "Open them in 3D", "print": "cartridge-inserts/build/9mm-luger/foam/1/files"},
+    {"title": "Cartridge sorter", "url": "products/cartridge-sorter/", "file": "products/cartridge-sorter/README.md", "about": "Sorts fired, empty cases; a design so far",
+     "frames": "sorter", "open": "cartridge-sorter", "say": "Watch it sort"}
+  ]},
+  {"title": "Working on it", "pages": [
+    {"title": "The repository", "url": "docs/repository.html", "file": "docs/repository.md", "about": "Its folders, and how to rebuild everything"},
+    {"title": "Products and configs", "url": "products/", "file": "products/README.md", "about": "The config format, and adding a product"},
+    {"title": "The trays’ generator", "url": "products/cartridge-inserts/generator/", "file": "products/cartridge-inserts/generator/README.md", "about": "How the trays are built and checked"},
+    {"title": "The viewer’s code", "url": "viewer/", "file": "viewer/README.md", "about": "Its files, in the order they load"},
+    {"title": "The website’s code", "url": "site/", "file": "site/README.md", "about": "The home page, these docs, and what every page shares"}
+  ]}
+]

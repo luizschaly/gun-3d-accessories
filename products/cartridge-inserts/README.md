@@ -1,8 +1,6 @@
 # Cartridge inserts
 
-**[Open the 3D viewer →](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts)** (always shows the latest models on `main`)
-
-One of the products in this repository; see the [repository README](../../README.md) for the others and the viewer.
+**[Open them in the 3D viewer](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts)**, which always shows the latest models on `main` ([how to use it](../../docs/viewer.md)).
 
 3D-printable storage trays for **9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Winchester**, sized to drop
 into a 90 × 255 mm outer box (the box isn't modeled). Every tray is 85 × 250 mm, in two variants with the same hole
@@ -172,7 +170,7 @@ halves of one tray on a 180 × 180 mm bed), the same two for the foam deck (`_pr
 parts of one layer, with brims on the rail columns, and on the .308 cassette) and `_print-lid.3mf` (PETG, 3 mm brim,
 with the filament change for the two-colour label: the bottom 0.6 mm in the first colour). They carry the brims and the
 15 % gyroid infill as per-object settings, and no printer or filament profile: PrusaSlicer uses yours, so pick PLA or
-PETG before slicing. Made by `tools/print_3mf.py`; the viewer links them on its **Print** page.
+PETG before slicing. Made by `tools/print_3mf.py`; the viewer has them under **Build it**, **Files**.
 
 Standard tray print time and filament (PrusaSlicer 2.7.2 estimates at MK3S-class speeds, PLA, not timed prints; the
 foam deck's are in [its table](#foam-deck)):
@@ -252,10 +250,10 @@ viewer-meshes/                                         small copies of the STL f
 
 Besides what every product has (see [the viewer's manual](../../docs/viewer.md)):
 
-- The bottom bar picks the caliber, the variant (**Foam deck** or **Standard**) and 1–3 layers; the view options hide
-  the supports. With the foam deck the pads show dark grey in the trays.
-- **Split in half** (view options) shows each tray as its two halves, the second one darker; the Details and Plan pages
-  switch to the halves too. The `split` flag turns it on: [`#cartridge-inserts/v10/9mm-luger/insert/1/split`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/9mm-luger/insert/1/split).
+- The side panel picks the variant (**Foam deck** or **Standard**) and 1–3 layers, and its **Parts** hide the supports. With the foam
+  deck the pads show dark grey in the trays.
+- **Split in half** (view options) shows each tray as its two halves, the second one darker; the Details and the print
+  plan switch to the halves too. The `split` flag turns it on: [`#cartridge-inserts/v10/9mm-luger/insert/1/split`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/9mm-luger/insert/1/split).
 - The view is kept in the address: [`#cartridge-inserts/v10/308-win/insert/2`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/308-win/insert/2)
   opens a 2-layer standard .308 stack; `foam` in place of `insert` the foam deck. Add `nocas` to the flags to hide
   the supports. Links from before the product selector (without `cartridge-inserts/`) still work, and so do the foam
@@ -263,7 +261,7 @@ Besides what every product has (see [the viewer's manual](../../docs/viewer.md))
 - **Rounds** places rounds in the holes, filled front to back on every layer, from none to a full tray. They are
   stand-ins drawn from the rim diameter and overall length in `config.json`, not cartridge models. In the address the
   count is a flag: [`#cartridge-inserts/v10/9mm-luger/insert/2/r60`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/9mm-luger/insert/2/r60).
-- **Plan** takes a number of rounds and lists the trays and support parts it needs, with filament, print time
+- **Plan** (under **Build it**) takes a number of rounds and lists the trays and support parts it needs, with filament, print time
   for the 0.4 or 0.6 mm nozzle, silica gel, foam sheet and stack height. Enter a price per kg to see the filament cost (it is kept
   in your browser only). The `plan` flag opens it: [`#cartridge-inserts/v10/308-win/insert/1/plan`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/308-win/insert/1/plan).
 

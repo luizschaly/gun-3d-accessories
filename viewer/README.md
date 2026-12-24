@@ -6,7 +6,8 @@ They are plain classic scripts (no modules, no build), so the page also works op
 All of them share one global scope, and `viewer.html` loads them in this order: each file uses what the ones before it
 define (the others only define functions and hook up controls); `start.js` starts the viewer. Before them comes
 [`../site/`](../site/), which every page of the website shares: `site.css` (colours, type, buttons, choices, the navbar),
-`site.js` (icons, tooltips, the command palette; all of it in one name, `Site`) and the typeface.
+`site.js` (icons, tooltips, the command palette; all of it in one name, `Site`), `lineup.js` (the cartridges the calibers are
+picked by) and the typeface.
 
 | File | What it does |
 |---|---|
@@ -35,6 +36,7 @@ define (the others only define functions and hook up controls); `start.js` start
 | `shelf.js` | The playground's **Stress**: every box's, on a table or on a shelf, and that board's bend |
 | `build.js` | **Build it**: the steps from the shopping list to the finished product, and playing them. A step's scene is made whole before it replaces the one on the stage (`sceneOf()`, `BD.on`); the last step asked for wins |
 | `commands.js` | What the command palette (Ctrl K, or `/`) can do here: go to a page, a product or a caliber, use a tool, change how it is drawn |
+| `embed.js` | The viewer as the home page's stage (`viewer.html?embed`, in a frame): the model alone, and `Stage`, through which the page says what to show and hears what happened. [`site/home.js`](../site/home.js) is the other half |
 | `start.js` | Last: starts the viewer once everything is defined |
 
 How it finds files:
@@ -44,7 +46,7 @@ How it finds files:
 - Opened from disk, when the browser blocks reading local files, the page asks for the repository folder (**Open
   a folder…** or drop it on the page).
 
-After a change here, run `python3 tools/stamp.py`: it puts each file's fingerprint in `viewer.html`'s links (`?v=…`), so
+After a change here, run `python3 tools/stamp.py`: it puts each file's fingerprint in the pages' links (`?v=…`), so
 a browser that has the old files asks for the new ones. To check it, serve the repository (`python3 -m http.server`) and open `viewer.html` in a browser with the
 console open: the products, both variants, the **Editor** (a face, a hole, undo), **Try it** (pick a part up, open the drawer, the base, a stack), **Build it** (play it, the Plan page), **Stress**, the playground and its shelf, the three styles, the sorter's **Simulate** and an old link
 (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`), at desktop and phone sizes.

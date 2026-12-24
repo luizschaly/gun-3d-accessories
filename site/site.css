@@ -66,9 +66,25 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 .check:hover input { background: rgb(255 255 255 / .2); } .check:active input::before { width: 19px; }
 .check input:checked { background: var(--tint); } .check input:checked::before { translate: 14px; background: #FFF; } .check:active input:checked::before { translate: 11px; }
 
+/* the calibers: cartridges at one scale (--mm), standing on a line whose lit part slides under the chosen one (site/lineup.js) */
+.lineup { --mm: 1.2px; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 84px); align-items: end; }
+.lineup button { position: relative; display: grid; justify-items: center; align-content: end; gap: 11px; min-height: calc(var(--mm) * 74 + 28px); padding: 0; border: 0; background: none; color: var(--soft); --case: #59615E; --bullet: #454C49; transition: color .25s; }
+.lineup button::before { content: ""; position: absolute; inset: -10px 4px 26px; border-radius: 10px 10px 0 0; background: radial-gradient(60% 80% at 50% 100%, color-mix(in oklab, var(--tint) 34%, transparent), transparent); opacity: 0; transition: opacity .35s; }
+.lineup svg { position: relative; height: calc(var(--mm) * var(--oal)); width: auto; display: block; overflow: visible; transition: translate .3s var(--out); }
+.lineup svg * { transition: fill .35s; }
+.lineup .case { fill: var(--case); } .lineup .bullet { fill: var(--bullet); } .lineup .shade { fill: rgb(0 0 0 / .24); } .lineup .shine { fill: rgb(255 255 255 / .22); }
+.lineup .dot { width: 18px; height: 18px; border-radius: 9px; background: var(--case); }
+.lineup span { font-weight: 520; line-height: 18px; white-space: nowrap; }
+.lineup button:hover { color: var(--ink); --case: #828C88; --bullet: #69726E; } .lineup button:hover svg { translate: 0 -3px; } .lineup button:active svg { translate: 0 0; }
+.lineup button[aria-pressed=true] { color: var(--ink); --case: var(--brass); --bullet: var(--copper); } .lineup button[aria-pressed=true]::before { opacity: 1; }
+.lineup::before, .lineup::after { content: ""; position: absolute; bottom: 23px; left: 0; height: 2px; border-radius: 1px; pointer-events: none; }
+.lineup::before { width: 100%; background: rgb(255 255 255 / .1); }
+.lineup::after { width: var(--w, 0); translate: var(--x, 0); background: var(--tint); box-shadow: 0 0 14px var(--tint); }
+.lineup.ready::after { transition: translate .4s var(--out), width .4s var(--out); }
+
 /* ------------------------------------------------ the navbar: the same bar on every page, the viewer's with its own middle */
 .nav { position: fixed; z-index: 20; inset: 0 0 auto; height: var(--nav); display: flex; align-items: center; gap: 6px; padding: 0 max(16px, calc((100vw - 1240px) / 2)); view-transition-name: nav; }
-.nav::before { content: ""; position: absolute; z-index: -1; inset: 0; border-bottom: 1px solid var(--line); background: rgb(0 0 0 / .66); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); opacity: var(--glass, 1); transition: opacity .3s; }
+:has(> .nav)::before { content: ""; position: fixed; z-index: 19; inset: 0 0 auto; height: var(--nav); border-bottom: 1px solid var(--line); background: rgb(0 0 0 / .66); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); opacity: var(--glass, 1); transition: opacity .3s; pointer-events: none; }      /* the bar's glass, beside it in its parent (the page, or the viewer's #app): in the bar itself, which has a view-transition-name, it would see nothing behind it to blur */
 .logo { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-right: 14px; border-radius: 8px; color: var(--ink); font-size: 16px; font-weight: 620; font-stretch: 116%; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
 .logo svg { width: 26px; height: 26px; overflow: visible; } .logo .mid { fill: var(--brass); } .logo .dot { fill: var(--copper); }
 .logo .hex { transform-box: fill-box; transform-origin: center; transition: translate .5s var(--out), scale .5s var(--out); }
@@ -77,10 +93,10 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 .links > .hover { position: absolute; left: 0; top: 0; width: var(--w); height: 36px; translate: var(--x); border-radius: 9px; background: rgb(255 255 255 / .09); opacity: 0; transition: opacity .2s; }
 .links:hover > .hover { opacity: 1; } .links > .hover.on { transition: opacity .2s, translate .28s var(--out), width .28s var(--out); }
 .links > div > :is(a, button), .links > a { position: relative; display: flex; align-items: center; gap: 5px; height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--soft); font-weight: 520; text-decoration: none; transition: color var(--quick); }
-.links :is(a, button):is(:hover, [aria-expanded=true], [aria-current=page]) { color: var(--ink); }
+.links :is(a, button):is(:hover, [aria-expanded=true], [aria-current]) { color: var(--ink); }
 .links button .i { width: 14px; height: 14px; transition: rotate .25s var(--out); } .links [aria-expanded=true] .i { rotate: 180deg; }
 .nav .push { margin-left: auto; }
-.nav .search { justify-content: space-between; min-width: 178px; margin-right: 4px; padding: 0 7px 0 11px; color: var(--soft); font-weight: 460; } .nav .search span { display: flex; gap: 3px; margin-left: 14px; }
+.nav .search { justify-content: space-between; min-width: 178px; margin-right: 4px; padding: 0 7px 0 11px; color: var(--soft); font-weight: 460; } .nav .search b { font-weight: inherit; } .nav .search span { display: flex; gap: 3px; margin-left: 14px; }
 .nav .menubtn { display: none; }
 .sheet { position: absolute; top: calc(100% + 9px); left: -14px; padding: 8px; opacity: 0; visibility: hidden; translate: 0 -6px; transform-origin: 60px 0; transition: opacity .16s, translate .24s var(--out), visibility 0s .16s; box-shadow: 0 30px 80px rgb(0 0 0 / .7); }
 .sheet::before { content: ""; position: absolute; inset: -14px 0 100%; }                    /* the way down to it keeps it open */
@@ -108,7 +124,16 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 #palette .none { padding: 26px 12px; text-align: center; color: var(--soft); }
 #tipbox { position: fixed; z-index: 90; left: 0; top: 0; display: flex; align-items: center; gap: 9px; max-width: 280px; padding: 6px 9px 6px 11px; border-radius: 9px; background: #1D2121; box-shadow: 0 0 0 1px rgb(255 255 255 / .1) inset, 0 10px 30px rgb(0 0 0 / .6); font-size: 13.5px; line-height: 1.35; color: var(--ink); pointer-events: none; opacity: 0; transition: opacity .12s; } #tipbox.on { opacity: 1; } #tipbox span { display: flex; gap: 3px; } #tipbox span:empty { display: none; }
 
-/* ------------------------------------------------ the foot of the home page and the docs */
+/* ------------------------------------------------ the home page and the docs: a way past what comes first, a product's picture, the foot */
+.skip { position: fixed; z-index: 30; left: 16px; top: -60px; background: var(--raised); } .skip:focus-visible { top: 12px; }
+/* the product stands on a shelf, whose line lights up under it (site/shots.js turns it) */
+.shot { --h: clamp(220px, 26vw, 340px); position: relative; display: block; height: var(--h); cursor: ew-resize; border-radius: 4px; }
+.shot::before { content: ""; position: absolute; inset: 0 0 -1px; background: radial-gradient(52% 46% at 50% 100%, color-mix(in oklab, var(--tint) 26%, transparent), transparent); opacity: 0; transition: opacity .4s; }
+.shot::after { content: ""; position: absolute; inset: auto calc(var(--over, 0px) * -1) 0; height: 2px; background: linear-gradient(90deg, var(--tint), var(--tint)) 50% 0 / 0% 100% no-repeat, rgb(255 255 255 / .16); transition: background-size .45s var(--out), box-shadow .45s; }
+:is(.shot:hover, .shot:focus-visible, article:is(:hover, :focus-within) .shot)::before { opacity: 1; } :is(.shot:hover, .shot:focus-visible, article:is(:hover, :focus-within) .shot)::after { background-size: 100% 100%, auto; box-shadow: 0 0 18px var(--tint); }
+.shot i { position: absolute; bottom: 1px; left: 50%; translate: -50%; aspect-ratio: var(--ar); width: min(100%, var(--h) * var(--ar)); background-repeat: no-repeat; }
+
+
 .foot { position: relative; border-top: 1px solid var(--line); background: #000; }
 .foot > div { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px 32px; max-width: 1240px; margin: 0 auto; padding: 60px 20px 44px; }
 .foot h3 { margin-bottom: 12px; font-size: 14px; font-stretch: 104%; letter-spacing: -.005em; } .foot ul { display: grid; gap: 9px; list-style: none; } .foot p { max-width: 34ch; margin-top: 12px; color: var(--soft); }
@@ -119,11 +144,12 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   :root { --nav: 54px; }
   .nav .menubtn { display: inline-flex; } .nav .cta { display: none; }
   .links { position: fixed; inset: var(--nav) 0 0; display: block; padding: 10px 16px 40px; overflow: auto; background: #000; visibility: hidden; opacity: 0; translate: 0 -8px; transition: opacity .18s, translate .28s var(--out), visibility 0s .18s; }
-  .nav.open .links { visibility: visible; opacity: 1; translate: 0 0; transition: opacity .18s, translate .28s var(--out); } .nav.open { --glass: 1 !important; }
+  .nav.open .links { visibility: visible; opacity: 1; translate: 0 0; transition: opacity .18s, translate .28s var(--out); } :has(> .nav.open)::before { opacity: 1; }
   .links > .hover, .links button .i { display: none; } .links > div > :is(a, button), .links > a { width: 100%; height: 50px; padding: 0; font-size: 20px; font-weight: 560; color: var(--ink); }
   .links > div { border-bottom: 1px solid var(--line); padding-bottom: 12px; } .links > div > button { pointer-events: none; } .links > a { border-bottom: 1px solid var(--line); height: 58px; }
   .sheet { position: static; opacity: 1; visibility: inherit; translate: 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; } .sheet .goods { display: grid; } .sheet .goods a { width: auto; grid-template-columns: 96px 1fr; gap: 0 14px; align-content: center; padding: 6px 0; } .sheet .goods img { grid-row: span 2; width: 96px; height: 64px; margin: 0; } .sheet .tools { width: auto; } .sheet .tools a { padding: 7px 0; }
   .foot > div { grid-template-columns: 1fr 1fr; padding-block: 44px 34px; } .foot > div > :first-child { grid-column: 1 / -1; }
 }
 @media (pointer: coarse) { .btn { min-height: 42px; } .btn.icon { width: 42px; } .seg > :is(button, a) { min-height: 36px; } .check { min-height: 44px; } }
+@media (prefers-reduced-motion: no-preference) { :root.slides { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after, :root { transition: none !important; animation: none !important; } @view-transition { navigation: none; } }

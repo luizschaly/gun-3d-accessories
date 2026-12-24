@@ -154,12 +154,16 @@ function playTarget(e) {
   return key ? { key, box } : { box, front, p };
 }
 const playDrawerBox = ({ aabb: [a, b], b: { open }, j }) => j ? [[a[0], b[1], a[2]], [b[0], b[1] + open, b[2]]] : [[a[0], a[1] - open, a[2]], [b[0], a[1], b[2]]];
+function playSlide(box, mm) {                          // its drawer, so far out
+  const by = (mm - box.b.open) * (box.j ? 1 : -1); box.b.open = mm; for (const it of PL.items) if (it.box === box && it.slides) it.off = add(it.off, [0, by, 0]);
+  redraw();
+}
 function playDrawerAt(e) {                             // the drawer under the pointer, to be pulled (parts.js drawerPull)
   const tg = PL.dims && playTarget(e); if (!tg || !tg.front) return null;
   const { box } = tg, a = [0, box.j ? 1 : -1, 0], was = playSerial();
   return { p: tg.p, a, full: playTravel(), x: e.clientX, y: e.clientY, mm: box.b.open,
     start() { PL.undo.push(was); playHover(null); },
-    set(mm) { const by = (mm - box.b.open) * a[1]; box.b.open = mm; for (const it of PL.items) if (it.box === box && it.slides) it.off = add(it.off, [0, by, 0]); redraw(); shelfSoon(); }, done: playHash };
+    set(mm) { playSlide(box, mm); shelfSoon(); }, done: playHash };
 }
 async function playHover(e) {
   PL.last = e;

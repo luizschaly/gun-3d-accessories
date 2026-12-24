@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const stored = k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };          // settings kept in this browser
-const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const store = (k, v) => { if (!EMBED.on) try { localStorage.setItem(k, v); } catch {} };
 
 // ------------------------------------------------------------------ files
 // readRoot(path) -> Promise<ArrayBuffer>, from the web server or from a picked/dropped folder, with paths relative to the
@@ -14,7 +14,7 @@ const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 let readRoot = async path => {
   for (let n = 0; ; n++) {
     let status = 0, why = "no connection";
-    try { const asked = EARLY.get(path); EARLY.delete(path); const r = await (asked || fetch(path, { cache: /\.json$/i.test(path) ? "no-cache" : "default" })); status = r.status; if (r.ok) return await r.arrayBuffer(); why = status; } catch { /* no connection, or it broke off */ }
+    try { const asked = EARLY.get(path); EARLY.delete(path); EARLY.over ||= !asked; const r = await (asked || fetch(path, { cache: /\.json$/i.test(path) ? "no-cache" : "default" })); status = r.status; if (r.ok) return await r.arrayBuffer(); why = status; } catch { /* no connection, or it broke off */ }
     if (n === 2 || status >= 400 && status < 500 && status !== 429 || location.protocol === "file:") throw Object.assign(new Error(`${path}: ${why}`), { status });
     await new Promise(r => setTimeout(r, 300 * 3 ** n));
   }

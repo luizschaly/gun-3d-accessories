@@ -1,5 +1,5 @@
-# GitHub Pages renders README.md as the site's front page. These settings give that page a link preview;
-# viewer.html has its own tags.
+# GitHub Pages builds the site with Jekyll. index.html (the home page) and viewer.html go out as they are; every README.md and
+# docs/*.md becomes a page in _layouts/default.html, whose list of pages is _data/docs.json. The settings below are those pages' link preview.
 title: Gun 3D accessories
 description: 3D-printable cartridge storage for six calibers, stackable trays and modular slider boxes, in an interactive 3D viewer with a print planner.
 url: https://luizschaly.github.io
@@ -8,7 +8,10 @@ defaults:
   - scope:
       path: ""
     values:
-      image: /assets/preview.png
+      image: /assets/preview.jpg
 # Jekyll leaves out folders starting with "_": the slider's view-only models are in _assembly/.
 include:
   - _assembly
+# Notes for the coding assistant, not a page.
+exclude:
+  - CLAUDE.md

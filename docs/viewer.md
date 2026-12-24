@@ -18,30 +18,32 @@ corner shows which way you look: click a side to look from there.
 - **Drawers** move by hand: drag a slider's drawer or its front out and in, on the Editor, Stress and Try it pages and in the
   playground. **O** moves the top one all the way.
 - **Click a part** to pick it: a bar says its name, size and weight, and offers **Edit** (below), **Only this**, **Hide** and **Zoom in**.
-- **Top bar.** The first button is the menu: the **product**, and opening a folder. Beside it, the product's pages:
-  [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders), [**Build it**](#build-it), [**Stress**](#stress),
+- **The bar at the top.** The logo leads to the home page. The name beside it is the menu: the **product**, and opening a folder. Then
+  the product's pages: [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders), [**Build it**](#build-it), [**Stress**](#stress),
   [**Playground**](#playground-the-sliders) (the sliders) and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
-  called **Model**).
-- **Tools**, at the top right:
-  - **Take it apart**: a slider pulls the parts away from each other.
-  - **Section** cuts the models across, along or level, at the position you drag to, and can keep the other side.
-  - **Measure**: click two points on the models for the distance between them and its x, y and z parts (a point near a
+  called **Model**). At the right: the search, **copy a link** to this view, the side panel (**P**), and **Files**, what to print for the one you see.
+- **Search** (Ctrl K, or **/**) finds everything by name: the tools, pages, products, calibers and styles of the viewer, and the parts
+  of these docs. The arrow keys and Enter pick one.
+- **Tools**, at the left:
+  - **Take it apart** (**E**): a slider pulls the parts away from each other.
+  - **Section** (**X**) cuts the models across, along or level, at the position you drag to, and can keep the other side.
+  - **Measure** (**M**): click two points on the models for the distance between them and its x, y and z parts (a point near a
     corner snaps to it, and is drawn as a square; Esc clears).
-  - **View options**: the style: **Standard** (edges drawn), **Realistic** (plastic with its printed layers, metal rounds) or **By part**
+  - **The first view again** (**0**); so does a double-click beside the model.
+  - **View options** (**V**): the style: **Standard** (edges drawn), **Realistic** (plastic with its printed layers, metal rounds) or **By part**
     (each part in its own colour); **Edges**, **See-through** and the **Floor grid**; **Two-colour labels** (the engraved labels in a
     second colour, as printed with a filament change); **Side by side** (the sliders in a row instead of a stack) and **Split in half**
     (the trays). The style, the edges and the grid are remembered. The list of **Keys** is here too.
-  - **Fit the view** goes back to the first angle; so does a double-click beside the model.
-  - **Copy a link** to this view, and hide or show the side panel.
-- **Bottom.** The cartridges, drawn to one scale, pick the caliber. Next to them: the variant (the inserts' foam deck,
-  the default, or standard tray; the slider's standard or foam drawer), how many trays or boxes, and **Rounds**, which
-  fills the holes.
-- **Side panel.** **Details** has the figures and facts (a long one unfolds); **Parts** lists every part with its weight, an eye to
-  hide it, and the total weight and size.
+- **The dock**, at the bottom: the cartridges, drawn to one scale, pick the caliber. Beside them is what a page does: drop the box, go
+  through the steps, add or remove boxes.
+- **The side panel**, at the right. First the choices: the variant (the inserts' foam deck, the default, or standard tray; the slider's
+  standard or foam drawer), how many trays or boxes, and **Rounds**, which fills the holes. Then **Details**, the figures and facts (a long
+  one unfolds), and **Parts**, every part with its weight and an eye to hide it, and the total weight and size. A part lights up on
+  the model while the pointer is on its line.
 
 ## Editor
 
-The first page. Pick a part of a tray or a box and press **Edit** (or **C**): the caliber row makes way for five tools.
+The first page. Pick a part of a tray or a box and press **Edit** (or **C**): the side panel makes way for five tools.
 
 - **Pull a face**: click a flat face, then drag the arrow out to add material or in to take it away.
 - **Hole** and **Pocket** cut, **Block** and **Post** add: click where it goes, then drag its dots, or type the numbers under the
@@ -71,11 +73,11 @@ From the shopping list to the finished tray or box, a step at a time.
    orange, arrows show where to push, pull or press, and parts in the way turn see-through.
 
 The arrow keys (or the buttons) go from step to step and space plays on from one to the next; each step has a bar to click, and a line in the
-side panel's **Steps**. The view follows until you move it yourself. The other two pages of the panel: **Files**, every 3MF project of the caliber,
+side panel's **Steps**. The view follows until you move it yourself. The panel's other two tabs: **Files**, every 3MF project of the caliber,
 also those no step needs (the seal test cup, the sleeve for columns), and **Plan**, the parts, filament, time, foam and silica for a number of rounds and a nozzle, with
 optional prices.
 
-Its address is `#<product>/build/<caliber>/<variant>/<layers>/<flags>`, with the flags `s<n>` (the step) and `plan`:
+Its address is `#<product>/build/<caliber>/<variant>/<layers>/<flags>`, with the flags `s<n>` (the step), `files` and `plan`:
 [`#cartridge-slider/build/9mm-luger/foam/1/s4`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build/9mm-luger/foam/1/s4).
 
 ## Stress
@@ -135,8 +137,8 @@ physics engine the sorter was tested with.
 
 - **Drag a part** to pick it up: it hangs from the point you took, and flies on if you let go while moving. The line shows the pull in
   newtons. Drag a slider's drawer to open it. Drag beside the model to turn the view.
-- **Below:** **Drop it** (from 10 cm), **Restart** (R), **On its base** (stands the boxes on the printed base) and the sound of things
-  landing; the caliber, variant, layers and rounds are chosen as in the Editor.
+- **The dock:** **Drop it** (from 10 cm), **Restart** (R), **On its base** (stands the boxes on the printed base) and the sound of things
+  landing. The caliber, variant, layers and rounds are chosen as in the Editor.
 - **Side panel:** the tilt, how far the drawer is out, and how far the weight is behind the front of the foot: below zero, the box
   leans forward. Under it, what everything weighs.
 
@@ -154,7 +156,7 @@ Its address is `#<product>/try/<caliber>/<variant>/<layers>/<flags>`, with the f
 Plays eight pours of the cartridge sorter's physics test: 30 empty cases each, five per caliber, in their calibers' colours.
 They are recordings of the test, all the scored ones, including what went wrong. The sorter opens on this page.
 
-- **Below:** a mark under each caliber fills in when a case lands in its tray; a stray from another caliber adds one in its own
+- **The dock:** a mark under each caliber fills in when a case lands in its tray; a stray from another caliber adds one in its own
   colour. Click a caliber to see only its cases. The time line has a tick for every landing (tall: a stray): drag it,
   pause (space), change the speed, or go to the **next pour**.
 - **Click a case** to follow it (Esc lets go).
@@ -192,10 +194,10 @@ Old links keep working:
 
 ## Phones and tablets
 
-Everything sits in one sheet at the bottom. At rest it shows the calibers and the variant; drag it up, or tap its top
-line, for the rounds and the panels. The tools are in a row above it, and the button at the top left also holds
-the product's pages. One finger turns the model, two zoom and move it, a tap picks a part, a double-tap resets the
-view. A phone held sideways has the sheet as a panel on the right.
+The dock and the side panel share one sheet at the bottom. At rest it shows the calibers and what the page does; drag it up, or tap its
+top line, for the choices and the panels. The product's pages are in a strip under the bar, and the tools in a row above the sheet.
+One finger turns the model, two zoom and move it, a tap picks a part, a double-tap resets the view. A phone held sideways has the sheet
+as a panel on the right.
 
 ## Small downloads
 
@@ -204,4 +206,4 @@ the STL files (a 9mm tray: 0.44 MB instead of 6.5 MB) with the same triangles, p
 made by `python3 tools/viewer_meshes.py`, which only redoes the STL files that changed; run it after adding or changing
 any STL. When a small copy is missing, the viewer loads the STL. The STL files are the ones to print.
 
-A link to the viewer or the site shows `assets/preview.png` in chat apps and social sites.
+A link to the viewer or the site shows `assets/preview.jpg` in chat apps and social sites.

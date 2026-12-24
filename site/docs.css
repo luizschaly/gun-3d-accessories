@@ -1,0 +1,55 @@
+/* The docs, over site.css: what _layouts/default.html makes of the README.md files and docs/. The list of pages at the left, the text, and
+   the text's own parts at the right; docs.js moves the parts into the list on narrower screens, and phones open the list from a strip under the navbar. */
+html { scroll-padding-top: calc(var(--nav) + 28px); }
+.book { display: grid; grid-template-columns: 224px minmax(0, 1fr) 212px; gap: 0 clamp(28px, 4.4vw, 64px); max-width: 1280px; margin: 0 auto; padding: var(--nav) 20px 100px; align-items: start; }
+.where { display: none; }
+
+/* ------------------------------------------------ the list of pages, and the parts of this one */
+.list, .parts { position: sticky; top: var(--nav); max-height: calc(100vh - var(--nav)); overflow: auto; overscroll-behavior: contain; padding: 38px 0 40px; scrollbar-width: thin; scrollbar-color: transparent transparent; } :is(.list, .parts):hover { scrollbar-color: var(--raised-hi) transparent; }
+.list { view-transition-name: list; margin-left: -12px; }
+.list h2, .parts h2 { margin: 26px 0 8px; font-size: 14px; font-weight: 580; font-stretch: 104%; letter-spacing: -.005em; line-height: 20px; color: var(--ink); } .list h2 { padding-left: 12px; } :is(.list, .parts) h2:first-of-type { margin-top: 0; }
+.list ul, .parts ul { list-style: none; }
+.list a, .parts a { position: relative; display: block; color: var(--soft); text-decoration: none; transition: color var(--quick); } .list a { padding: 6px 12px; border-radius: 9px; font-weight: 480; } :is(.list, .parts) a:is(:hover, [aria-current]) { color: var(--ink); }
+.list a[aria-current=page] { background: rgb(255 255 255 / .075); box-shadow: 0 0 0 1px rgb(255 255 255 / .05) inset; }
+.list .hover { position: absolute; left: 0; top: 0; width: 100%; height: var(--h, 0); translate: 0 var(--y, 0); border-radius: 9px; background: rgb(255 255 255 / .055); opacity: 0; transition: opacity .2s; } .list:hover > .hover.on { opacity: 1; transition: opacity .2s, translate .26s var(--out), height .26s var(--out); }
+/* the parts stand on a rail; the lit stretch of it is what the screen shows now */
+.parts:empty { visibility: hidden; } .rail { position: relative; padding-left: 14px; } .rail::before, .rail::after { content: ""; position: absolute; left: 0; width: 2px; border-radius: 1px; } .rail::before { top: 0; bottom: 0; background: rgb(255 255 255 / .1); }
+.rail::after { top: 0; height: var(--h, 0); translate: 0 var(--y, 0); background: var(--tint); box-shadow: 0 0 12px color-mix(in oklab, var(--tint) 60%, transparent); transition: translate .3s var(--out), height .3s var(--out); }
+.parts a { padding: 4px 0; font-size: 14px; line-height: 20px; } .parts .sub { padding-left: 14px; }
+.list .parts { position: static; max-height: none; padding: 6px 0 10px 24px; overflow: visible; } .list .parts h2 { display: none; }
+
+/* ------------------------------------------------ the text */
+.text { padding-top: 40px; font-size: 16px; line-height: 1.68; }
+.stand { position: relative; margin-bottom: 40px; } .stand .shot { --h: 218px; } .stand .shot:is([data-frames=inserts], [data-frames=sorter]) { --h: 280px; } .stand .shot i { left: 0; translate: none; width: min(64%, var(--h) * var(--ar)); }
+.stand .acts { position: absolute; right: 0; bottom: 20px; display: grid; gap: 8px; }
+.text article > :first-child { margin-top: 0; }
+.text h1 { margin-bottom: 22px; font-size: clamp(32px, 3.6vw, 46px); font-weight: 600; font-stretch: 121%; letter-spacing: -.037em; line-height: 1.04; }
+.text h2 { margin: 62px 0 16px; font-size: 26px; font-stretch: 116%; letter-spacing: -.03em; } .text h3 { margin: 36px 0 12px; font-size: 19px; font-stretch: 112%; }
+.text article :is(p, ul, ol, pre, table, blockquote, .grid, .pre) { margin: 0 0 18px; } .text article p { color: #C6CCC9; text-wrap: pretty; } .text article strong { font-weight: 580; color: var(--ink); } .text article a:not(.hash) { overflow-wrap: anywhere; }
+.text article :is(ul, ol) { padding-left: 20px; color: #C6CCC9; } .text article li { margin-bottom: 9px; padding-left: 4px; } .text article li::marker { color: var(--faint); } .text article li > :is(ul, ol) { margin: 9px 0 0; }
+.text article img { display: block; max-width: 100%; height: auto; border-radius: 12px; } .text blockquote { padding: 2px 0 2px 18px; border-left: 2px solid var(--brass); }
+.text code { overflow-wrap: anywhere; } .text a code { color: inherit; }
+/* a heading's link to itself, for sharing */
+.hash { display: inline-grid; place-items: center; width: 30px; height: 30px; margin: -8px 0 -8px 6px; border-radius: 8px; vertical-align: middle; color: var(--faint); opacity: 0; transition: opacity .2s, color .2s, background .2s; } .hash .i { width: 16px; height: 16px; } :is(h2, h3):hover > .hash, .hash:focus-visible { opacity: 1; } .hash:hover { background: rgb(255 255 255 / .08); color: var(--ink); } .hash.done { opacity: 1; color: var(--good); }
+/* code, with a button that copies it */
+.pre { position: relative; border-radius: 14px; } .pre pre { margin: 0 !important; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.65 ui-monospace, "SF Mono", Menlo, Consolas, monospace; scrollbar-width: thin; scrollbar-color: var(--raised-hi) transparent; } .pre code { padding: 0; background: none; font: inherit; color: #C6CCC9; }
+.pre .btn { position: absolute; right: 7px; top: 7px; min-height: 32px; width: 32px; height: 32px; border-radius: 9px; background: var(--raised); opacity: 0; } .pre:is(:hover, :focus-within) .btn { opacity: 1; } @media (hover: none) { .pre .btn { opacity: 1; } }
+.pre :is(.s, .s1, .s2, .mi, .mf, .kc) { color: var(--ink); } .pre :is(.nl, .na, .k, .nb) { color: var(--tint); } .pre :is(.c, .c1, .cm) { color: var(--faint); } .pre .p { color: var(--soft); }
+/* a table: scrolls by itself, with its first column in place when it is a wide one */
+.grid { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--plate); scrollbar-width: thin; scrollbar-color: var(--raised-hi) transparent; }
+.grid table { width: 100%; margin: 0 !important; border-collapse: separate; border-spacing: 0; font-size: 14.5px; line-height: 1.55; font-variant-numeric: tabular-nums; } .grid :is(th, td) { padding: 10px 14px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; color: #C6CCC9; transition: background var(--quick); } .grid td { min-width: 8ch; }
+.grid thead th { border-top: 0; background: rgb(255 255 255 / .035); font-weight: 540; color: var(--soft); vertical-align: bottom; } .grid tbody tr:hover td { background-color: #141818; } .grid td:first-child { color: var(--ink); } .grid td:first-child code { white-space: nowrap; }
+.grid.many :is(th, td) { white-space: nowrap; } .grid.some :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: #0E1111; box-shadow: 1px 0 0 var(--line); } .grid.some thead th:first-child { background: #141717; }
+/* what comes next */
+.turn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 76px; } .turn a { display: grid; gap: 2px; padding: 16px 18px; color: var(--ink); text-decoration: none; transition: background-color var(--quick); } .turn a[rel=next] { text-align: right; } .turn b { font-size: 17px; font-weight: 560; font-stretch: 110%; letter-spacing: -.015em; } .turn small, .turn span { font-size: 14px; line-height: 1.45; color: var(--soft); } .turn a > * { transition: translate .3s var(--out); } .turn a[rel=next]:hover > * { translate: 4px; } .turn a[rel=prev]:hover > * { translate: -4px; }
+.edit { margin-top: 26px; font-size: 14px; } .edit a { color: var(--soft); }
+
+@media (max-width: 1160px) { .book { grid-template-columns: 224px minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  html { scroll-padding-top: calc(var(--nav) + 62px); }
+  .book { display: block; padding-top: calc(var(--nav) + 46px); padding-bottom: 64px; } .text { padding-top: 26px; }
+  .where { position: fixed; z-index: 18; inset: var(--nav) 0 auto; display: flex; align-items: baseline; gap: 10px; height: 46px; padding: 0 20px; border: 0; border-bottom: 1px solid var(--line); background: rgb(8 10 10 / .82); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); font-weight: 560; line-height: 45px; text-align: left; } .where b { flex: none; font-weight: inherit; } .where span { flex: 1; color: var(--soft); font-weight: 440; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .where .i { align-self: center; width: 16px; height: 16px; transition: rotate .25s var(--out); } .where[aria-expanded=true] .i { rotate: 180deg; }
+  .list { position: fixed; z-index: 17; inset: calc(var(--nav) + 46px) 0 0; max-height: none; margin: 0; padding: 18px 8px 60px; background: #050606; visibility: hidden; opacity: 0; translate: 0 -10px; transition: opacity .16s, translate .26s var(--out), visibility 0s .16s; } .where[aria-expanded=true] ~ .book .list { visibility: visible; opacity: 1; translate: 0 0; transition: opacity .16s, translate .26s var(--out); }
+  .list a { padding-block: 9px; font-size: 16px; } .list .parts a { padding-block: 7px; font-size: 15px; } .list .hover { display: none; }
+}
+@media (max-width: 560px) { .stand .shot { --h: 46vw !important; } .stand .shot i { left: 50%; translate: -50%; width: min(100%, var(--h) * var(--ar)); } .stand .acts { position: static; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 14px; } .turn { grid-template-columns: 1fr; } .turn > span { display: none; } .text { font-size: 16.5px; } .text h2 { margin-top: 50px; font-size: 24px; } .grid.some :is(th, td):not(:first-child) { min-width: 15ch; } .grid.some :is(th, td):first-child { max-width: 30vw; white-space: normal; } }

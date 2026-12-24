@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gun 3D: cartridge storage you print yourself</title>
+<meta name="description" content="3D-printable cartridge storage for six calibers: drawer boxes that lock into a wall, and trays that stack. Look at every part in 3D, load it, drop it, and build it step by step.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="canonical" href="https://luizschaly.github.io/gun-3d-accessories/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cartridge storage you print yourself">
+<meta property="og:description" content="Drawer boxes that lock into a wall, and trays that stack, for six calibers. Open them in 3D, load them, and build them step by step.">
+<meta property="og:url" content="https://luizschaly.github.io/gun-3d-accessories/">
+<meta property="og:image" content="https://luizschaly.github.io/gun-3d-accessories/assets/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A wall of printed drawer boxes for six calibers, with three drawers pulled out">
+<meta name="twitter:card" content="summary_large_image">
+<!-- The site's front page. The markup is here, the rest in site/ (site.css and site.js are every page's, home.css and home.js this one's).
+     tools/pages.py copies the navbar and the foot from here to the docs and the 404 page, and writes the numbers (data-fact, #facts) from the configs. -->
+<link rel="preload" href="site/fonts/slide-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/site.css?v=518a6fe4">
+<link rel="stylesheet" href="site/home.css?v=e425469a">
+<script>try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}</script>
+</head>
+<body class="home">
+<a class="skip btn" href="#calibers">Skip the 3D stage</a>
+<!-- navbar -->
+<header class="nav" data-clear>
+  <a class="logo" href="./" aria-label="Gun 3D accessories, home"><svg viewBox="-28 -28 56 56" aria-hidden="true"><polygon class="mid" points="8.0,4.6 0.0,9.2 -8.0,4.6 -8.0,-4.6 -0.0,-9.2 8.0,-4.6"/><circle class="dot" r="4.6"/><polygon class="hex" style="--dx:1.00;--dy:0" fill="#3E6FB0" points="26.1,4.6 18.1,9.2 10.2,4.6 10.2,-4.6 18.1,-9.2 26.1,-4.6"/><polygon class="hex" style="--dx:0.50;--dy:0.87" fill="#C8463D" points="17.0,20.3 9.1,24.9 1.1,20.3 1.1,11.1 9.1,6.5 17.0,11.1"/><polygon class="hex" style="--dx:-0.50;--dy:0.87" fill="#3F9A5B" points="-1.1,20.3 -9.1,24.9 -17.0,20.3 -17.0,11.1 -9.1,6.5 -1.1,11.1"/><polygon class="hex" style="--dx:-1.00;--dy:0" fill="#2B8C93" points="-10.2,4.6 -18.1,9.2 -26.1,4.6 -26.1,-4.6 -18.1,-9.2 -10.2,-4.6"/><polygon class="hex" style="--dx:-0.50;--dy:-0.87" fill="#8E5BA6" points="-1.1,-11.1 -9.1,-6.5 -17.0,-11.1 -17.0,-20.3 -9.1,-24.9 -1.1,-20.3"/><polygon class="hex" style="--dx:0.50;--dy:-0.87" fill="#D9822B" points="17.0,-11.1 9.1,-6.5 1.1,-11.1 1.1,-20.3 9.1,-24.9 17.0,-20.3"/></svg><span>Gun 3D</span></a>
+  <nav class="links" aria-label="Site">
+    <i class="hover" aria-hidden="true"></i>
+    <div><button aria-expanded="false">Products<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>
+      <div class="sheet plate"><div class="goods">
+        <a href="viewer.html#cartridge-slider"><img src="assets/site/slider.webp" width="428" height="236" alt="" loading="lazy"><b>Cartridge slider</b><small>Drawer boxes that lock into a wall</small></a>
+        <a href="viewer.html#cartridge-inserts"><img src="assets/site/inserts.webp" width="428" height="236" alt="" loading="lazy"><b>Cartridge inserts</b><small>Trays that stack in a 90 × 255 mm box</small></a>
+        <a href="viewer.html#cartridge-sorter"><img src="assets/site/sorter.webp" width="428" height="236" alt="" loading="lazy"><b>Cartridge sorter</b><small>Sorts empty cases. A design so far</small></a>
+      </div></div></div>
+    <div><button aria-expanded="false">Viewer<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>
+      <div class="sheet plate"><div class="tools">
+        <a href="viewer.html#cartridge-slider" data-icon="editor"><b>Editor</b><small>Look inside, and change its parts</small></a>
+        <a href="viewer.html#cartridge-slider/try" data-icon="try"><b>Try it</b><small>Pick it up, open it, drop it</small></a>
+        <a href="viewer.html#cartridge-slider/build" data-icon="build"><b>Build it</b><small>What to buy, print and put together</small></a>
+        <a href="viewer.html#cartridge-slider/stress" data-icon="stress"><b>Stress</b><small>What a full box carries, and where</small></a>
+        <a href="viewer.html#cartridge-slider/playground" data-icon="wall"><b>Playground</b><small>Plan a wall of boxes</small></a>
+      </div></div></div>
+    <a href="docs/">Docs</a>
+  </nav>
+  <span class="push"></span>
+  <button class="btn bare search" data-icon="search" aria-label="Search and commands"><b>Search</b><span></span></button>
+  <a class="btn icon bare" href="https://github.com/luizschaly/gun-3d-accessories" data-icon="github" title="Source on GitHub" aria-label="Source on GitHub"></a>
+  <a class="btn main cta" href="viewer.html#cartridge-slider">Open the viewer</a>
+  <button class="btn icon bare menubtn" data-icon="menu" aria-label="Menu" aria-expanded="false"></button>
+</header>
+<!-- /navbar -->
+
+<main>
+<div class="show" id="show">
+  <div class="stage" id="stage" data-act="wall">
+    <div class="room" id="room"><picture><source media="(max-width: 760px), (max-width: 1000px) and (orientation: portrait)" srcset="assets/site/wall-lines-small.webp"><img id="lines" src="assets/site/wall-lines.webp" width="1100" height="990" alt="A wall of eighteen drawer boxes in six calibers, drawn in lines" fetchpriority="high"></picture></div>
+    <nav class="seg chapters" id="chapters" aria-label="On this stage"></nav>
+  </div>
+
+  <section class="act hero" data-act="wall">
+    <h1>Cartridge storage you print yourself</h1>
+    <p class="lead">Drawer boxes that lock into a wall, and trays that stack. Six calibers, every part drawn by code. <span class="live">This is the real model: pull a drawer.</span></p>
+    <div class="acts"><a class="btn main big" href="viewer.html#cartridge-slider" data-to="viewer.html#cartridge-slider/v11/{cal}">Open the viewer</a><a class="btn big" href="viewer.html#cartridge-slider/build/9mm-luger/foam/1/files" data-to="viewer.html#cartridge-slider/build/{cal}/foam/1/files">Get the print files</a></div>
+    <div class="lineup" data-line="wall" role="group" aria-label="Open the drawers of a caliber"></div>
+    <p class="note">Worked out and simulated, not printed yet. <a href="#tested">What that means</a></p>
+  </section>
+
+  <section class="act" data-act="inside" id="inside">
+    <h2>Take one apart</h2>
+    <p class="lead">A sleeve, a click drawer, a front with a foam seal, and a cassette of silica gel that rides out with the drawer. Shut the slider and the drawer pulls out by hand.</p>
+    <div class="tool plate">
+      <label class="slide"><span>Taken apart</span><input type="range" id="apart" min="0" max="100" value="0"><output id="apartv">0 %</output></label>
+      <div class="line"><span>Drawer</span><div class="seg" id="kind" role="group" aria-label="Drawer"><button value="foam" aria-pressed="true">Foam pad</button><button value="insert" aria-pressed="false">Hole deck</button></div></div>
+    </div>
+    <a class="btn" href="viewer.html#cartridge-slider" data-to="viewer.html#cartridge-slider/v11/{cal}">Change its parts in the Editor</a>
+  </section>
+
+  <section class="act" data-act="build" id="build">
+    <h2>Build it, step by step</h2>
+    <p class="lead">What to buy, what to print, and how it goes together. Every step shows the part it is about.</p>
+    <div class="tool plate steps" id="steps">
+      <div class="where"><b id="stepname">Loading the steps</b><span class="soft num" id="stepnum"></span></div>
+      <p id="stepsay" class="soft"></p>
+      <i class="bar" id="stepbar" aria-hidden="true"></i>
+      <div class="row"><button class="btn icon" id="stepback" data-icon="back" title="The step before" aria-label="The step before" disabled></button><button class="btn" id="stepplay" data-icon="play" disabled>Play</button><button class="btn icon" id="stepnext" data-icon="next" title="The next step" aria-label="The next step" disabled></button></div>
+    </div>
+    <a class="btn" href="viewer.html#cartridge-slider/build" data-to="viewer.html#cartridge-slider/build/{cal}">Open the whole list</a>
+  </section>
+
+  <section class="act" data-act="stress" id="stress">
+    <h2>See what it carries</h2>
+    <p class="lead">Every round stands on its own place, and full boxes on top press down through the walls. Green carries next to nothing, red the most.</p>
+    <div class="tool plate">
+      <label class="slide"><span>Full boxes on top</span><input type="range" id="ontop" min="0" max="10" value="2"><output id="ontopv">2</output></label>
+      <i class="ramp" aria-hidden="true"></i><div class="ends num"><span>None</span><span id="rampt"></span></div>
+      <p id="stresssay" class="say" role="status">Working it out</p>
+    </div>
+    <a class="btn" href="viewer.html#cartridge-slider/stress" data-to="viewer.html#cartridge-slider/stress/{cal}">Press on it in Stress</a>
+  </section>
+
+  <section class="act" data-act="drop" id="drop">
+    <h2>Drop it before you print it</h2>
+    <p class="lead">Weights from the slicer, live physics in your browser. Lift the box by any point, or pull its drawer until it tips.</p>
+    <div class="tool plate">
+      <div class="row"><button class="btn main" id="dropit">Drop it</button><button class="btn" id="putback" hidden>Put it back</button><label class="check" id="basel" hidden><input type="checkbox" id="onbase">On its base</label></div>
+      <p id="dropsay" class="say" role="status">Loads the physics first, 1.9 MB.</p>
+    </div>
+    <a class="btn" href="viewer.html#cartridge-slider/try" data-to="viewer.html#cartridge-slider/try/{cal}">Open Try it</a>
+  </section>
+
+  <section class="act" data-act="plan" id="plan">
+    <h2>Plan your wall</h2>
+    <p class="lead">Every box has the same width and depth, and full or half height, so any caliber goes on any other. Pick one, then the place for it.</p>
+    <div class="lineup" data-line="plan" role="group" aria-label="The next box"></div>
+    <div class="tool plate">
+      <div class="row"><button class="btn icon" id="planundo" data-icon="undo" title="Undo" aria-label="Undo"></button><button class="btn" id="planclear">Clear</button><label class="check"><input type="checkbox" id="planload">Stress</label></div>
+      <p id="plansay" class="say" role="status"></p>
+    </div>
+    <a class="btn" id="planlink" href="viewer.html#cartridge-slider/playground">Take it to the Playground</a>
+  </section>
+</div>
+
+<section class="wrap" id="products" aria-labelledby="products-h">
+  <h2 id="products-h">Two to print, one in design</h2>
+  <div class="goods3">
+    <article><a class="shot" data-frames="slider" href="viewer.html#cartridge-slider" aria-label="Open the cartridge slider in the viewer"></a>
+      <h3>Cartridge slider</h3>
+      <p>A sleeve and a click drawer for 50 rounds, or 100 of .22&nbsp;LR. A low dovetail on four faces joins it to the boxes around it, and a base keeps one on its own from tipping over.</p>
+      <p class="ways"><a href="viewer.html#cartridge-slider">Open it</a><a href="viewer.html#cartridge-slider/build/9mm-luger/foam/1/files">Print files</a><a href="products/cartridge-slider/">Design notes</a></p></article>
+    <article><a class="shot" data-frames="inserts" href="viewer.html#cartridge-inserts" aria-label="Open the cartridge inserts in the viewer"></a>
+      <h3>Cartridge inserts</h3>
+      <p>Trays of 50 to 150 rounds for a 90&nbsp;×&nbsp;255&nbsp;mm box. A silica gel cassette in the middle carries the next tray.</p>
+      <p class="ways"><a href="viewer.html#cartridge-inserts">Open them</a><a href="viewer.html#cartridge-inserts/build/9mm-luger/foam/1/files">Print files</a><a href="products/cartridge-inserts/">Design notes</a></p></article>
+    <article><a class="shot" data-frames="sorter" href="viewer.html#cartridge-sorter" aria-label="Watch the cartridge sorter in the viewer"></a>
+      <h3>Cartridge sorter</h3>
+      <p>Pour in fired, empty cases, turn a crank, and they drop into bins by caliber. Nothing to print yet: in simulation <span data-fact="sorted">204</span> of <span data-fact="poured">240</span> cases end up in the right bin.</p>
+      <p class="ways"><a href="viewer.html#cartridge-sorter">Watch it sort</a><a href="products/cartridge-sorter/">Design notes</a></p></article>
+  </div>
+</section>
+
+<section class="wrap" id="calibers" aria-labelledby="calibers-h">
+  <div class="need">
+    <div class="ask">
+      <h2 id="calibers-h">How much storage do you need?</h2>
+      <div class="lineup big" data-line="need" role="group" aria-label="Caliber"></div>
+      <div class="line"><span>Stored in</span><div class="seg" id="kindof" role="group" aria-label="Stored in"><button value="box" aria-pressed="true">Drawer boxes</button><button value="tray" aria-pressed="false">Trays</button></div></div>
+      <label class="slide"><span>Rounds</span><input type="range" id="many" min="50" max="1000" step="50" value="500"><output id="manyv">500</output></label>
+      <div class="line"><span>Nozzle</span><div class="seg" id="nozzle" role="group" aria-label="Nozzle"><button value="0.4" aria-pressed="true">0.4 mm</button><button value="0.6" aria-pressed="false">0.6 mm</button></div></div>
+    </div>
+    <div class="answer plate">
+      <div class="pile" id="pile" aria-hidden="true"></div>
+      <p class="sum" id="sum" role="status"></p>
+      <dl class="facts" id="sumfacts"></dl>
+      <div class="acts"><a class="btn main" id="sumfiles" href="viewer.html#cartridge-slider/build/9mm-luger/foam/1/files">Get the print files</a><a class="btn" id="sumplan" href="viewer.html#cartridge-slider/build/9mm-luger/foam/1/plan">See the print plan</a></div>
+    </div>
+  </div>
+  <details class="fold"><summary><span>All six side by side</span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary><div class="wide" id="table"><!-- calibers -->
+<table><caption class="sr">What a drawer box and a tray of each caliber hold, measure, weigh and take to print</caption>
+<thead><tr><td></td><th colspan="5" scope="colgroup">Drawer box</th><th colspan="5" scope="colgroup">Tray</th></tr><tr><th>Caliber</th><th>Rounds</th><th>Size, mm</th><th>Full, kg</th><th>Print time</th><th>Filament, g</th><th>Rounds</th><th>Size, mm</th><th>Full, kg</th><th>Print time</th><th>Filament, g</th></tr></thead>
+<tbody>
+<tr data-id="9mm-luger" style="--own:#3E6FB0"><th scope="row">9mm Luger</th><td>50</td><td>95 × 174 × 39</td><td>0.81</td><td>21 h 26</td><td>202</td><td>100</td><td>85 × 250 × 33</td><td>1.29</td><td>9 h 48</td><td>80</td></tr>
+<tr data-id="45-acp" style="--own:#C8463D"><th scope="row">.45 ACP</th><td>50</td><td>95 × 174 × 39</td><td>1.26</td><td>21 h 28</td><td>201</td><td>50</td><td>85 × 250 × 36</td><td>1.15</td><td>10 h 05</td><td>85</td></tr>
+<tr data-id="38-tpc" style="--own:#3F9A5B"><th scope="row">.38 TPC (Taurus)</th><td>50</td><td>95 × 174 × 39</td><td>0.96</td><td>21 h 24</td><td>202</td><td>100</td><td>85 × 250 × 33</td><td>1.59</td><td>9 h 51</td><td>80</td></tr>
+<tr data-id="357-mag" style="--own:#2B8C93"><th scope="row">.357 Magnum</th><td>50</td><td>95 × 174 × 79</td><td>1.12</td><td>30 h 36</td><td>299</td><td>75</td><td>85 × 250 × 44</td><td>1.31</td><td>12 h 10</td><td>96</td></tr>
+<tr data-id="22-lr" style="--own:#8E5BA6"><th scope="row">.22 Long Rifle</th><td>100</td><td>95 × 174 × 39</td><td>0.55</td><td>21 h 28</td><td>201</td><td>150</td><td>85 × 250 × 29</td><td>0.60</td><td>9 h 25</td><td>78</td></tr>
+<tr data-id="308-win" style="--own:#D9822B"><th scope="row">.308 Winchester</th><td>50</td><td>95 × 174 × 79</td><td>1.53</td><td>31 h 54</td><td>311</td><td>50</td><td>85 × 250 × 75</td><td>1.36</td><td>18 h 14</td><td>141</td></tr>
+</tbody></table>
+<p class="note">With foam, and a 0.4 mm nozzle; a box without its base and key. Sizes are what one more of them adds to a wall or a stack. Times and filament are PrusaSlicer’s estimates.</p><!-- /calibers --></div></details>
+</section>
+
+<section class="wrap" id="steps4" aria-labelledby="steps-h">
+  <h2 id="steps-h">From file to shelf</h2>
+  <ol class="path">
+    <li><h3>Print the calibration plate</h3><p>One print tests every fit at three clearances. Too tight or too loose? Change one number and build again.</p><a href="calibration/">How to read the plate</a></li>
+    <li><h3>Print a box or a tray</h3><p>3MF projects for PrusaSlicer, one per print, the parts laid out with their brims and colour changes. Your own profiles apply.</p><a href="viewer.html#cartridge-slider/build/9mm-luger/foam/1/files">Print files</a></li>
+    <li><h3>Cut the foam</h3><p>Closed-cell sheet, 6.35&nbsp;mm thick, along a drawing in real size. A test strip finds the hole that grips best.</p><a href="products/cartridge-slider/#foam-drawer">The foam drawer</a></li>
+    <li><h3>Slide it on</h3><p>Rails on the roof and one side, and a spring that clicks when the fronts line up. A key locks the lowest box to its base.</p><a href="viewer.html#cartridge-slider/build">The assembly, step by step</a></li>
+  </ol>
+</section>
+
+<section class="wrap" id="tested" aria-labelledby="tested-h">
+  <h2 id="tested-h">Worked out, not printed yet</h2>
+  <div class="two">
+    <div><h3>Checked by the computer</h3><ul class="ticks">
+      <li>Parts that slide, click or clear each other are tested for overlap every time they are built.</li>
+      <li>The stress sums are finite elements, compared with cases worked out by hand.</li>
+      <li>Print times and filament are PrusaSlicer’s, and a changed file is flagged until it is sliced again.</li>
+      <li>The sorter ran <span data-fact="pours">8</span> pours in a physics simulation. Its misses are in the viewer too.</li></ul></div>
+    <div><h3>Open until it is printed</h3><ul class="ticks open">
+      <li>Every clearance is an estimate for a 0.4&nbsp;mm nozzle.</li>
+      <li>How well the foam seal keeps damp out, and how the foam holds a round.</li>
+      <li>How the clicks and springs feel, and how long they last.</li>
+      <li>The times: no print has been timed.</li></ul></div>
+  </div>
+</section>
+
+<section class="wrap code" id="code" aria-labelledby="code-h">
+  <div><h2 id="code-h">Change a number, get a new box</h2>
+    <p class="lead">A caliber is a few numbers in one file. Edit them, run one command, and every tray, drawer, label, print file and step on this site is built again. Only the print times you slice yourself.</p>
+    <div class="acts"><a class="btn" href="https://github.com/luizschaly/gun-3d-accessories" data-icon="github">Source on GitHub</a><a class="btn bare" href="docs/">Read the docs</a></div></div>
+  <div class="paper plate">
+    <div class="top"><div class="seg" id="papers" role="group" aria-label="File"><button value="json" aria-pressed="true">calibers.json</button><button value="run" aria-pressed="false">Build it</button></div><button class="btn icon bare" id="copy" data-icon="copy" title="Copy" aria-label="Copy"></button></div>
+    <pre tabindex="0"><code id="json"></code><code id="run" hidden>git clone https://github.com/luizschaly/gun-3d-accessories
+cd gun-3d-accessories
+pip install -r products/cartridge-inserts/generator/requirements.txt
+python3 tools/build_all.py</code></pre>
+  </div>
+</section>
+</main>
+
+<!-- foot -->
+<footer class="foot"><div>
+  <div><a class="logo" href="./" aria-label="Gun 3D accessories, home"><svg viewBox="-28 -28 56 56" aria-hidden="true"><polygon class="mid" points="8.0,4.6 0.0,9.2 -8.0,4.6 -8.0,-4.6 -0.0,-9.2 8.0,-4.6"/><circle class="dot" r="4.6"/><polygon class="hex" style="--dx:1.00;--dy:0" fill="#3E6FB0" points="26.1,4.6 18.1,9.2 10.2,4.6 10.2,-4.6 18.1,-9.2 26.1,-4.6"/><polygon class="hex" style="--dx:0.50;--dy:0.87" fill="#C8463D" points="17.0,20.3 9.1,24.9 1.1,20.3 1.1,11.1 9.1,6.5 17.0,11.1"/><polygon class="hex" style="--dx:-0.50;--dy:0.87" fill="#3F9A5B" points="-1.1,20.3 -9.1,24.9 -17.0,20.3 -17.0,11.1 -9.1,6.5 -1.1,11.1"/><polygon class="hex" style="--dx:-1.00;--dy:0" fill="#2B8C93" points="-10.2,4.6 -18.1,9.2 -26.1,4.6 -26.1,-4.6 -18.1,-9.2 -10.2,-4.6"/><polygon class="hex" style="--dx:-0.50;--dy:-0.87" fill="#8E5BA6" points="-1.1,-11.1 -9.1,-6.5 -17.0,-11.1 -17.0,-20.3 -9.1,-24.9 -1.1,-20.3"/><polygon class="hex" style="--dx:0.50;--dy:-0.87" fill="#D9822B" points="17.0,-11.1 9.1,-6.5 1.1,-11.1 1.1,-20.3 9.1,-24.9 17.0,-20.3"/></svg><span>Gun 3D</span></a><p>3D-printable storage for cartridges, and a design that sorts fired, empty cases. Nothing here is about reloading.</p></div>
+  <div><h3>Products</h3><ul><li><a href="viewer.html#cartridge-slider">Cartridge slider</a></li><li><a href="viewer.html#cartridge-inserts">Cartridge inserts</a></li><li><a href="viewer.html#cartridge-sorter">Cartridge sorter</a></li></ul></div>
+  <div><h3>Viewer</h3><ul><li><a href="viewer.html#cartridge-slider">Editor</a></li><li><a href="viewer.html#cartridge-slider/try">Try it</a></li><li><a href="viewer.html#cartridge-slider/build">Build it</a></li><li><a href="viewer.html#cartridge-slider/stress">Stress</a></li><li><a href="viewer.html#cartridge-slider/playground">Playground</a></li></ul></div>
+  <div><h3>Docs</h3><ul><li><a href="docs/">Overview</a></li><li><a href="docs/viewer.html">Using the viewer</a></li><li><a href="calibration/">Calibration plate</a></li><li><a href="https://github.com/luizschaly/gun-3d-accessories">Source on GitHub</a></li></ul></div>
+</div></footer>
+<!-- /foot -->
+<script type="application/json" id="facts">{"calibers":[{"id":"9mm-luger","name":"9mm Luger","label":"9MM","color":"#3E6FB0","round_g":12,"cartridge":{"rim_diameter":9.96,"overall_length":29.69,"case_base_diameter":9.93,"case_base_source":"0.391 in, 9mm Luger tables"},"box":{"n":50,"mm":[95.355,174.237,39.35],"0.4":[1286,202.4],"once0.4":[703,111.6],"0.6":[652,210.2],"once0.6":[349,112.1],"full":810},"tray":{"n":100,"mm":[85.0,250.0,33.29],"top":2.4,"0.4":[588,80.0],"0.6":[286,79.4],"full":1292}},{"id":"45-acp","name":".45 ACP","label":".45 ACP","color":"#C8463D","round_g":21,"cartridge":{"rim_diameter":12.19,"overall_length":32.39,"case_base_diameter":12.09,"case_base_source":"0.476 in, .45 ACP tables"},"box":{"n":50,"mm":[95.355,174.237,39.35],"0.4":[1288,200.8],"once0.4":[704,111.0],"0.6":[652,208.4],"once0.6":[348,111.4],"full":1258},"tray":{"n":50,"mm":[85.0,250.0,35.99],"top":2.4,"0.4":[605,85.1],"0.6":[292,84.1],"full":1147}},{"id":"38-tpc","name":".38 TPC (Taurus)","label":".38 TPC","color":"#3F9A5B","round_g":15,"cartridge":{"rim_diameter":9.95,"overall_length":29.69,"case_base_diameter":9.93,"case_base_source":"provisional: the 9mm Luger parent case's 0.391 in; no published .38 TPC figure found"},"box":{"n":50,"mm":[95.355,174.237,39.35],"0.4":[1284,202.5],"once0.4":[705,111.6],"0.6":[651,210.2],"once0.6":[349,112.1],"full":960},"tray":{"n":100,"mm":[85.0,250.0,33.29],"top":2.4,"0.4":[591,80.1],"0.6":[286,79.5],"full":1592}},{"id":"357-mag","name":".357 Magnum","label":".357 MAG","color":"#2B8C93","round_g":16,"cartridge":{"rim_diameter":11.18,"overall_length":40.39,"case_base_diameter":9.63,"case_base_source":"0.379 in, .357 Magnum tables"},"box":{"n":50,"mm":[95.355,174.237,78.7],"0.4":[1836,299.2],"once0.4":[944,154.4],"0.6":[931,310.1],"once0.6":[461,154.3],"full":1116},"tray":{"n":75,"mm":[85.0,250.0,43.99],"top":2.4,"0.4":[730,96.2],"0.6":[350,94.1],"full":1309}},{"id":"22-lr","name":".22 Long Rifle","label":".22 LR","color":"#8E5BA6","round_g":3.4,"cartridge":{"rim_diameter":7.06,"overall_length":25.4,"case_base_diameter":5.74,"case_base_source":"0.226 in, .22 LR tables"},"box":{"n":100,"mm":[95.355,174.237,39.35],"0.4":[1288,201.1],"once0.4":[707,111.9],"0.6":[653,208.3],"once0.6":[352,112.2],"full":548},"tray":{"n":150,"mm":[85.0,250.0,29.0],"top":2.4,"0.4":[565,77.9],"0.6":[276,76.8],"full":597}},{"id":"308-win","name":".308 Winchester","label":".308 WIN","color":"#D9822B","round_g":24,"cartridge":{"rim_diameter":12.01,"overall_length":71.12,"case_base_diameter":11.96,"case_base_source":"0.4709 in, .308 Winchester tables"},"box":{"n":50,"mm":[95.355,174.237,78.7],"0.4":[1914,311.1],"once0.4":[972,157.9],"0.6":[974,323.5],"once0.6":[476,157.7],"full":1528},"tray":{"n":50,"mm":[85.0,250.0,74.72],"top":2.4,"0.4":[1094,141.3],"0.6":[523,137.5],"full":1361}}],"base":{"0.4":[101,23.5],"0.6":[64,31.4],"t":4.0,"toe":45.0},"key":{"0.4":[2,0.25],"0.6":[1,0.27]},"rail":1.3}</script>
+<script src="site/site.js?v=80581795"></script>
+<script src="site/lineup.js?v=e55ef3f2"></script>
+<script src="site/shots.js?v=f5ea3d55"></script>
+<script src="site/home.js?v=3f4d865d"></script>
+</body>
+</html>

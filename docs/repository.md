@@ -1,0 +1,59 @@
+# The repository
+
+What is in the folders of [the source](https://github.com/luizschaly/gun-3d-accessories), and how to build everything again after a change.
+
+## What's here
+
+| Where | What |
+|---|---|
+| `products.json` | The products (the viewer's product menu), and where retired product links go ("moved") |
+| `calibers.json` | The six calibers: id, name, label, colour, cartridge dimensions, a round's typical weight |
+| `products/<product>/` | One folder per product: README.md, config.json, generator/, models/, viewer-meshes/ |
+| `calibration/` | One print that checks every fit (pins, pocket, split joint, drawer, side joint) before a set |
+| `index.html`, `site/` | The home page, and what every page of the website shares (site/README.md) |
+| `viewer.html`, `viewer/` | The 3D viewer (manual: docs/viewer.md; code: viewer/README.md) |
+| `docs/` | These pages; _layouts/ and _data/docs.json are the page around them and their list |
+| `404.html`, `search.json` | The page for a wrong address, and the docs' text for the search |
+| `assets/` | Pictures, icons, the link preview |
+| `_config.yml` | The website's settings for GitHub Pages |
+| `tools/build_all.py` | Rebuilds every product from its generators in order, then runs the steps below |
+| `tools/configpack.py` | Reads and writes the packed config.json files (templates, variants; see products/README.md) |
+| `tools/print_3mf.py` | Writes the print-ready 3MF projects (one per print) from the STL files |
+| `tools/viewer_meshes.py` | Makes the small copies of the models the viewer downloads |
+| `tools/estimates.py` | Warns when a slicer estimate's file changed (fingerprints in tools/estimates.json) |
+| `tools/pages.py` | Writes the numbers on the home page, the navbar on every page, and search.json |
+| `tools/stamp.py` | Puts the site's files' fingerprints in the pages, so browsers don't mix old and new ones |
+| `tools/check.py` | Checks that every file a config.json names exists, and that the two above are up to date |
+| `tools/strength_test.js` | Checks the viewer's stress sums against exact answers (node) |
+| `tools/carve_test.js` | Checks the viewer's Editor against volumes worked out by hand (node) |
+| `tools/build_wasm.sh` | Builds the C++ part of Stress |
+| `tools/pictures.js` | Takes the website's pictures from the viewer (node, Playwright) |
+
+**Only the current version is kept.** Each product has one version, in `products/<product>/models/<version>/`; a new
+version replaces it, and older versions and prototypes stay in the repository's history (`git log -- products/<product>`).
+
+## Change something
+
+- **A caliber:** edit [`calibers.json`](../calibers.json), the one place its name, label, colour, dimensions and weight are written.
+- **A shape:** edit the product's generator. Models, configs and the viewer's meshes are written by it: don't edit them by hand.
+- **A product:** see [Products and configs](../products/README.md).
+
+Then rebuild.
+
+## Rebuild
+
+```
+pip install -r products/cartridge-inserts/generator/requirements.txt
+python3 tools/build_all.py
+```
+
+It runs every generator in the order they depend on each other (cartridge inserts, their split halves and the foam deck; the
+cartridge slider with both drawers; the cartridge sorter's display models; the calibration plate), then the steps listed above, from
+`print_3mf.py` to `check.py`. It takes 1 to 2 minutes on four cores, and with nothing changed it leaves `git status` clean.
+The generators need manifold3d, trimesh, numpy, matplotlib and mujoco.
+
+## Slicer estimates
+
+Each print time and filament mass in a `config.json` was read off PrusaSlicer for one file.
+`tools/estimates.json` keeps a fingerprint of that file per estimate; `python3 tools/estimates.py` lists the estimates
+whose file has changed since. Slice those again, update the estimate, then `python3 tools/estimates.py --record <key>`.

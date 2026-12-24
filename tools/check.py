@@ -1,5 +1,5 @@
-"""Check that every file a config.json (every caliber and variant) names exists, and that
-the pages ask for the scripts and styles as they are now (tools/stamp.py).
+"""Check that every file a config.json (every caliber and variant) names exists, that the website says what the configs and
+the docs say (tools/pages.py), and that its pages ask for the scripts and styles as they are now (tools/stamp.py).
 
     python3 tools/check.py          (tools/build_all.py runs it last; exit 1 when something is wrong)
 
@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import configpack as CP                                              # noqa: E402
+import pages                                                         # noqa: E402
 import stamp                                                         # noqa: E402
 
 EXT = (".stl", ".svg", ".3mf", ".jpg", ".png", ".gz")
@@ -47,10 +48,13 @@ def missing():
 def main():
     m = missing()
     print("\n".join(m) if m else "every referenced file exists")
+    behind = pages.stale()
+    if behind:
+        print("a config, the docs or index.html changed: run python3 tools/pages.py (" + ", ".join(str(p.relative_to(ROOT)) for p in behind) + ")")
     old = stamp.stale()
     if old:
         print("viewer/ or site/ changed: run python3 tools/stamp.py, or returning visitors get old scripts with the new page")
-    return 1 if m or old else 0
+    return 1 if m or behind or old else 0
 
 
 if __name__ == "__main__":

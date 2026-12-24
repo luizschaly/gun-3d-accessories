@@ -1,9 +1,9 @@
 # Gun 3D accessories
 
-**[Open the 3D viewer →](https://luizschaly.github.io/gun-3d-accessories/viewer.html)** (always shows the latest models on `main`; [how to use it](docs/viewer.md))
+**[Website](https://luizschaly.github.io/gun-3d-accessories/)** and **[3D viewer](https://luizschaly.github.io/gun-3d-accessories/viewer.html)** (they always show the latest models on `main`; [how to use the viewer](docs/viewer.md))
 
 3D-printable storage and display accessories, each product in its own folder with its models, notes and the code that
-builds them. The viewer shows any of them: pick the product in the menu at the top left.
+builds them. The viewer shows any of them: pick the product in the menu beside the logo.
 
 The repository was called `cartridge-inserts` until December 2026. GitHub forwards the old repository links, but not the
 old viewer address (`luizschaly.github.io/cartridge-inserts/…`): use the one above.
@@ -21,41 +21,10 @@ Then each caliber has print-ready 3MF projects for PrusaSlicer next to its STL f
 print, the parts laid out in their print pose with their brims and, for the lids, the colour change; the viewer goes through
 them one by one on its **Build it** page. They use your own printer and filament profiles.
 
-## What's here
+## More
 
-```
-products.json             the products (the viewer's product menu), and where retired product links go ("moved")
-calibers.json             the six calibers: id, name, label, colour, cartridge dimensions, a round's typical weight; every generator reads it
-products/<product>/       one folder per product: README.md, config.json, generator/, models/, viewer-meshes/
-calibration/              one print that checks every fit (pins, pocket, split joint, drawer, side joint) before a set
-viewer.html, viewer/      the 3D viewer (manual: docs/viewer.md; code: viewer/README.md)
-tools/build_all.py        rebuilds every product from its generators in order, then the steps below
-tools/configpack.py       reads and writes the packed config.json files (templates, variants; see products/README.md)
-tools/print_3mf.py        writes the print-ready 3MF projects (one per print) from the STL files
-tools/viewer_meshes.py    makes the small copies of the models the viewer downloads
-tools/estimates.py        warns when a slicer estimate's file changed (fingerprints in tools/estimates.json)
-tools/stamp.py            puts the viewer files' fingerprints in viewer.html, so browsers don't mix old and new ones
-tools/strength_test.js    checks the viewer's stress sums against exact answers (node)
-tools/carve_test.js       checks the viewer's Editor against volumes worked out by hand (node)
-tools/check.py            checks that every file a config.json names exists
-assets/                   link preview image and icons
-_config.yml               link preview for the GitHub Pages front page
-```
-
-[`products/README.md`](products/README.md) explains the config format and how to add a product.
-
-**Only the current version is kept.** Each product has one version, in `products/<product>/models/<version>/`; a new
-version replaces it, and older versions and prototypes stay in the repository's history (`git log -- products/<product>`).
-
-**Rebuilding.** `python3 tools/build_all.py` runs every generator in the order they depend on each other (cartridge
-inserts, their split halves and the foam deck; the cartridge slider with both drawers; the cartridge sorter's display models; the calibration plate), then
-`tools/print_3mf.py`, `tools/viewer_meshes.py`, `tools/estimates.py`,
-`tools/stamp.py` and `tools/check.py`. With nothing changed it
-leaves `git status` clean (1 to 2 minutes on four cores). The generators need manifold3d, trimesh, numpy, matplotlib and mujoco
-(`pip install -r products/cartridge-inserts/generator/requirements.txt`).
-
-**Slicer estimates.** Each print time and filament mass in a config.json was read off PrusaSlicer for one file.
-`tools/estimates.json` keeps a fingerprint of that file per estimate; `python3 tools/estimates.py` lists the estimates
-whose file has changed since. Slice those again, update the estimate, then `python3 tools/estimates.py --record <key>`.
+- **[Docs](https://luizschaly.github.io/gun-3d-accessories/docs/)**: where to start, and how far to trust it. The same pages are in [`docs/`](docs/) and in the products' folders.
+- **[How the repository is laid out, and how to rebuild it](docs/repository.md)**: `python3 tools/build_all.py` builds everything again from the generators.
+- **[Products and configs](products/README.md)**: the config format, and how to add a product.
 
 GitHub also previews any `.stl` in 3D when you click it, and every slicer opens them directly.

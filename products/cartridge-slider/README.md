@@ -56,7 +56,7 @@ repository's history: [`7776c96`](https://github.com/luizschaly/gun-3d-accessori
 PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers. The drawer, hole deck, the fit test's drawer piece and the
 deck-click test in PLA with two perimeters, 10 % gyroid and 4 top / 3 bottom layers; the sleeve and the fit test's sleeve pieces in PETG, the
 same with three perimeters; the sealing front, cassette and lid in PETG and the seal test cup in PLA with three perimeters, 15 % and
-5 / 4. "0.6 mm nozzle" is the whole box at 0.3 mm layers and two perimeters (the viewer's Plan page has a nozzle choice).
+5 / 4. "0.6 mm nozzle" is the whole box at 0.3 mm layers and two perimeters (the viewer's print plan has a nozzle choice).
 Not timed prints, and without brims. The base takes 1h41 and 23.5 g, the key 0h02 and 0.25 g and a box's two stop bumpers 0h01 and 0.15 g. Every part
 fits a 180 mm bed (every sleeve stands 174.2 mm tall; the half-height ones on a 97.7 × 41.4 mm footprint).
 
@@ -73,7 +73,7 @@ colour), `_print-fit-test-sleeves.3mf` (PETG: two standing sleeve pieces, 5 mm b
 For every caliber: `accessories/print-accessories.3mf` (the base and the key) and `accessories/print-bumpers.3mf` (TPU, eight, for four
 boxes). Brims, infill and, for the parts printed light, the perimeters and solid layers are per-object settings; there is no printer or
 filament profile in them, so PrusaSlicer uses yours. Made by
-`tools/print_3mf.py`; the viewer links them on its **Print** page.
+`tools/print_3mf.py`; the viewer has them under **Build it**, **Files**.
 
 ## v11: the weak points fixed
 
@@ -529,9 +529,5 @@ back when the shelf is deep enough and open at the back), and **Stress** shows w
 Scope: storage and presentation only. The drawer holds rounds standing in their holes; nothing here feeds, loads or
 retains ammunition for use.
 
-Viewer addresses: `#cartridge-slider/v11/<caliber>/<insert or foam>/<boxes>/<flags>` (flags: `shut`, `exploded`, `row`, `r<rounds>`, `plan`).
-The playground: `#cartridge-slider/playground/<columns>/<flags>`. A column is `<i>,<row>=<caliber>+<caliber>…`, from the
-bottom up, separated by `;`, where `<i>` is its place along the row and row 1 is behind, turned round. `~foam` after a
-caliber gives that box the foam drawer, `*` means its drawer is open. Flags: `r` (rounds), `a` (bases and covers),
-`s:<W>x<D>x<H>` (a shelf, mm), `c:<caliber>` (the one being placed) and `v:foam` (the drawer it gets). The old foam
-slider's links (`#foam-cartridge-slider/…`) open here with the foam drawer.
+The viewer's addresses for it, the playground's included, are in [its manual](../../docs/viewer.md#addresses). The old foam slider's links
+(`#foam-cartridge-slider/…`) open here with the foam drawer.

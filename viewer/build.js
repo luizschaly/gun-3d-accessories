@@ -166,7 +166,7 @@ addEventListener("keydown", e => {
 function buildSays() {
   const S = BD.steps[BD.at], n = BD.steps.length; if (!S) return;
   $("bname").textContent = S.title; $("bnum").textContent = `${BD.at + 1} of ${n}`; if ($("bsay").textContent !== S.say) $("bsay").textContent = S.say;
-  const state = BD.playing ? "pause" : BD.at === n - 1 && BD.on && BD.on.S === S && BD.t >= BD.on.len ? "restart" : "play"; if ($("bplay").dataset.state !== state) { $("bplay").dataset.state = state; $("bplay").innerHTML = icon(state); $("bplay").title = { pause: "Stop", restart: "From the start", play: "Play on from here (space)" }[state]; $("bplay").setAttribute("aria-label", $("bplay").title); }
+  const state = BD.playing ? "pause" : BD.at === n - 1 && BD.on && BD.on.S === S && BD.t >= BD.on.len ? "restart" : "play"; if ($("bplay").dataset.state !== state) { $("bplay").dataset.state = state; $("bplay").innerHTML = icon(state); $("bplay").title = { pause: "Stop", restart: "From the start", play: "Play on from here (Space)" }[state]; $("bplay").setAttribute("aria-label", { pause: "Stop", restart: "From the start", play: "Play on from here" }[state]); }
   $("bback").disabled = !BD.at; $("bnext").disabled = BD.at === n - 1;
   const dots = $("bdots"); if (dots.childElementCount !== n) dots.innerHTML = BD.steps.map((s, i) => `<button data-n="${i}" title="${esc(s.title)}" aria-label="Step ${i + 1}: ${esc(s.title)}"${i && s.phase !== BD.steps[i - 1].phase ? ' class="part"' : ""}></button>`).join("");
   [...dots.children].forEach((d, i) => { if (i !== BD.at) d.style.setProperty("--f", i < BD.at ? 1 : 0); d.setAttribute("aria-current", i === BD.at ? "step" : "false"); });

@@ -162,7 +162,7 @@ function simBar() {
   const state = SIM.playing ? "pause" : SIM.t >= simEnd() ? "restart" : "play", b = $("simplay"), r = $("simpos");
   r.value = SIM.t; r.style.setProperty("--f", SIM.t / simEnd()); r.setAttribute("aria-valuetext", clock(SIM.t));
   $("simtime").textContent = `${clock(SIM.t)} of ${clock(simEnd())}`;
-  if (b.dataset.state !== state) { b.dataset.state = state; b.innerHTML = icon(state); b.title = { pause: "Pause (space)", restart: "Play again", play: "Play (space)" }[state]; b.setAttribute("aria-label", b.title); }
+  if (b.dataset.state !== state) { b.dataset.state = state; b.innerHTML = icon(state); b.title = { pause: "Pause (Space)", restart: "Play again", play: "Play (Space)" }[state]; b.setAttribute("aria-label", { pause: "Pause", restart: "Play again", play: "Play" }[state]); }
 }
 function simMarks() {                                 // what is chosen, in the panel and among the trays
   for (const b of $("bins").children) press(b, b.dataset.id === SIM.only);

@@ -1,7 +1,8 @@
 # Gun 3D accessories
 
 3D-printable cartridge storage: Python generators (manifold3d, trimesh) write STL/3MF files and each product's
-`config.json`, and a WebGL viewer without a build step (`viewer.html` + `viewer/`; its libraries are MuJoCo, for Try it, and Manifold, for the Editor) shows them. GitHub Pages serves `main`.
+`config.json`, and a WebGL viewer without a build step (`viewer.html` + `viewer/`; its libraries are MuJoCo, for Try it, and Manifold, for the Editor) shows them. GitHub Pages serves `main`:
+the home page (`index.html`), the viewer, and the README.md files and `docs/` as web pages (Jekyll).
 
 ## Map
 
@@ -20,7 +21,11 @@
   display models, taken from the test's geometry, and the config.
 - `calibration/`: one plate that tests every fit. Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`,
-  `viewer_meshes.py`, `estimates.py`, `stamp.py`, `check.py`, `build_wasm.sh` (Stress's C++), and two node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor).
+  `viewer_meshes.py`, `estimates.py`, `pages.py` (the website's numbers, navbars and search), `stamp.py`, `check.py`, `build_wasm.sh` (Stress's C++),
+  `pictures.js` (takes the website's pictures from the viewer), and two node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor).
+- `index.html` + `site/`: the home page, and the look and behaviour every page shares, the viewer included (`site.css`, `site.js`); see `site/README.md`.
+  The home page's 3D is the viewer in a frame (`viewer.html?embed`, `viewer/embed.js`).
+- `_layouts/default.html`, `_data/docs.json`, `site/docs.*`: the page around the docs, and their list (a new README.md page goes in it). `404.html`.
 - `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html`, its styles and font, and `mujoco/` and `manifold/`, the published libraries (don't read or edit them) (see `viewer/README.md`);
   manual in `docs/viewer.md`.
 - Each product's `README.md` is the design record: what was decided, what is untested.
@@ -36,6 +41,9 @@
   ```
 - `products/cartridge-sorter/pours/`: written by `simulation/record.py`. Never leave out a bad pour.
 - `products/*/models/**` (STL, 3MF, SVG, `checks.json`), `products/*/viewer-meshes/**`, `tools/estimates.json`.
+- `search.json`, and in the pages what stands between the `navbar`, `foot` and `calibers` comments, `data-fact` and `#facts`: written by `tools/pages.py`.
+  Edit the navbar and the foot in `index.html`; it copies them to the other pages.
+- `assets/site/`, `assets/preview.jpg`: `node tools/pictures.js`; take them again when the models or the renderer's look change.
 - To change any of these, change the generator (or `calibers.json`) and rebuild.
 
 ## Build and check
@@ -50,8 +58,9 @@ git status                        # with no design change, nothing may differ
   in `tools/build_all.py`'s order.
 - When `tools/estimates.py` reports a changed file, its slicer estimate needs re-slicing by hand; say so, don't invent
   numbers.
-- After any change in `viewer/`, run `python3 tools/stamp.py`: `viewer.html` links each file with its fingerprint
-  (`?v=…`), so browsers don't mix a new page with cached old scripts (a blank screen). `check.py` fails without it.
+- After any change in `viewer/` or `site/`, run `python3 tools/stamp.py`: the pages link each file with its fingerprint
+  (`?v=…`), so browsers don't mix a new page with cached old scripts (a blank screen). After one to `index.html`, a
+  README.md or `docs/`, run `python3 tools/pages.py`. `check.py` fails without them.
 - `viewer/config.js` mirrors `tools/configpack.py`'s expansion rules; change both together.
 - After a change to `strength.js` or `carve.js`: `node tools/strength_test.js`, `node tools/carve_test.js`. After one to
   `strength.cpp`: `sh tools/build_wasm.sh` first (it needs `pip install ziglang`), and both `node tools/strength_test.js` and `… plain`.

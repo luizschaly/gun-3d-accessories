@@ -14,10 +14,10 @@
 <meta property="og:title" content="Gun 3D accessories: 3D viewer">
 <meta property="og:description" content="3D-printable cartridge storage for 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win: stackable trays and modular slider boxes, with hexagonal holes or foam. Turn the models, fill them with rounds, build a wall and plan the print, or watch a case sorter at work.">
 <meta property="og:url" content="https://luizschaly.github.io/gun-3d-accessories/viewer.html">
-<meta property="og:image" content="https://luizschaly.github.io/gun-3d-accessories/assets/preview.png">
+<meta property="og:image" content="https://luizschaly.github.io/gun-3d-accessories/assets/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A stack of two 9mm cartridge trays with their silica gel cassettes, filled with rounds">
+<meta property="og:image:alt" content="A wall of printed drawer boxes for six calibers, with three drawers pulled out">
 <meta name="twitter:card" content="summary_large_image">
 <!--
   The 3D viewer for this repository: no build step; its two libraries are loaded when they are first needed: MuJoCo (viewer/mujoco/, for "Try it") and
@@ -29,15 +29,19 @@
 // While the scripts load: the product list, then the two files of the product in the address (files.js takes them from here)
 const EARLY = new Map(), early = path => { const r = fetch(path, { cache: "no-cache" }); r.catch(() => {}); EARLY.set(path, r); return r; };
 early("products.json").then(r => r.clone().json()).then(({ products, moved }) => {
+  if (EARLY.over) return;      // the scripts were quicker
   const id = location.hash.slice(1).split(/[/?]/)[0], p = products.find(p => p.id === (moved[id] ? moved[id].to : id)) || products[0];
   for (const f of ["config.json", "viewer-meshes/index.json"]) early(p.path + f);
 }).catch(() => {});
 </script>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
-<link rel="stylesheet" href="site/site.css?v=5b68d321">
-<link rel="stylesheet" href="viewer/viewer.css?v=30332e13">
-<script>try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}</script>
+<link rel="stylesheet" href="site/site.css?v=518a6fe4">
+<link rel="stylesheet" href="viewer/viewer.css?v=8efe8b14">
+<script>
+try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
+document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.search));      // the home page's stage (viewer/embed.js)
+</script>
 </head>
 <body>
 <main id="app" inert>
@@ -219,13 +223,14 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
   <input type="file" id="folder" webkitdirectory multiple hidden>
 </main>
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
-<script src="site/site.js?v=91d73e58"></script>
-<script src="viewer/files.js?v=c4cbea7a"></script>
+<script src="site/site.js?v=80581795"></script>
+<script src="site/lineup.js?v=e55ef3f2"></script>
+<script src="viewer/files.js?v=ccba352e"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
-<script src="viewer/ui.js?v=38a961a2"></script>
+<script src="viewer/ui.js?v=8ba6a812"></script>
 <script src="viewer/shade.js?v=42021f16"></script>
 <script src="viewer/mesh.js?v=bbbde972"></script>
-<script src="viewer/render.js?v=436bc357"></script>
+<script src="viewer/render.js?v=42de8690"></script>
 <script src="viewer/view.js?v=a87d3fea"></script>
 <script src="viewer/products.js?v=249f3eb0"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
@@ -233,14 +238,15 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 <script src="viewer/parts.js?v=7d2b2b1b"></script>
 <script src="viewer/anim.js?v=ac0ce01a"></script>
 <script src="viewer/planner.js?v=2a1ccdb1"></script>
-<script src="viewer/playground.js?v=5cff4985"></script>
-<script src="viewer/simulate.js?v=f5b93262"></script>
+<script src="viewer/playground.js?v=a7867283"></script>
+<script src="viewer/simulate.js?v=0c1f47dd"></script>
 <script src="viewer/try.js?v=dd08374d"></script>
 <script src="viewer/strength.js?v=0ce61d9e"></script>
 <script src="viewer/stress.js?v=403c8270"></script>
 <script src="viewer/shelf.js?v=8a1a23aa"></script>
-<script src="viewer/build.js?v=b90ca9d8"></script>
+<script src="viewer/build.js?v=faa83f0e"></script>
 <script src="viewer/commands.js?v=9e77319d"></script>
+<script src="viewer/embed.js?v=a914d669"></script>
 <script src="viewer/start.js?v=510b15ac"></script>
 </body>
 </html>
