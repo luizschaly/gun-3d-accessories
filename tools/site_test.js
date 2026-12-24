@@ -58,7 +58,11 @@ const PARTS = {
       const caliber = CALIBERS[n++ % CALIBERS.length], more = `PRODUCT.id === "${product}"` + (name === "playground" ? "" : ` && cal.id === "${caliber}" && $("variant").value === "${variant}"`);
       await page.open(link(product, name, caliber, variant), name, more); const c = await page.evaluate("cover()"); ok("pages", `${product}, ${variant}, ${name}, ${caliber}`, c > 2, `the model covers ${c.toFixed(0)} %`);
     }
-    for (const [hash, name] of [["#cartridge-sorter/v1", "current"], ["#cartridge-sorter/simulate/3/4", "simulate"]]) { await page.open(hash, name, 'PRODUCT.id === "cartridge-sorter"'); ok("pages", hash.slice(1), await page.evaluate("cover()") > 2, null); }
+    await page.open("#cartridge-sorter/v1/38-tpc", "current", 'PRODUCT.id === "cartridge-sorter" && cal.id === "38-tpc"'); ok("pages", "cartridge-sorter, seen from its own side, with the way a case takes through it", await page.evaluate("cover() > 2 && cam.theta === cfg.angle[0] && cam.phi === cfg.angle[1] && items.some(i => i.through)"));
+    await page.open("#cartridge-sorter/simulate/3/40", "simulate"); for (const view of await page.evaluate("Object.keys(simViews())")) {      // each looks through what stands in its way
+      await page.evaluate(v => { simLook(v, false); land(); }, view); await page.wait("SIM.machine.every(i => Math.abs(i.alpha - ((simViews()[SIM.view].faint || []).includes(i.name) ? .07 : i.part.clear ?? 1)) < .011)");
+      const c = await page.evaluate("cover()"); ok("pages", "cartridge-sorter, simulate, " + view, c > 2, `the model covers ${c.toFixed(0)} %`);
+    }
     for (const [hash, name, more] of [["#foam-cartridge-slider/playground", "playground", 'PRODUCT.id === "cartridge-slider" && $("pvariant").value === "foam"'], ["#v8/45-acp/insert/1", "current", 'PRODUCT.id === "cartridge-inserts" && cal.id === "45-acp"']]) { await page.open(hash, name, more); ok("pages", "the old link " + hash, true); }
     for (const style of ["realistic", "parts", "standard"]) { await page.set("look", style); ok("pages", "drawn as " + style, await page.evaluate("cover()") > 2, null); }
     await page.close();
@@ -67,7 +71,7 @@ const PARTS = {
     const early = await visit(browser, "build", {}, "viewer.html#cartridge-slider/build/9mm-luger/foam/1/files", /viewer-meshes/); await early.wait('typeof mode !== "undefined" && mode === "build"');      // its models come late
     const [tabs, files] = await early.evaluate(() => [[...$("tabs").children].filter(b => b.offsetWidth).map(b => b.textContent).join(", "), !BD.steps.length && $("files").offsetWidth && $("files").childElementCount]); ok("build", "its own pages, and the files, before the models are there", tabs === "Steps, Files, Plan" && files > 0, tabs); await early.close();
     const page = await visit(browser, "build");
-    for (const product of Object.keys(PAGES)) for (const variant of ["insert", "foam"]) {
+    for (const [product, variant] of [...Object.keys(PAGES).flatMap(p => [[p, "insert"], [p, "foam"]]), ["cartridge-sorter", "insert"]]) {
       const name = `${product}, ${variant}`; await page.open(link(product, "build", "9mm-luger", variant), "build", `PRODUCT.id === "${product}" && $("variant").value === "${variant}"`);
       const seen = await page.evaluate(async () => {
         const out = []; for (let i = 0; i < BD.steps.length; i++) { buildGo(i, false); const here = await atStep(i); out.push([here && $("bname").textContent && $("bsay").textContent && $("bnum").textContent === `${i + 1} of ${BD.steps.length}` && !!$("steps").querySelector('[aria-current="step"]'), cover()]); }
@@ -114,12 +118,15 @@ const PARTS = {
     const high = 'TR.data.qpos[2]'; await page.open("#cartridge-slider/try/9mm-luger/foam/1/r50", "try", "TR.bodies.length"); await page.waitForTimeout(500); const down = await page.evaluate(high);
     await page.evaluate('$("tdrop").click()'); const up = await page.evaluate(high); await page.wait(`Math.abs(${high} - ${down}) < .004`); ok("hands", "a box lifted 10 cm falls and lands", up > down + .08, `from ${(1000 * (up - down)).toFixed(0)} mm`);
     await page.open("#cartridge-slider/build/9mm-luger/foam/1/plan", "build", '!$("planner").hidden && $("p-rounds")'); await page.set("p-rounds", 130); await page.wait('boxesPlanned(cal) === 3 && /3/.test($("planner").textContent)'); ok("hands", "130 rounds take 3 boxes in the Plan", true);
+    await page.open("#cartridge-sorter/build/9mm-luger/insert/1/plan", "build", 'PRODUCT.id === "cartridge-sorter" && !$("planner").hidden && $("p-noz")'); const plates = await page.evaluate(() => { const S = BD.steps.filter(s => s.phase === "print"), sum = k => S.reduce((a, s) => a + s[k], 0), all = planParts(cal, 1); return !$("p-rounds") && S.length === cal.print_files.length && S.flatMap(s => s.parts).length === all.reduce((a, r) => a + r.qty, 0) && Math.abs(sum("g") - all.reduce((a, r) => a + r.qty * r.g, 0)) < 1 && [S.length, Math.round(sum("t") / 60), Math.round(sum("g"))]; });
+    ok("hands", "the sorter's plates print every part of its Plan", plates, plates ? `${plates[0]} plates, ${plates[1]} h, ${plates[2]} g` : "");
     const seen = 'SIM.cases.findIndex(c => c.alpha > .5 && c.mid)'; await page.open("#cartridge-sorter/simulate/1", "simulate", "SIM.cases.length"); await page.evaluate("simPlay(true)"); await page.wait(`${seen} >= 0`); await page.evaluate(`simFollow(${seen})`); await page.waitForTimeout(900);
     await page.setViewportSize({ width: 900, height: 560 }); await page.evaluate('$("sidebtn").click()'); await page.waitForTimeout(900); ok("hands", "the camera follows a case while a panel shuts", await page.evaluate("SIM.follow >= 0 && [].concat(cam.target).every(Number.isFinite)")); await page.close();
   },
   async phone(browser) {
     const page = await visit(browser, "phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     for (const name of PAGES["cartridge-slider"]) { await page.open(link("cartridge-slider", name, "9mm-luger", "foam"), name, 'PRODUCT.id === "cartridge-slider"'); ok("phone", name, await page.evaluate("cover()") > 2 && await page.wide(), "nothing wider than the screen"); }
+    for (const [hash, name] of [["#cartridge-sorter/v2", "current"], ["#cartridge-sorter/simulate/1/65.2/blades", "simulate"], ["#cartridge-sorter/build/9mm-luger/insert/1/s8", "build"]]) { await page.open(hash, name, 'PRODUCT.id === "cartridge-sorter"'); ok("phone", "the sorter, " + name, await page.evaluate("cover()") > 2 && await page.wide(), "nothing wider than the screen"); }
     await page.tap("#grab"); await page.wait('$("sheet").classList.contains("open") && $("sheet").getBoundingClientRect().top < innerHeight * .5'); ok("phone", "a tap brings the sheet up", true); await page.close();
   },
   async windows(browser) {

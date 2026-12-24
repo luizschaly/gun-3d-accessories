@@ -39,7 +39,8 @@
     pre.tabIndex = 0; pre.replaceWith(box); box.append(pre, b); b.onclick = () => copy(pre.textContent.trimEnd(), b, "copy");
   }
   for (const th of all("th", text)) if (!th.textContent.trim()) th.replaceWith(document.createElement("td"));      // the corner of a table
-  for (const [i, t] of all("table", text).entries()) { const over = heads.filter(h => h.compareDocumentPosition(t) & 4).pop(), box = document.createElement("div"); const n = t.rows[0].cells.length; box.className = "grid" + (n > 6 ? " some many" : n > 3 ? " some" : ""); box.tabIndex = 0; box.setAttribute("role", "region"); box.setAttribute("aria-label", `Table ${i + 1}${over ? ": " + over.textContent.trim() : ""}`); t.replaceWith(box); box.append(t); }
+  for (const [i, t] of all("table", text).entries()) { const over = heads.filter(h => h.compareDocumentPosition(t) & 4).pop(), box = document.createElement("div"); const n = t.rows[0].cells.length; box.className = "grid" + (n > 6 ? " some many" : n > 3 ? " some" : ""); box.tabIndex = 0; box.setAttribute("role", "region"); box.setAttribute("aria-label", `Table ${i + 1}${over ? ": " + over.textContent.trim() : ""}`); t.replaceWith(box); box.append(t);
+    for (let c = 0; c < n; c++) { const cells = [...t.rows].map(r => r.cells[c]).filter(Boolean); if (cells.slice(1).some(d => d.textContent.trim().length > (c ? 16 : 10))) for (const d of cells) d.classList.add("words"); } }      // a column of figures needs less room than one of words
   for (const a of all("a[href]", text)) if (a.href.startsWith(Site.root) && /\.(py|js|json|sh|cpp|css|yml|txt)$/.test(a.pathname)) a.href = "https://github.com/luizschaly/gun-3d-accessories/blob/main/" + a.href.slice(Site.root.length);
 
   const words = document.createTreeWalker(text, NodeFilter.SHOW_TEXT); for (let n; (n = words.nextNode());) { const t = Site.units(n.data); if (t !== n.data && !n.parentElement.closest("pre")) n.data = t; }

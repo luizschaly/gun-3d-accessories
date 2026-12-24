@@ -33,15 +33,15 @@ longest case leaves first and the shortest last.
    too tall out of its pocket by the top, and lets a shorter one pass underneath.
 6. **Boxes** under the wheel's rim, one per blade.
 
-| Blade | Height over the wheel's floor | What it pushes out | Case length in the test | Room under the blade before |
+| Blade | Height over the wheel's floor | What it pushes out | Case length in the test, mm | Room under the blade before |
 |---|---|---|---|---|
-| 1 | 47.2 mm | .308 Win | 50.88–51.18 mm | |
+| 1 | 47.2 mm | .308 Win | 50.88–51.18 | |
 | 2 | 34.0 mm | two short cases that stand on each other: pour them in once more | | |
-| 3 | 27.5 mm | .357 Magnum | 32.47–32.77 mm | 1.23 mm |
-| 4 | 21.0 mm | .45 ACP | 22.51–22.81 mm | 4.69 mm |
-| 5 | **18.48 mm** | 9mm | 18.67–19.15 mm | 1.85 mm |
-| 6 | **16.7 mm** | .38 TPC | 17.85–18.30 mm | **0.18 mm** |
-| 7 | 6.0 mm | a .22 LR that missed the slit | 15.30–15.60 mm | 1.10 mm |
+| 3 | 27.5 mm | .357 Magnum | 32.47–32.77 | 1.23 mm |
+| 4 | 21.0 mm | .45 ACP | 22.51–22.81 | 4.69 mm |
+| 5 | **18.48 mm** | 9mm | 18.67–19.15 | 1.85 mm |
+| 6 | **16.7 mm** | .38 TPC | 17.85–18.30 | **0.18 mm** |
+| 7 | 6.0 mm | a .22 LR that missed the slit | 15.30–15.60 | 1.10 mm |
 
 A case may stand on its head or on its mouth: its height is the same.
 

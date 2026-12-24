@@ -14,6 +14,7 @@ const [site = "http://localhost:8000/", ...only] = process.argv.slice(2), root =
 const PRODUCTS = ["slider", "inserts", "sorter"], word = n => new RegExp(`${n} = "([^"]+)"`).exec(home)[1], VIEW = JSON.parse(/VIEW = (\[[^\]]+\])/.exec(home)[1]);
 const inPage = {                                         // what runs in the viewer's page, as T
   async open(hash) { await new Promise(ok => { window.stageTold = w => { if (w === "ready") ok(); }; Stage.go(hash); }); await new Promise(r => setTimeout(r, 300)); },
+  async drawers(id) { Stage.drawers(id); while (PL.boxes.some(b => Math.abs(b.b.open - (b.c.id === id ? playTravel() : 0)) > .01)) await new Promise(r => setTimeout(r, 50)); },      // out, however long that takes here
   clean() { Object.assign(LOOK, { scale: 1, taps: 16 }); if (!gl.plain) { gl.plain = true; const f = gl.drawArrays.bind(gl); gl.drawArrays = (kind, ...a) => { if (!gl.bare || kind !== gl.TRIANGLE_STRIP) f(kind, ...a); }; } },      // bare: no floor
   shot() { move = null; Object.assign(LOOK, { scale: 1, taps: 16 }); draw(true); const c = document.createElement("canvas"); c.width = canvas.width; c.height = canvas.height; c.getContext("2d").drawImage(canvas, 0, 0); return c; },
   edges(c) { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let [x0, y0, x1, y1] = [c.width, c.height, 0, 0]; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[4 * (y * c.width + x) + 3] > 12) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); } return [x0, y0, x1, y1]; },
@@ -40,10 +41,10 @@ const inPage = {                                         // what runs in the vie
       for (const [name, wall, w, h] of [["wall", "WALL", 1100, 990], ["wall-small", "WALL_SMALL", 760, 760]]) {
         const page = await stage(w / 2, h / 2, 2); await page.evaluate(h => T.open(h), word(wall)); await page.evaluate(([v, small]) => Stage.look(...v, 0, small), [VIEW, w < 1000]);
         save(`site/${name.replace("wall", "wall-lines")}.webp`, await page.evaluate(() => { gl.bare = true; return T.lines(); }));
-        save(`site/${name}.webp`, await page.evaluate(async () => { Stage.drawers("45-acp"); await new Promise(r => setTimeout(r, 2500)); return T.shot().toDataURL("image/webp", .8); })); await page.close();
+        save(`site/${name}.webp`, await page.evaluate(async () => { await T.drawers("45-acp"); return T.shot().toDataURL("image/webp", .8); })); await page.close();
       }
     },
-    async preview() { const page = await stage(1200, 630, 1); await page.evaluate(h => T.open(h), word("WALL")); await page.evaluate(async v => { document.documentElement.style.background = "#000"; Stage.room(560, 0, 620, 584); Stage.look(v[0], v[1], .93, 0); Stage.drawers("45-acp"); await new Promise(r => setTimeout(r, 2500)); T.shot(); }, VIEW);
+    async preview() { const page = await stage(1200, 630, 1); await page.evaluate(h => T.open(h), word("WALL")); await page.evaluate(async v => { document.documentElement.style.background = "#000"; Stage.room(560, 0, 620, 584); Stage.look(v[0], v[1], .93, 0); await T.drawers("45-acp"); T.shot(); }, VIEW);
       await page.evaluate(() => document.body.insertAdjacentHTML("beforeend", '<div style="position:fixed;z-index:99;inset:0;background:linear-gradient(90deg,#000 30%,#0000 46%)"><h1 style="position:absolute;left:60px;top:176px;width:470px;margin:0;font:640 62px/1 Archivo;font-stretch:125%;letter-spacing:-.045em;color:#F3F6F4">Cartridge storage you print yourself</h1><p style="position:absolute;left:62px;top:396px;margin:0;font:460 24px/1.3 Archivo;color:#A2AAA6">Drawer boxes and trays for six calibers</p></div>'));
       await page.waitForTimeout(700); await page.screenshot({ path: path.join(root, "assets/preview.jpg"), quality: 88 }); console.log("preview.jpg"); await page.close(); },
     async empty() { const page = await stage(560, 280, 2); await page.evaluate(() => { gl.bare = true; return T.open("#cartridge-slider/9mm-luger/insert/1/r0,shut"); });
@@ -54,7 +55,7 @@ const inPage = {                                         // what runs in the vie
       const soft = "const e = f < .5 ? 2 * f * f : 1 - (2 - 2 * f) ** 2 / 2;";
       if (!only.length || only.includes("slider")) await run("slider", "#cartridge-slider/9mm-luger/foam/1/r50,shut", "const full = travel(cal); outTo = e => { DRAWERS.out = [full * e, 0, 0]; arrange(); }; outTo(1); cam.box = bounds(items); outTo(0); Stage.look(-.78, .3, 1, 0)", soft + "outTo(e);", .8);
       if (!only.length || only.includes("inserts")) await run("inserts", "#cartridge-inserts/9mm-luger/foam/2/r100", "APART.by = 1; arrange(); cam.box = bounds(items); Stage.look(-1.0, .34, 1, 0)", soft + "APART.by = e * .72; arrange();", .12);
-      if (!only.length || only.includes("sorter")) await run("sorter", "#cartridge-sorter/simulate/5/3", "simPlay(false); stopClock(); cam.box = cfg.simulation.views.All.box; Stage.look(-1.2, .42, 1, 0)", "cam.theta = -1.25 + .5 * f; SIM.t = 6 + 30 * f; simApply();", .45);
+      if (!only.length || only.includes("sorter")) await run("sorter", "#cartridge-sorter/simulate/5/3", "simPlay(false); stopClock(); cam.box = cfg.simulation.views.All.box; Stage.look(-2.2, .34, 1, 0)", "cam.theta = -2.5 + .6 * f; SIM.t = 6 + 30 * f; simApply();", .45);
       await page.close();
     },
   };
