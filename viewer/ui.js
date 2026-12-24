@@ -42,7 +42,7 @@ function sync() {
   for (const r of document.querySelectorAll(".range input")) r.style.setProperty("--f", r.max > 0 ? r.value / r.max : 0);
   glide();
 }
-const glide = () => { for (const el of document.querySelectorAll(".seg, .lineup")) Site.slide(el); };      // the slide of each choice, and the mark under the chosen cartridge, go to it
+let glideDue = 0; const glide = () => { glideDue = glideDue || requestAnimationFrame(() => { glideDue = 0; Site.slide(...document.querySelectorAll(".seg, .lineup")); }); };      // the slide of each choice, and the mark under the chosen cartridge, go to it: once a frame
 addEventListener("input", e => { if (e.target.type === "range") e.target.style.setProperty("--f", e.target.value / e.target.max); });
 if (document.fonts) document.fonts.ready.then(glide);
 
@@ -100,7 +100,7 @@ $("sidebtn").onclick = () => { const off = $("app").classList.toggle("noside"); 
 // ------------------------------------------------------------------ the phone's sheet
 // The dock and the side panel in one sheet at the bottom, at three heights: resting (down to the element marked
 // data-peek), half, and full. Drag it, or tap its top line.
-const SHEET = { at: 0, y: 0, drag: null };
+const SHEET = { at: 0, y: 0, drag: null, due: 0 };
 const sheetOn = () => $("grab").offsetWidth > 0;
 function sheetStops() {
   const el = $("sheet"), h = el.offsetHeight, top = el.getBoundingClientRect().top, safe = parseFloat(getComputedStyle(el).getPropertyValue("--safe")) || 0;
@@ -111,12 +111,12 @@ function sheetStops() {
 }
 function sheetTo(at = SHEET.at) {
   if (!sheetOn()) return;
-  const el = $("sheet"), stops = sheetStops();
+  const el = $("sheet"), stops = sheetStops(), down = $("scroll").scrollTop;
   SHEET.at = at; SHEET.y = stops[at]; SHEET.rest = el.offsetHeight - stops[0];
   el.style.setProperty("--y", SHEET.y + "px"); $("app").style.setProperty("--rest", SHEET.rest + "px");
   el.classList.toggle("open", at > 0); $("grab").setAttribute("aria-expanded", at > 0);
-  if (!at) $("scroll").scrollTop = 0;
-  relayout();
+  if (!at && down) $("scroll").scrollTop = 0;
+  if (!SHEET.due) SHEET.due = requestAnimationFrame(() => { SHEET.due = 0; relayout(); });      // measuring at once would lay the page out again
 }
 $("sheet").addEventListener("pointerdown", e => {
   if (sheetOn() && !e.target.closest("input, select") && (!SHEET.at || e.target.closest("#grab"))) SHEET.drag = { id: e.pointerId, y0: e.clientY, from: SHEET.y, t: e.timeStamp, moved: false };

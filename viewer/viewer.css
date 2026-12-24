@@ -114,6 +114,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #top { padding: 0 var(--gap); } #top::before { background: rgb(3 4 4 / .86); -webkit-backdrop-filter: none; backdrop-filter: none; }      /* a blur here would be worked out again for every frame of the model */
 #top .logo { margin-right: 2px; } #top summary { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 10px; font-size: 16px; font-weight: 580; font-stretch: 110%; letter-spacing: -.015em; white-space: nowrap; transition: background var(--quick); } #top summary:hover, [open] > summary { background: rgb(255 255 255 / .08); }
 #modes { position: absolute; left: 50%; translate: -50% 0; }
+/* .fresh: until the first product's data is here (showMode() takes it off) none of this has anything to show. Then it all comes at once, the phone's sheet from below. */
+.fresh [data-for] { display: none !important; } .fresh :is(#modes, #rail, #dock) { opacity: 0; } :is(#modes, #rail, #dock) { transition: opacity .3s; }
 #rail { position: absolute; z-index: 4; left: var(--gap); top: calc(var(--nav) + var(--gap)); display: grid; gap: 2px; padding: 5px; border-radius: 15px; }
 #rail .btn:is([aria-pressed=true], [aria-expanded=true]) { background: color-mix(in oklab, var(--tint) 22%, transparent); color: var(--tint); }
 .tip { z-index: 4; left: calc(var(--gap) * 2 + 48px); top: calc(var(--nav) + var(--gap)); width: 296px; display: grid; gap: 8px; padding: 14px 16px; }
@@ -171,7 +173,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 
 /* the view cube, and the grid's scale */
 #cube { --half: 24px; position: absolute; z-index: 1; right: calc(var(--side) + var(--gap)); top: calc(var(--nav) + var(--gap) - 4px); width: 78px; height: 78px; perspective: 420px; pointer-events: none; }
-#cube > div { position: absolute; inset: 0; transform-style: preserve-3d; }
+#cube > div { position: absolute; inset: 0; transform-style: preserve-3d; } #cube > div:not([style]) { visibility: hidden; }
 #cube button { position: absolute; left: calc(50% - var(--half)); top: calc(50% - var(--half)); width: calc(2 * var(--half)); height: calc(2 * var(--half)); padding: 0; border: 1px solid rgb(0 0 0 / .8); border-radius: 5px; background: linear-gradient(135deg, #323837, #1F2423); color: #D5DBD8; font-size: 12px; font-weight: 540; letter-spacing: -.01em; backface-visibility: hidden; pointer-events: auto; transition: background .15s, color .15s; } #cube button:hover { background: var(--tint); color: #050606; } #cube:has(:focus-visible) { border-radius: 14px; outline: 2px solid var(--tint); } #cube button:focus-visible { outline: 0; background: var(--tint); color: #050606; }
 #scale { position: absolute; left: calc(var(--gap) + 6px); bottom: calc(var(--gap) + 2px); font-size: 13px; line-height: 18px; color: var(--faint); pointer-events: none; } #legend:not([hidden]) ~ #scale, #app:has(#legend:not([hidden])) #scale { bottom: calc(var(--gap) + 118px); }
 
@@ -215,7 +217,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #scale, #app:has(#legend:not([hidden])) #scale { left: 14px; bottom: calc(var(--rest, 242px) + 62px); } #app:has(#legend:not([hidden])):has(#hint:not([hidden])) #scale { visibility: hidden; }
   #sheet { --safe: env(safe-area-inset-bottom, 0px); position: absolute; z-index: 5; inset: auto 0 0; height: calc(100% - var(--nav) - 56px - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; border-width: 1px 0 0; border-radius: 20px 20px 0 0; box-shadow: 0 -20px 60px rgb(0 0 0 / .55); touch-action: none; will-change: transform;
     transform: translateY(var(--y, calc(100% - 242px))); transition: transform .42s var(--out); }
-  #sheet.drag { transition: none; }
+  #sheet.drag { transition: none; } .fresh #sheet { transform: translateY(100%); }
   #grab { flex: none; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; width: 100%; padding: 20px 18px 8px; border: 0; background: none; text-align: left; position: relative; }
   #grab .name { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #grab::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: rgb(255 255 255 / .22); }

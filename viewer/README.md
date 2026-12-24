@@ -4,7 +4,9 @@
 
 They are plain classic scripts (no modules, no build), so the page also works opened straight from disk (`file://`).
 All of them share one global scope, and `viewer.html` loads them in this order: each file uses what the ones before it
-define (the others only define functions and hook up controls); `start.js` starts the viewer. Before them comes
+define (the others only define functions and hook up controls); `start.js` starts the viewer. Until the first product's
+data is here, `#app` has the class `fresh`, which keeps the panels, tabs and tools out of sight: they come all at once
+(`showMode()`). Before the scripts comes
 [`../site/`](../site/), which every page of the website shares: `site.css` (colours, type, buttons, choices, the navbar),
 `site.js` (icons, tooltips, the command palette; all of it in one name, `Site`), `lineup.js` (the cartridges the calibers are
 picked by) and the typeface.

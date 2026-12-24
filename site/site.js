@@ -43,10 +43,13 @@ const Site = (() => {
   }, { passive: true });
 
   // ---------------------------------------------------------------- the slide of a choice (.seg), and the mark behind the navbar's links
-  function slide(el, b = el.querySelector("[aria-pressed=true], [aria-current=true], [aria-current=page]")) {
-    if (!b || !b.offsetWidth) { el.style.setProperty("--w", "0px"); el.classList.remove("ready"); return; }
-    el.style.setProperty("--x", b.offsetLeft + "px"); el.style.setProperty("--w", b.offsetWidth + "px");
-    if (!el.classList.contains("ready")) requestAnimationFrame(() => el.classList.add("ready"));      // its first place: no slide
+  function slide(...els) {                             // all of them read first, then written: in turns, the browser would lay the page out for each
+    const at = els.map(el => { const b = el.querySelector("[aria-pressed=true], [aria-current=true], [aria-current=page]"); return b && b.offsetWidth ? [b.offsetLeft, b.offsetWidth] : null; });
+    els.forEach((el, i) => {
+      if (!at[i]) { el.style.setProperty("--w", "0px"); el.classList.remove("ready"); return; }
+      el.style.setProperty("--x", at[i][0] + "px"); el.style.setProperty("--w", at[i][1] + "px");
+      if (!el.classList.contains("ready")) requestAnimationFrame(() => el.classList.add("ready"));      // its first place: no slide
+    });
   }
   const nav = document.querySelector(".nav"), links = nav && nav.querySelector(".links");
   if (links) {

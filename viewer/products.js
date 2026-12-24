@@ -22,11 +22,13 @@ const PAGES = {
 const saved = {};                                      // page -> {items, cam, hash}
 const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap a part to pick it", playground: "Tap a tile or a box to place the next one", simulate: "Tap a case to follow it", try: "Drag a part to pick it up", build: "Play goes on from step to step", stress: "Tap a part to press on it there" }
   : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a box to place the next one", simulate: "Click a case to follow it", try: "Drag a part to pick it up, drag beside it to turn the view", build: "The arrow keys go from step to step, space plays on", stress: "Click a part to press on it there" };
+let tabAt = "current";                                 // the page whose tab was brought into view last
 function showMode() {                                  // what belongs to this category: elements marked data-for
   const page = ED.on ? "edit" : mode;                  // changing a part: tools of its own (edit.js)
   for (const el of document.querySelectorAll("[data-for]")) el.classList.toggle("off", !el.dataset.for.split(" ").includes(page));
-  $("m-current").textContent = cfg && cfg.simulation ? "Model" : "Editor"; $("app").classList.toggle("editing", !!ED.on);
-  for (const b in MODES) { press($(b), MODES[b] === mode); if (MODES[b] === mode && phone()) $(b).scrollIntoView({ inline: "center", block: "nearest" }); }
+  $("m-current").textContent = cfg && cfg.simulation ? "Model" : "Editor"; $("app").classList.toggle("editing", !!ED.on); $("app").classList.remove("fresh");
+  for (const b in MODES) { press($(b), MODES[b] === mode); if (MODES[b] === mode && mode !== tabAt && phone()) $(b).scrollIntoView({ inline: "center", block: "nearest" }); }
+  tabAt = phone() ? mode : "";
   $("getfiles").hidden = !buildOK() || mode === "build" && BD.tab === "files";
   $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", try: ": try it", build: ": build it", stress: ": stress" }[mode]);
   $("side").classList.toggle("slim", mode === "current" && simOK());      // no variants, layers or rounds to choose
@@ -151,14 +153,14 @@ async function useProduct(prod, rest) {
   partPick(null); HIDDEN.clear(); DRAWERS.out = null; APART.by = 0;
   Object.assign(SIM, { run: null, playing: false, shapes: null, follow: -1, token: SIM.token + 1 });
   cal = null; cfg = null; expanded.clear(); awake(false); mode = "";      // no page until it is here: nothing on the stage or the keyboard has anything to act on
-  cam.box = null; drawn = false; $("title").textContent = prod.name; redraw();
+  cam.box = null; drawn = false; $("title").textContent = prod.name; status(`Loading ${prod.name}…`); redraw();
   let config;
   try {
     meshIndex(BASE);                                  // fetched alongside
     config = await readJSON("config.json");
   } catch (e) { if (t === productToken) status(`Couldn't read ${prod.name}: ${e.message}`, 0, () => useProduct(prod, rest)); return; }
   if (t !== productToken) return;
-  mode = "current"; awake(true);
+  mode = "current"; awake(true); status("");
   start(config, asked);
 }
 const awake = on => { for (const id of ["modes", "rail", "sheet"]) $(id).inert = !on; };      // while a product loads there is nothing its controls could act on
@@ -168,7 +170,6 @@ const awake = on => { for (const id of ["modes", "rail", "sheet"]) $(id).inert =
 function start(config, hash = "#") {
   cfg = config; expanded.clear();
   VERSION = Object.keys(cfg.versions)[0]; editRead(hash);
-  showMode();
   $("m-sim").hidden = !simOK();
   applyCurrentHash("", true);
   const [page, h] = pageOf(hash);

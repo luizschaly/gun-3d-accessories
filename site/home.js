@@ -80,7 +80,7 @@
   // ---------------------------------------------------------------- the caliber, for the whole page
   for (const l of all("[data-line]")) l.append(...CALS.map(c => calButton(c, c.name, () => choose(c.id))));
   function choose(id, inside) {                        // inside: it was chosen on the stage, which shows it already
-    cal = byId(id); Site.tint(cal.color); for (const l of all("[data-line]")) { for (const b of l.children) press(b, b.dataset.id === id); slide(l); }
+    cal = byId(id); Site.tint(cal.color); for (const b of all("[data-line] > *")) press(b, b.dataset.id === id); slide(...all("[data-line]"));
     for (const a of all("[data-to]")) a.href = a.dataset.to.replace("{cal}", id); for (const r of all("#table tr[data-id]")) r.setAttribute("aria-selected", r.dataset.id === id);
     reckon(); paper();
     if (inside || !S || !act) return; if (act === "wall") { if (on === "wall") S.drawers(id); } else if (act === "plan") S.press(`#pcals [data-id="${id}"]`); else { this_step = ""; show(act, true); }
@@ -116,5 +116,5 @@
   Site.commands("On this page", () => [["show", "The wall", "wall"], ["inside", "Take one apart", "apart"], ["build", "Build it, step by step", "build"], ["stress", "See what it carries", "stress"], ["drop", "Drop it", "try"], ["plan", "Plan your wall", "wall"], ["calibers", "How much storage do you need?", "box"], ["steps4", "From file to shelf", "next"], ["tested", "What is worked out, and what isn’t", "check"]].map(([id, title, icon]) => ({ title, icon, run: () => Site.goTo(id) })), true);
 
   for (const r of all("input[type=range]")) fillTrack(r);
-  choose(cal.id, true); const glide = () => { for (const s of all(".seg, .lineup")) slide(s); }; glide(); addEventListener("resize", glide); if (document.fonts) document.fonts.ready.then(() => { glide(); reckon(); });
+  choose(cal.id, true); const glide = () => slide(...all(".seg, .lineup")); glide(); addEventListener("resize", glide); if (document.fonts) document.fonts.ready.then(() => { glide(); reckon(); });
 })();

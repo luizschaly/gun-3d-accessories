@@ -6,7 +6,7 @@
 const plan = { rounds: {}, nozzle: "0.4" };
 const minutes = t => { const m = /^(\d+)h(\d+)$/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : NaN; };
 const hm = m => { m = Math.round(m); return m < 60 ? m + " min" : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
-const g1 = g => g >= 100 ? Math.round(g).toLocaleString() : g.toFixed(1);
+const g1 = g => g >= 100 ? String(Math.round(g)).replace(/\B(?=(\d{3})+$)/g, ",") : g.toFixed(1);
 const swatch = color => `<span class="swatch" style="background:${color}"></span>`;
 const atNozzle = r => r["nozzle_" + plan.nozzle] || r;
 const nozzleMenu = id => cfg.print && cfg.print.profiles ? `<div class="field"><span>Nozzle</span><div><select id="${id}" data-seg aria-label="Nozzle">${Object.entries(cfg.print.profiles).map(([k, p]) =>

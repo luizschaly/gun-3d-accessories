@@ -49,6 +49,7 @@ function assetURL(path) {                             // URL for an image or a l
 }
 
 async function boot() {
+  awake(false);
   try { INDEX = parseJSON(await readRoot("products.json")); }
   catch { $("open").hidden = false; return; }
   const { prod, rest } = splitHash(ADDRESS.mine = location.hash);
