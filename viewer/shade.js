@@ -8,7 +8,7 @@ const gl = canvas.getContext("webgl2", { antialias: true });
 // style: "standard" (edges drawn, even light), "realistic" (plastic with its printed layers, metal rounds), "parts" (each
 // part its own colour). edges: drawn or not. ghost: see-through. grid: the floor's lines. floor: its height, when a scene has its own.
 // bend: how many times larger than life a loaded part's bending is drawn (stress.js)
-const LOOK = { style: "standard", edges: true, ghost: false, grid: true, floor: null, step: 0, taps: 16, scale: 1, bend: 0 };
+const LOOK = { style: "standard", edges: true, ghost: false, grid: true, floor: null, step: 0, taps: 16, scale: 1, bend: 0, grow: null };
 const PART_COLORS = ["#5B8DB8", "#D08C4A", "#6FA872", "#B5667A", "#8C7BB8", "#C9B458", "#5FA8A3", "#A98467"].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255));
 
 // ------------------------------------------------------------------ shaders
@@ -64,9 +64,9 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; in float heat; flat in vec3 u
   }
   void main() {
     if (dot(vw, clip.xyz) > clip.w) discard;
-    if (sec > 0.5 && !gl_FrontFacing) {                       // the cut: hatched, as in a drawing
+    if (sec > 0.5 && !gl_FrontFacing) {                       // the cut: hatched, as in a drawing; sec 2: a print under way, its infill
       float h = abs(fract((gl_FragCoord.x + gl_FragCoord.y) / (9.0 * px)) - 0.5) * 9.0;
-      color = vec4(mix(col, vec3(0.78, 0.16, 0.14), 0.5) * mix(0.62, 0.8, smoothstep(0.4, 1.2, h)), alpha); return;
+      color = vec4((sec > 1.5 ? mix(col, vec3(1.0), 0.3) : mix(col, vec3(0.78, 0.16, 0.14), 0.5)) * mix(0.62, 0.8, smoothstep(0.4, 1.2, h)), alpha); return;
     }
     vec3 N = normalize(vn), V = normalize(eye - vw); if (dot(N, V) < 0.0) N = -N;
     float rough = mat.x, metal = mat.y, turn = grain();
@@ -262,7 +262,7 @@ function paint(all, { eye, vp }, tones, px) {
   gl.disableVertexAttribArray(1); gl.useProgram(MAP.prog); gl.uniformMatrix4fv(MAP.vp, false, vp); gl.uniform4fv(MAP.clip, clip); gl.uniform1f(MAP.bend, LOOK.bend); gl.colorMask(false, false, false, false);
   for (const it of solid) { put(MAP, it); gl.drawArrays(gl.TRIANGLES, 0, it.m.count); }      // depth first: only what is seen gets shaded
   gl.colorMask(true, true, true, true);
-  start(); gl.uniformMatrix4fv(PART.vp, false, vp); gl.uniform3fv(PART.eye, eye); gl.uniform4fv(PART.clip, clip); gl.uniform1f(PART.sec, $("sec").value ? 1 : 0); gl.uniform1f(PART.px, px); gl.uniform1f(PART.bend, LOOK.bend);
+  start(); gl.uniformMatrix4fv(PART.vp, false, vp); gl.uniform3fv(PART.eye, eye); gl.uniform4fv(PART.clip, clip); gl.uniform1f(PART.sec, LOOK.grow != null ? 2 : $("sec").value ? 1 : 0); gl.uniform1f(PART.px, px); gl.uniform1f(PART.bend, LOOK.bend);
   const marked = tintRGB(), names = LOOK.style === "parts" ? [...new Set(all.filter(casts).map(it => it.name))] : null, part = it => drawItem(it, tones, names && names.indexOf(it.name), marked);
   solid.forEach(part);
   gl.polygonOffset(-1, -6); over.forEach(part); gl.disable(gl.POLYGON_OFFSET_FILL);

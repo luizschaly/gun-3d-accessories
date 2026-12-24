@@ -1,11 +1,11 @@
 "use strict";
-// The print planner: the side panel's Plan page.
+// The print planner: the Plan page of Build it's side panel.
 // How many trays and supports a number of rounds needs, and what printing them takes, for the nozzle chosen. Times and
 // filament are the slicer estimates in config.json: print_estimate (trays) or print_parts (boxes), each with a 0.4 mm and a
 // 0.6 mm figure ("nozzle_0.6" beside a part's 0.4 mm time and grams); the nozzles are cfg.print.profiles. Prices stay in this browser.
 const plan = { rounds: {}, nozzle: "0.4" };
 const minutes = t => { const m = /^(\d+)h(\d+)$/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : NaN; };
-const hm = m => { m = Math.round(m); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
+const hm = m => { m = Math.round(m); return m < 60 ? m + " min" : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
 const g1 = g => g >= 100 ? Math.round(g).toLocaleString() : g.toFixed(1);
 const swatch = color => `<span class="swatch" style="background:${color}"></span>`;
 const atNozzle = r => r["nozzle_" + plan.nozzle] || r;
@@ -63,7 +63,7 @@ function planner() {
     <h3>Filament price</h3><div class="row">${price("p-ptray", c.print_parts ? "PLA" : "Trays", "tray")}${petg ? price("p-ppetg", "PETG", "petg") : ""}</div>
     <p class="note">${source ? `Times and filament: ${esc(source)}. Total time is every part printed one after another; brims not included.`
       : "No slicer estimate for this version: grams are CAD masses (PLA 1.24, PETG 1.27 g/cm³)."} Prices stay in this browser.</p>`);
-  const change = (id, f) => { if ($(id)) $(id).onchange = e => { f(e.target.value); planner(); }; };
+  const change = (id, f) => { if ($(id)) $(id).onchange = e => { f(e.target.value); buildPlanned(); }; };
   change("p-rounds", v => plan.rounds[c.id] = Math.max(1, Math.round(+v) || cap));
   change("p-noz", v => plan.nozzle = v);
   change("p-ptray", v => store("planner.price.tray", v));

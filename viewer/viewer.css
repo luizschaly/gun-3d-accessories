@@ -40,8 +40,8 @@ small, .small, .note { font-size: 13.5px; color: var(--soft); }
 .btn.bare { background: none; color: var(--soft); }
 .btn.bare:hover, .btn.bare[aria-pressed=true] { color: var(--ink); }
 .btn.icon { width: 40px; min-height: 40px; padding: 0; flex: none; }
-:is(#simplay, #animplay) .i { fill: currentColor; } :is(#simplay, #animplay):is([data-state=restart], [data-state=pause]) .i { fill: none; }
-:is(#simplay, #animplay)[data-state=pause] .i { stroke-width: 3; }
+:is(#simplay, #bplay) .i { fill: currentColor; } :is(#simplay, #bplay):is([data-state=restart], [data-state=pause]) .i { fill: none; }
+:is(#simplay, #bplay)[data-state=pause] .i { stroke-width: 3; }
 
 /* one of a few: the chosen word opens up and turns white, the others stay narrow and grey */
 .seg { display: flex; align-items: center; gap: 16px; }
@@ -238,16 +238,16 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #pick { position: absolute; z-index: 3; left: calc((100% - var(--side)) / 2); translate: -50% 0; bottom: calc(var(--dock, 170px) + 14px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 14px; width: max-content; max-width: calc(100% - var(--side) - 32px); padding: 4px 6px 4px 16px; border-radius: 8px; background: var(--panel); }
 #pick b { font-weight: 640; font-stretch: 112%; }
 #pick .acts { gap: 0; } #pick .btn { padding: 0 10px; } #pick .btn.icon { width: 36px; padding: 0; }
-#anim { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: grid; padding: 12px max(24px, 50% - 340px) 10px; background: var(--panel); }
-#animcap { min-height: 2.9em; font-size: 16px; text-wrap: pretty; }
-#animdots { display: flex; gap: 3px; }
-#animdots button { flex: var(--d, 1); height: 36px; padding: 16px 0; border: 0; background: linear-gradient(90deg, var(--tint) calc(var(--f, 0) * 100%), var(--raised-hi) 0) content-box; }
-#animdots button:hover { padding-block: 14px; }
-#anim .bar { display: flex; align-items: center; gap: 4px; }
-#anim .bar .name { flex: 1; font-size: 17px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#app.animating { --side: 0px; }
-.animating :is(#dock, #side, #sheet, .tip, #sidebtn, #animbtn, #aparttool, #cube, #hint) { display: none; }
-.animating #rail { right: 50px; } .animating #share { margin-right: 0; }
+/* Build it: the step on screen, a bar for each step (wider apart where printing ends and putting together begins), and the list of them all */
+#bstep .bar { display: flex; align-items: center; gap: 4px; } #bstep .name { flex: 1; font-size: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #bnum { margin-inline: 8px 6px; }
+#bdots { display: flex; gap: 2px; margin-top: 2px; }
+#bdots button { flex: 1; height: 30px; padding: 13px 0; border: 0; background: linear-gradient(90deg, var(--tint) calc(var(--f, 0) * 100%), var(--raised-hi) 0) content-box; } #bdots .part { margin-left: 8px; }
+#bdots button:is(:hover, [aria-current=step]) { padding-block: 11px; }
+#bsay { min-height: 4.2em; text-wrap: pretty; } #bcal + .seg { flex-wrap: wrap; gap: 0 14px; }
+#steps section { display: grid; gap: 4px; }
+.steps { list-style: none; margin: 0; padding: 0; } .steps .pickrow { width: 100%; min-height: 34px; padding: 6px 0; color: var(--soft); } .steps .pickrow:hover { color: var(--ink); } .steps .pickrow .num { flex: none; width: 20px; }
+.steps [aria-current=step] .pickrow { color: var(--ink); } .steps [aria-current=step] .pickrow span + span { font-weight: 680; font-stretch: 108%; }
+.more { display: grid; gap: 12px; padding: 4px 0 14px 30px; } .more:empty { display: none; } .more .facts > div { grid-template-columns: 84px 1fr; } .more .acts { gap: 6px; }
 
 .toasts { position: absolute; z-index: 6; top: 64px; left: 16px; right: calc(var(--side) + 16px); display: grid; justify-items: center; pointer-events: none; }
 .toast { display: flex; align-items: center; gap: 12px; max-width: 440px; padding: 10px 16px; border-radius: 8px; background: var(--panel); animation: pop .2s var(--out); pointer-events: auto; }
@@ -289,7 +289,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 /* a narrow stage: the tools go under the title, and what is chosen under the cartridges is one column less wide */
 @media (max-width: 1160px) {
   #rail { top: 50px; right: calc(var(--side) + 10px); } .tip { top: 94px; } .toasts:not(.low) { top: 100px; }
-  .animating #rail { top: 10px; right: 50px; }
   #dock { grid-template-columns: minmax(0, 1fr) minmax(262px, 300px); gap: 24px; }
   .lineup { --mm: 1.1px; } .rounds { grid-template-columns: 74px 1fr 66px; }
 }
@@ -301,7 +300,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #modes, #sidebtn { display: none; }
   #share { margin: 0; }
   #rail { right: auto; left: 50%; top: auto; bottom: calc(var(--rest, 242px) + 4px); translate: -50% 0; }
-  .animating #rail { display: none; }
   .tip { left: 12px; right: 12px; top: auto; bottom: calc(var(--rest, 242px) + 54px); width: auto; max-width: 420px; max-height: calc(100% - var(--rest, 242px) - 120px); overflow: auto; margin: 0 auto; }
   .toasts:is(*, .low) { top: calc(max(8px, env(safe-area-inset-top)) + 50px); bottom: auto; left: 18px; right: 18px; }
   #pick { bottom: calc(var(--rest, 242px) + 54px); left: 50%; max-width: calc(100% - 24px); padding-block: 8px 2px; }
@@ -324,8 +322,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #panels .name.dup, #simname { display: none; }
   #simtime { grid-column: 2; }
   .lineup { --mm: 1.08px; }
-  #anim { padding: 12px 18px max(12px, env(safe-area-inset-bottom)); }
-  #animcap { font-size: 15px; min-height: 7em; }
+  #bsay { min-height: 7em; } #bstep .bar { flex-wrap: wrap; } #bstep .name { flex: 1 0 100%; font-size: 20px; } #bnum { margin: 0 auto 0 0; }
 }
 /* phones held sideways: everything in one panel on the right */
 @media (max-height: 520px) and (min-width: 600px) {
@@ -334,7 +331,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #modes, #sidebtn { display: none; }
   #share { margin: 0; }
   #rail { left: max(6px, env(safe-area-inset-left)); right: auto; top: auto; bottom: 4px; }
-  .animating #rail { right: auto; top: auto; bottom: 122px; }
   .tip { top: auto; right: auto; left: max(12px, env(safe-area-inset-left)); bottom: 50px; max-height: calc(100% - 60px); overflow: auto; }
   #sheet { position: absolute; z-index: 3; display: block; right: 0; top: 0; bottom: 0; width: var(--side); overflow: auto; background: var(--panel); padding: 12px 18px; scrollbar-width: none; }
   #dock, #side, .noside #side { position: static; display: block; width: auto; padding: 0; background: none; }
@@ -347,7 +343,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   .lineup { --mm: 1px; }
   .toasts:not(.low) { top: 50px; } .toasts.low { top: 50px; bottom: auto; right: calc(var(--side) + 104px); }
   .pips { width: 38px; gap: 4px 2px; } .pips i { width: 5.5px; }
-  #anim { padding-block: 6px; } #animcap { min-height: 2.8em; font-size: 15px; } #animdots button { height: 28px; padding: 12px 0; }
+  #bsay { min-height: 5.6em; } #bstep .bar { flex-wrap: wrap; } #bstep .name { flex: 1 0 100%; font-size: 18px; } #bnum { margin: 0 auto 0 0; }
 }
 @media (hover: none) { #keys { display: none; } }
 @media (pointer: coarse) { .seg button, .line, .check, .rounds { min-height: 42px; } .btn { min-height: 42px; } .btn.icon { width: 44px; min-height: 44px; } .fold summary { min-height: 42px; } .parts-list li:not(:hover) .btn { opacity: 1; } }

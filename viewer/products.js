@@ -10,34 +10,40 @@ const loadFailed = (err, again = () => show(true)) => status("Couldn't load the 
 
 // Each category has its own scene, camera and address; switching keeps them.
 let mode = "current", tab = "info";                  // tab: the side panel's page for the current products
-const saved = { current: null, playground: null, simulate: null };
-const TOUCH = matchMedia("(pointer: coarse)").matches, MODES = { "m-current": "current", "m-play": "playground", "m-try": "try", "m-stress": "stress", "m-sim": "simulate" };
-const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap a part to pick it", playground: "Tap a tile or a box to place the next one", simulate: "Tap a case to follow it", try: "Drag a part to pick it up", stress: "Tap a part to press on it there" }
-  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a box to place the next one", simulate: "Click a case to follow it", try: "Drag a part to pick it up, drag beside it to turn the view", stress: "Click a part to press on it there" };
+const TOUCH = matchMedia("(pointer: coarse)").matches, MODES = { "m-current": "current", "m-play": "playground", "m-try": "try", "m-build": "build", "m-stress": "stress", "m-sim": "simulate" };
+// The other pages, by the first word of their address: whether this product has one, going to it (hash: its address, if one
+// was given; s: the scene kept from last time) and leaving it. The scenes of those with "again" aren't kept.
+const PAGES = {
+  try: { ok: () => tryOK(), enter: h => tryEnter(h), leave: () => tryLeave(), again: true }, build: { ok: () => buildOK(), enter: h => buildEnter(h), leave: () => buildLeave(), again: true },
+  stress: { ok: () => stressOK(), enter: h => stressEnter(h), leave: () => stressLeave(), again: true },
+  playground: { ok: () => playOK(), enter: (h, s) => playEnter(h, s), leave() { PL.ghost = []; PL.hover = null; shelfOff(); items = playItems(); } },
+  simulate: { ok: () => simOK(), enter: (h, s) => simEnter(h, s), leave() { SIM.playing = false; } },
+};
+const saved = {};                                      // page -> {items, cam, hash}
+const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap a part to pick it", playground: "Tap a tile or a box to place the next one", simulate: "Tap a case to follow it", try: "Drag a part to pick it up", build: "Play goes on from step to step", stress: "Tap a part to press on it there" }
+  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a box to place the next one", simulate: "Click a case to follow it", try: "Drag a part to pick it up, drag beside it to turn the view", build: "The arrow keys go from step to step, space plays on", stress: "Click a part to press on it there" };
 function showMode() {                                  // what belongs to this category: elements marked data-for
   const page = ED.on ? "edit" : mode;                  // changing a part: tools of its own (edit.js)
   for (const el of document.querySelectorAll("[data-for]")) el.classList.toggle("off", !el.dataset.for.split(" ").includes(page));
   $("m-current").textContent = cfg && cfg.simulation ? "Model" : "Editor"; $("app").classList.toggle("editing", !!ED.on);
   for (const b in MODES) press($(b), MODES[b] === mode);
-  $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", try: ": try it", stress: ": stress" }[mode]);
+  $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", try: ": try it", build: ": build it", stress: ": stress" }[mode]);
   $("dock").classList.toggle("slim", mode === "current" && simOK());      // no variants, layers or rounds to choose
-  $("measure").hidden = mode === "simulate" || mode === "try";      // things that move
+  $("layersl").hidden = mode === "build" && !!(cal && productAnim(cal));      // one box is put together at a time
+  $("measure").hidden = ["simulate", "try", "build"].includes(mode);      // things that move
   hint(mode, HINTS[mode]);
   sync(); sheetTo(); pickBar();
 }
 function setMode(m, hash) {
   if (m === mode && !hash) return;
   editOff(true); MS.pts = []; partPick(null);
-  if (A.spec) { stopAnim(false); items = []; }          // an animation isn't kept: coming back shows the view again
-  if (mode === "playground" && m !== mode) { PL.ghost = []; PL.hover = null; shelfOff(); items = playItems(); }
-  if (mode === "simulate" && m !== mode) SIM.playing = false;
-  if (m === "simulate" || m === "try") { if (MS.on) measureMode(false); tool(); }
+  const from = PAGES[mode], mode0 = mode;
+  if (from && !from.again && m !== mode) from.leave();
+  if (["simulate", "try", "build"].includes(m)) { if (MS.on) measureMode(false); tool(); }
   arrive();
-  if (m !== mode) saved[mode] = !items.length ? null : { items, cam: { ...cam }, hash: location.hash };
-  if (m !== mode && (mode === "try" || mode === "stress")) { if (mode === "try") tryLeave(); else stressLeave(); saved[mode] = null; }      // built again when coming back
-  const mode0 = mode, s = m !== mode0 ? saved[m] : null;
+  if (m !== mode) { saved[mode] = !items.length || from && from.again ? null : { items, cam: { ...cam }, hash: location.hash }; if (from && from.again) from.leave(); }
+  const s = m !== mode0 ? saved[m] : null;
   mode = m;
-  $("animbtn").hidden = m !== "current" || !cal;
   if (m !== mode0) {
     items = s ? s.items : []; drawn = !!s;
     if (s) Object.assign(cam, s.cam);
@@ -48,31 +54,24 @@ function setMode(m, hash) {
   if (m === "current") {
     if (cal) tint(cal.color);
     if (hash) applyCurrentHash(hash);
-    else if (s && (mode0 === "try" || mode0 === "stress")) applyCurrentHash(s.hash);      // that page has its own caliber and rounds
+    else if (s && from && from.again) applyCurrentHash(s.hash);      // that page has its own caliber and rounds
     else if (s) { history.replaceState(null, "", s.hash); about(); }
     else if (cal) show(false);
-  } else if (m === "playground") playEnter(hash, !!s);
-  else if (m === "simulate") simEnter(hash, !!s);
-  else if (m === "stress") stressEnter(hash);
-  else tryEnter(hash);
+  } else PAGES[m].enter(hash, !!s);
 }
 for (const b in MODES) $(b).onclick = () => setMode(MODES[b]);
-$("reset").onclick = () => { if (A.spec) { A.hand = false; animLook(A.look, true); } else frameAll(false); };
-$("animbtn").onclick = () => {
-  if (simOK()) { setMode("simulate"); return; }
-  if (cal && productAnim(cal)) configAnim(); else assemblyAnim();
-};
-$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.tab; about(); if (cal) saveCurrentHash(); if (SHEET.at === 0) sheetTo(1); } };
+$("reset").onclick = () => { A.hand = false; frameAll(false); };
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { if (mode === "build") { BD.tab = b.dataset.tab; about(); buildHash(); } else { tab = b.dataset.tab; about(); } if (SHEET.at === 0) sheetTo(1); } };
 
 // ------------------------------------------------------------------ the address
 // Every address starts with the product: #<product>/<version>/<caliber>/<variant>/<layers>/<flags>. flags, comma
-// separated: those of SWITCHES, "r<n>" (rounds shown), "plan" (the side panel's Plan page) and those of parts.js. Only the
+// separated: those of SWITCHES, "r<n>" (rounds shown) and those of parts.js. Only the
 // current version is kept, the first in config.json: a link to an older one opens it. Links without a known product are
 // the first product's (from before products.json).
 let INDEX = null, PRODUCT = null;
 // The view's switches: [checkbox (its label is <id>l), the caliber field it needs, its flag in the address]
 const SWITCHES = [["split", "split", "split"], ["row", "row_pitch", "row"]];
-const isOn = (id, c) => mode !== "try" && mode !== "stress" && !!(c && c[SWITCHES.find(s => s[0] === id)[1]] && $(id).checked);
+const isOn = (id, c) => !["try", "stress"].includes(mode) && !!(c && c[SWITCHES.find(s => s[0] === id)[1]] && $(id).checked);
 // The version with its calibers expanded (viewer/config.js) for a variant: the chosen one unless named.
 const expanded = new Map();
 const currentVariant = () => $("variant").value || (cfg && cfg.default_variant) || "insert";
@@ -110,25 +109,25 @@ function movedRest(rest, variant) {
   return "#" + p.join("/");
 }
 const isPlayHash = h => /^#?playground(\/|$)/.test(splitHash(h).rest);
+function pageOf(rest) {                                // [the page an address is for, its address there]
+  const h = rest.replace(/^#?v[\d.]+\/((?:[^/]*\/){3}(?:[^/]*,)?plan(?:,|$))/, "#build/$1"), page = h.replace(/^#/, "").split("/")[0] || (simOK() ? "simulate" : "");      // the print plan was a page beside the model; a machine opens on its simulation
+  return PAGES[page] && !PAGES[page].ok() ? [simOK() ? "simulate" : "current", "#"] : PAGES[page] ? [page, h] : ["current", h || "#"];
+}
 const withProduct = rest => "#" + PRODUCT.id + (rest.replace(/^#/, "") ? "/" + rest.replace(/^#/, "") : "");
 addEventListener("hashchange", () => {                // a link or the address bar changed the view (replaceState doesn't fire this)
   if (!cfg) return;
   const { prod, rest } = splitHash(location.hash);
   if (prod !== PRODUCT) { useProduct(prod, rest); return; }
   editOff(true); editRead(rest);
-  if (isPlayHash(rest) && playOK()) setMode("playground", rest);
-  else if (isTryHash(rest) && tryOK()) setMode("try", rest);
-  else if (isStressHash(rest) && stressOK()) setMode("stress", rest);
-  else if (simOK() && (isSimHash(rest) || rest === "#")) setMode("simulate", rest);
-  else setMode("current", rest || "#");
+  setMode(...pageOf(rest));
 });
-const pickProduct = p => p !== PRODUCT && useProduct(p, mode === "playground" ? "#playground" : mode === "try" ? "#try" : mode === "stress" ? "#stress" : "#");
+const pickProduct = p => p !== PRODUCT && useProduct(p, "#" + (mode === "simulate" || mode === "current" ? "" : mode));      // the same page of it
 
 // Switch to a product: forget the other product's scene and prototype list, read its config.json and show it.
 let productToken = 0;
 async function useProduct(prod, rest) {
   const t = ++productToken;
-  editOff(true); stopAnim(false); tryLeave(); stressLeave(); shelfOff(); TR.hash = ST.hash = "";
+  editOff(true); tryLeave(); stressLeave(); buildLeave(); shelfOff(); TR.hash = ST.hash = BD.hash = "";
   PRODUCT = prod; BASE = prod.path;
   document.title = `${prod.name}: viewer`;
   items = []; shown = null; for (const k in saved) saved[k] = null;
@@ -153,11 +152,9 @@ function start(config, hash = "#") {
   VERSION = Object.keys(cfg.versions)[0]; editRead(hash);
   showMode();
   $("m-sim").hidden = !simOK();
-  if (isPlayHash(hash) && (applyCurrentHash("", true), playOK())) setMode("playground", hash);
-  else if (isTryHash(hash) && (applyCurrentHash("", true), tryOK())) setMode("try", hash === "#try" ? "" : hash);
-  else if (isStressHash(hash) && (applyCurrentHash("", true), stressOK())) setMode("stress", hash === "#stress" ? "" : hash);
-  else if (simOK() && (isSimHash(hash) || hash === "#")) { applyCurrentHash("", true); setMode("simulate", hash); }      // it opens on this
-  else applyCurrentHash(isPlayHash(hash) || isTryHash(hash) || isStressHash(hash) ? "#" : hash);
+  applyCurrentHash("", true);
+  const [page, h] = pageOf(hash);
+  if (page === "current") applyCurrentHash(h); else setMode(page, h === "#" + page && PAGES[page].again ? "" : h);
 }
 
 function applyCurrentHash(hash, quiet) {
@@ -170,7 +167,6 @@ function applyCurrentHash(hash, quiet) {
   partFlags(fl);
   const r = fl.find(f => /^r\d+$/.test(f));
   pendingRounds = r ? +r.slice(1) : 0;
-  if (fl.includes("plan")) tab = "planner";
   useCalibers(id, variant, quiet);
 }
 let pendingRounds = null;
@@ -190,7 +186,7 @@ function useCalibers(id, variant, quiet) {
   for (const [box, field] of SWITCHES) $(box + "l").hidden = !set.calibers.some(c => c[field]);
   $("layers").hidden = !set.calibers.some(c => c.layer_pitch);         // stacking products only
   $("layers").options[0].text = cfg.unit ? "1 " + cfg.unit.toLowerCase() : "1 layer";
-  $("m-play").hidden = !playOK(); $("m-try").hidden = !tryOK(); $("m-stress").hidden = !stressOK();
+  $("m-play").hidden = !playOK(); $("m-try").hidden = !tryOK(); $("m-build").hidden = !buildOK(); $("m-stress").hidden = !stressOK();
   $("aparttool").hidden = !set.calibers.some(c => c.layer_pitch);
   select(set.calibers.some(c => c.id === id) ? id : set.calibers[0].id, quiet);
 }
@@ -201,7 +197,6 @@ $("variant").onchange = () => {                       // the calibers again, exp
 };
 function select(id, quiet) {
   cal = set.calibers.find(c => c.id === id);
-  $("animbtn").hidden = !cal || mode !== "current";
   for (const b of $("cals").children) press(b, b.dataset.id === id);
   if (mode !== "playground") tint(cal.color);
   if (!quiet) show(true);
@@ -235,7 +230,6 @@ async function productItems(c, variant, layers, split = isOn("split", c)) {
 function saveCurrentHash() {
   const c = cal, n = roundsWanted(), fl = SWITCHES.filter(([box, field]) => c[field] && $(box).checked).map(s => s[2]).concat(partFlagsNow(c));
   if (n) fl.push("r" + n);
-  if (tab === "planner") fl.push("plan");
   fl.push(...editFlags(c.id));
   const at = [VERSION, c.id, $("variant").value, $("layers").value, fl.join(",")];
   history.replaceState(null, "", withProduct(at.join("/")));
@@ -245,8 +239,9 @@ let token = 0, shown = null;                          // shown: the caliber whos
 async function show(keepAngle) {
   if (mode === "try") { tryBuild(keepAngle); return; }
   if (mode === "stress") { stressBuild(keepAngle); return; }
+  if (mode === "build") { showMode(); buildBuild(); return; }
   if (mode !== "current") return;
-  editOff(true); showMode(); stopAnim(false);
+  editOff(true); showMode();
   const t = ++token, c = cal, chosen = $("variant").value, layers = layersOf(c);
   [2, 3].forEach(n => $("layers").options[n - 1].text = (isOn("row", c) ? "Row of " : "Stack of ") + n);
   tint(c.color);
@@ -266,13 +261,12 @@ async function show(keepAngle) {
 // The side panel's pages for the chosen caliber and variant.
 function about() {
   const c = cal, variant = c && c.files[$("variant").value] ? $("variant").value : "insert";
-  if (!c || mode !== "current" || ED.on) return;
-  const pages = { info: true, partlist: true, files: !!c.print_files, planner: !!(c.capacity && (c.mass_g || c.print_parts)) };
-  if (!pages[tab]) tab = "info";
-  for (const b of $("tabs").children) { b.hidden = !pages[b.dataset.tab]; press(b, b.dataset.tab === tab); }
-  for (const p in pages) $(p).hidden = p !== tab;
-  grab(c.name, c.capacity ? plural(c.capacity, "round") : "");
-  if (tab === "info") info(c, variant); else if (tab === "partlist") partList(); else if (tab === "files") files(c); else planner();
+  if (!c || mode !== "current" && mode !== "build" || ED.on) return;
+  const make = { steps: stepList, files: () => files(c), planner }, look = { info: () => info(c, variant), partlist: partList }, pages = mode === "build" ? make : look, on = mode === "build" ? BD.tab : tab;
+  for (const b of $("tabs").children) { b.hidden = !pages[b.dataset.tab]; press(b, b.dataset.tab === on); }
+  for (const p in { ...make, ...look }) $(p).hidden = p !== on;
+  if (mode === "current") grab(c.name, c.capacity ? plural(c.capacity, "round") : "");
+  pages[on]();
 }
 function info(c, variant) {
   const rows = [], row = (k, v) => v && rows.push([k, v]), names = [$("variant").hidden ? "" : $("variant").selectedOptions[0].text, `version ${set.version || VERSION}`];

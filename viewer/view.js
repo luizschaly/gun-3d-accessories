@@ -38,7 +38,7 @@ function cubeTurn() {                                  // as the camera sees it,
 $("keys").querySelector("dl").innerHTML = [["O", "Drawer out or in"], ["E", "Take it apart"], ["X", "Cut it open"], ["M", "Measure"], ["H, I, Z", "Hide the picked part, show only it, go closer"], ["Shift H", "Show every part"], ["1 to 7", "Look from a side"], ["0, F", "First view, fit"], ["G", "Floor grid"], ["R", "Restart (Try it)"], ["Space", "Play or pause"], ["Esc", "Let go, close"]]
   .map(([k, what]) => `<dt>${k}</dt><dd>${what}</dd>`).join("");
 addEventListener("keydown", e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select, textarea") || !$("open").hidden) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select, textarea") || !$("open").hidden || $("app").inert) return;
   const k = e.key.toLowerCase(), click = id => $(id).offsetWidth && $(id).click();
   if (SIDE_KEYS[k]) lookFrom(SIDE_KEYS[k]);
   else if (k === "0") frameAll(false);

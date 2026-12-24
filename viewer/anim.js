@@ -1,15 +1,16 @@
 "use strict";
-// Animations: playing a list of steps; a product's own animation and the assembly built from config.json.
+// Putting it together: a scene's parts through a list of steps, for the Build it page (build.js plays them); a product's own
+// animation, or the assembly built from config.json.
 // ------------------------------------------------------------------ animations
 // An animation plays the items of a scene through a list of steps, each with a caption: parts move (at, move), fade
 // (alpha: 0 hidden, about 0.2 see-through, 1 solid) and glow (hl: 1 pulses the part orange for that step). They
 // come from the product's config.json ("animations"), or are built here: the trays' assembly.
 // spec: { name, items: [{ id, group: [names], at, alpha, overlay, arrow }], steps: [{ caption, duration, hold,
-//         set: { <id or group>: { at, move, alpha, hl } } }] }, with one drawn item per spec item (see playAnim).
+//         set: { <id or group>: { at, move, alpha, hl } } }] }, with one drawn item per spec item (see animSet).
 // overlay: a copy of part of another item (a latch, a hook, a rib) drawn over it, shown only while highlighted.
 // arrow: [dx, dy, dz], a pointer (a push, a pull, a press) from at; arrows show only in the steps that set them.
 // Highlights also last only their step.
-const A = { spec: null, list: [], states: [], ends: [], t: 0, total: 0, playing: false, last: 0, speed: 1, raf: 0, restore: null, bar: "", hand: false };      // hand: the camera was moved by hand, so it stays there
+const A = { spec: null, list: [], states: [], ends: [], boxes: [], t: 0, look: -1, hand: false };      // hand: the camera was moved by hand, so it stays there
 const ARROW = "#E8542F";
 // An animation item's own fields
 const animItem = (i, n) => ({ id: i.id || "i" + n, group: [].concat(i.group || []), arrow: i.arrow || null, overlay: !!i.overlay, at: i.at || NOWHERE, alpha: i.alpha });
@@ -57,18 +58,6 @@ function animApply() {
   });
   return k;
 }
-function animFrame(ts) {
-  A.raf = 0;
-  if (!A.spec) return;
-  if (A.playing) {
-    A.t += Math.min(0.1, A.last ? (ts - A.last) / 1000 : 0) * A.speed; A.last = ts;
-    if (A.t >= A.total) { A.t = A.total; A.playing = false; }
-  }
-  const k = animApply();
-  animBar(k); animLook(k);
-  draw();
-  if (A.playing) A.raf = requestAnimationFrame(animFrame);
-}
 // The camera follows: each step's parts, where they start and where they go, fill the view. It stays put while they still
 // do so well enough, and once it was moved by hand.
 function animLook(k, first) {
@@ -77,87 +66,31 @@ function animLook(k, first) {
   const box = A.boxes[k], F = freeArea(), d = box && fitDist(box, F, cam.theta, cam.phi), in_view = box && cam.box && box[0].every((v, i) => v >= cam.box[0][i] - 1 && box[1][i] <= cam.box[1][i] + 1);
   if (box && (first || !in_view || d < 0.72 * cam.fit)) frameAll(true, box, first ? undefined : 1000);
 }
-function animKick() { A.last = 0; if (!A.raf) A.raf = requestAnimationFrame(animFrame); }
-function animBar(k) {                                // the caption, the buttons and how far each step is
-  const e = A.ends[k], state = A.playing ? "pause" : A.t >= A.total ? "restart" : "play", bars = $("animdots").children;
-  if (bars[k]) bars[k].style.setProperty("--f", Math.min(1, (A.t - e.start) / (e.end - e.start)));
-  if (A.bar === k + state) return;
-  A.bar = k + state;
-  [...bars].forEach((d, i) => { if (i !== k) d.style.setProperty("--f", i < k ? 1 : 0); d.setAttribute("aria-current", i === k ? "step" : "false"); });
-  if ($("animcap").textContent !== A.spec.steps[k].caption) $("animcap").textContent = A.spec.steps[k].caption || "";
-  $("animplay").dataset.state = state; $("animplay").innerHTML = icon(state); $("animplay").title = { pause: "Pause", restart: "Play again", play: "Play" }[state];
+// The items (list: one per spec item) and steps to play; animApply() then puts them where they are at A.t, in seconds
+function animSet(spec, list) {
+  let t = 0; const states = animStates(spec), box = st => list.flatMap((it, n) => spec.items[n].overlay || spec.items[n].arrow || st[n].alpha < 0.05 ? [] : [boxOf(it, st[n].at)]);
+  const ends = spec.steps.map(s => { const dur = s.duration ?? 1.2, e = { start: t, dur, end: t + dur + (s.hold ?? 1.2) }; t = e.end; return e; });
+  Object.assign(A, { spec, list, states, ends, t: 0, look: -1, hand: false, boxes: spec.steps.map((_, k) => around([...box(states[k]), ...box(states[k + 1])])) });
 }
-// Play spec on its items (list: the drawn items, one per spec item). restore(): what closing the animation shows again.
-function playAnim(spec, list, restore) {
-  stopAnim(false);
-  A.spec = spec; A.list = list; A.restore = restore; A.states = animStates(spec);
-  let t = 0;
-  A.ends = spec.steps.map(s => { const dur = s.duration ?? 1.2, hold = s.hold ?? 1.2, e = { start: t, dur, end: t + dur + hold }; t = e.end; return e; });
-  A.total = t; A.t = 0; A.playing = true; A.last = 0; A.bar = "";
-  items = list;
-  const box = st => list.flatMap((it, n) => spec.items[n].overlay || spec.items[n].arrow || st[n].alpha < 0.05 ? [] : [boxOf(it, st[n].at)]);
-  A.boxes = spec.steps.map((_, k) => around([...box(A.states[k]), ...box(A.states[k + 1])])); A.hand = false; cam.box = null;
-  $("animname").textContent = spec.name || "Animation";
-  $("animdots").replaceChildren(...spec.steps.map((s, i) => {
-    const b = document.createElement("button"), e = A.ends[i]; b.title = s.caption || `Step ${i + 1}`; b.style.setProperty("--d", e.end - e.start); b.setAttribute("aria-label", `Step ${i + 1}`);
-    b.onclick = () => { A.t = A.ends[i].start; A.playing = true; animKick(); }; return b;
-  }));
-  $("anim").hidden = false; $("app").classList.add("animating"); $("animplay").focus({ preventScroll: true }); tool(); partPick(null);
-  animApply();
-  animLook(0, true);
-  animKick();
-}
-function stopAnim(restore = true) {
-  if (!A.spec) return;
-  if (A.raf) cancelAnimationFrame(A.raf);
-  A.raf = 0; A.spec = null; A.playing = false;
-  $("anim").hidden = true; $("app").classList.remove("animating"); sheetTo(); glide(); relayout();
-  const r = A.restore; A.restore = null;
-  if (restore && r) r();
-}
-$("animplay").onclick = () => { if (!A.spec) return; if (A.t >= A.total) A.t = 0; A.playing = !A.playing; animKick(); if (!A.playing) animFrame(performance.now()); };
-$("animrestart").onclick = () => { if (!A.spec) return; A.t = 0; A.playing = true; animKick(); };
-$("animspeed").onclick = () => { A.speed = A.speed === 1 ? 2 : A.speed === 2 ? 0.5 : 1; $("animspeed").textContent = (A.speed === 0.5 ? "½" : A.speed) + "×"; };
-$("animclose").onclick = () => stopAnim(true);
-addEventListener("keydown", e => {
-  if (!A.spec || e.target.closest("input, select, button, summary")) return;
-  if (e.key === " ") { e.preventDefault(); $("animplay").click(); } else if (e.key === "Escape") stopAnim(true);
-});
 
 // A product's own animation (config.json "animations": [{name, variants, items, steps}], the first for the chosen variant),
 // in the format above with files relative to the product; an item with "rounds": true is the stand-in rounds.
 const productAnim = c => (c.animations || []).find(a => !a.variants || a.variants.includes($("variant").value));
-async function configAnim() {
-  const c = cal, a = productAnim(c);
-  if (!a || mode !== "current") return;
-  status("Loading " + c.name + "…");
-  let got;
-  try { got = await Promise.all(a.items.map(i => i.rounds ? null : animMesh(i))); }
-  catch (err) { loadFailed(err, configAnim); return; }
-  if (mode !== "current" || cal !== c) return;
-  status("");
-  const specItems = [], list = [];
+async function ownAssembly(c, a) {                     // -> [spec, its items]
+  const got = await Promise.all(a.items.map(i => i.rounds ? null : animMesh(i))), specItems = [], list = [];
   a.items.forEach((i, n) => {
     const base = animItem(i, n);
     const drawn = !i.rounds ? [{ m: got[n], off: base.at, col: hex(i.color || (i.arrow ? ARROW : c.color)), name: i.name || "", role: i.arrow ? "arrow" : "", overlay: base.overlay }]
       : c.holes ? roundsAt(c, c.holes.length, base.at) : [];                     // cases and bullets move as one
     for (const it of drawn) { specItems.push(base); list.push(it); }
   });
-  playAnim({ name: a.name, items: specItems, steps: a.steps }, list, () => show(true));
+  return [{ name: a.name, items: specItems, steps: a.steps }, list];
 }
 
 // The current product, assembled layer by layer: each tray (or its two halves, joined), foam pads, rounds, supports and
 // lids drop into place; the next layer stacks on top.
-async function assemblyAnim() {
-  const c = cal;
-  if (!c || mode !== "current") return;
-  const chosen = $("variant").value, layers = layersOf(c), sp = isOn("split", c) && c.split, st = set.stacking || {};
-  status("Loading " + c.name + "…");
-  let list;
-  try { list = await productItems(c, c.files[chosen] ? chosen : "insert", layers); }
-  catch (err) { loadFailed(err, assemblyAnim); return; }
-  status("");
-  list = list.concat(roundItems(c, layers, c.holes ? c.holes.length : 0));
+async function trayAssembly(c, variant, layers) {      // -> [spec, its items]
+  const sp = isOn("split", c) && c.split, st = set.stacking || {}, list = (await productItems(c, variant, layers)).concat(roundItems(c, layers, c.holes ? c.holes.length : 0));
   const drop = [0, 0, Math.max(40, (c.layer_pitch || c.height || 20) * 1.3)], steps = [];
   const specItems = list.map((it, n) => ({ id: "i" + n, at: add(it.off, drop), alpha: 0 })), id = it => "i" + list.indexOf(it);
   const step = (caption, set, duration = 1.0, hold = 0.9) => steps.push({ caption, set, duration, hold });
@@ -179,6 +112,5 @@ async function assemblyAnim() {
     place(c.supports && c.supports.caption || "The supports go in.", kind("support"));
     place("Their lids close them.", kind("lid"));
   }
-  steps[steps.length - 1].hold = 2.5;
-  playAnim({ name: "Assembly", items: specItems, steps }, list, () => show(true));
+  return [{ name: "Assembly", items: specItems, steps }, list];
 }

@@ -8,7 +8,6 @@
 const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, pull: null, noise: null, raf: 0, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: false, hash: "" };
 const DT = 0.002, FEET = 0.8, SLICK = 0.35, INNER = 0.3;      // the step, s; friction: rubber feet, plastic on a table, the drawer in its sleeve (assumed)
 const tryOK = () => !!(cfg && !cfg.simulation && set && set.calibers.some(c => c.layer_pitch && c.round_g && c.holes));
-const isTryHash = h => /^#?try(\/|$)/.test(splitHash(h).rest);
 const mjc = (...mm) => mm.map(v => (v / 1000).toFixed(6)).join(" ");      // millimetres to MuJoCo's metres
 
 function physics() {                                   // MuJoCo, once; a failed load may be tried again

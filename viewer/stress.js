@@ -10,7 +10,6 @@ const ST = { token: 0, kg: 2, spot: null, table: false, show: true, bodies: [], 
 const FLAT = 50, ACROSS = 25, STIFF = { PLA: 3500, PETG: 2100 };      // MPa, typical of prints: what breaks them, what parts their layers, how stiff they are (the last two as in slider.py)
 const N = g => g * 9.81e-3;
 const stressOK = () => !!(cfg && !cfg.simulation && set && set.calibers.some(c => c.layer_pitch && c.round_g && c.holes));
-const isStressHash = h => /^#?stress(\/|$)/.test(splitHash(h).rest);
 
 // ------------------------------------------------------------------ the workers
 // A model is a part made ready in a worker of its own: {src: its mesh, m: the mesh to draw, map: its corners' numbers, at: their places}

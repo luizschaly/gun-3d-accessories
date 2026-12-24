@@ -6,7 +6,6 @@
 // Address: #<product>/simulate/<pour>[/<seconds>[/<view or c<case>>[/<caliber>]]]; the time only while paused.
 const SIM = { n: -1, run: null, t: 0, playing: false, speed: 1, last: 0, raf: 0, view: "All", follow: -1, only: "", token: 0, tally: "", runs: new Map() };
 const simOK = () => !!(cfg && cfg.simulation && cfg.versions);
-const isSimHash = h => /^#?simulate(\/|$)/.test(splitHash(h).rest);
 const simPours = () => cfg.simulation.pours;
 const simCal = id => set.calibers.find(c => c.id === id);
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

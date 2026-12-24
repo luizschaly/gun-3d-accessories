@@ -51,7 +51,7 @@ $("apart").onchange = () => { saveCurrentHash(); frameAll(true); };
 // H: {p: the point held, a: the way out, mm, full, x, y: where the pointer took it, set(mm), start(), done()}
 const CLICK = 4;
 function drawerAt(e) {
-  if (MS.on || A.spec || ED.on) return null;
+  if (MS.on || ED.on) return null;
   if (mode === "playground") return playDrawerAt(e);
   if (mode !== "current" && mode !== "stress" || !shown || !shown.c.open || mode === "current" && APART.by) return null;
   const hit = pickPoint(e), { c, layers } = shown, full = travel(c);
@@ -171,7 +171,7 @@ function partMarks() {
 $("partlist").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.eye) partHide(b.dataset.eye); else partPick(b.dataset.pick === PICK ? null : b.dataset.pick); };
 // The line over the dock: the picked part with what can be done to it, or how many parts are hidden
 function pickBar() {
-  const el = $("pick"), on = mode === "current" && !A.spec, rows = on ? partRows() : [], p = rows.find(r => r.name === PICK), gone = rows.filter(r => HIDDEN.has(r.name)).length;
+  const el = $("pick"), on = mode === "current", rows = on ? partRows() : [], p = rows.find(r => r.name === PICK), gone = rows.filter(r => HIDDEN.has(r.name)).length;
   if (mode === "stress" && ST.spot && stressKg()) { el.hidden = false; el.innerHTML = `<b>${stressKg()} kg</b><span class="soft">on 2 × 2 cm</span><span class="acts"><button class="btn bare" data-do="spread">Spread it out</button></span>`; return; }
   if (ED.on && on) {
     const E = ED.on, step = (id, name, list, key) => `<button class="btn icon bare" data-do="${id}" title="${name} (${key})" aria-label="${name}"${list.length ? "" : " disabled"}>${icon(id)}</button>`;

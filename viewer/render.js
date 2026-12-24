@@ -131,7 +131,7 @@ function mul(a, b) { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++
 // An item: {m, off, col, name, ...}. The parts of a product also have kind, layer and what moves them (parts.js).
 let items = [];
 const HIDDEN = new Set();                              // the names of the parts put out of sight on the Models page (parts.js)
-const visible = it => mode !== "current" || A.spec || !HIDDEN.has(it.name);
+const visible = it => mode !== "current" || !HIDDEN.has(it.name);
 let frame = 0;
 function draw(rested) {
   frame = 0; if (rested !== true) pace();
@@ -178,7 +178,7 @@ function fitDist([lo, hi], F, theta, phi) {
 }
 function frameAll(keepAngle, given, ms) {
   if (mode === "simulate" && !given) { simLook("All", keepAngle); return; }      // the machine, not the cases that flew off
-  if (mode === "try" && !given) given = TR.box;      // the whole scene as it starts, wherever things are now
+  if (!given) given = mode === "try" ? TR.box : mode === "build" ? BD.box : null;      // the whole scene as it starts, wherever things are now; or a step's
   const b = given || bounds(items) || bounds(items, true);
   if (!b) { redraw(); return; }
   const [lo, hi] = b, to = { target: lo.map((x, a) => (x + hi[a]) / 2) }, now = { ...cam, ...(move && move.to) };
@@ -219,6 +219,7 @@ const arrive = () => { A.hand = true; if (move) { Object.assign(cam, move.to); m
 // The cut keeps the side away from the default camera: x below the plane, y above it, z below it. "Flip" keeps the other side.
 const SEC_SIGN = { x: 1, y: -1, z: 1 };
 function clipPlane() {
+  if (LOOK.grow != null) return [0, 0, 1, LOOK.grow];      // being printed: only up to there (build.js)
   const a = $("sec").value, b = a && bounds(items, true);
   if (!b) return [0, 0, 0, 1];
   const i = "xyz".indexOf(a), into = (b[1][i] - b[0][i]) * (+$("secpos").value / 1000), pos = b[0][i] + into;
