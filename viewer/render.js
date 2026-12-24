@@ -58,7 +58,7 @@ const shifts = (m, off) => m.pose.map(([, , t], a) => t + off[a]);              
 const shown3 = (pose, off, v, i) => pose.map(([k, s], a) => s * v[i + k] + off[a]);      // the file's point v[i..] as shown
 // how.flip: the file is stored in its print pose (from v8 the lids lie plate-down); turn it 180 degrees about X inside
 // its own bounding box to show it assembled. how.stand: the file is stored standing on its end, the way it prints
-// (a slider sleeve, closed end down); lay it down, its top end towards -y, at y = 0 and z = 0. how.turn: [x, y], turn
+// (a slider sleeve, closed end down); lay it down, its top end towards -y, at y = 0; the file's y is its height, 0 at the floor's underside (the seat tongue reaches lower). how.turn: [x, y], turn
 // it 180 degrees about the vertical line through that point (the second copy of a split tray's half). In that order.
 function posed(m, { flip, stand, turn }, path = "") {
   let { min, max, pose } = m;
@@ -67,7 +67,7 @@ function posed(m, { flip, stand, turn }, path = "") {
     [min, max] = [[min, max], [max, min]].map(([lo, hi]) => to.map(([k, s, t]) => s * (s > 0 ? lo : hi)[k] + t));
   };
   if (flip) step([0, 1, 0], [1, -1, min[1] + max[1]], [2, -1, min[2] + max[2]]);
-  if (stand) step([0, 1, 0], [2, -1, max[2]], [1, 1, -min[1]]);
+  if (stand) step([0, 1, 0], [2, -1, max[2]], [1, 1, 0]);
   if (turn) step([0, -1, 2 * turn[0]], [1, -1, 2 * turn[1]], [2, 1, 0]);
   const rot = new Float32Array(9);                   // the pose's axes as the shader's matrix, by columns
   pose.forEach(([k, s], a) => rot[3 * k + a] = s);
@@ -140,7 +140,7 @@ function draw(rested) {
   moveCam();
   gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   paint(items.filter(it => (it.alpha ?? 1) > 0.01 && visible(it)), matrices(), $("tone").checked, dpr);
-  measureDraw(); cubeTurn(); if (mode === "try") tryMarks();
+  measureDraw(); cubeTurn(); if (mode === "try") tryMarks(); else if (mode === "stress") stressMarks(); else if (SH.res && mode === "playground") shelfMarks();
 }
 const redraw = () => { if (gl && !frame) frame = requestAnimationFrame(draw); };
 // phones have 3x screens and big meshes: 2x is sharp enough and keeps rotating smooth
@@ -249,6 +249,7 @@ canvas.addEventListener("pointerup", e => {
   else if (mode === "playground") { if (click) playClick(e); }   // a click (or tap) that didn't move places, removes or opens a box
   else if (mode === "simulate" && click && simClick(e)) lastTap = 0;      // on a case: follow it
   else if (mode === "current" && click && e.pointerType === "mouse") partClick(e);
+  else if (mode === "stress" && click) stressClick(e);
   // double-tap resets the view (touch screens don't send dblclick reliably)
   else if (e.pointerType !== "mouse" && ms < 300 && moved < 12) {
     if (performance.now() - lastTap < 350) { look2(e); lastTap = 0; } else { lastTap = performance.now(); if (mode === "current") partClick(e); }
@@ -271,7 +272,7 @@ function pan(dx, dy) {
   cam.target = cam.target.map((t, a) => t - (r[a] * dx - u[a] * dy) * s);
 }
 canvas.addEventListener("pointermove", e => {
-  if (!ptrs.has(e.pointerId)) { if (mode === "current" && e.pointerType === "mouse") partHover(e); return; }
+  if (!ptrs.has(e.pointerId)) { if (e.pointerType === "mouse" && (mode === "current" || mode === "stress")) { partHover(e); if (mode === "stress") stressHover(e); } return; }
   const [x0, y0] = ptrs.get(e.pointerId), dx = e.clientX - x0, dy = e.clientY - y0;
   ptrs.set(e.pointerId, [e.clientX, e.clientY]);
   if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) tap = null;
@@ -297,7 +298,7 @@ function zoom(f, e) {                                  // e: towards what is und
   cam.dist = d; redraw();
 }
 canvas.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012), e); }, { passive: false });
-canvas.addEventListener("dblclick", e => { if (mode !== "playground" && mode !== "try" && !MS.on) look2(e); });
+canvas.addEventListener("dblclick", e => { if (mode !== "playground" && mode !== "try" && mode !== "stress" && !MS.on) look2(e); });
 const look2 = e => { if (mode !== "current" || !partZoom(e)) frameAll(false); };      // twice on a part: closer to it; beside the model: the first view
 
 // ------------------------------------------------------------------ measuring

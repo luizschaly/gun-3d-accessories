@@ -24,7 +24,7 @@
   (viewer/README.md says what each file does) and the manual in docs/viewer.md. Products: products.json lists them,
   each with its own folder (products/<id>/) holding config.json, models/ and viewer-meshes/.
 -->
-<link rel="stylesheet" href="viewer/viewer.css?v=f1a1520c">
+<link rel="stylesheet" href="viewer/viewer.css?v=1a8b5104">
 </head>
 <body>
 <main id="app">
@@ -41,6 +41,7 @@
       <button id="m-current" aria-pressed="true">Models</button>
       <button id="m-play" aria-pressed="false" hidden title="Build a wall of boxes">Playground</button>
       <button id="m-try" aria-pressed="false" hidden title="Pick it up, open it, tip it over: live physics">Try it</button>
+      <button id="m-stress" aria-pressed="false" hidden title="What a full tray or box carries, and where">Stress</button>
       <button id="m-sim" aria-pressed="false" hidden title="Watch recorded pours of the physics test">Simulate</button>
     </div>
     <span class="push"></span>
@@ -95,12 +96,13 @@
     <details class="fold" id="keys"><summary><span>Keys</span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary><dl></dl></details>
   </div>
   <div id="pick" hidden></div>
+  <div id="legend" class="small" role="img" aria-label="The stress colours, from none to the most" hidden></div>
 
   <!-- the choices (dock) and the side panel; on a phone they share one sheet -->
   <div id="sheet"><button id="grab" aria-expanded="false"></button><div id="scroll">
     <section id="dock" aria-label="Choices">
-      <div class="lineup" id="cals" data-for="current try" role="group" aria-label="Caliber"></div>
-      <div class="lines" data-for="current try">
+      <div class="lineup" id="cals" data-for="current try stress" role="group" aria-label="Caliber"></div>
+      <div class="lines" data-for="current try stress">
         <div class="line" data-peek><span>Drawer</span><select id="variant" data-seg aria-label="Variant"></select></div>
         <div class="line" data-peek><span>Layers</span>
           <select id="layers" data-seg aria-label="Layers">
@@ -108,7 +110,9 @@
             <option value="2" data-short="2">Stack of 2</option>
             <option value="3" data-short="3">Stack of 3</option>
           </select></div>
-        <div class="range rounds" id="roundsl" hidden><label for="nrounds">Rounds</label><input type="range" id="nrounds" min="0" max="100" value="0"><output id="nroundsv" for="nrounds"></output></div>
+        <div class="range rounds" id="roundsl" data-for="current try" hidden><label for="nrounds">Rounds</label><input type="range" id="nrounds" min="0" max="100" value="0"><output id="nroundsv" for="nrounds"></output></div>
+        <div class="line" id="sheldl" data-for="stress" hidden><span>Held</span><select id="sheld" data-seg aria-label="Held"><option value="lift" data-short="Lifted">Lifted by its two ends</option><option value="table" data-short="On a table">Standing on a table</option></select></div>
+        <div class="range load" data-for="stress" data-peek><label for="sload">On top</label><input type="range" id="sload" min="0" max="20" step="0.5" value="2"><output id="sloadv" for="sload"></output></div>
         <div class="acts" data-for="try" id="tacts">
           <button class="btn" id="tdrop" title="Lift it 10 cm and let go">Drop it</button>
           <button class="btn" id="trestart" title="Put everything back (R)">Restart</button>
@@ -126,6 +130,7 @@
           </div>
           <button class="btn icon bare" id="pundo" data-icon="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
           <button class="btn icon bare" id="pclear" data-icon="trash" title="Take every box away" aria-label="Take every box away"></button></div>
+        <label class="check" title="The wall on a shelf: how the board bends, and what the boxes carry"><input type="checkbox" id="pload"><span>Stress, on a shelf</span></label>
       </div>
       <div class="lineup bins" id="bins" data-for="simulate" role="group" aria-label="Trays"></div>
       <div class="lines" data-for="simulate" data-peek>
@@ -151,6 +156,7 @@
         <div class="stack" id="planner" data-for="current" hidden></div>
         <div class="stack" id="play" data-for="playground"></div>
         <div class="stack" id="try" data-for="try"></div>
+        <div class="stack" id="stress" data-for="stress"></div>
         <div class="stack" id="sim" data-for="simulate"></div>
       </div>
     </section>
@@ -180,16 +186,19 @@
 <script src="viewer/files.js?v=cd18dac3"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
 <script src="viewer/ui.js?v=bded9419"></script>
-<script src="viewer/shade.js?v=5efcbb04"></script>
-<script src="viewer/render.js?v=8b9ff52d"></script>
+<script src="viewer/shade.js?v=b7aeb261"></script>
+<script src="viewer/render.js?v=8cfac4b9"></script>
 <script src="viewer/view.js?v=6fffbc2a"></script>
-<script src="viewer/products.js?v=5527d2f0"></script>
-<script src="viewer/parts.js?v=b0f47a33"></script>
+<script src="viewer/products.js?v=7494aaa5"></script>
+<script src="viewer/parts.js?v=03bd8594"></script>
 <script src="viewer/anim.js?v=a589bb91"></script>
 <script src="viewer/planner.js?v=6f009b56"></script>
-<script src="viewer/playground.js?v=66c8ad90"></script>
+<script src="viewer/playground.js?v=323f7024"></script>
 <script src="viewer/simulate.js?v=5751ef47"></script>
-<script src="viewer/try.js?v=a209bf2a"></script>
+<script src="viewer/try.js?v=7bd229c6"></script>
+<script src="viewer/strength.js?v=17e6947d"></script>
+<script src="viewer/stress.js?v=e9beb7b9"></script>
+<script src="viewer/shelf.js?v=3c9fface"></script>
 <script src="viewer/start.js?v=20ea1dd9"></script>
 </body>
 </html>

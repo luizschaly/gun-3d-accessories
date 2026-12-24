@@ -1,0 +1,119 @@
+"use strict";
+// The playground's wall on a shelf: how the board under it bends, and what every box carries (stress.js works those out).
+// The board is a beam on a support at each end, loaded by each column over its width and by itself: pushed, bent and sagging
+// as the beam formulas say. Boxes stand on the board all along their length, so its bend hardly loads them; they are drawn
+// going along with it. Flag in the playground's address: "on:<board><thickness, mm>".
+const BOARDS = {                                       // typical figures: stiffness and what breaks it, MPa; kg/m³; how much more it sags after years
+  chip: { name: "Chipboard", E: 2000, breaks: 12, dense: 650, creep: 2.2 }, mdf: { name: "MDF", E: 2700, breaks: 25, dense: 740, creep: 2.2 },
+  ply: { name: "Plywood", E: 7000, breaks: 35, dense: 600, creep: 0.8 }, pine: { name: "Pine", E: 9000, breaks: 35, dense: 480, creep: 0.6 },
+};
+const SH = { on: false, board: "chip", thick: 18, token: 0, busy: false, again: false, items: [], res: null, big: 0, top: 10 };
+const shelfFlag = () => SH.on && `on:${SH.board}${SH.thick}`;
+function shelfRead(flag) { const m = /^([a-z]+)([\d.]+)$/.exec(flag); SH.on = !!(m && BOARDS[m[1]]); if (SH.on) { SH.board = m[1]; SH.thick = Math.max(3, Math.min(60, +m[2])); } $("pload").checked = SH.on; }
+
+// A beam from 0 to L, mm, on a support at each end. loads: [[from, to, N], …] -> at every step: how far it is down, mm, and its stress
+function beam(L, deep, thick, { E, breaks, dense }, loads) {
+  const n = 240, dx = L / n, I = deep * thick ** 3 / 12, own = dense * 9.81e-9 * deep * thick, q = Float64Array.from({ length: n }, (_, i) => own * dx + loads.reduce((s, [a, b, w]) => s + w * Math.max(0, Math.min(b, (i + 1) * dx) - Math.max(a, i * dx)) / (b - a), 0));
+  const all = q.reduce((a, b) => a + b, 0), right = q.reduce((s, w, i) => s + w * (i + 0.5) * dx, 0) / L, M = new Float64Array(n + 1), down = new Float64Array(n + 1); let V = all - right;
+  for (let i = 0; i < n; i++) { M[i + 1] = M[i] + (V - q[i] / 2) * dx; V -= q[i]; }
+  let slope = 0; for (let i = 1; i <= n; i++) { slope += (M[i - 1] + M[i]) / 2 * dx / (E * I); down[i] = down[i - 1] + slope * dx - (M[i - 1] + M[i]) / 2 * dx * dx / (E * I) / 2; }      // M = −E·I·w″, twice summed up, then turned so that both ends are at 0
+  const end = down[n]; for (let i = 0; i <= n; i++) down[i] = end * i / n - down[i];
+  const mpa = Float64Array.from(M, m => m * thick / 2 / I), at = arr => x => { const t = Math.max(0, Math.min(n - 1e-6, x / dx)), k = Math.floor(t); return arr[k] + (arr[k + 1] - arr[k]) * (t - k); };
+  return { sag: Math.max(...down), mpa: Math.max(...mpa), share: Math.max(...mpa) / breaks, all, down: at(down), stress: at(mpa) };
+}
+// The board's place: the shelf's own width and depth when given, else a little more than the wall
+function shelfPlace() {
+  const [lo, hi] = playOutline(), S = PL.shelf, W = S ? S[0] : Math.max(600, Math.ceil((hi[0] - lo[0] + 20) / 100) * 100), D = S ? S[1] : Math.ceil((hi[1] - lo[1] + 10) / 10) * 10;
+  return { x: S ? lo[0] : (lo[0] + hi[0] - W) / 2, y: S ? lo[1] : (lo[1] + hi[1] - D) / 2, z: lo[2], W, D };
+}
+function boardItem(at, B) {                            // drawn in slices, so that it can bend
+  const { x, y, z, W, D } = at, n = 48, T = SH.thick, v = [], quad = (a, b, c, d) => v.push(...a, ...b, ...c, ...a, ...c, ...d);
+  for (let i = 0; i < n; i++) {
+    const p = x + W * i / n, q = x + W * (i + 1) / n;
+    quad([p, y, z], [q, y, z], [q, y + D, z], [p, y + D, z]); quad([p, y + D, z - T], [q, y + D, z - T], [q, y, z - T], [p, y, z - T]);
+    quad([p, y, z - T], [q, y, z - T], [q, y, z], [p, y, z]); quad([q, y + D, z - T], [p, y + D, z - T], [p, y + D, z], [q, y + D, z]);
+  }
+  quad([x, y + D, z - T], [x, y, z - T], [x, y, z], [x, y + D, z]); quad([x + W, y, z - T], [x + W, y + D, z - T], [x + W, y + D, z], [x + W, y, z]);
+  const m = finish(new Float32Array(v)), side = p => { const l = new Float32Array(p.length / 3 * 4); for (let i = 0, o = 0; i < p.length; i += 3, o += 4) { const s = B.stress(p[i] - x) / BOARDS[SH.board].breaks; l[o + 2] = -B.down(p[i] - x); l[o + 3] = s >= 1 ? 2 : Math.min(1, s * 100 / SH.top); } return buffer(l); };
+  return { m, off: NOWHERE, col: hex(HEAT[0]), name: "Board", board: true, felt: { id: ++felts, buf: side(m.v), lines: null, along: side } };
+}
+function props({ x, y, z, W, D }) {                    // what holds it at both ends
+  return [x + 6, x + W - 6].map(p => {
+    const v = [], a = [p - 6, y + 4, z - SH.thick - 34], b = [p + 6, y + D - 4, z - SH.thick], c = i => [i & 1 ? b[0] : a[0], i & 2 ? b[1] : a[1], i & 4 ? b[2] : a[2]];
+    for (const [p, q, r, s] of [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]]) v.push(...c(p), ...c(q), ...c(r), ...c(p), ...c(r), ...c(s));
+    return { m: finish(new Float32Array(v)), off: NOWHERE, col: SLATE, name: "Support", board: true };
+  });
+}
+
+// ------------------------------------------------------------------ working it out
+const wallPlans = new Map();                           // a kind of box (a caliber with a drawer) -> Promise<boxPlan>
+const wallPlan = b => { const key = PRODUCT.id + b.b.id; if (!wallPlans.has(key)) { const p = boxPlan(b.c, b.c.files.insert, 7); p.catch(() => wallPlans.delete(key)); wallPlans.set(key, p); } return wallPlans.get(key); };
+const shelfSoon = () => { if (!SH.on) return; if (SH.busy) SH.again = true; else shelfRun(); };
+async function shelfRun() {
+  const t = SH.token; SH.busy = true; SH.again = false; shelfSays();
+  const first = !SH.res;
+  try {
+    const boxes = PL.boxes, cols = new Map(); for (const b of boxes) cols.set(b.key, [...(cols.get(b.key) || []), b]);
+    const plans = new Map(await Promise.all(boxes.map(async b => [b, await wallPlan(b)]))), felt = new Map(), loads = [];
+    const parts = new Set([...plans.values()].flatMap(P => [P.drawer, P.sleeve])), say = () => { const n = [...parts].filter(M => !M.m).length; if (t === SH.token) status(n ? `Working out the stress, ${parts.size - n} of ${parts.size} parts…` : ""); };
+    CREW.made = say; say();
+    await Promise.all([...cols.values()].map(async col => {
+      const res = await boxColumn(col.map(b => ({ P: plans.get(b), out: b.b.open }))), [a, b] = col[0].aabb;
+      col.forEach((box, k) => { const P = plans.get(box); felt.set(box, ["drawer", "sleeve"].map(part => { const M = P[part], at = blend(M, res[k][part]); return { part, box, M, at, ...judge(M, at) }; })); });
+      loads.push([a[0], b[0], res[0].under + N(PL.items.filter(it => it.acc && it.box.key === col[0].key).reduce((s, it) => s + (it.acc.g || 0), 0))]);
+    }));
+    if (t !== SH.token || mode !== "playground" || !SH.on) return;
+    status(""); if (boxes !== PL.boxes) { SH.again = true; return; }
+    const at = boxes.length ? shelfPlace() : null, B = at && beam(at.W, at.D, SH.thick, BOARDS[SH.board], loads.map(([a, b, w]) => [a - at.x, b - at.x, w]));
+    SH.res = { at, B, felt, load: loads.reduce((s, l) => s + l[2], 0) }; shelfShow(); if (first) frameAll(true);
+  } catch (e) { if (t === SH.token) { console.error(e); status("Couldn't work out the stress: " + e.message, 0, shelfSoon); } }
+  finally { if (t === SH.token) { SH.busy = false; if (SH.again) shelfRun(); else shelfSays(); } }
+}
+function shelfShow() {                                 // the board, and every box's parts in place of the plain ones
+  const { at, B, felt } = SH.res; shelfDrop(); if (!at) { playScene(); return; }
+  const all = [...felt.values()].flat(), top = 100 * Math.max(B.share, ...all.map(b => b.share)), D = PL.dims, board = x => -B.down(x - at.x);
+  SH.top = [10, 20, 50, 100].find(s => s >= top) || 100; SH.worst = all.reduce((a, b) => b.share > a.share ? b : a);
+  SH.items = [boardItem(at, B), ...props(at)];
+  for (const it of PL.items) {
+    const { box } = it, own = it.slides && felt.get(box)[0], turned = box.j === 1;
+    const f = !it.acc && felt.get(box).find(f => f.part === (it.name === "Drawer" ? "drawer" : it.name === "Sleeve" ? "sleeve" : ""));
+    if (f) {
+      const p = playAt(box.i, box.j, NOWHERE), dm = it.slides ? [0, -box.b.open, 0] : NOWHERE;
+      it.m = turned ? posed(f.M.m, { turn: p.turn }) : f.M.m; it.off = p.off(box.z, dm);
+      feel(it, f, f.shares, SH.top / 100, x => board(turned ? it.off[0] + 2 * p.turn[0] - x : it.off[0] + x), turned);
+    } else {
+      const sag = own && sagOf(own.M, own.at), y0 = turned ? 2 * D.wy + box.b.open : box.b.open; follow(it, (x, y) => board(x) + (sag ? sag(0, turned ? y0 - y : y0 + y) : 0));
+    }
+    it.col = f ? hex(HEAT[0]) : SLATE;
+  }
+  const far = Math.hypot(at.W, at.D), sag = Math.max(B.sag, 0.4 * Math.max(...all.map(b => b.sag))); if (!SH.big || SH.big * sag > far * 0.09) SH.big = LARGER.find(k => k * sag <= far * 0.05) || 1;
+  LOOK.floor = at.z - SH.thick - 34; legend(`${SH.top} % of what breaks it`, top >= 100); bendTo(SH.big); playScene(); shelfSays();
+}
+function shelfDrop() { for (const it of PL.items) feltDrop(it); for (const it of SH.items) { feltDrop(it); release(it.m); } SH.items = []; }
+function shelfOff() { SH.token++; shelfDrop(); SH.busy = SH.again = false; SH.res = null; SH.big = 0; cancelAnimationFrame(bending); LOOK.bend = 0; LOOK.floor = null; $("legend").hidden = true; $("msvg").innerHTML = ""; }
+
+// ------------------------------------------------------------------ the panel and the marks
+function shelfPanel() {                                // part of the playground's panel
+  return `<div class="stack" id="shelfres"></div><div><div class="boards"><select id="sh-board" data-seg aria-label="Board">${Object.entries(BOARDS).map(([k, b]) => `<option value="${k}" ${k === SH.board ? "selected" : ""}>${b.name}</option>`).join("")}</select></div>
+    <div class="field"><label class="soft" for="sh-thick">Thickness, mm</label>${stepper("sh-thick", "Board thickness, mm", SH.thick, 1)}</div></div><p class="note" id="shelfnote"></p>`;
+}
+function shelfHook() {
+  $("sh-board").onchange = () => { SH.board = $("sh-board").value; SH.big = 0; playHash(); shelfSoon(); };
+  $("sh-thick").onchange = () => { SH.thick = Math.max(3, Math.min(60, Math.round(+$("sh-thick").value) || 18)); $("sh-thick").value = SH.thick; SH.big = 0; playHash(); shelfSoon(); };
+  shelfSays();
+}
+function shelfSays() {
+  const el = $("shelfres"), R = SH.res; if (!el) return;
+  $("shelfnote").textContent = `Bending drawn ${SH.big > 1 ? `${SH.big} times ` : ""}larger. The board’s figures are typical for its material; the boxes’ are estimates, like those on the Stress page. A shelf’s width and depth, typed in below, are the board’s too.`; el.classList.toggle("stale", SH.busy);
+  if (!R) { el.innerHTML = `<p class="lead">Working it out…</p>`; return; } if (!R.at) { el.innerHTML = ""; return; }
+  const { at, B } = R, b = BOARDS[SH.board], later = B.sag * (1 + b.creep), shows = at.W / 300, w = SH.worst, mm = v => v.toFixed(v < 9.95 ? 1 : 0), name = `${w.box.c.name}, ${w.part}`;
+  const say = B.share >= 1 ? "The board would break." : B.share > 0.4 ? "The board is close to its limit: use a thicker one or a support in the middle." : later > shows ? `The board holds, but it sags ${mm(B.sag)} mm and about ${mm(later)} after some years, which shows. A thicker one or a support in the middle helps.` : `The board holds and stays nearly straight: ${mm(B.sag)} mm down in the middle, about ${mm(later)} after some years.`;
+  el.innerHTML = `<p class="lead">${say}</p>${facts([["On the board", grams(1000 * R.load / 9.81)], ["Board", `${at.W} × ${at.D} mm, held at both ends, takes ${mpaOf(B.mpa)} of ${b.breaks} MPa`], ["Boxes", w.share >= 1 ? `${esc(name)}: it would break` : `The most loaded, ${esc(name)}, could take ${times(spare(w.share))} as much`]], false)}`;
+}
+function shelfMarks() {                                // how far the board has come down, against where it would be straight
+  const R = SH.res; if (!R || !R.at || !SH.items.length) return;
+  const { at, B } = R, n = 40, line = f => Array.from({ length: n + 1 }, (_, i) => toScreen([at.x + at.W * i / n, at.y, at.z - SH.thick + f(at.W * i / n)])), [a, c] = [toScreen([at.x, at.y, at.z - SH.thick]), toScreen([at.x + at.W, at.y, at.z - SH.thick])], low = line(x => -B.down(x) * LOOK.bend); if (!a || !c || low.some(p => !p)) return;
+  const m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], d = low[n / 2];
+  $("msvg").innerHTML = `<line class="straight" x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}"/><text x="${d[0] - 26}" y="${Math.max(m[1], d[1]) + 24}">${B.sag.toFixed(1)} mm</text>`;
+}
+$("pload").onchange = () => { SH.on = $("pload").checked; if (!SH.on) shelfOff(); playBuild(false); };

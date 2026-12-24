@@ -11,13 +11,13 @@ const loadFailed = (err, again = () => show(true)) => status("Couldn't load the 
 // Each category has its own scene, camera and address; switching keeps them.
 let mode = "current", tab = "info";                  // tab: the side panel's page for the current products
 const saved = { current: null, playground: null, simulate: null };
-const TOUCH = matchMedia("(pointer: coarse)").matches, MODES = { "m-current": "current", "m-play": "playground", "m-try": "try", "m-sim": "simulate" };
-const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap a part to pick it", playground: "Tap a tile or a box to place the next one", simulate: "Tap a case to follow it", try: "Drag a part to pick it up" }
-  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a box to place the next one", simulate: "Click a case to follow it", try: "Drag a part to pick it up, drag beside it to turn the view" };
+const TOUCH = matchMedia("(pointer: coarse)").matches, MODES = { "m-current": "current", "m-play": "playground", "m-try": "try", "m-stress": "stress", "m-sim": "simulate" };
+const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap a part to pick it", playground: "Tap a tile or a box to place the next one", simulate: "Tap a case to follow it", try: "Drag a part to pick it up", stress: "Tap a part to press on it there" }
+  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a box to place the next one", simulate: "Click a case to follow it", try: "Drag a part to pick it up, drag beside it to turn the view", stress: "Click a part to press on it there" };
 function showMode() {                                  // what belongs to this category: elements marked data-for
   for (const el of document.querySelectorAll("[data-for]")) el.classList.toggle("off", !el.dataset.for.split(" ").includes(mode));
   for (const b in MODES) press($(b), MODES[b] === mode);
-  $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", try: ": try it" }[mode]);
+  $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", try: ": try it", stress: ": stress" }[mode]);
   $("dock").classList.toggle("slim", mode === "current" && simOK());      // no variants, layers or rounds to choose
   $("measure").hidden = mode === "simulate" || mode === "try";      // things that move
   hint(mode, HINTS[mode]);
@@ -27,12 +27,12 @@ function setMode(m, hash) {
   if (m === mode && !hash) return;
   MS.pts = []; partPick(null);
   if (A.spec) { stopAnim(false); items = []; }          // an animation isn't kept: coming back shows the view again
-  if (mode === "playground" && m !== mode) { PL.ghost = []; PL.hover = null; items = playItems(); }
+  if (mode === "playground" && m !== mode) { PL.ghost = []; PL.hover = null; shelfOff(); items = playItems(); }
   if (mode === "simulate" && m !== mode) SIM.playing = false;
   if (m === "simulate" || m === "try") { if (MS.on) measureMode(false); tool(); }
   arrive();
   if (m !== mode) saved[mode] = !items.length ? null : { items, cam: { ...cam }, hash: location.hash };
-  if (mode === "try" && m !== mode) { tryLeave(); saved.try = null; }      // built again when coming back
+  if (m !== mode && (mode === "try" || mode === "stress")) { if (mode === "try") tryLeave(); else stressLeave(); saved[mode] = null; }      // built again when coming back
   const mode0 = mode, s = m !== mode0 ? saved[m] : null;
   mode = m;
   $("animbtn").hidden = m !== "current" || !cal;
@@ -46,11 +46,12 @@ function setMode(m, hash) {
   if (m === "current") {
     if (cal) tint(cal.color);
     if (hash) applyCurrentHash(hash);
-    else if (s && mode0 === "try") applyCurrentHash(s.hash);      // that page has its own caliber and rounds
+    else if (s && (mode0 === "try" || mode0 === "stress")) applyCurrentHash(s.hash);      // that page has its own caliber and rounds
     else if (s) { history.replaceState(null, "", s.hash); about(); }
     else if (cal) show(false);
   } else if (m === "playground") playEnter(hash, !!s);
   else if (m === "simulate") simEnter(hash, !!s);
+  else if (m === "stress") stressEnter(hash);
   else tryEnter(hash);
 }
 for (const b in MODES) $(b).onclick = () => setMode(MODES[b]);
@@ -69,7 +70,7 @@ $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = 
 let INDEX = null, PRODUCT = null;
 // The view's switches: [checkbox (its label is <id>l), the caliber field it needs, its flag in the address]
 const SWITCHES = [["split", "split", "split"], ["row", "row_pitch", "row"]];
-const isOn = (id, c) => mode !== "try" && !!(c && c[SWITCHES.find(s => s[0] === id)[1]] && $(id).checked);
+const isOn = (id, c) => mode !== "try" && mode !== "stress" && !!(c && c[SWITCHES.find(s => s[0] === id)[1]] && $(id).checked);
 // The version with its calibers expanded (viewer/config.js) for a variant: the chosen one unless named.
 const expanded = new Map();
 const currentVariant = () => $("variant").value || (cfg && cfg.default_variant) || "insert";
@@ -114,16 +115,17 @@ addEventListener("hashchange", () => {                // a link or the address b
   if (prod !== PRODUCT) { useProduct(prod, rest); return; }
   if (isPlayHash(rest) && playOK()) setMode("playground", rest);
   else if (isTryHash(rest) && tryOK()) setMode("try", rest);
+  else if (isStressHash(rest) && stressOK()) setMode("stress", rest);
   else if (simOK() && (isSimHash(rest) || rest === "#")) setMode("simulate", rest);
   else setMode("current", rest || "#");
 });
-const pickProduct = p => p !== PRODUCT && useProduct(p, mode === "playground" ? "#playground" : mode === "try" ? "#try" : "#");
+const pickProduct = p => p !== PRODUCT && useProduct(p, mode === "playground" ? "#playground" : mode === "try" ? "#try" : mode === "stress" ? "#stress" : "#");
 
 // Switch to a product: forget the other product's scene and prototype list, read its config.json and show it.
 let productToken = 0;
 async function useProduct(prod, rest) {
   const t = ++productToken;
-  stopAnim(false); tryLeave(); TR.hash = "";
+  stopAnim(false); tryLeave(); stressLeave(); shelfOff(); TR.hash = ST.hash = "";
   PRODUCT = prod; BASE = prod.path;
   document.title = `${prod.name}: viewer`;
   items = []; shown = null; for (const k in saved) saved[k] = null;
@@ -150,8 +152,9 @@ function start(config, hash = "#") {
   $("m-sim").hidden = !simOK();
   if (isPlayHash(hash) && (applyCurrentHash("", true), playOK())) setMode("playground", hash);
   else if (isTryHash(hash) && (applyCurrentHash("", true), tryOK())) setMode("try", hash === "#try" ? "" : hash);
+  else if (isStressHash(hash) && (applyCurrentHash("", true), stressOK())) setMode("stress", hash === "#stress" ? "" : hash);
   else if (simOK() && (isSimHash(hash) || hash === "#")) { applyCurrentHash("", true); setMode("simulate", hash); }      // it opens on this
-  else applyCurrentHash(isPlayHash(hash) || isTryHash(hash) ? "#" : hash);
+  else applyCurrentHash(isPlayHash(hash) || isTryHash(hash) || isStressHash(hash) ? "#" : hash);
 }
 
 function applyCurrentHash(hash, quiet) {
@@ -184,7 +187,7 @@ function useCalibers(id, variant, quiet) {
   for (const [box, field] of SWITCHES) $(box + "l").hidden = !set.calibers.some(c => c[field]);
   $("layers").hidden = !set.calibers.some(c => c.layer_pitch);         // stacking products only
   $("layers").options[0].text = cfg.unit ? "1 " + cfg.unit.toLowerCase() : "1 layer";
-  $("m-play").hidden = !playOK(); $("m-try").hidden = !tryOK();
+  $("m-play").hidden = !playOK(); $("m-try").hidden = !tryOK(); $("m-stress").hidden = !stressOK();
   $("aparttool").hidden = !set.calibers.some(c => c.layer_pitch);
   select(set.calibers.some(c => c.id === id) ? id : set.calibers[0].id, quiet);
 }
@@ -197,7 +200,7 @@ function select(id, quiet) {
   cal = set.calibers.find(c => c.id === id);
   $("animbtn").hidden = !cal || mode !== "current";
   for (const b of $("cals").children) press(b, b.dataset.id === id);
-  if (mode === "current" || mode === "try") tint(cal.color);
+  if (mode !== "playground") tint(cal.color);
   if (!quiet) show(true);
 }
 
@@ -237,6 +240,7 @@ function saveCurrentHash() {
 let token = 0, shown = null;                          // shown: the caliber whose parts are on screen, and its layers
 async function show(keepAngle) {
   if (mode === "try") { tryBuild(keepAngle); return; }
+  if (mode === "stress") { stressBuild(keepAngle); return; }
   if (mode !== "current") return;
   stopAnim(false);
   const t = ++token, c = cal, chosen = $("variant").value, layers = layersOf(c);

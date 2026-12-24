@@ -69,7 +69,7 @@ async function sliderBodies(c, layers, list, n) {      // boxes joined by their 
       if (it.kind === "tray") d.geoms += solid([b[0], [b[1][0], b[1][1], n ? Math.max(b[1][2], roundsTop(c) + up[2]) : b[1][2]]]);
       else if (it.kind === "part" && /front$/i.test(it.part.name)) { d.geoms += solid(b); col.mid = (b[0][0] + b[1][0]) / 2; }
       else if (it.kind === "part" && /cassette$/i.test(it.part.name)) d.pieces.push(boxPiece(b, c.silica_g));
-      else if (!inside) { sleeve = b; if (!k) col.foot = b[0]; }
+      else if (!inside) { sleeve = b; b[0][2] = it.off[2]; if (!k) col.foot = b[0]; }      // its floor's underside: the seat tongue below that gives way
     }
     const x = col.mid - c.row_pitch / 2, [lo, hi] = sleeve;      // the module, without the tongues and rails that stick out of it
     col.geoms += solid([[x, lo[1], lo[2]], [x + c.row_pitch, hi[1], lo[2] + c.layer_pitch]]);

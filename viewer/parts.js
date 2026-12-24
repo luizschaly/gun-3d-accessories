@@ -14,7 +14,7 @@ const LIFT = { tray: 0, part: 26, rounds: 46, support: 90, lid: 118 };
 const lifted = (c, kind, k) => c.layer_pitch && !c.open ? [0, 0, LIFT[kind] + 128 * k] : NOWHERE;
 function arrange() {
   if (!shown) return;
-  const { c, layers } = shown, full = travel(c), by = c.layer_pitch ? APART.by : 0;
+  const { c, layers } = shown, full = travel(c), by = c.layer_pitch && mode === "current" ? APART.by : 0;
   for (const it of items) if (it.base) {
     let out = NOWHERE;
     if (it.slides) {
@@ -53,15 +53,15 @@ const CLICK = 4;
 function drawerAt(e) {
   if (MS.on || A.spec) return null;
   if (mode === "playground") return playDrawerAt(e);
-  if (mode !== "current" || !shown || !shown.c.open || APART.by) return null;
+  if (mode !== "current" && mode !== "stress" || !shown || !shown.c.open || mode === "current" && APART.by) return null;
   const hit = pickPoint(e), { c, layers } = shown, full = travel(c);
   if (!hit || !hit.it.slides || e.pointerType !== "mouse" && !/front$/i.test(hit.it.name)) return null;      // a finger pulls the front: beside it, it turns the view
   const k = hit.it.layer;
   return { k, p: hit.at, a: c.open.map(v => v / full), full, x: e.clientX, y: e.clientY, mm: outOf(c, k, layers),
-    set(mm) { if (!DRAWERS.out) DRAWERS.out = Array.from({ length: layers }, (_, n) => outOf(c, n, layers)); DRAWERS.out[k] = mm; if (shown && shown.c === c) arrange(); }, done: drawerDone };
+    set(mm) { if (!DRAWERS.out) DRAWERS.out = Array.from({ length: layers }, (_, n) => outOf(c, n, layers)); DRAWERS.out[k] = mm; if (shown && shown.c === c) { arrange(); if (mode === "stress") stressSoon(); } }, done: drawerDone };
 }
 function drawerDone() {                                // it went out of the picture: all of it in view again, unless someone zoomed in
-  saveCurrentHash();
+  if (mode === "stress") stressHash(); else saveCurrentHash();
   const b = bounds(items.filter(visible)), [x, y, w, h] = cam.free; if (!b || cam.dist < cam.fit * 0.9) return;
   for (let i = 0; i < 8; i++) { const s = toScreen([0, 1, 2].map(a => b[i >> a & 1][a])); if (!s || s[0] < x || s[1] < y || s[0] > x + w || s[1] > y + h) { frameAll(true); return; } }
 }
@@ -82,9 +82,9 @@ function drawerGo(H, to, ms = 260) {                   // to a place, easing out
 }
 function drawerKey() {                                 // the O key: the top drawer out or in, for when there is no pointer
   if (mode === "try") { tryDrawer(); return; }
-  if (mode !== "current" || !shown || !shown.c.open || APART.by) return;
+  if (mode !== "current" && mode !== "stress" || !shown || !shown.c.open || mode === "current" && APART.by) return;
   const { c, layers } = shown, k = layers - 1, full = travel(c), out = Array.from({ length: layers }, (_, n) => outOf(c, n, layers));
-  drawerGo({ mm: out[k], set(mm) { out[k] = mm; DRAWERS.out = out; arrange(); }, done: drawerDone }, out[k] > full / 2 ? 0 : full, 520);
+  drawerGo({ mm: out[k], set(mm) { out[k] = mm; DRAWERS.out = out; arrange(); if (mode === "stress") stressSoon(); }, done: drawerDone }, out[k] > full / 2 ? 0 : full, 520);
 }
 
 // ------------------------------------------------------------------ picking a part
@@ -108,7 +108,7 @@ let hovering = 0;
 function partHover(e) {                                // over a drawer: it can be pulled
   if (hovering || !shown) return;
   hovering = requestAnimationFrame(() => {
-    hovering = 0; if (mode !== "current" || ptrs.size) return;
+    hovering = 0; if (mode !== "current" && mode !== "stress" || ptrs.size) return;
     const H = drawerAt(e), k = H ? H.k : null; if (k === over) return;
     over = k; canvas.style.cursor = H ? "grab" : MS.on ? "crosshair" : "";
   });
@@ -163,8 +163,9 @@ $("partlist").onclick = e => { const b = e.target.closest("button"); if (!b) ret
 // The line over the dock: the picked part with what can be done to it, or how many parts are hidden
 function pickBar() {
   const el = $("pick"), on = mode === "current" && !A.spec, rows = on ? partRows() : [], p = rows.find(r => r.name === PICK), gone = rows.filter(r => HIDDEN.has(r.name)).length;
+  if (mode === "stress" && ST.spot && stressKg()) { el.hidden = false; el.innerHTML = `<b>${stressKg()} kg</b><span class="soft">on 2 × 2 cm</span><span class="acts"><button class="btn bare" data-do="spread">Spread it out</button></span>`; return; }
   el.hidden = !p && !gone;
   if (p) el.innerHTML = `<b>${esc(p.name)}</b><span class="soft num">${[size([p.m.min, p.m.max]), p.g && grams(p.g) + (p.n > 1 ? " each" : "")].filter(Boolean).join(", ")}</span><span class="acts"><button class="btn bare" data-do="alone" title="Hide everything else (I)">${alone() ? "Show all" : "Only this"}</button><button class="btn bare" data-do="hide" title="Hide it (H)">Hide</button><button class="btn bare" data-do="zoom" title="Closer to it (Z)">Zoom in</button><button class="btn icon bare" data-do="none" title="Let go (Esc)" aria-label="Let go">${icon("close")}</button></span>`;
   else if (gone) el.innerHTML = `<span class="soft">${plural(gone, "part")} hidden</span><span class="acts"><button class="btn bare" data-do="all" title="Shift+H">Show all</button></span>`;
 }
-$("pick").onclick = e => { const b = e.target.closest("button"); if (b) ({ alone: partAlone, hide: () => partHide(PICK), zoom: partLook, none: () => partPick(null), all: showAll })[b.dataset.do](); };
+$("pick").onclick = e => { const b = e.target.closest("button"); if (b) ({ alone: partAlone, hide: () => partHide(PICK), zoom: partLook, none: () => partPick(null), all: showAll, spread: () => stressSpot(null) })[b.dataset.do](); };

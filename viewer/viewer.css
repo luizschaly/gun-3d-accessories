@@ -102,6 +102,14 @@ select[data-seg] { display: none; }
 .rounds input::-webkit-slider-thumb { width: 4px; height: 24px; margin-top: -5px; }
 .rounds input::-moz-range-thumb { width: 4px; height: 24px; }
 
+/* the stress page: how much weighs on it, and what the colours say */
+.load { grid-template-columns: 74px 1fr 76px; min-height: 36px; } .load input { grid-column: auto; } .load output { text-align: right; }
+#legend { position: absolute; z-index: 1; left: 18px; bottom: calc(var(--dock, 170px) + 44px); display: flex; align-items: center; gap: 10px; pointer-events: none; }
+#legend i { width: 190px; height: 8px; border-radius: 1px; background: var(--heat); }
+#legend .broke { display: flex; align-items: center; gap: 6px; margin-left: 8px; font-weight: 560; color: #FF7FB3; } #legend .broke .i { width: 16px; height: 16px; }
+#sfigs { display: grid; gap: 16px; transition: opacity .2s; } #sfigs.stale { opacity: .5; }
+#sgo { justify-self: start; margin-top: 8px; }
+
 .field { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; }
 .stepper { display: grid; grid-template-columns: 40px minmax(48px, 68px) 40px; border-radius: 5px; background: var(--well); }
 .stepper input { min-height: 40px; border: 0; background: none; text-align: center; font-weight: 640; font-variant-numeric: tabular-nums; appearance: textfield; }
@@ -262,6 +270,10 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #msvg line.under { stroke: var(--well); stroke-width: 4.5; }
 #msvg .pull { stroke: var(--ink); }
 #msvg text { fill: var(--ink); font: 640 17px Archivo, system-ui, sans-serif; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--stage); stroke-width: 5; }
+#msvg .straight { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: .7; }
+#shelfres.stale { opacity: .5; } #shelfres { transition: opacity .2s; }
+#msvg .ring { fill: none; stroke: var(--ink); stroke-width: 2.5; paint-order: stroke; }
+#msvg .press { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 #msvg .mark { fill: var(--ink); stroke: var(--well); stroke-width: 2; }
 #readout { position: absolute; left: 0; top: 0; display: grid; gap: 1px; padding: 8px 12px 9px; border-radius: 6px; background: var(--panel); pointer-events: none; white-space: nowrap; }
 #readout b { font-size: 20px; font-weight: 640; font-stretch: 108%; line-height: 1.2; }
@@ -286,6 +298,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   .toasts:is(*, .low) { top: calc(max(8px, env(safe-area-inset-top)) + 50px); bottom: auto; left: 18px; right: 18px; }
   #pick { bottom: calc(var(--rest, 242px) + 54px); left: 50%; max-width: calc(100% - 24px); padding-block: 8px 2px; }
   #cube { --half: 20px; width: 64px; height: 64px; } #cube button { font-size: 10.5px; }
+  #legend { top: calc(max(8px, env(safe-area-inset-top)) + 84px); bottom: auto; flex-wrap: wrap; max-width: calc(100% - 110px); } #legend i { width: 130px; } #legend .broke { margin-left: 0; }
   #sheet { --safe: env(safe-area-inset-bottom, 0px); position: absolute; z-index: 4; inset: auto 0 0; height: calc(100% - 60px - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; background: var(--panel); border-radius: 14px 14px 0 0; touch-action: none; will-change: transform;
     transform: translateY(var(--y, calc(100% - 242px))); transition: transform .38s var(--out); }
   #sheet.drag { transition: none; }

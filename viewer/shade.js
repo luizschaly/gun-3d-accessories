@@ -7,17 +7,19 @@ const gl = canvas.getContext("webgl2", { antialias: true });
 // ------------------------------------------------------------------ the display's choices (View options)
 // style: "standard" (edges drawn, even light), "realistic" (plastic with its printed layers, metal rounds), "parts" (each
 // part its own colour). edges: drawn or not. ghost: see-through. grid: the floor's lines. floor: its height, when a scene has its own.
-const LOOK = { style: "standard", edges: true, ghost: false, grid: true, floor: null, step: 0, taps: 16, scale: 1 };
+// bend: how many times larger than life a loaded part's bending is drawn (stress.js)
+const LOOK = { style: "standard", edges: true, ghost: false, grid: true, floor: null, step: 0, taps: 16, scale: 1, bend: 0 };
 const PART_COLORS = ["#5B8DB8", "#D08C4A", "#6FA872", "#B5667A", "#8C7BB8", "#C9B458", "#5FA8A3", "#A98467"].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255));
 
 // ------------------------------------------------------------------ shaders
 const HEAD = `#version 300 es
   precision highp float; precision highp sampler2DShadow; precision highp sampler2D;`;
 // rot, off: the mesh's pose and place in its assembly; brot, boff: where physics has moved that assembly's body
-const PLACE = `in vec3 p; in vec3 n; uniform mat3 rot, brot; uniform vec3 off, boff; uniform mat4 vp;`;
-const VS = HEAD + PLACE + `out vec3 vn, vw, vl, vo; flat out vec3 up;
+// felt: a loaded part's corner (stress.js): how far it moves, mm, and its stress as a part of the colours' scale (below 0: none)
+const PLACE = `in vec3 p; in vec3 n; in vec4 felt; uniform mat3 rot, brot; uniform vec3 off, boff; uniform mat4 vp; uniform float bend;`;
+const VS = HEAD + PLACE + `out vec3 vn, vw, vl, vo; out float heat; flat out vec3 up;
   invariant gl_Position;
-  void main() { vo = p; vl = rot * p + off; vw = brot * vl + boff; vn = brot * (rot * n); up = brot * rot[2]; gl_Position = vp * vec4(vw, 1.0); }`;
+  void main() { vo = p; heat = felt.w; vl = rot * p + off + felt.xyz * bend; vw = brot * vl + boff; vn = brot * (rot * n); up = brot * rot[2]; gl_Position = vp * vec4(vw, 1.0); }`;
 // The light. sun(): how much of the key light reaches a point (a depth map seen from the light). sky(): how much of the
 // sky above it is open (a height map seen from straight above): what darkens holes, gaps and the floor under a part.
 const LIGHT = `
@@ -45,8 +47,11 @@ const LIGHT = `
     return 1.0 - shut / float(taps);
   }`;
 // clip: section plane (points with dot(p, clip.xyz) > clip.w are cut away); sec = 1 paints the inside faces as the cut.
-const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; flat in vec3 up; out vec4 color;
-  uniform vec3 col, col2, eye, hot; uniform vec4 clip, tt, mat; uniform float sec, alpha, glow, ton, px;
+// The stress colours: like metal warming up, lighter all the way; and one that is none of them, for plastic past breaking.
+const HEAT = ["#66767A", "#8E5A50", "#C2552F", "#EB8630", "#F8C355", "#FFF3CC"], BROKEN = "#FF3388", heatRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+document.documentElement.style.setProperty("--heat", `linear-gradient(90deg, ${HEAT.join()})`);
+const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; in float heat; flat in vec3 up; out vec4 color;
+  uniform vec3 col, col2, eye, hot, ramp[6], broken; uniform vec4 clip, tt, mat; uniform float sec, alpha, glow, ton, px;
   vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
   // a photo studio around the parts: a big soft light overhead, a tall one to the left, a dim room
   vec3 room(vec3 d, float r) {
@@ -73,7 +78,8 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; flat in vec3 up; out vec4 col
     }
     // two-colour labels: past the first 0.6 mm behind the labelled face (tt: its plane) the print is in the second colour
     vec3 own = ton > 0.5 && tt.w - dot(vl, tt.xyz) > 0.55 ? col2 : col;
-    vec3 base = lin(mix(own, hot, glow)) * (1.0 - 0.42 * (max(own.r, max(own.g, own.b)) - min(own.r, min(own.g, own.b))));      // glow: a highlight, in the colour hot; the last factor deepens colours and leaves whites and greys
+    if (heat > -0.5) { float h = clamp(heat, 0.0, 1.0) * 5.0; int i = min(int(h), 4); own = heat > 1.5 ? broken : mix(ramp[i], ramp[i + 1], h - float(i)); }
+    vec3 base = lin(mix(own, hot, glow)) * (1.0 - 0.42 * (max(own.r, max(own.g, own.b)) - min(own.r, min(own.g, own.b)))) * (heat > -0.5 ? 1.45 : 1.0);      // glow: a highlight, in the colour hot; the last factor deepens colours and leaves whites and greys
     float under = smoothstep(0.0, -0.5, V.z), open = mix(mix(0.22, 1.0, sky(vw + G * reach * 0.45, reach, 0.0, turn)), 1.0, under), lit = max(dot(N, key), 0.0);
     lit *= sun(vw + G * (0.25 + 0.02 * reach), 1.0, turn) * smoothstep(0.0, 0.1, dot(G, key));
     vec3 H = normalize(key + V), F0 = mix(vec3(0.04), base, metal);
@@ -86,9 +92,9 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; flat in vec3 up; out vec4 col
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c *= (1.0 + l / 6.0) / (1.0 + l * 0.55);
     color = vec4(pow(c, vec3(1.0 / 2.2)), alpha);
   }`;
-const MAP_VS = HEAD + PLACE + `out vec3 vw; invariant gl_Position; void main() { vec3 vl = rot * p + off; vw = brot * vl + boff; gl_Position = vp * vec4(vw, 1.0); }`;
+const MAP_VS = HEAD + PLACE + `out vec3 vw; invariant gl_Position; void main() { vec3 vl = rot * p + off + felt.xyz * bend; vw = brot * vl + boff; gl_Position = vp * vec4(vw, 1.0); }`;
 const MAP_FS = HEAD + `in vec3 vw; uniform vec4 clip; void main() { if (dot(vw, clip.xyz) > clip.w) discard; }`;
-const LINE_VS = HEAD + PLACE + `out vec3 vw; void main() { vw = brot * (rot * p + off) + boff; gl_Position = vp * vec4(vw, 1.0); }`;
+const LINE_VS = HEAD + PLACE + `out vec3 vw; void main() { vec3 vl = rot * p + off + felt.xyz * bend; vw = brot * vl + boff; gl_Position = vp * vec4(vw, 1.0); }`;
 const LINE_FS = HEAD + `in vec3 vw; uniform vec4 clip, ink; out vec4 color; void main() { if (dot(vw, clip.xyz) > clip.w) discard; color = ink; }`;
 // The floor: lines every step and every ten steps (mm), the shadows, all fading into the page's background
 const FLOOR_VS = HEAD + `in vec3 p; uniform mat4 vp; uniform vec4 spot; out vec3 vw; void main() { vw = vec3(spot.xy + p.xy * spot.w, spot.z); gl_Position = vp * vec4(vw, 1.0); }`;
@@ -109,7 +115,7 @@ function program(vs, fs) {                             // its uniforms' places, 
     const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error(gl.getShaderInfoLog(s));
   }
-  gl.bindAttribLocation(prog, 0, "p"); gl.bindAttribLocation(prog, 1, "n");
+  gl.bindAttribLocation(prog, 0, "p"); gl.bindAttribLocation(prog, 1, "n"); gl.bindAttribLocation(prog, 2, "felt");
   gl.linkProgram(prog);
   for (let i = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS) || 0; i--;) { const { name } = gl.getActiveUniform(prog, i); un[name] = gl.getUniformLocation(prog, name); }
   return un;
@@ -120,6 +126,7 @@ if (gl) {
   gl.enableVertexAttribArray(0); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   floorQuad = buffer(new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]));
   gl.useProgram(PART.prog); gl.uniform3fv(PART.col2, [0.93, 0.905, 0.855]);      // the labels' second colour: a light ivory
+  gl.uniform3fv(PART["ramp[0]"], HEAT.flatMap(heatRGB)); gl.uniform3fv(PART.broken, heatRGB(BROKEN)); gl.vertexAttrib4f(2, 0, 0, 0, -1);
   for (const u of [PART, FLOOR]) { gl.useProgram(u.prog); gl.uniform1i(u.sunMap, 0); gl.uniform1i(u.skyMap, 1); }
 }
 function buffer(arr) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b; }
@@ -174,7 +181,7 @@ function refine(m) {
       smoother.onmessage = ({ data: { id, nrm, lines } }) => {
         const w = waiting.get(id); waiting.delete(id); if (!w || w.geo.gone) return;
         gl.bindBuffer(gl.ARRAY_BUFFER, w.nrm); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
-        w.geo.lines = buffer(lines); w.geo.count = lines.length / 3; redraw();
+        w.geo.lines = buffer(lines); w.geo.ends = lines; w.geo.count = lines.length / 3; redraw();
       };
     }
     waiting.set(++asked, m); smoother.postMessage({ id: asked, v: m.v });
@@ -203,11 +210,11 @@ let mapFrame = 0;
 function light(list, box, clip) {
   const P = maps = maps || { sun: depthMap(matchMedia(PHONE).matches ? 1536 : 2048, true), sky: depthMap(1024), key: "" }, on = list.filter(casts);
   // the maps are kept while nothing in the scene moves: turning the view doesn't redraw them
-  const key = [LOOK.ghost, box, clip, ...on.map(i => [i.m.geo.id, i.m.count, i.off, i.m.rot, i.body ? [i.body.t, i.body.R] : ""])].join();
+  const key = [LOOK.ghost, box, clip, LOOK.bend, ...on.map(i => [i.m.geo.id, i.m.count, i.off, i.m.rot, i.body ? [i.body.t, i.body.R] : "", i.felt ? i.felt.id : ""])].join();
   const skip = LOOK.taps < 10 && ++mapFrame % 3 && P.key;      // a slow device: the shadows follow at a third of the pace
   if (P.key !== key && !skip) {
     P.key = key; P.a = shine(SUN, box); P.b = shine([0, 0, 1], box); P.top = box[1][2] + 0.5; P.lo = [box[0][0] - 0.5, box[0][1] - 0.5];
-    gl.useProgram(MAP.prog); gl.uniform4fv(MAP.clip, clip); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
+    gl.useProgram(MAP.prog); gl.uniform4fv(MAP.clip, clip); gl.uniform1f(MAP.bend, LOOK.bend); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
     for (const [map, s] of [[P.sun, P.a], [P.sky, P.b]]) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, map.fb); gl.viewport(0, 0, map.size, map.size); gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(MAP.vp, false, s.m);
       if (!LOOK.ghost) for (const it of on) { put(MAP, it); gl.drawArrays(gl.TRIANGLES, 0, it.m.count); }
@@ -226,8 +233,9 @@ function light(list, box, clip) {
 // ------------------------------------------------------------------ painting the scene
 const HOT = [1, 0.42, 0.17];                           // an animation's highlight; what is picked glows in the interface's tint (--tint, ui.js)
 const STILL = { R: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]), t: [0, 0, 0] };
-function put(u, it) {                                  // an item's triangles and its place, for a program
-  const b = it.body || STILL;
+function put(u, it, lines) {                           // an item's triangles and its place, for a program; lines: its edges are drawn next
+  const b = it.body || STILL, F = it.felt;
+  if (F) { gl.enableVertexAttribArray(2); gl.bindBuffer(gl.ARRAY_BUFFER, lines ? F.lines : F.buf); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0); } else gl.disableVertexAttribArray(2);
   gl.bindBuffer(gl.ARRAY_BUFFER, it.m.pos); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
   gl.uniformMatrix3fv(u.rot, false, it.m.rot); gl.uniform3fv(u.off, shifts(it.m, it.off)); gl.uniformMatrix3fv(u.brot, false, b.R); gl.uniform3fv(u.boff, b.t);
 }
@@ -242,18 +250,18 @@ function matter(it) {
   return [0.42, 0, it.m.printed ? 1 : 0, 1];
 }
 function paint(all, { eye, vp }, tones, px) {
-  const solid = [], over = [], faded = [];
+  const solid = [], over = [], faded = [], mm = cam.dist * 2 * LENS / cam.free[3];      // mm to a pixel of the page
   const floor = LOOK.floor, b = around(all.filter(casts).map(it => boxOf(it))) || [[0, 0, 0], [1, 1, 1]], z = Math.min(floor ?? Infinity, b[0][2]) - 0.05, clip = clipPlane();
   light(all, [[b[0][0], b[0][1], z], b[1]], clip);
   // mark: the part is picked, or can be pulled. An animation may fade items (alpha), make them glow, or draw an overlay: a copy of part of an item (a latch, a rib)
   // shown over it while highlighted
   for (const it of all) (it.overlay ? over : LOOK.ghost && casts(it) || (it.alpha ?? 1) <= 0.985 ? faded : solid).push(it);
   const start = () => { gl.useProgram(PART.prog); gl.enableVertexAttribArray(1); };
-  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1.5);        // a hair back, so the edges on them show
-  gl.disableVertexAttribArray(1); gl.useProgram(MAP.prog); gl.uniformMatrix4fv(MAP.vp, false, vp); gl.uniform4fv(MAP.clip, clip); gl.colorMask(false, false, false, false);
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(Math.min(1, 0.16 * px / mm), 1.5);      // a hair back, so the edges on them show; less from afar, or those inside a thin wall would too
+  gl.disableVertexAttribArray(1); gl.useProgram(MAP.prog); gl.uniformMatrix4fv(MAP.vp, false, vp); gl.uniform4fv(MAP.clip, clip); gl.uniform1f(MAP.bend, LOOK.bend); gl.colorMask(false, false, false, false);
   for (const it of solid) { put(MAP, it); gl.drawArrays(gl.TRIANGLES, 0, it.m.count); }      // depth first: only what is seen gets shaded
   gl.colorMask(true, true, true, true);
-  start(); gl.uniformMatrix4fv(PART.vp, false, vp); gl.uniform3fv(PART.eye, eye); gl.uniform4fv(PART.clip, clip); gl.uniform1f(PART.sec, $("sec").value ? 1 : 0); gl.uniform1f(PART.px, px);
+  start(); gl.uniformMatrix4fv(PART.vp, false, vp); gl.uniform3fv(PART.eye, eye); gl.uniform4fv(PART.clip, clip); gl.uniform1f(PART.sec, $("sec").value ? 1 : 0); gl.uniform1f(PART.px, px); gl.uniform1f(PART.bend, LOOK.bend);
   const marked = tintRGB(), names = LOOK.style === "parts" ? [...new Set(all.filter(casts).map(it => it.name))] : null, part = it => drawItem(it, tones, names && names.indexOf(it.name), marked);
   solid.forEach(part);
   gl.polygonOffset(-1, -6); over.forEach(part); gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -262,7 +270,7 @@ function paint(all, { eye, vp }, tones, px) {
   if (LOOK.edges) edges(solid, vp, clip, [0.02, 0.035, 0.04, px > 1.5 ? 0.62 : 0.5]);
   const lit = all.filter(it => it.mark); if (lit.length) edges(lit, vp, clip, [...marked, 1]);
   if (eye[2] > z) {                                    // the floor, seen from above only
-    const mm = cam.dist * 2 * LENS / cam.free[3], lod = Math.log10(mm * 9), step = 10 ** Math.max(0, Math.ceil(lod)), wide = Math.max(cam.fit * 1.5, cam.dist * 1.6);
+    const lod = Math.log10(mm * 9), step = 10 ** Math.max(0, Math.ceil(lod)), wide = Math.max(cam.fit * 1.5, cam.dist * 1.6);
     if (LOOK.step !== step) { LOOK.step = step; $("scale").textContent = step < 1000 ? `${step} mm squares` : `${step / 1000} m squares`; }
     gl.useProgram(FLOOR.prog); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.uniformMatrix4fv(FLOOR.vp, false, vp); gl.uniform4f(FLOOR.spot, cam.target[0], cam.target[1], z, wide); gl.uniform3f(FLOOR.grid, step, Math.min(1, 2.2 * (Math.max(0, Math.ceil(lod)) - lod)), LOOK.grid ? 1 : 0);
@@ -274,9 +282,10 @@ function paint(all, { eye, vp }, tones, px) {
   gl.depthMask(true); gl.disable(gl.BLEND);
 }
 function edges(list, vp, clip, ink) {
-  gl.useProgram(LINE.prog); gl.uniformMatrix4fv(LINE.vp, false, vp); gl.uniform4fv(LINE.clip, clip); gl.uniform4fv(LINE.ink, ink);
+  gl.useProgram(LINE.prog); gl.uniformMatrix4fv(LINE.vp, false, vp); gl.uniform4fv(LINE.clip, clip); gl.uniform4fv(LINE.ink, ink); gl.uniform1f(LINE.bend, LOOK.bend);
   for (const it of list) if (it.m.geo.lines && !it.tile) {
-    put(LINE, it); gl.bindBuffer(gl.ARRAY_BUFFER, it.m.geo.lines); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.LINES, 0, it.m.geo.count);
+    if (it.felt && !it.felt.lines) it.felt.lines = it.felt.along(it.m.geo.ends);
+    put(LINE, it, true); gl.bindBuffer(gl.ARRAY_BUFFER, it.m.geo.lines); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.LINES, 0, it.m.geo.count);
   }
 }
 function drawItem(it, tones, n, marked) {
