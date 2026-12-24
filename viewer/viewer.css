@@ -203,7 +203,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 @media (max-width: 860px) and (min-height: 521px), (max-width: 599px) {
   #app, #app.noside { --side: 0px; }
   #top { --row: 46px; height: calc(var(--nav) + var(--row) + env(safe-area-inset-top, 0px)); flex-wrap: wrap; align-content: start; gap: 0 4px; padding: env(safe-area-inset-top, 0px) 10px 0 14px; } #top > * { margin-block: calc((var(--nav) - 42px) / 2); } #top summary { height: 42px; }
-  #modes { order: 9; flex: 1 0 calc(100% + 24px); margin: 0 -10px 0 -14px !important; padding: 0 14px 8px; border-radius: 0; background: none; box-shadow: none; overflow: auto; scrollbar-width: none; } #modes::before { top: 0; bottom: 8px; border-radius: 12px; } #modes button { padding: 0 11px; flex: 1 0 auto; }
+  #modes { order: 9; flex: 1 0 calc(100% + 24px); margin: 0 -10px 0 -14px !important; padding: 5px 14px; border-radius: 0; background: none; box-shadow: none; overflow: auto; scrollbar-width: none; } #modes::before { top: 5px; bottom: 5px; border-radius: 12px; } #modes button { padding: 0 11px; flex: 1 0 auto; }
   #sidebtn, #getfiles { display: none; } #top .search { display: inline-flex; width: 42px; }
   #rail { left: 50%; top: auto; bottom: calc(var(--rest, 242px) + 8px); translate: -50% 0; display: flex; padding: 3px; border-radius: 15px; } #rail .btn { min-height: 40px; }
   .tip { left: 12px; right: 12px; top: auto; bottom: calc(var(--rest, 242px) + 64px); width: auto; max-width: 420px; max-height: calc(100% - var(--rest, 242px) - 190px); overflow: auto; margin: 0 auto; }

@@ -1,6 +1,6 @@
 "use strict";
-// node tools/site_test.js [part …]: the website, worked by hand in a browser; about a minute for all of it. It serves the files itself.
-// - pages: every product, design and page of the viewer draws its model; every caliber; the three styles; old links
+// node tools/site_test.js [part …]: the website, worked by hand in a browser; two and a half minutes for all of it without a graphics card. It serves the files itself.
+// - pages: every product, design and page of the viewer draws its model; every caliber; the sorter's five views; the three styles; old links
 // - build: every step of Build it shows its words and its picture, also after hurrying through them faster than they load
 // - stress: green to red, more load is more stress, the playground's switch and its shelf
 // - hands: a hole in a part in the Editor, a box dropped in Try it, a number of rounds in the Plan, a case followed in Simulate
