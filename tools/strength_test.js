@@ -4,6 +4,8 @@
 const strength = require("../viewer/strength.js");
 let last; globalThis.onmessage = null; globalThis.postMessage = m => { last = m; };
 strength();
+const wasm = process.argv.includes("plain") ? "strength-plain.wasm" : "strength.wasm";      // node tools/strength_test.js plain: the one without SIMD
+onmessage({ data: { wasm: new WebAssembly.Module(require("fs").readFileSync(require("path").join(__dirname, "../viewer", wasm))) } });
 const ask = m => { onmessage({ data: m }); if (last.error) throw new Error(last.error); return last; };
 let bad = 0;
 const near = (what, got, want, within) => { const off = got / want - 1, ok = Math.abs(off) <= within; if (!ok) bad++; console.log(`${ok ? "ok  " : "FAIL"} ${what}: ${got.toFixed(3)}, by the book ${want.toFixed(3)} (${(off * 100).toFixed(1)} %)`); };

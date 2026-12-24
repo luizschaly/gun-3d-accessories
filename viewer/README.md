@@ -27,6 +27,7 @@ define (the others only define functions and hook up controls); `start.js` start
 | `mujoco/` | [MuJoCo](https://mujoco.org) 4.2.0 for the browser, as published in the npm package `@mujoco/mujoco` (`mujoco.wasm` gzipped), with its licences (Apache 2.0 and others); `try.js` loads it when that page is first opened, 1.8 MB |
 | `manifold/` | [Manifold](https://github.com/elalish/manifold) 4.0.0, as published in the npm package `manifold-3d` (the `.wasm` gzipped), with its licence (Apache 2.0); `edit.js` loads it with the first change, 0.3 MB |
 | `strength.js` | How a part carries a load: finite elements in a worker. [`tools/strength_test.js`](../tools/strength_test.js) checks it against exact answers |
+| `strength.cpp`, `.wasm` | Its two heaviest sums in C++, as WebAssembly: 3 to 5 times faster than the same in JavaScript, with the same answers. [`tools/build_wasm.sh`](../tools/build_wasm.sh) builds `strength.wasm` and, for browsers without SIMD, `strength-plain.wasm` |
 | `stress.js` | **Stress**: the loads on a full tray or box, asking the workers, drawing the answer, the page |
 | `shelf.js` | The playground's wall on a shelf: the board's bend, and every box's stress |
 | `build.js` | **Build it**: the steps from the shopping list to the finished product, and playing them |

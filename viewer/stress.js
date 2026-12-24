@@ -13,7 +13,7 @@ const stressOK = () => !!(cfg && !cfg.simulation && set && set.calibers.some(c =
 
 // ------------------------------------------------------------------ the workers
 // A model is a part made ready in a worker of its own: {src: its mesh, m: the mesh to draw, map: its corners' numbers, at: their places}
-const CREW = { models: new Map(), busy: 0, wait: [], url: null, made() {} }, HANDS = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), KEEP = 8;
+const CREW = { models: new Map(), busy: 0, wait: [], url: null, wasm: null, made() {} }, HANDS = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), KEEP = 8;
 async function aHand(job) {                            // so many at a time
   while (CREW.busy >= HANDS) await new Promise(r => CREW.wait.push(r));
   CREW.busy++; try { return await job(); } finally { CREW.busy--; const next = CREW.wait.shift(); if (next) next(); }
@@ -23,11 +23,17 @@ function model(m, base, E, size = phone() ? 5 : 4) {
   CREW.models.delete(key); CREW.models.set(key, M); return M;      // the last used comes last
 }
 const tell = (M, msg, give = []) => new Promise((ok, no) => { M.waits.set(++M.asked, [ok, no]); M.W.postMessage({ id: M.asked, part: 1, ...msg }, give); });
+// The C++ part of strength.js, compiled once for all of them; browsers without SIMD get the plain one
+const SIMD = () => WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]));
+function sums() {
+  CREW.wasm = CREW.wasm || readRoot(document.querySelector(`meta[name=${SIMD() ? "sums" : "sums-plain"}]`).content).then(b => WebAssembly.compile(b)); CREW.wasm.catch(() => CREW.wasm = null);
+  return CREW.wasm;
+}
 function readied(M) {                                  // in a job of its own hand's: made ready, unless it is
   return M.ready = M.ready || (async () => {
     const idle = [...CREW.models.values()].filter(k => k.W && !k.using); if (idle.length >= KEEP) { idle[0].W.terminate(); idle[0].W = idle[0].ready = null; }      // the longest unused makes room
     CREW.url = CREW.url || URL.createObjectURL(new Blob([`(${strength})()`], { type: "text/javascript" }));
-    M.W = new Worker(CREW.url); M.W.onmessage = ({ data }) => { const w = M.waits.get(data.id); M.waits.delete(data.id); if (data.error) w[1](new Error(data.error)); else w[0](data); };
+    const wasm = await sums(); M.W = new Worker(CREW.url); M.W.postMessage({ wasm }); M.W.onmessage = ({ data }) => { const w = M.waits.get(data.id); M.waits.delete(data.id); if (data.error) w[1](new Error(data.error)); else w[0](data); };
     const { v, pose } = M.src, off = shifts(M.src, M.base), out = new Float32Array(v.length); for (let i = 0; i < v.length; i += 3) pose.forEach(([k, s], a) => out[i + a] = s * v[i + k] + off[a]);
     const { ready: r } = await tell(M, { prepare: { v: out, size: M.size, E: M.E, fine: M.size > 6 ? 10 : 6.5, nodes: M.size > 4.5 ? 14000 : M.size === 4 ? 18000 : 90000 } }, [out.buffer]);
     if (!M.m) { M.m = finish(r.v); M.map = r.map; M.count = r.count; M.at = new Float32Array(3 * r.count); for (let i = 0; i < r.map.length; i++) M.at.set(r.v.subarray(3 * i, 3 * i + 3), 3 * r.map[i]); }

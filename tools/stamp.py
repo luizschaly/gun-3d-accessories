@@ -17,7 +17,7 @@ def stamped():
     """viewer.html as it should be."""
     def link(m):
         return f'{m[1]}?v={hashlib.sha256((ROOT / m[1]).read_bytes()).hexdigest()[:8]}"'
-    return re.sub(r'(?<=")(viewer/[\w.-]+\.(?:js|css))(?:\?v=\w+)?"', link, PAGE.read_text())
+    return re.sub(r'(?<=")(viewer/[\w.-]+\.(?:js|css|wasm))(?:\?v=\w+)?"', link, PAGE.read_text())
 
 
 if __name__ == "__main__":

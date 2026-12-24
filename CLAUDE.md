@@ -20,7 +20,7 @@
   display models, taken from the test's geometry, and the config.
 - `calibration/`: one plate that tests every fit. Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`,
-  `viewer_meshes.py`, `estimates.py`, `stamp.py`, `check.py`, and two node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor).
+  `viewer_meshes.py`, `estimates.py`, `stamp.py`, `check.py`, `build_wasm.sh` (Stress's C++), and two node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor).
 - `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html`, its styles and font, and `mujoco/` and `manifold/`, the published libraries (don't read or edit them) (see `viewer/README.md`);
   manual in `docs/viewer.md`.
 - Each product's `README.md` is the design record: what was decided, what is untested.
@@ -53,7 +53,8 @@ git status                        # with no design change, nothing may differ
 - After any change in `viewer/`, run `python3 tools/stamp.py`: `viewer.html` links each file with its fingerprint
   (`?v=…`), so browsers don't mix a new page with cached old scripts (a blank screen). `check.py` fails without it.
 - `viewer/config.js` mirrors `tools/configpack.py`'s expansion rules; change both together.
-- After a change to `strength.js` or `carve.js`: `node tools/strength_test.js`, `node tools/carve_test.js`.
+- After a change to `strength.js` or `carve.js`: `node tools/strength_test.js`, `node tools/carve_test.js`. After one to
+  `strength.cpp`: `sh tools/build_wasm.sh` first (it needs `pip install ziglang`), and both `node tools/strength_test.js` and `… plain`.
 - Viewer check: `python3 -m http.server`, open `viewer.html` with Playwright and watch the console. Try every product,
   both variants, every page (Editor with a change to a part, Try it, Build it with its Plan, Stress, the playground and its shelf), a phone size, the three styles (View options), the sorter's Simulate and an old link (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`).
 
