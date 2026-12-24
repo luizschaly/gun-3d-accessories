@@ -130,7 +130,7 @@ if (gl) {
   for (const u of [PART, FLOOR]) { gl.useProgram(u.prog); gl.uniform1i(u.sunMap, 0); gl.uniform1i(u.skyMap, 1); }
 }
 function buffer(arr) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b; }
-const release = m => { if (m) { gl.deleteBuffer(m.pos); gl.deleteBuffer(m.nrm); if (m.geo.lines) gl.deleteBuffer(m.geo.lines); m.geo.gone = true; } };
+const release = m => { if (m) { gl.deleteBuffer(m.pos); gl.deleteBuffer(m.nrm); if (m.geo.lines && !m.geo.lent) gl.deleteBuffer(m.geo.lines); m.geo.gone = true; } };
 
 // ------------------------------------------------------------------ smooth normals and edges, worked out beside the page
 // Corners whose faces meet at less than 32 degrees are shaded as one round surface; a sharper meeting is an edge, drawn
@@ -181,7 +181,8 @@ function refine(m) {
       smoother.onmessage = ({ data: { id, nrm, lines } }) => {
         const w = waiting.get(id); waiting.delete(id); if (!w || w.geo.gone) return;
         gl.bindBuffer(gl.ARRAY_BUFFER, w.nrm); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
-        w.geo.lines = buffer(lines); w.geo.ends = lines; w.geo.count = lines.length / 3; redraw();
+        if (w.geo.lines && !w.geo.lent) gl.deleteBuffer(w.geo.lines);      // lent: another mesh's, until its own are there (edit.js)
+        w.geo.lent = false; w.geo.lines = buffer(lines); w.geo.ends = lines; w.geo.count = lines.length / 3; redraw();
       };
     }
     waiting.set(++asked, m); smoother.postMessage({ id: asked, v: m.v });
@@ -273,7 +274,7 @@ function paint(all, { eye, vp }, tones, px) {
     const lod = Math.log10(mm * 9), step = 10 ** Math.max(0, Math.ceil(lod)), wide = Math.max(cam.fit * 1.5, cam.dist * 1.6);
     if (LOOK.step !== step) { LOOK.step = step; $("scale").textContent = step < 1000 ? `${step} mm squares` : `${step / 1000} m squares`; }
     gl.useProgram(FLOOR.prog); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-    gl.uniformMatrix4fv(FLOOR.vp, false, vp); gl.uniform4f(FLOOR.spot, cam.target[0], cam.target[1], z, wide); gl.uniform3f(FLOOR.grid, step, Math.min(1, 2.2 * (Math.max(0, Math.ceil(lod)) - lod)), LOOK.grid ? 1 : 0);
+    gl.uniformMatrix4fv(FLOOR.vp, false, vp); gl.uniform4f(FLOOR.spot, cam.target[0], cam.target[1], z, wide); gl.disableVertexAttribArray(2); gl.uniform3f(FLOOR.grid, step, Math.min(1, 2.2 * (Math.max(0, Math.ceil(lod)) - lod)), LOOK.grid ? 1 : 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, floorQuad); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.depthMask(true); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
@@ -296,7 +297,7 @@ function drawItem(it, tones, n, marked) {
   gl.uniform1f(u.alpha, overlay ? 1 : alpha); gl.uniform1f(u.glow, overlay ? Math.max(0.55, glow) : glow);
   const f = tones && m.tone;
   gl.uniform1f(u.ton, f ? 1 : 0);
-  if (f) { const [a, s] = f, tt = [0, 0, 0, s * ((s > 0 ? m.max : m.min)[a] + off[a])]; tt[a] = s; gl.uniform4fv(u.tt, tt); }
+  if (f) { const [a, s] = f, tt = [0, 0, 0, s * (m.home[s > 0 ? 1 : 0][a] + off[a])]; tt[a] = s; gl.uniform4fv(u.tt, tt); }
   gl.drawArrays(gl.TRIANGLES, 0, m.count);
 }
 

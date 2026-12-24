@@ -15,7 +15,9 @@ const TOUCH = matchMedia("(pointer: coarse)").matches, MODES = { "m-current": "c
 const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap a part to pick it", playground: "Tap a tile or a box to place the next one", simulate: "Tap a case to follow it", try: "Drag a part to pick it up", stress: "Tap a part to press on it there" }
   : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a box to place the next one", simulate: "Click a case to follow it", try: "Drag a part to pick it up, drag beside it to turn the view", stress: "Click a part to press on it there" };
 function showMode() {                                  // what belongs to this category: elements marked data-for
-  for (const el of document.querySelectorAll("[data-for]")) el.classList.toggle("off", !el.dataset.for.split(" ").includes(mode));
+  const page = ED.on ? "edit" : mode;                  // changing a part: tools of its own (edit.js)
+  for (const el of document.querySelectorAll("[data-for]")) el.classList.toggle("off", !el.dataset.for.split(" ").includes(page));
+  $("m-current").textContent = cfg && cfg.simulation ? "Model" : "Editor"; $("app").classList.toggle("editing", !!ED.on);
   for (const b in MODES) press($(b), MODES[b] === mode);
   $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", try: ": try it", stress: ": stress" }[mode]);
   $("dock").classList.toggle("slim", mode === "current" && simOK());      // no variants, layers or rounds to choose
@@ -25,7 +27,7 @@ function showMode() {                                  // what belongs to this c
 }
 function setMode(m, hash) {
   if (m === mode && !hash) return;
-  MS.pts = []; partPick(null);
+  editOff(true); MS.pts = []; partPick(null);
   if (A.spec) { stopAnim(false); items = []; }          // an animation isn't kept: coming back shows the view again
   if (mode === "playground" && m !== mode) { PL.ghost = []; PL.hover = null; shelfOff(); items = playItems(); }
   if (mode === "simulate" && m !== mode) SIM.playing = false;
@@ -113,6 +115,7 @@ addEventListener("hashchange", () => {                // a link or the address b
   if (!cfg) return;
   const { prod, rest } = splitHash(location.hash);
   if (prod !== PRODUCT) { useProduct(prod, rest); return; }
+  editOff(true); editRead(rest);
   if (isPlayHash(rest) && playOK()) setMode("playground", rest);
   else if (isTryHash(rest) && tryOK()) setMode("try", rest);
   else if (isStressHash(rest) && stressOK()) setMode("stress", rest);
@@ -125,7 +128,7 @@ const pickProduct = p => p !== PRODUCT && useProduct(p, mode === "playground" ? 
 let productToken = 0;
 async function useProduct(prod, rest) {
   const t = ++productToken;
-  stopAnim(false); tryLeave(); stressLeave(); shelfOff(); TR.hash = ST.hash = "";
+  editOff(true); stopAnim(false); tryLeave(); stressLeave(); shelfOff(); TR.hash = ST.hash = "";
   PRODUCT = prod; BASE = prod.path;
   document.title = `${prod.name}: viewer`;
   items = []; shown = null; for (const k in saved) saved[k] = null;
@@ -147,7 +150,7 @@ async function useProduct(prod, rest) {
 // them as calibers and files.insert).
 function start(config, hash = "#") {
   cfg = config; expanded.clear();
-  VERSION = Object.keys(cfg.versions)[0];
+  VERSION = Object.keys(cfg.versions)[0]; editRead(hash);
   showMode();
   $("m-sim").hidden = !simOK();
   if (isPlayHash(hash) && (applyCurrentHash("", true), playOK())) setMode("playground", hash);
@@ -221,10 +224,10 @@ async function productItems(c, variant, layers, split = isOn("split", c)) {
   const load = list => Promise.all(list.map(i => mesh(i.file, i)));
   const [mTray, mSup, mParts] = await Promise.all([tray, sup, parts].map(load)), col = hex(c.color), out = [];
   for (let k = 0; k < layers; k++) {
-    const box = boxOff(c, k), put = (m, at, color, name, kind, more) => { const base = add(box, at); out.push({ m, off: base, base, col: color, name, kind, layer: k, ex: lifted(c, kind, k), ...more }); };
-    tray.forEach((i, n) => put(mTray[n], NOWHERE, n ? col.map(v => v * 0.72) : col, i.name, "tray", { slides: !!c.open }));
-    sup.forEach((i, n) => put(mSup[n], add(i.at, [0, 0, c.height]), hex(i.color), i.name.replace(/, (front|back)$/, ""), i.flip || /lid/i.test(i.name) ? "lid" : "support"));
-    parts.forEach((i, n) => put(mParts[n], i.at || NOWHERE, hex(i.color || c.color), (i.name || "Part").replace(/, (front|back)$/, ""), "part", { alpha: i.alpha, part: i, slides: !!i.with_drawer, ...(c.open && { ex: k === layers - 1 && i.explode || NOWHERE }) }));
+    const box = boxOff(c, k), put = (m, at, color, name, kind, src, more) => { const base = add(box, at); out.push({ m, src, off: base, base, col: color, name, kind, layer: k, ex: lifted(c, kind, k), ...more }); };
+    tray.forEach((i, n) => put(mTray[n], NOWHERE, n ? col.map(v => v * 0.72) : col, i.name, "tray", i, { slides: !!c.open }));
+    sup.forEach((i, n) => put(mSup[n], add(i.at, [0, 0, c.height]), hex(i.color), i.name.replace(/, (front|back)$/, ""), i.flip || /lid/i.test(i.name) ? "lid" : "support", i));
+    parts.forEach((i, n) => put(mParts[n], i.at || NOWHERE, hex(i.color || c.color), (i.name || "Part").replace(/, (front|back)$/, ""), "part", i, { alpha: i.alpha, part: i, slides: !!i.with_drawer, ...(c.open && { ex: k === layers - 1 && i.explode || NOWHERE }) }));
   }
   return out;
 }
@@ -233,6 +236,7 @@ function saveCurrentHash() {
   const c = cal, n = roundsWanted(), fl = SWITCHES.filter(([box, field]) => c[field] && $(box).checked).map(s => s[2]).concat(partFlagsNow(c));
   if (n) fl.push("r" + n);
   if (tab === "planner") fl.push("plan");
+  fl.push(...editFlags(c.id));
   const at = [VERSION, c.id, $("variant").value, $("layers").value, fl.join(",")];
   history.replaceState(null, "", withProduct(at.join("/")));
 }
@@ -242,7 +246,7 @@ async function show(keepAngle) {
   if (mode === "try") { tryBuild(keepAngle); return; }
   if (mode === "stress") { stressBuild(keepAngle); return; }
   if (mode !== "current") return;
-  stopAnim(false);
+  editOff(true); showMode(); stopAnim(false);
   const t = ++token, c = cal, chosen = $("variant").value, layers = layersOf(c);
   [2, 3].forEach(n => $("layers").options[n - 1].text = (isOn("row", c) ? "Row of " : "Stack of ") + n);
   tint(c.color);
@@ -262,7 +266,7 @@ async function show(keepAngle) {
 // The side panel's pages for the chosen caliber and variant.
 function about() {
   const c = cal, variant = c && c.files[$("variant").value] ? $("variant").value : "insert";
-  if (!c || mode !== "current") return;
+  if (!c || mode !== "current" || ED.on) return;
   const pages = { info: true, partlist: true, files: !!c.print_files, planner: !!(c.capacity && (c.mass_g || c.print_parts)) };
   if (!pages[tab]) tab = "info";
   for (const b of $("tabs").children) { b.hidden = !pages[b.dataset.tab]; press(b, b.dataset.tab === tab); }

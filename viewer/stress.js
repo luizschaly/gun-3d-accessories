@@ -66,7 +66,7 @@ const cross2 = (xs, ys, f) => ys.flatMap(y => xs.map(x => f(x, y)));
 const weigh = (c, name, kind = "part") => partGrams(c, { name, kind, part: {} }) || 0;
 // A slider box, drawer shut, in the drawer's own place (its underside at 0): the parts, what they weigh and where they meet
 async function boxPlan(c, file, size) {
-  const sl = c.parts.find(p => p.stand), [mD, mS] = await Promise.all([mesh(file), mesh(sl.file, sl)]), D = [mD.min, mD.max], S = [mS.min, mS.max].map(p => add(p, sl.at)), mid = (D[0][0] + D[1][0]) / 2, half = c.row_pitch / 2, fl = -sl.at[2], top = c.layer_pitch - fl;
+  const sl = c.parts.find(p => p.stand), [mD, mS] = await Promise.all([mesh(file), mesh(sl.file, sl)]), D = mD.home, S = mS.home.map(p => add(p, sl.at)), mid = (D[0][0] + D[1][0]) / 2, half = c.row_pitch / 2, fl = -sl.at[2], top = c.layer_pitch - fl;
   const xs = c.holes.map(h => h[0]), ys = c.holes.map(h => h[1]), R = c.cartridge.rim_diameter / 2, ym = (S[0][1] + S[1][1]) / 2;
   const g = { rounds: c.holes.length * c.round_g + weigh(c, "Drawer", "tray") + weigh(c, "Hole deck"), front: weigh(c, "Sealing front"), back: weigh(c, "Silica cassette") + weigh(c, "Silica cassette lid") + (c.silica_g || 0), sleeve: weigh(c, "Sleeve") };
   return { c, g, D, S, fl, top, mid, all: g.rounds + g.front + g.back + g.sleeve, drawer: model(mD, NOWHERE, STIFF.PLA, size), sleeve: model(mS, sl.at, STIFF.PETG, size),
@@ -102,7 +102,7 @@ async function boxColumn(boxes, spread = 0) {
 // A tray and what is between two trays: the supports at both ends and the cassette in the middle, all three at the same places on every tray
 async function trayPlan(c, file, size) {
   const m = await mesh(file), M = model(m, NOWHERE, STIFF.PLA, size), sup = (await Promise.all(c.supports.items.map(async i => ({ i, m: await mesh(i.file, i) })))).filter(s => !(s.i.flip || /lid/i.test(s.i.name))), W = m.max[0], L = m.max[1], halves = [[-1, W / 2], [W / 2, W + 1]];
-  const spans = sup.map(({ i, m }) => [m.min[1] + i.at[1] - 0.5, m.max[1] + i.at[1] + 0.5]), centre = spans.find(([a, b]) => a < L / 2 && b > L / 2), ends = spans.filter(s => s !== centre), xs = c.holes.map(h => h[0]), ys = c.holes.map(h => h[1]), R = c.cartridge.rim_diameter / 2, [q0, q1] = centre;
+  const spans = sup.map(({ i, m }) => [m.home[0][1] + i.at[1] - 0.5, m.home[1][1] + i.at[1] + 0.5]), centre = spans.find(([a, b]) => a < L / 2 && b > L / 2), ends = spans.filter(s => s !== centre), xs = c.holes.map(h => h[0]), ys = c.holes.map(h => h[1]), R = c.cartridge.rim_diameter / 2, [q0, q1] = centre;
   const g = { tray: weigh(c, "Tray", "tray") + c.holes.length * c.round_g, between: (c.supports.mass_g_petg ? Object.values(c.supports.mass_g_petg).reduce((a, b) => a + b, 0) : 0) + (c.supports.silica_g_per_layer || 0) };
   return { c, M, g, W, L, floor: near(TOP, [Math.min(...xs) - R, Math.max(...xs) + R], [Math.min(...ys) - R, Math.max(...ys) + R], c.height - c.hole_depth),
     top: { ends: ends.map(y => near(TOP, [-1, W + 1], y, c.height, 2)), centre: [near(TOP, [-1, W + 1], centre, c.height, 2)] },
@@ -174,7 +174,7 @@ async function stressEnter(hash) {
 }
 function stressLeave() { ST.token++; for (const b of items) feltDrop(b); cancelAnimationFrame(bending); LOOK.bend = 0; LOOK.floor = null; ST.bodies = []; ST.worst = ST.hover = null; ST.busy = ST.again = false; ST.spot = null; $("legend").hidden = $("readout").hidden = true; $("msvg").innerHTML = ""; pickBar(); }
 function stressHash() {
-  const c = cal, fl = [...partFlagsNow(c).filter(f => /^(out|shut)/.test(f)), "kg" + stressKg(), ST.table && !c.open && "table", ST.spot && `at${ST.spot.k}-${ST.spot.on}-${Math.round(ST.spot.x)}-${Math.round(ST.spot.y)}`].filter(Boolean);
+  const c = cal, fl = [...partFlagsNow(c).filter(f => /^(out|shut)/.test(f)), "kg" + stressKg(), ST.table && !c.open && "table", ST.spot && `at${ST.spot.k}-${ST.spot.on}-${Math.round(ST.spot.x)}-${Math.round(ST.spot.y)}`, ...editFlags(c.id)].filter(Boolean);
   ST.hash = ["stress", c.id, $("variant").value, $("layers").value, fl.join(",")].join("/"); history.replaceState(null, "", withProduct(ST.hash));
 }
 async function stressBuild(keep = true) {              // the chosen parts, then what they feel

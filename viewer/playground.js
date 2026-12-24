@@ -29,7 +29,7 @@ function playParse(str) {
   return cols;
 }
 function playHash() {
-  const fl = [PL.rounds && "r", !PL.acc && set.accessories && "nobase", PL.shelf && "s:" + PL.shelf.join("x"), shelfFlag(), PL.cal && "c:" + PL.cal, PL.variant !== "insert" && "v:" + PL.variant].filter(Boolean).join(",");
+  const fl = [PL.rounds && "r", !PL.acc && set.accessories && "nobase", PL.shelf && "s:" + PL.shelf.join("x"), shelfFlag(), PL.cal && "c:" + PL.cal, PL.variant !== "insert" && "v:" + PL.variant, ...editFlags()].filter(Boolean).join(",");
   history.replaceState(null, "", withProduct(["playground", playSerial() || "-"].concat(fl ? [fl] : []).join("/")));
 }
 // The box's size from its sleeve and front (drawer shut), in the drawer's frame: the module's left side x0 (the channel
@@ -38,8 +38,8 @@ async function playDims() {
   const c = set.calibers[0], P = c.row_pitch;
   const sl = c.parts.find(p => p.stand), fr = c.parts.find(p => /front/i.test(p.name) && p.with_drawer);
   const [ms, mf] = await Promise.all([mesh(sl.file, sl), fr ? mesh(fr.file, fr) : null]);
-  const y0 = Math.min(ms.min[1] + sl.at[1], mf ? mf.min[1] + fr.at[1] : Infinity), y1 = ms.max[1] + sl.at[1], x0 = ms.min[0] + sl.at[0];
-  return { P, x0, y0, y1, fl: -sl.at[2], wx: x0 + P / 2, wy: y1, rail: Math.max(0, ms.max[0] + sl.at[0] - (x0 + P)), rib: c.stack_extra || 0 };
+  const [lo, hi] = ms.home, y0 = Math.min(lo[1] + sl.at[1], mf ? mf.home[0][1] + fr.at[1] : Infinity), y1 = hi[1] + sl.at[1], x0 = lo[0] + sl.at[0];
+  return { P, x0, y0, y1, fl: -sl.at[2], wx: x0 + P / 2, wy: y1, rail: Math.max(0, hi[0] + sl.at[0] - (x0 + P)), rib: c.stack_extra || 0 };
 }
 // Where a part at a (in a box's frame) goes in column i, row j: its turn for mesh(), and its place when moved by dm
 const playAt = (i, j, a) => ({ turn: j ? [PL.dims.wx - a[0], PL.dims.wy - a[1]] : null,

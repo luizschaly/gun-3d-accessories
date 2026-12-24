@@ -102,6 +102,13 @@ select[data-seg] { display: none; }
 .rounds input::-webkit-slider-thumb { width: 4px; height: 24px; margin-top: -5px; }
 .rounds input::-moz-range-thumb { width: 4px; height: 24px; }
 
+/* the Editor's tools: what the chosen one does, and the chosen change's numbers */
+#esay { display: flex; gap: 8px; min-height: 2.8em; padding-top: 4px; text-wrap: pretty; } #esay .i { color: var(--bad); }
+.enums { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.enums .input { gap: 6px; padding: 0 0 0 10px; font-size: 14px; } .enums .input span { flex: 1; white-space: nowrap; font-stretch: 88%; } .enums .input input { flex: none; width: 58px; text-align: right; padding-right: 8px; font-weight: 640; font-variant-numeric: tabular-nums; }
+.pickrow.two { flex-wrap: wrap; gap: 0 10px; } .pickrow.two span { width: 100%; }
+button:disabled { opacity: .35; pointer-events: none; }
+
 /* the stress page: how much weighs on it, and what the colours say */
 .load { grid-template-columns: 74px 1fr 76px; min-height: 36px; } .load input { grid-column: auto; } .load output { text-align: right; }
 #legend { position: absolute; z-index: 1; left: 18px; bottom: calc(var(--dock, 170px) + 44px); display: flex; align-items: center; gap: 10px; pointer-events: none; }
@@ -274,6 +281,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #shelfres.stale { opacity: .5; } #shelfres { transition: opacity .2s; }
 #msvg .ring { fill: none; stroke: var(--ink); stroke-width: 2.5; paint-order: stroke; }
 #msvg .press { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#msvg .cutline { fill: none; stroke: var(--ink); stroke-width: 1.5; paint-order: stroke; } #msvg .arrowhead { fill: var(--ink); stroke: var(--well); stroke-width: 2; }
 #msvg .mark { fill: var(--ink); stroke: var(--well); stroke-width: 2; }
 #readout { position: absolute; left: 0; top: 0; display: grid; gap: 1px; padding: 8px 12px 9px; border-radius: 6px; background: var(--panel); pointer-events: none; white-space: nowrap; }
 #readout b { font-size: 20px; font-weight: 640; font-stretch: 108%; line-height: 1.2; }
@@ -309,7 +317,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #sheet.open #scroll { overflow: auto; touch-action: pan-y; overscroll-behavior: contain; }
   #dock, #side, .noside #side { position: static; display: block; width: auto; padding: 0; background: none; }
   #dock::after { display: none; }
-  #dock .lines { margin-top: 12px; }
+  #dock .lines { margin-top: 12px; } .enums { margin-top: 6px; }
   #side { margin-top: 22px; }
   #tabs { padding: 0; }
   #panels { overflow: visible; padding: 14px 0 0; }

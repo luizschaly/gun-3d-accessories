@@ -51,7 +51,7 @@ $("apart").onchange = () => { saveCurrentHash(); frameAll(true); };
 // H: {p: the point held, a: the way out, mm, full, x, y: where the pointer took it, set(mm), start(), done()}
 const CLICK = 4;
 function drawerAt(e) {
-  if (MS.on || A.spec) return null;
+  if (MS.on || A.spec || ED.on) return null;
   if (mode === "playground") return playDrawerAt(e);
   if (mode !== "current" && mode !== "stress" || !shown || !shown.c.open || mode === "current" && APART.by) return null;
   const hit = pickPoint(e), { c, layers } = shown, full = travel(c);
@@ -81,6 +81,7 @@ function drawerGo(H, to, ms = 260) {                   // to a place, easing out
   step(t0);
 }
 function drawerKey() {                                 // the O key: the top drawer out or in, for when there is no pointer
+  if (ED.on) return;
   if (mode === "try") { tryDrawer(); return; }
   if (mode !== "current" && mode !== "stress" || !shown || !shown.c.open || mode === "current" && APART.by) return;
   const { c, layers } = shown, k = layers - 1, full = travel(c), out = Array.from({ length: layers }, (_, n) => outOf(c, n, layers));
@@ -90,17 +91,19 @@ function drawerKey() {                                 // the O key: the top dra
 // ------------------------------------------------------------------ picking a part
 let PICK = null, over = null;                          // the picked part's name; the drawer the pointer is over
 const tintRGB = () => cal ? hex(cal.color).map(v => v * 0.62 + 0.38) : [1, 1, 1];      // near --tint (viewer.css)
-const markPick = () => { for (const it of items) it.mark = mode === "current" && it.name === PICK; redraw(); };
+const markPick = () => { for (const it of items) it.mark = mode === "current" && !ED.on && it.name === PICK; redraw(); };
 function partPick(name) {
   if (PICK === name && !name) return;
   PICK = name; markPick(); pickBar(); if (tab === "partlist" && mode === "current") partMarks();
 }
 function partClick(e) {
+  if (ED.on) { editClick(e); return; }
   const hit = pickPoint(e), name = hit && hit.it.name;
   partPick(name && name !== PICK ? name : null);
 }
 function partZoom(e) {                                 // closer to what is under the pointer; false: nothing is
   const hit = pickPoint(e); if (!hit) return false;
+  if (ED.on) { frameAll(true, boxOf(ED.it), 600); return true; }
   partPick(hit.it.name); partLook(); return true;
 }
 const partLook = () => { const b = bounds(items.filter(it => it.name === PICK)); if (b) frameAll(true, b, 600); };
@@ -109,6 +112,7 @@ function partHover(e) {                                // over a drawer: it can 
   if (hovering || !shown) return;
   hovering = requestAnimationFrame(() => {
     hovering = 0; if (mode !== "current" && mode !== "stress" || ptrs.size) return;
+    if (ED.on) { editHover(e); return; }
     const H = drawerAt(e), k = H ? H.k : null; if (k === over) return;
     over = k; canvas.style.cursor = H ? "grab" : MS.on ? "crosshair" : "";
   });
@@ -122,14 +126,19 @@ function partAlone() {                                 // only the picked part, 
 }
 function partsChanged() { markPick(); pickBar(); if (tab === "partlist") partList(); saveCurrentHash(); }
 const showAll = () => { HIDDEN.clear(); partsChanged(); frameAll(true); };
-function partKey(k, shift) {                           // H hide, Shift+H show all, I only this one, Z closer to it
-  if (k === "h" && shift) showAll(); else if (!PICK) return false; else if (k === "h") partHide(PICK); else if (k === "i") partAlone(); else if (k === "z") partLook(); else if (k === "escape") partPick(null); else return false;
+function partKey(k, shift) {                           // H hide, Shift+H show all, I only this one, Z closer to it, C change it
+  if (ED.on) return editKey(k, shift);
+  if (k === "h" && shift) showAll(); else if (!PICK) return false; else if (k === "h") partHide(PICK); else if (k === "i") partAlone(); else if (k === "z") partLook(); else if (k === "c") editOn(PICK); else if (k === "escape") partPick(null); else return false;
   return true;
 }
 
 // ------------------------------------------------------------------ what the parts weigh, and the list of them
-// A printed part's grams: the slicer's figure (print_parts), or its model's (mass_g, supports.mass_g_petg); null: not printed
-function partGrams(c, { name, kind, part }) {
+// A printed part's grams: the slicer's figure (print_parts), or its model's (mass_g, supports.mass_g_petg), in proportion when it was changed (edit.js); null: not printed
+function partGrams(c, p) {
+  const at = p.file || p.src && p.src.file || (p.kind === "tray" ? c.files[$("variant").value] || c.files.insert : ((c.parts || []).concat(c.supports ? c.supports.items : []).find(q => q.name.replace(/, (front|back)$/, "") === p.name) || {}).file);
+  const g = gramsMade(c, p); return g && g * grown(at);
+}
+function gramsMade(c, { name, kind, part }) {
   if (kind === "part" && part.g) return part.g;
   if (c.print_parts) { const as = kind === "tray" ? /drawer$/i : null, p = c.print_parts.find(p => !p.once && (as ? as.test(p.name) : p.name.replace(/ \(.*/, "") === name)); return p && p.g || null; }
   if (kind === "tray") { const m = c.split && c.split.mass_g; return name === "Tray half" ? m.half : name === "Front half" ? m.front : name === "Back half" ? m.back : c.mass_g ? c.mass_g[$("variant").value] ?? c.mass_g.insert : null; }
@@ -142,17 +151,17 @@ function partRows(list = items, c = cal) {
   for (const it of list) {
     if (!it.name || it.overlay) continue;
     if (rows.has(it.name)) { if (it.kind !== "rounds") rows.get(it.name).n++; continue; }
-    rows.set(it.name, { name: it.name, kind: it.kind, n: it.kind === "rounds" ? layersOf(c) * roundsWanted() : 1, g: it.kind === "rounds" ? c.round_g : partGrams(c, it), col: it.col, m: it.m });
+    rows.set(it.name, { name: it.name, kind: it.kind, n: it.kind === "rounds" ? layersOf(c) * roundsWanted() : 1, g: it.kind === "rounds" ? c.round_g : partGrams(c, it), col: it.col, m: it.m, it });
   }
   return [...rows.values()];
 }
 const grams = g => g < 1000 ? `${g1(g)} g` : `${(g / 1000).toFixed(2)} kg`;
 function partList() {
   const rows = partRows(), seen = rows.filter(p => !HIDDEN.has(p.name)), sum = seen.reduce((a, p) => a + p.n * (p.g || 0), 0), all = size(bounds(items.filter(visible))), css = c => `rgb(${c.map(v => Math.round(v * 255)).join(" ")})`;
-  fill($("partlist"), `<ul class="parts-list">${rows.map((p, i) => `<li><button class="pickrow" id="pl${i}" data-pick="${esc(p.name)}"><i class="swatch" style="background:${css(p.col)}"></i><span>${esc(p.name)}</span>${p.n > 1 ? `<small class="num">×${p.n}</small>` : ""}</button><span class="num soft">${p.g ? grams(p.g * p.n) : ""}</span>
+  fill($("partlist"), `<ul class="parts-list">${rows.map((p, i) => `<li><button class="pickrow" id="pl${i}" data-pick="${esc(p.name)}"><i class="swatch" style="background:${css(p.col)}"></i><span>${esc(p.name)}</span>${p.n > 1 ? `<small class="num">×${p.n}</small>` : ""}${changesTo(p.it.src && p.it.src.file) ? "<small>changed</small>" : ""}</button><span class="num soft">${p.g ? grams(p.g * p.n) : ""}</span>
     <button class="btn icon bare" id="pe${i}" data-eye="${esc(p.name)}"></button></li>`).join("")}</ul>
     ${facts([["Weight", sum && `${grams(sum)}${seen.some(p => p.kind === "rounds") ? ", rounds included" : ""}`], ["Size", all && all]])}
-    <p class="note">${sum ? (cal.print_parts ? "Printed parts weigh what the slicer says. " : "Printed parts weigh what their models say. ") : ""}Pick a part here or on the model.</p>`);
+    <p class="note">${sum ? (cal.print_parts ? "Printed parts weigh what the slicer says. " : "Printed parts weigh what their models say. ") : ""}Pick a part here or on the model, then Edit to change its shape.</p>`);
   partMarks();
 }
 function partMarks() {
@@ -164,8 +173,12 @@ $("partlist").onclick = e => { const b = e.target.closest("button"); if (!b) ret
 function pickBar() {
   const el = $("pick"), on = mode === "current" && !A.spec, rows = on ? partRows() : [], p = rows.find(r => r.name === PICK), gone = rows.filter(r => HIDDEN.has(r.name)).length;
   if (mode === "stress" && ST.spot && stressKg()) { el.hidden = false; el.innerHTML = `<b>${stressKg()} kg</b><span class="soft">on 2 × 2 cm</span><span class="acts"><button class="btn bare" data-do="spread">Spread it out</button></span>`; return; }
+  if (ED.on && on) {
+    const E = ED.on, step = (id, name, list, key) => `<button class="btn icon bare" data-do="${id}" title="${name} (${key})" aria-label="${name}"${list.length ? "" : " disabled"}>${icon(id)}</button>`;
+    el.hidden = false; el.innerHTML = `<b>${esc(ED.it.name)}</b><span class="soft num">${E.ops.length ? plural(E.ops.length, "change") : "unchanged"}</span><span class="acts">${step("undo", "Undo", E.undo, "Ctrl+Z")}${step("redo", "Redo", E.redo, "Ctrl+Shift+Z")}<button class="btn bare" data-do="done" title="Leave the tools (Esc)">Done</button></span>`; return;
+  }
   el.hidden = !p && !gone;
-  if (p) el.innerHTML = `<b>${esc(p.name)}</b><span class="soft num">${[size([p.m.min, p.m.max]), p.g && grams(p.g) + (p.n > 1 ? " each" : "")].filter(Boolean).join(", ")}</span><span class="acts"><button class="btn bare" data-do="alone" title="Hide everything else (I)">${alone() ? "Show all" : "Only this"}</button><button class="btn bare" data-do="hide" title="Hide it (H)">Hide</button><button class="btn bare" data-do="zoom" title="Closer to it (Z)">Zoom in</button><button class="btn icon bare" data-do="none" title="Let go (Esc)" aria-label="Let go">${icon("close")}</button></span>`;
+  if (p) el.innerHTML = `<b>${esc(p.name)}</b><span class="soft num">${[size([p.m.min, p.m.max]), p.g && grams(p.g) + (p.n > 1 ? " each" : "")].filter(Boolean).join(", ")}</span><span class="acts">${editable(p.it) ? '<button class="btn bare" data-do="edit" title="Change its shape (C)">Edit</button>' : ""}<button class="btn bare" data-do="alone" title="Hide everything else (I)">${alone() ? "Show all" : "Only this"}</button><button class="btn bare" data-do="hide" title="Hide it (H)">Hide</button><button class="btn bare" data-do="zoom" title="Closer to it (Z)">Zoom in</button><button class="btn icon bare" data-do="none" title="Let go (Esc)" aria-label="Let go">${icon("close")}</button></span>`;
   else if (gone) el.innerHTML = `<span class="soft">${plural(gone, "part")} hidden</span><span class="acts"><button class="btn bare" data-do="all" title="Shift+H">Show all</button></span>`;
 }
-$("pick").onclick = e => { const b = e.target.closest("button"); if (b) ({ alone: partAlone, hide: () => partHide(PICK), zoom: partLook, none: () => partPick(null), all: showAll, spread: () => stressSpot(null) })[b.dataset.do](); };
+$("pick").onclick = e => { const b = e.target.closest("button"); if (b) ({ edit: () => editOn(PICK), done: () => editOff(), undo: () => editBack("undo", "redo"), redo: () => editBack("redo", "undo"), alone: partAlone, hide: () => partHide(PICK), zoom: partLook, none: () => partPick(null), all: showAll, spread: () => stressSpot(null) })[b.dataset.do](); };

@@ -173,7 +173,7 @@ function tryStop() { cancelAnimationFrame(TR.raf); TR.raf = 0; TR.hand = TR.pull
 function tryFree() { if (TR.data) { TR.data.delete(); TR.sim.delete(); } TR.data = TR.sim = null; }
 function tryLeave() { TR.token++; tryStop(); tryFree(); TR.bodies = []; LOOK.floor = null; }
 function tryHash() {
-  const c = cal, at = [c.id, $("variant").value, $("layers").value, [roundsWanted() && "r" + roundsWanted(), TR.base && "base"].filter(Boolean).join(",")];
+  const c = cal, at = [c.id, $("variant").value, $("layers").value, [roundsWanted() && "r" + roundsWanted(), TR.base && "base", ...editFlags(c.id)].filter(Boolean).join(",")];
   TR.hash = "try/" + at.join("/").replace(/\/+$/, ""); history.replaceState(null, "", withProduct(TR.hash));
 }
 function tryRestart() {

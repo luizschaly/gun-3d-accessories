@@ -24,7 +24,7 @@
   (viewer/README.md says what each file does) and the manual in docs/viewer.md. Products: products.json lists them,
   each with its own folder (products/<id>/) holding config.json, models/ and viewer-meshes/.
 -->
-<link rel="stylesheet" href="viewer/viewer.css?v=1a8b5104">
+<link rel="stylesheet" href="viewer/viewer.css?v=457747dd">
 </head>
 <body>
 <main id="app">
@@ -38,10 +38,10 @@
     <details class="menu" id="menu"><summary><span id="title">Viewer</span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary>
       <div class="pop" id="menulist"></div></details>
     <div class="seg" id="modes" role="group" aria-label="Show">
-      <button id="m-current" aria-pressed="true">Models</button>
-      <button id="m-play" aria-pressed="false" hidden title="Build a wall of boxes">Playground</button>
+      <button id="m-current" aria-pressed="true" title="Look at it, and change its parts">Editor</button>
       <button id="m-try" aria-pressed="false" hidden title="Pick it up, open it, tip it over: live physics">Try it</button>
       <button id="m-stress" aria-pressed="false" hidden title="What a full tray or box carries, and where">Stress</button>
+      <button id="m-play" aria-pressed="false" hidden title="Build a wall of boxes">Playground</button>
       <button id="m-sim" aria-pressed="false" hidden title="Watch recorded pours of the physics test">Simulate</button>
     </div>
     <span class="push"></span>
@@ -120,6 +120,16 @@
           <button class="btn icon bare" id="tsound"></button>
         </div>
       </div>
+      <div class="lines" data-for="edit" data-peek>
+        <div class="line"><span>Tool</span><div class="seg" id="etools" role="group" aria-label="Tool">
+          <button data-tool="pull" aria-pressed="true" title="Pull a flat face out, or push it in">Pull a face</button>
+          <button data-tool="hole" aria-pressed="false" title="A round hole">Hole</button>
+          <button data-tool="pocket" aria-pressed="false" title="A square-cornered pocket">Pocket</button>
+          <button data-tool="block" aria-pressed="false" title="A block on a face">Block</button>
+          <button data-tool="post" aria-pressed="false" title="A round post on a face">Post</button></div></div>
+        <p id="esay" class="soft"></p>
+      </div>
+      <div class="enums" id="enums" data-for="edit" data-peek></div>
       <div class="lineup" id="pcals" data-for="playground" role="group" aria-label="Caliber of the next box"></div>
       <div class="lines" data-for="playground">
         <div class="line"><span>Drawer</span><select id="pvariant" data-seg aria-label="Drawer of the next box"></select></div>
@@ -154,6 +164,7 @@
         <div class="stack" id="partlist" data-for="current" hidden></div>
         <div class="files" id="files" data-for="current" hidden></div>
         <div class="stack" id="planner" data-for="current" hidden></div>
+        <div class="stack" id="edit" data-for="edit"></div>
         <div class="stack" id="play" data-for="playground"></div>
         <div class="stack" id="try" data-for="try"></div>
         <div class="stack" id="stress" data-for="stress"></div>
@@ -185,19 +196,21 @@
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
 <script src="viewer/files.js?v=cd18dac3"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
-<script src="viewer/ui.js?v=bded9419"></script>
-<script src="viewer/shade.js?v=b7aeb261"></script>
-<script src="viewer/render.js?v=8cfac4b9"></script>
+<script src="viewer/ui.js?v=db10731b"></script>
+<script src="viewer/shade.js?v=5c0e9c86"></script>
+<script src="viewer/render.js?v=b41ad952"></script>
 <script src="viewer/view.js?v=6fffbc2a"></script>
-<script src="viewer/products.js?v=7494aaa5"></script>
-<script src="viewer/parts.js?v=03bd8594"></script>
+<script src="viewer/products.js?v=d7888172"></script>
+<script src="viewer/carve.js?v=fc19c36b"></script>
+<script src="viewer/edit.js?v=78f0ac61"></script>
+<script src="viewer/parts.js?v=a38e047a"></script>
 <script src="viewer/anim.js?v=a589bb91"></script>
 <script src="viewer/planner.js?v=6f009b56"></script>
-<script src="viewer/playground.js?v=323f7024"></script>
+<script src="viewer/playground.js?v=0aa4f732"></script>
 <script src="viewer/simulate.js?v=5751ef47"></script>
-<script src="viewer/try.js?v=7bd229c6"></script>
+<script src="viewer/try.js?v=c7268bdb"></script>
 <script src="viewer/strength.js?v=17e6947d"></script>
-<script src="viewer/stress.js?v=e9beb7b9"></script>
+<script src="viewer/stress.js?v=13ba875b"></script>
 <script src="viewer/shelf.js?v=3c9fface"></script>
 <script src="viewer/start.js?v=20ea1dd9"></script>
 </body>
