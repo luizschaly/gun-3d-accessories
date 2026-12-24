@@ -5,6 +5,7 @@ const Site = (() => {
   const root = new URL("..", document.currentScript.src).href, calm = matchMedia("(prefers-reduced-motion: reduce)"), mac = /Mac|iP(hone|ad)/.test(navigator.platform);
   const esc = s => String(s).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
   const keep = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private window: nothing is kept */ } } };
+  const units = s => s.replace(/(\d) (?=(?:mm|g|kg|h|N|MPa|GPa|s|ms|KB|MB)(?![\w-])|%)/g, "$1\u00a0").replace(/(\d\u00a0h) (?=\d\d(?!\d))/g, "$1\u00a0");      // a figure stays on one line with its unit
   const icons = {
     down: "M5 8l5 5 5-5", check: "M4 10.5l4 4 8-9", close: "M5 5l10 10M15 5L5 15", plus: "M10 4v12M4 10h12", minus: "M4 10h12", menu: "M3 6.5h14M3 13.5h14", search: "M9 3.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11M13 13l4 4",
     download: "M10 3v9M6 8.5l4 4 4-4M4 16.5h12", link: "M8.5 11.5l3-3M9 6l1.8-1.8a3.2 3.2 0 0 1 5 5L14 11M11 14l-1.8 1.8a3.2 3.2 0 0 1-5-5L6 9", copy: "M7 7V3.5h9.5V13H13M3.5 7H13v9.5H3.5z", github: "M7.5 16.5c-3.2 1-3.2-1.7-4.5-2m9 3.5v-3c0-1 .1-1.3-.4-1.8c2.2-.2 4.4-1 4.4-4.7a3.7 3.7 0 0 0-1-2.5a3.4 3.4 0 0 0-.1-2.5s-.9-.2-2.8 1a9.6 9.6 0 0 0-5 0c-1.9-1.2-2.8-1-2.8-1a3.4 3.4 0 0 0-.1 2.5a3.7 3.7 0 0 0-1 2.5c0 3.6 2.2 4.5 4.3 4.7c-.4.5-.5 1-.4 1.8v3",
@@ -148,5 +149,5 @@ const Site = (() => {
   });
   for (const b of document.querySelectorAll(".search")) { b.addEventListener("click", palette); const s = b.querySelector("span"); if (s) s.innerHTML = caps("Ctrl+K"); }
 
-  return { root, goTo, esc, icon, icons, keep, tint, slide, palette, commands, caps, calm };
+  return { root, units, goTo, esc, icon, icons, keep, tint, slide, palette, commands, caps, calm };
 })();

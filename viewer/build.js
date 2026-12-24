@@ -165,7 +165,7 @@ addEventListener("keydown", e => {
 // ------------------------------------------------------------------ the dock and the side panel
 function buildSays() {
   const S = BD.steps[BD.at], n = BD.steps.length; if (!S) return;
-  $("bname").textContent = S.title; $("bnum").textContent = `${BD.at + 1} of ${n}`; if ($("bsay").textContent !== S.say) $("bsay").textContent = S.say;
+  const say = Site.units(S.say); $("bname").textContent = Site.units(S.title); $("bnum").textContent = `${BD.at + 1} of ${n}`; if ($("bsay").textContent !== say) $("bsay").textContent = say;
   const state = BD.playing ? "pause" : BD.at === n - 1 && BD.on && BD.on.S === S && BD.t >= BD.on.len ? "restart" : "play"; if ($("bplay").dataset.state !== state) { $("bplay").dataset.state = state; $("bplay").innerHTML = icon(state); $("bplay").title = { pause: "Stop", restart: "From the start", play: "Play on from here (Space)" }[state]; $("bplay").setAttribute("aria-label", { pause: "Stop", restart: "From the start", play: "Play on from here" }[state]); }
   $("bback").disabled = !BD.at; $("bnext").disabled = BD.at === n - 1;
   const dots = $("bdots"); if (dots.childElementCount !== n) dots.innerHTML = BD.steps.map((s, i) => `<button data-n="${i}" title="${esc(s.title)}" aria-label="Step ${i + 1}: ${esc(s.title)}"${i && s.phase !== BD.steps[i - 1].phase ? ' class="part"' : ""}></button>`).join("");
@@ -175,8 +175,8 @@ function buildSays() {
 function stepList() {                                  // the side panel's Steps page: all of them, the one on screen opened up
   const el = $("steps"), S = BD.steps[BD.at]; if (!S) return;
   fill(el, Object.entries(PHASES).map(([p, name]) => { const list = BD.steps.map((s, i) => [s, i]).filter(([s]) => s.phase === p); return list.length ? `<section><h3>${name}</h3><ol class="steps">${list.map(([s, i]) =>
-    `<li${s === S ? ' aria-current="step"' : i < BD.at ? ' class="done"' : ""}><button class="pickrow" id="bs${i}" data-n="${i}"><span class="num">${i < BD.at ? icon("check") : i + 1}</span><span>${esc(s.title)}</span></button>${s === S ? stepMore(s) : ""}</li>`).join("")}</ol></section>` : ""; }).join(""));
-  const row = $("bs" + BD.at), box = $("side"); if (row && box.scrollHeight > box.clientHeight && !sheetOn()) { const y = row.getBoundingClientRect().top - box.getBoundingClientRect().top; if (y < 30 || y > box.clientHeight - 160) box.scrollTo({ top: box.scrollTop + y - 90, behavior: calmed.matches ? "auto" : "smooth" }); }
+    `<li${s === S ? ' aria-current="step"' : i < BD.at ? ' class="done"' : ""}><button class="pickrow" id="bs${i}" data-n="${i}"><span class="num">${i < BD.at ? icon("check") : i + 1}</span><span>${esc(Site.units(s.title))}</span></button>${s === S ? stepMore(s) : ""}</li>`).join("")}</ol></section>` : ""; }).join(""));
+  const row = $("bs" + BD.at), box = $("side"); if (row && box.scrollHeight > box.clientHeight && !sheetOn()) { const y = row.getBoundingClientRect().top - box.getBoundingClientRect().top, under = $("tabs").offsetHeight + 24; if (y < under || y > box.clientHeight - 160) box.scrollTo({ top: box.scrollTop + y - under - 50, behavior: calmed.matches ? "auto" : "smooth" }); }
 }
 function stepMore(S) {                                 // what the open step needs: amounts, figures, files
   const c = cal;

@@ -14,7 +14,7 @@
   const WALL_SMALL = "#cartridge-slider/playground/0,0=308-win~foam+22-lr~foam+9mm-luger~foam;1,0=45-acp~foam+357-mag~foam+38-tpc~foam;2,0=357-mag~foam+9mm-luger~foam+45-acp~foam/r,v:foam", VIEW = [-1.12, 0.2, 1.02];
   const stage = $("stage"), at = (page, flags) => `#cartridge-slider/${page}${cal.id}/${segs.kind}/1/${flags}`;
   let S = null, act = "", wanted = "", asks = "", on = "", risen = false, timer = 0, physics = false, plan = "#cartridge-slider/playground/0,0=308-win~foam;1,0=9mm-luger~foam+22-lr~foam/nobase,v:foam";
-  const text = q => S.text(q).replace(/(\d) (?=(?:h|g|kg|mm|MPa|%)(?!\w))/g, "$1\u00a0").replace(/h (?=\d\d\b)/g, "h\u00a0"), say = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+  const text = q => Site.units(S.text(q)), say = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
   // What each part shows: its address in the viewer, what happens once it is there, and what its controls say
   const ACTS = {
     wall: { name: "The wall", hash: () => small.matches ? WALL_SMALL : WALL, ready() {

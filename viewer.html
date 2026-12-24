@@ -37,7 +37,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
 <link rel="stylesheet" href="site/site.css?v=518a6fe4">
-<link rel="stylesheet" href="viewer/viewer.css?v=8efe8b14">
+<link rel="stylesheet" href="viewer/viewer.css?v=f98293ee">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
 document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.search));      // the home page's stage (viewer/embed.js)
@@ -48,7 +48,6 @@ document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.s
   <canvas id="view"></canvas>
   <svg id="msvg" aria-hidden="true"></svg>
   <div id="readout" class="plate" hidden></div>
-  <div id="cube" role="group" aria-label="Look from"></div>
   <div id="scale" class="num" hidden></div>
 
   <header id="top" class="nav">
@@ -115,6 +114,7 @@ document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.s
     </div>
     <details class="fold" id="keys"><summary><span>Keys</span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary><dl></dl></details>
   </div>
+  <div id="cube" role="group" aria-label="Look from"></div>
   <div id="pick" class="plate" hidden></div>
   <div id="legend" class="plate" role="group" aria-label="What the colours say" hidden>
     <span class="soft">Red is</span><select id="sscale" data-seg aria-label="What red stands for"><option value="here" data-short="Most here">The most loaded spot here</option><option value="limit" data-short="Breaking">What breaks the plastic</option></select>
@@ -223,11 +223,11 @@ document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.s
   <input type="file" id="folder" webkitdirectory multiple hidden>
 </main>
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
-<script src="site/site.js?v=80581795"></script>
+<script src="site/site.js?v=06864106"></script>
 <script src="site/lineup.js?v=e55ef3f2"></script>
 <script src="viewer/files.js?v=ccba352e"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
-<script src="viewer/ui.js?v=8ba6a812"></script>
+<script src="viewer/ui.js?v=00ed998e"></script>
 <script src="viewer/shade.js?v=42021f16"></script>
 <script src="viewer/mesh.js?v=bbbde972"></script>
 <script src="viewer/render.js?v=42de8690"></script>
@@ -244,7 +244,7 @@ document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.s
 <script src="viewer/strength.js?v=0ce61d9e"></script>
 <script src="viewer/stress.js?v=403c8270"></script>
 <script src="viewer/shelf.js?v=8a1a23aa"></script>
-<script src="viewer/build.js?v=faa83f0e"></script>
+<script src="viewer/build.js?v=c6faa069"></script>
 <script src="viewer/commands.js?v=9e77319d"></script>
 <script src="viewer/embed.js?v=a914d669"></script>
 <script src="viewer/start.js?v=510b15ac"></script>

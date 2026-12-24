@@ -49,7 +49,7 @@ if (document.fonts) document.fonts.ready.then(glide);
 // Fill a panel again: what was unfolded and focused stays so.
 function fill(el, html) {
   const open = new Set([...el.querySelectorAll("details[open]")].map(d => d.dataset.k)), at = document.activeElement, id = el.contains(at) && at.id;
-  el.innerHTML = html;
+  el.innerHTML = Site.units(html);
   for (const d of el.querySelectorAll("details")) d.open = open.has(d.dataset.k);
   sync();
   if (id && $(id)) $(id).focus({ preventScroll: true });
@@ -140,6 +140,9 @@ for (const type of ["pointerup", "pointercancel"]) addEventListener(type, e => {
 $("sheet").addEventListener("click", e => {
   if (SHEET.dragged) { e.preventDefault(); e.stopPropagation(); } else if (sheetOn() && e.target.closest("#grab")) sheetTo(SHEET.at ? 0 : 1);
 }, true);
+$("scroll").addEventListener("focusin", e => {         // from the keyboard, what lies below the screen's edge brings the sheet up
+  if (sheetOn() && !SHEET.at && e.target.matches(":focus-visible") && e.target.getBoundingClientRect().bottom + $("scroll").scrollTop > innerHeight) { sheetTo(1); e.target.scrollIntoView({ block: "nearest" }); }
+});
 const grab = (title, right = "") => { $("grab").innerHTML = `<span class="name">${esc(title)}</span><span class="soft num">${esc(right)}</span>`; [$("head").firstChild.textContent, $("head").lastChild.textContent] = [title, right]; };      // the title of the panel, and of the phone's sheet
 
 // ------------------------------------------------------------------ the space left for the model
