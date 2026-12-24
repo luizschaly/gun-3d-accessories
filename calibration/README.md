@@ -1,8 +1,9 @@
 # Calibration print
 
-One plate that checks every printed fit of the products before you print a set: pins in sockets, the centre cassette
+One plate that checks the printed fits of the trays and boxes before you print a set: pins in sockets, the centre cassette
 in its pocket, the split trays' joint, the slider's drawer and its joint. Each fit with a clearance is printed at the products'
-value and one step tighter and one looser, so the print says what to change.
+value and one step tighter and one looser, so the print says what to change. The cartridge sorter isn't on it: its own
+[small parts](../products/cartridge-sorter/README.md#what-to-print), printed first, show how its screws and nuts fit.
 
 ![The calibration plate](calibration.png)
 

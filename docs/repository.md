@@ -9,7 +9,7 @@ What is in the folders of [the source](https://github.com/luizschaly/gun-3d-acce
 | `products.json` | The products (the viewer's product menu), and where retired product links go ("moved") |
 | `calibers.json` | The six calibers: id, name, label, colour, cartridge dimensions, a round's typical weight |
 | `products/<product>/` | One folder per product: README.md, config.json, generator/, models/, viewer-meshes/ |
-| `calibration/` | One print that checks every fit (pins, pocket, split joint, drawer, side joint) before a set |
+| `calibration/` | One print that checks the fits of the trays and boxes (pins, pocket, split joint, drawer, side joint) before a set |
 | `index.html`, `site/` | The home page, and what every page of the website shares (site/README.md) |
 | `viewer.html`, `viewer/` | The 3D viewer (manual: docs/viewer.md; code: viewer/README.md) |
 | `docs/` | These pages; _layouts/ and _data/docs.json are the page around them and their list |

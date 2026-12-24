@@ -9,7 +9,7 @@ site. These pages are the notes behind them: what was decided, why, and what nob
 | You want to | Read |
 |---|---|
 | Look at the models, change a part or plan a wall | [The 3D viewer](viewer.md): its pages, tools, keys and addresses |
-| Print something | [Calibration plate](../calibration/README.md) first, one print that checks every fit. The viewer's [Build it](viewer.md#build-it) page then goes from the shopping list to the finished box |
+| Print something | [Calibration plate](../calibration/README.md) first, one print that checks the fits of the trays and boxes. The viewer's [Build it](viewer.md#build-it) page then goes from the shopping list to the finished box |
 | Know why a part is the way it is | The design notes: [cartridge slider](../products/cartridge-slider/README.md), [cartridge inserts](../products/cartridge-inserts/README.md), [cartridge sorter](../products/cartridge-sorter/README.md) |
 | Change a size, or add a caliber | [The repository](repository.md): edit `calibers.json` or a generator, then rebuild everything with one command |
 | Add a product | [Products and configs](../products/README.md) |

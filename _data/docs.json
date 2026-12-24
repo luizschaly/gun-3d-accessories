@@ -2,7 +2,7 @@
   {"title": "Start here", "pages": [
     {"title": "Overview", "url": "docs/", "file": "docs/README.md", "about": "What to read for what you want to do"},
     {"title": "The 3D viewer", "url": "docs/viewer.html", "file": "docs/viewer.md", "about": "Its pages, tools, keys and addresses"},
-    {"title": "Calibration plate", "url": "calibration/", "file": "calibration/README.md", "about": "One print that checks every fit"}
+    {"title": "Calibration plate", "url": "calibration/", "file": "calibration/README.md", "about": "One print that checks how trays and boxes fit"}
   ]},
   {"title": "Design notes", "pages": [
     {"title": "Cartridge slider", "url": "products/cartridge-slider/", "file": "products/cartridge-slider/README.md", "about": "Drawer boxes that lock into a wall",

@@ -51,6 +51,8 @@ SLICED = {
 }
 LIGHT = ("cup", "deck", "base", "knob", "wheel-", "box-")
 BRIM = {"door": 5, "landing": 5}                                     # they stand on a narrow foot
+SETTINGS = ("0.2 mm layers, gyroid infill; the cup, deck, base, wheel, boxes and knob with 2 perimeters, 10 % and 4 top and 3 bottom layers, everything else "
+            "with 3 perimeters, 15 %, 5 and 4; a 5 mm brim on the door and the landing's wall")       # as in the 3MF files, for other slicers
 PROFILES = {"0.4": {"nozzle": 0.4, "layer_height": 0.2, "extrusion_width": 0.45, "perimeters": 2, "infill": "10 % gyroid",
                     "note": "top / bottom layers 4 / 3; the chute, the posts and the small parts 3 perimeters, 15 %, 5 / 4"},
             "0.6": {"nozzle": 0.6, "layer_height": 0.3, "extrusion_width": 0.65, "perimeters": 2, "infill": "10 % gyroid",
@@ -238,7 +240,7 @@ def main():
     above = [v["name"] for k, v in place.items() if k in ("cup", "cup-drive", "deck", "tower", "crank-shaft", "crank-arm", "knob", "box-side", "cap-2", "cap-3", "cap-4")]
     view = lambda x, y, z, look, faint=(): dict(box=[[x[0], y[0], z[0]], [x[1], y[1], z[1]]], look=look, **({"faint": faint} if faint else {}))       # noqa: E731
     CP.save(HERE / "config.json", {
-        "about": "Written by generator/build.py: don't edit by hand.", "angle": [-2.35, .38], "unit": "Machine", "print": {"profiles": PROFILES},
+        "about": "Written by generator/build.py: don't edit by hand.", "angle": [-2.35, .38], "unit": "Machine", "print": {"profiles": PROFILES, "settings": SETTINGS},
         "versions": {"v2": {"title": "standing under the blades", "version": "2", "calibers": items}},
         "simulation": {"pours": [dict(n=p["seed"] - R.SEEDS[0] + 1, **{k: v for k, v in p.items() if k != "seed"}) for p in index["pours"]], "test": index["test"],
                        "views": {"All": view((-110, 150), (-140, 115), (0, 277), [-2.4, .3]), "Cup": view((-112, 112), (-120, 80), (120, 260), [-1.75, .75]),

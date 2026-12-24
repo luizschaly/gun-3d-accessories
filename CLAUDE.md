@@ -20,7 +20,7 @@ the home page (`index.html`), the viewer, and the README.md files and `docs/` as
   `generator/build.py` writes the models and the config, with the hand-entered slicer estimates in `SLICED`; run `tools/print_3mf.py` after it (it adds each plate's layout to the config).
   `simulation/sorter_sim.py` is the physics test (MuJoCo) on the same shapes; `simulation/record.py` runs it and records pours for the
   viewer's Simulate page (`pours/`, about 14 min; rerun it after any change to the test or to `sorter.py`, then `build.py`).
-- `calibration/`: one plate that tests every fit. Its README maps each test to the constant it tunes.
+- `calibration/`: one plate that tests the fits of the trays and sliders (not the sorter's). Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`,
   `viewer_meshes.py`, `estimates.py`, `pages.py` (the website's numbers, navbars and search), `stamp.py`, `check.py`, `build_wasm.sh` (Stress's C++),
   `pictures.js` (takes the website's pictures from the viewer), `site_test.js` (the website in a browser), and two node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor).

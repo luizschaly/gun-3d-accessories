@@ -1,4 +1,4 @@
-"""Build the calibration print: one plate that tests every printed fit the products rely on, before a full set.
+"""Build the calibration print: one plate that tests the printed fits the trays and sliders rely on, before a full set.
 
     python3 calibration/build.py        (from the repository root, or anywhere)
 

@@ -100,6 +100,8 @@ Paths are relative to the product folder.
     runs that aren't recorded included. A view has a `box` (mm) to frame, a `look` (as `angle` below) and `faint`, the names of the
     parts to look through. Moving `parts` have `"spin": [axis]`, the `track` of the recording that turns them, and `times`, how far
     they turn with it; `clear` is how solid a part is drawn there (0 to 1).
+  - `"print": {"settings": text}` at the top: what the 3MF files set, in words, for people with another slicer than PrusaSlicer; the **Files** page
+    says it.
   - A machine's `print_files` name their `parts` (STL files, each with its row in `print_parts`) and get their `layout` from
     `tools/print_3mf.py`: **Build it** shows each plate as it prints. `"buy": [[what, how much]]` adds to its shopping list.
   - `alpha` in `parts`: how solid it is drawn (0 to 1). `"angle": [round, up]` at the top: the first view, in radians.

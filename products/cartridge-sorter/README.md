@@ -78,6 +78,9 @@ Twelve plates for a 256 × 256 mm bed, laid out as 3MF projects for PrusaSlicer 
 PrusaSlicer 2.7.2 estimates at the speeds of a Prusa MK3S; a faster printer needs less. Not a timed print. All twelve plates were
 sliced as they are, with both nozzles; other slicers were not tried.
 
+- **With another slicer** set the parts up yourself: it takes their shapes and places from the 3MF, not their settings. 0.2 mm layers and gyroid
+  infill; the cup, deck, base, wheel, boxes and knob with 2 perimeters, 10 % infill, 4 top and 3 bottom layers; everything else with 3
+  perimeters, 15 %, 5 top and 4 bottom layers; a 5 mm brim on the door and the landing's wall.
 - **Print the small parts first.** They show whether an M3 screw cuts its thread and holds, and whether a nut fits its trap, before the
   long prints.
 - The deck is the widest part: 252 mm. It leaves 2 mm at each side of the bed, so no brim and no skirt.

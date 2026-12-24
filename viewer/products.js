@@ -306,7 +306,7 @@ function toPrint(c) {                                 // rounds, time and filame
 }
 function files(c) {
   fill($("files"), c.print_files.map(f => `<details class="fold" data-k="${esc(f.name)}"><summary><span><b>${esc(f.name)}</b><small>${esc(f.material)}${f.bed_mm ? `, bed ${by(f.bed_mm)} mm` : ""}</small></span>${icon("down")}</summary><div>${esc(f.note)}</div></details>`).join("")
-    + `<p class="note">3MF projects for PrusaSlicer, with the parts laid out${c.capacity ? ", their brims and the lid's colour change" : ", their brims and their infill"}. Your own printer and filament profiles apply.${c.capacity ? "" : " Another slicer opens the parts: set the brims and the infill there yourself."}</p>`);
+    + `<p class="note">3MF projects for PrusaSlicer, with the parts laid out${c.capacity ? ", their brims and the lid's colour change" : ", their brims and their infill"}. Your own printer and filament profiles apply.</p>${cfg.print && cfg.print.settings ? `<p class="note">Another slicer opens the parts without their settings. Set them there: ${esc(cfg.print.settings)}.</p>` : ""}`);
   $("files").querySelectorAll("details").forEach((d, i) => {          // beside the title, not in it: a link in a <summary> would fold it too
     const a = document.createElement("a"), f = c.print_files[i], box = document.createElement("div");
     Object.assign(a, { className: "btn icon", href: assetURL(f.file), download: f.file.split("/").pop(), title: "Download " + f.name, innerHTML: icon("download") }); a.setAttribute("aria-label", a.title);

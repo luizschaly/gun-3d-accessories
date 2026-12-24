@@ -20,7 +20,8 @@
     "infill": "10 % gyroid",
     "note": "about half the print time and a little more plastic"
    }
-  }
+  },
+  "settings": "0.2 mm layers, gyroid infill; the cup, deck, base, wheel, boxes and knob with 2 perimeters, 10 % and 4 top and 3 bottom layers, everything else with 3 perimeters, 15 %, 5 and 4; a 5 mm brim on the door and the landing's wall"
  },
  "versions": {
   "v2": {
