@@ -3,6 +3,8 @@ GitHub releases, one per product version, with a ZIP per caliber.
 
     python3 tools/releases.py            compares the releases with the models described here (exit 1 when one is behind)
     python3 tools/releases.py --publish  brings them up to date: makes a missing release, replaces the ZIPs that changed
+    python3 tools/releases.py --pack F   for the browser: writes the ZIPs that are behind into the folder F, a folder per release, and
+                                         a page with the link that makes each release (or opens it, to replace its ZIPs and notes)
 
 A caliber's config names its ZIP: "stl": "<release>/<file>", in the config format of products/README.md. It holds every STL that config and its
 version's accessories name, but for the viewer's own (_assembly/, the routes). The calibration plate has a release of its own.
@@ -12,12 +14,14 @@ commit on GitHub. The site links to these files: publish a new version's before 
 Needs the gh command, signed in.
 """
 import hashlib
+import html
 import io
 import json
 import re
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import zipfile
 from pathlib import Path
 
@@ -104,7 +108,28 @@ def head():
     return sha
 
 
+def notes(r, sha):
+    return f"{r['about']}\n\nMade by the generators as of {sha}.\n\n<!-- files {json.dumps(fingerprints(r), sort_keys=True)} -->"
+
+
+def pack(folder, tag, r, rel, todo, sha):
+    """What --publish does, for a person with a browser: the files to drop, and the page to drop them on."""
+    (folder / tag).mkdir(parents=True, exist_ok=True)
+    for asset in todo:
+        (folder / tag / asset).write_bytes(packed(asset, r["files"][asset]))
+    page = f"https://github.com/{REPO}/releases/"
+    if rel:
+        (folder / tag / "notes.md").write_text(notes(r, sha))
+        return f"<li><a href='{page}edit/{tag}'>{r['title']}</a>: replace the files with those in <b>{tag}</b>, and the text with its notes.md"
+    ask = urllib.parse.urlencode({"tag": tag, "title": r["title"], "target": sha, "body": notes(r, sha)}, quote_via=urllib.parse.quote)
+    return f"<li><a href='{page}new?{html.escape(ask, quote=True)}'>{r['title']}</a>: drop the {len(todo)} file{'s' * (len(todo) > 1)} of <b>{tag}</b> on it, then Publish release"
+
+
 def main(args):
+    folder = Path(args[args.index("--pack") + 1]) if "--pack" in args else None
+    if folder:
+        args = [a for a in args if a not in ("--pack", str(folder))]
+        steps = []
     there = {r["tag_name"]: r for r in gh("GET", f"repos/{REPO}/releases?per_page=100")}
     behind, publish, only = 0, "--publish" in args, [a for a in args if a != "--publish"]
     for tag, r in wanted().items():
@@ -119,10 +144,11 @@ def main(args):
             continue
         behind += 1
         print(f"{tag}: " + ("no release yet" if not rel else ", ".join([*todo, *(f"{g} (not wanted any more)" for g in sorted(gone))]) or "a draft"))
+        if folder:
+            steps.append(pack(folder, tag, r, rel, todo, head()))
         if not publish:
             continue
         sha = head()
-        notes = f"{r['about']}\n\nMade by the generators as of {sha}.\n\n<!-- files {json.dumps(now, sort_keys=True)} -->"
         rel = rel or gh("POST", f"repos/{REPO}/releases", {"tag_name": tag, "name": r["title"], "body": r["about"], "target_commitish": sha, "draft": True})
         for asset in todo:
             data = packed(asset, r["files"][asset])
@@ -131,9 +157,13 @@ def main(args):
         for a in rel["assets"]:
             if a["name"] in gone:
                 gh("DELETE", f"repos/{REPO}/releases/assets/{a['id']}")
-        rel = gh("PATCH", f"repos/{REPO}/releases/{rel['id']}", {"name": r["title"], "body": notes, "draft": False})
+        rel = gh("PATCH", f"repos/{REPO}/releases/{rel['id']}", {"name": r["title"], "body": notes(r, sha), "draft": False})
         print(f"   {rel['html_url']}")
-    return 1 if behind and not publish else 0
+    if folder and steps:
+        (folder / "publish.html").write_text("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Publish the STL files</title>"
+                                             "<body style='font: 17px/1.6 system-ui; max-width: 40em; margin: 2em auto; padding: 0 1em'><h1>Publish the STL files</h1><ol>" + "".join(steps) + "</ol>")
+        print(f"written: {folder}/publish.html and the files it asks for")
+    return 1 if behind and not publish and not folder else 0
 
 
 if __name__ == "__main__":

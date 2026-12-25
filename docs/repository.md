@@ -62,7 +62,8 @@ The generators need manifold3d, trimesh, numpy, matplotlib and mujoco.
 ## Publish the STL files
 
 `python3 tools/releases.py` compares the releases with the models described here, and `--publish` replaces the ZIPs that are behind (it needs GitHub's
-`gh` command, signed in, the models built and your commit pushed). Do it after a change to a model: for a new version before it gets to `main`, because the
+`gh` command, signed in, the models built and your commit pushed). Without `gh`, `--pack <folder>` writes the ZIPs and a page with a link
+for each release, its name and notes filled in: drop the ZIPs on it and publish. Do it after a change to a model: for a new version before it gets to `main`, because the
 site links to the new release, otherwise after.
 
 ## Slicer estimates
