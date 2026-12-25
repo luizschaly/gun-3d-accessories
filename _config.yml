@@ -12,6 +12,7 @@ defaults:
 # Jekyll leaves out folders starting with "_": the slider's view-only models are in _assembly/.
 include:
   - _assembly
-# Notes for the coding assistant, not a page.
+# Notes for the coding assistant and plans, not pages.
 exclude:
   - CLAUDE.md
+  - docs/superpowers
