@@ -5,6 +5,7 @@
 import gzip
 import io
 import zipfile
+from xml.etree import ElementTree
 
 import manifold3d as mf
 import numpy as np
@@ -60,6 +61,26 @@ def test_zipped():
         assert all(i.date_time == print_3mf.DATE and i.compress_type == zipfile.ZIP_DEFLATED for i in z.infolist())
     assert len(data) < 500
     assert data == print_3mf.zipped(files)
+
+
+def test_number():
+    assert [print_3mf.number(x) for x in (1.25, 3.0, -0.00001)] == ["1.25", "3", "0"]
+    assert print_3mf.number(43.190071) != print_3mf.number(43.189999)
+
+
+def test_mesh_xml():
+    verts = np.array([[0, 0, 43.190071], [0, 0, 43.189999], [1, 0, 0], [0, 1, 0]])      # the first two 0.00007 mm apart
+    faces = np.array([[0, 2, 3], [1, 3, 2]])
+    xml = print_3mf.mesh_xml(verts, faces, "a part")
+    written = [v.attrib for v in ElementTree.fromstring(xml).iter("vertex")]
+    assert len({(v["x"], v["y"], v["z"]) for v in written}) == len(verts)
+    verts[1, 2] = 43.190072                                               # too near to tell apart
+    try:
+        print_3mf.mesh_xml(verts, faces, "a part")
+    except ValueError as e:
+        assert "a part" in str(e)
+    else:
+        raise AssertionError("two vertices written in one place")
 
 
 def decode(data):

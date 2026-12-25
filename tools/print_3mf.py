@@ -22,7 +22,7 @@ Plates per caliber:
 
 Written next to the caliber's STL files as <caliber>_print-<plate>.3mf, byte for byte the same on every run (fixed zip
 dates). To keep them small in git, the triangles are in strips and the vertices numbered as they come up (strips.py),
-coordinates have no more than 3 decimals, and libdeflate packs the zip. A variant (the foam deck, the foam drawer) shares
+coordinates have no more than 4 decimals, and libdeflate packs the zip. A variant (the foam deck, the foam drawer) shares
 the plates whose parts are the same files and gets its own <caliber>_print-<plate>-<variant>.3mf for the others.
 config.json gets "print_files": [{name, file, material, bed_mm, note, and what asks() says to set in the slicer}] per
 caliber and variant, which the viewer links to and shows.
@@ -241,9 +241,19 @@ def nest(parts):
 
 # ---------------------------------------------------------------- 3MF
 def number(x):
-    """A coordinate to 0.001 mm, as short as it goes."""
-    s = ("%.3f" % x).rstrip("0").rstrip(".")
+    """A coordinate to 0.0001 mm, as short as it goes."""
+    s = ("%.4f" % x).rstrip("0").rstrip(".")
     return "0" if s == "-0" else s
+
+
+def mesh_xml(verts, faces, name):
+    """A mesh's XML. name: the part's, for the error when two of its vertices come out in one place, which would collapse
+    the triangles between them."""
+    written = list(zip(*[map(number, np.ravel(verts).tolist())] * 3))
+    if len(set(written)) < len(written):
+        raise ValueError(f"{name}: two vertices are written in one place; number() needs more decimals")
+    return ("<mesh><vertices>" + "".join('<vertex x="%s" y="%s" z="%s"/>' % v for v in written) + "</vertices><triangles>"
+            + '<triangle v1="%d" v2="%d" v3="%d"/>' * len(faces) % tuple(np.ravel(faces).tolist()) + "</triangles></mesh>")
 
 
 @functools.cache
@@ -253,9 +263,7 @@ def load(path):
     b = m.bounds
     m.apply_translation([-(b[0][0] + b[1][0]) / 2, -(b[0][1] + b[1][1]) / 2, -b[0][2]])
     v, t = strips.by_first_use(m.vertices, strips.in_strips(m.faces))
-    xml = ("<mesh><vertices>" + '<vertex x="%s" y="%s" z="%s"/>' * len(v) % tuple(map(number, v.ravel().tolist())) + "</vertices><triangles>"
-           + '<triangle v1="%d" v2="%d" v3="%d"/>' * len(t) % tuple(t.ravel().tolist()) + "</triangles></mesh>")
-    return xml, m.extents[:2], len(t)
+    return mesh_xml(v, t, path.name), m.extents[:2], len(t)
 
 
 def esc(s):
