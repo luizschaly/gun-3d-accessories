@@ -343,6 +343,8 @@ def build_nested(job):
 
 def main():
     cfgs = [(p, CP.load(p)) for p in sorted(ROOT.glob("products/*/config.json"))]
+    if not all((p.parent / f).exists() for p, cfg in cfgs for f in CP.files(cfg, ".stl")):
+        sys.exit("some STL files are not here (they are not in git): python3 tools/build_all.py makes them all, and these after them")
     jobs = [(p.parent, c) for p, cfg in cfgs for ver in cfg["versions"].values() for c in ver["calibers"] if c.get("split") or c["files"].get("sleeve")]
     for (_, c), done in zip(jobs, pmap(build_caliber, jobs)):
         for variant, entries in done.items():

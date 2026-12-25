@@ -165,7 +165,7 @@ slots, a narrower tube, a finger over the slots, a wedge in the tube, a lip on t
 | `generator/build.py` | writes `models/v2/` and `config.json`, with the assembly steps and the hand-entered slicer estimates (`SLICED`) |
 | `simulation/sorter_sim.py` | the physics test ([MuJoCo](https://mujoco.org)) |
 | `simulation/record.py` | runs the 32 pours (about 14 minutes on four cores) and records the first eight and every later one with a mistake into `pours/` |
-| `models/v2/*.stl` | the parts, as they print |
+| `models/v2/*.stl` | the parts, as they print. Not in git: they are in the [release of v2](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-sorter-v2), or the generator makes them |
 | `models/v2/print-*.3mf` | the twelve plates |
 | `models/v2/_assembly/`, `*_route.stl` | for the viewer: the parts as they stand, and the way one case of each caliber took |
 

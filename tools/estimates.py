@@ -1,7 +1,7 @@
 """Check that the slicer estimates in config.json still belong to the files they were made from.
 
 Every print time and filament mass in a config.json was read off PrusaSlicer for one STL file. tools/estimates.json keeps
-a fingerprint (SHA-1) of that file next to each estimate. When a generator changes a file, its estimate is out of date:
+a fingerprint (SHA-1) of that file next to each estimate; the files' own are in viewer-meshes/index.json, so this needs no STL. When a generator changes a file, its estimate is out of date:
 this script says which, so the part can be sliced again.
 
     python3 tools/estimates.py              check: list estimates whose file changed or has no fingerprint (exit 1 if any)
@@ -78,12 +78,12 @@ def estimates():
                 yield f"{prod.name} {ver} accessories {it['id']}", [rel(it["file"])], None
 
 
-def fingerprint(files, mat=None):
+def fingerprint(shas, mat=None):
     """The files' content, and the material when the estimate names one ("mat": a part moved to another material
     needs slicing again too)."""
     h = hashlib.sha1()
-    for p in files:
-        h.update(hashlib.sha1((ROOT / p).read_bytes()).digest())
+    for sha in shas:
+        h.update(bytes.fromhex(sha))
     if mat:
         h.update(f"mat:{mat}".encode())
     return h.hexdigest()[:16]
@@ -94,12 +94,13 @@ def main(args):
     record = "--record" in args
     only = [a for a in args if a != "--record"]
     current, stale, missing = {}, [], []
+    sha = {p.parent.parent.relative_to(ROOT).as_posix() + "/" + f: s for p in ROOT.glob("products/*/viewer-meshes/index.json") for f, s in json.loads(p.read_text()).items()}
     for key, files, mat in estimates():
-        absent = [p for p in files if not (ROOT / p).exists()]
+        absent = [p for p in files if p not in sha]
         if absent:
             print(f"missing file for {key}: {', '.join(absent)}")
             continue
-        current[key] = fp = fingerprint(files, mat)
+        current[key] = fp = fingerprint([sha[p] for p in files], mat)
         if key not in stored:
             missing.append(key)
         elif stored[key] != fp:

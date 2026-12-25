@@ -110,7 +110,7 @@ def build_caliber(c):
 
     entry = {k: c[k] for k in ("id", "name", "label", "color", "cartridge", "round_g", "capacity", "layout", "finger_notches", "height",
                                  "hole_shape", "hole_diameter", "hole_depth", "floor_opening", "round_exposed_above_insert",
-                                 "layer_pitch", "stacks", "centre_pocket", "deck_over_core", "holes")}
+                                 "layer_pitch", "stacks", "centre_pocket", "deck_over_core", "holes", "stl")}
     entry["hole_label"] = f"Foam pad Ø{dp:.2f}; no hex holes under it"
     entry["pad"] = {"hole_diameter": dp, "rule": f"{GRIP:.2f} × case base diameter", "thickness": PAD_T,
                     "recess_depth": round(F.RECESS, 2), "clearance_per_side": F.PAD_CLR, "count": 2,

@@ -122,7 +122,8 @@
        "bed_mm": [180, 180],
        "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour"
       }
-     ]
+     ],
+     "stl": "cartridge-inserts-v10/cartridge-inserts-v10-{id}-stl.zip"
     },
     "foam": {
      "files": {

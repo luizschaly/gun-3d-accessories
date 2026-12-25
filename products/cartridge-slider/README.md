@@ -457,7 +457,8 @@ keeps the rounds upright is untested: cut the fit strip first.
 
 ## Files
 
-In `models/v11/<caliber>/`:
+In `models/v11/<caliber>/` (the STL files are not in git: they are in the [release of v11](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-slider-v11), a ZIP per caliber,
+or the generator makes them here):
 
 | File | What |
 |---|---|

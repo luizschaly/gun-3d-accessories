@@ -1,2 +1,4 @@
 __pycache__/
 *.log
+# the generators make them (python3 tools/build_all.py); people get them from the releases (tools/releases.py)
+*.stl

@@ -33,7 +33,7 @@ function printList() {
     <div class="acts"><button class="btn main" data-do="zip" title="Every file and this list, in one ZIP">${icon("download")}Download all</button><button class="btn" data-do="copy">Copy the list</button></div>
     ${nozzleMenu("pr-noz")}
     ${L.groups.map(g => `<section><h3>${g.color ? swatch(g.color) : ""}${esc(g.name)}${g.more ? `<span class="soft">${g.more}</span>` : ""}</h3><ul class="prints">${g.rows.map(r => `<li data-file="${esc(r.file.split("/").pop())}" data-n="${r.n}"><b class="num">${r.n} ×</b><span>${esc(r.name)}<small>${esc(takes(r))}${r.stl ? ". You changed it: slice its STL" : ""}</small></span>${get(r)}</li>`).join("")}</ul></section>`).join("")}
-    <p class="note">3MF projects for PrusaSlicer, a plate each. The figures are the slicer’s, brims left out; the test pieces come on top of the sum, and one caliber’s will do: the joints are the same for all.</p>`);
+    <p class="note">3MF projects for PrusaSlicer, a plate each. The figures are the slicer’s, brims left out; the test pieces come on top of the sum, and one caliber’s will do: the joints are the same for all.${stlZip(PL.boxes[0].c) ? ` For another slicer, <a href="${esc(stlZip(PL.boxes[0].c, "tag"))}">the parts as STL files</a>, a ZIP per caliber.` : ""}</p>`);
   $("pr-noz").onchange = e => { plan.nozzle = e.target.value; playPanel(); };
 }
 $("prints").onclick = e => {

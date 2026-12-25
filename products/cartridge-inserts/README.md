@@ -163,7 +163,7 @@ rail columns standing (pins up).
 | Infill | 15 % gyroid (infill is under 1.5 % of the filament; density and pattern barely matter) | 15 % gyroid |
 | Use for | best detail on the knurled deck and the lettering | about half the time; print one tray first and check the knurl texture and the lettering |
 
-**Print files (3MF).** Next to the STL files, one PrusaSlicer project per print, laid out with the parts in their
+**Print files (3MF).** One PrusaSlicer project per print, laid out with the parts in their
 print pose: `<caliber>_print-tray.3mf` (PLA, along the 250 mm side of the bed), `_print-tray-halves.3mf` (PLA, both
 halves of one tray on a 180 × 180 mm bed), the same two for the foam deck (`_print-tray-foam.3mf`,
 `_print-tray-halves-foam.3mf`), `_print-supports.3mf` (PETG: the centre cassette and the two rail column
@@ -226,7 +226,8 @@ for.
 
 ## What's here
 
-Paths are relative to this folder, `products/cartridge-inserts/`.
+Paths are relative to this folder, `products/cartridge-inserts/`. The STL files are not in git: they are in the
+[release of v10](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-inserts-v10), a ZIP per caliber, or the generators make them in these places.
 
 ```
 models/v10/<caliber>/<caliber>_insert.stl              tray

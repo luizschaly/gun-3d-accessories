@@ -17,14 +17,13 @@ old viewer address (`luizschaly.github.io/cartridge-inserts/…`): use the one a
 The foam inserts and the foam slider used to be products of their own; their old viewer links open the foam variant.
 
 **Printing.** Start with the [calibration plate](calibration/): one print that checks the fits of the trays and boxes at three clearances.
-Then each caliber has print-ready 3MF projects for PrusaSlicer next to its STL files (`<caliber>_print-*.3mf`): one per
+Then each caliber has print-ready 3MF projects for PrusaSlicer in its product's `models/` folder (`<caliber>_print-*.3mf`): one per
 print, the parts laid out in their print pose with their brims and, for the lids, the colour change; the viewer goes through
 them one by one on its **Build it** page. They use your own printer and filament profiles.
+For another slicer, the parts are STL files in the [releases](https://github.com/luizschaly/gun-3d-accessories/releases): a ZIP per caliber.
 
 ## More
 
 - **[Docs](https://luizschaly.github.io/gun-3d-accessories/docs/)**: where to start, and how far to trust it. The same pages are in [`docs/`](docs/) and in the products' folders.
 - **[How the repository is laid out, and how to rebuild it](docs/repository.md)**: `python3 tools/build_all.py` builds everything again from the generators.
 - **[Products and configs](products/README.md)**: the config format, and how to add a product.
-
-GitHub also previews any `.stl` in 3D when you click it, and every slicer opens them directly.

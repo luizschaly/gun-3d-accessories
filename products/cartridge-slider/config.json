@@ -63,6 +63,7 @@
       "deck_click_tray": "models/v11/{id}/{id}_deck-click-tray.stl",
       "deck_click_deck": "models/v11/{id}/{id}_deck-click-deck.stl"
      },
+     "stl": "cartridge-slider-v11/cartridge-slider-v11-{id}-stl.zip",
      "parts": [
       {
        "file": "models/v11/{id}/{id}_sleeve.stl",

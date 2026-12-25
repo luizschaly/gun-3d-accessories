@@ -1,5 +1,5 @@
-"""Check that every file a config.json (every caliber and variant) names exists, that the website says what the configs and
-the docs say (tools/pages.py), that its pages ask for the scripts and styles as they are now (tools/stamp.py), and that no
+"""Check that every file a config.json (every caliber and variant) names exists (of an STL, which isn't in git, the viewer's
+small copy), that the website says what the configs and the docs say (tools/pages.py), that its pages ask for the scripts and styles as they are now (tools/stamp.py), and that no
 two of the viewer's scripts give the same name to something.
 
     python3 tools/check.py          (tools/build_all.py runs it last; exit 1 when something is wrong)
@@ -7,6 +7,7 @@ two of the viewer's scripts give the same name to something.
 Each product keeps its own files: a variant (the foam deck, the foam drawer) uses the standard parts' files where they
 are the same part, so nothing is stored twice.
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -20,31 +21,14 @@ import stamp                                                         # noqa: E40
 EXT = (".stl", ".svg", ".3mf", ".jpg", ".png", ".gz")
 
 
-def strings(o):
-    if isinstance(o, str):
-        yield o
-    elif isinstance(o, dict):
-        for v in o.values():
-            yield from strings(v)
-    elif isinstance(o, list):
-        for v in o:
-            yield from strings(v)
-
-
-def json_files():
-    """(path, its content expanded, the folder its paths are relative to)."""
-    for prod in sorted((ROOT / "products").iterdir()):
-        if (prod / "config.json").exists():
-            yield prod / "config.json", CP.load(prod / "config.json"), prod
-
-
 def missing():
     out = []
-    for jf, data, base in json_files():
-        for s in strings(data):
-            if s.lower().endswith(EXT) and "/" in s and not (base / s).resolve().exists():
-                out.append(f"{jf.relative_to(ROOT)}: {s}")
-    return sorted(set(out))
+    for prod in sorted(p.parent for p in ROOT.glob("products/*/config.json")):
+        small = json.loads((prod / "viewer-meshes/index.json").read_text())
+        for f in sorted(CP.files(CP.load(prod / "config.json"), *EXT)):
+            if not (f in small and (prod / "viewer-meshes" / (f[:-4] + ".mesh.gz")).exists() if f.endswith(".stl") else (prod / f).resolve().exists()):
+                out.append(f"{prod.name}: {f}")
+    return out
 
 
 def twice():

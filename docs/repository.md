@@ -20,6 +20,7 @@ What is in the folders of [the source](https://github.com/luizschaly/gun-3d-acce
 | `tools/configpack.py` | Reads and writes the packed config.json files (templates, variants; see products/README.md) |
 | `tools/print_3mf.py` | Writes the print-ready 3MF projects (one per print) from the STL files |
 | `tools/viewer_meshes.py` | Makes the small copies of the models the viewer downloads |
+| `tools/releases.py` | Publishes the STL files: one GitHub release per product version, a ZIP per caliber |
 | `tools/estimates.py` | Warns when a slicer estimate's file changed (fingerprints in tools/estimates.json) |
 | `tools/pages.py` | Writes the numbers on the home page, the navbar on every page, and search.json |
 | `tools/stamp.py` | Puts the site's files' fingerprints in the pages, so browsers don't mix old and new ones |
@@ -32,6 +33,11 @@ What is in the folders of [the source](https://github.com/luizschaly/gun-3d-acce
 
 **Only the current version is kept.** Each product has one version, in `products/<product>/models/<version>/`; a new
 version replaces it, and older versions and prototypes stay in the repository's history (`git log -- products/<product>`).
+
+**The STL files are not in git.** They are big and the generators make them again, so they are in the
+[releases](https://github.com/luizschaly/gun-3d-accessories/releases), and `build_all.py` puts them in the `models/` folders of your copy. In
+git are the 3MF projects, the foam's cut sheets and the viewer's small copies of the shapes. Until December 2026 the STL files were there too, and
+the history still has them: `git clone --depth 1` leaves it out.
 
 ## Change something
 
@@ -52,6 +58,12 @@ It runs every generator in the order they depend on each other (cartridge insert
 cartridge slider with both drawers; the cartridge sorter's parts, but not its recorded pours: those take minutes; the calibration plate), then the steps listed above, from
 `print_3mf.py` to `check.py`. It takes 1 to 2 minutes on four cores, and with nothing changed it leaves `git status` clean.
 The generators need manifold3d, trimesh, numpy, matplotlib and mujoco.
+
+## Publish the STL files
+
+`python3 tools/releases.py` compares the releases with the models described here, and `--publish` replaces the ZIPs that are behind (it needs GitHub's
+`gh` command, signed in, the models built and your commit pushed). Do it after a change to a model: for a new version before it gets to `main`, because the
+site links to the new release, otherwise after.
 
 ## Slicer estimates
 

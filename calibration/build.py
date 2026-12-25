@@ -24,6 +24,7 @@ The pieces take their geometry from the generators, so they follow any change th
 
 The foam hole strip is not here: it is foam, cut from each foam product's cut sheet.
 """
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -203,7 +204,7 @@ def main():
     bed = size(plate, 1)
     assert bed[0] <= 170 and bed[1] <= 170, bed                         # a 180 mm bed with room for a brim
     save(plate, HERE / "calibration-plate.stl", rest=False)
-    checks = {"plate_mm": bed, "pieces": {nm: {"size_mm": dims[nm], "mass_g": grams(m, mat), "material": "PETG" if mat == PETG else "PLA"}
+    checks = {"stl_sha1": hashlib.sha1((HERE / "calibration-plate.stl").read_bytes()).hexdigest(), "plate_mm": bed, "pieces": {nm: {"size_mm": dims[nm], "mass_g": grams(m, mat), "material": "PETG" if mat == PETG else "PLA"}
                                          for nm, m, mat in pieces},
               "pin_and_pocket": f1, "sockets": f2, "split_joint": f3, "drawer_slide": f5, "side_joint": f7}
     (HERE / "checks.json").write_text(json.dumps(checks, indent=1) + "\n")

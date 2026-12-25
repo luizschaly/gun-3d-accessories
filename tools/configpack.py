@@ -26,6 +26,20 @@ SUBST = ("id", "name", "label", "color")             # placeholders, longest val
 MISSING = object()
 
 
+# ---------------------------------------------------------------- what a config names
+def files(o, *ends):
+    """Every file a config, or a part of one, names: its strings that are a path and end so (".stl")."""
+    if isinstance(o, str):
+        return {o} if "/" in o and o.lower().endswith(ends) else set()
+    return set().union(*(files(v, *ends) for v in (o.values() if isinstance(o, dict) else o if isinstance(o, list) else ())))
+
+
+def stl_zip(product, version, cid=""):
+    """A caliber's "stl": the release its STL files are in, and the ZIP (tools/releases.py)."""
+    tag = f"{product}-{version}"
+    return f"{tag}/{tag}{cid and '-' + cid}-stl.zip"
+
+
 # ---------------------------------------------------------------- expanding
 def merge(a, b):
     out = dict(a)

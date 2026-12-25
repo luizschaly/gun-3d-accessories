@@ -41,6 +41,7 @@ async function visit(browser, part, size, file = "viewer.html", held) {      // 
   });
 }
 const CALIBERS = JSON.parse(fs.readFileSync(path.join(root, "calibers.json"))).calibers.map(c => c.id), PAGES = { "cartridge-slider": ["current", "try", "playground", "build"], "cartridge-inserts": ["current", "try", "build"] };
+const RELEASES = "https://github.com/" + JSON.parse(fs.readFileSync(path.join(root, "products.json"))).repository.github + "/releases";
 const link = (product, page, caliber, variant, more = "") => `#${product}/${page === "current" ? "" : page + "/"}${page === "playground" ? "" : `${caliber}/${variant}/1${more}`}`;
 
 const PARTS = {
@@ -72,7 +73,8 @@ const PARTS = {
   },
   async build(browser) {
     const early = await visit(browser, "build", {}, "viewer.html#cartridge-slider/build/9mm-luger/foam/1/files", /viewer-meshes/); await early.wait('typeof mode !== "undefined" && mode === "build"');      // its models come late
-    const [tabs, files] = await early.evaluate(() => [[...$("tabs").children].filter(b => b.offsetWidth).map(b => b.textContent).join(", "), !BD.steps.length && $("files").offsetWidth && $("files").childElementCount]); ok("build", "its own pages, and the files, before the models are there", tabs === "Steps, Files, Plan" && files > 0, tabs); await early.close();
+    const [tabs, files] = await early.evaluate(() => [[...$("tabs").children].filter(b => b.offsetWidth).map(b => b.textContent).join(", "), !BD.steps.length && $("files").offsetWidth && $("files").childElementCount]); ok("build", "its own pages, and the files, before the models are there", tabs === "Steps, Files, Plan" && files > 0, tabs);
+    const [zip, stl] = await early.evaluate(() => [[...document.querySelectorAll("#files a")].pop().href, cal.stl]); ok("build", "the caliber's STL files are a link to the release", zip === `${RELEASES}/download/${stl}`, zip.split("/").pop()); await early.close();
     const page = await visit(browser, "build");
     for (const [product, variant] of [...Object.keys(PAGES).flatMap(p => [[p, "insert"], [p, "foam"]]), ["cartridge-sorter", "insert"]]) {
       const name = `${product}, ${variant}`; await page.open(link(product, "build", "9mm-luger", variant), "build", `PRODUCT.id === "${product}" && $("variant").value === "${variant}"`);
@@ -122,7 +124,7 @@ const PARTS = {
       const mins = r => minutes(atNozzle(r).time), row = (c, name) => c.print_parts.find(r => r.name.startsWith(name)), [base, key] = set.accessories.items;
       return [PL.boxes.reduce((a, { c }) => a + c.print_parts.filter(r => !r.once && r.mat !== "foam").reduce((a, r) => a + mins(r), 0), 0) + 2 * mins(base) + 10 * mins(key) + 3 * mins(row(cal, "Stop bumpers")), wallPrints().sum.t, $("prints").querySelector(".lead").textContent.replace(/\s/g, " ")];
     }); ok("prints", "its hours are the boxes' and their accessories'", t === sum && lead.includes(await page.evaluate(`hm(${t})`)), `${t} min and ${sum}: ${lead}`);
-    const lost = await page.evaluate(async () => (await Promise.all([...$("prints").querySelectorAll("li a")].map(async a => (await fetch(a.href, { method: "HEAD" })).ok ? "" : a.href))).filter(Boolean).join(", ")); ok("prints", "every file is there", !lost, lost);
+    const lost = await page.evaluate(async () => (await Promise.all([...$("prints").querySelectorAll("li a")].map(async a => (await fetch(a.href, { method: "HEAD" })).ok ? "" : a.href))).filter(Boolean).join(", ")); ok("prints", "the STL files' release", await page.evaluate("$('prints').querySelector('.note a').href") === `${RELEASES}/tag/cartridge-slider-v11`); ok("prints", "every file is there", !lost, lost);
     const [file] = await Promise.all([page.waitForEvent("download"), page.click('#prints [data-do="zip"]')]), at = await file.path(), py = (...how) => execFileSync("python3", ["-I", "-m", "zipfile", ...how, at]).toString(); const inside = py("-l").trim().split("\n").slice(1);
     ok("prints", "all of them as one zip", /Done testing/.test(py("-t")) && inside.length === Object.keys(want).length + 4 && inside.some(l => /^308-win_print-sleeve_x2\.3mf/.test(l)) && inside.some(l => /^print-list\.txt/.test(l)), `${file.suggestedFilename()}, ${inside.length} files`);
     await page.open("#cartridge-slider/playground/0,0=9mm-luger/list,edit~9mm-luger_sleeve~oY_34_40.35_29.237_2.6_20", "playground", "PL.boxes.length === 1 && !ED.busy"); ok("prints", "a changed part as its STL, not its 3MF", await page.evaluate('!!$("prints").querySelector("[data-stl$=\'9mm-luger_sleeve.stl\']") && !$("prints").querySelector("a[href*=print-sleeve]")'));

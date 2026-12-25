@@ -11,7 +11,7 @@ value and one step tighter and one looser, so the print says what to change. The
 
 ## Print
 
-`calibration-plate.stl`, as laid out: 142 × 90 mm, the tallest piece 54 mm (44 mm in the picture, which is older).
+[`calibration-plate.stl`](https://github.com/luizschaly/gun-3d-accessories/releases/download/calibration-plate/calibration-plate.stl), as laid out: 142 × 90 mm, the tallest piece 54 mm (44 mm in the picture, which is older).
 PrusaSlicer 2.7.2 estimates, PLA, 15 %
 gyroid, MK3S-class speeds: **4h57, 51.4 g** with a 0.4 mm nozzle (0.2 mm layers, 3 perimeters); 2h33, 54.0 g with a
 0.6 mm nozzle (0.3 mm layers, 2 perimeters). Not timed prints. PrusaSlicer warns about stability: put a brim on the
@@ -41,7 +41,7 @@ from the caliber's foam cut sheet (`<caliber>_foam-pads_6.35mm.svg` in the cartr
 
 ```
 build.py                  builds the plate from the products' generators (python3 calibration/build.py)
-calibration-plate.stl     every piece, laid out as it prints
+calibration-plate.stl     every piece, laid out as it prints (not in git: the link above, or build.py)
 checks.json               the build's checks: sizes, masses, the joint sliding, the drawer shut and riding on its bumps
 calibration.png           the picture above
 ```

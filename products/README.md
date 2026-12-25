@@ -6,14 +6,16 @@ product's folder changes another.
 ## Adding a product
 
 1. Make a folder `products/<id>/`, with a short lowercase id (`display-block`, `cover-plate`).
-2. Put the STL files in `products/<id>/models/<version>/…` and write `products/<id>/config.json` (below) and a
+2. Put the STL files in `products/<id>/models/<version>/…` (git leaves them out: the generators make them, and people get them from the
+   releases; add a hand-made one with `git add -f`) and write `products/<id>/config.json` (below) and a
    `README.md`. Keep only the current version: a new one replaces it (older ones stay in the repository's history).
 3. Add it to [`../products.json`](../products.json): `{"id": "<id>", "name": "…", "path": "products/<id>/", "summary": "…"}`.
    The first product in the list is the one the viewer opens by default. `"legacy_links": true` marks the product
    that addresses without a product id (links made before the product menu) open. A product that is folded into another
    goes under `"moved": {"<old id>": {"to": "<id>", "variant": "<variant>"}}`, so its old links open that variant.
 4. Run `python3 tools/viewer_meshes.py` from the repository root, so the viewer gets the small copies of the models.
-5. Push. The viewer's product menu lists it; its address starts with `#<id>/`.
+5. To give people the STL files, name their ZIP in the config (`"stl"` below) and publish it: `python3 tools/releases.py --publish`.
+6. Push. The viewer's product menu lists it; its address starts with `#<id>/`.
 
 ## `config.json`
 
@@ -54,7 +56,9 @@ Paths are relative to the product folder.
   `assembly` and `print_estimate` (as the item's own, per half) fill the Details page and the planner. `joining`
   (optional) is the second half's moves from apart to joined, `[[x, y, z], …, [0, 0, 0]]` in mm, for the animation.
 - File paths are relative to the product folder; they may lead into another product's (`../cartridge-inserts/…`).
-  `python3 tools/check.py` checks that every file a config names exists.
+  `python3 tools/check.py` checks that every file a config names exists (of an STL: the viewer's small copy).
+- `"stl": "<release>/<file>.zip"` (per item): where its STL files are in the repository's GitHub releases. **Files** links to it, and
+  `tools/releases.py` makes the release and the ZIP: every STL the item's config names, but those in an `_assembly/` folder.
 - **Build it** shows up when an item has `print_files`. It builds the assembly's steps from these fields by itself: each layer's insert (or halves),
   `parts`, rounds (`holes`), `supports` and lids drop in, layer by layer. Nothing to add.
 - `light_deck` (per item; the inserts' foam deck): `{posts, post_diameter_min, floor, saves_g}` adds an **Under the pads**

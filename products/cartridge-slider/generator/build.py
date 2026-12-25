@@ -536,7 +536,7 @@ def entry(cid, rel, box, rep, pos, ov, gel_g, foam, pads=None, posts=None, dias=
         "open": [0, oy, 0],
         "row_pitch": round(C.MW, 3), "row_extra": C.J[0],
         "explode": {"drawer": [0, round(-(C.LD + C.POCKET + EXPLODE), 2), 0]},
-        "files": files, "parts": parts, "specs": specs, "silica_g": gel_g, "print_parts": print_parts,
+        "files": files, "stl": CP.stl_zip(PROD.name, VERSION["key"], cid), "parts": parts, "specs": specs, "silica_g": gel_g, "print_parts": print_parts,
         "options": [pp("Sleeve for columns", "sleeve-column", mat="petg")],
         "print_source": ("PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. "
                          "PLA parts 2 perimeters, 10 % gyroid; the PETG sleeve 3 perimeters, 10 %; the sealing front, silica cassette and lid (PETG), the "

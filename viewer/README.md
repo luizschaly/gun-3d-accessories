@@ -45,7 +45,8 @@ picked by) and the typeface.
 How it finds files:
 
 - **Current models:** `products.json`, then the product's `config.json`; each STL is loaded as its small copy in
-  `viewer-meshes/` (made by `tools/viewer_meshes.py`), or the STL itself when there is none.
+  `viewer-meshes/` (made by `tools/viewer_meshes.py`), or the STL itself when there is none (the site has no STL files: `stlZip()` is the link to
+  a caliber's in the GitHub releases).
 - Opened from disk, when the browser blocks reading local files, the page asks for the repository folder (**Open
   a folder…** or drop it on the page).
 

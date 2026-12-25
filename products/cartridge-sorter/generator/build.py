@@ -235,7 +235,7 @@ def main():
                   print_files=[dict(name=name, file=f"{OUT}/print-{key}.3mf", material=mat, parts=[files[k] for k in ks], note=note) for key, name, mat, ks, note in PRINTS])
     for cid in tall:
         rim, body, length, _, neck = S.CASES[cid]
-        items.append(dict(id=cid, name=known[cid]["name"], label=known[cid]["label"], color=known[cid]["color"], cartridge=known[cid]["cartridge"], files={"insert": way[cid]},
+        items.append(dict(id=cid, name=known[cid]["name"], label=known[cid]["label"], color=known[cid]["color"], cartridge=known[cid]["cartridge"], files={"insert": way[cid]}, stl=CP.stl_zip(HERE.name, "v2"),
                           **shared, specs=specs(cid, known, index["test"]), case=dict(rim=rim, body=body, length=length, **({"neck": neck} if neck else {}))))
     above = [v["name"] for k, v in place.items() if k in ("cup", "cup-drive", "deck", "tower", "crank-shaft", "crank-arm", "knob", "box-side", "cap-2", "cap-3", "cap-4")]
     view = lambda x, y, z, look, faint=(): dict(box=[[x[0], y[0], z[0]], [x[1], y[1], z[1]]], look=look, **({"faint": faint} if faint else {}))       # noqa: E731

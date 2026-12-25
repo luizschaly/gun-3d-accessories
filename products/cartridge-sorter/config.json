@@ -30,6 +30,7 @@
    "templates": {
     "common": {
      "files": {"insert": "models/v2/{id}_route.stl"},
+     "stl": "cartridge-sorter-v2/cartridge-sorter-v2-stl.zip",
      "parts": [
       {
        "file": "models/v2/_assembly/cup.stl",

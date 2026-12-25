@@ -5,7 +5,8 @@
 
 For each product folder, <path>.stl becomes viewer-meshes/<path>.mesh.gz, and viewer-meshes/index.json records the
 SHA-1 of each source STL, so only changed files are rebuilt and the viewer knows which small copies exist. The STL files
-stay the files to print; these are only for viewing. Needs numpy.
+are not in git, so a clone has only those that were built in it: the copy of an STL that isn't here stays as it is while a
+config names the file. The STL files are the files to print; these are only for viewing. Needs numpy.
 
 Format (before gzip), little-endian:
     "MSH1", uint32 vertex count, uint32 triangle count, float32 x 3 bounding-box min, float32 x 3 bounding-box max,
@@ -23,6 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
+import configpack as CP
 from pool import pmap
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,9 +90,10 @@ def update(pdir, check):
     index_path = out_dir / "index.json"
     old = json.loads(index_path.read_text()) if index_path.exists() else {}
     small = lambda rel: out_dir / (rel[:-4] + ".mesh.gz")
-    stls = {p.relative_to(pdir).as_posix(): p for p in sorted(pdir.rglob("*.stl")) if out_dir not in p.parents}
-    new = {rel: hashlib.sha1(p.read_bytes()).hexdigest() for rel, p in stls.items()}
-    todo = [rel for rel in new if old.get(rel) != new[rel] or not small(rel).exists()]
+    named = CP.files(CP.load(pdir / "config.json"), ".stl")
+    stls = {rel: pdir / rel for rel in sorted(named) if (pdir / rel).exists()}
+    new = {rel: hashlib.sha1(stls[rel].read_bytes()).hexdigest() if rel in stls else old[rel] for rel in sorted(named) if rel in stls or rel in old}
+    todo = [rel for rel in stls if old.get(rel) != new[rel] or not small(rel).exists()]
     gone = [rel for rel in old if rel not in new]
     if not check:
         pmap(write, [(stls[rel], small(rel)) for rel in todo])
@@ -99,10 +102,10 @@ def update(pdir, check):
         if new != old:
             out_dir.mkdir(exist_ok=True)
             index_path.write_text(json.dumps(new, indent=0, sort_keys=True) + "\n")
-    stl_mb = sum((pdir / r).stat().st_size for r in new) / 1e6
+    stl_mb = sum(p.stat().st_size for p in stls.values()) / 1e6
     small_mb = sum(small(r).stat().st_size for r in new if small(r).exists()) / 1e6
     verb = "out of date" if check else "rebuilt"
-    print(f"{pdir.relative_to(ROOT)}: {len(new)} STL files, {len(todo)} {verb}, {len(gone)} removed; "
+    print(f"{pdir.relative_to(ROOT)}: {len(stls)} of {len(new)} STL files here, {len(todo)} {verb}, {len(gone)} removed; "
           f"{stl_mb:.1f} MB of STL, {small_mb:.1f} MB for the viewer")
     return not todo and not gone
 

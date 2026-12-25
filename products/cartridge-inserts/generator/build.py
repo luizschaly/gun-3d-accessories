@@ -171,6 +171,7 @@ def export(c, p, bearing):
               "rail columns: use a brim.",
         touches_tray_above_mm2=bearing)
     c["files"] = {k.replace("-", "_"): f for k, f in files.items()}
+    c["stl"] = CP.stl_zip(REPO.name, VERSION, cid)
     c["mass_g"] = dict(insert=mass["insert"], supports_per_layer=per_layer)
     for st in c["stacks"].values():
         st["box_inner_height"] = round(len(st["trays"]) * P + PIN_H + 0.2, 1)

@@ -22,7 +22,7 @@ the home page (`index.html`), the viewer, and the README.md files and `docs/` as
   viewer's Simulate page (`pours/`, about 14 min; rerun it after any change to the test or to `sorter.py`, then `build.py`).
 - `calibration/`: one plate that tests the fits of the trays and sliders (not the sorter's). Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`,
-  `viewer_meshes.py`, `estimates.py`, `pages.py` (the website's numbers, navbars and search), `stamp.py`, `check.py`, `build_wasm.sh` (Stress's C++),
+  `viewer_meshes.py`, `estimates.py`, `pages.py` (the website's numbers, navbars and search), `stamp.py`, `check.py`, `releases.py` (the STL files, in GitHub releases), `build_wasm.sh` (Stress's C++),
   `pictures.js` (takes the website's pictures from the viewer), `site_test.js` (the website in a browser), and two node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor).
 - `index.html` + `site/`: the home page, and the look and behaviour every page shares, the viewer included (`site.css`, `site.js`, `fonts/`); see `site/README.md`.
   The home page's 3D is the viewer in a frame (`viewer.html?embed`, `viewer/embed.js`).
@@ -42,6 +42,7 @@ the home page (`index.html`), the viewer, and the README.md files and `docs/` as
   ```
 - `products/cartridge-sorter/pours/`: written by `simulation/record.py`. Never leave out a bad pour.
 - `products/*/models/**` (STL, 3MF, SVG, `checks.json`), `products/*/viewer-meshes/**`, `tools/estimates.json`.
+  The STL files are not in git: a fresh clone has none until `tools/build_all.py` has run, and people get them from the GitHub releases.
 - `search.json`, and in the pages what stands between the `navbar`, `foot` and `calibers` comments, `data-fact` and `#facts`: written by `tools/pages.py`.
   Edit the navbar and the foot in `index.html`; it copies them to the other pages.
 - `assets/site/`, `assets/preview.jpg`: `node tools/pictures.js`; take them again when the models or the renderer's look change.
@@ -56,7 +57,9 @@ git status                        # with no design change, nothing may differ
 ```
 
 - One generator alone: `python3 products/cartridge-inserts/generator/build.py 9mm-luger`. Then run the ones after it
-  in `tools/build_all.py`'s order.
+  in `tools/build_all.py`'s order (in a fresh clone run it whole first: `print_3mf.py` needs every STL).
+- After a change to a model: `python3 tools/releases.py` says which release is behind, `--publish` updates it (it needs the models built and the
+  commit pushed). Publish a new version's release before its commit gets to `main`, whose site links to it; a changed one's after.
 - When `tools/estimates.py` reports a changed file, its slicer estimate needs re-slicing by hand; say so, don't invent
   numbers.
 - After any change in `viewer/` or `site/`, run `python3 tools/stamp.py`: the pages link each file with its fingerprint
