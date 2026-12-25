@@ -520,11 +520,11 @@ open it; **Take it apart** pulls the parts away from each other, **Rounds** fill
 **Editor** changes a part's shape. **Try it** gives the boxes their weight: open the drawer, tip one over, drop it. **Build it** goes from what to buy, through the
 test pieces and each print, to the front, the silica cassette and the hole deck or foam pad going on, locking, opening, changing the silica, and boxes
 sliding on above and beside until the seat lock clicks; its **Plan** page counts boxes, time, PLA, PETG, TPU and silica for a number of
-rounds (with the sponge strip, and the pads with the foam drawer). **Stress** shows what the box carries with its rounds in it and other full boxes on top (estimates, like the figures above). **Playground**
+rounds (with the sponge strip, and the pads with the foam drawer). **Playground**
 builds with the boxes: mix calibers, stack them, line them up side by side or back to back, open drawers, and see the
 totals; any box can have either drawer. Its **Shelf** takes a shelf's inside width, depth and height: the layout fits or not (by how much,
 the boxes past it glow), how many boxes of the caliber being placed fit (side by side, stacked, and two back to
-back when the shelf is deep enough and open at the back), and **Stress** shows what every box of the wall carries and, on a shelf, how the board bends under them.
+back when the shelf is deep enough and open at the back), and **Stress** shows what every box of the wall carries, all of them full, and how a shelf's board bends under them (estimates, like the figures above).
 
 Scope: storage and presentation only. The drawer holds rounds standing in their holes; nothing here feeds, loads or
 retains ammunition for use.

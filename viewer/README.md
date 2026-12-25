@@ -34,8 +34,8 @@ picked by) and the typeface.
 | `manifold/` | [Manifold](https://github.com/elalish/manifold) 4.0.0, as published in the npm package `manifold-3d` (the `.wasm` gzipped), with its licence (Apache 2.0); `edit.js` loads it with the first change, 0.3 MB |
 | `strength.js` | How a part carries a load: finite elements in a worker. [`tools/strength_test.js`](../tools/strength_test.js) checks it against exact answers |
 | `strength.cpp`, `.wasm` | Its two heaviest sums in C++, as WebAssembly: 3 to 5 times faster than the same in JavaScript, with the same answers. [`tools/build_wasm.sh`](../tools/build_wasm.sh) builds `strength.wasm` and, for browsers without SIMD, `strength-plain.wasm` |
-| `stress.js` | **Stress**: the loads on a tray or box with its rounds in it and full ones on top, asking the workers, drawing the answer (green to red, `HEAT` in `shade.js`), the page. What was asked for parts no longer shown is dropped (`newEra()`) |
-| `shelf.js` | The playground's **Stress**: every box's, on a table or on a shelf, and that board's bend |
+| `stress.js` | The playground's **Stress**, its sums: the loads on a box with its rounds in it and full ones on top, asking the workers, drawing the answer (green to red, `HEAT` in `shade.js`). The parts used last stay ready (`KEEP`); what was asked for parts no longer shown is dropped (`newEra()`) |
+| `shelf.js` | And its page: every box of the wall, on a table or on a shelf, that board's bend, and what the panel says |
 | `build.js` | **Build it**: the steps from the shopping list to the finished product, and playing them. A step's scene is made whole before it replaces the one on the stage (`sceneOf()`, `BD.on`); the last step asked for wins |
 | `commands.js` | What the command palette (Ctrl K, or `/`) can do here: go to a page, a product or a caliber, use a tool, change how it is drawn |
 | `embed.js` | The viewer as the home page's stage (`viewer.html?embed`, in a frame): the model alone, and `Stage`, through which the page says what to show and hears what happened. [`site/home.js`](../site/home.js) is the other half |
@@ -50,11 +50,11 @@ How it finds files:
 
 After a change here, run `python3 tools/stamp.py`: it puts each file's fingerprint in the pages' links (`?v=…`), so
 a browser that has the old files asks for the new ones. To check it, serve the repository (`python3 -m http.server`) and open `viewer.html` in a browser with the
-console open: the products, both variants, the **Editor** (a face, a hole, undo), **Try it** (pick a part up, open the drawer, the base, a stack), **Build it** (play it, the Plan page), **Stress**, the playground and its shelf, the three styles, the sorter's **Simulate** and **Build it**, and an old link
+console open: the products, both variants, the **Editor** (a face, a hole, undo), **Try it** (pick a part up, open the drawer, the base, a stack), **Build it** (play it, the Plan page), the playground with its Stress and its shelf, the three styles, the sorter's **Simulate** and **Build it**, and an old link
 (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`), at desktop and phone sizes.
 
 Interface rules worth keeping: `--cal` is the chosen caliber's colour and everything chosen or adjustable is drawn in
-`--tint`, made from it; brass is for the rounds; an element marked `data-for="current|edit|try|build|stress|playground|simulate"` shows only on
+`--tint`, made from it; brass is for the rounds; an element marked `data-for="current|edit|try|build|playground|simulate"` shows only on
 that page (or several: `data-for="current try"`; `current` is the Editor, `edit` while a part is being changed); `data-peek` marks the last thing the phone's sheet shows at rest. The breakpoint for phones is written
 twice, in `viewer.css` and as `PHONE` in `ui.js`. Stress's colours and the note about the grid stand at the dock's left: `dockAside()` in `start.js` moves the dock
 aside for them, and where there is no room for that the page is `.crowded` and they stand above it.

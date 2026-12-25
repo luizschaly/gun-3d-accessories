@@ -38,7 +38,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 input[type=range]:is(:hover, :active)::-webkit-slider-thumb { box-shadow: 0 1px 4px rgb(0 0 0 / .6), 0 0 0 7px color-mix(in oklab, var(--tint) 30%, transparent); }
 .steps .where { display: flex; justify-content: space-between; gap: 14px; } .steps b { font-weight: 560; } #stepnum { flex: none; } .steps #stepsay { min-height: 4.5em; font-size: 14.5px; }
 .bar { display: block; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--tint) calc(100% * var(--f, 0)), rgb(255 255 255 / .12) 0); } .steps .btn:nth-child(2) { flex: 1; }
-.ramp { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #2F9E6C, #86BD4C, #EBC53E, #F28C2F, #E5512B, #CF1B27); } .ends { display: flex; justify-content: space-between; margin-top: -4px; font-size: 13.5px; color: var(--soft); }
+.heat { display: grid; grid-template-columns: auto 1fr; gap: 6px; font-size: 13.5px; color: var(--soft); } .heat i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #2F9E6C, #86BD4C, #EBC53E, #F28C2F, #E5512B, #CF1B27); } .heat #rampt { text-align: right; }
 
 /* ------------------------------------------------ the products, standing on one shelf: its edge lights up under the one pointed at */
 .goods3 { display: grid; grid-template-columns: 1.24fr 1fr 1fr; gap: 0 clamp(20px, 3.4vw, 52px); }

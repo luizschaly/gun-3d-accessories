@@ -39,7 +39,7 @@ function draw(rested) {
   moveCam(); blank = false;
   gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   paint(items.filter(it => (it.alpha ?? 1) > 0.01 && visible(it)), matrices(), $("tone").checked, dpr);
-  measureDraw(); cubeTurn(); if (mode === "try") tryMarks(); else if (mode === "stress") stressMarks(); else if (SH.res && mode === "playground") shelfMarks(); else if (ED.on && !MS.on) editMarks();
+  measureDraw(); cubeTurn(); if (mode === "try") tryMarks(); else if (SH.res && mode === "playground") shelfMarks(); else if (ED.on && !MS.on) editMarks();
 }
 const redraw = () => { if (gl && !frame && !ticking) frame = requestAnimationFrame(draw); };
 const tick = f => { if (!ticking) ticking = requestAnimationFrame(ts => { ticking = 0; f(ts); }); }, stopClock = () => { cancelAnimationFrame(ticking); ticking = 0; };      // f asks for its next frame before it draws
@@ -159,7 +159,6 @@ canvas.addEventListener("pointerup", e => {
   else if (mode === "playground") { if (click) (EMBED.click || playClick)(e); }   // a click (or tap) that didn't move places, removes or opens a box
   else if (mode === "simulate" && click && simClick(e)) lastTap = 0;      // on a case: follow it
   else if (mode === "current" && click && e.pointerType === "mouse") partClick(e);
-  else if (mode === "stress" && click) stressClick(e);
   // double-tap resets the view (touch screens don't send dblclick reliably)
   else if (e.pointerType !== "mouse" && ms < 300 && moved < 12) {
     if (performance.now() - lastTap < 350) { look2(e); lastTap = 0; } else { lastTap = performance.now(); if (mode === "current") partClick(e); }
@@ -183,7 +182,7 @@ function pan(dx, dy) {
 }
 canvas.addEventListener("pointermove", e => {
   if (ED.hand && ED.hand.id === e.pointerId) { editDrag(e); return; }
-  if (!ptrs.has(e.pointerId)) { if (e.pointerType === "mouse" && (mode === "current" || mode === "stress")) { partHover(e); if (mode === "stress") stressHover(e); } return; }
+  if (!ptrs.has(e.pointerId)) { if (e.pointerType === "mouse" && mode === "current") partHover(e); return; }
   const [x0, y0] = ptrs.get(e.pointerId), dx = e.clientX - x0, dy = e.clientY - y0;
   ptrs.set(e.pointerId, [e.clientX, e.clientY]);
   if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) tap = null;
@@ -209,7 +208,7 @@ function zoom(f, e) {                                  // e: towards what is und
   cam.dist = d; redraw();
 }
 canvas.addEventListener("wheel", e => { if (EMBED.on && !e.ctrlKey) return; e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012), e); }, { passive: false });
-canvas.addEventListener("dblclick", e => { if (mode !== "playground" && mode !== "try" && mode !== "stress" && !MS.on && !ED.on) look2(e); });
+canvas.addEventListener("dblclick", e => { if (mode !== "playground" && mode !== "try" && !MS.on && !ED.on) look2(e); });
 const look2 = e => { if (mode !== "current" || !partZoom(e)) frameAll(false); };      // twice on a part: closer to it; beside the model: the first view
 
 // ------------------------------------------------------------------ measuring
@@ -256,12 +255,6 @@ function pickPoint(e) {
   }
   return { p: snap || best.p, snap: !!snap, it: best.it, at: best.p, n: best.n };      // n: its triangle's first corner (cornersOf)
 }
-// How high a part is at (x, y), both in its own coordinates, seen from above; null where there is nothing of it
-function roofAt({ m }, x, y) {
-  const from = [x, y, m.max[2] + 1], off = shifts(m, NOWHERE), o = [], d = [];
-  m.pose.forEach(([k, s], a) => { o[k] = s * (from[a] - off[a]); d[k] = a === 2 ? -s : 0; });
-  const hit = meet(m.geo, o, d, Infinity, () => true); return hit && from[2] - hit.t;
-}
 function measureClick(e) {
   const hit = pickPoint(e);
   if (!hit) { status("Nothing there: pick a point on a model", 1500); return; }
@@ -271,7 +264,7 @@ function measureClick(e) {
 const f2 = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
 function measureDraw() {
   const svg = $("msvg"), out = $("readout"), sp = MS.on ? MS.pts.map(q => toScreen(q.p)) : [], [a, b] = sp;
-  if (MS.on) out.hidden = !(a && b);      // else it is the stress pages'
+  if (MS.on) out.hidden = !(a && b);      // else it is the playground's (shelf.js)
   if (!sp.length) { if (svg.childElementCount) svg.replaceChildren(); return; }
   let h = "";
   if (a && b) {

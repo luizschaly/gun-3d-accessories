@@ -18,7 +18,7 @@ if (EMBED.on) {
     if (tiles) { playClick(e); return; } const box = (playTarget(e) || {}).box; if (!box) return; const out = box.b.open < playTravel() / 2;
     pull(b => b === box ? out ? playTravel() : 0 : b.b.open, 520); if (out) tell("caliber", box.c.id);
   };
-  const there = () => { const { prod, rest } = splitHash(asked); return !!cfg && prod === PRODUCT && mode === pageOf(rest)[0] && !$("sheet").inert && items.length > 0 && !blank && ($("status").hidden || mode === "stress" && ST.list.length > 0); };
+  const there = () => { const { prod, rest } = splitHash(asked); return !!cfg && prod === PRODUCT && mode === pageOf(rest)[0] && !$("sheet").inert && items.length > 0 && !blank && $("status").hidden; };
   function open(hash) { const { prod, rest } = splitHash(hash); if (prod !== PRODUCT) useProduct(prod, rest); else { editOff(true); editRead(rest); setMode(...pageOf(rest)); } }
   function wait() { cancelAnimationFrame(watch); const h = asked, look = () => { if (h !== asked) return; if (late && cfg) { late = false; open(h); } if (!late && there()) { if (mode === "playground") { if (tiles) playTool("add"); else { PL.tool = "none"; playHover(null); } dress(); } tell("ready", h); } else watch = requestAnimationFrame(look); }; look(); }
   const el = q => /^[\w-]+$/.test(q) ? $(q) : document.querySelector(q);

@@ -13,7 +13,7 @@ select[data-seg] { display: none; }
 
 /* ------------------------------------------------ choices: a label and its control */
 .lines { display: grid; gap: 6px; }
-.line, .rounds, .load { display: grid; grid-template-columns: 78px 1fr; align-items: center; min-height: 36px; }
+.line, .rounds { display: grid; grid-template-columns: 78px 1fr; align-items: center; min-height: 36px; }
 .line > span:first-child, .range label { color: var(--soft); } .line .seg { display: flex; } .line .seg > button { flex: 1 1 auto; padding: 0 8px; }
 .line:not(.two):has(> select[hidden]) { display: none; } .two { grid-template-columns: 1fr; } .two .check { color: var(--soft); }
 
@@ -39,7 +39,7 @@ select[data-seg] { display: none; }
 .range input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 8px; background: #FFF; box-shadow: 0 1px 4px rgb(0 0 0 / .6), 0 0 0 0 color-mix(in oklab, var(--tint) 40%, transparent); transition: box-shadow .2s, scale .2s var(--out); }
 .range input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 8px; background: #FFF; box-shadow: 0 1px 4px rgb(0 0 0 / .6); }
 .range input:hover::-webkit-slider-thumb { box-shadow: 0 1px 4px rgb(0 0 0 / .6), 0 0 0 6px color-mix(in oklab, var(--tint) 30%, transparent); } .range input:active::-webkit-slider-thumb { scale: 1.12; }
-.rounds, .load { grid-template-columns: 78px 1fr 64px; } :is(.rounds, .load) input { grid-column: auto; }
+.rounds { grid-template-columns: 78px 1fr 64px; } .rounds input { grid-column: auto; }
 .rounds input { --at: calc(2px + var(--f, 0) * (100% - 4px)); --track: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n, 1) - var(--gap-n, 1.5px)), var(--plate) 0 calc(100% / var(--n, 1))), linear-gradient(90deg, var(--copper), var(--brass) var(--at), rgb(255 255 255 / .15) 0); }
 .rounds input::-webkit-slider-runnable-track { height: 16px; border-radius: 3px; }
 .rounds input::-moz-range-track { height: 16px; border-radius: 3px; }
@@ -103,8 +103,7 @@ summary .i:last-child { width: 15px; transition: rotate .25s var(--out); }
 .verdict { display: grid; grid-template-columns: 20px 1fr; gap: 10px; } .verdict.ok .i { color: var(--good); } .verdict.no .i { color: var(--bad); }
 .wdh { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .row { display: flex; gap: 6px; } .row > * { flex: 1; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.bars { display: grid; gap: 11px; margin-top: 8px; } .bars div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 6px; background: linear-gradient(90deg, var(--tint) calc(var(--f) * 100%), rgb(255 255 255 / .1) 0) 0 100% / 100% 3px no-repeat; } .bars dd { font-variant-numeric: tabular-nums; }
-#sfigs { display: grid; gap: 16px; transition: opacity .2s; } #sfigs.stale { opacity: .5; } #shelfres { transition: opacity .2s; } #shelfres.stale { opacity: .5; }
+#shelfres { transition: opacity .2s; } #shelfres.stale { opacity: .5; }
 #sgo { justify-self: start; margin-top: 8px; }
 
 /* ------------------------------------------------ the stage, and what lies over it */
@@ -185,7 +184,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #msvg line, #msvg .pull { stroke: var(--ink); } #msvg line { stroke-width: 1.5; } #msvg line.under { stroke: #000; stroke-width: 4.5; }
 #msvg text { fill: var(--ink); font: 600 16px Archivo, system-ui, sans-serif; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #000; stroke-width: 5; }
 #msvg .straight { stroke-dasharray: 3 5; opacity: .7; } #msvg .ring { fill: none; stroke: var(--ink); stroke-width: 2.5; paint-order: stroke; }
-#msvg .press { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 #msvg .cutline { fill: none; stroke: var(--ink); stroke-width: 1.5; paint-order: stroke; } #msvg :is(.arrowhead, .mark) { fill: var(--ink); stroke: #000; stroke-width: 2; }
 #readout { position: absolute; left: 0; top: 0; display: grid; gap: 1px; padding: 8px 13px 9px; border-radius: 12px; pointer-events: none; white-space: nowrap; } #readout b { font-size: 19px; font-weight: 640; font-stretch: 108%; line-height: 1.2; }
 
@@ -246,4 +244,4 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 }
 @media (max-height: 520px) and (min-width: 600px) and (max-width: 735px) { #legend { width: calc(100% - var(--side) - var(--left) - 70px); } #app:has(#legend:not([hidden])) #cube { display: none; } }      /* no room for it beside the colours */
 @media (hover: none) { #keys { display: none; } .parts-list li:not(:hover) .btn { opacity: 1; } }
-@media (pointer: coarse) { .line, .rounds, .load { min-height: 44px; } .fold summary { min-height: 42px; align-items: center; } .stepper { grid-template-columns: 42px minmax(44px, 62px) 42px; } }
+@media (pointer: coarse) { .line, .rounds { min-height: 44px; } .fold summary { min-height: 42px; align-items: center; } .stepper { grid-template-columns: 42px minmax(44px, 62px) 42px; } }

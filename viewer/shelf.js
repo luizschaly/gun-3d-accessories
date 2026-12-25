@@ -1,8 +1,8 @@
 "use strict";
-// The playground's stress: what every box of the wall carries, all of them full (stress.js works those out), standing on a table or on a
+// The playground's Stress: what every box of the wall carries, all of them full (stress.js works those out), standing on a table or on a
 // shelf, whose board bends. The board is a beam on a support at each end, loaded by each column over its width and by itself: pushed, bent and sagging
 // as the beam formulas say. Boxes stand on the board all along their length, so its bend hardly loads them; they are drawn
-// going along with it. Flags in the playground's address: "stress" on a table, "on:<board><thickness, mm>" on a shelf, "limit" (stress.js).
+// going along with it. Flags in the playground's address: "stress" on a table, "on:<board><thickness, mm>" on a shelf, "limit": red is what breaks it.
 const BOARDS = {                                       // typical figures: stiffness and what breaks it, MPa; kg/m³; how much more it sags after years
   chip: { name: "Chipboard", E: 2000, breaks: 12, dense: 650, creep: 2.2 }, mdf: { name: "MDF", E: 2700, breaks: 25, dense: 740, creep: 2.2 },
   ply: { name: "Plywood", E: 7000, breaks: 35, dense: 600, creep: 0.8 }, pine: { name: "Pine", E: 9000, breaks: 35, dense: 480, creep: 0.6 },
@@ -49,7 +49,7 @@ function props({ x, y, z, W, D }) {                    // what holds it at both 
 
 // ------------------------------------------------------------------ working it out
 const wallPlans = new Map();                           // a kind of box (a caliber with a drawer) -> Promise<boxPlan>
-const wallPlan = b => { const key = PRODUCT.id + b.b.id; if (!wallPlans.has(key)) { const p = boxPlan(b.c, b.c.files.insert, 7); p.catch(() => wallPlans.delete(key)); wallPlans.set(key, p); } return wallPlans.get(key); };
+const wallPlan = b => { const key = PRODUCT.id + b.b.id; if (!wallPlans.has(key)) { const p = boxPlan(b.c); p.catch(() => wallPlans.delete(key)); wallPlans.set(key, p); } return wallPlans.get(key); };
 const shelfSoon = () => { if (!SH.on) return; if (SH.busy) SH.again = true; else shelfRun(); };
 async function shelfRun() {
   const t = SH.token; SH.busy = true; SH.again = false; shelfSays();
@@ -60,7 +60,7 @@ async function shelfRun() {
     const parts = new Set([...plans.values()].flatMap(P => [P.drawer, P.sleeve])), say = () => { const n = [...parts].filter(M => !M.m).length; if (t === SH.token) status(n ? `Working out the stress, ${parts.size - n} of ${parts.size} parts…` : ""); };
     CREW.made = say; say();
     await Promise.all([...cols.values()].map(async col => {
-      const res = await boxColumn(col.map(b => ({ P: plans.get(b), n: b.c.holes.length, out: b.b.open }))), [a, b] = col[0].aabb;
+      const res = await boxColumn(col.map(b => ({ P: plans.get(b), out: b.b.open }))), [a, b] = col[0].aabb;
       col.forEach((box, k) => { const P = plans.get(box); felt.set(box, ["drawer", "sleeve"].map(part => { const M = P[part], at = blend(M, res[k][part]); return { part, box, M, at, ...judge(M, at) }; })); });
       loads.push([a[0], b[0], res[0].under + N(PL.items.filter(it => it.acc && it.box.key === col[0].key).reduce((s, it) => s + (it.acc.g || 0), 0))]);
     }));
@@ -89,7 +89,7 @@ function shelfShow() {                                 // the board, and every b
     if (!it.m.geo.through) it.col = f ? hex(HEAT[0]) : SLATE;      // the rounds keep theirs
   }
   const far = Math.hypot(at.W, at.D), sag = Math.max(B ? B.sag : 0, (B ? 0.4 : 1) * Math.max(...all.map(b => b.sag))); if (!SH.big || SH.big * sag > far * 0.09) SH.big = LARGER.find(k => k * sag <= far * 0.05) || 1;
-  LOOK.floor = B ? at.z - SH.thick - 34 : null; legend({ share: Math.max(most, SH.worst.share) }); bendTo(SH.big); playScene(); shelfSays();
+  LOOK.floor = B ? at.z - SH.thick - 34 : null; legend(Math.max(most, SH.worst.share)); bendTo(SH.big); playScene(); shelfSays();
 }
 function shelfDrop() { for (const it of PL.items) feltDrop(it); for (const it of SH.items) { feltDrop(it); release(it.m); } SH.items = []; }
 function shelfStop() { SH.token++; if (SH.busy) newEra(); SH.busy = SH.again = false; SH.res = null; SH.big = 0; $("legend").hidden = $("readout").hidden = true; legendAt(); $("msvg").innerHTML = ""; status(""); }
@@ -107,7 +107,7 @@ function shelfHook() {
 }
 function shelfSays() {
   const el = $("shelfres"), R = SH.res; if (!el) return;
-  $("shelfnote").textContent = `Every box is counted full, its rounds each on their own place, and stands on the walls of the one under it. Bending drawn ${SH.big > 1 ? `${SH.big} times ` : ""}larger. ${SH.flat ? "Estimates, like those on the Stress page." : "The board’s figures are typical for its material; the boxes’ are estimates, like those on the Stress page. A shelf’s width and depth, typed in below, are the board’s too."}`; el.classList.toggle("stale", SH.busy);
+  $("shelfnote").textContent = `Every box is counted full, its rounds each on their own place, and stands on the walls of the one under it. Bending drawn ${SH.big > 1 ? `${SH.big} times ` : ""}larger. Estimates for solid PLA (drawer) and PETG (sleeve) that break at ${FLAT} MPa, and at ${ACROSS} between the printed layers: infill, warmth, years under load and the thin springs and clips are left out, and nothing has been printed to check them.${SH.flat ? "" : " The board’s figures are typical for its material. A shelf’s width and depth, typed in below, are the board’s too."}`; el.classList.toggle("stale", SH.busy);
   if (!R) { el.innerHTML = `<p class="lead">Working it out…</p>`; return; } if (!R.at) { el.innerHTML = ""; return; }
   const { at, B } = R, w = SH.worst, mm = v => v.toFixed(v < 9.95 ? 1 : 0), name = `${w.box.c.name}, ${w.part}`, all = grams(1000 * R.load / 9.81), low = w.box.k ? `, box ${w.box.k + 1} of its column` : playCol(w.box.key).length > 1 ? ", the lowest of its column" : "";
   if (!B) {
@@ -139,3 +139,4 @@ function shelfHover(e) {
 }
 $("pload").onchange = () => { SH.on = $("pload").checked; shelfSwitch(); if (!SH.on) { shelfStop(); bendTo(0); LOOK.floor = null; } playBuild(false); };      // its picture stays until the plain one is there (playBuild)
 $("pstand").onchange = () => { SH.flat = $("pstand").value === "flat"; SH.big = 0; playPanel(); playHash(); shelfSoon(); };
+$("sscale").onchange = () => { ST.limit = $("sscale").value === "limit"; playHash(); if (SH.res) shelfShow(); };

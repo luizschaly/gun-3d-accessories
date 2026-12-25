@@ -21,7 +21,7 @@ Nothing here has been printed yet.
 
 - **Checked by the scripts, at every build:** that the parts fit into and past each other without touching where they shouldn't, that every
   mesh is watertight, that each part fits its print bed, and how the drawer's click, the locks and the rails move.
-- **Worked out, not measured:** what a part carries ([Stress](viewer.md#stress)), when a box tips over, how loose things fall
+- **Worked out, not measured:** what a box carries ([Stress](viewer.md#stress), in the playground), when a box tips over, how loose things fall
   ([Try it](viewer.md#try-it-trays-and-sliders)). The sums are checked against exact answers; the plastic's figures are typical ones.
 - **Assumed:** every clearance, for a 0.4 mm nozzle. Your printer decides, which is what the [calibration plate](../calibration/README.md) is for.
 - **Estimated by PrusaSlicer:** print times and filament.

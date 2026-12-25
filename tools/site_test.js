@@ -2,7 +2,7 @@
 // node tools/site_test.js [part …]: the website, worked by hand in a browser; two and a half minutes for all of it without a graphics card. It serves the files itself.
 // - pages: every product, design and page of the viewer draws its model; every caliber; the sorter's five views; the three styles; old links
 // - build: every step of Build it shows its words and its picture, also after hurrying through them faster than they load
-// - stress: green to red, more load is more stress, the playground's switch and its shelf
+// - stress: the playground's switch and its shelf, green to red, more boxes on top are more stress, a pulled drawer is all that is worked out again
 // - hands: a hole in a part in the Editor, a box dropped in Try it, a number of rounds in the Plan, a case followed in Simulate
 // - phone: every page at a phone's size, and the sheet
 // - windows: at every width, a phone held sideways included, no plate lies over another, and no text behind a phone's notch
@@ -18,7 +18,7 @@ let site = "", fails = 0;
 const ok = (part, what, good, more = "") => { if (!good) fails++; if (!good || more !== null) console.log(`${good ? "ok  " : "FAIL"} ${part}: ${what}${more ? ", " + more : ""}`); };
 
 // ------------------------------------------------------------------ a page of the viewer, and what counts as being there
-const READY = { current: "true", try: "TR.data", build: "BD.on && BD.on.S === BD.steps[BD.at] && !BD.playing && BD.want === null", stress: "ST.bodies.length && !ST.busy && !ST.again && !ST.wait", playground: "PL.items.length && (!SH.on || SH.res && !SH.busy && !SH.again)", simulate: "SIM.run" };
+const READY = { current: "true", try: "TR.data", build: "BD.on && BD.on.S === BD.steps[BD.at] && !BD.playing && BD.want === null", playground: "PL.items.length && (!SH.on || SH.res && !SH.busy && !SH.again)", simulate: "SIM.run" };
 const there = (page, more = "true") => `typeof mode !== "undefined" && mode === "${page}" && items.length && $("status").hidden && (${READY[page]}) && (${more})`;
 async function visit(browser, part, size, file = "viewer.html", held) {      // held: files that come a second late
   const page = await (await browser.newContext({ viewport: { width: 640, height: 440 }, ...size })).newPage(), bad = e => ok(part, "no error on the page", false, e);
@@ -39,15 +39,15 @@ async function visit(browser, part, size, file = "viewer.html", held) {      // 
     wide: () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll("#top, #modes, #rail, #dock, #side, #sheet")].every(e => { const r = e.getBoundingClientRect(); return !r.width || r.left > -2 && r.right < innerWidth + 2; })),
   });
 }
-const CALIBERS = JSON.parse(fs.readFileSync(path.join(root, "calibers.json"))).calibers.map(c => c.id), PAGES = { "cartridge-slider": ["current", "try", "stress", "playground", "build"], "cartridge-inserts": ["current", "try", "stress", "build"] };
+const CALIBERS = JSON.parse(fs.readFileSync(path.join(root, "calibers.json"))).calibers.map(c => c.id), PAGES = { "cartridge-slider": ["current", "try", "playground", "build"], "cartridge-inserts": ["current", "try", "build"] };
 const link = (product, page, caliber, variant, more = "") => `#${product}/${page === "current" ? "" : page + "/"}${page === "playground" ? "" : `${caliber}/${variant}/1${more}`}`;
 
 const PARTS = {
   async pages(browser) {
     const box = await visit(browser, "pages"), press = id => box.evaluate(id => { document.querySelector(id).click(); }, id); await box.open(link("cartridge-inserts", "try", "9mm-luger", "foam"), "try");
     await press("#m-current"); await box.wait(there("current")); await press('#cals [data-id="357-mag"]'); await press("#m-try"); await box.wait(there("try", 'cal.id === "357-mag"')); await press('#cals [data-id="38-tpc"]'); await press("#m-current"); await box.wait(there("current", 'cal.id === "38-tpc"')); ok("pages", "the chosen caliber goes along from page to page", true); await box.close();
-    const early = await visit(browser, "pages", {}, "viewer.html#cartridge-inserts", /config\.json/); const calm = await early.evaluate(h => { const calm = !!cfg || !$("status").hidden && [...document.querySelectorAll("[data-for]")].every(e => !e.offsetWidth); location.hash = h; setAddress("#cartridge-inserts"); return calm; }, link("cartridge-slider", "stress", "45-acp", "foam"));      // the page is about to write its own
-    await early.wait(there("stress", 'PRODUCT.id === "cartridge-slider" && cal.id === "45-acp"')); ok("pages", "a link opened while another product still loads", true); ok("pages", "no controls before there is something to control", calm); await early.close();
+    const early = await visit(browser, "pages", {}, "viewer.html#cartridge-inserts", /config\.json/); const calm = await early.evaluate(h => { const calm = !!cfg || !$("status").hidden && [...document.querySelectorAll("[data-for]")].every(e => !e.offsetWidth); location.hash = h; setAddress("#cartridge-inserts"); return calm; }, link("cartridge-slider", "try", "45-acp", "foam"));      // the page is about to write its own
+    await early.wait(there("try", 'PRODUCT.id === "cartridge-slider" && cal.id === "45-acp"')); ok("pages", "a link opened while another product still loads", true); ok("pages", "no controls before there is something to control", calm); await early.close();
     for (const at of ["#cartridge-inserts", "?embed#cartridge-slider/playground/0,0=308-win"]) {      // clicked, zoomed and hovered while the models are on their way: visit() reports what goes wrong
       const eager = await visit(browser, "pages", {}, "viewer.html" + at, /viewer-meshes|config\.json/); let n = 0;
       while (!await eager.evaluate("items.length")) { await eager.mouse.move(300 + n % 40, 220); await (n++ % 2 ? eager.mouse.dblclick(320, 220) : eager.mouse.click(320, 220)); await eager.mouse.wheel(0, 9); }
@@ -63,7 +63,9 @@ const PARTS = {
       await page.evaluate(v => { simLook(v, false); land(); }, view); await page.wait("SIM.machine.every(i => Math.abs(i.alpha - ((simViews()[SIM.view].faint || []).includes(i.name) ? .07 : i.part.clear ?? 1)) < .011)");
       const c = await page.evaluate("cover()"); ok("pages", "cartridge-sorter, simulate, " + view, c > 2, `the model covers ${c.toFixed(0)} %`);
     }
-    for (const [hash, name, more] of [["#foam-cartridge-slider/playground", "playground", 'PRODUCT.id === "cartridge-slider" && $("pvariant").value === "foam"'], ["#v8/45-acp/insert/1", "current", 'PRODUCT.id === "cartridge-inserts" && cal.id === "45-acp"']]) { await page.open(hash, name, more); ok("pages", "the old link " + hash, true); }
+    for (const [hash, name, more] of [["#foam-cartridge-slider/playground", "playground", 'PRODUCT.id === "cartridge-slider" && $("pvariant").value === "foam"'], ["#v8/45-acp/insert/1", "current", 'PRODUCT.id === "cartridge-inserts" && cal.id === "45-acp"'],
+      ["#cartridge-slider/stress", "playground", 'SH.res && PL.boxes.length > 3'], ["#cartridge-slider/stress/9mm-luger/foam/1/top4,limit", "playground", 'SH.res && ST.limit && PL.boxes.length === 5 && PL.boxes.every(b => b.b.id === "9mm-luger~foam")'], ["#cartridge-slider/stress/308-win/insert/3/top10", "playground", 'SH.res && PL.boxes.length === 4'],
+      ["#cartridge-inserts/stress/308-win/insert/2/top0,kg2,table", "current", 'PRODUCT.id === "cartridge-inserts" && cal.id === "308-win" && $("variant").value === "insert" && $("layers").value === "2"']]) { await page.open(hash, name, more); ok("pages", "the old link " + hash, true); }
     for (const style of ["realistic", "parts", "standard"]) { await page.set("look", style); ok("pages", "drawn as " + style, await page.evaluate("cover()") > 2, null); }
     await page.close();
   },
@@ -89,27 +91,24 @@ const PARTS = {
     await page.close();
   },
   async stress(browser) {
-    const page = await visit(browser, "stress"), most = () => page.evaluate("ST.worst.share");
-    await page.open(link("cartridge-slider", "stress", "9mm-luger", "insert"), "stress"); const full = await most();
+    const page = await visit(browser, "stress"), most = () => page.evaluate("SH.worst.share"), wall = (boxes, more = "") => `#cartridge-slider/playground/${boxes}/stress${more}`;
+    await page.open("#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam", "playground", "PL.boxes.length === 3"); ok("stress", "off until asked for", !await page.evaluate("SH.on || items.some(i => i.felt)"));
+    await page.click("#pload"); await page.wait(there("playground", "SH.on")); ok("stress", "its switch colours the wall", await page.evaluate("items.some(i => i.felt)"), await page.evaluate('$("shelfres").querySelector(".lead").textContent'));
     const ends = await page.evaluate(() => { const c = getComputedStyle($("ramp")).backgroundImage.match(/rgb\([^)]+\)/g).map(s => s.match(/\d+/g).map(Number)); return [c[0], c[c.length - 1]]; });
     ok("stress", "from green to red", ends[0][1] > 1.4 * ends[0][0] && ends[1][0] > 3 * ends[1][1], ends.map(c => `rgb ${c.join(" ")}`).join(" to "));
-    const after = async (id, v) => { await page.set(id, v); await page.wait(there("stress")); return most(); };
-    const few = await after("nrounds", 10); ok("stress", "a fifth of the rounds, less stress", few < full, `${(100 * few).toFixed(1)} % of what breaks it instead of ${(100 * full).toFixed(1)}`); await after("nrounds", 50);
-    await page.open(link("cartridge-slider", "stress", "9mm-luger", "insert", "/shut"), "stress", "DRAWERS.out && !DRAWERS.out[0]"); const sleeve = () => page.evaluate('ST.bodies.find(b => b.it.own === "s").share'), two = await sleeve(); await after("sabove", 10); const ten = await sleeve();
-    ok("stress", "a shut box under ten full ones carries more than under two", ten > 3 * two, `${(100 * ten).toFixed(1)} % instead of ${(100 * two).toFixed(1)}`);
-    await page.open(link("cartridge-slider", "current", "45-acp", "foam"), "current");
-    await page.evaluate(`(async () => { const nap = ms => new Promise(r => setTimeout(r, ms)), real = sums; await new Promise(there => { sums = async () => { const w = await real(); there(); await nap(500); return w; }; $("m-stress").click(); });
-      for (let i = 0; i < 3; i++) { $("m-current").click(); await nap(30); $("m-stress").click(); await nap(120); } sums = real; })()`);      // left and opened again while the solver is on its way
-    await page.wait(there("stress")); ok("stress", "left and opened again while it is worked out", true);
-    await page.open("#cartridge-inserts/stress/308-win/insert/1/top0,kg2,table", "stress", 'PRODUCT.id === "cartridge-inserts"');
-    const low = await page.evaluate(() => { const c = canvas.getBoundingClientRect(); for (let y = c.height - 6; y > 60; y -= 6) for (let x = 6; x < c.width; x += 6) { const e = { clientX: c.left + x, clientY: c.top + y }, hit = pickPoint(e), z = hit && hit.it.M ? hit.at[2] - hit.it.off[2] : 9; if (z < 8) { stressClick(e); return z; } } });
-    await page.wait('!ST.busy && !ST.again'); ok("stress", "a press low on a tray's side is one on its top", low < 8 && await page.evaluate('$("status").hidden && ST.bodies.length === 1 && ST.spot.z > 8'), `clicked at ${(low || 0).toFixed(1)} mm`);
-    await page.open("#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam", "playground", "PL.boxes.length === 3"); ok("stress", "off in the playground until asked for", !await page.evaluate("SH.on || items.some(i => i.felt)"));
-    await page.click("#pload"); await page.wait(there("playground", "SH.on")); ok("stress", "its switch colours the wall", await page.evaluate("items.some(i => i.felt)"), await page.evaluate('$("shelfres").querySelector(".lead").textContent'));
     const [marked, box] = await page.evaluate('[$("msvg").querySelector(".ring + text").textContent, SH.worst.box.c.name]'); ok("stress", "the mark names its box", marked.includes(" MPa,") && marked.endsWith(box), marked);
     await page.set("pstand", "shelf"); await page.wait(there("playground", "SH.res && SH.res.B")); ok("stress", "and a shelf", true, await page.evaluate('$("shelfres").querySelector(".lead").textContent'));
     await page.click("#pload"); await page.wait(there("playground", "!SH.on && !items.some(i => i.felt)")); ok("stress", "switched off again", true);
-    await page.close();
+    const sleeve = () => page.evaluate('SH.res.felt.get(PL.boxes[0]).find(f => f.part === "sleeve").share');
+    await page.open(wall("0,0=9mm-luger+9mm-luger"), "playground", "SH.res && PL.boxes.length === 2"); const two = await sleeve(); await page.open(wall("0,0=" + Array(8).fill("9mm-luger").join("+")), "playground", "SH.res && PL.boxes.length === 8"); const eight = await sleeve();
+    ok("stress", "a box under seven full ones carries more than under one", eight > 3 * two, `${(100 * eight).toFixed(1)} % of what breaks it instead of ${(100 * two).toFixed(1)}`);
+    await page.open(wall("0,0=308-win~foam+308-win;1,0=9mm-luger+45-acp~foam+357-mag;2,0=38-tpc+22-lr~foam", ",limit"), "playground", "SH.res && PL.boxes.length === 7"); const shut = await most();
+    const made = await page.evaluate(async () => { const real = Worker.prototype.postMessage; let n = 0; Worker.prototype.postMessage = function (m, give) { if (m.prepare) n++; return real.call(this, m, give); }; for (const mm of [60, 90, 120]) { playSlide(PL.boxes[0], mm); shelfSoon(); while (SH.busy || SH.again) await new Promise(later => setTimeout(later, 20)); } Worker.prototype.postMessage = real; return n; });
+    ok("stress", "a pulled drawer is all that is worked out again", made <= 2 && await most() > shut, `${made} parts made ready again, ${(100 * await most()).toFixed(1)} % instead of ${(100 * shut).toFixed(1)}`);
+    await page.close(); const eager = await visit(browser, "stress", {}, "viewer.html#cartridge-slider/playground/0,0=45-acp~foam"); await eager.wait(there("playground"));
+    await eager.evaluate(`(async () => { const nap = ms => new Promise(r => setTimeout(r, ms)), real = sums; await new Promise(there => { sums = async () => { const w = await real(); there(); await nap(500); return w; }; $("pload").click(); });
+      for (let i = 0; i < 3; i++) { $("m-current").click(); await nap(30); $("m-play").click(); await nap(120); } sums = real; })()`);      // left and opened again while the solver is on its way
+    await eager.wait(there("playground", "SH.res && items.some(i => i.felt)")); ok("stress", "left and opened again while it is worked out", true); await eager.close();
   },
   async hands(browser) {
     const page = await visit(browser, "hands"), sleeve = () => page.evaluate('items.find(i => i.name === "Sleeve").m.count');
@@ -137,7 +136,7 @@ const PARTS = {
       return seen.flatMap(([a, p], i) => seen.slice(i + 1).filter(([b, q]) => !a.contains(b) && !b.contains(a) && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1).map(([b]) => a.id + " and " + b.id)).join(", ");
     });
     const sizes = [[1920, 900], [1536, 800], [1440, 800], [1366, 768], [1291, 800], [1180, 800], [1080, 800], [900, 800], [844, 390], [740, 360], [667, 375], [390, 844], [320, 568]];
-    for (const [name, hash, more] of [["stress", link("cartridge-slider", "stress", "9mm-luger", "insert")], ["playground", "#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger/on:chip18", "SH.res"], ["try", link("cartridge-slider", "try", "9mm-luger", "insert")]]) {
+    for (const [name, hash, more] of [["playground", "#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger/on:chip18", "SH.res"], ["try", link("cartridge-slider", "try", "9mm-luger", "insert")]]) {
       await page.setViewportSize({ width: 1440, height: 800 }); await page.open(hash, name, more); const wrong = [];
       for (const [width, height] of sizes) { await page.setViewportSize({ width, height }); const c = await crossed(); if (c) wrong.push(`${width} by ${height}: ${c}`); }
       ok("windows", `${name}: nothing over anything else in ${sizes.length} sizes`, !wrong.length, wrong.join("; "));
@@ -157,15 +156,16 @@ const PARTS = {
       return [...out].join(", ");
     });
     let lost = await hidden(); ok("windows", "the home page keeps clear of a notch", !lost, lost);
-    await phone.goto(site + "viewer.html" + link("cartridge-slider", "stress", "9mm-luger", "insert")); await phone.wait(there("stress")); lost = await hidden(); ok("windows", "the viewer keeps clear of a notch", !lost, lost); await phone.close();
+    await phone.goto(site + "viewer.html#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger/on:chip18"); await phone.wait(there("playground", "SH.res")); lost = await hidden(); ok("windows", "the viewer keeps clear of a notch", !lost, lost); await phone.close();
   },
   async home(browser) {
     const page = await visit(browser, "home", { viewport: { width: 1000, height: 620 } }, "index.html"); await page.waitForSelector(".stage.live", { timeout: 60000 });
-    for (const [act, mode] of [["wall", "playground"], ["inside", "current"], ["build", "build"], ["stress", "stress"], ["drop", "current"], ["plan", "playground"]]) {
+    for (const [act, mode] of [["wall", "playground"], ["inside", "current"], ["build", "build"], ["drop", "current"], ["plan", "playground"]]) {
       await page.evaluate(a => { const e = document.querySelector(`section[data-act=${a}]`), r = e.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) / 2, behavior: "instant" }); }, act); await page.wait(`document.getElementById("stage").dataset.act === "${act}" && document.querySelector(".stage.live:not(.busy)") && document.querySelector("iframe").contentWindow.eval('mode === "${mode}" && items.length > 0')`);
       ok("home", "the chapter " + act, true);
     }
-    await page.keyboard.press("Control+k"); await page.keyboard.type("stress"); await page.waitForTimeout(500); ok("home", "the search finds Stress", await page.evaluate(() => document.getElementById("palette").open && /stress/i.test(document.getElementById("found").textContent)));
+    await page.click("#planload"); await page.wait('!document.getElementById("planheat").hidden && /wall holds/.test(document.getElementById("plansay").textContent)'); ok("home", "its Stress switch colours the wall", true, await page.textContent("#plansay"));
+    await page.keyboard.press("Control+k"); await page.keyboard.type("stress"); await page.waitForTimeout(500); ok("home", "the search finds Stress, in the playground", await page.evaluate(() => document.getElementById("palette").open && /Stress[^]*in the Playground/.test(document.getElementById("found").textContent)));
     const gone = JSON.parse(fs.readFileSync(path.join(root, "_data/docs.json"))).flatMap(g => g.pages).filter(p => !fs.existsSync(path.join(root, p.file))); ok("home", "every page in the docs' list exists", !gone.length, gone.map(p => p.file).join(", ")); await page.close();
   },
 };

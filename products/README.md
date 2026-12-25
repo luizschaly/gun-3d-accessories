@@ -93,7 +93,7 @@ Paths are relative to the product folder.
     caption's first clause is the step's name in the list.
   - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see
     [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the items have a `module`,
-    **Try it** and **Stress** when they have `holes`, `layer_pitch` and `round_g` (a round's weight; `click_n` and `stop` are the drawer's click, N, and travel, mm).
+    **Try it** when they have `holes`, `layer_pitch` and `round_g` (a round's weight, which the playground's **Stress** loads the boxes with too; `click_n` and `stop` are the drawer's click, N, and travel, mm).
   - `"simulation": {pours, test, views}`: recorded runs of a machine; adds **Simulate**, which the product then opens on (the
     sorter, whose generator writes it; the recordings' format is in
     [`cartridge-sorter/simulation/record.py`](cartridge-sorter/simulation/record.py)). `test` has the score of the whole test, the

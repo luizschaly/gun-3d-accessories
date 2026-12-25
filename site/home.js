@@ -26,9 +26,8 @@
       const b = S.steps(); if (!b.all) return; this_step = `s${b.at + 1}`; say("stepname", b.title); say("stepnum", `${b.at + 1} of ${b.all}`); say("stepsay", b.say); $("stepbar").style.setProperty("--f", (b.at + 1) / b.all);
       $("stepback").disabled = !b.at; $("stepnext").disabled = b.at === b.all - 1; $("stepplay").disabled = false; $("stepplay").innerHTML = icon(b.playing ? "pause" : b.at === b.all - 1 ? "restart" : "play") + (b.playing ? "Stop" : b.at === b.all - 1 ? "From the start" : "Play");
     } },
-    stress: { name: "Stress", hash: () => at("stress/", `out127,top${$("ontop").value}`), ready() { if (S.state("sabove", "value") !== $("ontop").value) S.set("sabove", $("ontop").value); }, says() { say("stresssay", text("slead") + (text("sweighs") ? ` ${text("sweighs")}.` : "")); say("rampt", text("rampt")); } },
     drop: { name: "Drop it", hash: () => physics ? at("try/", `r${cal.box.n}${$("onbase").checked ? ",base" : ""}`) : at("", `r${cal.box.n},shut`), ready() { if (!physics) { S.apart(0, 0); return; } $("dropit").disabled = false; $("dropit").textContent = "Drop it"; $("putback").hidden = $("basel").hidden = false; if (this.go) { this.go = false; S.drop(); } this.says(); }, says() { if (physics && text("trysay")) say("dropsay", text("trysay")); } },
-    plan: { name: "Plan yours", hash: () => plan, more: true, ready() { S.press(`#pcals [data-id="${cal.id}"]`); S.set("pload", $("planload").checked); S.look(-1.05, 0.42, 1.02, 700); this.says(); }, says() { plan = S.address(); $("planlink").href = "viewer.html" + plan; say("plansay", $("planload").checked && text("#shelfres .lead") || text("#play .lead") || text("#play > .soft")); } },
+    plan: { name: "Plan yours", hash: () => plan, more: true, ready() { S.press(`#pcals [data-id="${cal.id}"]`); S.set("pload", $("planload").checked); S.look(-1.05, 0.42, 1.02, 700); this.says(); }, says() { const loaded = $("planload").checked; plan = S.address(); $("planlink").href = "viewer.html" + plan; $("planheat").hidden = !loaded; say("rampt", text("rampt")); say("plansay", loaded && text("#shelfres .lead") || text("#play .lead") || text("#play > .soft")); } },
   };
   let this_step = "";
   function place() { const a = stage.getBoundingClientRect(), r = $("room").getBoundingClientRect(), top = small.matches ? r.top : a.top; if (S && r.width) S.room(r.left - a.left, r.top - top, r.width, r.height); }
@@ -72,7 +71,6 @@
   $("apart").oninput = e => { const v = +e.target.value; apart(v); if (S) S.apart(v / 100, 0); }; $("apart").onchange = e => { if (S) S.apart(e.target.value / 100, 420); };
   $("kind").addEventListener("pick", () => { if (S) show(act, true); });
   for (const [id, b] of [["stepback", "bback"], ["stepnext", "bnext"], ["stepplay", "bplay"], ["putback", "trestart"], ["planundo", "pundo"], ["planclear", "pclear"]]) $(id).onclick = () => { if (S) S.press(b); };
-  $("ontop").oninput = e => { $("ontopv").textContent = e.target.value; fillTrack(e.target); if (on === "stress") S.set("sabove", e.target.value); };
   $("dropit").onclick = () => { if (!S) return; if (physics) { S.drop(); return; } physics = ACTS.drop.go = true; $("dropit").disabled = true; $("dropit").textContent = "Loading the physics"; show("drop", true); };
   $("onbase").onchange = () => show("drop", true);
   $("planload").onchange = e => { if (on === "plan") S.set("pload", e.target.checked); };
@@ -103,7 +101,7 @@
   $("many").oninput = reckon; for (const id of ["kindof", "nozzle"]) $(id).addEventListener("pick", reckon); addEventListener("resize", reckon);
 
   // ---------------------------------------------------------------- the file a caliber is
-  const SAYS = { name: "Engraved on the box and in the tray", label: "On the front, the lid and the end faces", color: "Drawers, lids, and this page", round_g: "What a round weighs: the load in Stress and Try it", rim_diameter: "Every hole is 1 mm over this", overall_length: "How tall a box has to be", case_base_diameter: "The hole in the foam is 0.9 of this" };
+  const SAYS = { name: "Engraved on the box and in the tray", label: "On the front, the lid and the end faces", color: "Drawers, lids, and this page", round_g: "What a round weighs: the load in Try it and in the Playground’s Stress", rim_diameter: "Every hole is 1 mm over this", overall_length: "How tall a box has to be", case_base_diameter: "The hole in the foam is 0.9 of this" };
   function paper() {
     const v = (k, x) => `<span data-say="${SAYS[k]}" title="${SAYS[k]}">${typeof x === "string" ? `"${esc(x)}"` : x}</span>`, c = cal.cartridge, line = (k, x, end = ",") => `"${k}": ${v(k, x)}${end}`;
     $("json").innerHTML = `{\n  ${line("name", cal.name)}\n  ${line("label", cal.label)}\n  ${line("color", cal.color)}\n  ${line("round_g", cal.round_g)}\n  "cartridge": {\n    ${line("rim_diameter", c.rim_diameter)}\n    ${line("overall_length", c.overall_length)}\n    ${line("case_base_diameter", c.case_base_diameter, "")}\n  }\n}`;
@@ -113,7 +111,7 @@
 
   // ---------------------------------------------------------------- the search knows this page too
   Site.commands("Caliber", () => CALS.map(c => ({ title: c.name, sub: `${c.box.n} to a box, ${c.tray.n} to a tray`, color: c.color, on: c === cal, words: c.label, run: () => choose(c.id) })), true);
-  Site.commands("On this page", () => [["show", "The wall", "wall"], ["inside", "Take one apart", "apart"], ["build", "Build it, step by step", "build"], ["stress", "See what it carries", "stress"], ["drop", "Drop it", "try"], ["plan", "Plan your wall", "wall"], ["calibers", "How much storage do you need?", "box"], ["steps4", "From file to shelf", "next"], ["tested", "What is worked out, and what isn’t", "check"]].map(([id, title, icon]) => ({ title, icon, run: () => Site.goTo(id) })), true);
+  Site.commands("On this page", () => [["show", "The wall", "wall"], ["inside", "Take one apart", "apart"], ["build", "Build it, step by step", "build"], ["drop", "Drop it", "try"], ["plan", "Plan your wall", "wall"], ["calibers", "How much storage do you need?", "box"], ["steps4", "From file to shelf", "next"], ["tested", "What is worked out, and what isn’t", "check"]].map(([id, title, icon]) => ({ title, icon, run: () => Site.goTo(id) })), true);
 
   for (const r of all("input[type=range]")) fillTrack(r);
   choose(cal.id, true); const glide = () => slide(...all(".seg, .lineup")); glide(); addEventListener("resize", glide); if (document.fonts) document.fonts.ready.then(() => { glide(); reckon(); });

@@ -15,11 +15,11 @@ The model fills the window. Drag to turn it, Shift-drag (or the right button) to
 towards the pointer. It stands on a floor whose grid says how big its squares are (1, 10 or 100 mm, by the zoom). The **cube** in the
 corner shows which way you look: click a side to look from there.
 
-- **Drawers** move by hand: drag a slider's drawer or its front out and in, on the Editor, Stress and Try it pages and in the
+- **Drawers** move by hand: drag a slider's drawer or its front out and in, on the Editor and Try it pages and in the
   playground. **O** moves the top one all the way.
 - **Click a part** to pick it: a bar says its name, size and weight, and offers **Edit** (below), **Only this**, **Hide** and **Zoom in**.
 - **The bar at the top.** The logo leads to the home page. The name beside it is the menu: the **product**, and opening a folder. Then
-  the product's pages: [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders), [**Build it**](#build-it), [**Stress**](#stress),
+  the product's pages: [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders), [**Build it**](#build-it),
   [**Playground**](#playground-the-sliders) (the sliders) and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
   called **Model**). At the right: the search, **copy a link** to this view, the side panel (**P**), and **Files**, what to print for the one you see.
 - **Search** (Ctrl K, or **/**) finds everything by name: the tools, pages, products, calibers and styles of the viewer, and the parts
@@ -52,7 +52,7 @@ The first page. Pick a part of a tray or a box and press **Edit** (or **C**): th
   Undo and redo are in the bar over the part (Ctrl+Z, Ctrl+Y); **Done** or Esc leaves.
 
 The shapes are worked out exactly, by [Manifold](https://github.com/elalish/manifold), the library the generators use too. A changed part is changed on
-every page: Try it weighs it, Stress loads it, Build it prints it and the playground builds with it. The changes last as long as the
+every page: Try it weighs it, Build it prints it and the playground builds with it and loads it. The changes last as long as the
 page is open, and a link carries them.
 
 What it doesn't do: rounded edges and chamfers; moving a caliber's holes or resizing a box (those are the generators' parameters, and
@@ -80,32 +80,6 @@ optional prices.
 Its address is `#<product>/build/<caliber>/<variant>/<layers>/<flags>`, with the flags `s<n>` (the step), `files` and `plan`:
 [`#cartridge-slider/build/9mm-luger/foam/1/s4`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build/9mm-luger/foam/1/s4).
 
-## Stress
-
-What a tray or box carries with its rounds in it, drawn on it from **green** (it hardly works) through yellow and orange to **red** (the most), with
-the most loaded spot ringed. Anything past breaking turns violet. The bend is drawn larger than it is; the side panel has the true figures, how much there is
-to spare, and a list of everything that weighs on the lowest box.
-
-What it counts:
-
-- **Rounds**: each one stands on its own place in the drawer with a typical round's weight (`calibers.json`). All of them, unless you move the slider.
-- **The box itself**: the drawer with its deck, the front, the cassette with its silica gel, and the sleeve, as sliced. The drawer counts wherever you pull it: the further out, the more it tips.
-- **On top**: up to ten more full boxes of the same kind, standing on the sleeve's two walls (or trays, on the supports), and up to 20 kg of anything else. Without boxes on top you can click a roof, an open drawer or a tray to press the kilos there, on 2 × 2 cm.
-- **Handling**: standing still, or set down all at once, when every weight counts twice for a moment. A fall does more than that; it isn't worked out.
-- **Held** (trays): lifted by the lowest one's two ends, or standing on a table.
-
-**Red is** either the most loaded spot of what you see, so that the weak places show, or what breaks the plastic, so that the colours say how near to it everything is.
-Move the pointer over a part to read a spot: its stress, and how much of what breaks it that is.
-
-The parts' own STL files are worked out by finite elements in the browser, a second or two for each part and then a moment for each new load.
-`node tools/strength_test.js` checks the sums against beams and plates that have an exact answer.
-**These are estimates.** They take solid plastic with typical figures (it breaks at 50 MPa, and at 25 between the printed layers); infill, warmth, years
-under load and the thin springs and clips are left out, and nothing has been printed to check them against.
-
-Its address is `#<product>/stress/<caliber>/<variant>/<layers>/<flags>`, with the flags `r<n>` (rounds, all without it), `top<n>` (full boxes on top), `kg<n>` (more on top), `drop` (set down at once),
-`limit` (red is what breaks it), `table`, and `at…` (the spot pressed):
-[`#cartridge-slider/stress/308-win/insert/1/top4`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/stress/308-win/insert/1/top4).
-
 ## Playground (the sliders)
 
 Build with the boxes. Pick a caliber and a drawer, then click a tile or a box: the new box goes on top of that
@@ -118,17 +92,32 @@ how many boxes of the picked caliber a shelf takes. Undo (Ctrl+Z) and
 clear are next to the tools; the view options have **Bases and keys** (a base under every column and a key under every
 box, on unless you switch it off) and **Rounds in the drawers**.
 
-**Stress** colours the wall from green to red, as on the [Stress](#stress) page: every box counts as full and carries the ones above it, and a drawer you
-pull is worked out as it moves. The wall stands **on a table**, or **on a shelf**: a board held at both ends, which bends under it. Pick the
-board (chipboard, MDF, plywood or pine) and its thickness; its width and depth are the shelf's above, or a little more than the wall. The
-panel says how far it sags now and after years, and how close it is to breaking. The board is worked out by the beam formulas with typical figures for each material.
-
 The build is kept in the address, so a link shares it:
 [`#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam).
 Each column is `x,y=` (`y` 0 front row, 1 the row behind) and its boxes bottom to top, joined by `+`; `~foam` marks a
 box with the foam drawer, `*` an open drawer and `*40` one that is 40 mm out. Flags after the next `/`, comma separated: `r` (rounds shown), `nobase` (no bases and keys),
 `s:<w>x<d>x<h>` (the shelf), `stress` (on a table) or `on:<board><mm>` (on a board that thick), `limit` (red is what breaks it), `c:<caliber>` (the picked caliber), `v:foam` (the drawer the next box gets). The default
 build is `playground.default` in the slider's `config.json`.
+
+### Stress
+
+What the wall's boxes carry, drawn on them from **green** (they hardly work) through yellow and orange to **red** (the most), with the most
+loaded spot ringed. Anything past breaking turns violet. The bend is drawn larger than it is. Its switch is in the side panel.
+
+- **Every box counts as full.** Each round stands on its own place in the drawer with a typical round's weight (`calibers.json`); the drawer with
+  its deck, the front, the cassette with its silica gel and the sleeve weigh what the slicer says; the boxes above stand on the sleeve's two walls.
+- **Pull a drawer** and it is worked out as it moves: the further out, the more it tips.
+- **Red is** either the most loaded spot of what you see, so that the weak places show, or what breaks the plastic, so that the colours say how
+  near to it everything is. Move the pointer over a part to read a spot: its stress, and how much of what breaks it that is.
+- The wall stands **on a table**, or **on a shelf**: a board held at both ends, which bends under it. Pick the board (chipboard, MDF, plywood or pine)
+  and its thickness; its width and depth are the shelf's above, or a little more than the wall. The panel says how far it sags now and after
+  years, and how close it is to breaking.
+
+The parts' own models are worked out by finite elements in the browser, a second or two for each kind of part and then a moment for each new load; the
+board by the beam formulas, with typical figures for each material. `node tools/strength_test.js` checks the sums against beams and plates that have an exact answer.
+**These are estimates.** They take solid plastic with typical figures (it breaks at 50 MPa, and at 25 between the printed layers); infill, warmth, years
+under load and the thin springs and clips are left out, and nothing has been printed to check them against. The grid is coarse, so that a whole wall
+takes seconds: a finer one finds up to a third more at the worst spots.
 
 ## Try it (trays and sliders)
 
