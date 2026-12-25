@@ -25,7 +25,9 @@ const inPage = {                                         // what runs in the vie
   // Frames, each drawn by pose(0 … 1): cut to what any of them reaches, and laid out in rows
   frames(pose, n, cols, high) { const all = Array.from({ length: n }, (_, k) => { pose(k / (n - 1)); return T.shot(); }), box = all.map(T.edges).reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
     const [w0, h0] = [box[2] - box[0], box[3] - box[1]], h = Math.min(h0, high), w = Math.round(w0 * h / h0), s = document.createElement("canvas"); s.width = w * cols; s.height = h * n / cols; const g = s.getContext("2d"); g.imageSmoothingQuality = "high";
-    all.forEach((c, k) => g.drawImage(c, box[0], box[1], w0, h0, k % cols * w, Math.floor(k / cols) * h, w, h)); return [s.toDataURL("image/webp", .66), w, h]; },
+    all.forEach((c, k) => g.drawImage(c, box[0], box[1], w0, h0, k % cols * w, Math.floor(k / cols) * h, w, h));
+    const d = g.getImageData(0, 0, s.width, s.height); for (let i = 3; i < d.data.length; i += 4) d.data[i] = Math.round(Math.round(d.data[i] / 25.5) * 25.5); g.putImageData(d, 0, 0);      // see-through in tenths: half the file
+    return [s.toDataURL("image/webp", .66), w, h]; },
   tile(pad = 0) { const c = T.shot(), [x0, y0, x1, y1] = T.edges(c), s = document.createElement("canvas"); s.width = 428; s.height = 236; const k = Math.min((428 - 2 * pad) / (x1 - x0), (236 - pad) / (y1 - y0)), w = (x1 - x0) * k, h = (y1 - y0) * k, g = s.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, x1 - x0, y1 - y0, (428 - w) / 2, 236 - h - pad / 2, w, h); return s.toDataURL("image/webp", .84); },
 };
 (async () => {
