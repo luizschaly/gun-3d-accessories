@@ -2,7 +2,7 @@
 // Simulate: recorded pours of the cartridge sorter's physics test, played back on its models.
 // config.json "simulation": {pours: [{n: which of the test's, file, cases, right, …}], test: the same figures over the whole test, the pours
 // that aren't recorded included, views: {name: {box: [lo, hi], look: [the camera's two angles], faint: [names of parts to look through]}}}. The machine is the calibers' "parts";
-// some turn: "spin": [axis] by a track of the recording (degrees), "times" as far. "clear": how see-through one is here.
+// some turn: "spin": [axis] by a track of the recording (degrees), "times" as far.
 // The files' format is in products/cartridge-sorter/simulation/record.py.
 // Address: #<product>/simulate/<pour>[/<seconds>[/<view or c<case>>[/<caliber>]]]; the time only while paused.
 const SIM = { n: -1, run: null, t: 0, playing: false, speed: 1, last: 0, view: "All", follow: -1, only: "", token: 0, tally: "", runs: new Map() };
@@ -46,7 +46,7 @@ const turned = (axis, deg) => {                       // a turn about an axis, a
 // The machine's parts in the variant shown (its crank, or its motor), a mesh for each caliber's case, and a case with its head at a point, along
 // a direction. Live.js draws with them too.
 const machineParts = () => set.calibers[0].parts.filter(p => !p.variants || p.variants.includes($("variant").value));
-const machineItems = (parts, meshes) => parts.map((p, i) => ({ m: { ...meshes[i] }, off: p.at, col: hex(p.color), name: p.name, alpha: p.clear ?? 1, part: p }));
+const machineItems = (parts, meshes) => parts.map((p, i) => ({ m: { ...meshes[i] }, off: p.at, col: hex(p.color), name: p.name, alpha: 1, part: p }));
 const caseShapes = () => SIM.shapes = SIM.shapes || new Map(set.calibers.map(c => [c.id, caseMesh(c.case)]));
 const caseItem = (id, length) => { const c = simCal(id); return { m: { ...caseShapes().get(id) }, off: NOWHERE, col: hex(c.color).map(v => v * .8 + .2), name: c.name, length, stretch: length / c.case.length }; };
 function caseAt(it, at, dir) {
@@ -59,7 +59,7 @@ const holoOf = it => !LOOK.holo ? 0 : !it.part.spin || it.name === "Cup" ? 1 : 0
 function fadeParts(machine, view) {                   // a view looks through what stands in its way -> still fading
   const { faint = [] } = simViews()[view], pace = calmed.matches ? 1 : .16; let fades = false;
   for (const it of machine) {
-    const h = holoOf(it), d = (h ? h * (faint.includes(it.name) ? .3 : 1) : faint.includes(it.name) ? .07 : LOOK.holo ? 1 : it.part.clear ?? 1) - it.alpha; it.own ||= it.col; it.holo = h > 0; it.col = !h ? it.own : holoTone(it.own);
+    const h = holoOf(it), d = (h ? h * (faint.includes(it.name) ? .3 : 1) : faint.includes(it.name) ? .07 : 1) - it.alpha; it.own ||= it.col; it.holo = h > 0; it.col = !h ? it.own : holoTone(it.own);
     fades ||= Math.abs(d) > .01; it.alpha += Math.abs(d) > .01 ? d * pace : d;
   }
   return fades;

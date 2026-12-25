@@ -98,36 +98,36 @@ BUY = {"crank": [SCREWS, LONG, ("Nuts", "7 of M3: four for the fine blades, thre
                  ("Power", "a 12 V plug-in power supply, 2 A, with a cable with bare ends, and some thin wire to solder")]}
 VARIANT = {"crank": "insert", "motor": "motor"}                       # the names config.json has them under: the viewer calls the first one of a product "insert"
 
-PALE, FRAME, DARK, CLEAR = "#C2C9C5", "#7F8985", "#4E5653", "#A9C4CC"
+PALE, FRAME, DARK, BLUE = "#C2C9C5", "#7F8985", "#4E5653", "#A9C4CC"
 MIX = lambda c, k: "#" + "".join(f"{int(int(c[i:i + 2], 16) * k + 18):02X}" for i in (1, 3, 5))      # noqa: E731  a colour, darker
 
 
 # ---------------------------------------------------------------- the parts in the machine
 def standing(known):
-    """Every part as it stands: {id: config.json's entry}. spin: it turns about this axis by a track of the recording, times "times"; clear:
-    see-through while it runs; variants: only in the machine with the crank, or with the motor."""
+    """Every part as it stands: {id: config.json's entry}. spin: it turns about this axis by a track of the recording, times "times";
+    variants: only in the machine with the crank, or with the motor."""
     turns = P.RING / P.DRIVE; tx, ty, _ = P.drive_at()[1]; up = np.array([0, 0, 1.0])
     out, axes = {}, {"cup": (D.world((0, 0, 0)), UP, 1.0), "wheel": (np.zeros(3), up, -D.TURNS), "drive": (D.world((*P.drive_xy(), 0)), UP, -turns),
                      "transfer": (np.array([tx, ty, 0]), up, turns * P.SMALL / P.LARGE)}
     name = {**{k: c["name"] for k, c in known.items()}, "again": "once more", "catch": "missed"}
     color = {**{k: c["color"] for k, c in known.items()}, "again": "#D5DAD7", "catch": "#D5DAD7"}
     plain, fine = ([s[0] for s in D.STATIONS if s[3] and (s[3] > 3) == f] for f in (False, True))
-    look = {"cup": (PALE, .22), "deck": (FRAME, .16), "bar": (PALE, .5), "chute": (CLEAR, .22), "landing": (CLEAR, .22), "door": ("#D9A441", .6), "tower": (FRAME, .5), "motor-head": (FRAME, .5), "hood": (PALE, .5)}
+    look = {"deck": FRAME, "chute": BLUE, "landing": BLUE, "door": "#D9A441", "tower": FRAME, "motor-head": FRAME}
     dark = ("drive-gear", "transfer-gear", "axle", "base", "crank-shaft", "knob", "cap", "crank-cap", "coupling")
     for p in P.parts():
         for i, solid in enumerate([p.solid, *p.more]):
             kind, _, of = p.key.partition("-"); at, more = np.zeros(3), {}
             if p.moves: at, axis, times = axes[p.moves]; more = dict(spin=[round(float(v), 5) for v in axis], track="turn", times=round(times, 3))
             if p.key == "door": at, on = D.door_hinge(); more = dict(spin=[round(float(v), 5) for v in (on[1], -on[0], 0)], track="door")
-            col, clear = look.get(p.key, (DARK if p.key in dark else FRAME if kind == "post" else PALE, None)); label = p.name
+            col = look.get(p.key, DARK if p.key in dark else FRAME if kind == "post" else PALE); label = p.name
             if kind == "blade": c = (fine if of else plain)[i]; label, col = f"Blade, {name[c]}", color[c]
             if p.key == "cap": label = f"Cap, {('wheel', 'transfer gear')[i]}"
             if p.key == "crank-cap": label = f"Cap, {('crank', 'knob')[i]}"
             if kind == "thumb": label, col = f"Thumb wheel, {name[fine[i]]}", MIX(color[fine[i]], .8)
-            if kind == "box": label, col, clear = f"Box, {name[of]}", MIX(color[of], .62), .55
+            if kind == "box": label, col = f"Box, {name[of]}", MIX(color[of], .62)
             key = p.key + (f"-{i + 1}" if p.more else ""); save(solid.translate(-np.asarray(at, float)), HERE / OUT / "_assembly" / f"{key}.stl", rest=False)
             out[key] = dict(file=f"{OUT}/_assembly/{key}.stl", at=[round(float(v), 3) for v in at + TABLE], name=label, color=col, g=SLICED[p.key][1],
-                            **({"variants": [VARIANT[p.drive]]} if p.drive else {}), **({"clear": clear} if clear else {}), **more)
+                            **({"variants": [VARIANT[p.drive]]} if p.drive else {}), **more)
     assert set(D.BOXES) == {k[4:] for k in out if k.startswith("box-")}
     return out
 

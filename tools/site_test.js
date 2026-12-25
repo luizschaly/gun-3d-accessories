@@ -62,7 +62,7 @@ const PARTS = {
     }
     await page.open("#cartridge-sorter/v1/38-tpc", "current", 'PRODUCT.id === "cartridge-sorter" && cal.id === "38-tpc"'); ok("pages", "cartridge-sorter, seen from its own side, with the way a case takes through it", await page.evaluate("cover() > 2 && cam.theta === cfg.angle[0] && cam.phi === cfg.angle[1] && items.some(i => i.through)"));
     await page.open("#cartridge-sorter/simulate/3/40", "simulate"); for (const view of await page.evaluate("Object.keys(simViews())")) {      // each looks through what stands in its way
-      await page.evaluate(v => { simLook(v, false); land(); }, view); await page.wait("SIM.machine.every(i => Math.abs(i.alpha - ((simViews()[SIM.view].faint || []).includes(i.name) ? .07 : i.part.clear ?? 1)) < .011)");
+      await page.evaluate(v => { simLook(v, false); land(); }, view); await page.wait("SIM.machine.every(i => Math.abs(i.alpha - ((simViews()[SIM.view].faint || []).includes(i.name) ? .07 : 1)) < .011)");
       const c = await page.evaluate("cover()"); ok("pages", "cartridge-sorter, simulate, " + view, c > 2, `the model covers ${c.toFixed(0)} %`);
     }
     for (const [hash, name, more] of [["#foam-cartridge-slider/playground", "playground", 'PRODUCT.id === "cartridge-slider" && $("pvariant").value === "foam"'], ["#v8/45-acp/insert/1", "current", 'PRODUCT.id === "cartridge-inserts" && cal.id === "45-acp"'],
@@ -148,7 +148,7 @@ const PARTS = {
     const seen = 'SIM.cases.findIndex(c => c.alpha > .5 && c.mid)'; await page.open("#cartridge-sorter/simulate/1", "simulate", "SIM.cases.length"); await page.evaluate("simPlay(true)"); await page.wait(`${seen} >= 0`); await page.evaluate(`simFollow(${seen})`); await page.waitForTimeout(900);
     for (const [hash, name] of [["#cartridge-sorter/live", "live"], ["#cartridge-sorter/simulate/1", "simulate"]]) {
       await page.open(hash, name); await page.click("#holotool"); const at = name === "live" ? "LV" : "SIM", still = "i => i.part.spin && i.name !== 'Cup'"; await page.wait(`${at}.machine.every(i => i.holo ? !(${still})(i) && i.alpha > .7 : (${still})(i) && i.alpha > .98)`);
-      const c = await page.evaluate("cover()"); await page.keyboard.press("t"); await page.wait(`!LOOK.holo && ${at}.machine.every(i => !i.holo && i.col === i.own)`); ok("hands", "the hologram, " + name, c > 1, `it covers ${c.toFixed(0)} %`); }
+      const c = await page.evaluate("cover()"); await page.keyboard.press("t"); await page.wait(`!LOOK.holo && ${at}.machine.every(i => !i.holo && i.col === i.own && (i.alpha === 1 || ${at}.view !== "All"))`); ok("hands", "the hologram, " + name, c > 1, `it covers ${c.toFixed(0)} %`); }
     await page.evaluate("simPlay(true)"); await page.wait(`${seen} >= 0`); await page.evaluate(`simFollow(${seen})`); await page.waitForTimeout(900);
     await page.setViewportSize({ width: 900, height: 560 }); await page.evaluate('$("sidebtn").click()'); await page.waitForTimeout(900); ok("hands", "the camera follows a case while a panel shuts", await page.evaluate("SIM.follow >= 0 && [].concat(cam.target).every(Number.isFinite)")); await page.close();
   },

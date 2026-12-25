@@ -39,27 +39,12 @@
        "name": "Cup",
        "color": "#C2C9C5",
        "g": 91.6,
-       "clear": 0.22,
        "spin": [0.0, -0.74896, 0.66262],
        "track": "turn",
        "times": 1.0
       },
-      {
-       "file": "models/v7/_assembly/deck.stl",
-       "at": [0.0, 0.0, 62.0],
-       "name": "Deck",
-       "color": "#7F8985",
-       "g": 78.3,
-       "clear": 0.16
-      },
-      {
-       "file": "models/v7/_assembly/bar.stl",
-       "at": [0.0, 0.0, 62.0],
-       "name": "Bar",
-       "color": "#C2C9C5",
-       "g": 1.2,
-       "clear": 0.5
-      },
+      {"file": "models/v7/_assembly/deck.stl", "at": [0.0, 0.0, 62.0], "name": "Deck", "color": "#7F8985", "g": 78.3},
+      {"file": "models/v7/_assembly/bar.stl", "at": [0.0, 0.0, 62.0], "name": "Bar", "color": "#C2C9C5", "g": 1.2},
       {"file": "models/v7/_assembly/clip-1.stl", "at": [0.0, 0.0, 62.0], "name": "Clip", "color": "#C2C9C5", "g": 0.5},
       {"file": "models/v7/_assembly/clip-2.stl", "at": [0.0, 0.0, 62.0], "name": "Clip", "color": "#C2C9C5", "g": 0.5},
       {
@@ -67,8 +52,7 @@
        "at": [0.0, 0.0, 62.0],
        "name": "Chute",
        "color": "#A9C4CC",
-       "g": 58.5,
-       "clear": 0.22
+       "g": 58.5
       },
       {
        "file": "models/v7/_assembly/door.stl",
@@ -76,7 +60,6 @@
        "name": "Chute's door",
        "color": "#D9A441",
        "g": 3.1,
-       "clear": 0.6,
        "spin": [0.99305, -0.11772, 0.0],
        "track": "door"
       },
@@ -85,8 +68,7 @@
        "at": [0.0, 0.0, 62.0],
        "name": "Landing's wall",
        "color": "#A9C4CC",
-       "g": 20.6,
-       "clear": 0.22
+       "g": 20.6
       },
       {
        "file": "models/v7/_assembly/sweeper.stl",
@@ -284,72 +266,63 @@
        "at": [0.0, 0.0, 62.0],
        "name": "Box, {name}",
        "color": "#6A4A78",
-       "g": 16.2,
-       "clear": 0.55
+       "g": 16.2
       },
       {
        "file": "models/v7/_assembly/box-308-win.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, .308 Winchester",
        "color": "#98622C",
-       "g": 21.8,
-       "clear": 0.55
+       "g": 21.8
       },
       {
        "file": "models/v7/_assembly/box-again.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, once more",
        "color": "#969997",
-       "g": 16.2,
-       "clear": 0.55
+       "g": 16.2
       },
       {
        "file": "models/v7/_assembly/box-357-mag.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, .357 Magnum",
        "color": "#2C686D",
-       "g": 16.2,
-       "clear": 0.55
+       "g": 16.2
       },
       {
        "file": "models/v7/_assembly/box-38-spl.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, .38 Special",
        "color": "#918035",
-       "g": 16.2,
-       "clear": 0.55
+       "g": 16.2
       },
       {
        "file": "models/v7/_assembly/box-45-acp.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, .45 ACP",
        "color": "#8E3D37",
-       "g": 16.2,
-       "clear": 0.55
+       "g": 16.2
       },
       {
        "file": "models/v7/_assembly/box-9mm-luger.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, 9mm Luger",
        "color": "#38567F",
-       "g": 19.4,
-       "clear": 0.55
+       "g": 19.4
       },
       {
        "file": "models/v7/_assembly/box-38-tpc.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, .38 TPC (Taurus)",
        "color": "#39714A",
-       "g": 16.2,
-       "clear": 0.55
+       "g": 16.2
       },
       {
        "file": "models/v7/_assembly/box-catch.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, missed",
        "color": "#969997",
-       "g": 20.8,
-       "clear": 0.55
+       "g": 20.8
       },
       {
        "file": "models/v7/_assembly/drive-gear.stl",
@@ -398,8 +371,7 @@
        "name": "Crank's tower",
        "color": "#7F8985",
        "g": 25.6,
-       "variants": ["insert"],
-       "clear": 0.5
+       "variants": ["insert"]
       },
       {
        "file": "models/v7/_assembly/crank-shaft.stl",
@@ -462,8 +434,7 @@
        "name": "Motor's head",
        "color": "#7F8985",
        "g": 24.7,
-       "variants": ["motor"],
-       "clear": 0.5
+       "variants": ["motor"]
       },
       {
        "file": "models/v7/_assembly/coupling.stl",
@@ -482,8 +453,7 @@
        "name": "Hood with the electronics",
        "color": "#C2C9C5",
        "g": 45.6,
-       "variants": ["motor"],
-       "clear": 0.5
+       "variants": ["motor"]
       }
      ],
      "print_parts": [

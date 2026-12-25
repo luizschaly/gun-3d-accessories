@@ -83,7 +83,9 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; in float heat; flat in vec3 u
     vec3 own = ton > 0.5 && tt.w - dot(vl, tt.xyz) > 0.55 ? col2 : col;
     if (heat > -0.5) { float h = clamp(heat, 0.0, 1.0) * 5.0; int i = min(int(h), 4); own = heat > 1.5 ? broken : mix(ramp[i], ramp[i + 1], h - float(i)); }
     vec3 base = lin(mix(own, hot, glow)) * (1.0 - 0.42 * (max(own.r, max(own.g, own.b)) - min(own.r, min(own.g, own.b)))) * (heat > -0.5 ? 1.45 : 1.0);      // glow: a highlight, in the colour hot; the last factor deepens colours and leaves whites and greys
-    float under = smoothstep(0.0, -0.5, V.z), open = under > 0.999 ? 1.0 : mix(mix(0.22, 1.0, sky(vw + G * reach * 0.45, reach, 0.0, turn)), 1.0, under), lit = max(dot(N, key), 0.0);
+    // on a wall the disc lies along it and slides that way by the pixel: turned about, it would meet the wall's own top now more, now less, and speckle it
+    float wall = length(G.xy); vec2 along = vec2(-G.y, G.x) / max(wall, 0.01), slip = wall > 0.3 ? along * turn[0].x * 0.3 * reach : vec2(0.0); mat2 lie = wall > 0.3 ? mat2(along, G.xy / wall) : turn;
+    float under = smoothstep(0.0, -0.5, V.z), open = under > 0.999 ? 1.0 : mix(mix(0.22, 1.0, sky(vw + G * reach * 0.45 + vec3(slip, 0.0), reach, 0.0, lie)), 1.0, under), lit = max(dot(N, key), 0.0);
     lit *= smoothstep(0.0, 0.1, dot(G, key)); if (lit > 0.0) lit *= sun(vw + G * (0.25 + 0.02 * reach), 1.0, turn);
     vec3 H = normalize(key + V), F0 = mix(vec3(0.04), base, metal);
     float nv = max(dot(N, V), 0.02), nh = max(dot(N, H), 0.0), a2 = pow(rough, 4.0), q = nh * nh * (a2 - 1.0) + 1.0, k = rough * rough * 0.5;
