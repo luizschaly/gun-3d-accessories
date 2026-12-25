@@ -20,7 +20,7 @@ corner shows which way you look: click a side to look from there.
 - **Click a part** to pick it: a bar says its name, size and weight, and offers **Edit** (below), **Only this**, **Hide** and **Zoom in**.
 - **The bar at the top.** The logo leads to the home page. The name beside it is the menu: the **product**, and opening a folder. Then
   the product's pages: [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders), [**Build it**](#build-it),
-  [**Playground**](#playground-the-sliders) (the sliders) and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
+  [**Playground**](#playground-the-sliders) (the sliders), the sorter's own [**Playground**](#playground-the-sorter), and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
   called **Model**). At the right: the search, **copy a link** to this view, the side panel (**P**), and **Files**, what to print for the one you see.
 - **Search** (Ctrl K, or **/**) finds everything by name: the tools, pages, products, calibers and styles of the viewer, and the parts
   of these docs. The arrow keys and Enter pick one.
@@ -65,7 +65,8 @@ page tells you when a part has come loose in pieces, not whether it still fits.
 From the shopping list to the finished tray or box, a step at a time.
 
 1. **Get the material**: filament by kind, sponge strip or foam, silica gel, for the rounds set on the **Plan** page. **Copy the list** puts it on the clipboard.
-2. **Print** each file: the part in the pose it prints in, growing from the bed (the smallest bed the 3MF is laid out for), with its material, time, filament and the **3MF** to download.
+2. **Print** each file: the part in the pose it prints in, growing from the bed (the smallest bed the 3MF is laid out for). Its panel has all you need to print it: the material, how much and how long, the **3MF** to download, a drawing of the
+   walls, solid layers, infill and brim to set for your nozzle, the layers, the heat and the bed, and what lies on the plate: click a part there and it lights up.
    For the sliders the test pieces come first. A part changed in the Editor offers its STL instead. With the foam variant,
    cutting the foam comes after the prints, with its cut sheet. The sorter's plates show every part where the 3MF has it on the bed.
 3. **Put it together**: the trays layer by layer (split halves joined, foam pads, rounds, the cassette, lids and columns dropping in, the
@@ -147,7 +148,7 @@ Its address is `#<product>/try/<caliber>/<variant>/<layers>/<flags>`, with the f
 
 ## Simulate (the sorter)
 
-Plays pours of the cartridge sorter's physics test: 48 empty cases each, eight per caliber, in their calibers' colours. The test is 16
+Plays pours of the cartridge sorter's physics test: 14 empty cases each, two per caliber, in their calibers' colours. The test is 32
 pours; recorded are the first four and every later one in which a case didn't reach its own box. The sorter opens on this page, with the
 first pour that didn't jam.
 
@@ -160,9 +161,22 @@ first pour that didn't jam.
 - **Model** shows the machine standing still, with the way one case of the chosen caliber took through it.
 
 Its address is `#cartridge-sorter/simulate/<pour>/<seconds>/<view>/<caliber>`, all but the pour optional:
-[`#cartridge-sorter/simulate/1/67.3/blades`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-sorter/simulate/1/67.3/blades)
-shows a .38 TPC passing under the 9mm blade.
+[`#cartridge-sorter/simulate/1/20/blades`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-sorter/simulate/1/20/blades).
 With a time it waits there, paused.
+
+## Playground (the sorter)
+
+The machine itself, worked out live on your device by [MuJoCo](https://mujoco.org).
+
+- **The dock:** click a case to drop one in, hold it for a stream, or take a **Mixed handful**. The number under each is how many reached their own
+  box. 24 at a time is all the machine takes. **Empty it** starts over.
+- **The crank** turns by itself, or **by hand**: drag it round, or hold an arrow key. It gets stiff when something jams. With the **Motor** chosen in the side
+  panel it has a switch instead: forward, off and back.
+- **Click a case in the machine** to take it out; it goes back onto the pile. One that keeps the machine from turning lights up.
+- **Side panel:** the count, close-ups, and what went wrong.
+
+It has a longer time step than the recorded test, so that a phone keeps up; the test's score stays the one to trust. A slow device plays it in slow motion.
+Its address is `#cartridge-sorter/live/<insert or motor>/<view>`, `insert` being the crank.
 
 ## Addresses
 

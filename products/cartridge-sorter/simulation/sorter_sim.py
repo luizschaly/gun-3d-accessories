@@ -1,13 +1,15 @@
-"""Physics test of the cartridge sorter: empty cases are poured into the cup, the crank turns, and each case is followed into its box.
+"""Physics test of the cartridge sorter: empty cases are poured into the cup, it turns, and each case is followed into its box.
 
     pip install mujoco numpy
-    python3 sorter_sim.py --seeds 100-115             # the test: 16 pours of 48 cases, four at a time, about 25 minutes
+    python3 sorter_sim.py --seeds 100-131             # the test: 32 pours of 14 cases, four at a time, about 15 minutes
     python3 sorter_sim.py --seeds 100 --film out.mp4  # needs ffmpeg and OSMesa or EGL
 
 The cases fall on the machine's own parts: generator/sorter.py makes the convex pieces that both this test and the printed
 parts are built from. Its axes, in millimetres; MuJoCo gets cm, grams and seconds.
 
-The hand at the crank feels a jam: over 5 N m on the cup (10 N on the knob) it turns back half a turn of the crank, then goes on.
+The hand at the crank feels a jam: over 5 N m on the cup or the wheel (22 N on the knob) it turns back half a turn of the crank,
+then goes on. When it stops again at once, and a case sticks at the bar over the cup, the hand takes that one out and drops it on the
+pile. What wedges further down stays there: the test ends, and counts it. A motor is weaker: --set '{"give": 4}' (0.8 N m on its shaft).
 
 It is a feasibility test, not proof. Cases are solid cylinders, so they can't nest in each other as real ones can; walls are
 rigid and smooth; brass on plastic is taken as friction 0.3, and a case that hits something as hardly bouncing. Friction uses MuJoCo's
@@ -34,24 +36,25 @@ CASES = {
     "9mm-luger": (9.96, 9.8, 19.15, 3.9, None),
     "38-tpc": (9.95, 9.8, 18.3, 3.7, None),
     "357-mag": (11.18, 9.63, 32.77, 5.2, None),
+    "38-spl": (11.18, 9.63, 29.34, 4.4, None),
     "45-acp": (12.19, 12.05, 22.81, 5.6, None),
     "308-win": (12.01, 11.8, 51.18, 10.7, (8.72, 39.6)),
 }
 SHORTER = {"9mm-luger": .48, "38-tpc": .45}                  # how much shorter a fired case can be; .3 for the others
-AGAIN, SIDE, LOST = "again", "side", "lost"                  # boxes: to be poured in once more; the .22s' beside the wheel; none
+AGAIN, LOST = "again", "lost"                  # boxes: to be poured in once more; none
 BOXES = [AGAIN if b == "catch" else b for b in D.BOXES]      # those round the wheel, in the order the cases pass them
 
 PARAMS = dict(
-    rpm=3.5,                                                 # of the cup and the wheel
+    rpm=5,                                                   # of the cup; the wheel's is D.TURNS as much
     pour=.05, start=0.,                                      # seconds between poured cases; the crank starts then
-    give=5., back=1.,                                        # the hand: what it pushes the cup or the wheel with at most, N m (10 N on the
-    #                                                          knob for the cup), and how long it turns back then: half a turn of the crank
+    give=5., back=1.,                                        # the hand: what it pushes the cup or the wheel with at most, N m (22 N on the
+    #                                                          knob), and how long it turns back then: half a turn of the crank
     phase=D.PHASE, only=None,                                # the wheel's lead; pour only these calibers
     # contact: friction, time step, how fast an overlap is pushed out (s), damping (1: no bounce), the spread of the case diameters
     mu=.3, dt=.0007, ref=.0015, damp=1., spread=.03,
     limit=(80, 2.5),                                         # the pour ends after so many seconds, and so many more for every case
     leaf=2000.)                                              # the plastic of the chute's door: its modulus, N/mm2 (PETG; PLA is stiffer)
-X = np.eye(3)[0]
+POUR_Z = D.CUP_H - 20                                        # where the cases are let go, over the deck
 
 
 def cylinder(d, z0, z1, extra=""):
@@ -81,9 +84,10 @@ VIEWS = dict(film=((250, -430, 330), (0, -5, 45), 38), back=((90, 420, 210), (0,
              front=((-60, -420, 40), (0, 0, 0), 30), top=((0, -90, 620), (0, -10, 0), 24), wheel=((150, 330, 160), (10, 40, 50), 26))
 
 
-def build(p, order, lengths, rng, colors):
+def source(p, order, lengths, rng, colors):
+    """The model, as MuJoCo's XML: the machine, and the cases beside it, without weight."""
     meshes, looks = [], {"cup": ".95 .62 .2 .5", "wheel": ".95 .62 .2 1", "deck": ".5 .6 .7 .35", "chute": ".5 .7 .85 .3", "shell": ".5 .7 .85 .3",
-                         "blades": ".9 .35 .3 1", "posts": ".45 .5 .55 1", "boxes": ".4 .45 .5 .4", "side box": ".5 .4 .6 .4"}
+                         "blades": ".9 .35 .3 1", "posts": ".45 .5 .55 1", "boxes": ".4 .45 .5 .4"}
 
     def shape(points, look):
         meshes.append(f'<mesh name="m{len(meshes)}" vertex="{" ".join(f"{c / 10:.5f}" for q in points for c in q)}"/>')
@@ -100,37 +104,44 @@ def build(p, order, lengths, rng, colors):
                                      for walls, rounds in D.wheel_pieces()))
     # the door, a thin leaf: hinged where it bends, with its spring (N mm -> dyn cm) and the weight of 0.8 mm of plastic. Its snap is
     # damped (critically): undamped it moves 1.4 mm in a time step, and could jump through a case that stands in its way
-    pivot, stiff = D.door_pivot(), D.door_spring(p["leaf"]) * 1e4
-    door = (f'<body name="door" pos="{D.HOLE_X[0] / 10} 0 {pivot / 10}"><joint name="door" type="hinge" axis="0 -1 0" limited="true" range="0 80" '
-            f'stiffness="{stiff:.0f}" damping="{2 * (stiff * 12) ** .5:.0f}" armature="8"/><inertial pos=".1 6 -2" mass=".8" diaginertia="2 2 1"/>'
-            + "".join(shape(q - [D.HOLE_X[0], 0, pivot], "chute") for q in D.chute_pieces()["door"]) + "</body>")
+    stiff = D.door_spring(p["leaf"]) * 1e4
+    hinge, on = D.door_hinge(); at = lambda v: " ".join(f"{c:.5f}" for c in v)       # noqa: E731
+    door = (f'<body name="door" pos="{at(hinge / 10)}"><joint name="door" type="hinge" axis="{at((on[1], -on[0], 0))}" limited="true" range="0 80" '
+            f'stiffness="{stiff:.0f}" damping="{2 * (stiff * 12) ** .5:.0f}" armature="8"/><inertial pos="{at((.1 * on[0], .1 * on[1], -2))}" mass=".8" diaginertia="2 2 1"/>'
+            + "".join(shape(q - hinge, "chute") for q in D.chute_pieces()["door"]) + "</body>")
     cases = "".join(case_body(c, l, j, rng, p["spread"], colors[c]) for j, (c, l) in enumerate(zip(order, lengths)))
     bounce = "".join(f'<default class="{c}"><geom solref="{p["ref"]} {z}"/></default>' for c, z in
                      dict(cup=2 - p["damp"], deck=2 - p["damp"], chute=2 - p["damp"], wheel=p["damp"], shell=p["damp"], blades=p["damp"],
-                          posts=p["damp"], boxes=1, side=1).items())      # the cup pushes and pinches the cases: never bouncing
-    return mujoco.MjModel.from_xml_string(f'''<mujoco>
+                          posts=p["damp"], boxes=1).items())      # the cup pushes and pinches the cases: never bouncing
+    return f'''<mujoco>
 <option timestep="{p['dt']}" gravity="0 0 -981" integrator="implicitfast" solver="CG" iterations="100" cone="elliptic"/><size memory="900M"/>
 <visual><global offwidth="1280" offheight="960"/><quality shadowsize="0"/></visual>
 <asset><texture type="skybox" builtin="gradient" rgb1=".17 .19 .22" rgb2=".07 .08 .09" width="64" height="64"/>{"".join(meshes)}</asset>
 <default><geom friction="{p['mu']} .001 .001" solref="{p['ref']} 1" solimp=".95 .99 .005" contype="2" conaffinity="1"/>
 <default class="case"><geom contype="1" conaffinity="3"/></default>{bounce}</default>
 <worldbody><light pos="-30 -60 60" dir=".4 1 -1"/><light pos="10 40 60" dir="0 -.4 -1"/>{"".join(camera(k, *v) for k, v in VIEWS.items())}
-<geom type="plane" size="0 0 1" pos="0 0 {D.BASE_Z / 10 - .01}" rgba=".16 .17 .18 1"/>{fixed}{cases}{cup}{wheel}{door}</worldbody></mujoco>''')
+<geom type="plane" size="0 0 1" pos="0 0 {D.BASE_Z / 10 - .01}" rgba=".16 .17 .18 1"/>{fixed}{cases}{cup}{wheel}{door}</worldbody></mujoco>'''
 
 
 def box_of(g):
     """The box a case at rest at g is in, or None while it is still on its way."""
-    x, y, z = g; b = np.degrees(np.arctan2(x, y)) % 360; b += 360 * (b < D.POSTS[0])
+    x, y, z = g; b = (np.degrees(np.arctan2(x, y)) - D.POSTS[0]) % 360 + D.POSTS[0]
     if z < D.BOX_TOP - 4: k = int(np.searchsorted(D.POSTS, b)) - 1; return BOXES[k] if np.hypot(x, y) < D.box_out(k) + 12 else LOST      # its corners are further out
-    if x > 21 and D.SIDE_Z < z < D.under_deck(x, y): return SIDE
     return LOST if np.hypot(x, y) > 330 else None
 
 
+def at_bar(m, d, first):
+    """The case that touches the bar: that high over the deck there is nothing else that stands still."""
+    for k in range(d.ncon):
+        a, b = sorted(m.geom_bodyid[d.contact.geom[k]])
+        if a == 0 and b >= first and 12.5 < (d.contact.pos[k] * 10 - D.MIDDLE) @ D.UP < 20: return int(b - first)
+
+
 def right(case, box):
-    return box == case or (case == "22-lr" and box == SIDE)
+    return box == case
 
 
-def run(seed, each=8, film=None, view="film", watch=None, keep=True, **changes):
+def run(seed, each=2, film=None, view="film", watch=None, keep=True, **changes):
     """Pour `each` cases of every caliber and return where they went.
 
     watch(m, d, i): called 25 times a second (i None), and for case i as it is counted. keep: the counted cases stay in their boxes
@@ -142,35 +153,38 @@ def run(seed, each=8, film=None, view="film", watch=None, keep=True, **changes):
     rng = np.random.default_rng(seed)
     kinds = p["only"] or list(CASES); order = [c for c in kinds for _ in range(each * len(CASES) // len(kinds))]; rng.shuffle(order); n = len(order)
     lengths = [CASES[c][2] - rng.uniform(0, SHORTER.get(c, .3)) for c in order]
-    m = build(p, order, lengths, rng, colors); d = mujoco.MjData(m); w = p["rpm"] * 2 * np.pi / 60
+    m = mujoco.MjModel.from_xml_string(source(p, order, lengths, rng, colors)); d = mujoco.MjData(m); w = p["rpm"] * 2 * np.pi / 60
     q0, v0, b0 = m.jnt_qposadr[m.body("case0").jntadr[0]], m.jnt_dofadr[m.body("case0").jntadr[0]], m.body("case0").id
     cup, wheel = (m.jnt_dofadr[m.joint(j).id] for j in ("cup", "wheel")); d.qpos[m.jnt_qposadr[m.joint("wheel").id]] = -np.radians(p["phase"])
-    got, inside = [None] * n, [None] * n; poured = steps = frames = 0; every = max(1, round(.01 / p["dt"])); last = 0.
-    torque, feel, way, rest, backs = [], np.zeros(2), 1, 0., 0
+    got, inside, queue, due, helped = [None] * n, [None] * n, list(range(n)), 0., 0; steps = frames = 0; every = max(1, round(.01 / p["dt"])); last = 0.
+    torque, feel, way, rest, backs, jam = [], np.zeros(2), 1, 0., 0, -9.
     writer = renderer = None
     if film:
         renderer = mujoco.Renderer(m, 960, 1280)
         writer = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1280x960",
                                    "-r", "25", "-i", "-", "-pix_fmt", "yuv420p", "-crf", "25", film], stdin=subprocess.PIPE)
     while None in got and d.time < p["limit"][0] + p["limit"][1] * n:
-        if poured < n and d.time > poured * p["pour"]:       # into the low side of the cup, turned any way, where nothing else is
-            i, q, v = poured, q0 + 7 * poured, v0 + 6 * poured
+        if queue and d.time > due:       # into the low side of the cup, turned any way, where nothing else is
+            i = queue[0]; q, v = q0 + 7 * i, v0 + 6 * i
             a = rng.uniform(0, 2 * np.pi); axis = rng.normal(size=3); axis /= np.linalg.norm(axis); parked = d.qpos[q:q + 7].copy()
-            d.qpos[q:q + 3] = D.world((rng.uniform(-45, 45), rng.uniform(-60, -10), D.CUP_H - 20 + 10 * (i % 4))) / 10
+            d.qpos[q:q + 3] = D.world((rng.uniform(-20, 20), rng.uniform(-30, 0), POUR_Z + 10 * (i % 4))) / 10
             d.qpos[q + 3:q + 7] = [np.cos(a / 2), *(np.sin(a / 2) * axis)]; mujoco.mj_fwdPosition(m, d)
             if d.ncon and (m.geom_bodyid[d.contact.geom[:d.ncon]] == b0 + i).any(): d.qpos[q:q + 7] = parked
-            else: d.qvel[v:v + 6] = 0; m.body_gravcomp[b0 + i] = 0; poured += 1
+            else: d.qvel[v:v + 6] = 0; m.body_gravcomp[b0 + i] = 0; queue.pop(0); due += p["pour"]
         if d.time > rest: way = 1
         turn = w * way if d.time > p["start"] else 0
-        d.qvel[cup], d.qvel[wheel] = turn, -turn
+        d.qvel[cup], d.qvel[wheel] = turn, -turn * D.TURNS
         mujoco.mj_step(m, d); steps += 1
         feel += (d.qfrc_constraint[[cup, wheel]] * 1e-7 - feel) * p["dt"] / .1               # N m, over a tenth of a second
-        if abs(feel).max() > p["give"]: way, rest, backs = -way, d.time + p["back"], backs + 1; feel[:] = 0
+        if abs(feel).max() > p["give"]:
+            stuck = at_bar(m, d, b0) if d.time < jam + 2.5 * p["back"] else None
+            if stuck is not None: queue.append(stuck); helped += 1; due = max(due, d.time)
+            way, rest, backs, jam = -way, d.time + p["back"], backs + 1, d.time; feel[:] = 0
         if steps % every == 0:
             torque.append(abs(feel))
             q = d.qpos[q0:q0 + 7 * n].reshape(n, 7)
-            for i in range(poured):
-                if got[i] is not None: continue
+            for i in range(n):
+                if got[i] is not None or m.body_gravcomp[b0 + i]: continue
                 b = box_of(q[i, :3] * 10 + d.xmat[b0 + i].reshape(3, 3)[:, 2] * lengths[i] / 2)
                 if b is None: inside[i] = None; continue
                 inside[i] = inside[i] or d.time              # counted once it has been in there for half a second
@@ -187,7 +201,7 @@ def run(seed, each=8, film=None, view="film", watch=None, keep=True, **changes):
     left = [(c, *(d.qpos[q0 + 7 * i:q0 + 7 * i + 3] * 10).round().astype(int).tolist()) for i, (g, c) in enumerate(zip(got, order)) if g is None]
     return dict(seed=seed, cases=n, order=order, lengths=lengths, boxes=got, right=sum(right(c, g) for c, g in zip(order, got)),
                 again=[c for c, g in zip(order, got) if g == AGAIN], wrong=[[c, g] for c, g in zip(order, got) if g not in (None, AGAIN) and not right(c, g)],
-                stuck=left, backs=backs, seconds=round(last, 1), torque=[round(float(f(t)), 3) for t in zip(*torque) for f in (np.mean, np.max)])
+                stuck=left, backs=backs, helped=helped, seconds=round(last, 1), torque=[round(float(f(t)), 3) for t in zip(*torque) for f in (np.mean, np.max)])
 
 
 def one(job):
@@ -196,7 +210,7 @@ def one(job):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--seeds", default="100-115", help="a pour (100) or a range (100-107)")
+    ap.add_argument("--seeds", default="100-131", help="a pour (100) or a range (100-107)")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--film", help="write an mp4 of the first pour")
     ap.add_argument("--view", default="film", choices=list(VIEWS), help="what the film shows")
@@ -208,7 +222,7 @@ if __name__ == "__main__":
         done = []
         for r in pool.map(one, [dict(seed=s, **json.loads(o.set)) for s in seeds]):
             done.append(r); print(f"pour {r['seed']}: {r['right']}/{r['cases']} right in {r['seconds']} s, once more {r['again']}, wrong {r['wrong']}, "
-                                  f"stuck {r['stuck']}, turned back {r['backs']} times", flush=True)
+                                  f"stuck {r['stuck']}, turned back {r['backs']} times, {r['helped']} taken out by hand", flush=True)
     n = sum(r["cases"] for r in done); count = lambda k: sum(len(r[k]) for r in done)        # noqa: E731
     print(f"{sum(r['right'] for r in done)} of {n} right, {count('again')} to be poured in once more, {count('wrong')} wrong, {count('stuck')} stuck; "
-          f"the crank was turned back {sum(r['backs'] for r in done)} times")
+          f"the crank was turned back {sum(r['backs'] for r in done)} times, and {sum(r['helped'] for r in done)} cases taken out at the bar by hand")

@@ -1,10 +1,10 @@
-"""Run the test of sorter_sim.py, 16 pours of 48 cases, and record pours of it for the viewer's Simulate page.
+"""Run the test of sorter_sim.py, 32 pours of 14 cases, and record pours of it for the viewer's Simulate page.
 
-    python3 record.py                    # about 25 minutes on 4 cores
+    python3 record.py                    # about 15 minutes on 4 cores
     python3 record.py --raw /tmp/raw     # keep the physics runs there, and reuse them next time
 
 Recorded are the first four pours, whatever they were, and of the others every one in which a case didn't reach its own box.
-Each becomes pours/<seed>.pour.gz. pours/index.json lists them with their scores, and has the score of all 16 and the
+Each becomes pours/<seed>.pour.gz. pours/index.json lists them with their scores, and has the score of all 32 and the
 fingerprint of the test and the design they came from (generator/build.py warns when either has changed since).
 
 The file, gzipped, in the machine's axes, but z from the table up; mm:
@@ -28,7 +28,7 @@ import sorter_sim as S
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "pours"
-SEEDS, EACH, FIRST = range(100, 116), 8, 4                    # the pours of the test, cases of each caliber in one; so many pours are recorded in any case
+SEEDS, EACH, FIRST = range(100, 132), 2, 4                    # the pours of the test, cases of each caliber in one; so many pours are recorded in any case
 FPS = 25                                                     # as S.run() calls watch
 DESIGN = (HERE / "sorter_sim.py", HERE.parent / "generator" / "sorter.py")
 
@@ -91,7 +91,7 @@ def why(box, p):
     if box is None: return left_in(p)
     if box == S.LOST: return "fell beside the boxes"
     if box == S.AGAIN: return "in the box to pour in once more"
-    return f"in the box of the {NAMES['22-lr' if box == S.SIDE else box]} cases"
+    return f"in the box of the {NAMES[box]} cases"
 
 
 NAMES = {c["id"]: c["name"] for c in json.loads((HERE.parents[2] / "calibers.json").read_text())["calibers"]}
@@ -99,7 +99,7 @@ NAMES = {c["id"]: c["name"] for c in json.loads((HERE.parents[2] / "calibers.jso
 
 def score(r):
     good = [c for c, box in zip(r["order"], r["boxes"]) if S.right(c, box)]
-    return dict(calibers={c: good.count(c) for c in sorted(S.CASES)}, cases=r["cases"], right=r["right"], again=len(r["again"]), wrong=len(r["wrong"]), stuck=len(r["stuck"]), backs=r["backs"])
+    return dict(calibers={c: good.count(c) for c in sorted(S.CASES)}, cases=r["cases"], right=r["right"], again=len(r["again"]), wrong=len(r["wrong"]), stuck=len(r["stuck"]), backs=r["backs"], helped=r["helped"])
 
 
 def record(job):
@@ -113,7 +113,7 @@ def record(job):
         v = np.concatenate([(p - [0, 0, S.D.BASE_Z]) * 10, a * 500], 1).round().astype(np.int64)
         body += varints(np.diff(v, axis=0, prepend=0).T.ravel())
         box, at = r["boxes"][i], round(landed.get(i, frames / FPS), 2)
-        cases.append(dict(id=c, length=round(float(r["lengths"][i]), 2), first=first, **({} if box is None else dict(at=at, bin="22-lr" if box == S.SIDE else box))))
+        cases.append(dict(id=c, length=round(float(r["lengths"][i]), 2), first=first, **({} if box is None else dict(at=at, bin=box))))
         if not S.right(c, box): misses.append(dict(case=i, at=at, why=why(box, p[-1] + a[-1] * r["lengths"][i] / 2)))
     head = dict(fps=FPS, frames=frames, tracks=["turn", "door"], cases=cases, misses=sorted(misses, key=lambda x: x["at"]))
     h = json.dumps(head, separators=(",", ":")).encode()

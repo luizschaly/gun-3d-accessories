@@ -82,6 +82,7 @@ function inRoom([lo, hi]) {                            // how much of a box's pl
 }
 function frameAll(keepAngle, given, ms, look) {        // look: from these two angles
   if (mode === "simulate" && !given) { simLook("All", keepAngle); return; }      // the machine, not the cases that flew off
+  if (mode === "live" && !given) { liveLook("All", keepAngle); return; }
   if (!given) given = mode === "try" ? TR.box : mode === "build" ? BD.on && BD.on.box : null;      // the whole scene as it starts, wherever things are now; or a step's
   const b = given || bounds(items) || bounds(items, true);
   if (!b) { redraw(); return; }
@@ -143,13 +144,14 @@ const ptrs = new Map(); let pinch = 0, mid = null, tap = null, lastTap = 0, held
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 canvas.addEventListener("pointerdown", e => {
   arrive(); cancelAnimationFrame(glideBy.raf); glideBy.v = [0, 0]; canvas.setPointerCapture(e.pointerId);
-  if (!ptrs.size && (mode === "try" ? tryGrab(e) : ED.on && editGrab(e))) return;      // a hand on a part (try.js), or on a handle (edit.js)
+  if (!ptrs.size && (mode === "try" ? tryGrab(e) : mode === "live" ? liveGrab(e) : ED.on && editGrab(e))) return;      // a hand on a part (try.js), on the crank (live.js) or on a handle (edit.js)
   ptrs.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; mid = null;
   tap = ptrs.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
   held = tap && !e.button && !e.shiftKey ? drawerAt(e) : null;
 });
 canvas.addEventListener("pointerup", e => {
   if (ED.hand && ED.hand.id === e.pointerId) { editLet(); return; }
+  if (LV.grab && LV.grab.id === e.pointerId) { liveLet(); return; }
   const ms = performance.now() - (tap ? tap.t : 0), moved = tap ? Math.hypot(e.clientX - tap.x, e.clientY - tap.y) : Infinity;
   const click = ptrs.size === 1 && e.button === 0 && ms < 700 && moved < 6;
   if (held) { if (held.on) drawerLet(held); held = null; }
@@ -158,13 +160,14 @@ canvas.addEventListener("pointerup", e => {
   if (MS.on) { if (click) measureClick(e); }
   else if (mode === "playground") { if (click) (EMBED.click || playClick)(e); }   // a click (or tap) that didn't move places, removes or opens a box
   else if (mode === "simulate" && click && simClick(e)) lastTap = 0;      // on a case: follow it
+  else if (mode === "live" && click && liveClick(e)) lastTap = 0;          // on a case: take it out
   else if (mode === "current" && click && e.pointerType === "mouse") partClick(e);
   // double-tap resets the view (touch screens don't send dblclick reliably)
   else if (e.pointerType !== "mouse" && ms < 300 && moved < 12) {
     if (performance.now() - lastTap < 350) { look2(e); lastTap = 0; } else { lastTap = performance.now(); if (mode === "current") partClick(e); }
   }
 });
-canvas.addEventListener("pointercancel", e => { if (ED.hand && ED.hand.id === e.pointerId) editLet(); ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null; if (held && held.on) drawerLet(held); held = null; });
+canvas.addEventListener("pointercancel", e => { if (ED.hand && ED.hand.id === e.pointerId) editLet(); if (LV.grab && LV.grab.id === e.pointerId) liveLet(); ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null; if (held && held.on) drawerLet(held); held = null; });
 function turnBy(a, b) { cam.theta += a; cam.phi = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cam.phi + b)); }
 const glideBy = { v: [0, 0], t: 0, raf: 0 };           // let go while turning: the view coasts to a stop
 function coast() {
@@ -182,7 +185,8 @@ function pan(dx, dy) {
 }
 canvas.addEventListener("pointermove", e => {
   if (ED.hand && ED.hand.id === e.pointerId) { editDrag(e); return; }
-  if (!ptrs.has(e.pointerId)) { if (e.pointerType === "mouse" && mode === "current") partHover(e); return; }
+  if (LV.grab && LV.grab.id === e.pointerId) { liveDrag(e); return; }
+  if (!ptrs.has(e.pointerId)) { if (e.pointerType === "mouse") { if (mode === "current") partHover(e); else if (mode === "live") liveHover(e); } return; }
   const [x0, y0] = ptrs.get(e.pointerId), dx = e.clientX - x0, dy = e.clientY - y0;
   ptrs.set(e.pointerId, [e.clientX, e.clientY]);
   if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) tap = null;

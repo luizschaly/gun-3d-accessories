@@ -112,6 +112,41 @@
    }
   },
   {
+   "id": "38-spl",
+   "name": ".38 Special",
+   "width_mm": 95.355,
+   "height_mm": 78.7,
+   "depth_mm": 174.237,
+   "outline_mm": [
+    96.655,
+    174.237,
+    80.0
+   ],
+   "width_factor": 1.0,
+   "height_factor": 1.0,
+   "rounds": 50,
+   "layout": {
+    "rows": 10,
+    "per_row": 5,
+    "alternate": false,
+    "pitch_mm": [
+     14.994,
+     14.352
+    ],
+    "thinnest_wall_mm": 2.81,
+    "rounds": 50,
+    "head_mm": 32.93
+   },
+   "checks": {
+    "width": true,
+    "depth": true,
+    "height_power_of_two": true,
+    "rounds_fifties": true,
+    "walls": true,
+    "head": true
+   }
+  },
+  {
    "id": "357-mag",
    "name": ".357 Magnum",
    "width_mm": 95.355,

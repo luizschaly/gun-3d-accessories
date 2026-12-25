@@ -5,7 +5,7 @@ the sleeve joins the boxes above, below and beside it. Inspired by sliding ammo 
 caliber on the front), drawn in our own visual identity: the cartridge inserts' hexagonal holes, chamfered edges,
 0.8 mm flutes and the caliber colours, with a front in Swiss-style type ([Look](#look)).
 
-**Current version: v11, six calibers**: 9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Win. Open it in the
+**Current version: v11, seven calibers**: 9mm Luger, .45 ACP, .38 TPC, .38 Special, .357 Magnum, .22 LR and .308 Win. Open it in the
 [viewer](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider). Two drawers fit the same box:
 the standard drawer, with a [deck](#light-drawer-and-sleeve) of hexagonal holes, and a [foam drawer](#foam-drawer) with a drop-in foam pad (until v7
 its own product, the foam cartridge slider; its old viewer links open it here). v11 is v10 with
@@ -49,6 +49,7 @@ repository's history: [`7776c96`](https://github.com/luizschaly/gun-3d-accessori
 | 9mm Luger | 50 | 1 × 1/2 | 96.7 × 174.2 × 40.6 | 39.35 / 95.36 | 14h30, 130.8 g | 5h12, 53.5 g | 1h12, 13.3 g | 1h19, 15.5 g | 1h05, 7.6 g | 0h08, 1.3 g | 227 mm | 7.4 g | 23h27, 222.2 g | 12h01, 233.4 g | 10h07, 90.5 g | 1h15, 12.9 g | 1h36, 21.1 g | 14h09, 129.7 g |
 | .45 ACP | 50 | 1 × 1/2 | 96.7 × 174.2 × 40.6 | 39.35 / 95.36 | 14h27, 130.8 g | 5h21, 52.5 g | 0h55, 9.2 g | 1h20, 15.6 g | 1h06, 7.6 g | 0h08, 1.3 g | 227 mm | 7.4 g | 23h18, 217.2 g | 11h48, 225.8 g | 10h08, 89.9 g | 1h11, 11.5 g | 1h36, 21.1 g | 14h09, 129.7 g |
 | .38 TPC (Taurus) | 50 | 1 × 1/2 | 96.7 × 174.2 × 40.6 | 39.35 / 95.36 | 14h27, 130.8 g | 5h13, 53.5 g | 1h12, 13.3 g | 1h20, 15.6 g | 1h05, 7.6 g | 0h08, 1.3 g | 227 mm | 7.4 g | 23h26, 222.2 g | 12h01, 233.5 g | 10h09, 90.5 g | 1h15, 13.0 g | 1h36, 21.1 g | 14h09, 129.7 g |
+| .38 Special | 50 | 1 × 1 | 96.7 × 174.2 × 80.0 | 78.7 / 95.36 | 19h38, 185.8 g | 7h31, 74.7 g | 1h03, 11.0 g | 1h58, 26.5 g | 2h09, 17.3 g | 0h08, 1.3 g | 306 mm | 16.7 g | 32h28, 316.8 g | 16h29, 330.5 g | 13h23, 121.3 g | 1h20, 13.1 g | 2h21, 33.1 g | 18h40, 174.7 g |
 | .357 Magnum | 50 | 1 × 1 | 96.7 × 174.2 × 80.0 | 78.7 / 95.36 | 19h38, 185.8 g | 7h31, 74.7 g | 1h03, 11.0 g | 1h58, 26.5 g | 2h09, 17.3 g | 0h08, 1.3 g | 306 mm | 16.7 g | 32h28, 316.8 g | 16h29, 330.5 g | 13h23, 121.3 g | 1h20, 13.1 g | 2h21, 33.1 g | 18h40, 174.7 g |
 | .22 Long Rifle | 100 | 1 × 1/2 | 96.7 × 174.2 × 40.6 | 39.35 / 95.36 | 14h33, 130.8 g | 5h31, 54.3 g | 1h40, 14.4 g | 1h20, 15.6 g | 1h05, 7.6 g | 0h08, 1.3 g | 227 mm | 7.4 g | 24h18, 224.2 g | 12h23, 232.8 g | 10h11, 90.8 g | 1h28, 13.7 g | 1h36, 21.1 g | 14h09, 129.7 g |
 | .308 Winchester | 50 | 1 × 1 | 96.7 × 174.2 × 80.0 | 78.7 / 95.36 | 19h38, 185.8 g | 8h54, 86.4 g | 1h10, 12.7 g | 1h58, 26.5 g | 2h07, 17.4 g | 0h08, 1.3 g | 306 mm | 16.7 g | 33h56, 330.2 g | 17h25, 345.6 g | 13h51, 124.8 g | 1h42, 16.2 g | 2h21, 33.1 g | 18h42, 174.7 g |
@@ -179,7 +180,7 @@ drawer.
 
 | | Width | Depth | Height |
 |---|---|---|---|
-| .308 Win, .357 Magnum | 1 (95.355 mm) | 1 (174.237 mm) | 1 (78.7 mm) |
+| .308 Win, .357 Magnum, .38 Special | 1 (95.355 mm) | 1 (174.237 mm) | 1 (78.7 mm) |
 | 9mm Luger, .45 ACP, .38 TPC, .22 LR | 1 (95.355 mm) | 1 (174.237 mm) | 1/2 (39.35 mm) |
 
 - **Rules** (the build asserts them, in each `checks.json` under `module` and in `models/v11/module.json`): the width and
@@ -192,8 +193,8 @@ drawer.
   half-height boxes stack to the height of one full-height box, and its side rails meet theirs (below).
 - **Half width doesn't fit any caliber:** a box half as wide (44.2 mm inside) holds at most 45 .22 LR or 26 9mm
   rounds with walls of 1.72 mm or more, under 50; so every box is width 1.
-- **.357 Magnum** is full height: at half height its rounds (40.4 mm maximum length) would be 7.4 mm too tall. At full
-  height they have 31.9 mm over them, more than their holes are deep (17.2 mm), so the roof no longer keeps them in
+- **.357 Magnum** and **.38 Special** are full height: at half height their rounds (40.4 and 39.4 mm maximum length) would be 7.4 and 6.4 mm too tall. At full
+  height they have 31.9 and 32.9 mm over them, more than their holes are deep (17.2 mm), so the roof no longer keeps them in
   their holes if the box is turned over (the foam drawer holds them in foam).
 - **.45 ACP** has 0.56 mm over its rounds at half height (the .308 has 1.2 mm).
 
@@ -303,7 +304,7 @@ box where it seated.
   strip's band in the mouth.
 - **Open drawer:** the arms behind the drawer are as tall as the cassette (0.5 mm under the roof), so resting on its bumpers it
   tips 0.7° with the cassette and 0.8° without it (6° before the arms were raised), a rigid-body check.
-- **Tie panel:** on the .308 and .357 boxes the arms stand 42 and 54 mm over the drawer's body and would print as thin free
+- **Tie panel:** on the .308, .357 and .38 Special boxes the arms stand 42 mm or more over the drawer's body and would print as thin free
   posts, so a 1.8 mm panel joins them, with hexagonal windows (points up: no bridges) for the silica. It adds 5 to 6 g. The
   half-height boxes' arms stand 21 mm at most and don't need it.
 - **Known weak points:** a hard pull past the bumpers goes on to the front's hooks (3.1 times v10's section, which might
@@ -437,7 +438,7 @@ front, silica cassette, fit test and seal test cup are the standard box's files.
   the foam alone holds them upright.
 - Behind the stop's fingers the wall is thickened inwards under the pad, so it is at least 0.9 mm. Beside the pad there is
   no room for that, so the wall stops at the pad's underside for 14 mm at the fingers' free ends: the pad's edge shows there.
-- On the .308 and .357 the tie panel stands 0.8 mm over the pad's recess: tuck the pad's back edge in first.
+- On the .308, .357 and .38 Special the tie panel stands 0.8 mm over the pad's recess: tuck the pad's back edge in first.
 - The **foam pad** is the cartridge inserts' [foam deck](../cartridge-inserts/README.md#foam-deck) pad: holes 0.90 × the
   case base, cut from the 1:1 SVG sheet. Try its fit strip first (holes 0.84 to 0.96 × the case base). The .38 TPC case
   base (9.93 mm) is provisional: no published figure was found, so it is the 9mm Luger parent case's.
@@ -447,6 +448,7 @@ front, silica cassette, fit test and seal test cup are the standard box's files.
 | 9mm Luger | 15 | 83.5 cm², holes Ø8.94 | 4h23, 47.0 g | 21h26, 202.4 g | 10h52, 210.2 g |
 | .45 ACP | 15 | 68.4 cm², holes Ø10.88 | 4h26, 45.3 g | 21h28, 200.8 g | 10h52, 208.4 g |
 | .38 TPC (Taurus) | 15 | 83.5 cm², holes Ø8.94 | 4h23, 47.0 g | 21h24, 202.5 g | 10h51, 210.2 g |
+| .38 Special | 15 | 85.4 cm², holes Ø8.67 | 6h42, 68.2 g | 30h36, 299.2 g | 15h31, 310.1 g |
 | .357 Magnum | 15 | 85.4 cm², holes Ø8.67 | 6h42, 68.2 g | 30h36, 299.2 g | 15h31, 310.1 g |
 | .22 Long Rifle | 18 | 93.9 cm², holes Ø5.17 | 4h21, 45.6 g | 21h28, 201.1 g | 10h53, 208.3 g |
 | .308 Winchester | 15 | 69.4 cm², holes Ø10.76 | 8h02, 79.9 g | 31h54, 311.1 g | 16h14, 323.5 g |

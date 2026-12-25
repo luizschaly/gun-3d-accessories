@@ -1,6 +1,6 @@
 # Docs
 
-Storage for cartridges in six calibers that you print yourself: drawer boxes that lock into a wall, and trays that stack in a
+Storage for cartridges in seven calibers that you print yourself: drawer boxes that lock into a wall, and trays that stack in a
 box. Python scripts draw every part as a solid model, and write the print files, the figures and the steps you see on this
 site. These pages are the notes behind them: what was decided, why, and what nobody has tested yet.
 

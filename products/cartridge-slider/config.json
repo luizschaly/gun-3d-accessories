@@ -1,11 +1,12 @@
 {
  "title": "Cartridge slider",
- "description": "A box for 50 rounds in six calibers that builds into a wall: a sleeve and a drawer with our hexagonal holes, joined to the boxes around it by one dovetail on every face and clicked in place by a seat lock. The drawer locks itself shut, a sealing front with a sponge strip closes the sleeve, and the silica cassette rides out with the drawer. The foam drawer variant holds the rounds upright in a drop-in closed-cell foam pad.",
+ "description": "A box for 50 rounds in seven calibers that builds into a wall: a sleeve and a drawer with our hexagonal holes, joined to the boxes around it by one dovetail on every face and clicked in place by a seat lock. The drawer locks itself shut, a sealing front with a sponge strip closes the sleeve, and the silica cassette rides out with the drawer. The foam drawer variant holds the rounds upright in a drop-in closed-cell foam pad.",
  "status": "v11",
  "calibers": {
   "9mm-luger": "9mm Luger",
   "45-acp": ".45 ACP",
   "38-tpc": ".38 TPC (Taurus)",
+  "38-spl": ".38 Special",
   "357-mag": ".357 Magnum",
   "22-lr": ".22 Long Rifle",
   "308-win": ".308 Winchester"
@@ -33,7 +34,7 @@
   }
  },
  "pack": {"group_by": "module.height"},
- "playground": {"default": "0,0=308-win;1,0=9mm-luger+22-lr;2,0=357-mag;3,0=45-acp+38-tpc"},
+ "playground": {"default": "0,0=308-win;1,0=9mm-luger+22-lr;2,0=357-mag;3,0=45-acp+38-tpc;4,0=38-spl"},
  "versions": {
   "v11": {
    "title": "A wall of boxes, with its weak points fixed",
@@ -618,57 +619,11 @@
       "Module": "width 1 × depth 1 × height 1/2 of the .308 box: 95.36 × 174.24 × 39.35 mm without the rails, which nest into the next box's channels. Any boxes stack and join side by side: a full-height box joins two half-height ones beside it",
       "Joint": "one low dovetail on all four faces (1.3 mm tall, 4.5 mm at the neck, 6.5 mm at the tip, 0.25 mm clearance): two rails on the roof, 1 on the right side (19.68 mm up: the middle of each half-height step), channels to match in the floor and the left side, closed at the front. Each rail ends at the back in a cap, the same dovetail 1 mm wider per side, that sits in a pocket at the back of the channel over it. A 10 mm spring finger on each cap has a 0.58 mm ridge that rides under the pocket's roof and clicks into a dimple in it when the box is fully back, so it doesn't move back and forth (about 0.6 N per cap to pull it out, an estimate). A box slides on from the front onto the box below and the box to its left and stops with the fronts in line",
       "Seat lock": "a spring tongue in the floor and 1 in the left wall, each with a bump (0.8 and 1.1 mm) that rides flush while the box slides on and clicks into a 0.55 mm dimple in the box below or beside it when the fronts line up: every box in a wall is held along it both ways, the first one too. The side tongue stays flexed 0.55 mm and presses the joint against its flanks (0.41 mm of play taken up), so a wall doesn't rattle. About 2.7 N (side) and 1 N (floor) to pull a box off (estimates)",
-      "Seal": "a sealing front clicks onto the drawer's plate (four hooks, 1.5 × 10 mm, 0.85 mm barbs, raked 10 degrees so a pull draws them in) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count; a 6 × 3 mm self-adhesive closed-cell sponge strip (EPDM or silicone, about 227 mm) in a channel round its skirt is squeezed 0.75 mm (25 %) against the mouth all round",
-      "Seal test": "optional: {id}_seal-test-cup.stl is the sleeve's mouth closed at the back (1h36, 21.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
+      "Seal": "a sealing front clicks onto the drawer's plate (four hooks, 1.5 × 10 mm, 0.85 mm barbs, raked 10 degrees so a pull draws them in) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count; a 6 × 3 mm self-adhesive closed-cell sponge strip (EPDM or silicone, about 227 mm) in a channel round its skirt is squeezed 0.75 mm (25 %) against the mouth all round"
      },
      "layer_pitch": 39.35,
      "module": {"width": "1", "height": "1/2", "depth": "1", "mm": [95.355, 174.237, 39.35]},
      "silica_g": 7.4,
-     "print_parts": [
-      {"name": "Sleeve", "time": "14h30", "g": 130.8, "mat": "petg", "nozzle_0.6": {"time": "7h00", "g": 133.6}},
-      {"name": "Drawer", "time": "5h12", "g": 53.5, "nozzle_0.6": {"time": "2h52", "g": 58.4}},
-      {"name": "Hole deck", "time": "1h12", "g": 13.3, "nozzle_0.6": {"time": "0h47", "g": 16.3}},
-      {"name": "Sealing front", "time": "1h19", "g": 15.5, "mat": "petg", "nozzle_0.6": {"time": "0h39", "g": 16.2}},
-      {"name": "Silica cassette", "time": "1h05", "g": 7.6, "mat": "petg", "nozzle_0.6": {"time": "0h37", "g": 7.5}},
-      {
-       "name": "Silica cassette lid",
-       "time": "0h08",
-       "g": 1.3,
-       "mat": "petg",
-       "nozzle_0.6": {"time": "0h05", "g": 1.3}
-      },
-      {"name": "Stop bumpers (2)", "time": "0h01", "g": 0.15, "mat": "tpu", "nozzle_0.6": {"time": "0h01", "g": 0.14}},
-      {"name": "Sponge strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 227},
-      {
-       "name": "Fit test, two sleeve pieces (once)",
-       "time": "8h48",
-       "g": 78.2,
-       "mat": "petg",
-       "once": true,
-       "nozzle_0.6": {"time": "4h18", "g": 78.2}
-      },
-      {
-       "name": "Fit test, drawer piece (once)",
-       "time": "1h19",
-       "g": 12.3,
-       "once": true,
-       "nozzle_0.6": {"time": "0h42", "g": 12.1}
-      },
-      {
-       "name": "Deck-click test (once)",
-       "time": "1h15",
-       "g": 12.9,
-       "once": true,
-       "nozzle_0.6": {"time": "0h40", "g": 13.5}
-      },
-      {
-       "name": "Seal test cup (once, optional)",
-       "time": "1h36",
-       "g": 21.1,
-       "once": true,
-       "nozzle_0.6": {"time": "0h49", "g": 21.8}
-      }
-     ],
      "options": [
       {
        "name": "Sleeve for columns",
@@ -684,84 +639,112 @@
        "file": "models/v11/{id}/{id}_print-sleeve.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters"
+       "note": "standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters",
+       "set": [3, 10, 4, 3],
+       "brims": [["Sleeve", 5]]
       },
       {
        "name": "Drawer",
        "file": "models/v11/{id}/{id}_print-drawer.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "flat, with a 3 mm brim (the rail grooves underneath take some of its bed contact)"
+       "note": "flat, with a 3 mm brim (the rail grooves underneath take some of its bed contact)",
+       "set": [2, 10, 4, 3],
+       "brims": [["Drawer", 3]]
       },
       {
        "name": "Hole deck",
        "file": "models/v11/{id}/{id}_print-hole-deck.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "flat; it clicks into the drawer. Any colour"
+       "note": "flat; it clicks into the drawer. Any colour",
+       "set": [2, 10, 4, 3]
       },
       {
        "name": "Sealing front, two colours",
        "file": "models/v11/{id}/{id}_print-front.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "face down; filament change at Z 0.6 mm: the engraved caliber and round count show in the second colour (one colour: skip the change)"
+       "note": "face down; filament change at Z 0.6 mm: the engraved caliber and round count show in the second colour (one colour: skip the change)",
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "change": 0.6
       },
       {
        "name": "Silica cassette",
        "file": "models/v11/{id}/{id}_print-cassette.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "standing on its four print pads: snip them off"
+       "note": "standing on its four print pads: snip them off",
+       "set": [3, 15, 5, 4],
+       "yours": true
       },
       {
        "name": "Silica cassette lid, two colours",
        "file": "models/v11/{id}/{id}_print-lid.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour"
+       "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour",
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "brims": [["Silica cassette lid", 3]],
+       "change": 0.6
       },
       {
        "name": "Fit test, sleeve pieces",
        "file": "models/v11/{id}/{id}_print-fit-test-sleeves.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "print it first: the two pieces, standing with a 5 mm brim, join like two boxes (the joint and the seat lock)"
+       "note": "print it first: the two pieces, standing with a 5 mm brim, join like two boxes (the joint and the seat lock)",
+       "set": [3, 10, 4, 3],
+       "brims": [["Fit test, sleeve piece", 5]],
+       "on": [["Fit test, sleeve piece", 2]]
       },
       {
        "name": "Fit test, drawer piece",
        "file": "models/v11/{id}/{id}_print-fit-test-drawer.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "print it first, with a 3 mm brim: it slides into a sleeve piece from behind, stops at the mouth and comes out pinched"
+       "note": "print it first, with a 3 mm brim: it slides into a sleeve piece from behind, stops at the mouth and comes out pinched",
+       "set": [2, 10, 4, 3],
+       "brims": [["Fit test, drawer piece", 3]]
       },
       {
        "name": "Deck-click test",
        "file": "models/v11/{id}/{id}_print-deck-click.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "print it before a drawer: the deck strip should click in under the drawer strip's two bumps and stay"
+       "note": "print it before a drawer: the deck strip should click in under the drawer strip's two bumps and stay",
+       "set": [2, 10, 4, 3],
+       "brims": [["Deck-click test, drawer strip", 3]],
+       "on": [["Deck-click test, drawer strip", 1], ["Deck-click test, deck strip", 1]]
       },
       {
        "name": "Seal test cup",
        "file": "models/v11/{id}/{id}_print-seal-test.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "optional, once: standing on its back; push a sealing front with its foam strip in to feel the seal"
+       "note": "optional, once: standing on its back; push a sealing front with its foam strip in to feel the seal",
+       "set": [3, 15, 5, 4],
+       "yours": true
       },
       {
        "name": "Sleeve for columns (instead of the sleeve)",
        "file": "models/v11/{id}/{id}_print-sleeve-column.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "optional: the sleeve without the side joint, so columns stand side by side and come apart one by one; standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters"
+       "note": "optional: the sleeve without the side joint, so columns stand side by side and come apart one by one; standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters",
+       "set": [3, 10, 4, 3],
+       "brims": [["Sleeve for columns", 5]]
       },
       {
        "name": "Base and key",
        "file": "models/v11/accessories/print-accessories.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber"
+       "note": "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber",
+       "set": [2, 10, 4, 3],
+       "on": [["Base", 1], ["Key", 1]]
       },
       {
        "name": "Keys, 8 (eight boxes)",
@@ -769,7 +752,9 @@
        "material": "PLA",
        "bed_mm": [180, 180],
        "note": "flat; for the boxes above the first, whose key comes with the base; the same for every caliber",
-       "boxes": 8
+       "boxes": 8,
+       "set": [2, 10, 4, 3],
+       "on": [["Key", 8]]
       },
       {
        "name": "Stop bumpers, 8 (four boxes)",
@@ -777,7 +762,11 @@
        "material": "TPU",
        "bed_mm": [180, 180],
        "note": "lying on their side, each with a 3 mm brim: trim it off; two per box; the same for every caliber",
-       "boxes": 4
+       "boxes": 4,
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "brims": [["Stop bumper", 3]],
+       "on": [["Stop bumper", 8]]
       }
      ]
     },
@@ -787,64 +776,18 @@
       "Module": "width 1 × depth 1 × height 1 of the .308 box: 95.36 × 174.24 × 78.70 mm without the rails, which nest into the next box's channels. Any boxes stack and join side by side: a full-height box joins two half-height ones beside it",
       "Joint": "one low dovetail on all four faces (1.3 mm tall, 4.5 mm at the neck, 6.5 mm at the tip, 0.25 mm clearance): two rails on the roof, 2 on the right side (19.68, 59.03 mm up: the middle of each half-height step), channels to match in the floor and the left side, closed at the front. Each rail ends at the back in a cap, the same dovetail 1 mm wider per side, that sits in a pocket at the back of the channel over it. A 10 mm spring finger on each cap has a 0.58 mm ridge that rides under the pocket's roof and clicks into a dimple in it when the box is fully back, so it doesn't move back and forth (about 0.6 N per cap to pull it out, an estimate). A box slides on from the front onto the box below and the box to its left and stops with the fronts in line",
       "Seat lock": "a spring tongue in the floor and 2 in the left wall, each with a bump (0.8 and 1.1 mm) that rides flush while the box slides on and clicks into a 0.55 mm dimple in the box below or beside it when the fronts line up: every box in a wall is held along it both ways, the first one too. The side tongue stays flexed 0.55 mm and presses the joint against its flanks (0.41 mm of play taken up), so a wall doesn't rattle. About 2.7 N (side) and 1 N (floor) to pull a box off (estimates)",
-      "Seal": "a sealing front clicks onto the drawer's plate (four hooks, 1.5 × 10 mm, 0.85 mm barbs, raked 10 degrees so a pull draws them in) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count; a 6 × 3 mm self-adhesive closed-cell sponge strip (EPDM or silicone, about 306 mm) in a channel round its skirt is squeezed 0.75 mm (25 %) against the mouth all round",
-      "Seal test": "optional: {id}_seal-test-cup.stl is the sleeve's mouth closed at the back (2h21, 33.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
+      "Seal": "a sealing front clicks onto the drawer's plate (four hooks, 1.5 × 10 mm, 0.85 mm barbs, raked 10 degrees so a pull draws them in) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count; a 6 × 3 mm self-adhesive closed-cell sponge strip (EPDM or silicone, about 306 mm) in a channel round its skirt is squeezed 0.75 mm (25 %) against the mouth all round"
      },
      "layer_pitch": 78.7,
      "module": {"width": "1", "height": "1", "depth": "1", "mm": [95.355, 174.237, 78.7]},
      "silica_g": 16.7,
-     "print_parts": [
-      {"name": "Sleeve", "time": "19h38", "g": 185.8, "mat": "petg", "nozzle_0.6": {"time": "9h21", "g": 186.4}},
-      {"name": "Drawer", "time": "7h31", "g": 74.7, "nozzle_0.6": {"time": "4h15", "g": 83.8}},
-      {"name": "Hole deck", "time": "1h03", "g": 11.0, "nozzle_0.6": {"time": "0h36", "g": 13.1}},
-      {"name": "Sealing front", "time": "1h58", "g": 26.5, "mat": "petg", "nozzle_0.6": {"time": "1h00", "g": 28.8}},
-      {"name": "Silica cassette", "time": "2h09", "g": 17.3, "mat": "petg", "nozzle_0.6": {"time": "1h11", "g": 17.0}},
-      {
-       "name": "Silica cassette lid",
-       "time": "0h08",
-       "g": 1.3,
-       "mat": "petg",
-       "nozzle_0.6": {"time": "0h05", "g": 1.3}
-      },
-      {"name": "Stop bumpers (2)", "time": "0h01", "g": 0.15, "mat": "tpu", "nozzle_0.6": {"time": "0h01", "g": 0.14}},
-      {"name": "Sponge strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 306},
-      {
-       "name": "Fit test, two sleeve pieces (once)",
-       "time": "11h58",
-       "g": 108.6,
-       "mat": "petg",
-       "once": true,
-       "nozzle_0.6": {"time": "5h44", "g": 107.2}
-      },
-      {
-       "name": "Fit test, drawer piece (once)",
-       "time": "1h25",
-       "g": 12.7,
-       "once": true,
-       "nozzle_0.6": {"time": "0h44", "g": 12.5}
-      },
-      {
-       "name": "Deck-click test (once)",
-       "time": "1h20",
-       "g": 13.1,
-       "once": true,
-       "nozzle_0.6": {"time": "0h41", "g": 13.5}
-      },
-      {
-       "name": "Seal test cup (once, optional)",
-       "time": "2h21",
-       "g": 33.1,
-       "once": true,
-       "nozzle_0.6": {"time": "1h13", "g": 34.6}
-      }
-     ],
      "options": [
       {
        "name": "Sleeve for columns",
        "time": "18h40",
        "g": 174.7,
        "mat": "petg",
-       "nozzle_0.6": {"time": "8h54", "g": 177.4}
+       "nozzle_0.6": {"time": "8h53", "g": 177.4}
       }
      ],
      "print_files": [
@@ -853,84 +796,112 @@
        "file": "models/v11/{id}/{id}_print-sleeve.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters"
+       "note": "standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters",
+       "set": [3, 10, 4, 3],
+       "brims": [["Sleeve", 5]]
       },
       {
        "name": "Drawer",
        "file": "models/v11/{id}/{id}_print-drawer.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "flat, with a 3 mm brim (the rail grooves underneath take some of its bed contact)"
+       "note": "flat, with a 3 mm brim (the rail grooves underneath take some of its bed contact)",
+       "set": [2, 10, 4, 3],
+       "brims": [["Drawer", 3]]
       },
       {
        "name": "Hole deck",
        "file": "models/v11/{id}/{id}_print-hole-deck.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "flat; it clicks into the drawer. Any colour"
+       "note": "flat; it clicks into the drawer. Any colour",
+       "set": [2, 10, 4, 3]
       },
       {
        "name": "Sealing front, two colours",
        "file": "models/v11/{id}/{id}_print-front.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "face down; filament change at Z 0.6 mm: the engraved caliber and round count show in the second colour (one colour: skip the change)"
+       "note": "face down; filament change at Z 0.6 mm: the engraved caliber and round count show in the second colour (one colour: skip the change)",
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "change": 0.6
       },
       {
        "name": "Silica cassette",
        "file": "models/v11/{id}/{id}_print-cassette.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "standing on its four print pads: snip them off"
+       "note": "standing on its four print pads: snip them off",
+       "set": [3, 15, 5, 4],
+       "yours": true
       },
       {
        "name": "Silica cassette lid, two colours",
        "file": "models/v11/{id}/{id}_print-lid.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour"
+       "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour",
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "brims": [["Silica cassette lid", 3]],
+       "change": 0.6
       },
       {
        "name": "Fit test, sleeve pieces",
        "file": "models/v11/{id}/{id}_print-fit-test-sleeves.3mf",
        "material": "PETG",
        "bed_mm": [250, 210],
-       "note": "print it first: the two pieces, standing with a 5 mm brim, join like two boxes (the joint and the seat lock)"
+       "note": "print it first: the two pieces, standing with a 5 mm brim, join like two boxes (the joint and the seat lock)",
+       "set": [3, 10, 4, 3],
+       "brims": [["Fit test, sleeve piece", 5]],
+       "on": [["Fit test, sleeve piece", 2]]
       },
       {
        "name": "Fit test, drawer piece",
        "file": "models/v11/{id}/{id}_print-fit-test-drawer.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "print it first, with a 3 mm brim: it slides into a sleeve piece from behind, stops at the mouth and comes out pinched"
+       "note": "print it first, with a 3 mm brim: it slides into a sleeve piece from behind, stops at the mouth and comes out pinched",
+       "set": [2, 10, 4, 3],
+       "brims": [["Fit test, drawer piece", 3]]
       },
       {
        "name": "Deck-click test",
        "file": "models/v11/{id}/{id}_print-deck-click.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "print it before a drawer: the deck strip should click in under the drawer strip's two bumps and stay"
+       "note": "print it before a drawer: the deck strip should click in under the drawer strip's two bumps and stay",
+       "set": [2, 10, 4, 3],
+       "brims": [["Deck-click test, drawer strip", 3]],
+       "on": [["Deck-click test, drawer strip", 1], ["Deck-click test, deck strip", 1]]
       },
       {
        "name": "Seal test cup",
        "file": "models/v11/{id}/{id}_print-seal-test.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "optional, once: standing on its back; push a sealing front with its foam strip in to feel the seal"
+       "note": "optional, once: standing on its back; push a sealing front with its foam strip in to feel the seal",
+       "set": [3, 15, 5, 4],
+       "yours": true
       },
       {
        "name": "Sleeve for columns (instead of the sleeve)",
        "file": "models/v11/{id}/{id}_print-sleeve-column.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "optional: the sleeve without the side joint, so columns stand side by side and come apart one by one; standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters"
+       "note": "optional: the sleeve without the side joint, so columns stand side by side and come apart one by one; standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters",
+       "set": [3, 10, 4, 3],
+       "brims": [["Sleeve for columns", 5]]
       },
       {
        "name": "Base and key",
        "file": "models/v11/accessories/print-accessories.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber"
+       "note": "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber",
+       "set": [2, 10, 4, 3],
+       "on": [["Base", 1], ["Key", 1]]
       },
       {
        "name": "Keys, 8 (eight boxes)",
@@ -938,7 +909,9 @@
        "material": "PLA",
        "bed_mm": [180, 180],
        "note": "flat; for the boxes above the first, whose key comes with the base; the same for every caliber",
-       "boxes": 8
+       "boxes": 8,
+       "set": [2, 10, 4, 3],
+       "on": [["Key", 8]]
       },
       {
        "name": "Stop bumpers, 8 (four boxes)",
@@ -946,7 +919,11 @@
        "material": "TPU",
        "bed_mm": [180, 180],
        "note": "lying on their side, each with a 3 mm brim: trim it off; two per box; the same for every caliber",
-       "boxes": 4
+       "boxes": 4,
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "brims": [["Stop bumper", 3]],
+       "on": [["Stop bumper", 8]]
       }
      ]
     },
@@ -1512,8 +1489,7 @@
       "Module": "width 1 × depth 1 × height 1/2 of the .308 box: 95.36 × 174.24 × 39.35 mm without the rails, which nest into the next box's channels. Any boxes stack and join side by side: a full-height box joins two half-height ones beside it",
       "Joint": "one low dovetail on all four faces (1.3 mm tall, 4.5 mm at the neck, 6.5 mm at the tip, 0.25 mm clearance): two rails on the roof, 1 on the right side (19.68 mm up: the middle of each half-height step), channels to match in the floor and the left side, closed at the front. Each rail ends at the back in a cap, the same dovetail 1 mm wider per side, that sits in a pocket at the back of the channel over it. A 10 mm spring finger on each cap has a 0.58 mm ridge that rides under the pocket's roof and clicks into a dimple in it when the box is fully back, so it doesn't move back and forth (about 0.6 N per cap to pull it out, an estimate). A box slides on from the front onto the box below and the box to its left and stops with the fronts in line",
       "Seat lock": "a spring tongue in the floor and 1 in the left wall, each with a bump (0.8 and 1.1 mm) that rides flush while the box slides on and clicks into a 0.55 mm dimple in the box below or beside it when the fronts line up: every box in a wall is held along it both ways, the first one too. The side tongue stays flexed 0.55 mm and presses the joint against its flanks (0.41 mm of play taken up), so a wall doesn't rattle. About 2.7 N (side) and 1 N (floor) to pull a box off (estimates)",
-      "Seal": "a sealing front clicks onto the drawer's plate (four hooks, 1.5 × 10 mm, 0.85 mm barbs, raked 10 degrees so a pull draws them in) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count; a 6 × 3 mm self-adhesive closed-cell sponge strip (EPDM or silicone, about 227 mm) in a channel round its skirt is squeezed 0.75 mm (25 %) against the mouth all round",
-      "Seal test": "optional: {id}_seal-test-cup.stl is the sleeve's mouth closed at the back (1h36, 21.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
+      "Seal": "a sealing front clicks onto the drawer's plate (four hooks, 1.5 × 10 mm, 0.85 mm barbs, raked 10 degrees so a pull draws them in) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count; a 6 × 3 mm self-adhesive closed-cell sponge strip (EPDM or silicone, about 227 mm) in a channel round its skirt is squeezed 0.75 mm (25 %) against the mouth all round"
      },
      "print_parts": [
       {"name": "Sleeve", "time": "14h30", "g": 130.8, "mat": "petg", "nozzle_0.6": {"time": "7h00", "g": 133.6}},
@@ -1559,70 +1535,94 @@
        "file": "models/v11/{id}/{id}_print-sleeve.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters"
+       "note": "standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters",
+       "set": [3, 10, 4, 3],
+       "brims": [["Sleeve", 5]]
       },
       {
        "name": "Foam drawer",
        "file": "models/v11/{id}/{id}_print-drawer-foam.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "flat, with a 3 mm brim (the rail grooves underneath take some of its bed contact)"
+       "note": "flat, with a 3 mm brim (the rail grooves underneath take some of its bed contact)",
+       "set": [2, 10, 4, 3],
+       "brims": [["Foam drawer", 3]]
       },
       {
        "name": "Sealing front, two colours",
        "file": "models/v11/{id}/{id}_print-front.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "face down; filament change at Z 0.6 mm: the engraved caliber and round count show in the second colour (one colour: skip the change)"
+       "note": "face down; filament change at Z 0.6 mm: the engraved caliber and round count show in the second colour (one colour: skip the change)",
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "change": 0.6
       },
       {
        "name": "Silica cassette",
        "file": "models/v11/{id}/{id}_print-cassette.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "standing on its four print pads: snip them off"
+       "note": "standing on its four print pads: snip them off",
+       "set": [3, 15, 5, 4],
+       "yours": true
       },
       {
        "name": "Silica cassette lid, two colours",
        "file": "models/v11/{id}/{id}_print-lid.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour"
+       "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour",
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "brims": [["Silica cassette lid", 3]],
+       "change": 0.6
       },
       {
        "name": "Fit test, sleeve pieces",
        "file": "models/v11/{id}/{id}_print-fit-test-sleeves.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "print it first: the two pieces, standing with a 5 mm brim, join like two boxes (the joint and the seat lock)"
+       "note": "print it first: the two pieces, standing with a 5 mm brim, join like two boxes (the joint and the seat lock)",
+       "set": [3, 10, 4, 3],
+       "brims": [["Fit test, sleeve piece", 5]],
+       "on": [["Fit test, sleeve piece", 2]]
       },
       {
        "name": "Fit test, drawer piece",
        "file": "models/v11/{id}/{id}_print-fit-test-drawer.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "print it first, with a 3 mm brim: it slides into a sleeve piece from behind, stops at the mouth and comes out pinched"
+       "note": "print it first, with a 3 mm brim: it slides into a sleeve piece from behind, stops at the mouth and comes out pinched",
+       "set": [2, 10, 4, 3],
+       "brims": [["Fit test, drawer piece", 3]]
       },
       {
        "name": "Seal test cup",
        "file": "models/v11/{id}/{id}_print-seal-test.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "optional, once: standing on its back; push a sealing front with its foam strip in to feel the seal"
+       "note": "optional, once: standing on its back; push a sealing front with its foam strip in to feel the seal",
+       "set": [3, 15, 5, 4],
+       "yours": true
       },
       {
        "name": "Sleeve for columns (instead of the sleeve)",
        "file": "models/v11/{id}/{id}_print-sleeve-column.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "optional: the sleeve without the side joint, so columns stand side by side and come apart one by one; standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters"
+       "note": "optional: the sleeve without the side joint, so columns stand side by side and come apart one by one; standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters",
+       "set": [3, 10, 4, 3],
+       "brims": [["Sleeve for columns", 5]]
       },
       {
        "name": "Base and key",
        "file": "models/v11/accessories/print-accessories.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber"
+       "note": "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber",
+       "set": [2, 10, 4, 3],
+       "on": [["Base", 1], ["Key", 1]]
       },
       {
        "name": "Keys, 8 (eight boxes)",
@@ -1630,7 +1630,9 @@
        "material": "PLA",
        "bed_mm": [180, 180],
        "note": "flat; for the boxes above the first, whose key comes with the base; the same for every caliber",
-       "boxes": 8
+       "boxes": 8,
+       "set": [2, 10, 4, 3],
+       "on": [["Key", 8]]
       },
       {
        "name": "Stop bumpers, 8 (four boxes)",
@@ -1638,7 +1640,11 @@
        "material": "TPU",
        "bed_mm": [180, 180],
        "note": "lying on their side, each with a 3 mm brim: trim it off; two per box; the same for every caliber",
-       "boxes": 4
+       "boxes": 4,
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "brims": [["Stop bumper", 3]],
+       "on": [["Stop bumper", 8]]
       }
      ]
     },
@@ -1648,14 +1654,13 @@
       "Module": "width 1 × depth 1 × height 1 of the .308 box: 95.36 × 174.24 × 78.70 mm without the rails, which nest into the next box's channels. Any boxes stack and join side by side: a full-height box joins two half-height ones beside it",
       "Joint": "one low dovetail on all four faces (1.3 mm tall, 4.5 mm at the neck, 6.5 mm at the tip, 0.25 mm clearance): two rails on the roof, 2 on the right side (19.68, 59.03 mm up: the middle of each half-height step), channels to match in the floor and the left side, closed at the front. Each rail ends at the back in a cap, the same dovetail 1 mm wider per side, that sits in a pocket at the back of the channel over it. A 10 mm spring finger on each cap has a 0.58 mm ridge that rides under the pocket's roof and clicks into a dimple in it when the box is fully back, so it doesn't move back and forth (about 0.6 N per cap to pull it out, an estimate). A box slides on from the front onto the box below and the box to its left and stops with the fronts in line",
       "Seat lock": "a spring tongue in the floor and 2 in the left wall, each with a bump (0.8 and 1.1 mm) that rides flush while the box slides on and clicks into a 0.55 mm dimple in the box below or beside it when the fronts line up: every box in a wall is held along it both ways, the first one too. The side tongue stays flexed 0.55 mm and presses the joint against its flanks (0.41 mm of play taken up), so a wall doesn't rattle. About 2.7 N (side) and 1 N (floor) to pull a box off (estimates)",
-      "Seal": "a sealing front clicks onto the drawer's plate (four hooks, 1.5 × 10 mm, 0.85 mm barbs, raked 10 degrees so a pull draws them in) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count; a 6 × 3 mm self-adhesive closed-cell sponge strip (EPDM or silicone, about 306 mm) in a channel round its skirt is squeezed 0.75 mm (25 %) against the mouth all round",
-      "Seal test": "optional: {id}_seal-test-cup.stl is the sleeve's mouth closed at the back (2h21, 33.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
+      "Seal": "a sealing front clicks onto the drawer's plate (four hooks, 1.5 × 10 mm, 0.85 mm barbs, raked 10 degrees so a pull draws them in) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count; a 6 × 3 mm self-adhesive closed-cell sponge strip (EPDM or silicone, about 306 mm) in a channel round its skirt is squeezed 0.75 mm (25 %) against the mouth all round"
      },
      "print_parts": [
-      {"name": "Sleeve", "time": "19h38", "g": 185.8, "mat": "petg", "nozzle_0.6": {"time": "9h21", "g": 186.4}},
-      {"name": "Foam drawer", "time": "6h42", "g": 68.2, "nozzle_0.6": {"time": "3h53", "g": 76.5}},
-      {"name": "Sealing front", "time": "1h58", "g": 26.5, "mat": "petg", "nozzle_0.6": {"time": "1h00", "g": 28.8}},
-      {"name": "Silica cassette", "time": "2h09", "g": 17.3, "mat": "petg", "nozzle_0.6": {"time": "1h11", "g": 17.0}},
+      {"name": "Sleeve", "time": "19h35", "g": 185.8, "mat": "petg", "nozzle_0.6": {"time": "9h19", "g": 186.5}},
+      {"name": "Foam drawer", "time": "6h39", "g": 67.7, "nozzle_0.6": {"time": "3h50", "g": 75.8}},
+      {"name": "Sealing front", "time": "1h56", "g": 26.5, "mat": "petg", "nozzle_0.6": {"time": "1h00", "g": 28.8}},
+      {"name": "Silica cassette", "time": "2h08", "g": 17.3, "mat": "petg", "nozzle_0.6": {"time": "1h11", "g": 17.0}},
       {
        "name": "Silica cassette lid",
        "time": "0h08",
@@ -1676,17 +1681,17 @@
       },
       {
        "name": "Fit test, drawer piece (once)",
-       "time": "1h25",
-       "g": 12.7,
+       "time": "1h23",
+       "g": 12.6,
        "once": true,
-       "nozzle_0.6": {"time": "0h44", "g": 12.5}
+       "nozzle_0.6": {"time": "0h43", "g": 12.3}
       },
       {
        "name": "Seal test cup (once, optional)",
-       "time": "2h21",
+       "time": "2h19",
        "g": 33.1,
        "once": true,
-       "nozzle_0.6": {"time": "1h13", "g": 34.6}
+       "nozzle_0.6": {"time": "1h12", "g": 34.6}
       }
      ],
      "print_files": [
@@ -1695,70 +1700,94 @@
        "file": "models/v11/{id}/{id}_print-sleeve.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters"
+       "note": "standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters",
+       "set": [3, 10, 4, 3],
+       "brims": [["Sleeve", 5]]
       },
       {
        "name": "Foam drawer",
        "file": "models/v11/{id}/{id}_print-drawer-foam.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "flat, with a 3 mm brim (the rail grooves underneath take some of its bed contact)"
+       "note": "flat, with a 3 mm brim (the rail grooves underneath take some of its bed contact)",
+       "set": [2, 10, 4, 3],
+       "brims": [["Foam drawer", 3]]
       },
       {
        "name": "Sealing front, two colours",
        "file": "models/v11/{id}/{id}_print-front.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "face down; filament change at Z 0.6 mm: the engraved caliber and round count show in the second colour (one colour: skip the change)"
+       "note": "face down; filament change at Z 0.6 mm: the engraved caliber and round count show in the second colour (one colour: skip the change)",
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "change": 0.6
       },
       {
        "name": "Silica cassette",
        "file": "models/v11/{id}/{id}_print-cassette.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "standing on its four print pads: snip them off"
+       "note": "standing on its four print pads: snip them off",
+       "set": [3, 15, 5, 4],
+       "yours": true
       },
       {
        "name": "Silica cassette lid, two colours",
        "file": "models/v11/{id}/{id}_print-lid.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour"
+       "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour",
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "brims": [["Silica cassette lid", 3]],
+       "change": 0.6
       },
       {
        "name": "Fit test, sleeve pieces",
        "file": "models/v11/{id}/{id}_print-fit-test-sleeves.3mf",
        "material": "PETG",
        "bed_mm": [250, 210],
-       "note": "print it first: the two pieces, standing with a 5 mm brim, join like two boxes (the joint and the seat lock)"
+       "note": "print it first: the two pieces, standing with a 5 mm brim, join like two boxes (the joint and the seat lock)",
+       "set": [3, 10, 4, 3],
+       "brims": [["Fit test, sleeve piece", 5]],
+       "on": [["Fit test, sleeve piece", 2]]
       },
       {
        "name": "Fit test, drawer piece",
        "file": "models/v11/{id}/{id}_print-fit-test-drawer.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "print it first, with a 3 mm brim: it slides into a sleeve piece from behind, stops at the mouth and comes out pinched"
+       "note": "print it first, with a 3 mm brim: it slides into a sleeve piece from behind, stops at the mouth and comes out pinched",
+       "set": [2, 10, 4, 3],
+       "brims": [["Fit test, drawer piece", 3]]
       },
       {
        "name": "Seal test cup",
        "file": "models/v11/{id}/{id}_print-seal-test.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "optional, once: standing on its back; push a sealing front with its foam strip in to feel the seal"
+       "note": "optional, once: standing on its back; push a sealing front with its foam strip in to feel the seal",
+       "set": [3, 15, 5, 4],
+       "yours": true
       },
       {
        "name": "Sleeve for columns (instead of the sleeve)",
        "file": "models/v11/{id}/{id}_print-sleeve-column.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "optional: the sleeve without the side joint, so columns stand side by side and come apart one by one; standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters"
+       "note": "optional: the sleeve without the side joint, so columns stand side by side and come apart one by one; standing on its closed end with a 5 mm brim (it stands 174 mm tall on a narrow base); with a 0.6 mm nozzle set 2 perimeters",
+       "set": [3, 10, 4, 3],
+       "brims": [["Sleeve for columns", 5]]
       },
       {
        "name": "Base and key",
        "file": "models/v11/accessories/print-accessories.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber"
+       "note": "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber",
+       "set": [2, 10, 4, 3],
+       "on": [["Base", 1], ["Key", 1]]
       },
       {
        "name": "Keys, 8 (eight boxes)",
@@ -1766,7 +1795,9 @@
        "material": "PLA",
        "bed_mm": [180, 180],
        "note": "flat; for the boxes above the first, whose key comes with the base; the same for every caliber",
-       "boxes": 8
+       "boxes": 8,
+       "set": [2, 10, 4, 3],
+       "on": [["Key", 8]]
       },
       {
        "name": "Stop bumpers, 8 (four boxes)",
@@ -1774,7 +1805,11 @@
        "material": "TPU",
        "bed_mm": [180, 180],
        "note": "lying on their side, each with a 3 mm brim: trim it off; two per box; the same for every caliber",
-       "boxes": 4
+       "boxes": 4,
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "brims": [["Stop bumper", 3]],
+       "on": [["Stop bumper", 8]]
       }
      ]
     }
@@ -1792,7 +1827,8 @@
       "Print": "about 22h13: sleeve 14h30, 130.8 g PETG standing on its closed end, drawer 5h12, 53.5 g PLA flat; hole deck 1h12, 13.3 g PLA flat; sealing front 1h19, 15.5 g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); with a 0.6 mm nozzle about 11h18",
       "Columns": "optional: 9mm-luger_sleeve-column.stl is the same sleeve without the side joint (14h09, 129.7 g PETG): columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same",
       "Fit": "0.35 mm per side drawer to sleeve; rounds 3.26 mm under the roof: the longest that fits is 32.7 mm overall (29.69 mm maximum), 0.3 mm left under the roof",
-      "Fit test": "print two 9mm-luger_coupon-sleeve.stl (PETG, standing, with a brim) and one 9mm-luger_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h48, 78.2 g and 1h19, 12.3 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock). The deck's click: 9mm-luger_deck-click-tray.stl and 9mm-luger_deck-click-deck.stl, a strip of the drawer and of its deck (PLA, 1h15, 12.9 g)"
+      "Fit test": "print two 9mm-luger_coupon-sleeve.stl (PETG, standing, with a brim) and one 9mm-luger_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h48, 78.2 g and 1h19, 12.3 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock). The deck's click: 9mm-luger_deck-click-tray.stl and 9mm-luger_deck-click-deck.stl, a strip of the drawer and of its deck (PLA, 1h15, 12.9 g)",
+      "Seal test": "optional: 9mm-luger_seal-test-cup.stl is the sleeve's mouth closed at the back (1h36, 21.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
      },
      "id": "9mm-luger",
      "name": "9mm Luger",
@@ -1855,6 +1891,51 @@
       [65.06, 138.51],
       [80.32, 138.51]
      ],
+     "print_parts": [
+      {"name": "Sleeve", "time": "14h30", "g": 130.8, "mat": "petg", "nozzle_0.6": {"time": "7h00", "g": 133.6}},
+      {"name": "Drawer", "time": "5h12", "g": 53.5, "nozzle_0.6": {"time": "2h52", "g": 58.4}},
+      {"name": "Hole deck", "time": "1h12", "g": 13.3, "nozzle_0.6": {"time": "0h47", "g": 16.3}},
+      {"name": "Sealing front", "time": "1h19", "g": 15.5, "mat": "petg", "nozzle_0.6": {"time": "0h39", "g": 16.2}},
+      {"name": "Silica cassette", "time": "1h05", "g": 7.6, "mat": "petg", "nozzle_0.6": {"time": "0h37", "g": 7.5}},
+      {
+       "name": "Silica cassette lid",
+       "time": "0h08",
+       "g": 1.3,
+       "mat": "petg",
+       "nozzle_0.6": {"time": "0h05", "g": 1.3}
+      },
+      {"name": "Stop bumpers (2)", "time": "0h01", "g": 0.15, "mat": "tpu", "nozzle_0.6": {"time": "0h01", "g": 0.14}},
+      {"name": "Sponge strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 227},
+      {
+       "name": "Fit test, two sleeve pieces (once)",
+       "time": "8h48",
+       "g": 78.2,
+       "mat": "petg",
+       "once": true,
+       "nozzle_0.6": {"time": "4h18", "g": 78.2}
+      },
+      {
+       "name": "Fit test, drawer piece (once)",
+       "time": "1h19",
+       "g": 12.3,
+       "once": true,
+       "nozzle_0.6": {"time": "0h42", "g": 12.1}
+      },
+      {
+       "name": "Deck-click test (once)",
+       "time": "1h15",
+       "g": 12.9,
+       "once": true,
+       "nozzle_0.6": {"time": "0h40", "g": 13.5}
+      },
+      {
+       "name": "Seal test cup (once, optional)",
+       "time": "1h36",
+       "g": 21.1,
+       "once": true,
+       "nozzle_0.6": {"time": "0h49", "g": 21.8}
+      }
+     ],
      "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip, the stop's fingers) and every force are assumptions or estimates for a 0.4 mm nozzle, so print the fit test first. A hard pull at the solid stop loads the front's hooks, the next weakest part. The strip's squeeze and the hooks' barbs are assumptions too, and so are the hole deck's bumps: print the deck-click test, the seal test cup and one front before a set. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
      "variant_fields": {
       "foam": {
@@ -1870,7 +1951,8 @@
         "Print": "about 20h12: sleeve 14h30, 130.8 g PETG standing on its closed end, foam drawer 4h23, 47.0 g PLA flat; sealing front 1h19, 15.5 g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); with a 0.6 mm nozzle about 10h09",
         "Columns": "optional: 9mm-luger_sleeve-column.stl is the same sleeve without the side joint (14h09, 129.7 g PETG): columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same",
         "Fit": "0.35 mm per side drawer to sleeve; rounds 3.26 mm under the roof: the longest that fits is 32.7 mm overall (29.69 mm maximum), 0.3 mm left under the roof",
-        "Fit test": "print two 9mm-luger_coupon-sleeve.stl (PETG, standing, with a brim) and one 9mm-luger_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h48, 78.2 g and 1h19, 12.3 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock)"
+        "Fit test": "print two 9mm-luger_coupon-sleeve.stl (PETG, standing, with a brim) and one 9mm-luger_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h48, 78.2 g and 1h19, 12.3 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock)",
+        "Seal test": "optional: 9mm-luger_seal-test-cup.stl is the sleeve's mouth closed at the back (1h36, 21.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
        },
        "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip, the stop's fingers) and every force are assumptions or estimates for a 0.4 mm nozzle, so print the fit test first. A hard pull at the solid stop loads the front's hooks, the next weakest part. The strip's squeeze and the hooks' barbs are assumptions too, and so are the hole deck's bumps: print the deck-click test, the seal test cup and one front before a set. Light foam drawer: whether the foam alone keeps the rounds upright is untested; cut the fit strip first. The 8 mm silica cassette's size is an assumption, not a tested humidity figure."
       }
@@ -1888,7 +1970,8 @@
       "Print": "about 22h03: sleeve 14h27, 130.8 g PETG standing on its closed end, drawer 5h21, 52.5 g PLA flat; hole deck 0h55, 9.2 g PLA flat; sealing front 1h20, 15.6 g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); with a 0.6 mm nozzle about 11h05",
       "Columns": "optional: 45-acp_sleeve-column.stl is the same sleeve without the side joint (14h09, 129.7 g PETG): columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same",
       "Fit": "0.35 mm per side drawer to sleeve; rounds 0.56 mm under the roof: the longest that fits is 32.7 mm overall (32.39 mm maximum), 0.3 mm left under the roof",
-      "Fit test": "print two 45-acp_coupon-sleeve.stl (PETG, standing, with a brim) and one 45-acp_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h50, 78.2 g and 1h18, 11.7 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock). The deck's click: 45-acp_deck-click-tray.stl and 45-acp_deck-click-deck.stl, a strip of the drawer and of its deck (PLA, 1h11, 11.5 g)"
+      "Fit test": "print two 45-acp_coupon-sleeve.stl (PETG, standing, with a brim) and one 45-acp_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h50, 78.2 g and 1h18, 11.7 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock). The deck's click: 45-acp_deck-click-tray.stl and 45-acp_deck-click-deck.stl, a strip of the drawer and of its deck (PLA, 1h11, 11.5 g)",
+      "Seal test": "optional: 45-acp_seal-test-cup.stl is the sleeve's mouth closed at the back (1h36, 21.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
      },
      "id": "45-acp",
      "name": ".45 ACP",
@@ -1951,34 +2034,58 @@
       [62.59, 137.22],
       [79.21, 137.22]
      ],
+     "print_parts": [
+      {"name": "Sleeve", "time": "14h27", "g": 130.8, "mat": "petg", "nozzle_0.6": {"time": "6h59", "g": 133.6}},
+      {"name": "Drawer", "time": "5h21", "g": 52.5, "nozzle_0.6": {"time": "2h52", "g": 57.3}},
+      {"name": "Hole deck", "time": "0h55", "g": 9.2, "nozzle_0.6": {"time": "0h35", "g": 9.8}},
+      {"name": "Sealing front", "time": "1h20", "g": 15.6, "mat": "petg", "nozzle_0.6": {"time": "0h39", "g": 16.2}},
+      {"name": "Silica cassette", "time": "1h06", "g": 7.6, "mat": "petg", "nozzle_0.6": {"time": "0h37", "g": 7.5}},
+      {
+       "name": "Silica cassette lid",
+       "time": "0h08",
+       "g": 1.3,
+       "mat": "petg",
+       "nozzle_0.6": {"time": "0h05", "g": 1.3}
+      },
+      {"name": "Stop bumpers (2)", "time": "0h01", "g": 0.15, "mat": "tpu", "nozzle_0.6": {"time": "0h01", "g": 0.14}},
+      {"name": "Sponge strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 227},
+      {
+       "name": "Fit test, two sleeve pieces (once)",
+       "time": "8h50",
+       "g": 78.2,
+       "mat": "petg",
+       "once": true,
+       "nozzle_0.6": {"time": "4h18", "g": 78.2}
+      },
+      {
+       "name": "Fit test, drawer piece (once)",
+       "time": "1h18",
+       "g": 11.7,
+       "once": true,
+       "nozzle_0.6": {"time": "0h41", "g": 11.4}
+      },
+      {
+       "name": "Deck-click test (once)",
+       "time": "1h11",
+       "g": 11.5,
+       "once": true,
+       "nozzle_0.6": {"time": "0h37", "g": 11.4}
+      },
+      {
+       "name": "Seal test cup (once, optional)",
+       "time": "1h36",
+       "g": 21.1,
+       "once": true,
+       "nozzle_0.6": {"time": "0h49", "g": 21.8}
+      }
+     ],
      "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win: this caliber is the same box sized from the cartridge inserts' hole, pitch and height. Half-height module: 0.56 mm over a round at its maximum length (32.39 mm), less than the 1.2 mm of the full-height boxes. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip, the stop's fingers) and every force are assumptions or estimates for a 0.4 mm nozzle, so print the fit test first. A hard pull at the solid stop loads the front's hooks, the next weakest part. The strip's squeeze and the hooks' barbs are assumptions too, and so are the hole deck's bumps: print the deck-click test, the seal test cup and one front before a set. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
      "patch": {
       "/parts/4/at/2": 13.18,
       "/animations/0/items/20/at/2": 43.18,
       "/animations/0/items/23/at/2": 52.53,
       "/animations/0/items/29/at/2": 13.18,
-      "/animations/0/steps/11/caption": "Open: 9 of the 11 rows are out. The cassette at the back keeps the drawer level: 0.7° of tip.",
-      "/print_parts/0/time": "14h27",
-      "/print_parts/0/nozzle_0.6/time": "6h59",
-      "/print_parts/1/time": "5h21",
-      "/print_parts/1/g": 52.5,
-      "/print_parts/1/nozzle_0.6/g": 57.3,
-      "/print_parts/2/time": "0h55",
-      "/print_parts/2/g": 9.2,
-      "/print_parts/2/nozzle_0.6/time": "0h35",
-      "/print_parts/2/nozzle_0.6/g": 9.8,
-      "/print_parts/3/time": "1h20",
-      "/print_parts/3/g": 15.6,
-      "/print_parts/4/time": "1h06",
-      "/print_parts/8/time": "8h50",
-      "/print_parts/9/time": "1h18",
-      "/print_parts/9/g": 11.7,
-      "/print_parts/9/nozzle_0.6/time": "0h41",
-      "/print_parts/9/nozzle_0.6/g": 11.4,
-      "/print_parts/10/time": "1h11",
-      "/print_parts/10/g": 11.5,
-      "/print_parts/10/nozzle_0.6/time": "0h37",
-      "/print_parts/10/nozzle_0.6/g": 11.4
+      "/animations/0/steps/11/caption": "Open: 9 of the 11 rows are out. The cassette at the back keeps the drawer level: 0.7° of tip."
      },
      "variant_fields": {
       "foam": {
@@ -1994,7 +2101,8 @@
         "Print": "about 20h13: sleeve 14h27, 130.8 g PETG standing on its closed end, foam drawer 4h26, 45.3 g PLA flat; sealing front 1h20, 15.6 g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); with a 0.6 mm nozzle about 10h09",
         "Columns": "optional: 45-acp_sleeve-column.stl is the same sleeve without the side joint (14h09, 129.7 g PETG): columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same",
         "Fit": "0.35 mm per side drawer to sleeve; rounds 0.56 mm under the roof: the longest that fits is 32.7 mm overall (32.39 mm maximum), 0.3 mm left under the roof",
-        "Fit test": "print two 45-acp_coupon-sleeve.stl (PETG, standing, with a brim) and one 45-acp_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h50, 78.2 g and 1h18, 11.7 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock)"
+        "Fit test": "print two 45-acp_coupon-sleeve.stl (PETG, standing, with a brim) and one 45-acp_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h50, 78.2 g and 1h18, 11.7 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock)",
+        "Seal test": "optional: 45-acp_seal-test-cup.stl is the sleeve's mouth closed at the back (1h36, 21.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
        },
        "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win: this caliber is the same box sized from the cartridge inserts' hole, pitch and height. Half-height module: 0.56 mm over a round at its maximum length (32.39 mm), less than the 1.2 mm of the full-height boxes. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip, the stop's fingers) and every force are assumptions or estimates for a 0.4 mm nozzle, so print the fit test first. A hard pull at the solid stop loads the front's hooks, the next weakest part. The strip's squeeze and the hooks' barbs are assumptions too, and so are the hole deck's bumps: print the deck-click test, the seal test cup and one front before a set. Light foam drawer: whether the foam alone keeps the rounds upright is untested; cut the fit strip first. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
        "patch": {
@@ -2035,7 +2143,8 @@
       "Print": "about 22h12: sleeve 14h27, 130.8 g PETG standing on its closed end, drawer 5h13, 53.5 g PLA flat; hole deck 1h12, 13.3 g PLA flat; sealing front 1h20, 15.6 g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); with a 0.6 mm nozzle about 11h18",
       "Columns": "optional: 38-tpc_sleeve-column.stl is the same sleeve without the side joint (14h09, 129.7 g PETG): columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same",
       "Fit": "0.35 mm per side drawer to sleeve; rounds 3.26 mm under the roof: the longest that fits is 32.7 mm overall (29.69 mm maximum), 0.3 mm left under the roof",
-      "Fit test": "print two 38-tpc_coupon-sleeve.stl (PETG, standing, with a brim) and one 38-tpc_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h50, 78.2 g and 1h19, 12.3 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock). The deck's click: 38-tpc_deck-click-tray.stl and 38-tpc_deck-click-deck.stl, a strip of the drawer and of its deck (PLA, 1h15, 13.0 g)"
+      "Fit test": "print two 38-tpc_coupon-sleeve.stl (PETG, standing, with a brim) and one 38-tpc_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h50, 78.2 g and 1h19, 12.3 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock). The deck's click: 38-tpc_deck-click-tray.stl and 38-tpc_deck-click-deck.stl, a strip of the drawer and of its deck (PLA, 1h15, 13.0 g)",
+      "Seal test": "optional: 38-tpc_seal-test-cup.stl is the sleeve's mouth closed at the back (1h36, 21.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
      },
      "id": "38-tpc",
      "name": ".38 TPC (Taurus)",
@@ -2098,19 +2207,53 @@
       [65.06, 138.51],
       [80.33, 138.51]
      ],
+     "print_parts": [
+      {"name": "Sleeve", "time": "14h27", "g": 130.8, "mat": "petg", "nozzle_0.6": {"time": "6h59", "g": 133.6}},
+      {"name": "Drawer", "time": "5h13", "g": 53.5, "nozzle_0.6": {"time": "2h53", "g": 58.4}},
+      {"name": "Hole deck", "time": "1h12", "g": 13.3, "nozzle_0.6": {"time": "0h47", "g": 16.4}},
+      {"name": "Sealing front", "time": "1h20", "g": 15.6, "mat": "petg", "nozzle_0.6": {"time": "0h39", "g": 16.2}},
+      {"name": "Silica cassette", "time": "1h05", "g": 7.6, "mat": "petg", "nozzle_0.6": {"time": "0h37", "g": 7.5}},
+      {
+       "name": "Silica cassette lid",
+       "time": "0h08",
+       "g": 1.3,
+       "mat": "petg",
+       "nozzle_0.6": {"time": "0h05", "g": 1.3}
+      },
+      {"name": "Stop bumpers (2)", "time": "0h01", "g": 0.15, "mat": "tpu", "nozzle_0.6": {"time": "0h01", "g": 0.14}},
+      {"name": "Sponge strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 227},
+      {
+       "name": "Fit test, two sleeve pieces (once)",
+       "time": "8h50",
+       "g": 78.2,
+       "mat": "petg",
+       "once": true,
+       "nozzle_0.6": {"time": "4h18", "g": 78.2}
+      },
+      {
+       "name": "Fit test, drawer piece (once)",
+       "time": "1h19",
+       "g": 12.3,
+       "once": true,
+       "nozzle_0.6": {"time": "0h42", "g": 12.1}
+      },
+      {
+       "name": "Deck-click test (once)",
+       "time": "1h15",
+       "g": 13.0,
+       "once": true,
+       "nozzle_0.6": {"time": "0h40", "g": 13.5}
+      },
+      {
+       "name": "Seal test cup (once, optional)",
+       "time": "1h36",
+       "g": 21.1,
+       "once": true,
+       "nozzle_0.6": {"time": "0h49", "g": 21.8}
+      }
+     ],
      "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win: this caliber is the same box sized from the cartridge inserts' hole, pitch and height. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip, the stop's fingers) and every force are assumptions or estimates for a 0.4 mm nozzle, so print the fit test first. A hard pull at the solid stop loads the front's hooks, the next weakest part. The strip's squeeze and the hooks' barbs are assumptions too, and so are the hole deck's bumps: print the deck-click test, the seal test cup and one front before a set. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
-     "patch": {
-      "/print_parts/0/time": "14h27",
-      "/print_parts/0/nozzle_0.6/time": "6h59",
-      "/print_parts/1/time": "5h13",
-      "/print_parts/1/nozzle_0.6/time": "2h53",
-      "/print_parts/2/nozzle_0.6/g": 16.4,
-      "/print_parts/3/time": "1h20",
-      "/print_parts/3/g": 15.6,
-      "/print_parts/8/time": "8h50",
-      "/print_parts/10/g": 13.0,
-      "/options/0/nozzle_0.6/time": "6h43"
-     },
+     "patch": {"/options/0/nozzle_0.6/time": "6h43"},
      "variant_fields": {
       "foam": {
        "template": ["foam", "foam, height 1/2"],
@@ -2125,7 +2268,8 @@
         "Print": "about 20h10: sleeve 14h27, 130.8 g PETG standing on its closed end, foam drawer 4h23, 47.0 g PLA flat; sealing front 1h20, 15.6 g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); with a 0.6 mm nozzle about 10h08",
         "Columns": "optional: 38-tpc_sleeve-column.stl is the same sleeve without the side joint (14h09, 129.7 g PETG): columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same",
         "Fit": "0.35 mm per side drawer to sleeve; rounds 3.26 mm under the roof: the longest that fits is 32.7 mm overall (29.69 mm maximum), 0.3 mm left under the roof",
-        "Fit test": "print two 38-tpc_coupon-sleeve.stl (PETG, standing, with a brim) and one 38-tpc_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h50, 78.2 g and 1h19, 12.3 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock)"
+        "Fit test": "print two 38-tpc_coupon-sleeve.stl (PETG, standing, with a brim) and one 38-tpc_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h50, 78.2 g and 1h19, 12.3 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock)",
+        "Seal test": "optional: 38-tpc_seal-test-cup.stl is the sleeve's mouth closed at the back (1h36, 21.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
        },
        "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win: this caliber is the same box sized from the cartridge inserts' hole, pitch and height. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip, the stop's fingers) and every force are assumptions or estimates for a 0.4 mm nozzle, so print the fit test first. A hard pull at the solid stop loads the front's hooks, the next weakest part. The strip's squeeze and the hooks' barbs are assumptions too, and so are the hole deck's bumps: print the deck-click test, the seal test cup and one front before a set. Light foam drawer: whether the foam alone keeps the rounds upright is untested; cut the fit strip first. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
        "patch": {
@@ -2134,6 +2278,182 @@
         "/print_parts/2/time": "1h20",
         "/print_parts/2/g": 15.6,
         "/print_parts/8/time": "8h50"
+       }
+      }
+     }
+    },
+    {
+     "template": ["common", "height 1"],
+     "specs": {
+      "Holds": "50 rounds of .38 Special, case head down in hexagonal holes (10 staggered rows of 5)",
+      "Stop": "solid: a square bump on a spring finger in each drawer side wall runs in a groove inside the sleeve's wall and meets its square end with the drawer 130.8 mm out (15.6 mm² of contact), its last rows still carried by the sleeve. A TPU bumper in a pocket in front of each bump touches first, at 126.8 mm, and gives about 1.4 mm (press them in once, before the drawer goes in). To take the drawer out, pinch the two fingers where they stand 6.8 mm out of the mouth (about 1.65 mm and 2 N each, an estimate) and pull; pushed back in, the bumps' 45 degree backs let it in by itself",
+      "Base": "for a box on its own, or the bottom box of a stack (models/v11/accessories/stack-base.stl, one part for every caliber, 94.4 × 161.4 × 5.3 mm): with its full drawer open at the stop a box alone tips forward onto the drawer (its weight is then 20.5 mm in front of its foot); the box slides onto the base as onto a box below, and two toes reach 45 mm forward, 24.5 mm past the weight (typical cartridge weights). Recesses for four Ø10 × 3 mm stick-on rubber feet hold it with about 8.7 N under a full box (2.8 N empty), against 4.2 N to open it (2 N empty) and the strip's drag, 13 to 31 N as it starts to move (all estimates): two 4 mm countersunk screws hold it down instead. The key parks in a slot in its right toe, with a hole for a loop of string",
+      "Look": "Swiss-style type on the front (.38 SPL 50 / .38 Special ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
+      "Drawer": "a light tray and a 2 mm deck that clicks in on its 15 posts: hexagonal holes 12.18 across flats (the cartridge inserts' hole) hold the rounds 16.72 mm up, and a 2.5 mm ring on the floor holds each case base, 10 staggered rows of 5 at 14.99 × 14.35 mm (walls 2.81 mm and up)",
+      "Silica": "a cassette of about 16.7 g of silica gel (78.95 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette and tied by a panel with windows, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 2h08, 17.3 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
+      "Print": "about 29h58: sleeve 19h35, 185.8 g PETG standing on its closed end, drawer 7h26, 74.3 g PLA flat; hole deck 1h01, 11.0 g PLA flat; sealing front 1h56, 26.5 g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); with a 0.6 mm nozzle about 15h05",
+      "Columns": "optional: 38-spl_sleeve-column.stl is the same sleeve without the side joint (18h40, 174.7 g PETG): columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same",
+      "Fit": "0.35 mm per side drawer to sleeve; rounds 32.93 mm under the roof: the longest that fits is 72.0 mm overall (39.37 mm maximum), 0.3 mm left under the roof",
+      "Fit test": "print two 38-spl_coupon-sleeve.stl (PETG, standing, with a brim) and one 38-spl_coupon-drawer.stl (PLA, a 3 mm brim) first: about 11h58, 108.6 g and 1h23, 12.6 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock). The deck's click: 38-spl_deck-click-tray.stl and 38-spl_deck-click-deck.stl, a strip of the drawer and of its deck (PLA, 1h18, 13.0 g)",
+      "Seal test": "optional: 38-spl_seal-test-cup.stl is the sleeve's mouth closed at the back (2h19, 33.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
+     },
+     "id": "38-spl",
+     "name": ".38 Special",
+     "label": ".38 SPL",
+     "color": "#CDB23A",
+     "capacity": 50,
+     "cartridge": {"rim_diameter": 11.18, "overall_length": 39.37, "case_base_diameter": 9.63},
+     "round_g": 15,
+     "height": 19.32,
+     "hole_depth": 17.72,
+     "holes": [
+      [12.24, 8.63],
+      [27.23, 8.63],
+      [42.23, 8.63],
+      [57.22, 8.63],
+      [72.22, 8.63],
+      [19.74, 22.98],
+      [34.73, 22.98],
+      [49.73, 22.98],
+      [64.72, 22.98],
+      [79.72, 22.98],
+      [12.24, 37.34],
+      [27.23, 37.34],
+      [42.23, 37.34],
+      [57.22, 37.34],
+      [72.22, 37.34],
+      [19.74, 51.69],
+      [34.73, 51.69],
+      [49.73, 51.69],
+      [64.72, 51.69],
+      [79.72, 51.69],
+      [12.24, 66.04],
+      [27.23, 66.04],
+      [42.23, 66.04],
+      [57.22, 66.04],
+      [72.22, 66.04],
+      [19.74, 80.39],
+      [34.73, 80.39],
+      [49.73, 80.39],
+      [64.72, 80.39],
+      [79.72, 80.39],
+      [12.24, 94.75],
+      [27.23, 94.75],
+      [42.23, 94.75],
+      [57.22, 94.75],
+      [72.22, 94.75],
+      [19.74, 109.1],
+      [34.73, 109.1],
+      [49.73, 109.1],
+      [64.72, 109.1],
+      [79.72, 109.1],
+      [12.24, 123.45],
+      [27.23, 123.45],
+      [42.23, 123.45],
+      [57.22, 123.45],
+      [72.22, 123.45],
+      [19.74, 137.8],
+      [34.73, 137.8],
+      [49.73, 137.8],
+      [64.72, 137.8],
+      [79.72, 137.8]
+     ],
+     "print_parts": [
+      {"name": "Sleeve", "time": "19h35", "g": 185.8, "mat": "petg", "nozzle_0.6": {"time": "9h19", "g": 186.5}},
+      {"name": "Drawer", "time": "7h26", "g": 74.3, "nozzle_0.6": {"time": "4h11", "g": 83.1}},
+      {"name": "Hole deck", "time": "1h01", "g": 11.0, "nozzle_0.6": {"time": "0h35", "g": 13.1}},
+      {"name": "Sealing front", "time": "1h56", "g": 26.5, "mat": "petg", "nozzle_0.6": {"time": "1h00", "g": 28.8}},
+      {"name": "Silica cassette", "time": "2h08", "g": 17.3, "mat": "petg", "nozzle_0.6": {"time": "1h11", "g": 17.0}},
+      {
+       "name": "Silica cassette lid",
+       "time": "0h08",
+       "g": 1.3,
+       "mat": "petg",
+       "nozzle_0.6": {"time": "0h05", "g": 1.3}
+      },
+      {"name": "Stop bumpers (2)", "time": "0h01", "g": 0.15, "mat": "tpu", "nozzle_0.6": {"time": "0h01", "g": 0.14}},
+      {"name": "Sponge strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 306},
+      {
+       "name": "Fit test, two sleeve pieces (once)",
+       "time": "11h58",
+       "g": 108.6,
+       "mat": "petg",
+       "once": true,
+       "nozzle_0.6": {"time": "5h44", "g": 107.2}
+      },
+      {
+       "name": "Fit test, drawer piece (once)",
+       "time": "1h23",
+       "g": 12.6,
+       "once": true,
+       "nozzle_0.6": {"time": "0h43", "g": 12.3}
+      },
+      {
+       "name": "Deck-click test (once)",
+       "time": "1h18",
+       "g": 13.0,
+       "once": true,
+       "nozzle_0.6": {"time": "0h40", "g": 13.4}
+      },
+      {
+       "name": "Seal test cup (once, optional)",
+       "time": "2h19",
+       "g": 33.1,
+       "once": true,
+       "nozzle_0.6": {"time": "1h12", "g": 34.6}
+      }
+     ],
+     "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win: this caliber is the same box sized from the cartridge inserts' hole, pitch and height. A full-height module: the rounds (39.37 mm) don't fit half of it, so there are 32.9 mm over them and the roof doesn't keep them in the drawer's 16.7 mm if the box is turned over. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip, the stop's fingers) and every force are assumptions or estimates for a 0.4 mm nozzle, so print the fit test first. A hard pull at the solid stop loads the front's hooks, the next weakest part. The strip's squeeze and the hooks' barbs are assumptions too, and so are the hole deck's bumps: print the deck-click test, the seal test cup and one front before a set. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
+     "patch": {
+      "/parts/4/at/2": 16.32,
+      "/parts/6/at/2": 70.2,
+      "/animations/0/items/11/at/2": 125.2,
+      "/animations/0/items/18/at/2": 37.95,
+      "/animations/0/items/19/at/2": 37.95,
+      "/animations/0/items/20/at/2": 46.32,
+      "/animations/0/items/21/at/2": 75.9,
+      "/animations/0/items/22/at/2": 78.7,
+      "/animations/0/items/23/at/2": 95.02,
+      "/animations/0/items/24/at/2": 75.9,
+      "/animations/0/items/25/at/2": 75.9,
+      "/animations/0/items/26/at/2": 75.9,
+      "/animations/0/items/29/at/2": 16.32,
+      "/animations/0/steps/1/caption": "The silica cassette: fill it with about 16.7 g of silica gel beads and press the lid on."
+     },
+     "variant_fields": {
+      "foam": {
+       "template": ["foam", "foam, height 1"],
+       "specs": {
+        "Holds": "50 rounds of .38 Special, case head down through a foam pad onto the drawer floor (10 staggered rows of 5)",
+        "Stop": "solid: a square bump on a spring finger in each drawer side wall runs in a groove inside the sleeve's wall and meets its square end with the drawer 130.8 mm out (15.6 mm² of contact), its last rows still carried by the sleeve. A TPU bumper in a pocket in front of each bump touches first, at 126.8 mm, and gives about 1.4 mm (press them in once, before the drawer goes in). To take the drawer out, pinch the two fingers where they stand 6.8 mm out of the mouth (about 1.65 mm and 2 N each, an estimate) and pull; pushed back in, the bumps' 45 degree backs let it in by itself",
+        "Base": "for a box on its own, or the bottom box of a stack (models/v11/accessories/stack-base.stl, one part for every caliber, 94.4 × 161.4 × 5.3 mm): with its full drawer open at the stop a box alone tips forward onto the drawer (its weight is then 19.9 mm in front of its foot); the box slides onto the base as onto a box below, and two toes reach 45 mm forward, 25.1 mm past the weight (typical cartridge weights). Recesses for four Ø10 × 3 mm stick-on rubber feet hold it with about 8.7 N under a full box (2.8 N empty), against 4.2 N to open it (2 N empty) and the strip's drag, 13 to 31 N as it starts to move (all estimates): two 4 mm countersunk screws hold it down instead. The key parks in a slot in its right toe, with a hole for a loop of string",
+        "Look": "Swiss-style type on the front (.38 SPL 50 / .38 Special ROUNDS): the caliber big on the left, the count big on the right, a 1.2 mm rule under them, the full name and ROUNDS small; all engraved 0.6 mm, in the second colour (filament change at Z 0.6, the front prints face down). A 1.2 mm colour line along each long side of the sleeve carries the rule round the box",
+        "Drawer": "light foam drawer: under the 6.35 mm closed-cell foam pad only the 1.6 mm floor with Ø9.18 openings and 15 posts (Ø4.0) that carry the pad; the rounds stand on the floor and the foam holds them upright",
+        "Foam pad": "85.4 cm² of 6.35 mm closed-cell polyethylene (XLPE) or EVA foam, holes Ø8.67 (0.90 × the 9.63 mm case base; fit strip 8.09–9.24); cut sheet 38-spl_foam-pad_6.35mm.svg",
+        "Silica": "a cassette of about 16.7 g of silica gel (78.95 mm wide) rides on two arms behind the drawer, a rib down each end in a slot in each arm: it comes out with the drawer and lifts off, so the box stays in the wall. 1.0 mm vent slots in its long walls and lid; the caliber on the lid. The arms are as tall as the cassette and tied by a panel with windows, so an open drawer stays level with it or without it (0.7° and 0.8° of tip). Cassette 2h08, 17.3 g (standing, on four 0.4 mm corner pads to snip off) and lid 0h08, 1.3 g PETG",
+        "Print": "about 28h10: sleeve 19h35, 185.8 g PETG standing on its closed end, foam drawer 6h39, 67.7 g PLA flat; sealing front 1h56, 26.5 g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); with a 0.6 mm nozzle about 14h09",
+        "Columns": "optional: 38-spl_sleeve-column.stl is the same sleeve without the side joint (18h40, 174.7 g PETG): columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same",
+        "Fit": "0.35 mm per side drawer to sleeve; rounds 32.93 mm under the roof: the longest that fits is 72.0 mm overall (39.37 mm maximum), 0.3 mm left under the roof",
+        "Fit test": "print two 38-spl_coupon-sleeve.stl (PETG, standing, with a brim) and one 38-spl_coupon-drawer.stl (PLA, a 3 mm brim) first: about 11h58, 108.6 g and 1h23, 12.6 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock)",
+        "Seal test": "optional: 38-spl_seal-test-cup.stl is the sleeve's mouth closed at the back (2h19, 33.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
+       },
+       "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win: this caliber is the same box sized from the cartridge inserts' hole, pitch and height. A full-height module: the rounds (39.37 mm) don't fit half of it, so there are 32.9 mm over them and the roof doesn't keep them in the drawer's 16.7 mm if the box is turned over. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip, the stop's fingers) and every force are assumptions or estimates for a 0.4 mm nozzle, so print the fit test first. A hard pull at the solid stop loads the front's hooks, the next weakest part. The strip's squeeze and the hooks' barbs are assumptions too, and so are the hole deck's bumps: print the deck-click test, the seal test cup and one front before a set. Light foam drawer: whether the foam alone keeps the rounds upright is untested; cut the fit strip first. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
+       "patch": {
+        "/parts/4/at/2": 12.87,
+        "/parts/6/at/2": 70.2,
+        "/animations/0/items/11/at/2": 125.2,
+        "/animations/0/items/18/at/2": 37.95,
+        "/animations/0/items/19/at/2": 37.95,
+        "/animations/0/items/20/at/2": 42.87,
+        "/animations/0/items/21/at/2": 75.9,
+        "/animations/0/items/22/at/2": 78.7,
+        "/animations/0/items/23/at/2": 91.57,
+        "/animations/0/items/24/at/2": 75.9,
+        "/animations/0/items/25/at/2": 75.9,
+        "/animations/0/items/26/at/2": 75.9,
+        "/animations/0/items/29/at/2": 12.87,
+        "/animations/0/steps/1/caption": "The silica cassette: fill it with about 16.7 g of silica gel beads and press the lid on.",
+        "/animations/0/steps/4/caption": "The rounds go in through the pad's Ø8.67 holes and stand on the floor; the foam holds them upright."
        }
       }
      }
@@ -2150,7 +2470,8 @@
       "Print": "about 30h10: sleeve 19h38, 185.8 g PETG standing on its closed end, drawer 7h31, 74.7 g PLA flat; hole deck 1h03, 11.0 g PLA flat; sealing front 1h58, 26.5 g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); with a 0.6 mm nozzle about 15h12",
       "Columns": "optional: 357-mag_sleeve-column.stl is the same sleeve without the side joint (18h40, 174.7 g PETG): columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same",
       "Fit": "0.35 mm per side drawer to sleeve; rounds 31.91 mm under the roof: the longest that fits is 72.0 mm overall (40.39 mm maximum), 0.3 mm left under the roof",
-      "Fit test": "print two 357-mag_coupon-sleeve.stl (PETG, standing, with a brim) and one 357-mag_coupon-drawer.stl (PLA, a 3 mm brim) first: about 11h58, 108.6 g and 1h25, 12.7 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock). The deck's click: 357-mag_deck-click-tray.stl and 357-mag_deck-click-deck.stl, a strip of the drawer and of its deck (PLA, 1h20, 13.1 g)"
+      "Fit test": "print two 357-mag_coupon-sleeve.stl (PETG, standing, with a brim) and one 357-mag_coupon-drawer.stl (PLA, a 3 mm brim) first: about 11h58, 108.6 g and 1h25, 12.7 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock). The deck's click: 357-mag_deck-click-tray.stl and 357-mag_deck-click-deck.stl, a strip of the drawer and of its deck (PLA, 1h20, 13.1 g)",
+      "Seal test": "optional: 357-mag_seal-test-cup.stl is the sleeve's mouth closed at the back (2h21, 33.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
      },
      "id": "357-mag",
      "name": ".357 Magnum",
@@ -2213,6 +2534,51 @@
       [64.72, 137.8],
       [79.72, 137.8]
      ],
+     "print_parts": [
+      {"name": "Sleeve", "time": "19h38", "g": 185.8, "mat": "petg", "nozzle_0.6": {"time": "9h21", "g": 186.4}},
+      {"name": "Drawer", "time": "7h31", "g": 74.7, "nozzle_0.6": {"time": "4h15", "g": 83.8}},
+      {"name": "Hole deck", "time": "1h03", "g": 11.0, "nozzle_0.6": {"time": "0h36", "g": 13.1}},
+      {"name": "Sealing front", "time": "1h58", "g": 26.5, "mat": "petg", "nozzle_0.6": {"time": "1h00", "g": 28.8}},
+      {"name": "Silica cassette", "time": "2h09", "g": 17.3, "mat": "petg", "nozzle_0.6": {"time": "1h11", "g": 17.0}},
+      {
+       "name": "Silica cassette lid",
+       "time": "0h08",
+       "g": 1.3,
+       "mat": "petg",
+       "nozzle_0.6": {"time": "0h05", "g": 1.3}
+      },
+      {"name": "Stop bumpers (2)", "time": "0h01", "g": 0.15, "mat": "tpu", "nozzle_0.6": {"time": "0h01", "g": 0.14}},
+      {"name": "Sponge strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 306},
+      {
+       "name": "Fit test, two sleeve pieces (once)",
+       "time": "11h58",
+       "g": 108.6,
+       "mat": "petg",
+       "once": true,
+       "nozzle_0.6": {"time": "5h44", "g": 107.2}
+      },
+      {
+       "name": "Fit test, drawer piece (once)",
+       "time": "1h25",
+       "g": 12.7,
+       "once": true,
+       "nozzle_0.6": {"time": "0h44", "g": 12.5}
+      },
+      {
+       "name": "Deck-click test (once)",
+       "time": "1h20",
+       "g": 13.1,
+       "once": true,
+       "nozzle_0.6": {"time": "0h41", "g": 13.5}
+      },
+      {
+       "name": "Seal test cup (once, optional)",
+       "time": "2h21",
+       "g": 33.1,
+       "once": true,
+       "nozzle_0.6": {"time": "1h13", "g": 34.6}
+      }
+     ],
      "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win: this caliber is the same box sized from the cartridge inserts' hole, pitch and height. A full-height module: the rounds (40.39 mm) don't fit half of it, so there are 31.9 mm over them and the roof doesn't keep them in the drawer's 17.2 mm if the box is turned over. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip, the stop's fingers) and every force are assumptions or estimates for a 0.4 mm nozzle, so print the fit test first. A hard pull at the solid stop loads the front's hooks, the next weakest part. The strip's squeeze and the hooks' barbs are assumptions too, and so are the hole deck's bumps: print the deck-click test, the seal test cup and one front before a set. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
      "patch": {
       "/parts/4/at/2": 16.78,
@@ -2228,7 +2594,8 @@
       "/animations/0/items/25/at/2": 75.9,
       "/animations/0/items/26/at/2": 75.9,
       "/animations/0/items/29/at/2": 16.78,
-      "/animations/0/steps/1/caption": "The silica cassette: fill it with about 16.7 g of silica gel beads and press the lid on."
+      "/animations/0/steps/1/caption": "The silica cassette: fill it with about 16.7 g of silica gel beads and press the lid on.",
+      "/options/0/nozzle_0.6/time": "8h54"
      },
      "variant_fields": {
       "foam": {
@@ -2244,7 +2611,8 @@
         "Print": "about 28h18: sleeve 19h38, 185.8 g PETG standing on its closed end, foam drawer 6h42, 68.2 g PLA flat; sealing front 1h58, 26.5 g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); with a 0.6 mm nozzle about 14h14",
         "Columns": "optional: 357-mag_sleeve-column.stl is the same sleeve without the side joint (18h40, 174.7 g PETG): columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same",
         "Fit": "0.35 mm per side drawer to sleeve; rounds 31.91 mm under the roof: the longest that fits is 72.0 mm overall (40.39 mm maximum), 0.3 mm left under the roof",
-        "Fit test": "print two 357-mag_coupon-sleeve.stl (PETG, standing, with a brim) and one 357-mag_coupon-drawer.stl (PLA, a 3 mm brim) first: about 11h58, 108.6 g and 1h25, 12.7 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock)"
+        "Fit test": "print two 357-mag_coupon-sleeve.stl (PETG, standing, with a brim) and one 357-mag_coupon-drawer.stl (PLA, a 3 mm brim) first: about 11h58, 108.6 g and 1h25, 12.7 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock)",
+        "Seal test": "optional: 357-mag_seal-test-cup.stl is the sleeve's mouth closed at the back (2h21, 33.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
        },
        "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win: this caliber is the same box sized from the cartridge inserts' hole, pitch and height. A full-height module: the rounds (40.39 mm) don't fit half of it, so there are 31.9 mm over them and the roof doesn't keep them in the drawer's 17.2 mm if the box is turned over. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip, the stop's fingers) and every force are assumptions or estimates for a 0.4 mm nozzle, so print the fit test first. A hard pull at the solid stop loads the front's hooks, the next weakest part. The strip's squeeze and the hooks' barbs are assumptions too, and so are the hole deck's bumps: print the deck-click test, the seal test cup and one front before a set. Light foam drawer: whether the foam alone keeps the rounds upright is untested; cut the fit strip first. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
        "patch": {
@@ -2262,7 +2630,22 @@
         "/animations/0/items/26/at/2": 75.9,
         "/animations/0/items/29/at/2": 13.33,
         "/animations/0/steps/1/caption": "The silica cassette: fill it with about 16.7 g of silica gel beads and press the lid on.",
-        "/animations/0/steps/4/caption": "The rounds go in through the pad's Ø8.67 holes and stand on the floor; the foam holds them upright."
+        "/animations/0/steps/4/caption": "The rounds go in through the pad's Ø8.67 holes and stand on the floor; the foam holds them upright.",
+        "/print_parts/0/time": "19h38",
+        "/print_parts/0/nozzle_0.6/time": "9h21",
+        "/print_parts/0/nozzle_0.6/g": 186.4,
+        "/print_parts/1/time": "6h42",
+        "/print_parts/1/g": 68.2,
+        "/print_parts/1/nozzle_0.6/time": "3h53",
+        "/print_parts/1/nozzle_0.6/g": 76.5,
+        "/print_parts/2/time": "1h58",
+        "/print_parts/3/time": "2h09",
+        "/print_parts/9/time": "1h25",
+        "/print_parts/9/g": 12.7,
+        "/print_parts/9/nozzle_0.6/time": "0h44",
+        "/print_parts/9/nozzle_0.6/g": 12.5,
+        "/print_parts/10/time": "2h21",
+        "/print_parts/10/nozzle_0.6/time": "1h13"
        }
       }
      }
@@ -2279,7 +2662,8 @@
       "Print": "about 23h04: sleeve 14h33, 130.8 g PETG standing on its closed end, drawer 5h31, 54.3 g PLA flat; hole deck 1h40, 14.4 g PLA flat; sealing front 1h20, 15.6 g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); with a 0.6 mm nozzle about 11h40",
       "Columns": "optional: 22-lr_sleeve-column.stl is the same sleeve without the side joint (14h09, 129.7 g PETG): columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same",
       "Fit": "0.35 mm per side drawer to sleeve; rounds 7.55 mm under the roof: the longest that fits is 32.6 mm overall (25.40 mm maximum), 0.3 mm left under the roof",
-      "Fit test": "print two 22-lr_coupon-sleeve.stl (PETG, standing, with a brim) and one 22-lr_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h50, 78.2 g and 1h21, 12.6 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock). The deck's click: 22-lr_deck-click-tray.stl and 22-lr_deck-click-deck.stl, a strip of the drawer and of its deck (PLA, 1h28, 13.7 g)"
+      "Fit test": "print two 22-lr_coupon-sleeve.stl (PETG, standing, with a brim) and one 22-lr_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h50, 78.2 g and 1h21, 12.6 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock). The deck's click: 22-lr_deck-click-tray.stl and 22-lr_deck-click-deck.stl, a strip of the drawer and of its deck (PLA, 1h28, 13.7 g)",
+      "Seal test": "optional: 22-lr_seal-test-cup.stl is the sleeve's mouth closed at the back (1h36, 21.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
      },
      "id": "22-lr",
      "name": ".22 Long Rifle",
@@ -2392,6 +2776,51 @@
       [65.87, 140.18],
       [81.78, 140.18]
      ],
+     "print_parts": [
+      {"name": "Sleeve", "time": "14h33", "g": 130.8, "mat": "petg", "nozzle_0.6": {"time": "6h59", "g": 133.6}},
+      {"name": "Drawer", "time": "5h31", "g": 54.3, "nozzle_0.6": {"time": "3h01", "g": 58.8}},
+      {"name": "Hole deck", "time": "1h40", "g": 14.4, "nozzle_0.6": {"time": "1h01", "g": 15.3}},
+      {"name": "Sealing front", "time": "1h20", "g": 15.6, "mat": "petg", "nozzle_0.6": {"time": "0h39", "g": 16.2}},
+      {"name": "Silica cassette", "time": "1h05", "g": 7.6, "mat": "petg", "nozzle_0.6": {"time": "0h37", "g": 7.5}},
+      {
+       "name": "Silica cassette lid",
+       "time": "0h08",
+       "g": 1.3,
+       "mat": "petg",
+       "nozzle_0.6": {"time": "0h05", "g": 1.3}
+      },
+      {"name": "Stop bumpers (2)", "time": "0h01", "g": 0.15, "mat": "tpu", "nozzle_0.6": {"time": "0h01", "g": 0.14}},
+      {"name": "Sponge strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 227},
+      {
+       "name": "Fit test, two sleeve pieces (once)",
+       "time": "8h50",
+       "g": 78.2,
+       "mat": "petg",
+       "once": true,
+       "nozzle_0.6": {"time": "4h18", "g": 78.2}
+      },
+      {
+       "name": "Fit test, drawer piece (once)",
+       "time": "1h21",
+       "g": 12.6,
+       "once": true,
+       "nozzle_0.6": {"time": "0h45", "g": 12.2}
+      },
+      {
+       "name": "Deck-click test (once)",
+       "time": "1h28",
+       "g": 13.7,
+       "once": true,
+       "nozzle_0.6": {"time": "0h47", "g": 13.8}
+      },
+      {
+       "name": "Seal test cup (once, optional)",
+       "time": "1h36",
+       "g": 21.1,
+       "once": true,
+       "nozzle_0.6": {"time": "0h49", "g": 21.8}
+      }
+     ],
      "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win: this caliber is the same box sized from the cartridge inserts' hole, pitch and height. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip, the stop's fingers) and every force are assumptions or estimates for a 0.4 mm nozzle, so print the fit test first. A hard pull at the solid stop loads the front's hooks, the next weakest part. The strip's squeeze and the hooks' barbs are assumptions too, and so are the hole deck's bumps: print the deck-click test, the seal test cup and one front before a set. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
      "patch": {
       "/parts/4/at/2": 10.03,
@@ -2399,27 +2828,6 @@
       "/animations/0/items/23/at/2": 49.38,
       "/animations/0/items/29/at/2": 10.03,
       "/animations/0/steps/11/caption": "Open: 16 of the 20 rows are out. The cassette at the back keeps the drawer level: 0.7° of tip.",
-      "/print_parts/0/time": "14h33",
-      "/print_parts/0/nozzle_0.6/time": "6h59",
-      "/print_parts/1/time": "5h31",
-      "/print_parts/1/g": 54.3,
-      "/print_parts/1/nozzle_0.6/time": "3h01",
-      "/print_parts/1/nozzle_0.6/g": 58.8,
-      "/print_parts/2/time": "1h40",
-      "/print_parts/2/g": 14.4,
-      "/print_parts/2/nozzle_0.6/time": "1h01",
-      "/print_parts/2/nozzle_0.6/g": 15.3,
-      "/print_parts/3/time": "1h20",
-      "/print_parts/3/g": 15.6,
-      "/print_parts/8/time": "8h50",
-      "/print_parts/9/time": "1h21",
-      "/print_parts/9/g": 12.6,
-      "/print_parts/9/nozzle_0.6/time": "0h45",
-      "/print_parts/9/nozzle_0.6/g": 12.2,
-      "/print_parts/10/time": "1h28",
-      "/print_parts/10/g": 13.7,
-      "/print_parts/10/nozzle_0.6/time": "0h47",
-      "/print_parts/10/nozzle_0.6/g": 13.8,
       "/options/0/nozzle_0.6/time": "6h43"
      },
      "variant_fields": {
@@ -2436,7 +2844,8 @@
         "Print": "about 20h14: sleeve 14h33, 130.8 g PETG standing on its closed end, foam drawer 4h21, 45.6 g PLA flat; sealing front 1h20, 15.6 g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); with a 0.6 mm nozzle about 10h10",
         "Columns": "optional: 22-lr_sleeve-column.stl is the same sleeve without the side joint (14h09, 129.7 g PETG): columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same",
         "Fit": "0.35 mm per side drawer to sleeve; rounds 7.55 mm under the roof: the longest that fits is 32.6 mm overall (25.40 mm maximum), 0.3 mm left under the roof",
-        "Fit test": "print two 22-lr_coupon-sleeve.stl (PETG, standing, with a brim) and one 22-lr_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h50, 78.2 g and 1h21, 12.6 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock)"
+        "Fit test": "print two 22-lr_coupon-sleeve.stl (PETG, standing, with a brim) and one 22-lr_coupon-drawer.stl (PLA, a 3 mm brim) first: about 8h50, 78.2 g and 1h21, 12.6 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock)",
+        "Seal test": "optional: 22-lr_seal-test-cup.stl is the sleeve's mouth closed at the back (1h36, 21.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
        },
        "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win: this caliber is the same box sized from the cartridge inserts' hole, pitch and height. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip, the stop's fingers) and every force are assumptions or estimates for a 0.4 mm nozzle, so print the fit test first. A hard pull at the solid stop loads the front's hooks, the next weakest part. The strip's squeeze and the hooks' barbs are assumptions too, and so are the hole deck's bumps: print the deck-click test, the seal test cup and one front before a set. Light foam drawer: whether the foam alone keeps the rounds upright is untested; cut the fit strip first. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
        "patch": {
@@ -2476,7 +2885,8 @@
       "Print": "about 31h40: sleeve 19h38, 185.8 g PETG standing on its closed end, drawer 8h54, 86.4 g PLA flat; hole deck 1h10, 12.7 g PLA flat; sealing front 1h58, 26.5 g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); with a 0.6 mm nozzle about 16h09",
       "Columns": "optional: 308-win_sleeve-column.stl is the same sleeve without the side joint (18h42, 174.7 g PETG): columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same",
       "Fit": "0.35 mm per side drawer to sleeve; rounds 1.18 mm under the roof: the longest that fits is 72.0 mm overall (71.12 mm maximum), 0.3 mm left under the roof",
-      "Fit test": "print two 308-win_coupon-sleeve.stl (PETG, standing, with a brim) and one 308-win_coupon-drawer.stl (PLA, a 3 mm brim) first: about 11h56, 108.6 g and 1h55, 16.2 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock). The deck's click: 308-win_deck-click-tray.stl and 308-win_deck-click-deck.stl, a strip of the drawer and of its deck (PLA, 1h42, 16.2 g)"
+      "Fit test": "print two 308-win_coupon-sleeve.stl (PETG, standing, with a brim) and one 308-win_coupon-drawer.stl (PLA, a 3 mm brim) first: about 11h56, 108.6 g and 1h55, 16.2 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock). The deck's click: 308-win_deck-click-tray.stl and 308-win_deck-click-deck.stl, a strip of the drawer and of its deck (PLA, 1h42, 16.2 g)",
+      "Seal test": "optional: 308-win_seal-test-cup.stl is the sleeve's mouth closed at the back (2h21, 33.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
      },
      "id": "308-win",
      "name": ".308 Winchester",
@@ -2539,6 +2949,51 @@
       [64.49, 137.33],
       [79.3, 137.33]
      ],
+     "print_parts": [
+      {"name": "Sleeve", "time": "19h38", "g": 185.8, "mat": "petg", "nozzle_0.6": {"time": "9h21", "g": 186.5}},
+      {"name": "Drawer", "time": "8h54", "g": 86.4, "nozzle_0.6": {"time": "5h03", "g": 97.2}},
+      {"name": "Hole deck", "time": "1h10", "g": 12.7, "nozzle_0.6": {"time": "0h44", "g": 14.7}},
+      {"name": "Sealing front", "time": "1h58", "g": 26.5, "mat": "petg", "nozzle_0.6": {"time": "1h01", "g": 28.8}},
+      {"name": "Silica cassette", "time": "2h07", "g": 17.4, "mat": "petg", "nozzle_0.6": {"time": "1h10", "g": 17.0}},
+      {
+       "name": "Silica cassette lid",
+       "time": "0h08",
+       "g": 1.3,
+       "mat": "petg",
+       "nozzle_0.6": {"time": "0h05", "g": 1.3}
+      },
+      {"name": "Stop bumpers (2)", "time": "0h01", "g": 0.15, "mat": "tpu", "nozzle_0.6": {"time": "0h01", "g": 0.14}},
+      {"name": "Sponge strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 306},
+      {
+       "name": "Fit test, two sleeve pieces (once)",
+       "time": "11h56",
+       "g": 108.6,
+       "mat": "petg",
+       "once": true,
+       "nozzle_0.6": {"time": "5h44", "g": 107.2}
+      },
+      {
+       "name": "Fit test, drawer piece (once)",
+       "time": "1h55",
+       "g": 16.2,
+       "once": true,
+       "nozzle_0.6": {"time": "0h59", "g": 15.9}
+      },
+      {
+       "name": "Deck-click test (once)",
+       "time": "1h42",
+       "g": 16.2,
+       "once": true,
+       "nozzle_0.6": {"time": "0h55", "g": 16.6}
+      },
+      {
+       "name": "Seal test cup (once, optional)",
+       "time": "2h21",
+       "g": 33.1,
+       "once": true,
+       "nozzle_0.6": {"time": "1h13", "g": 34.6}
+      }
+     ],
      "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win. The .308 box is the module: every caliber's box has its width and depth, and its height or half of it. Like the other calibers it holds 50 rounds (10 rows of 5), which makes a tall box: the rounds stand 71.12 mm high. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip, the stop's fingers) and every force are assumptions or estimates for a 0.4 mm nozzle, so print the fit test first. A hard pull at the solid stop loads the front's hooks, the next weakest part. The strip's squeeze and the hooks' barbs are assumptions too, and so are the hole deck's bumps: print the deck-click test, the seal test cup and one front before a set. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
      "patch": {
       "/parts/4/at/2": 27.6,
@@ -2555,29 +3010,8 @@
       "/animations/0/items/26/at/2": 75.9,
       "/animations/0/items/29/at/2": 27.6,
       "/animations/0/steps/1/caption": "The silica cassette: fill it with about 16.7 g of silica gel beads and press the lid on.",
-      "/print_parts/0/nozzle_0.6/g": 186.5,
-      "/print_parts/1/time": "8h54",
-      "/print_parts/1/g": 86.4,
-      "/print_parts/1/nozzle_0.6/time": "5h03",
-      "/print_parts/1/nozzle_0.6/g": 97.2,
-      "/print_parts/2/time": "1h10",
-      "/print_parts/2/g": 12.7,
-      "/print_parts/2/nozzle_0.6/time": "0h44",
-      "/print_parts/2/nozzle_0.6/g": 14.7,
-      "/print_parts/3/nozzle_0.6/time": "1h01",
-      "/print_parts/4/time": "2h07",
-      "/print_parts/4/g": 17.4,
-      "/print_parts/4/nozzle_0.6/time": "1h10",
-      "/print_parts/8/time": "11h56",
-      "/print_parts/9/time": "1h55",
-      "/print_parts/9/g": 16.2,
-      "/print_parts/9/nozzle_0.6/time": "0h59",
-      "/print_parts/9/nozzle_0.6/g": 15.9,
-      "/print_parts/10/time": "1h42",
-      "/print_parts/10/g": 16.2,
-      "/print_parts/10/nozzle_0.6/time": "0h55",
-      "/print_parts/10/nozzle_0.6/g": 16.6,
-      "/options/0/time": "18h42"
+      "/options/0/time": "18h42",
+      "/options/0/nozzle_0.6/time": "8h54"
      },
      "variant_fields": {
       "foam": {
@@ -2593,7 +3027,8 @@
         "Print": "about 29h38: sleeve 19h38, 185.8 g PETG standing on its closed end, foam drawer 8h02, 79.9 g PLA flat; sealing front 1h58, 26.5 g PETG face down; two small TPU bumpers. The PLA parts with two perimeters and 10 % infill, the sleeve with three and 10 %, the other PETG parts with three and 15 % (the print files set it); with a 0.6 mm nozzle about 14h58",
         "Columns": "optional: 308-win_sleeve-column.stl is the same sleeve without the side joint (18h42, 174.7 g PETG): columns of it stand side by side, touching, and any column's top box comes off without its neighbours. The drawer, front, base and key are the same",
         "Fit": "0.35 mm per side drawer to sleeve; rounds 1.18 mm under the roof: the longest that fits is 72.0 mm overall (71.12 mm maximum), 0.3 mm left under the roof",
-        "Fit test": "print two 308-win_coupon-sleeve.stl (PETG, standing, with a brim) and one 308-win_coupon-drawer.stl (PLA, a 3 mm brim) first: about 11h56, 108.6 g and 1h55, 16.2 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock)"
+        "Fit test": "print two 308-win_coupon-sleeve.stl (PETG, standing, with a brim) and one 308-win_coupon-drawer.stl (PLA, a 3 mm brim) first: about 11h56, 108.6 g and 1h55, 16.2 g. The drawer piece tests the slide and the stop (push it into a sleeve piece from the back: it stops at the mouth, and comes out with its two fingers pinched); the two sleeve pieces join like two boxes (the joint and the seat lock)",
+        "Seal test": "optional: 308-win_seal-test-cup.stl is the sleeve's mouth closed at the back (2h21, 33.1 g, standing on its back): push the front with its strip in and feel it seal before printing a set"
        },
        "note": "From prototypes C3 (the joint on all four faces, drawers that work from the front) and C4 (the lock and the silica cassette on the drawer, checked in walls of half- and full-height boxes), with the seat lock and P8's structural fixes (the solid stop, the raked hooks, the longer side tongues, the tie panel, the base), P9's key, P10's lighter sleeve and drawer, and P11's fixes (a PETG sleeve with thicker sides, four hooks, stop bumpers, a softer click, looser fits), prototyped in 9mm Luger and .308 Win. The .308 box is the module: every caliber's box has its width and depth, and its height or half of it. Like the other calibers it holds 50 rounds (10 rows of 5), which makes a tall box: the rounds stand 71.12 mm high. Nothing has been printed yet: the clearances, the springs (the seat tongues, the click arm, the lock strip, the stop's fingers) and every force are assumptions or estimates for a 0.4 mm nozzle, so print the fit test first. A hard pull at the solid stop loads the front's hooks, the next weakest part. The strip's squeeze and the hooks' barbs are assumptions too, and so are the hole deck's bumps: print the deck-click test, the seal test cup and one front before a set. Light foam drawer: whether the foam alone keeps the rounds upright is untested; cut the fit strip first. The 8 mm silica cassette's size is an assumption, not a tested humidity figure.",
        "patch": {
@@ -2612,11 +3047,13 @@
         "/animations/0/items/29/at/2": 25.15,
         "/animations/0/steps/1/caption": "The silica cassette: fill it with about 16.7 g of silica gel beads and press the lid on.",
         "/animations/0/steps/4/caption": "The rounds go in through the pad's Ø10.76 holes and stand on the floor; the foam holds them upright.",
-        "/print_parts/0/nozzle_0.6/g": 186.5,
+        "/print_parts/0/time": "19h38",
+        "/print_parts/0/nozzle_0.6/time": "9h21",
         "/print_parts/1/time": "8h02",
         "/print_parts/1/g": 79.9,
         "/print_parts/1/nozzle_0.6/time": "4h36",
         "/print_parts/1/nozzle_0.6/g": 89.8,
+        "/print_parts/2/time": "1h58",
         "/print_parts/2/nozzle_0.6/time": "1h01",
         "/print_parts/3/time": "2h07",
         "/print_parts/3/g": 17.4,
@@ -2626,7 +3063,9 @@
         "/print_parts/9/time": "1h55",
         "/print_parts/9/g": 16.2,
         "/print_parts/9/nozzle_0.6/time": "0h59",
-        "/print_parts/9/nozzle_0.6/g": 15.9
+        "/print_parts/9/nozzle_0.6/g": 15.9,
+        "/print_parts/10/time": "2h21",
+        "/print_parts/10/nozzle_0.6/time": "1h13"
        }
       }
      }
@@ -2673,7 +3112,9 @@
       "file": "models/v11/accessories/print-accessories.3mf",
       "material": "PLA",
       "bed_mm": [180, 180],
-      "note": "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber"
+      "note": "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber",
+      "set": [2, 10, 4, 3],
+      "on": [["Base", 1], ["Key", 1]]
      },
      {
       "name": "Keys, 8 (eight boxes)",
@@ -2681,7 +3122,9 @@
       "material": "PLA",
       "bed_mm": [180, 180],
       "note": "flat; for the boxes above the first, whose key comes with the base; the same for every caliber",
-      "boxes": 8
+      "boxes": 8,
+      "set": [2, 10, 4, 3],
+      "on": [["Key", 8]]
      },
      {
       "name": "Stop bumpers, 8 (four boxes)",
@@ -2689,7 +3132,11 @@
       "material": "TPU",
       "bed_mm": [180, 180],
       "note": "lying on their side, each with a 3 mm brim: trim it off; two per box; the same for every caliber",
-      "boxes": 4
+      "boxes": 4,
+      "set": [3, 15, 5, 4],
+      "yours": true,
+      "brims": [["Stop bumper", 3]],
+      "on": [["Stop bumper", 8]]
      }
     ]
    }

@@ -7,7 +7,7 @@ the home page (`index.html`), the viewer, and the README.md files and `docs/` as
 ## Map
 
 - `products.json`: the products (viewer menu); `moved` sends retired product links to a variant.
-- `calibers.json`: the six calibers' name, label, colour, cartridge dimensions and a round's typical weight. Edit calibers here, then rebuild.
+- `calibers.json`: the seven calibers' name, label, colour, cartridge dimensions and a round's typical weight. Edit calibers here, then rebuild.
 - `products/cartridge-inserts/`: stackable trays, v10. Variants `insert` (standard) and `foam` (foam deck, the default).
   Generators in `generator/`: `build.py` (tray, supports), `split.py` (halves), `build_foam.py` (foam deck), shared
   geometry in `geometry.py`, `layout.py`, `foam.py`.
@@ -15,15 +15,15 @@ the home page (`index.html`), the viewer, and the README.md files and `docs/` as
   `generator/slider.py` holds the geometry and checks; the box's parameters are the UPPER_CASE constants near its top
   (`set_caliber()` sizes the per-caliber ones). `generator/build.py` exports both drawers, a second sleeve for columns, and the base, key and stop bumper (`models/v11/accessories/`), and writes the config, with
   the hand-entered slicer estimates in `SLICED`.
-- `products/cartridge-sorter/`: a hand-cranked machine that sorts fired, empty cases by their height, v3.
+- `products/cartridge-sorter/`: a machine that sorts fired, empty cases by their height, v4. Variants `insert` (crank) and `motor`.
   `generator/sorter.py` is the design: the shapes a case touches, and their numbers. `generator/parts.py` makes the printed parts from them,
   `generator/build.py` writes the models and the config, with the hand-entered slicer estimates in `SLICED`; run `tools/print_3mf.py` after it (it adds each plate's layout to the config).
   `simulation/sorter_sim.py` is the physics test (MuJoCo) on the same shapes; `simulation/record.py` runs it and records pours for the
-  viewer's Simulate page (`pours/`, about 25 min; rerun it after any change to the test or to `sorter.py`, then `build.py`).
+  viewer's Simulate page (`pours/`, about 15 min; rerun it after any change to the test or to `sorter.py`, then `build.py`). `simulation/live.py` is the same machine for the viewer's Playground (`live.json`, which `build.py` writes).
 - `calibration/`: one plate that tests the fits of the trays and sliders (not the sorter's). Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`,
   `viewer_meshes.py`, `estimates.py`, `pages.py` (the website's numbers, navbars and search), `stamp.py`, `check.py`, `releases.py` (the STL files, in GitHub releases), `build_wasm.sh` (Stress's C++),
-  `pictures.js` (takes the website's pictures from the viewer), `site_test.js` (the website in a browser), and two node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor).
+  `pictures.js` (takes the website's pictures from the viewer), `site_test.js` (the website in a browser), and three node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor), `live_test.js` (the sorter's Playground).
 - `index.html` + `site/`: the home page, and the look and behaviour every page shares, the viewer included (`site.css`, `site.js`, `fonts/`); see `site/README.md`.
   The home page's 3D is the viewer in a frame (`viewer.html?embed`, `viewer/embed.js`).
 - `_layouts/default.html`, `_data/docs.json`, `site/docs.*`: the page around the docs, and their list (a new README.md page goes in it). `404.html`.
@@ -40,7 +40,7 @@ the home page (`index.html`), the viewer, and the README.md files and `docs/` as
   cfg = CP.load("products/cartridge-slider/config.json")
   c = cfg["versions"]["v11"]["calibers"][0]; foam = dict(CP.variants(c))["foam"]
   ```
-- `products/cartridge-sorter/pours/`: written by `simulation/record.py`. Never leave out a bad pour.
+- `products/cartridge-sorter/live.json`: written by `generator/build.py`. `products/cartridge-sorter/pours/`: written by `simulation/record.py`. Never leave out a bad pour.
 - `products/*/models/**` (STL, 3MF, SVG, `checks.json`), `products/*/viewer-meshes/**`, `tools/estimates.json`.
   The STL files are not in git: a fresh clone has none until `tools/build_all.py` has run, and people get them from the GitHub releases.
 - `search.json`, and in the pages what stands between the `navbar`, `foot` and `calibers` comments, `data-fact` and `#facts`: written by `tools/pages.py`.
@@ -68,6 +68,7 @@ git status                        # with no design change, nothing may differ
 - `viewer/config.js` mirrors `tools/configpack.py`'s expansion rules; change both together.
 - After a change to `strength.js` or `carve.js`: `node tools/strength_test.js`, `node tools/carve_test.js`. After one to
   `strength.cpp`: `sh tools/build_wasm.sh` first (it needs `pip install ziglang`), and both `node tools/strength_test.js` and `… plain`.
+- After a change to `machine.js` or to the sorter: `node tools/live_test.js`.
 - After any change in `viewer/` or `site/`: `node tools/site_test.js` (Playwright; two and a half minutes without a graphics
   card). It works every product, both variants, every page and step of the viewer, a phone size, windows of every width, the styles,
   old links and the home page; `node tools/site_test.js build` runs one part. Then look at what you changed: `python3 -m http.server`.

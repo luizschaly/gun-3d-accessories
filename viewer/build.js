@@ -197,11 +197,7 @@ function stepMore(S) {                                 // what the open step nee
   const c = cal;
   if (S.phase === "get") return `<div class="more">${facts(shopping(c), false)}<div class="acts"><button class="btn" data-do="copy">Copy the list</button><button class="btn bare" data-do="plan">Change the ${c.capacity ? "rounds or " : ""}nozzle</button></div>
     <p class="note">Filament as the slicer counts it, without brims and waste.${c.capacity ? " Sponge and foam: add some for the cuts." : ""}</p></div>`;
-  if (S.phase !== "print") return "";
-  const n = S.loose ? 1 : boxesPlanned(c), own = S.drawn ? [S.drawn] : S.parts, changed = own.some(f => changesTo(f)), k = changed && own.length === 1 ? grown(own[0]) : 1, link = (f, label, main) => `<a class="btn${main ? " main" : ""}" href="${esc(assetURL(f))}" download="${esc(f.split("/").pop())}">${icon("download")}${label}</a>`;
-  const names = f => S.files.length > 1 ? esc(f.name.replace(/^Fit test, /, "").replace(/^./, x => x.toUpperCase())) : "3MF", stl = [...new Set(own)].filter(f => changesTo(f)).map(f => `<button class="btn main" data-stl="${esc(f)}">${icon("download")}Changed STL</button>`).join("");
-  return `<div class="more">${facts([["Material", S.files && esc([...new Set(S.files.map(f => f.material))].join(" and "))], ["Time", S.t && `${hm(S.t)}${changed ? ", before your changes" : ""}`], ["Filament", S.g && `${changed ? "about " : ""}${S.g < 10 ? (S.g * k).toFixed(1) + " g" : grams(S.g * k)}`], ["Bed", S.bed && by(S.bed, " mm or more")], ["How many", n > 1 && `${n}, for ${n * c.capacity} rounds`]], false)}
-    <div class="acts">${stl}${S.cut ? link(S.cut, "Cut sheet, SVG", true) : ""}${changed ? "" : (S.files || []).map(f => link(f.file, names(f), S.files.length === 1)).join("")}</div>${changed ? `<p class="note">You changed this part, and its 3MF doesn't have that: slice the STL.${printTurn(own[0]) ? " " + printTurn(own[0]) : ""}</p>` : ""}</div>`;
+  return S.phase === "print" ? printMore(S) : "";      // printing.js
 }
 $("steps").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;

@@ -43,6 +43,21 @@ const turned = (axis, deg) => {                       // a turn about an axis, a
   const [x, y, z] = axis, a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), k = 1 - c;
   return new Float32Array([c + x * x * k, y * x * k + z * s, z * x * k - y * s, x * y * k - z * s, c + y * y * k, z * y * k + x * s, x * z * k + y * s, y * z * k - x * s, c + z * z * k]);
 };
+// The machine's parts in the variant shown (its crank, or its motor), a mesh for each caliber's case, and a case with its head at a point, along
+// a direction. Live.js draws with them too.
+const machineParts = () => set.calibers[0].parts.filter(p => !p.variants || p.variants.includes($("variant").value));
+const machineItems = (parts, meshes) => parts.map((p, i) => ({ m: { ...meshes[i] }, off: p.at, col: hex(p.color), name: p.name, alpha: p.clear ?? 1, part: p }));
+const caseShapes = () => SIM.shapes = SIM.shapes || new Map(set.calibers.map(c => [c.id, caseMesh(c.case)]));
+const caseItem = (id, length) => { const c = simCal(id); return { m: { ...caseShapes().get(id) }, off: NOWHERE, col: hex(c.color).map(v => v * .8 + .2), name: c.name, length, stretch: length / c.case.length }; };
+function caseAt(it, at, dir) {
+  const d = norm(dir), u = norm(cross(d, Math.abs(d[2]) < .9 ? [0, 0, 1] : [1, 0, 0])), w = cross(d, u), s = it.stretch;
+  it.off = at; it.m.rot = new Float32Array([...u, ...w, d[0] * s, d[1] * s, d[2] * s]); it.mid = add(at, d.map(v => v * it.length / 2));
+}
+function fadeParts(machine, view) {                   // a view looks through what stands in its way -> still fading
+  const { faint = [] } = simViews()[view], pace = calmed.matches ? 1 : .16; let fades = false;
+  for (const it of machine) { const d = (faint.includes(it.name) ? .07 : it.part.clear ?? 1) - it.alpha; fades ||= Math.abs(d) > .01; it.alpha += Math.abs(d) > .01 ? d * pace : d; }
+  return fades;
+}
 function simApply() {
   const { run, t } = SIM, f = Math.min(run.frames - 1, t * run.fps), k = Math.floor(f), a = f - k, at = (v, i) => v[i] + ((v[i + 1] ?? v[i]) - v[i]) * a;
   for (const it of SIM.machine) { const p = it.part; if (p.spin) it.m.rot = turned(p.spin, at(run.tracks[p.track], k) * (p.times ?? 1)); }
@@ -50,8 +65,7 @@ function simApply() {
     const it = SIM.cases[n], i = k - c.first;
     it.alpha = i < 0 ? 0 : SIM.only && SIM.only !== c.id && SIM.follow !== n ? .1 : 1;
     if (i < 0) return;
-    const [x, y, z, ax, ay, az] = c.path.map(v => at(v, i)), d = norm([ax, ay, az]), u = norm(cross(d, Math.abs(d[2]) < .9 ? [0, 0, 1] : [1, 0, 0])), w = cross(d, u), s = it.stretch;
-    it.off = [x, y, z]; it.m.rot = new Float32Array([...u, ...w, d[0] * s, d[1] * s, d[2] * s]); it.mid = add(it.off, d.map(v => v * c.length / 2));
+    const p = c.path.map(v => at(v, i)); caseAt(it, p.slice(0, 3), p.slice(3));
     it.glow = SIM.follow === n ? .35 : 0;
   });
   const seen = SIM.cases[SIM.follow];
@@ -65,8 +79,7 @@ function simFrame(ts) {
     SIM.t += Math.min(.1, SIM.last ? (ts - SIM.last) / 1000 : 0) * SIM.speed; SIM.last = ts;
     if (SIM.t >= simEnd()) { SIM.t = simEnd(); simPlay(false); }
   }
-  const { faint = [] } = simViews()[SIM.view]; let fades = false; const pace = calmed.matches ? 1 : .16;
-  for (const it of SIM.machine) { const d = (faint.includes(it.name) ? .07 : it.part.clear ?? 1) - it.alpha; fades ||= Math.abs(d) > .01; it.alpha += Math.abs(d) > .01 ? d * pace : d; }
+  const fades = fadeParts(SIM.machine, SIM.view);
   if (SIM.playing || fades || move && SIM.follow >= 0) tick(simFrame);
   simApply(); simBar(); draw();
 }
@@ -86,24 +99,25 @@ async function simEnter(hash, kept) {
     const b = calButton(c, "", () => simOnly(c.id), true); b.style.setProperty("--own", c.color); b.insertAdjacentHTML("beforeend", '<i class="pips"></i>'); return b;
   }));
   const [, n, t, look, only] = decodeURIComponent((hash || "").replace(/^#/, "")).split("/");
+  if (!hash && kept && SIM.variant !== $("variant").value) return simVariant();
   if (!hash && kept) { simPanel(); simTally(true); simBar(); simPlay(false); return; }
   SIM.only = set.calibers.some(c => c.id === only) ? only : ""; SIM.follow = -1; SIM.view = "All";
   const asked = simPours().findIndex(p => p.n === parseInt(n)), usual = simPours().findIndex(p => p.stuck < 3);      // without a number: the first pour that didn't jam
   await simPour(Math.max(0, asked < 0 ? usual : asked), { t: t && !isNaN(t) ? +t : undefined, look });
 }
+async function simVariant() { const on = SIM.playing; await simPour(SIM.n, { t: SIM.t }); if (on && SIM.run) simPlay(true); }      // the other drive, at the same moment
 async function simPour(n, { t, look } = {}) {
-  const token = ++SIM.token, first = set.calibers[0], again = SIM.run && items.length && SIM.follow < 0;      // the camera stays, unless it was with a case
-  SIM.n = n; SIM.playing = false; SIM.follow = -1; simPanel(); simHash();
+  const token = ++SIM.token, parts = machineParts(), again = SIM.run && items.length && SIM.follow < 0;      // the camera stays, unless it was with a case
+  SIM.n = n; SIM.variant = $("variant").value; SIM.playing = false; SIM.follow = -1; simPanel(); simHash();
   status("Loading pour " + simPours()[n].n + "…");
   let run, meshes;
-  try { [run, meshes] = await Promise.all([simRun(n), Promise.all(first.parts.map(p => mesh(p.file, p)))]); }
+  try { [run, meshes] = await Promise.all([simRun(n), Promise.all(parts.map(p => mesh(p.file, p)))]); }
   catch (err) { if (token === SIM.token) loadFailed(err, () => simPour(n, { t, look })); return; }
   if (token !== SIM.token || mode !== "simulate") return;
   status("");
-  const machine = first.parts.map((p, i) => ({ m: { ...meshes[i] }, off: p.at, col: hex(p.color), name: p.name, alpha: p.clear ?? 1, part: p }));
-  SIM.shapes = SIM.shapes || new Map(set.calibers.map(c => [c.id, caseMesh(c.case)]));
+  const machine = machineItems(parts, meshes);
   SIM.run = run; SIM.machine = machine;
-  SIM.cases = run.cases.map(c => { const cal = simCal(c.id); return { m: { ...SIM.shapes.get(c.id) }, off: NOWHERE, col: hex(cal.color).map(v => v * .8 + .2), name: cal.name, stretch: c.length / cal.case.length }; });
+  SIM.cases = run.cases.map(c => caseItem(c.id, c.length));
   items = [...SIM.cases, ...machine];
   $("simpos").max = simEnd();
   $("simticks").innerHTML = run.cases.filter(c => c.at).map(c => `<i class="${simRight(c) ? "" : "stray"}" style="--at:${c.at / simEnd()};--own:${simCal(c.id).color}"></i>`).join("");
@@ -134,11 +148,13 @@ function simFollow(n) {                               // the camera goes along w
 }
 function simOnly(id) { SIM.only = SIM.only === id ? "" : id; simMarks(); simHash(); simKick(); }
 function simClick(e) {                                // the case nearest to the click, within a finger's width
-  if (!SIM.run) return false;
-  const c = canvas.getBoundingClientRect(), x = e.clientX - c.left, y = e.clientY - c.top; let best = -1, near = e.pointerType === "mouse" ? 14 : 24;
-  SIM.cases.forEach((it, n) => { if (it.alpha < .5) return; const s = toScreen(it.mid), d = s ? Math.hypot(s[0] - x, s[1] - y) : Infinity; if (d < near) { near = d; best = n; } });
-  if (best >= 0) simFollow(best);
+  const best = SIM.run ? caseUnder(e, SIM.cases) : -1; if (best >= 0) simFollow(best);
   return best >= 0;
+}
+function caseUnder(e, cases) {
+  const c = canvas.getBoundingClientRect(), x = e.clientX - c.left, y = e.clientY - c.top; let best = -1, near = e.pointerType === "mouse" ? 14 : 24;
+  cases.forEach((it, n) => { if (it.alpha < .5) return; const s = toScreen(it.mid), d = s ? Math.hypot(s[0] - x, s[1] - y) : Infinity; if (d < near) { near = d; best = n; } });
+  return best;
 }
 
 // ------------------------------------------------------------------ the boxes' count, the time line and the panel

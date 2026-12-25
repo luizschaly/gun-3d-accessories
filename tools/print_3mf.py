@@ -17,12 +17,13 @@ Plates per caliber:
                    deck-click test (PLA);  seal test cup (PLA);  the sleeve for columns (PETG);  for every caliber the base and
                    key (PLA), eight keys (PLA) and eight stop bumpers (TPU), "boxes": how many boxes a plate of those is for
   sorter           the plates its generator lists (config.json "print_files", each with its "parts"), nested by the parts' outlines;
-                   each entry gets their places, "layout": [[x, y, degrees], ...] from the bed's middle, which Build it draws
+                   each entry gets their places, "layout": [[x, y, degrees], ...] from the bed's middle, which Build it draws. The motor's
+                   drive has its own small parts and PETG parts; the other plates are the crank's too
 
 Written next to the caliber's STL files as <caliber>_print-<plate>.3mf, byte for byte the same on every run (fixed zip
 dates). A variant (the foam deck, the foam drawer) shares the plates whose parts are the same files and gets its own
 <caliber>_print-<plate>-<variant>.3mf for the others. config.json gets "print_files": [{name, file, material, bed_mm,
-note}] per caliber and variant, which the viewer links to.
+note, and what asks() says to set in the slicer}] per caliber and variant, which the viewer links to and shows.
 """
 import functools
 import itertools
@@ -289,13 +290,26 @@ def write_3mf(path, title, objects, colour):
             z.writestr(info, text, compresslevel=9)
 
 
+def asks(parts):
+    """What Build it's print panel says to set, for parts [(name, {setting: value}, brim)]: "set" [walls, infill %, solid layers on top, below]
+    for most of them, "but" [[name, *set], ...] for the others, "yours" when the file leaves the walls and solid layers to the
+    slicer's profile, "brims" [[name, mm], ...], and "on" [[name, how many], ...] when there is more than one part."""
+    spec = lambda s: [{**FULL, **s}[k] if k != "fill_density" else int(s[k][:-1]) for k in ("perimeters", "fill_density", "top_solid_layers", "bottom_solid_layers")]      # noqa: E731
+    sets = [(name, spec(s)) for name, s, _ in parts]; most = max((s for _, s in sets), key=[s for _, s in sets].count); count = {}
+    for name, _, _ in parts: count[name] = count.get(name, 0) + 1
+    but, brims = ([[n, *v] for n, v in dict(pairs).items()] for pairs in ([(n, tuple(s)) for n, s in sets if s != most], [(n, (b,)) for n, _, b in parts if b]))
+    return {"set": most, **({"but": but} if but else {}), **({} if "perimeters" in parts[0][1] else {"yours": True}), **({"brims": brims} if brims else {}),
+            **({"on": [list(x) for x in count.items()]} if len(parts) > 1 else {})}
+
+
 def plate(prod, path, name, mat, title, parts, colour, note, settings):
     """Write one plate, parts [(file, name, brim)], and return its config.json entry."""
     meshes = [load((prod / file).resolve()) for file, _, _ in parts]
     where, bed = arrange([(m, brim) for m, (_, _, brim) in zip(meshes, parts)])
     write_3mf(path, title, [(m, pname, at, {**settings, "brim_width": brim} if brim else settings)
                             for m, (_, pname, brim), at in zip(meshes, parts, where)], colour)
-    return {"name": name, "file": path.relative_to(prod).as_posix(), "material": mat, "bed_mm": [int(v) for v in bed], "note": note}
+    return {"name": name, "file": path.relative_to(prod).as_posix(), "material": mat, "bed_mm": [int(v) for v in bed], "note": note,
+            **asks([(pname, settings, brim) for _, pname, brim in parts]), **({"change": COLOUR_Z} if colour else {})}
 
 
 def build_caliber(job):
@@ -323,7 +337,8 @@ def build_accessories(prod, acc):
     def eight(key, name, mat, file, part, dx, dy, note, settings, boxes):      # in two rows of four
         path = folder / f"print-{key}.3mf"
         write_3mf(path, f"{name.split(',')[0]} ({mat})", [(load(prod / file), part, (BED[0] / 2 + dx * (i % 4 - 1.5), BED[1] / 2 + dy * (i // 4 - 0.5), 0), settings) for i in range(8)], False)
-        return {"name": name, "file": path.relative_to(prod).as_posix(), "material": mat, "bed_mm": [int(v) for v in SMALL], "note": note, "boxes": boxes}
+        return {"name": name, "file": path.relative_to(prod).as_posix(), "material": mat, "bed_mm": [int(v) for v in SMALL], "note": note, "boxes": boxes,
+                **asks([(part, settings, settings.get("brim_width"))] * 8)}
     base = plate(prod, folder / "print-accessories.3mf", "Base and key", "PLA", "Base and key (PLA)", [(it["file"], it["name"], 0) for it in acc["items"]], False,
                  "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber", LIGHT)
     return [base,
@@ -335,10 +350,10 @@ def build_accessories(prod, acc):
 
 def build_nested(job):
     """A plate that lists its parts: its config.json entry, with their places."""
-    prod, f, rows = job; rows = [rows[p] for p in f["parts"]]; where = nest([(prod / r["file"], r.get("brim", 0)) for r in rows])
+    prod, f, rows = job; rows = [rows[p] for p in f["parts"]]; where = nest([(prod / r["file"], r.get("brim", 0)) for r in rows]); own = [LIGHT if r.get("light") else FULL for r in rows]
     write_3mf(prod / f["file"], f"{f['name']} ({f['material']})", [(load(prod / r["file"]), r["name"], (WIDE / 2 + x, WIDE / 2 + y, d), {
-        **(LIGHT if r.get("light") else FULL), **({"brim_width": r["brim"]} if r.get("brim") else {})}) for r, (x, y, d) in zip(rows, where)], False)
-    return {**f, "bed_mm": [WIDE, WIDE], "layout": [list(w) for w in where]}
+        **s, **({"brim_width": r["brim"]} if r.get("brim") else {})}) for r, s, (x, y, d) in zip(rows, own, where)], False)
+    return {**f, "bed_mm": [WIDE, WIDE], "layout": [list(w) for w in where], **asks([(r["name"], s, r.get("brim")) for r, s in zip(rows, own)])}
 
 
 def main():
@@ -349,13 +364,15 @@ def main():
     for (_, c), done in zip(jobs, pmap(build_caliber, jobs)):
         for variant, entries in done.items():
             (c if variant == "insert" else c["variant_fields"][variant])["print_files"] = entries
-    for p, cfg in cfgs:                                              # the sorter: the same plates for every caliber
+    for p, cfg in cfgs:                                              # the sorter: the same plates for every caliber, some of them for one drive only
         for ver in cfg["versions"].values():
             c = ver["calibers"][0]
             if any("parts" in f for f in c.get("print_files") or []):
-                done = pmap(build_nested, [(p.parent, f, {r["file"]: r for r in c["print_parts"]}) for f in c["print_files"]])
+                each = {f["file"]: f for _, e in CP.variants(c) for f in e["print_files"]}
+                done = dict(zip(each, pmap(build_nested, [(p.parent, f, {r["file"]: r for r in c["print_parts"]}) for f in each.values()])))
                 for c in ver["calibers"]:
-                    c["print_files"] = done
+                    for e in [c, *(c.get("variant_fields") or {}).values()]:
+                        if "print_files" in e: e["print_files"] = [done[f["file"]] for f in e["print_files"]]
     for p, cfg in cfgs:
         n = set()
         for ver in cfg["versions"].values():

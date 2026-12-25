@@ -2,10 +2,12 @@
 
     python3 products/cartridge-sorter/generator/build.py        (tools/build_all.py runs it, then tools/print_3mf.py)
 
-models/v3/<part>.stl is a part the way it prints; models/v3/_assembly/ has every part as it stands in the machine, for the
+models/v4/<part>.stl is a part the way it prints; models/v4/_assembly/ has every part as it stands in the machine, for the
 viewer: a part that turns with its axis through the file's origin. parts.py makes them all. A route per caliber
-(models/v3/<caliber>_route.stl) is the way one case went in the recorded pours, from the pile to its box. The pours
-(pours/*.pour.gz) are simulation/record.py's, which takes minutes; this only reads them.
+(models/v4/<caliber>_route.stl) is the way one case went in the recorded pours, from the pile to its box. The pours
+(pours/*.pour.gz) are simulation/record.py's, which takes minutes; this only reads them. live.json is the machine for the
+viewer's playground (simulation/live.py). The sorter comes with a crank or with a motor: config.json's variant "insert" is the
+crank's, "motor" the motor's; they differ in a few parts, two plates, the shopping list and the steps.
 
 Axes, in config.json and the files of _assembly: the machine's (sorter.py), but z from the table up.
 """
@@ -20,13 +22,14 @@ HERE = Path(__file__).resolve().parent.parent
 ROOT = HERE.parent.parent
 sys.path[:0] = [str(HERE / "simulation"), str(ROOT / "tools"), str(HERE / "generator")]
 import configpack as CP                                              # noqa: E402
+import live as L                                                     # noqa: E402
 import parts as P                                                    # noqa: E402
 import record as R                                                   # noqa: E402
 import sorter as D                                                   # noqa: E402
 import sorter_sim as S                                               # noqa: E402
 from geometry import refresh_viewer, save                            # noqa: E402
 
-OUT = "models/v3"
+OUT = "models/v4"
 TABLE = np.array([0, 0, -D.BASE_Z])                                  # from the machine's axes to the table's
 UP = D.UP                                                            # out of the deck
 
@@ -35,24 +38,26 @@ UP = D.UP                                                            # out of th
 # perimeters (0.6: 2), 15 %, 5 and 4. Speeds, mm/s (MK3S class): perimeters 45, outer and small ones 25, infill 80, top 40, bridges
 # 40, first layer 20, travel 180. No brims, no supports. Refreshed by hand after a change (tools/estimates.py tells which).
 SLICED = {
-    "axle": ("1h04", 15.6, "0h34", 17.4), "base": ("4h08", 53.2, "2h35", 69.7), "blade-fine": ("0h12", 2.7, "0h07", 3.3),
-    "blade": ("0h08", 1.9, "0h04", 1.9), "box-22-lr": ("2h40", 30.5, "1h20", 30.5), "box-308-win": ("3h43", 41.6, "1h46", 41.5),
-    "box-357-mag": ("2h41", 30.4, "1h18", 30.4), "box-38-tpc": ("2h41", 30.5, "1h18", 30.4), "box-45-acp": ("2h41", 30.4, "1h18", 30.4),
-    "box-9mm-luger": ("2h39", 30.5, "1h18", 30.5), "box-again": ("2h42", 30.4, "1h16", 30.4), "box-side": ("2h37", 29.6, "1h12", 29.5),
-    "box-catch": ("3h05", 33.6, "1h27", 33.6),
-    "cap": ("0h05", 1.1, "0h03", 1.4), "chute": ("3h52", 46.2, "1h57", 48.0), "crank-arm": ("0h34", 6.5, "0h20", 7.3),
-    "crank-shaft": ("0h55", 8.7, "0h32", 9.0), "cup-drive": ("0h54", 10.8, "0h28", 11.7), "cup": ("14h03", 194.3, "8h14", 226.0),
-    "deck": ("5h34", 90.2, "3h36", 125.8), "door": ("0h21", 3.2, "0h10", 3.2), "knob": ("0h30", 5.8, "0h18", 7.4),
-    "landing": ("2h07", 24.3, "1h04", 24.7), "post-1": ("0h50", 10.5, "0h27", 11.7), "post-2": ("0h56", 12.1, "0h31", 13.7),
-    "post-3": ("1h15", 15.9, "0h40", 18.1), "post-4": ("0h51", 10.9, "0h28", 12.5), "post-5": ("0h51", 10.8, "0h27", 12.2),
-    "post-6": ("1h00", 12.7, "0h32", 14.2), "post-7": ("0h44", 9.2, "0h24", 10.4), "post-8": ("0h55", 11.4, "0h29", 12.8),
-    "thumb-wheel": ("0h05", 0.8, "0h03", 0.8), "tower": ("1h46", 21.0, "0h53", 21.7), "wheel-1": ("3h06", 49.4, "1h52", 64.6),
-    "wheel-2": ("3h00", 46.1, "1h47", 59.2), "wheel-3": ("1h57", 30.4, "1h13", 41.0), "wheel-4": ("1h58", 30.7, "1h15", 41.6),
-    "wheel-5": ("2h57", 45.2, "1h46", 58.1), "wheel-6": ("2h36", 35.9, "1h38", 48.7),
+    "axle": ("0h53", 12.8, "0h28", 14.3), "bar": ("0h07", 1.2, "0h04", 1.3), "base": ("4h26", 56.9, "2h46", 74.9),
+    "blade": ("0h07", 1.7, "0h04", 1.7), "blade-fine": ("0h11", 2.4, "0h06", 3.0), "box-22-lr": ("2h25", 27.5, "1h13", 27.5),
+    "box-308-win": ("3h22", 37.4, "1h40", 37.3), "box-357-mag": ("2h28", 27.4, "1h11", 27.5), "box-38-spl": ("2h28", 27.5, "1h11", 27.4),
+    "box-38-tpc": ("2h26", 27.4, "1h08", 27.5), "box-45-acp": ("2h26", 27.4, "1h11", 27.4), "box-9mm-luger": ("2h26", 27.5, "1h11", 27.5),
+    "box-again": ("2h27", 27.4, "1h11", 27.4), "box-catch": ("3h12", 35.3, "1h29", 35.2), "cap": ("0h05", 1.1, "0h03", 1.4),
+    "chute": ("6h34", 66.8, "3h14", 67.2), "clip": ("0h03", 0.5, "0h02", 0.6), "coupling": ("0h08", 1.2, "0h04", 1.2),
+    "crank-arm": ("0h34", 6.5, "0h20", 7.3), "crank-cap": ("0h05", 1.1, "0h03", 1.4), "crank-shaft": ("0h43", 6.8, "0h26", 6.9),
+    "cup": ("9h04", 114.5, "5h53", 132.2), "deck": ("5h22", 78.3, "3h19", 104.4), "door": ("0h18", 3.1, "0h10", 3.1),
+    "drive-gear": ("0h55", 10.2, "0h29", 11.2), "gear-arm": ("0h24", 3.8, "0h15", 4.1), "hood": ("2h19", 26.7, "1h24", 34.7),
+    "knob": ("0h30", 5.8, "0h18", 7.4), "landing": ("1h50", 20.6, "0h55", 21.3), "motor-head": ("2h04", 24.7, "1h04", 25.7),
+    "post-1": ("1h16", 16.1, "0h41", 18.1), "post-2": ("0h35", 7.6, "0h19", 8.7), "post-3": ("0h52", 11.2, "0h28", 12.7),
+    "post-4": ("1h21", 17.4, "0h44", 19.7), "post-5": ("1h12", 15.3, "0h39", 17.4), "post-6": ("0h47", 10.1, "0h26", 11.5),
+    "post-7": ("0h45", 9.7, "0h25", 11.1), "post-8": ("0h44", 9.2, "0h24", 10.4), "post-9": ("0h56", 11.6, "0h30", 12.8),
+    "sweeper": ("0h05", 1.1, "0h03", 1.2), "thumb-wheel": ("0h05", 0.8, "0h03", 0.8), "tower": ("2h06", 25.6, "1h04", 26.4),
+    "transfer-gear": ("1h09", 12.8, "0h35", 13.8), "wheel-1": ("2h32", 41.0, "1h35", 55.1), "wheel-2": ("3h30", 53.6, "2h04", 67.5),
+    "wheel-3": ("2h30", 39.0, "1h30", 50.2), "wheel-4": ("2h53", 44.1, "1h43", 56.7), "wheel-5": ("2h48", 38.3, "1h46", 51.9),
 }
-LIGHT = ("cup", "deck", "base", "knob", "wheel-", "box-")
+LIGHT = ("cup", "deck", "base", "knob", "wheel-", "box-", "hood")
 BRIM = {"door": 5, "landing": 5}                                     # they stand on a narrow foot
-SETTINGS = ("0.2 mm layers, gyroid infill; the cup, deck, base, wheel, boxes and knob with 2 perimeters, 10 % and 4 top and 3 bottom layers, everything else "
+SETTINGS = ("0.2 mm layers, gyroid infill; the cup, deck, base, wheel, boxes, knob and hood with 2 perimeters, 10 % and 4 top and 3 bottom layers, everything else "
             "with 3 perimeters, 15 %, 5 and 4; a 5 mm brim on the door and the landing's wall")       # as in the 3MF files, for other slicers
 PROFILES = {"0.4": {"nozzle": 0.4, "layer_height": 0.2, "extrusion_width": 0.45, "perimeters": 2, "infill": "10 % gyroid",
                     "note": "top / bottom layers 4 / 3; the chute, the posts and the small parts 3 perimeters, 15 %, 5 / 4"},
@@ -61,26 +66,35 @@ PROFILES = {"0.4": {"nozzle": 0.4, "layer_height": 0.2, "extrusion_width": 0.45,
 SOURCE = ("PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers; a faster printer needs "
           "less. The big parts 2 perimeters, 10 % gyroid, the others 3 perimeters, 15 % (2 with the 0.6 mm nozzle); not a timed print")
 
-# One 3MF file each, laid out by tools/print_3mf.py on a 256 x 256 mm bed: name, material, parts, note
+# One 3MF file each, laid out by tools/print_3mf.py on a 256 x 256 mm bed: name, material, parts, note; the crank's and the motor's own ones apart
 POST = [f"post-{k + 1}" for k in range(len(D.POSTS))]
+SMALL = ["blade"] * 5 + ["blade-fine"] * 2 + ["thumb-wheel"] * 2 + ["cap"] * 2 + ["clip"] * 2 + ["bar", "sweeper", "gear-arm", "axle"]
+FIRST = "print these first: an M3 screw should cut its own thread in {} and hold there, and a nut should press into a thumb wheel"
+PETG = "the parts that carry the load, and the door, whose thin leaf has to spring: it stands on its edge, with a 5 mm brim"
 PRINTS = [
-    ("small-parts", "Small parts", "PLA", ["blade"] * 5 + ["blade-fine"] * 2 + ["thumb-wheel"] * 2 + ["cap"] * 4 + ["crank-arm", "knob", "tower", "axle"],
-     "print these first: an M3 screw should cut its own thread in the arm and the tower and hold there, and a nut should press into a thumb wheel"),
-    ("petg-parts", "Parts in PETG", "PETG", ["cup-drive", "door", "crank-shaft"],
-     "the gears that carry the load, and the door, whose thin leaf has to spring: it stands on its edge, with a 5 mm brim"),
-    ("chute", "Chute, landing and a box", "PLA", ["chute", "landing", "box-catch"], "as they stand in the machine, without supports; a 5 mm brim on the landing. Clear plastic lets you see a case that hangs"),
-    ("posts", "Posts", "PLA", POST, "lying down, their number up"),
-    ("base", "Base", "PLA", ["base"], "flat, its numbers up"),
-    ("deck", "Deck", "PLA", ["deck"], "flat, the rail up. The widest part, 252 mm: no brim and no skirt"),
-    ("cup", "Cup", "PLA", ["cup"], "open side up. The longest print. PrusaSlicer warns of floating bridges: they are ten short ones, 13 mm long, and need no supports"),
-    ("wheel-1", "Wheel, plates 1 and 2", "PLA", ["wheel-1", "wheel-2"], "flat, their pins up"),
-    ("wheel-2", "Wheel, plates 3 and 4", "PLA", ["wheel-3", "wheel-4"], "flat, their pins up"),
-    ("wheel-3", "Wheel, plates 5 and 6", "PLA", ["wheel-5", "wheel-6"], "flat; plate 6 has the gear on top"),
-    ("boxes-1", "Boxes, .308 to .45", "PLA", ["box-308-win", "box-again", "box-357-mag", "box-45-acp"], "open side up; their calibers' colours, if you like"),
-    ("boxes-2", "Boxes, 9mm to .22", "PLA", ["box-9mm-luger", "box-38-tpc", "box-22-lr", "box-side"], "open side up; the last one hangs beside the wheel"),
+    ("small-parts", "Small parts and the crank", "PLA", [*SMALL, "tower", "crank-arm", "knob", *["crank-cap"] * 2], FIRST.format("the crank's arm"), "crank"),
+    ("small-parts-motor", "Small parts and the motor's head", "PLA", [*SMALL, "motor-head", "hood"], FIRST.format("the motor's head"), "motor"),
+    ("petg-parts", "Gears, door and the crank's shaft", "PETG", ["drive-gear", "transfer-gear", "door", "crank-shaft"], PETG, "crank"),
+    ("petg-parts-motor", "Gears, door and the motor's coupling", "PETG", ["drive-gear", "transfer-gear", "door", "coupling"], PETG, "motor"),
+    ("chute", "Chute and landing", "PLA", ["chute", "landing"], "as they stand in the machine, without supports; a 5 mm brim on the landing. Clear plastic lets you see a case that hangs", ""),
+    ("posts", "Posts", "PLA", POST, "lying down, their number up", ""),
+    ("base", "Base", "PLA", ["base"], "flat, its numbers up", ""),
+    ("deck", "Deck", "PLA", ["deck"], "flat, its wall up", ""),
+    ("cup", "Cup", "PLA", ["cup"], "open side up, on its gear", ""),
+    ("wheel-1", "Wheel, plates 1 and 2", "PLA", ["wheel-1", "wheel-2"], "flat, their pins up", ""),
+    ("wheel-2", "Wheel, plates 3 and 4", "PLA", ["wheel-3", "wheel-4"], "flat, their pins up", ""),
+    ("wheel-3", "Wheel, plate 5, and a box", "PLA", ["wheel-5", "box-catch"], "flat, the gear up", ""),
+    ("boxes-1", "Boxes, .308 to .38 SPL", "PLA", ["box-308-win", "box-again", "box-357-mag", "box-38-spl"], "open side up; their calibers' colours, if you like", ""),
+    ("boxes-2", "Boxes, .45 to .22", "PLA", ["box-45-acp", "box-9mm-luger", "box-38-tpc", "box-22-lr"], "open side up; their calibers' colours, if you like", ""),
 ]
-BUY = [["Screws", "46 of M3 × 12 mm, countersunk: they cut their own thread"], ["Long screws", "2 of M3 × 20 mm, countersunk, for the two fine blades"],
-       ["Nuts", "4 of M3, for the same two"], ["Skewer", "a wooden one, 3 mm thick, to free a jam"]]
+SCREWS = ("Screws", "53 of M3 × 12 mm, countersunk: all but three cut their own thread"); LONG = ("Long screws", "2 of M3 × 20 mm, countersunk, for the two fine blades")
+BUY = {"crank": [SCREWS, LONG, ("Nuts", "7 of M3: four for the fine blades, three under the crank's tower")],
+       "motor": [SCREWS, LONG, ("Nuts", "7 of M3: four for the fine blades, three under the motor's head"),
+                 ("Motor", "a 25 mm gear motor (such as JGA25-370), 12 V, 30 turns a minute, with a 4 mm shaft flat on one side and two M3 threads 17 mm apart in its face; at most 60 mm long without the shaft"),
+                 ("Motor screws", "2 of M3 × 6 mm, countersunk"),
+                 ("Switch", "a small rocker switch with six pins, on, off, on (KCD1, DPDT), for a hole of 19.2 × 13.2 mm"),
+                 ("Power", "a 12 V plug-in power supply, 2 A, with a cable with bare ends, and some thin wire to solder")]}
+VARIANT = {"crank": "insert", "motor": "motor"}                       # the names config.json has them under: the viewer calls the first one of a product "insert"
 
 PALE, FRAME, DARK, CLEAR = "#C2C9C5", "#7F8985", "#4E5653", "#A9C4CC"
 MIX = lambda c, k: "#" + "".join(f"{int(int(c[i:i + 2], 16) * k + 18):02X}" for i in (1, 3, 5))      # noqa: E731  a colour, darker
@@ -89,39 +103,41 @@ MIX = lambda c, k: "#" + "".join(f"{int(int(c[i:i + 2], 16) * k + 18):02X}" for 
 # ---------------------------------------------------------------- the parts in the machine
 def standing(known):
     """Every part as it stands: {id: config.json's entry}. spin: it turns about this axis by a track of the recording, times "times"; clear:
-    see-through while it runs."""
-    out, axes = {}, {"cup": (D.world((0, 0, 0)), UP, 1.0), "wheel": (np.zeros(3), np.array([0, 0, 1.0]), -1.0),
-                     "crank": (D.world((P.CRANK_X, 0, 0)), UP, -P.CUP_TEETH / P.CRANK_TEETH)}
+    see-through while it runs; variants: only in the machine with the crank, or with the motor."""
+    turns = P.RING / P.DRIVE; tx, ty, _ = P.drive_at()[1]; up = np.array([0, 0, 1.0])
+    out, axes = {}, {"cup": (D.world((0, 0, 0)), UP, 1.0), "wheel": (np.zeros(3), up, -D.TURNS), "drive": (D.world((*P.drive_xy(), 0)), UP, -turns),
+                     "transfer": (np.array([tx, ty, 0]), up, turns * P.SMALL / P.LARGE)}
     name = {**{k: c["name"] for k, c in known.items()}, "again": "once more", "catch": "missed"}
     color = {**{k: c["color"] for k, c in known.items()}, "again": "#D5DAD7", "catch": "#D5DAD7"}
-    plain, fine = ([s[0] for s in D.STATIONS if (s[3] > 3) == f] for f in (False, True))
-    look = {"cup": (PALE, .22), "deck": (FRAME, .16), "chute": (CLEAR, .22), "landing": (CLEAR, .22), "door": ("#D9A441", .6), "tower": (FRAME, .5)}
-    dark = ("cup-drive", "axle", "base", "crank-shaft", "knob", "cap")
+    plain, fine = ([s[0] for s in D.STATIONS if s[3] and (s[3] > 3) == f] for f in (False, True))
+    look = {"cup": (PALE, .22), "deck": (FRAME, .16), "bar": (PALE, .5), "chute": (CLEAR, .22), "landing": (CLEAR, .22), "door": ("#D9A441", .6), "tower": (FRAME, .5), "motor-head": (FRAME, .5), "hood": (PALE, .5)}
+    dark = ("drive-gear", "transfer-gear", "axle", "base", "crank-shaft", "knob", "cap", "crank-cap", "coupling")
     for p in P.parts():
         for i, solid in enumerate([p.solid, *p.more]):
             kind, _, of = p.key.partition("-"); at, more = np.zeros(3), {}
-            moves = {"cap": ("wheel", "cup", "crank", "crank")[i]}.get(p.key, p.moves) if p.key == "cap" else p.moves
-            if moves: at, axis, times = axes[moves]; more = dict(spin=[round(float(v), 5) for v in axis], track="turn", times=round(times, 3))
-            if p.key == "door": at, more = np.array([D.HOLE_X[0], 0, D.door_pivot()]), dict(spin=[0, -1, 0], track="door")
+            if p.moves: at, axis, times = axes[p.moves]; more = dict(spin=[round(float(v), 5) for v in axis], track="turn", times=round(times, 3))
+            if p.key == "door": at, on = D.door_hinge(); more = dict(spin=[round(float(v), 5) for v in (on[1], -on[0], 0)], track="door")
             col, clear = look.get(p.key, (DARK if p.key in dark else FRAME if kind == "post" else PALE, None)); label = p.name
             if kind == "blade": c = (fine if of else plain)[i]; label, col = f"Blade, {name[c]}", color[c]
-            if kind == "cap": label = f"Cap, {('wheel', 'cup', 'crank', 'knob')[i]}"
+            if p.key == "cap": label = f"Cap, {('wheel', 'transfer gear')[i]}"
+            if p.key == "crank-cap": label = f"Cap, {('crank', 'knob')[i]}"
             if kind == "thumb": label, col = f"Thumb wheel, {name[fine[i]]}", MIX(color[fine[i]], .8)
-            if kind == "box": c = "22-lr" if of == "side" else of; label, col, clear = f"{'Side box' if of == 'side' else 'Box'}, {name[c]}", MIX(color[c], .62), .3 if of == "side" else .55
-            key = p.key + (f"-{i + 1}" if p.more else ""); save(solid.translate(-at), HERE / OUT / "_assembly" / f"{key}.stl", rest=False)
+            if kind == "box": label, col, clear = f"Box, {name[of]}", MIX(color[of], .62), .55
+            key = p.key + (f"-{i + 1}" if p.more else ""); save(solid.translate(-np.asarray(at, float)), HERE / OUT / "_assembly" / f"{key}.stl", rest=False)
             out[key] = dict(file=f"{OUT}/_assembly/{key}.stl", at=[round(float(v), 3) for v in at + TABLE], name=label, color=col, g=SLICED[p.key][1],
-                            **({"clear": clear} if clear else {}), **more)
-    assert set(D.BOXES) == {k[4:] for k in out if k.startswith("box-")} - {"side"}
+                            **({"variants": [VARIANT[p.drive]]} if p.drive else {}), **({"clear": clear} if clear else {}), **more)
+    assert set(D.BOXES) == {k[4:] for k in out if k.startswith("box-")}
     return out
 
 
 # ---------------------------------------------------------------- putting it together
-def assembly(place):
-    """config.json's animation: each step brings its parts from beside their place into it."""
+def assembly(place, drive):
+    """config.json's animation for the machine with the crank, or with the motor: each step brings its parts from beside their place into it."""
+    place = {k: v for k, v in place.items() if v.get("variants", [VARIANT[drive]]) == [VARIANT[drive]]}
     of = lambda *starts: [k for k in place if k.startswith(starts)]                 # noqa: E731
     at = {k: np.array(v["at"]) for k, v in place.items()}; now, steps = {k: at[k] for k in place}, []
     start = {k: at[k] for k in ("base",)}
-    AIR, DECK = np.array([0, 150.0, 70]), UP * 130
+    AIR = np.array([-60.0, 40, 70])
 
     def step(caption, *moves, hold=1.6, duration=1.4):
         """moves: (parts, where they come from, where they go to, from their places)"""
@@ -134,38 +150,49 @@ def assembly(place):
         steps.append(dict(caption=caption, set=sets, duration=duration, hold=hold))
     out_ = lambda b, r, z=0.0: np.array([*D.at(r, b), z])                           # noqa: E731  outwards at a bearing
     tip = {s[0]: s[1] + D.POST_AT for s in D.STATIONS}
-    plain, fine = [s[0] for s in D.STATIONS if s[3] < 3], [s[0] for s in D.STATIONS if s[3] > 3]
+    plain, fine = ([s[0] for s in D.STATIONS if s[3] and (s[3] > 3) == f] for f in (False, True))
     bearing = lambda k: tip[(fine if "fine" in k or "thumb" in k else plain)[int(k.split("-")[-1]) - 1]]          # noqa: E731
     box = lambda k: D.box_middle(D.BOXES.index(k[4:]))                                                             # noqa: E731
     step("Screw the axle to the base: one screw from below. Its flat side fits the hole one way only.", (["axle"], (0, 0, 90), 0))
-    step("Stand the eight posts on the arms: post 1 on arm 1, and so on, each with two screws from below.", (of("post-"), (0, 0, 70), 0))
-    step("Stack the wheel's six plates on the axle: plate 1 first, the pins of each in the holes of the next.", (of("wheel-"), lambda n, k: np.array([0, 0, 60 + 22 * n]), 0), hold=2)
+    step("Stand the nine posts on the arms: post 1 on arm 1, and so on, each with two screws from below.", (of("post-"), (0, 0, 70), 0))
+    step("Stack the wheel's five plates on the axle: plate 1 first, the pins of each in the holes of the next.", (of("wheel-"), lambda n, k: np.array([0, 0, 60 + 22 * n]), 0), hold=2)
     step("Close it with a cap and a screw: the wheel should now turn freely, without wobbling.", (["cap-1"], (0, 0, 60), 0))
-    step("Screw the door to the chute: two screws, its thin leaf down. It gives way when a case is still halfway in as the wheel moves on.",
-         (["chute"], (0, 0, 0), AIR), (["door"], (60, 0, 0), AIR))
-    step("Screw the chute onto the landing: two screws from above. The landing keeps a falling case in its pocket.", (["landing"], (0, 0, -60), AIR))
-    step("Set them between posts 8 and 1: four screws, from the sides.", (["chute", "door", "landing"], 0, 0))
+    step("Screw the transfer gear's arm onto post 5: two screws from above. The gear goes on its pin and into the wheel's teeth, and a cap keeps it there.",
+         (["gear-arm"], out_(D.POSTS[4], 60), 0), (["transfer-gear"], (0, 0, 60), 0), (["cap-2"], (0, 0, 90), 0), hold=2.2)
     step("Push the five plain blades in: from outside, between the wheel's plates, each onto the shelf of its post, with one screw. They are all the same; the posts give them their heights.",
          ([k for k in of("blade-") if "fine" not in k], lambda n, k: out_(bearing(k), 60), 0), hold=2.4)
     step("The blades for 9mm and .38 TPC stand on thumb wheels: a long screw comes up through the shelf, then the thumb wheel with a nut in it, the blade, and a nut on top.",
          (of("blade-fine", "thumb-wheel"), lambda n, k: out_(bearing(k), 60), 0), hold=2.8)
-    step("Put the crank's shaft into its tower: from below. Its hollow end goes over the pin on the deck, and three screws hold the tower, from under the deck.",
-         (["deck"], (0, 0, 0), DECK), (["crank-shaft"], UP * 40, DECK), (["tower"], UP * 90, DECK), hold=2.2)
-    step("Push the cup's drive up through the deck: from below. A strip of tape holds it until the cup is on.", (["cup-drive"], -UP * 60, DECK))
-    step("Lay the deck on posts 3 to 6 and the chute: nine screws from above. On the way down the two bevel gears meet, a dotted tooth in a dotted gap; otherwise the wheel is half a pocket off.",
-         (["deck", "crank-shaft", "tower", "cup-drive"], 0, 0), hold=2.8)
-    step("Set the cup on the drive's five sides: any way round. A cap and a screw hold it.", (["cup"], UP * 110, 0), (["cap-2"], UP * 170, 0))
-    step("The arm and the knob go on the crank: each with a cap and a screw.", (["crank-arm"], UP * 50, 0), (["cap-3"], UP * 75, 0), (["knob"], UP * 80, 0), (["cap-4"], UP * 105, 0))
-    step("Push the eight boxes in between the posts: their names say where they go, from the high one for .308 behind on the right, clockwise. The last of them, behind, catches a case that misses its pocket. "
-         "The ninth box hangs beside the wheel, under the deck: most .22s drop straight into it.",
-         ([k for k in of("box-") if k != "box-side"], lambda n, k: out_(box(k), 90), 0), (["box-side"], (90, 0, 0), 0), hold=2.8)
+    step("Screw the door to the chute: two screws, its thin leaf down. It gives way when a case is still halfway in as the wheel moves on.",
+         (["chute"], (0, 0, 0), AIR), (["door"], out_(D.LAND + 90, 60), AIR))
+    step("Screw the chute onto the landing: two screws from above. The landing keeps a falling case in its pocket; under it goes the sweeper, with one screw, which clears a pocket that is still full.",
+         (["landing"], (0, 0, -60), AIR), (["sweeper"], (0, 0, -90), AIR), hold=2.2)
+    step("Set them between posts 9 and 1: four screws, from the sides.", (["chute", "door", "landing", "sweeper"], 0, 0))
+    step("Lay the deck on posts 1, 4 and 5 and on the chute: eight screws from above. The bar goes on the raised middle, over the chute's hole, with one screw.",
+         (["deck"], UP * 110, 0), (["bar"], UP * 150, 0), hold=2.4)
+    step("Drop the drive gear into the deck: first turn the wheel until its dot points to post 1. The bevel gear under the deck meets the transfer gear's.", (["drive-gear"], UP * 80, 0), hold=2.2)
+    step("Set the cup on the deck: its dot at the deck's dot, its teeth between the drive gear's. Two clips on the deck's wall keep it down, and it turns freely under them.",
+         (["cup"], UP * 110, 0), (of("clip"), UP * 150, 0), hold=2.4)
+    if drive == "crank":
+        step("Screw the crank's tower over the drive gear: three screws from under the deck, into nuts in its foot. The shaft goes down through it, into the gear's six sides.",
+             (["tower"], UP * 70, 0), (["crank-shaft"], UP * 130, 0), hold=2.2)
+        step("The arm and the knob go on the shaft: each with a cap and a screw.", (["crank-arm"], UP * 50, 0), (["crank-cap-1"], UP * 75, 0), (["knob"], UP * 80, 0), (["crank-cap-2"], UP * 105, 0))
+        run = "turn the crank clockwise: about five turns in twelve seconds. If it gets stiff, turn it back half a turn and go on."
+    else:
+        step("Slide the motor into its head. Two short screws from below hold it. Push the coupling onto its shaft, flat side to flat side.", (["motor-head", "coupling"], UP * 40, UP * 70), hold=2.2)
+        step("Set the head over the drive gear, until the coupling sits in the gear's six sides: three screws from under the deck, into nuts in its foot.", (["motor-head", "coupling"], 0, 0), hold=2.2)
+        step("Wire the switch before it clicks into the hood: the 12 V to the two middle pins, the motor to two pins at one end, and from there crosswise to the two at the other end. One way it runs forwards, the other way back. "
+             "The cable leaves through the hole behind, and two screws hold the hood.", (["hood"], UP * 90, 0), hold=2.8)
+        run = "switch the motor on; the cup should turn clockwise, seen from above. If it stops, a case hangs: switch it back for a second, then on again."
+    step("Push the nine boxes in between the posts: their names say where they go. The .22s come down their own shaft into the first one; the last, behind, catches a case that misses its pocket.",
+         (of("box-"), lambda n, k: out_(box(k), 90), 0), hold=2.8)
     steps.append(dict(caption="Set the two fine blades: turn their thumb wheels, 0.05 mm a notch, until your shortest fired 9mm just touches the 9mm blade and your longest .38 TPC passes under it; "
                               "the .38 TPC should touch the next one. Then tighten the nuts on top.", set={k: dict(hl=1) for k in of("blade-fine", "thumb-wheel")}, duration=.6, hold=4))
-    steps.append(dict(caption="Pour in up to 48 cases and turn the crank clockwise: about two turns in three seconds. Empty the .308 box when a dozen are in it. If it gets stiff, turn it back half a turn and go on. If a case hangs in the chute, "
-                              "push it up with the skewer, through the slit in the chute's back.", set={k: dict(hl=1) for k in ("crank-arm", "knob")}, duration=.6, hold=4))
+    steps.append(dict(caption=f"Pour in a handful, up to {R.EACH * len(S.CASES)} cases: then {run} Empty the .308 box when a dozen are in it.",
+                      set={k: dict(hl=1) for k in (("crank-arm", "knob") if drive == "crank" else ("hood",))}, duration=.6, hold=4))
     assert set(start) == set(place), set(place) - set(start)
     items = [dict(id=k, file=v["file"], name=v["name"], color=v["color"], at=start[k].round(2).tolist(), **({} if k == "base" else {"alpha": 0})) for k, v in place.items()]
-    return dict(name="Assembly", items=items, steps=steps)
+    return dict(name="Assembly", variants=[VARIANT[drive]], items=items, steps=steps)
 
 
 # ---------------------------------------------------------------- the routes
@@ -190,7 +217,7 @@ def routes(pours):
         for c, x in zip(head["cases"], cases):
             if c.get("bin") != c["id"]: continue
             mid = x[:, :3] + x[:, 3:] * c["length"] / 2; end = int(c["at"] * head["fps"]) - c["first"]
-            p = mid[:end] - TABLE - centre; low = np.flatnonzero((p @ uphill < -60) & (p @ UP > 0))      # the pile lies in the lower part of the cup
+            p = mid[:end] - TABLE - centre; low = np.flatnonzero((p @ uphill < -25) & (p @ UP > 0))      # the pile lies in the lower part of the cup
             if len(low) and (c["id"] not in best or end - low[-1] < len(best[c["id"]])): best[c["id"]] = mid[low[-1]:end + 1]
     out = {}
     for cid, p in best.items():
@@ -211,10 +238,10 @@ NOTE = ("Tested in a physics simulation only, not as a machine: every fit and th
 def specs(cid, known, test):
     """What pushes this caliber out of the wheel, and by how much."""
     k = [s[0] for s in D.STATIONS].index(cid); z, high = D.STATIONS[k][2], S.CASES[cid][2]; low = high - S.SHORTER.get(cid, .3); out = {}
-    if cid == "22-lr": out["Leaves"] = "through a slit in the deck, into the box beside the wheel; one that misses it goes on to the last blade"
-    else: out["Leaves at"] = f"blade {k + 1} of {len(D.STATIONS)}, {z:g} mm over the wheel's floor"
+    if cid == "22-lr": out["Leaves"] = "through a slit in the deck and down its own shaft into its box; one that misses it goes on to the sweeper, into the last box"
+    else: out["Leaves at"] = f"blade {k} of {len(D.STATIONS) - 1}, {z:g} mm over the wheel's floor"
     out["Case length"] = f"{low:.2f} to {high:.2f} mm in the test"
-    if k and cid != "22-lr":
+    if k > 1:
         above, _, over, _ = D.STATIONS[k - 1]; out["Passes under"] = f"the {known[above]['name'] if above in known else 'once-more'} blade at {over:g} mm, with {over - high:.2f} mm to spare"
     if cid != "22-lr": out["Caught by"] = f"at least {low - z:.2f} mm"
     return {**out, "In the test": f"{test['calibers'][cid]} of {test['cases'] // len(S.CASES)} reached the right box", "The line": f"the way one {known[cid]['name']} case took in the test"}
@@ -231,23 +258,27 @@ def main():
     est = lambda k: dict(time=SLICED[k][0], g=SLICED[k][1], **{"nozzle_0.6": dict(time=SLICED[k][2], g=SLICED[k][3])})             # noqa: E731
     color = lambda key: next(v["color"] for k, v in place.items() if k == key or k.rsplit("-", 1)[0] == key)                       # noqa: E731
     prints = [dict(name=p.name, file=files[p.key], color=PALE if p.key.startswith(("blade", "thumb")) else color(p.key), **est(p.key), **({"qty": 1 + len(p.more)} if p.more else {}), **({"mat": "petg"} if p.material == "PETG" else {}),
-                   **({"light": True} if p.key.startswith(LIGHT) and p.key != "cup-drive" else {}), **({"brim": BRIM[p.key]} if p.key in BRIM else {})) for p in P.parts()]
-    assert sorted(k for _, _, _, ks, _ in PRINTS for k in ks) == sorted(p.key for p in P.parts() for _ in range(1 + len(p.more))), "PRINTS doesn't have every part"
+                   **({"light": True} if p.key.startswith(LIGHT) else {}), **({"brim": BRIM[p.key]} if p.key in BRIM else {}), **({"variants": [VARIANT[p.drive]]} if p.drive else {})) for p in P.parts()]
+    plates = lambda drive: [dict(name=name, file=f"{OUT}/print-{key}.3mf", material=mat, parts=[files[k] for k in ks], note=note) for key, name, mat, ks, note, of in PRINTS if of in ("", drive)]       # noqa: E731
+    for drive in VARIANT: assert sorted(f for r in plates(drive) for f in r["parts"]) == sorted(files[p.key] for p in P.parts() if p.drive in ("", drive) for _ in range(1 + len(p.more))), "PRINTS doesn't have every part"
     items, tall = [], sorted(S.CASES, key=lambda c: S.CASES[c][2])   # from the shortest case to the longest
-    shared = dict(parts=list(place.values()), print_parts=prints, print_source=SOURCE, buy=BUY, animations=[assembly(place)], note=NOTE,
-                  print_files=[dict(name=name, file=f"{OUT}/print-{key}.3mf", material=mat, parts=[files[k] for k in ks], note=note) for key, name, mat, ks, note in PRINTS])
+    shared = dict(parts=list(place.values()), print_parts=prints, print_source=SOURCE, animations=[assembly(place, drive) for drive in VARIANT], note=NOTE)
     for cid in tall:
         rim, body, length, _, neck = S.CASES[cid]
-        items.append(dict(id=cid, name=known[cid]["name"], label=known[cid]["label"], color=known[cid]["color"], cartridge=known[cid]["cartridge"], files={"insert": way[cid]}, stl=CP.stl_zip(HERE.name, "v3"),
-                          **shared, specs=specs(cid, known, index["test"]), case=dict(rim=rim, body=body, length=length, **({"neck": neck} if neck else {}))))
-    above = [v["name"] for k, v in place.items() if k in ("cup", "cup-drive", "deck", "tower", "crank-shaft", "crank-arm", "knob", "box-side", "cap-2", "cap-3", "cap-4")]
+        c = dict(id=cid, name=known[cid]["name"], label=known[cid]["label"], color=known[cid]["color"], cartridge=known[cid]["cartridge"], files={"insert": way[cid], "motor": way[cid]}, stl=CP.stl_zip(HERE.name, "v4"),
+                 **shared, print_files=plates("crank"), buy=[list(r) for r in BUY["crank"]], specs=specs(cid, known, index["test"]), case=dict(rim=rim, body=body, length=length, **({"neck": neck} if neck else {})))
+        items.append({**c, "variant_fields": {"motor": {**c, "print_files": plates("motor"), "buy": [list(r) for r in BUY["motor"]]}}})
+    above = [v["name"] for k, v in place.items() if k in ("cup", "deck", "bar", "clip-1", "clip-2", "tower", "crank-shaft", "crank-arm", "knob", "crank-cap-1", "crank-cap-2", "motor-head", "coupling", "hood", "drive-gear")]
     view = lambda x, y, z, look, faint=(): dict(box=[[x[0], y[0], z[0]], [x[1], y[1], z[1]]], look=look, **({"faint": faint} if faint else {}))       # noqa: E731
+    arm, xy = P.crank_out() / P.ARM_R, P.drive_xy(); out = D.world((*arm, 0)) - D.world((0, 0, 0)); r3 = lambda v: [round(float(x), 3) for x in v]       # noqa: E731  the knob's circle, for the hand on it
+    crank = dict(at=r3(D.world((*xy, P.ARM_Z[1] + 14)) + TABLE), u=r3(out), v=r3(np.cross(UP, out)), r=P.ARM_R, times=-P.RING / P.DRIVE)
+    (HERE / "live.json").write_text(json.dumps({**L.machine(), "crank": crank}, separators=(",", ":")) + "\n")
     CP.save(HERE / "config.json", {
-        "about": "Written by generator/build.py: don't edit by hand.", "angle": [-2.35, .38], "unit": "Machine", "print": {"profiles": PROFILES, "settings": SETTINGS},
-        "versions": {"v3": {"title": "a bigger pile, a box for strays", "version": "3", "calibers": items}},
-        "simulation": {"pours": [dict(n=p["seed"] - R.SEEDS[0] + 1, **{k: v for k, v in p.items() if k != "seed"}) for p in index["pours"]], "test": index["test"],
-                       "views": {"All": view((-110, 150), (-140, 115), (0, 277), [-2.4, .3]), "Cup": view((-112, 112), (-120, 80), (120, 260), [-1.75, .75]),
-                                 "Chute": view((-45, 45), (0, 60), (45, 230), [2.2, .3]), "Wheel": view((-118, 118), (-118, 118), (20, 140), [-1.9, .6], above),
+        "about": "Written by generator/build.py: don't edit by hand.", "angle": [-2.35, .38], "unit": "Machine", "variants": {"insert": "Crank", "motor": "Motor"}, "print": {"profiles": PROFILES, "settings": SETTINGS},
+        "versions": {"v4": {"title": "a small cup, with a crank or a motor", "version": "4", "calibers": items}},
+        "simulation": {"pours": [dict(n=p["seed"] - R.SEEDS[0] + 1, **{k: v for k, v in p.items() if k != "seed"}) for p in index["pours"]], "test": index["test"], "live": "live.json",
+                       "views": {"All": view((-118, 122), (-135, 130), (0, 302), [-2.4, .3]), "Cup": view((-85, 85), (-75, 88), (150, 290), [-1.75, .75]),
+                                 "Chute": view((-80, 30), (-20, 85), (62, 256), [2.2, .3]), "Wheel": view((-118, 118), (-118, 118), (20, 140), [-1.9, .6], above),
                                  "Blades": view((-105, 0), (-108, 5), (45, 112), [-2.45, .22], above)}}})
     (HERE / OUT / "checks.json").write_text(json.dumps(rep, indent=1) + "\n")
     print(f"{len(place)} parts in {len(files)} files, {len(way)} routes; config.json {(HERE / 'config.json').stat().st_size / 1000:.0f} kB")

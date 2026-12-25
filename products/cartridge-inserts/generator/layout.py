@@ -3,8 +3,8 @@
 Every tray has the same body: 85 x 250 mm, 7 mm chamfered corners, fluted sides, a faceted finger notch in the middle
 of each long side. The holes are hexagonal, in staggered rows across the width, in two blocks with the caliber band
 between the notches. `solve` searches the row counts and pitches that give exactly the capacity and keeps the one
-with the thickest walls (at least WALL, grown up to the caliber's wall cap). The .357 Magnum holds 75, which two
-equal blocks can't, so it has its own layout (40 + 35).
+with the thickest walls (at least WALL, grown up to the caliber's wall cap). The .357 Magnum and the .38 Special, whose
+rims are the same, hold 75, which two equal blocks can't, so they have a layout of their own (40 + 35).
 """
 import math
 from dataclasses import dataclass
@@ -149,17 +149,17 @@ def solve(cal, C, wall_cap):
     return best[1]
 
 
-# .357 Magnum: 75 = 8 rows of 5 (front block) + 7 rows of 5 (back block), alternate rows shifted half a pitch
-M357 = dict(rows=(8, 7), n=5, px=14.4, end=14.5)
+# .357 Magnum and .38 Special: 75 = 8 rows of 5 (front block) + 7 rows of 5 (back block), alternate rows shifted half a pitch
+B75 = dict(rows=(8, 7), n=5, px=14.4, end=14.5)
 
 
-def layout_357(cal):
-    Rh, n, px = cal["d"] / math.sqrt(3), M357["n"], M357["px"]
+def layout_75(cal):
+    Rh, n, px = cal["d"] / math.sqrt(3), B75["n"], B75["px"]
 
     def holes_for(g):
-        y_end, y_in = M357["end"] + Rh, L / 2 - g / 2
+        y_end, y_in = B75["end"] + Rh, L / 2 - g / 2
         out, rows = [], []
-        for side, R in enumerate(M357["rows"]):
+        for side, R in enumerate(B75["rows"]):
             s = (y_in - y_end) / (R - 1)
             for j in range(R):
                 y, shift = y_end + j * s, (-1 if j % 2 == 0 else 1) * px / 4
@@ -173,12 +173,12 @@ def layout_357(cal):
     while True:
         holes, rows = holes_for(g)
         pl = centre_plate(g, Rh)
-        if fits(cal, holes, M357["end"], pl) and pl.bounds()[3] - pl.bounds()[1] >= 13.99:
+        if fits(cal, holes, B75["end"], pl) and pl.bounds()[3] - pl.bounds()[1] >= 13.99:
             break
         g += 0.2
         if g > 60:
-            raise ValueError("no .357 layout")
-    s_f = (L / 2 - g / 2 - M357["end"] - Rh) / (M357["rows"][0] - 1)
+            raise ValueError(f"no layout for {cal['id']} x 75")
+    s_f = (L / 2 - g / 2 - B75["end"] - Rh) / (B75["rows"][0] - 1)
     lay = Layout(n, rows, px, round(s_f, 3), gap=round(g, 2), wall=round(min(px - cal["d"], pair_wall(cal, px, s_f)), 2))
     lay.holes = holes
     return lay
@@ -186,7 +186,7 @@ def layout_357(cal):
 
 def design(cal, capacity, wall_cap=2.4):
     """The tray design before its v8 stacking features: layout, texture, end-face label, caliber band."""
-    lay = layout_357(cal) if cal["id"] == "357-mag" else solve(cal, capacity, wall_cap)
+    lay = layout_75(cal) if capacity == 75 else solve(cal, capacity, wall_cap)
     Rh = cal["d"] / math.sqrt(3)
     plate = centre_plate(lay.gap, Rh)
     b = plate.bounds()

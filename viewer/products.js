@@ -10,17 +10,18 @@ const loadFailed = (err, again = () => show(true)) => { console.warn(err); statu
 
 // Each category has its own scene, camera and address; switching keeps them.
 let mode = "current", tab = "info";                  // tab: the side panel's page for the current products
-const TOUCH = matchMedia("(pointer: coarse)").matches, MODES = { "m-current": "current", "m-play": "playground", "m-try": "try", "m-build": "build", "m-sim": "simulate" };
+const TOUCH = matchMedia("(pointer: coarse)").matches, MODES = { "m-current": "current", "m-play": "playground", "m-try": "try", "m-build": "build", "m-sim": "simulate", "m-live": "live" };
 // The other pages, by the first word of their address: whether this product has one, going to it (hash: its address, if one
 // was given; s: the scene kept from last time) and leaving it. The scenes of those with "again" aren't kept.
 const PAGES = {
   try: { ok: () => tryOK(), enter: h => tryEnter(h), leave: () => tryLeave(), again: true }, build: { ok: () => buildOK(), enter: h => buildEnter(h), leave: () => buildLeave(), again: true },
   playground: { ok: () => playOK(), enter: (h, s) => playEnter(h, s), leave() { PL.ghost = []; PL.hover = null; shelfOff(); items = playItems(); } },
   simulate: { ok: () => simOK(), enter: (h, s) => simEnter(h, s), leave() { SIM.playing = false; } },
+  live: { ok: () => liveOK(), enter: h => liveEnter(h), leave: () => liveLeave(), again: true },
 };
 const saved = {};                                      // page -> {items, cam, hash}
-const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap a part to pick it", playground: "Tap a tile or a box to place the next one", simulate: "Tap a case to follow it", try: "Drag a part to pick it up", build: "Play goes on from step to step" }
-  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a box to place the next one", simulate: "Click a case to follow it", try: "Drag a part to pick it up, drag beside it to turn the view", build: "The arrow keys go from step to step, space plays on" };
+const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap a part to pick it", playground: "Tap a tile or a box to place the next one", simulate: "Tap a case to follow it", live: "Tap a case below to drop it in", try: "Drag a part to pick it up", build: "Play goes on from step to step" }
+  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a box to place the next one", simulate: "Click a case to follow it", live: "Click a case below to drop it in", try: "Drag a part to pick it up, drag beside it to turn the view", build: "The arrow keys go from step to step, space plays on" };
 let tabAt = "current";                                 // the page whose tab was brought into view last
 function showMode() {                                  // what belongs to this category: elements marked data-for
   const page = ED.on ? "edit" : mode;                  // changing a part: tools of its own (edit.js)
@@ -29,10 +30,10 @@ function showMode() {                                  // what belongs to this c
   for (const b in MODES) { press($(b), MODES[b] === mode); if (MODES[b] === mode && mode !== tabAt && phone()) $(b).scrollIntoView({ inline: "center", block: "nearest" }); }
   tabAt = phone() ? mode : "";
   $("getfiles").hidden = !buildOK() || mode === "build" && BD.tab === "files";
-  $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", try: ": try it", build: ": build it" }[mode]);
-  $("side").classList.toggle("slim", simOK());         // a machine: no variants, layers or rounds to choose
+  $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", live: ": playground", try: ": try it", build: ": build it" }[mode]);
+  $("side").classList.toggle("slim", simOK()); $("side").classList.toggle("ways", !$("variant").hidden);      // a machine: no layers or rounds to choose, its variants (crank, motor) if it has any
   $("layersl").hidden = mode === "build" && !!(cal && productAnim(cal));      // one box is put together at a time
-  $("measure").hidden = ["simulate", "try", "build"].includes(mode);      // things that move
+  $("measure").hidden = ["simulate", "live", "try", "build"].includes(mode);      // things that move
   hint(mode, HINTS[mode]);
   sync(); sheetTo(); pickBar();
 }
@@ -43,7 +44,7 @@ function setMode(m, hash) {
   editOff(true); MS.pts = []; partPick(null);
   const from = PAGES[mode], mode0 = mode;
   if (from && !from.again && m !== mode) from.leave();
-  if (["simulate", "try", "build"].includes(m)) { if (MS.on) measureMode(false); tool(); }
+  if (["simulate", "live", "try", "build"].includes(m)) { if (MS.on) measureMode(false); tool(); }
   arrive(); if (m !== mode) stopClock();
   if (m !== mode) { saved[mode] = !items.length || from && from.again ? null : { items, cam: { ...cam }, hash: address() }; if (from && from.again) from.leave(); }
   const s = m === mode0 || m === "current" && saved[m] && !kept(saved[m].hash) ? null : saved[m];
@@ -122,6 +123,7 @@ function stressAt(at) {
   return `#playground/0,0=${Array(Math.min(most, +layers + (on ? +on[1] : 2))).fill(tok).join("+")}/stress${/\blimit\b/.test(flags) ? ",limit" : ""},c:${id},v:${v}`;
 }
 function pageOf(rest) {                                // [the page an address is for, its address there]
+  rest = liveOK() ? rest.replace(/^#?playground(?=\/|$)/, "#live") : rest.replace(/^#?live(\/.*)?$/, "#playground");      // a machine's playground is another one
   const old = /^#?stress(?:\/|$)(.*)/.exec(rest); if (old) rest = stressAt(old[1]);
   const h = rest.replace(/^#?v[\d.]+\/((?:[^/]*\/){3}(?:[^/]*,)?plan(?:,|$))/, "#build/$1"), page = h.replace(/^#/, "").split("/")[0] || (simOK() ? "simulate" : "");      // the print plan was a page beside the model; a machine opens on its simulation
   return PAGES[page] && !PAGES[page].ok() ? [simOK() ? "simulate" : "current", "#"] : PAGES[page] ? [page, h] : ["current", h || "#"];
@@ -157,7 +159,7 @@ async function useProduct(prod, rest) {
   PRODUCT = prod; BASE = prod.path;
   document.title = `${prod.name}: viewer`;
   items = []; shown = null; for (const k in saved) saved[k] = null;
-  partPick(null); HIDDEN.clear(); DRAWERS.out = null; APART.by = 0;
+  partPick(null); HIDDEN.clear(); DRAWERS.out = null; liveEnd(); APART.by = 0;
   Object.assign(SIM, { run: null, playing: false, shapes: null, follow: -1, token: SIM.token + 1 });
   cal = null; cfg = null; expanded.clear(); awake(false); mode = "";      // no page until it is here: nothing on the stage or the keyboard has anything to act on
   cam.box = null; drawn = false; $("title").textContent = prod.name; status(`Loading ${prod.name}…`); redraw();
@@ -177,7 +179,7 @@ const awake = on => { for (const id of ["modes", "rail", "sheet"]) $(id).inert =
 function start(config, hash = "#") {
   cfg = config; expanded.clear(); [cam.theta, cam.phi] = cfg.angle || FIRST;      // the side it is first seen from
   VERSION = Object.keys(cfg.versions)[0]; editRead(hash);
-  $("m-sim").hidden = !simOK();
+  $("m-sim").hidden = !simOK(); $("m-live").hidden = !liveOK();
   applyCurrentHash("", true);
   const [page, h] = pageOf(hash);
   if (page === "current") applyCurrentHash(h); else setMode(page, h === "#" + page && PAGES[page].again ? "" : h);
@@ -265,6 +267,8 @@ let token = 0, shown = null;                          // shown: the caliber whos
 async function show(keepAngle, keepView) {
   if (mode === "try") { tryBuild(keepAngle); return; }
   if (mode === "build") { showMode(); buildBuild(); return; }
+  if (mode === "simulate" && SIM.run) { showMode(); simVariant(); return; }
+  if (mode === "live") { showMode(); liveEnter(["live", $("variant").value, LV.view.toLowerCase()].join("/")); return; }
   if (mode !== "current") return;
   editOff(true); showMode();
   const t = ++token, c = cal, chosen = $("variant").value, layers = layersOf(c);

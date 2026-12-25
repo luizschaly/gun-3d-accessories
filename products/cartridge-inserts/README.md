@@ -2,7 +2,7 @@
 
 **[Open them in the 3D viewer](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts)**, which always shows the latest models on `main` ([how to use it](../../docs/viewer.md)).
 
-3D-printable storage trays for **9mm Luger, .45 ACP, .38 TPC, .357 Magnum, .22 LR and .308 Winchester**, sized to drop
+3D-printable storage trays for **9mm Luger, .45 ACP, .38 TPC, .38 Special, .357 Magnum, .22 LR and .308 Winchester**, sized to drop
 into a 90 × 255 mm outer box (the box isn't modeled). Every tray is 85 × 250 mm, in two variants with the same hole
 positions, finger notches, silica cassette, rail columns and stacking:
 
@@ -33,18 +33,20 @@ no posts.
 | 9mm Luger | 100 | two blocks of 50, rows 6-5-6-5-6-5-6-5-6 | 126.9 g | 35.9 / 69.2 mm for 100 / 200 rounds |
 | .45 ACP | 50 | two blocks of 25, rows 4-3-4-3-4-3-4 | 119.9 g | 38.6 / 74.6 / 110.6 / 146.6 mm for 50 / 100 / 150 / 200 rounds |
 | .38 TPC (Taurus) | 100 | two blocks of 50, rows 6-5-6-5-6-5-6-5-6 | 127.2 g | 35.9 / 69.2 mm for 100 / 200 rounds |
+| .38 Special | 75 | two blocks, 8 + 7 staggered rows of 5 (40 + 35) | 148.1 g | 45.6 / 88.5 / 131.5 mm for 75 / 150 / 225 rounds |
 | .357 Magnum | 75 | two blocks, 8 + 7 staggered rows of 5 (40 + 35) | 150.9 g | 46.6 / 90.6 / 134.6 mm for 75 / 150 / 225 rounds |
 | .22 Long Rifle | 150 | two blocks of 75, rows 8-7-8-7-8-7-8-7-8-7 | 152.6 g | 31.6 / 60.6 mm for 150 / 300 rounds |
 | .308 Winchester | 50 | two blocks of 25, rows 4-3-4-3-4-3-4 | 222.8 g | 77.3 / 152.0 / 226.8 / 301.5 mm for 50 / 100 / 150 / 200 rounds |
 
 The box height includes the 2.4 mm pins on top of the stack. .45 ACP and .308 hold 50 per tray (100 doesn't fit with
-finger notches on both sides); .357 Magnum holds 75 (40 + 35: the back block has one row fewer, spaced a little wider).
+finger notches on both sides); .38 Special and .357 Magnum hold 75 (40 + 35: the back block has one row fewer, spaced a little wider).
 
 | Caliber | Supports per layer, PETG (centre cassette and lid + 2 rail columns) | Silica per layer | Columns across flats | Print a layer of supports, 0.4 / 0.6 mm | Supports on the tray above |
 |---|---|---|---|---|---|
 | 9mm Luger | 9.5 + 2 × 1.4 g = **12.3 g** | 6.7 g | 5.6 mm | 1h32 / 0h49 | 483 mm² |
 | .45 ACP | 10.0 + 2 × 1.5 g = **13.0 g** | 7.3 g | 5.6 mm | 1h39 / 0h52 | 479 mm² |
 | .38 TPC (Taurus) | 9.5 + 2 × 1.4 g = **12.3 g** | 6.7 g | 5.6 mm | 1h32 / 0h49 | 479 mm² |
+| .38 Special | 11.5 + 2 × 1.7 g = **14.9 g** | 8.8 g | 5.6 mm | 1h52 / 1h01 | 479 mm² |
 | .357 Magnum | 11.8 + 2 × 1.8 g = **15.4 g** | 9.1 g | 5.6 mm | 1h56 / 1h01 | 481 mm² |
 | .22 Long Rifle | 8.7 + 2 × 1.2 g = **11.1 g** | 5.7 g | 5.6 mm | 1h23 / 0h44 | 481 mm² |
 | .308 Winchester | 19.3 + 2 × 4.0 g = **27.3 g** | 16.7 g | 6.4 mm | 3h21 / 1h41 | 495 mm² |
@@ -80,6 +82,7 @@ The same tray with a 6.45 mm recess over each block of holes (1.2 mm printed wal
 | 9mm Luger | 100 | Ø8.94 (9.93) | 8.34–9.53 | 102.5 cm² | 2.1 mm | 24, Ø3.7 | 6.9 mm | 8h16 / 3h57 | 68 g |
 | .45 ACP | 50 | Ø10.88 (12.09) | 10.16–11.61 | 118.8 cm² | 2.0 mm | 14, Ø4.0 | 8.1 mm | 8h26 / 4h00 | 72 g |
 | .38 TPC (Taurus) | 100 | Ø8.94 (9.93*) | 8.34–9.53 | 102.5 cm² | 2.1 mm | 24, Ø3.7 | 6.9 mm | 8h19 / 3h57 | 68 g |
+| .38 Special | 75 | Ø8.67 (9.63) | 8.09–9.24 | 117.0 cm² | 2.8 mm | 20, Ø4.0 | 11.3 mm | 10h00 / 4h45 | 79 g |
 | .357 Magnum | 75 | Ø8.67 (9.63) | 8.09–9.24 | 117.0 cm² | 2.8 mm | 20, Ø4.0 | 11.7 mm | 10h14 / 4h49 | 81 g |
 | .22 Long Rifle | 150 | Ø5.17 (5.74) | 4.82–5.51 | 128.0 cm² | 1.8 mm | 26, Ø4.0 | 5.0 mm | 8h02 / 3h52 | 67 g |
 | .308 Winchester | 50 | Ø10.76 (11.96) | 10.05–11.48 | 114.0 cm² | 2.0 mm | 14, Ø4.0 | 23.6 mm | 14h53 / 7h02 | 114 g |
@@ -103,12 +106,12 @@ sheet with the same settings (it's on the cut sheet: five holes from 0.84 to 0.9
 hand and pick the smallest hole that takes it without tearing and lets it lift out easily. Then set `GRIP` in
 `generator/build_foam.py` and rebuild, or scale the hole size in your cutting software.
 
-- **Rimmed cases (.357 Magnum, .22 LR):** the pad holds the case body, which is narrower than the rim (.357: 9.63 vs
+- **Rimmed cases (.38 Special, .357 Magnum, .22 LR):** the pad holds the case body, which is narrower than the rim (.357: 9.63 vs
   11.18 mm; .22 LR: 5.74 vs 7.06 mm), so the rim has to squeeze through the pad on the way in. Check that on the fit
   strip in particular.
 - **Kerf:** a laser or knife widens every hole by its kerf (0.2–0.6 mm reported for EVA), which the fit strip includes.
 - **Case diameters** (`case_base_diameter` in [`../../calibers.json`](../../calibers.json)) are from published cartridge
-  tables ([.357 Magnum](https://en.wikipedia.org/wiki/.357_Magnum), [.22 LR](https://en.wikipedia.org/wiki/.22_Long_Rifle),
+  tables ([.38 Special](https://en.wikipedia.org/wiki/.38_Special), [.357 Magnum](https://en.wikipedia.org/wiki/.357_Magnum), [.22 LR](https://en.wikipedia.org/wiki/.22_Long_Rifle),
   [.308 Winchester](https://en.wikipedia.org/wiki/.308_Winchester),
   [table of handgun and rifle cartridges](https://en.wikipedia.org/wiki/Table_of_handgun_and_rifle_cartridges)), not
   SAAMI drawings. \* .38 TPC has no published figure: it uses its 9mm Luger parent case (9.93 mm), like its rim.
@@ -128,7 +131,7 @@ Each half has one L-shaped hook in its bottom 7 mm that runs into a tunnel in th
 so the halves are locked sideways, end to end and up and down; slide them back to separate them.
 
 Where the tray is the same turned round (9mm, .45 ACP, .38 TPC, .22 LR) both halves are **one file printed twice**,
-the second copy turned 180°. The .357 Magnum (40 + 35 rounds) and .308 Winchester trays aren't, so they have a front
+the second copy turned 180°. The .38 Special and .357 Magnum (40 + 35 rounds) and .308 Winchester trays aren't, so they have a front
 and a back half. The halves stack, take the supports (and the foam pads) and hold the rounds exactly like the whole
 tray. Both variants come split.
 
@@ -137,6 +140,7 @@ tray. Both variants come split.
 | 9mm Luger | one half, twice | 85 × 130.9 | 15h40 / 8h00 | 129 g | 15h46 / 7h56, 126 g | 8h06 / 3h56 | 70 g | 8h16 / 3h57, 68 g |
 | .45 ACP | one half, twice | 85 × 130.9 | 15h54 / 7h48 | 124 g | 15h50 / 7h38, 119 g | 8h12 / 3h56 | 74 g | 8h26 / 4h00, 72 g |
 | .38 TPC (Taurus) | one half, twice | 85 × 130.9 | 15h44 / 8h00 | 129 g | 15h47 / 7h58, 126 g | 8h12 / 3h56 | 70 g | 8h19 / 3h57, 68 g |
+| .38 Special | front half + back half | 85 × 130.9 | 19h49 / 10h00 | 155 g | 19h31 / 9h50, 149 g | 10h04 / 4h47 | 83 g | 10h00 / 4h45, 79 g |
 | .357 Magnum | front half + back half | 85 × 130.9 | 21h08 / 10h31 | 158 g | 20h44 / 10h19, 152 g | 10h18 / 4h52 | 85 g | 10h14 / 4h49, 81 g |
 | .22 Long Rifle | one half, twice | 85 × 130.9 | 23h56 / 11h16 | 160 g | 24h03 / 11h17, 156 g | 7h56 / 3h52 | 68 g | 8h02 / 3h52, 67 g |
 | .308 Winchester | front half + back half | 85 × 130.9 | 26h59 / 13h49 | 237 g | 26h58 / 13h36, 228 g | 14h34 / 6h49 | 119 g | 14h53 / 7h02, 114 g |
@@ -180,6 +184,7 @@ foam deck's are in [its table](#foam-deck)):
 | 9mm Luger | 15 h 46 m · 125.8 g | 7 h 56 m · 128.3 g |
 | .45 ACP | 15 h 50 m · 118.9 g | 7 h 38 m · 121.6 g |
 | .38 TPC | 15 h 47 m · 126.1 g | 7 h 58 m · 128.4 g |
+| .38 Special | 19 h 31 m · 148.8 g | 9 h 50 m · 149.0 g |
 | .357 Magnum | 20 h 44 m · 151.8 g | 10 h 19 m · 151.4 g |
 | .22 LR | 24 h 03 m · 156.5 g | 11 h 17 m · 155.9 g |
 | .308 Win | 26 h 58 m · 228.2 g | 13 h 36 m · 231.3 g |
@@ -205,7 +210,7 @@ number of rounds.
   Cassettes, lids and rail columns are small and take a brim on any bed: 5 mm on the .308 cassette and the rail
   columns, 3 mm on PETG lids (the slicer flags low bed adhesion on them). A brim costs 0.2 g (.308 cassette) to 6.4 g (.308 tray).
 - **Colour coding:** print the cassette lids in the caliber's colour (`color` in `config.json`: 9mm blue, .45 red,
-  .38 TPC green, .357 teal, .22 purple, .308 orange). For a two-colour label, add a filament change at **Z = 0.6 mm**
+  .38 TPC green, .38 Special yellow, .357 teal, .22 purple, .308 orange). For a two-colour label, add a filament change at **Z = 0.6 mm**
   on the centre lid (after layer 3 at 0.2 mm, layer 2 at 0.3 mm): the letters, which face the bed, come out in the
   second colour.
 - Don't iron the trays: it flattens the knurl texture and adds about 2 hours.
@@ -232,7 +237,7 @@ Paths are relative to this folder, `products/cartridge-inserts/`. The STL files 
 ```
 models/v10/<caliber>/<caliber>_insert.stl              tray
 models/v10/<caliber>/<caliber>_insert-half.stl         the tray split in two: print this half twice
-                                                       (.357, .308: _insert-half-front.stl and _insert-half-back.stl)
+                                                       (.38 Special, .357, .308: _insert-half-front.stl and _insert-half-back.stl)
 models/v10/<caliber>/<caliber>_centre-cassette.stl     centre cassette, 1 per layer (+ _centre-cassette-lid)
 models/v10/<caliber>/<caliber>_rail-columns.stl        rail columns, 2 per layer
 models/v10/<caliber>/<caliber>_insert-foam.stl         foam deck tray (and _insert-foam-half*.stl, split like the tray)

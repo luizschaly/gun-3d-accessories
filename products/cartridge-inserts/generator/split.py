@@ -11,7 +11,7 @@ end 13 mm out of line, push them together, then slide them into line: each hook 
 tongue of the other half, and a 0.3 mm bump under the hook clicks into a dip. Locked in every direction.
 
 Where the tray is the same turned 180 degrees about its centre (holes, notches, pins), both halves are one part,
-printed twice. Otherwise (.357 Magnum, .308 Win) the front and back halves are two files, with the same joint.
+printed twice. Otherwise (.357 Magnum, .38 Special, .308 Win) the front and back halves are two files, with the same joint.
 
 How a half is made: the tray is rebuilt with no core pockets within 9 mm of the joint, and with the caliber name in
 the centre pocket twice, small, once on each side of the joint (one reads from each end). In each height band the

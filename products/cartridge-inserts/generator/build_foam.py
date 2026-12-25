@@ -1,4 +1,4 @@
-"""The foam deck: the cartridge inserts' "foam" variant (prototype F1-C), for all six calibers.
+"""The foam deck: the cartridge inserts' "foam" variant (prototype F1-C), for all seven calibers.
 
     cd products/cartridge-inserts
     python3 generator/build_foam.py              # every caliber (after generator/build.py and split.py)

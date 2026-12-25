@@ -32,7 +32,7 @@ from pool import pmap                                                # noqa: E40
 
 PROD = C.PROD
 C_PAD = F.C_FOAM
-ALL = [c["id"] for c in C.CI_CALS]                                   # 9mm, .45, .38 TPC, .357, .22 LR, .308
+ALL = [c["id"] for c in C.CI_CALS]                                   # 9mm, .45, .38 TPC, .38 SPL, .357, .22 LR, .308
 VERSION = dict(key="v11", title="A wall of boxes, with its weak points fixed", version="11.0",
                description="A sleeve and a drawer in one modular size: every caliber's box has the .308 box's width and depth and "
                            "its height or half of it, and the same low dovetail joins it to the boxes above, below and beside it, "
@@ -65,6 +65,7 @@ SLICED = {
         "9mm-luger": {"sleeve": ("14h30", 130.8), "sleeve-column": ("14h09", 129.7), "front": ("1h19", 15.5), "seal-cup": ("1h36", 21.1), "coupon-sleeve": ("4h24", 39.1), "coupon-drawer": ("1h19", 12.3), "deck-click": ("1h15", 12.9), "cassette": ("1h05", 7.6), "cassette-lid": ("0h08", 1.3), "drawer": ("5h12", 53.5), "drawer-light": ("4h23", 47.0), "deck": ("1h12", 13.3)},
         "45-acp": {"sleeve": ("14h27", 130.8), "sleeve-column": ("14h09", 129.7), "front": ("1h20", 15.6), "seal-cup": ("1h36", 21.1), "coupon-sleeve": ("4h25", 39.1), "coupon-drawer": ("1h18", 11.7), "deck-click": ("1h11", 11.5), "cassette": ("1h06", 7.6), "cassette-lid": ("0h08", 1.3), "drawer": ("5h21", 52.5), "drawer-light": ("4h26", 45.3), "deck": ("0h55", 9.2)},
         "38-tpc": {"sleeve": ("14h27", 130.8), "sleeve-column": ("14h09", 129.7), "front": ("1h20", 15.6), "seal-cup": ("1h36", 21.1), "coupon-sleeve": ("4h25", 39.1), "coupon-drawer": ("1h19", 12.3), "deck-click": ("1h15", 13.0), "cassette": ("1h05", 7.6), "cassette-lid": ("0h08", 1.3), "drawer": ("5h13", 53.5), "drawer-light": ("4h23", 47.0), "deck": ("1h12", 13.3)},
+        "38-spl": {"sleeve": ("19h35", 185.8), "sleeve-column": ("18h40", 174.7), "front": ("1h56", 26.5), "seal-cup": ("2h19", 33.1), "coupon-sleeve": ("5h59", 54.3), "coupon-drawer": ("1h23", 12.6), "deck-click": ("1h18", 13.0), "cassette": ("2h08", 17.3), "cassette-lid": ("0h08", 1.3), "drawer": ("7h26", 74.3), "drawer-light": ("6h39", 67.7), "deck": ("1h01", 11.0)},
         "357-mag": {"sleeve": ("19h38", 185.8), "sleeve-column": ("18h40", 174.7), "front": ("1h58", 26.5), "seal-cup": ("2h21", 33.1), "coupon-sleeve": ("5h59", 54.3), "coupon-drawer": ("1h25", 12.7), "deck-click": ("1h20", 13.1), "cassette": ("2h09", 17.3), "cassette-lid": ("0h08", 1.3), "drawer": ("7h31", 74.7), "drawer-light": ("6h42", 68.2), "deck": ("1h03", 11.0)},
         "22-lr": {"sleeve": ("14h33", 130.8), "sleeve-column": ("14h09", 129.7), "front": ("1h20", 15.6), "seal-cup": ("1h36", 21.1), "coupon-sleeve": ("4h25", 39.1), "coupon-drawer": ("1h21", 12.6), "deck-click": ("1h28", 13.7), "cassette": ("1h05", 7.6), "cassette-lid": ("0h08", 1.3), "drawer": ("5h31", 54.3), "drawer-light": ("4h21", 45.6), "deck": ("1h40", 14.4)},
         "308-win": {"sleeve": ("19h38", 185.8), "sleeve-column": ("18h42", 174.7), "front": ("1h58", 26.5), "seal-cup": ("2h21", 33.1), "coupon-sleeve": ("5h58", 54.3), "coupon-drawer": ("1h55", 16.2), "deck-click": ("1h42", 16.2), "cassette": ("2h07", 17.4), "cassette-lid": ("0h08", 1.3), "drawer": ("8h54", 86.4), "drawer-light": ("8h02", 79.9), "deck": ("1h10", 12.7)},
@@ -74,6 +75,7 @@ SLICED = {
         "9mm-luger": {"sleeve": ("7h00", 133.6), "sleeve-column": ("6h44", 130.1), "front": ("0h39", 16.2), "seal-cup": ("0h49", 21.8), "coupon-sleeve": ("2h09", 39.1), "coupon-drawer": ("0h42", 12.1), "deck-click": ("0h40", 13.5), "cassette": ("0h37", 7.5), "cassette-lid": ("0h05", 1.3), "drawer": ("2h52", 58.4), "drawer-light": ("2h30", 51.5), "deck": ("0h47", 16.3)},
         "45-acp": {"sleeve": ("6h59", 133.6), "sleeve-column": ("6h44", 130.1), "front": ("0h39", 16.2), "seal-cup": ("0h49", 21.8), "coupon-sleeve": ("2h09", 39.1), "coupon-drawer": ("0h41", 11.4), "deck-click": ("0h37", 11.4), "cassette": ("0h37", 7.5), "cassette-lid": ("0h05", 1.3), "drawer": ("2h52", 57.3), "drawer-light": ("2h31", 49.7), "deck": ("0h35", 9.8)},
         "38-tpc": {"sleeve": ("6h59", 133.6), "sleeve-column": ("6h43", 130.1), "front": ("0h39", 16.2), "seal-cup": ("0h49", 21.8), "coupon-sleeve": ("2h09", 39.1), "coupon-drawer": ("0h42", 12.1), "deck-click": ("0h40", 13.5), "cassette": ("0h37", 7.5), "cassette-lid": ("0h05", 1.3), "drawer": ("2h53", 58.4), "drawer-light": ("2h30", 51.5), "deck": ("0h47", 16.4)},
+        "38-spl": {"sleeve": ("9h19", 186.5), "sleeve-column": ("8h53", 177.4), "front": ("1h00", 28.8), "seal-cup": ("1h12", 34.6), "coupon-sleeve": ("2h52", 53.6), "coupon-drawer": ("0h43", 12.3), "deck-click": ("0h40", 13.4), "cassette": ("1h11", 17.0), "cassette-lid": ("0h05", 1.3), "drawer": ("4h11", 83.1), "drawer-light": ("3h50", 75.8), "deck": ("0h35", 13.1)},
         "357-mag": {"sleeve": ("9h21", 186.4), "sleeve-column": ("8h54", 177.4), "front": ("1h00", 28.8), "seal-cup": ("1h13", 34.6), "coupon-sleeve": ("2h52", 53.6), "coupon-drawer": ("0h44", 12.5), "deck-click": ("0h41", 13.5), "cassette": ("1h11", 17.0), "cassette-lid": ("0h05", 1.3), "drawer": ("4h15", 83.8), "drawer-light": ("3h53", 76.5), "deck": ("0h36", 13.1)},
         "22-lr": {"sleeve": ("6h59", 133.6), "sleeve-column": ("6h43", 130.1), "front": ("0h39", 16.2), "seal-cup": ("0h49", 21.8), "coupon-sleeve": ("2h09", 39.1), "coupon-drawer": ("0h45", 12.2), "deck-click": ("0h47", 13.8), "cassette": ("0h37", 7.5), "cassette-lid": ("0h05", 1.3), "drawer": ("3h01", 58.8), "drawer-light": ("2h32", 49.6), "deck": ("1h01", 15.3)},
         "308-win": {"sleeve": ("9h21", 186.5), "sleeve-column": ("8h54", 177.4), "front": ("1h01", 28.8), "seal-cup": ("1h13", 34.6), "coupon-sleeve": ("2h52", 53.6), "coupon-drawer": ("0h59", 15.9), "deck-click": ("0h55", 16.6), "cassette": ("1h10", 17.0), "cassette-lid": ("0h05", 1.3), "drawer": ("5h03", 97.2), "drawer-light": ("4h36", 89.8), "deck": ("0h44", 14.7)},
@@ -645,14 +647,14 @@ def main():
     module_validation(cals)
     CP.save(PROD / "config.json", {
         "title": "Cartridge slider",
-        "description": "A box for 50 rounds in six calibers that builds into a wall: a sleeve and a drawer with our hexagonal holes, "
+        "description": "A box for 50 rounds in seven calibers that builds into a wall: a sleeve and a drawer with our hexagonal holes, "
                        "joined to the boxes around it by one dovetail on every face and clicked in place by a seat lock. The drawer "
                        "locks itself shut, a sealing front with a sponge strip closes the sleeve, and the silica cassette rides out "
                        "with the drawer. The foam drawer variant holds the rounds upright in a drop-in closed-cell foam pad.",
         "status": ver, "calibers": {c["id"]: c["name"] for c in cals}, "variants": {"insert": "Standard drawer", "foam": "Foam drawer"},
         "unit": "Box", "print": {"profiles": PROFILES},
         "pack": {"group_by": "module.height"},                   # configpack: one template per box height
-        "playground": {"default": f"0,0={C.REF_CID};1,0=9mm-luger+22-lr;2,0=357-mag;3,0=45-acp+38-tpc"},   # the viewer's first layout
+        "playground": {"default": f"0,0={C.REF_CID};1,0=9mm-luger+22-lr;2,0=357-mag;3,0=45-acp+38-tpc;4,0=38-spl"},   # the viewer's first layout
         "versions": {ver: {"title": VERSION["title"], "version": VERSION["version"], "design": DESIGN,
                            "description": VERSION["description"], "calibers": cals, "accessories": acc}}})
     refresh_viewer()

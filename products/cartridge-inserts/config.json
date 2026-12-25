@@ -52,13 +52,29 @@
     "common": {
      "finger_notches": {"mode": "side", "shape": "faceted trapezoid", "width_x_depth": [30.0, 10.0]},
      "hole_shape": "hex",
+     "centre_pocket": {"depth": 0.8, "clearance_per_side": 0.25, "label_engraved": 0.4},
+     "supports": {
+      "label": "Centre cassette and rail columns",
+      "per_layer": "the centre silica cassette (with its lid) and a rail column pair at each end; they carry the tray above",
+      "caption": "The centre cassette drops into its pocket; a rail column pair goes on the pins at each end.",
+      "height": null,
+      "pin_height": 2.4,
+      "silica_g_per_layer": null,
+      "centre_footprint": [12.0, 73.0, 116.6, 133.4],
+      "column_across_flats": null,
+      "mass_g_petg": null,
+      "size_mm": null,
+      "items": null,
+      "print": "PETG. The cassette open side up (pins up), the lid plate-down, lip up, as exported; the rail columns standing as they are used (pins up), rail on the bed. No supports. PrusaSlicer warns about stability on the tall, slender rail columns: use a brim.",
+      "touches_tray_above_mm2": null
+     },
+     "stl": "cartridge-inserts-v10/cartridge-inserts-v10-{id}-stl.zip",
      "files": {
       "insert": "models/v10/{id}/{id}_insert.stl",
       "centre_cassette": "models/v10/{id}/{id}_centre-cassette.stl",
       "centre_cassette_lid": "models/v10/{id}/{id}_centre-cassette-lid.stl",
       "rail_columns": "models/v10/{id}/{id}_rail-columns.stl"
      },
-     "centre_pocket": {"depth": 0.8, "clearance_per_side": 0.25, "label_engraved": 0.4},
      "print_estimate": {
       "source": "PrusaSlicer 2.7.2 estimate, MK3S-class speeds; tray in PLA, centre cassette, lid and rail columns in PETG; not a timed print",
       "nozzle_0.4": null,
@@ -78,52 +94,49 @@
       "note": null,
       "print_estimate": null
      },
-     "supports": {
-      "label": "Centre cassette and rail columns",
-      "per_layer": "the centre silica cassette (with its lid) and a rail column pair at each end; they carry the tray above",
-      "caption": "The centre cassette drops into its pocket; a rail column pair goes on the pins at each end.",
-      "height": null,
-      "pin_height": 2.4,
-      "silica_g_per_layer": null,
-      "centre_footprint": [12.0, 73.0, 116.6, 133.4],
-      "column_across_flats": null,
-      "mass_g_petg": null,
-      "size_mm": null,
-      "items": null,
-      "print": "PETG. The cassette open side up (pins up), the lid plate-down, lip up, as exported; the rail columns standing as they are used (pins up), rail on the bed. No supports. PrusaSlicer warns about stability on the tall, slender rail columns: use a brim.",
-      "touches_tray_above_mm2": null
-     },
      "print_files": [
       {
        "name": "Tray",
        "file": "models/v10/{id}/{id}_print-tray.3mf",
        "material": "PLA",
        "bed_mm": [250, 210],
-       "note": "along the bed's 250 mm side, with no skirt and no brim; in PETG turn it 45 degrees on a 235 mm bed, 5 mm brim"
+       "note": "along the bed's 250 mm side, with no skirt and no brim; in PETG turn it 45 degrees on a 235 mm bed, 5 mm brim",
+       "set": [3, 15, 5, 4],
+       "yours": true
       },
       {
        "name": "Tray halves, for a 180 mm bed",
        "file": "models/v10/{id}/{id}_print-tray-halves.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "both halves of one tray; the second copy turns round to join"
+       "note": "both halves of one tray; the second copy turns round to join",
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "on": [["Tray half", 2]]
       },
       {
        "name": "Supports for one layer",
        "file": "models/v10/{id}/{id}_print-supports.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "the centre cassette and the rail columns for both ends; brims on the rail columns"
+       "note": "the centre cassette and the rail columns for both ends; brims on the rail columns",
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "brims": [["Rail columns", 3]],
+       "on": [["Centre cassette", 1], ["Rail columns", 2]]
       },
       {
        "name": "Centre cassette lid, two colours",
        "file": "models/v10/{id}/{id}_print-lid.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour"
+       "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour",
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "brims": [["Centre cassette lid", 3]],
+       "change": 0.6
       }
-     ],
-     "stl": "cartridge-inserts-v10/cartridge-inserts-v10-{id}-stl.zip"
+     ]
     },
     "foam": {
      "files": {
@@ -142,28 +155,41 @@
        "file": "models/v10/{id}/{id}_print-tray-foam.3mf",
        "material": "PLA",
        "bed_mm": [250, 210],
-       "note": "along the bed's 250 mm side, with no skirt and no brim; in PETG turn it 45 degrees on a 235 mm bed, 5 mm brim"
+       "note": "along the bed's 250 mm side, with no skirt and no brim; in PETG turn it 45 degrees on a 235 mm bed, 5 mm brim",
+       "set": [3, 15, 5, 4],
+       "yours": true
       },
       {
        "name": "Tray halves, for a 180 mm bed",
        "file": "models/v10/{id}/{id}_print-tray-halves-foam.3mf",
        "material": "PLA",
        "bed_mm": [180, 180],
-       "note": "both halves of one tray; the second copy turns round to join"
+       "note": "both halves of one tray; the second copy turns round to join",
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "on": [["Tray half", 2]]
       },
       {
        "name": "Supports for one layer",
        "file": "models/v10/{id}/{id}_print-supports.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "the centre cassette and the rail columns for both ends; brims on the rail columns"
+       "note": "the centre cassette and the rail columns for both ends; brims on the rail columns",
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "brims": [["Rail columns", 3]],
+       "on": [["Centre cassette", 1], ["Rail columns", 2]]
       },
       {
        "name": "Centre cassette lid, two colours",
        "file": "models/v10/{id}/{id}_print-lid.3mf",
        "material": "PETG",
        "bed_mm": [180, 180],
-       "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour"
+       "note": "plate down; filament change at Z 0.6 mm: the caliber shows in the second colour",
+       "set": [3, 15, 5, 4],
+       "yours": true,
+       "brims": [["Centre cassette lid", 3]],
+       "change": 0.6
       }
      ],
      "pad": {
@@ -198,38 +224,6 @@
    "calibers": [
     {
      "template": ["common"],
-     "print_estimate": {
-      "nozzle_0.4": {
-       "time": "15h46",
-       "filament_g": 125.79,
-       "parts": {
-        "centre-cassette": {"time": "0h57", "filament_g": 7.99},
-        "centre-cassette-lid": {"time": "0h09", "filament_g": 1.49},
-        "rail-columns": {"time": "0h13", "filament_g": 1.39}
-       }
-      },
-      "nozzle_0.6": {
-       "time": "7h56",
-       "filament_g": 128.31,
-       "parts": {
-        "centre-cassette": {"time": "0h30", "filament_g": 8.06},
-        "centre-cassette-lid": {"time": "0h05", "filament_g": 1.52},
-        "rail-columns": {"time": "0h07", "filament_g": 1.42}
-       }
-      }
-     },
-     "split": {
-      "same_half": true,
-      "files": {"half": "models/v10/9mm-luger/9mm-luger_insert-half.stl"},
-      "size_mm": [85.0, 130.9, 17.16],
-      "mass_g": {"half": 68.3},
-      "note": "Both halves are the same part: print it twice and turn the second copy round.",
-      "print_estimate": {
-       "source": "PrusaSlicer 2.7.2 estimate, MK3S-class speeds, PLA, same settings as the whole trays; not a timed print",
-       "nozzle_0.4": {"half": {"time": "7h50", "filament_g": 64.27}},
-       "nozzle_0.6": {"half": {"time": "4h00", "filament_g": 65.84}}
-      }
-     },
      "supports": {
       "height": 18.33,
       "silica_g_per_layer": 6.7,
@@ -268,6 +262,38 @@
        }
       ],
       "touches_tray_above_mm2": 483
+     },
+     "print_estimate": {
+      "nozzle_0.4": {
+       "time": "15h46",
+       "filament_g": 125.79,
+       "parts": {
+        "centre-cassette": {"time": "0h57", "filament_g": 7.99},
+        "centre-cassette-lid": {"time": "0h09", "filament_g": 1.49},
+        "rail-columns": {"time": "0h13", "filament_g": 1.39}
+       }
+      },
+      "nozzle_0.6": {
+       "time": "7h56",
+       "filament_g": 128.31,
+       "parts": {
+        "centre-cassette": {"time": "0h30", "filament_g": 8.06},
+        "centre-cassette-lid": {"time": "0h05", "filament_g": 1.52},
+        "rail-columns": {"time": "0h07", "filament_g": 1.42}
+       }
+      }
+     },
+     "split": {
+      "same_half": true,
+      "files": {"half": "models/v10/9mm-luger/9mm-luger_insert-half.stl"},
+      "size_mm": [85.0, 130.9, 17.16],
+      "mass_g": {"half": 68.3},
+      "note": "Both halves are the same part: print it twice and turn the second copy round.",
+      "print_estimate": {
+       "source": "PrusaSlicer 2.7.2 estimate, MK3S-class speeds, PLA, same settings as the whole trays; not a timed print",
+       "nozzle_0.4": {"half": {"time": "7h50", "filament_g": 64.27}},
+       "nozzle_0.6": {"half": {"time": "4h00", "filament_g": 65.84}}
+      }
      },
      "id": "9mm-luger",
      "name": "9mm Luger",
@@ -442,38 +468,6 @@
     },
     {
      "template": ["common"],
-     "print_estimate": {
-      "nozzle_0.4": {
-       "time": "15h50",
-       "filament_g": 118.9,
-       "parts": {
-        "centre-cassette": {"time": "1h02", "filament_g": 8.48},
-        "centre-cassette-lid": {"time": "0h09", "filament_g": 1.5},
-        "rail-columns": {"time": "0h14", "filament_g": 1.49}
-       }
-      },
-      "nozzle_0.6": {
-       "time": "7h38",
-       "filament_g": 121.55,
-       "parts": {
-        "centre-cassette": {"time": "0h33", "filament_g": 8.59},
-        "centre-cassette-lid": {"time": "0h05", "filament_g": 1.54},
-        "rail-columns": {"time": "0h07", "filament_g": 1.53}
-       }
-      }
-     },
-     "split": {
-      "same_half": true,
-      "files": {"half": "models/v10/45-acp/45-acp_insert-half.stl"},
-      "size_mm": [85.0, 130.9, 18.38],
-      "mass_g": {"half": 66.2},
-      "note": "Both halves are the same part: print it twice and turn the second copy round.",
-      "print_estimate": {
-       "source": "PrusaSlicer 2.7.2 estimate, MK3S-class speeds, PLA, same settings as the whole trays; not a timed print",
-       "nozzle_0.4": {"half": {"time": "7h57", "filament_g": 61.84}},
-       "nozzle_0.6": {"half": {"time": "3h54", "filament_g": 63.53}}
-      }
-     },
      "supports": {
       "height": 19.81,
       "silica_g_per_layer": 7.3,
@@ -512,6 +506,38 @@
        }
       ],
       "touches_tray_above_mm2": 479
+     },
+     "print_estimate": {
+      "nozzle_0.4": {
+       "time": "15h50",
+       "filament_g": 118.9,
+       "parts": {
+        "centre-cassette": {"time": "1h02", "filament_g": 8.48},
+        "centre-cassette-lid": {"time": "0h09", "filament_g": 1.5},
+        "rail-columns": {"time": "0h14", "filament_g": 1.49}
+       }
+      },
+      "nozzle_0.6": {
+       "time": "7h38",
+       "filament_g": 121.55,
+       "parts": {
+        "centre-cassette": {"time": "0h33", "filament_g": 8.59},
+        "centre-cassette-lid": {"time": "0h05", "filament_g": 1.54},
+        "rail-columns": {"time": "0h07", "filament_g": 1.53}
+       }
+      }
+     },
+     "split": {
+      "same_half": true,
+      "files": {"half": "models/v10/45-acp/45-acp_insert-half.stl"},
+      "size_mm": [85.0, 130.9, 18.38],
+      "mass_g": {"half": 66.2},
+      "note": "Both halves are the same part: print it twice and turn the second copy round.",
+      "print_estimate": {
+       "source": "PrusaSlicer 2.7.2 estimate, MK3S-class speeds, PLA, same settings as the whole trays; not a timed print",
+       "nozzle_0.4": {"half": {"time": "7h57", "filament_g": 61.84}},
+       "nozzle_0.6": {"half": {"time": "3h54", "filament_g": 63.53}}
+      }
      },
      "id": "45-acp",
      "name": ".45 ACP",
@@ -647,38 +673,6 @@
     },
     {
      "template": ["common"],
-     "print_estimate": {
-      "nozzle_0.4": {
-       "time": "15h47",
-       "filament_g": 126.09,
-       "parts": {
-        "centre-cassette": {"time": "0h57", "filament_g": 7.99},
-        "centre-cassette-lid": {"time": "0h09", "filament_g": 1.5},
-        "rail-columns": {"time": "0h13", "filament_g": 1.39}
-       }
-      },
-      "nozzle_0.6": {
-       "time": "7h58",
-       "filament_g": 128.37,
-       "parts": {
-        "centre-cassette": {"time": "0h30", "filament_g": 8.06},
-        "centre-cassette-lid": {"time": "0h05", "filament_g": 1.54},
-        "rail-columns": {"time": "0h07", "filament_g": 1.42}
-       }
-      }
-     },
-     "split": {
-      "same_half": true,
-      "files": {"half": "models/v10/38-tpc/38-tpc_insert-half.stl"},
-      "size_mm": [85.0, 130.9, 17.16],
-      "mass_g": {"half": 68.5},
-      "note": "Both halves are the same part: print it twice and turn the second copy round.",
-      "print_estimate": {
-       "source": "PrusaSlicer 2.7.2 estimate, MK3S-class speeds, PLA, same settings as the whole trays; not a timed print",
-       "nozzle_0.4": {"half": {"time": "7h52", "filament_g": 64.44}},
-       "nozzle_0.6": {"half": {"time": "4h00", "filament_g": 66.24}}
-      }
-     },
      "supports": {
       "height": 18.33,
       "silica_g_per_layer": 6.7,
@@ -717,6 +711,38 @@
        }
       ],
       "touches_tray_above_mm2": 479
+     },
+     "print_estimate": {
+      "nozzle_0.4": {
+       "time": "15h47",
+       "filament_g": 126.09,
+       "parts": {
+        "centre-cassette": {"time": "0h57", "filament_g": 7.99},
+        "centre-cassette-lid": {"time": "0h09", "filament_g": 1.5},
+        "rail-columns": {"time": "0h13", "filament_g": 1.39}
+       }
+      },
+      "nozzle_0.6": {
+       "time": "7h58",
+       "filament_g": 128.37,
+       "parts": {
+        "centre-cassette": {"time": "0h30", "filament_g": 8.06},
+        "centre-cassette-lid": {"time": "0h05", "filament_g": 1.54},
+        "rail-columns": {"time": "0h07", "filament_g": 1.42}
+       }
+      }
+     },
+     "split": {
+      "same_half": true,
+      "files": {"half": "models/v10/38-tpc/38-tpc_insert-half.stl"},
+      "size_mm": [85.0, 130.9, 17.16],
+      "mass_g": {"half": 68.5},
+      "note": "Both halves are the same part: print it twice and turn the second copy round.",
+      "print_estimate": {
+       "source": "PrusaSlicer 2.7.2 estimate, MK3S-class speeds, PLA, same settings as the whole trays; not a timed print",
+       "nozzle_0.4": {"half": {"time": "7h52", "filament_g": 64.44}},
+       "nozzle_0.6": {"half": {"time": "4h00", "filament_g": 66.24}}
+      }
      },
      "id": "38-tpc",
      "name": ".38 TPC (Taurus)",
@@ -891,41 +917,246 @@
     },
     {
      "template": ["common"],
+     "supports": {
+      "height": 23.65,
+      "silica_g_per_layer": 8.8,
+      "column_across_flats": 5.6,
+      "mass_g_petg": {"centre-cassette": 10.0, "centre-cassette-lid": 1.5, "rail-columns": 1.7},
+      "size_mm": {
+       "centre-cassette": [61.0, 16.8, 26.85],
+       "centre-cassette-lid": [48.6, 16.8, 3.2],
+       "rail-columns": [57.72, 5.6, 26.05]
+      },
+      "items": [
+       {
+        "file": "models/v10/38-spl/38-spl_centre-cassette.stl",
+        "name": "Centre cassette",
+        "at": [0, 0, -0.8],
+        "color": "#E3A33B"
+       },
+       {
+        "file": "models/v10/38-spl/38-spl_centre-cassette-lid.stl",
+        "name": "Centre cassette lid",
+        "at": [0, 0, 20.45],
+        "color": "#C98A2A",
+        "flip": true
+       },
+       {
+        "file": "models/v10/38-spl/38-spl_rail-columns.stl",
+        "name": "Rail columns, front",
+        "at": [0, 0, 0.0],
+        "color": "#E3A33B"
+       },
+       {
+        "file": "models/v10/38-spl/38-spl_rail-columns.stl",
+        "name": "Rail columns, back",
+        "at": [0, 235.1, 0.0],
+        "color": "#E3A33B"
+       }
+      ],
+      "touches_tray_above_mm2": 479
+     },
      "print_estimate": {
       "nozzle_0.4": {
-       "time": "20h44",
-       "filament_g": 151.8,
+       "time": "19h31",
+       "filament_g": 148.75,
        "parts": {
-        "centre-cassette": {"time": "1h13", "filament_g": 10.22},
-        "centre-cassette-lid": {"time": "0h09", "filament_g": 1.5},
-        "rail-columns": {"time": "0h17", "filament_g": 1.81}
+        "centre-cassette": {"time": "1h11", "filament_g": 9.98},
+        "centre-cassette-lid": {"time": "0h09", "filament_g": 1.49},
+        "rail-columns": {"time": "0h16", "filament_g": 1.76}
        }
       },
       "nozzle_0.6": {
-       "time": "10h19",
-       "filament_g": 151.41,
+       "time": "9h50",
+       "filament_g": 148.98,
        "parts": {
-        "centre-cassette": {"time": "0h38", "filament_g": 10.25},
-        "centre-cassette-lid": {"time": "0h05", "filament_g": 1.55},
-        "rail-columns": {"time": "0h09", "filament_g": 1.85}
+        "centre-cassette": {"time": "0h38", "filament_g": 10.13},
+        "centre-cassette-lid": {"time": "0h05", "filament_g": 1.54},
+        "rail-columns": {"time": "0h09", "filament_g": 1.81}
        }
       }
      },
      "split": {
       "same_half": false,
       "files": {
-       "front": "models/v10/357-mag/357-mag_insert-half-front.stl",
-       "back": "models/v10/357-mag/357-mag_insert-half-back.stl"
+       "front": "models/v10/38-spl/38-spl_insert-half-front.stl",
+       "back": "models/v10/38-spl/38-spl_insert-half-back.stl"
       },
-      "size_mm": [85.0, 130.9, 21.98],
-      "mass_g": {"front": 87.7, "back": 80.7},
+      "size_mm": [85.0, 130.9, 21.52],
+      "mass_g": {"front": 85.9, "back": 79.2},
       "note": "This tray isn't the same turned round, so the front and back halves are two files; the joint is the same.",
       "print_estimate": {
        "source": "PrusaSlicer 2.7.2 estimate, MK3S-class speeds, PLA, same settings as the whole trays; not a timed print",
-       "nozzle_0.4": {"front": {"time": "10h33", "filament_g": 82.7}, "back": {"time": "10h35", "filament_g": 75.4}},
-       "nozzle_0.6": {"front": {"time": "5h18", "filament_g": 83.36}, "back": {"time": "5h13", "filament_g": 75.75}}
+       "nozzle_0.4": {"front": {"time": "9h58", "filament_g": 80.98}, "back": {"time": "9h51", "filament_g": 73.95}},
+       "nozzle_0.6": {"front": {"time": "5h04", "filament_g": 81.78}, "back": {"time": "4h56", "filament_g": 74.58}}
       }
      },
+     "id": "38-spl",
+     "name": ".38 Special",
+     "label": ".38 SPL",
+     "color": "#CDB23A",
+     "cartridge": {
+      "rim_diameter": 11.18,
+      "overall_length": 39.37,
+      "case_base_diameter": 9.63,
+      "case_base_source": "0.379 in, .38 Special tables"
+     },
+     "capacity": 75,
+     "layout": {
+      "pattern": "two blocks, 8 + 7 staggered rows of 5 (40 + 35)",
+      "rows": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+      "pitch_x_y": [14.4, 12.291],
+      "pitch_back_block": 14.339,
+      "min_wall_between_holes": 2.06,
+      "spec_plate": "centre"
+     },
+     "height": 19.32,
+     "hole_diameter": 12.18,
+     "hole_depth": 17.72,
+     "floor_opening": 9.18,
+     "round_exposed_above_insert": 21.65,
+     "layer_pitch": 42.97,
+     "mass_g": {"insert": 148.1, "supports_per_layer": 14.9},
+     "stacks": {
+      "75": {"trays": [75], "box_inner_height": 45.6},
+      "150": {"trays": [75, 75], "box_inner_height": 88.5},
+      "225": {"trays": [75, 75, 75], "box_inner_height": 131.5}
+     },
+     "note": "Per layer: the centre silica cassette (8.8 g of silica) and a rail column pair at each end, 14.9 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested. 75 rounds in two blocks (40 + 35) with standard 1.0 mm clearance over the rim and 2.06 mm walls. 75 is odd, so the back block has one row fewer, spaced a little wider.",
+     "deck_over_core": 1.6,
+     "holes": [
+      [10.1, 21.53],
+      [24.5, 21.53],
+      [38.9, 21.53],
+      [53.3, 21.53],
+      [67.7, 21.53],
+      [17.3, 33.82],
+      [31.7, 33.82],
+      [46.1, 33.82],
+      [60.5, 33.82],
+      [74.9, 33.82],
+      [10.1, 46.11],
+      [24.5, 46.11],
+      [38.9, 46.11],
+      [53.3, 46.11],
+      [67.7, 46.11],
+      [17.3, 58.4],
+      [31.7, 58.4],
+      [46.1, 58.4],
+      [60.5, 58.4],
+      [74.9, 58.4],
+      [10.1, 70.7],
+      [24.5, 70.7],
+      [38.9, 70.7],
+      [53.3, 70.7],
+      [67.7, 70.7],
+      [17.3, 82.99],
+      [31.7, 82.99],
+      [46.1, 82.99],
+      [60.5, 82.99],
+      [74.9, 82.99],
+      [10.1, 95.28],
+      [24.5, 95.28],
+      [38.9, 95.28],
+      [53.3, 95.28],
+      [67.7, 95.28],
+      [17.3, 107.57],
+      [31.7, 107.57],
+      [46.1, 107.57],
+      [60.5, 107.57],
+      [74.9, 107.57],
+      [17.3, 142.43],
+      [31.7, 142.43],
+      [46.1, 142.43],
+      [60.5, 142.43],
+      [74.9, 142.43],
+      [10.1, 156.77],
+      [24.5, 156.77],
+      [38.9, 156.77],
+      [53.3, 156.77],
+      [67.7, 156.77],
+      [17.3, 171.11],
+      [31.7, 171.11],
+      [46.1, 171.11],
+      [60.5, 171.11],
+      [74.9, 171.11],
+      [10.1, 185.45],
+      [24.5, 185.45],
+      [38.9, 185.45],
+      [53.3, 185.45],
+      [67.7, 185.45],
+      [17.3, 199.79],
+      [31.7, 199.79],
+      [46.1, 199.79],
+      [60.5, 199.79],
+      [74.9, 199.79],
+      [10.1, 214.13],
+      [24.5, 214.13],
+      [38.9, 214.13],
+      [53.3, 214.13],
+      [67.7, 214.13],
+      [17.3, 228.47],
+      [31.7, 228.47],
+      [46.1, 228.47],
+      [60.5, 228.47],
+      [74.9, 228.47]
+     ],
+     "round_g": 15,
+     "patch": {
+      "/print_files/1/note": "both halves of one tray",
+      "/print_files/1/on": [["Tray front half", 1], ["Tray back half", 1]]
+     },
+     "variant_fields": {
+      "foam": {
+       "template": ["foam"],
+       "print_estimate": {
+        "nozzle_0.4": {
+         "time": "10h00",
+         "filament_g": 79.38,
+         "parts": {
+          "centre-cassette": {"time": "1h11", "filament_g": 9.98},
+          "centre-cassette-lid": {"time": "0h09", "filament_g": 1.49},
+          "rail-columns": {"time": "0h16", "filament_g": 1.76}
+         }
+        },
+        "nozzle_0.6": {
+         "time": "4h45",
+         "filament_g": 77.63,
+         "parts": {
+          "centre-cassette": {"time": "0h38", "filament_g": 10.13},
+          "centre-cassette-lid": {"time": "0h05", "filament_g": 1.54},
+          "rail-columns": {"time": "0h09", "filament_g": 1.81}
+         }
+        }
+       },
+       "split": {
+        "files": {
+         "front": "models/v10/38-spl/38-spl_insert-foam-half-front.stl",
+         "back": "models/v10/38-spl/38-spl_insert-foam-half-back.stl"
+        },
+        "mass_g": {"front": 45.6, "back": 47.7},
+        "print_estimate": {
+         "source": "PrusaSlicer 2.7.2 estimate, MK3S-class speeds, PLA, same settings as the whole trays; not a timed print",
+         "nozzle_0.4": {"front": {"time": "4h53", "filament_g": 40.67}, "back": {"time": "5h11", "filament_g": 42.7}},
+         "nozzle_0.6": {"front": {"time": "2h20", "filament_g": 39.73}, "back": {"time": "2h27", "filament_g": 41.69}}
+        }
+       },
+       "mass_g": {"insert": 83.6},
+       "note": "Light deck: under the pads only the 1.6 mm floor with its round openings and 20 posts (Ø4.0 and up) that carry the pads are left, 40.7 g less than a full deck. The rounds stand on the floor and the foam alone holds them upright: untested. The cartridge inserts' .38 Special tray with a 6.45 mm recess over each hole block and two drop-in pads of 6.35 mm closed-cell foam (cut sheet: 38-spl_foam-pads_6.35mm.svg). Pad holes Ø8.67, 0.90 × the 9.63 mm case base: a starting point, not a tested fit; cut the fit strip first (8.09–9.24). Rimmed case: the 11.18 mm rim has to squeeze through the pad hole on the way in. Per layer: the centre silica cassette (8.8 g of silica) and a rail column pair at each end, 14.9 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested. 75 rounds in two blocks (40 + 35) with standard 1.0 mm clearance over the rim and 2.06 mm walls. 75 is odd, so the back block has one row fewer, spaced a little wider.",
+       "pad": {"hole_diameter": 8.67, "area_cm2": 117.0, "thinnest_foam": 2.8, "fit_strip": [8.09, 8.38, 8.67, 8.96, 9.24]},
+       "light_deck": {"posts": 20, "post_diameter_min": 4.0, "saves_g": 40.7},
+       "hole_label": "Foam pad Ø8.67; no hex holes under it",
+       "patch": {
+        "/print_files/1/note": "both halves of one tray",
+        "/print_files/1/on": [["Tray front half", 1], ["Tray back half", 1]],
+        "/parts/0/at/2": 12.87,
+        "/parts/1/at/2": 12.87
+       }
+      }
+     }
+    },
+    {
+     "template": ["common"],
      "supports": {
       "height": 24.21,
       "silica_g_per_layer": 9.1,
@@ -964,6 +1195,41 @@
        }
       ],
       "touches_tray_above_mm2": 481
+     },
+     "print_estimate": {
+      "nozzle_0.4": {
+       "time": "20h44",
+       "filament_g": 151.8,
+       "parts": {
+        "centre-cassette": {"time": "1h13", "filament_g": 10.22},
+        "centre-cassette-lid": {"time": "0h09", "filament_g": 1.5},
+        "rail-columns": {"time": "0h17", "filament_g": 1.81}
+       }
+      },
+      "nozzle_0.6": {
+       "time": "10h19",
+       "filament_g": 151.41,
+       "parts": {
+        "centre-cassette": {"time": "0h38", "filament_g": 10.25},
+        "centre-cassette-lid": {"time": "0h05", "filament_g": 1.55},
+        "rail-columns": {"time": "0h09", "filament_g": 1.85}
+       }
+      }
+     },
+     "split": {
+      "same_half": false,
+      "files": {
+       "front": "models/v10/357-mag/357-mag_insert-half-front.stl",
+       "back": "models/v10/357-mag/357-mag_insert-half-back.stl"
+      },
+      "size_mm": [85.0, 130.9, 21.98],
+      "mass_g": {"front": 87.7, "back": 80.7},
+      "note": "This tray isn't the same turned round, so the front and back halves are two files; the joint is the same.",
+      "print_estimate": {
+       "source": "PrusaSlicer 2.7.2 estimate, MK3S-class speeds, PLA, same settings as the whole trays; not a timed print",
+       "nozzle_0.4": {"front": {"time": "10h33", "filament_g": 82.7}, "back": {"time": "10h35", "filament_g": 75.4}},
+       "nozzle_0.6": {"front": {"time": "5h18", "filament_g": 83.36}, "back": {"time": "5h13", "filament_g": 75.75}}
+      }
      },
      "id": "357-mag",
      "name": ".357 Magnum",
@@ -1076,7 +1342,10 @@
       [74.9, 228.47]
      ],
      "round_g": 16,
-     "patch": {"/print_files/1/note": "both halves of one tray"},
+     "patch": {
+      "/print_files/1/note": "both halves of one tray",
+      "/print_files/1/on": [["Tray front half", 1], ["Tray back half", 1]]
+     },
      "variant_fields": {
       "foam": {
        "template": ["foam"],
@@ -1117,44 +1386,17 @@
        "pad": {"hole_diameter": 8.67, "area_cm2": 117.0, "thinnest_foam": 2.8, "fit_strip": [8.09, 8.38, 8.67, 8.96, 9.24]},
        "light_deck": {"posts": 20, "post_diameter_min": 4.0, "saves_g": 42.3},
        "hole_label": "Foam pad Ø8.67; no hex holes under it",
-       "patch": {"/print_files/1/note": "both halves of one tray", "/parts/0/at/2": 13.33, "/parts/1/at/2": 13.33}
+       "patch": {
+        "/print_files/1/note": "both halves of one tray",
+        "/print_files/1/on": [["Tray front half", 1], ["Tray back half", 1]],
+        "/parts/0/at/2": 13.33,
+        "/parts/1/at/2": 13.33
+       }
       }
      }
     },
     {
      "template": ["common"],
-     "print_estimate": {
-      "nozzle_0.4": {
-       "time": "24h03",
-       "filament_g": 156.45,
-       "parts": {
-        "centre-cassette": {"time": "0h50", "filament_g": 7.15},
-        "centre-cassette-lid": {"time": "0h09", "filament_g": 1.5},
-        "rail-columns": {"time": "0h12", "filament_g": 1.22}
-       }
-      },
-      "nozzle_0.6": {
-       "time": "11h17",
-       "filament_g": 155.85,
-       "parts": {
-        "centre-cassette": {"time": "0h27", "filament_g": 7.22},
-        "centre-cassette-lid": {"time": "0h05", "filament_g": 1.54},
-        "rail-columns": {"time": "0h06", "filament_g": 1.24}
-       }
-      }
-     },
-     "split": {
-      "same_half": true,
-      "files": {"half": "models/v10/22-lr/22-lr_insert-half.stl"},
-      "size_mm": [85.0, 130.9, 15.23],
-      "mass_g": {"half": 80.3},
-      "note": "Both halves are the same part: print it twice and turn the second copy round.",
-      "print_estimate": {
-       "source": "PrusaSlicer 2.7.2 estimate, MK3S-class speeds, PLA, same settings as the whole trays; not a timed print",
-       "nozzle_0.4": {"half": {"time": "11h58", "filament_g": 79.79}},
-       "nozzle_0.6": {"half": {"time": "5h38", "filament_g": 79.81}}
-      }
-     },
      "supports": {
       "height": 15.97,
       "silica_g_per_layer": 5.7,
@@ -1193,6 +1435,38 @@
        }
       ],
       "touches_tray_above_mm2": 481
+     },
+     "print_estimate": {
+      "nozzle_0.4": {
+       "time": "24h03",
+       "filament_g": 156.45,
+       "parts": {
+        "centre-cassette": {"time": "0h50", "filament_g": 7.15},
+        "centre-cassette-lid": {"time": "0h09", "filament_g": 1.5},
+        "rail-columns": {"time": "0h12", "filament_g": 1.22}
+       }
+      },
+      "nozzle_0.6": {
+       "time": "11h17",
+       "filament_g": 155.85,
+       "parts": {
+        "centre-cassette": {"time": "0h27", "filament_g": 7.22},
+        "centre-cassette-lid": {"time": "0h05", "filament_g": 1.54},
+        "rail-columns": {"time": "0h06", "filament_g": 1.24}
+       }
+      }
+     },
+     "split": {
+      "same_half": true,
+      "files": {"half": "models/v10/22-lr/22-lr_insert-half.stl"},
+      "size_mm": [85.0, 130.9, 15.23],
+      "mass_g": {"half": 80.3},
+      "note": "Both halves are the same part: print it twice and turn the second copy round.",
+      "print_estimate": {
+       "source": "PrusaSlicer 2.7.2 estimate, MK3S-class speeds, PLA, same settings as the whole trays; not a timed print",
+       "nozzle_0.4": {"half": {"time": "11h58", "filament_g": 79.79}},
+       "nozzle_0.6": {"half": {"time": "5h38", "filament_g": 79.81}}
+      }
      },
      "id": "22-lr",
      "name": ".22 Long Rifle",
@@ -1418,41 +1692,6 @@
     },
     {
      "template": ["common"],
-     "print_estimate": {
-      "nozzle_0.4": {
-       "time": "26h58",
-       "filament_g": 228.18,
-       "parts": {
-        "centre-cassette": {"time": "2h02", "filament_g": 17.88},
-        "centre-cassette-lid": {"time": "0h09", "filament_g": 1.5},
-        "rail-columns": {"time": "0h35", "filament_g": 4.09}
-       }
-      },
-      "nozzle_0.6": {
-       "time": "13h36",
-       "filament_g": 231.27,
-       "parts": {
-        "centre-cassette": {"time": "1h02", "filament_g": 17.87},
-        "centre-cassette-lid": {"time": "0h05", "filament_g": 1.54},
-        "rail-columns": {"time": "0h17", "filament_g": 4.11}
-       }
-      }
-     },
-     "split": {
-      "same_half": false,
-      "files": {
-       "front": "models/v10/308-win/308-win_insert-half-front.stl",
-       "back": "models/v10/308-win/308-win_insert-half-back.stl"
-      },
-      "size_mm": [85.0, 130.9, 33.8],
-      "mass_g": {"front": 125.3, "back": 126.9},
-      "note": "This tray isn't the same turned round, so the front and back halves are two files; the joint is the same.",
-      "print_estimate": {
-       "source": "PrusaSlicer 2.7.2 estimate, MK3S-class speeds, PLA, same settings as the whole trays; not a timed print",
-       "nozzle_0.4": {"front": {"time": "13h17", "filament_g": 117.84}, "back": {"time": "13h42", "filament_g": 119.27}},
-       "nozzle_0.6": {"front": {"time": "6h53", "filament_g": 119.83}, "back": {"time": "6h56", "filament_g": 121.19}}
-      }
-     },
      "supports": {
       "height": 43.12,
       "silica_g_per_layer": 16.7,
@@ -1491,6 +1730,41 @@
        }
       ],
       "touches_tray_above_mm2": 495
+     },
+     "print_estimate": {
+      "nozzle_0.4": {
+       "time": "26h58",
+       "filament_g": 228.18,
+       "parts": {
+        "centre-cassette": {"time": "2h02", "filament_g": 17.88},
+        "centre-cassette-lid": {"time": "0h09", "filament_g": 1.5},
+        "rail-columns": {"time": "0h35", "filament_g": 4.09}
+       }
+      },
+      "nozzle_0.6": {
+       "time": "13h36",
+       "filament_g": 231.27,
+       "parts": {
+        "centre-cassette": {"time": "1h02", "filament_g": 17.87},
+        "centre-cassette-lid": {"time": "0h05", "filament_g": 1.54},
+        "rail-columns": {"time": "0h17", "filament_g": 4.11}
+       }
+      }
+     },
+     "split": {
+      "same_half": false,
+      "files": {
+       "front": "models/v10/308-win/308-win_insert-half-front.stl",
+       "back": "models/v10/308-win/308-win_insert-half-back.stl"
+      },
+      "size_mm": [85.0, 130.9, 33.8],
+      "mass_g": {"front": 125.3, "back": 126.9},
+      "note": "This tray isn't the same turned round, so the front and back halves are two files; the joint is the same.",
+      "print_estimate": {
+       "source": "PrusaSlicer 2.7.2 estimate, MK3S-class speeds, PLA, same settings as the whole trays; not a timed print",
+       "nozzle_0.4": {"front": {"time": "13h17", "filament_g": 117.84}, "back": {"time": "13h42", "filament_g": 119.27}},
+       "nozzle_0.6": {"front": {"time": "6h53", "filament_g": 119.83}, "back": {"time": "6h56", "filament_g": 121.19}}
+      }
      },
      "id": "308-win",
      "name": ".308 Winchester",
@@ -1580,7 +1854,9 @@
      "round_g": 24,
      "patch": {
       "/print_files/1/note": "both halves of one tray",
-      "/print_files/2/note": "the centre cassette and the rail columns for both ends; brims on the rail columns and the cassette"
+      "/print_files/1/on": [["Tray front half", 1], ["Tray back half", 1]],
+      "/print_files/2/note": "the centre cassette and the rail columns for both ends; brims on the rail columns and the cassette",
+      "/print_files/2/brims": [["Centre cassette", 5], ["Rail columns", 3]]
      },
      "variant_fields": {
       "foam": {
@@ -1629,7 +1905,9 @@
        "hole_label": "Foam pad Ø10.76; no hex holes under it",
        "patch": {
         "/print_files/1/note": "both halves of one tray",
+        "/print_files/1/on": [["Tray front half", 1], ["Tray back half", 1]],
         "/print_files/2/note": "the centre cassette and the rail columns for both ends; brims on the rail columns and the cassette",
+        "/print_files/2/brims": [["Centre cassette", 5], ["Rail columns", 3]],
         "/parts/0/at/2": 25.15,
         "/parts/1/at/2": 25.15
        }

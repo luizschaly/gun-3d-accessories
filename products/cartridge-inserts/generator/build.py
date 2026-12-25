@@ -44,16 +44,15 @@ PIN_H = 2.4                  # support pins stand this far above the supports (i
 BL = 6.0                     # cassette end-block length
 POCKET_D, POCKET_CLR = 0.8, 0.25   # centre cassette pocket in the tray: depth, clearance per side
 TEXT_D = 0.4                 # caliber name engraved into the pocket floor
-DECK = {"308-win": 1.6, "357-mag": 1.6, "22-lr": 1.6}   # deck over the core pockets (default 2.4)
+DECK = {"308-win": 1.6, "357-mag": 1.6, "38-spl": 1.6, "22-lr": 1.6}   # deck over the core pockets (default 2.4)
 WALL_CAP = {"308-win": 1.8}  # walls between holes grow up to this (default 2.4)
 END_Y1 = {"9mm-luger": 11.4, "38-tpc": 11.4}            # end band depth kept from v6-v7 (otherwise from the holes)
 C_CAS, C_LID = "#E3A33B", "#C98A2A"
 PIN_R, SOCKET_R = 1.55, 1.8  # rail columns: pins as the cassette's (Ø3.1); sockets over the tray's end-band pins
 RAIL_T, RAIL_H = 1.2, 2.0    # the rail: 1.2 mm wide (three lines of a 0.4 mm nozzle), 2 mm tall
-NOTES = {                    # caliber notes kept in config.json (and each caliber's "source" in calibers.json)
-    "357-mag": "75 rounds in two blocks (40 + 35) with standard 1.0 mm clearance over the rim and 2.06 mm walls. 75 is odd, "
-               "so the back block has one row fewer, spaced a little wider.",
-}
+NOTES = dict.fromkeys(("357-mag", "38-spl"),     # caliber notes kept in config.json (and each caliber's "source" in calibers.json)
+                      "75 rounds in two blocks (40 + 35) with standard 1.0 mm clearance over the rim and 2.06 mm walls. 75 is odd, "
+                      "so the back block has one row fewer, spaced a little wider.")
 
 
 def bands(d):
