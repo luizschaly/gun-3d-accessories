@@ -20,6 +20,8 @@ What is in the folders of [the source](https://github.com/luizschaly/gun-3d-acce
 | `tools/configpack.py` | Reads and writes the packed config.json files (templates, variants; see products/README.md) |
 | `tools/print_3mf.py` | Writes the print-ready 3MF projects (one per print) from the STL files |
 | `tools/viewer_meshes.py` | Makes the small copies of the models the viewer downloads |
+| `tools/strips.py` | Orders a mesh's triangles and vertices so the two above write small files |
+| `tools/strips_test.py` | Checks that order, and what the two write with it (python) |
 | `tools/releases.py` | Publishes the STL files: one GitHub release per product version, a ZIP per caliber |
 | `tools/estimates.py` | Warns when a slicer estimate's file changed (fingerprints in tools/estimates.json) |
 | `tools/pages.py` | Writes the numbers on the home page, the navbar on every page, and search.json |
@@ -57,7 +59,7 @@ python3 tools/build_all.py
 It runs every generator in the order they depend on each other (cartridge inserts, their split halves and the foam deck; the
 cartridge slider with both drawers; the cartridge sorter's parts, but not its recorded pours: those take minutes; the calibration plate), then the steps listed above, from
 `print_3mf.py` to `check.py`. It takes 1 to 2 minutes on four cores, and with nothing changed it leaves `git status` clean.
-The generators need manifold3d, trimesh, numpy, matplotlib and mujoco.
+The generators need manifold3d, trimesh, numpy, matplotlib and mujoco, and `print_3mf.py` needs deflate.
 
 ## Publish the STL files
 

@@ -21,17 +21,21 @@ Plates per caliber:
                    drive has its own small parts and PETG parts; the other plates are the crank's too
 
 Written next to the caliber's STL files as <caliber>_print-<plate>.3mf, byte for byte the same on every run (fixed zip
-dates). A variant (the foam deck, the foam drawer) shares the plates whose parts are the same files and gets its own
-<caliber>_print-<plate>-<variant>.3mf for the others. config.json gets "print_files": [{name, file, material, bed_mm,
-note, and what asks() says to set in the slicer}] per caliber and variant, which the viewer links to and shows.
+dates). To keep them small in git, the triangles are in strips and the vertices numbered as they come up (strips.py),
+coordinates have no more than 3 decimals, and libdeflate packs the zip. A variant (the foam deck, the foam drawer) shares
+the plates whose parts are the same files and gets its own <caliber>_print-<plate>-<variant>.3mf for the others.
+config.json gets "print_files": [{name, file, material, bed_mm, note, and what asks() says to set in the slicer}] per
+caliber and variant, which the viewer links to and shows.
 """
 import functools
 import itertools
 import math
+import struct
 import sys
-import zipfile
+import zlib
 from pathlib import Path
 
+import deflate
 import numpy as np
 import trimesh
 from PIL import Image, ImageDraw
@@ -39,6 +43,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import configpack as CP                                              # noqa: E402
+import strips                                                        # noqa: E402
 from pool import pmap                                                # noqa: E402
 BED = (250.0, 210.0)                    # MK3S / MK4 class
 SMALL = (180.0, 180.0)                  # the split trays' bed
@@ -235,20 +240,42 @@ def nest(parts):
 
 
 # ---------------------------------------------------------------- 3MF
+def number(x):
+    """A coordinate to 0.001 mm, as short as it goes."""
+    s = ("%.3f" % x).rstrip("0").rstrip(".")
+    return "0" if s == "-0" else s
+
+
 @functools.cache
 def load(path):
     """The STL file as (its triangles' XML, footprint, triangle count), centred on x, y with z from 0."""
     m = trimesh.load(path, force="mesh")
     b = m.bounds
     m.apply_translation([-(b[0][0] + b[1][0]) / 2, -(b[0][1] + b[1][1]) / 2, -b[0][2]])
-    v, t = m.vertices, m.faces
-    xml = ("<mesh><vertices>" + '<vertex x="%.4f" y="%.4f" z="%.4f"/>' * len(v) % tuple(v.ravel().tolist()) + "</vertices><triangles>"
+    v, t = strips.by_first_use(m.vertices, strips.in_strips(m.faces))
+    xml = ("<mesh><vertices>" + '<vertex x="%s" y="%s" z="%s"/>' * len(v) % tuple(map(number, v.ravel().tolist())) + "</vertices><triangles>"
            + '<triangle v1="%d" v2="%d" v3="%d"/>' * len(t) % tuple(t.ravel().tolist()) + "</triangles></mesh>")
     return xml, m.extents[:2], len(t)
 
 
 def esc(s):
     return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def zipped(files):
+    """A ZIP of {name: text}, dated DATE, each entry deflated by libdeflate at its highest level (smaller than zlib's)."""
+    year, month, day, hour, minute, second = DATE
+    when = (hour << 11 | minute << 5 | second // 2, (year - 1980) << 9 | month << 5 | day)
+    entries, index = bytearray(), bytearray()
+    for name, text in files.items():
+        raw, name = text.encode(), name.encode("ascii")
+        packed = deflate.deflate_compress(raw, 12)
+        # version needed, flags, method (deflate), time, date, CRC, sizes, name and extra lengths: in both of an entry's headers
+        head = struct.pack("<5H3I2H", 20, 0, 8, *when, zlib.crc32(raw), len(packed), len(raw), len(name), 0)
+        index += b"PK\x01\x02" + struct.pack("<H", 20) + head + struct.pack("<3H2I", 0, 0, 0, 0, len(entries)) + name
+        entries += b"PK\x03\x04" + head + name + packed
+    end = b"PK\x05\x06" + struct.pack("<4H2IH", 0, 0, len(files), len(files), len(index), len(entries), 0)
+    return bytes(entries + index + end)
 
 
 def write_3mf(path, title, objects, colour):
@@ -283,11 +310,7 @@ def write_3mf(path, title, objects, colour):
             f'<code print_z="{CHANGE_AT}" type="0" extruder="1" color="#FFFFFF" extra="" gcode="M600"/>\n'
             '<mode value="SingleExtruder"/>\n</custom_gcodes_per_print_z>\n')
     path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(path, "w") as z:
-        for name, text in files.items():
-            info = zipfile.ZipInfo(name, DATE)
-            info.compress_type = zipfile.ZIP_DEFLATED
-            z.writestr(info, text, compresslevel=9)
+    path.write_bytes(zipped(files))
 
 
 def asks(parts):

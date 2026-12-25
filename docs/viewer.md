@@ -216,8 +216,8 @@ as a panel on the right.
 
 ## Small downloads
 
-The viewer loads small copies of the models from each product's `viewer-meshes/` folder, about 15 times smaller than
-the STL files (a 9mm tray: 0.44 MB instead of 6.5 MB) with the same triangles, positions rounded to 0.004 mm. They are
+The viewer loads small copies of the models from each product's `viewer-meshes/` folder, about 30 times smaller than
+the STL files (a 9mm tray: 0.23 MB instead of 6.5 MB) with the same triangles, positions rounded to 0.004 mm. They are
 made by `python3 tools/viewer_meshes.py`, which only redoes the STL files that changed; run it after adding or changing
 any STL. When a small copy is missing, the viewer looks for the STL. The STL files are the ones to print: they are not on the site
 but in the [releases](https://github.com/luizschaly/gun-3d-accessories/releases), and **Build it**, **Files** links to a caliber's.

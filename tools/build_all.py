@@ -14,7 +14,7 @@ products/cartridge-sorter/simulation/record.py); last the calibration plate, cut
     tools/stamp.py         the pages' links carry the fingerprints of the files in site/ and viewer/
     tools/check.py         every file a config.json names exists, and what the two above write is up to date
 
-The generators need manifold3d, trimesh, numpy, matplotlib and mujoco (products/cartridge-inserts/generator/requirements.txt).
+The generators need manifold3d, trimesh, numpy, matplotlib and mujoco, and print_3mf.py deflate (products/cartridge-inserts/generator/requirements.txt).
 A rebuild with nothing changed leaves `git status` clean. Stops at the first step that fails.
 """
 import os
