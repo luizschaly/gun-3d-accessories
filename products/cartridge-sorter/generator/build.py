@@ -2,9 +2,9 @@
 
     python3 products/cartridge-sorter/generator/build.py        (tools/build_all.py runs it, then tools/print_3mf.py)
 
-models/v2/<part>.stl is a part the way it prints; models/v2/_assembly/ has every part as it stands in the machine, for the
+models/v3/<part>.stl is a part the way it prints; models/v3/_assembly/ has every part as it stands in the machine, for the
 viewer: a part that turns with its axis through the file's origin. parts.py makes them all. A route per caliber
-(models/v2/<caliber>_route.stl) is the way one case went in the recorded pours, from the pile to its box. The pours
+(models/v3/<caliber>_route.stl) is the way one case went in the recorded pours, from the pile to its box. The pours
 (pours/*.pour.gz) are simulation/record.py's, which takes minutes; this only reads them.
 
 Axes, in config.json and the files of _assembly: the machine's (sorter.py), but z from the table up.
@@ -26,7 +26,7 @@ import sorter as D                                                   # noqa: E40
 import sorter_sim as S                                               # noqa: E402
 from geometry import refresh_viewer, save                            # noqa: E402
 
-OUT = "models/v2"
+OUT = "models/v3"
 TABLE = np.array([0, 0, -D.BASE_Z])                                  # from the machine's axes to the table's
 UP = D.UP                                                            # out of the deck
 
@@ -36,9 +36,10 @@ UP = D.UP                                                            # out of th
 # 40, first layer 20, travel 180. No brims, no supports. Refreshed by hand after a change (tools/estimates.py tells which).
 SLICED = {
     "axle": ("1h04", 15.6, "0h34", 17.4), "base": ("4h08", 53.2, "2h35", 69.7), "blade-fine": ("0h12", 2.7, "0h07", 3.3),
-    "blade": ("0h08", 1.9, "0h04", 1.9), "box-22-lr": ("2h40", 30.5, "1h20", 30.5), "box-308-win": ("2h40", 30.4, "1h17", 30.4),
+    "blade": ("0h08", 1.9, "0h04", 1.9), "box-22-lr": ("2h40", 30.5, "1h20", 30.5), "box-308-win": ("3h43", 41.6, "1h46", 41.5),
     "box-357-mag": ("2h41", 30.4, "1h18", 30.4), "box-38-tpc": ("2h41", 30.5, "1h18", 30.4), "box-45-acp": ("2h41", 30.4, "1h18", 30.4),
     "box-9mm-luger": ("2h39", 30.5, "1h18", 30.5), "box-again": ("2h42", 30.4, "1h16", 30.4), "box-side": ("2h37", 29.6, "1h12", 29.5),
+    "box-catch": ("3h05", 33.6, "1h27", 33.6),
     "cap": ("0h05", 1.1, "0h03", 1.4), "chute": ("3h52", 46.2, "1h57", 48.0), "crank-arm": ("0h34", 6.5, "0h20", 7.3),
     "crank-shaft": ("0h55", 8.7, "0h32", 9.0), "cup-drive": ("0h54", 10.8, "0h28", 11.7), "cup": ("14h03", 194.3, "8h14", 226.0),
     "deck": ("5h34", 90.2, "3h36", 125.8), "door": ("0h21", 3.2, "0h10", 3.2), "knob": ("0h30", 5.8, "0h18", 7.4),
@@ -67,7 +68,7 @@ PRINTS = [
      "print these first: an M3 screw should cut its own thread in the arm and the tower and hold there, and a nut should press into a thumb wheel"),
     ("petg-parts", "Parts in PETG", "PETG", ["cup-drive", "door", "crank-shaft"],
      "the gears that carry the load, and the door, whose thin leaf has to spring: it stands on its edge, with a 5 mm brim"),
-    ("chute", "Chute and landing", "PLA", ["chute", "landing"], "as they stand in the machine, without supports; a 5 mm brim on the landing. Clear plastic lets you see a case that hangs"),
+    ("chute", "Chute, landing and a box", "PLA", ["chute", "landing", "box-catch"], "as they stand in the machine, without supports; a 5 mm brim on the landing. Clear plastic lets you see a case that hangs"),
     ("posts", "Posts", "PLA", POST, "lying down, their number up"),
     ("base", "Base", "PLA", ["base"], "flat, its numbers up"),
     ("deck", "Deck", "PLA", ["deck"], "flat, the rail up. The widest part, 252 mm: no brim and no skirt"),
@@ -91,8 +92,9 @@ def standing(known):
     see-through while it runs."""
     out, axes = {}, {"cup": (D.world((0, 0, 0)), UP, 1.0), "wheel": (np.zeros(3), np.array([0, 0, 1.0]), -1.0),
                      "crank": (D.world((P.CRANK_X, 0, 0)), UP, -P.CUP_TEETH / P.CRANK_TEETH)}
-    name = {**{k: c["name"] for k, c in known.items()}, "again": "once more"}; color = {**{k: c["color"] for k, c in known.items()}, "again": "#D5DAD7"}
-    stations = [s[0] for s in D.STATIONS]; plain, fine = ([s[0] for s in D.STATIONS if (s[3] > 3) == f] for f in (False, True))
+    name = {**{k: c["name"] for k, c in known.items()}, "again": "once more", "catch": "missed"}
+    color = {**{k: c["color"] for k, c in known.items()}, "again": "#D5DAD7", "catch": "#D5DAD7"}
+    plain, fine = ([s[0] for s in D.STATIONS if (s[3] > 3) == f] for f in (False, True))
     look = {"cup": (PALE, .22), "deck": (FRAME, .16), "chute": (CLEAR, .22), "landing": (CLEAR, .22), "door": ("#D9A441", .6), "tower": (FRAME, .5)}
     dark = ("cup-drive", "axle", "base", "crank-shaft", "knob", "cap")
     for p in P.parts():
@@ -109,7 +111,7 @@ def standing(known):
             key = p.key + (f"-{i + 1}" if p.more else ""); save(solid.translate(-at), HERE / OUT / "_assembly" / f"{key}.stl", rest=False)
             out[key] = dict(file=f"{OUT}/_assembly/{key}.stl", at=[round(float(v), 3) for v in at + TABLE], name=label, color=col, g=SLICED[p.key][1],
                             **({"clear": clear} if clear else {}), **more)
-    assert set(stations) == {k[4:] for k in out if k.startswith("box-")} - {"side"}
+    assert set(D.BOXES) == {k[4:] for k in out if k.startswith("box-")} - {"side"}
     return out
 
 
@@ -131,10 +133,10 @@ def assembly(place):
                 now[k] = at[k] + g; sets[k] = dict(at=now[k].round(2).tolist(), alpha=1)
         steps.append(dict(caption=caption, set=sets, duration=duration, hold=hold))
     out_ = lambda b, r, z=0.0: np.array([*D.at(r, b), z])                           # noqa: E731  outwards at a bearing
-    tip = {s[0]: s[1] + D.POST_AT for s in D.STATIONS}; names = [s for s in tip]
+    tip = {s[0]: s[1] + D.POST_AT for s in D.STATIONS}
     plain, fine = [s[0] for s in D.STATIONS if s[3] < 3], [s[0] for s in D.STATIONS if s[3] > 3]
     bearing = lambda k: tip[(fine if "fine" in k or "thumb" in k else plain)[int(k.split("-")[-1]) - 1]]          # noqa: E731
-    box = lambda k: (D.POSTS[names.index(k[4:])] + D.POSTS[names.index(k[4:]) + 1]) / 2                            # noqa: E731
+    box = lambda k: D.box_middle(D.BOXES.index(k[4:]))                                                             # noqa: E731
     step("Screw the axle to the base: one screw from below. Its flat side fits the hole one way only.", (["axle"], (0, 0, 90), 0))
     step("Stand the eight posts on the arms: post 1 on arm 1, and so on, each with two screws from below.", (of("post-"), (0, 0, 70), 0))
     step("Stack the wheel's six plates on the axle: plate 1 first, the pins of each in the holes of the next.", (of("wheel-"), lambda n, k: np.array([0, 0, 60 + 22 * n]), 0), hold=2)
@@ -154,11 +156,12 @@ def assembly(place):
          (["deck", "crank-shaft", "tower", "cup-drive"], 0, 0), hold=2.8)
     step("Set the cup on the drive's five sides: any way round. A cap and a screw hold it.", (["cup"], UP * 110, 0), (["cap-2"], UP * 170, 0))
     step("The arm and the knob go on the crank: each with a cap and a screw.", (["crank-arm"], UP * 50, 0), (["cap-3"], UP * 75, 0), (["knob"], UP * 80, 0), (["cap-4"], UP * 105, 0))
-    step("Push the seven boxes in between the posts: their names say where they go, from the .308 behind on the right, clockwise. The eighth hangs beside the wheel, under the deck: most .22s drop straight into it.",
+    step("Push the eight boxes in between the posts: their names say where they go, from the high one for .308 behind on the right, clockwise. The last of them, behind, catches a case that misses its pocket. "
+         "The ninth box hangs beside the wheel, under the deck: most .22s drop straight into it.",
          ([k for k in of("box-") if k != "box-side"], lambda n, k: out_(box(k), 90), 0), (["box-side"], (90, 0, 0), 0), hold=2.8)
     steps.append(dict(caption="Set the two fine blades: turn their thumb wheels, 0.05 mm a notch, until your shortest fired 9mm just touches the 9mm blade and your longest .38 TPC passes under it; "
                               "the .38 TPC should touch the next one. Then tighten the nuts on top.", set={k: dict(hl=1) for k in of("blade-fine", "thumb-wheel")}, duration=.6, hold=4))
-    steps.append(dict(caption="Pour in up to 24 cases and turn the crank clockwise: about two turns in three seconds. If it gets stiff, turn it back half a turn and go on. If a case hangs in the chute, "
+    steps.append(dict(caption="Pour in up to 48 cases and turn the crank clockwise: about two turns in three seconds. Empty the .308 box when a dozen are in it. If it gets stiff, turn it back half a turn and go on. If a case hangs in the chute, "
                               "push it up with the skewer, through the slit in the chute's back.", set={k: dict(hl=1) for k in ("crank-arm", "knob")}, duration=.6, hold=4))
     assert set(start) == set(place), set(place) - set(start)
     items = [dict(id=k, file=v["file"], name=v["name"], color=v["color"], at=start[k].round(2).tolist(), **({} if k == "base" else {"alpha": 0})) for k, v in place.items()]
@@ -235,13 +238,13 @@ def main():
                   print_files=[dict(name=name, file=f"{OUT}/print-{key}.3mf", material=mat, parts=[files[k] for k in ks], note=note) for key, name, mat, ks, note in PRINTS])
     for cid in tall:
         rim, body, length, _, neck = S.CASES[cid]
-        items.append(dict(id=cid, name=known[cid]["name"], label=known[cid]["label"], color=known[cid]["color"], cartridge=known[cid]["cartridge"], files={"insert": way[cid]}, stl=CP.stl_zip(HERE.name, "v2"),
+        items.append(dict(id=cid, name=known[cid]["name"], label=known[cid]["label"], color=known[cid]["color"], cartridge=known[cid]["cartridge"], files={"insert": way[cid]}, stl=CP.stl_zip(HERE.name, "v3"),
                           **shared, specs=specs(cid, known, index["test"]), case=dict(rim=rim, body=body, length=length, **({"neck": neck} if neck else {}))))
     above = [v["name"] for k, v in place.items() if k in ("cup", "cup-drive", "deck", "tower", "crank-shaft", "crank-arm", "knob", "box-side", "cap-2", "cap-3", "cap-4")]
     view = lambda x, y, z, look, faint=(): dict(box=[[x[0], y[0], z[0]], [x[1], y[1], z[1]]], look=look, **({"faint": faint} if faint else {}))       # noqa: E731
     CP.save(HERE / "config.json", {
         "about": "Written by generator/build.py: don't edit by hand.", "angle": [-2.35, .38], "unit": "Machine", "print": {"profiles": PROFILES, "settings": SETTINGS},
-        "versions": {"v2": {"title": "standing under the blades", "version": "2", "calibers": items}},
+        "versions": {"v3": {"title": "a bigger pile, a box for strays", "version": "3", "calibers": items}},
         "simulation": {"pours": [dict(n=p["seed"] - R.SEEDS[0] + 1, **{k: v for k, v in p.items() if k != "seed"}) for p in index["pours"]], "test": index["test"],
                        "views": {"All": view((-110, 150), (-140, 115), (0, 277), [-2.4, .3]), "Cup": view((-112, 112), (-120, 80), (120, 260), [-1.75, .75]),
                                  "Chute": view((-45, 45), (0, 60), (45, 230), [2.2, .3]), "Wheel": view((-118, 118), (-118, 118), (20, 140), [-1.9, .6], above),

@@ -88,7 +88,8 @@ async function simEnter(hash, kept) {
   const [, n, t, look, only] = decodeURIComponent((hash || "").replace(/^#/, "")).split("/");
   if (!hash && kept) { simPanel(); simTally(true); simBar(); simPlay(false); return; }
   SIM.only = set.calibers.some(c => c.id === only) ? only : ""; SIM.follow = -1; SIM.view = "All";
-  await simPour(Math.max(0, simPours().findIndex(p => p.n === parseInt(n))), { t: t && !isNaN(t) ? +t : undefined, look });
+  const asked = simPours().findIndex(p => p.n === parseInt(n)), usual = simPours().findIndex(p => p.stuck < 3);      // without a number: the first pour that didn't jam
+  await simPour(Math.max(0, asked < 0 ? usual : asked), { t: t && !isNaN(t) ? +t : undefined, look });
 }
 async function simPour(n, { t, look } = {}) {
   const token = ++SIM.token, first = set.calibers[0], again = SIM.run && items.length && SIM.follow < 0;      // the camera stays, unless it was with a case

@@ -1,7 +1,7 @@
 """Physics test of the cartridge sorter: empty cases are poured into the cup, the crank turns, and each case is followed into its box.
 
     pip install mujoco numpy
-    python3 sorter_sim.py --seeds 100-131             # the test: 32 pours of 24 cases, four at a time, about 14 minutes
+    python3 sorter_sim.py --seeds 100-115             # the test: 16 pours of 48 cases, four at a time, about 25 minutes
     python3 sorter_sim.py --seeds 100 --film out.mp4  # needs ffmpeg and OSMesa or EGL
 
 The cases fall on the machine's own parts: generator/sorter.py makes the convex pieces that both this test and the printed
@@ -38,8 +38,8 @@ CASES = {
     "308-win": (12.01, 11.8, 51.18, 10.7, (8.72, 39.6)),
 }
 SHORTER = {"9mm-luger": .48, "38-tpc": .45}                  # how much shorter a fired case can be; .3 for the others
-BOXES = [s[0] for s in D.STATIONS]                           # the boxes round the wheel, in the order the cases pass them
 AGAIN, SIDE, LOST = "again", "side", "lost"                  # boxes: to be poured in once more; the .22s' beside the wheel; none
+BOXES = [AGAIN if b == "catch" else b for b in D.BOXES]      # those round the wheel, in the order the cases pass them
 
 PARAMS = dict(
     rpm=3.5,                                                 # of the cup and the wheel
@@ -48,7 +48,8 @@ PARAMS = dict(
     #                                                          knob for the cup), and how long it turns back then: half a turn of the crank
     phase=D.PHASE, only=None,                                # the wheel's lead; pour only these calibers
     # contact: friction, time step, how fast an overlap is pushed out (s), damping (1: no bounce), the spread of the case diameters
-    mu=.3, dt=.0007, ref=.0015, damp=1., spread=.03, limit=140,
+    mu=.3, dt=.0007, ref=.0015, damp=1., spread=.03,
+    limit=(80, 2.5),                                         # the pour ends after so many seconds, and so many more for every case
     leaf=2000.)                                              # the plastic of the chute's door: its modulus, N/mm2 (PETG; PLA is stiffer)
 X = np.eye(3)[0]
 
@@ -108,7 +109,7 @@ def build(p, order, lengths, rng, colors):
                      dict(cup=2 - p["damp"], deck=2 - p["damp"], chute=2 - p["damp"], wheel=p["damp"], shell=p["damp"], blades=p["damp"],
                           posts=p["damp"], boxes=1, side=1).items())      # the cup pushes and pinches the cases: never bouncing
     return mujoco.MjModel.from_xml_string(f'''<mujoco>
-<option timestep="{p['dt']}" gravity="0 0 -981" integrator="implicitfast" iterations="20" cone="elliptic"/><size memory="900M"/>
+<option timestep="{p['dt']}" gravity="0 0 -981" integrator="implicitfast" solver="CG" iterations="100" cone="elliptic"/><size memory="900M"/>
 <visual><global offwidth="1280" offheight="960"/><quality shadowsize="0"/></visual>
 <asset><texture type="skybox" builtin="gradient" rgb1=".17 .19 .22" rgb2=".07 .08 .09" width="64" height="64"/>{"".join(meshes)}</asset>
 <default><geom friction="{p['mu']} .001 .001" solref="{p['ref']} 1" solimp=".95 .99 .005" contype="2" conaffinity="1"/>
@@ -120,7 +121,7 @@ def build(p, order, lengths, rng, colors):
 def box_of(g):
     """The box a case at rest at g is in, or None while it is still on its way."""
     x, y, z = g; b = np.degrees(np.arctan2(x, y)) % 360; b += 360 * (b < D.POSTS[0])
-    if z < D.BOX_TOP - 4: return BOXES[int(np.searchsorted(D.POSTS, b)) - 1] if b < D.POSTS[-1] and np.hypot(x, y) < 130 else LOST
+    if z < D.BOX_TOP - 4: k = int(np.searchsorted(D.POSTS, b)) - 1; return BOXES[k] if np.hypot(x, y) < D.box_out(k) + 12 else LOST      # its corners are further out
     if x > 21 and D.SIDE_Z < z < D.under_deck(x, y): return SIDE
     return LOST if np.hypot(x, y) > 330 else None
 
@@ -129,7 +130,7 @@ def right(case, box):
     return box == case or (case == "22-lr" and box == SIDE)
 
 
-def run(seed, each=4, film=None, view="film", watch=None, keep=True, **changes):
+def run(seed, each=8, film=None, view="film", watch=None, keep=True, **changes):
     """Pour `each` cases of every caliber and return where they went.
 
     watch(m, d, i): called 25 times a second (i None), and for case i as it is counted. keep: the counted cases stay in their boxes
@@ -151,7 +152,7 @@ def run(seed, each=4, film=None, view="film", watch=None, keep=True, **changes):
         renderer = mujoco.Renderer(m, 960, 1280)
         writer = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1280x960",
                                    "-r", "25", "-i", "-", "-pix_fmt", "yuv420p", "-crf", "25", film], stdin=subprocess.PIPE)
-    while None in got and d.time < p["limit"]:
+    while None in got and d.time < p["limit"][0] + p["limit"][1] * n:
         if poured < n and d.time > poured * p["pour"]:       # into the low side of the cup, turned any way, where nothing else is
             i, q, v = poured, q0 + 7 * poured, v0 + 6 * poured
             a = rng.uniform(0, 2 * np.pi); axis = rng.normal(size=3); axis /= np.linalg.norm(axis); parked = d.qpos[q:q + 7].copy()
@@ -195,7 +196,7 @@ def one(job):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--seeds", default="100-131", help="a pour (100) or a range (100-107)")
+    ap.add_argument("--seeds", default="100-115", help="a pour (100) or a range (100-107)")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--film", help="write an mp4 of the first pour")
     ap.add_argument("--view", default="film", choices=list(VIEWS), help="what the film shows")

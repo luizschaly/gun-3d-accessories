@@ -147,8 +147,9 @@ Its address is `#<product>/try/<caliber>/<variant>/<layers>/<flags>`, with the f
 
 ## Simulate (the sorter)
 
-Plays pours of the cartridge sorter's physics test: 24 empty cases each, four per caliber, in their calibers' colours. The test is 32
-pours; recorded are the first eight and every later one in which a case didn't reach its own box. The sorter opens on this page.
+Plays pours of the cartridge sorter's physics test: 48 empty cases each, eight per caliber, in their calibers' colours. The test is 16
+pours; recorded are the first four and every later one in which a case didn't reach its own box. The sorter opens on this page, with the
+first pour that didn't jam.
 
 - **The dock:** a mark under each caliber fills in when a case lands in its box; a stray from another caliber adds one in its own
   colour. Click a caliber to see only its cases. The time line has a tick for every landing (tall: a stray): drag it,
@@ -159,7 +160,7 @@ pours; recorded are the first eight and every later one in which a case didn't r
 - **Model** shows the machine standing still, with the way one case of the chosen caliber took through it.
 
 Its address is `#cartridge-sorter/simulate/<pour>/<seconds>/<view>/<caliber>`, all but the pour optional:
-[`#cartridge-sorter/simulate/1/65.2/blades`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-sorter/simulate/1/65.2/blades)
+[`#cartridge-sorter/simulate/1/67.3/blades`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-sorter/simulate/1/67.3/blades)
 shows a .38 TPC passing under the 9mm blade.
 With a time it waits there, paused.
 

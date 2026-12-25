@@ -145,7 +145,7 @@ const PARTS = {
   async phone(browser) {
     const page = await visit(browser, "phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     for (const name of PAGES["cartridge-slider"]) { await page.open(link("cartridge-slider", name, "9mm-luger", "foam"), name, 'PRODUCT.id === "cartridge-slider"'); ok("phone", name, await page.evaluate("cover()") > 2 && await page.wide(), "nothing wider than the screen"); }
-    for (const [hash, name] of [["#cartridge-sorter/v2", "current"], ["#cartridge-sorter/simulate/1/65.2/blades", "simulate"], ["#cartridge-sorter/build/9mm-luger/insert/1/s8", "build"]]) { await page.open(hash, name, 'PRODUCT.id === "cartridge-sorter"'); ok("phone", "the sorter, " + name, await page.evaluate("cover()") > 2 && await page.wide(), "nothing wider than the screen"); }
+    for (const [hash, name] of [["#cartridge-sorter/v3", "current"], ["#cartridge-sorter/simulate/1/67.3/blades", "simulate"], ["#cartridge-sorter/build/9mm-luger/insert/1/s8", "build"]]) { await page.open(hash, name, 'PRODUCT.id === "cartridge-sorter"'); ok("phone", "the sorter, " + name, await page.evaluate("cover()") > 2 && await page.wide(), "nothing wider than the screen"); }
     await page.tap("#grab"); await page.wait('$("sheet").classList.contains("open") && $("sheet").getBoundingClientRect().top < innerHeight * .5'); ok("phone", "a tap brings the sheet up", true); await page.close();
   },
   async windows(browser) {

@@ -15,11 +15,11 @@ the home page (`index.html`), the viewer, and the README.md files and `docs/` as
   `generator/slider.py` holds the geometry and checks; the box's parameters are the UPPER_CASE constants near its top
   (`set_caliber()` sizes the per-caliber ones). `generator/build.py` exports both drawers, a second sleeve for columns, and the base, key and stop bumper (`models/v11/accessories/`), and writes the config, with
   the hand-entered slicer estimates in `SLICED`.
-- `products/cartridge-sorter/`: a hand-cranked machine that sorts fired, empty cases by their height, v2.
+- `products/cartridge-sorter/`: a hand-cranked machine that sorts fired, empty cases by their height, v3.
   `generator/sorter.py` is the design: the shapes a case touches, and their numbers. `generator/parts.py` makes the printed parts from them,
   `generator/build.py` writes the models and the config, with the hand-entered slicer estimates in `SLICED`; run `tools/print_3mf.py` after it (it adds each plate's layout to the config).
   `simulation/sorter_sim.py` is the physics test (MuJoCo) on the same shapes; `simulation/record.py` runs it and records pours for the
-  viewer's Simulate page (`pours/`, about 14 min; rerun it after any change to the test or to `sorter.py`, then `build.py`).
+  viewer's Simulate page (`pours/`, about 25 min; rerun it after any change to the test or to `sorter.py`, then `build.py`).
 - `calibration/`: one plate that tests the fits of the trays and sliders (not the sorter's). Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`,
   `viewer_meshes.py`, `estimates.py`, `pages.py` (the website's numbers, navbars and search), `stamp.py`, `check.py`, `releases.py` (the STL files, in GitHub releases), `build_wasm.sh` (Stress's C++),

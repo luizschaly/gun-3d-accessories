@@ -70,9 +70,9 @@ def packed(asset, files):
     if not asset.endswith(".zip"):
         return next(iter(data.values()))
     out = io.BytesIO()
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for n, d in data.items():
-            z.writestr(zipfile.ZipInfo(n), d, zipfile.ZIP_DEFLATED, 9)
+            z.writestr(zipfile.ZipInfo(n), d, zipfile.ZIP_DEFLATED, 6)
     return out.getvalue()
 
 

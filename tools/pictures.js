@@ -57,7 +57,7 @@ const inPage = {                                         // what runs in the vie
       const soft = "const e = f < .5 ? 2 * f * f : 1 - (2 - 2 * f) ** 2 / 2;";
       if (!only.length || only.includes("slider")) await run("slider", "#cartridge-slider/9mm-luger/foam/1/r50,shut", "const full = travel(cal); outTo = e => { DRAWERS.out = [full * e, 0, 0]; arrange(); }; outTo(1); cam.box = bounds(items); outTo(0); Stage.look(-.78, .3, 1, 0)", soft + "outTo(e);", .8);
       if (!only.length || only.includes("inserts")) await run("inserts", "#cartridge-inserts/9mm-luger/foam/2/r100", "APART.by = 1; arrange(); cam.box = bounds(items); Stage.look(-1.0, .34, 1, 0)", soft + "APART.by = e * .72; arrange();", .12);
-      if (!only.length || only.includes("sorter")) await run("sorter", "#cartridge-sorter/simulate/5/3", "simPlay(false); stopClock(); cam.box = cfg.simulation.views.All.box; Stage.look(-2.2, .34, 1, 0)", "cam.theta = -2.5 + .6 * f; SIM.t = 6 + 30 * f; simApply();", .45);
+      if (!only.length || only.includes("sorter")) await run("sorter", "#cartridge-sorter/simulate/2/3", "simPlay(false); stopClock(); cam.box = cfg.simulation.views.All.box; Stage.look(-2.2, .34, 1, 0)", "cam.theta = -2.5 + .6 * f; SIM.t = 6 + 30 * f; simApply();", .45);
       await page.close();
     },
   };

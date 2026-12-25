@@ -1,10 +1,10 @@
-"""Run the test of sorter_sim.py, 32 pours, and record pours of it for the viewer's Simulate page.
+"""Run the test of sorter_sim.py, 16 pours of 48 cases, and record pours of it for the viewer's Simulate page.
 
-    python3 record.py                    # about 14 minutes on 4 cores
+    python3 record.py                    # about 25 minutes on 4 cores
     python3 record.py --raw /tmp/raw     # keep the physics runs there, and reuse them next time
 
-Recorded are the first eight pours, whatever they were, and of the others every one in which a case didn't reach its own box.
-Each becomes pours/<seed>.pour.gz. pours/index.json lists them with their scores, and has the score of all 32 and the
+Recorded are the first four pours, whatever they were, and of the others every one in which a case didn't reach its own box.
+Each becomes pours/<seed>.pour.gz. pours/index.json lists them with their scores, and has the score of all 16 and the
 fingerprint of the test and the design they came from (generator/build.py warns when either has changed since).
 
 The file, gzipped, in the machine's axes, but z from the table up; mm:
@@ -28,7 +28,7 @@ import sorter_sim as S
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "pours"
-SEEDS, FIRST = range(100, 132), 8                            # the pours of the test; so many are recorded in any case
+SEEDS, EACH, FIRST = range(100, 116), 8, 4                    # the pours of the test, cases of each caliber in one; so many pours are recorded in any case
 FPS = 25                                                     # as S.run() calls watch
 DESIGN = (HERE / "sorter_sim.py", HERE.parent / "generator" / "sorter.py")
 
@@ -75,7 +75,7 @@ def physics(seed, raw=None):
         n, joint = m.nbody - 4, lambda j: float(np.degrees(d.qpos[m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, j)]]))      # noqa: E731
         first = m.jnt_qposadr[m.body("case0").jntadr[0]]
         q.append(d.qpos[first:first + 7 * n].reshape(n, 7).copy()); turn.append(joint("cup")); door.append(joint("door"))
-    got = S.run(seed, watch=watch, keep=True), np.array(q), np.array([turn, door]), at
+    got = S.run(seed, each=EACH, watch=watch, keep=True), np.array(q), np.array([turn, door]), at
     if keep: keep.parent.mkdir(parents=True, exist_ok=True); keep.write_bytes(pickle.dumps(got))
     return got
 

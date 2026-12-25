@@ -1,4 +1,4 @@
-"""The cartridge sorter, v2: its design, as the shapes a case touches. The physics test (simulation/sorter_sim.py) runs on them and
+"""The cartridge sorter, v3: its design, as the shapes a case touches. The physics test (simulation/sorter_sim.py) runs on them and
 parts.py makes the printed parts from them.
 
 A hand-cranked machine that sorts fired, empty cases by height, standing up:
@@ -11,7 +11,7 @@ A hand-cranked machine that sorts fired, empty cases by height, standing up:
                last part is a springy door, for a case that is still in it when its pocket moves on.
   the blades   the head hitters: fixed, one after another round the wheel, each lower than the one before. They reach into the wheel
                between its plates, and their edge, a spiral, pushes out by its top every case that is too tall to pass under.
-  the boxes    under the wheel's rim, one per blade.
+  the boxes    under the wheel's rim, one per blade, and one under the landing for a case that misses its pocket.
 9mm and .38 TPC differ by 1 mm in height and nothing else: those two blades stand on thumb wheels, .05 mm a mark.
 
 The parts that touch a case are made of convex pieces (points, whose hull is the piece). The test drops its cases on
@@ -237,7 +237,12 @@ POST_W, SPINE, SHELF = 10.0, (84.0, 92.0), (71.0, 84.0)                 # a post
 PAD, PAD_T, PAD_Z, ARM_T = 59.0, 10.0, -FLOOR_T - 0.4, 6.0              # a post reaches under the wheel, to this radius and height; the base's arms
 OUTSIDE = (102.0, 110.0)                                                 # the upright beside the .22s' box steps out to these radii
 THUMB = 5.6                                                             # under the 9mm and .38 TPC blades: a thumb wheel, and 1 mm below it to lower them
+BOXES = [s[0] for s in STATIONS] + ["catch"]                            # between POSTS[k] and the next one; the last, behind, catches what misses its pocket
 BOX_IN, BOX_OUT, BOX_SIDE, BOX_WALL, BOX_FLOOR = 45.0, 118.0, 7.0, 1.6, 1.2
+CATCH_OUT = 106.0                                                       # the last one's outer wall
+HIGH_BOX = (126.0, 92.0, 25.0)                                          # the .308s' box: its outer wall, further out than a .308 is long from the wheel's rim;
+#                                                                         from this radius on its walls rise to this height. When two cases stand on each
+#                                                                         other, the upper one flies over a wall like the others'
 SIDE_BOX = ((31, 10), (31, 31), (50, 31), (97, 22), (103, 10), (103, -32), (80, -32))      # the .22s' box beside the wheel, from above
 SIDE_Z, SIDE_GAP = 60.0, 5.0                                            # its underside; what it leaves under the deck
 
@@ -285,11 +290,19 @@ def post_pieces(k):
     return out
 
 
-def box_outline(k, grow=0.0):
-    """The box between POSTS[k] and the next, from above: its outside, or that much inside it."""
-    b0, b1 = POSTS[k], POSTS[k + 1]; m = (b0 + b1) / 2; h = math.radians((b1 - b0) / 2); s = BOX_SIDE + grow
+def box_out(k):
+    return {0: HIGH_BOX[0], 7: CATCH_OUT}.get(k, BOX_OUT)
+
+
+def box_middle(k):
+    return (POSTS[k] + (*POSTS, POSTS[0] + 360)[k + 1]) / 2
+
+
+def box_outline(k, grow=0.0, lo=BOX_IN):
+    """The box between POSTS[k] and the next, from above: its outside, or that much inside it; lo: from this far out on."""
+    m = box_middle(k); h = math.radians(m - POSTS[k]); s = BOX_SIDE + grow
     across = lambda d: d * math.tan(h) - s / math.cos(h)                 # noqa: E731  half its width, this far out along its middle
-    lo, hi = BOX_IN + grow, BOX_OUT - grow; a = ahead(m)
+    lo, hi = lo + grow, box_out(k) - grow; a = ahead(m)
     return [at(lo, m) - across(lo) * a, at(hi, m) - across(hi) * a, at(hi, m) + across(hi) * a, at(lo, m) + across(lo) * a]
 
 
@@ -303,7 +316,12 @@ def cell_pieces(out, inn, z0, floor, top):
 
 
 def box_pieces(k):
-    return cell_pieces(box_outline(k), box_outline(k, BOX_WALL), BASE_Z, BOX_FLOOR, lambda x, y: BOX_TOP)
+    out = cell_pieces(box_outline(k), box_outline(k, BOX_WALL), BASE_Z, BOX_FLOOR, lambda x, y: BOX_TOP)
+    if k: return out
+    _, r, top = HIGH_BOX; a, b = box_outline(k, 0, r), box_outline(k, BOX_WALL, r - BOX_WALL)       # the .308s': its outer wall goes on up, and the sides rise to it
+    foot = lambda i, j: [(*p[n], BOX_TOP - .5) for p in (a, b) for n in (i, j)]                     # noqa: E731
+    high = lambda *n: [(*p[i], top) for p in (a, b) for i in n]          # noqa: E731
+    return out + [np.array(foot(1, 2) + high(1, 2)), np.array(foot(0, 1) + high(1)), np.array(foot(3, 2) + high(2))]
 
 
 def inset(outline, d):
@@ -324,6 +342,6 @@ def fixed_pieces():
     out = {"deck": [world(p) for v in deck_pieces().values() for p in v], "chute": [p for k, v in chute_pieces().items() for p in v if k != "door"], "shell": shell_pieces()}
     out["blades"] = [p for k in range(len(STATIONS)) for p in blade_pieces(k)]
     out["posts"] = [p for k in range(len(POSTS)) for p in post_pieces(k)]
-    out["boxes"] = [p for k in range(len(STATIONS)) for p in box_pieces(k)]
+    out["boxes"] = [p for k in range(len(BOXES)) for p in box_pieces(k)]
     out["side box"] = side_box_pieces()
     return out

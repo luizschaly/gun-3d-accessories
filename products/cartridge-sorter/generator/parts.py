@@ -359,13 +359,13 @@ def thumb(k):
 @functools.cache
 def labels():
     known = json.loads((ROOT / "calibers.json").read_text())["calibers"]
-    return {**{c["id"]: c["label"] for c in known}, "again": "ONCE MORE"}
+    return {**{c["id"]: c["label"] for c in known}, "again": "ONCE MORE", "catch": "MISSED"}
 
 
 def box(k):
     """The box between two posts, with a grip and its caliber on the outside."""
-    b, r, top = (POSTS[k] + POSTS[k + 1]) / 2, D.BOX_OUT, D.BOX_TOP
-    word = Manifold.extrude(text2d(labels()[STATIONS[k][0]], 10.0, max_w=60.0), 2).rotate((90, 0, 0)).rotate((0, 0, 180)).translate((0, r - .6, BASE_Z + 20))
+    b, r, top = D.box_middle(k), D.box_out(k), D.BOX_TOP if k else D.HIGH_BOX[2]
+    word = Manifold.extrude(text2d(labels()[D.BOXES[k]], 10.0, max_w=60.0), 2).rotate((90, 0, 0)).rotate((0, 0, 180)).translate((0, r - .6, BASE_Z + 20))
     return solid(D.box_pieces(k)) + across(b, [(r - 1, top - 10.6), (r + 8, top - 1.6), (r + 8, top), (r - 1, top)], -17, 17) - turned(word, b)
 
 
@@ -414,7 +414,7 @@ def parts():
     new("blade", "Blade", blade(plain[0]), more=[blade(k) for k in plain[1:]])
     new("blade-fine", "Fine blade", blade(fine[0]), more=[blade(k) for k in fine[1:]])
     new("thumb-wheel", "Thumb wheel", thumb(fine[0]), more=[thumb(k) for k in fine[1:]])
-    for k, s in enumerate(STATIONS): new(f"box-{s[0]}", f"Box, {labels()[s[0]]}", box(k))
+    for k, b in enumerate(D.BOXES): new(f"box-{b}", f"Box, {labels()[b]}", box(k))
     new("box-side", "Side box, .22 LR", side_box())
     new("tower", "Crank's tower", place(tower()), level)
     new("crank-shaft", "Crank's shaft", place(crank_shaft()), level, "PETG", "crank")
