@@ -2,9 +2,9 @@
 
     python3 products/cartridge-sorter/generator/build.py        (tools/build_all.py runs it, then tools/print_3mf.py)
 
-models/v4/<part>.stl is a part the way it prints; models/v4/_assembly/ has every part as it stands in the machine, for the
+models/v5/<part>.stl is a part the way it prints; models/v5/_assembly/ has every part as it stands in the machine, for the
 viewer: a part that turns with its axis through the file's origin. parts.py makes them all. A route per caliber
-(models/v4/<caliber>_route.stl) is the way one case went in the recorded pours, from the pile to its box. The pours
+(models/v5/<caliber>_route.stl) is the way one case went in the recorded pours, from the pile to its box. The pours
 (pours/*.pour.gz) are simulation/record.py's, which takes minutes; this only reads them. live.json is the machine for the
 viewer's playground (simulation/live.py). The sorter comes with a crank or with a motor: config.json's variant "insert" is the
 crank's, "motor" the motor's; they differ in a few parts, two plates, the shopping list and the steps.
@@ -29,7 +29,7 @@ import sorter as D                                                   # noqa: E40
 import sorter_sim as S                                               # noqa: E402
 from geometry import refresh_viewer, save                            # noqa: E402
 
-OUT = "models/v4"
+OUT = "models/v5"
 TABLE = np.array([0, 0, -D.BASE_Z])                                  # from the machine's axes to the table's
 UP = D.UP                                                            # out of the deck
 
@@ -39,20 +39,20 @@ UP = D.UP                                                            # out of th
 # 40, first layer 20, travel 180. No brims, no supports. Refreshed by hand after a change (tools/estimates.py tells which).
 SLICED = {
     "axle": ("0h53", 12.8, "0h28", 14.3), "bar": ("0h07", 1.2, "0h04", 1.3), "base": ("4h26", 56.9, "2h46", 74.9),
-    "blade": ("0h07", 1.7, "0h04", 1.7), "blade-fine": ("0h11", 2.4, "0h06", 3.0), "box-22-lr": ("2h25", 27.5, "1h13", 27.5),
-    "box-308-win": ("3h22", 37.4, "1h40", 37.3), "box-357-mag": ("2h28", 27.4, "1h11", 27.5), "box-38-spl": ("2h28", 27.5, "1h11", 27.4),
-    "box-38-tpc": ("2h26", 27.4, "1h08", 27.5), "box-45-acp": ("2h26", 27.4, "1h11", 27.4), "box-9mm-luger": ("2h26", 27.5, "1h11", 27.5),
-    "box-again": ("2h27", 27.4, "1h11", 27.4), "box-catch": ("3h12", 35.3, "1h29", 35.2), "cap": ("0h05", 1.1, "0h03", 1.4),
-    "chute": ("6h34", 66.8, "3h14", 67.2), "clip": ("0h03", 0.5, "0h02", 0.6), "coupling": ("0h08", 1.2, "0h04", 1.2),
+    "blade": ("0h07", 1.7, "0h04", 1.7), "blade-fine": ("0h11", 2.4, "0h06", 3.0), "box-22-lr": ("1h41", 16.2, "0h38", 16.6),
+    "box-308-win": ("2h18", 21.8, "0h54", 22.1), "box-357-mag": ("1h41", 16.2, "0h40", 16.7), "box-38-spl": ("1h40", 16.2, "0h41", 16.7),
+    "box-38-tpc": ("1h40", 16.2, "0h40", 16.7), "box-45-acp": ("1h40", 16.2, "0h39", 16.6), "box-9mm-luger": ("1h40", 16.1, "0h39", 16.6),
+    "box-again": ("1h40", 16.2, "0h40", 16.7), "box-catch": ("2h13", 20.8, "0h57", 21.4), "cap": ("0h05", 1.1, "0h03", 1.4),
+    "chute": ("6h26", 61.8, "3h18", 62.0), "clip": ("0h03", 0.5, "0h02", 0.6), "coupling": ("0h08", 1.2, "0h04", 1.2),
     "crank-arm": ("0h34", 6.5, "0h20", 7.3), "crank-cap": ("0h05", 1.1, "0h03", 1.4), "crank-shaft": ("0h43", 6.8, "0h26", 6.9),
-    "cup": ("9h04", 114.5, "5h53", 132.2), "deck": ("5h22", 78.3, "3h19", 104.4), "door": ("0h18", 3.1, "0h10", 3.1),
-    "drive-gear": ("0h55", 10.2, "0h29", 11.2), "gear-arm": ("0h24", 3.8, "0h15", 4.1), "hood": ("2h19", 26.7, "1h24", 34.7),
+    "cup": ("7h54", 91.6, "4h44", 108.0), "deck": ("5h23", 78.4, "3h19", 104.5), "door": ("0h17", 2.9, "0h09", 3.0),
+    "drive-gear": ("0h55", 10.2, "0h29", 11.2), "gear-arm": ("0h24", 3.7, "0h15", 4.0), "hood": ("4h02", 45.6, "2h12", 46.6),
     "knob": ("0h30", 5.8, "0h18", 7.4), "landing": ("1h50", 20.6, "0h55", 21.3), "motor-head": ("2h04", 24.7, "1h04", 25.7),
-    "post-1": ("1h16", 16.1, "0h41", 18.1), "post-2": ("0h35", 7.6, "0h19", 8.7), "post-3": ("0h52", 11.2, "0h28", 12.7),
-    "post-4": ("1h21", 17.4, "0h44", 19.7), "post-5": ("1h12", 15.3, "0h39", 17.4), "post-6": ("0h47", 10.1, "0h26", 11.5),
+    "post-1": ("1h17", 16.3, "0h41", 18.3), "post-2": ("0h35", 7.6, "0h19", 8.7), "post-3": ("0h52", 11.2, "0h28", 12.7),
+    "post-4": ("1h21", 17.5, "0h44", 19.8), "post-5": ("1h12", 15.4, "0h39", 17.6), "post-6": ("0h47", 10.1, "0h26", 11.5),
     "post-7": ("0h45", 9.7, "0h25", 11.1), "post-8": ("0h44", 9.2, "0h24", 10.4), "post-9": ("0h56", 11.6, "0h30", 12.8),
-    "sweeper": ("0h05", 1.1, "0h03", 1.2), "thumb-wheel": ("0h05", 0.8, "0h03", 0.8), "tower": ("2h06", 25.6, "1h04", 26.4),
-    "transfer-gear": ("1h09", 12.8, "0h35", 13.8), "wheel-1": ("2h32", 41.0, "1h35", 55.1), "wheel-2": ("3h30", 53.6, "2h04", 67.5),
+    "sweeper": ("0h05", 1.1, "0h03", 1.2), "thumb-wheel": ("0h05", 0.8, "0h03", 0.8), "tower": ("2h05", 25.6, "1h04", 26.4),
+    "transfer-gear": ("1h09", 12.8, "0h35", 13.9), "wheel-1": ("2h32", 41.0, "1h35", 55.1), "wheel-2": ("3h30", 53.6, "2h04", 67.5),
     "wheel-3": ("2h30", 39.0, "1h30", 50.2), "wheel-4": ("2h53", 44.1, "1h43", 56.7), "wheel-5": ("2h48", 38.3, "1h46", 51.9),
 }
 LIGHT = ("cup", "deck", "base", "knob", "wheel-", "box-", "hood")
@@ -76,7 +76,7 @@ PRINTS = [
     ("small-parts-motor", "Small parts and the motor's head", "PLA", [*SMALL, "motor-head", "hood"], FIRST.format("the motor's head"), "motor"),
     ("petg-parts", "Gears, door and the crank's shaft", "PETG", ["drive-gear", "transfer-gear", "door", "crank-shaft"], PETG, "crank"),
     ("petg-parts-motor", "Gears, door and the motor's coupling", "PETG", ["drive-gear", "transfer-gear", "door", "coupling"], PETG, "motor"),
-    ("chute", "Chute and landing", "PLA", ["chute", "landing"], "as they stand in the machine, without supports; a 5 mm brim on the landing. Clear plastic lets you see a case that hangs", ""),
+    ("chute", "Chute and landing", "PLA", ["chute", "landing"], "as they stand in the machine, without supports; a 5 mm brim on the landing. The slot in the tube shows a case that hangs", ""),
     ("posts", "Posts", "PLA", POST, "lying down, their number up", ""),
     ("base", "Base", "PLA", ["base"], "flat, its numbers up", ""),
     ("deck", "Deck", "PLA", ["deck"], "flat, its wall up", ""),
@@ -92,7 +92,9 @@ BUY = {"crank": [SCREWS, LONG, ("Nuts", "7 of M3: four for the fine blades, thre
        "motor": [SCREWS, LONG, ("Nuts", "7 of M3: four for the fine blades, three under the motor's head"),
                  ("Motor", "a 25 mm gear motor (such as JGA25-370), 12 V, 30 turns a minute, with a 4 mm shaft flat on one side and two M3 threads 17 mm apart in its face; at most 60 mm long without the shaft"),
                  ("Motor screws", "2 of M3 × 6 mm, countersunk"),
-                 ("Switch", "a small rocker switch with six pins, on, off, on (KCD1, DPDT), for a hole of 19.2 × 13.2 mm"),
+                 ("Controller", "an Arduino Nano (5 V, 18 × 45 mm), for the program in firmware/sorter"),
+                 ("Motor driver", "Pololu's DRV8874 carrier (no. 4035): it measures the motor's current, which is how the program feels a jam"),
+                 ("Button and light", "a 12 mm push button that springs back, a 5 mm LED and a 1 kΩ resistor"),
                  ("Power", "a 12 V plug-in power supply, 2 A, with a cable with bare ends, and some thin wire to solder")]}
 VARIANT = {"crank": "insert", "motor": "motor"}                       # the names config.json has them under: the viewer calls the first one of a product "insert"
 
@@ -181,9 +183,9 @@ def assembly(place, drive):
     else:
         step("Slide the motor into its head. Two short screws from below hold it. Push the coupling onto its shaft, flat side to flat side.", (["motor-head", "coupling"], UP * 40, UP * 70), hold=2.2)
         step("Set the head over the drive gear, until the coupling sits in the gear's six sides: three screws from under the deck, into nuts in its foot.", (["motor-head", "coupling"], 0, 0), hold=2.2)
-        step("Wire the switch before it clicks into the hood: the 12 V to the two middle pins, the motor to two pins at one end, and from there crosswise to the two at the other end. One way it runs forwards, the other way back. "
+        step("Load the program from firmware/sorter onto the Arduino, and wire it as the top of sorter.ino says. Button and light go in the hood's top, the Arduino, without its pins, slides between its two ribs, and the motor driver, wrapped in tape, lies beside it: a drop of hot glue keeps each in place. "
              "The cable leaves through the hole behind, and two screws hold the hood.", (["hood"], UP * 90, 0), hold=2.8)
-        run = "switch the motor on; the cup should turn clockwise, seen from above. If it stops, a case hangs: switch it back for a second, then on again."
+        run = "press the button; the cup should turn clockwise, seen from above (if not, swap the motor's two wires). It backs off from a jam by itself, and stops after three minutes. If the light blinks, a case hangs: free it, then press again."
     step("Push the nine boxes in between the posts: their names say where they go. The .22s come down their own shaft into the first one; the last, behind, catches a case that misses its pocket.",
          (of("box-"), lambda n, k: out_(box(k), 90), 0), hold=2.8)
     steps.append(dict(caption="Set the two fine blades: turn their thumb wheels, 0.05 mm a notch, until your shortest fired 9mm just touches the 9mm blade and your longest .38 TPC passes under it; "
@@ -265,7 +267,7 @@ def main():
     shared = dict(parts=list(place.values()), print_parts=prints, print_source=SOURCE, animations=[assembly(place, drive) for drive in VARIANT], note=NOTE)
     for cid in tall:
         rim, body, length, _, neck = S.CASES[cid]
-        c = dict(id=cid, name=known[cid]["name"], label=known[cid]["label"], color=known[cid]["color"], cartridge=known[cid]["cartridge"], files={"insert": way[cid], "motor": way[cid]}, stl=CP.stl_zip(HERE.name, "v4"),
+        c = dict(id=cid, name=known[cid]["name"], label=known[cid]["label"], color=known[cid]["color"], cartridge=known[cid]["cartridge"], files={"insert": way[cid], "motor": way[cid]}, stl=CP.stl_zip(HERE.name, "v5"),
                  **shared, print_files=plates("crank"), buy=[list(r) for r in BUY["crank"]], specs=specs(cid, known, index["test"]), case=dict(rim=rim, body=body, length=length, **({"neck": neck} if neck else {})))
         items.append({**c, "variant_fields": {"motor": {**c, "print_files": plates("motor"), "buy": [list(r) for r in BUY["motor"]]}}})
     above = [v["name"] for k, v in place.items() if k in ("cup", "deck", "bar", "clip-1", "clip-2", "tower", "crank-shaft", "crank-arm", "knob", "crank-cap-1", "crank-cap-2", "motor-head", "coupling", "hood", "drive-gear")]
@@ -275,7 +277,7 @@ def main():
     (HERE / "live.json").write_text(json.dumps({**L.machine(), "crank": crank}, separators=(",", ":")) + "\n")
     CP.save(HERE / "config.json", {
         "about": "Written by generator/build.py: don't edit by hand.", "angle": [-2.35, .38], "unit": "Machine", "variants": {"insert": "Crank", "motor": "Motor"}, "print": {"profiles": PROFILES, "settings": SETTINGS},
-        "versions": {"v4": {"title": "a small cup, with a crank or a motor", "version": "4", "calibers": items}},
+        "versions": {"v5": {"title": "a tube that doesn't jam, and a motor that backs off by itself", "version": "5", "calibers": items}},
         "simulation": {"pours": [dict(n=p["seed"] - R.SEEDS[0] + 1, **{k: v for k, v in p.items() if k != "seed"}) for p in index["pours"]], "test": index["test"], "live": "live.json",
                        "views": {"All": view((-118, 122), (-135, 130), (0, 302), [-2.4, .3]), "Cup": view((-85, 85), (-75, 88), (150, 290), [-1.75, .75]),
                                  "Chute": view((-80, 30), (-20, 85), (62, 256), [2.2, .3]), "Wheel": view((-118, 118), (-118, 118), (20, 140), [-1.9, .6], above),

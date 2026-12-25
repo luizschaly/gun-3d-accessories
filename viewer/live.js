@@ -1,6 +1,6 @@
 "use strict";
 // The Playground of a machine (config.json "simulation": {"live": its live.json}): cases dropped into it and the crank turned, worked out
-// live by machine.js in a worker. The crank turns by itself or by hand, dragged round; the motor's switch has forward, off and back.
+// live by machine.js in a worker. The crank turns by itself or by hand, dragged round; the motor is on or off, and backs off from a jam by itself.
 // Address: #<product>/live[/<variant>[/<view>]]; "playground" works too.
 const LV = { W: null, L: null, ready: null, token: 0, product: "", variant: "", machine: [], cases: [], now: null, view: "All", way: "auto", crank: 0, grab: null, dropped: 0, at: new Map(), wrong: [], own: {}, told: "", full: 0 };
 const liveOK = () => !!(simOK() && cfg.simulation.live), LIVE_MOST = 24;
@@ -77,10 +77,10 @@ function liveButton(c) {                               // a tap drops one, a hol
   b.onpointerdown = e => { if (e.button) return; b.poured = false; liveStop(); pouring = setTimeout(() => { pouring = setInterval(() => { b.poured = true; liveDrop(c.id); }, 190); }, 330); };
   b.onpointerup = b.onpointerleave = b.onpointercancel = liveStop; b.oncontextmenu = e => e.preventDefault(); return b;
 }
-const DRIVE = { crank: [["auto", "Turns by itself"], ["hand", "By hand"]], motor: [["on", "Forward"], ["off", "Off"], ["back", "Back"]] };
+const DRIVE = { crank: [["auto", "Turns by itself"], ["hand", "By hand"]], motor: [["on", "On"], ["off", "Off"]] };
 function liveWay(way) {
   LV.way = way; for (const b of $("lway").children) press(b, b.value === way);
-  if (way === "hand") { LV.crank = LV.now ? LV.now.cup : 0; liveTell({ crank: 0 }); if (LV.now) status(TOUCH ? "Drag the crank round" : "Drag the crank round, or hold the → key", 2600); } else liveTell({ crank: { auto: 1, on: 1, off: 0, back: -1 }[way] });
+  if (way === "hand") { LV.crank = LV.now ? LV.now.cup : 0; liveTell({ crank: 0 }); if (LV.now) status(TOUCH ? "Drag the crank round" : "Drag the crank round, or hold the → key", 2600); } else liveTell({ crank: { auto: 1, on: 1, off: 0 }[way] });
   canvas.style.cursor = ""; glide();
 }
 $("lway").onclick = e => { const b = e.target.closest("button"); if (b) liveWay(b.value); };

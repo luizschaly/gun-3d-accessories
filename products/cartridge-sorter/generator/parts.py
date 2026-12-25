@@ -56,12 +56,15 @@ DECK_SCREWS = ((0, 88.0, 0.0), (3, 90.0, 0.0), (4, 84.5, 0.0), (4, 93.5, 0.0))  
 CLIPS = (20.0, 262.0)                                                # clips on the deck's wall hold the cup down: bearings
 BOSSES = ((76.5, -17.0), (76.5, 11.0))                               # the chute's screws into the landing's wall: radius, bearing from the landing
 DOOR_X, LEAF_FOOT, CLAMP = (D.END_W, D.END_W + 5.6), 4.0, (3.5, 13.0)     # the door: its leaf's inner face, its block's; its thick end; the block: thickness, height
+THIN = .9                                                            # the boxes' walls: two lines of a 0.4 mm nozzle
+SLOT = 5.0                                                           # the slot in the chute's outer wall: its width
 CAP = (11.0, 3.0)                                                    # a wide washer, used four times: radius, thickness
 BLADE_HOLE = 76.3                                                    # the blades' screws: radius
 MOTOR = (25.5, 60.0, 12.5, 4.0, 3.5)                                 # a 25 mm gear motor: the room across it and along it, without the shaft; the shaft's length, diameter, and over its flat
 FACE_SCREWS, NOSE = 8.5, (3.9, 2.8)                                  # in its face: two M3 threads, this far from its axis; the collar round its shaft: radius and height, with play
 MOTOR_Z = 20.0                                                       # its face stands this high over the deck
-SWITCH = (19.4, 13.2, 21.5, 15.5)                                    # a small rocker switch (KCD1): the hole it clicks into, and its frame
+BUTTON, LAMP = 12.2, 5.1                                             # holes in the hood's top: a 12 mm push button's, a 5 mm LED's
+BOARD = (18.2, 1.9, 45.0)                                            # the Arduino Nano, on edge in the hood over the motor: its width and its thickness with play, the room along it
 SEG = 96
 
 
@@ -349,7 +352,7 @@ def at_drive(m):
 
 
 HEAD_BOX = (16.0, 16.0, MOTOR_Z + 26.0)                              # the motor's head: half its width and depth, its top
-HOOD = 57.0                                                          # and the hood on it, with the switch: height
+HOOD = MOTOR[1] - 26.0 + BOARD[2] + 21.0                             # and the hood on it, with the electronics over the motor and the button over them: height
 
 
 def hood_to_head():
@@ -373,10 +376,13 @@ def coupling():
 
 
 def hood():
-    """Over the motor; the switch clicks into its top, the cable leaves at the back."""
-    x, y, z = HEAD_BOX; g = 2.4; z0, z1 = z - 14, z + HOOD; sx, sy, _, _ = SWITCH
-    m = block(-x - g - .2, -y - g - .2, z0, x + g + .2, y + g + .2, z1) - block(-x - .2, -y - .2, z0 - 1, x + .2, y + .2, z + .2) - block(-x + 1.5, -y + .8, z, x - 1.5, y - .8, z1 - 2)
-    m = m - block(-sx / 2, -sy / 2, z1 - 3, sx / 2, sy / 2, z1 + 1) - cyl(2.6, 0, 30, seg=32).rotate((-90, 0, 0)).translate((0, y - 4, z + 5))
+    """Over the motor: two grooved ribs hold the Arduino on edge over it, by no more than its rim: the wires are soldered 1.3 mm from there; the motor driver has the room beside; button and light in the top, the cable leaves at the back."""
+    x, y, z = HEAD_BOX; g = 2.4; z0, z1 = z - 14, z + HOOD; w, t, _ = BOARD; low = MOTOR_Z + MOTOR[1] + 2.0; back = 6.5
+    m = block(-x - g - .2, -y - g - .2, z0, x + g + .2, y + g + .2, z1) - block(-x - .2, -y - .2, z0 - 1, x + .2, y + .2, z + .2) - block(-x + 1.5, -y + 1.5, z, x - 1.5, y - 1.5, z + 2) - block(-x - .8, -y - .8, z + 4.3, x + .8, y + .8, z1 - 2)
+    m = m - Manifold.hull(block(-x + 1.5, -y + 1.5, z + 1.9, x - 1.5, y - 1.5, z + 2) + block(-x - .8, -y - .8, z + 4.3, x + .8, y + .8, z + 4.4))      # it rests on the head, with a ledge that prints without support
+    ribs = block(-x - 1, back - 1.6, low, x + 1, back + t + 1.6, z1 - 1) - block(-w / 2 + .7, -99, 0, w / 2 - .7, 99, 200) - block(-w / 2, back, 0, w / 2, back + t, z1 - 2)
+    m = m + ribs
+    m = m - cyl(BUTTON / 2, z1 - 3, z1 + 1, 0, -4.5, seg=48) - cyl(LAMP / 2, z1 - 3, z1 + 1, 0, 11.5, seg=32) - cyl(2.6, 0, 30, seg=32).rotate((-90, 0, 0)).translate((0, y - 4, low + 4))
     return at_drive(m - hood_to_head())
 
 
@@ -416,6 +422,12 @@ def hollow():
     return add(out)
 
 
+def peephole():
+    """A slot down the tube's outer wall, narrower than any case that comes here: to see what hangs in it, and to push it on with a pencil."""
+    line = D.tube_way(MIDDLE); a, b = line[0], line[1]; k = .55; start = (a[0] + k * (b[0] - a[0]), *b[1:]); way = [start, *line[1:5]]
+    return add([Manifold.hull_points(np.array([c + x * w + y * h for c, w, h, (_, r, _, _) in pair for x in (r - .5, r + CHUTE_T + 1) for y in (-SLOT / 2, SLOT / 2)])) for pair in zip(way, way[1:])])
+
+
 def chute():
     """The tube and the .22s' shaft: a flange under the deck, two feet, one of them on the landing's wall."""
     p = D.chute_pieces(); g = CHUTE_T; z = STRAIGHT; top = DOOR_TOP + LEAF_FOOT; x0, x1 = DOOR_X; way = D.shaft_way(); y0, y1 = 60 - D.END_Y[0] - g, 60 + D.END_Y[1] + g; w = D.END_W + g
@@ -436,7 +448,7 @@ def chute():
     m = m + landed(Manifold.batch_hull([ear(78.5, top, top + CLAMP[1]), ear(68, top - 11, top)]) + Manifold.batch_hull([block(x0 - 3, y0, top, x1, 60, top + CLAMP[1]), block(x0 - 3, y0, top - 4, x0, 60, top)]) - block(x0, 0, 0, x0 + 40, 200, top))
     m = m - landed(block(x1, 0, top - .1, x1 + 30, 200, top + CLAMP[1] + .3))
     m = m - beam(POSTS[0], SPINE[0] - .4, 120, z - 1, z + 8, -POST_W / 2 - .4, POST_W / 2 + .4)          # the first post stands beside it
-    return (m ^ below_deck_or(z)) - hollow() - door_to_chute() - chute_to_landing() - place(deck_to_chute())
+    return (m ^ below_deck_or(z)) - hollow() - peephole() - door_to_chute() - chute_to_landing() - place(deck_to_chute())
 
 
 def below_deck_or(z):
@@ -556,8 +568,8 @@ def labels():
 def box(k):
     """The box between two posts, with a grip and its caliber on the outside."""
     b, r, top = D.box_middle(k), D.box_out(k), D.HIGH_BOX[2] if D.BOXES[k] == "308-win" else D.BOX_TOP
-    word = Manifold.extrude(text2d(labels()[D.BOXES[k]], 10.0, max_w=60.0), 2).rotate((90, 0, 0)).rotate((0, 0, 180)).translate((0, r - .6, BASE_Z + 20))
-    return solid(D.box_pieces(k)) + across(b, [(r - 1, top - 10.6), (r + 8, top - 1.6), (r + 8, top), (r - 1, top)], -17, 17) - turned(word, b)
+    r -= D.BOX_WALL - THIN; word = Manifold.extrude(text2d(labels()[D.BOXES[k]], 10.0, max_w=60.0), .7).rotate((90, 0, 0)).rotate((0, 0, 180)).translate((0, r - .1, BASE_Z + 20))      # raised: the wall is too thin to cut into
+    return solid(D.box_pieces(k, THIN)) + across(b, [(r - .5, top - 10.6), (r + 8, top - 2.1), (r + 8, top), (r - .5, top)], -17, 17) + turned(word, b)
 
 
 # ================================================================ the list
@@ -615,7 +627,7 @@ def parts():
     new("crank-cap", "Crank's cap", *(lambda c: (c[0], level))([place(cap(z).translate((*p, 0))) for p, z in ends]), **crank, more=[place(cap(z).translate((*p, 0))) for p, z in ends[1:]])
     new("motor-head", "Motor's head", place(motor_head()), level, **motor)
     new("coupling", "Motor's coupling", place(coupling()), level, "PETG", "drive", "motor")
-    new("hood", "Hood with the switch", place(hood()), over, **motor)
+    new("hood", "Hood with the electronics", place(hood()), over, **motor)
     return out
 
 

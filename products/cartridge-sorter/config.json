@@ -25,63 +25,63 @@
   "settings": "0.2 mm layers, gyroid infill; the cup, deck, base, wheel, boxes, knob and hood with 2 perimeters, 10 % and 4 top and 3 bottom layers, everything else with 3 perimeters, 15 %, 5 and 4; a 5 mm brim on the door and the landing's wall"
  },
  "versions": {
-  "v4": {
-   "title": "a small cup, with a crank or a motor",
-   "version": "4",
+  "v5": {
+   "title": "a tube that doesn't jam, and a motor that backs off by itself",
+   "version": "5",
    "templates": {
     "common": {
-     "files": {"insert": "models/v4/{id}_route.stl", "motor": "models/v4/{id}_route.stl"},
-     "stl": "cartridge-sorter-v4/cartridge-sorter-v4-stl.zip",
+     "files": {"insert": "models/v5/{id}_route.stl", "motor": "models/v5/{id}_route.stl"},
+     "stl": "cartridge-sorter-v5/cartridge-sorter-v5-stl.zip",
      "parts": [
       {
-       "file": "models/v4/_assembly/cup.stl",
-       "at": [0.0, 31.311, 209.0],
+       "file": "models/v5/_assembly/cup.stl",
+       "at": [0.0, 28.952, 209.0],
        "name": "Cup",
        "color": "#C2C9C5",
-       "g": 114.5,
+       "g": 91.6,
        "clear": 0.22,
        "spin": [0.0, -0.74896, 0.66262],
        "track": "turn",
        "times": 1.0
       },
       {
-       "file": "models/v4/_assembly/deck.stl",
+       "file": "models/v5/_assembly/deck.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Deck",
        "color": "#7F8985",
-       "g": 78.3,
+       "g": 78.4,
        "clear": 0.16
       },
       {
-       "file": "models/v4/_assembly/bar.stl",
+       "file": "models/v5/_assembly/bar.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Bar",
        "color": "#C2C9C5",
        "g": 1.2,
        "clear": 0.5
       },
-      {"file": "models/v4/_assembly/clip-1.stl", "at": [0.0, 0.0, 62.0], "name": "Clip", "color": "#C2C9C5", "g": 0.5},
-      {"file": "models/v4/_assembly/clip-2.stl", "at": [0.0, 0.0, 62.0], "name": "Clip", "color": "#C2C9C5", "g": 0.5},
+      {"file": "models/v5/_assembly/clip-1.stl", "at": [0.0, 0.0, 62.0], "name": "Clip", "color": "#C2C9C5", "g": 0.5},
+      {"file": "models/v5/_assembly/clip-2.stl", "at": [0.0, 0.0, 62.0], "name": "Clip", "color": "#C2C9C5", "g": 0.5},
       {
-       "file": "models/v4/_assembly/chute.stl",
+       "file": "models/v5/_assembly/chute.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Chute",
        "color": "#A9C4CC",
-       "g": 66.8,
+       "g": 61.8,
        "clear": 0.22
       },
       {
-       "file": "models/v4/_assembly/door.stl",
-       "at": [-58.582, 15.504, 136.07],
+       "file": "models/v5/_assembly/door.stl",
+       "at": [-58.582, 15.504, 134.296],
        "name": "Chute's door",
        "color": "#D9A441",
-       "g": 3.1,
+       "g": 2.9,
        "clear": 0.6,
        "spin": [0.99305, -0.11772, 0.0],
        "track": "door"
       },
       {
-       "file": "models/v4/_assembly/landing.stl",
+       "file": "models/v5/_assembly/landing.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Landing's wall",
        "color": "#A9C4CC",
@@ -89,14 +89,14 @@
        "clear": 0.22
       },
       {
-       "file": "models/v4/_assembly/sweeper.stl",
+       "file": "models/v5/_assembly/sweeper.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Sweeper",
        "color": "#C2C9C5",
        "g": 1.1
       },
       {
-       "file": "models/v4/_assembly/wheel-1.stl",
+       "file": "models/v5/_assembly/wheel-1.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Wheel, plate 1",
        "color": "#C2C9C5",
@@ -106,7 +106,7 @@
        "times": -1.0
       },
       {
-       "file": "models/v4/_assembly/wheel-2.stl",
+       "file": "models/v5/_assembly/wheel-2.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Wheel, plate 2",
        "color": "#C2C9C5",
@@ -116,7 +116,7 @@
        "times": -1.0
       },
       {
-       "file": "models/v4/_assembly/wheel-3.stl",
+       "file": "models/v5/_assembly/wheel-3.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Wheel, plate 3",
        "color": "#C2C9C5",
@@ -126,7 +126,7 @@
        "times": -1.0
       },
       {
-       "file": "models/v4/_assembly/wheel-4.stl",
+       "file": "models/v5/_assembly/wheel-4.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Wheel, plate 4",
        "color": "#C2C9C5",
@@ -136,7 +136,7 @@
        "times": -1.0
       },
       {
-       "file": "models/v4/_assembly/wheel-5.stl",
+       "file": "models/v5/_assembly/wheel-5.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Wheel, plate 5",
        "color": "#C2C9C5",
@@ -146,214 +146,214 @@
        "times": -1.0
       },
       {
-       "file": "models/v4/_assembly/axle.stl",
+       "file": "models/v5/_assembly/axle.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Wheel's axle",
        "color": "#4E5653",
        "g": 12.8
       },
-      {"file": "models/v4/_assembly/base.stl", "at": [0.0, 0.0, 62.0], "name": "Base", "color": "#4E5653", "g": 56.9},
+      {"file": "models/v5/_assembly/base.stl", "at": [0.0, 0.0, 62.0], "name": "Base", "color": "#4E5653", "g": 56.9},
       {
-       "file": "models/v4/_assembly/post-1.stl",
+       "file": "models/v5/_assembly/post-1.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 1",
        "color": "#7F8985",
-       "g": 16.1
+       "g": 16.3
       },
       {
-       "file": "models/v4/_assembly/post-2.stl",
+       "file": "models/v5/_assembly/post-2.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 2",
        "color": "#7F8985",
        "g": 7.6
       },
       {
-       "file": "models/v4/_assembly/post-3.stl",
+       "file": "models/v5/_assembly/post-3.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 3",
        "color": "#7F8985",
        "g": 11.2
       },
       {
-       "file": "models/v4/_assembly/post-4.stl",
+       "file": "models/v5/_assembly/post-4.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 4",
        "color": "#7F8985",
-       "g": 17.4
+       "g": 17.5
       },
       {
-       "file": "models/v4/_assembly/post-5.stl",
+       "file": "models/v5/_assembly/post-5.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 5",
        "color": "#7F8985",
-       "g": 15.3
+       "g": 15.4
       },
       {
-       "file": "models/v4/_assembly/post-6.stl",
+       "file": "models/v5/_assembly/post-6.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 6",
        "color": "#7F8985",
        "g": 10.1
       },
       {
-       "file": "models/v4/_assembly/post-7.stl",
+       "file": "models/v5/_assembly/post-7.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 7",
        "color": "#7F8985",
        "g": 9.7
       },
       {
-       "file": "models/v4/_assembly/post-8.stl",
+       "file": "models/v5/_assembly/post-8.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 8",
        "color": "#7F8985",
        "g": 9.2
       },
       {
-       "file": "models/v4/_assembly/post-9.stl",
+       "file": "models/v5/_assembly/post-9.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 9",
        "color": "#7F8985",
        "g": 11.6
       },
       {
-       "file": "models/v4/_assembly/blade-1.stl",
+       "file": "models/v5/_assembly/blade-1.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Blade, .308 Winchester",
        "color": "#D9822B",
        "g": 1.7
       },
       {
-       "file": "models/v4/_assembly/blade-2.stl",
+       "file": "models/v5/_assembly/blade-2.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Blade, once more",
        "color": "#D5DAD7",
        "g": 1.7
       },
       {
-       "file": "models/v4/_assembly/blade-3.stl",
+       "file": "models/v5/_assembly/blade-3.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Blade, .357 Magnum",
        "color": "#2B8C93",
        "g": 1.7
       },
       {
-       "file": "models/v4/_assembly/blade-4.stl",
+       "file": "models/v5/_assembly/blade-4.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Blade, .38 Special",
        "color": "#CDB23A",
        "g": 1.7
       },
       {
-       "file": "models/v4/_assembly/blade-5.stl",
+       "file": "models/v5/_assembly/blade-5.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Blade, .45 ACP",
        "color": "#C8463D",
        "g": 1.7
       },
       {
-       "file": "models/v4/_assembly/blade-fine-1.stl",
+       "file": "models/v5/_assembly/blade-fine-1.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Blade, 9mm Luger",
        "color": "#3E6FB0",
        "g": 2.4
       },
       {
-       "file": "models/v4/_assembly/blade-fine-2.stl",
+       "file": "models/v5/_assembly/blade-fine-2.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Blade, .38 TPC (Taurus)",
        "color": "#3F9A5B",
        "g": 2.4
       },
       {
-       "file": "models/v4/_assembly/thumb-wheel-1.stl",
+       "file": "models/v5/_assembly/thumb-wheel-1.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Thumb wheel, 9mm Luger",
        "color": "#436A9E",
        "g": 0.8
       },
       {
-       "file": "models/v4/_assembly/thumb-wheel-2.stl",
+       "file": "models/v5/_assembly/thumb-wheel-2.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Thumb wheel, .38 TPC (Taurus)",
        "color": "#448D5A",
        "g": 0.8
       },
       {
-       "file": "models/v4/_assembly/box-{id}.stl",
+       "file": "models/v5/_assembly/box-{id}.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, {name}",
        "color": "#6A4A78",
-       "g": 27.5,
+       "g": 16.2,
        "clear": 0.55
       },
       {
-       "file": "models/v4/_assembly/box-308-win.stl",
+       "file": "models/v5/_assembly/box-308-win.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, .308 Winchester",
        "color": "#98622C",
-       "g": 37.4,
+       "g": 21.8,
        "clear": 0.55
       },
       {
-       "file": "models/v4/_assembly/box-again.stl",
+       "file": "models/v5/_assembly/box-again.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, once more",
        "color": "#969997",
-       "g": 27.4,
+       "g": 16.2,
        "clear": 0.55
       },
       {
-       "file": "models/v4/_assembly/box-357-mag.stl",
+       "file": "models/v5/_assembly/box-357-mag.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, .357 Magnum",
        "color": "#2C686D",
-       "g": 27.4,
+       "g": 16.2,
        "clear": 0.55
       },
       {
-       "file": "models/v4/_assembly/box-38-spl.stl",
+       "file": "models/v5/_assembly/box-38-spl.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, .38 Special",
        "color": "#918035",
-       "g": 27.5,
+       "g": 16.2,
        "clear": 0.55
       },
       {
-       "file": "models/v4/_assembly/box-45-acp.stl",
+       "file": "models/v5/_assembly/box-45-acp.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, .45 ACP",
        "color": "#8E3D37",
-       "g": 27.4,
+       "g": 16.2,
        "clear": 0.55
       },
       {
-       "file": "models/v4/_assembly/box-9mm-luger.stl",
+       "file": "models/v5/_assembly/box-9mm-luger.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, 9mm Luger",
        "color": "#38567F",
-       "g": 27.5,
+       "g": 16.1,
        "clear": 0.55
       },
       {
-       "file": "models/v4/_assembly/box-38-tpc.stl",
+       "file": "models/v5/_assembly/box-38-tpc.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, .38 TPC (Taurus)",
        "color": "#39714A",
-       "g": 27.4,
+       "g": 16.2,
        "clear": 0.55
       },
       {
-       "file": "models/v4/_assembly/box-catch.stl",
+       "file": "models/v5/_assembly/box-catch.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Box, missed",
        "color": "#969997",
-       "g": 35.3,
+       "g": 20.8,
        "clear": 0.55
       },
       {
-       "file": "models/v4/_assembly/drive-gear.stl",
-       "at": [54.963, -20.843, 150.051],
+       "file": "models/v5/_assembly/drive-gear.stl",
+       "at": [55.344, -23.025, 150.251],
        "name": "Drive gear",
        "color": "#4E5653",
        "g": 10.2,
@@ -362,8 +362,8 @@
        "times": -5.0
       },
       {
-       "file": "models/v4/_assembly/transfer-gear.stl",
-       "at": [54.963, 10.726, 62.0],
+       "file": "models/v5/_assembly/transfer-gear.stl",
+       "at": [55.344, 8.544, 62.0],
        "name": "Transfer gear",
        "color": "#4E5653",
        "g": 12.8,
@@ -372,28 +372,28 @@
        "times": 2.5
       },
       {
-       "file": "models/v4/_assembly/gear-arm.stl",
+       "file": "models/v5/_assembly/gear-arm.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Transfer gear's arm",
        "color": "#C2C9C5",
-       "g": 3.8
+       "g": 3.7
       },
       {
-       "file": "models/v4/_assembly/cap-1.stl",
+       "file": "models/v5/_assembly/cap-1.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Cap, wheel",
        "color": "#4E5653",
        "g": 1.1
       },
       {
-       "file": "models/v4/_assembly/cap-2.stl",
+       "file": "models/v5/_assembly/cap-2.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Cap, transfer gear",
        "color": "#4E5653",
        "g": 1.1
       },
       {
-       "file": "models/v4/_assembly/tower.stl",
+       "file": "models/v5/_assembly/tower.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Crank's tower",
        "color": "#7F8985",
@@ -402,8 +402,8 @@
        "clear": 0.5
       },
       {
-       "file": "models/v4/_assembly/crank-shaft.stl",
-       "at": [54.963, -20.843, 150.051],
+       "file": "models/v5/_assembly/crank-shaft.stl",
+       "at": [55.344, -23.025, 150.251],
        "name": "Crank's shaft",
        "color": "#4E5653",
        "g": 6.8,
@@ -413,8 +413,8 @@
        "times": -5.0
       },
       {
-       "file": "models/v4/_assembly/crank-arm.stl",
-       "at": [54.963, -20.843, 150.051],
+       "file": "models/v5/_assembly/crank-arm.stl",
+       "at": [55.344, -23.025, 150.251],
        "name": "Crank's arm",
        "color": "#C2C9C5",
        "g": 6.5,
@@ -424,8 +424,8 @@
        "times": -5.0
       },
       {
-       "file": "models/v4/_assembly/knob.stl",
-       "at": [54.963, -20.843, 150.051],
+       "file": "models/v5/_assembly/knob.stl",
+       "at": [55.344, -23.025, 150.251],
        "name": "Knob",
        "color": "#4E5653",
        "g": 5.8,
@@ -435,8 +435,8 @@
        "times": -5.0
       },
       {
-       "file": "models/v4/_assembly/crank-cap-1.stl",
-       "at": [54.963, -20.843, 150.051],
+       "file": "models/v5/_assembly/crank-cap-1.stl",
+       "at": [55.344, -23.025, 150.251],
        "name": "Cap, crank",
        "color": "#4E5653",
        "g": 1.1,
@@ -446,8 +446,8 @@
        "times": -5.0
       },
       {
-       "file": "models/v4/_assembly/crank-cap-2.stl",
-       "at": [54.963, -20.843, 150.051],
+       "file": "models/v5/_assembly/crank-cap-2.stl",
+       "at": [55.344, -23.025, 150.251],
        "name": "Cap, knob",
        "color": "#4E5653",
        "g": 1.1,
@@ -457,7 +457,7 @@
        "times": -5.0
       },
       {
-       "file": "models/v4/_assembly/motor-head.stl",
+       "file": "models/v5/_assembly/motor-head.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Motor's head",
        "color": "#7F8985",
@@ -466,8 +466,8 @@
        "clear": 0.5
       },
       {
-       "file": "models/v4/_assembly/coupling.stl",
-       "at": [54.963, -20.843, 150.051],
+       "file": "models/v5/_assembly/coupling.stl",
+       "at": [55.344, -23.025, 150.251],
        "name": "Motor's coupling",
        "color": "#4E5653",
        "g": 1.2,
@@ -477,11 +477,11 @@
        "times": -5.0
       },
       {
-       "file": "models/v4/_assembly/hood.stl",
+       "file": "models/v5/_assembly/hood.stl",
        "at": [0.0, 0.0, 62.0],
-       "name": "Hood with the switch",
+       "name": "Hood with the electronics",
        "color": "#C2C9C5",
-       "g": 26.7,
+       "g": 45.6,
        "variants": ["motor"],
        "clear": 0.5
       }
@@ -489,25 +489,25 @@
      "print_parts": [
       {
        "name": "Cup",
-       "file": "models/v4/cup.stl",
+       "file": "models/v5/cup.stl",
        "color": "#C2C9C5",
-       "time": "9h04",
-       "g": 114.5,
-       "nozzle_0.6": {"time": "5h53", "g": 132.2},
+       "time": "7h54",
+       "g": 91.6,
+       "nozzle_0.6": {"time": "4h44", "g": 108.0},
        "light": true
       },
       {
        "name": "Deck",
-       "file": "models/v4/deck.stl",
+       "file": "models/v5/deck.stl",
        "color": "#7F8985",
-       "time": "5h22",
-       "g": 78.3,
-       "nozzle_0.6": {"time": "3h19", "g": 104.4},
+       "time": "5h23",
+       "g": 78.4,
+       "nozzle_0.6": {"time": "3h19", "g": 104.5},
        "light": true
       },
       {
        "name": "Bar",
-       "file": "models/v4/bar.stl",
+       "file": "models/v5/bar.stl",
        "color": "#C2C9C5",
        "time": "0h07",
        "g": 1.2,
@@ -515,7 +515,7 @@
       },
       {
        "name": "Clip",
-       "file": "models/v4/clip.stl",
+       "file": "models/v5/clip.stl",
        "color": "#C2C9C5",
        "time": "0h03",
        "g": 0.5,
@@ -524,25 +524,25 @@
       },
       {
        "name": "Chute",
-       "file": "models/v4/chute.stl",
+       "file": "models/v5/chute.stl",
        "color": "#A9C4CC",
-       "time": "6h34",
-       "g": 66.8,
-       "nozzle_0.6": {"time": "3h14", "g": 67.2}
+       "time": "6h26",
+       "g": 61.8,
+       "nozzle_0.6": {"time": "3h18", "g": 62.0}
       },
       {
        "name": "Chute's door",
-       "file": "models/v4/door.stl",
+       "file": "models/v5/door.stl",
        "color": "#D9A441",
-       "time": "0h18",
-       "g": 3.1,
-       "nozzle_0.6": {"time": "0h10", "g": 3.1},
+       "time": "0h17",
+       "g": 2.9,
+       "nozzle_0.6": {"time": "0h09", "g": 3.0},
        "mat": "petg",
        "brim": 5
       },
       {
        "name": "Landing's wall",
-       "file": "models/v4/landing.stl",
+       "file": "models/v5/landing.stl",
        "color": "#A9C4CC",
        "time": "1h50",
        "g": 20.6,
@@ -551,7 +551,7 @@
       },
       {
        "name": "Sweeper",
-       "file": "models/v4/sweeper.stl",
+       "file": "models/v5/sweeper.stl",
        "color": "#C2C9C5",
        "time": "0h05",
        "g": 1.1,
@@ -559,7 +559,7 @@
       },
       {
        "name": "Wheel, plate 1",
-       "file": "models/v4/wheel-1.stl",
+       "file": "models/v5/wheel-1.stl",
        "color": "#C2C9C5",
        "time": "2h32",
        "g": 41.0,
@@ -568,7 +568,7 @@
       },
       {
        "name": "Wheel, plate 2",
-       "file": "models/v4/wheel-2.stl",
+       "file": "models/v5/wheel-2.stl",
        "color": "#C2C9C5",
        "time": "3h30",
        "g": 53.6,
@@ -577,7 +577,7 @@
       },
       {
        "name": "Wheel, plate 3",
-       "file": "models/v4/wheel-3.stl",
+       "file": "models/v5/wheel-3.stl",
        "color": "#C2C9C5",
        "time": "2h30",
        "g": 39.0,
@@ -586,7 +586,7 @@
       },
       {
        "name": "Wheel, plate 4",
-       "file": "models/v4/wheel-4.stl",
+       "file": "models/v5/wheel-4.stl",
        "color": "#C2C9C5",
        "time": "2h53",
        "g": 44.1,
@@ -595,7 +595,7 @@
       },
       {
        "name": "Wheel, plate 5",
-       "file": "models/v4/wheel-5.stl",
+       "file": "models/v5/wheel-5.stl",
        "color": "#C2C9C5",
        "time": "2h48",
        "g": 38.3,
@@ -604,7 +604,7 @@
       },
       {
        "name": "Wheel's axle",
-       "file": "models/v4/axle.stl",
+       "file": "models/v5/axle.stl",
        "color": "#4E5653",
        "time": "0h53",
        "g": 12.8,
@@ -612,7 +612,7 @@
       },
       {
        "name": "Base",
-       "file": "models/v4/base.stl",
+       "file": "models/v5/base.stl",
        "color": "#4E5653",
        "time": "4h26",
        "g": 56.9,
@@ -621,15 +621,15 @@
       },
       {
        "name": "Post 1",
-       "file": "models/v4/post-1.stl",
+       "file": "models/v5/post-1.stl",
        "color": "#7F8985",
-       "time": "1h16",
-       "g": 16.1,
-       "nozzle_0.6": {"time": "0h41", "g": 18.1}
+       "time": "1h17",
+       "g": 16.3,
+       "nozzle_0.6": {"time": "0h41", "g": 18.3}
       },
       {
        "name": "Post 2",
-       "file": "models/v4/post-2.stl",
+       "file": "models/v5/post-2.stl",
        "color": "#7F8985",
        "time": "0h35",
        "g": 7.6,
@@ -637,7 +637,7 @@
       },
       {
        "name": "Post 3",
-       "file": "models/v4/post-3.stl",
+       "file": "models/v5/post-3.stl",
        "color": "#7F8985",
        "time": "0h52",
        "g": 11.2,
@@ -645,23 +645,23 @@
       },
       {
        "name": "Post 4",
-       "file": "models/v4/post-4.stl",
+       "file": "models/v5/post-4.stl",
        "color": "#7F8985",
        "time": "1h21",
-       "g": 17.4,
-       "nozzle_0.6": {"time": "0h44", "g": 19.7}
+       "g": 17.5,
+       "nozzle_0.6": {"time": "0h44", "g": 19.8}
       },
       {
        "name": "Post 5",
-       "file": "models/v4/post-5.stl",
+       "file": "models/v5/post-5.stl",
        "color": "#7F8985",
        "time": "1h12",
-       "g": 15.3,
-       "nozzle_0.6": {"time": "0h39", "g": 17.4}
+       "g": 15.4,
+       "nozzle_0.6": {"time": "0h39", "g": 17.6}
       },
       {
        "name": "Post 6",
-       "file": "models/v4/post-6.stl",
+       "file": "models/v5/post-6.stl",
        "color": "#7F8985",
        "time": "0h47",
        "g": 10.1,
@@ -669,7 +669,7 @@
       },
       {
        "name": "Post 7",
-       "file": "models/v4/post-7.stl",
+       "file": "models/v5/post-7.stl",
        "color": "#7F8985",
        "time": "0h45",
        "g": 9.7,
@@ -677,7 +677,7 @@
       },
       {
        "name": "Post 8",
-       "file": "models/v4/post-8.stl",
+       "file": "models/v5/post-8.stl",
        "color": "#7F8985",
        "time": "0h44",
        "g": 9.2,
@@ -685,7 +685,7 @@
       },
       {
        "name": "Post 9",
-       "file": "models/v4/post-9.stl",
+       "file": "models/v5/post-9.stl",
        "color": "#7F8985",
        "time": "0h56",
        "g": 11.6,
@@ -693,7 +693,7 @@
       },
       {
        "name": "Blade",
-       "file": "models/v4/blade.stl",
+       "file": "models/v5/blade.stl",
        "color": "#C2C9C5",
        "time": "0h07",
        "g": 1.7,
@@ -702,7 +702,7 @@
       },
       {
        "name": "Fine blade",
-       "file": "models/v4/blade-fine.stl",
+       "file": "models/v5/blade-fine.stl",
        "color": "#C2C9C5",
        "time": "0h11",
        "g": 2.4,
@@ -711,7 +711,7 @@
       },
       {
        "name": "Thumb wheel",
-       "file": "models/v4/thumb-wheel.stl",
+       "file": "models/v5/thumb-wheel.stl",
        "color": "#C2C9C5",
        "time": "0h05",
        "g": 0.8,
@@ -720,88 +720,88 @@
       },
       {
        "name": "Box, {label}",
-       "file": "models/v4/box-{id}.stl",
+       "file": "models/v5/box-{id}.stl",
        "color": "#6A4A78",
-       "time": "2h25",
-       "g": 27.5,
-       "nozzle_0.6": {"time": "1h13", "g": 27.5},
+       "time": "1h41",
+       "g": 16.2,
+       "nozzle_0.6": {"time": "0h38", "g": 16.6},
        "light": true
       },
       {
        "name": "Box, .308 WIN",
-       "file": "models/v4/box-308-win.stl",
+       "file": "models/v5/box-308-win.stl",
        "color": "#98622C",
-       "time": "3h22",
-       "g": 37.4,
-       "nozzle_0.6": {"time": "1h40", "g": 37.3},
+       "time": "2h18",
+       "g": 21.8,
+       "nozzle_0.6": {"time": "0h54", "g": 22.1},
        "light": true
       },
       {
        "name": "Box, ONCE MORE",
-       "file": "models/v4/box-again.stl",
+       "file": "models/v5/box-again.stl",
        "color": "#969997",
-       "time": "2h27",
-       "g": 27.4,
-       "nozzle_0.6": {"time": "1h11", "g": 27.4},
+       "time": "1h40",
+       "g": 16.2,
+       "nozzle_0.6": {"time": "0h40", "g": 16.7},
        "light": true
       },
       {
        "name": "Box, .357 MAG",
-       "file": "models/v4/box-357-mag.stl",
+       "file": "models/v5/box-357-mag.stl",
        "color": "#2C686D",
-       "time": "2h28",
-       "g": 27.4,
-       "nozzle_0.6": {"time": "1h11", "g": 27.5},
+       "time": "1h41",
+       "g": 16.2,
+       "nozzle_0.6": {"time": "0h40", "g": 16.7},
        "light": true
       },
       {
        "name": "Box, .38 SPL",
-       "file": "models/v4/box-38-spl.stl",
+       "file": "models/v5/box-38-spl.stl",
        "color": "#918035",
-       "time": "2h28",
-       "g": 27.5,
-       "nozzle_0.6": {"time": "1h11", "g": 27.4},
+       "time": "1h40",
+       "g": 16.2,
+       "nozzle_0.6": {"time": "0h41", "g": 16.7},
        "light": true
       },
       {
        "name": "Box, .45 ACP",
-       "file": "models/v4/box-45-acp.stl",
+       "file": "models/v5/box-45-acp.stl",
        "color": "#8E3D37",
-       "time": "2h26",
-       "g": 27.4,
-       "nozzle_0.6": {"time": "1h11", "g": 27.4},
+       "time": "1h40",
+       "g": 16.2,
+       "nozzle_0.6": {"time": "0h39", "g": 16.6},
        "light": true
       },
       {
        "name": "Box, 9MM",
-       "file": "models/v4/box-9mm-luger.stl",
+       "file": "models/v5/box-9mm-luger.stl",
        "color": "#38567F",
-       "time": "2h26",
-       "g": 27.5,
-       "nozzle_0.6": {"time": "1h11", "g": 27.5},
+       "time": "1h40",
+       "g": 16.1,
+       "nozzle_0.6": {"time": "0h39", "g": 16.6},
        "light": true
       },
       {
        "name": "Box, .38 TPC",
-       "file": "models/v4/box-38-tpc.stl",
+       "file": "models/v5/box-38-tpc.stl",
        "color": "#39714A",
-       "time": "2h26",
-       "g": 27.4,
-       "nozzle_0.6": {"time": "1h08", "g": 27.5},
+       "time": "1h40",
+       "g": 16.2,
+       "nozzle_0.6": {"time": "0h40", "g": 16.7},
        "light": true
       },
       {
        "name": "Box, MISSED",
-       "file": "models/v4/box-catch.stl",
+       "file": "models/v5/box-catch.stl",
        "color": "#969997",
-       "time": "3h12",
-       "g": 35.3,
-       "nozzle_0.6": {"time": "1h29", "g": 35.2},
+       "time": "2h13",
+       "g": 20.8,
+       "nozzle_0.6": {"time": "0h57", "g": 21.4},
        "light": true
       },
       {
        "name": "Drive gear",
-       "file": "models/v4/drive-gear.stl",
+       "file": "models/v5/drive-gear.stl",
        "color": "#4E5653",
        "time": "0h55",
        "g": 10.2,
@@ -810,24 +810,24 @@
       },
       {
        "name": "Transfer gear",
-       "file": "models/v4/transfer-gear.stl",
+       "file": "models/v5/transfer-gear.stl",
        "color": "#4E5653",
        "time": "1h09",
        "g": 12.8,
-       "nozzle_0.6": {"time": "0h35", "g": 13.8},
+       "nozzle_0.6": {"time": "0h35", "g": 13.9},
        "mat": "petg"
       },
       {
        "name": "Transfer gear's arm",
-       "file": "models/v4/gear-arm.stl",
+       "file": "models/v5/gear-arm.stl",
        "color": "#C2C9C5",
        "time": "0h24",
-       "g": 3.8,
-       "nozzle_0.6": {"time": "0h15", "g": 4.1}
+       "g": 3.7,
+       "nozzle_0.6": {"time": "0h15", "g": 4.0}
       },
       {
        "name": "Cap",
-       "file": "models/v4/cap.stl",
+       "file": "models/v5/cap.stl",
        "color": "#4E5653",
        "time": "0h05",
        "g": 1.1,
@@ -836,16 +836,16 @@
       },
       {
        "name": "Crank's tower",
-       "file": "models/v4/tower.stl",
+       "file": "models/v5/tower.stl",
        "color": "#7F8985",
-       "time": "2h06",
+       "time": "2h05",
        "g": 25.6,
        "nozzle_0.6": {"time": "1h04", "g": 26.4},
        "variants": ["insert"]
       },
       {
        "name": "Crank's shaft",
-       "file": "models/v4/crank-shaft.stl",
+       "file": "models/v5/crank-shaft.stl",
        "color": "#4E5653",
        "time": "0h43",
        "g": 6.8,
@@ -855,7 +855,7 @@
       },
       {
        "name": "Crank's arm",
-       "file": "models/v4/crank-arm.stl",
+       "file": "models/v5/crank-arm.stl",
        "color": "#C2C9C5",
        "time": "0h34",
        "g": 6.5,
@@ -864,7 +864,7 @@
       },
       {
        "name": "Knob",
-       "file": "models/v4/knob.stl",
+       "file": "models/v5/knob.stl",
        "color": "#4E5653",
        "time": "0h30",
        "g": 5.8,
@@ -874,7 +874,7 @@
       },
       {
        "name": "Crank's cap",
-       "file": "models/v4/crank-cap.stl",
+       "file": "models/v5/crank-cap.stl",
        "color": "#4E5653",
        "time": "0h05",
        "g": 1.1,
@@ -884,7 +884,7 @@
       },
       {
        "name": "Motor's head",
-       "file": "models/v4/motor-head.stl",
+       "file": "models/v5/motor-head.stl",
        "color": "#7F8985",
        "time": "2h04",
        "g": 24.7,
@@ -893,7 +893,7 @@
       },
       {
        "name": "Motor's coupling",
-       "file": "models/v4/coupling.stl",
+       "file": "models/v5/coupling.stl",
        "color": "#4E5653",
        "time": "0h08",
        "g": 1.2,
@@ -902,12 +902,12 @@
        "variants": ["motor"]
       },
       {
-       "name": "Hood with the switch",
-       "file": "models/v4/hood.stl",
+       "name": "Hood with the electronics",
+       "file": "models/v5/hood.stl",
        "color": "#C2C9C5",
-       "time": "2h19",
-       "g": 26.7,
-       "nozzle_0.6": {"time": "1h24", "g": 34.7},
+       "time": "4h02",
+       "g": 45.6,
+       "nozzle_0.6": {"time": "2h12", "g": 46.6},
        "light": true,
        "variants": ["motor"]
       }
@@ -920,15 +920,15 @@
        "items": [
         {
          "id": "cup",
-         "file": "models/v4/_assembly/cup.stl",
+         "file": "models/v5/_assembly/cup.stl",
          "name": "Cup",
          "color": "#C2C9C5",
-         "at": [0.0, -51.07, 281.89],
+         "at": [0.0, -53.43, 281.89],
          "alpha": 0
         },
         {
          "id": "deck",
-         "file": "models/v4/_assembly/deck.stl",
+         "file": "models/v5/_assembly/deck.stl",
          "name": "Deck",
          "color": "#7F8985",
          "at": [0.0, -82.39, 134.89],
@@ -936,7 +936,7 @@
         },
         {
          "id": "bar",
-         "file": "models/v4/_assembly/bar.stl",
+         "file": "models/v5/_assembly/bar.stl",
          "name": "Bar",
          "color": "#C2C9C5",
          "at": [0.0, -112.34, 161.39],
@@ -944,7 +944,7 @@
         },
         {
          "id": "clip-1",
-         "file": "models/v4/_assembly/clip-1.stl",
+         "file": "models/v5/_assembly/clip-1.stl",
          "name": "Clip",
          "color": "#C2C9C5",
          "at": [0.0, -112.34, 161.39],
@@ -952,7 +952,7 @@
         },
         {
          "id": "clip-2",
-         "file": "models/v4/_assembly/clip-2.stl",
+         "file": "models/v5/_assembly/clip-2.stl",
          "name": "Clip",
          "color": "#C2C9C5",
          "at": [0.0, -112.34, 161.39],
@@ -960,7 +960,7 @@
         },
         {
          "id": "chute",
-         "file": "models/v4/_assembly/chute.stl",
+         "file": "models/v5/_assembly/chute.stl",
          "name": "Chute",
          "color": "#A9C4CC",
          "at": [-60.0, 40.0, 132.0],
@@ -968,15 +968,15 @@
         },
         {
          "id": "door",
-         "file": "models/v4/_assembly/door.stl",
+         "file": "models/v5/_assembly/door.stl",
          "name": "Chute's door",
          "color": "#D9A441",
-         "at": [-111.52, 115.09, 206.07],
+         "at": [-111.52, 115.09, 204.3],
          "alpha": 0
         },
         {
          "id": "landing",
-         "file": "models/v4/_assembly/landing.stl",
+         "file": "models/v5/_assembly/landing.stl",
          "name": "Landing's wall",
          "color": "#A9C4CC",
          "at": [-60.0, 40.0, 72.0],
@@ -984,7 +984,7 @@
         },
         {
          "id": "sweeper",
-         "file": "models/v4/_assembly/sweeper.stl",
+         "file": "models/v5/_assembly/sweeper.stl",
          "name": "Sweeper",
          "color": "#C2C9C5",
          "at": [-60.0, 40.0, 42.0],
@@ -992,7 +992,7 @@
         },
         {
          "id": "wheel-1",
-         "file": "models/v4/_assembly/wheel-1.stl",
+         "file": "models/v5/_assembly/wheel-1.stl",
          "name": "Wheel, plate 1",
          "color": "#C2C9C5",
          "at": [0.0, 0.0, 122.0],
@@ -1000,7 +1000,7 @@
         },
         {
          "id": "wheel-2",
-         "file": "models/v4/_assembly/wheel-2.stl",
+         "file": "models/v5/_assembly/wheel-2.stl",
          "name": "Wheel, plate 2",
          "color": "#C2C9C5",
          "at": [0.0, 0.0, 144.0],
@@ -1008,7 +1008,7 @@
         },
         {
          "id": "wheel-3",
-         "file": "models/v4/_assembly/wheel-3.stl",
+         "file": "models/v5/_assembly/wheel-3.stl",
          "name": "Wheel, plate 3",
          "color": "#C2C9C5",
          "at": [0.0, 0.0, 166.0],
@@ -1016,7 +1016,7 @@
         },
         {
          "id": "wheel-4",
-         "file": "models/v4/_assembly/wheel-4.stl",
+         "file": "models/v5/_assembly/wheel-4.stl",
          "name": "Wheel, plate 4",
          "color": "#C2C9C5",
          "at": [0.0, 0.0, 188.0],
@@ -1024,7 +1024,7 @@
         },
         {
          "id": "wheel-5",
-         "file": "models/v4/_assembly/wheel-5.stl",
+         "file": "models/v5/_assembly/wheel-5.stl",
          "name": "Wheel, plate 5",
          "color": "#C2C9C5",
          "at": [0.0, 0.0, 210.0],
@@ -1032,7 +1032,7 @@
         },
         {
          "id": "axle",
-         "file": "models/v4/_assembly/axle.stl",
+         "file": "models/v5/_assembly/axle.stl",
          "name": "Wheel's axle",
          "color": "#4E5653",
          "at": [0.0, 0.0, 152.0],
@@ -1040,14 +1040,14 @@
         },
         {
          "id": "base",
-         "file": "models/v4/_assembly/base.stl",
+         "file": "models/v5/_assembly/base.stl",
          "name": "Base",
          "color": "#4E5653",
          "at": [0.0, 0.0, 62.0]
         },
         {
          "id": "post-1",
-         "file": "models/v4/_assembly/post-1.stl",
+         "file": "models/v5/_assembly/post-1.stl",
          "name": "Post 1",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1055,7 +1055,7 @@
         },
         {
          "id": "post-2",
-         "file": "models/v4/_assembly/post-2.stl",
+         "file": "models/v5/_assembly/post-2.stl",
          "name": "Post 2",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1063,7 +1063,7 @@
         },
         {
          "id": "post-3",
-         "file": "models/v4/_assembly/post-3.stl",
+         "file": "models/v5/_assembly/post-3.stl",
          "name": "Post 3",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1071,7 +1071,7 @@
         },
         {
          "id": "post-4",
-         "file": "models/v4/_assembly/post-4.stl",
+         "file": "models/v5/_assembly/post-4.stl",
          "name": "Post 4",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1079,7 +1079,7 @@
         },
         {
          "id": "post-5",
-         "file": "models/v4/_assembly/post-5.stl",
+         "file": "models/v5/_assembly/post-5.stl",
          "name": "Post 5",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1087,7 +1087,7 @@
         },
         {
          "id": "post-6",
-         "file": "models/v4/_assembly/post-6.stl",
+         "file": "models/v5/_assembly/post-6.stl",
          "name": "Post 6",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1095,7 +1095,7 @@
         },
         {
          "id": "post-7",
-         "file": "models/v4/_assembly/post-7.stl",
+         "file": "models/v5/_assembly/post-7.stl",
          "name": "Post 7",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1103,7 +1103,7 @@
         },
         {
          "id": "post-8",
-         "file": "models/v4/_assembly/post-8.stl",
+         "file": "models/v5/_assembly/post-8.stl",
          "name": "Post 8",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1111,7 +1111,7 @@
         },
         {
          "id": "post-9",
-         "file": "models/v4/_assembly/post-9.stl",
+         "file": "models/v5/_assembly/post-9.stl",
          "name": "Post 9",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1119,7 +1119,7 @@
         },
         {
          "id": "blade-1",
-         "file": "models/v4/_assembly/blade-1.stl",
+         "file": "models/v5/_assembly/blade-1.stl",
          "name": "Blade, .308 Winchester",
          "color": "#D9822B",
          "at": [15.79, 57.88, 62.0],
@@ -1127,7 +1127,7 @@
         },
         {
          "id": "blade-2",
-         "file": "models/v4/_assembly/blade-2.stl",
+         "file": "models/v5/_assembly/blade-2.stl",
          "name": "Blade, once more",
          "color": "#D5DAD7",
          "at": [47.61, 36.52, 62.0],
@@ -1135,7 +1135,7 @@
         },
         {
          "id": "blade-3",
-         "file": "models/v4/_assembly/blade-3.stl",
+         "file": "models/v5/_assembly/blade-3.stl",
          "name": "Blade, .357 Magnum",
          "color": "#2B8C93",
          "at": [60.0, 0.25, 62.0],
@@ -1143,7 +1143,7 @@
         },
         {
          "id": "blade-4",
-         "file": "models/v4/_assembly/blade-4.stl",
+         "file": "models/v5/_assembly/blade-4.stl",
          "name": "Blade, .38 Special",
          "color": "#CDB23A",
          "at": [47.91, -36.12, 62.0],
@@ -1151,7 +1151,7 @@
         },
         {
          "id": "blade-5",
-         "file": "models/v4/_assembly/blade-5.stl",
+         "file": "models/v5/_assembly/blade-5.stl",
          "name": "Blade, .45 ACP",
          "color": "#C8463D",
          "at": [16.28, -57.75, 62.0],
@@ -1159,7 +1159,7 @@
         },
         {
          "id": "blade-fine-1",
-         "file": "models/v4/_assembly/blade-fine-1.stl",
+         "file": "models/v5/_assembly/blade-fine-1.stl",
          "name": "Blade, 9mm Luger",
          "color": "#3E6FB0",
          "at": [-22.0, -55.82, 62.0],
@@ -1167,7 +1167,7 @@
         },
         {
          "id": "blade-fine-2",
-         "file": "models/v4/_assembly/blade-fine-2.stl",
+         "file": "models/v5/_assembly/blade-fine-2.stl",
          "name": "Blade, .38 TPC (Taurus)",
          "color": "#3F9A5B",
          "at": [-51.3, -31.12, 62.0],
@@ -1175,7 +1175,7 @@
         },
         {
          "id": "thumb-wheel-1",
-         "file": "models/v4/_assembly/thumb-wheel-1.stl",
+         "file": "models/v5/_assembly/thumb-wheel-1.stl",
          "name": "Thumb wheel, 9mm Luger",
          "color": "#436A9E",
          "at": [-22.0, -55.82, 62.0],
@@ -1183,7 +1183,7 @@
         },
         {
          "id": "thumb-wheel-2",
-         "file": "models/v4/_assembly/thumb-wheel-2.stl",
+         "file": "models/v5/_assembly/thumb-wheel-2.stl",
          "name": "Thumb wheel, .38 TPC (Taurus)",
          "color": "#448D5A",
          "at": [-51.3, -31.12, 62.0],
@@ -1191,7 +1191,7 @@
         },
         {
          "id": "box-{id}",
-         "file": "models/v4/_assembly/box-{id}.stl",
+         "file": "models/v5/_assembly/box-{id}.stl",
          "name": "Box, {name}",
          "color": "#6A4A78",
          "at": [-58.59, 68.32, 62.0],
@@ -1199,7 +1199,7 @@
         },
         {
          "id": "box-308-win",
-         "file": "models/v4/_assembly/box-308-win.stl",
+         "file": "models/v5/_assembly/box-308-win.stl",
          "name": "Box, .308 Winchester",
          "color": "#98622C",
          "at": [-5.28, 89.84, 62.0],
@@ -1207,7 +1207,7 @@
         },
         {
          "id": "box-again",
-         "file": "models/v4/_assembly/box-again.stl",
+         "file": "models/v5/_assembly/box-again.stl",
          "name": "Box, once more",
          "color": "#969997",
          "at": [50.18, 74.71, 62.0],
@@ -1215,7 +1215,7 @@
         },
         {
          "id": "box-357-mag",
-         "file": "models/v4/_assembly/box-357-mag.stl",
+         "file": "models/v5/_assembly/box-357-mag.stl",
          "name": "Box, .357 Magnum",
          "color": "#2C686D",
          "at": [85.17, 29.1, 62.0],
@@ -1223,7 +1223,7 @@
         },
         {
          "id": "box-38-spl",
-         "file": "models/v4/_assembly/box-38-spl.stl",
+         "file": "models/v5/_assembly/box-38-spl.stl",
          "name": "Box, .38 Special",
          "color": "#918035",
          "at": [85.41, -28.39, 62.0],
@@ -1231,7 +1231,7 @@
         },
         {
          "id": "box-45-acp",
-         "file": "models/v4/_assembly/box-45-acp.stl",
+         "file": "models/v5/_assembly/box-45-acp.stl",
          "name": "Box, .45 ACP",
          "color": "#8E3D37",
          "at": [50.8, -74.29, 62.0],
@@ -1239,7 +1239,7 @@
         },
         {
          "id": "box-9mm-luger",
-         "file": "models/v4/_assembly/box-9mm-luger.stl",
+         "file": "models/v5/_assembly/box-9mm-luger.stl",
          "name": "Box, 9mm Luger",
          "color": "#38567F",
          "at": [-4.53, -89.89, 62.0],
@@ -1247,7 +1247,7 @@
         },
         {
          "id": "box-38-tpc",
-         "file": "models/v4/_assembly/box-38-tpc.stl",
+         "file": "models/v5/_assembly/box-38-tpc.stl",
          "name": "Box, .38 TPC (Taurus)",
          "color": "#39714A",
          "at": [-58.01, -68.81, 62.0],
@@ -1255,7 +1255,7 @@
         },
         {
          "id": "box-catch",
-         "file": "models/v4/_assembly/box-catch.stl",
+         "file": "models/v5/_assembly/box-catch.stl",
          "name": "Box, missed",
          "color": "#969997",
          "at": [-90.0, -0.38, 62.0],
@@ -1263,23 +1263,23 @@
         },
         {
          "id": "drive-gear",
-         "file": "models/v4/_assembly/drive-gear.stl",
+         "file": "models/v5/_assembly/drive-gear.stl",
          "name": "Drive gear",
          "color": "#4E5653",
-         "at": [54.96, -80.76, 203.06],
+         "at": [55.34, -82.94, 203.26],
          "alpha": 0
         },
         {
          "id": "transfer-gear",
-         "file": "models/v4/_assembly/transfer-gear.stl",
+         "file": "models/v5/_assembly/transfer-gear.stl",
          "name": "Transfer gear",
          "color": "#4E5653",
-         "at": [54.96, 10.73, 122.0],
+         "at": [55.34, 8.54, 122.0],
          "alpha": 0
         },
         {
          "id": "gear-arm",
-         "file": "models/v4/_assembly/gear-arm.stl",
+         "file": "models/v5/_assembly/gear-arm.stl",
          "name": "Transfer gear's arm",
          "color": "#C2C9C5",
          "at": [60.0, 0.25, 62.0],
@@ -1287,7 +1287,7 @@
         },
         {
          "id": "cap-1",
-         "file": "models/v4/_assembly/cap-1.stl",
+         "file": "models/v5/_assembly/cap-1.stl",
          "name": "Cap, wheel",
          "color": "#4E5653",
          "at": [0.0, 0.0, 122.0],
@@ -1295,7 +1295,7 @@
         },
         {
          "id": "cap-2",
-         "file": "models/v4/_assembly/cap-2.stl",
+         "file": "models/v5/_assembly/cap-2.stl",
          "name": "Cap, transfer gear",
          "color": "#4E5653",
          "at": [0.0, 0.0, 152.0],
@@ -1303,7 +1303,7 @@
         },
         {
          "id": "tower",
-         "file": "models/v4/_assembly/tower.stl",
+         "file": "models/v5/_assembly/tower.stl",
          "name": "Crank's tower",
          "color": "#7F8985",
          "at": [0.0, -52.43, 108.38],
@@ -1311,42 +1311,42 @@
         },
         {
          "id": "crank-shaft",
-         "file": "models/v4/_assembly/crank-shaft.stl",
+         "file": "models/v5/_assembly/crank-shaft.stl",
          "name": "Crank's shaft",
          "color": "#4E5653",
-         "at": [54.96, -118.21, 236.19],
+         "at": [55.34, -120.39, 236.39],
          "alpha": 0
         },
         {
          "id": "crank-arm",
-         "file": "models/v4/_assembly/crank-arm.stl",
+         "file": "models/v5/_assembly/crank-arm.stl",
          "name": "Crank's arm",
          "color": "#C2C9C5",
-         "at": [54.96, -58.29, 183.18],
+         "at": [55.34, -60.47, 183.38],
          "alpha": 0
         },
         {
          "id": "knob",
-         "file": "models/v4/_assembly/knob.stl",
+         "file": "models/v5/_assembly/knob.stl",
          "name": "Knob",
          "color": "#4E5653",
-         "at": [54.96, -80.76, 203.06],
+         "at": [55.34, -82.94, 203.26],
          "alpha": 0
         },
         {
          "id": "crank-cap-1",
-         "file": "models/v4/_assembly/crank-cap-1.stl",
+         "file": "models/v5/_assembly/crank-cap-1.stl",
          "name": "Cap, crank",
          "color": "#4E5653",
-         "at": [54.96, -77.01, 199.75],
+         "at": [55.34, -79.2, 199.95],
          "alpha": 0
         },
         {
          "id": "crank-cap-2",
-         "file": "models/v4/_assembly/crank-cap-2.stl",
+         "file": "models/v5/_assembly/crank-cap-2.stl",
          "name": "Cap, knob",
          "color": "#4E5653",
-         "at": [54.96, -99.48, 219.63],
+         "at": [55.34, -101.67, 219.83],
          "alpha": 0
         }
        ],
@@ -1395,7 +1395,7 @@
          "caption": "Screw the transfer gear's arm onto post 5: two screws from above. The gear goes on its pin and into the wheel's teeth, and a cap keeps it there.",
          "set": {
           "gear-arm": {"at": [0.0, 0.0, 62.0], "alpha": 1},
-          "transfer-gear": {"at": [54.96, 10.73, 62.0], "alpha": 1},
+          "transfer-gear": {"at": [55.34, 8.54, 62.0], "alpha": 1},
           "cap-2": {"at": [0.0, 0.0, 62.0], "alpha": 1}
          },
          "duration": 1.4,
@@ -1426,7 +1426,7 @@
         },
         {
          "caption": "Screw the door to the chute: two screws, its thin leaf down. It gives way when a case is still halfway in as the wheel moves on.",
-         "set": {"chute": {"at": [-60.0, 40.0, 132.0], "alpha": 1}, "door": {"at": [-118.58, 55.5, 206.07], "alpha": 1}},
+         "set": {"chute": {"at": [-60.0, 40.0, 132.0], "alpha": 1}, "door": {"at": [-118.58, 55.5, 204.3], "alpha": 1}},
          "duration": 1.4,
          "hold": 1.6
         },
@@ -1440,7 +1440,7 @@
          "caption": "Set them between posts 9 and 1: four screws, from the sides.",
          "set": {
           "chute": {"at": [0.0, 0.0, 62.0], "alpha": 1},
-          "door": {"at": [-58.58, 15.5, 136.07], "alpha": 1},
+          "door": {"at": [-58.58, 15.5, 134.3], "alpha": 1},
           "landing": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "sweeper": {"at": [0.0, 0.0, 62.0], "alpha": 1}
          },
@@ -1455,14 +1455,14 @@
         },
         {
          "caption": "Drop the drive gear into the deck: first turn the wheel until its dot points to post 1. The bevel gear under the deck meets the transfer gear's.",
-         "set": {"drive-gear": {"at": [54.96, -20.84, 150.05], "alpha": 1}},
+         "set": {"drive-gear": {"at": [55.34, -23.02, 150.25], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.2
         },
         {
          "caption": "Set the cup on the deck: its dot at the deck's dot, its teeth between the drive gear's. Two clips on the deck's wall keep it down, and it turns freely under them.",
          "set": {
-          "cup": {"at": [0.0, 31.31, 209.0], "alpha": 1},
+          "cup": {"at": [0.0, 28.95, 209.0], "alpha": 1},
           "clip-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "clip-2": {"at": [0.0, 0.0, 62.0], "alpha": 1}
          },
@@ -1471,17 +1471,17 @@
         },
         {
          "caption": "Screw the crank's tower over the drive gear: three screws from under the deck, into nuts in its foot. The shaft goes down through it, into the gear's six sides.",
-         "set": {"tower": {"at": [0.0, 0.0, 62.0], "alpha": 1}, "crank-shaft": {"at": [54.96, -20.84, 150.05], "alpha": 1}},
+         "set": {"tower": {"at": [0.0, 0.0, 62.0], "alpha": 1}, "crank-shaft": {"at": [55.34, -23.02, 150.25], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.2
         },
         {
          "caption": "The arm and the knob go on the shaft: each with a cap and a screw.",
          "set": {
-          "crank-arm": {"at": [54.96, -20.84, 150.05], "alpha": 1},
-          "crank-cap-1": {"at": [54.96, -20.84, 150.05], "alpha": 1},
-          "knob": {"at": [54.96, -20.84, 150.05], "alpha": 1},
-          "crank-cap-2": {"at": [54.96, -20.84, 150.05], "alpha": 1}
+          "crank-arm": {"at": [55.34, -23.02, 150.25], "alpha": 1},
+          "crank-cap-1": {"at": [55.34, -23.02, 150.25], "alpha": 1},
+          "knob": {"at": [55.34, -23.02, 150.25], "alpha": 1},
+          "crank-cap-2": {"at": [55.34, -23.02, 150.25], "alpha": 1}
          },
          "duration": 1.4,
          "hold": 1.6
@@ -1527,15 +1527,15 @@
        "items": [
         {
          "id": "cup",
-         "file": "models/v4/_assembly/cup.stl",
+         "file": "models/v5/_assembly/cup.stl",
          "name": "Cup",
          "color": "#C2C9C5",
-         "at": [0.0, -51.07, 281.89],
+         "at": [0.0, -53.43, 281.89],
          "alpha": 0
         },
         {
          "id": "deck",
-         "file": "models/v4/_assembly/deck.stl",
+         "file": "models/v5/_assembly/deck.stl",
          "name": "Deck",
          "color": "#7F8985",
          "at": [0.0, -82.39, 134.89],
@@ -1543,7 +1543,7 @@
         },
         {
          "id": "bar",
-         "file": "models/v4/_assembly/bar.stl",
+         "file": "models/v5/_assembly/bar.stl",
          "name": "Bar",
          "color": "#C2C9C5",
          "at": [0.0, -112.34, 161.39],
@@ -1551,7 +1551,7 @@
         },
         {
          "id": "clip-1",
-         "file": "models/v4/_assembly/clip-1.stl",
+         "file": "models/v5/_assembly/clip-1.stl",
          "name": "Clip",
          "color": "#C2C9C5",
          "at": [0.0, -112.34, 161.39],
@@ -1559,7 +1559,7 @@
         },
         {
          "id": "clip-2",
-         "file": "models/v4/_assembly/clip-2.stl",
+         "file": "models/v5/_assembly/clip-2.stl",
          "name": "Clip",
          "color": "#C2C9C5",
          "at": [0.0, -112.34, 161.39],
@@ -1567,7 +1567,7 @@
         },
         {
          "id": "chute",
-         "file": "models/v4/_assembly/chute.stl",
+         "file": "models/v5/_assembly/chute.stl",
          "name": "Chute",
          "color": "#A9C4CC",
          "at": [-60.0, 40.0, 132.0],
@@ -1575,15 +1575,15 @@
         },
         {
          "id": "door",
-         "file": "models/v4/_assembly/door.stl",
+         "file": "models/v5/_assembly/door.stl",
          "name": "Chute's door",
          "color": "#D9A441",
-         "at": [-111.52, 115.09, 206.07],
+         "at": [-111.52, 115.09, 204.3],
          "alpha": 0
         },
         {
          "id": "landing",
-         "file": "models/v4/_assembly/landing.stl",
+         "file": "models/v5/_assembly/landing.stl",
          "name": "Landing's wall",
          "color": "#A9C4CC",
          "at": [-60.0, 40.0, 72.0],
@@ -1591,7 +1591,7 @@
         },
         {
          "id": "sweeper",
-         "file": "models/v4/_assembly/sweeper.stl",
+         "file": "models/v5/_assembly/sweeper.stl",
          "name": "Sweeper",
          "color": "#C2C9C5",
          "at": [-60.0, 40.0, 42.0],
@@ -1599,7 +1599,7 @@
         },
         {
          "id": "wheel-1",
-         "file": "models/v4/_assembly/wheel-1.stl",
+         "file": "models/v5/_assembly/wheel-1.stl",
          "name": "Wheel, plate 1",
          "color": "#C2C9C5",
          "at": [0.0, 0.0, 122.0],
@@ -1607,7 +1607,7 @@
         },
         {
          "id": "wheel-2",
-         "file": "models/v4/_assembly/wheel-2.stl",
+         "file": "models/v5/_assembly/wheel-2.stl",
          "name": "Wheel, plate 2",
          "color": "#C2C9C5",
          "at": [0.0, 0.0, 144.0],
@@ -1615,7 +1615,7 @@
         },
         {
          "id": "wheel-3",
-         "file": "models/v4/_assembly/wheel-3.stl",
+         "file": "models/v5/_assembly/wheel-3.stl",
          "name": "Wheel, plate 3",
          "color": "#C2C9C5",
          "at": [0.0, 0.0, 166.0],
@@ -1623,7 +1623,7 @@
         },
         {
          "id": "wheel-4",
-         "file": "models/v4/_assembly/wheel-4.stl",
+         "file": "models/v5/_assembly/wheel-4.stl",
          "name": "Wheel, plate 4",
          "color": "#C2C9C5",
          "at": [0.0, 0.0, 188.0],
@@ -1631,7 +1631,7 @@
         },
         {
          "id": "wheel-5",
-         "file": "models/v4/_assembly/wheel-5.stl",
+         "file": "models/v5/_assembly/wheel-5.stl",
          "name": "Wheel, plate 5",
          "color": "#C2C9C5",
          "at": [0.0, 0.0, 210.0],
@@ -1639,7 +1639,7 @@
         },
         {
          "id": "axle",
-         "file": "models/v4/_assembly/axle.stl",
+         "file": "models/v5/_assembly/axle.stl",
          "name": "Wheel's axle",
          "color": "#4E5653",
          "at": [0.0, 0.0, 152.0],
@@ -1647,14 +1647,14 @@
         },
         {
          "id": "base",
-         "file": "models/v4/_assembly/base.stl",
+         "file": "models/v5/_assembly/base.stl",
          "name": "Base",
          "color": "#4E5653",
          "at": [0.0, 0.0, 62.0]
         },
         {
          "id": "post-1",
-         "file": "models/v4/_assembly/post-1.stl",
+         "file": "models/v5/_assembly/post-1.stl",
          "name": "Post 1",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1662,7 +1662,7 @@
         },
         {
          "id": "post-2",
-         "file": "models/v4/_assembly/post-2.stl",
+         "file": "models/v5/_assembly/post-2.stl",
          "name": "Post 2",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1670,7 +1670,7 @@
         },
         {
          "id": "post-3",
-         "file": "models/v4/_assembly/post-3.stl",
+         "file": "models/v5/_assembly/post-3.stl",
          "name": "Post 3",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1678,7 +1678,7 @@
         },
         {
          "id": "post-4",
-         "file": "models/v4/_assembly/post-4.stl",
+         "file": "models/v5/_assembly/post-4.stl",
          "name": "Post 4",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1686,7 +1686,7 @@
         },
         {
          "id": "post-5",
-         "file": "models/v4/_assembly/post-5.stl",
+         "file": "models/v5/_assembly/post-5.stl",
          "name": "Post 5",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1694,7 +1694,7 @@
         },
         {
          "id": "post-6",
-         "file": "models/v4/_assembly/post-6.stl",
+         "file": "models/v5/_assembly/post-6.stl",
          "name": "Post 6",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1702,7 +1702,7 @@
         },
         {
          "id": "post-7",
-         "file": "models/v4/_assembly/post-7.stl",
+         "file": "models/v5/_assembly/post-7.stl",
          "name": "Post 7",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1710,7 +1710,7 @@
         },
         {
          "id": "post-8",
-         "file": "models/v4/_assembly/post-8.stl",
+         "file": "models/v5/_assembly/post-8.stl",
          "name": "Post 8",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1718,7 +1718,7 @@
         },
         {
          "id": "post-9",
-         "file": "models/v4/_assembly/post-9.stl",
+         "file": "models/v5/_assembly/post-9.stl",
          "name": "Post 9",
          "color": "#7F8985",
          "at": [0.0, 0.0, 132.0],
@@ -1726,7 +1726,7 @@
         },
         {
          "id": "blade-1",
-         "file": "models/v4/_assembly/blade-1.stl",
+         "file": "models/v5/_assembly/blade-1.stl",
          "name": "Blade, .308 Winchester",
          "color": "#D9822B",
          "at": [15.79, 57.88, 62.0],
@@ -1734,7 +1734,7 @@
         },
         {
          "id": "blade-2",
-         "file": "models/v4/_assembly/blade-2.stl",
+         "file": "models/v5/_assembly/blade-2.stl",
          "name": "Blade, once more",
          "color": "#D5DAD7",
          "at": [47.61, 36.52, 62.0],
@@ -1742,7 +1742,7 @@
         },
         {
          "id": "blade-3",
-         "file": "models/v4/_assembly/blade-3.stl",
+         "file": "models/v5/_assembly/blade-3.stl",
          "name": "Blade, .357 Magnum",
          "color": "#2B8C93",
          "at": [60.0, 0.25, 62.0],
@@ -1750,7 +1750,7 @@
         },
         {
          "id": "blade-4",
-         "file": "models/v4/_assembly/blade-4.stl",
+         "file": "models/v5/_assembly/blade-4.stl",
          "name": "Blade, .38 Special",
          "color": "#CDB23A",
          "at": [47.91, -36.12, 62.0],
@@ -1758,7 +1758,7 @@
         },
         {
          "id": "blade-5",
-         "file": "models/v4/_assembly/blade-5.stl",
+         "file": "models/v5/_assembly/blade-5.stl",
          "name": "Blade, .45 ACP",
          "color": "#C8463D",
          "at": [16.28, -57.75, 62.0],
@@ -1766,7 +1766,7 @@
         },
         {
          "id": "blade-fine-1",
-         "file": "models/v4/_assembly/blade-fine-1.stl",
+         "file": "models/v5/_assembly/blade-fine-1.stl",
          "name": "Blade, 9mm Luger",
          "color": "#3E6FB0",
          "at": [-22.0, -55.82, 62.0],
@@ -1774,7 +1774,7 @@
         },
         {
          "id": "blade-fine-2",
-         "file": "models/v4/_assembly/blade-fine-2.stl",
+         "file": "models/v5/_assembly/blade-fine-2.stl",
          "name": "Blade, .38 TPC (Taurus)",
          "color": "#3F9A5B",
          "at": [-51.3, -31.12, 62.0],
@@ -1782,7 +1782,7 @@
         },
         {
          "id": "thumb-wheel-1",
-         "file": "models/v4/_assembly/thumb-wheel-1.stl",
+         "file": "models/v5/_assembly/thumb-wheel-1.stl",
          "name": "Thumb wheel, 9mm Luger",
          "color": "#436A9E",
          "at": [-22.0, -55.82, 62.0],
@@ -1790,7 +1790,7 @@
         },
         {
          "id": "thumb-wheel-2",
-         "file": "models/v4/_assembly/thumb-wheel-2.stl",
+         "file": "models/v5/_assembly/thumb-wheel-2.stl",
          "name": "Thumb wheel, .38 TPC (Taurus)",
          "color": "#448D5A",
          "at": [-51.3, -31.12, 62.0],
@@ -1798,7 +1798,7 @@
         },
         {
          "id": "box-{id}",
-         "file": "models/v4/_assembly/box-{id}.stl",
+         "file": "models/v5/_assembly/box-{id}.stl",
          "name": "Box, {name}",
          "color": "#6A4A78",
          "at": [-58.59, 68.32, 62.0],
@@ -1806,7 +1806,7 @@
         },
         {
          "id": "box-308-win",
-         "file": "models/v4/_assembly/box-308-win.stl",
+         "file": "models/v5/_assembly/box-308-win.stl",
          "name": "Box, .308 Winchester",
          "color": "#98622C",
          "at": [-5.28, 89.84, 62.0],
@@ -1814,7 +1814,7 @@
         },
         {
          "id": "box-again",
-         "file": "models/v4/_assembly/box-again.stl",
+         "file": "models/v5/_assembly/box-again.stl",
          "name": "Box, once more",
          "color": "#969997",
          "at": [50.18, 74.71, 62.0],
@@ -1822,7 +1822,7 @@
         },
         {
          "id": "box-357-mag",
-         "file": "models/v4/_assembly/box-357-mag.stl",
+         "file": "models/v5/_assembly/box-357-mag.stl",
          "name": "Box, .357 Magnum",
          "color": "#2C686D",
          "at": [85.17, 29.1, 62.0],
@@ -1830,7 +1830,7 @@
         },
         {
          "id": "box-38-spl",
-         "file": "models/v4/_assembly/box-38-spl.stl",
+         "file": "models/v5/_assembly/box-38-spl.stl",
          "name": "Box, .38 Special",
          "color": "#918035",
          "at": [85.41, -28.39, 62.0],
@@ -1838,7 +1838,7 @@
         },
         {
          "id": "box-45-acp",
-         "file": "models/v4/_assembly/box-45-acp.stl",
+         "file": "models/v5/_assembly/box-45-acp.stl",
          "name": "Box, .45 ACP",
          "color": "#8E3D37",
          "at": [50.8, -74.29, 62.0],
@@ -1846,7 +1846,7 @@
         },
         {
          "id": "box-9mm-luger",
-         "file": "models/v4/_assembly/box-9mm-luger.stl",
+         "file": "models/v5/_assembly/box-9mm-luger.stl",
          "name": "Box, 9mm Luger",
          "color": "#38567F",
          "at": [-4.53, -89.89, 62.0],
@@ -1854,7 +1854,7 @@
         },
         {
          "id": "box-38-tpc",
-         "file": "models/v4/_assembly/box-38-tpc.stl",
+         "file": "models/v5/_assembly/box-38-tpc.stl",
          "name": "Box, .38 TPC (Taurus)",
          "color": "#39714A",
          "at": [-58.01, -68.81, 62.0],
@@ -1862,7 +1862,7 @@
         },
         {
          "id": "box-catch",
-         "file": "models/v4/_assembly/box-catch.stl",
+         "file": "models/v5/_assembly/box-catch.stl",
          "name": "Box, missed",
          "color": "#969997",
          "at": [-90.0, -0.38, 62.0],
@@ -1870,23 +1870,23 @@
         },
         {
          "id": "drive-gear",
-         "file": "models/v4/_assembly/drive-gear.stl",
+         "file": "models/v5/_assembly/drive-gear.stl",
          "name": "Drive gear",
          "color": "#4E5653",
-         "at": [54.96, -80.76, 203.06],
+         "at": [55.34, -82.94, 203.26],
          "alpha": 0
         },
         {
          "id": "transfer-gear",
-         "file": "models/v4/_assembly/transfer-gear.stl",
+         "file": "models/v5/_assembly/transfer-gear.stl",
          "name": "Transfer gear",
          "color": "#4E5653",
-         "at": [54.96, 10.73, 122.0],
+         "at": [55.34, 8.54, 122.0],
          "alpha": 0
         },
         {
          "id": "gear-arm",
-         "file": "models/v4/_assembly/gear-arm.stl",
+         "file": "models/v5/_assembly/gear-arm.stl",
          "name": "Transfer gear's arm",
          "color": "#C2C9C5",
          "at": [60.0, 0.25, 62.0],
@@ -1894,7 +1894,7 @@
         },
         {
          "id": "cap-1",
-         "file": "models/v4/_assembly/cap-1.stl",
+         "file": "models/v5/_assembly/cap-1.stl",
          "name": "Cap, wheel",
          "color": "#4E5653",
          "at": [0.0, 0.0, 122.0],
@@ -1902,7 +1902,7 @@
         },
         {
          "id": "cap-2",
-         "file": "models/v4/_assembly/cap-2.stl",
+         "file": "models/v5/_assembly/cap-2.stl",
          "name": "Cap, transfer gear",
          "color": "#4E5653",
          "at": [0.0, 0.0, 152.0],
@@ -1910,7 +1910,7 @@
         },
         {
          "id": "motor-head",
-         "file": "models/v4/_assembly/motor-head.stl",
+         "file": "models/v5/_assembly/motor-head.stl",
          "name": "Motor's head",
          "color": "#7F8985",
          "at": [0.0, -82.39, 134.89],
@@ -1918,16 +1918,16 @@
         },
         {
          "id": "coupling",
-         "file": "models/v4/_assembly/coupling.stl",
+         "file": "models/v5/_assembly/coupling.stl",
          "name": "Motor's coupling",
          "color": "#4E5653",
-         "at": [54.96, -103.23, 222.94],
+         "at": [55.34, -105.41, 223.14],
          "alpha": 0
         },
         {
          "id": "hood",
-         "file": "models/v4/_assembly/hood.stl",
-         "name": "Hood with the switch",
+         "file": "models/v5/_assembly/hood.stl",
+         "name": "Hood with the electronics",
          "color": "#C2C9C5",
          "at": [0.0, -67.41, 121.64],
          "alpha": 0
@@ -1978,7 +1978,7 @@
          "caption": "Screw the transfer gear's arm onto post 5: two screws from above. The gear goes on its pin and into the wheel's teeth, and a cap keeps it there.",
          "set": {
           "gear-arm": {"at": [0.0, 0.0, 62.0], "alpha": 1},
-          "transfer-gear": {"at": [54.96, 10.73, 62.0], "alpha": 1},
+          "transfer-gear": {"at": [55.34, 8.54, 62.0], "alpha": 1},
           "cap-2": {"at": [0.0, 0.0, 62.0], "alpha": 1}
          },
          "duration": 1.4,
@@ -2009,7 +2009,7 @@
         },
         {
          "caption": "Screw the door to the chute: two screws, its thin leaf down. It gives way when a case is still halfway in as the wheel moves on.",
-         "set": {"chute": {"at": [-60.0, 40.0, 132.0], "alpha": 1}, "door": {"at": [-118.58, 55.5, 206.07], "alpha": 1}},
+         "set": {"chute": {"at": [-60.0, 40.0, 132.0], "alpha": 1}, "door": {"at": [-118.58, 55.5, 204.3], "alpha": 1}},
          "duration": 1.4,
          "hold": 1.6
         },
@@ -2023,7 +2023,7 @@
          "caption": "Set them between posts 9 and 1: four screws, from the sides.",
          "set": {
           "chute": {"at": [0.0, 0.0, 62.0], "alpha": 1},
-          "door": {"at": [-58.58, 15.5, 136.07], "alpha": 1},
+          "door": {"at": [-58.58, 15.5, 134.3], "alpha": 1},
           "landing": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "sweeper": {"at": [0.0, 0.0, 62.0], "alpha": 1}
          },
@@ -2038,14 +2038,14 @@
         },
         {
          "caption": "Drop the drive gear into the deck: first turn the wheel until its dot points to post 1. The bevel gear under the deck meets the transfer gear's.",
-         "set": {"drive-gear": {"at": [54.96, -20.84, 150.05], "alpha": 1}},
+         "set": {"drive-gear": {"at": [55.34, -23.02, 150.25], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.2
         },
         {
          "caption": "Set the cup on the deck: its dot at the deck's dot, its teeth between the drive gear's. Two clips on the deck's wall keep it down, and it turns freely under them.",
          "set": {
-          "cup": {"at": [0.0, 31.31, 209.0], "alpha": 1},
+          "cup": {"at": [0.0, 28.95, 209.0], "alpha": 1},
           "clip-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "clip-2": {"at": [0.0, 0.0, 62.0], "alpha": 1}
          },
@@ -2056,19 +2056,19 @@
          "caption": "Slide the motor into its head. Two short screws from below hold it. Push the coupling onto its shaft, flat side to flat side.",
          "set": {
           "motor-head": {"at": [0.0, -52.43, 108.38], "alpha": 1},
-          "coupling": {"at": [54.96, -73.27, 196.43], "alpha": 1}
+          "coupling": {"at": [55.34, -75.45, 196.63], "alpha": 1}
          },
          "duration": 1.4,
          "hold": 2.2
         },
         {
          "caption": "Set the head over the drive gear, until the coupling sits in the gear's six sides: three screws from under the deck, into nuts in its foot.",
-         "set": {"motor-head": {"at": [0.0, 0.0, 62.0], "alpha": 1}, "coupling": {"at": [54.96, -20.84, 150.05], "alpha": 1}},
+         "set": {"motor-head": {"at": [0.0, 0.0, 62.0], "alpha": 1}, "coupling": {"at": [55.34, -23.02, 150.25], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.2
         },
         {
-         "caption": "Wire the switch before it clicks into the hood: the 12 V to the two middle pins, the motor to two pins at one end, and from there crosswise to the two at the other end. One way it runs forwards, the other way back. The cable leaves through the hole behind, and two screws hold the hood.",
+         "caption": "Load the program from firmware/sorter onto the Arduino, and wire it as the top of sorter.ino says. Button and light go in the hood's top, the Arduino, without its pins, slides between its two ribs, and the motor driver, wrapped in tape, lies beside it: a drop of hot glue keeps each in place. The cable leaves through the hole behind, and two screws hold the hood.",
          "set": {"hood": {"at": [0.0, 0.0, 62.0], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.8
@@ -2101,7 +2101,7 @@
          "hold": 4
         },
         {
-         "caption": "Pour in a handful, up to 14 cases: then switch the motor on; the cup should turn clockwise, seen from above. If it stops, a case hangs: switch it back for a second, then on again. Empty the .308 box when a dozen are in it.",
+         "caption": "Pour in a handful, up to 14 cases: then press the button; the cup should turn clockwise, seen from above (if not, swap the motor's two wires). It backs off from a jam by itself, and stops after three minutes. If the light blinks, a case hangs: free it, then press again. Empty the .308 box when a dozen are in it.",
          "set": {"hood": {"hl": 1}},
          "duration": 0.6,
          "hold": 4
@@ -2113,31 +2113,31 @@
      "print_files": [
       {
        "name": "Small parts and the crank",
-       "file": "models/v4/print-small-parts.3mf",
+       "file": "models/v5/print-small-parts.3mf",
        "material": "PLA",
        "parts": [
-        "models/v4/blade.stl",
-        "models/v4/blade.stl",
-        "models/v4/blade.stl",
-        "models/v4/blade.stl",
-        "models/v4/blade.stl",
-        "models/v4/blade-fine.stl",
-        "models/v4/blade-fine.stl",
-        "models/v4/thumb-wheel.stl",
-        "models/v4/thumb-wheel.stl",
-        "models/v4/cap.stl",
-        "models/v4/cap.stl",
-        "models/v4/clip.stl",
-        "models/v4/clip.stl",
-        "models/v4/bar.stl",
-        "models/v4/sweeper.stl",
-        "models/v4/gear-arm.stl",
-        "models/v4/axle.stl",
-        "models/v4/tower.stl",
-        "models/v4/crank-arm.stl",
-        "models/v4/knob.stl",
-        "models/v4/crank-cap.stl",
-        "models/v4/crank-cap.stl"
+        "models/v5/blade.stl",
+        "models/v5/blade.stl",
+        "models/v5/blade.stl",
+        "models/v5/blade.stl",
+        "models/v5/blade.stl",
+        "models/v5/blade-fine.stl",
+        "models/v5/blade-fine.stl",
+        "models/v5/thumb-wheel.stl",
+        "models/v5/thumb-wheel.stl",
+        "models/v5/cap.stl",
+        "models/v5/cap.stl",
+        "models/v5/clip.stl",
+        "models/v5/clip.stl",
+        "models/v5/bar.stl",
+        "models/v5/sweeper.stl",
+        "models/v5/gear-arm.stl",
+        "models/v5/axle.stl",
+        "models/v5/tower.stl",
+        "models/v5/crank-arm.stl",
+        "models/v5/knob.stl",
+        "models/v5/crank-cap.stl",
+        "models/v5/crank-cap.stl"
        ],
        "note": "print these first: an M3 screw should cut its own thread in the crank's arm and hold there, and a nut should press into a thumb wheel",
        "bed_mm": [256, 256],
@@ -2151,13 +2151,13 @@
         [6.0, -14.23, 90],
         [26.0, 74.77, 0],
         [57.0, 76.77, 0],
-        [28.0, -69.23, 0],
+        [30.0, -70.23, 0],
         [-64.0, 27.77, 0],
         [51.0, 36.77, 90],
         [-73.0, -77.23, 270],
         [-67.0, 63.77, 0],
         [-56.0, -66.23, 0],
-        [62.0, -67.23, 0],
+        [64.0, -67.23, 0],
         [74.0, 5.77, 0],
         [36.0, 5.77, 90],
         [23.0, 45.77, 90],
@@ -2185,55 +2185,55 @@
       },
       {
        "name": "Gears, door and the crank's shaft",
-       "file": "models/v4/print-petg-parts.3mf",
+       "file": "models/v5/print-petg-parts.3mf",
        "material": "PETG",
-       "parts": ["models/v4/drive-gear.stl", "models/v4/transfer-gear.stl", "models/v4/door.stl", "models/v4/crank-shaft.stl"],
+       "parts": ["models/v5/drive-gear.stl", "models/v5/transfer-gear.stl", "models/v5/door.stl", "models/v5/crank-shaft.stl"],
        "note": "the parts that carry the load, and the door, whose thin leaf has to spring: it stands on its edge, with a 5 mm brim",
        "bed_mm": [256, 256],
-       "layout": [[-23.05, -13.47, 0], [8.95, 19.53, 0], [15.95, -31.47, 90], [-23.05, 26.53, 0]],
+       "layout": [[-22.53, -13.97, 0], [9.47, 19.03, 0], [16.47, -30.97, 90], [-22.53, 26.03, 0]],
        "set": [3, 15, 5, 4],
        "brims": [["Chute's door", 5]],
        "on": [["Drive gear", 1], ["Transfer gear", 1], ["Chute's door", 1], ["Crank's shaft", 1]]
       },
       {
        "name": "Chute and landing",
-       "file": "models/v4/print-chute.3mf",
+       "file": "models/v5/print-chute.3mf",
        "material": "PLA",
-       "parts": ["models/v4/chute.stl", "models/v4/landing.stl"],
-       "note": "as they stand in the machine, without supports; a 5 mm brim on the landing. Clear plastic lets you see a case that hangs",
+       "parts": ["models/v5/chute.stl", "models/v5/landing.stl"],
+       "note": "as they stand in the machine, without supports; a 5 mm brim on the landing. The slot in the tube shows a case that hangs",
        "bed_mm": [256, 256],
-       "layout": [[-4.76, 8.17, 0], [12.24, -41.83, 90]],
+       "layout": [[-4.26, 8.76, 0], [11.74, -41.24, 90]],
        "set": [3, 15, 5, 4],
        "brims": [["Landing's wall", 5]],
        "on": [["Chute", 1], ["Landing's wall", 1]]
       },
       {
        "name": "Posts",
-       "file": "models/v4/print-posts.3mf",
+       "file": "models/v5/print-posts.3mf",
        "material": "PLA",
        "parts": [
-        "models/v4/post-1.stl",
-        "models/v4/post-2.stl",
-        "models/v4/post-3.stl",
-        "models/v4/post-4.stl",
-        "models/v4/post-5.stl",
-        "models/v4/post-6.stl",
-        "models/v4/post-7.stl",
-        "models/v4/post-8.stl",
-        "models/v4/post-9.stl"
+        "models/v5/post-1.stl",
+        "models/v5/post-2.stl",
+        "models/v5/post-3.stl",
+        "models/v5/post-4.stl",
+        "models/v5/post-5.stl",
+        "models/v5/post-6.stl",
+        "models/v5/post-7.stl",
+        "models/v5/post-8.stl",
+        "models/v5/post-9.stl"
        ],
        "note": "lying down, their number up",
        "bed_mm": [256, 256],
        "layout": [
         [96.5, 0.0, 0],
-        [-96.5, 35.0, 180],
-        [-1.5, -42.0, 0],
+        [-96.5, 34.0, 180],
+        [-1.5, -43.0, 0],
         [70.5, 0.0, 180],
         [31.5, 0.0, 180],
-        [-43.5, -26.0, 0],
-        [-57.5, 47.0, 180],
-        [-73.5, -46.0, 180],
-        [-15.5, 21.0, 180]
+        [-43.5, -27.0, 0],
+        [-57.5, 46.0, 180],
+        [-73.5, -47.0, 180],
+        [-15.5, 20.0, 180]
        ],
        "set": [3, 15, 5, 4],
        "on": [
@@ -2250,9 +2250,9 @@
       },
       {
        "name": "Base",
-       "file": "models/v4/print-base.3mf",
+       "file": "models/v5/print-base.3mf",
        "material": "PLA",
-       "parts": ["models/v4/base.stl"],
+       "parts": ["models/v5/base.stl"],
        "note": "flat, its numbers up",
        "bed_mm": [256, 256],
        "layout": [[0.0, 0.0, 0]],
@@ -2260,9 +2260,9 @@
       },
       {
        "name": "Deck",
-       "file": "models/v4/print-deck.3mf",
+       "file": "models/v5/print-deck.3mf",
        "material": "PLA",
-       "parts": ["models/v4/deck.stl"],
+       "parts": ["models/v5/deck.stl"],
        "note": "flat, its wall up",
        "bed_mm": [256, 256],
        "layout": [[0.0, 0.0, 0]],
@@ -2270,9 +2270,9 @@
       },
       {
        "name": "Cup",
-       "file": "models/v4/print-cup.3mf",
+       "file": "models/v5/print-cup.3mf",
        "material": "PLA",
-       "parts": ["models/v4/cup.stl"],
+       "parts": ["models/v5/cup.stl"],
        "note": "open side up, on its gear",
        "bed_mm": [256, 256],
        "layout": [[0.0, 0.0, 0]],
@@ -2280,9 +2280,9 @@
       },
       {
        "name": "Wheel, plates 1 and 2",
-       "file": "models/v4/print-wheel-1.3mf",
+       "file": "models/v5/print-wheel-1.3mf",
        "material": "PLA",
-       "parts": ["models/v4/wheel-1.stl", "models/v4/wheel-2.stl"],
+       "parts": ["models/v5/wheel-1.stl", "models/v5/wheel-2.stl"],
        "note": "flat, their pins up",
        "bed_mm": [256, 256],
        "layout": [[48.34, 48.78, 0], [-49.66, -50.22, 0]],
@@ -2291,9 +2291,9 @@
       },
       {
        "name": "Wheel, plates 3 and 4",
-       "file": "models/v4/print-wheel-2.3mf",
+       "file": "models/v5/print-wheel-2.3mf",
        "material": "PLA",
-       "parts": ["models/v4/wheel-3.stl", "models/v4/wheel-4.stl"],
+       "parts": ["models/v5/wheel-3.stl", "models/v5/wheel-4.stl"],
        "note": "flat, their pins up",
        "bed_mm": [256, 256],
        "layout": [[-47.0, 47.98, 0], [47.0, -48.02, 0]],
@@ -2302,44 +2302,44 @@
       },
       {
        "name": "Wheel, plate 5, and a box",
-       "file": "models/v4/print-wheel-3.3mf",
+       "file": "models/v5/print-wheel-3.3mf",
        "material": "PLA",
-       "parts": ["models/v4/wheel-5.stl", "models/v4/box-catch.stl"],
+       "parts": ["models/v5/wheel-5.stl", "models/v5/box-catch.stl"],
        "note": "flat, the gear up",
        "bed_mm": [256, 256],
-       "layout": [[27.22, -27.34, 0], [-58.78, 37.66, 0]],
+       "layout": [[25.87, -26.72, 0], [-58.13, 38.28, 0]],
        "set": [2, 10, 4, 3],
        "on": [["Wheel, plate 5", 1], ["Box, MISSED", 1]]
       },
       {
        "name": "Boxes, .308 to .38 SPL",
-       "file": "models/v4/print-boxes-1.3mf",
+       "file": "models/v5/print-boxes-1.3mf",
        "material": "PLA",
        "parts": [
-        "models/v4/box-308-win.stl",
-        "models/v4/box-again.stl",
-        "models/v4/box-357-mag.stl",
-        "models/v4/box-38-spl.stl"
+        "models/v5/box-308-win.stl",
+        "models/v5/box-again.stl",
+        "models/v5/box-357-mag.stl",
+        "models/v5/box-38-spl.stl"
        ],
        "note": "open side up; their calibers' colours, if you like",
        "bed_mm": [256, 256],
-       "layout": [[-32.85, 4.16, 0], [46.15, 49.16, 90], [-56.85, -43.84, 270], [16.15, -22.84, 270]],
+       "layout": [[5.04, 39.79, 0], [-6.96, -48.21, 90], [-36.96, 21.79, 270], [37.04, -8.21, 270]],
        "set": [2, 10, 4, 3],
        "on": [["Box, .308 WIN", 1], ["Box, ONCE MORE", 1], ["Box, .357 MAG", 1], ["Box, .38 SPL", 1]]
       },
       {
        "name": "Boxes, .45 to .22",
-       "file": "models/v4/print-boxes-2.3mf",
+       "file": "models/v5/print-boxes-2.3mf",
        "material": "PLA",
        "parts": [
-        "models/v4/box-45-acp.stl",
-        "models/v4/box-9mm-luger.stl",
-        "models/v4/box-38-tpc.stl",
-        "models/v4/box-{id}.stl"
+        "models/v5/box-45-acp.stl",
+        "models/v5/box-9mm-luger.stl",
+        "models/v5/box-38-tpc.stl",
+        "models/v5/box-{id}.stl"
        ],
        "note": "open side up; their calibers' colours, if you like",
        "bed_mm": [256, 256],
-       "layout": [[-41.21, 45.58, 270], [-21.21, -50.42, 270], [43.79, -17.42, 0], [2.79, 23.58, 270]],
+       "layout": [[-38.45, 42.8, 270], [47.55, -15.2, 0], [6.55, 12.8, 0], [-24.45, -39.2, 180]],
        "set": [2, 10, 4, 3],
        "on": [["Box, .45 ACP", 1], ["Box, 9MM", 1], ["Box, .38 TPC", 1], ["Box, {label}", 1]]
       }
@@ -2354,54 +2354,54 @@
      "print_files": [
       {
        "name": "Small parts and the motor's head",
-       "file": "models/v4/print-small-parts-motor.3mf",
+       "file": "models/v5/print-small-parts-motor.3mf",
        "material": "PLA",
        "parts": [
-        "models/v4/blade.stl",
-        "models/v4/blade.stl",
-        "models/v4/blade.stl",
-        "models/v4/blade.stl",
-        "models/v4/blade.stl",
-        "models/v4/blade-fine.stl",
-        "models/v4/blade-fine.stl",
-        "models/v4/thumb-wheel.stl",
-        "models/v4/thumb-wheel.stl",
-        "models/v4/cap.stl",
-        "models/v4/cap.stl",
-        "models/v4/clip.stl",
-        "models/v4/clip.stl",
-        "models/v4/bar.stl",
-        "models/v4/sweeper.stl",
-        "models/v4/gear-arm.stl",
-        "models/v4/axle.stl",
-        "models/v4/motor-head.stl",
-        "models/v4/hood.stl"
+        "models/v5/blade.stl",
+        "models/v5/blade.stl",
+        "models/v5/blade.stl",
+        "models/v5/blade.stl",
+        "models/v5/blade.stl",
+        "models/v5/blade-fine.stl",
+        "models/v5/blade-fine.stl",
+        "models/v5/thumb-wheel.stl",
+        "models/v5/thumb-wheel.stl",
+        "models/v5/cap.stl",
+        "models/v5/cap.stl",
+        "models/v5/clip.stl",
+        "models/v5/clip.stl",
+        "models/v5/bar.stl",
+        "models/v5/sweeper.stl",
+        "models/v5/gear-arm.stl",
+        "models/v5/axle.stl",
+        "models/v5/motor-head.stl",
+        "models/v5/hood.stl"
        ],
        "note": "print these first: an M3 screw should cut its own thread in the motor's head and hold there, and a nut should press into a thumb wheel",
        "bed_mm": [256, 256],
        "layout": [
-        [-21.86, -51.16, 270],
-        [35.14, 31.84, 90],
-        [-37.86, -6.16, 90],
-        [-35.86, 41.84, 180],
-        [-49.86, -57.16, 270],
-        [28.14, -57.16, 180],
-        [-1.86, -32.16, 90],
-        [71.14, 62.84, 0],
-        [24.14, 72.84, 0],
-        [5.14, 57.84, 0],
-        [47.14, 62.84, 0],
-        [-68.86, -73.16, 270],
-        [-28.86, 68.84, 90],
-        [-66.86, 11.84, 0],
-        [-61.86, 52.84, 90],
-        [-60.86, -17.16, 180],
-        [66.14, -12.16, 0],
-        [28.14, -12.16, 90],
-        [-6.86, 22.84, 90]
+        [-21.96, -46.0, 270],
+        [35.04, 37.0, 90],
+        [-37.96, -1.0, 90],
+        [-34.96, 47.0, 180],
+        [-49.96, -52.0, 270],
+        [28.04, -52.0, 180],
+        [-1.96, -27.0, 90],
+        [-29.96, 73.0, 0],
+        [46.04, -73.0, 0],
+        [6.04, 65.0, 0],
+        [47.04, 68.0, 0],
+        [-68.96, -68.0, 270],
+        [71.04, 70.0, 0],
+        [-54.96, -22.0, 270],
+        [-60.96, 58.0, 90],
+        [-66.96, 12.0, 270],
+        [66.04, -7.0, 0],
+        [28.04, -7.0, 90],
+        [-5.96, 29.0, 90]
        ],
        "set": [3, 15, 5, 4],
-       "but": [["Hood with the switch", 2, 10, 4, 3]],
+       "but": [["Hood with the electronics", 2, 10, 4, 3]],
        "on": [
         ["Blade", 5],
         ["Fine blade", 2],
@@ -2413,60 +2413,60 @@
         ["Transfer gear's arm", 1],
         ["Wheel's axle", 1],
         ["Motor's head", 1],
-        ["Hood with the switch", 1]
+        ["Hood with the electronics", 1]
        ]
       },
       {
        "name": "Gears, door and the motor's coupling",
-       "file": "models/v4/print-petg-parts-motor.3mf",
+       "file": "models/v5/print-petg-parts-motor.3mf",
        "material": "PETG",
-       "parts": ["models/v4/drive-gear.stl", "models/v4/transfer-gear.stl", "models/v4/door.stl", "models/v4/coupling.stl"],
+       "parts": ["models/v5/drive-gear.stl", "models/v5/transfer-gear.stl", "models/v5/door.stl", "models/v5/coupling.stl"],
        "note": "the parts that carry the load, and the door, whose thin leaf has to spring: it stands on its edge, with a 5 mm brim",
        "bed_mm": [256, 256],
-       "layout": [[-23.05, -13.47, 0], [8.95, 19.53, 0], [15.95, -31.47, 90], [8.95, -12.47, 0]],
+       "layout": [[-22.53, -13.97, 0], [9.47, 19.03, 0], [16.47, -30.97, 90], [-22.53, 19.03, 0]],
        "set": [3, 15, 5, 4],
        "brims": [["Chute's door", 5]],
        "on": [["Drive gear", 1], ["Transfer gear", 1], ["Chute's door", 1], ["Motor's coupling", 1]]
       },
       {
        "name": "Chute and landing",
-       "file": "models/v4/print-chute.3mf",
+       "file": "models/v5/print-chute.3mf",
        "material": "PLA",
-       "parts": ["models/v4/chute.stl", "models/v4/landing.stl"],
-       "note": "as they stand in the machine, without supports; a 5 mm brim on the landing. Clear plastic lets you see a case that hangs",
+       "parts": ["models/v5/chute.stl", "models/v5/landing.stl"],
+       "note": "as they stand in the machine, without supports; a 5 mm brim on the landing. The slot in the tube shows a case that hangs",
        "bed_mm": [256, 256],
-       "layout": [[-4.76, 8.17, 0], [12.24, -41.83, 90]],
+       "layout": [[-4.26, 8.76, 0], [11.74, -41.24, 90]],
        "set": [3, 15, 5, 4],
        "brims": [["Landing's wall", 5]],
        "on": [["Chute", 1], ["Landing's wall", 1]]
       },
       {
        "name": "Posts",
-       "file": "models/v4/print-posts.3mf",
+       "file": "models/v5/print-posts.3mf",
        "material": "PLA",
        "parts": [
-        "models/v4/post-1.stl",
-        "models/v4/post-2.stl",
-        "models/v4/post-3.stl",
-        "models/v4/post-4.stl",
-        "models/v4/post-5.stl",
-        "models/v4/post-6.stl",
-        "models/v4/post-7.stl",
-        "models/v4/post-8.stl",
-        "models/v4/post-9.stl"
+        "models/v5/post-1.stl",
+        "models/v5/post-2.stl",
+        "models/v5/post-3.stl",
+        "models/v5/post-4.stl",
+        "models/v5/post-5.stl",
+        "models/v5/post-6.stl",
+        "models/v5/post-7.stl",
+        "models/v5/post-8.stl",
+        "models/v5/post-9.stl"
        ],
        "note": "lying down, their number up",
        "bed_mm": [256, 256],
        "layout": [
         [96.5, 0.0, 0],
-        [-96.5, 35.0, 180],
-        [-1.5, -42.0, 0],
+        [-96.5, 34.0, 180],
+        [-1.5, -43.0, 0],
         [70.5, 0.0, 180],
         [31.5, 0.0, 180],
-        [-43.5, -26.0, 0],
-        [-57.5, 47.0, 180],
-        [-73.5, -46.0, 180],
-        [-15.5, 21.0, 180]
+        [-43.5, -27.0, 0],
+        [-57.5, 46.0, 180],
+        [-73.5, -47.0, 180],
+        [-15.5, 20.0, 180]
        ],
        "set": [3, 15, 5, 4],
        "on": [
@@ -2483,9 +2483,9 @@
       },
       {
        "name": "Base",
-       "file": "models/v4/print-base.3mf",
+       "file": "models/v5/print-base.3mf",
        "material": "PLA",
-       "parts": ["models/v4/base.stl"],
+       "parts": ["models/v5/base.stl"],
        "note": "flat, its numbers up",
        "bed_mm": [256, 256],
        "layout": [[0.0, 0.0, 0]],
@@ -2493,9 +2493,9 @@
       },
       {
        "name": "Deck",
-       "file": "models/v4/print-deck.3mf",
+       "file": "models/v5/print-deck.3mf",
        "material": "PLA",
-       "parts": ["models/v4/deck.stl"],
+       "parts": ["models/v5/deck.stl"],
        "note": "flat, its wall up",
        "bed_mm": [256, 256],
        "layout": [[0.0, 0.0, 0]],
@@ -2503,9 +2503,9 @@
       },
       {
        "name": "Cup",
-       "file": "models/v4/print-cup.3mf",
+       "file": "models/v5/print-cup.3mf",
        "material": "PLA",
-       "parts": ["models/v4/cup.stl"],
+       "parts": ["models/v5/cup.stl"],
        "note": "open side up, on its gear",
        "bed_mm": [256, 256],
        "layout": [[0.0, 0.0, 0]],
@@ -2513,9 +2513,9 @@
       },
       {
        "name": "Wheel, plates 1 and 2",
-       "file": "models/v4/print-wheel-1.3mf",
+       "file": "models/v5/print-wheel-1.3mf",
        "material": "PLA",
-       "parts": ["models/v4/wheel-1.stl", "models/v4/wheel-2.stl"],
+       "parts": ["models/v5/wheel-1.stl", "models/v5/wheel-2.stl"],
        "note": "flat, their pins up",
        "bed_mm": [256, 256],
        "layout": [[48.34, 48.78, 0], [-49.66, -50.22, 0]],
@@ -2524,9 +2524,9 @@
       },
       {
        "name": "Wheel, plates 3 and 4",
-       "file": "models/v4/print-wheel-2.3mf",
+       "file": "models/v5/print-wheel-2.3mf",
        "material": "PLA",
-       "parts": ["models/v4/wheel-3.stl", "models/v4/wheel-4.stl"],
+       "parts": ["models/v5/wheel-3.stl", "models/v5/wheel-4.stl"],
        "note": "flat, their pins up",
        "bed_mm": [256, 256],
        "layout": [[-47.0, 47.98, 0], [47.0, -48.02, 0]],
@@ -2535,44 +2535,44 @@
       },
       {
        "name": "Wheel, plate 5, and a box",
-       "file": "models/v4/print-wheel-3.3mf",
+       "file": "models/v5/print-wheel-3.3mf",
        "material": "PLA",
-       "parts": ["models/v4/wheel-5.stl", "models/v4/box-catch.stl"],
+       "parts": ["models/v5/wheel-5.stl", "models/v5/box-catch.stl"],
        "note": "flat, the gear up",
        "bed_mm": [256, 256],
-       "layout": [[27.22, -27.34, 0], [-58.78, 37.66, 0]],
+       "layout": [[25.87, -26.72, 0], [-58.13, 38.28, 0]],
        "set": [2, 10, 4, 3],
        "on": [["Wheel, plate 5", 1], ["Box, MISSED", 1]]
       },
       {
        "name": "Boxes, .308 to .38 SPL",
-       "file": "models/v4/print-boxes-1.3mf",
+       "file": "models/v5/print-boxes-1.3mf",
        "material": "PLA",
        "parts": [
-        "models/v4/box-308-win.stl",
-        "models/v4/box-again.stl",
-        "models/v4/box-357-mag.stl",
-        "models/v4/box-38-spl.stl"
+        "models/v5/box-308-win.stl",
+        "models/v5/box-again.stl",
+        "models/v5/box-357-mag.stl",
+        "models/v5/box-38-spl.stl"
        ],
        "note": "open side up; their calibers' colours, if you like",
        "bed_mm": [256, 256],
-       "layout": [[-32.85, 4.16, 0], [46.15, 49.16, 90], [-56.85, -43.84, 270], [16.15, -22.84, 270]],
+       "layout": [[5.04, 39.79, 0], [-6.96, -48.21, 90], [-36.96, 21.79, 270], [37.04, -8.21, 270]],
        "set": [2, 10, 4, 3],
        "on": [["Box, .308 WIN", 1], ["Box, ONCE MORE", 1], ["Box, .357 MAG", 1], ["Box, .38 SPL", 1]]
       },
       {
        "name": "Boxes, .45 to .22",
-       "file": "models/v4/print-boxes-2.3mf",
+       "file": "models/v5/print-boxes-2.3mf",
        "material": "PLA",
        "parts": [
-        "models/v4/box-45-acp.stl",
-        "models/v4/box-9mm-luger.stl",
-        "models/v4/box-38-tpc.stl",
-        "models/v4/box-{id}.stl"
+        "models/v5/box-45-acp.stl",
+        "models/v5/box-9mm-luger.stl",
+        "models/v5/box-38-tpc.stl",
+        "models/v5/box-{id}.stl"
        ],
        "note": "open side up; their calibers' colours, if you like",
        "bed_mm": [256, 256],
-       "layout": [[-41.21, 45.58, 270], [-21.21, -50.42, 270], [43.79, -17.42, 0], [2.79, 23.58, 270]],
+       "layout": [[-38.45, 42.8, 270], [47.55, -15.2, 0], [6.55, 12.8, 0], [-24.45, -39.2, 180]],
        "set": [2, 10, 4, 3],
        "on": [["Box, .45 ACP", 1], ["Box, 9MM", 1], ["Box, .38 TPC", 1], ["Box, {label}", 1]]
       }
@@ -2586,7 +2586,12 @@
        "a 25 mm gear motor (such as JGA25-370), 12 V, 30 turns a minute, with a 4 mm shaft flat on one side and two M3 threads 17 mm apart in its face; at most 60 mm long without the shaft"
       ],
       ["Motor screws", "2 of M3 × 6 mm, countersunk"],
-      ["Switch", "a small rocker switch with six pins, on, off, on (KCD1, DPDT), for a hole of 19.2 × 13.2 mm"],
+      ["Controller", "an Arduino Nano (5 V, 18 × 45 mm), for the program in firmware/sorter"],
+      [
+       "Motor driver",
+       "Pololu's DRV8874 carrier (no. 4035): it measures the motor's current, which is how the program feels a jam"
+      ],
+      ["Button and light", "a 12 mm push button that springs back, a 5 mm LED and a 1 kΩ resistor"],
       ["Power", "a 12 V plug-in power supply, 2 A, with a cable with bare ends, and some thin wire to solder"]
      ]
     }
@@ -2630,7 +2635,7 @@
       "Case length": "17.85 to 18.30 mm in the test",
       "Passes under": "the 9mm Luger blade at 18.48 mm, with 0.18 mm to spare",
       "Caught by": "at least 1.15 mm",
-      "In the test": "62 of 64 reached the right box",
+      "In the test": "63 of 64 reached the right box",
       "The line": "the way one .38 TPC (Taurus) case took in the test"
      },
      "case": {"rim": 9.95, "body": 9.8, "length": 18.3},
@@ -2638,22 +2643,22 @@
       "/parts/31/name": "Blade, .38 TPC (Taurus)",
       "/parts/31/color": "#3F9A5B",
       "/parts/33/name": "Thumb wheel, .38 TPC (Taurus)",
-      "/parts/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/parts/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/parts/34/name": "Box, .22 Long Rifle",
-      "/parts/41/file": "models/v4/_assembly/box-38-tpc.stl",
+      "/parts/41/file": "models/v5/_assembly/box-38-tpc.stl",
       "/parts/41/name": "Box, .38 TPC (Taurus)",
       "/print_parts/27/name": "Box, .22 LR",
-      "/print_parts/27/file": "models/v4/box-22-lr.stl",
+      "/print_parts/27/file": "models/v5/box-22-lr.stl",
       "/print_parts/34/name": "Box, .38 TPC",
-      "/print_parts/34/file": "models/v4/box-38-tpc.stl",
+      "/print_parts/34/file": "models/v5/box-38-tpc.stl",
       "/animations/0/items/31/name": "Blade, .38 TPC (Taurus)",
       "/animations/0/items/31/color": "#3F9A5B",
       "/animations/0/items/33/name": "Thumb wheel, .38 TPC (Taurus)",
       "/animations/0/items/34/id": "box-22-lr",
-      "/animations/0/items/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/animations/0/items/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/animations/0/items/34/name": "Box, .22 Long Rifle",
       "/animations/0/items/41/id": "box-38-tpc",
-      "/animations/0/items/41/file": "models/v4/_assembly/box-38-tpc.stl",
+      "/animations/0/items/41/file": "models/v5/_assembly/box-38-tpc.stl",
       "/animations/0/items/41/name": "Box, .38 TPC (Taurus)",
       "/animations/0/steps/6/caption": "The blades for 9mm and .38 TPC stand on thumb wheels: a long screw comes up through the shelf, then the thumb wheel with a nut in it, the blade, and a nut on top.",
       "/animations/0/steps/16/caption": "Set the two fine blades: turn their thumb wheels, 0.05 mm a notch, until your shortest fired 9mm just touches the 9mm blade and your longest .38 TPC passes under it; the .38 TPC should touch the next one. Then tighten the nuts on top.",
@@ -2661,15 +2666,15 @@
       "/animations/1/items/31/color": "#3F9A5B",
       "/animations/1/items/33/name": "Thumb wheel, .38 TPC (Taurus)",
       "/animations/1/items/34/id": "box-22-lr",
-      "/animations/1/items/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/animations/1/items/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/animations/1/items/34/name": "Box, .22 Long Rifle",
       "/animations/1/items/41/id": "box-38-tpc",
-      "/animations/1/items/41/file": "models/v4/_assembly/box-38-tpc.stl",
+      "/animations/1/items/41/file": "models/v5/_assembly/box-38-tpc.stl",
       "/animations/1/items/41/name": "Box, .38 TPC (Taurus)",
       "/animations/1/steps/6/caption": "The blades for 9mm and .38 TPC stand on thumb wheels: a long screw comes up through the shelf, then the thumb wheel with a nut in it, the blade, and a nut on top.",
       "/animations/1/steps/17/caption": "Set the two fine blades: turn their thumb wheels, 0.05 mm a notch, until your shortest fired 9mm just touches the 9mm blade and your longest .38 TPC passes under it; the .38 TPC should touch the next one. Then tighten the nuts on top.",
-      "/print_files/11/parts/2": "models/v4/box-38-tpc.stl",
-      "/print_files/11/parts/3": "models/v4/box-22-lr.stl",
+      "/print_files/11/parts/2": "models/v5/box-38-tpc.stl",
+      "/print_files/11/parts/3": "models/v5/box-22-lr.stl",
       "/print_files/11/on/2/0": "Box, .38 TPC",
       "/print_files/11/on/3/0": "Box, .22 LR"
      },
@@ -2677,8 +2682,8 @@
       "motor": {
        "template": ["motor"],
        "patch": {
-        "/print_files/11/parts/2": "models/v4/box-38-tpc.stl",
-        "/print_files/11/parts/3": "models/v4/box-22-lr.stl",
+        "/print_files/11/parts/2": "models/v5/box-38-tpc.stl",
+        "/print_files/11/parts/3": "models/v5/box-22-lr.stl",
         "/print_files/11/on/2/0": "Box, .38 TPC",
         "/print_files/11/on/3/0": "Box, .22 LR"
        }
@@ -2702,7 +2707,7 @@
       "Case length": "18.67 to 19.15 mm in the test",
       "Passes under": "the .45 ACP blade at 21 mm, with 1.85 mm to spare",
       "Caught by": "at least 0.19 mm",
-      "In the test": "60 of 64 reached the right box",
+      "In the test": "61 of 64 reached the right box",
       "The line": "the way one 9mm Luger case took in the test"
      },
      "case": {"rim": 9.96, "body": 9.8, "length": 19.15},
@@ -2710,34 +2715,34 @@
       "/parts/30/name": "Blade, 9mm Luger",
       "/parts/30/color": "#3E6FB0",
       "/parts/32/name": "Thumb wheel, 9mm Luger",
-      "/parts/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/parts/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/parts/34/name": "Box, .22 Long Rifle",
-      "/parts/40/file": "models/v4/_assembly/box-9mm-luger.stl",
+      "/parts/40/file": "models/v5/_assembly/box-9mm-luger.stl",
       "/parts/40/name": "Box, 9mm Luger",
       "/print_parts/27/name": "Box, .22 LR",
-      "/print_parts/27/file": "models/v4/box-22-lr.stl",
+      "/print_parts/27/file": "models/v5/box-22-lr.stl",
       "/print_parts/33/name": "Box, 9MM",
-      "/print_parts/33/file": "models/v4/box-9mm-luger.stl",
+      "/print_parts/33/file": "models/v5/box-9mm-luger.stl",
       "/animations/0/items/30/name": "Blade, 9mm Luger",
       "/animations/0/items/30/color": "#3E6FB0",
       "/animations/0/items/32/name": "Thumb wheel, 9mm Luger",
       "/animations/0/items/34/id": "box-22-lr",
-      "/animations/0/items/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/animations/0/items/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/animations/0/items/34/name": "Box, .22 Long Rifle",
       "/animations/0/items/40/id": "box-9mm-luger",
-      "/animations/0/items/40/file": "models/v4/_assembly/box-9mm-luger.stl",
+      "/animations/0/items/40/file": "models/v5/_assembly/box-9mm-luger.stl",
       "/animations/0/items/40/name": "Box, 9mm Luger",
       "/animations/1/items/30/name": "Blade, 9mm Luger",
       "/animations/1/items/30/color": "#3E6FB0",
       "/animations/1/items/32/name": "Thumb wheel, 9mm Luger",
       "/animations/1/items/34/id": "box-22-lr",
-      "/animations/1/items/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/animations/1/items/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/animations/1/items/34/name": "Box, .22 Long Rifle",
       "/animations/1/items/40/id": "box-9mm-luger",
-      "/animations/1/items/40/file": "models/v4/_assembly/box-9mm-luger.stl",
+      "/animations/1/items/40/file": "models/v5/_assembly/box-9mm-luger.stl",
       "/animations/1/items/40/name": "Box, 9mm Luger",
-      "/print_files/11/parts/1": "models/v4/box-9mm-luger.stl",
-      "/print_files/11/parts/3": "models/v4/box-22-lr.stl",
+      "/print_files/11/parts/1": "models/v5/box-9mm-luger.stl",
+      "/print_files/11/parts/3": "models/v5/box-22-lr.stl",
       "/print_files/11/on/1/0": "Box, 9MM",
       "/print_files/11/on/3/0": "Box, .22 LR"
      },
@@ -2745,8 +2750,8 @@
       "motor": {
        "template": ["motor"],
        "patch": {
-        "/print_files/11/parts/1": "models/v4/box-9mm-luger.stl",
-        "/print_files/11/parts/3": "models/v4/box-22-lr.stl",
+        "/print_files/11/parts/1": "models/v5/box-9mm-luger.stl",
+        "/print_files/11/parts/3": "models/v5/box-22-lr.stl",
         "/print_files/11/on/1/0": "Box, 9MM",
         "/print_files/11/on/3/0": "Box, .22 LR"
        }
@@ -2770,39 +2775,39 @@
       "Case length": "22.51 to 22.81 mm in the test",
       "Passes under": "the .38 Special blade at 27.5 mm, with 4.69 mm to spare",
       "Caught by": "at least 1.51 mm",
-      "In the test": "54 of 64 reached the right box",
+      "In the test": "61 of 64 reached the right box",
       "The line": "the way one .45 ACP case took in the test"
      },
      "case": {"rim": 12.19, "body": 12.05, "length": 22.81},
      "patch": {
       "/parts/29/name": "Blade, .45 ACP",
       "/parts/29/color": "#C8463D",
-      "/parts/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/parts/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/parts/34/name": "Box, .22 Long Rifle",
-      "/parts/39/file": "models/v4/_assembly/box-45-acp.stl",
+      "/parts/39/file": "models/v5/_assembly/box-45-acp.stl",
       "/parts/39/name": "Box, .45 ACP",
       "/print_parts/27/name": "Box, .22 LR",
-      "/print_parts/27/file": "models/v4/box-22-lr.stl",
+      "/print_parts/27/file": "models/v5/box-22-lr.stl",
       "/print_parts/32/name": "Box, .45 ACP",
-      "/print_parts/32/file": "models/v4/box-45-acp.stl",
+      "/print_parts/32/file": "models/v5/box-45-acp.stl",
       "/animations/0/items/29/name": "Blade, .45 ACP",
       "/animations/0/items/29/color": "#C8463D",
       "/animations/0/items/34/id": "box-22-lr",
-      "/animations/0/items/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/animations/0/items/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/animations/0/items/34/name": "Box, .22 Long Rifle",
       "/animations/0/items/39/id": "box-45-acp",
-      "/animations/0/items/39/file": "models/v4/_assembly/box-45-acp.stl",
+      "/animations/0/items/39/file": "models/v5/_assembly/box-45-acp.stl",
       "/animations/0/items/39/name": "Box, .45 ACP",
       "/animations/1/items/29/name": "Blade, .45 ACP",
       "/animations/1/items/29/color": "#C8463D",
       "/animations/1/items/34/id": "box-22-lr",
-      "/animations/1/items/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/animations/1/items/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/animations/1/items/34/name": "Box, .22 Long Rifle",
       "/animations/1/items/39/id": "box-45-acp",
-      "/animations/1/items/39/file": "models/v4/_assembly/box-45-acp.stl",
+      "/animations/1/items/39/file": "models/v5/_assembly/box-45-acp.stl",
       "/animations/1/items/39/name": "Box, .45 ACP",
-      "/print_files/11/parts/0": "models/v4/box-45-acp.stl",
-      "/print_files/11/parts/3": "models/v4/box-22-lr.stl",
+      "/print_files/11/parts/0": "models/v5/box-45-acp.stl",
+      "/print_files/11/parts/3": "models/v5/box-22-lr.stl",
       "/print_files/11/on/0/0": "Box, .45 ACP",
       "/print_files/11/on/3/0": "Box, .22 LR"
      },
@@ -2810,8 +2815,8 @@
       "motor": {
        "template": ["motor"],
        "patch": {
-        "/print_files/11/parts/0": "models/v4/box-45-acp.stl",
-        "/print_files/11/parts/3": "models/v4/box-22-lr.stl",
+        "/print_files/11/parts/0": "models/v5/box-45-acp.stl",
+        "/print_files/11/parts/3": "models/v5/box-22-lr.stl",
         "/print_files/11/on/0/0": "Box, .45 ACP",
         "/print_files/11/on/3/0": "Box, .22 LR"
        }
@@ -2835,41 +2840,41 @@
       "Case length": "29.04 to 29.34 mm in the test",
       "Passes under": "the .357 Magnum blade at 30.9 mm, with 1.56 mm to spare",
       "Caught by": "at least 1.54 mm",
-      "In the test": "61 of 64 reached the right box",
+      "In the test": "63 of 64 reached the right box",
       "The line": "the way one .38 Special case took in the test"
      },
      "case": {"rim": 11.18, "body": 9.63, "length": 29.34},
      "patch": {
       "/parts/28/name": "Blade, .38 Special",
       "/parts/28/color": "#CDB23A",
-      "/parts/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/parts/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/parts/34/name": "Box, .22 Long Rifle",
-      "/parts/38/file": "models/v4/_assembly/box-38-spl.stl",
+      "/parts/38/file": "models/v5/_assembly/box-38-spl.stl",
       "/parts/38/name": "Box, .38 Special",
       "/print_parts/27/name": "Box, .22 LR",
-      "/print_parts/27/file": "models/v4/box-22-lr.stl",
+      "/print_parts/27/file": "models/v5/box-22-lr.stl",
       "/print_parts/31/name": "Box, .38 SPL",
-      "/print_parts/31/file": "models/v4/box-38-spl.stl",
+      "/print_parts/31/file": "models/v5/box-38-spl.stl",
       "/animations/0/items/28/name": "Blade, .38 Special",
       "/animations/0/items/28/color": "#CDB23A",
       "/animations/0/items/34/id": "box-22-lr",
-      "/animations/0/items/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/animations/0/items/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/animations/0/items/34/name": "Box, .22 Long Rifle",
       "/animations/0/items/38/id": "box-38-spl",
-      "/animations/0/items/38/file": "models/v4/_assembly/box-38-spl.stl",
+      "/animations/0/items/38/file": "models/v5/_assembly/box-38-spl.stl",
       "/animations/0/items/38/name": "Box, .38 Special",
       "/animations/1/items/28/name": "Blade, .38 Special",
       "/animations/1/items/28/color": "#CDB23A",
       "/animations/1/items/34/id": "box-22-lr",
-      "/animations/1/items/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/animations/1/items/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/animations/1/items/34/name": "Box, .22 Long Rifle",
       "/animations/1/items/38/id": "box-38-spl",
-      "/animations/1/items/38/file": "models/v4/_assembly/box-38-spl.stl",
+      "/animations/1/items/38/file": "models/v5/_assembly/box-38-spl.stl",
       "/animations/1/items/38/name": "Box, .38 Special",
       "/print_files/10/name": "Boxes, .308 to .38 SPL",
-      "/print_files/10/parts/3": "models/v4/box-38-spl.stl",
+      "/print_files/10/parts/3": "models/v5/box-38-spl.stl",
       "/print_files/10/on/3/0": "Box, .38 SPL",
-      "/print_files/11/parts/3": "models/v4/box-22-lr.stl",
+      "/print_files/11/parts/3": "models/v5/box-22-lr.stl",
       "/print_files/11/on/3/0": "Box, .22 LR"
      },
      "variant_fields": {
@@ -2877,9 +2882,9 @@
        "template": ["motor"],
        "patch": {
         "/print_files/10/name": "Boxes, .308 to .38 SPL",
-        "/print_files/10/parts/3": "models/v4/box-38-spl.stl",
+        "/print_files/10/parts/3": "models/v5/box-38-spl.stl",
         "/print_files/10/on/3/0": "Box, .38 SPL",
-        "/print_files/11/parts/3": "models/v4/box-22-lr.stl",
+        "/print_files/11/parts/3": "models/v5/box-22-lr.stl",
         "/print_files/11/on/3/0": "Box, .22 LR"
        }
       }
@@ -2902,49 +2907,49 @@
       "Case length": "32.47 to 32.77 mm in the test",
       "Passes under": "the once-more blade at 34 mm, with 1.23 mm to spare",
       "Caught by": "at least 1.57 mm",
-      "In the test": "59 of 64 reached the right box",
+      "In the test": "64 of 64 reached the right box",
       "The line": "the way one .357 Magnum case took in the test"
      },
      "case": {"rim": 11.18, "body": 9.63, "length": 32.77},
      "patch": {
       "/parts/27/name": "Blade, .357 Magnum",
       "/parts/27/color": "#2B8C93",
-      "/parts/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/parts/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/parts/34/name": "Box, .22 Long Rifle",
-      "/parts/37/file": "models/v4/_assembly/box-357-mag.stl",
+      "/parts/37/file": "models/v5/_assembly/box-357-mag.stl",
       "/parts/37/name": "Box, .357 Magnum",
       "/print_parts/27/name": "Box, .22 LR",
-      "/print_parts/27/file": "models/v4/box-22-lr.stl",
+      "/print_parts/27/file": "models/v5/box-22-lr.stl",
       "/print_parts/30/name": "Box, .357 MAG",
-      "/print_parts/30/file": "models/v4/box-357-mag.stl",
+      "/print_parts/30/file": "models/v5/box-357-mag.stl",
       "/animations/0/items/27/name": "Blade, .357 Magnum",
       "/animations/0/items/27/color": "#2B8C93",
       "/animations/0/items/34/id": "box-22-lr",
-      "/animations/0/items/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/animations/0/items/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/animations/0/items/34/name": "Box, .22 Long Rifle",
       "/animations/0/items/37/id": "box-357-mag",
-      "/animations/0/items/37/file": "models/v4/_assembly/box-357-mag.stl",
+      "/animations/0/items/37/file": "models/v5/_assembly/box-357-mag.stl",
       "/animations/0/items/37/name": "Box, .357 Magnum",
       "/animations/1/items/27/name": "Blade, .357 Magnum",
       "/animations/1/items/27/color": "#2B8C93",
       "/animations/1/items/34/id": "box-22-lr",
-      "/animations/1/items/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/animations/1/items/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/animations/1/items/34/name": "Box, .22 Long Rifle",
       "/animations/1/items/37/id": "box-357-mag",
-      "/animations/1/items/37/file": "models/v4/_assembly/box-357-mag.stl",
+      "/animations/1/items/37/file": "models/v5/_assembly/box-357-mag.stl",
       "/animations/1/items/37/name": "Box, .357 Magnum",
-      "/print_files/10/parts/2": "models/v4/box-357-mag.stl",
+      "/print_files/10/parts/2": "models/v5/box-357-mag.stl",
       "/print_files/10/on/2/0": "Box, .357 MAG",
-      "/print_files/11/parts/3": "models/v4/box-22-lr.stl",
+      "/print_files/11/parts/3": "models/v5/box-22-lr.stl",
       "/print_files/11/on/3/0": "Box, .22 LR"
      },
      "variant_fields": {
       "motor": {
        "template": ["motor"],
        "patch": {
-        "/print_files/10/parts/2": "models/v4/box-357-mag.stl",
+        "/print_files/10/parts/2": "models/v5/box-357-mag.stl",
         "/print_files/10/on/2/0": "Box, .357 MAG",
-        "/print_files/11/parts/3": "models/v4/box-22-lr.stl",
+        "/print_files/11/parts/3": "models/v5/box-22-lr.stl",
         "/print_files/11/on/3/0": "Box, .22 LR"
        }
       }
@@ -2966,49 +2971,49 @@
       "Leaves at": "blade 1 of 7, 47.2 mm over the wheel's floor",
       "Case length": "50.88 to 51.18 mm in the test",
       "Caught by": "at least 3.68 mm",
-      "In the test": "58 of 64 reached the right box",
+      "In the test": "64 of 64 reached the right box",
       "The line": "the way one .308 Winchester case took in the test"
      },
      "case": {"rim": 12.01, "body": 11.8, "length": 51.18, "neck": [8.72, 39.6]},
      "patch": {
       "/parts/25/name": "Blade, .308 Winchester",
       "/parts/25/color": "#D9822B",
-      "/parts/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/parts/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/parts/34/name": "Box, .22 Long Rifle",
-      "/parts/35/file": "models/v4/_assembly/box-308-win.stl",
+      "/parts/35/file": "models/v5/_assembly/box-308-win.stl",
       "/parts/35/name": "Box, .308 Winchester",
       "/print_parts/27/name": "Box, .22 LR",
-      "/print_parts/27/file": "models/v4/box-22-lr.stl",
+      "/print_parts/27/file": "models/v5/box-22-lr.stl",
       "/print_parts/28/name": "Box, .308 WIN",
-      "/print_parts/28/file": "models/v4/box-308-win.stl",
+      "/print_parts/28/file": "models/v5/box-308-win.stl",
       "/animations/0/items/25/name": "Blade, .308 Winchester",
       "/animations/0/items/25/color": "#D9822B",
       "/animations/0/items/34/id": "box-22-lr",
-      "/animations/0/items/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/animations/0/items/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/animations/0/items/34/name": "Box, .22 Long Rifle",
       "/animations/0/items/35/id": "box-308-win",
-      "/animations/0/items/35/file": "models/v4/_assembly/box-308-win.stl",
+      "/animations/0/items/35/file": "models/v5/_assembly/box-308-win.stl",
       "/animations/0/items/35/name": "Box, .308 Winchester",
       "/animations/1/items/25/name": "Blade, .308 Winchester",
       "/animations/1/items/25/color": "#D9822B",
       "/animations/1/items/34/id": "box-22-lr",
-      "/animations/1/items/34/file": "models/v4/_assembly/box-22-lr.stl",
+      "/animations/1/items/34/file": "models/v5/_assembly/box-22-lr.stl",
       "/animations/1/items/34/name": "Box, .22 Long Rifle",
       "/animations/1/items/35/id": "box-308-win",
-      "/animations/1/items/35/file": "models/v4/_assembly/box-308-win.stl",
+      "/animations/1/items/35/file": "models/v5/_assembly/box-308-win.stl",
       "/animations/1/items/35/name": "Box, .308 Winchester",
-      "/print_files/10/parts/0": "models/v4/box-308-win.stl",
+      "/print_files/10/parts/0": "models/v5/box-308-win.stl",
       "/print_files/10/on/0/0": "Box, .308 WIN",
-      "/print_files/11/parts/3": "models/v4/box-22-lr.stl",
+      "/print_files/11/parts/3": "models/v5/box-22-lr.stl",
       "/print_files/11/on/3/0": "Box, .22 LR"
      },
      "variant_fields": {
       "motor": {
        "template": ["motor"],
        "patch": {
-        "/print_files/10/parts/0": "models/v4/box-308-win.stl",
+        "/print_files/10/parts/0": "models/v5/box-308-win.stl",
         "/print_files/10/on/0/0": "Box, .308 WIN",
-        "/print_files/11/parts/3": "models/v4/box-22-lr.stl",
+        "/print_files/11/parts/3": "models/v5/box-22-lr.stl",
         "/print_files/11/on/3/0": "Box, .22 LR"
        }
       }
@@ -3027,9 +3032,9 @@
     "again": 0,
     "wrong": 0,
     "stuck": 0,
-    "backs": 0,
-    "helped": 0,
-    "seconds": 62.0
+    "backs": 5,
+    "helped": 2,
+    "seconds": 66.6
    },
    {
     "n": 2,
@@ -3041,7 +3046,7 @@
     "stuck": 0,
     "backs": 0,
     "helped": 0,
-    "seconds": 73.0
+    "seconds": 62.3
    },
    {
     "n": 3,
@@ -3051,81 +3056,81 @@
     "again": 0,
     "wrong": 0,
     "stuck": 0,
-    "backs": 3,
+    "backs": 0,
     "helped": 0,
-    "seconds": 68.0
+    "seconds": 68.3
    },
    {
     "n": 4,
     "file": "pours/103.pour.gz",
     "cases": 14,
-    "right": 14,
-    "again": 0,
-    "wrong": 0,
-    "stuck": 0,
-    "backs": 0,
-    "helped": 0,
-    "seconds": 64.4
-   },
-   {
-    "n": 13,
-    "file": "pours/112.pour.gz",
-    "cases": 14,
-    "right": 13,
-    "again": 1,
-    "wrong": 0,
-    "stuck": 0,
-    "backs": 1,
-    "helped": 0,
-    "seconds": 71.5
-   },
-   {
-    "n": 14,
-    "file": "pours/113.pour.gz",
-    "cases": 14,
-    "right": 8,
-    "again": 0,
-    "wrong": 0,
-    "stuck": 6,
-    "backs": 37,
-    "helped": 0,
-    "seconds": 115.0
-   },
-   {
-    "n": 22,
-    "file": "pours/121.pour.gz",
-    "cases": 14,
     "right": 13,
     "again": 1,
     "wrong": 0,
     "stuck": 0,
     "backs": 0,
     "helped": 0,
-    "seconds": 51.7
+    "seconds": 59.5
+   },
+   {
+    "n": 6,
+    "file": "pours/105.pour.gz",
+    "cases": 14,
+    "right": 13,
+    "again": 1,
+    "wrong": 0,
+    "stuck": 0,
+    "backs": 4,
+    "helped": 1,
+    "seconds": 63.8
+   },
+   {
+    "n": 12,
+    "file": "pours/111.pour.gz",
+    "cases": 14,
+    "right": 13,
+    "again": 0,
+    "wrong": 1,
+    "stuck": 0,
+    "backs": 0,
+    "helped": 0,
+    "seconds": 93.2
+   },
+   {
+    "n": 16,
+    "file": "pours/115.pour.gz",
+    "cases": 14,
+    "right": 13,
+    "again": 1,
+    "wrong": 0,
+    "stuck": 0,
+    "backs": 0,
+    "helped": 0,
+    "seconds": 56.5
    },
    {
     "n": 23,
     "file": "pours/122.pour.gz",
     "cases": 14,
-    "right": 4,
-    "again": 0,
+    "right": 12,
+    "again": 2,
     "wrong": 0,
-    "stuck": 10,
-    "backs": 54,
-    "helped": 1,
-    "seconds": 115.0
+    "stuck": 0,
+    "backs": 0,
+    "helped": 0,
+    "seconds": 52.6
    },
    {
-    "n": 26,
-    "file": "pours/125.pour.gz",
+    "n": 25,
+    "file": "pours/124.pour.gz",
     "cases": 14,
     "right": 13,
     "again": 1,
     "wrong": 0,
     "stuck": 0,
-    "backs": 1,
-    "helped": 0,
-    "seconds": 59.6
+    "backs": 4,
+    "helped": 1,
+    "seconds": 81.1
    },
    {
     "n": 27,
@@ -3135,33 +3140,21 @@
     "again": 1,
     "wrong": 0,
     "stuck": 0,
-    "backs": 0,
+    "backs": 1,
     "helped": 0,
-    "seconds": 75.5
-   },
-   {
-    "n": 32,
-    "file": "pours/131.pour.gz",
-    "cases": 14,
-    "right": 4,
-    "again": 0,
-    "wrong": 0,
-    "stuck": 10,
-    "backs": 29,
-    "helped": 0,
-    "seconds": 115.0
+    "seconds": 66.4
    }
   ],
   "test": {
    "pours": 32,
-   "calibers": {"22-lr": 64, "308-win": 58, "357-mag": 59, "38-spl": 61, "38-tpc": 62, "45-acp": 54, "9mm-luger": 60},
+   "calibers": {"22-lr": 64, "308-win": 64, "357-mag": 64, "38-spl": 63, "38-tpc": 63, "45-acp": 61, "9mm-luger": 61},
    "cases": 448,
-   "right": 418,
-   "again": 4,
-   "wrong": 0,
-   "stuck": 26,
-   "backs": 141,
-   "helped": 2
+   "right": 440,
+   "again": 7,
+   "wrong": 1,
+   "stuck": 0,
+   "backs": 36,
+   "helped": 7
   },
   "live": "live.json",
   "views": {
@@ -3186,7 +3179,7 @@
      "Cap, knob",
      "Motor's head",
      "Motor's coupling",
-     "Hood with the switch"
+     "Hood with the electronics"
     ]
    },
    "Blades": {
@@ -3207,7 +3200,7 @@
      "Cap, knob",
      "Motor's head",
      "Motor's coupling",
-     "Hood with the switch"
+     "Hood with the electronics"
     ]
    }
   }

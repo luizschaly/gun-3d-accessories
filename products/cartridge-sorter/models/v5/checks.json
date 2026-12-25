@@ -1,0 +1,420 @@
+{
+ "parts": {
+  "cup": {
+   "size_mm": [
+    164.6,
+    164.6,
+    74.6
+   ],
+   "overhang_mm2": 0
+  },
+  "deck": {
+   "size_mm": [
+    191.6,
+    196.5,
+    17.0
+   ],
+   "overhang_mm2": 0
+  },
+  "bar": {
+   "size_mm": [
+    20.9,
+    24.8,
+    11.5
+   ],
+   "overhang_mm2": 0
+  },
+  "clip": {
+   "size_mm": [
+    13.7,
+    17.9,
+    3.0
+   ],
+   "overhang_mm2": 0
+  },
+  "chute": {
+   "size_mm": [
+    111.0,
+    99.8,
+    138.7
+   ],
+   "overhang_mm2": 35
+  },
+  "door": {
+   "size_mm": [
+    9.1,
+    38.5,
+    27.9
+   ],
+   "overhang_mm2": 10
+  },
+  "landing": {
+   "size_mm": [
+    24.8,
+    86.0,
+    58.0
+   ],
+   "overhang_mm2": 26
+  },
+  "sweeper": {
+   "size_mm": [
+    37.1,
+    31.2,
+    2.0
+   ],
+   "overhang_mm2": 0
+  },
+  "wheel-1": {
+   "size_mm": [
+    135.0,
+    135.0,
+    11.4
+   ],
+   "overhang_mm2": 0
+  },
+  "wheel-2": {
+   "size_mm": [
+    132.4,
+    132.1,
+    21.4
+   ],
+   "overhang_mm2": 0
+  },
+  "wheel-3": {
+   "size_mm": [
+    132.3,
+    132.0,
+    15.3
+   ],
+   "overhang_mm2": 0
+  },
+  "wheel-4": {
+   "size_mm": [
+    132.3,
+    131.9,
+    15.6
+   ],
+   "overhang_mm2": 0
+  },
+  "wheel-5": {
+   "size_mm": [
+    132.3,
+    131.7,
+    16.3
+   ],
+   "overhang_mm2": 0
+  },
+  "axle": {
+   "size_mm": [
+    16.0,
+    124.7,
+    14.2
+   ],
+   "overhang_mm2": 113
+  },
+  "base": {
+   "size_mm": [
+    222.5,
+    230.6,
+    58.0
+   ],
+   "overhang_mm2": 0
+  },
+  "post-1": {
+   "size_mm": [
+    45.0,
+    223.7,
+    10.0
+   ],
+   "overhang_mm2": 29
+  },
+  "post-2": {
+   "size_mm": [
+    45.0,
+    70.0,
+    10.0
+   ],
+   "overhang_mm2": 19
+  },
+  "post-3": {
+   "size_mm": [
+    45.0,
+    117.2,
+    10.0
+   ],
+   "overhang_mm2": 49
+  },
+  "post-4": {
+   "size_mm": [
+    45.0,
+    233.3,
+    10.0
+   ],
+   "overhang_mm2": 38
+  },
+  "post-5": {
+   "size_mm": [
+    45.0,
+    168.8,
+    10.0
+   ],
+   "overhang_mm2": 85
+  },
+  "post-6": {
+   "size_mm": [
+    45.0,
+    97.5,
+    10.0
+   ],
+   "overhang_mm2": 32
+  },
+  "post-7": {
+   "size_mm": [
+    45.0,
+    91.0,
+    10.0
+   ],
+   "overhang_mm2": 49
+  },
+  "post-8": {
+   "size_mm": [
+    45.0,
+    82.9,
+    10.0
+   ],
+   "overhang_mm2": 59
+  },
+  "post-9": {
+   "size_mm": [
+    45.0,
+    110.0,
+    10.0
+   ],
+   "overhang_mm2": 73
+  },
+  "blade": {
+   "size_mm": [
+    46.0,
+    33.5,
+    2.2
+   ],
+   "overhang_mm2": 0
+  },
+  "blade-fine": {
+   "size_mm": [
+    48.9,
+    30.9,
+    4.5
+   ],
+   "overhang_mm2": 0
+  },
+  "thumb-wheel": {
+   "size_mm": [
+    14.8,
+    14.7,
+    4.6
+   ],
+   "overhang_mm2": 0
+  },
+  "box-22-lr": {
+   "size_mm": [
+    76.0,
+    79.5,
+    52.0
+   ],
+   "overhang_mm2": 7
+  },
+  "box-308-win": {
+   "size_mm": [
+    68.1,
+    88.9,
+    87.0
+   ],
+   "overhang_mm2": 17
+  },
+  "box-again": {
+   "size_mm": [
+    72.0,
+    81.0,
+    52.0
+   ],
+   "overhang_mm2": 11
+  },
+  "box-357-mag": {
+   "size_mm": [
+    83.2,
+    59.8,
+    52.0
+   ],
+   "overhang_mm2": 18
+  },
+  "box-38-spl": {
+   "size_mm": [
+    83.2,
+    59.6,
+    52.0
+   ],
+   "overhang_mm2": 25
+  },
+  "box-45-acp": {
+   "size_mm": [
+    72.3,
+    80.9,
+    52.0
+   ],
+   "overhang_mm2": 14
+  },
+  "box-9mm-luger": {
+   "size_mm": [
+    62.7,
+    80.7,
+    52.0
+   ],
+   "overhang_mm2": 7
+  },
+  "box-38-tpc": {
+   "size_mm": [
+    75.7,
+    79.7,
+    52.0
+   ],
+   "overhang_mm2": 22
+  },
+  "box-catch": {
+   "size_mm": [
+    67.7,
+    108.6,
+    52.0
+   ],
+   "overhang_mm2": 20
+  },
+  "drive-gear": {
+   "size_mm": [
+    36.4,
+    36.4,
+    33.2
+   ],
+   "overhang_mm2": 0
+  },
+  "transfer-gear": {
+   "size_mm": [
+    43.0,
+    43.0,
+    33.0
+   ],
+   "overhang_mm2": 0
+  },
+  "gear-arm": {
+   "size_mm": [
+    35.0,
+    19.8,
+    38.5
+   ],
+   "overhang_mm2": 0
+  },
+  "cap": {
+   "size_mm": [
+    22.0,
+    22.0,
+    3.0
+   ],
+   "overhang_mm2": 0
+  },
+  "tower": {
+   "size_mm": [
+    51.8,
+    48.5,
+    77.8
+   ],
+   "overhang_mm2": 0
+  },
+  "crank-shaft": {
+   "size_mm": [
+    12.0,
+    12.0,
+    81.3
+   ],
+   "overhang_mm2": 0
+  },
+  "crank-arm": {
+   "size_mm": [
+    44.9,
+    55.8,
+    33.0
+   ],
+   "overhang_mm2": 0
+  },
+  "knob": {
+   "size_mm": [
+    28.0,
+    28.0,
+    28.8
+   ],
+   "overhang_mm2": 0
+  },
+  "crank-cap": {
+   "size_mm": [
+    22.0,
+    22.0,
+    3.0
+   ],
+   "overhang_mm2": 0
+  },
+  "motor-head": {
+   "size_mm": [
+    51.8,
+    48.5,
+    46.0
+   ],
+   "overhang_mm2": 44
+  },
+  "coupling": {
+   "size_mm": [
+    11.5,
+    10.0,
+    12.1
+   ],
+   "overhang_mm2": 0
+  },
+  "hood": {
+   "size_mm": [
+    51.8,
+    51.8,
+    114.0
+   ],
+   "overhang_mm2": 12
+  }
+ },
+ "clearance_mm": {
+  "cup": [
+   "tower",
+   0.4
+  ],
+  "wheel": [
+   "axle",
+   0.2
+  ],
+  "drive": [
+   "bar",
+   3.0
+  ],
+  "transfer": [
+   "deck",
+   1.62
+  ]
+ },
+ "gear_play_mm": {
+  "cup-drive": [
+   0.19,
+   0.19
+  ],
+  "transfer-drive": [
+   0.19,
+   0.21
+  ],
+  "transfer-wheel": [
+   0.24,
+   0.24
+  ]
+ }
+}

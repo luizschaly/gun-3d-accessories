@@ -171,7 +171,7 @@ The machine itself, worked out live on your device by [MuJoCo](https://mujoco.or
 - **The dock:** click a case to drop one in, hold it for a stream, or take a **Mixed handful**. The number under each is how many reached their own
   box. 24 at a time is all the machine takes. **Empty it** starts over.
 - **The crank** turns by itself, or **by hand**: drag it round, or hold an arrow key. It gets stiff when something jams. With the **Motor** chosen in the side
-  panel it has a switch instead: forward, off and back.
+  panel it is on or off, and backs off from a jam by itself.
 - **Click a case in the machine** to take it out; it goes back onto the pile. One that keeps the machine from turning lights up.
 - **Side panel:** the count, close-ups, and what went wrong.
 
