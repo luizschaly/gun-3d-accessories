@@ -37,7 +37,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
 <link rel="stylesheet" href="site/site.css?v=d06adb01">
-<link rel="stylesheet" href="viewer/viewer.css?v=9b81a8ed">
+<link rel="stylesheet" href="viewer/viewer.css?v=d0f4cb02">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
 document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.search));      // the home page's stage (viewer/embed.js)
@@ -186,12 +186,14 @@ document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.s
         <div class="line two"><label class="check" title="What every box carries, all of them full, from green to red"><input type="checkbox" id="pload" aria-label="Stress">Stress</label>
           <select id="pstand" data-seg aria-label="The wall stands on" hidden><option value="flat" data-short="On a table">Standing on a table</option><option value="shelf" data-short="On a shelf">On a shelf, whose board bends</option></select></div>
       </div>
-      <div class="seg" id="tabs" data-for="current build" role="group" aria-label="Panel">
+      <div class="seg" id="tabs" data-for="current build playground" role="group" aria-label="Panel">
         <button data-tab="info" data-for="current" aria-pressed="true">Details</button>
         <button data-tab="partlist" data-for="current" aria-pressed="false">Parts</button>
         <button data-tab="steps" data-for="build" aria-pressed="false">Steps</button>
         <button data-tab="files" data-for="build" aria-pressed="false">Files</button>
         <button data-tab="planner" data-for="build" aria-pressed="false">Plan</button>
+        <button data-tab="play" data-for="playground" aria-pressed="false">Wall</button>
+        <button data-tab="prints" data-for="playground" aria-pressed="false">Print list</button>
       </div>
       <div id="panels">
         <div class="stack" id="info" data-for="current"></div>
@@ -201,6 +203,7 @@ document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.s
         <div class="stack" id="planner" data-for="build" hidden></div>
         <div class="stack" id="edit" data-for="edit"></div>
         <div class="stack" id="play" data-for="playground"></div>
+        <div class="stack" id="prints" data-for="playground" hidden></div>
         <div class="stack" id="try" data-for="try"></div>
         <div class="stack" id="sim" data-for="simulate"></div>
       </div>
@@ -226,20 +229,21 @@ document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.s
 <script src="viewer/mesh.js?v=2b979b7c"></script>
 <script src="viewer/render.js?v=f940f9d1"></script>
 <script src="viewer/view.js?v=a87d3fea"></script>
-<script src="viewer/products.js?v=69eb712f"></script>
+<script src="viewer/products.js?v=7083469f"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
-<script src="viewer/edit.js?v=b572a3a7"></script>
+<script src="viewer/edit.js?v=d8d0507b"></script>
 <script src="viewer/parts.js?v=6ef8d76f"></script>
 <script src="viewer/anim.js?v=d71999a7"></script>
 <script src="viewer/planner.js?v=16ec2ba4"></script>
-<script src="viewer/playground.js?v=7e3c4fc2"></script>
+<script src="viewer/playground.js?v=d185b4eb"></script>
 <script src="viewer/simulate.js?v=01ce7120"></script>
 <script src="viewer/try.js?v=2d8b6aed"></script>
 <script src="viewer/strength.js?v=0ce61d9e"></script>
 <script src="viewer/stress.js?v=c393120c"></script>
 <script src="viewer/shelf.js?v=0b8a6fcf"></script>
-<script src="viewer/build.js?v=5744ed51"></script>
-<script src="viewer/commands.js?v=66c327fe"></script>
+<script src="viewer/prints.js?v=0ef9aef3"></script>
+<script src="viewer/build.js?v=5bd02034"></script>
+<script src="viewer/commands.js?v=04a94426"></script>
 <script src="viewer/embed.js?v=946a5fc4"></script>
 <script src="viewer/start.js?v=54e2047d"></script>
 </body>

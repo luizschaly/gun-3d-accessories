@@ -3,12 +3,13 @@
 // - pages: every product, design and page of the viewer draws its model; every caliber; the sorter's five views; the three styles; old links
 // - build: every step of Build it shows its words and its picture, also after hurrying through them faster than they load
 // - stress: the playground's switch and its shelf, green to red, more boxes on top are more stress, a pulled drawer is all that is worked out again
+// - prints: the playground's print list: how many of each file, its hours, the files themselves, all of them as a zip (python3 looks into it)
 // - hands: a hole in a part in the Editor, a box dropped in Try it, a number of rounds in the Plan, a case followed in Simulate
 // - phone: every page at a phone's size, and the sheet
 // - windows: at every width, a phone held sideways included, no plate lies over another, and no text behind a phone's notch
 // - home: the front page's chapters, its search, and the files the docs' list names
 // Needs Playwright and its Chromium; without a graphics card it draws in software, which is enough.
-const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
+const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), { execFileSync } = require("child_process"), root = path.join(__dirname, "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
 const server = http.createServer((ask, res) => {
   const p = decodeURIComponent(new URL(ask.url, "http://x").pathname), file = path.join(root, p.endsWith("/") ? p + "index.html" : p);
@@ -109,6 +110,23 @@ const PARTS = {
     await eager.evaluate(`(async () => { const nap = ms => new Promise(r => setTimeout(r, ms)), real = sums; await new Promise(there => { sums = async () => { const w = await real(); there(); await nap(500); return w; }; $("pload").click(); });
       for (let i = 0; i < 3; i++) { $("m-current").click(); await nap(30); $("m-play").click(); await nap(120); } sums = real; })()`);      // left and opened again while the solver is on its way
     await eager.wait(there("playground", "SH.res && items.some(i => i.felt)")); ok("stress", "left and opened again while it is worked out", true); await eager.close();
+  },
+  async prints(browser) {
+    const page = await visit(browser, "prints", { acceptDownloads: true }), wall = "#cartridge-slider/playground/0,0=308-win+308-win~foam+9mm-luger;1,0=9mm-luger~foam+22-lr", rows = () => page.evaluate(() => Object.fromEntries([...$("prints").querySelectorAll("li")].map(e => [e.dataset.file, +e.dataset.n])));
+    await page.open(wall, "playground", "PL.boxes.length === 5"); await page.evaluate('$("getfiles").click()'); await page.wait('mode === "playground" && $("prints").offsetWidth && !$("play").offsetWidth'); ok("prints", "Files opens the wall's list", /\/list/.test(page.url().split("#")[1]), page.url().split("/").pop());
+    const both = ["sleeve", "front", "cassette", "lid"], want = { "print-accessories.3mf": 2, "print-keys.3mf": 1, "print-bumpers.3mf": 2 }; for (const id of ["308-win", "9mm-luger", "22-lr"]) { for (const f of both) want[`${id}_print-${f}.3mf`] = id === "22-lr" ? 1 : 2; want[`${id}_print-drawer.3mf`] = want[`${id}_print-hole-deck.3mf`] = 1; if (id !== "22-lr") want[`${id}_print-drawer-foam.3mf`] = want[`${id}_foam-pad_6.35mm.svg`] = 1; }
+    const got = await rows(), tests = Object.keys(got).filter(f => /fit-test|deck-click/.test(f)); for (const f of tests) delete got[f];
+    const wrong = [...new Set([...Object.keys(want), ...Object.keys(got)])].filter(f => want[f] !== got[f]).map(f => `${f} ${got[f]} instead of ${want[f]}`); ok("prints", "so many of each file for five boxes in two columns", !wrong.length, wrong.join(", ") || Object.keys(got).length + " files");
+    ok("prints", "the test pieces once, of one caliber", tests.length === 3 && new Set(tests.map(f => f.split("_")[0])).size === 1, tests.join(", "));
+    const [t, sum, lead] = await page.evaluate(() => {      // what each box takes, and what the accessories' plates have to spare: 5 keys, 6 bumpers
+      const mins = r => minutes(atNozzle(r).time), row = (c, name) => c.print_parts.find(r => r.name.startsWith(name)), [base, key] = set.accessories.items;
+      return [PL.boxes.reduce((a, { c }) => a + c.print_parts.filter(r => !r.once && r.mat !== "foam").reduce((a, r) => a + mins(r), 0), 0) + 2 * mins(base) + 10 * mins(key) + 3 * mins(row(cal, "Stop bumpers")), wallPrints().sum.t, $("prints").querySelector(".lead").textContent.replace(/\s/g, " ")];
+    }); ok("prints", "its hours are the boxes' and their accessories'", t === sum && lead.includes(await page.evaluate(`hm(${t})`)), `${t} min and ${sum}: ${lead}`);
+    const lost = await page.evaluate(async () => (await Promise.all([...$("prints").querySelectorAll("li a")].map(async a => (await fetch(a.href, { method: "HEAD" })).ok ? "" : a.href))).filter(Boolean).join(", ")); ok("prints", "every file is there", !lost, lost);
+    const [file] = await Promise.all([page.waitForEvent("download"), page.click('#prints [data-do="zip"]')]), at = await file.path(), py = (...how) => execFileSync("python3", ["-I", "-m", "zipfile", ...how, at]).toString(); const inside = py("-l").trim().split("\n").slice(1);
+    ok("prints", "all of them as one zip", /Done testing/.test(py("-t")) && inside.length === Object.keys(want).length + 4 && inside.some(l => /^308-win_print-sleeve_x2\.3mf/.test(l)) && inside.some(l => /^print-list\.txt/.test(l)), `${file.suggestedFilename()}, ${inside.length} files`);
+    await page.open("#cartridge-slider/playground/0,0=9mm-luger/list,edit~9mm-luger_sleeve~oY_34_40.35_29.237_2.6_20", "playground", "PL.boxes.length === 1 && !ED.busy"); ok("prints", "a changed part as its STL, not its 3MF", await page.evaluate('!!$("prints").querySelector("[data-stl$=\'9mm-luger_sleeve.stl\']") && !$("prints").querySelector("a[href*=print-sleeve]")'));
+    await page.click('#tabs [data-tab="play"]'); await page.wait('$("play").offsetWidth && !$("prints").offsetWidth'); await page.wait("!/list/.test(location.hash)"); ok("prints", "and back to the wall", true); await page.close();
   },
   async hands(browser) {
     const page = await visit(browser, "hands"), sleeve = () => page.evaluate('items.find(i => i.name === "Sleeve").m.count');

@@ -70,10 +70,10 @@ closed-cell EPDM or silicone **sponge** strip, four Ø10 × 3 mm rubber feet or 
 pads), `_print-lid.3mf` (PETG, 3 mm brim, with the filament change for the two-colour label: the bottom 0.6 mm in the first
 colour), `_print-fit-test-sleeves.3mf` (PETG: two standing sleeve pieces, 5 mm brim), `_print-fit-test-drawer.3mf` (PLA, 3 mm brim),
 `_print-deck-click.3mf` (PLA), `_print-seal-test.3mf` (PLA, the seal test cup) and `_print-sleeve-column.3mf` (PETG, instead of the sleeve).
-For every caliber: `accessories/print-accessories.3mf` (the base and the key) and `accessories/print-bumpers.3mf` (TPU, eight, for four
-boxes). Brims, infill and, for the parts printed light, the perimeters and solid layers are per-object settings; there is no printer or
+For every caliber: `accessories/print-accessories.3mf` (the base and the key), `accessories/print-keys.3mf` (eight more keys, for the boxes
+above the first) and `accessories/print-bumpers.3mf` (TPU, eight, for four boxes). Brims, infill and, for the parts printed light, the perimeters and solid layers are per-object settings; there is no printer or
 filament profile in them, so PrusaSlicer uses yours. Made by
-`tools/print_3mf.py`; the viewer has them under **Build it**, **Files**.
+`tools/print_3mf.py`; the viewer has them under **Build it**, **Files**, and a whole wall's in the **Playground**'s print list.
 
 ## v11: the weak points fixed
 
@@ -477,7 +477,7 @@ In `models/v11/<caliber>/`:
 | `checks.json` | the build's checks, for both drawers: the module, the hole layout, the seat lock (flush sliding on, held seated, springs), the joint's play, the click, the lock, the seal closing all round, hooks catching and passing their slots, rails steering, the hole deck (clear, held, what it, the drawer and the sleeve carry), the stop bumpers, the column sleeve, the key and its parking slot, the opening pull against the feet, the cassette (held, lifts off, comes out), the drawer's tip, print sizes |
 
 In `models/v11/accessories/`, for every caliber: `stack-base.stl` and `key.stl` (flat), `bumper.stl` (on its side; two per box),
-`print-accessories.3mf` (a base and a key) and `print-bumpers.3mf` (eight bumpers).
+`print-accessories.3mf` (a base and a key), `print-keys.3mf` (eight keys) and `print-bumpers.3mf` (eight bumpers).
 `models/v11/module.json` checks every box against the .308's; `models/v11/walls.json` the walls.
 
 **Not printed yet.** Nothing of v11 (or v7 to v10) has been printed. The 0.35 mm clearance per side, the joint's 0.25 mm, the springs (seat
@@ -522,7 +522,7 @@ test pieces and each print, to the front, the silica cassette and the hole deck 
 sliding on above and beside until the seat lock clicks; its **Plan** page counts boxes, time, PLA, PETG, TPU and silica for a number of
 rounds (with the sponge strip, and the pads with the foam drawer). **Playground**
 builds with the boxes: mix calibers, stack them, line them up side by side or back to back, open drawers, and see the
-totals; any box can have either drawer. Its **Shelf** takes a shelf's inside width, depth and height: the layout fits or not (by how much,
+totals and every file to print, how many times; any box can have either drawer. Its **Shelf** takes a shelf's inside width, depth and height: the layout fits or not (by how much,
 the boxes past it glow), how many boxes of the caliber being placed fit (side by side, stacked, and two back to
 back when the shelf is deep enough and open at the back), and **Stress** shows what every box of the wall carries, all of them full, and how a shelf's board bends under them (estimates, like the figures above).
 

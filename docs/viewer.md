@@ -85,7 +85,12 @@ Its address is `#<product>/build/<caliber>/<variant>/<layers>/<flags>`, with the
 Build with the boxes. Pick a caliber and a drawer, then click a tile or a box: the new box goes on top of that
 column (a box's top), in the next column (its side) or behind it, turned back to back (its back). **Remove** takes a box
 away and the ones above it come down; drag a drawer to open it. Any calibers and drawers mix, since every box is the
-same module. The panel counts the boxes, rounds, overall size, print time, filament, foam and silica.
+same module. The panel's **Wall** page counts the boxes, rounds, overall size, print time, filament, foam and silica.
+
+Its **Print list** page (also under **Files** in the top bar) names every file the wall takes: how many times to print it, its material, its time and
+its filament, by caliber, with the bases, keys and bumpers for all of them last. The test pieces come first, of one caliber only: the joints are the same for
+all. **Download all** packs the files into one ZIP, with `_x2` at the end of a name for a file you print twice, and the list as text; **Copy the list** copies that.
+A part you changed in the Editor is there as its STL.
 
 **Shelf** (width × depth × height inside, mm) says whether the layout fits, makes the boxes past it glow, and counts
 how many boxes of the picked caliber a shelf takes. Undo (Ctrl+Z) and
@@ -95,7 +100,7 @@ box, on unless you switch it off) and **Rounds in the drawers**.
 The build is kept in the address, so a link shares it:
 [`#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam).
 Each column is `x,y=` (`y` 0 front row, 1 the row behind) and its boxes bottom to top, joined by `+`; `~foam` marks a
-box with the foam drawer, `*` an open drawer and `*40` one that is 40 mm out. Flags after the next `/`, comma separated: `r` (rounds shown), `nobase` (no bases and keys),
+box with the foam drawer, `*` an open drawer and `*40` one that is 40 mm out. Flags after the next `/`, comma separated: `list` (the print list), `r` (rounds shown), `nobase` (no bases and keys),
 `s:<w>x<d>x<h>` (the shelf), `stress` (on a table) or `on:<board><mm>` (on a board that thick), `limit` (red is what breaks it), `c:<caliber>` (the picked caliber), `v:foam` (the drawer the next box gets). The default
 build is `playground.default` in the slider's `config.json`.
 

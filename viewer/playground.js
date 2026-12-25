@@ -5,8 +5,9 @@
 // back. A column is a list of boxes from the bottom up: taking one away brings the ones above it down.
 // Address: #<product>/playground/<i>,<j>=<caliber>+<caliber>~foam*;.../<flags>: "~<variant>" a box with that drawer, "*" an
 // open drawer ("*40": 40 mm out); flags: "r" rounds, "c:<caliber>", "v:<variant>" (the next box's drawer), "nobase" no bases,
-// "s:<W>x<D>x<H>" a shelf (mm), "stress" or "on:<board><mm>" the stress, on a table or on a board this thick (shelf.js).
-const PL = { cols: new Map(), tool: "add", cal: null, variant: "insert", rounds: false, acc: true, shelf: null, over: new Set(), shelfItems: [], undo: [], items: [], tileItems: [], ghost: [], hover: null, boxes: [], cells: [], token: 0, dims: null, last: null };
+// "s:<W>x<D>x<H>" a shelf (mm), "stress" or "on:<board><mm>" the stress, on a table or on a board this thick (shelf.js),
+// "list" the side panel open at the print list (prints.js).
+const PL = { cols: new Map(), tab: "play", tool: "add", cal: null, variant: "insert", rounds: false, acc: true, shelf: null, over: new Set(), shelfItems: [], undo: [], items: [], tileItems: [], ghost: [], hover: null, boxes: [], cells: [], token: 0, dims: null, last: null };
 const playItems = () => PL.items.concat(SH.items.length ? SH.items : PL.tileItems, PL.shelfItems);
 const WDH = ["width", "depth", "height"];
 const PLAY_MAX_H = 4;                                  // full module heights in one column
@@ -29,7 +30,7 @@ function playParse(str) {
   return cols;
 }
 function playHash() {
-  const fl = [PL.rounds && "r", !PL.acc && set.accessories && "nobase", PL.shelf && "s:" + PL.shelf.join("x"), shelfFlag(), PL.cal && "c:" + PL.cal, PL.variant !== "insert" && "v:" + PL.variant, ...editFlags()].filter(Boolean).join(",");
+  const fl = [PL.tab === "prints" && "list", PL.rounds && "r", !PL.acc && set.accessories && "nobase", PL.shelf && "s:" + PL.shelf.join("x"), shelfFlag(), PL.cal && "c:" + PL.cal, PL.variant !== "insert" && "v:" + PL.variant, ...editFlags()].filter(Boolean).join(",");
   setAddress(withProduct(["playground", playSerial() || "-"].concat(fl ? [fl] : []).join("/")));
 }
 // The box's size from its sleeve and front (drawer shut), in the drawer's frame: the module's left side x0 (the channel
@@ -241,33 +242,32 @@ function playShelfFit(S, c) {
   const deep = depth + ((A && A.toe) || 0), rows = S[1] + 1e-9 >= 2 * deep ? 2 : S[1] + 1e-9 >= deep ? 1 : 0;   // the bases' toes stand in front
   return { cols, levels, rows, n: cols * levels * rows, depth: deep };
 }
-function playPanel() {
-  const per = new Map(), accN = new Map(), sum = { t: 0, tray: 0, petg: 0, tpu: 0, strip: 0, pad: 0, silica: 0 };
+function playPanel() {                                 // the side panel: the wall, or its print list
+  const n = PL.boxes.length, rounds = PL.boxes.reduce((a, { c }) => a + c.capacity, 0); grab(plural(n, "box", "boxes"), plural(rounds, "round"));
+  for (const b of $("tabs").children) press(b, b.dataset.tab === PL.tab); for (const p of ["play", "prints"]) $(p).hidden = p !== PL.tab;
+  if (PL.tab === "prints") { printList(); return; }
+  const per = new Map(), accN = new Map(), { sum } = wallPrints(); let strip = 0, pad = 0, silica = 0;
   const count = (map, id, v) => { map.set(id, map.get(id) || { ...v, n: 0 }); map.get(id).n++; };
-  const print = (r, mat = "tray") => { const e = atNozzle(r); sum.t += minutes(e.time) || 0; sum[mat] += e.g || 0; return !!e.time; };
-  let sliced = true;
-  for (const { acc } of PL.items) if (acc) { count(accN, acc.id, acc); if (!print(acc)) sliced = false; }
+  for (const { acc } of PL.items) if (acc) count(accN, acc.id, acc);
   for (const { c, b } of PL.boxes) {
-    count(per, b.id, { c, v: b.id.split("~")[1] });
-    for (const r of (c.print_parts || []).filter(r => !r.once)) if (r.mat === "foam") { sum.strip += r.length_mm || 0; sum.pad += r.area_cm2 || 0; } else print(r, r.mat);
-    sum.silica += c.silica_g || 0;
+    count(per, b.id, { c, v: b.id.split("~")[1] }); silica += c.silica_g || 0;
+    for (const r of c.print_parts) if (r.mat === "foam") { strip += r.length_mm || 0; pad += r.area_cm2 || 0; }
   }
-  const o = playOutline(), size = o ? sub(o[1], o[0]) : NOWHERE, S = PL.shelf, cal = playCal(playTok()), n = PL.boxes.length, rounds = PL.boxes.reduce((a, { c }) => a + c.capacity, 0);
+  const o = playOutline(), size = o ? sub(o[1], o[0]) : NOWHERE, S = PL.shelf, cal = playCal(playTok());
   const fit = S && cal && playShelfFit(S, cal), over = S && sub(size, S), row = (name, more, ...td) => `<tr><th scope="row">${name}<small>${esc(more)}</small></th><td>${td.join("</td><td>")}</td></tr>`;
   const height = c => c.module.height === "1" ? "Full height" : "Half height", verdict = (ok, html) => `<p class="verdict ${ok ? "ok" : "no"}">${icon(ok ? "check" : "alert")}<span>${html}</span></p>`;
-  grab(plural(n, "box", "boxes"), plural(rounds, "round"));
   fill($("play"), `${SH.on && n ? shelfPanel() : ""}
-    ${n ? `<p class="lead">Holds ${plural(rounds, "round")}. Printing it takes ${hm(sum.t)} and ${g1(sum.tray + sum.petg + sum.tpu)} g of filament.</p>` + `
+    ${n ? `<p class="lead">Holds ${plural(rounds, "round")}. Printing it takes ${hm(sum.t)} and ${g1(printed(sum))} g of filament.</p>` + `
     <table class="parts"><thead><tr><th>Caliber</th><th>Boxes</th><th>Rounds</th></tr></thead><tbody>
     ${[...per.values()].map(p => row(swatch(p.c.color) + esc(p.c.name), height(p.c) + (p.v ? ", " + (variantNames()[p.v] || p.v).toLowerCase() : ""), p.n, p.n * p.c.capacity)).join("")}</tbody></table>`
     : `<p class="soft">No boxes yet. Pick a caliber, then a tile on the grid. The next box goes on top of a box, beside it or behind it, wherever you pick it.</p>`}
     <div>${nozzleMenu("pl-noz")}${n ? facts([
       ["Size", `${size.map(v => v.toFixed(1)).join(" × ")} mm`],
-      ["Filament", `${g1(sum.tray)} g of PLA<br>${g1(sum.petg)} g of PETG${sum.tpu ? `<br>${sum.tpu.toFixed(1)} g of TPU` : ""}`],
+      ["Filament", `${g1(sum.PLA)} g of PLA<br>${g1(sum.PETG)} g of PETG<br>${sum.TPU.toFixed(1)} g of TPU`],
       ["Bases, keys", [...accN.values()].map(a => `${a.n} × ${esc(a.name)}`).join("<br>")],
-      ["Sponge strip", sum.strip && `${(sum.strip / 1000).toFixed(2)} m`],
-      ["Foam pads", sum.pad && `${sum.pad.toFixed(0)} cm² of 6.35 mm sheet`],
-      ["Silica gel", sum.silica && `${g1(sum.silica)} g, one cassette per box`],
+      ["Sponge strip", strip && `${(strip / 1000).toFixed(2)} m`],
+      ["Foam pads", pad && `${pad.toFixed(0)} cm² of 6.35 mm sheet`],
+      ["Silica gel", silica && `${g1(silica)} g, one cassette per box`],
     ], false) : ""}</div>
     <h3>Shelf inside, mm</h3>
     <div class="wdh">${WDH.map((k, i) => `<label class="input"><span>${k[0].toUpperCase()}</span><input type="number" min="0" step="1" id="pl-s${i}" inputmode="decimal" aria-label="Shelf ${k}, mm" value="${S ? S[i] : ""}"></label>`).join("")}</div>
@@ -275,7 +275,7 @@ function playPanel() {
       : verdict(false, `<b>Too big by ${over.map((v, k) => v > 0.005 ? `${v.toFixed(1)} mm in ${WDH[k]}` : "").filter(Boolean).join(", ")}.</b> <span class="soft">${plural(PL.over.size, "box", "boxes")} past it glow${PL.over.size === 1 ? "s" : ""}.</span>`)) : ""}
     ${fit ? `<p class="soft">It takes <b class="num">${fit.n}</b> ${esc(cal.name)} boxes (${fit.n * cal.capacity} rounds): ${fit.cols} across, ${fit.levels} high${fit.rows === 2 ? ", 2 back to back in a shelf that opens at the back" : ""}${fit.rows ? "" : `; a box needs ${fit.depth.toFixed(1)} mm of depth`}${playAcc() ? ", with bases" : ""}.</p>` : ""}
     ${S ? `<button class="btn" id="pl-snone">Remove the shelf</button>` : ""}
-    <p class="note">Slicer estimates per box (sleeve, drawer and its deck, front, cassette and lid, bumpers)${accN.size ? (sliced ? " and per base and key" : ", without the bases and keys (not sliced yet)") : ""}, one after another; the test pieces not included. Sleeves are tinted by caliber here to tell them apart.</p>`);
+    <p class="note">The times are the slicer’s, one print after another, without the test pieces: the print list has them all. Sleeves are tinted by caliber here to tell them apart.</p>`);
   if ($("pl-noz")) $("pl-noz").onchange = ev => { plan.nozzle = ev.target.value; playPanel(); };
   const setShelf = shelf => { PL.shelf = shelf; playShelf(); playScene(); playPanel(); playHash(); SH.big = 0; shelfSoon(); };
   const shelfIn = () => {
@@ -286,6 +286,7 @@ function playPanel() {
   if (SH.on && n) shelfHook();
   if ($("pl-snone")) $("pl-snone").onclick = () => setShelf(null);
 }
+function playTab(tab) { PL.tab = tab; playPanel(); playHash(); }
 function playCals() {
   $("pcals").replaceChildren(...set.calibers.map(c => calButton(c, `${c.name}: ${c.capacity} rounds, ${c.module.height === "1" ? "full" : "half"} height`, () => { PL.cal = c.id; playTool("add"); playPick(); playHash(); if (PL.shelf) playPanel(); })));
   $("pcals").classList.remove("ready");
@@ -319,7 +320,7 @@ function playEnter(hash, restored) {
     const layout = parts[0] === "playground" ? parts[1] : undefined, fl = (parts[2] || "").split(",");
     PL.cols = playParse(layout === undefined || layout === "" ? (cfg.playground || {}).default || "" : layout === "-" ? "" : layout);   // config.json "playground": {"default": layout}
     const flag = k => (fl.find(f => f.startsWith(k + ":")) || "").slice(k.length + 1), shelf = flag("s").split("x").map(Number), want = flag("c");
-    PL.rounds = fl.includes("r"); PL.acc = !fl.includes("nobase");
+    PL.rounds = fl.includes("r"); PL.acc = !fl.includes("nobase"); PL.tab = fl.includes("list") ? "prints" : "play";
     PL.shelf = shelf.length === 3 && shelf.every(x => x > 0) ? shelf : null;
     PL.cal = playCal(want) ? want : PL.cal && playCal(PL.cal) ? PL.cal : set.calibers[0].id;
     PL.variant = flag("v") || currentVariant(); shelfRead(flag("on"), fl.includes("stress")); if (SH.on) ST.limit = fl.includes("limit");

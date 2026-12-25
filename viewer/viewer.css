@@ -103,6 +103,9 @@ summary .i:last-child { width: 15px; transition: rotate .25s var(--out); }
 .verdict { display: grid; grid-template-columns: 20px 1fr; gap: 10px; } .verdict.ok .i { color: var(--good); } .verdict.no .i { color: var(--bad); }
 .wdh { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .row { display: flex; gap: 6px; } .row > * { flex: 1; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* the playground's print list: how many, what, its file */
+#prints h3 { display: flex; align-items: baseline; } #prints h3 .swatch { align-self: center; } #prints h3 .soft { margin-left: auto; font-weight: 440; font-stretch: 100%; } .prints { margin: 4px 0 0; padding: 0; list-style: none; }
+.prints li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 0 6px; min-height: 50px; border-top: 1px solid var(--line); } .prints b { font-weight: 440; color: var(--soft); } .prints li:not([data-n="1"]) b { font-weight: 640; color: var(--ink); } .prints small { display: block; } .prints .btn { margin-right: -8px; }
 #shelfres { transition: opacity .2s; } #shelfres.stale { opacity: .5; }
 #sgo { justify-self: start; margin-top: 8px; }
 
@@ -205,7 +208,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #sidebtn, #getfiles { display: none; } #top .search { display: inline-flex; width: 42px; }
   #rail { left: 50%; top: auto; bottom: calc(var(--rest, 242px) + 8px); translate: -50% 0; display: flex; padding: 3px; border-radius: 15px; } #rail .btn { min-height: 40px; }
   .tip { left: 12px; right: 12px; top: auto; bottom: calc(var(--rest, 242px) + 64px); width: auto; max-width: 420px; max-height: calc(100% - var(--rest, 242px) - 190px); overflow: auto; margin: 0 auto; }
-  .toasts { top: calc(var(--nav) + 54px + env(safe-area-inset-top, 0px)); left: 14px; right: 14px; } #hint { max-width: calc(100% - 140px); } #app:has(#legend:not([hidden])) #hint { position: fixed; bottom: calc(var(--rest, 242px) + 64px); }
+  .toasts { top: calc(var(--nav) + 54px + env(safe-area-inset-top, 0px)); left: 14px; right: 14px; } #hint { max-width: calc(100% - 140px); } #app:has(#sheet.open) #hint { display: none; } #app:has(#legend:not([hidden])) #hint { position: fixed; bottom: calc(var(--rest, 242px) + 64px); }
   #pick { bottom: calc(var(--rest, 242px) + 64px); left: 50%; max-width: calc(100% - 24px); padding-block: 8px 3px; }
   #cube { --half: 19px; width: 60px; height: 60px; right: 10px; top: calc(var(--nav) + 54px + env(safe-area-inset-top, 0px)); } #cube button { font-size: 10px; }
   #legend { left: 10px; top: calc(var(--nav) + 56px + env(safe-area-inset-top, 0px)); }

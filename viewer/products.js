@@ -64,9 +64,9 @@ function setMode(m, hash) {
   } else PAGES[m].enter(hash, !!s);
 }
 for (const b in MODES) $(b).onclick = () => setMode(MODES[b]);
-$("getfiles").onclick = () => { BD.tab = "files"; if (mode === "build") { about(); buildHash(); } else setMode("build", withProduct(["build", cal.id, $("variant").value, $("layers").value, "files"].join("/"))); };
+$("getfiles").onclick = () => { if (mode === "playground") { playTab("prints"); if ($("app").classList.contains("noside")) $("sidebtn").click(); return; } BD.tab = "files"; if (mode === "build") { about(); buildHash(); } else setMode("build", withProduct(["build", cal.id, $("variant").value, $("layers").value, "files"].join("/"))); };
 $("reset").onclick = () => { A.hand = false; frameAll(false); };
-$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { if (mode === "build") { BD.tab = b.dataset.tab; about(); buildHash(); } else { tab = b.dataset.tab; about(); } if (SHEET.at === 0) sheetTo(1); } };
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { if (mode === "build") { BD.tab = b.dataset.tab; about(); buildHash(); } else if (mode === "playground") playTab(b.dataset.tab); else { tab = b.dataset.tab; about(); } if (SHEET.at === 0) sheetTo(1); } };
 
 // ------------------------------------------------------------------ the address
 // Every address starts with the product: #<product>/<version>/<caliber>/<variant>/<layers>/<flags>. flags, comma

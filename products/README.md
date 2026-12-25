@@ -104,6 +104,7 @@ Paths are relative to the product folder.
     says it.
   - A machine's `print_files` name their `parts` (STL files, each with its row in `print_parts`) and get their `layout` from
     `tools/print_3mf.py`: **Build it** shows each plate as it prints. `"buy": [[what, how much]]` adds to its shopping list.
+  - A print file with `"boxes": n` is a plate for so many boxes (the sliders' keys and bumpers): the playground's print list counts by it.
   - `alpha` in `parts`: how solid it is drawn (0 to 1). `"angle": [round, up]` at the top: the first view, in radians.
 
 ## Variants and the packed form

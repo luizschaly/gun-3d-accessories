@@ -16,13 +16,20 @@ const PRINTS = {
   sleeve: { parts: ["sleeve"], rows: /^sleeve$/i }, drawer: { parts: ["drawer"], rows: /^drawer$/i }, "drawer-foam": { parts: ["drawer-foam"], rows: /^foam drawer$/i }, "hole-deck": { parts: ["hole-deck"], rows: /^hole deck$/i },
   front: { parts: ["sealing-front"], rows: /^sealing front$/i, drawn: /_assembly\/[^/]*sealing-front\.stl$/i, down: true }, cassette: { parts: ["silica-cassette"], rows: /^silica cassette$/i, drawn: /_assembly\/[^/]*silica-cassette\.stl$/i },
   lid: { parts: ["silica-cassette-lid", "centre-cassette-lid"], rows: /cassette lid$/i }, tray: { parts: ["insert"], rows: /^tray$/i }, "tray-foam": { parts: ["insert-foam"], rows: /^tray$/i },
-  supports: { parts: ["centre-cassette", "rail-columns", "rail-columns"], rows: /^(centre cassette|rail columns)$/i }, accessories: { parts: ["stack-base", "key"] }, bumpers: { parts: ["bumper", "bumper"], rows: /^stop bumpers/i },
+  "tray-halves": { rows: /^tray (half|front half|back half)/i }, supports: { parts: ["centre-cassette", "rail-columns", "rail-columns"], rows: /^(centre cassette|rail columns)$/i }, accessories: { parts: ["stack-base", "key"] }, bumpers: { parts: ["bumper", "bumper"], rows: /^stop bumpers/i },
+  "fit-test-sleeves": { parts: ["coupon-sleeve", "coupon-sleeve"], rows: /^fit test, two sleeve/i }, "fit-test-drawer": { parts: ["coupon-drawer"], rows: /^fit test, drawer/i }, "deck-click": { parts: ["deck-click-tray", "deck-click-deck"], rows: /^deck-click/i },
 };
+const printOf = f => PRINTS[jobOf(f).replace(/^tray-halves.*/, "tray-halves")];
 const TESTS = /fit-test|deck-click/, SKIPPED = /sleeve-column|seal-test/;      // printed first, all in one step; and the ones only the Files page has
 const jobOf = f => baseName(f.file).replace(/^.*print-|\.3mf$/gi, ""), sentence = t => t && t[0].toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? "" : ".");
 function partFiles(c) {                                // every file a caliber's config names, by its short name ("sleeve", "insert-half")
   const all = [...Object.values(c.files), ...Object.values(c.split ? c.split.files : {}), ...(set.accessories ? set.accessories.items.map(a => a.file) : [])].filter(f => /\.stl$/i.test(f));
   return new Map(all.map(f => [baseName(f).replace(c.id + "_", ""), f]));
+}
+// What the slicer says a print file takes for one box: {g, t: minutes}. The base's and the key's figures are their own
+function figuresOf(c, ...files) {
+  const list = files.flatMap(f => { const own = { accessories: /./, keys: /^key$/ }[jobOf(f)]; return own ? set.accessories.items.filter(a => own.test(a.id)).map(a => ({ qty: 1, g: atNozzle(a).g, t: minutes(atNozzle(a).time) })) : planParts(c, 1).filter(r => printOf(f).rows.test(r.name.replace(/ \(.*/, ""))); });
+  return list.length ? { g: list.reduce((a, r) => a + r.qty * (r.g || 0), 0), t: list.reduce((a, r) => a + r.qty * r.t, 0) } : {};
 }
 // A machine (the sorter): its print files name their parts and where each lies on the bed
 const machineSteps = c => c.print_files.map(f => {
@@ -31,15 +38,14 @@ const machineSteps = c => c.print_files.map(f => {
 });
 function printSteps(c) {
   if (c.print_files[0].layout) return machineSteps(c);
-  const files = partFiles(c), rows = planParts(c, 1), halves = c.split && (c.split.files.half ? [c.split.files.half, c.split.files.half] : [c.split.files.front, c.split.files.back]), out = [];
-  const parts = names => names.map(n => files.get(n)).filter(Boolean), sum = list => list.length ? { g: list.reduce((a, r) => a + r.qty * (r.g || 0), 0), t: list.reduce((a, r) => a + r.qty * r.t, 0) } : {};
-  const tests = c.print_files.filter(f => TESTS.test(f.file));
+  const files = partFiles(c), halves = c.split && (c.split.files.half ? [c.split.files.half, c.split.files.half] : [c.split.files.front, c.split.files.back]), out = [];
+  const parts = names => names.map(n => files.get(n)).filter(Boolean), tests = c.print_files.filter(f => TESTS.test(f.file));
   if (tests.length) out.push({ title: "Print the test pieces first", say: "Nothing has been printed yet, so every fit is an estimate. These small pieces show whether the joint, the drawer and the click fit on your printer, before the long prints.",
-    files: tests, parts: parts(["coupon-sleeve", "coupon-sleeve", "coupon-drawer", "deck-click-tray", "deck-click-deck"]), ...sum(rows.filter(r => /^(fit test|deck-click)/i.test(r.name))), loose: true });
+    files: tests, parts: parts(tests.flatMap(f => printOf(f).parts)), ...figuresOf(c, ...tests), loose: true });
   for (const f of c.print_files) {
-    const job = jobOf(f), split = /^tray-halves/.test(job), P = split ? { rows: /^tray (half|front half|back half)/i } : PRINTS[job]; if (!P || TESTS.test(f.file) || SKIPPED.test(f.file) || c.split && /^tray/.test(job) && split !== isOn("split", c)) continue;
-    const drawn = P.drawn && (c.parts || []).map(p => p.file).find(p => P.drawn.test(p)), acc = job === "accessories" ? set.accessories.items.map(a => ({ qty: 1, g: atNozzle(a).g, t: minutes(atNozzle(a).time) })) : null, name = f.name.replace(/, .*| for one layer$/g, "");
-    out.push({ title: "Print the " + (split ? "tray’s two halves" : job === "bumpers" ? "two stop bumpers" : name[0].toLowerCase() + name.slice(1)), say: sentence(f.note) + (job === "bumpers" ? " The file has eight, for four boxes." : ""), files: [f], parts: split ? halves : parts(P.parts), drawn, down: P.down, ...sum(acc || rows.filter(r => P.rows.test(r.name.replace(/ \(.*/, "")))), bed: f.bed_mm });
+    const job = jobOf(f), split = /^tray-halves/.test(job), P = printOf(f); if (!P || TESTS.test(f.file) || SKIPPED.test(f.file) || c.split && /^tray/.test(job) && split !== isOn("split", c)) continue;
+    const drawn = P.drawn && (c.parts || []).map(p => p.file).find(p => P.drawn.test(p)), name = f.name.replace(/, .*| for one layer$/g, "");
+    out.push({ title: "Print the " + (split ? "tray’s two halves" : job === "bumpers" ? "two stop bumpers" : name[0].toLowerCase() + name.slice(1)), say: sentence(f.note) + (job === "bumpers" ? " The file has eight, for four boxes." : ""), files: [f], parts: split ? halves : parts(P.parts), drawn, down: P.down, ...figuresOf(c, f), bed: f.bed_mm });
   }
   if (c.files.cut_sheet) {
     const pads = Object.keys(c.files).filter(k => /^foam_pad/.test(k)).map(k => c.files[k]);

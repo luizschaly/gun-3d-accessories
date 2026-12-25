@@ -297,11 +297,12 @@ addEventListener("keydown", e => { if (ED.on && (e.ctrlKey || e.metaKey) && /^[z
 // ------------------------------------------------------------------ the changed part as a file
 // A few parts are drawn as they sit in the box, not as they print: how to turn one, said in words (printed) or done here
 const FACE_DOWN = /_assembly\/[^/]*sealing-front\.stl$/i, printTurn = path => /_assembly\/[^/]*silica-cassette\.stl$/i.test(path) ? "It leaves out the original's four print pads: give it a brim." : "";
-async function saveSTL(path) {
+function saveFile(name, blob) { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+const saveSTL = async path => { const [name, data] = await stlOf(path); saveFile(name, new Blob([data], { type: "model/stl" })); };
+async function stlOf(path) {                           // [its name, its bytes]
   const E = EDITS.get(normPath(BASE + path)), m = E && E.ops.length ? await shaped(E) : await originalMesh(normPath(BASE + path)), v = loose(m), n = v.length / 9, out = new DataView(new ArrayBuffer(84 + 50 * n)), down = FACE_DOWN.test(path), nrm = [0, 0, 0];
   const lift = down ? -m.min[1] : 0, at = i => down ? [v[i], -v[i + 2], v[i + 1] + lift] : [v[i], v[i + 1], v[i + 2]];
   out.setUint32(80, n, true);
   for (let i = 0, o = 84; i < v.length; i += 9, o += 50) { const c = [at(i), at(i + 3), at(i + 6)]; [norm(cross(sub(c[1], c[0]), sub(c[2], c[0]))), ...c].forEach((p, j) => p.forEach((x, k) => out.setFloat32(o + 12 * j + 4 * k, x, true))); }
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([out.buffer], { type: "model/stl" })), download: baseName(path) + (E && E.ops.length ? "-changed" : "") + ".stl" });
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  return [baseName(path) + (E && E.ops.length ? "-changed" : "") + ".stl", new Uint8Array(out.buffer)];
 }

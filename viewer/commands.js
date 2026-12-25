@@ -7,7 +7,7 @@ Site.commands("Do", () => {
   add("Take it apart", "aparttool", "apart", "E", "explode"); add("Cut it open", "sectool", "section", "X", "section slice"); add("Measure", "measure", "measure", "M", "distance size"); add("The first view again", "reset", "fit", "0", "reset fit camera");
   if (mode === "current" && shown && shown.c.open || mode === "try") here.push({ title: "Drawer out or in", icon: "box", keys: "O", words: "open close shut pull", run: drawerKey });
   if (mode === "playground") here.push({ title: "Stress", sub: SH.on ? "On" : "Off", icon: "stress", on: SH.on, words: "strength load carries weight shelf board", run: () => $("pload").click() });
-  if (buildOK()) here.push({ title: "Files to print", sub: cal && cal.name, icon: "download", words: "download 3mf stl", run: () => $("getfiles").click() }, { title: "Plan a print", sub: "Rounds, filament, time", icon: "build", words: "planner filament grams hours", run: () => setMode("build", withProduct(["build", cal.id, $("variant").value, $("layers").value, "plan"].join("/"))) });
+  if (buildOK()) here.push({ title: "Files to print", sub: mode === "playground" ? "The whole wall’s" : cal && cal.name, icon: "download", words: "download 3mf stl print list", run: () => $("getfiles").click() }, { title: "Plan a print", sub: "Rounds, filament, time", icon: "build", words: "planner filament grams hours", run: () => setMode("build", withProduct(["build", cal.id, $("variant").value, $("layers").value, "plan"].join("/"))) });
   here.push({ title: "Copy a link to this view", icon: "link", words: "share address", run: () => $("share").click() }, { title: "Side panel", icon: "panel", keys: "P", words: "hide show", run: () => $("sidebtn").click() });
   return here;
 }, true);

@@ -15,7 +15,7 @@ Plates per caliber:
   sliders          sleeve (PETG);  drawer (PLA);  the standard drawer's hole deck (PLA);  sealing front (PETG, two colours);  silica
                    cassette (PETG);  its lid (PETG, two colours);  fit test: two sleeve pieces (PETG), drawer piece (PLA);
                    deck-click test (PLA);  seal test cup (PLA);  the sleeve for columns (PETG);  for every caliber the base and
-                   key (PLA) and eight stop bumpers (TPU)
+                   key (PLA), eight keys (PLA) and eight stop bumpers (TPU), "boxes": how many boxes a plate of those is for
   sorter           the plates its generator lists (config.json "print_files", each with its "parts"), nested by the parts' outlines;
                    each entry gets their places, "layout": [[x, y, degrees], ...] from the bed's middle, which Build it draws
 
@@ -53,7 +53,6 @@ PLATE_SETTINGS = {**dict.fromkeys(("drawer", "hole-deck", "fit-test-drawer", "de
                   **dict.fromkeys(("sleeve", "sleeve-column", "fit-test-sleeves"), SLEEVE)}   # by plate; the others: INFILL
 FULL = {**INFILL, "perimeters": 3, "top_solid_layers": 5, "bottom_solid_layers": 4}      # the sorter's parts, but its big ones: those are LIGHT
 WIDE, CORNER, APART = 256, (18, 28), 5  # the sorter's bed; its front left corner, which some printers of that size can't reach; between its parts
-BUMPERS = 8                             # on one plate: four boxes'
 DATE = (2026, 1, 1, 0, 0, 0)
 
 
@@ -318,15 +317,20 @@ def build_caliber(job):
 
 
 def build_accessories(prod, acc):
-    """Two plates for every caliber: the slider's base and key (PLA) and its stop bumpers (TPU)."""
+    """Three plates for every caliber: the slider's base and key (PLA), more keys and its stop bumpers (TPU)."""
     folder = (prod / acc["items"][0]["file"]).parent
+
+    def eight(key, name, mat, file, part, dx, dy, note, settings, boxes):      # in two rows of four
+        path = folder / f"print-{key}.3mf"
+        write_3mf(path, f"{name.split(',')[0]} ({mat})", [(load(prod / file), part, (BED[0] / 2 + dx * (i % 4 - 1.5), BED[1] / 2 + dy * (i // 4 - 0.5), 0), settings) for i in range(8)], False)
+        return {"name": name, "file": path.relative_to(prod).as_posix(), "material": mat, "bed_mm": [int(v) for v in SMALL], "note": note, "boxes": boxes}
     base = plate(prod, folder / "print-accessories.3mf", "Base and key", "PLA", "Base and key (PLA)", [(it["file"], it["name"], 0) for it in acc["items"]], False,
                  "flat, the base's rails up; one base for a box on its own or the bottom box of a stack, one key for each box; the same for every caliber", LIGHT)
-    path = folder / "print-bumpers.3mf"
-    write_3mf(path, "Stop bumpers (TPU)", [(load(prod / acc["bumper"]), "Stop bumper", (BED[0] / 2 + 12 * (i % 4 - 1.5), BED[1] / 2 + 14 * (i // 4 - 0.5), 0),
-                                            {**INFILL, "brim_width": 3}) for i in range(BUMPERS)], False)
-    return [base, {"name": f"Stop bumpers, {BUMPERS} (four boxes)", "file": path.relative_to(prod).as_posix(), "material": "TPU",
-                   "bed_mm": [int(v) for v in SMALL], "note": "lying on their side, each with a 3 mm brim: trim it off; two per box; the same for every caliber"}]
+    return [base,
+            eight("keys", "Keys, 8 (eight boxes)", "PLA", acc["items"][1]["file"], "Key", 16, 30,
+                  "flat; for the boxes above the first, whose key comes with the base; the same for every caliber", LIGHT, 8),
+            eight("bumpers", "Stop bumpers, 8 (four boxes)", "TPU", acc["bumper"], "Stop bumper", 12, 14,
+                  "lying on their side, each with a 3 mm brim: trim it off; two per box; the same for every caliber", {**INFILL, "brim_width": 3}, 4)]
 
 
 def build_nested(job):
