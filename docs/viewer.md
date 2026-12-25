@@ -158,8 +158,9 @@ first pour that didn't jam.
 - **Click a case** to follow it (Esc lets go).
 - **Side panel:** the count so far, close-ups of the cup, the chute, the wheel and the two fine blades (what stands in the way turns
   see-through), and **What went wrong**: click a line to watch it happen. Below it, the recorded pours with their scores.
-- **Hologram** (in the tools on the left, or T): what stands still turns into lines of light, and so does the cup, in white, so the
-  wheel, the gears, the crank and the cases can be seen working. It is kept until you switch it off, here and in the sorter's Playground.
+- **Hologram** (in the tools on the left, or T): what stands still turns into clear glass with thin outlines, and so does the cup, so the
+  wheel, the gears, the crank and the cases show. The boxes keep a tint of their caliber's colour. It is kept until you
+  switch it off, here and in the sorter's Playground.
 - **Model** shows the machine standing still, with the way one case of the chosen caliber took through it.
 
 Its address is `#cartridge-sorter/simulate/<pour>/<seconds>/<view>/<caliber>`, all but the pour optional:

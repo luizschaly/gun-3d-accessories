@@ -1,4 +1,4 @@
-"""The cartridge sorter, v6: its design, as the shapes a case touches. The physics test (simulation/sorter_sim.py) runs on them and
+"""The cartridge sorter, v7: its design, as the shapes a case touches. The physics test (simulation/sorter_sim.py) runs on them and
 parts.py makes the printed parts from them.
 
 A machine, turned by a crank or a motor, that sorts fired, empty cases by height, standing up:
@@ -10,7 +10,7 @@ A machine, turned by a crank or a motor, that sorts fired, empty cases by height
   the bar      over the way down: it strikes what doesn't lie flat in its slot.
   the chute    where a slot points downhill the deck has a hole: the case drops into the tube under it, slides on along its own
                length round one bend and falls, standing, into
-  the wheel    whose ten pockets hold one standing case each. It turns half as fast as the cup, one pocket for each slot, by two pairs of
+  the wheel    whose twelve pockets hold one standing case each. It turns five times while the cup turns twelve, one pocket for each slot, by two pairs of
                gears. The tube's last part is a springy door, for a case that is still in it when its pocket moves on.
   the blades   the head hitters: fixed, one after another round the wheel, each lower than the one before. They reach into the wheel
                between its plates, and their edge, a spiral, pushes out by its top every case that is too tall to pass under.
@@ -34,7 +34,7 @@ import numpy as np
 # ---------------------------------------------------------------- the cup, on its deck
 TILT = 48.5                                          # the deck's slope
 HIGH = 147.0                                         # the middle of its top face stands this far over the wheel's floor
-SLOTS, POCKETS = 5, 10                               # slots of the cup, pockets of the wheel
+SLOTS, POCKETS = 5, 12                               # slots of the cup, pockets of the wheel
 SLOT_R, SLOT_W, SLOT_L, DEEP = 48.5, 13.0, 55.0, 6.8 # a slot: its middle's distance from the axis, width, length, depth
 INNER, OUTER, PITCH = SLOT_R - SLOT_W / 2, SLOT_R + SLOT_W / 2, 360 / SLOTS
 FINGER, HOLD = 2.0, (17.0, 5.5)                      # inside, a slot is open but for a finger at its rear end and a nub at its front end: this thick, and
@@ -50,12 +50,14 @@ BAR = (-52.0, 54.0, 9.0, 13.6, 18.0, 15.0)           # a bar over the way down, 
 #                                                      strikes it and drops back into the slot, or out of it. It stands on the island; from here to there over the deck; its edge is this oblique, degrees
 HOLE = (-78.0, 62.0, 15.6)                           # the hole a slot leaves its case through, along the slot when that is at this bearing; its length and width. There
 #                                                      the slot points downhill: the case drops flat and slides on along its own length, into
-RAMP = (4.2, 0.8)                                    # past the hole's lower end the deck is hollowed out from below over this length, down from this thin a lip: what comes nose up
-#                                                      slides down under it. It slopes 45 degrees: a case that stands across the tube locks under a slope of less
-#                                                      than twice the angle of friction, 33 degrees at 0.3. v4's was 10 mm long, 23 degrees
+RAMP = (2.2, 0.8)                                    # past the hole's lower end the deck is hollowed out from below over this length, down from this thin a lip: what comes nose up
+#                                                      slides down under it. It slopes 62 degrees. A case that stands across the tube locks under a slope of less than twice the angle
+#                                                      of friction, 33 degrees at 0.3 (v4: 23 degrees); one that comes nose up braced itself against 45 degrees (v5, v6); a wall, 90, stops the nose
 ON = 10.5                                            # the tube goes straight on this far past the hole, then bends
-TUBE, BEND, STRAIGHT = 23.3, 55.0, 54.0              # the tube: its height, its bend's radius; it ends at this height over the wheel. A .45 (22.8) can stand up in it, and
-#                                                      so can every shorter case, so none can wedge between its floor and its roof; v4's was 17 high, and a 9mm (19) did
+TUBE, BEND, STRAIGHT = 17.0, 55.0, 54.0              # the tube: its height, its bend's radius; it ends at this height over the wheel. The same height all the way: where it
+#                                                      narrowed (v6), a 9mm locked across it. In 17 mm no case can turn over
+SILL = (14.8, 14.0)                                  # but under the hole it is only this high, and its floor drops over the hole's last so many millimetres: with the open hole over it a short
+#                                                      case (19) could stand up at the hole's end and lock there. A .308 needs the drop, to swing into the bend
 END_Y, END_W = (7.6, 8.6), 8.5                       # over the wheel: its inner and outer wall from its middle, and the two others
 CHUTE_T, PLATE_T = 1.8, 3.0
 SLIT = (-10.0, SLOT_R - 2.7, 9.0, 31.0, 9.0, -9.0)   # the .22s' slit in the deck, along the slot when that is at this bearing: its middle's
@@ -67,8 +69,12 @@ DOOR_T = 0.8                                         # the end of the tube's wal
 POCKET_R, POCKET_IN, RIM, FLOOR_T = 60.0, 53.5, 67.5, 4.0
 HUB = POCKET_IN - 1.0                                # between the plates the pocket's inner wall steps back by this and no more, and each plate's edge
 #                                                      is chamfered as much: a deeper gap lets a short case lean in, a ledge catches a falling one
-BANDS = ((0.0, 1.8, 7.3, 0.8), (5.0, 16.0, 7.3, 3.5), (24.0, 26.8, 7.9, 2.2), # the plates' walls: from, to, half the pocket's
+BANDS = ((0.0, 1.8, 7.3, 0.8), (5.0, 16.0, 7.3, 2.7), (24.0, 26.8, 7.9, 2.2), # the plates' walls: from, to, half the pocket's
          (36.9, 46.4, 8.1, 1.5), (50.1, 52.6, 8.4, 0))                          # width, and the chamfer at the wall's top
+FRONT = {1: (7.3, 3.4), 2: (8.9, 2.2)}               # the walls' other edge, at the front of the pocket, on these plates: half the width there, and the chamfer. It carries nothing, and a case
+#                                                      that comes down leaning, its lower end ahead, stayed on it
+STEEP = (1, 1.4, 1, 1, 1)                            # how much higher than wide each plate's chamfers are. On plate 2 at 45 degrees a .45 stays hanging. But they must not let a 9mm lean
+#                                                      28 degrees, atan(its width / its length): up to there it stands up again by itself. With 1.9 and 3.5 mm it leaned 30 and hit blades too high for it
 
 
 def at(r, b):
@@ -124,7 +130,7 @@ def tube_way(middle):
     across it and how far its sides are from the middle along them. First straight on along the hole, then a bend, then down."""
     b, long, wide = HOLE; u, v, n = (_turn(p) for p in ([*at(1, b), 0], [*-ahead(b), 0], [0, 0, 1])); h, w = TUBE / 2, wide / 2
     q = INNER - FINGER - .3 + w; place = lambda t: middle + _turn([*(at(q, b) - t * ahead(b)), -DECK_T - h])         # noqa: E731
-    out = [(place(t), u, n, (w, w, h, h)) for t in (-long / 2, long / 2 + ON)]; c = out[1][0]
+    out = [(place(t), u, n, (w, w, lo, h)) for t, lo in ((-long / 2, SILL[0] - h), (long / 2 - SILL[1], SILL[0] - h), (long / 2, h), (long / 2 + ON, h))]; c = out[-1][0]
     turn = math.acos(-v[2]); e = np.array([0, 0, -1]) + v[2] * v; e /= np.linalg.norm(e); axis = np.cross(v, e)
     end = c + BEND * (math.sin(turn) * v + (1 - math.cos(turn)) * e); w1, h1 = spin(u, turn, axis), spin(n, turn, axis)
     land = math.atan2(end[0], math.sqrt(POCKET_R ** 2 - end[0] ** 2)); out_, on = np.array([math.sin(land), math.cos(land), 0]), np.array([math.cos(land), -math.sin(land), 0])
@@ -141,8 +147,8 @@ def tube_way(middle):
 _end = tube_way(np.zeros(3))[-1][0]; LAND = math.degrees(math.asin(_end[0] / POCKET_R)) # the bearing at which the cases land
 MIDDLE = np.array([0.0, math.sqrt(POCKET_R ** 2 - _end[0] ** 2) - _end[1], HIGH]) # the middle of the deck's top face: so that they land in the wheel's pockets
 DOOR_TOP = HIGH + tube_way(np.zeros(3))[-2][0][2]
-TURNS = 0.5                                          # the wheel turns this much of the cup's turn: a pocket for each slot
-PHASE = 25.0 + LAND                                  # a pocket is this far past the landing as a slot is at the top
+TURNS = SLOTS / POCKETS                              # the wheel turns this much of the cup's turn: a pocket for each slot
+PHASE = 17.0 + LAND                                  # a pocket is this far past the landing as a slot is at the top
 SHELL_IN = 66.6
 SHELL = (LAND - 11.0, LAND + 21.0, 68.8, 72.3, 54.0) # a wall round the landing: its bearings, radii and top
 BAND = 28.0                                          # before it the wall goes on to the last post from this height on, over what the sweeper pushes out
@@ -151,7 +157,7 @@ BAND = 28.0                                          # before it the wall goes o
 STEP_B, FIRST = 37.25, LAND + 25.0
 STATIONS = tuple((name, FIRST + STEP_B * k, z, t) for k, (name, z, t) in enumerate((
     ("22-lr", 0.0, 0.0), ("308-win", 47.2, 2.2), ("again", 34.0, 2.2), ("357-mag", 30.9, 2.2), ("38-spl", 27.5, 2.2), ("45-acp", 21.0, 2.2),
-    ("9mm-luger", 18.48, 4.5), ("38-tpc", 16.7, 4.5))))      # over the .22s' box there is no blade: they come down their own tube
+    ("9mm-luger", 18.42, 4.5), ("38-tpc", 16.7, 4.5))))      # over the .22s' box there is no blade: they come down their own tube
 BLADE_ARC, BLADE_IN, BLADE_EDGE = 29.0, HUB + .5, (POCKET_IN + .5, 78.0) # the edge spirals outwards over the arc, from the pocket's inner wall
 SWEEP = (LAND - 37.0, 24.0, 2.4, 2.0)                # the last blade, low: whatever is still in a pocket goes into the box behind. Its tip, arc, underside, thickness
 POST_AT = STEP_B - 1                                 # the blade's post, this far past its tip: also where its box ends
@@ -230,7 +236,7 @@ def chute_pieces():
     which the pockets leave."""
     g, line = CHUTE_T, tube_way(MIDDLE); out = {"floor": [], "roof": [], "side": [], "plate": [], "door": []}; leaves = door_side()
     for k, (a, b) in enumerate(zip(line, line[1:])):
-        for name in ("floor", "side", "plate") + ("roof",) * (k > 0):    # along the hole the deck is its roof
+        for name in ("floor", "side", "plate") + ("roof",) * (k > 2):    # along the hole the deck is its roof
             door = name == leaves and k == len(line) - 2
             out["door" if door else name].append(duct_wall(a, b, name, DOOR_T if door else g))
     c, u, n, (l, r, lo, hi) = line[0]; back = np.cross(u, n); back = back if back @ (line[1][0] - c) < 0 else -back
@@ -285,22 +291,22 @@ def door_pivot():
 
 def door_spring(modulus=2000.0):
     """That hinge's spring, in N mm per radian; the modulus is PETG's, in N/mm2."""
-    wide = TUBE + 2 * CHUTE_T
+    wide = sum(END_Y) + 2 * CHUTE_T
     return 2.25 * modulus * wide * DOOR_T ** 3 / 12 / (DOOR_TOP - STRAIGHT)
 
 
 def wheel_pieces():
     """The wheel by plates, in its own axes, a pocket at bearing 0: walls, the round bodies (as (radius, z0, z1)), the floor."""
     pitch, edge = 360 / POCKETS, SHELL_IN - .4                           # the walls end just inside the landing's wall
-    def outline(b, half):                                                # the wall between the pocket at b and the next one
-        corner = lambda r, c, s: at(math.sqrt(r * r - half * half), c) + s * half * ahead(c)          # noqa: E731
-        return [corner(HUB, b, 1), corner(edge, b, 1), corner(edge, b + pitch, -1), corner(HUB, b + pitch, -1)]
+    def outline(b, half, front):                                         # the wall between the pocket at b, whose front it is, and the next one
+        corner = lambda r, c, h: at(math.sqrt(r * r - h * h), c) + h * ahead(c)          # noqa: E731
+        return [corner(HUB, b, front), corner(edge, b, front), corner(edge, b + pitch, -half), corner(HUB, b + pitch, -half)]
     plates, round_ = [], lambda r: [at(r, 5 * k) for k in range(72)]     # noqa: E731
     for k, (z0, z1, half, cut) in enumerate(BANDS):
         walls = [layers((z1 - POCKET_IN + HUB, round_(POCKET_IN)), (z1, round_(HUB)))]
+        ahead_, slope = FRONT.get(k, (half, cut))
         for b in np.arange(POCKETS) * pitch:
-            walls.append(slab(outline(b, half), z0, z1 - cut))
-            if cut: walls.append(layers((z1 - cut, outline(b, half)), (z1, outline(b, half + cut))))
+            foot = outline(b, half, ahead_); walls.append(layers((z0, foot), (z1 - slope * STEEP[k], foot[:2]), (z1 - cut * STEEP[k], foot[2:]), (z1, outline(b, half + cut, ahead_ + slope))))
         rounds = [(POCKET_IN, z0, z1 - POCKET_IN + HUB)] + ([(HUB, z1, BANDS[k + 1][0])] if k + 1 < len(BANDS) else []) + ([(RIM, -FLOOR_T, 0.0)] if not k else [])
         plates.append((walls, rounds))
     return plates
@@ -323,9 +329,9 @@ BOXES = [s[0] for s in STATIONS] + ["catch"]         # between POSTS[k] and the 
 BOX_IN, BOX_OUT, BOX_SIDE, BOX_WALL, BOX_FLOOR = 45.0, 118.0, 7.0, 1.6, 0.8 # the walls are thicker in the test: through a thin one a fast case could pass between two time steps
 DECK_AT = (0, 3, 4)                                  # these posts carry the deck
 CATCH_OUT = 106.0                                    # the last one's outer wall
-HIGH_BOX = (126.0, 92.0, 25.0)                       # the .308s' box: its outer wall, further out than a .308 is long from the wheel's rim;
-#                                                                         from this radius on its walls rise to this height. When two cases stand on each
-#                                                                         other, the upper one flies over a wall like the others'
+HIGH_BOX = ({"308-win": 126.0, "9mm-luger": BOX_OUT}, 92.0, 25.0) # these boxes' outer walls, the .308s' further out than a .308 is long from the wheel's rim;
+#                                                                         from this radius on their walls rise to this height. When two cases stand on each
+#                                                                         other, the upper one flies over a low wall; and a 9mm that its blade pinched shoots out
 
 
 def in_post(b, r0, r1, z0, z1, t0=-POST_W / 2, t1=POST_W / 2):
@@ -376,7 +382,7 @@ def post_pieces(k):
 
 
 def box_out(k):
-    return {BOXES.index("308-win"): HIGH_BOX[0], len(STATIONS): CATCH_OUT}.get(k, BOX_OUT)
+    return {**HIGH_BOX[0], "catch": CATCH_OUT}.get(BOXES[k], BOX_OUT)
 
 
 def box_middle(k):
@@ -403,8 +409,8 @@ def cell_pieces(out, inn, z0, floor, top):
 def box_pieces(k, wall=BOX_WALL):
     """wall: the printed box's is thinner, from inside."""
     g = BOX_WALL - wall; out = cell_pieces(box_outline(k, g), box_outline(k, BOX_WALL), BASE_Z, BOX_FLOOR, lambda x, y: BOX_TOP)
-    if BOXES[k] != "308-win": return out
-    _, r, top = HIGH_BOX; a, b = box_outline(k, g, r - g), box_outline(k, BOX_WALL, r - BOX_WALL)       # the .308s': its outer wall goes on up, and the sides rise to it
+    if BOXES[k] not in HIGH_BOX[0]: return out
+    _, r, top = HIGH_BOX; a, b = box_outline(k, g, r - g), box_outline(k, BOX_WALL, r - BOX_WALL)       # its outer wall goes on up, and the sides rise to it
     foot = lambda i, j: [(*p[n], BOX_TOP - .5) for p in (a, b) for n in (i, j)]                     # noqa: E731
     high = lambda *n: [(*p[i], top) for p in (a, b) for i in n]          # noqa: E731
     return out + [np.array(foot(1, 2) + high(1, 2)), np.array(foot(0, 1) + high(1)), np.array(foot(3, 2) + high(2))]

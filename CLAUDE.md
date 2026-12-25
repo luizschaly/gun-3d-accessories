@@ -15,7 +15,7 @@ the home page (`index.html`), the viewer, and the README.md files and `docs/` as
   `generator/slider.py` holds the geometry and checks; the box's parameters are the UPPER_CASE constants near its top
   (`set_caliber()` sizes the per-caliber ones). `generator/build.py` exports both drawers, a second sleeve for columns, and the base, key and stop bumper (`models/v11/accessories/`), and writes the config, with
   the hand-entered slicer estimates in `SLICED`.
-- `products/cartridge-sorter/`: a machine that sorts fired, empty cases by their height, v6. Variants `insert` (crank) and `motor`.
+- `products/cartridge-sorter/`: a machine that sorts fired, empty cases by their height, v7. Variants `insert` (crank) and `motor`.
   `generator/sorter.py` is the design: the shapes a case touches, and their numbers. `generator/parts.py` makes the printed parts from them,
   `generator/build.py` writes the models and the config, with the hand-entered slicer estimates in `SLICED`; run `tools/print_3mf.py` after it (it adds each plate's layout to the config).
   `firmware/sorter/` is the motor's program for an Arduino; after a change to its `drive.h`: `g++ -std=c++11 -Wall firmware/test.cpp -o /tmp/t && /tmp/t`.

@@ -14,7 +14,7 @@ const count = s => [...last.state].filter(x => x === s).length;
   await hear({ js: "file://" + copy, wasm: zlib.gunzipSync(fs.readFileSync(path.join(V, "mujoco/mujoco.wasm.gz"))), live }); fs.rmSync(path.dirname(copy), { recursive: true });
   ok("empty, and the crank turns", (run(2), last.cup > 5 && Math.abs(last.wheel + live.phase - last.cup * live.wheel) < .1), `cup ${last.cup.toFixed(0)}°`);
   await hear({ crank: 0 }); const at = (run(1), last.cup), t0 = Date.now(); ok("stopped, it waits without working", !run(3) && last.cup - at < .01);
-  await hear({ crank: 1 }); await hear({ drop: [...ids, ...ids] }); run(3); ok("two of each dropped in", count(1) === 2 * ids.length, count(1));
+  await hear({ crank: 1 }); await hear({ drop: [...ids, ...ids] }); run(3); ok("two of each dropped in", count(1) + count(2) === 2 * ids.length, `${count(1)} on the way, ${count(2)} in a box already`);
   let taken = 0; for (const end = last.time + 150; last.time < end && count(1);) { run(5, () => !count(1) || last.stuck >= 0); if (last.stuck >= 0) { taken++; await hear({ take: last.stuck }); run(.1); } } const right = landed.filter(([i, b]) => live.cases[i][0] === b).length; ok("all but two at most in their own boxes", right >= 2 * ids.length - 2, `${right} of ${2 * ids.length} after ${last.time.toFixed(0)} s, the crank turned back ${last.backs} times, ${taken} taken out`);
   ok("what lies in a box stays there", (run(3), count(2) === landed.length), count(2));
   await hear({ crank: 0 }); run(15); ok("stopped, and everything comes to rest", !run(1), last.awake);

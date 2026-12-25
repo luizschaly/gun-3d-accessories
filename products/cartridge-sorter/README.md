@@ -1,4 +1,4 @@
-# Cartridge sorter (v6, ready to print, not printed yet)
+# Cartridge sorter (v7, ready to print, not printed yet)
 
 Pour a handful of **fired, empty** cases into a cup, turn a crank or switch on a motor, and they drop into boxes by caliber. Printed,
 for the seven calibers in [`calibers.json`](../../calibers.json).
@@ -29,8 +29,8 @@ longest case leaves first and the shortest last.
 2. **Slit.** A .22 is thin enough to drop through a slit in the deck, down its own shaft into its box under the wheel, beside the others.
 3. **Chute.** Past the top the slot points downhill, over a hole in the deck. The case slides through it along its own length, round
    one bend, and falls, standing, into a pocket of the wheel.
-4. **Wheel.** Ten pockets with one standing case each. Two pairs of gears tie it to the cup: it turns half as fast, so every slot meets the
-   next pocket. A case that is still halfway in when its pocket moves on pushes a springy door aside.
+4. **Wheel.** Twelve pockets with one standing case each. Two pairs of gears tie it to the cup: it turns five times while the cup turns twelve,
+   so every slot meets the next pocket. A case that is still halfway in when its pocket moves on pushes a springy door aside.
 5. **Blades.** Seven, fixed round the wheel. They reach in between its five plates. A blade's edge is a spiral: it pushes a case that is
    too tall out of its pocket by the top, and lets a shorter one pass underneath. After the last one a sweeper clears any pocket that is still full.
 6. **Boxes** under the wheel's rim: one per caliber, one for what should be poured in once more, and one under the landing for a case that
@@ -43,8 +43,8 @@ longest case leaves first and the shortest last.
 | 3 | 30.9 mm | .357 Magnum | 32.47–32.77 | 1.23 mm |
 | 4 | 27.5 mm | .38 Special | 29.04–29.34 | 1.56 mm |
 | 5 | 21.0 mm | .45 ACP | 22.51–22.81 | 4.69 mm |
-| 6 | **18.48 mm** | 9mm | 18.67–19.15 | 1.85 mm |
-| 7 | **16.7 mm** | .38 TPC | 17.85–18.30 | **0.18 mm** |
+| 6 | **18.42 mm** | 9mm | 18.67–19.15 | 1.85 mm |
+| 7 | **16.7 mm** | .38 TPC | 17.85–18.30 | **0.12 mm** |
 
 A case may stand on its head or on its mouth: its height is the same.
 
@@ -63,7 +63,7 @@ the lower .38 TPC figure is a guess, and nobody has measured fired ones for this
 
 ## Every choice, weighed
 
-What speaks for each, what against it, and what became of it. The verdicts on the tube are v5's, those on the speed v6's. "The test" is the simulation; what it never saw is marked as a guess.
+What speaks for each, what against it, and what became of it. The verdicts on the tube and the speed are v7's, the others v5's and v6's. "The test" is the simulation; what it never saw is marked as a guess.
 
 **How it tells the cases apart**
 
@@ -84,12 +84,13 @@ What speaks for each, what against it, and what became of it. The verdicts on th
 | A fixed deck under a turning cup | The cup needs no floor, and the holes stay in one place | Cases rub on it; nobody knows how it wears | **Stays** |
 | The bar over the deck | Strikes off what doesn't lie flat | A long case can lean on it, and then the crank has to turn back | **Stays**: higher, it jammed far more in v4 |
 | A slit and a shaft for the .22s | The thinnest case leaves first, by itself, and never meets the blades | It makes the chute a bigger print | **Stays** |
-| A tube with one bend | Turns a lying case into a standing one without a moving part | It jammed 3 pours of 32 | **Stays**, but for the next two rows |
-| 17 mm high | Keeps two cases from lying on each other | **The cause of the jams.** Where it starts, the hole over it gives 22 mm: a 9mm, 19 mm long, stood up there and could go neither on nor over | **Replaced**: 23.3 mm. A .45, the longest of the short ones, can stand in it, so none of them can wedge across it |
-| The hollow over the tube's start, 23° steep | A case that comes nose up slides under it | Under so flat a slope a case that stands locks: with friction 0.3 anything under 33° does | **Replaced** by one of 45° |
-| A closed tube | Simple | When a case hung you had to take the cup off | **Replaced**: a slot in its side, to look in and push |
+| A tube with one bend | Turns a lying case into a standing one without a moving part | It jams about one pour of thirty | **Stays**, but for the next two rows |
+| 23.3 mm high at its start, 17 at its mouth (v6) | A short case can't lock across its start | **It locked lower down**, where the tube gets narrow: v6's jams. And in so high a tube two cases overtake each other | **Replaced**: 17 mm all the way, and under the hole a floor that is raised to 14.8 mm, so that nothing can stand up there |
+| The hollow over the tube's start, 45° steep | A case that comes nose up slides under it | A case braced its nose against it and stood | **Replaced** by one of 62°. A wall, 90°, jammed 2 pours of 16 |
+| A slot in the tube's side | To look in, and push a case that hangs | None | **Stays** |
 | Cup and wheel geared together | Every slot meets a pocket: no timing to set | Two pairs of gears | **Stays** |
-| One to one, two pockets for each slot | A late case falls into the spare pocket | The wheel gets as fast as the cup, and it is the wheel that can't be hurried: at 9 turns a minute 207 of 224 went right | **Replaced** by two to one: the cup feeds 60 % faster, and the wheel turns slower than before |
+| Two to one, ten pockets (v6) | The wheel can't be hurried, so it turned slower than the cup | At 15 turns of the cup it was too fast again | **Replaced** by twelve pockets: the wheel turns 5 times while the cup turns 12. On the same 16 pours, with a chamfer that v7 no longer has, 215 of 224 went right, with ten 190 |
+| Chamfers on the wheel's plates | A case that comes down off the middle slides into its pocket | Too high a one lets a short case lean so far that it stays leaning, and it hits a blade that is too high for it | **Changed**: no case can lean 28° any more, up to where a 9mm stands up again by itself |
 | The springy door | Gives way when a case is still halfway in | Must be PETG; how long it lasts is a guess | **Stays** |
 
 **What drives it**
@@ -116,15 +117,15 @@ What speaks for each, what against it, and what became of it. The verdicts on th
 Both sit on the same drive gear: three screws from under the deck change one for the other.
 
 - **Crank:** a tower, a shaft, an arm and a knob. Five turns of it are one turn of the cup.
-- **Motor:** a 25 mm gear motor of 12 V and about 45 turns a minute stands in a printed head, held by two short screws in its face. A button starts and stops it. A small
+- **Motor:** a 25 mm gear motor of 12 V and about 75 turns a minute stands in a printed head, held by two short screws in its face. A button starts and stops it. A small
   computer in the hood measures its current and does what a hand on the crank would: when it gets heavy, a second back, then on again. After the fourth jam in a row
   it stops and blinks, and after three minutes it switches itself off.
 - **How strong it has to be:** 4 N m at the cup, which is 0.8 N m, 8 kg cm, on the motor's shaft. v4's test said so: with 1 or 2 N m at the cup it stalled on ordinary cases (33 and
-  35 of 56 right), with 3 it didn't (56 of 56). So a small N20 motor won't do. v6 at 4 N m got 421 of 448 right in 32 pours; two of them jammed.
-- **Which one:** the test turns the cup 8 times a minute, 40 turns of the motor. Pololu sells 25 mm motors with figures: its
+  35 of 56 right), with 3 it didn't (56 of 56). So a small N20 motor won't do. v7 at 4 N m got 431 of 448 right in 32 pours, and none jammed.
+- **Which one:** the test turns the cup 15 times a minute, 75 turns of the motor. Pololu sells 25 mm motors with figures: its
   [medium-power 12 V ones](https://pololu.com/category/185/12v-medium-power-mp-25d-mm-gearmotors) draw 1.8 A held still, and the [20:1](https://pololu.com/product/3227/specs) makes 380
-  turns a minute, so the 172:1 should make about 45. That is worked out from the ratio: read its own page before you buy. Motors called JGA25-370 have the same shape; ask for 40 to 50
-  turns and at least 16 kg cm held still. A much stronger one isn't better: in a jam it presses harder than a hand does, and nobody has tested what the printed gears take.
+  turns a minute, so the 99:1 should make about 77, and hold about 19 kg cm when it is held still. That is worked out from the ratio: read its own page before you buy. Motors called JGA25-370 have
+  the same shape; ask for 70 to 80 turns and at least 16 kg cm held still. A much stronger one isn't better: in a jam it presses harder than a hand does, and nobody has tested what the printed gears take.
 - Buy to these sizes, and measure yours first: 25 mm across, a 4 mm shaft with one flat side, two M3 threads 17 mm apart in the face, at most 60 mm long without the
   shaft.
 - **Electronics:** an [Arduino Nano](https://docs.arduino.cc/learn/hardware/nano-pcb-guide/) without its pins, [Pololu's DRV8874 carrier](https://www.pololu.com/product/4035), whose CS
@@ -136,23 +137,23 @@ Both sit on the same drive gear: three screws from under the deck change one for
 
 ## What to print
 
-Twelve plates for a 256 × 256 mm bed, laid out as 3MF projects for PrusaSlicer (`models/v6/print-….3mf`). No supports.
+Twelve plates for a 256 × 256 mm bed, laid out as 3MF projects for PrusaSlicer (`models/v7/print-….3mf`). No supports.
 
 | Plate | Parts | Material | 0.4 mm nozzle | 0.6 mm nozzle |
 |---|---|---|---|---|
 | Small parts and the crank | 22 | PLA | 6 h 11, 77 g | 3 h 26, 85 g |
 | *or* small parts and the motor's head | 19 | PLA | 8 h 58, 107 g | 4 h 54, 113 g |
-| Parts in PETG: two gears, the door, the crank's shaft | 4 | PETG | 2 h 52, 30 g | 1 h 33, 32 g |
-| *or* the same with the motor's coupling | 4 | PETG | 2 h 17, 25 g | 1 h 11, 26 g |
-| Chute and landing | 2 | PLA | 8 h 16, 82 g | 4 h 13, 83 g |
-| Posts | 9 | PLA | 8 h 29, 109 g | 4 h 36, 123 g |
+| Parts in PETG: two gears, the door, the crank's shaft | 4 | PETG | 2 h 50, 29 g | 1 h 30, 31 g |
+| *or* the same with the motor's coupling | 4 | PETG | 2 h 15, 23 g | 1 h 08, 25 g |
+| Chute and landing | 2 | PLA | 8 h 01, 79 g | 4 h 05, 80 g |
+| Posts | 9 | PLA | 8 h 28, 108 g | 4 h 36, 122 g |
 | Base | 1 | PLA | 4 h 26, 57 g | 2 h 46, 75 g |
 | Deck | 1 | PLA | 5 h 23, 78 g | 3 h 19, 104 g |
 | Cup | 1 | PLA | 7 h 54, 92 g | 4 h 44, 108 g |
-| Wheel, three plates, and the box for missed cases | 6 | PLA | 16 h 37, 238 g | 9 h 39, 305 g |
-| Boxes, two plates of four | 8 | PLA | 14 h 00, 135 g | 5 h 31, 138 g |
-| **All, with the crank** | **54** |  | **74 h 08, 0.90 kg** | **39 h 47, 1.05 kg** |
-| **All, with the motor** | **51** |  | **76 h 20, 0.92 kg** | **40 h 53, 1.08 kg** |
+| Wheel, three plates, and the box for missed cases | 6 | PLA | 16 h 43, 237 g | 9 h 42, 304 g |
+| Boxes, two plates of four | 8 | PLA | 14 h 23, 138 g | 5 h 40, 141 g |
+| **All, with the crank** | **54** |  | **74 h 19, 0.90 kg** | **39 h 48, 1.05 kg** |
+| **All, with the motor** | **51** |  | **76 h 31, 0.92 kg** | **40 h 54, 1.07 kg** |
 
 PrusaSlicer 2.7.2 estimates at the speeds of a Prusa MK3S; a faster printer needs less. Not a timed print. The parts were sliced one by one and
 added up; other slicers were not tried.
@@ -171,10 +172,10 @@ swap. With the motor also the motor, two screws M3 × 6 mm, the electronics and 
 ## Using it
 
 - Pour in **up to 14 cases** at a time. That is what the test did; with 21 it still sorted, but more pairs came down together.
-- Turn the crank clockwise, about two turns in three seconds (40 a minute). A pour takes about 45 seconds. Much faster isn't better: cases go into wrong boxes.
-- **The crank gets stiff:** turn it back half a turn, then go on.
+- Turn the crank clockwise, a little more than one turn a second (75 a minute). A pour takes about 25 seconds. Turning slower is no harm, and in the test no gain either.
+- **The crank gets stiff:** turn it back one turn, then go on.
 - **It gets stiff again at once:** look into the cup. A long case that leans on the bar has to be picked out and dropped on the pile.
-- **Nothing comes down:** look through the slot in the tube's outer side, and push the case that hangs there on with a pencil. In the test that happened in 3 pours of 64.
+- **Nothing comes down:** look through the slot in the tube's outer side, and push the case that hangs there on with a pencil. In the test that happened in 2 pours of 128.
 - **The motor's light blinks:** it backed off three times and the jam came back. Free the case, then press the button.
 - What lands in the boxes marked "once more" and "missed" goes back into the cup.
 - **Empty the .308 box after a dozen.** It is full then, and the next ones stay standing in the wheel's way.
@@ -186,28 +187,32 @@ box. They fall on the same shapes the printed parts are made from. 32 pours:
 
 | Went to | Cases |
 |---|---|
-| The right box | **433 of 448 (96.7 %)** |
-| A box to pour in once more | 2 |
-| A wrong box, or beside the boxes | 11 |
-| Left in the machine | 2, in 1 pour |
+| The right box | **431 of 448 (96.2 %)** |
+| A box to pour in once more | 5 |
+| A wrong box | 8 |
+| Beside the boxes | 4 |
+| Left in the machine | 0 |
 
-By caliber, of 64 each: .308 64, .38 Special 64, .22 63, .45 62, .357 61, .38 TPC 60, 9mm 59.
+By caliber, of 64 each: .308 63, .38 TPC 63, .38 Special 62, 9mm 62, .357 61, .22 60, .45 60.
 
-**These flatter it a little.** The tube's shape and the wheel's timing were picked on the same 32 pours. So it got 32 others, that nobody had looked at, at the motor's weaker 4 N m:
+**These could flatter it:** the design was picked on them, and on 64 more. So it got another 32 that nobody had looked at, at the motor's weaker 4 N m, and v6 got the same ones:
 
-| 32 new pours, 448 cases | v4 | v5 | v6 |
-|---|---|---|---|
-| The right box | 414 (92.4 %) | 428 (95.5 %) | **421 (94.0 %)** |
-| A box to pour in once more | 4 | 4 | 9 |
-| A wrong box, or beside the boxes | 8 | 7 | 4 |
-| Left in the machine | 22, in 4 pours | 9, in 1 pour | 14, in 2 pours |
-| Turned back | 264 times | 137 times | 170 times |
+| 32 new pours, 448 cases | v6 | v7 |
+|---|---|---|
+| The right box | 407 (90.8 %) | **431 (96.2 %)** |
+| A box to pour in once more | 6 | 6 |
+| A wrong box | 10 | 10 |
+| Beside the boxes | 1 | 1 |
+| Left in the machine | 24, in 5 pours | **0** |
+| Turned back | 142 times | 81 times |
+| Everything is sorted after, half of the pours | 50 s | **26 s** |
 
-- **It can still jam**, in about one pour of twenty. Two jams at a higher speed were traced: one 9mm leans across the lower part of the tube, where it narrows to the mouth, and the next ones pile up on it. In these three, too, cases hung in the tube.
+- **What goes wrong most:** a .357, .38 Special or .45 in the .308 box. Two cases came out of one slot of the cup and stand on each other in one pocket, as tall as a .308. Look through that box.
+- **It can still jam.** Of 96 pours at the motor's 4 N m two did, before the last change to the boxes, which has nothing to do with it.
 - **A few fly out of the cup:** pinched at the edge of the hole, they spring away. How a real case behaves there nobody knows.
 
 **A helping hand is counted in.** When the crank stops twice in a row at the bar, the test takes that case out and drops it on the pile, as a person
-would. It did so twice in the first 32 pours, five times in the others. A wedged tube it leaves as it is.
+would. It did so three times in the first 32 pours, three times in the new ones. A wedged tube it leaves as it is.
 
 It can't tell:
 
@@ -216,6 +221,31 @@ It can't tell:
 - How long fired .38 TPC cases really are.
 - How well the gears run, how stiff the door is, and how long either lasts.
 - How strong the motor you buy is.
+
+## From v6 to v7
+
+[v6](https://github.com/luizschaly/gun-3d-accessories/blob/3423f19/products/cartridge-sorter/README.md) turned at 8 a minute: any faster, and its tube jammed or its wheel missed.
+
+| In the first 32 pours, those without a jam | v6 | v7 |
+|---|---|---|
+| The cup, the wheel, turns a minute | 8, 4 | **15, 6¼** |
+| From one case into the chute to the next, on average | 2.1 s | **1.1 s** |
+| Waits of more than 6 s | 7 of 403 | **1 of 403** |
+| The longest wait | 11 s | **7.6 s** |
+| The last case is in the chute after | 33 s | **17 s** |
+| Everything is sorted after | 43 s | **23 s** |
+| Right, of 448 | 433 | 431 |
+
+Each step came from following in the test's log what went wrong:
+
+- **The tube is 17 mm high all the way**, and under the hole its floor is raised. v6's jams were a 9mm or .38 TPC that stood up at the hole's lower end and locked there.
+- **Twelve pockets instead of ten:** the wheel turns slower against the cup, and a case has more time to fall in. The last pair of gears now has 12 and 72 teeth.
+- **The chamfers on the wheel's second plate:** as they were, a short case could lean 30° between the plates and stayed that way. Up to 28° a 9mm falls back onto its foot. Cases that stayed leaning went from 9 in 16 pours to none in 32.
+- **A high wall on the 9mm box**, as on the .308 box: now and then the blade pinches the shortest 9mm, and it shoots out over a low one. That was 5 of 448 cases, now it falls into its own box.
+- **Slower isn't better any more.** At 10, 11 and 12.5 turns the same 32 pours gave 412, 418 and 403 right, at 15 they gave 415.
+- **18 turns** mixed far more: 87 to 90 of 112 right.
+
+Tried and dropped, all against the two cases in one slot: a second bar on the way up (it jammed, 185 and 129 of 224), and the bar moved nearer the top (203, against 207 where it is).
 
 ## From v5 to v6
 
@@ -330,13 +360,13 @@ slots, a narrower tube, a finger over the slots, a wedge in the tube, a lip on t
 | `generator/sorter.py` | the design: the shapes a case touches, all the numbers near its top |
 | `generator/parts.py` | the printed parts made from them, with their joints; run alone, it checks sizes, overlaps and gears |
 | `firmware/sorter/` | the motor's program, for an Arduino Nano; `drive.h` is its judgement, `firmware/test.cpp` tests that without one |
-| `generator/build.py` | writes `models/v6/`, `live.json` and `config.json`, with the assembly steps and the hand-entered slicer estimates (`SLICED`) |
+| `generator/build.py` | writes `models/v7/`, `live.json` and `config.json`, with the assembly steps and the hand-entered slicer estimates (`SLICED`) |
 | `simulation/sorter_sim.py` | the physics test ([MuJoCo](https://mujoco.org)) |
 | `simulation/record.py` | runs the 32 pours (about 15 minutes on four cores) and records the first four and every later one with a mistake into `pours/` |
 | `simulation/live.py` | the same model with a longer time step, for the viewer's Playground (`live.json`) |
-| `models/v6/*.stl` | the parts, as they print. Not in git: they are in the [release of v6](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-sorter-v6), or the generator makes them |
-| `models/v6/print-*.3mf` | the plates |
-| `models/v6/_assembly/`, `*_route.stl` | for the viewer: the parts as they stand, and the way one case of each caliber took |
+| `models/v7/*.stl` | the parts, as they print. Not in git: they are in the [release of v7](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-sorter-v7), or the generator makes them |
+| `models/v7/print-*.3mf` | the plates |
+| `models/v7/_assembly/`, `*_route.stl` | for the viewer: the parts as they stand, and the way one case of each caliber took |
 
 After a change to the design or the test: `simulation/record.py`, then `generator/build.py`, then `tools/print_3mf.py`. `build.py` warns when the pours are
 older than the design.

@@ -1,5 +1,5 @@
 // The motor's judgement: what a hand on the crank would do. No Arduino in here, so firmware/test.cpp can run it on a computer.
-// It is the rule of the physics test (simulation/sorter_sim.py): too much force, half a turn back, on again.
+// It is the rule of the physics test (simulation/sorter_sim.py): too much force, a second back, on again.
 #pragma once
 #include <stdint.h>
 

@@ -36,7 +36,7 @@ AXLE, FLAT, PLAY = 8.0, 6.2, 0.2                                     # the wheel
 MODULE = 2.0                                                         # all but the last pair
 RING, DRIVE = 80, 16                                                 # the ring round the cup, and the drive gear beside it
 SMALL, LARGE = 10, 20                                                # the bevel gears: the drive gear's lower end, the transfer gear's upper end
-STEP, CROWN, FINE, SHIFT = 12, 60, 14 / 9, .25                       # the transfer gear's lower end, and the wheel's top; their module, and how far their teeth are
+STEP, CROWN, FINE, SHIFT = 12, 72, 4 / 3, .25                        # the transfer gear's lower end, and the wheel's top; their module, and how far their teeth are
 #                                                                      moved towards the wheel's: so few would be undercut
 FACE = (GLIDE, 8.4)                                                  # the ring's teeth: heights over the deck
 DRIVE_R, STEP_R = MODULE * (RING + DRIVE) / 2, FINE * (STEP + CROWN) / 2      # the drive gear's distance from the cup's axis, the transfer gear's from the wheel's
@@ -50,7 +50,7 @@ SOCKET = (10.0, 12.6)                                                # the hexag
 CROWN_Z, ARM_ = (58.4, 66.4), (53.2, 57.6)                           # the wheel's crown gear, and the arm under the transfer gear: heights
 SHAFT, ARM_Z, ARM_R = 6.0, (79.0, 86.0), 45.0                        # the crank: its shaft's radius, its arm's heights, the knob's distance
 TOWER_R = 22.5                                                       # the screws under the crank's tower, or the motor's head
-PIN_R, PINS = 34.0, 5                                                # pins between the wheel's plates
+PIN_R, PINS = 34.0, 6                                                # pins between the wheel's plates
 FOOT = (68.0, 104.0)                                                 # a post's foot
 DECK_POSTS = {0: (82.0, 97.0), 3: (80.0, 96.0), 4: (80.0, 98.0)}      # the posts that carry the deck: their heads' radii
 DECK_SCREWS = ((0, 88.0, 0.0), (3, 90.0, 0.0), (4, 84.5, 0.0), (4, 93.5, 0.0))     # post, radius, across it
@@ -392,7 +392,7 @@ def transfer_gear():
     _, apex = drive_at(); x, y, z = apex; f = 1 - BEVEL_FACE / CONE_R; lo, hi = (z + CONE_R * math.cos(LARGE_CONE) * k for k in (f, 1)); a = math.degrees(math.atan2(-x, -y))
     toward = math.degrees(math.atan2(D.UP[0], D.UP[1]))          # the drive's axis leans this way from here
     r = MODULE * LARGE / 2 * f - 2.2
-    m = turned(ext(gear2d(STEP, tooth(STEP, SHIFT, .25, FINE), module=FINE), CROWN_Z[0], CROWN_Z[1] + .3), a) + cyl(7.2, CROWN_Z[1], lo - r + 7.3) + cyl(7.2, lo - r + 7.2, lo + .01, r1=r)
+    m = turned(ext(gear2d(STEP, tooth(STEP, SHIFT, .25, FINE), module=FINE), CROWN_Z[0], CROWN_Z[1] + .3), a) + cyl(6.6, CROWN_Z[1], lo - r + 6.7) + cyl(6.6, lo - r + 6.6, lo + .01, r1=r)
     m = m + turned(bevel(LARGE, LARGE_CONE, -.3), toward + 180 / LARGE).translate((0, 0, z))
     return (m - cyl(4 + PLAY, 0, 200, seg=48)).translate((x, y, 0)), hi
 
@@ -425,7 +425,7 @@ def hollow():
 
 def peephole():
     """A slot down the tube's outer wall, narrower than any case that comes here: to see what hangs in it, and to push it on with a pencil."""
-    line = D.tube_way(MIDDLE); a, b = line[0], line[1]; k = .55; start = (a[0] + k * (b[0] - a[0]), *b[1:]); way = [start, *line[1:5]]
+    line = D.tube_way(MIDDLE); a, b = line[0], line[1]; k = .83; start = (a[0] + k * (b[0] - a[0]), *b[1:]); way = [start, *line[1:7]]
     return add([Manifold.hull_points(np.array([c + x * w + y * h for c, w, h, (_, r, _, _) in pair for x in (r - .5, r + CHUTE_T + 1) for y in (-SLOT / 2, SLOT / 2)])) for pair in zip(way, way[1:])])
 
 
@@ -492,7 +492,7 @@ def sweeper():
 
 # ================================================================ the wheel (in its own axes, a pocket at bearing 0) and its axle
 def wheel(k):
-    walls, rounds = D.wheel_pieces()[k]; z0, z1 = D.BANDS[k][:2]; pins = lambda a, b, r: add([cyl(r, a, b, *at(PIN_R, 72 * i), seg=32) for i in range(PINS)])      # noqa: E731
+    walls, rounds = D.wheel_pieces()[k]; z0, z1 = D.BANDS[k][:2]; pins = lambda a, b, r: add([cyl(r, a, b, *at(PIN_R, 360 / PINS * i), seg=32) for i in range(PINS)])      # noqa: E731
     m = solid(walls) + add([cyl(r, a, b, seg=2 * SEG) for r, a, b in rounds])
     if k + 1 < len(D.BANDS): top = D.BANDS[k + 1][0]; m = m + pins(top - .5, top + 2.4, 2.8)
     else:                                                                              # the top plate carries the gear that turns the wheel
@@ -568,7 +568,7 @@ def labels():
 
 def box(k):
     """The box between two posts, with a grip and its caliber on the outside."""
-    b, r, top = D.box_middle(k), D.box_out(k), D.HIGH_BOX[2] if D.BOXES[k] == "308-win" else D.BOX_TOP
+    b, r, top = D.box_middle(k), D.box_out(k), D.HIGH_BOX[2] if D.BOXES[k] in D.HIGH_BOX[0] else D.BOX_TOP
     r -= D.BOX_WALL - THIN; word = Manifold.extrude(text2d(labels()[D.BOXES[k]], 10.0, max_w=60.0), .7).rotate((90, 0, 0)).rotate((0, 0, 180)).translate((0, r - .1, BASE_Z + 20))      # raised: the wall is too thin to cut into
     return solid(D.box_pieces(k, THIN)) + across(b, [(r - .5, top - 10.6), (r + 8, top - 2.1), (r + 8, top), (r - .5, top)], -17, 17) + turned(word, b)
 
@@ -678,7 +678,7 @@ def checks():
             if {d, all_[j][3]} == {"crank", "motor"}: continue                         # never in one machine
             if (boxes[i][:3] < boxes[j][3:]).all() and (boxes[j][:3] < boxes[i][3:]).all() and (v := (A ^ all_[j][1]).volume()) > .5: wrong.append(f"{a} and {all_[j][0]} overlap by {v:.1f} mm3")
     groups = {g: [(s, d) for _, s, h, d in all_ if h == g] for g in ("cup", "wheel", "drive", "transfer")}; still = [(k, s, d) for k, s, g, d in all_ if not g]
-    rides = {"cup": {"deck"}, "wheel": {"base", "cap"}, "drive": {"deck", "tower", "motor-head"}, "transfer": {"gear-arm", "cap 2"}}; once = {"cup": 72, "wheel": 72, "drive": 72, "transfer": 144}
+    rides = {"cup": {"deck"}, "wheel": {"base", "cap"}, "drive": {"deck", "tower", "motor-head"}, "transfer": {"gear-arm", "cap 2"}}; once = {"cup": 72, "wheel": 60, "drive": 72, "transfer": 144}
     for g, solids in groups.items():                                                   # what turns, against what stands; each rides on one part
         gaps = {}
         for drive in sorted({d for _, d in solids if d}) or [""]:

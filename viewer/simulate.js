@@ -53,13 +53,13 @@ function caseAt(it, at, dir) {
   const d = norm(dir), u = norm(cross(d, Math.abs(d[2]) < .9 ? [0, 0, 1] : [1, 0, 0])), w = cross(d, u), s = it.stretch;
   it.off = at; it.m.rot = new Float32Array([...u, ...w, d[0] * s, d[1] * s, d[2] * s]); it.mid = add(at, d.map(v => v * it.length / 2));
 }
-// The hologram (LOOK.holo): what stands still is drawn as light, and so is the cup, in white, for the cases ride inside it; the rest of what moves stays solid
-const HOLO = [.36, .86, .92], holoTone = c => { const s = Math.max(...c) - Math.min(...c); return s > .16 ? c.map(v => Math.min(1, .25 + v * 1.05)) : HOLO; };      // a caliber's part keeps its colour
-const holoOf = it => !LOOK.holo ? 0 : !it.part.spin ? .8 : it.name === "Cup" ? 1 : 0;
+// The hologram (LOOK.holo): what stands still is drawn as clear glass with its edges, and so is the cup, for the cases ride inside it; the rest of what moves stays solid
+const HOLO = [.62, .78, .92], holoTone = c => Math.max(...c) - Math.min(...c) > .16 ? c.map((v, k) => HOLO[k] * .45 + v * .6) : HOLO;      // a caliber's part keeps a tint of its colour
+const holoOf = it => !LOOK.holo ? 0 : !it.part.spin || it.name === "Cup" ? 1 : 0;
 function fadeParts(machine, view) {                   // a view looks through what stands in its way -> still fading
   const { faint = [] } = simViews()[view], pace = calmed.matches ? 1 : .16; let fades = false;
   for (const it of machine) {
-    const h = holoOf(it), d = (h ? h * (faint.includes(it.name) ? .3 : 1) : faint.includes(it.name) ? .07 : LOOK.holo ? 1 : it.part.clear ?? 1) - it.alpha; it.own ||= it.col; it.holo = h > 0; it.col = !h ? it.own : it.part.spin ? [.93, .97, .96] : holoTone(it.own);
+    const h = holoOf(it), d = (h ? h * (faint.includes(it.name) ? .3 : 1) : faint.includes(it.name) ? .07 : LOOK.holo ? 1 : it.part.clear ?? 1) - it.alpha; it.own ||= it.col; it.holo = h > 0; it.col = !h ? it.own : holoTone(it.own);
     fades ||= Math.abs(d) > .01; it.alpha += Math.abs(d) > .01 ? d * pace : d;
   }
   return fades;

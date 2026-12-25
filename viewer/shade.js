@@ -51,7 +51,7 @@ const LIGHT = `
 const HEAT = ["#2F9E6C", "#86BD4C", "#EBC53E", "#F28C2F", "#E5512B", "#CF1B27"], BROKEN = "#9B45F0", heatRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 document.documentElement.style.setProperty("--heat", `linear-gradient(90deg, ${HEAT.join()})`);
 const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; in float heat; flat in vec3 up; out vec4 color;
-  uniform vec3 col, col2, eye, hot, ramp[6], broken; uniform vec4 clip, tt, mat; uniform float sec, alpha, glow, ton, px, holo, now;
+  uniform vec3 col, col2, eye, hot, ramp[6], broken; uniform vec4 clip, tt, mat; uniform float sec, alpha, glow, ton, px, holo;
   vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
   // a photo studio around the parts: a big soft light overhead, a tall one to the left, a dim room
   vec3 room(vec3 d, float r) {
@@ -69,9 +69,8 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; in float heat; flat in vec3 u
       color = vec4((sec > 1.5 ? mix(col, vec3(1.0), 0.3) : mix(col, vec3(0.78, 0.16, 0.14), 0.5)) * mix(0.62, 0.8, smoothstep(0.4, 1.2, h)), alpha); return;
     }
     vec3 N = normalize(vn), V = normalize(eye - vw); if (dot(N, V) < 0.0) N = -N;
-    if (holo > 0.5) {                                         // a hologram: light where a wall is seen from its side, fine level lines, a soft band that climbs. It brightens what is behind, never past white
-      float side = pow(1.0 - abs(dot(N, V)), 2.2), a = vw.z / 2.4, line = (0.5 + 0.5 * cos(a * 6.2831853)) * (1.0 - smoothstep(0.2, 0.6, fwidth(a))), band = exp(-24.0 * pow(fract(vw.z / 300.0 - now) - 0.5, 2.0));
-      float a1 = alpha * (0.025 + 0.42 * side + 0.05 * line + 0.05 * band + 0.5 * glow); color = vec4(mix(col, vec3(1.0), 0.3 * side + 0.7 * glow) * a1, a1); return;
+    if (holo > 0.5) {                                         // a hologram: clear glass, brighter where a wall is seen from its side
+      float side = pow(1.0 - abs(dot(N, V)), 3.0); color = vec4(mix(col, vec3(1.0), 0.35 * side + 0.6 * glow), alpha * (0.07 + 0.05 * abs(N.z) + 0.30 * side + 0.5 * glow)); return;
     }
     float rough = mat.x, metal = mat.y; mat2 turn = grain();
     vec3 G = N;
@@ -265,10 +264,12 @@ function paint(all, { eye, vp }, tones, px) {
   const skins = LOOK.ghost ? [] : faded.filter(it => it.skin);      // seen through as one skin: only what is in front of them all, not every layer behind it
   if (skins.length) { gl.disable(gl.BLEND); const d = depths(clip); gl.uniformMatrix4fv(d.vp, false, vp); gl.colorMask(false, false, false, false); for (const it of skins) { put(d, it); faces(it.m); } gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); }
   gl.depthMask(false); start(); faded.forEach(part); gl.disableVertexAttribArray(1);
-  if (holos.length) {
-    const fine = 0.3 * Math.min(1, 0.55 / mm + 0.25); start(); gl.blendFuncSeparate(gl.ONE_MINUS_DST_COLOR, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(PART.holo, 1); gl.uniform1f(PART.now, calmed.matches ? 0 : performance.now() / 5000 % 1); holos.forEach(part); gl.uniform1f(PART.holo, 0); gl.disableVertexAttribArray(1);
-    for (const it of holos) edges([it], vp, clip, [...it.col, 1].map(v => v * fine * it.alpha));      // the lines fainter from afar, where they crowd
-    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  if (holos.length) {                                  // as one skin too: what lies behind it only as faint lines, so it stays clear however many parts there are
+    const fine = Math.min(1, 0.5 / mm + 0.25), lines = a => { for (const it of holos) edges([it], vp, clip, [...it.col.map(v => v * .5 + .5), a * fine * it.alpha]); };
+    lines(0.09); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1.5); gl.disable(gl.BLEND); gl.depthMask(true); gl.colorMask(false, false, false, false);
+    const d = depths(clip); gl.uniformMatrix4fv(d.vp, false, vp); for (const it of holos) { put(d, it); faces(it.m); }
+    gl.colorMask(true, true, true, true); gl.depthMask(false); gl.enable(gl.BLEND); start(); gl.uniform1f(PART.holo, 1); holos.forEach(part); gl.uniform1f(PART.holo, 0); gl.disableVertexAttribArray(1);
+    gl.disable(gl.POLYGON_OFFSET_FILL); lines(0.6);
   }
   if (LOOK.ghost) edges(faded, vp, clip, [0.85, 0.92, 0.9, 0.26]);
   const ways = all.filter(it => it.through);           // a route through a machine: faintly on top of what hides it
