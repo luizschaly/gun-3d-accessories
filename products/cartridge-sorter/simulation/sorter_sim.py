@@ -45,7 +45,7 @@ AGAIN, LOST = "again", "lost"                  # boxes: to be poured in once mor
 BOXES = [AGAIN if b == "catch" else b for b in D.BOXES]      # those round the wheel, in the order the cases pass them
 
 PARAMS = dict(
-    rpm=5,                                                   # of the cup; the wheel's is D.TURNS as much
+    rpm=8,                                                   # of the cup; the wheel's is D.TURNS as much
     pour=.05, start=0.,                                      # seconds between poured cases; the crank starts then
     give=5., back=1.,                                        # the hand: what it pushes the cup or the wheel with at most, N m (22 N on the
     #                                                          knob), and how long it turns back then: half a turn of the crank

@@ -73,6 +73,7 @@ document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.s
   <div id="rail" class="plate" role="toolbar" aria-label="Tools" data-tips="right">
     <button class="btn icon bare" id="aparttool" data-icon="apart" data-for="current" title="Take it apart (E)" aria-label="Take it apart" aria-expanded="false" aria-pressed="false" hidden></button>
     <button class="btn icon bare" id="sectool" data-icon="section" title="Cut the model open (X)" aria-label="Section" aria-expanded="false" aria-pressed="false"></button>
+    <button class="btn icon bare" id="holotool" data-icon="holo" data-for="simulate live" title="Hologram: look through what stands still (T)" aria-label="Hologram" aria-pressed="false"></button>
     <button class="btn icon bare" id="measure" data-icon="measure" title="Measure between two points (M)" aria-label="Measure" aria-pressed="false"></button>
     <button class="btn icon bare" id="reset" data-icon="fit" title="The first view again (0)" aria-label="The first view again"></button>
     <button class="btn icon bare" id="opttool" data-icon="sliders" title="How it is drawn (V)" aria-label="View options" aria-expanded="false"></button>
@@ -228,15 +229,15 @@ document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.s
   <input type="file" id="folder" webkitdirectory multiple hidden>
 </main>
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
-<script src="site/site.js?v=2acf4c99"></script>
+<script src="site/site.js?v=b02d422e"></script>
 <script src="site/lineup.js?v=c1df28af"></script>
 <script src="viewer/files.js?v=16c63c34"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
 <script src="viewer/ui.js?v=b65adae9"></script>
-<script src="viewer/shade.js?v=f0741359"></script>
+<script src="viewer/shade.js?v=3dcc8230"></script>
 <script src="viewer/mesh.js?v=2b979b7c"></script>
 <script src="viewer/render.js?v=452ba53e"></script>
-<script src="viewer/view.js?v=a87d3fea"></script>
+<script src="viewer/view.js?v=83384370"></script>
 <script src="viewer/products.js?v=ce86af77"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
 <script src="viewer/edit.js?v=d8d0507b"></script>
@@ -244,8 +245,8 @@ document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.s
 <script src="viewer/anim.js?v=d71999a7"></script>
 <script src="viewer/planner.js?v=16ec2ba4"></script>
 <script src="viewer/playground.js?v=d185b4eb"></script>
-<script src="viewer/simulate.js?v=a152b884"></script>
-<script src="viewer/machine.js?v=ca72c53a"></script>
+<script src="viewer/simulate.js?v=bfe74a02"></script>
+<script src="viewer/machine.js?v=73d02bdb"></script>
 <script src="viewer/live.js?v=14ea8b36"></script>
 <script src="viewer/try.js?v=2d8b6aed"></script>
 <script src="viewer/strength.js?v=0ce61d9e"></script>
@@ -254,7 +255,7 @@ document.documentElement.classList.toggle("embed", /[?&]embed\b/.test(location.s
 <script src="viewer/prints.js?v=34d6be11"></script>
 <script src="viewer/printing.js?v=bfb5e955"></script>
 <script src="viewer/build.js?v=cca7adfe"></script>
-<script src="viewer/commands.js?v=3c6cda56"></script>
+<script src="viewer/commands.js?v=7715dc1e"></script>
 <script src="viewer/embed.js?v=946a5fc4"></script>
 <script src="viewer/start.js?v=54e2047d"></script>
 </body>

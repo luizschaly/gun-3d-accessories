@@ -1,4 +1,4 @@
-"""The cartridge sorter, v5: its design, as the shapes a case touches. The physics test (simulation/sorter_sim.py) runs on them and
+"""The cartridge sorter, v6: its design, as the shapes a case touches. The physics test (simulation/sorter_sim.py) runs on them and
 parts.py makes the printed parts from them.
 
 A machine, turned by a crank or a motor, that sorts fired, empty cases by height, standing up:
@@ -10,7 +10,7 @@ A machine, turned by a crank or a motor, that sorts fired, empty cases by height
   the bar      over the way down: it strikes what doesn't lie flat in its slot.
   the chute    where a slot points downhill the deck has a hole: the case drops into the tube under it, slides on along its own
                length round one bend and falls, standing, into
-  the wheel    whose ten pockets hold one standing case each. It turns as fast as the cup, two pockets for each slot, by two pairs of
+  the wheel    whose ten pockets hold one standing case each. It turns half as fast as the cup, one pocket for each slot, by two pairs of
                gears. The tube's last part is a springy door, for a case that is still in it when its pocket moves on.
   the blades   the head hitters: fixed, one after another round the wheel, each lower than the one before. They reach into the wheel
                between its plates, and their edge, a spiral, pushes out by its top every case that is too tall to pass under.
@@ -141,8 +141,8 @@ def tube_way(middle):
 _end = tube_way(np.zeros(3))[-1][0]; LAND = math.degrees(math.asin(_end[0] / POCKET_R)) # the bearing at which the cases land
 MIDDLE = np.array([0.0, math.sqrt(POCKET_R ** 2 - _end[0] ** 2) - _end[1], HIGH]) # the middle of the deck's top face: so that they land in the wheel's pockets
 DOOR_TOP = HIGH + tube_way(np.zeros(3))[-2][0][2]
-TURNS = 1.0                                          # the wheel turns this much of the cup's turn
-PHASE = 34.0 + LAND                                  # a pocket is this far past the landing as a slot is at the top
+TURNS = 0.5                                          # the wheel turns this much of the cup's turn: a pocket for each slot
+PHASE = 25.0 + LAND                                  # a pocket is this far past the landing as a slot is at the top
 SHELL_IN = 66.6
 SHELL = (LAND - 11.0, LAND + 21.0, 68.8, 72.3, 54.0) # a wall round the landing: its bearings, radii and top
 BAND = 28.0                                          # before it the wall goes on to the last post from this height on, over what the sweeper pushes out

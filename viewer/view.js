@@ -6,6 +6,9 @@ $("edges").checked = LOOK.edges = stored("edges") ? stored("edges") === "1" : LO
 $("look").onchange = () => { store("look", LOOK.style = $("look").value); $("edges").checked = LOOK.style !== "realistic"; $("edges").onchange(); };      // Realistic comes without lines
 $("edges").onchange = () => { store("edges", (LOOK.edges = $("edges").checked) ? "1" : "0"); redraw(); };
 $("grid").onchange = () => { LOOK.grid = $("grid").checked; store("grid", LOOK.grid ? "1" : "0"); redraw(); };
+const holo = on => { LOOK.holo = on; press($("holotool"), on); store("holo", on ? "1" : "0"); if (mode === "simulate") simKick(); else if (mode === "live") tick(liveFrame); };      // the sorter's (simulate.js)
+$("holotool").onclick = () => holo(!LOOK.holo);
+if (stored("holo") === "1" && !document.documentElement.classList.contains("embed")) { LOOK.holo = true; press($("holotool"), true); }
 $("ghost").onchange = () => { LOOK.ghost = $("ghost").checked; redraw(); };
 
 // ------------------------------------------------------------------ the view cube
@@ -33,7 +36,7 @@ function cubeTurn() {                                  // as the camera sees it
 }
 
 // ------------------------------------------------------------------ keys
-$("keys").querySelector("dl").innerHTML = [["O", "Drawer out or in"], ["C", "Change the picked part"], ["E", "Take it apart"], ["X", "Cut it open"], ["M", "Measure"], ["H, I, Z", "Hide the picked part, show only it, go closer"], ["Shift H", "Show every part"], ["1 to 7", "Look from a side"], ["0, F", "First view, fit"], ["G", "Floor grid"], ["V", "How it is drawn"], ["P", "The side panel"], ["/", "Search and commands"], ["R", "Restart (Try it)"], ["Space", "Play or pause"], ["← →", "Step by step (Build it)"], ["Esc", "Let go, close"]]
+$("keys").querySelector("dl").innerHTML = [["O", "Drawer out or in"], ["C", "Change the picked part"], ["E", "Take it apart"], ["X", "Cut it open"], ["M", "Measure"], ["T", "The sorter as a hologram"], ["H, I, Z", "Hide the picked part, show only it, go closer"], ["Shift H", "Show every part"], ["1 to 7", "Look from a side"], ["0, F", "First view, fit"], ["G", "Floor grid"], ["V", "How it is drawn"], ["P", "The side panel"], ["/", "Search and commands"], ["R", "Restart (Try it)"], ["Space", "Play or pause"], ["← →", "Step by step (Build it)"], ["Esc", "Let go, close"]]
   .map(([k, what]) => `<dt>${k.split(/, | to | (?=\S)/).map(c => `<kbd>${c}</kbd>`).join("")}</dt><dd>${what}</dd>`).join("");
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select, textarea") || !$("open").hidden || $("app").inert || !cfg) return;
@@ -44,6 +47,7 @@ addEventListener("keydown", e => {
   else if (k === "m") click("measure");
   else if (k === "x") click("sectool");
   else if (k === "e") click("aparttool");
+  else if (k === "t") click("holotool");
   else if (k === "o") drawerKey();
   else if (mode === "current" && partKey(k, e.shiftKey)) ;
   else if (k === "g") $("grid").click();

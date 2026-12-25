@@ -4,8 +4,8 @@
 #include <stdint.h>
 
 struct Limits {
-  float amps = 0.5;          // more than this is a jam. The test's 0.8 N m, about half of what Pololu's 227:1 low-power motor draws held still.
-                             // For another motor take half of its stall current
+  float amps = 0.8;          // more than this is a jam: a little under half of the 1.8 A that Pololu's medium-power 12 V motors draw held still.
+                             // For another motor take half of its stall current; up to 1 A can be measured
   uint16_t feel = 100;       // ms the current is averaged over: a knock is no jam
   uint16_t start = 300;      // ms after a start in which the motor may draw more: it has to get going
   uint16_t back = 1000;      // ms it turns back

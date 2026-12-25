@@ -158,6 +158,8 @@ first pour that didn't jam.
 - **Click a case** to follow it (Esc lets go).
 - **Side panel:** the count so far, close-ups of the cup, the chute, the wheel and the two fine blades (what stands in the way turns
   see-through), and **What went wrong**: click a line to watch it happen. Below it, the recorded pours with their scores.
+- **Hologram** (in the tools on the left, or T): what stands still turns into lines of light, and so does the cup, in white, so the
+  wheel, the gears, the crank and the cases can be seen working. It is kept until you switch it off, here and in the sorter's Playground.
 - **Model** shows the machine standing still, with the way one case of the chosen caliber took through it.
 
 Its address is `#cartridge-sorter/simulate/<pour>/<seconds>/<view>/<caliber>`, all but the pour optional:
@@ -173,6 +175,7 @@ The machine itself, worked out live on your device by [MuJoCo](https://mujoco.or
 - **The crank** turns by itself, or **by hand**: drag it round, or hold an arrow key. It gets stiff when something jams. With the **Motor** chosen in the side
   panel it is on or off, and backs off from a jam by itself.
 - **Click a case in the machine** to take it out; it goes back onto the pile. One that keeps the machine from turning lights up.
+- **Hologram** (T): the same as in Simulate.
 - **Side panel:** the count, close-ups, and what went wrong.
 
 It has a longer time step than the recorded test, so that a phone keeps up; the test's score stays the one to trust. A slow device plays it in slow motion.

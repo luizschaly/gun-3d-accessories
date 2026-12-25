@@ -32,13 +32,14 @@ BED = 256.0                                                          # the print
 HOLE, FREE, HEAD, CONE_H = 2.8, 3.4, 6.4, 1.6                        # M3: the hole it cuts its thread in, one it passes, its head and that one's cone
 NUT, NUT_H = 5.8, 2.6                                                # its nut's trap: across flats, height
 AXLE, FLAT, PLAY = 8.0, 6.2, 0.2                                     # the wheel's axle: radius, its flat's distance from the middle; play all round
-# ---------------------------------------------------------------- the gears. One turn of the drive is one slot of the cup and two pockets of the wheel
-MODULE = 2.0                                                         # all of them
+# ---------------------------------------------------------------- the gears. One turn of the drive is one slot of the cup and one pocket of the wheel
+MODULE = 2.0                                                         # all but the last pair
 RING, DRIVE = 80, 16                                                 # the ring round the cup, and the drive gear beside it
 SMALL, LARGE = 10, 20                                                # the bevel gears: the drive gear's lower end, the transfer gear's upper end
-STEP, CROWN = 16, 40                                                 # the transfer gear's lower end, and the wheel's top
+STEP, CROWN, FINE, SHIFT = 12, 60, 14 / 9, .25                       # the transfer gear's lower end, and the wheel's top; their module, and how far their teeth are
+#                                                                      moved towards the wheel's: so few would be undercut
 FACE = (GLIDE, 8.4)                                                  # the ring's teeth: heights over the deck
-DRIVE_R, STEP_R = MODULE * (RING + DRIVE) / 2, MODULE * (STEP + CROWN) / 2      # the drive gear's distance from the cup's axis, the transfer gear's from the wheel's
+DRIVE_R, STEP_R = MODULE * (RING + DRIVE) / 2, FINE * (STEP + CROWN) / 2      # the drive gear's distance from the cup's axis, the transfer gear's from the wheel's
 _sum = math.radians(TILT); SMALL_CONE = math.atan(math.sin(_sum) / (LARGE / SMALL + math.cos(_sum))); LARGE_CONE = _sum - SMALL_CONE       # their pitch cones
 CONE_R = MODULE * SMALL / 2 / math.sin(SMALL_CONE); BEVEL_FACE, BEVEL_GAP = 10.0, 1.6            # the cones' length, and the teeth's
 DROP = CONE_R * math.cos(SMALL_CONE) + BEVEL_GAP + DECK_T             # the bevel gears' axes meet this far under the deck's top
@@ -209,21 +210,21 @@ def base_to_axle():
 
 
 # ================================================================ gears
-def tooth(z, shift, backlash):
+def tooth(z, shift, backlash, module=MODULE):
     """Half a tooth of an involute gear (20 degrees; z may be a fraction): heights over the pitch circle and half its angle there, root to tip."""
-    alpha = math.radians(20); pitch = MODULE * z / 2; base = pitch * math.cos(alpha); inv = lambda a: math.tan(a) - a          # noqa: E731
-    low, high = pitch + MODULE * (shift - 1.25), pitch + MODULE * (shift + 1)
+    alpha = math.radians(20); pitch = module * z / 2; base = pitch * math.cos(alpha); inv = lambda a: math.tan(a) - a          # noqa: E731
+    low, high = pitch + module * (shift - 1.25), pitch + module * (shift + 1)
     half = lambda r: (math.pi / 2 + 2 * shift * math.tan(alpha)) / z + inv(alpha) - inv(math.acos(min(1.0, base / r))) - backlash / 2 / pitch          # noqa: E731
     flank = [(float(r) - pitch, half(r)) for r in np.linspace(max(low, base), high, 7)]
     return ([(low - pitch, flank[0][1])] if low < base else []) + flank
 
 
-def gear2d(z, half, spread=1.0):
+def gear2d(z, half, spread=1.0, module=MODULE):
     """The outline of z such teeth, one of them at bearing 0; spread: a bevel gear's teeth, seen along its axis, are higher and wider."""
     out = []
     for k in range(z):
         for h, a in [(h, -a) for h, a in half] + half[::-1]:
-            r, t = MODULE * z / 2 + h * spread, 2 * math.pi * k / z + a * spread; out.append((r * math.sin(t), r * math.cos(t)))
+            r, t = module * z / 2 + h * spread, 2 * math.pi * k / z + a * spread; out.append((r * math.sin(t), r * math.cos(t)))
     return poly(out)
 
 
@@ -391,7 +392,7 @@ def transfer_gear():
     _, apex = drive_at(); x, y, z = apex; f = 1 - BEVEL_FACE / CONE_R; lo, hi = (z + CONE_R * math.cos(LARGE_CONE) * k for k in (f, 1)); a = math.degrees(math.atan2(-x, -y))
     toward = math.degrees(math.atan2(D.UP[0], D.UP[1]))          # the drive's axis leans this way from here
     r = MODULE * LARGE / 2 * f - 2.2
-    m = turned(ext(gear2d(STEP, tooth(STEP, 0, .25)), CROWN_Z[0], CROWN_Z[1] + .3), a) + cyl(7.2, CROWN_Z[1], lo - r + 7.3) + cyl(7.2, lo - r + 7.2, lo + .01, r1=r)
+    m = turned(ext(gear2d(STEP, tooth(STEP, SHIFT, .25, FINE), module=FINE), CROWN_Z[0], CROWN_Z[1] + .3), a) + cyl(7.2, CROWN_Z[1], lo - r + 7.3) + cyl(7.2, lo - r + 7.2, lo + .01, r1=r)
     m = m + turned(bevel(LARGE, LARGE_CONE, -.3), toward + 180 / LARGE).translate((0, 0, z))
     return (m - cyl(4 + PLAY, 0, 200, seg=48)).translate((x, y, 0)), hi
 
@@ -495,10 +496,10 @@ def wheel(k):
     m = solid(walls) + add([cyl(r, a, b, seg=2 * SEG) for r, a, b in rounds])
     if k + 1 < len(D.BANDS): top = D.BANDS[k + 1][0]; m = m + pins(top - .5, top + 2.4, 2.8)
     else:                                                                              # the top plate carries the gear that turns the wheel
-        a = math.degrees(math.atan2(*drive_at()[1][:2])) - D.PHASE; gear = gear2d(CROWN, tooth(CROWN, 0, .25)).rotate(-a - 180 / CROWN)      # a gap towards the transfer gear
+        a = math.degrees(math.atan2(*drive_at()[1][:2])) - D.PHASE; gear = gear2d(CROWN, tooth(CROWN, -SHIFT, .25, FINE), module=FINE).rotate(-a - 180 / CROWN)      # a gap towards the transfer gear
         ring = lambda r, z: ext(circle(r, seg=2 * SEG), z, z + .01)                    # noqa: E731
-        m = m + Manifold.batch_hull([ring(34.8, z1 - .1), ring(37.4, CROWN_Z[0] - 1)]) + ext(gear, *CROWN_Z) + ext(circle(37.4, seg=2 * SEG), CROWN_Z[0] - 1.1, CROWN_Z[0] + .1)
-        m = m - cyl(31.6, z1, CROWN_Z[1] + 1, seg=2 * SEG) + cyl(13, z1 - .1, CROWN_Z[1]) - mark(*at(34.6, POSTS[0] - D.PHASE), CROWN_Z[1])       # its dot points to post 1 when the cup's points to the deck's
+        m = m + Manifold.batch_hull([ring(41.0, z1 - .1), ring(44.2, CROWN_Z[0] - 1)]) + ext(gear, *CROWN_Z) + ext(circle(44.2, seg=2 * SEG), CROWN_Z[0] - 1.1, CROWN_Z[0] + .1)
+        m = m - cyl(38.4, z1, CROWN_Z[1] + 1, seg=2 * SEG) + cyl(13, z1 - .1, CROWN_Z[1]) - mark(*at(41.4, POSTS[0] - D.PHASE), CROWN_Z[1])       # its dot points to post 1 when the cup's points to the deck's
     if k: m = m - pins(z0 - 1, z0 + 3, 3.0)
     return m - cyl(AXLE + PLAY, -20, 200)                                              # which pocket stands where: the mark
 
@@ -659,7 +660,7 @@ def turn(m, group, deg):
     return place(level(m).translate((-x, -y, 0)).rotate((0, 0, -deg * RING / DRIVE)).translate((x, y, 0)))
 
 
-GEARS = (("cup", "drive", RING), ("transfer", "drive", LARGE * RING * SMALL // (LARGE * SMALL)), ("transfer", "wheel", CROWN))
+GEARS = (("cup", "drive", RING), ("transfer", "drive", LARGE * RING * SMALL // (LARGE * SMALL)), ("transfer", "wheel", round(CROWN * D.TURNS)))
 
 
 def checks():
@@ -677,7 +678,7 @@ def checks():
             if {d, all_[j][3]} == {"crank", "motor"}: continue                         # never in one machine
             if (boxes[i][:3] < boxes[j][3:]).all() and (boxes[j][:3] < boxes[i][3:]).all() and (v := (A ^ all_[j][1]).volume()) > .5: wrong.append(f"{a} and {all_[j][0]} overlap by {v:.1f} mm3")
     groups = {g: [(s, d) for _, s, h, d in all_ if h == g] for g in ("cup", "wheel", "drive", "transfer")}; still = [(k, s, d) for k, s, g, d in all_ if not g]
-    rides = {"cup": {"deck"}, "wheel": {"base", "cap"}, "drive": {"deck", "tower", "motor-head"}, "transfer": {"gear-arm", "cap 2"}}; once = {"cup": 72, "wheel": 36, "drive": 72, "transfer": 144}
+    rides = {"cup": {"deck"}, "wheel": {"base", "cap"}, "drive": {"deck", "tower", "motor-head"}, "transfer": {"gear-arm", "cap 2"}}; once = {"cup": 72, "wheel": 72, "drive": 72, "transfer": 144}
     for g, solids in groups.items():                                                   # what turns, against what stands; each rides on one part
         gaps = {}
         for drive in sorted({d for _, d in solids if d}) or [""]:

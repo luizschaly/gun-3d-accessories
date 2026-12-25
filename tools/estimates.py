@@ -11,7 +11,7 @@ this script says which, so the part can be sliced again.
 
 An estimate's key is "<product> <version> <caliber> <part>", with the variant after the caliber for a variant's own
 estimates ("cartridge-inserts v10 9mm-luger foam tray"; a variant's part sliced from the same file as the standard one
-is the standard estimate). The sorter's parts are one machine's, not a caliber's: "cartridge-sorter v5 cup". The fingerprint follows the file's content, not its path, and the part's material when its
+is the standard estimate). The sorter's parts are one machine's, not a caliber's: "cartridge-sorter v6 cup". The fingerprint follows the file's content, not its path, and the part's material when its
 estimate names one.
 """
 import hashlib

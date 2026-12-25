@@ -2,9 +2,9 @@
 
     python3 products/cartridge-sorter/generator/build.py        (tools/build_all.py runs it, then tools/print_3mf.py)
 
-models/v5/<part>.stl is a part the way it prints; models/v5/_assembly/ has every part as it stands in the machine, for the
+models/v6/<part>.stl is a part the way it prints; models/v6/_assembly/ has every part as it stands in the machine, for the
 viewer: a part that turns with its axis through the file's origin. parts.py makes them all. A route per caliber
-(models/v5/<caliber>_route.stl) is the way one case went in the recorded pours, from the pile to its box. The pours
+(models/v6/<caliber>_route.stl) is the way one case went in the recorded pours, from the pile to its box. The pours
 (pours/*.pour.gz) are simulation/record.py's, which takes minutes; this only reads them. live.json is the machine for the
 viewer's playground (simulation/live.py). The sorter comes with a crank or with a motor: config.json's variant "insert" is the
 crank's, "motor" the motor's; they differ in a few parts, two plates, the shopping list and the steps.
@@ -29,7 +29,7 @@ import sorter as D                                                   # noqa: E40
 import sorter_sim as S                                               # noqa: E402
 from geometry import refresh_viewer, save                            # noqa: E402
 
-OUT = "models/v5"
+OUT = "models/v6"
 TABLE = np.array([0, 0, -D.BASE_Z])                                  # from the machine's axes to the table's
 UP = D.UP                                                            # out of the deck
 
@@ -52,8 +52,8 @@ SLICED = {
     "post-4": ("1h21", 17.5, "0h44", 19.8), "post-5": ("1h12", 15.4, "0h39", 17.6), "post-6": ("0h47", 10.1, "0h26", 11.5),
     "post-7": ("0h45", 9.7, "0h25", 11.1), "post-8": ("0h44", 9.2, "0h24", 10.4), "post-9": ("0h56", 11.6, "0h30", 12.8),
     "sweeper": ("0h05", 1.1, "0h03", 1.2), "thumb-wheel": ("0h05", 0.8, "0h03", 0.8), "tower": ("2h05", 25.6, "1h04", 26.4),
-    "transfer-gear": ("1h09", 12.8, "0h35", 13.9), "wheel-1": ("2h32", 41.0, "1h35", 55.1), "wheel-2": ("3h30", 53.6, "2h04", 67.5),
-    "wheel-3": ("2h30", 39.0, "1h30", 50.2), "wheel-4": ("2h53", 44.1, "1h43", 56.7), "wheel-5": ("2h48", 38.3, "1h46", 51.9),
+    "transfer-gear": ("0h57", 10.3, "0h29", 11.0), "wheel-1": ("2h32", 41.0, "1h35", 55.1), "wheel-2": ("3h31", 53.5, "2h03", 67.5),
+    "wheel-3": ("2h30", 39.0, "1h30", 50.2), "wheel-4": ("2h53", 44.1, "1h43", 56.6), "wheel-5": ("2h58", 40.0, "1h51", 54.3),
 }
 LIGHT = ("cup", "deck", "base", "knob", "wheel-", "box-", "hood")
 BRIM = {"door": 5, "landing": 5}                                     # they stand on a narrow foot
@@ -90,7 +90,7 @@ PRINTS = [
 SCREWS = ("Screws", "53 of M3 × 12 mm, countersunk: all but three cut their own thread"); LONG = ("Long screws", "2 of M3 × 20 mm, countersunk, for the two fine blades")
 BUY = {"crank": [SCREWS, LONG, ("Nuts", "7 of M3: four for the fine blades, three under the crank's tower")],
        "motor": [SCREWS, LONG, ("Nuts", "7 of M3: four for the fine blades, three under the motor's head"),
-                 ("Motor", "a 25 mm gear motor (such as JGA25-370), 12 V, 30 turns a minute, with a 4 mm shaft flat on one side and two M3 threads 17 mm apart in its face; at most 60 mm long without the shaft"),
+                 ("Motor", "a 25 mm gear motor (such as JGA25-370), 12 V, 45 turns a minute, with a 4 mm shaft flat on one side and two M3 threads 17 mm apart in its face; at most 60 mm long without the shaft"),
                  ("Motor screws", "2 of M3 × 6 mm, countersunk"),
                  ("Controller", "an Arduino Nano (5 V, 18 × 45 mm), for the program in firmware/sorter"),
                  ("Motor driver", "Pololu's DRV8874 carrier (no. 4035): it measures the motor's current, which is how the program feels a jam"),
@@ -179,7 +179,7 @@ def assembly(place, drive):
         step("Screw the crank's tower over the drive gear: three screws from under the deck, into nuts in its foot. The shaft goes down through it, into the gear's six sides.",
              (["tower"], UP * 70, 0), (["crank-shaft"], UP * 130, 0), hold=2.2)
         step("The arm and the knob go on the shaft: each with a cap and a screw.", (["crank-arm"], UP * 50, 0), (["crank-cap-1"], UP * 75, 0), (["knob"], UP * 80, 0), (["crank-cap-2"], UP * 105, 0))
-        run = "turn the crank clockwise: about five turns in twelve seconds. If it gets stiff, turn it back half a turn and go on."
+        run = "turn the crank clockwise: about two turns in three seconds. If it gets stiff, turn it back half a turn and go on."
     else:
         step("Slide the motor into its head. Two short screws from below hold it. Push the coupling onto its shaft, flat side to flat side.", (["motor-head", "coupling"], UP * 40, UP * 70), hold=2.2)
         step("Set the head over the drive gear, until the coupling sits in the gear's six sides: three screws from under the deck, into nuts in its foot.", (["motor-head", "coupling"], 0, 0), hold=2.2)
@@ -267,7 +267,7 @@ def main():
     shared = dict(parts=list(place.values()), print_parts=prints, print_source=SOURCE, animations=[assembly(place, drive) for drive in VARIANT], note=NOTE)
     for cid in tall:
         rim, body, length, _, neck = S.CASES[cid]
-        c = dict(id=cid, name=known[cid]["name"], label=known[cid]["label"], color=known[cid]["color"], cartridge=known[cid]["cartridge"], files={"insert": way[cid], "motor": way[cid]}, stl=CP.stl_zip(HERE.name, "v5"),
+        c = dict(id=cid, name=known[cid]["name"], label=known[cid]["label"], color=known[cid]["color"], cartridge=known[cid]["cartridge"], files={"insert": way[cid], "motor": way[cid]}, stl=CP.stl_zip(HERE.name, "v6"),
                  **shared, print_files=plates("crank"), buy=[list(r) for r in BUY["crank"]], specs=specs(cid, known, index["test"]), case=dict(rim=rim, body=body, length=length, **({"neck": neck} if neck else {})))
         items.append({**c, "variant_fields": {"motor": {**c, "print_files": plates("motor"), "buy": [list(r) for r in BUY["motor"]]}}})
     above = [v["name"] for k, v in place.items() if k in ("cup", "deck", "bar", "clip-1", "clip-2", "tower", "crank-shaft", "crank-arm", "knob", "crank-cap-1", "crank-cap-2", "motor-head", "coupling", "hood", "drive-gear")]
@@ -277,7 +277,7 @@ def main():
     (HERE / "live.json").write_text(json.dumps({**L.machine(), "crank": crank}, separators=(",", ":")) + "\n")
     CP.save(HERE / "config.json", {
         "about": "Written by generator/build.py: don't edit by hand.", "angle": [-2.35, .38], "unit": "Machine", "variants": {"insert": "Crank", "motor": "Motor"}, "print": {"profiles": PROFILES, "settings": SETTINGS},
-        "versions": {"v5": {"title": "a tube that doesn't jam, and a motor that backs off by itself", "version": "5", "calibers": items}},
+        "versions": {"v6": {"title": "a faster feed: a case every two seconds", "version": "6", "calibers": items}},
         "simulation": {"pours": [dict(n=p["seed"] - R.SEEDS[0] + 1, **{k: v for k, v in p.items() if k != "seed"}) for p in index["pours"]], "test": index["test"], "live": "live.json",
                        "views": {"All": view((-118, 122), (-135, 130), (0, 302), [-2.4, .3]), "Cup": view((-85, 85), (-75, 88), (150, 290), [-1.75, .75]),
                                  "Chute": view((-80, 30), (-20, 85), (62, 256), [2.2, .3]), "Wheel": view((-118, 118), (-118, 118), (20, 140), [-1.9, .6], above),

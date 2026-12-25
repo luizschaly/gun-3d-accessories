@@ -8,7 +8,7 @@ const gl = canvas.getContext("webgl2", { antialias: true });
 // style: "standard" (edges drawn, even light), "realistic" (plastic with its printed layers, metal rounds), "parts" (each
 // part its own colour). edges: drawn or not. ghost: see-through. grid: the floor's lines. floor: its height, when a scene has its own.
 // bend: how many times larger than life a loaded part's bending is drawn (stress.js)
-const LOOK = { style: "standard", edges: true, ghost: false, grid: true, floor: null, step: 0, taps: 16, scale: 1, bend: 0, grow: null };
+const LOOK = { style: "standard", edges: true, ghost: false, grid: true, floor: null, step: 0, taps: 16, scale: 1, bend: 0, grow: null, holo: false };
 const PART_COLORS = ["#5B8DB8", "#D08C4A", "#6FA872", "#B5667A", "#8C7BB8", "#C9B458", "#5FA8A3", "#A98467"].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255));
 
 // ------------------------------------------------------------------ shaders
@@ -51,7 +51,7 @@ const LIGHT = `
 const HEAT = ["#2F9E6C", "#86BD4C", "#EBC53E", "#F28C2F", "#E5512B", "#CF1B27"], BROKEN = "#9B45F0", heatRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 document.documentElement.style.setProperty("--heat", `linear-gradient(90deg, ${HEAT.join()})`);
 const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; in float heat; flat in vec3 up; out vec4 color;
-  uniform vec3 col, col2, eye, hot, ramp[6], broken; uniform vec4 clip, tt, mat; uniform float sec, alpha, glow, ton, px;
+  uniform vec3 col, col2, eye, hot, ramp[6], broken; uniform vec4 clip, tt, mat; uniform float sec, alpha, glow, ton, px, holo, now;
   vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
   // a photo studio around the parts: a big soft light overhead, a tall one to the left, a dim room
   vec3 room(vec3 d, float r) {
@@ -69,6 +69,10 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; in float heat; flat in vec3 u
       color = vec4((sec > 1.5 ? mix(col, vec3(1.0), 0.3) : mix(col, vec3(0.78, 0.16, 0.14), 0.5)) * mix(0.62, 0.8, smoothstep(0.4, 1.2, h)), alpha); return;
     }
     vec3 N = normalize(vn), V = normalize(eye - vw); if (dot(N, V) < 0.0) N = -N;
+    if (holo > 0.5) {                                         // a hologram: light where a wall is seen from its side, fine level lines, a soft band that climbs. It brightens what is behind, never past white
+      float side = pow(1.0 - abs(dot(N, V)), 2.2), a = vw.z / 2.4, line = (0.5 + 0.5 * cos(a * 6.2831853)) * (1.0 - smoothstep(0.2, 0.6, fwidth(a))), band = exp(-24.0 * pow(fract(vw.z / 300.0 - now) - 0.5, 2.0));
+      float a1 = alpha * (0.025 + 0.42 * side + 0.05 * line + 0.05 * band + 0.5 * glow); color = vec4(mix(col, vec3(1.0), 0.3 * side + 0.7 * glow) * a1, a1); return;
+    }
     float rough = mat.x, metal = mat.y; mat2 turn = grain();
     vec3 G = N;
     if (mat.z > 0.0) {                                        // printed: layers 0.2 mm apart on the sides, lines on the flats
@@ -175,7 +179,7 @@ const discs = new Map(), disc = n => {
   }
   return discs.get(n);
 };
-const casts = it => (it.alpha ?? 1) > 0.5 && !it.overlay && !it.tile && it.role !== "arrow";
+const casts = it => !it.holo && (it.alpha ?? 1) > 0.5 && !it.overlay && !it.tile && it.role !== "arrow";
 let mapFrame = 0;
 function light(list, box, clip) {
   const P = maps = maps || { sun: depthMap(matchMedia(PHONE).matches ? 1536 : 2048, true), sky: depthMap(1024), key: "" }, on = list.filter(casts);
@@ -230,13 +234,13 @@ function matter(it) {
   return [0.42, 0, it.m.printed ? 1 : 0, 1];
 }
 function paint(all, { eye, vp }, tones, px) {
-  const solid = [], over = [], faded = [], mm = cam.dist * 2 * LENS / cam.free[3];      // mm to a pixel of the page
+  const solid = [], over = [], faded = [], holos = [], mm = cam.dist * 2 * LENS / cam.free[3];      // mm to a pixel of the page
   const floor = LOOK.floor, boxes = all.map(it => boxOf(it)), b = around(boxes.filter((_, i) => casts(all[i]))) || [[0, 0, 0], [1, 1, 1]], z = Math.min(floor ?? Infinity, b[0][2]) - 0.05, clip = clipPlane();
   const names = LOOK.style === "parts" ? [...new Set(all.filter(casts).map(it => it.name))] : null;
   light(all, [[b[0][0], b[0][1], z], b[1]], clip); all = all.filter((it, i) => it.felt || inView(vp, boxes[i]));
   // mark: the part is picked, or can be pulled. An animation may fade items (alpha), make them glow, or draw an overlay: a copy of part of an item (a latch, a rib)
   // shown over it while highlighted
-  for (const it of all) (it.overlay ? over : LOOK.ghost && casts(it) || (it.alpha ?? 1) <= 0.985 ? faded : solid).push(it);
+  for (const it of all) (it.overlay ? over : it.holo ? holos : LOOK.ghost && casts(it) || (it.alpha ?? 1) <= 0.985 ? faded : solid).push(it);
   const start = () => { gl.useProgram(PART.prog); gl.enableVertexAttribArray(1); };
   gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(Math.min(1, 0.16 * px / mm), 1.5);      // a hair back, so the edges on them show; less from afar, or those inside a thin wall would too
   const deep = depths(clip); gl.disableVertexAttribArray(1); gl.uniformMatrix4fv(deep.vp, false, vp); gl.colorMask(false, false, false, false);
@@ -261,6 +265,11 @@ function paint(all, { eye, vp }, tones, px) {
   const skins = LOOK.ghost ? [] : faded.filter(it => it.skin);      // seen through as one skin: only what is in front of them all, not every layer behind it
   if (skins.length) { gl.disable(gl.BLEND); const d = depths(clip); gl.uniformMatrix4fv(d.vp, false, vp); gl.colorMask(false, false, false, false); for (const it of skins) { put(d, it); faces(it.m); } gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); }
   gl.depthMask(false); start(); faded.forEach(part); gl.disableVertexAttribArray(1);
+  if (holos.length) {
+    const fine = 0.3 * Math.min(1, 0.55 / mm + 0.25); start(); gl.blendFuncSeparate(gl.ONE_MINUS_DST_COLOR, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(PART.holo, 1); gl.uniform1f(PART.now, calmed.matches ? 0 : performance.now() / 5000 % 1); holos.forEach(part); gl.uniform1f(PART.holo, 0); gl.disableVertexAttribArray(1);
+    for (const it of holos) edges([it], vp, clip, [...it.col, 1].map(v => v * fine * it.alpha));      // the lines fainter from afar, where they crowd
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
   if (LOOK.ghost) edges(faded, vp, clip, [0.85, 0.92, 0.9, 0.26]);
   const ways = all.filter(it => it.through);           // a route through a machine: faintly on top of what hides it
   if (ways.length) { start(); gl.disable(gl.DEPTH_TEST); for (const it of ways) part({ ...it, alpha: 0.42 }); gl.enable(gl.DEPTH_TEST); gl.disableVertexAttribArray(1); }

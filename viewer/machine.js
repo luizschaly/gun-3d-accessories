@@ -11,7 +11,7 @@
 // lost: [the calibers there was no room for], stiff: which way the hand can't turn, backs, stuck: the case that holds it up time after time, or -1, pace: how much of real time it keeps up with, time: its own, s, awake: how many things move}.
 function machine(say = m => postMessage(m), now = () => performance.now(), later = f => setTimeout(f, 6)) {
   const MOST = 24, SLICE = 13, PICTURE = 15, RAD = Math.PI / 180;      // cases in the machine at a time; ms of work in one go; ms between pictures
-  let mj, m, d, L, N, state, inside, box, order = 0, waiting = [], landed = [], lost = [], crank = 1, hand = null, stiff = 0, feel = [0, 0], way = 1, rest = 0, backs = 0, jam = -9, again = 0, stuck = -1, on = true, last = 0, drawn = 0, owed = 0, steps = 0, still = false, pace = 1, going = false;
+  let mj, m, d, L, N, state, inside, box, order = 0, waiting = [], landed = [], lost = [], crank = 1, hand = null, stiff = 0, feel = [0, 0], way = 1, rest = 0, backs = 0, jam = -9, again = 0, stuck = -1, on = true, last = 0, drawn = 0, owed = 0, steps = 0, still = false, pace = 1, going = false, calm = [], moved = 0;
   const q = i => L.case[0] + 7 * i, v = i => L.case[1] + 6 * i;
   const axis = (P, i) => { const [w, x, y, z] = P.subarray(q(i) + 3, q(i) + 7); return [2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)]; };
 
@@ -27,7 +27,7 @@ function machine(say = m => postMessage(m), now = () => performance.now(), later
       const x = .6 * any(), y = .6 * any(), at = o.map((c, k) => (c + x * a[k] + y * b[k] + (k === 2 ? 25 * (go >> 2) : 0)) / 10), turn = [any(), any(), any(), any()], n = Math.hypot(...turn);
       P.set([...at, ...turn.map(c => c / n)], q(i)); const u = axis(P, i); let clear = true;
       for (let j = 0; j < N && clear; j++) if (j !== i && state[j] === 1) clear = near(at, u, l, [...P.subarray(q(j), q(j) + 3)], axis(P, j), L.cases[j][1] / 10) > 1.3;
-      if (clear) return true;
+      if (clear) { moved = d.time; return true; }
     }
     return false;
   }
@@ -94,6 +94,7 @@ function machine(say = m => postMessage(m), now = () => performance.now(), later
   function picture() {
     const P = d.qpos, pose = new Float32Array(6 * N), { cup, wheel, door } = L.joints;
     for (let i = 0; i < N; i++) if (state[i]) { const u = axis(P, i); for (let k = 0; k < 3; k++) { pose[6 * i + k] = P[q(i) + k] * 10 + (k === 2 ? L.table : 0); pose[6 * i + 3 + k] = u[k]; } }
+    if (pose.some((x, k) => !(Math.abs(x - calm[k]) < (k % 6 < 3 ? .1 : .01)))) { calm = pose.slice(); moved = d.time; }
     say({ pose, state: state.slice(), cup: P[cup[0]] / RAD, wheel: P[wheel[0]] / RAD, door: P[door[0]] / RAD, landed: news, lost, stiff, backs, stuck, pace, time: d.time, awake: d.ntree_awake }); news = []; lost = [];
   }
   function turn() {                                    // as much of the time that has passed as fits; on a slow device the machine runs slower
@@ -102,12 +103,12 @@ function machine(say = m => postMessage(m), now = () => performance.now(), later
     while (owed >= L.step * 1000 && now() - t0 < SLICE) { step(); owed -= L.step * 1000; n++; }
     if (gone) pace += ((n * L.step * 1000 >= gone - 2 ? 1 : n * L.step * 1000 / gone) - pace) * .03;
     if (owed > 40) owed = 40;
-    still = !crank && hand === null && !waiting.length && d.ntree_awake === 0;
+    still = !crank && hand === null && !waiting.length && (d.ntree_awake === 0 || d.time > moved + 2);      // a case that stands in its box can tremble for ever, too little to see
     if (t0 - drawn >= PICTURE && (n || !want)) { drawn = t0; picture(); }
     if (still) { picture(); return; }                  // nothing moves any more: it waits to be asked
     going = true; later(turn);
   }
-  const wake = () => { if (!going && on && m) { going = true; last = now(); owed = 0; later(turn); } };
+  const wake = () => { if (!going && on && m) { going = true; last = now(); owed = 0; moved = d.time; later(turn); } };
 
   return async function hear(ask) {
     if (ask.live) {
