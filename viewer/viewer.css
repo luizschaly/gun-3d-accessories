@@ -40,7 +40,7 @@ select[data-seg] { display: none; }
 .range input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 8px; background: #FFF; box-shadow: 0 1px 4px rgb(0 0 0 / .6); }
 .range input:hover::-webkit-slider-thumb { box-shadow: 0 1px 4px rgb(0 0 0 / .6), 0 0 0 6px color-mix(in oklab, var(--tint) 30%, transparent); } .range input:active::-webkit-slider-thumb { scale: 1.12; }
 .rounds { grid-template-columns: 78px 1fr 64px; } .rounds input { grid-column: auto; }
-.rounds input { --at: calc(2px + var(--f, 0) * (100% - 4px)); --track: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n, 1) - var(--gap-n, 1.5px)), var(--plate) 0 calc(100% / var(--n, 1))), linear-gradient(90deg, var(--copper), var(--brass) var(--at), rgb(255 255 255 / .15) 0); }
+.rounds input { --at: calc(2px + var(--f, 0) * (100% - 4px)); --track: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n, 1) - var(--gap-n, 1.5px)), var(--plate) 0 calc(100% / var(--n, 1))), linear-gradient(90deg, var(--tint) var(--at), rgb(255 255 255 / .15) 0); }
 .rounds input::-webkit-slider-runnable-track { height: 16px; border-radius: 3px; }
 .rounds input::-moz-range-track { height: 16px; border-radius: 3px; }
 .rounds input::-webkit-slider-thumb { width: 4px; height: 24px; margin-top: -4px; border-radius: 2px; }

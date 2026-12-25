@@ -352,7 +352,7 @@ function trayRows(c, row) {                          // the cartridge inserts' o
 // Rounds drawn in the holes (config.json "holes", from v8), filled front to back on every layer of the stack.
 // They're a picture made from the two sizes config.json gives for each caliber, rim diameter and overall length: the
 // case / bullet split and the nose shape are the same for every caliber. They stand rim down on the floor of the hole.
-const BRASS = hex("#C9A54C"), COPPER = hex("#B4703F");
+const GRAPHITE = hex("#6E7875"), tipOf = c => hex(c.color).map(v => v * .55 + .45);      // the stand-in rounds: a body like the interface, a tip in their caliber's tint
 const roundsWanted = () => $("roundsl").hidden ? 0 : +$("nrounds").value;
 function roundsSlider(c) {
   const s = $("nrounds"), max = c.holes ? c.holes.length : 0, was = +s.value, wasMax = +s.max;
@@ -389,7 +389,7 @@ function roundMeshes(c) {
 }
 // Two items, the cases and the bullets, of the first n rounds of a tray at off; turn: as mesh()'s
 const roundsAt = (c, n, off, more, turn) => roundMeshes(c).map((m, i) =>
-  ({ m: { ...posed(m, { turn }), count: m.count / c.holes.length * n }, off, col: i ? COPPER : BRASS, name: "Rounds", ...more }));
+  ({ m: { ...posed(m, { turn }), count: m.count / c.holes.length * n }, off, col: i ? tipOf(c) : GRAPHITE, name: "Rounds", ...more }));
 function roundItems(c, layers, want = roundsWanted()) {
   const n = Math.min(want, c && c.holes ? c.holes.length : 0), out = [];
   if (n) for (let k = 0; k < layers; k++) { const base = boxOff(c, k); out.push(...roundsAt(c, n, base, { base, kind: "rounds", layer: k, slides: !!c.open, ex: lifted(c, "rounds", k) })); }

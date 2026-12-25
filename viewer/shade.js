@@ -223,7 +223,7 @@ function inView(vp, [lo, hi]) {                        // false: all of a box is
 function matter(it) {
   if (LOOK.style !== "realistic") return [0.55, 0, 0, 0.55];
   const n = it.name || "";
-  if (n === "Rounds") return [0.26, 1, 0, 1];
+  if (n === "Rounds") return [0.4, 0.45, 0, 1];
   if (it.stretch) return [0.34, 0.6, 0, 1];             // the sorter's empty cases, in their caliber's colour
   if (/foam|sponge|strip/i.test(n)) return [0.95, 0, 0, 0.25];
   if (/bumper/i.test(n)) return [0.7, 0, 0, 0.6];

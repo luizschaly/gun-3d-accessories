@@ -11,7 +11,7 @@ function cartridge({ id, cartridge: size }, empty) {      // empty: the fired ca
   const body = neck ? `M${l - .4} ${c}H${r + .4}V${sh}L${R} ${top}V${base - 1}H${L}V${top}L${l - .4} ${sh}Z` : `M${L} ${c}H${R}V${base - (rimmed ? 0 : 1)}H${L}Z`;
   const tip = kind === "flat" ? `M${l} ${c + .3}V${c * .55}Q${l + .2} ${c * .2} ${m - b * .27} 0H${m + b * .27}Q${r - .2} ${c * .2} ${r} ${c * .55}V${c + .3}Z` : `M${l} ${c + .3}V${c * .7}Q${l} ${c * .16} ${m} 0Q${r} ${c * .16} ${r} ${c * .7}V${c + .3}Z`;
   const cut = empty ? c : 0;
-  return `<svg viewBox="0 ${cut} ${rim} ${oal - cut}" style="--oal:${oal - cut}" aria-hidden="true">${empty ? "" : `<path class="bullet" d="${tip}"/>`}<path class="case" d="${body}"/>${rimmed ? "" : `<rect class="case" x="${m - rim * .42}" y="${base - 1.1}" width="${rim * .84}" height="1.3"/>`}<rect
+  return `<svg viewBox="0 ${cut} ${rim} ${oal - cut}" style="--oal:${oal - cut}"${empty ? ' class="empty"' : ""} aria-hidden="true">${empty ? "" : `<path class="bullet" d="${tip}"/>`}<path class="case" d="${body}"/>${rimmed ? "" : `<rect class="case" x="${m - rim * .42}" y="${base - 1.1}" width="${rim * .84}" height="1.3"/>`}<rect
     class="case" y="${base}" width="${rim}" height="1.3" rx=".3"/><rect class="shine" x="${L + w * .16}" y="${top}" width="${w * .13}" height="${base - 1.2 - top}"/><rect class="shade" x="${L + w * .72}" y="${top}" width="${w * .28}" height="${base - 1 - top}"/></svg>`;
 }
 // A button for one caliber: its cartridge over its short name
