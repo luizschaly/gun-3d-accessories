@@ -1491,6 +1491,44 @@
       "Seat lock": "a spring tongue in the floor and 1 in the left wall, each with a bump (0.8 and 1.1 mm) that rides flush while the box slides on and clicks into a 0.55 mm dimple in the box below or beside it when the fronts line up: every box in a wall is held along it both ways, the first one too. The side tongue stays flexed 0.55 mm and presses the joint against its flanks (0.41 mm of play taken up), so a wall doesn't rattle. About 2.7 N (side) and 1 N (floor) to pull a box off (estimates)",
       "Seal": "a sealing front clicks onto the drawer's plate (four hooks, 1.5 × 10 mm, 0.85 mm barbs, raked 10 degrees so a pull draws them in) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count; a 6 × 3 mm self-adhesive closed-cell sponge strip (EPDM or silicone, about 227 mm) in a channel round its skirt is squeezed 0.75 mm (25 %) against the mouth all round"
      },
+     "print_parts": [
+      {"name": "Sleeve", "time": "14h30", "g": 130.8, "mat": "petg", "nozzle_0.6": {"time": "7h00", "g": 133.6}},
+      {"name": "Foam drawer", "time": "4h23", "g": 47.0, "nozzle_0.6": {"time": "2h30", "g": 51.5}},
+      {"name": "Sealing front", "time": "1h19", "g": 15.5, "mat": "petg", "nozzle_0.6": {"time": "0h39", "g": 16.2}},
+      {"name": "Silica cassette", "time": "1h05", "g": 7.6, "mat": "petg", "nozzle_0.6": {"time": "0h37", "g": 7.5}},
+      {
+       "name": "Silica cassette lid",
+       "time": "0h08",
+       "g": 1.3,
+       "mat": "petg",
+       "nozzle_0.6": {"time": "0h05", "g": 1.3}
+      },
+      {"name": "Stop bumpers (2)", "time": "0h01", "g": 0.15, "mat": "tpu", "nozzle_0.6": {"time": "0h01", "g": 0.14}},
+      {"name": "Foam pad (cut, 6.35 mm sheet)", "mat": "foam", "area_cm2": 83.5, "thickness": 6.35},
+      {"name": "Sponge strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 227},
+      {
+       "name": "Fit test, two sleeve pieces (once)",
+       "time": "8h48",
+       "g": 78.2,
+       "mat": "petg",
+       "once": true,
+       "nozzle_0.6": {"time": "4h18", "g": 78.2}
+      },
+      {
+       "name": "Fit test, drawer piece (once)",
+       "time": "1h19",
+       "g": 12.3,
+       "once": true,
+       "nozzle_0.6": {"time": "0h42", "g": 12.1}
+      },
+      {
+       "name": "Seal test cup (once, optional)",
+       "time": "1h36",
+       "g": 21.1,
+       "once": true,
+       "nozzle_0.6": {"time": "0h49", "g": 21.8}
+      }
+     ],
      "print_files": [
       {
        "name": "Sleeve",
@@ -1608,44 +1646,6 @@
        "brims": [["Stop bumper", 3]],
        "on": [["Stop bumper", 8]]
       }
-     ],
-     "print_parts": [
-      {"name": "Sleeve", "time": "14h30", "g": 130.8, "mat": "petg", "nozzle_0.6": {"time": "7h00", "g": 133.6}},
-      {"name": "Foam drawer", "time": "4h23", "g": 47.0, "nozzle_0.6": {"time": "2h30", "g": 51.5}},
-      {"name": "Sealing front", "time": "1h19", "g": 15.5, "mat": "petg", "nozzle_0.6": {"time": "0h39", "g": 16.2}},
-      {"name": "Silica cassette", "time": "1h05", "g": 7.6, "mat": "petg", "nozzle_0.6": {"time": "0h37", "g": 7.5}},
-      {
-       "name": "Silica cassette lid",
-       "time": "0h08",
-       "g": 1.3,
-       "mat": "petg",
-       "nozzle_0.6": {"time": "0h05", "g": 1.3}
-      },
-      {"name": "Stop bumpers (2)", "time": "0h01", "g": 0.15, "mat": "tpu", "nozzle_0.6": {"time": "0h01", "g": 0.14}},
-      {"name": "Foam pad (cut, 6.35 mm sheet)", "mat": "foam", "area_cm2": 83.5, "thickness": 6.35},
-      {"name": "Sponge strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 227},
-      {
-       "name": "Fit test, two sleeve pieces (once)",
-       "time": "8h48",
-       "g": 78.2,
-       "mat": "petg",
-       "once": true,
-       "nozzle_0.6": {"time": "4h18", "g": 78.2}
-      },
-      {
-       "name": "Fit test, drawer piece (once)",
-       "time": "1h19",
-       "g": 12.3,
-       "once": true,
-       "nozzle_0.6": {"time": "0h42", "g": 12.1}
-      },
-      {
-       "name": "Seal test cup (once, optional)",
-       "time": "1h36",
-       "g": 21.1,
-       "once": true,
-       "nozzle_0.6": {"time": "0h49", "g": 21.8}
-      }
      ]
     },
     "foam, height 1": {
@@ -1656,6 +1656,44 @@
       "Seat lock": "a spring tongue in the floor and 2 in the left wall, each with a bump (0.8 and 1.1 mm) that rides flush while the box slides on and clicks into a 0.55 mm dimple in the box below or beside it when the fronts line up: every box in a wall is held along it both ways, the first one too. The side tongue stays flexed 0.55 mm and presses the joint against its flanks (0.41 mm of play taken up), so a wall doesn't rattle. About 2.7 N (side) and 1 N (floor) to pull a box off (estimates)",
       "Seal": "a sealing front clicks onto the drawer's plate (four hooks, 1.5 × 10 mm, 0.85 mm barbs, raked 10 degrees so a pull draws them in) and fills the sleeve's 14 mm mouth; a finger pull (30 × 11 mm, 3.5 mm lip) under the engraved caliber and round count; a 6 × 3 mm self-adhesive closed-cell sponge strip (EPDM or silicone, about 306 mm) in a channel round its skirt is squeezed 0.75 mm (25 %) against the mouth all round"
      },
+     "print_parts": [
+      {"name": "Sleeve", "time": "19h35", "g": 185.8, "mat": "petg", "nozzle_0.6": {"time": "9h19", "g": 186.5}},
+      {"name": "Foam drawer", "time": "6h39", "g": 67.7, "nozzle_0.6": {"time": "3h50", "g": 75.8}},
+      {"name": "Sealing front", "time": "1h56", "g": 26.5, "mat": "petg", "nozzle_0.6": {"time": "1h00", "g": 28.8}},
+      {"name": "Silica cassette", "time": "2h08", "g": 17.3, "mat": "petg", "nozzle_0.6": {"time": "1h11", "g": 17.0}},
+      {
+       "name": "Silica cassette lid",
+       "time": "0h08",
+       "g": 1.3,
+       "mat": "petg",
+       "nozzle_0.6": {"time": "0h05", "g": 1.3}
+      },
+      {"name": "Stop bumpers (2)", "time": "0h01", "g": 0.15, "mat": "tpu", "nozzle_0.6": {"time": "0h01", "g": 0.14}},
+      {"name": "Foam pad (cut, 6.35 mm sheet)", "mat": "foam", "area_cm2": 85.4, "thickness": 6.35},
+      {"name": "Sponge strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 306},
+      {
+       "name": "Fit test, two sleeve pieces (once)",
+       "time": "11h58",
+       "g": 108.6,
+       "mat": "petg",
+       "once": true,
+       "nozzle_0.6": {"time": "5h44", "g": 107.2}
+      },
+      {
+       "name": "Fit test, drawer piece (once)",
+       "time": "1h23",
+       "g": 12.6,
+       "once": true,
+       "nozzle_0.6": {"time": "0h43", "g": 12.3}
+      },
+      {
+       "name": "Seal test cup (once, optional)",
+       "time": "2h19",
+       "g": 33.1,
+       "once": true,
+       "nozzle_0.6": {"time": "1h12", "g": 34.6}
+      }
+     ],
      "print_files": [
       {
        "name": "Sleeve",
@@ -1772,44 +1810,6 @@
        "yours": true,
        "brims": [["Stop bumper", 3]],
        "on": [["Stop bumper", 8]]
-      }
-     ],
-     "print_parts": [
-      {"name": "Sleeve", "time": "19h35", "g": 185.8, "mat": "petg", "nozzle_0.6": {"time": "9h19", "g": 186.5}},
-      {"name": "Foam drawer", "time": "6h39", "g": 67.7, "nozzle_0.6": {"time": "3h50", "g": 75.8}},
-      {"name": "Sealing front", "time": "1h56", "g": 26.5, "mat": "petg", "nozzle_0.6": {"time": "1h00", "g": 28.8}},
-      {"name": "Silica cassette", "time": "2h08", "g": 17.3, "mat": "petg", "nozzle_0.6": {"time": "1h11", "g": 17.0}},
-      {
-       "name": "Silica cassette lid",
-       "time": "0h08",
-       "g": 1.3,
-       "mat": "petg",
-       "nozzle_0.6": {"time": "0h05", "g": 1.3}
-      },
-      {"name": "Stop bumpers (2)", "time": "0h01", "g": 0.15, "mat": "tpu", "nozzle_0.6": {"time": "0h01", "g": 0.14}},
-      {"name": "Foam pad (cut, 6.35 mm sheet)", "mat": "foam", "area_cm2": 85.4, "thickness": 6.35},
-      {"name": "Sponge strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 306},
-      {
-       "name": "Fit test, two sleeve pieces (once)",
-       "time": "11h58",
-       "g": 108.6,
-       "mat": "petg",
-       "once": true,
-       "nozzle_0.6": {"time": "5h44", "g": 107.2}
-      },
-      {
-       "name": "Fit test, drawer piece (once)",
-       "time": "1h23",
-       "g": 12.6,
-       "once": true,
-       "nozzle_0.6": {"time": "0h43", "g": 12.3}
-      },
-      {
-       "name": "Seal test cup (once, optional)",
-       "time": "2h19",
-       "g": 33.1,
-       "once": true,
-       "nozzle_0.6": {"time": "1h12", "g": 34.6}
       }
      ]
     }
