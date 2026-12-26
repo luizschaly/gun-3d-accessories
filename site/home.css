@@ -15,21 +15,27 @@ search { display: grid; grid-column: 1; align-content: end; justify-items: start
 .lineup { --mm: 1.02px; grid-column: 2; grid-auto-columns: 82px; min-height: calc(var(--mm) * 74 + 28px); }
 
 /* ------------------------------------------------ the products */
-.shelves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 18px; margin-top: 28px; }
+.shelves { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 18px; margin-top: 28px; }
 .shelves section { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px 18px; grid-column: span var(--n); align-content: start; } [data-n="1"] { --n: 1; } [data-n="2"] { --n: 2; } [data-n="3"] { --n: 3; }
 .shelves h2 { grid-column: 1 / -1; font-size: 17px; font-stretch: 110%; letter-spacing: -.01em; }
 .card { --pad: 22px; container-type: inline-size; display: flex; flex-direction: column; overflow: clip; } .card > :not(.stage) { margin-inline: var(--pad); } .card:is(:hover, :focus-within) { --edge: linear-gradient(160deg, color-mix(in oklab, var(--tint) 62%, transparent), color-mix(in oklab, var(--tint) 24%, transparent) 50%); }
 .card h3 { margin-top: 4px; font-size: 22px; } .card p { margin-top: 5px; line-height: 1.45; color: var(--soft); text-wrap: pretty; } .card .has { color: var(--tint); }
 .card dl { display: grid; grid-template-columns: 1.2fr 1fr .72fr; gap: 12px; margin-top: auto; padding-top: 14px; } .card dt { font-size: 13.5px; line-height: 18px; color: var(--soft); } .card dd { font-size: 17px; font-weight: 580; font-stretch: 96%; font-variant-numeric: tabular-nums; line-height: 24px; white-space: nowrap; }
 .card .acts { display: flex; gap: 6px; margin-block: 16px 20px; }
-/* the stage: the product on a round print bed, drawn as the camera of its pictures (tools/pictures.js) sees a circle on the ground. --high: the picture's height; --bed: the bed's
-   width, --flat: its height as a part of that; --foot: how high in the picture its middle is, --aside: how far the picture stands beside it; --up: where the middle is on the stage. A card narrower than the picture has it smaller (cqw) */
-.stage { --high: 230px; --bed: 210px; --flat: .5; --foot: .17; --aside: 0px; --up: 80px; display: grid; grid-template: 100% / 100%; height: 276px; color: rgb(255 255 255 / .34); background: radial-gradient(50% 48% at 50% 52%, color-mix(in oklab, var(--tint) 16%, transparent), transparent); transition: color .45s; }
-#cartridge-slider .stage { --high: min(186px, 46.5cqw); --bed: min(296px, 74cqw); --flat: .383; --foot: .385; --aside: -3.5cqw; } #cartridge-inserts .stage { --high: 230px; --bed: 208px; --foot: .173; --aside: -7px; } #cartridge-sorter .stage { --high: 218px; --bed: 190px; --foot: .167; --aside: 14px; }
+/* the stage: the product on a round print bed. The picture and the bed stand where the live 3D (spin.js) has them, so that it can take over without a jump: --high: the picture's height; --bed: the
+   bed's width, --flat: its height as a part of that, --up: where its middle is on the stage; --foot: how high in the picture that is, --aside: how far the picture stands beside it. All of it goes
+   with --k, the room there is: as high as the stage, or for the slider as wide (--w). tools/pictures.js works the numbers out */
+.stage { --w: 100cqw; --tall: 276px; --k: calc(var(--tall) - 11px); display: grid; grid-template: 100% / 100%; height: var(--tall); color: rgb(255 255 255 / .34); background: radial-gradient(50% 48% at 50% 52%, color-mix(in oklab, var(--tint) 16%, transparent), transparent); transition: color .45s; text-decoration: none; }
+#cartridge-slider .stage { --k: min(var(--w) - 16px, 1.83 * (var(--tall) - 11px)); --high: calc(var(--k) * .487); --bed: calc(var(--k) * .634); --flat: .385; --up: max(73px, 3px + var(--k) * .22); --foot: .347; --aside: calc(var(--k) * -.065); }
+#cartridge-inserts .stage { --high: var(--k); --bed: calc(var(--k) * .919); --flat: .506; --up: calc(3px + var(--k) * .261); --foot: .147; --aside: calc(var(--k) * -.032); } #cartridge-sorter .stage { --high: calc(var(--k) * .881); --bed: calc(var(--k) * .803); --flat: .499; --up: calc(3px + var(--k) * .224); --foot: .138; --aside: calc(var(--k) * .041); }
 .stage > * { grid-area: 1 / 1; place-self: end center; } .card:is(:hover, :focus-within) .stage { color: var(--tint); }
 .bed { width: var(--bed); height: calc(var(--bed) * var(--flat)); margin-bottom: calc(var(--up) - var(--bed) * var(--flat) / 2); overflow: visible; fill: none; stroke: currentColor; }
 #bed :is(.rim, .top) { fill: var(--well); vector-effect: non-scaling-stroke; } #bed .top { fill: url(#lit); } #bed :is(.rim, .marks) { stroke-opacity: .6; } #lit stop { stop-color: var(--raised-hi); } #lit stop + stop { stop-color: var(--raised); }
-.stage .shot { --h: var(--high); width: 100%; margin-bottom: calc(var(--up) - var(--high) * var(--foot)); translate: var(--aside); cursor: pointer; } .stage .shot::before, .stage .shot::after { content: none; } .shot img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; } .stage .shot:has(img) { translate: none; }      /* without JavaScript: another crop */
+.stage .shot { --h: var(--high); width: 100%; margin-bottom: calc(var(--up) - var(--high) * var(--foot)); cursor: pointer; } .stage .shot i { translate: calc(var(--aside) - 50%); } .stage .shot::before, .stage .shot::after { content: none; } .shot img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; } .stage .shot:has(img) { --h: min(var(--high), 230px); }      /* without JavaScript: another crop */
+/* the live 3D (spin.js): it comes over the picture, and only then that is gone. #turning stands over the cards' right end */
+.stage canvas { place-self: stretch; width: 100%; height: 100%; opacity: 0; transition: opacity .2s; } .stage.live canvas { opacity: 1; } .stage.live > :is(.bed, .shot) { visibility: hidden; transition: visibility 0s .2s; } .stage.live { cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; } .stage.live:active { cursor: grabbing; }
+.drag { align-self: end; margin-bottom: 4px; padding: 3px 10px; border-radius: 9px; font-size: 13px; line-height: 18px; color: var(--soft); opacity: 0; pointer-events: none; transition: opacity .25s; } .stage:not(.live) .drag { display: none; } .card:is(:hover, :focus-within) .drag { opacity: 1; } @media (hover: none) { .drag { opacity: 1; } }
+#turning { position: absolute; right: -15px; top: 10px; translate: 0 -50%; }      /* its words end where the cards do */
 .note { margin-top: 26px; max-width: 110ch; font-size: 14px; color: var(--soft); text-wrap: pretty; }
 #none { display: grid; justify-items: start; gap: 16px; margin-top: 16px; } #none:not([hidden]) + .note { display: none; } #none p { font-size: 20px; line-height: 1.4; text-wrap: balance; overflow-wrap: anywhere; }
 
@@ -38,11 +44,11 @@ search { display: grid; grid-column: 1; align-content: end; justify-items: start
   .shelves { grid-template-columns: minmax(0, 1fr); } .shelves section { grid-column: 1; }
 }
 @media (min-width: 720px) and (max-width: 1039.9px) {      /* one product alone lies across both columns: its picture at the left, its words beside it */
-  [data-n="1"] .card { display: grid; grid-template: 1fr repeat(5, auto) 1fr / 1fr 1fr; } [data-n="1"] .stage { grid-area: 1 / 1 / -1 / 2; } [data-n="1"] .card > :not(.stage) { grid-column: 2; } [data-n="1"] h3 { grid-row: 2; } [data-n="1"] h3 + p { grid-row: 3; } [data-n="1"] .has { grid-row: 4; } [data-n="1"] dl { grid-row: 5; } [data-n="1"] .acts { grid-row: 6; margin-bottom: 0; }
+  [data-n="1"] .card { display: grid; grid-template: 1fr repeat(5, auto) 1fr / 1fr 1fr; } [data-n="1"] .stage { --w: 50cqw; grid-area: 1 / 1 / -1 / 2; } [data-n="1"] .card > :not(.stage) { grid-column: 2; } [data-n="1"] h3 { grid-row: 2; } [data-n="1"] h3 + p { grid-row: 3; } [data-n="1"] .has { grid-row: 4; } [data-n="1"] dl { grid-row: 5; } [data-n="1"] .acts { grid-row: 6; margin-bottom: 0; }
 }
 @media (max-width: 719.9px) {
   main { padding-top: calc(var(--nav) + 22px); } h1 { margin-bottom: 18px; } search { grid-template-columns: minmax(0, 1fr); } .shelves section { --n: 1; } .field { height: 52px; }
-  .lineup { grid-auto-columns: minmax(0, 1fr); width: 100%; } #cats { width: 100%; } .card { --pad: 18px; } .stage { --up: 75px; height: 266px; }
+  .lineup { grid-auto-columns: minmax(0, 1fr); width: 100%; } #cats { width: 100%; } .card { --pad: 18px; } .stage { --tall: 266px; }
 }
 @media (max-width: 420px) { #cats button { gap: 5px; padding: 0 6px; font-size: 14px; font-stretch: 90%; } }
 @media (hover: none) { .field kbd { display: none; } }

@@ -11,8 +11,8 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 // ------------------------------------------------------------------ the display's choices (View options)
 // style: "standard" (edges drawn, even light), "realistic" (plastic with its printed layers, metal rounds), "parts" (each
 // part its own colour). edges: drawn or not. ghost: see-through. grid: the floor's lines. floor: its height, when a scene has its own.
-// bend: how many times larger than life a loaded part's bending is drawn (stress.js)
-const LOOK = { style: "standard", edges: true, ghost: false, grid: true, floor: null, step: 0, taps: 16, scale: 1, bend: 0, grow: null, holo: false };
+// bend: how many times larger than life a loaded part's bending is drawn (stress.js). bed: how far a round print bed reaches: of the floor only the shadow is drawn, as far as that (the home page's cards)
+const LOOK = { style: "standard", edges: true, ghost: false, grid: true, floor: null, step: 0, taps: 16, scale: 1, bend: 0, grow: null, holo: false, bed: null };
 const PART_COLORS = ["#5B8DB8", "#D08C4A", "#6FA872", "#B5667A", "#8C7BB8", "#C9B458", "#5FA8A3", "#A98467"].map(hex);
 
 // ------------------------------------------------------------------ shaders
@@ -107,12 +107,12 @@ const LINE_VS = HEAD + PLACE + `out vec3 vw; void main() { vec3 vl = rot * p + o
 const LINE_FS = HEAD + `in vec3 vw; uniform vec4 clip, ink; out vec4 color; void main() { if (dot(vw, clip.xyz) > clip.w) discard; color = ink; }`;
 // The floor: a pool of light around the parts, their shadows in it, lines every step and every ten steps (mm); all of it fades into the page's black
 const FLOOR_VS = HEAD + `in vec3 p; uniform mat4 vp; uniform vec4 spot; out vec3 vw; void main() { vw = vec3(spot.xy + p.xy * spot.w, spot.z); gl_Position = vp * vec4(vw, 1.0); }`;
-const FLOOR_FS = HEAD + LIGHT + `in vec3 vw; out vec4 color; uniform vec4 spot; uniform vec3 grid;
+const FLOOR_FS = HEAD + LIGHT + `in vec3 vw; out vec4 color; uniform vec4 spot; uniform vec3 grid; uniform float bed;
   float lines(float s) { vec2 q = vw.xy / s, w = fwidth(q), d = abs(fract(q - 0.5) - 0.5) / w; vec2 v = (1.0 - min(d, 1.0)) * (1.0 - smoothstep(0.12, 0.5, w)); return max(v.x, v.y); }
   void main() {
-    mat2 turn = grain(); float away = length(vw.xy - spot.xy) / spot.w, edge = 1.0 - smoothstep(0.12, 0.85, away);
+    mat2 turn = grain(); float far = length(vw.xy - spot.xy), away = far / spot.w, edge = 1.0 - (bed > 0.0 ? smoothstep(bed - 1.0, bed, far) : smoothstep(0.12, 0.85, away));
     if (edge < 0.004) discard;
-    float pool = 1.0 - smoothstep(0.0, 0.62, away); pool *= pool;
+    float pool = bed > 0.0 ? 0.0 : 1.0 - smoothstep(0.0, 0.62, away); pool *= pool;
     float shade = 0.44 * (1.0 - sun(vw + vec3(0.0, 0.0, 0.15), 2.2, turn)) + 0.5 * (1.0 - sky(vw, reach * 1.7, 0.035, turn));
     float a = grid.z * max(lines(grid.x) * grid.y * 0.10, lines(grid.x * 10.0) * 0.2) * edge;
     shade = min(shade, 0.72) * edge;
@@ -192,7 +192,7 @@ function light(list, box, clip, P, size) {
   const on = list.filter(casts);
   // the maps are kept while nothing in the scene moves: turning the view doesn't redraw them
   const key = [LOOK.ghost, box, clip, LOOK.bend, ...on.map(i => [i.m.geo.id, i.m.count, i.off, i.m.rot, i.body ? [i.body.t, i.body.R] : "", i.felt ? i.felt.id : ""])].join();
-  const skip = LOOK.taps < 10 && ++mapFrame % 3 && P.key;      // a slow device: the shadows follow at a third of the pace
+  const skip = LOOK.taps < 10 && !P.fine && ++mapFrame % 3 && P.key;      // a slow device: the shadows follow at a third of the pace; not on a card, which turns all the time
   if (P.key !== key && !skip) {
     P.key = key; P.a = shine(SUN, box); P.b = shine([0, 0, 1], box); P.top = box[1][2] + 0.5; P.lo = [box[0][0] - 0.5, box[0][1] - 0.5];
     const u = depths(clip); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
@@ -267,7 +267,7 @@ function paint(all, { eye, vp }, { px = 1, clip = LOOK.grow != null ? [0, 0, 1, 
     const lod = Math.log10(mm * 9), step = 10 ** Math.max(0, Math.ceil(lod)), wide = Math.max(cam.fit * 1.5, cam.dist * 1.6);
     LOOK.step = step;
     gl.useProgram(FLOOR.prog); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-    gl.uniformMatrix4fv(FLOOR.vp, false, vp); gl.uniform4f(FLOOR.spot, cam.target[0], cam.target[1], z, wide); gl.disableVertexAttribArray(2); gl.uniform3f(FLOOR.grid, step, Math.min(1, 2.2 * (Math.max(0, Math.ceil(lod)) - lod)), LOOK.grid ? 1 : 0);
+    gl.uniformMatrix4fv(FLOOR.vp, false, vp); gl.uniform4f(FLOOR.spot, cam.target[0], cam.target[1], z, wide); gl.disableVertexAttribArray(2); gl.uniform3f(FLOOR.grid, step, Math.min(1, 2.2 * (Math.max(0, Math.ceil(lod)) - lod)), LOOK.grid ? 1 : 0); gl.uniform1f(FLOOR.bed, LOOK.bed || 0);
     bind(floorQuad); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.depthMask(true); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }

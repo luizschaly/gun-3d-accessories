@@ -6,7 +6,7 @@
 // Run it when the look of the models changes. It isn't part of build_all.py: pictures differ a little from one graphics card to the next.
 // - slider, inserts, sorter: what each product does, in 16 pictures, a caliber at a time (turn/<product>-<caliber>.webp, turn/sorter.webp); site/shots.js turns
 //   through them. A product's calibers are seen from one place and cut to the same edges, so a taller box is a taller picture on the same shelf.
-//   And the product's tile in the navbar's menu (<product>.webp).
+//   And the product's tile in the navbar's menu (<product>.webp). It then says where such a picture has to stand in the product's card, for site/home.css.
 // - empty: a box with nothing in its drawer, for the 404 page.
 // - preview: a wall of boxes with its words, for chat apps and social sites.
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
@@ -44,7 +44,7 @@ const inPage = {                                         // what runs in the vie
     const boxes = [], all = []; for (const h of list) { await T.open(h); boxes.push(T.reach(name)); }
     for (const h of list) { await T.open(h); T.look(from, around(boxes)); for (let k = 0; k < n; k++) { T[name](k / (n - 1)); all.push(T.shot()); } }
     const box = all.map(T.edges).reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]).map((v, i) => v + (i < 2 ? -2 : 2)), [w0, h0] = [box[2] - box[0], box[3] - box[1]], h = Math.min(h0, high), w = Math.round(w0 * h / h0);
-    return { w, h, sheets: list.map((_, i) => { const s = document.createElement("canvas"); s.width = w * cols; s.height = h * n / cols; const g = s.getContext("2d"); g.imageSmoothingQuality = "high";
+    return { w, h, seen: { box, dist: cam.dist, target: cam.target, room: T.room }, sheets: list.map((_, i) => { const s = document.createElement("canvas"); s.width = w * cols; s.height = h * n / cols; const g = s.getContext("2d"); g.imageSmoothingQuality = "high";
       all.slice(i * n, i * n + n).forEach((c, k) => g.drawImage(c, box[0], box[1], w0, h0, k % cols * w, Math.floor(k / cols) * h, w, h));
       const d = g.getImageData(0, 0, s.width, s.height); for (let i = 3; i < d.data.length; i += 4) d.data[i] = Math.round(Math.round(d.data[i] / 25.5) * 25.5); g.putImageData(d, 0, 0);      // see-through in tenths: half the file
       return s.toDataURL("image/webp", fine); }) };
@@ -53,7 +53,7 @@ const inPage = {                                         // what runs in the vie
   async tile(name, hash, from, f, ...more) { await T.open(hash); T.look(from, T.reach(name, 1)); T[name](f, ...more); const pad = 10, c = T.shot(), [x0, y0, x1, y1] = T.edges(c), s = document.createElement("canvas"); s.width = 428; s.height = 236; const k = Math.min((428 - 2 * pad) / (x1 - x0), (236 - pad) / (y1 - y0)), w = (x1 - x0) * k, h = (y1 - y0) * k, g = s.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, x1 - x0, y1 - y0, (428 - w) / 2, 236 - h - pad / 2, w, h); return s.toDataURL("image/webp", .84); },
 };
 (async () => {
-  const browser = await chromium.launch(), shapes = {}; let turn = 0;
+  const browser = await chromium.launch(), shapes = {}, places = {}; let turn = 0;
   const save = (name, url) => { const b = Buffer.from(url.split(",")[1], "base64"), file = path.join(root, "assets/site", name); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, b); console.log(name, Math.round(b.length / 1024) + " KB"); return b.length; };
   async function stage(w, h, dpr = 1, floor = false) {   // the viewer without its panels, on black, and T in it; nothing it is told is kept
     const page = await (await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr })).newPage(); page.on("pageerror", e => { console.error(e); process.exitCode = 1; });
@@ -61,6 +61,17 @@ const inPage = {                                         // what runs in the vie
     await page.addStyleTag({ content: "#app > :not(canvas), #app::before { display: none !important; } #app { background: #000 !important; }" });
     await page.evaluate(src => { window.T = {}; for (const [k, f] of Object.entries(src)) T[k] = (0, eval)(`(${f.replace(/^(async )?(?=\w+\()\w+/, "$1function")})`); }, Object.fromEntries(Object.entries(inPage).map(([k, f]) => [k, f.toString()])));
     await page.evaluate(([w, h, floor]) => { T.room = [0, 0, w, h]; T.clean(floor); }, [w, h, floor]); return page;
+  }
+  // The live 3D of the cards (site/spin.js) takes over from these pictures, so they stand as it has the product: site/home.css's numbers, as parts of --k, the room in a card
+  async function cards() {
+    const page = await (await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" })).newPage(); await page.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, how) { return get.call(this, kind, how && { ...how, failIfMajorPerformanceCaveat: false }); }; });      // drawn in software too
+    await page.goto(site); await page.waitForFunction(() => typeof Spin === "object" && Spin.cards.every(c => c.live), null, { timeout: 60000 });
+    console.log("Their place in the cards, for site/home.css:", ...await page.evaluate(places => Spin.cards.filter(c => places[c.name]).map(c => {
+      const { box: [x0, y0, x1, y1], dist, target, room } = places[c.name], S = c.scene, W = c.stage.clientWidth, H = c.stage.clientHeight, { bed } = Spin.look(c, W, H), m = matrices(W, H).vp, k = S.way ? W - 16 : H - 11, part = v => (v / k).toFixed(3);
+      const at = ([x, y, z]) => { const w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) * W / 2, (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) * H / 2]; }, s = dist / room[3] * cam.free[3] / cam.dist;      // a pixel of the picture on the card
+      const [x, y] = at(target.map((v, i) => v - S.mid[i] - (S.way ? S.way[i] * c.open / 2 : 0))), ring = Array.from({ length: 360 }, (_, a) => at([bed * Math.cos(a * Math.PI / 180), bed * Math.sin(a * Math.PI / 180), 0])), [l, r, t, b] = [0, 1].flatMap(i => [Math.min(...ring.map(p => p[i])), Math.max(...ring.map(p => p[i]))]);
+      const high = (y1 - y0) * s, foot = y + (y1 - room[3] / 2) * s - (t + b) / 2; return `\n  ${c.name}: --high ${part(high)}, --bed ${part(r - l)}, --flat ${((b - t) / (r - l)).toFixed(3)}, --up 3px + ${part(H - (t + b) / 2 - 3)}, --foot ${(foot / high).toFixed(3)}, --aside ${part(x + ((x0 + x1) / 2 - room[2] / 2) * s - W / 2)}`;
+    }), places)); await page.close();
   }
   const jobs = {
     async preview() { const page = await stage(1200, 630, 1, true); await page.evaluate(async ([wall, view]) => { await T.open(wall); T.room = [560, 0, 620, 584]; T.look(view, bounds(PL.items), .93); T.drawers("45-acp"); T.shot(); }, [WALL, VIEW]);
@@ -70,10 +81,11 @@ const inPage = {                                         // what runs in the vie
   };
   for (const [name, { at, from, tile }] of Object.entries(TURNS)) jobs[name] = async () => {
     const page = await stage(900, 700), files = name === "sorter" ? [name] : CALIBERS.map(c => `${name}-${c}`), list = name === "sorter" ? [at()] : CALIBERS.map(at);
-    const { w, h, sheets } = await page.evaluate(a => T.turns(...a), [name, list, from, HIGH, N, COLS, FINE]); shapes[name] = [w, h]; sheets.forEach((url, i) => { turn += save(`turn/${files[i]}.webp`, url); });
+    const { w, h, seen, sheets } = await page.evaluate(a => T.turns(...a), [name, list, from, HIGH, N, COLS, FINE]); shapes[name] = [w, h]; places[name] = seen; sheets.forEach((url, i) => { turn += save(`turn/${files[i]}.webp`, url); });
     save(`${name}.webp`, await page.evaluate(a => T.tile(...a), [name, at("9mm-luger"), ...tile])); await page.close();
   };
   await Promise.all((only.length ? [...new Set(only)] : Object.keys(jobs)).map(n => jobs[n]()));
   if (turn) console.log("turn/:", Math.round(turn / 1024) + " KB. Shapes for FRAMES in site/shots.js:", JSON.stringify(shapes));
+  if (turn) await cards();
   await browser.close();
 })().catch(e => { console.error(e); process.exit(1); });

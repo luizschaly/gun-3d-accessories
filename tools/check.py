@@ -39,15 +39,19 @@ def shelved():
 
 
 def twice():
-    """Names that two scripts of viewer.html declare: they share one scope, where the later function silently replaces the
-    first (and a const stops the page)."""
-    seen, out = {}, []
-    for f in re.findall(r'<script src="([\w./-]+?\.js)', (ROOT / "viewer.html").read_text()):
-        for n in set(re.findall(r"^(?:async )?(?:function\*?|const|let|var|class) (\w+)", (ROOT / f).read_text(), re.M)):
-            if n in seen:
-                out.append(f"{n}: in {seen[n]} and in {f}")
-            seen[n] = f
-    return out if seen else ["viewer.html: none of its scripts found"]
+    """Names that two scripts of a page declare: they share one scope, where the later function silently replaces the
+    first (and a const stops the page). The home page's cards are drawn by some of the viewer's."""
+    out = []
+    for page in ("viewer.html", "index.html"):
+        seen = {}
+        for f in re.findall(r'<script src="([\w./-]+?\.js)', (ROOT / page).read_text()):
+            for n in set(re.findall(r"^(?:async )?(?:function\*?|const|let|var|class) (\w+)", (ROOT / f).read_text(), re.M)):
+                if n in seen:
+                    out.append(f"{page}: {n}: in {seen[n]} and in {f}")
+                seen[n] = f
+        if not seen:
+            out.append(f"{page}: none of its scripts found")
+    return out
 
 
 def main():

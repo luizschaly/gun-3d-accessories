@@ -338,11 +338,7 @@ function roundsSlider(c) {
   s.max = max; s.value = Math.min(want, max); pendingRounds = null;
   $("nroundsv").textContent = `${s.value} of ${max}`; s.style.setProperty("--n", max); s.style.setProperty("--gap-n", max > 60 ? "1px" : "1.5px");
 }
-function roundItems(c, layers, want = roundsWanted()) {
-  const n = Math.min(want, c && c.holes ? c.holes.length : 0), out = [];
-  if (n) for (let k = 0; k < layers; k++) { const base = boxOff(c, k, isOn("row", c)); out.push(...roundsAt(c, n, base, { base, kind: "rounds", layer: k, slides: !!c.open, ex: lifted(c, "rounds", k) })); }
-  return out;
-}
+const roundItems = (c, layers, want = roundsWanted()) => roundsIn(c, layers, Math.min(want, c && c.holes ? c.holes.length : 0), isOn("row", c));
 $("nrounds").oninput = () => {
   if (mode === "try") { $("nroundsv").textContent = `${$("nrounds").value} of ${$("nrounds").max}`; clearTimeout(TR.wait); TR.wait = setTimeout(tryBuild, 120); return; }
   if (!shown) return;

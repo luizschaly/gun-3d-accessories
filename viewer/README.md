@@ -6,7 +6,8 @@ They are plain classic scripts (no modules, no build), so the page also works op
 All of them share one global scope, and `viewer.html` loads them in this order: each file uses what the ones before it
 define (the others only define functions and hook up controls); `start.js` starts the viewer. Until the first product's
 data is here, `#app` has the class `fresh`, which keeps the panels, tabs and tools out of sight: they come all at once
-(`showMode()`). Before the scripts comes
+(`showMode()`). The home page's cards are drawn by six of them, `files.js`, `config.js`, `space.js`, `shade.js`, `mesh.js` and `stack.js`
+(see [`../site/README.md`](../site/README.md)): these use nothing of the viewer's page or of its other files. Before the scripts comes
 [`../site/`](../site/), which every page of the website shares: `site.css` (colours, type, buttons, choices, the navbar),
 `site.js` (icons, tooltips, the command palette; all of it in one name, `Site`), `lineup.js` (the cartridges the calibers are
 picked by) and the typeface.
@@ -19,7 +20,7 @@ picked by) and the typeface.
 | `config.js` | Expands a packed `config.json` the way [`tools/configpack.py`](../tools/configpack.py) does (templates, `variant_fields`, `patch`); the two must stay in step |
 | `ui.js` | The interface's parts: segmented controls (each mirrors a hidden `<select data-seg>`, which keeps the value), the caliber line-up, facts and folds, the product menu (by category, from `products.json`), messages, the tools' cards, the phone's sheet, and `freeArea()`, the space the panels leave for the model |
 | `space.js` | Vectors, where an item is in the world, boxes, the camera (`cam`, `matrices()`) and from how far a box is all in view |
-| `shade.js` | How the scene is drawn (WebGL 2, on a see-through canvas over the page's background): the shaders, the light and its two maps (what the lamp sees; the height of everything from straight above, which darkens holes and gaps), the floor and its grid, the drawn edges, the styles, the buffers (kept, so the picture comes back when the browser takes the graphics memory away), and `PACE`, which lowers the detail on a device that can't keep up and brings it back at rest. Of the page it needs only the canvas; the rest it asks of `HOST`, which `render.js` fills in |
+| `shade.js` | How the scene is drawn (WebGL 2, on a see-through canvas over the page's background): the shaders, the light and its two maps (what the lamp sees; the height of everything from straight above, which darkens holes and gaps), the floor and its grid, the drawn edges, the styles, the buffers (kept, so the picture comes back when the browser takes the graphics memory away), and `PACE`, which lowers the detail on a device that can't keep up and brings it back at rest. Of the page it needs only the canvas; the rest it asks of `HOST`, which `render.js` fills in (on the home page `../site/spin.js`, which also sets `LOOK.bed`: a round bed instead of the floor) |
 | `mesh.js` | Meshes: a worker reads the files (the small `viewer-meshes/` copies, or an STL), puts the triangles in order and works out smooth normals and edges; each file is decoded and uploaded once, and turned over, laid down or turned round by the shader. `meet()`: what is under the pointer |
 | `stack.js` | What stands where: a product's parts put together (`productItems()`), the rounds in them, the sorter's parts and cases at a moment of a recorded pour (`pourAt()`). All of it from the config, nothing from the page |
 | `render.js` | The scene's items (`body` on one: where physics has put it), the camera's ways and framing in the free area, section, pointer controls, measuring. One picture per frame: a page with something moving runs on `tick()`, and `redraw()` waits for it |

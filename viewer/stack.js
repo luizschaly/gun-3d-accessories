@@ -59,6 +59,11 @@ function roundMeshes(c) {
 // Two items, the cases and the bullets, of the first n rounds of a tray at off; turn: as mesh()'s
 const roundsAt = (c, n, off, more, turn) => roundMeshes(c).map((m, i) =>
   ({ m: { ...posed(m, { turn }), count: m.count / c.holes.length * n }, off, col: i ? tipOf(c) : GRAPHITE, name: "Rounds", ...more }));
+function roundsIn(c, layers, n, row) {                 // n rounds in each box or tray of a stack
+  const out = [];
+  if (n) for (let k = 0; k < layers; k++) { const base = boxOff(c, k, row); out.push(...roundsAt(c, n, base, { base, kind: "rounds", layer: k, slides: !!c.open, ex: lifted(c, "rounds", k) })); }
+  return out;
+}
 
 // ------------------------------------------------------------------ the sorter
 // A recorded pour's file (its format is in products/cartridge-sorter/simulation/record.py)

@@ -8,7 +8,8 @@ What every page of the website shares, the home page and the docs. The viewer is
 | `site.css` | The look: colours, type, buttons, choices, switches, the cartridge line-up, plates lit by the pointer, the navbar, the command palette, tooltips, product pictures, the foot |
 | `site.js` | Everything in one name, `Site`: icons, the navbar's menus, tooltips that show a button's key, the command palette (Ctrl K, or `/`; on the home page `/` goes to its search bar), the caliber's colour, kept from page to page. A page adds its own entries to the palette with `Site.commands()` |
 | `lineup.js` | A cartridge drawn from its real dimensions, and the button it makes in a line-up |
-| `shots.js` | The product pictures that move under the pointer, one for each caliber (`data-caliber`): `Shots.show(el, caliber)` changes it. An element with `data-turn` around a picture turns it from its whole width |
+| `shots.js` | The product pictures that move under the pointer, one for each caliber (`data-caliber`): `Shots.show(el, caliber)` changes it. An element with `data-turn` around a picture turns it from its whole width. `Shots.at(el)` is how far through its pictures one is, `Shots.end(el, f)` lets it go only so far, `Shots.sleep(el, true)` stops it while live 3D stands in its place |
+| `spin.js` | The live 3D in the home page's cards: the product on a print bed that turns, and what the pointer, a finger and the keyboard do with it |
 | `home.css`, `home.js` | The home page, `../index.html`: the products' cards, the caliber chosen for all of them, the search bar and the categories |
 | `docs.css`, `docs.js` | The docs: the list of pages, the parts of a page, copy buttons, tables |
 | `fonts/` | The typeface: a cut of [Archivo](https://github.com/Omnibus-Type/Archivo) (weights 400 to 700, widths 84 to 125 %; licence in `OFL.txt`). What is chosen in a line-up or a list turns wider and heavier |
@@ -20,9 +21,16 @@ calibers and for the search (`#facts`) are written by `../tools/pages.py`, from 
 parts' names; "trays" finds "tray". A caliber may be spelled "9mm", "9 mm" or ".38spl": it is chosen, and leaves every product. Of a caliber that isn't there (".380 ACP") nothing is found, also not in a size.
 `?in=<category>&q=<words>` in the address is what is chosen and typed.
 
-**A product's picture stands on a print bed** (`.stage` in `home.css`), an ellipse drawn as the camera of the pictures sees a circle on the ground. Its numbers (`--flat`, `--foot`, `--aside`) belong to
-the pictures' angle and crop in `../tools/pictures.js`: change them together. So does `--low` in `docs.css`, how much of a picture's height 9mm takes (the air over it is left out on a product's
+**A product's picture stands on a print bed** (`.stage` in `home.css`), an ellipse drawn as the camera of the pictures sees a circle on the ground. Its numbers (`--high`, `--bed`, `--up` and the others) belong to
+the pictures' angle and crop in `../tools/pictures.js`, which prints them: change them together, or the product jumps when the live 3D takes over. So does `--low` in `docs.css`, how much of a picture's height 9mm takes (the air over it is left out on a product's
 page): all of a product's calibers are cut out by one frame, so a new caliber or another crop changes it.
+
+**The live 3D** (`spin.js`) comes once the page is there. It is drawn by the viewer's own scripts, those listed in `index.html`'s `<template id="space">`: a new one they need goes in that list. One canvas
+that is never shown (`#view`) draws for all cards, and each card gets its picture on a canvas of its own, over the bed, which `spin.js` draws there too. The bed turns, not the camera, so the light stays where it is.
+Every time and pace stands in one table, `T`, at the top of the file; a product's sizes, parts and what slides come from its config, and only `POSES`, the side it is seen from and what it does in its pictures,
+is written by hand: it has to match `TURNS` and `T` in `../tools/pictures.js`. The pictures stay without a graphics card, with a wish to save data, and when a file doesn't come; they are back when the browser takes the graphics memory for good.
+Nothing is drawn for a card out of sight, for a hidden tab, or while everything stands still. "Stop turning" is remembered (`spin` in the browser's storage), and so is that somebody dragged once (`dragged`): then the hint is left out.
+With reduced motion it starts stopped, and nothing is animated.
 
 **The docs** are the repository's own Markdown files. `../_layouts/default.html` is the page around them and `../_data/docs.json`
 the list of pages, in reading order: add a new page there. A product's page has more in it: `frames`, `open` and `print` (its picture and its buttons), and for its card on the
@@ -38,7 +46,7 @@ home page `show` (the address in the viewer of what the picture shows), `text` (
   fails when one of the two is out of date; `python3 tools/build_all.py` runs all three.
 - `node tools/pictures.js http://localhost:8000/` makes the pictures in `../assets/site/` and the link preview again, from the viewer (it needs Playwright). Only needed after a
   change to how a product looks, or for a new caliber: all of a product's calibers are seen from one place, so they are taken together. When it prints other shapes than `shots.js` has
-  in `FRAMES`, change them there.
+  in `FRAMES`, change them there; it also prints the numbers of the pictures' place on the print bed, for `home.css`.
 
 To see the docs as GitHub Pages makes them: `gem install github-pages`, then `jekyll serve` in the repository. The home page and the viewer need only
 `python3 -m http.server`.
