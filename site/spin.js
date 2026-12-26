@@ -8,9 +8,11 @@ const Spin = (() => {
   const T = {
     turn: 16, back: 2.5, face: 50 * Math.PI / 180,     // once round; how much faster its back goes by than its front; how far from there its job is on show
     job: .95, apart: .2, seam: 1.4,                    // the drawer's way, the trays'; how far those come apart (1: as in the viewer); from the end of a pour to the next one
-    strip: .2, print: 1.4, drop: .35, high: 30,        // the old one is gone, the new one printed, its rounds come down, from so many mm
-    side: .7, wait: 3, start: .7,                      // pointed at: round to the best side; let go: until it turns on; and until that is at full speed
+    least: .4,                                         // a drawer already part of the way: at least so much of that time
+    strip: .2, print: 1.4, rise: 1.4, drop: .35, high: 30,      // the old one is gone, the new one printed (rise: 1 would be evenly, more is slower at first), its rounds come down, from so many mm
+    side: .7, wait: 3, start: .23, level: .67, glow: .5,      // pointed at: round to the best side; let go: until it turns on; then its pace and its height come back, each by two thirds in so long; and how long the page takes to colour the bed
     drag: .008, low: .1, top: 1.2,                     // by hand: radians to a pixel, and how low and how high one can look
+    throw: .04, coast: .16, end: .02,                  // let go within so long of the last move it coasts, at the pace of that time; it loses two thirds of it in so long, and stops under so many radians a second
     idle: 29,                                          // ms between two pictures of a card nobody touches: 30 a second
   };
   // A product in its pictures (tools/pictures.js): the side it is seen from, its best one, and how it is f of the way through them. far: how far apart the trays get there, end: how far through them the card has room for (as far apart as here). pour: the number of the sorter's
@@ -19,7 +21,7 @@ const Spin = (() => {
     inserts: { from: [-.65, .32], at: f => ({ open: .4 * soft(f) / T.apart }), far: .4, end: .5 },
     sorter: { from: [-2.18, .34], at: f => ({ theta: -2.5 + .6 * f, t: 2 + 1.5 * f }), pour: 2 },
   };
-  const FINE = [1024, 1.5], ROOM = { side: 8, top: 8, foot: 3, up: 80 };      // the light's map, in pixels across, and how much finer than a plain screen it is drawn; what stays free around it on the stage, and how high the bed's middle is on it if there is room, px
+  const FINE = [1024, 1.5], ROOM = { side: 8, top: 8, foot: 3, up: 73 };      // the light's map, in pixels across, and how much finer than a plain screen it is drawn; what stays free around it on the stage, and how high the bed's middle is on it if there is room, px
   const TURN = 2 * Math.PI, soft = f => f < .5 ? 2 * f * f : 1 - (2 - 2 * f) ** 2 / 2, near = a => ((a + Math.PI) % TURN + TURN) % TURN - Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const root = document.documentElement, glass = document.getElementById("view"), { calm, keep } = Site;
   let moving = keep.get("spin") ? keep.get("spin") === "on" : !calm.matches, few = false, raf = 0, fine = false, button = null;      // few: a slow device, where only the card in hand moves. fine: they came to rest, so one picture of each in full detail (pace())
@@ -55,11 +57,12 @@ const Spin = (() => {
   }
 
   // ---------------------------------------------------------------- the camera: the pictures' own, and near enough for the whole turn of the tallest caliber to fill the stage
-  function look(c, W, H) {
-    const { shut, open, high, there } = c.size, bed = 1.1 * shut, rim = .06 * bed, target = [0, 0, there / 2], [theta, best] = c.pose.from, D = c.dist, b = backward(theta, c.phi), r = [-Math.sin(theta), Math.cos(theta), 0], u = cross(b, r); let wide = 0, up = 0, down = 0;
-    for (const [R, z] of [[open, 0], [open, high], [bed, 0], [bed, -rim]]) for (let a = 0; a < TURN; a += .13) { const p = sub([R * Math.cos(a), R * Math.sin(a), z], target), k = D / (D - dot(p, b)), y = dot(p, u) * k; wide = Math.max(wide, Math.abs(dot(p, r) * k)); up = Math.max(up, y); down = Math.max(down, -y); }
-    const s = Math.min((W / 2 - ROOM.side) / wide, (H - ROOM.top - ROOM.foot) / (up + down)), foot = dot(sub(NOWHERE, target), u) * D / (D + dot(target, b)), y = clamp(H - ROOM.up + foot * s, ROOM.top + up * s, H - ROOM.foot - down * s), h = 2 * LENS * D * s;
-    Object.assign(cam, { theta, phi: c.phi, dist: D, fit: D, target, free: [W / 2 - h / 2, y - h / 2, h, h] }); return { bed, rim };
+  function look(c, W, H) {                             // k: how wide the whole turn is drawn, css: that and the bed as home.css has them for the pictures, as parts of k; up: how high the bed's middle is
+    const { shut, open, high, there } = c.size, bed = 1.1 * shut, rim = .06 * bed, target = [0, 0, there / 2], [theta] = c.pose.from, D = c.dist, b = backward(theta, c.phi), r = [-Math.sin(theta), Math.cos(theta), 0], u = cross(b, r);
+    const ring = (R, z) => { let x = 0, hi = -1e9, lo = 1e9; for (let i = 0; i < 72; i++) { const p = sub([R * Math.cos(i * TURN / 72), R * Math.sin(i * TURN / 72), z], target), k = D / (D - dot(p, b)), y = dot(p, u) * k; x = Math.max(x, Math.abs(dot(p, r) * k)); hi = Math.max(hi, y); lo = Math.min(lo, y); } return [x, hi, lo]; };
+    const on = ring(bed, 0), all = [on, ring(bed, -rim), ring(open, 0), ring(open, high)], wide = 2 * Math.max(...all.map(q => q[0])), mid = (on[1] + on[2]) / 2, over = Math.max(...all.map(q => q[1])) - mid, under = mid - Math.min(...all.map(q => q[2]));
+    const s = Math.min((W - 2 * ROOM.side) / wide, (H - ROOM.top - ROOM.foot) / (over + under)), up = Math.max(ROOM.foot + under * s, Math.min(ROOM.up, H - ROOM.top - over * s)), y = H - up + mid * s, h = 2 * LENS * D * s;
+    Object.assign(cam, { theta, phi: c.phi, dist: D, fit: D, target, free: [W / 2 - h / 2, y - h / 2, h, h] }); return { bed, rim, up, k: wide * s, css: { over: over / wide, under: under / wide, bed: 2 * on[0] / wide, flat: (on[1] - on[2]) / 2 / on[0], rim: (on[2] - all[1][2]) / (on[1] - on[2]) } };
   }
   function place(c) {                                  // every part where it is now. Opening, the box goes back by half the drawer's way, so it stays in the middle
     const S = c.scene, o = c.open, w = S.way || NOWHERE, a = c.pose.from[0] - c.theta, [x, y] = S.mid.map((v, i) => -v - w[i] * o / 2), R = [Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1], body = { R, t: [R[0] * x + R[3] * y, R[1] * x + R[4] * y, -S.mid[2]] }, fall = c.job && c.job.k === "drop" ? c.job.t / T.drop : 1;
@@ -99,22 +102,22 @@ const Spin = (() => {
     if (c.job) {
       const J = c.job; J.t += dt; c.busy = true;
       if (J.k === "strip") { c.grow = J.from * (1 - Math.min(1, J.t / T.strip)) + .01; if (J.t >= T.strip) { stand(c, J.next); c.open = 0; c.slide = null; c.job = { k: "print", t: 0 }; c.grow = .01; } }
-      else if (J.k === "print") { const f = Math.min(1, J.t / T.print); c.grow = f < 1 ? S.box[1][2] * f ** 1.4 + .01 : null; if (f === 1) c.job = S.way || !S.rounds ? null : { k: "drop", t: 0 }; }
+      else if (J.k === "print") { const f = Math.min(1, J.t / T.print); c.grow = f < 1 ? S.box[1][2] * f ** T.rise + .01 : null; if (f === 1) c.job = S.way || !S.rounds ? null : { k: "drop", t: 0 }; }
       else if (J.t >= T.drop) c.job = null;
     }
     if (c.drag) c.busy = true;
     else if (c.held) {                                 // the short way round to its best side
       c.coast = null; c.wait = 0; const G = c.go ||= { t: 0, a: c.theta, by: near(c.best - c.theta), p: c.phi }, f = soft(Math.min(1, (G.t += dt) / T.side)); c.theta = G.a + G.by * f; c.phi = G.p + (c.pose.from[1] - G.p) * f; if (G.t < T.side) c.busy = true;
     } else if (c.coast) {
-      const v = c.coast; turnBy(c, v[0] * dt * 1000, v[1] * dt * 1000); c.coast = v.map(x => x * Math.exp(-dt * 1000 / 160)); c.busy = true; if (Math.hypot(...c.coast) < 2e-5) { c.coast = null; c.wait = T.wait; }
+      const v = c.coast; turnBy(c, v[0] * dt, v[1] * dt); c.coast = v.map(x => x * Math.exp(-dt / T.coast)); c.busy = true; if (Math.hypot(...c.coast) < T.end) { c.coast = null; c.wait = T.wait; }
     } else if (c.wait > 0) { c.wait -= dt; c.busy = auto; }
     else if (auto) {
-      c.pace += (1 - c.pace) * Math.min(1, dt / T.start * 3); c.theta += dt * c.pace * speed(c); c.phi += (c.pose.from[1] - c.phi) * Math.min(1, dt * 1.5); c.busy = true;
+      c.pace += (1 - c.pace) * Math.min(1, dt / T.start); c.theta += dt * c.pace * speed(c); c.phi += (c.pose.from[1] - c.phi) * Math.min(1, dt / T.level); c.busy = true;
     }
     if (!c.held || c.drag) c.go = null; if (c.drag || c.coast || c.wait > 0 || c.held) c.pace = 0;
     if (S.run) { if (auto || c.held) { c.t += dt; if (c.t > (S.run.frames - 1) / S.run.fps + T.seam) c.t = 0; c.busy = true; } }
     else if (lively() && !(c.job && c.job.k !== "drop")) {      // its job, while its good side is to the visitor. What stands still doesn't start it
-      const to = c.held || Math.cos(c.theta - c.face) > Math.cos(T.face) ? 1 : 0; if ((auto || c.held || c.drag || c.coast) && (c.slide ? c.slide.to : c.open) !== to) c.slide = { from: c.open, to, t: 0, way: T.job * Math.max(.4, Math.min(1, Math.abs(to - c.open))) };
+      const to = c.held || Math.cos(c.theta - c.face) > Math.cos(T.face) ? 1 : 0; if ((auto || c.held || c.drag || c.coast) && (c.slide ? c.slide.to : c.open) !== to) c.slide = { from: c.open, to, t: 0, way: T.job * Math.max(T.least, Math.min(1, Math.abs(to - c.open))) };
       if (c.slide) { const s = c.slide, f = Math.min(1, (s.t += dt) / s.way); c.open = s.from + (s.to - s.from) * soft(f); if (f === 1) c.slide = null; else c.busy = true; }
     }
     if (c.glow > 0) { c.glow -= dt; c.busy = c.stale = true; }
@@ -131,7 +134,7 @@ const Spin = (() => {
   const wake = c => { if (c) c.stale = true; if (!raf && !document.hidden) { PACE.last = 0; raf = requestAnimationFrame(tick); } }, ready = c => c.live && c.seen;
   function tick(now) {
     raf = 0; if (document.hidden || gl.isContextLost()) return; if (!programs()) { setTimeout(wake, 30); return; }
-    const full = fine; fine = false; if (!full) pace(); if (PACE.level === 2 && PACE.slow > 6) few = true;
+    const full = fine; fine = false; if (!full) pace(); if (PACE.level === 2 && PACE.slow > 6 && !few) { few = true; says(); }
     for (const c of cards) if (c.scene && !c.live && !c.failed) arrive(c);
     const on = cards.filter(ready), hand = c => c.drag || c.coast || c.held || c.job, due = on.filter(c => (c.busy || c.stale) && (hand(c) || now - c.last >= T.idle)).sort((a, b) => !!hand(b) - !!hand(a) || a.last - b.last); let idle = full ? 3 : 2;      // the others' pictures are spread over the frames
     for (const c of due) { if (!hand(c) && !idle--) break; const dt = c.last ? Math.min(.1, (now - c.last) / 1000) : 0; c.last = now; step(c, dt); if (c.stale) draw(c); }
@@ -142,7 +145,8 @@ const Spin = (() => {
     Object.assign(c, { open: 0, theta: c.best, phi: c.pose.from[1], pace: 0, go: null, slide: null, job: null, grow: null }, c.pose.at(Shots.at(c.shot))); if (!draw(c)) return;
     c.live = c.busy = true; c.last = 0; c.stage.classList.add("live"); Shots.sleep(c.shot, true); button.hidden = false;
   }
-  function leave(c) { if (c.live) { c.live = false; c.stage.classList.remove("live"); Shots.sleep(c.shot, false); } button.hidden = !cards.some(c => c.live); }
+  function leave(c) {                                  // the picture is back. A caliber that was about to be printed is there when the 3D is
+    if (c.job && c.job.next) stand(c, c.job.next); c.job = c.grow = null; if (c.live) { c.live = false; c.stage.classList.remove("live"); Shots.sleep(c.shot, false); } button.hidden = !cards.some(c => c.live); }
 
   // ---------------------------------------------------------------- calibers: the last one asked for counts
   async function load(c) {
@@ -156,21 +160,23 @@ const Spin = (() => {
 
   // ---------------------------------------------------------------- by hand. A touch down the card scrolls the page, one across it turns the product (touch-action); a click opens the product
   function hands(c) {
-    const { el, stage } = c, over = () => { const on = !!(c.mouse || c.focus); if (on === c.over) return; c.over = on; if (!on) c.freed = false; if (!c.live) return; c.glow = calm.matches ? .001 : .5; c.busy = true; wake(c); };
+    const { el, stage } = c, over = () => { const on = !!(c.mouse || c.focus); if (on === c.over) return; c.over = on; if (!on) c.freed = false; if (!c.live) return; c.glow = calm.matches ? .001 : T.glow; c.busy = true; wake(c); };
     el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { c.mouse = true; over(); } }); el.addEventListener("pointerleave", () => { c.mouse = false; over(); });
     el.addEventListener("focusin", e => { c.focus = e.target.matches(":focus-visible"); over(); }); el.addEventListener("focusout", () => { c.focus = false; over(); });
     stage.addEventListener("pointerdown", e => { c.moved = false; if (c.live && !e.button && e.isPrimary) c.drag = null, c.grip = { id: e.pointerId, x: e.clientX, y: e.clientY, t: 0, v: [0, 0] }; });
     stage.addEventListener("pointermove", e => {
-      const G = c.grip; if (!G || e.pointerId !== G.id) return; if (!e.buttons) { up(); return; } const dx = e.clientX - G.x, dy = e.clientY - G.y, now = performance.now();
+      const G = c.grip; if (!G || e.pointerId !== G.id) return; if (!e.buttons) { up(); return; } const dx = e.clientX - G.x, dy = e.clientY - G.y, now = performance.now() / 1000;
       if (!c.drag) { if (Math.hypot(dx, dy) < 6 || e.pointerType !== "mouse" && Math.abs(dx) < Math.abs(dy)) return; c.drag = G; c.moved = c.freed = true; c.coast = null; c.wait = 0; stage.setPointerCapture(G.id); if (!keep.get("dragged")) { keep.set("dragged", "yes"); for (const h of document.querySelectorAll(".drag")) h.remove(); } }
-      const by = [-dx * T.drag, dy * T.drag], dt = Math.max(1, now - (G.t || now - 16)), k = Math.min(1, dt / 40); G.v = by.map((v, i) => G.v[i] * (1 - k) + v / dt * k); G.t = now; G.x = e.clientX; G.y = e.clientY; turnBy(c, ...by); wake(c);
+      const by = [-dx * T.drag, dy * T.drag], dt = Math.max(.001, now - (G.t || now - .016)), k = Math.min(1, dt / T.throw); G.v = by.map((v, i) => G.v[i] * (1 - k) + v / dt * k); G.t = now; G.x = e.clientX; G.y = e.clientY; turnBy(c, ...by); wake(c);
     });
-    const up = () => { const G = c.drag; c.drag = c.grip = null; if (!G) return; if (lively() && performance.now() - G.t < 40) c.coast = G.v; else c.wait = T.wait; c.busy = true; wake(); };
+    const up = () => { const G = c.drag; c.drag = c.grip = null; if (!G) return; if (lively() && performance.now() / 1000 - G.t < T.throw) c.coast = G.v; else c.wait = T.wait; c.busy = true; wake(); };
     stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up); stage.addEventListener("dragstart", e => { if (c.live) e.preventDefault(); }); stage.addEventListener("click", e => { if (c.moved) e.preventDefault(); c.moved = false; });
   }
-  const says = () => { button.innerHTML = Site.icon(moving ? "pause" : "play") + (moving ? "Stop turning" : "Start turning"); };
+  const says = () => { const on = moving && !few; button.innerHTML = Site.icon(on ? "pause" : "play") + (on ? "Stop turning" : "Start turning"); };
+  // Started, a device that was too slow gets another try. "on" is only kept where less motion is asked for: elsewhere they turn anyway, and a later wish for less has to count
+  const turning = () => { moving = few || !moving; few = false; PACE.slow = 0; keep.set("spin", !moving ? "off" : calm.matches ? "on" : null); for (const c of cards) c.wait = 0; says(); all(); };
   function dress() {                                   // what the page gets for it
-    button = Object.assign(document.createElement("button"), { id: "turning", className: "btn bare", hidden: true }); says(); document.querySelector(".shelves").prepend(button); button.onclick = () => { moving = !moving; keep.set("spin", moving ? "on" : "off"); for (const c of cards) c.wait = 0; says(); all(); };
+    button = Object.assign(document.createElement("button"), { id: "turning", className: "btn bare", hidden: true }); says(); document.querySelector(".shelves").prepend(button); button.onclick = turning;
     for (const c of cards) { c.paper = document.createElement("canvas"); c.g = c.paper.getContext("2d"); c.stage.append(c.paper); if (!keep.get("dragged")) c.stage.insertAdjacentHTML("beforeend", '<span class="drag plate" aria-hidden="true">Drag to turn</span>'); }
   }
 

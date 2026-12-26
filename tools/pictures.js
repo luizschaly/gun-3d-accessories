@@ -6,7 +6,7 @@
 // Run it when the look of the models changes. It isn't part of build_all.py: pictures differ a little from one graphics card to the next.
 // - slider, inserts, sorter: what each product does, in 16 pictures, a caliber at a time (turn/<product>-<caliber>.webp, turn/sorter.webp); site/shots.js turns
 //   through them. A product's calibers are seen from one place and cut to the same edges, so a taller box is a taller picture on the same shelf.
-//   And the product's tile in the navbar's menu (<product>.webp). It then says where such a picture has to stand in the product's card, for site/home.css.
+//   And the product's tile in the navbar's menu (<product>.webp). It then prints where such a picture has to stand in the product's card: a rule for site/home.css.
 // - empty: a box with nothing in its drawer, for the 404 page.
 // - preview: a wall of boxes with its words, for chat apps and social sites.
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
@@ -62,15 +62,14 @@ const inPage = {                                         // what runs in the vie
     await page.evaluate(src => { window.T = {}; for (const [k, f] of Object.entries(src)) T[k] = (0, eval)(`(${f.replace(/^(async )?(?=\w+\()\w+/, "$1function")})`); }, Object.fromEntries(Object.entries(inPage).map(([k, f]) => [k, f.toString()])));
     await page.evaluate(([w, h, floor]) => { T.room = [0, 0, w, h]; T.clean(floor); }, [w, h, floor]); return page;
   }
-  // The live 3D of the cards (site/spin.js) takes over from these pictures, so they stand as it has the product: site/home.css's numbers, as parts of --k, the room in a card
+  // The live 3D of the cards (site/spin.js) takes over from these pictures, so they stand as it has the product: its rule in site/home.css, whole. It holds for every width of a card, and for a product of any shape
   async function cards() {
     const page = await (await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" })).newPage(); await page.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, how) { return get.call(this, kind, how && { ...how, failIfMajorPerformanceCaveat: false }); }; });      // drawn in software too
     await page.goto(site); await page.waitForFunction(() => typeof Spin === "object" && Spin.cards.every(c => c.live), null, { timeout: 60000 });
-    console.log("Their place in the cards, for site/home.css:", ...await page.evaluate(places => Spin.cards.filter(c => places[c.name]).map(c => {
-      const { box: [x0, y0, x1, y1], dist, target, room } = places[c.name], S = c.scene, W = c.stage.clientWidth, H = c.stage.clientHeight, { bed } = Spin.look(c, W, H), m = matrices(W, H).vp, k = S.way ? W - 16 : H - 11, part = v => (v / k).toFixed(3);
-      const at = ([x, y, z]) => { const w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) * W / 2, (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) * H / 2]; }, s = dist / room[3] * cam.free[3] / cam.dist;      // a pixel of the picture on the card
-      const [x, y] = at(target.map((v, i) => v - S.mid[i] - (S.way ? S.way[i] * c.open / 2 : 0))), ring = Array.from({ length: 360 }, (_, a) => at([bed * Math.cos(a * Math.PI / 180), bed * Math.sin(a * Math.PI / 180), 0])), [l, r, t, b] = [0, 1].flatMap(i => [Math.min(...ring.map(p => p[i])), Math.max(...ring.map(p => p[i]))]);
-      const high = (y1 - y0) * s, foot = y + (y1 - room[3] / 2) * s - (t + b) / 2; return `\n  ${c.name}: --high ${part(high)}, --bed ${part(r - l)}, --flat ${((b - t) / (r - l)).toFixed(3)}, --up 3px + ${part(H - (t + b) / 2 - 3)}, --foot ${(foot / high).toFixed(3)}, --aside ${part(x + ((x0 + x1) / 2 - room[2] / 2) * s - W / 2)}`;
+    console.log("Their place in the cards. In site/home.css put:", ...await page.evaluate(places => Spin.cards.filter(c => places[c.name]).map(c => {
+      const { box: [x0, y0, x1, y1], dist, target, room } = places[c.name], S = c.scene, W = c.stage.clientWidth, H = c.stage.clientHeight, { k, up, css } = Spin.look(c, W, H), m = matrices(W, H).vp, s = dist / room[3] * cam.free[3] / cam.dist, high = (y1 - y0) * s;      // s: a pixel of the picture on the card
+      const [x, y, z] = target.map((v, i) => v - S.mid[i] - (S.way ? S.way[i] * c.open / 2 : 0)), w = m[3] * x + m[7] * y + m[11] * z + m[15], sx = ((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) * W / 2, sy = (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) * H / 2;      // where the picture's middle is there
+      const all = { ...css, high: high / k, foot: (sy + (y1 - room[3] / 2) * s - H + up) / high, aside: (sx + ((x0 + x1) / 2 - room[2] / 2) * s - W / 2) / k }; return `\n#${c.id} .stage { ${Object.entries(all).map(([n, v]) => `--${n}: ${v.toFixed(3).replace("0.", ".")}; `).join("")}}`;
     }), places)); await page.close();
   }
   const jobs = {

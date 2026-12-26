@@ -4,7 +4,7 @@
 const Site = (() => {
   const root = new URL("..", document.currentScript.src).href, calm = matchMedia("(prefers-reduced-motion: reduce)"), mac = /Mac|iP(hone|ad)/.test(navigator.platform);
   const esc = s => String(s).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
-  const keep = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private window: nothing is kept */ } } };
+  const keep = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* private window: nothing is kept */ } } };
   const units = s => s.replace(/(\d) (?=(?:mm|g|kg|h|N|MPa|GPa|s|ms|KB|MB)(?![\w-])|%)/g, "$1\u00a0").replace(/(\d\u00a0h) (?=\d\d(?!\d))/g, "$1\u00a0");      // a figure stays on one line with its unit
   const icons = {
     down: "M5 8l5 5 5-5", check: "M4 10.5l4 4 8-9", close: "M5 5l10 10M15 5L5 15", plus: "M10 4v12M4 10h12", minus: "M4 10h12", menu: "M3 6.5h14M3 13.5h14", search: "M9 3.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11M13 13l4 4",
