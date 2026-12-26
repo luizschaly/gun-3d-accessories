@@ -160,7 +160,7 @@ async function useProduct(prod, rest) {
   PRODUCT = prod; BASE = prod.path;
   document.title = `${prod.name}: viewer`;
   items = []; shown = null; for (const k in saved) saved[k] = null;
-  partPick(null); HIDDEN.clear(); DRAWERS.out = null; liveEnd(); APART.by = 0;
+  partPick(null); HIDDEN.clear(); cancelAnimationFrame(gliding); DRAWERS.out = null; liveEnd(); APART.by = 0;
   Object.assign(SIM, { run: null, playing: false, shapes: null, follow: -1, token: SIM.token + 1 });
   cal = null; cfg = null; expanded.clear(); awake(false); mode = "";      // no page until it is here: nothing on the stage or the keyboard has anything to act on
   cam.box = null; drawn = false; $("title").textContent = prod.name; status(`Loading ${prod.name}…`); redraw();
@@ -251,7 +251,7 @@ async function show(keepAngle, keepView) {
   const t = ++token, c = cal, chosen = $("variant").value, layers = layersOf(c);
   [2, 3].forEach(n => $("layers").options[n - 1].text = (isOn("row", c) ? "Row of " : "Stack of ") + n);
   tint(c.color);
-  roundsSlider(c);
+  roundsSlider(c); drawersFit();
   saveCurrentHash();
   about(); sync();
   status("Loading " + c.name + "…");

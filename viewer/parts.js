@@ -5,12 +5,14 @@
 // parts of the list). Old links' "exploded" and "nocas" (no supports) still work.
 
 // ------------------------------------------------------------------ where every part is
-const DRAWERS = { out: null };                         // how far each drawer is out, mm, by nthDrawer(); null: the top one all the way, as the page opens
+const DRAWERS = { out: null };                         // how far each drawer is out, mm, from the top one down, so that with more or fewer drawers each keeps its place from the top; null: the top one all the way, as the page opens
 const APART = { by: 0 };                               // 0 together, 1 apart
 const travel = c => c.open ? Math.hypot(...c.open) : 0;
 const nthDrawer = (c, layer, drawer) => layer * drawersOf(c).length + drawer;      // a drawer's number: from the bottom up, one frame after the other
-const outOf = (c, k, layers) => DRAWERS.out ? Math.min(DRAWERS.out[k] ?? 0, travel(c)) : k === nthDrawer(c, layers, 0) - 1 ? travel(c) : 0;
-const allOut = (c, layers) => Array.from({ length: nthDrawer(c, layers, 0) }, (_, k) => outOf(c, k, layers));
+const outOf = (c, k, layers) => { const down = nthDrawer(c, layers, 0) - 1 - k; return DRAWERS.out ? Math.min(DRAWERS.out[down] ?? 0, travel(c)) : down ? 0 : travel(c); };      // k: by nthDrawer()
+const allOut = (c, layers) => Array.from({ length: nthDrawer(c, layers, 0) }, (_, k) => outOf(c, k, layers));      // from the bottom up
+const drawersFit = () => { if (DRAWERS.out) DRAWERS.out = allOut(cal, layersOf(cal)).reverse(); };      // those of what is chosen now: new ones are shut, and what one was at that is gone is forgotten
+function drawerSet(down, mm) { if (!cal) return; DRAWERS.out ||= [travel(cal)]; DRAWERS.out[down] = mm; drawersFit(); arrange(); }      // down: which one, from the top
 function arrange() {
   if (!shown) return;
   const { c, layers } = shown, full = travel(c), by = c.layer_pitch && mode === "current" ? APART.by : 0;
@@ -26,7 +28,7 @@ function arrange() {
 }
 function partFlags(fl) {                               // from the address
   const has = re => (fl.find(f => re.test(f)) || "").match(/\d+/g), out = has(/^out\d/), by = has(/^apart\d/), hide = has(/^hide\d/);
-  DRAWERS.out = fl.includes("shut") ? [] : out ? out.map(Number) : null;
+  DRAWERS.out = fl.includes("shut") ? [] : out ? out.map(Number).reverse() : null;      // the address has them from the bottom up
   APART.by = fl.includes("exploded") ? 1 : by ? Math.min(1, by[0] / 100) : 0;
   HIDDEN.clear(); toHide = hide ? hide.map(n => (_, i) => i === n - 1) : fl.includes("nocas") ? [p => p.kind === "support" || p.kind === "lid"] : [];
 }
@@ -57,7 +59,7 @@ function drawerAt(e) {
   if (!hit || !hit.it.slides || e.pointerType !== "mouse" && !/^(head|card)$/i.test(hit.it.name)) return null;      // a finger pulls the head: beside it, it turns the view
   const k = nthDrawer(c, hit.it.layer, hit.it.drawer);
   return { k, p: hit.at, a: c.open.map(v => v / full), full, x: e.clientX, y: e.clientY, mm: outOf(c, k, layers),
-    set(mm) { DRAWERS.out = allOut(c, layers); DRAWERS.out[k] = mm; if (shown && shown.c === c) arrange(); }, done: drawerDone };
+    set: mm => drawerSet(nthDrawer(c, layers, 0) - 1 - k, mm), done: drawerDone };
 }
 function drawerDone() {                                // it went out of the picture: all of it in view again, unless someone zoomed in
   saveCurrentHash();
@@ -83,8 +85,8 @@ function drawerKey() {                                 // the O key: the top dra
   if (ED.on) return;
   if (mode === "try") { tryDrawer(); return; }
   if (mode !== "current" || !shown || !shown.c.open || APART.by) return;
-  const { c, layers } = shown, full = travel(c), out = allOut(c, layers), k = out.length - 1;
-  drawerGo({ mm: out[k], set(mm) { out[k] = mm; DRAWERS.out = out; arrange(); }, done: drawerDone }, out[k] > full / 2 ? 0 : full, 520);
+  const { c, layers } = shown, full = travel(c), mm = outOf(c, nthDrawer(c, layers, 0) - 1, layers);
+  drawerGo({ mm, set: mm => drawerSet(0, mm), done: drawerDone }, mm > full / 2 ? 0 : full, 520);
 }
 
 // ------------------------------------------------------------------ picking a part
