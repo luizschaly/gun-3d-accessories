@@ -1,15 +1,19 @@
 "use strict";
 // How the scene is drawn: the canvas, the shaders, the light and its shadows, the floor's grid, the parts' edges.
-// render.js says what is drawn and from where (draw() there calls paint() here).
+// What is drawn and from where, the page says: render.js, whose draw() calls paint() here, and for the home page's cards site/spin.js. It needs only its canvas (#view) and HOST.
 const canvas = $("view");
 const gl = canvas.getContext("webgl2", { antialias: true });
+// What the page adds. redraw(): the picture isn't right any more. rested(): nothing has moved for a moment, a picture in full detail (pace()). lost(on): the browser has taken the 3D away, or given it back.
+// mesh(path): a file's mesh, or what the Editor made of it (mesh.js)
+const HOST = { redraw() {}, rested() {}, lost() {}, mesh: path => meshes.get(path) };
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
 // ------------------------------------------------------------------ the display's choices (View options)
 // style: "standard" (edges drawn, even light), "realistic" (plastic with its printed layers, metal rounds), "parts" (each
 // part its own colour). edges: drawn or not. ghost: see-through. grid: the floor's lines. floor: its height, when a scene has its own.
 // bend: how many times larger than life a loaded part's bending is drawn (stress.js)
 const LOOK = { style: "standard", edges: true, ghost: false, grid: true, floor: null, step: 0, taps: 16, scale: 1, bend: 0, grow: null, holo: false };
-const PART_COLORS = ["#5B8DB8", "#D08C4A", "#6FA872", "#B5667A", "#8C7BB8", "#C9B458", "#5FA8A3", "#A98467"].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255));
+const PART_COLORS = ["#5B8DB8", "#D08C4A", "#6FA872", "#B5667A", "#8C7BB8", "#C9B458", "#5FA8A3", "#A98467"].map(hex);
 
 // ------------------------------------------------------------------ shaders
 const HEAD = `#version 300 es
@@ -48,7 +52,7 @@ const LIGHT = `
   }`;
 // clip: section plane (points with dot(p, clip.xyz) > clip.w are cut away); sec = 1 paints the inside faces as the cut.
 // The stress colours: like metal warming up, lighter all the way; and one that is none of them, for plastic past breaking.
-const HEAT = ["#2F9E6C", "#86BD4C", "#EBC53E", "#F28C2F", "#E5512B", "#CF1B27"], BROKEN = "#9B45F0", heatRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+const HEAT = ["#2F9E6C", "#86BD4C", "#EBC53E", "#F28C2F", "#E5512B", "#CF1B27"], BROKEN = "#9B45F0";
 document.documentElement.style.setProperty("--heat", `linear-gradient(90deg, ${HEAT.join()})`);
 const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; in float heat; flat in vec3 up; out vec4 color;
   uniform vec3 col, col2, eye, hot, ramp[6], broken; uniform vec4 clip, tt, mat; uniform float sec, alpha, glow, ton, px, holo;
@@ -119,14 +123,14 @@ const FLOOR_FS = HEAD + LIGHT + `in vec3 vw; out vec4 color; uniform vec4 spot; 
 // ------------------------------------------------------------------ on the graphics card
 // The programs are all started at once, so the browser can compile them side by side while the models load, and are looked at only
 // when the first picture needs them. {prog, its uniforms' places by name}
-let PART, MAP, BARE, LINE, FLOOR, floorQuad, coming = null, maps = null;
+let PART, MAP, BARE, LINE, FLOOR, floorQuad, coming = null, born = 0;
 function startGL() {
   coming = [[VS, FS], [MAP_VS, MAP_FS], [MAP_VS, BARE_FS], [LINE_VS, LINE_FS], [FLOOR_VS, FLOOR_FS]].map(([vs, fs]) => {
     const prog = gl.createProgram();
     for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); }
     ["p", "n", "felt"].forEach((name, i) => gl.bindAttribLocation(prog, i, name)); gl.linkProgram(prog); return prog;
   });
-  maps = null;
+  born++;
 }
 function programs() {                                  // false: not compiled yet, ask again
   if (!coming) return true;
@@ -139,7 +143,7 @@ function programs() {                                  // false: not compiled ye
   });
   coming = null; gl.enableVertexAttribArray(0); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.vertexAttrib4f(2, 0, 0, 0, -1);
   gl.useProgram(PART.prog); gl.uniform3fv(PART.col2, [0.93, 0.905, 0.855]);      // the labels' second colour: a light ivory
-  gl.uniform3fv(PART["ramp[0]"], HEAT.flatMap(heatRGB)); gl.uniform3fv(PART.broken, heatRGB(BROKEN));
+  gl.uniform3fv(PART["ramp[0]"], HEAT.flatMap(hex)); gl.uniform3fv(PART.broken, hex(BROKEN));
   for (const u of [PART, FLOOR]) { gl.useProgram(u.prog); gl.uniform1i(u.sunMap, 0); gl.uniform1i(u.skyMap, 1); }
   return true;
 }
@@ -149,9 +153,9 @@ const BUFFERS = new Set();
 const send = b => { b.at = gl.createBuffer(); gl.bindBuffer(b.target, b.at); gl.bufferData(b.target, b.arr, gl.STATIC_DRAW); };
 function buffer(arr, target = gl.ARRAY_BUFFER) { const b = { arr, target, type: arr instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT }; send(b); BUFFERS.add(b); return b; }
 const bind = b => gl.bindBuffer(b.target, b.at), drop = b => { if (b && BUFFERS.delete(b)) gl.deleteBuffer(b.at); };
-let gone = 0;
-canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); gone = setTimeout(() => status("The browser stopped the 3D view", 0, () => location.reload()), 3000); });
-canvas.addEventListener("webglcontextrestored", () => { clearTimeout(gone); startGL(); BUFFERS.forEach(send); if (/stopped the 3D/.test($("status").textContent)) status(""); redraw(); });
+let gone = 0;                                          // born: which life of the graphics memory it is: what was made in another one is made again
+canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); gone = setTimeout(() => HOST.lost(true), 3000); });
+canvas.addEventListener("webglcontextrestored", () => { clearTimeout(gone); startGL(); BUFFERS.forEach(send); HOST.lost(false); HOST.redraw(); });
 if (gl) { startGL(); floorQuad = buffer(new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0])); }
 
 // ------------------------------------------------------------------ the light's two maps
@@ -182,8 +186,10 @@ const discs = new Map(), disc = n => {
 };
 const casts = it => !it.holo && (it.alpha ?? 1) > 0.5 && !it.overlay && !it.tile && it.role !== "arrow";
 let mapFrame = 0;
-function light(list, box, clip) {
-  const P = maps = maps || { sun: depthMap(matchMedia(PHONE).matches ? 1536 : 2048, true), sky: depthMap(1024), key: "" }, on = list.filter(casts);
+const MAPS = {};                                       // the two, and what they show. Who draws several scenes keeps some for each, {fine: how many pixels across}
+function light(list, box, clip, P, size) {
+  if (P.born !== born) { const n = P.fine || (matchMedia(PHONE).matches ? 1536 : 2048); Object.assign(P, { born, sun: depthMap(n, true), sky: depthMap(Math.min(1024, n / (P.fine ? 2 : 1))), key: "" }); }
+  const on = list.filter(casts);
   // the maps are kept while nothing in the scene moves: turning the view doesn't redraw them
   const key = [LOOK.ghost, box, clip, LOOK.bend, ...on.map(i => [i.m.geo.id, i.m.count, i.off, i.m.rot, i.body ? [i.body.t, i.body.R] : "", i.felt ? i.felt.id : ""])].join();
   const skip = LOOK.taps < 10 && ++mapFrame % 3 && P.key;      // a slow device: the shadows follow at a third of the pace
@@ -194,7 +200,7 @@ function light(list, box, clip) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, map.fb); gl.viewport(0, 0, map.size, map.size); gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(u.vp, false, s.m);
       if (!LOOK.ghost) for (const it of on) { put(u, it); faces(it.m); }
     }
-    gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, ...size);
   }
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, P.sun.tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, P.sky.tex);
   const far = Math.hypot(...sub(box[1], box[0]));
@@ -234,11 +240,13 @@ function matter(it) {
   if (/bumper/i.test(n)) return [0.7, 0, 0, 0.6];
   return [0.42, 0, it.m.printed ? 1 : 0, 1];
 }
-function paint(all, { eye, vp }, tones, px) {
+// px: the screen's pixels to one of the page's. clip: the plane that cuts it. tones: a label's second colour shows. marked: the colour of what is picked. size: the picture's, in the canvas' lower left corner.
+// maps: the light's (MAPS); room: the box it falls on, when that isn't to change with the parts
+function paint(all, { eye, vp }, { px = 1, clip = LOOK.grow != null ? [0, 0, 1, LOOK.grow] : [0, 0, 0, 1], tones = true, marked = [1, 1, 1], size = [canvas.width, canvas.height], maps = MAPS, room } = {}) {
   const solid = [], over = [], faded = [], holos = [], mm = cam.dist * 2 * LENS / cam.free[3];      // mm to a pixel of the page
-  const floor = LOOK.floor, boxes = all.map(it => boxOf(it)), b = around(boxes.filter((_, i) => casts(all[i]))) || [[0, 0, 0], [1, 1, 1]], z = Math.min(floor ?? Infinity, b[0][2]) - 0.05, clip = clipPlane();
+  const floor = LOOK.floor, boxes = all.map(it => boxOf(it)), b = around(boxes.filter((_, i) => casts(all[i]))) || [[0, 0, 0], [1, 1, 1]], z = Math.min(floor ?? Infinity, b[0][2]) - 0.05;
   const names = LOOK.style === "parts" ? [...new Set(all.filter(casts).map(it => it.name))] : null;
-  light(all, [[b[0][0], b[0][1], z], b[1]], clip); all = all.filter((it, i) => it.felt || inView(vp, boxes[i]));
+  light(all, room || [[b[0][0], b[0][1], z], b[1]], clip, maps, size); all = all.filter((it, i) => it.felt || inView(vp, boxes[i]));
   // mark: the part is picked, or can be pulled. An animation may fade items (alpha), make them glow, or draw an overlay: a copy of part of an item (a latch, a rib)
   // shown over it while highlighted
   for (const it of all) (it.overlay ? over : it.holo ? holos : LOOK.ghost && casts(it) || (it.alpha ?? 1) <= 0.985 ? faded : solid).push(it);
@@ -247,8 +255,8 @@ function paint(all, { eye, vp }, tones, px) {
   const deep = depths(clip); gl.disableVertexAttribArray(1); gl.uniformMatrix4fv(deep.vp, false, vp); gl.colorMask(false, false, false, false);
   for (const it of solid) { put(deep, it); faces(it.m); }      // depth first: only what is seen gets shaded
   gl.colorMask(true, true, true, true);
-  start(); gl.uniformMatrix4fv(PART.vp, false, vp); gl.uniform3fv(PART.eye, eye); gl.uniform4fv(PART.clip, clip); gl.uniform1f(PART.sec, LOOK.grow != null ? 2 : $("sec").value ? 1 : 0); gl.uniform1f(PART.px, px); gl.uniform1f(PART.bend, LOOK.bend);
-  const marked = tintRGB(), part = it => drawItem(it, tones, names && names.indexOf(it.name), marked);
+  start(); gl.uniformMatrix4fv(PART.vp, false, vp); gl.uniform3fv(PART.eye, eye); gl.uniform4fv(PART.clip, clip); gl.uniform1f(PART.sec, LOOK.grow != null ? 2 : clip[0] || clip[1] || clip[2] ? 1 : 0); gl.uniform1f(PART.px, px); gl.uniform1f(PART.bend, LOOK.bend);
+  const part = it => drawItem(it, tones, names && names.indexOf(it.name), marked);
   gl.depthMask(false); solid.forEach(part); gl.depthMask(true);
   gl.polygonOffset(-1, -6); over.forEach(part); gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.enable(gl.BLEND); gl.disableVertexAttribArray(1);
@@ -257,7 +265,7 @@ function paint(all, { eye, vp }, tones, px) {
   const lit = all.filter(it => it.mark); if (lit.length) edges(lit, vp, clip, [...marked, 1]);
   if (eye[2] > z) {                                    // the floor, seen from above only
     const lod = Math.log10(mm * 9), step = 10 ** Math.max(0, Math.ceil(lod)), wide = Math.max(cam.fit * 1.5, cam.dist * 1.6);
-    if (LOOK.step !== step) { LOOK.step = step; $("scale").textContent = step < 1000 ? `${step} mm squares` : `${step / 1000} m squares`; }
+    LOOK.step = step;
     gl.useProgram(FLOOR.prog); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.uniformMatrix4fv(FLOOR.vp, false, vp); gl.uniform4f(FLOOR.spot, cam.target[0], cam.target[1], z, wide); gl.disableVertexAttribArray(2); gl.uniform3f(FLOOR.grid, step, Math.min(1, 2.2 * (Math.max(0, Math.ceil(lod)) - lod)), LOOK.grid ? 1 : 0);
     bind(floorQuad); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -306,5 +314,5 @@ function pace() {
   if (PACE.slow > 6 && PACE.level < 2) { PACE.level++; PACE.slow = 0; }
   [LOOK.taps, LOOK.scale] = LEVELS[PACE.level];
   clearTimeout(PACE.rest);
-  if (PACE.level) PACE.rest = setTimeout(() => { [LOOK.taps, LOOK.scale] = LEVELS[0]; PACE.last = 0; frame = 0; draw(true); }, 260);
+  if (PACE.level) PACE.rest = setTimeout(() => { [LOOK.taps, LOOK.scale] = LEVELS[0]; PACE.last = 0; HOST.rested(); }, 260);
 }

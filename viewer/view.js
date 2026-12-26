@@ -1,5 +1,5 @@
 "use strict";
-// Looking at the model: the display's choices, the view cube and the keys. render.js has the camera, shade.js the drawing.
+// Looking at the model: the display's choices, the view cube and the keys. space.js has the camera, shade.js the drawing.
 $("look").value = LOOK.style = ["standard", "realistic", "parts"].includes(stored("look")) ? stored("look") : "standard";
 $("grid").checked = LOOK.grid = stored("grid") !== "0";
 $("edges").checked = LOOK.edges = stored("edges") ? stored("edges") === "1" : LOOK.style !== "realistic";
@@ -32,6 +32,7 @@ function lookFrom(name) {
 function cubeTurn() {                                  // as the camera sees it
   const { r, u, f } = matrices();
   $("cube").firstChild.style.transform = `matrix3d(${[0, 1, 2].map(a => [r[a], -u[a], -f[a], 0].map(v => v.toFixed(5)).join()).join()},0,0,0,1)`;
+  const mm = LOOK.step, says = mm < 1000 ? `${mm} mm squares` : `${mm / 1000} m squares`; if ($("scale").textContent !== says) $("scale").textContent = says;
   $("scale").hidden = !LOOK.grid || f[2] > -0.02;
 }
 

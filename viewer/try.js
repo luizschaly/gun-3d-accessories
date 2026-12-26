@@ -152,7 +152,7 @@ async function tryBuild(keep = true) {
   const n = roundsWanted(); status(TR.data ? "Loading " + c.name + "…" : "Loading the physics…");
   let mj, list, bodies;
   try {
-    [mj, list] = await Promise.all([physics(), productItems(c, variant, layers, false)]);
+    [mj, list] = await Promise.all([physics(), productItems(c, variant, layers)]);
     list.push(...roundItems(c, layers, n));
     bodies = c.open ? await sliderBodies(c, layers, list, n) : trayBodies(c, layers, list, n);
   } catch (err) { if (t === TR.token) status("Couldn't load the physics: " + err.message, 0, () => tryBuild(keep)); return; }

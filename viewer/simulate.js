@@ -8,51 +8,17 @@
 const SIM = { n: -1, run: null, t: 0, playing: false, speed: 1, last: 0, view: "All", follow: -1, only: "", token: 0, tally: "", runs: new Map() };
 const simOK = () => !!(cfg && cfg.simulation && cfg.versions);
 const simPours = () => cfg.simulation.pours, simViews = () => cfg.simulation.views;
-const simCal = id => set.calibers.find(c => c.id === id);
+const simCal = id => set.calibers.find(c => c.id === id), simParts = () => partsOf(set.calibers[0], $("variant").value);      // the machine's, in the variant shown: its crank, or its motor
+const simCase = (id, length) => caseItem((SIM.shapes ||= caseShapes(set.calibers)).get(id), length);      // live.js draws with both too
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-// ------------------------------------------------------------------ reading a pour
-function parsePour(buf) {
-  const b = new Uint8Array(buf);
-  if (text(buf.slice(0, 4)) !== "POUR") throw new Error("not a recorded pour");
-  let p = 8 + new DataView(buf).getUint32(4, true);
-  const run = parseJSON(buf.slice(8, p));
-  const track = (n, scale) => {                       // zigzag differences, as varints
-    const out = new Float32Array(n);
-    for (let i = 0, v = 0; i < n; i++) { let c = b[p++], x = c & 127; for (let s = 7; c & 128; s += 7) { c = b[p++]; x |= (c & 127) << s; } v += (x >>> 1) ^ -(x & 1); out[i] = v / scale; }
-    return out;
-  };
-  run.tracks = Object.fromEntries(run.tracks.map(k => [k, track(run.frames, 10)]));
-  for (const c of run.cases) c.path = [10, 10, 10, 500, 500, 500].map(s => track(run.frames - c.first, s));
-  if (p !== b.length) throw new Error("recorded pour: bad length");
-  return run;
-}
+// ------------------------------------------------------------------ a pour
 function simRun(n) {
   const f = simPours()[n], key = BASE + f.file;
   if (!SIM.runs.has(key)) { const p = read(f.file).then(gunzip).then(parsePour); p.catch(() => SIM.runs.delete(key)); SIM.runs.set(key, p); }
   return SIM.runs.get(key);
 }
-// An empty case, base down at the origin: rim, body, the neck if it has one, and the hollow mouth
-function caseMesh({ rim, body, length: L, neck }) {
-  const R = rim / 2, r = body / 2, m = neck ? neck[0] / 2 : r, wall = .45, top = neck ? [[r, neck[1] - 5], [m, neck[1]]] : [];
-  return lathe([[0, 0], [R - .3, 0], [R, .3], [R, 1.2], [r * .92, 1.3], [r * .92, 2], [r, 2.5], ...top, [m, L], [m - wall, L], [m - wall, L * .45], [0, L * .45]], [NOWHERE], 20);
-}
-
 // ------------------------------------------------------------------ the scene at a moment
-const turned = (axis, deg) => {                       // a turn about an axis, as the shader's matrix (by columns)
-  const [x, y, z] = axis, a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), k = 1 - c;
-  return new Float32Array([c + x * x * k, y * x * k + z * s, z * x * k - y * s, x * y * k - z * s, c + y * y * k, z * y * k + x * s, x * z * k + y * s, y * z * k - x * s, c + z * z * k]);
-};
-// The machine's parts in the variant shown (its crank, or its motor), a mesh for each caliber's case, and a case with its head at a point, along
-// a direction. Live.js draws with them too.
-const machineParts = () => set.calibers[0].parts.filter(p => !p.variants || p.variants.includes($("variant").value));
-const machineItems = (parts, meshes) => parts.map((p, i) => ({ m: { ...meshes[i] }, off: p.at, col: hex(p.color), name: p.name, alpha: 1, part: p }));
-const caseShapes = () => SIM.shapes = SIM.shapes || new Map(set.calibers.map(c => [c.id, caseMesh(c.case)]));
-const caseItem = (id, length) => { const c = simCal(id); return { m: { ...caseShapes().get(id) }, off: NOWHERE, col: hex(c.color).map(v => v * .8 + .2), name: c.name, length, stretch: length / c.case.length }; };
-function caseAt(it, at, dir) {
-  const d = norm(dir), u = norm(cross(d, Math.abs(d[2]) < .9 ? [0, 0, 1] : [1, 0, 0])), w = cross(d, u), s = it.stretch;
-  it.off = at; it.m.rot = new Float32Array([...u, ...w, d[0] * s, d[1] * s, d[2] * s]); it.mid = add(at, d.map(v => v * it.length / 2));
-}
 // The hologram (LOOK.holo): what stands still is drawn as clear glass with its edges, and so is the cup, for the cases ride inside it; the rest of what moves stays solid
 const HOLO = [.62, .78, .92], holoTone = c => Math.max(...c) - Math.min(...c) > .16 ? c.map((v, k) => HOLO[k] * .45 + v * .6) : HOLO;      // a caliber's part keeps a tint of its colour
 const holoOf = it => !LOOK.holo ? 0 : !it.part.spin || it.name === "Cup" ? 1 : 0;
@@ -65,15 +31,8 @@ function fadeParts(machine, view) {                   // a view looks through wh
   return fades;
 }
 function simApply() {
-  const { run, t } = SIM, f = Math.min(run.frames - 1, t * run.fps), k = Math.floor(f), a = f - k, at = (v, i) => v[i] + ((v[i + 1] ?? v[i]) - v[i]) * a;
-  for (const it of SIM.machine) { const p = it.part; if (p.spin) it.m.rot = turned(p.spin, at(run.tracks[p.track], k) * (p.times ?? 1)); }
-  run.cases.forEach((c, n) => {
-    const it = SIM.cases[n], i = k - c.first;
-    it.alpha = i < 0 ? 0 : SIM.only && SIM.only !== c.id && SIM.follow !== n ? .1 : 1;
-    if (i < 0) return;
-    const p = c.path.map(v => at(v, i)); caseAt(it, p.slice(0, 3), p.slice(3));
-    it.glow = SIM.follow === n ? .35 : 0;
-  });
+  const { run, t } = SIM; pourAt(run, t, SIM.machine, SIM.cases);
+  run.cases.forEach((c, n) => { const it = SIM.cases[n]; if (it.alpha) { if (SIM.only && SIM.only !== c.id && SIM.follow !== n) it.alpha = .1; it.glow = SIM.follow === n ? .35 : 0; } });
   const seen = SIM.cases[SIM.follow];
   if (seen && seen.mid) camFollow(simNear(seen.mid));
 }
@@ -113,7 +72,7 @@ async function simEnter(hash, kept) {
 }
 async function simVariant() { const on = SIM.playing; await simPour(SIM.n, { t: SIM.t }); if (on && SIM.run) simPlay(true); }      // the other drive, at the same moment
 async function simPour(n, { t, look } = {}) {
-  const token = ++SIM.token, parts = machineParts(), again = SIM.run && items.length && SIM.follow < 0;      // the camera stays, unless it was with a case
+  const token = ++SIM.token, parts = simParts(), again = SIM.run && items.length && SIM.follow < 0;      // the camera stays, unless it was with a case
   SIM.n = n; SIM.variant = $("variant").value; SIM.playing = false; SIM.follow = -1; simPanel(); simHash();
   status("Loading pour " + simPours()[n].n + "…");
   let run, meshes;
@@ -123,7 +82,7 @@ async function simPour(n, { t, look } = {}) {
   status("");
   const machine = machineItems(parts, meshes);
   SIM.run = run; SIM.machine = machine;
-  SIM.cases = run.cases.map(c => caseItem(c.id, c.length));
+  SIM.cases = run.cases.map(c => simCase(c.id, c.length));
   items = [...SIM.cases, ...machine];
   $("simpos").max = simEnd();
   $("simticks").innerHTML = run.cases.filter(c => c.at).map(c => `<i class="${simRight(c) ? "" : "stray"}" style="--at:${c.at / simEnd()};--own:${simCal(c.id).color}"></i>`).join("");

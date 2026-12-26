@@ -231,31 +231,7 @@ function select(id, quiet) {
   if (!quiet) show(true);
 }
 
-// The parts of a product stack, shut and together: the insert (or drawer) of every layer, its supports (c.supports: the
-// parts between the layers, placed relative to the layer's deck at z = height) and c.parts, drawn on every layer:
-// "variants" limits a part to some variants, "stand" lays down a part stored in its print pose. A part "with_drawer" slides
-// with the drawer. split: the tray as its two halves (c.split): one file drawn twice, the second copy turned round, or
-// front and back files. arrange() (parts.js) then opens the drawers and takes things apart: base is a part's place, ex how
-// far it goes when apart.
-const NOWHERE = [0, 0, 0];
-const layersOf = c => c.layer_pitch ? +$("layers").value : 1;
-const boxOff = (c, k) => isOn("row", c) ? [k * c.row_pitch, 0, 0] : [0, 0, k * (c.layer_pitch || 0)];   // box k: beside or above box 1
-async function productItems(c, variant, layers, split = isOn("split", c)) {
-  const sup = c.supports ? c.supports.items : [], parts = (c.parts || []).filter(i => !i.variants || i.variants.includes(variant));
-  const tray = !split ? [{ file: c.files[variant], name: c.open ? "Drawer" : c.layer_pitch ? "Tray" : cfg.simulation ? `Route, ${c.name}` : c.name }]
-    : c.split.files.half ? [{ file: c.split.files.half, name: "Tray half" }, { file: c.split.files.half, turn: c.split.turn_about, name: "Tray half" }]
-    : [{ file: c.split.files.front, name: "Front half" }, { file: c.split.files.back, name: "Back half" }];
-  const load = list => Promise.all(list.map(i => mesh(i.file, i)));
-  const [mTray, mSup, mParts] = await Promise.all([tray, sup, parts].map(load)), col = hex(c.color), out = [];
-  for (let k = 0; k < layers; k++) {
-    const box = boxOff(c, k), put = (m, at, color, name, kind, src, more) => { const base = add(box, at); out.push({ m, src, off: base, base, col: color, name, kind, layer: k, ex: lifted(c, kind, k), ...more }); };
-    tray.forEach((i, n) => put(mTray[n], NOWHERE, n ? col.map(v => v * 0.72) : col, i.name, "tray", i, { slides: !!c.open, through: !!cfg.simulation }));
-    sup.forEach((i, n) => put(mSup[n], add(i.at, [0, 0, c.height]), hex(i.color), i.name.replace(/, (front|back)$/, ""), i.flip || /lid/i.test(i.name) ? "lid" : "support", i));
-    parts.forEach((i, n) => put(mParts[n], i.at || NOWHERE, hex(i.color || c.color), (i.name || "Part").replace(/, (front|back)$/, ""), "part", i, { alpha: i.alpha, part: i, slides: !!i.with_drawer, ...(c.open && { ex: k === layers - 1 && i.explode || NOWHERE }) }));
-  }
-  return out;
-}
-
+const layersOf = c => c.layer_pitch ? +$("layers").value : 1, laid = c => ({ split: isOn("split", c), row: isOn("row", c), route: !!cfg.simulation });      // for productItems (stack.js)
 function saveCurrentHash() {
   const c = cal, n = roundsWanted(), fl = SWITCHES.filter(([box, field]) => c[field] && $(box).checked).map(s => s[2]).concat(partFlagsNow(c));
   if (n) fl.push("r" + n);
@@ -280,7 +256,7 @@ async function show(keepAngle, keepView) {
   about(); sync();
   status("Loading " + c.name + "…");
   let list;
-  try { list = await productItems(c, c.files[chosen] ? chosen : "insert", layers); }
+  try { list = await productItems(c, c.files[chosen] ? chosen : "insert", layers, laid(c)); }
   catch (err) { if (t === token) loadFailed(err); return; }
   if (t !== token || mode !== "current") return;      // a newer selection won
   status("");
@@ -353,7 +329,6 @@ function trayRows(c, row) {                          // the cartridge inserts' o
 // Rounds drawn in the holes (config.json "holes", from v8), filled front to back on every layer of the stack.
 // They're a picture made from the two sizes config.json gives for each caliber, rim diameter and overall length: the
 // case / bullet split and the nose shape are the same for every caliber. They stand rim down on the floor of the hole.
-const GRAPHITE = hex("#6E7875"), tipOf = c => hex(c.color).map(v => v * .55 + .45);      // the stand-in rounds: a body like the interface, a tip in their caliber's tint
 const roundsWanted = () => $("roundsl").hidden ? 0 : +$("nrounds").value;
 function roundsSlider(c) {
   const s = $("nrounds"), max = c.holes ? c.holes.length : 0, was = +s.value, wasMax = +s.max;
@@ -363,37 +338,9 @@ function roundsSlider(c) {
   s.max = max; s.value = Math.min(want, max); pendingRounds = null;
   $("nroundsv").textContent = `${s.value} of ${max}`; s.style.setProperty("--n", max); s.style.setProperty("--gap-n", max > 60 ? "1px" : "1.5px");
 }
-// one lathed surface, copied to every place, one after the other: prof [[r, z], ...] bottom to top, about +z or dir (a
-// unit vector); normals smooth around, flat along
-function lathe(prof, places, seg = 18, dir = [0, 0, 1]) {
-  const x = norm(cross(dir, Math.abs(dir[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0])), y = cross(dir, x), one = [], n = [], tri = [];
-  const ring = Array.from({ length: seg + 1 }, (_, i) => { const a = 2 * Math.PI * i / seg; return [0, 1, 2].map(k => Math.cos(a) * x[k] + Math.sin(a) * y[k]); });
-  for (let j = 0; j + 1 < prof.length; j++) {
-    const p0 = prof[j], p1 = prof[j + 1], l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1, nr = (p1[1] - p0[1]) / l, nz = (p0[0] - p1[0]) / l, at = one.length / 3;
-    for (const u of ring) for (const [r, z] of [p0, p1]) { for (let k = 0; k < 3; k++) { one.push(r * u[k] + z * dir[k]); n.push(127 * (nr * u[k] + nz * dir[k])); } n.push(0); }
-    for (let i = 0; i < seg; i++) { const a = at + 2 * i; if (p0[0]) tri.push(a, a + 3, a + 2); if (p1[0]) tri.push(a, a + 1, a + 3); }
-  }
-  const nv = one.length / 3, P = new Float32Array(one.length * places.length), N = new Int8Array(n.length * places.length), I = new (nv * places.length < 65536 ? Uint16Array : Uint32Array)(tri.length * places.length), lo = [Infinity, Infinity, Infinity], hi = lo.map(v => -v);
-  places.forEach((p, j) => { for (let i = 0, o = j * one.length; i < one.length; i++, o++) { const a = i % 3, v = P[o] = one[i] + p[a]; if (v < lo[a]) lo[a] = v; if (v > hi[a]) hi[a] = v; } N.set(n, j * n.length); for (let i = 0; i < tri.length; i++) I[j * tri.length + i] = tri[i] + j * nv; });
-  const m = asMesh({ P, I, N, E: new Uint16Array(0), lo, hi }); m.geo.through = true; return m;      // the pointer goes through them
-}
-const roundCache = new Map();                        // insert file -> [cases, bullets]: one tray's rounds, all of them
-function roundMeshes(c) {
-  const key = BASE + c.files.insert;
-  if (!roundCache.has(key)) {
-    const R = c.cartridge.rim_diameter / 2, L = c.cartridge.overall_length, cl = 0.64 * L, rc = 0.97 * R, rb = 0.9 * R;
-    const nose = [0, 0.2, 0.4, 0.6, 0.75, 0.88, 1].map(t => [rb * Math.sqrt(1 - 0.9 * t * t), cl + (L - cl) * (0.3 + 0.7 * t)]);
-    const places = c.holes.map(([x, y]) => [x, y, c.height - c.hole_depth]);
-    roundCache.set(key, [lathe([[R, 0], [R, 0.04 * L], [rc, 0.06 * L], [rc, cl], [rb, cl]], places), lathe([[rb, cl], ...nose, [0, L]], places)]);
-  }
-  return roundCache.get(key);
-}
-// Two items, the cases and the bullets, of the first n rounds of a tray at off; turn: as mesh()'s
-const roundsAt = (c, n, off, more, turn) => roundMeshes(c).map((m, i) =>
-  ({ m: { ...posed(m, { turn }), count: m.count / c.holes.length * n }, off, col: i ? tipOf(c) : GRAPHITE, name: "Rounds", ...more }));
 function roundItems(c, layers, want = roundsWanted()) {
   const n = Math.min(want, c && c.holes ? c.holes.length : 0), out = [];
-  if (n) for (let k = 0; k < layers; k++) { const base = boxOff(c, k); out.push(...roundsAt(c, n, base, { base, kind: "rounds", layer: k, slides: !!c.open, ex: lifted(c, "rounds", k) })); }
+  if (n) for (let k = 0; k < layers; k++) { const base = boxOff(c, k, isOn("row", c)); out.push(...roundsAt(c, n, base, { base, kind: "rounds", layer: k, slides: !!c.open, ex: lifted(c, "rounds", k) })); }
   return out;
 }
 $("nrounds").oninput = () => {

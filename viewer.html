@@ -27,7 +27,7 @@
 -->
 <script>
 // While the scripts load: the product list, then the two files of the product in the address (files.js takes them from here)
-const EARLY = new Map(), early = path => { const r = fetch(path, { cache: "no-cache" }); r.catch(() => {}); EARLY.set(path, r); return r; };
+var EARLY = new Map(), early = path => { const r = fetch(path, { cache: "no-cache" }); r.catch(() => {}); EARLY.set(path, r); return r; };
 early("products.json").then(r => r.clone().json()).then(({ products, moved }) => {
   if (EARLY.over) return;      // the scripts were quicker
   const id = location.hash.slice(1).split(/[/?]/)[0], p = products.find(p => p.id === (moved[id] ? moved[id].to : id)) || products[0];
@@ -233,30 +233,33 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
 <script src="site/site.js?v=2c57067a"></script>
 <script src="site/lineup.js?v=c1df28af"></script>
-<script src="viewer/files.js?v=37d58070"></script>
+<script src="viewer/files.js?v=fabc7fcf"></script>
+<script src="viewer/folder.js?v=96774a92"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
-<script src="viewer/ui.js?v=1b6a0927"></script>
-<script src="viewer/shade.js?v=c552ac49"></script>
-<script src="viewer/mesh.js?v=2b979b7c"></script>
-<script src="viewer/render.js?v=2a99b9c6"></script>
-<script src="viewer/view.js?v=2c4429df"></script>
-<script src="viewer/products.js?v=3f095163"></script>
+<script src="viewer/ui.js?v=0f687642"></script>
+<script src="viewer/space.js?v=cc50c388"></script>
+<script src="viewer/shade.js?v=2ed0786d"></script>
+<script src="viewer/mesh.js?v=c684025e"></script>
+<script src="viewer/stack.js?v=13709fc9"></script>
+<script src="viewer/render.js?v=ae14ff32"></script>
+<script src="viewer/view.js?v=20c418de"></script>
+<script src="viewer/products.js?v=fa7981bf"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
-<script src="viewer/edit.js?v=d8d0507b"></script>
-<script src="viewer/parts.js?v=6ef8d76f"></script>
-<script src="viewer/anim.js?v=d71999a7"></script>
+<script src="viewer/edit.js?v=04af4a5b"></script>
+<script src="viewer/parts.js?v=e98c2b9a"></script>
+<script src="viewer/anim.js?v=2b75372f"></script>
 <script src="viewer/planner.js?v=fa8f2783"></script>
 <script src="viewer/playground.js?v=d185b4eb"></script>
-<script src="viewer/simulate.js?v=a54d274a"></script>
+<script src="viewer/simulate.js?v=09072a04"></script>
 <script src="viewer/machine.js?v=73d02bdb"></script>
-<script src="viewer/live.js?v=14ea8b36"></script>
-<script src="viewer/try.js?v=2d8b6aed"></script>
+<script src="viewer/live.js?v=10058f7a"></script>
+<script src="viewer/try.js?v=9f2b2376"></script>
 <script src="viewer/strength.js?v=0ce61d9e"></script>
 <script src="viewer/stress.js?v=c393120c"></script>
 <script src="viewer/shelf.js?v=0b8a6fcf"></script>
 <script src="viewer/prints.js?v=34d6be11"></script>
 <script src="viewer/printing.js?v=70bc3a2b"></script>
-<script src="viewer/build.js?v=3e00d582"></script>
+<script src="viewer/build.js?v=f2dfb6a8"></script>
 <script src="viewer/commands.js?v=3738a0d6"></script>
 <script src="viewer/start.js?v=54e2047d"></script>
 </body>

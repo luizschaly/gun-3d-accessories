@@ -14,21 +14,24 @@ picked by) and the typeface.
 | File | What it does |
 |---|---|
 | `viewer.css` | The viewer's own styles, over the site's: the plates over the stage (tools, dock, side panel), what is in them, and the small-screen layouts |
-| `files.js` | Helpers (`$`, `esc`) and reading files: from the web server (a hiccup is tried again twice; `viewer.html` asks for the first three before the scripts are here), or a picked or dropped folder |
+| `files.js` | Helpers (`$`, `esc`) and reading files from the web server (a hiccup is tried again twice; `viewer.html` asks for the first three before the scripts are here) |
+| `folder.js` | Starting (`boot()`), and the files from a picked or dropped folder instead of the web server's |
 | `config.js` | Expands a packed `config.json` the way [`tools/configpack.py`](../tools/configpack.py) does (templates, `variant_fields`, `patch`); the two must stay in step |
 | `ui.js` | The interface's parts: segmented controls (each mirrors a hidden `<select data-seg>`, which keeps the value), the caliber line-up, facts and folds, the product menu (by category, from `products.json`), messages, the tools' cards, the phone's sheet, and `freeArea()`, the space the panels leave for the model |
-| `shade.js` | How the scene is drawn (WebGL 2, on a see-through canvas over the page's background): the shaders, the light and its two maps (what the lamp sees; the height of everything from straight above, which darkens holes and gaps), the floor and its grid, the drawn edges, the styles, the buffers (kept, so the picture comes back when the browser takes the graphics memory away), and `PACE`, which lowers the detail on a device that can't keep up and brings it back at rest |
+| `space.js` | Vectors, where an item is in the world, boxes, the camera (`cam`, `matrices()`) and from how far a box is all in view |
+| `shade.js` | How the scene is drawn (WebGL 2, on a see-through canvas over the page's background): the shaders, the light and its two maps (what the lamp sees; the height of everything from straight above, which darkens holes and gaps), the floor and its grid, the drawn edges, the styles, the buffers (kept, so the picture comes back when the browser takes the graphics memory away), and `PACE`, which lowers the detail on a device that can't keep up and brings it back at rest. Of the page it needs only the canvas; the rest it asks of `HOST`, which `render.js` fills in |
 | `mesh.js` | Meshes: a worker reads the files (the small `viewer-meshes/` copies, or an STL), puts the triangles in order and works out smooth normals and edges; each file is decoded and uploaded once, and turned over, laid down or turned round by the shader. `meet()`: what is under the pointer |
-| `render.js` | The scene's items (`body` on one: where physics has put it), camera and framing in the free area, section, pointer controls, measuring. One picture per frame: a page with something moving runs on `tick()`, and `redraw()` waits for it |
+| `stack.js` | What stands where: a product's parts put together (`productItems()`), the rounds in them, the sorter's parts and cases at a moment of a recorded pour (`pourAt()`). All of it from the config, nothing from the page |
+| `render.js` | The scene's items (`body` on one: where physics has put it), the camera's ways and framing in the free area, section, pointer controls, measuring. One picture per frame: a page with something moving runs on `tick()`, and `redraw()` waits for it |
 | `view.js` | The display's choices, the view cube and the keys |
-| `products.js` | The pages (`PAGES`: whether a product has one, entering, leaving), addresses (`#<product>/<version>/<caliber>/<variant>/…`, `moved` products, old links; every page changes its address through `setAddress()`), calibers and variants, the side panel's Details and Files, stand-in rounds. While a product loads there is no page (`mode` is empty), so nothing acts on parts that aren't there |
+| `products.js` | The pages (`PAGES`: whether a product has one, entering, leaving), addresses (`#<product>/<version>/<caliber>/<variant>/…`, `moved` products, old links; every page changes its address through `setAddress()`), calibers and variants, the side panel's Details and Files, how many rounds stand in it. While a product loads there is no page (`mode` is empty), so nothing acts on parts that aren't there |
 | `carve.js` | The Editor's worker: cuts, blocks and pulled faces, with Manifold. [`tools/carve_test.js`](../tools/carve_test.js) checks it |
-| `edit.js` | The Editor: the changes to each file (`EDITS`), the handles, the numbers, undo, the address's `edit~` flags, the STL to download. `changedMesh()` gives every page the changed part |
+| `edit.js` | The Editor: the changes to each file (`EDITS`), the handles, the numbers, undo, the address's `edit~` flags, the STL to download. `HOST.mesh` gives every page the changed part |
 | `parts.js` | The parts by hand: pulling drawers, taking apart, picking, hiding, the parts list |
 | `anim.js` | How a product goes together, as a list of steps: a config's own animation, or the tray assembly it builds. `build.js` plays them |
 | `planner.js` | The print planner, Build it's Plan page |
 | `playground.js` | The sliders' playground: building walls of boxes |
-| `simulate.js` | The sorter's Simulate page: reads recorded pours and plays them on the machine's models |
+| `simulate.js` | The sorter's Simulate page: plays recorded pours on the machine's models |
 | `machine.js` | The sorter live: MuJoCo in a worker, dropping, turning, counting. It runs the product's `live.json`. [`tools/live_test.js`](../tools/live_test.js) runs it in node |
 | `live.js` | The sorter's Playground page: starts that worker, draws what it says, the crank under the pointer, the counts |
 | `try.js` | **Try it**: sorts the shown parts into bodies, weighs them, and runs them live in MuJoCo; dragging, the drawer, dropping, the read-outs |
@@ -60,5 +63,5 @@ console open: the products, both variants, the **Editor** (a face, a hole, undo)
 Interface rules worth keeping: `--cal` is the chosen caliber's colour and everything chosen or adjustable is drawn in
 `--tint`, made from it; the rounds are graphite with a tip in that tint, brass is for the logo; an element marked `data-for="current|edit|try|build|playground|simulate"` shows only on
 that page (or several: `data-for="current try"`; `current` is the Editor, `edit` while a part is being changed); `data-peek` marks the last thing the phone's sheet shows at rest. The breakpoint for phones is written
-twice, in `viewer.css` and as `PHONE` in `ui.js`. Stress's colours and the note about the grid stand at the dock's left: `dockAside()` in `start.js` moves the dock
+twice, in `viewer.css` and as `PHONE` in `files.js`. Stress's colours and the note about the grid stand at the dock's left: `dockAside()` in `start.js` moves the dock
 aside for them, and where there is no room for that the page is `.crowded` and they stand above it.

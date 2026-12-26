@@ -95,7 +95,7 @@ async function ownAssembly(c, a) {                     // -> [spec, its items]
 // The current product, assembled layer by layer: each tray (or its two halves, joined), foam pads, rounds, supports and
 // lids drop into place; the next layer stacks on top.
 async function trayAssembly(c, variant, layers) {      // -> [spec, its items]
-  const sp = isOn("split", c) && c.split, st = set.stacking || {}, list = (await productItems(c, variant, layers)).concat(roundItems(c, layers, c.holes ? c.holes.length : 0));
+  const sp = isOn("split", c) && c.split, st = set.stacking || {}, list = (await productItems(c, variant, layers, laid(c))).concat(roundItems(c, layers, c.holes ? c.holes.length : 0));
   const drop = [0, 0, Math.max(40, (c.layer_pitch || c.height || 20) * 1.3)], steps = [];
   const specItems = list.map((it, n) => ({ id: "i" + n, at: add(it.off, drop), alpha: 0 })), id = it => "i" + list.indexOf(it);
   const step = (caption, set, duration = 1.0, hold = 0.9) => steps.push({ caption, set, duration, hold });

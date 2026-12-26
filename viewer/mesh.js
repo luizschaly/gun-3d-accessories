@@ -139,7 +139,7 @@ function refine({ geo }) {
   if (geo.asked) return; geo.asked = true;
   geometry({ v: geo.P }).then(({ N, E }) => {
     if (geo.gone) return;
-    drop(geo.nrm); geo.nrm = buffer(N); geo.edg = buffer(E, gl.ELEMENT_ARRAY_BUFFER); geo.ends = E.length; redraw();
+    drop(geo.nrm); geo.nrm = buffer(N); geo.edg = buffer(E, gl.ELEMENT_ARRAY_BUFFER); geo.ends = E.length; HOST.redraw();
   }, e => console.warn("flat shading only:", e));
 }
 const release = m => { if (m) { const g = m.geo; [g.pos, g.nrm, g.idx, g.edg].forEach(drop); g.gone = true; } };
@@ -205,7 +205,7 @@ function mesh(path, how = {}) {                      // how: {flip, stand, turn}
     p.catch(() => meshes.delete(full));              // a failed load may be retried later
     meshes.set(full, p);
   }
-  return changedMesh(full).then(m => posed(m, how, path));
+  return HOST.mesh(full).then(m => posed(m, how, path));
 }
 
 // ------------------------------------------------------------------ what is under the pointer

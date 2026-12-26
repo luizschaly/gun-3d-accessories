@@ -1,7 +1,7 @@
 "use strict";
 // The Editor: changing a part of a tray or a box by hand. A face pulled out or pushed in, a hole, a pocket, a block, a post;
 // carve.js works out the shape, in a worker, from the part's STL. A changed part is changed on every page (mesh() asks
-// changedMesh()), for as long as the page is open, and a link carries the changes: "edit~<file>~<change>~<change>…" among its flags.
+// HOST.mesh), for as long as the page is open, and a link carries the changes: "edit~<file>~<change>~<change>…" among its flags.
 // Only the products' own printed parts: not the rounds, nor what is bought or cut from sheet.
 
 // ------------------------------------------------------------------ what was changed
@@ -45,7 +45,7 @@ function shaped(E, quick) {                            // its mesh with the chan
   }
   return E.made;
 }
-const changedMesh = file => { const E = EDITS.get(file); return E && E.ops.length ? shaped(E) : meshes.get(file); };
+HOST.mesh = file => { const E = EDITS.get(file); return E && E.ops.length ? shaped(E) : meshes.get(file); };
 async function putShape(E, quick) {                    // the newest shape, on everything here that shows the part
   const m = E.ops.length ? await shaped(E, quick) : await originalMesh(E.file), on = items.filter(it => it.src && it.src.file === E.path && !it.overlay);
   for (const it of on) it.m = posed(m, it.src, E.path);

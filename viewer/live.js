@@ -52,11 +52,11 @@ async function liveEnter(hash) {
   if (new_ || other) LV.way = motored() ? "on" : calmed.matches ? "hand" : "auto";
   $("lcals").replaceChildren(...set.calibers.map(c => liveButton(c)));
   livePanel(); liveHash(); status(new_ ? "Starting the machine…" : "");
-  const parts = machineParts(); let meshes; try { [, meshes] = await Promise.all([liveStart(), Promise.all(parts.map(p => mesh(p.file, p)))]); }
+  const parts = simParts(); let meshes; try { [, meshes] = await Promise.all([liveStart(), Promise.all(parts.map(p => mesh(p.file, p)))]); }
   catch (err) { if (token === LV.token && mode === "live") loadFailed(err, () => liveEnter(hash)); return; }
   if (token !== LV.token || mode !== "live") return;
   status("");
-  LV.machine = machineItems(parts, meshes); LV.cases = LV.L.cases.map(([id, length]) => ({ ...caseItem(id, length), alpha: 0 }));
+  LV.machine = machineItems(parts, meshes); LV.cases = LV.L.cases.map(([id, length]) => ({ ...simCase(id, length), alpha: 0 }));
   items = [...LV.cases, ...LV.machine];
   liveTell({ run: !document.hidden }); liveWay(LV.way); livePanel(); liveApply(); liveLook(LV.view, false); tick(liveFrame);
 }

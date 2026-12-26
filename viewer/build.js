@@ -116,7 +116,7 @@ function sceneOf(S) {
   return S.scene;
 }
 async function apartScene(S) {                         // all the parts of one, apart
-  const c = cal, list = (await productItems(c, BD.variant, 1)).filter(it => !it.through); for (const it of list) it.off = it.base.map((v, a) => v + it.ex[a] + (it.slides && c.explode ? c.explode.drawer[a] : 0));
+  const c = cal, list = (await productItems(c, BD.variant, 1, laid(c))).filter(it => !it.through); for (const it of list) it.off = it.base.map((v, a) => v + it.ex[a] + (it.slides && c.explode ? c.explode.drawer[a] : 0));
   return { S, items: list, box: bounds(list, true), len: 0.01 };
 }
 async function printScene(S) {                         // the parts of one print file, in rows on the printer's bed

@@ -9,9 +9,6 @@ const DRAWERS = { out: null };                         // how far each box's dra
 const APART = { by: 0 };                               // 0 together, 1 apart
 const travel = c => c.open ? Math.hypot(...c.open) : 0;
 const outOf = (c, k, layers) => DRAWERS.out ? Math.min(DRAWERS.out[k] ?? 0, travel(c)) : k === layers - 1 ? travel(c) : 0;
-// How far a part of layer k goes when a stack of trays comes apart: pads, rounds, supports and lids in the order they go in
-const LIFT = { tray: 0, part: 26, rounds: 46, support: 90, lid: 118 };
-const lifted = (c, kind, k) => c.layer_pitch && !c.open ? [0, 0, LIFT[kind] + 128 * k] : NOWHERE;
 function arrange() {
   if (!shown) return;
   const { c, layers } = shown, full = travel(c), by = c.layer_pitch && mode === "current" ? APART.by : 0;

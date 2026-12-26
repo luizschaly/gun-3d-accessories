@@ -1,28 +1,5 @@
 "use strict";
-// The scene, the camera, the section, the pointer and measuring. mesh.js has the meshes, shade.js draws.
-const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-// ------------------------------------------------------------------ camera (Z up, orbit around a target)
-// free: the part of the canvas the model is framed in, [x, y, width, height] in CSS pixels (ui.js freeArea()); the
-// drawing itself fills the canvas. box: what was last framed, for the space "space".
-const FIRST = [-1.05, 0.6];                             // a product's first view, unless its config.json has its own "angle"
-const cam = { theta: FIRST[0], phi: FIRST[1], dist: 400, target: [0, 0, 0], fit: 400, free: null, space: null, box: null };
-const LENS = Math.tan(0.3);                            // half the free height, seen from a distance of 1
-const backward = (theta, phi) => [Math.cos(phi) * Math.cos(theta), Math.cos(phi) * Math.sin(theta), Math.sin(phi)];      // from the target to the eye
-function matrices() {
-  const W = canvas.clientWidth, H = canvas.clientHeight, F = cam.free || [0, 0, W, H];
-  const { theta, phi, dist, target: t } = cam, eye = add(t, backward(theta, phi).map(v => v * dist));
-  const f = backward(theta, phi).map(v => -v), r = [-Math.sin(theta), Math.cos(theta), 0], u = cross(r, f);
-  const view = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, eye), -dot(u, eye), dot(f, eye), 1];
-  const near = dist / 100, far = dist * 10, k = F[3] / LENS;           // the lens is shifted: its middle is the free part's
-  const sx = (2 * F[0] + F[2]) / W - 1, sy = 1 - (2 * F[1] + F[3]) / H;
-  const proj = [k / W, 0, 0, 0, 0, k / H, 0, 0, -sx, -sy, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
-  return { eye, vp: mul(proj, view), r, u, f };
-}
-const sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
-const cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
-const norm = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
-function mul(a, b) { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c*4+r] += a[k*4+r] * b[c*4+k]; return o; }
-
+// The scene, the camera's ways, the section, the pointer and measuring. space.js has the camera, mesh.js the meshes, shade.js draws.
 // ------------------------------------------------------------------ scene + drawing
 // An item: {m, off, col, name, ...}. The parts of a product also have kind, layer and what moves them (parts.js).
 let items = [];
@@ -38,43 +15,18 @@ function draw(rested) {
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   moveCam(); blank = false;
   gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  paint(items.filter(it => (it.alpha ?? 1) > 0.01 && visible(it)), matrices(), $("tone").checked, dpr);
+  paint(items.filter(it => (it.alpha ?? 1) > 0.01 && visible(it)), matrices(), { px: dpr, clip: clipPlane(), tones: $("tone").checked, marked: tintRGB() });
   measureDraw(); cubeTurn(); if (mode === "try") tryMarks(); else if (SH.res && mode === "playground") shelfMarks(); else if (ED.on && !MS.on) editMarks(); if (CARD.it) cardPlace();
 }
 const redraw = () => { if (gl && !frame && !ticking) frame = requestAnimationFrame(draw); };
 const tick = f => { if (!ticking) ticking = requestAnimationFrame(ts => { ticking = 0; f(ts); }); }, stopClock = () => { cancelAnimationFrame(ticking); ticking = 0; };      // f asks for its next frame before it draws
+Object.assign(HOST, { redraw, rested() { frame = 0; draw(true); }, lost(on) { if (on) status("The browser stopped the 3D view", 0, () => location.reload()); else if (/stopped the 3D/.test($("status").textContent)) status(""); } });      // what shade.js and mesh.js ask of the page
 // phones have 3x screens and big meshes: 2x is sharp enough and keeps rotating smooth
 const DPR = () => Math.min(devicePixelRatio || 1, 2) * LOOK.scale;
-// Boxes as [lo, hi]: the one around all of these (null: none), and an item's
-function around(boxes) {
-  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-  for (const [a, b] of boxes) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], a[k]); hi[k] = Math.max(hi[k], b[k]); }
-  return lo[0] <= hi[0] ? [lo, hi] : null;
-}
-const add = (a, b) => a.map((x, i) => x + b[i]);
-// body: {R, t}, where physics has put the item's assembly: a turn (by columns) and a shift
-const carry = ({ R, t }, p) => [0, 1, 2].map(a => R[a] * p[0] + R[3 + a] * p[1] + R[6 + a] * p[2] + t[a]);
-const carryBack = ({ R, t }, p) => { const d = sub(p, t); return [0, 1, 2].map(a => R[3 * a] * d[0] + R[3 * a + 1] * d[1] + R[3 * a + 2] * d[2]); };
-function boxOf(it, off = it.off) {
-  const lo = add(it.m.min, off), hi = add(it.m.max, off);
-  if (!it.body) return [lo, hi];
-  const q = Array.from({ length: 8 }, (_, i) => carry(it.body, lo.map((v, a) => i >> a & 1 ? hi[a] : v)));
-  return around(q.map(p => [p, p]));
-}
 const bounds = (list, all) => around(list.filter(it => all || (visible(it) && !it.overlay && (it.alpha ?? 1) > 0.01)).map(it => boxOf(it)));
 const size = b => b ? sub(b[1], b[0]).map(v => +v.toFixed(1)).join(" × ") + " mm" : "";
 
 // ------------------------------------------------------------------ framing
-// The distance from which a box just fits a space of the canvas, seen from this angle.
-function fitDist([lo, hi], F, theta, phi) {
-  const [, , w, h] = F, b = backward(theta, phi), r = [-Math.sin(theta), Math.cos(theta), 0], u = cross(b, r), half = sub(hi, lo).map(v => v / 2);
-  let d = 0;
-  for (let i = 0; i < 8; i++) {
-    const c = half.map((v, a) => i >> a & 1 ? v : -v);
-    d = Math.max(d, Math.max(Math.abs(dot(c, r)) * h / w, Math.abs(dot(c, u))) / LENS / 0.95 + dot(c, b));
-  }
-  return d || 100;
-}
 function inRoom([lo, hi]) {                            // how much of a box's place on the screen is in the space for the model, 0 … 1
   const [x, y, w, h] = freeArea(), q = Array.from({ length: 8 }, (_, i) => toScreen(lo.map((v, a) => i >> a & 1 ? hi[a] : v))); if (q.some(p => !p)) return 0;
   const [x0, x1, y0, y1] = [0, 1].flatMap(a => [Math.min(...q.map(p => p[a])), Math.max(...q.map(p => p[a]))]);

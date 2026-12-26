@@ -1,0 +1,102 @@
+"use strict";
+// What stands where: a product's parts as they are put together, the rounds in them, and the sorter's parts and cases at a moment of a recorded pour. It takes what it needs from config.json and
+// asks nothing of the page: the viewer's pages and the home page's cards (site/spin.js) both draw with it.
+// ------------------------------------------------------------------ a stack of boxes or trays
+// The parts of a product stack, shut and together: the insert (or drawer) of every layer, its supports (c.supports: the
+// parts between the layers, placed relative to the layer's deck at z = height) and c.parts, drawn on every layer:
+// "variants" limits a part to some variants, "stand" lays down a part stored in its print pose. A part "with_drawer" slides
+// with the drawer. split: the tray as its two halves (c.split): one file drawn twice, the second copy turned round, or
+// front and back files. row: the boxes stand beside each other. route: it is a caliber's way through a machine. The page then opens
+// the drawers and takes things apart (arrange() in parts.js): base is a part's place, ex how far it goes when apart.
+const boxOff = (c, k, row) => row ? [k * c.row_pitch, 0, 0] : [0, 0, k * (c.layer_pitch || 0)];   // box k: beside or above box 1
+// How far a part of layer k goes when a stack of trays comes apart: pads, rounds, supports and lids in the order they go in
+const LIFT = { tray: 0, part: 26, rounds: 46, support: 90, lid: 118 };
+const lifted = (c, kind, k) => c.layer_pitch && !c.open ? [0, 0, LIFT[kind] + 128 * k] : NOWHERE;
+const partsOf = (c, variant) => (c.parts || []).filter(p => !p.variants || p.variants.includes(variant));
+async function productItems(c, variant, layers, { split, row, route } = {}) {
+  const sup = c.supports ? c.supports.items : [], parts = partsOf(c, variant);
+  const tray = !split ? [{ file: c.files[variant], name: c.open ? "Drawer" : c.layer_pitch ? "Tray" : route ? `Route, ${c.name}` : c.name }]
+    : c.split.files.half ? [{ file: c.split.files.half, name: "Tray half" }, { file: c.split.files.half, turn: c.split.turn_about, name: "Tray half" }]
+    : [{ file: c.split.files.front, name: "Front half" }, { file: c.split.files.back, name: "Back half" }];
+  const load = list => Promise.all(list.map(i => mesh(i.file, i)));
+  const [mTray, mSup, mParts] = await Promise.all([tray, sup, parts].map(load)), col = hex(c.color), out = [];
+  for (let k = 0; k < layers; k++) {
+    const box = boxOff(c, k, row), put = (m, at, color, name, kind, src, more) => { const base = add(box, at); out.push({ m, src, off: base, base, col: color, name, kind, layer: k, ex: lifted(c, kind, k), ...more }); };
+    tray.forEach((i, n) => put(mTray[n], NOWHERE, n ? col.map(v => v * 0.72) : col, i.name, "tray", i, { slides: !!c.open, through: route }));
+    sup.forEach((i, n) => put(mSup[n], add(i.at, [0, 0, c.height]), hex(i.color), i.name.replace(/, (front|back)$/, ""), i.flip || /lid/i.test(i.name) ? "lid" : "support", i));
+    parts.forEach((i, n) => put(mParts[n], i.at || NOWHERE, hex(i.color || c.color), (i.name || "Part").replace(/, (front|back)$/, ""), "part", i, { alpha: i.alpha, part: i, slides: !!i.with_drawer, ...(c.open && { ex: k === layers - 1 && i.explode || NOWHERE }) }));
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ rounds
+const GRAPHITE = hex("#6E7875"), tipOf = c => hex(c.color).map(v => v * .55 + .45);      // the stand-in rounds: a body like the interface, a tip in their caliber's tint
+// one lathed surface, copied to every place, one after the other: prof [[r, z], ...] bottom to top, about +z or dir (a
+// unit vector); normals smooth around, flat along
+function lathe(prof, places, seg = 18, dir = [0, 0, 1]) {
+  const x = norm(cross(dir, Math.abs(dir[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0])), y = cross(dir, x), one = [], n = [], tri = [];
+  const ring = Array.from({ length: seg + 1 }, (_, i) => { const a = 2 * Math.PI * i / seg; return [0, 1, 2].map(k => Math.cos(a) * x[k] + Math.sin(a) * y[k]); });
+  for (let j = 0; j + 1 < prof.length; j++) {
+    const p0 = prof[j], p1 = prof[j + 1], l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1, nr = (p1[1] - p0[1]) / l, nz = (p0[0] - p1[0]) / l, at = one.length / 3;
+    for (const u of ring) for (const [r, z] of [p0, p1]) { for (let k = 0; k < 3; k++) { one.push(r * u[k] + z * dir[k]); n.push(127 * (nr * u[k] + nz * dir[k])); } n.push(0); }
+    for (let i = 0; i < seg; i++) { const a = at + 2 * i; if (p0[0]) tri.push(a, a + 3, a + 2); if (p1[0]) tri.push(a, a + 1, a + 3); }
+  }
+  const nv = one.length / 3, P = new Float32Array(one.length * places.length), N = new Int8Array(n.length * places.length), I = new (nv * places.length < 65536 ? Uint16Array : Uint32Array)(tri.length * places.length), lo = [Infinity, Infinity, Infinity], hi = lo.map(v => -v);
+  places.forEach((p, j) => { for (let i = 0, o = j * one.length; i < one.length; i++, o++) { const a = i % 3, v = P[o] = one[i] + p[a]; if (v < lo[a]) lo[a] = v; if (v > hi[a]) hi[a] = v; } N.set(n, j * n.length); for (let i = 0; i < tri.length; i++) I[j * tri.length + i] = tri[i] + j * nv; });
+  const m = asMesh({ P, I, N, E: new Uint16Array(0), lo, hi }); m.geo.through = true; return m;      // the pointer goes through them
+}
+const roundCache = new Map();                        // insert file -> [cases, bullets]: one tray's rounds, all of them
+function roundMeshes(c) {
+  const key = BASE + c.files.insert;
+  if (!roundCache.has(key)) {
+    const R = c.cartridge.rim_diameter / 2, L = c.cartridge.overall_length, cl = 0.64 * L, rc = 0.97 * R, rb = 0.9 * R;
+    const nose = [0, 0.2, 0.4, 0.6, 0.75, 0.88, 1].map(t => [rb * Math.sqrt(1 - 0.9 * t * t), cl + (L - cl) * (0.3 + 0.7 * t)]);
+    const places = c.holes.map(([x, y]) => [x, y, c.height - c.hole_depth]);
+    roundCache.set(key, [lathe([[R, 0], [R, 0.04 * L], [rc, 0.06 * L], [rc, cl], [rb, cl]], places), lathe([[rb, cl], ...nose, [0, L]], places)]);
+  }
+  return roundCache.get(key);
+}
+// Two items, the cases and the bullets, of the first n rounds of a tray at off; turn: as mesh()'s
+const roundsAt = (c, n, off, more, turn) => roundMeshes(c).map((m, i) =>
+  ({ m: { ...posed(m, { turn }), count: m.count / c.holes.length * n }, off, col: i ? tipOf(c) : GRAPHITE, name: "Rounds", ...more }));
+
+// ------------------------------------------------------------------ the sorter
+// A recorded pour's file (its format is in products/cartridge-sorter/simulation/record.py)
+function parsePour(buf) {
+  const b = new Uint8Array(buf);
+  if (text(buf.slice(0, 4)) !== "POUR") throw new Error("not a recorded pour");
+  let p = 8 + new DataView(buf).getUint32(4, true);
+  const run = parseJSON(buf.slice(8, p));
+  const track = (n, scale) => {                       // zigzag differences, as varints
+    const out = new Float32Array(n);
+    for (let i = 0, v = 0; i < n; i++) { let c = b[p++], x = c & 127; for (let s = 7; c & 128; s += 7) { c = b[p++]; x |= (c & 127) << s; } v += (x >>> 1) ^ -(x & 1); out[i] = v / scale; }
+    return out;
+  };
+  run.tracks = Object.fromEntries(run.tracks.map(k => [k, track(run.frames, 10)]));
+  for (const c of run.cases) c.path = [10, 10, 10, 500, 500, 500].map(s => track(run.frames - c.first, s));
+  if (p !== b.length) throw new Error("recorded pour: bad length");
+  return run;
+}
+// An empty case, base down at the origin: rim, body, the neck if it has one, and the hollow mouth
+function caseMesh({ rim, body, length: L, neck }) {
+  const R = rim / 2, r = body / 2, m = neck ? neck[0] / 2 : r, wall = .45, top = neck ? [[r, neck[1] - 5], [m, neck[1]]] : [];
+  return lathe([[0, 0], [R - .3, 0], [R, .3], [R, 1.2], [r * .92, 1.3], [r * .92, 2], [r, 2.5], ...top, [m, L], [m - wall, L], [m - wall, L * .45], [0, L * .45]], [NOWHERE], 20);
+}
+const turned = (axis, deg) => {                       // a turn about an axis, as the shader's matrix (by columns)
+  const [x, y, z] = axis, a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), k = 1 - c;
+  return new Float32Array([c + x * x * k, y * x * k + z * s, z * x * k - y * s, x * y * k - z * s, c + y * y * k, z * y * k + x * s, x * z * k + y * s, y * z * k - x * s, c + z * z * k]);
+};
+// The machine's parts, a mesh for each caliber's case, and a case with its head at a point, along a direction
+const machineItems = (parts, meshes) => parts.map((p, i) => ({ m: { ...meshes[i] }, off: p.at, col: hex(p.color), name: p.name, alpha: 1, part: p }));
+const caseShapes = cals => new Map(cals.map(c => [c.id, { c, m: caseMesh(c.case) }]));
+const caseItem = ({ c, m }, length) => ({ m: { ...m }, off: NOWHERE, col: hex(c.color).map(v => v * .8 + .2), name: c.name, length, stretch: length / c.case.length });
+function caseAt(it, at, dir) {
+  const d = norm(dir), u = norm(cross(d, Math.abs(d[2]) < .9 ? [0, 0, 1] : [1, 0, 0])), w = cross(d, u), s = it.stretch;
+  it.off = at; it.m.rot = new Float32Array([...u, ...w, d[0] * s, d[1] * s, d[2] * s]); it.mid = add(at, d.map(v => v * it.length / 2));
+}
+// A recorded pour t seconds in: the machine's parts turned, and each case in its place, or not there yet (alpha 0)
+function pourAt(run, t, machine, cases) {
+  const f = Math.min(run.frames - 1, t * run.fps), k = Math.floor(f), a = f - k, at = (v, i) => v[i] + ((v[i + 1] ?? v[i]) - v[i]) * a;
+  for (const it of machine) { const p = it.part; if (p.spin) it.m.rot = turned(p.spin, at(run.tracks[p.track], k) * (p.times ?? 1)); }
+  run.cases.forEach((c, n) => { const i = k - c.first, p = i < 0 ? null : c.path.map(v => at(v, i)); cases[n].alpha = p ? 1 : 0; if (p) caseAt(cases[n], p.slice(0, 3), p.slice(3)); });
+}
