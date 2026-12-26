@@ -72,7 +72,7 @@ From the shopping list to the finished trays or frames, a step at a time.
    For the sliders the test pieces come first. A part changed in the Editor offers its STL instead. With the foam variant,
    cutting the foam comes after the prints, with its cut sheet. The sorter's plates show every part where the 3MF has it on the bed.
 3. **Put it together**: the trays layer by layer (split halves joined, foam pads, rounds, the cassette, lids and columns dropping in, the
-   next layer on top); the slider's drawer (deck or foam, bumpers, seal strip, head, card, silica), then a frame on its base, and the next ones on top and beside it, pegged from the back; the sorter from its base up. Moving parts glow
+   next layer on top); the slider's drawer (deck or foam, bumpers, seal strip, head, card, silica), then its base, on feet or screwed down, the empty frames pegged from the back, the drawers, and the rounds last; the sorter from its base up. Moving parts glow
    orange, arrows show where to push, pull or press, and parts in the way turn see-through.
 
 The arrow keys (or the buttons) go from step to step and space plays on from one to the next; each step has a bar to click, and a line in the
@@ -99,7 +99,8 @@ those parts and count them; **Rounds in the drawers** is in the view options.
 tool does, and **O** opens or shuts the drawer.
 
 The panel's **Wall** page counts the rounds, frames, drawers, pegs and bases, the size, print time, filament, sponge strip, foam and silica gel, and says **what stands by our
-sums and what you have to hold or screw down**. Read it before you build: the page also draws walls that would tip. The sums stop at four frames high
+sums and what you have to hold or screw down**: two full, equally high columns stand with the softest seal strip and a peg in every side slot;
+an empty or half full wall, or a column by itself, needs a hand or screws. Read it before you build: the page also draws walls that would tip. The sums stop at four frames high
 ([standing and tipping](../products/cartridge-slider/README.md#standing-and-tipping)). **Shelf inside** (W, D, H in mm) says whether the wall fits, makes the frames past it glow, and counts how many a shelf takes.
 
 Its **Print list** page (also under **Files** in the top bar) names every file the wall takes, how often to print it, its material, time and

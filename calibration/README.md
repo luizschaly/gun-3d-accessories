@@ -5,7 +5,7 @@ in its pocket, the split trays' joint, the slider's drawer and its pegs. The poc
 value and one step tighter and one looser, so the print says what to change. The cartridge sorter isn't on it: its own
 [small parts](../products/cartridge-sorter/README.md#what-to-print), printed first, show how its screws and nuts fit.
 
-![The calibration plate from behind, each piece with its name](calibration.jpg)
+![The calibration plate, each piece with its name](calibration.jpg)
 
 **Not printed yet.** Every clearance here is an assumption for a 0.4 mm nozzle; this plate is how to find out.
 

@@ -260,9 +260,9 @@ def pull(w):
 
 def together(w):
     """Full columns pegged and linked side by side, a hand at the top drawer of one at the end: two stand TIP times what that drawer
-    really opens at with the softest strip, at least, so a wall does not tip before its drawers open. What three do is only told, and
-    what one column does by its height, with the worst drawer, small or tall, in the top frame. times: with the softest strip, with the
-    firmest. One column slides on its feet before it tips where that is the smaller number: so a low one does before its drawer opens.
+    really opens at with the softest strip, at least, so a wall does not tip before its drawers open. What three do is only told, what
+    two empty ones do, a high one beside a single frame, and one column by its height, with the worst drawer, small or tall, in the
+    top frame. times: with the softest strip, with the firmest. One column slides on its feet before it tips where that is the smaller number: so a low one does before its drawer opens.
     Left out: the half millimetre that a column rises before its side peg holds it costs a tenth of a newton."""
     def worst(cids, ns, others):
         def row(cid, foam, n):
@@ -279,6 +279,16 @@ def together(w):
         out[name] = {cid: row for cid, (_, row) in rows.items()}
     out["one column"] = {f"{bay}, {n} high": worst([cid for cid in M.CALIBERS if M.caliber(cid).bay == bay], [n], 0)[1]
                          for bay in M.BAYS for n in range(1, COLUMN + 1)}
+    ways, light = [(cid, foam) for cid in M.CALIBERS for foam in (False, True)], stand(w) + lightest(w)
+
+    def beside_one(cid, foam):
+        """COLUMN frames beside a single one, which can hold them down with no more than its own weight."""
+        ours, bay = column(w, cid, foam, COLUMN), M.caliber(cid).bay
+        return float((moment(ours, COLUMN) + PEG_ARM * min(moment(light, 1) / PEG_ARM, STANCE * (ours[0] + light[0]) * G / OUT[0])) / hand(bay, COLUMN))
+    empty = [min(tips_at(w, *d, n, 1, "empty") for n in range(1, COLUMN + 1)) for d in ways]
+    least_times = min(ways, key=lambda d: beside_one(*d) / opens_at(w, *d)[0])
+    out["two columns, empty"] = {"tips_at_n": [round(min(empty), 1), round(max(empty), 1)], "opens_at_n": [round(f(opens_at(w, *d, "empty")[0] for d in ways), 1) for f in (min, max)]}
+    out[f"{COLUMN} frames beside one"] = {"tips_at_n": round(beside_one(*least_times), 1), "opens_at_n": round(opens_at(w, *least_times)[0], 1), "drawer": says(least_times)}
     return out
 
 

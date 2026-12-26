@@ -1026,6 +1026,21 @@
      "frames": 4,
      "drawer": ".38 SPL foam"
     }
+   },
+   "two columns, empty": {
+    "tips_at_n": [
+     11.0,
+     11.2
+    ],
+    "opens_at_n": [
+     15.1,
+     18.6
+    ]
+   },
+   "4 frames beside one": {
+    "tips_at_n": 23.0,
+    "opens_at_n": 20.7,
+    "drawer": ".38 SPL foam"
    }
   },
   "carries": {
@@ -1144,7 +1159,11 @@
      "others_mm3": 0.0,
      "bends_mm": 0.3,
      "pull_n": 4.4,
-     "strain_pct": 0.11
+     "strain_pct": 0.11,
+     "pull_n_if_printed_off": {
+      "-0.10": 0.8,
+      "+0.10": 12.1
+     }
     },
     "stops": {
      "deck": {
@@ -1616,7 +1635,11 @@
      "others_mm3": 0.0,
      "bends_mm": 0.3,
      "pull_n": 4.4,
-     "strain_pct": 0.11
+     "strain_pct": 0.11,
+     "pull_n_if_printed_off": {
+      "-0.10": 0.8,
+      "+0.10": 12.1
+     }
     },
     "stops": {
      "deck": {
@@ -2088,7 +2111,11 @@
      "others_mm3": 0.0,
      "bends_mm": 0.3,
      "pull_n": 4.4,
-     "strain_pct": 0.11
+     "strain_pct": 0.11,
+     "pull_n_if_printed_off": {
+      "-0.10": 0.8,
+      "+0.10": 12.1
+     }
     },
     "stops": {
      "deck": {
@@ -2560,7 +2587,11 @@
      "others_mm3": 0.0,
      "bends_mm": 0.3,
      "pull_n": 4.4,
-     "strain_pct": 0.11
+     "strain_pct": 0.11,
+     "pull_n_if_printed_off": {
+      "-0.10": 0.8,
+      "+0.10": 12.1
+     }
     },
     "stops": {
      "deck": {
@@ -3030,7 +3061,11 @@
      "others_mm3": 0.0,
      "bends_mm": 0.3,
      "pull_n": 4.4,
-     "strain_pct": 0.11
+     "strain_pct": 0.11,
+     "pull_n_if_printed_off": {
+      "-0.10": 0.8,
+      "+0.10": 12.1
+     }
     },
     "stops": {
      "deck": {
@@ -3500,7 +3535,11 @@
      "others_mm3": 0.0,
      "bends_mm": 0.3,
      "pull_n": 4.4,
-     "strain_pct": 0.11
+     "strain_pct": 0.11,
+     "pull_n_if_printed_off": {
+      "-0.10": 0.8,
+      "+0.10": 12.1
+     }
     },
     "stops": {
      "deck": {
@@ -3972,7 +4011,11 @@
      "others_mm3": 0.0,
      "bends_mm": 0.3,
      "pull_n": 4.4,
-     "strain_pct": 0.11
+     "strain_pct": 0.11,
+     "pull_n_if_printed_off": {
+      "-0.10": 0.8,
+      "+0.10": 12.1
+     }
     },
     "stops": {
      "deck": {

@@ -42,8 +42,13 @@ The viewer's [Build it](../../docs/viewer.md#build-it) page has the shopping lis
 4. **Cut the brims away** from the slots beside the two side fingers, from the slot mouths at a frame's back and from the channels under
    the base. A finger with brim left beside it can't move, and a peg or toe won't go in.
 5. **Put a drawer together**: deck or foam, two bumpers, the strip round the head, the head on the tray, card, silica.
-6. **Put the wall together where you can reach its back**: toes into the bases, links between the bases, then frame on frame, a peg in every
-   seam, the side seams too. Then push the wall into place and read [Standing](#standing-and-tipping).
+6. **Read [Standing and tipping](#standing-and-tipping), then decide**: the wall stands on rubber feet with toes, or is screwed down without either.
+   - **With feet:** stick four under each base and one under each toe, slide the toes in, lay a link between two bases.
+   - **With screws:** no feet, no toes. Lay the links in and screw the bases down at the wall's own place, before a frame covers the holes. Leave room
+     for a hand behind it: the pegs go in from there.
+7. **Set the empty frames** on the bases and on each other, a peg in every seam, the side seams too. Put covers on now, if you want them.
+8. **Push the wall into place** while it is empty (a wall on feet: build it where you can reach its back).
+9. **Push the drawers in, then fill them**, the lowest ones first and one at a time. Don't lift or push a wall with rounds in it.
 
 | Part | Plastic | Walls, infill |
 |---|---|---|
@@ -77,7 +82,7 @@ cover, 2h36 and 41 g for a side cover, and once 10h08 and 110 g for the fit test
 
 **That is more filament than we wanted.** Against the same rounds in [v11](https://github.com/luizschaly/gun-3d-accessories/tree/c33e203/products/cartridge-slider),
 whose boxes locked into each other, a frame with small drawers takes 9 to 10 % more (the goal was 5 % at most) and one with a tall drawer 17 to 19 % more (the goal
-was 10 %). Printing takes as long as before for small drawers, and 11 to 12 % longer for tall ones.
+was 10 %). Printing takes as long as before for small drawers, and 11 to 13 % longer for tall ones.
 
 ## Standing and tipping
 
@@ -86,10 +91,11 @@ An open drawer moves weight to the front, and a pull on a tight drawer pulls the
 - **Open one drawer at a time.**
 - **Hold the frame with your other hand, or screw the base down,** whenever a column stands by itself. It must be so for a column of one or two
   frames, which slides before its drawer opens, and for any column with a tall drawer on top, which can tip from two frames up.
-- **Better: two full columns side by side, with a peg in every side slot.** By our sums they stand while a drawer is opened, up to
-  four frames high, *with the softest strip*. With the firmest strip sold, a tall drawer on top can still tip them.
-- **An empty wall tips more easily.** Hold an empty column, or a half full one, each time you open a drawer.
-- **Always use the base and its toes.** A frame without them can tip forwards from the weight of its open drawers alone.
+- **Better: two full, equally high columns side by side, with a peg in every side slot.** By our sums they stand while a drawer is opened, up to
+  four frames high, *with the softest strip*. With the firmest strip sold, a tall drawer on top can still tip them. A lower
+  neighbour helps less: beside a column of one frame, four frames with a .38 Special drawer on top tip at 23 N, and the drawer opens at 21 N.
+- **An empty wall tips more easily.** Hold it each time you open a drawer until it is full. Two pegged columns too: empty, they tip at 11 N, and a drawer opens at 15 to 19 N.
+- **Always use the base with its toes,** unless you screw it down. A frame without them can tip forwards from the weight of its open drawers alone.
 - **Above four frames our sums stop.** The viewer lets you plan eight; it can't tell you that they stand.
 
 To screw a base down, leave its toes out and use its two holes for 4 mm countersunk screws.
@@ -107,7 +113,8 @@ What is behind it, from the build's checks (`checks.json`, the worst drawer in t
   pegged ones with a tall drawer on top: they reach 0.90 to 0.92 of the pull it takes.
 - With **another drawer already open**, a full column tips at 12 to 17 N; an **empty** one at 6 N, long before its drawer opens.
 - **Nobody pulling**, a full column of four with every drawer open has its weight 23.6 mm behind the line it would tip over, 17.7 mm as
-  the toes give a little. One frame without base and toes has 12.4 mm with one drawer open and the other full, but is 6.8 mm over the line when the
+  the toes give a little. One frame without base and toes has 36 to 39 mm to spare with one drawer open and the other full of the
+  same caliber (12.4 mm at worst: .45 ACP open over a light .22 LR foam drawer), but is 6.8 mm over the line when the
   other is empty, and 10 to 21 mm over it with every drawer open.
 - We asked that a full column of four stands 1.3 times the strip's own drag. The .38 Special does it 1.33 times and the .357 Magnum 1.34 times:
   hardly more. The click and the drawer's weight come on top of that drag, which is why such a column tips before its drawer opens.
@@ -119,11 +126,12 @@ What is behind it, from the build's checks (`checks.json`, the worst drawer in t
 Everything is untested. These are the points to look at first, each with what to do about it.
 
 - **A printer that prints fat (0.1 mm too much).** The narrow peg still goes in, its end 0.4 mm inside the back; the cones between
-  two frames keep about 0.05 mm of play. If no peg fits, change `PEG_STEP` in `generator/frame.py`. The stop lets a drawer out up to about
-  0.12 mm of extra plastic.
+  two frames keep about 0.05 mm of play. If no peg fits, change `PEG_STEP` in `generator/frame.py`. On a printer more than
+  about 0.12 mm fat, pinching the fingers no longer frees the drawer.
 - **A frame in the middle that sticks.** Frames stand side by side with no gap. Loosen the pegs of its neighbours, set it in,
   then push them tight again.
-- **The click** should take 4.4 N. On a printer that is a little off it can be anything from 1.6 to 8 N.
+- **The click** should take 4.4 N. On a printer 0.1 mm thin it is 1 N, on one 0.1 mm fat 12 N, for the fingers' hinges get thicker too. Then a drawer
+  is that much harder to open: hold the frame.
 - **The head is on for good.** Its hooks can't be undone, so check the strip first. A small head goes on all at once, with about
   73 N. A tall one goes on **one long edge first**, then the other: 63 N each instead of 126 N together.
 - **The bumpers** are pressed in; give a loose one a drop of glue. Use TPU 95A: it takes the whole knock of a full drawer pulled open at
@@ -131,8 +139,11 @@ Everything is untested. These are the points to look at first, each with what to
 - **Side covers** are held forwards by friction alone, and none fits on a frame right above the top cover of a lower column.
 - **The seal**: the strip is squeezed by 0.75 mm all round. How well it keeps damp out, and for how long, nobody has measured.
 - **The foam** alone holds the rounds upright in a foam drawer. Whether it does, its fit strip has to show.
-- **The weakest spots in the sums**: the wall behind a roof slot, with the base screwed down and the firmest strip, is 1.4 times as strong as needed,
-  and 1.9 times with only the lowest side peg in; a toe with the firmest strip, 2.3 times. So peg every side slot. The rest has 3 times or more.
+- **Don't lean on the hole deck.** Under a hand that presses with 20 N (2 kg) it is only 1.7 times as strong as needed for .38 Special and .357 Magnum,
+  2.0 for .45 ACP, 2.4 for .308, 2.6 for 9mm and .38 TPC, 4.7 for .22 LR.
+- **The other weak spots in the sums**: the wall behind a roof slot, with the base screwed down and the firmest strip, is 1.4 times as strong as needed,
+  and 1.9 times with only the lowest side peg in; a toe with the firmest strip, 2.3 times. So peg every side slot. Every other place in the checks
+  bears 3 times its load or more.
 
 ## Why it is as it is
 
@@ -197,7 +208,7 @@ repository's history. v11 parts don't fit v12's.
 | `generator/build.py` | writes `models/v12/` and `config.json`, with the assembly steps and the hand-entered slicer estimates (`SLICED`) |
 | `models/v12/shared/` | the parts and plates that are the same for every caliber |
 | `models/v12/<caliber>/` | trays, decks, cards, the foam's sheet and the deck-click test |
-| `models/v12/checks.json` | what the checks found: every force and margin above |
+| `models/v12/checks.json` | what the checks found: the forces and margins above |
 
 The STL files are not in git: they are in the [release of v12](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-slider-v12), or the generator
 makes them. After a change, `python3 tools/build_all.py` builds and checks everything.

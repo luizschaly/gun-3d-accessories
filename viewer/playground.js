@@ -309,7 +309,7 @@ function wallFacts() {
 function wallNotes() {                                 // what to know before building it, a sentence or two each
   const most = set.accessories.column, high = Math.max(0, ...[...PL.cols.values()].map(st => st.length)), keys = [...PL.cols].filter(([, st]) => st.length).map(([k]) => k); if (!high) return [];
   return [
-    `Pull one drawer at a time. By our sums two full columns stand with a peg in every side slot. A column of one or two frames, or a single one with a tall drawer on top, is held by hand or screwed down.`,
+    `Pull one drawer at a time. By our sums two full, equally high columns stand with the softest seal strip and a peg in every side slot. Hold the frame, or screw the bases down, while the wall is empty or half full, and for a column by itself.`,
     high > most && `The sums stop at ${most} frames in a column: they don’t cover one of ${high}.`,
     !PL.acc && "The sums are for a wall on its bases.",
     keys.some(k => k.endsWith(",1")) && "Two rows are two walls, back to back: their pegs go in from the back, so put them in before the two meet.",

@@ -17,13 +17,13 @@ site. These pages are the notes behind them: what was decided, why, and what nob
 
 ### From file to shelf
 
-1. **Print the calibration plate.** One print tests how trays, drawers and pegs fit, at three clearances. Too tight or too loose? Change one number and build again:
+1. **Print the calibration plate.** One print tests how trays, drawers and pegs fit. Too tight or too loose? Change one number and build again:
    [how to read the plate](../calibration/README.md).
 2. **Print a frame with its drawers, or a tray.** The 3MF projects are for PrusaSlicer, one per print, the parts laid out with their brims and colour changes. Your own profiles
    apply. They are under Files in the viewer's [Build it](viewer.md#build-it).
 3. **Cut the foam.** Closed-cell sheet, 6.35 mm thick, along a drawing in real size. A test strip finds the hole that grips best:
    [the foam drawer](../products/cartridge-slider/README.md#foam-drawer).
-4. **Put it up.** Frames go on a base with two toes and on each other, and flat pegs from the back hold them together. Hold or screw down a column that
+4. **Put it up.** Empty frames go on a base with two toes and on each other, flat pegs from the back hold them together, and the drawers and rounds go in last. Hold or screw down a column that
    stands by itself: [what stands and what tips](../products/cartridge-slider/README.md#standing-and-tipping).
 
 ## What each caliber takes

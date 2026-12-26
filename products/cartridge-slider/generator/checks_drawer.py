@@ -102,9 +102,11 @@ def drawer_slides(cal):
     return need(max(opens, leaves, *hits.values()) <= RUB, opens_mm3=round(opens, 3), leaves_pinched_mm3=leaves, pinched_hits_mm3=hits)
 
 
-def hinge(turn, lever):
-    """What it takes to turn a stop's finger by so many degrees: (N on it, lever mm from its hinge's middle; the strain, %)."""
+def hinge(turn, lever, fat=0.0):
+    """What it takes to turn a stop's finger by so many degrees: (N on it, lever mm from its hinge's middle; the strain, %). fat: mm
+    that each of the hinge's sides is off."""
     (thick, long, high), angle = D.HINGE, math.radians(turn)
+    thick += 2 * fat
     return E_PLA * high * thick ** 3 / 12 * angle / long / lever, 100 * angle * thick / (2 * long)
 
 
@@ -121,10 +123,14 @@ def click(cal):
     shut, stray = hits(fingers, (-0.3, 0, 0.1)), hits(others, np.arange(0, F.OPEN, STEP))
     bends = last_free(1.0, 0.0, lambda d: hits(left.translate((d, 0, 0)), way) > TOUCH)
     lever = D.HINGE_AT[1] - F.BUMP_Y
-    aside, strain = hinge(math.degrees(bends / lever), lever)
-    pull = 2 * aside * (1 + MU) / (1 - MU)                  # both of them, up flanks of 45 degrees
+
+    def pulls(fat):
+        """N, and the strain; from a printer whose outlines are fat mm off the bumps and the ridges both stand out that much more."""
+        aside, strain = hinge(math.degrees((bends + 2 * fat) / lever), lever, fat)
+        return 2 * aside * (1 + MU) / (1 - MU), strain      # both of them, up flanks of 45 degrees
+    pull, strain = pulls(0)
     return need(max(shut, stray) < TOUCH and 2 <= pull <= 6, shut_mm3=shut, others_mm3=stray, bends_mm=bends, pull_n=round(pull, 1),
-                strain_pct=round(strain, 2))
+                strain_pct=round(strain, 2), pull_n_if_printed_off={f"{fat:+.2f}": round(pulls(fat)[0], 1) for fat in (-FAT, FAT)})
 
 
 def strip_drag(bay, mpa):
