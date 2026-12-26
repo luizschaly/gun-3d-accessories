@@ -50,9 +50,9 @@ BOSS_PAD = 5.8      # no pocket nearer to a boss's middle
 BOSSES = [(x, y) for y in (BOSS_IN, CROSS_Y) for x in (X0 + BOSS_IN, X1 - BOSS_IN)]
 # the drawer's stop: two grooves inside each side of a bay, one for the bump on the drawer's finger, one for its bumper
 OPEN = 128.0        # a drawer comes out this far, to where its bumpers touch the front ends of their grooves ...
-SOFT = 0.55         # ... and its bumps this much further, on theirs
+SOFT = 1.5          # ... and with a knock this much further, until its bumps touch theirs: the bumpers' way to stop it softly
 STOP_Y = 11.0       # those ends, square: 2 mm behind the band that the seal strip touches
-BUMP_Z, BUMPER_Z = (12.4, 22.5), (26.0, 31.7)    # over a drawer's underside; short, for a groove's end is a bridge as the frame prints
+BUMP_Z, BUMPER_Z = (12.4, 22.5), (26.0, 32.3)    # over a drawer's underside; short, for a groove's end is a bridge as the frame prints
 BUMP_OUT, STOP_CLR = 0.7, 0.25       # the bumps reach this far into the side; the grooves are this much deeper, and wider below ...
 STOP_OVER = 0.5     # ... and above: as an open drawer tips, the tray's back goes up to the bay's roof, and must get there first
 BUMP_Y = STOP_Y + OPEN + SOFT        # the bumps' square fronts, with the drawer shut

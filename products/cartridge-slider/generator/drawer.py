@@ -90,7 +90,8 @@ BUMPER_OUT = 0.55   # past the bay's side: less than the bump, for it is nearer 
 
 CARD_SEAT = {bay: Room(-CLR + GAP + SEAT_IN + 0.2, SEAT_Y - CARD_T, b.w - CLR - GAP - SEAT_IN - 0.2, SEAT_Y, SILL, LIP[bay] + UNDER - CARD_LIFT)
              for bay, b in BAYS.items()}         # the card itself, 0.2 mm of play at each end: 75.7 x 22.6 or 55.8, 2.4 thick
-SILICA_ROOM = {bay: Room(SIDE, SILICA_Y[0], 2 * XC - SIDE, SILICA_Y[1], FLOOR, b.h - 1.5)
+SILICA_FLOOR = {"small": FLOOR, "tall": FLOOR + 3.0}     # thicker under a tall one: the root of the front, which the head's hooks pull on
+SILICA_ROOM = {bay: Room(SIDE, SILICA_Y[0], 2 * XC - SIDE, SILICA_Y[1], SILICA_FLOOR[bay], b.h - 1.5)
                for bay, b in BAYS.items()}       # what the cassette has, walls of the tray to all sides but up
 
 
