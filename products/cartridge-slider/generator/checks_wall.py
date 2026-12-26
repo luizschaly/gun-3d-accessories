@@ -1,5 +1,5 @@
-"""What a whole wall has to stand: that no column tips over, by itself or as a drawer is pulled open, and that what carries it
-bears it. Run them with checks.py.
+"""What a whole wall has to stand: that no column tips over, by itself or as a drawer is pulled open, nor two side by side, and that
+what carries them bears it. Run them with checks.py.
 
 Everything but the toes is taken as rigid, and all of it at rest. Assumed: a round's typical weight (calibers.json), rubber feet
 FOOT_T thick, the sponge strip's pressure and friction, and until build.py passes the slicer's grams the weights of the parts, from
@@ -14,11 +14,11 @@ import drawer as D
 import frame as F
 import module as M
 from module import DEPTH, OUT
-from geometry import PETG, PLA, JoinType, block, to_mesh               # after module, which says where it is
-from checks_drawer import STRIP_MPA, click, hardest_pull, strip_drag, suction
+from geometry import PETG, PLA, JoinType, block, rect, to_mesh           # after module, which says where it is
+from checks_drawer import STRIP_MPA, click, strip_drag, suction
 from checks_fittings import side_view, silica_parts
-from checks_frame import above
-from checks_shared import ALONG, E_PLA, FACES, MU, PLA_BEARING, PLA_SHEAR, PULL, WALLS, X0, X1, Z0, Z1, across, bears, need, run, section
+from checks_frame import above, beside, link_bears
+from checks_shared import ALONG, E_PLA, FACES, HELD, MU, PLA_BEARING, PLA_SHEAR, PLAY, PULL, WALLS, X0, X1, Z0, Z1, across, bears, need, run, section
 
 G = 9.81e-3         # N a gram
 COLUMN = 4          # frames over each other, at most
@@ -27,6 +27,8 @@ FOOT_T = 3.0        # mm: a stick-on rubber foot (a common size, assumed)
 GROUND = Z0 - F.BASE_T - (FOOT_T - F.FOOT[1])
 ROOF_N = 2000 * G   # N: 2 kg on a wall
 PEG_Y = DEPTH - F.PEG_IN - F.PEG_L / 2     # the middle of a peg
+PEG_ARM = PEG_Y - F.TIP_Y          # it holds a column down so far behind the line that it tips over
+STANCE = OUT[0] / 2 - F.TOE_X      # a column's toes stand so far to either side of its middle
 FRAME_WALLS = 1.35  # mm: section()'s three walls of a frame
 # how the parts print, for their weight: g/cm3, walls, layers on top and under, infill (v11's profiles). By how a file's name begins
 PROFILES = {"frame": (PETG, 1.35, 0.8, 0.6, 0.10), "head": (PETG, 1.35, 1.0, 0.8, 0.15), "silica": (PETG, 1.35, 1.0, 0.8, 0.15),
@@ -173,54 +175,118 @@ def hood_z(bay):
     return M.places(bay)[-1][2] + D.LIP[bay] + 2
 
 
+def opens_at(w, cid, foam, filled="full"):
+    """N: what a hand has to pull a shut drawer open with, (the softest strip, the firmest): the strip's drag, over the same first
+    millimetres the bumps climb the click's ridges, and the drawer's weight slides."""
+    cal = M.caliber(cid)
+    return [float(strip_drag(cal.bay, mpa) + click(cal)["pull_n"] + MU * G * drawer(w, cid, foam, filled)[0]) for mpa in STRIP_MPA]
+
+
+def least(loads):
+    """What does least against tipping, but for the leaning."""
+    return min(loads, key=lambda load: behind(load, F.TIP_Y) * load[0])
+
+
+def lightest(w, filled="full"):
+    """The frame that does least against tipping, of all that can be in a column."""
+    return least([frame_with(w, bay, [drawer(w, *d, filled) for d in ds]) for bay, ds in fillings()])
+
+
+def hand(bay, n):
+    """How high over the ground a hand pulls at the top drawer of a column of n frames."""
+    return hood_z(bay) - GROUND + (n - 1) * OUT[2]
+
+
+def held_by(ours, theirs, others, n):
+    """N: the most that a row of so many others beside it can hold a column down with. A side peg passes a force along the seam, at
+    the back, and nothing else that helps: so each column still stands on its own toes. The next one is lifted by that force, as far
+    as its weight and the one after it allow: from seam to seam the force falls by what one column holds. And as all of it hangs on
+    the columns' edges, the row leans sideways, at most until the toes on one side of each carry everything."""
+    each, leans = moment(theirs, n) / PEG_ARM, STANCE * (ours[0] + others * theirs[0]) * G / OUT[0]
+    return float(min(others * each, leans / others + each * (others - 1) / 2)) if others else 0.0
+
+
+def row_tips(ours, theirs, others, bay, n):
+    """N: the pull at a top drawer's hood that tips its column of n frames with this load, at the end of a row with so many others."""
+    return float((moment(ours, n) + PEG_ARM * held_by(ours, theirs, others, n)) / hand(bay, n))
+
+
+def tips_at(w, cid, foam, n, others=0, filled="full"):
+    """The same with this drawer in the top frame, and in all the other places the lightest that can be there."""
+    bay, light = M.caliber(cid).bay, lightest(w, filled)
+    rest = least([drawer(w, *d, filled) for d in drawers_of(bay)]) * (M.BAYS[bay].drawers - 1)
+    return row_tips(stand(w) + frame_with(w, bay, [drawer(w, cid, foam, filled), rest]) + (n - 1) * light, stand(w) + n * light, others, bay, n)
+
+
 def pull(w):
     """For each caliber in the top drawer, all shut: the pull at its hood that tips the column, in the worst case: any number of
     frames up to COLUMN, the lightest things that can be in all the others, either kind of drawer. Full, that is TIP times the
     softest strip's drag at least. The rest is only told: what else a hand has to pull against, and the same column empty."""
-    def tips_at(bay, d, filled):
-        """The least: (N, how many frames, whether it is a foam drawer)."""
-        def by(load):                                            # what a load does against tipping, but for the leaning
-            return behind(load, F.TIP_Y) * load[0]
-        other = min((frame_with(w, b, [drawer(w, *x, filled) for x in ds]) for b, ds in fillings()), key=by)
-        rest = min((drawer(w, *x, filled) for x in drawers_of(bay)), key=by) * (M.BAYS[bay].drawers - 1)
-        top = frame_with(w, bay, [drawer(w, *d, filled), rest])
-        return min((float(moment(stand(w) + top + (n - 1) * other, n) / (hood_z(bay) - GROUND + (n - 1) * OUT[2])), n, d[1])
-                   for n in range(1, COLUMN + 1))
     out = {}
     for cid in M.CALIBERS:
         cal = M.caliber(cid)
-        (n, frames, foam), (empty, _, _) = (min(tips_at(cal.bay, (cid, foam), filled) for foam in (False, True)) for filled in ("full", "empty"))
+        (n, frames, foam), (empty, _, _) = (
+            min((tips_at(w, cid, foam, k, filled=filled), k, foam) for k in range(1, COLUMN + 1) for foam in (False, True))
+            for filled in ("full", "empty"))
         soft, firm = (strip_drag(cal.bay, mpa) for mpa in STRIP_MPA)
-        slides = {filled: float(MU * G * drawer(w, cid, foam, filled)[0]) for filled in ("full", "empty")}
-        more = click(cal)["pull_n"]
         out[cid] = need(n >= TIP * soft, tips_at_n=round(n, 1), frames=frames, drawer=says((cid, foam)),
-                        softest_strip_n=round(soft, 1), times=round(n / soft, 2), firmest_strip_n=round(firm, 1), click_n=more,
-                        its_weight_sliding_n=round(slides["full"], 1), opens_at_n=[round(s + more + slides["full"], 1) for s in (soft, firm)],
-                        suction_if_none_leaked_n=round(suction(cal)), empty_tips_at_n=round(empty, 1),
-                        empty_opens_at_n=[round(s + more + slides["empty"], 1) for s in (soft, firm)])
+                        softest_strip_n=round(soft, 1), times=round(n / soft, 2), firmest_strip_n=round(firm, 1), click_n=click(cal)["pull_n"],
+                        its_weight_sliding_n=round(float(MU * G * drawer(w, cid, foam)[0]), 1),
+                        opens_at_n=[round(v, 1) for v in opens_at(w, cid, foam)], suction_if_none_leaked_n=round(suction(cal)),
+                        empty_tips_at_n=round(empty, 1), empty_opens_at_n=[round(v, 1) for v in opens_at(w, cid, foam, "empty")])
+    return out
+
+
+def together(w):
+    """Full columns pegged and linked side by side, a hand at the top drawer of one at the end: two stand TIP times what that drawer
+    really opens at with the softest strip, at least, so a wall does not tip before its drawers open. What three do is only told, and
+    what one column does by its height, with the worst drawer, small or tall, in the top frame. times: with the softest strip, with the
+    firmest. Left out: the half millimetre that a column rises before its side peg holds it costs a tenth of a newton."""
+    def worst(cids, ns, others):
+        def row(cid, foam, n):
+            tips, opens = tips_at(w, cid, foam, n, others), opens_at(w, cid, foam)
+            return tips / opens[0], {"tips_at_n": round(tips, 1), "opens_at_n": [round(v, 1) for v in opens],
+                                     "times": [round(tips / v, 2) for v in opens], "frames": n, "drawer": says((cid, foam))}
+        return min((row(cid, foam, n) for cid in cids for n in ns for foam in (False, True)), key=lambda r: r[0])
+    out = {}
+    for others, name in ((1, "two columns"), (2, "three columns")):
+        rows = {cid: worst([cid], range(1, COLUMN + 1), others) for cid in M.CALIBERS}
+        for cid, (times, row) in rows.items():
+            need(times >= TIP or others > 1, columns=name, top_drawer=cid, **row)
+        out[name] = {cid: row for cid, (_, row) in rows.items()}
+    out["one column"] = {f"{bay}, {n} high": worst([cid for cid in M.CALIBERS if M.caliber(cid).bay == bay], [n], 0)[1]
+                         for bay in M.BAYS for n in range(1, COLUMN + 1)}
     return out
 
 
 # ---------------------------------------------------------------- strength
+def pulls(w):
+    """Everything a frame can hold, full and empty: (its bay, its load, what opens its drawer with the softest strip, the firmest)."""
+    return [(bay, frame_with(w, bay, [drawer(w, *d, filled) for d in ds]), *map(max, zip(*(opens_at(w, *d, filled) for d in ds))))
+            for filled in ("full", "empty") for bay, ds in fillings()]
+
+
+def lifted(frames, bay, m, pulled):
+    """N: how hard the peg under the m topmost frames of a column is pulled, with a hand at the top one: they turn about their front
+    edge, and nothing holds them but their weight."""
+    return float((pulled * (hood_z(bay) - Z0 + (m - 1) * OUT[2]) - m * frames[1] * G) / PEG_Y)
+
+
 def peg_loads(w):
     """N: what the peg between the base and a column of COLUMN frames has to hold, in the worst case, while the top drawer is pulled:
-    (on its feet, where a column can only be pulled until it tips; with the base screwed down, where nothing ends that). The column
-    turns about its front edge."""
+    (on its feet, where a column by itself can only be pulled until it tips; with the base screwed down, where nothing ends that)."""
     feet, screwed = 0.0, 0.0
-    for filled in ("full", "empty"):
-        for bay, ds in fillings():
-            column = COLUMN * frame_with(w, bay, [drawer(w, *d, filled) for d in ds])
-            high, hardest = (COLUMN - 1) * OUT[2] + hood_z(bay) - Z0, hardest_pull(M.caliber(ds[-1][0]))
-            tips = moment(stand(w) + column, COLUMN) / (hood_z(bay) + (COLUMN - 1) * OUT[2] - GROUND)
-            on_feet, held = ((pulled_n * high - column[1] * G) / PEG_Y for pulled_n in (min(tips, hardest), hardest))
-            feet, screwed = max(feet, on_feet), max(screwed, held)
-    return float(feet), float(screwed)
+    for bay, frames, _, hardest in pulls(w):
+        tips = float(moment(stand(w) + COLUMN * frames, COLUMN) / hand(bay, COLUMN))
+        on_feet, held = (lifted(frames, bay, COLUMN, pulled) for pulled in (min(tips, hardest), hardest))
+        feet, screwed = max(feet, on_feet), max(screwed, held)
+    return feet, screwed
 
 
 def carries(w):
     """What carries the wall bears it OVER times over. Estimates, on the weakest printed sections: MPa, and how many times over."""
     out, frame, (inner, _, _) = {}, F.frame("small"), M.BAYS["small"]
-    hardest = max(hardest_pull(cal) for cal in map(M.caliber, M.CALIBERS))
+    hardest = max(firm for _, _, _, firm in pulls(w))
 
     def stand_it(name, mpa, limit):
         out[name] = bears(name, mpa, limit)
@@ -244,36 +310,114 @@ def carries(w):
     stand_it("boss, sheared", hardest / 2 / (math.pi * F.BOSS[0] ** 2), PLA_SHEAR)
     # the peg: its flanks pressed, and the wall behind the slot bent, freely supported on the frame's sides and only as long as the
     # slot; the closed back, which holds it too, is left out
-    reach = F.slot_w(PEG_Y) + sum(F.PEG_FLANK) / 2
     behind_it = side_view(frame ^ block(X0, DEPTH - F.SLOT_L, X1, DEPTH - M.BACK, Z1 - M.T + 0.01, Z1)).slice(F.XC)
     _, i, e, _ = section(behind_it, FRAME_WALLS, FRAME_WALLS, 0.10)
     on_feet, screwed = peg_loads(w)
-    out["on the lowest peg, N"] = {"on its feet": round(on_feet, 1), "screwed down": round(screwed, 1)}
-    load = max(PULL, on_feet)
+    out["beside others"], own, lowest = side_joint(w)
+    out["on a peg in the roof, N"] = {"on its feet": round(on_feet, 1), "beside others": round(own, 1), "screwed down": round(screwed, 1),
+                                      "beside others, with only the lowest side peg": round(lowest, 1)}
+    load = max(PULL, on_feet, own)
     stand_it("peg's flanks, pressed", load / 2 / (F.PEG_L * (F.PEG_FLANK[1] - F.PEG_FLANK[0])), PLA_BEARING)
 
     def bent(n):
-        return n / 2 * (inner / 2 - reach) * e / i
+        return n / 2 * (inner / 2 - reach()) * e / i
     stand_it("wall behind a slot", bent(load), ALONG)
-    out["wall behind a slot, screwed down"] = {"mpa": round(float(bent(screwed)), 1), "times_over": round(float(ALONG / bent(screwed)), 1)}
+    for name, n in (("screwed down", screwed), ("with only the lowest side peg", lowest)):
+        out[f"wall behind a slot, {name}"] = {"mpa": round(float(bent(n)), 1), "times_over": round(float(ALONG / bent(n)), 1)}
     return out | {"toe": toe(w)}
 
 
+def in_the_way(risen):
+    """mm3 of plastic in the way once a column has risen so far beside another, wherever the peg between them lies: it can turn in its
+    slots, and lets a column slip almost PLAY. As it is alike in both frames, it lies halfway then."""
+    at = rect(X1 - 6, F.ZC - 20, X1 + 6, F.ZC + 20)
+    frame, peg = F.frame("tall"), across(F.peg_at("right")[0], PEG_Y).translate((-X1, -F.ZC))
+    goes, stays = (across(m, PEG_Y) ^ at for m in (frame.translate((0, 0, risen)), beside(frame)))
+    turns = [peg.rotate(a).translate((X1, F.ZC + risen / 2)) for a in np.arange(-3, 3.01, 0.1)]
+    return F.PEG_L * min((p ^ goes).area() + (p ^ stays).area() for p in turns)
+
+
+def side_joint(w):
+    """A column that the next ones hold down, so many of them that the top drawer opens with the firmest strip before anything tips.
+    One peg is taken to bear all of what the pegs of a seam share: the force along the seam that keeps the column from tipping, and
+    what pulls the two apart, as the column hangs on the seam and leans sideways, and as it turns if its own feet slide. Then the
+    link bears the whole pull. A peg's two halves are alike, so what it passes along the seam acts in the seam itself: half a wall
+    and half a slot off the middle of the wall behind the slot, which that bends.
+
+    Also, for carries(), what the pegs in the column's own roofs hold meanwhile: with an equal share for each side peg, for the higher a
+    frame is the more it rises; and, only told, if none but the lowest side peg were there."""
+    seams, own, lowest = [], [], []
+    for bay, frames, _, pulled in pulls(w):
+        for n in range(1, COLUMN + 1):
+            down = float((pulled * hand(bay, n) - moment(stand(w) + n * frames, n)) / PEG_ARM)
+            if down > 0:
+                seams.append((down, float(OUT[0] / 2 * (down / ((n - 0.5) * OUT[2]) + pulled / PEG_Y))))
+                own += [lifted(frames, bay, m, pulled) - down * m / n for m in range(1, n + 1)]
+                lowest += [lifted(frames, bay, m, pulled) for m in range(1, n)]
+    behind_it = F.frame("tall").slice(F.ZC) ^ rect(X1 - M.T - 1, DEPTH - F.SLOT_L, X1, DEPTH - M.BACK)
+    _, i, e, _ = section(behind_it.rotate(90), FRAME_WALLS, FRAME_WALLS, 0.10)
+
+    def bent(down, apart):
+        return (apart / 2 * (M.BAYS["tall"].h / 2 - reach()) + down * (F.SLOT_D + M.T) / 2) * e / i
+    down, apart = worst = max(seams, key=lambda seam: bent(*seam))
+    flank, (_, sheared, pressed) = down + apart / 2, link_bears(max(firm for _, _, _, firm in pulls(w)))
+    # what presses on each of the two flanks that hold a column which has slipped that far: so much more is in the way with every mm
+    slipped, further = in_the_way(PLAY), in_the_way(PLAY + 0.1)
+    meets = (further - slipped) / 0.1 / 2
+    out = need(slipped >= HELD, risen_mm=PLAY, in_the_way_mm3=round(slipped, 1), then_bears_on_mm2=round(meets, 1))
+    out |= {"holds it down, N": round(down, 1), "pulls them apart, N": round(apart, 1)}
+    for name, mpa, limit in (("wall behind a side slot", bent(*worst), ALONG),
+                             ("side peg's flank, pressed", flank / meets, PLA_BEARING),
+                             ("side slot's lip, sheared", flank / (F.PEG_L * sum(F.PEG_FLANK) / 2), PLA_SHEAR),
+                             ("link, sheared", sheared, PLA_SHEAR), ("link, pressed", pressed, PLA_BEARING)):
+        out[name] = bears(name, mpa, limit)
+    return out, max(own), max(lowest)
+
+
+def reach():
+    """How far from its middle a peg's flanks bear, halfway along it."""
+    return F.slot_w(PEG_Y) + sum(F.PEG_FLANK) / 2
+
+
+@functools.cache
 def toe_section():
     """A toe where it comes out of the base, solid, as it prints: (I, its edge from the middle)."""
     _, i, e, _ = section(across(F.toe("left"), 0.5), WALLS, FACES, 1.0)
     return i, e
 
 
+def inner_toe(ours, theirs, down):
+    """N on the toe next to the seam of a column that another holds down so hard: it carries that too, and as the column hangs on the
+    seam, more of all of it than the other toe. The pegs keep the two columns' faces together, so both lean sideways alike, but the
+    other no further than until its own inner toe comes off."""
+    leans = down * OUT[0] / STANCE
+    return float(ours[0] * G + down + max(leans / 2, leans - (theirs[0] * G - down))) / 2
+
+
 def toe(w):
-    """The heaviest column as it is about to tip: all of its weight on the front edges of the two toes' feet, each toe a beam that
-    comes out of the base."""
+    """A toe under the most that comes on it: a beam that comes out of the base, pressed at the front edge of its foot. By itself that is
+    the heaviest column as it is about to tip, all of its weight on its two toes; beside a full one, a column pulled TIP times as hard as
+    opens its drawer with the softest strip. What the firmest strip does to it there, or a pull that tips both, is only told."""
     bay, ds = max(fillings(), key=lambda f: frame_with(w, f[0], [drawer(w, *d) for d in f[1]])[0])
     each, (i, e) = (stand(w) + COLUMN * frame_with(w, bay, [drawer(w, *d) for d in ds]))[0] * G / 2, toe_section()
-    return {"column": f"{COLUMN} frames with {says(*ds)}", "on each toe, N": round(float(each), 1)} | bears("toe", each * -F.TIP_Y * e / i, ALONG)
+
+    def beside_another(hard):
+        """The most on a toe of all the columns that need the other one."""
+        most, light = 0.0, lightest(w)
+        for b, frames, *opens in pulls(w):
+            for n in range(1, COLUMN + 1):
+                ours, theirs = stand(w) + n * frames, stand(w) + n * light
+                pulled = min(hard(*opens), row_tips(ours, theirs, 1, b, n))
+                down = float(pulled * hand(b, n) - moment(ours, n)) / PEG_ARM
+                most = max(most, inner_toe(ours, theirs, down) if down > 0 else 0.0)
+        return most
+    beside_one, firmest = beside_another(lambda soft, _: TIP * soft), beside_another(lambda _, firm: firm)
+    return {"column": f"{COLUMN} frames with {says(*ds)}", "on each toe, N": round(float(each), 1), "beside another, N": round(beside_one, 1),
+            "beside another, firmest strip": {"n": round(firmest, 1), "times_over": round(float(ALONG * i / e / (firmest * -F.TIP_Y)), 1)}
+            } | bears("toe", max(each, beside_one) * -F.TIP_Y * e / i, ALONG)
 
 
 def wall_checks(grams=None, tell=None) -> dict:
     """Raises AssertionError with the check's name and its numbers. grams: the slicer's, {file's name: g}; see weights()."""
     w = weights(grams)
-    return run({f.__name__: functools.partial(f, w) for f in (stands, pull, carries)}, tell)
+    return run({f.__name__: functools.partial(f, w) for f in (stands, pull, together, carries)}, tell)

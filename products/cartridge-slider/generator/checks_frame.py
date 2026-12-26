@@ -286,6 +286,16 @@ def slides(fat):
     return math.inf
 
 
+def link_bears(pull):
+    """What so hard a pull does to a link and its pocket: (mm2 of its neck, MPa that shear it, MPa that press it). It goes through
+    the neck as shear, and turns the link: so it bears on the pocket's side four times as hard at the seam as it would spread evenly.
+    Half of the neck is taken as plastic: walls, top and bottom, and little inside."""
+    link = F.link()
+    x0, y0, z0, x1, y1, z1 = link.bounding_box()
+    neck = (link ^ block(X1 - 0.05, y0, X1 + 0.05, y1, z0, z1)).volume() / 0.1
+    return neck, pull / (neck / 2), 4 * pull / ((z1 - z0 - F.BED_EDGE) * (x1 - x0) / 2)
+
+
 def links():
     """The link: it goes in from a printer FAT off, lets a column slide no further than PLAY, lies under the base's top and is
     kept there by the frame; its pocket leaves M.SKIN to everything else in a base; and it bears the hardest pull, OVER times."""
@@ -298,10 +308,7 @@ def links():
     need(len(pockets) == 2, pockets_that_reach_no_other_hole=len(pockets))
     gap = min(p.min_gap(q, 9.0) for p in pockets for q in [a for a in air if a not in pockets] + [F.bosses(Z0)])
     out |= need(gap >= M.SKIN, skin_mm=round(gap, 2))
-    # the pull goes through its neck as shear, and turns it: so it bears on the pocket's side four times as hard at the seam
-    # as it would spread evenly. Half of the neck is taken as plastic: walls, top and bottom, and little inside
-    neck = (link ^ block(X1 - 0.05, y0, X1 + 0.05, y1, z0, z1)).volume() / 0.1
-    shear, bearing = PULL / (neck / 2), 4 * PULL / ((z1 - z0 - F.BED_EDGE) * (x1 - x0) / 2)
+    neck, shear, bearing = link_bears(PULL)
     return out | need(min(PLA_SHEAR / shear, PLA_BEARING / bearing) >= OVER, neck_mm2=round(neck, 1), shear_mpa=round(shear, 1),
                       bearing_mpa=round(bearing, 1), times_over=[round(PLA_SHEAR / shear, 1), round(PLA_BEARING / bearing, 1)])
 
