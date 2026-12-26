@@ -55,7 +55,7 @@ const LIGHT = `
 const HEAT = ["#2F9E6C", "#86BD4C", "#EBC53E", "#F28C2F", "#E5512B", "#CF1B27"], BROKEN = "#9B45F0";
 document.documentElement.style.setProperty("--heat", `linear-gradient(90deg, ${HEAT.join()})`);
 const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; in float heat; flat in vec3 up; out vec4 color;
-  uniform vec3 col, col2, eye, hot, ramp[6], broken; uniform vec4 clip, tt, mat; uniform float sec, alpha, glow, ton, px, holo;
+  uniform vec3 col, col2, eye, hot, ramp[6], broken; uniform vec4 clip, tt, mat; uniform float sec, alpha, glow, ton, px, holo, card;
   vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
   // a photo studio around the parts: a big soft light overhead, a tall one to the left, a dim room
   vec3 room(vec3 d, float r) {
@@ -91,12 +91,14 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; in float heat; flat in vec3 u
     float wall = length(G.xy); vec2 along = vec2(-G.y, G.x) / max(wall, 0.01), slip = wall > 0.3 ? along * turn[0].x * 0.3 * reach : vec2(0.0); mat2 lie = wall > 0.3 ? mat2(along, G.xy / wall) : turn;
     float under = smoothstep(0.0, -0.5, V.z), open = under > 0.999 ? 1.0 : mix(mix(0.22, 1.0, sky(vw + G * reach * 0.45 + vec3(slip, 0.0), reach, 0.0, lie)), 1.0, under), lit = max(dot(N, key), 0.0);
     lit *= smoothstep(0.0, 0.1, dot(G, key)); if (lit > 0.0) lit *= sun(vw + G * (0.25 + 0.02 * reach), 1.0, turn);
+    float dim = open;
+    if (card > 0.5) { open = max(open, 0.8); lit = 0.5 + 0.6 * lit; }      // a drawer's card is there to be read: its hood's shade takes only a little of its colour
     vec3 H = normalize(key + V), F0 = mix(vec3(0.04), base, metal);
     float nv = max(dot(N, V), 0.02), nh = max(dot(N, H), 0.0), a2 = pow(rough, 4.0), q = nh * nh * (a2 - 1.0) + 1.0, k = rough * rough * 0.5;
     float spec = a2 / (3.14159 * q * q) * 0.25 / ((nv * (1.0 - k) + k) * (lit * (1.0 - k) + k));
     vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(H, V), 0.0), 5.0), Fr = F0 + (max(vec3(1.0 - rough), F0) - F0) * pow(1.0 - nv, 5.0);
     vec3 around = mix(vec3(0.13, 0.13, 0.125), vec3(0.46, 0.49, 0.50), 0.5 + 0.5 * N.z) * open + (0.12 + 0.75 * under) * nv;      // the sky, the floor's bounce, a lamp by the camera (brighter from below)
-    vec3 c = base * (1.0 - metal) * (around + 1.15 * lit) + mat.w * (F * spec * lit * 2.0 + Fr * room(reflect(-V, N), rough) * mix(0.35, 1.0, open));
+    vec3 c = base * (1.0 - metal) * (around + 1.15 * lit) + mat.w * (F * spec * lit * 2.0 + Fr * room(reflect(-V, N), rough) * mix(0.35, 1.0, dim));
     c += base * glow * 0.5;
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c *= (1.0 + l / 6.0) / (1.0 + l * 0.55);
     color = vec4(pow(c, vec3(1.0 / 2.2)), alpha);
@@ -142,8 +144,7 @@ function programs() {                                  // false: not compiled ye
     return un;
   });
   coming = null; gl.enableVertexAttribArray(0); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.vertexAttrib4f(2, 0, 0, 0, -1);
-  gl.useProgram(PART.prog); gl.uniform3fv(PART.col2, [0.93, 0.905, 0.855]);      // the labels' second colour: a light ivory
-  gl.uniform3fv(PART["ramp[0]"], HEAT.flatMap(hex)); gl.uniform3fv(PART.broken, hex(BROKEN));
+  gl.useProgram(PART.prog); gl.uniform3fv(PART["ramp[0]"], HEAT.flatMap(hex)); gl.uniform3fv(PART.broken, hex(BROKEN));
   for (const u of [PART, FLOOR]) { gl.useProgram(u.prog); gl.uniform1i(u.sunMap, 0); gl.uniform1i(u.skyMap, 1); }
   return true;
 }
@@ -212,6 +213,7 @@ function light(list, box, clip, P, size) {
 }
 
 // ------------------------------------------------------------------ painting the scene
+const IVORY = [0.93, 0.905, 0.855], WHITE = [0.97, 0.97, 0.97];      // the labels' second colour: on a tray, and a card's raised letters
 const HOT = [1, 0.42, 0.17];                           // an animation's highlight; what is picked glows in the interface's tint (--tint, ui.js)
 const STILL = { R: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]), t: [0, 0, 0] };
 function put(u, it) {                                  // an item's corners and its place, for a program
@@ -262,7 +264,7 @@ function paint(all, { eye, vp }, { px = 1, clip = LOOK.grow != null ? [0, 0, 1, 
   gl.polygonOffset(-1, -6); over.forEach(part); gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.enable(gl.BLEND); gl.disableVertexAttribArray(1);
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);     // the canvas is see-through: the page's gradient shows behind the model
-  if (LOOK.edges) edges(solid, vp, clip, [0.02, 0.035, 0.04, px > 1.5 ? 0.62 : 0.5]);
+  if (LOOK.edges) for (const card of [false, true]) edges(solid.filter(it => !it.m.raised !== card), vp, clip, [0.02, 0.035, 0.04, card ? 0.2 : px > 1.5 ? 0.62 : 0.5]);      // fainter on a card: its letters and pattern are so small that the lines would darken it
   const lit = all.filter(it => it.mark); if (lit.length) edges(lit, vp, clip, [...marked, 1]);
   if (eye[2] > z) {                                    // the floor, seen from above only
     const lod = Math.log10(mm * 9), step = 10 ** Math.max(0, Math.ceil(lod)), wide = Math.max(cam.fit * 1.5, cam.dist * 1.6);
@@ -298,6 +300,7 @@ function drawItem(it, tones, n, marked) {
   gl.uniform3fv(u.col, n !== null && casts(it) && it.name !== "Rounds" ? PART_COLORS[n % PART_COLORS.length] : it.col); gl.uniform3fv(u.hot, it.glow ? HOT : marked); gl.uniform4fv(u.mat, matter(it));
   gl.uniform1f(u.alpha, overlay ? 1 : alpha); gl.uniform1f(u.glow, overlay ? Math.max(0.55, glow) : glow);
   const f = tones && m.tone;
+  gl.uniform1f(u.card, m.raised ? 1 : 0); gl.uniform3fv(u.col2, m.raised ? WHITE : IVORY);
   gl.uniform1f(u.ton, f ? m.raised ? 2 : 1 : 0);
   if (f) { const [a, s] = f, tt = [0, 0, 0, s * (m.home[s > 0 ? 1 : 0][a] + off[a])]; tt[a] = s; gl.uniform4fv(u.tt, tt); }
   faces(m);

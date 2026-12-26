@@ -425,7 +425,7 @@ def main():
                        "other, joined by pegs from the back. A drawer is pulled by its hood, closes on a sponge strip, comes to a soft stop and has its own silica gel; a card in the caliber's colour says what is in "
                        "it. The rounds stand in hexagonal holes, or in a drop-in closed-cell foam pad.",
         "status": VERSION, "calibers": {c["id"]: c["name"] for c in entries}, "variants": {"insert": "Standard drawer", "foam": "Foam drawer"},
-        "unit": "Frame", "print": {"profiles": PROFILES, "bed": [180, 180]},
+        "unit": "Frame", "angle": [-1.0, 0.28], "print": {"profiles": PROFILES, "bed": [180, 180]},
         "pack": {"group_by": "bay"},                             # configpack: one template for each kind of frame
         "playground": {"default": "0,0=308-win;1,0=9mm-luger+22-lr;2,0=357-mag;3,0=45-acp+38-tpc;4,0=38-spl"},   # the viewer's first layout
         "versions": {VERSION: {"title": "Frames with drawers", "version": "12.0",

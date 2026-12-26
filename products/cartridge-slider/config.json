@@ -13,6 +13,7 @@
  },
  "variants": {"insert": "Standard drawer", "foam": "Foam drawer"},
  "unit": "Frame",
+ "angle": [-1.0, 0.28],
  "print": {
   "profiles": {
    "0.4": {

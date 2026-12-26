@@ -179,7 +179,6 @@ const awake = on => { for (const id of ["modes", "rail", "sheet"]) $(id).inert =
 // them as calibers and files.insert).
 function start(config, hash = "#") {
   cfg = config; expanded.clear(); VERSION = Object.keys(cfg.versions)[0];
-  if (versionSet("insert").calibers.some(c => c.drawers)) cfg.angle ??= [-1.0, 0.28];      // low enough to read the cards under the hoods
   [cam.theta, cam.phi] = cfg.angle || FIRST; editRead(hash);      // the side it is first seen from
   $("m-sim").hidden = !simOK(); $("m-live").hidden = !liveOK();
   applyCurrentHash("", true);
