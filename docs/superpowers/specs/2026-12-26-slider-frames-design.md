@@ -21,13 +21,14 @@ Everything else here is a proposal the owner approves with this document. The ca
 - Put beside NODESTACK, it looks like its cousin: a dark ribbed frame, grey drawers with a sloped hood, a textured colour card.
 - Every frame has the same outside, so a wall is a plain grid, and any drawer can be next to any other.
 - Closed and dry: each drawer has its own closed bay, its own seal and its own silica.
-- No more plastic per round than v11 for the small calibers, at most a tenth more for the tall ones, and no longer to print.
+- About v11's plastic and time per round: a target, not a gate. Aim for at most 5 % more plastic for the small calibers and 10 % for the tall ones, and no longer to print, counted as in
+  [the table below](#what-it-costs-from-the-sketch). If a part must be stronger, it may cost more; say so with the real figures.
 - Prints without supports on a 180 × 180 × 180 mm printer.
 
 **Not goals:** fitting NODESTACK parts; four drawers in a frame; other calibers; a drawer that locks; joining v11 boxes.
 
-**Would make it a failure:** NODESTACK's files, or shapes copied from them by measuring, in this public repository; numbers nobody sliced; saying something was printed when it wasn't; a wall
-that can be pulled over by opening one drawer.
+**Would make it a failure:** NODESTACK's files, or shapes copied from them by measuring, in this public repository; numbers nobody sliced; saying something was printed when it wasn't; a column
+of full drawers that falls over as one drawer is opened with care ([Standing and tipping](#standing-and-tipping)).
 
 ## Constraints
 
@@ -43,17 +44,18 @@ Sizes are the sketch's. The builder may move them by a few millimetres; the ones
 
 | Part | How many | Size, mm | Material, colour | What it does |
 |---|---|---|---|---|
-| Frame, two bays | one file for every caliber | 97 × 83 × 172 deep, **at most 176** | PETG, charcoal black | Closed back, a closed shelf between the bays |
+| Frame, two bays | one file for every caliber | 97 × 83 × 175 deep, **at most 176** | PETG, charcoal black | Closed back, a closed shelf between the bays |
 | Frame, one bay | one file for every caliber | the same outside | PETG, charcoal black | For the tall drawers |
-| Tray | per caliber and kind | 88 × 162, 35 or 73 high | PLA, grey | Carries the rounds; stop fingers at the back |
+| Tray | per caliber and kind | 87.3 × 162, 35 or 73 high | PLA, grey | Carries the rounds; stop fingers at the back |
 | Hole deck | per caliber | as v11's | PLA, grey | Hexagonal holes, clicks into the tray |
-| Head | one small, one tall | 88 × 35 or 73, 21 thick | PETG, grey | Hood to pull, seat for the card, seal strip round it |
+| Head | one small, one tall | 87.1 × 35 or 73, 21 thick | PETG, grey | Hood to pull, seat for the card, seal strip round it |
 | Card | per caliber, two textures | 75 × 20 or 57, 2.4 thick | PLA, the caliber's colour | Says what is inside |
 | Silica cassette and lid | one small, one tall | 80 × 8.8, 31 or 70 high | PETG, white | **At least 7.4 g (small) and 16.7 g (tall)**, v11's amounts |
-| Peg | one per joint | 65 × 26 × 5 | PETG, light grey | Locks two frames |
+| Peg | one per joint | 65 × 26 × 5, slightly tapered | PETG, light grey | Locks two frames, a frame to its base, a cover to a frame |
 | Peg puller | one | about 45 × 30 × 4 | PETG | Pulls a peg out |
-| Base | one per column | 97 × 218 × 6 | PLA, charcoal | Two toes in front against tipping |
-| Top cover, side cover | as wanted | 97 × 172 and 83 × 172, 7 thick | PLA, grey | Finish a wall's bare sides |
+| Base | one per column | 97 × 175 × about 8 | PLA, charcoal | The column stands on it and is pegged to it |
+| Toes | two per base | about 26 × 140 × 5 | PLA, charcoal | Slide into the base from the front and reach 46 mm out, against tipping |
+| Top cover, side cover | as wanted | 97 × 175 and 83 × 175, 7 thick | PLA, grey | Finish a wall's bare sides |
 | Bumpers | two per drawer | v11's | TPU | Soft stop |
 
 Bought: v11's 6 × 3 mm self-adhesive sponge strip, silica beads, rubber feet or screws for the base, foam for the foam drawer.
@@ -79,12 +81,14 @@ The hole block and the holes are v11's (79.65 × 143.24 mm, `LAYOUTS`), so no ro
 ### Joining frames
 
 - **Pegs.** Each of the four long faces has a slot in the middle of its back edge, undercut at 45 degrees. Two frames side by side or one on the other make one slot; a flat peg pushed in from the back
-  fills it, so they can't come apart. It clicks in, ends flush with the back, and has notches for the puller.
-- **Bosses.** Four low cones on the roof (about 1.3 mm) sit in sockets under the frame above, in the base and in the top cover. They take the pull of a drawer being opened, which pegs alone would
-  hold only by friction. They also line the fronts up.
-- Side by side there is only the peg. Columns stand flush at the front within 0.5 mm with the peg's play used up; if one peg can't do that, make it longer.
-- **Three fits.** The peg comes in three clearances (0.10, 0.15 and 0.20 mm a side) on one small print, so a person picks the one that fits their printer. The frames stay as they are.
-- **Order.** Build from the bottom up: base, frame, next frame down onto the bosses, pegs from the back. A frame comes out from the top of its column once its pegs are out. This needs the back in
+  fills it, so they can't come apart. The base and the covers have the same half slot, so the same peg holds them.
+- **Tapered.** Slot and peg narrow a little toward the front, so the peg tightens as it goes in, takes up all play and stays by friction: no click. This matters side by side, where the peg is all there
+  is: a loose one of this length would let the columns gape 1.3 to 2.6 mm at the front. With the peg tight, fronts are level and closed within 0.5 mm (calculated).
+- **Three sizes.** The peg comes in three widths on one small print; a person keeps the one that is tight just before it is level with the back. It never stands out behind the frame. Notches in its end take
+  the puller. The frames stay as they are.
+- **Bosses.** Four low cones (about 1.3 mm) on the roof of every frame and on the base sit in sockets under the frame above; the top cover has the sockets too. They take the pull of a drawer being
+  opened, which pegs alone would hold only by friction, and line the fronts up.
+- **Order.** Build from the bottom up: base with its toes, frame, next frame down onto the bosses, pegs from the back. A frame comes out from the top of its column once its pegs are out. This needs the back in
   reach: say so where the wall is explained.
 
 ### Drawer
@@ -110,11 +114,21 @@ The hole block and the holes are v11's (79.65 × 143.24 mm, `LAYOUTS`), so no ro
 ### Standing and tipping
 
 With typical weights and a drawer open 128 mm: a frame with two small drawers stands by itself with one open (weight 37 to 44 mm behind the front) but tips with both open (6 to 21 mm in front of it). A tall
-one tips (10 to 17 mm). With the base's 46 mm toes it never does. The base is for every column. The generator works these out and checks them.
+one tips (10 to 17 mm). With the base's toes 46 mm in front it never does. The frame is pegged to its base,
+or it would tip off it. The base is for every column. The generator works these out and checks them.
+
+The base is in three pieces because one with toes would be 221 mm long, too long for the bed. The toes slide into undercut channels under it and stop; they can stay off when the base is screwed down.
+
+**Pulling a drawer open** also pulls the column. By weight alone a column on its toes stands about 18 N at its top drawer when full of the lightest rounds (.22 LR, .38 Special, .357), 26 N with 9mm or .308, whatever its
+height; empty, 6 to 7 N. v11 estimates the strip's drag at 10 to 23 N (small) and 13 to 31 N (tall), softest to firmest strip. So:
+
+- **Must hold (checked):** every column with full drawers, with the softest strip, 1.3 times over.
+- **Won't always:** an almost empty column, or a firm strip. As with v11: hold the frame with the other hand, or screw the base down (two 4 mm holes). The README and Build it say so plainly. The fit
+  test shows how hard the strip pulls before anything big is printed.
 
 ## What it costs, from the sketch
 
-PrusaSlicer 2.7.2 with the project's settings, 0.4 mm nozzle; without brims, pegs, base and covers. Replace these by the real parts' figures; never quote them as final.
+PrusaSlicer 2.7.2 with the project's settings, 0.4 mm nozzle; without brims, pegs (about 6 g each), base and covers. Replace these by the real parts' figures; never quote them as final.
 
 | | v11 | v12 sketch |
 |---|---|---|
@@ -130,7 +144,7 @@ One set for every caliber, since the frames are the same:
 
 - **Fit test:** the front of a small bay (about 45 mm deep) with a short tray end and the small head: seal, click, slide and card.
 - **Stop test:** the tray's back end with its fingers, in the same piece of bay.
-- **Peg test:** two pieces of slot and the three pegs.
+- **Peg test:** two pieces of slot and the three pegs; it picks the peg.
 - v11's deck-click test stays, for the hole deck.
 
 The calibration plate (`calibration/`) gets the peg's fits in place of the dovetail's.
@@ -138,7 +152,7 @@ The calibration plate (`calibration/`) gets the peg's fits in place of the dovet
 ## What the generator checks
 
 As v11 does, in each `checks.json`: parts are watertight and don't overlap, shut, open and half open; the drawer slides over its whole way and stops; the strip closes the whole perimeter; wall skins; a frame goes
-down onto its bosses, the pegs go in, and then each frame moved 0.5 mm in any direction touches another; the wall's grid is exact (width, height and depth equal for both frames); the cassette and the card come out along their
+down onto its bosses, the pegs go in tight, and then each frame moved 0.5 mm in any direction touches another; the wall's grid is exact (width, height and depth equal for both frames); the cassette and the card come out along their
 real path; at least v11's silica; tipping; strength of the hood's lip, the hooks, the shelf under a full drawer, the roof under 2 kg and the bosses under the hardest pull v11 expects (31 N at the strip), three times over.
 
 ## The website
@@ -147,7 +161,8 @@ real path; at least v11's silica; tipping; strength of the hood's lip, the hooks
 - **What the viewer shows** for a caliber: one full frame, that is two small drawers or one tall one. The home page's card, the print list and the Editor's sentence count the same: "100 rounds" for 9mm.
 - **Build it:** steps for a drawer (tray, bumpers, deck, silica, head with strip, card), the frame, and joining frames with pegs.
 - **Playground:** a wall is a grid of frames on bases. Adding a small caliber adds a frame with two drawers of it; each drawer can be given another small caliber. The print list counts frames, drawers, pegs, bases and
-  covers. Covers are a switch. A wall saved from v11 opens as a new one, with a line that says why.
+  covers. Covers are a switch; bases and toes too. A wall saved from v11 is converted drawer by drawer (small ones pair up in frames) and says so
+  in a line.
 - **Try it and Stress** use the new joints: pegs and bosses instead of dovetails and the key.
 - **Colours** in the viewer are the table's: charcoal frame, grey drawers, caliber cards. The frame is matt.
 - Pictures, the design notes and the STL release are made again. A release is published only when the owner says so.
@@ -170,9 +185,11 @@ Proposals of ours, for the owner to look at:
 3. **Colours:** NODESTACK's black and grey, with the caliber's colour where its cards are gold.
 4. **Hexagons for the hole deck, stripes for foam.**
 5. **Covers are optional**, one for a top and one for a side, instead of the pack's nine panels.
-6. **Order of work:** the website's live cards first (under way), then these parts, then the rest of the website, so that Build it and the Playground are redone once, for the new slider.
+6. **A base in three pieces** and **a tapered peg:** needed to print on a 180 mm bed and to keep the fronts closed.
+7. **A firm pull can still tip a light column,** as today: hold it, or screw the base down.
+8. **Order of work:** the website's live cards first (under way), then these parts, then the rest of the website, so that Build it and the Playground are redone once, for the new slider.
 
 ## Left to the builder
 
-The exact rib pattern, chamfers and hood shape in the sketch's spirit; the hooks, the click, the stop's grooves and the peg's click; how the generator's code is laid out (a fresh `slider.py` rather than v11's bent into shape);
+The exact rib pattern, chamfers and hood shape in the sketch's spirit; the hooks, the click, the stop's grooves and the peg's taper; how the generator's code is laid out (a fresh `slider.py` rather than v11's bent into shape);
 which v11 checks carry over as they are; the wording of steps; how the Playground lets a drawer's caliber be changed.
