@@ -130,37 +130,6 @@ Behaviour: choosing a caliber recolours the page (kept from page to page, as now
 - [ ] **Step 7: Look** at 1440, 1024, 820, 390 and 320 px, each with 9mm, .308 and the keyboard's focus; fix what looks off.
 - [ ] **Step 8:** `node tools/site_test.js home`, `… pages`, `… windows`, `… phone` and `python3 tools/check.py` pass. **Commit** "A product browser in place of the landing page".
 
-### Task 4: The print card, for the piece pointed at
-
-**Files:**
-- Modify: `viewer/printing.js`, `viewer/build.js` (`printSteps`, `machineSteps`, `printScene`, `stepMore`, `buildGo`), `viewer/render.js` (pointer), `viewer.html` (`#pcard`), `viewer/viewer.css`, `tools/site_test.js` (part `build`, `phone`), `docs/viewer.md`
-
-**Interfaces:**
-- Produces: `it.print = {f, name, row, n}` on every item of a print scene but the bed: its print file, its name, its row of the slicer's figures (or `undefined`), how many like it are on the plate.
-- Produces: `cardOver(e)` and `cardClick(e)` for `mode === "build"`, `cardShow(it, pin)`, `cardHide()`; `CARD = {it, pin}`.
-
-Behaviour:
-- Pointing (mouse) at a piece on the bed: it glows (`glow = 0.6`), and `#pcard` (a `.plate`, 300 px wide) opens beside it, on the side with room, inside `freeArea()`, not under the pointer; it scrolls inside when it is taller than the space.
-- It stays while the pointer is on the piece or the card, and for 250 ms after it left both; over another piece it changes at once unless the pointer is heading for the card within those 250 ms.
-- A click on a piece pins it: a close button shows, it stays until that button, Esc, a click on the empty stage, or another piece's click. Dragging the view is no click. While pinned, hovering other pieces lights them only.
-- A tap pins. On a phone the card is at the bottom of the screen over the sheet, full width less 12 px each side, at most 62dvh high.
-- Another step, caliber, variant, page or a loaded folder: the card goes. The nozzle's switch in it keeps it, with the new figures.
-- In it: the piece's name; its own material, time, grams and metres; with more pieces on the plate, "Whole plate: 8 h 01, 79 g"; the nozzle; the cut drawing with this piece's own walls, infill, layers (`f.but` before `f.set`) and brim (`f.brims`); layers, supports, second colour, heat, bed, how many; today's notes.
-- The side panel's open step: per file one line with material, time, grams and "Download 3MF" (a changed part's STL button instead, as now); under it the list of pieces as buttons (`2 × Fit test, sleeve piece`), which light the piece and show its card on focus or hover, and pin it on click (`aria-expanded`); and one line, "Point at a piece on the bed for how to print it" ("Tap a piece …" without a mouse). The select of test pieces goes. The foam's cut sheet step stays as it is.
-
-- [ ] **Step 1: Write the tests** in part `build`:
-  - on the slider's sleeve step no `.cut` drawing is shown; after moving the mouse to the middle of the sleeve on screen (`toScreen` of its box's middle) `#pcard` shows, says "Sleeve" and "PETG", and `it.glow === 0.6`; after moving to an empty corner and 400 ms it is hidden and `glow` is 0;
-  - from the piece to the card with the mouse: still shown; clicking the piece, then moving away: still shown; Esc: hidden;
-  - pinned, then `#bnext`: hidden; pinned, then the 0.6 mm nozzle in the card: still shown, says 2 walls;
-  - the test-pieces step has one "Download 3MF" per file, and pointing at the drawer piece says PLA while a sleeve piece says PETG;
-  - the sorter's "Chute and landing" plate: the landing's card has its own time (1 h 50) and "5 mm brim", the chute's has "no brim", both name the whole plate's;
-  - from the list with the keyboard: Tab to a piece, Enter: pinned, `aria-expanded="true"`;
-  - part `phone`: a tap on a piece opens the card inside the screen, the page doesn't scroll sideways.
-- [ ] **Step 2: Run** `node tools/site_test.js build`. Expected: the new checks fail.
-- [ ] **Step 3: Implement.** The pick reuses `pickPoint(e)`; the hover is throttled to a frame like `partHover`.
-- [ ] **Step 4: Look** at the slider's sleeve and test steps, a tray, and the sorter's biggest plate at 1440 × 900, 1024 × 700 and a phone: the card never covers the piece it is about when there is room beside it.
-- [ ] **Step 5:** `docs/viewer.md` says how it works. `node tools/site_test.js build`, `… phone`, `… windows` pass. **Commit** "Build it: the print card shows for the piece pointed at".
-
 #### Addendum of 2026-12-26: categories and a search bar
 
 The owner's words: "Make product categories, like ammo storage, ammo reloading, etc, then make a search bar that searches in each category. Make the product browser have a search bar. […] dont show too much information at a time."
@@ -200,6 +169,37 @@ the figures are and that nothing is printed yet. The sorter's "431 of 448 right"
 
 ##### Not in this task
 Entrance and filter animations: the site's motion is designed separately and comes afterwards. Filtering may be instant. Keep the markup calm and easy to animate: one element per card, sections as above, no layout by absolute position.
+
+### Task 4: The print card, for the piece pointed at
+
+**Files:**
+- Modify: `viewer/printing.js`, `viewer/build.js` (`printSteps`, `machineSteps`, `printScene`, `stepMore`, `buildGo`), `viewer/render.js` (pointer), `viewer.html` (`#pcard`), `viewer/viewer.css`, `tools/site_test.js` (part `build`, `phone`), `docs/viewer.md`
+
+**Interfaces:**
+- Produces: `it.print = {f, name, row, n}` on every item of a print scene but the bed: its print file, its name, its row of the slicer's figures (or `undefined`), how many like it are on the plate.
+- Produces: `cardOver(e)` and `cardClick(e)` for `mode === "build"`, `cardShow(it, pin)`, `cardHide()`; `CARD = {it, pin}`.
+
+Behaviour:
+- Pointing (mouse) at a piece on the bed: it glows (`glow = 0.6`), and `#pcard` (a `.plate`, 300 px wide) opens beside it, on the side with room, inside `freeArea()`, not under the pointer; it scrolls inside when it is taller than the space.
+- It stays while the pointer is on the piece or the card, and for 250 ms after it left both; over another piece it changes at once unless the pointer is heading for the card within those 250 ms.
+- A click on a piece pins it: a close button shows, it stays until that button, Esc, a click on the empty stage, or another piece's click. Dragging the view is no click. While pinned, hovering other pieces lights them only.
+- A tap pins. On a phone the card is at the bottom of the screen over the sheet, full width less 12 px each side, at most 62dvh high.
+- Another step, caliber, variant, page or a loaded folder: the card goes. The nozzle's switch in it keeps it, with the new figures.
+- In it: the piece's name; its own material, time, grams and metres; with more pieces on the plate, "Whole plate: 8 h 01, 79 g"; the nozzle; the cut drawing with this piece's own walls, infill, layers (`f.but` before `f.set`) and brim (`f.brims`); layers, supports, second colour, heat, bed, how many; today's notes.
+- The side panel's open step: per file one line with material, time, grams and "Download 3MF" (a changed part's STL button instead, as now); under it the list of pieces as buttons (`2 × Fit test, sleeve piece`), which light the piece and show its card on focus or hover, and pin it on click (`aria-expanded`); and one line, "Point at a piece on the bed for how to print it" ("Tap a piece …" without a mouse). The select of test pieces goes. The foam's cut sheet step stays as it is.
+
+- [ ] **Step 1: Write the tests** in part `build`:
+  - on the slider's sleeve step no `.cut` drawing is shown; after moving the mouse to the middle of the sleeve on screen (`toScreen` of its box's middle) `#pcard` shows, says "Sleeve" and "PETG", and `it.glow === 0.6`; after moving to an empty corner and 400 ms it is hidden and `glow` is 0;
+  - from the piece to the card with the mouse: still shown; clicking the piece, then moving away: still shown; Esc: hidden;
+  - pinned, then `#bnext`: hidden; pinned, then the 0.6 mm nozzle in the card: still shown, says 2 walls;
+  - the test-pieces step has one "Download 3MF" per file, and pointing at the drawer piece says PLA while a sleeve piece says PETG;
+  - the sorter's "Chute and landing" plate: the landing's card has its own time (1 h 50) and "5 mm brim", the chute's has "no brim", both name the whole plate's;
+  - from the list with the keyboard: Tab to a piece, Enter: pinned, `aria-expanded="true"`;
+  - part `phone`: a tap on a piece opens the card inside the screen, the page doesn't scroll sideways.
+- [ ] **Step 2: Run** `node tools/site_test.js build`. Expected: the new checks fail.
+- [ ] **Step 3: Implement.** The pick reuses `pickPoint(e)`; the hover is throttled to a frame like `partHover`.
+- [ ] **Step 4: Look** at the slider's sleeve and test steps, a tray, and the sorter's biggest plate at 1440 × 900, 1024 × 700 and a phone: the card never covers the piece it is about when there is room beside it.
+- [ ] **Step 5:** `docs/viewer.md` says how it works. `node tools/site_test.js build`, `… phone`, `… windows` pass. **Commit** "Build it: the print card shows for the piece pointed at".
 
 ### Task 8: Live 3D in the cards (after Task 3)
 
