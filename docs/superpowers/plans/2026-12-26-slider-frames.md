@@ -108,7 +108,7 @@ by 1 in 20 on each side toward the front; the pegs are 65 mm long, their sizes 0
 
 **Files:**
 - Create: `products/cartridge-slider/generator/drawer.py`
-- Modify: `products/cartridge-slider/generator/checks.py`
+- Modify: `products/cartridge-slider/generator/checks.py`, `frame.py` (the bays' grooves for the stop and the click, and `printed()` for the new parts)
 
 **Interfaces:**
 - Consumes: Task 1's `module.py`, `frame.frame(bay)`.
@@ -118,6 +118,7 @@ def tray(cal, foam: bool) -> Manifold; def deck(cal) -> Manifold
 def pad(cal) -> dict                            # as v11's foam_pad(): {"cs", "dia", "solid"}
 def head(bay: str) -> Manifold; def strip(bay: str, squeezed: bool) -> Manifold; def bumpers() -> list[Manifold]
 OPEN: float                                     # how far a drawer comes out, about 128
+CARD_SEAT, SILICA_ROOM                          # the room the head leaves for Task 3's card, and the tray for its cassette: 7.4 g and 16.7 g fit
 # checks.py
 def drawer_checks(cal) -> dict
 ```
@@ -160,7 +161,8 @@ def cassette(bay: str) -> Manifold; def cassette_lid(bay: str) -> Manifold; def 
 def tests() -> dict[str, Manifold]              # "bay", "tray", "stop", "slot-a", "slot-b"
 def deck_click(cal) -> tuple[Manifold, Manifold]
 # checks.py
-def card_checks(cal) -> dict; def silica_checks(bay) -> dict; def wall_checks() -> dict; def all_checks(cid) -> dict
+def card_checks(cal) -> dict; def silica_checks(bay) -> dict; def wall_checks(grams=None) -> dict;      # grams: the slicer's, from build.py (Task 4); without them, estimates from the parts' volumes
+def all_checks(cid) -> dict
 ```
 
 - [ ] **Step 1: Write the checks.**
