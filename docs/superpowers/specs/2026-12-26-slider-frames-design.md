@@ -84,7 +84,7 @@ The hole block and the holes are v11's (79.65 × 143.24 mm, `LAYOUTS`), so no ro
   fills it, so they can't come apart. The base and the covers have the same half slot, so the same peg holds them.
 - **Tapered.** Slot and peg narrow a little toward the front, so the peg tightens as it goes in, takes up all play and stays by friction: no click. This matters side by side, where the peg is all there
   is: a loose one of this length would let the columns gape 1.3 to 2.6 mm at the front. With the peg tight, fronts are level and closed within 0.5 mm (calculated).
-- **Three sizes.** The peg comes in three widths on one small print; a person keeps the one that is tight just before it is level with the back. It never stands out behind the frame. Notches in its end take
+- **Three sizes.** The peg comes in three widths on one small print; a person keeps the one whose end is just inside the back when it is tight. It never stands out behind the frame. Notches in its end take
   the puller. The frames stay as they are.
 - **Bosses.** Four low cones (about 1.3 mm) on the roof of every frame and on the base sit in sockets under the frame above; the top cover has the sockets too. They take the pull of a drawer being
   opened, which pegs alone would hold only by friction, and line the fronts up.
