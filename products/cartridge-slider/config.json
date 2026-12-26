@@ -371,6 +371,19 @@
        "nozzle_0.6": {"time": "0h12", "g": 4.1},
        "profile": "light",
        "once": true
+      },
+      {
+       "file": "models/v12/shared/bumper.stl",
+       "name": "Stop bumper for the fit test",
+       "mat": "tpu",
+       "color": "#E8542F",
+       "time": "0h01",
+       "g": 0.04,
+       "nozzle_0.6": {"time": "0h01", "g": 0.05},
+       "brim": 3,
+       "profile": "full",
+       "qty": 2,
+       "once": true
       }
      ],
      "buy": [["Under each base", "6 stick-on rubber feet, 10 mm across, or 2 countersunk screws of 4 mm"]],
@@ -418,7 +431,7 @@
        "parts": ["models/v12/shared/test-tray.stl", "models/v12/shared/test-stop.stl"],
        "note": "flat, with a 3 mm brim; cut the brim out of the slots round the two side fingers, or they can't move; no slicer setting keeps it out of there. Push the head with its strip onto the front piece, four hooks at once, and that into the bay: it should go in all round and squeeze the strip. Press the bumpers into the fingers of the back piece and push it into the bay from the front, then pull: it stops, and comes out with both fingers pinched. In the ring it should click",
        "once": true,
-       "say": "The front piece, with head and strip, should close the bay all round. The back piece, with two bumpers, should stop in it and click in the ring.",
+       "say": "Cut the brim out of the slots round the two side fingers, or they can't move. The front piece, with head and strip, should close the bay all round; the back one, with two bumpers, should stop in it and click in the ring.",
        "bed_mm": [180, 180],
        "layout": [[0.0, -34.82, 0], [0.0, 17.18, 0]],
        "set": [2, 10, 4, 3],
@@ -451,7 +464,7 @@
        ],
        "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
-       "say": "Hold the halves together and push each peg in from the closed end. Keep the size that gets tight with its end just inside.",
+       "say": "Cut the brim out of both halves of the slot, or no peg goes in. Then hold them together, push each peg in from the closed end, and keep the size that gets tight with its end just inside.",
        "bed_mm": [180, 180],
        "layout": [
         [37.78, -29.25, 90],
@@ -579,7 +592,8 @@
        "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
        "boxes": 4,
-       "say": "Use TPU 95A, for a softer one takes too little of the knock. Two of the eight go in each drawer: trim their brims off.",
+       "test": 1,
+       "say": "Use TPU 95A, for a softer one takes too little of the knock, and trim the brims off.",
        "bed_mm": [180, 180],
        "layout": [
         [-3.0, 2.02, 0],
@@ -611,7 +625,7 @@
        ],
        "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
        "pegs": 8,
-       "say": "Print only the size that the peg test picked. Each seam takes one, and a plate has eight.",
+       "say": "Print only the size that the peg test picked: each seam takes one, and a plate has eight.",
        "bed_mm": [180, 180],
        "layout": [
         [-4.5, 25.5, 0],
@@ -699,7 +713,7 @@
         "models/v12/shared/base-link.stl"
        ],
        "note": "one plate for each column. The toes print solid, 100 % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a 2.5 mm brim, all that a 180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base",
-       "say": "Each column needs one of these plates. Trim the brim off, also out of the channels under the base, or the toes won't go in.",
+       "say": "One plate for each column: trim the brim off, also out of the channels under the base, or the toes won't go in.",
        "bed_mm": [180, 180],
        "layout": [[36.97, 0.0, 0], [-36.03, 17.5, 0], [-72.03, 17.5, 180], [-81.03, -82.25, 90]],
        "set": [2, 10, 4, 3],
@@ -757,11 +771,11 @@
          "file": "models/v12/{id}/{id}_card.stl",
          "name": "Card",
          "color": "{color}",
-         "at": [5.9, -248.0, 10.6],
+         "at": [5.9, -248.2, 10.6],
          "stand": true,
          "group": ["drawer", "frame1"],
-         "hinge": [0.0, -245.0, 10.6],
-         "tilt": -38.5,
+         "hinge": [0.0, -245.2, 10.6],
+         "tilt": -39,
          "alpha": 0
         },
         {
@@ -769,7 +783,7 @@
          "file": "models/v12/shared/_assembly/strip-small.stl",
          "name": "Seal strip",
          "color": "#1E2328",
-         "at": [0.0, -247.6, 38.2],
+         "at": [0.0, -292.6, 38.2],
          "group": ["drawer", "frame1", "front"],
          "alpha": 0
         },
@@ -1109,7 +1123,7 @@
          "name": "Peg",
          "color": "#B9BEC2",
          "at": [30.65, 198.5, -6.8],
-         "group": ["pegs"],
+         "group": [],
          "alpha": 0
         },
         {
@@ -1118,7 +1132,7 @@
          "name": "Peg",
          "color": "#B9BEC2",
          "at": [30.65, 198.5, 76.0],
-         "group": ["pegs"],
+         "group": [],
          "alpha": 0
         },
         {
@@ -1176,10 +1190,10 @@
         {
          "caption": "Stick the seal strip round the head. It lies in the channel, its two ends close together.",
          "look": [-0.55, 0.35],
-         "near": ["head"],
+         "near": ["head", "strip"],
          "duration": 1.4,
          "hold": 1.8,
-         "set": [{"head": {"alpha": 1}}, {"strip": {"alpha": 1, "hl": 1}}]
+         "set": [{"head": {"alpha": 1}, "strip": {"alpha": 1, "hl": 1}}, {"strip": {"move": [0, 45.0, 0], "hl": 1}}]
         },
         {
          "caption": "Press the head onto the tray for good. Its four hooks click in at once.",
@@ -1192,13 +1206,18 @@
          "caption": "Set the card into the head. Its upper edge goes up behind the hood's lip, then its lower edge in over two bumps.",
          "look": [-0.95, 0.12],
          "near": ["card"],
-         "duration": 0.8,
+         "duration": 0.5,
          "hold": 1.8,
+         "glide": true,
          "set": [
-          {"card": {"at": [5.9, -223.0, 41.6], "tilt": -38.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -223.2, 41.6], "tilt": -39, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -219.1, 41.6], "tilt": -31.4, "alpha": 1, "hl": 1}},
           {"card": {"at": [5.9, -215.1, 41.6], "tilt": -23.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -211.1, 41.6], "tilt": -15, "alpha": 1, "hl": 1}},
           {"card": {"at": [5.9, -207.1, 41.6], "tilt": -5.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -206.3, 42.0], "tilt": -4.3, "alpha": 1, "hl": 1}},
           {"card": {"at": [5.9, -205.5, 42.0], "tilt": -2.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -204.0, 42.1], "tilt": 0, "alpha": 1, "hl": 1}},
           {"card": {"at": [5.9, -204.0, 41.6], "tilt": 0, "alpha": 1, "hl": 1}}
          ]
         },
@@ -1226,7 +1245,7 @@
          ]
         },
         {
-         "caption": "Slide the toes in and link two bases before a frame goes on. A column of one or two frames slides or tips before its drawer opens: hold the top frame, or screw the base down.",
+         "caption": "Peg the frame to its base from the back: the toes and the link to a second base go in first. A column of one or two frames slides or tips before its drawer opens: hold the top frame, or screw the base down.",
          "look": [-1.0, 0.5],
          "duration": 1.4,
          "hold": 1.8,
@@ -1234,7 +1253,8 @@
           {"frame1": {"move": [0, 0, 60.0]}, "bases": {"alpha": 1}},
           {"toes": {"move": [0, 110.0, 0], "hl": 1}},
           {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}},
-          {"frame1": {"move": [0, 0, -60.0]}}
+          {"frame1": {"move": [0, 0, -60.0]}},
+          {"peg1": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}, "look": [0.95, 0.4]}
          ]
         },
         {
@@ -1242,7 +1262,7 @@
          "look": [0.95, 0.4],
          "duration": 1.4,
          "hold": 1.8,
-         "set": [{"frame2": {"alpha": 1, "move": [0, 0, -60.0]}}, {"pegs": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}]
+         "set": [{"frame2": {"alpha": 1, "move": [0, 0, -60.0]}}, {"peg2": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}]
         },
         {
          "caption": "Set a frame beside it on the second base. By our sums two full columns stand with a peg in every side slot, one drawer open at a time.",
@@ -1256,13 +1276,13 @@
         },
         {
          "caption": "Pinch the two side fingers to take a drawer out. The puller hooks into a peg and pulls it out, and the frame over it lifts off.",
-         "look": [-0.28, 0.65],
+         "look": [-0.6, 0.55],
          "duration": 1.4,
          "hold": 1.8,
          "set": [
           {"again": {"move": [0, -128.0, 0]}},
           {"again": {"move": [0, -74.6, 0]}, "pinch1": {}, "pinch2": {}},
-          {"puller": {"alpha": 1, "move": [0, -60, 0]}},
+          {"puller": {"alpha": 1, "move": [0, -60, 0]}, "look": [1.1, 0.5], "near": ["shell2", "peg2", "puller"]},
           {"puller": {"move": [2.0, 0, 0]}},
           {"puller": {"move": [0, 90.0, 0]}, "peg2": {"move": [0, 90.0, 0], "hl": 1}},
           {"frame2": {"move": [0, 0, 60.0]}, "again": {"move": [0, 0, -60.0]}}
@@ -1314,7 +1334,7 @@
        "parts": ["models/v12/shared/test-tray.stl", "models/v12/shared/test-stop.stl"],
        "note": "flat, with a 3 mm brim; cut the brim out of the slots round the two side fingers, or they can't move; no slicer setting keeps it out of there. Push the head with its strip onto the front piece, four hooks at once, and that into the bay: it should go in all round and squeeze the strip. Press the bumpers into the fingers of the back piece and push it into the bay from the front, then pull: it stops, and comes out with both fingers pinched. In the ring it should click",
        "once": true,
-       "say": "The front piece, with head and strip, should close the bay all round. The back piece, with two bumpers, should stop in it and click in the ring.",
+       "say": "Cut the brim out of the slots round the two side fingers, or they can't move. The front piece, with head and strip, should close the bay all round; the back one, with two bumpers, should stop in it and click in the ring.",
        "bed_mm": [180, 180],
        "layout": [[0.0, -34.82, 0], [0.0, 17.18, 0]],
        "set": [2, 10, 4, 3],
@@ -1347,7 +1367,7 @@
        ],
        "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
-       "say": "Hold the halves together and push each peg in from the closed end. Keep the size that gets tight with its end just inside.",
+       "say": "Cut the brim out of both halves of the slot, or no peg goes in. Then hold them together, push each peg in from the closed end, and keep the size that gets tight with its end just inside.",
        "bed_mm": [180, 180],
        "layout": [
         [37.78, -29.25, 90],
@@ -1475,7 +1495,8 @@
        "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
        "boxes": 4,
-       "say": "Use TPU 95A, for a softer one takes too little of the knock. Two of the eight go in each drawer: trim their brims off.",
+       "test": 1,
+       "say": "Use TPU 95A, for a softer one takes too little of the knock, and trim the brims off.",
        "bed_mm": [180, 180],
        "layout": [
         [-3.0, 2.02, 0],
@@ -1507,7 +1528,7 @@
        ],
        "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
        "pegs": 8,
-       "say": "Print only the size that the peg test picked. Each seam takes one, and a plate has eight.",
+       "say": "Print only the size that the peg test picked: each seam takes one, and a plate has eight.",
        "bed_mm": [180, 180],
        "layout": [
         [-4.5, 25.5, 0],
@@ -1595,7 +1616,7 @@
         "models/v12/shared/base-link.stl"
        ],
        "note": "one plate for each column. The toes print solid, 100 % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a 2.5 mm brim, all that a 180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base",
-       "say": "Each column needs one of these plates. Trim the brim off, also out of the channels under the base, or the toes won't go in.",
+       "say": "One plate for each column: trim the brim off, also out of the channels under the base, or the toes won't go in.",
        "bed_mm": [180, 180],
        "layout": [[36.97, 0.0, 0], [-36.03, 17.5, 0], [-72.03, 17.5, 180], [-81.03, -82.25, 90]],
        "set": [2, 10, 4, 3],
@@ -1666,10 +1687,10 @@
          "file": "models/v12/shared/_assembly/strip-tall.stl",
          "name": "Seal strip",
          "color": "#1E2328",
-         "at": [0.0, -247.6, 0.0],
+         "at": [0.0, -292.6, 0.0],
          "group": ["drawer", "frame1", "front"],
          "alpha": 0,
-         "hinge": [0.0, -237.6, 0.45]
+         "hinge": [0.0, -282.6, 0.45]
         },
         {
          "id": "deck",
@@ -1920,7 +1941,7 @@
          "name": "Peg",
          "color": "#B9BEC2",
          "at": [30.65, 198.5, -6.8],
-         "group": ["pegs"],
+         "group": [],
          "alpha": 0
         },
         {
@@ -1929,7 +1950,7 @@
          "name": "Peg",
          "color": "#B9BEC2",
          "at": [30.65, 198.5, 76.0],
-         "group": ["pegs"],
+         "group": [],
          "alpha": 0
         },
         {
@@ -1987,10 +2008,10 @@
         {
          "caption": "Stick the seal strip round the head. It lies in the channel, its two ends close together.",
          "look": [-0.55, 0.35],
-         "near": ["head"],
+         "near": ["head", "strip"],
          "duration": 1.4,
          "hold": 1.8,
-         "set": [{"head": {"alpha": 1}}, {"strip": {"alpha": 1, "hl": 1}}]
+         "set": [{"head": {"alpha": 1}, "strip": {"alpha": 1, "hl": 1}}, {"strip": {"move": [0, 45.0, 0], "hl": 1}}]
         },
         {
          "caption": "Press the head onto the tray for good. One long edge goes first, then the other, until all four hooks click.",
@@ -2003,13 +2024,16 @@
          "caption": "Set the card into the head. Its upper edge goes up behind the hood's lip, then its lower edge in over two bumps.",
          "look": [-0.95, 0.12],
          "near": ["card"],
-         "duration": 0.8,
+         "duration": 0.5,
          "hold": 1.8,
+         "glide": true,
          "set": [
           {"card": {"at": [5.9, -223.0, 3.4], "tilt": -17, "alpha": 1, "hl": 1}},
           {"card": {"at": [5.9, -215.0, 3.4], "tilt": -10, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -207.0, 3.4], "tilt": -2, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -205.4, 3.9], "tilt": -1, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -207.0, 3.4], "tilt": -2.2, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -206.2, 3.85], "tilt": -2.1, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -204.6, 3.9], "tilt": -0.2, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -204.0, 3.9], "tilt": 0, "alpha": 1, "hl": 1}},
           {"card": {"at": [5.9, -204.0, 3.4], "tilt": 0, "alpha": 1, "hl": 1}}
          ]
         },
@@ -2037,7 +2061,7 @@
          ]
         },
         {
-         "caption": "Slide the toes in and link two bases before a frame goes on. A column of one or two frames slides or tips before its drawer opens: hold the top frame, or screw the base down.",
+         "caption": "Peg the frame to its base from the back: the toes and the link to a second base go in first. A column of one or two frames slides or tips before its drawer opens: hold the top frame, or screw the base down.",
          "look": [-1.0, 0.5],
          "duration": 1.4,
          "hold": 1.8,
@@ -2045,7 +2069,8 @@
           {"frame1": {"move": [0, 0, 60.0]}, "bases": {"alpha": 1}},
           {"toes": {"move": [0, 110.0, 0], "hl": 1}},
           {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}},
-          {"frame1": {"move": [0, 0, -60.0]}}
+          {"frame1": {"move": [0, 0, -60.0]}},
+          {"peg1": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}, "look": [0.95, 0.4]}
          ]
         },
         {
@@ -2053,7 +2078,7 @@
          "look": [0.95, 0.4],
          "duration": 1.4,
          "hold": 1.8,
-         "set": [{"frame2": {"alpha": 1, "move": [0, 0, -60.0]}}, {"pegs": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}]
+         "set": [{"frame2": {"alpha": 1, "move": [0, 0, -60.0]}}, {"peg2": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}]
         },
         {
          "caption": "Set a frame beside it on the second base. By our sums two full columns stand with a peg in every side slot, one drawer open at a time.",
@@ -2067,13 +2092,13 @@
         },
         {
          "caption": "Pinch the two side fingers to take a drawer out. The puller hooks into a peg and pulls it out, and the frame over it lifts off.",
-         "look": [-0.28, 0.65],
+         "look": [-0.6, 0.55],
          "duration": 1.4,
          "hold": 1.8,
          "set": [
           {"again": {"move": [0, -128.0, 0]}},
           {"again": {"move": [0, -74.6, 0]}, "pinch1": {}, "pinch2": {}},
-          {"puller": {"alpha": 1, "move": [0, -60, 0]}},
+          {"puller": {"alpha": 1, "move": [0, -60, 0]}, "look": [1.1, 0.5], "near": ["shell2", "peg2", "puller"]},
           {"puller": {"move": [2.0, 0, 0]}},
           {"puller": {"move": [0, 90.0, 0]}, "peg2": {"move": [0, 90.0, 0], "hl": 1}},
           {"frame2": {"move": [0, 0, 60.0]}, "again": {"move": [0, 0, -60.0]}}
@@ -2365,6 +2390,19 @@
        "nozzle_0.6": {"time": "0h07", "g": 3.2},
        "profile": "full",
        "once": true
+      },
+      {
+       "file": "models/v12/shared/bumper.stl",
+       "name": "Stop bumper for the fit test",
+       "mat": "tpu",
+       "color": "#E8542F",
+       "time": "0h01",
+       "g": 0.04,
+       "nozzle_0.6": {"time": "0h01", "g": 0.05},
+       "brim": 3,
+       "profile": "full",
+       "qty": 2,
+       "once": true
       }
      ],
      "files": {
@@ -2400,7 +2438,7 @@
        "parts": ["models/v12/shared/test-tray.stl", "models/v12/shared/test-stop.stl"],
        "note": "flat, with a 3 mm brim; cut the brim out of the slots round the two side fingers, or they can't move; no slicer setting keeps it out of there. Push the head with its strip onto the front piece, four hooks at once, and that into the bay: it should go in all round and squeeze the strip. Press the bumpers into the fingers of the back piece and push it into the bay from the front, then pull: it stops, and comes out with both fingers pinched. In the ring it should click",
        "once": true,
-       "say": "The front piece, with head and strip, should close the bay all round. The back piece, with two bumpers, should stop in it and click in the ring.",
+       "say": "Cut the brim out of the slots round the two side fingers, or they can't move. The front piece, with head and strip, should close the bay all round; the back one, with two bumpers, should stop in it and click in the ring.",
        "bed_mm": [180, 180],
        "layout": [[0.0, -34.82, 0], [0.0, 17.18, 0]],
        "set": [2, 10, 4, 3],
@@ -2433,7 +2471,7 @@
        ],
        "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
-       "say": "Hold the halves together and push each peg in from the closed end. Keep the size that gets tight with its end just inside.",
+       "say": "Cut the brim out of both halves of the slot, or no peg goes in. Then hold them together, push each peg in from the closed end, and keep the size that gets tight with its end just inside.",
        "bed_mm": [180, 180],
        "layout": [
         [37.78, -29.25, 90],
@@ -2536,7 +2574,8 @@
        "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
        "boxes": 4,
-       "say": "Use TPU 95A, for a softer one takes too little of the knock. Two of the eight go in each drawer: trim their brims off.",
+       "test": 1,
+       "say": "Use TPU 95A, for a softer one takes too little of the knock, and trim the brims off.",
        "bed_mm": [180, 180],
        "layout": [
         [-3.0, 2.02, 0],
@@ -2568,7 +2607,7 @@
        ],
        "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
        "pegs": 8,
-       "say": "Print only the size that the peg test picked. Each seam takes one, and a plate has eight.",
+       "say": "Print only the size that the peg test picked: each seam takes one, and a plate has eight.",
        "bed_mm": [180, 180],
        "layout": [
         [-4.5, 25.5, 0],
@@ -2656,7 +2695,7 @@
         "models/v12/shared/base-link.stl"
        ],
        "note": "one plate for each column. The toes print solid, 100 % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a 2.5 mm brim, all that a 180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base",
-       "say": "Each column needs one of these plates. Trim the brim off, also out of the channels under the base, or the toes won't go in.",
+       "say": "One plate for each column: trim the brim off, also out of the channels under the base, or the toes won't go in.",
        "bed_mm": [180, 180],
        "layout": [[36.97, 0.0, 0], [-36.03, 17.5, 0], [-72.03, 17.5, 180], [-81.03, -82.25, 90]],
        "set": [2, 10, 4, 3],
@@ -2714,11 +2753,11 @@
          "file": "models/v12/{id}/{id}_card-foam.stl",
          "name": "Card",
          "color": "{color}",
-         "at": [5.9, -248.0, 10.6],
+         "at": [5.9, -248.2, 10.6],
          "stand": true,
          "group": ["drawer", "frame1"],
-         "hinge": [0.0, -245.0, 10.6],
-         "tilt": -38.5,
+         "hinge": [0.0, -245.2, 10.6],
+         "tilt": -39,
          "alpha": 0
         },
         {
@@ -2726,7 +2765,7 @@
          "file": "models/v12/shared/_assembly/strip-small.stl",
          "name": "Seal strip",
          "color": "#1E2328",
-         "at": [0.0, -247.6, 38.2],
+         "at": [0.0, -292.6, 38.2],
          "group": ["drawer", "frame1", "front"],
          "alpha": 0
         },
@@ -3066,7 +3105,7 @@
          "name": "Peg",
          "color": "#B9BEC2",
          "at": [30.65, 198.5, -6.8],
-         "group": ["pegs"],
+         "group": [],
          "alpha": 0
         },
         {
@@ -3075,7 +3114,7 @@
          "name": "Peg",
          "color": "#B9BEC2",
          "at": [30.65, 198.5, 76.0],
-         "group": ["pegs"],
+         "group": [],
          "alpha": 0
         },
         {
@@ -3133,10 +3172,10 @@
         {
          "caption": "Stick the seal strip round the head. It lies in the channel, its two ends close together.",
          "look": [-0.55, 0.35],
-         "near": ["head"],
+         "near": ["head", "strip"],
          "duration": 1.4,
          "hold": 1.8,
-         "set": [{"head": {"alpha": 1}}, {"strip": {"alpha": 1, "hl": 1}}]
+         "set": [{"head": {"alpha": 1}, "strip": {"alpha": 1, "hl": 1}}, {"strip": {"move": [0, 45.0, 0], "hl": 1}}]
         },
         {
          "caption": "Press the head onto the tray for good. Its four hooks click in at once.",
@@ -3149,13 +3188,18 @@
          "caption": "Set the card into the head. Its upper edge goes up behind the hood's lip, then its lower edge in over two bumps.",
          "look": [-0.95, 0.12],
          "near": ["card"],
-         "duration": 0.8,
+         "duration": 0.5,
          "hold": 1.8,
+         "glide": true,
          "set": [
-          {"card": {"at": [5.9, -223.0, 41.6], "tilt": -38.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -223.2, 41.6], "tilt": -39, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -219.1, 41.6], "tilt": -31.4, "alpha": 1, "hl": 1}},
           {"card": {"at": [5.9, -215.1, 41.6], "tilt": -23.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -211.1, 41.6], "tilt": -15, "alpha": 1, "hl": 1}},
           {"card": {"at": [5.9, -207.1, 41.6], "tilt": -5.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -206.3, 42.0], "tilt": -4.3, "alpha": 1, "hl": 1}},
           {"card": {"at": [5.9, -205.5, 42.0], "tilt": -2.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -204.0, 42.1], "tilt": 0, "alpha": 1, "hl": 1}},
           {"card": {"at": [5.9, -204.0, 41.6], "tilt": 0, "alpha": 1, "hl": 1}}
          ]
         },
@@ -3183,7 +3227,7 @@
          ]
         },
         {
-         "caption": "Slide the toes in and link two bases before a frame goes on. A column of one or two frames slides or tips before its drawer opens: hold the top frame, or screw the base down.",
+         "caption": "Peg the frame to its base from the back: the toes and the link to a second base go in first. A column of one or two frames slides or tips before its drawer opens: hold the top frame, or screw the base down.",
          "look": [-1.0, 0.5],
          "duration": 1.4,
          "hold": 1.8,
@@ -3191,7 +3235,8 @@
           {"frame1": {"move": [0, 0, 60.0]}, "bases": {"alpha": 1}},
           {"toes": {"move": [0, 110.0, 0], "hl": 1}},
           {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}},
-          {"frame1": {"move": [0, 0, -60.0]}}
+          {"frame1": {"move": [0, 0, -60.0]}},
+          {"peg1": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}, "look": [0.95, 0.4]}
          ]
         },
         {
@@ -3199,7 +3244,7 @@
          "look": [0.95, 0.4],
          "duration": 1.4,
          "hold": 1.8,
-         "set": [{"frame2": {"alpha": 1, "move": [0, 0, -60.0]}}, {"pegs": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}]
+         "set": [{"frame2": {"alpha": 1, "move": [0, 0, -60.0]}}, {"peg2": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}]
         },
         {
          "caption": "Set a frame beside it on the second base. By our sums two full columns stand with a peg in every side slot, one drawer open at a time.",
@@ -3213,13 +3258,13 @@
         },
         {
          "caption": "Pinch the two side fingers to take a drawer out. The puller hooks into a peg and pulls it out, and the frame over it lifts off.",
-         "look": [-0.28, 0.65],
+         "look": [-0.6, 0.55],
          "duration": 1.4,
          "hold": 1.8,
          "set": [
           {"again": {"move": [0, -128.0, 0]}},
           {"again": {"move": [0, -74.6, 0]}, "pinch1": {}, "pinch2": {}},
-          {"puller": {"alpha": 1, "move": [0, -60, 0]}},
+          {"puller": {"alpha": 1, "move": [0, -60, 0]}, "look": [1.1, 0.5], "near": ["shell2", "peg2", "puller"]},
           {"puller": {"move": [2.0, 0, 0]}},
           {"puller": {"move": [0, 90.0, 0]}, "peg2": {"move": [0, 90.0, 0], "hl": 1}},
           {"frame2": {"move": [0, 0, 60.0]}, "again": {"move": [0, 0, -60.0]}}
@@ -3252,7 +3297,7 @@
        "parts": ["models/v12/shared/test-tray.stl", "models/v12/shared/test-stop.stl"],
        "note": "flat, with a 3 mm brim; cut the brim out of the slots round the two side fingers, or they can't move; no slicer setting keeps it out of there. Push the head with its strip onto the front piece, four hooks at once, and that into the bay: it should go in all round and squeeze the strip. Press the bumpers into the fingers of the back piece and push it into the bay from the front, then pull: it stops, and comes out with both fingers pinched. In the ring it should click",
        "once": true,
-       "say": "The front piece, with head and strip, should close the bay all round. The back piece, with two bumpers, should stop in it and click in the ring.",
+       "say": "Cut the brim out of the slots round the two side fingers, or they can't move. The front piece, with head and strip, should close the bay all round; the back one, with two bumpers, should stop in it and click in the ring.",
        "bed_mm": [180, 180],
        "layout": [[0.0, -34.82, 0], [0.0, 17.18, 0]],
        "set": [2, 10, 4, 3],
@@ -3285,7 +3330,7 @@
        ],
        "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
-       "say": "Hold the halves together and push each peg in from the closed end. Keep the size that gets tight with its end just inside.",
+       "say": "Cut the brim out of both halves of the slot, or no peg goes in. Then hold them together, push each peg in from the closed end, and keep the size that gets tight with its end just inside.",
        "bed_mm": [180, 180],
        "layout": [
         [37.78, -29.25, 90],
@@ -3388,7 +3433,8 @@
        "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
        "boxes": 4,
-       "say": "Use TPU 95A, for a softer one takes too little of the knock. Two of the eight go in each drawer: trim their brims off.",
+       "test": 1,
+       "say": "Use TPU 95A, for a softer one takes too little of the knock, and trim the brims off.",
        "bed_mm": [180, 180],
        "layout": [
         [-3.0, 2.02, 0],
@@ -3420,7 +3466,7 @@
        ],
        "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
        "pegs": 8,
-       "say": "Print only the size that the peg test picked. Each seam takes one, and a plate has eight.",
+       "say": "Print only the size that the peg test picked: each seam takes one, and a plate has eight.",
        "bed_mm": [180, 180],
        "layout": [
         [-4.5, 25.5, 0],
@@ -3508,7 +3554,7 @@
         "models/v12/shared/base-link.stl"
        ],
        "note": "one plate for each column. The toes print solid, 100 % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a 2.5 mm brim, all that a 180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base",
-       "say": "Each column needs one of these plates. Trim the brim off, also out of the channels under the base, or the toes won't go in.",
+       "say": "One plate for each column: trim the brim off, also out of the channels under the base, or the toes won't go in.",
        "bed_mm": [180, 180],
        "layout": [[36.97, 0.0, 0], [-36.03, 17.5, 0], [-72.03, 17.5, 180], [-81.03, -82.25, 90]],
        "set": [2, 10, 4, 3],
@@ -3579,10 +3625,10 @@
          "file": "models/v12/shared/_assembly/strip-tall.stl",
          "name": "Seal strip",
          "color": "#1E2328",
-         "at": [0.0, -247.6, 0.0],
+         "at": [0.0, -292.6, 0.0],
          "group": ["drawer", "frame1", "front"],
          "alpha": 0,
-         "hinge": [0.0, -237.6, 0.45]
+         "hinge": [0.0, -282.6, 0.45]
         },
         {
          "id": "deck",
@@ -3833,7 +3879,7 @@
          "name": "Peg",
          "color": "#B9BEC2",
          "at": [30.65, 198.5, -6.8],
-         "group": ["pegs"],
+         "group": [],
          "alpha": 0
         },
         {
@@ -3842,7 +3888,7 @@
          "name": "Peg",
          "color": "#B9BEC2",
          "at": [30.65, 198.5, 76.0],
-         "group": ["pegs"],
+         "group": [],
          "alpha": 0
         },
         {
@@ -3900,10 +3946,10 @@
         {
          "caption": "Stick the seal strip round the head. It lies in the channel, its two ends close together.",
          "look": [-0.55, 0.35],
-         "near": ["head"],
+         "near": ["head", "strip"],
          "duration": 1.4,
          "hold": 1.8,
-         "set": [{"head": {"alpha": 1}}, {"strip": {"alpha": 1, "hl": 1}}]
+         "set": [{"head": {"alpha": 1}, "strip": {"alpha": 1, "hl": 1}}, {"strip": {"move": [0, 45.0, 0], "hl": 1}}]
         },
         {
          "caption": "Press the head onto the tray for good. One long edge goes first, then the other, until all four hooks click.",
@@ -3916,13 +3962,16 @@
          "caption": "Set the card into the head. Its upper edge goes up behind the hood's lip, then its lower edge in over two bumps.",
          "look": [-0.95, 0.12],
          "near": ["card"],
-         "duration": 0.8,
+         "duration": 0.5,
          "hold": 1.8,
+         "glide": true,
          "set": [
           {"card": {"at": [5.9, -223.0, 3.4], "tilt": -17, "alpha": 1, "hl": 1}},
           {"card": {"at": [5.9, -215.0, 3.4], "tilt": -10, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -207.0, 3.4], "tilt": -2, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -205.4, 3.9], "tilt": -1, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -207.0, 3.4], "tilt": -2.2, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -206.2, 3.85], "tilt": -2.1, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -204.6, 3.9], "tilt": -0.2, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -204.0, 3.9], "tilt": 0, "alpha": 1, "hl": 1}},
           {"card": {"at": [5.9, -204.0, 3.4], "tilt": 0, "alpha": 1, "hl": 1}}
          ]
         },
@@ -3950,7 +3999,7 @@
          ]
         },
         {
-         "caption": "Slide the toes in and link two bases before a frame goes on. A column of one or two frames slides or tips before its drawer opens: hold the top frame, or screw the base down.",
+         "caption": "Peg the frame to its base from the back: the toes and the link to a second base go in first. A column of one or two frames slides or tips before its drawer opens: hold the top frame, or screw the base down.",
          "look": [-1.0, 0.5],
          "duration": 1.4,
          "hold": 1.8,
@@ -3958,7 +4007,8 @@
           {"frame1": {"move": [0, 0, 60.0]}, "bases": {"alpha": 1}},
           {"toes": {"move": [0, 110.0, 0], "hl": 1}},
           {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}},
-          {"frame1": {"move": [0, 0, -60.0]}}
+          {"frame1": {"move": [0, 0, -60.0]}},
+          {"peg1": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}, "look": [0.95, 0.4]}
          ]
         },
         {
@@ -3966,7 +4016,7 @@
          "look": [0.95, 0.4],
          "duration": 1.4,
          "hold": 1.8,
-         "set": [{"frame2": {"alpha": 1, "move": [0, 0, -60.0]}}, {"pegs": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}]
+         "set": [{"frame2": {"alpha": 1, "move": [0, 0, -60.0]}}, {"peg2": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}]
         },
         {
          "caption": "Set a frame beside it on the second base. By our sums two full columns stand with a peg in every side slot, one drawer open at a time.",
@@ -3980,13 +4030,13 @@
         },
         {
          "caption": "Pinch the two side fingers to take a drawer out. The puller hooks into a peg and pulls it out, and the frame over it lifts off.",
-         "look": [-0.28, 0.65],
+         "look": [-0.6, 0.55],
          "duration": 1.4,
          "hold": 1.8,
          "set": [
           {"again": {"move": [0, -128.0, 0]}},
           {"again": {"move": [0, -74.6, 0]}, "pinch1": {}, "pinch2": {}},
-          {"puller": {"alpha": 1, "move": [0, -60, 0]}},
+          {"puller": {"alpha": 1, "move": [0, -60, 0]}, "look": [1.1, 0.5], "near": ["shell2", "peg2", "puller"]},
           {"puller": {"move": [2.0, 0, 0]}},
           {"puller": {"move": [0, 90.0, 0]}, "peg2": {"move": [0, 90.0, 0], "hl": 1}},
           {"frame2": {"move": [0, 0, 60.0]}, "again": {"move": [0, 0, -60.0]}}
@@ -5057,6 +5107,7 @@
     ],
     "base_t": 10.0,
     "toe": 46.0,
+    "column": 4,
     "note": "One set of files for every caliber. Under each column a base, 10 mm thick, with two toes that slide into it from the front and reach 46 mm out, so that a column stands with every drawer open; a link between two bases; a peg in every seam, from the back; covers for bare sides, as wanted. The left side cover is the right one turned half round. Not printed yet."
    }
   }

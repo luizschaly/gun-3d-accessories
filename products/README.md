@@ -93,7 +93,7 @@ Paths are relative to the product folder.
       `"instead": "<file>"`, in place of that other plate and **never counted** (the narrow and the wide pegs, for the middle ones); or none of them: once for
       each frame when its parts are a frame's own rows, and as often as the wall asks when they are the version's `accessories` (bases, covers, pegs). The
       slider's build stops at a plate that is none of this.
-    - `"boxes": n`: one plate is enough for so many of what `per` says (eight bumpers: four drawers). `"pegs": n`: so many pegs are on it. How many pegs
+    - `"boxes": n`: one plate is enough for so many of what `per` says (eight bumpers: four drawers). `"test": n`: the tests take as much of the plate as `n` drawers do; **Build it** counts that and offers the plate with the tests too. `"pegs": n`: so many pegs are on it. How many pegs
       a wall needs comes from its joints, not from its frames.
     - `"say"`: the plate's step in **Build it**, in a sentence (a test's: what to do with it), in place of the `note`, which stays on the Files page. Then the name's first
       part, up to a comma, is the step's title. An accessory's plate is a step when `animations` uses its first part.
@@ -103,7 +103,7 @@ Paths are relative to the product folder.
       toes); `brims`, `[[name, mm], …]`; `on`, `[[name, how many], …]` when there is more than one part.
   - `"accessories": {items, base_t, toe, note}` in a version: what goes with a wall and not with one frame (base, toes, link, peg, covers). An item is a row as in
     `print_parts`, with an `id` and its place (`at`, `stand` or `flip`); `view` is the model to show when it isn't the one that is printed. `base_t`: how thick the base is, `toe`: how
-    far the toes reach out, mm.
+    far the toes reach out, mm; `column`: how many frames may stand over each other, from which `wallFor()` in the viewer works out columns, bases and pegs.
   - `"animations": [{name, variants, items, steps}]`: **Build it** plays the first one for the chosen variant instead
     of building an assembly: `name`, `items` and `steps`, with files relative to the product folder:
     ```json
@@ -123,7 +123,7 @@ Paths are relative to the product folder.
     (1: glow), over `duration` seconds, then holds for `hold` seconds; highlights and arrows last only the step that names them. The
     caption's first clause is the step's name in the list. Where a part has to turn on its way: `hinge`, a point of it where it starts, and `tilt`, degrees about the x
     axis through that point, in the item and in `set`. `set` can be a list: moves one after the other, `duration` seconds each. `"look": [round, up]`, radians, is from
-    where a step is seen, and those after it until another says otherwise; `"near": [ids or groups]` is what then fills the view, instead of all there is.
+    where a step is seen, and those after it until another says otherwise; `"near": [ids or groups]` is what then fills the view, instead of all there is. A move in a list can have both, for the rest of the step. `"glide": true`: a step's moves run into one another.
   - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see
     [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the items have a `module` (v11's; the playground doesn't read `bay` and `drawers` yet, so the slider has none for now),
     **Try it** when they have `holes`, `layer_pitch` and `round_g` (a round's weight, which the playground's **Stress** loads the boxes with too; `click_n` and `stop` are the drawer's click, N, and travel, mm).

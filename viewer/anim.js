@@ -8,11 +8,12 @@
 // spec: { name, items: [{ id, group: [names], at, alpha, overlay, arrow, hinge, tilt }], steps: [{ caption, duration, hold, look, near,
 //         set: { <id or group>: { at, move, tilt, alpha, hl } } }] }, with one drawn item per spec item (see animSet).
 // set: or a list of them, one after the other, each in the step's duration. tilt: degrees about the x axis through hinge, a point of the part
-// where it starts. look: from where a step is seen, [round, up], until another says otherwise; near: the ids and groups that fill the view.
+// where it starts. look: from where a step is seen, [round, up], until another says otherwise; near: the ids and groups that fill the view. A move in
+// the list can have both, for what comes from then on. glide: the moves run into one another.
 // overlay: a copy of part of another item (a latch, a hook, a rib) drawn over it, shown only while highlighted.
 // arrow: [dx, dy, dz], a pointer (a push, a pull, a press) from at; arrows show only in the steps that set them.
 // Highlights also last only their step, or their part of one.
-const A = { spec: null, list: [], states: [], ends: [], boxes: [], rests: [], acts: [], t: 0, hand: false, look: null };      // hand: the camera was moved by hand; look: where a step has turned it
+const A = { spec: null, list: [], states: [], ends: [], views: [], view: null, acts: [], t: 0, hand: false, look: null };      // hand: the camera was moved by hand; look: where a step has turned it, view: the one of A.views it follows
 const ARROW = "#E8542F";
 // An animation item's own fields
 const animItem = (i, n) => ({ id: i.id || "i" + n, group: [].concat(i.group || []), arrow: i.arrow || null, overlay: !!i.overlay, at: i.at || NOWHERE, alpha: i.alpha, tilt: i.tilt || 0, hinge: i.hinge && sub(i.hinge, i.at || NOWHERE) });
@@ -46,7 +47,7 @@ function animApply() {
   const { spec, states, ends } = A;
   let k = ends.findIndex(e => A.t < e.end);
   if (k < 0) k = ends.length - 1;
-  const e = ends[k], n = states[k].length - 1, m = e.dur ? Math.max(0, (A.t - e.start) / e.dur) : n, i = Math.min(n - 1, Math.floor(m)), f = easeIO(Math.min(1, m - i));      // move i of its n
+  const e = ends[k], n = states[k].length - 1, gone = e.dur ? Math.max(0, (A.t - e.start) / e.dur) : n, glide = spec.steps[k].glide, m = glide ? n * easeIO(Math.min(1, gone / n)) : gone, i = Math.min(n - 1, Math.floor(m)), g = Math.min(1, m - i), f = glide ? g : easeIO(g);      // move i of its n
   const s0 = states[k][i], s1 = states[k][i + 1], pulse = 0.62 + 0.38 * Math.sin(A.t * 6.5);
   A.list.forEach((it, n) => {
     const a = s0[n], b = s1[n], i = spec.items[n];
@@ -64,11 +65,11 @@ function animApply() {
 }
 // The camera follows: each step's parts, where they start and where they go, fill the view. It stays put while they still
 // do so well enough. Where a hand put it, it stays while what the step is about is in view and not too small; its angle
-// is kept either way, unless the step is to be seen from another side than the one before. rest: only where they end up.
-const sideOf = k => A.spec.steps.slice(0, k + 1).map(s => s.look).filter(Boolean).pop() || null;
-function animLook(k, first, rest) {
-  const box = (rest ? A.rests : A.boxes)[k], side = sideOf(k); if (!box) return;
-  if (side && String(side) !== String(A.look)) { A.look = side; A.hand = false; frameAll(false, box, first ? undefined : 1000, side); return; }
+// is kept either way, unless the step is to be seen from another side than the one before. At a step's end: only where they end up.
+const viewAt = k => A.views[k].findLast(v => A.t >= v.start) || A.views[k][0];
+function animLook(k, first) {
+  const v = viewAt(k), rest = A.t >= A.ends[k].end - 0.01, box = rest ? v.rest : v.box, turns = v.look && String(v.look) !== String(A.look); A.view = v; if (!box) return;
+  if (turns) { A.look = v.look; A.hand = false; frameAll(false, box, first ? undefined : 1000, v.look); return; }
   const seen = cam.box && box[0].every((v, i) => v >= cam.box[0][i] - 1 && box[1][i] <= cam.box[1][i] + 1), fit = fitDist(box, freeArea(), cam.theta, cam.phi);
   if (!first && seen && (A.hand ? fit > 0.5 * cam.dist && (!A.acts[k] || inRoom(A.acts[k]) > 0.7) : fit >= 0.8 * cam.fit)) return;
   A.hand = false; frameAll(true, box, first ? undefined : 1000);
@@ -81,7 +82,11 @@ function animSet(spec, list) {
     const a = all[0], b = all[all.length - 1], solid = list.map((_, n) => n).filter(n => !spec.items[n].arrow), lit = solid.filter(n => b[n].hl), moved = solid.filter(n => !spec.items[n].overlay && b[n].alpha > 0.05 && (b[n].alpha > a[n].alpha || b[n].at.some((v, i) => v !== a[n].at[i])));
     return around((lit.length ? lit : moved).map(n => boxOf(list[n], b[n].at)));
   });
-  Object.assign(A, { spec, list, states, ends, acts, t: 0, hand: false, look: null, boxes: states.map((all, k) => around(all.flatMap(st => box(st, spec.steps[k].near)))), rests: states.map((all, k) => around(box(all[all.length - 1], spec.steps[k].near))) });
+  let look = null; const views = spec.steps.map((st, k) => {      // from where a step is seen, and what then fills the view: [{start, look, box, rest}], one more for each of its moves that says so
+    const sets = movesOf(st), at = [...sets.keys()].filter(m => !m || sets[m].look), near = m => sets[m]?.near || (m ? null : st.near);
+    return (at.length ? at : [0]).map((m, i) => { look = m && sets[m].look || !m && st.look || look; const all = states[k].slice(m, (at[i + 1] ?? sets.length) + 1); return { start: ends[k].start + m * ends[k].dur, look, box: around(all.flatMap(s => box(s, near(m)))), rest: around(box(all[all.length - 1], near(m))) }; });
+  });
+  Object.assign(A, { spec, list, states, ends, acts, views, t: 0, hand: false, look: null, view: null });
 }
 
 // A product's own animation (config.json "animations": [{name, variants, items, steps}], the first for the chosen variant),

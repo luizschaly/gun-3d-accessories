@@ -11,16 +11,14 @@ const PHASES = { get: "Get", print: "Print", join: "Put it together" }, BED_T = 
 
 // ------------------------------------------------------------------ the steps
 const sentence = t => t && t[0].toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? "" : ".");
-// Frames or trays, and drawers, for the rounds on the Plan page (planFor(), planner.js); a peg to a frame and a base, as for one column
-const planned = c => { const p = planFor(c, plan.rounds[c.id] || c.capacity); return { ...p, peg: p.units, base: 1 }; };
 // The plates of the slider and the sorter name the parts on them (config.json print_files, products/README.md), each part's figures are its row in print_parts or the accessories'.
 // A part can have two rows, one of them a test's ("once")
 const extras = () => set.accessories ? set.accessories.items : [], extra = f => f.parts && extras().find(a => a.file === f.parts[0]);
 const rowsOf = (c, f) => f.parts.map(p => { const all = [...c.print_parts, ...extras()].filter(r => r.file === p); return all.find(r => !r.once === !f.once) || all[0]; });
-// How often a plate is printed for so many {units, drawers, and accessories by their ids}: a test once, one in place of another plate never
+// How often a plate is printed for so many {units, drawers, and accessories by their ids} (planned(), planner.js): a test once, one in place of another plate never. "test": the tests take some of it, as for so many more
 function timesOf(f, need) {
   if (f.once || f.instead) return f.once ? 1 : 0;
-  const it = extra(f); return Math.ceil((it ? need[it.id] || 0 : f.per === "drawer" ? need.drawers : need.units) / (f.boxes || f.pegs || 1));
+  const it = extra(f); return Math.ceil((it ? need[it.id] || 0 : f.per === "drawer" ? need.drawers + (f.test || 0) : need.units) / (f.boxes || f.pegs || 1));
 }
 // The trays' by their names after "print-": the parts on one, by their files' names, and the rows of the slicer's figures that are for it
 const PRINTS = {
@@ -41,17 +39,17 @@ function figuresOf(c, f) {
   const list = f.parts ? rowsOf(c, f).map(r => ({ qty: 1, g: atNozzle(r).g, t: minutes(atNozzle(r).time) })) : slicedOf(c, f);
   return list.length ? { g: list.reduce((a, r) => a + r.qty * (r.g || 0), 0), t: list.reduce((a, r) => a + r.qty * r.t, 0) } : {};
 }
-const TWICE = ["", "", "twice", "three times", "four times"], often = n => n > 1 ? `Print it ${TWICE[n] || n + " times"}. ` : "";
+const TWICE = ["", "", "twice", "three times", "four times"], often = (n, test) => { const all = `Print it ${TWICE[n] || n + " times"}`; return n > 1 ? all + (test ? ", the one with the test pieces included. " : ". ") : test ? "Done already, if you printed it with the test pieces. " : ""; };
 // The printing steps of what names its parts: the tests in one step, then a plate each, as often as "times" says. A plate in place of another (the narrow and the wide pegs) is beside
 // that one, in "instead". What goes with a wall is a step when it is used in putting it together (the covers aren't)
 function plateSteps(c) {
-  const own = productAnim(c), used = new Set(own ? own.items.map(i => i.file) : []), tests = c.print_files.filter(f => f.once), out = [];
+  const own = productAnim(c), used = new Set(own ? own.items.map(i => i.file) : []), tests = c.print_files.filter(f => f.once || f.test), out = [];
   const step = (title, say, files, more) => { const rows = files.flatMap(f => rowsOf(c, f)), all = files.map(f => figuresOf(c, f)); return { title, say, files, parts: files.flatMap(f => f.parts), rows, pieces: files.flatMap(f => platePieces(c, f, f.parts, rowsOf(c, f))), g: all.reduce((a, r) => a + r.g, 0), t: all.reduce((a, r) => a + r.t, 0), ...more }; };
-  if (tests.length) out.push(step("Print the test pieces first", "Nothing has been printed yet, so every fit is an estimate: try them before the long prints. The fit test also takes two stop bumpers and some of the strip, so print the bumpers’ plate with these.", tests, { once: true, loose: true }));
+  if (tests.length) out.push(step("Print the test pieces first", "No fit has been tried in print yet: try them all before the long prints. The fit test takes two of the stop bumpers, whose plate is the last one here, and some of the strip.", tests, { once: true, loose: true }));
   for (const f of c.print_files) {
     if (f.once || f.instead || extra(f) && !used.has(f.parts[0])) continue;
     const times = timesOf(f, planned(c)), name = f.say ? f.name.replace(/, .*/, "") : f.name, instead = c.print_files.filter(o => o.instead === f.file);
-    out.push(step("Print the " + name[0].toLowerCase() + name.slice(1), (f.say ? often(times) : "") + sentence(f.say || f.note), [f], { per: f.per, times, bed: f.bed_mm, ...(instead.length && { instead }) }));
+    out.push(step("Print the " + name[0].toLowerCase() + name.slice(1), (f.say ? often(times, f.test) : "") + sentence(f.say || f.note), [f], { per: f.per, times, bed: f.bed_mm, ...(instead.length && { instead }) }));
     if (f.parts.includes(c.files.insert)) out.push(...foamStep(c, planned(c).drawers));      // a pad goes in the tray
   }
   return out;
@@ -72,9 +70,9 @@ function traySteps(c) {
 }
 // All the steps up to putting it together
 function headSteps(c) {
-  const { units, drawers, each } = planned(c), rounds = drawers * each, tests = c.print_files.some(f => f.once), strip = (c.print_parts || []).some(r => r.length_mm);
+  const { units, drawers, each, says } = planned(c), rounds = drawers * each, tests = c.print_files.some(f => f.once), strip = (c.print_parts || []).some(r => r.length_mm);
   const say = !c.capacity ? `For one ${cfg.unit.toLowerCase()}. Every print fits a bed of ${by(c.print_files[0].bed_mm)} mm. The Plan page lists the parts, and has the figures for a 0.6 mm nozzle.`
-    : `For ${plural(rounds, "round")}, in ${plural(units, (cfg.unit || "Tray").toLowerCase())}${tests ? ", with the test pieces" : ""}. ` + (strip ? "Take the softest sponge strip you find: with a firm one a column can tip as you pull a drawer." : "The Plan page works it out for more.");
+    : `For ${plural(rounds, "round")}, in ${plural(units, (cfg.unit || "Tray").toLowerCase())}${says ? ` (${says})` : ""}${tests ? ", with the test pieces" : ""}. ` + (strip ? "Take the softest sponge strip you find: with a firm one a column can tip as you pull a drawer." : "The Plan page works it out for more.");
   return [{ phase: "get", title: "Get the material", say }, ...(c.print_files[0].parts ? plateSteps(c) : traySteps(c)).map(s => ({ phase: "print", c, ...s }))];      // c: whose they are, for the panel can be drawn while another caliber's are on their way
 }
 function buildPlanned() { headSteps(cal).forEach((s, i) => { const S = BD.steps[i]; if (S && S.phase === s.phase) Object.assign(S, s); }); buildSays(); if (CARD.it) cardFill(); }      // other rounds or another nozzle: the same steps, other figures
@@ -85,9 +83,9 @@ function told(t) {
   return { title: up(head.trim()), say: rest && up(rest) + (/[.!?]$/.test(rest) ? "" : ".") };
 }
 function shopping(c) {                                 // [what, how much], for the rounds on the Plan page
-  const { units, drawers } = planned(c), rows = planParts(c, units, drawers), of = mat => rows.filter(r => r.mat === mat).reduce((a, r) => a + r.qty * (r.g || 0), 0), strip = rows.filter(r => r.length), foam = rows.find(r => r.area);
-  const tpu = rows.find(r => r.mat === "tpu"), plate = id => c.print_files.find(f => !f.once && !f.instead && extra(f)?.id === id), base = plate("base"), peg = plate("peg"), silica = c.silica_g ? drawers * c.silica_g / drawersOf(c).length : c.supports && units * c.supports.silica_g_per_layer;
-  return [["PLA", grams(of("tray"))], ["PETG", of("petg") && grams(of("petg"))], [tpu && (/TPU \w+/.exec(tpu.name) || ["TPU"])[0], tpu && `${of("tpu").toFixed(1)} g`], ["For each column", base && `${g1(figuresOf(c, base).g)} g more PLA: its base with the toes and a link`], ["For each peg", peg && `${g1(atNozzle(rowsOf(c, peg)[0]).g)} g more PETG`],
+  const need = planned(c), { units, drawers } = need, rows = orderParts(c, need), of = mat => rows.filter(r => r.mat === mat).reduce((a, r) => a + r.qty * (r.g || 0), 0), strip = rows.filter(r => r.length), foam = rows.find(r => r.area);
+  const tpu = rows.find(r => r.mat === "tpu"), silica = c.silica_g ? drawers * c.silica_g / drawersOf(c).length : c.supports && units * c.supports.silica_g_per_layer;
+  return [["PLA", grams(of("tray"))], ["PETG", of("petg") && grams(of("petg"))], [tpu && (/TPU \w+/.exec(tpu.name) || ["TPU"])[0], tpu && `${of("tpu").toFixed(1)} g`], ["For the wall", need.says && `${need.says}: ${plural(need.base, "base")} and ${plural(need.peg, "peg")}, all of it in the sums`],
     ...(c.buy || []), ["Sponge strip", strip.length && `${(strip.reduce((a, r) => a + r.qty * r.length, 0) / 1000).toFixed(2)} m, 6 × 3 mm, self-adhesive, closed-cell (EPDM or silicone)`], ["Foam sheet", foam && `${Math.ceil(foam.area * foam.qty)} cm², ${foam.thickness} mm, closed-cell`],
     ["Silica gel", silica && `${g1(silica)} g of beads`]].filter(r => r[1]);
 }
@@ -124,7 +122,7 @@ async function buildBuild(want) {
 }
 // What a step shows: {S, items, box, len: how long it plays, s, high: the height it prints up to, floor}
 function sceneOf(S) {
-  if (S.j !== undefined) { const e = A.ends[S.j]; return { S, items: A.list, box: A.boxes[S.j], len: e.end - e.start }; }
+  if (S.j !== undefined) { const e = A.ends[S.j]; return { S, items: A.list, box: A.views[S.j][0].box, len: e.end - e.start }; }
   if (!S.scene) { S.scene = (S.phase === "print" && S.parts.length ? printScene(S) : apartScene(S)); S.scene.catch(() => { S.scene = null; }); }      // a failed one can be asked for again
   return S.scene;
 }
@@ -167,7 +165,7 @@ function buildStage(scene, play) {                     // the only place where t
   BD.on = scene; BD.t = play ? 0 : len; BD.playing = play; BD.run = BD.run && play; BD.last = 0;
   items = list; LOOK.floor = scene.floor ?? null; buildPose();
   if (fresh) A.hand = false;
-  if (joins) animLook(S.j, fresh, !play); else { frameAll(!!was && !A.look, box); A.look = null; }
+  if (joins) animLook(S.j, fresh); else { frameAll(!!was && !A.look, box); A.look = null; }
   buildKick(); buildSays();
 }
 function buildPose() {                                 // the stage as it is BD.t seconds into its step
@@ -180,10 +178,11 @@ function buildFrame(ts) {
   const on = BD.on; if (mode !== "build" || !on) { redraw(); return; }
   if (BD.playing) {
     BD.t += Math.min(0.1, BD.last ? (ts - BD.last) / 1000 : 0); BD.last = ts;
-    if (BD.t >= on.len + (BD.run && on.S.j === undefined ? 1.6 : 0)) { if (BD.run && BD.at < BD.steps.length - 1) { buildGo(BD.at + 1); return; } BD.t = on.len; BD.playing = BD.run = false; buildSays(); if (on.S.j !== undefined && !A.hand) animLook(on.S.j, false, true); }
+    if (BD.t >= on.len + (BD.run && on.S.j === undefined ? 1.6 : 0)) { if (BD.run && BD.at < BD.steps.length - 1) { buildGo(BD.at + 1); return; } BD.t = on.len; BD.playing = BD.run = false; buildSays(); buildPose(); if (on.S.j !== undefined && !A.hand) animLook(on.S.j); }
     if (BD.playing) buildKick();
   }
-  buildPose(); const d = $("bdots").children[BD.at]; if (d && on.S === BD.steps[BD.at]) d.style.setProperty("--f", Math.min(1, BD.t / on.len));
+  buildPose(); if (BD.playing && on.S.j !== undefined && viewAt(on.S.j) !== A.view) animLook(on.S.j);      // to the other side, for the rest of the step
+  const d = $("bdots").children[BD.at]; if (d && on.S === BD.steps[BD.at]) d.style.setProperty("--f", Math.min(1, BD.t / on.len));
   draw();
 }
 $("bnext").onclick = () => { BD.run = false; buildGo(BD.at + 1); };
