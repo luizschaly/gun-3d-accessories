@@ -40,6 +40,7 @@ function frameAll(keepAngle, given, ms, look) {        // look: from these two a
   if (!b) { redraw(); return; }
   const [lo, hi] = b, to = { target: lo.map((x, a) => (x + hi[a]) / 2) }, now = { ...cam, ...(move && move.to) };
   if (!keepAngle) { const [theta, phi] = look || cfg && cfg.angle || FIRST; to.theta = now.theta + ((theta - now.theta + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; to.phi = phi; }      // the short way round
+  else if (move && "theta" in move.to) Object.assign(to, { theta: now.theta, phi: now.phi });      // the angle it is turning to
   cam.space = freeArea(); cam.box = b;
   to.fit = to.dist = fitDist(b, cam.space, to.theta ?? now.theta, to.phi ?? now.phi); to.free = cam.space;
   moveTo(to, !drawn, ms);

@@ -1,28 +1,30 @@
 "use strict";
 // The playground's print list: every file the wall takes, how many times, what it takes to print, and all of them as one zip.
-// The files of a box and their figures are Build it's (printSteps() and figuresOf(), build.js); here they are added up over the wall. A plate for
-// several boxes says how many it is for (config.json print_files "boxes").
+// The files and their figures are Build it's (timesOf() and figuresOf(), build.js); here they are added up over the wall.
 //
+// Which plates a wall takes, and how often: [{c, f, n}]. drawers and frames: [[caliber, how many]], a caliber with its variant's files and a frame by any of its drawers'; joins: {peg, base,
+// "cover-top", "cover-side": how many}. A plate that several calibers use is counted once for all of them: two of its bumpers go to a drawer, whichever it is
+function wallPlates(drawers, frames, joins = {}) {
+  const rows = new Map(), put = (list, takes, need) => { for (const [c, n] of list) for (const f of c.print_files) if (!f.once && !f.instead && takes(f)) { const r = rows.get(f.file) || { c, f, need: 0 }; r.need += need(n); rows.set(f.file, r); } };
+  put(frames, f => !extra(f) && f.per !== "drawer", n => n); put(drawers, f => f.per === "drawer", n => n); put([...frames, ...drawers].slice(0, 1), extra, () => 0);
+  return [...rows.values()].map(({ c, f, need }) => ({ c, f, n: timesOf(f, { units: need, drawers: need, ...joins }) })).filter(r => r.n);
+}
 // What the wall takes: {groups: [{name, more, color, rows}], prints, files, sum: {t: minutes, PLA, PETG, TPU: grams}}, the test pieces beside the sums.
 // A row is a file: {file, name, mat, n: how many times, t, g: of one, say: in place of those, stl: the part's, when it was changed in the Editor}
 function wallPrints() {
-  const kinds = new Map(), groups = [], sum = { t: 0, PLA: 0, PETG: 0, TPU: 0 }, n = PL.boxes.length, order = Object.keys(PRINTS);
-  for (const { b, c } of PL.boxes) { const k = kinds.get(b.id) || { c, n: 0, steps: printSteps(c) }; k.n++; kinds.set(b.id, k); }
-  if (!n) return { groups, prints: 0, files: 0, sum };
-  const all = [...kinds.values()], plate = (c, f, n, k = 1) => { const { g, t } = figuresOf(c, f); return { file: f.file, name: f.name.replace(/, two colours$/, ""), mat: f.material, n, g: g * k, t: t * k }; };
-  const time = rows => rows.reduce((a, r) => a + r.t, 0), tests = all.map(({ c }) => c.print_files.filter(f => TESTS.test(f.file)).map(f => plate(c, f, 1))).sort((a, b) => b.length - a.length || time(a) - time(b))[0];      // the joints are the same for every caliber: of the one that takes least
+  const kinds = new Map(), groups = [], sum = { t: 0, PLA: 0, PETG: 0, TPU: 0 }, joins = {}; if (!PL.boxes.length) return { groups, prints: 0, files: 0, sum };
+  for (const { b, c } of PL.boxes) { const k = kinds.get(b.id) || { c, n: 0 }; k.n++; kinds.set(b.id, k); }
+  for (const { acc } of PL.items) if (acc) joins[acc.id] = (joins[acc.id] || 0) + 1;
+  const all = [...kinds.values()], row = ({ c, f, n }) => { const { g, t } = figuresOf(c, f), stl = f.parts.find(changesTo); return { file: f.file, name: f.name.replace(/, (two colours|\d.*)$/, ""), mat: f.material, n, g: g * (stl && f.parts.length === 1 ? grown(stl) : 1), t, stl }; };
+  const plates = wallPlates(all.map(({ c, n }) => [c, n * drawersOf(c).length]), all.map(({ c, n }) => [c, n]), joins), time = rows => rows.reduce((a, r) => a + r.t, 0), own = (f, c) => f.file.includes(`/${c.id}/`);
+  const tests = all.map(({ c }) => c.print_files.filter(f => f.once).map(f => row({ c, f, n: 1 }))).sort((a, b) => b.length - a.length || time(a) - time(b))[0];      // of the caliber that takes least: the fits are the same for all
   for (const c of set.calibers) {
-    const rows = new Map(), mine = all.filter(k => k.c.id === c.id);
-    for (const { n, steps } of mine) for (const S of steps) {
-      const f = S.files && S.files[0], file = f ? f.file : S.cut; if (f && (S.loose || f.boxes || jobOf(f) === "accessories")) continue;
-      const stl = (S.drawn ? [S.drawn] : S.parts).find(p => changesTo(p)), k = stl ? grown(stl) : 1; if (!rows.has(file)) rows.set(file, f ? { file, name: f.name.replace(/, two colours$/, ""), mat: f.material, n: 0, g: S.g * k, t: S.t, stl } : { file, name: "Foam pad", n: 0, say: "its cut sheet, on paper at 100 %", stl }); rows.get(file).n += n;
-    }
-    const at = r => (order.indexOf(jobOf(r)) + 99) % 99; if (rows.size) groups.push({ name: c.name, color: c.color, more: plural(mine.reduce((a, k) => a + k.n, 0), "box", "boxes"), rows: [...rows.values()].sort((a, b) => at(a) - at(b)) });
+    const mine = all.filter(k => k.c.id === c.id), rows = plates.filter(p => own(p.f, c)).map(row); for (const k of mine) if (k.c.files.cut_sheet) rows.push({ file: k.c.files.cut_sheet, name: "Foam pad", n: k.n * drawersOf(k.c).length, say: "its cut sheet, on paper at 100 %" });
+    if (rows.length) groups.push({ name: c.name, color: c.color, more: plural(mine.reduce((a, k) => a + k.n, 0), "frame"), rows });
   }
-  const every = PL.boxes[0].c, acc = set.accessories, bases = PL.items.filter(it => it.acc && it.acc.id !== "key").length, count = { accessories: bases, keys: bases && n - bases, bumpers: n };
-  if (acc) groups.push({ name: "For all of them", rows: acc.print_files.map(f => plate(every, f, Math.ceil(count[jobOf(f)] / (f.boxes || 1)), f.boxes)).filter(r => r.n) });
+  groups.push({ name: "For all of them", rows: plates.filter(p => !set.calibers.some(c => own(p.f, c))).map(row) });
   const rows = groups.flatMap(g => g.rows); for (const r of rows) if (r.mat) { sum.t += r.n * r.t; sum[r.mat] += r.n * r.g; }
-  if (tests && tests.length) groups.unshift({ name: "Test pieces, printed first", rows: tests });
+  if (tests.length) groups.unshift({ name: "Test pieces, printed first", rows: tests });
   return { groups, prints: rows.reduce((a, r) => a + (r.mat ? r.n : 0), 0), files: rows.length, sum };
 }
 const printed = s => s.PLA + s.PETG + s.TPU, takes = r => r.say || `${r.mat}, ${hm(r.t)}, ${r.stl ? "about " : ""}${r.g < 10 ? r.g.toFixed(1) + " g" : grams(r.g)}${r.n > 1 ? " each" : ""}`;

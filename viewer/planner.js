@@ -46,7 +46,7 @@ function planner() {
   const c = cal, el = $("planner"), cap = c.capacity, unit = cfg.unit || "Tray", all = unit + "s", named = n => plural(n, unit.toLowerCase(), all.toLowerCase());
   const R = Math.max(1, Math.round(plan.rounds[c.id] || cap)), { units, drawers, each, last } = planFor(c, R), rows = planParts(c, units, drawers), sup = c.supports, silica = c.silica_g / drawersOf(c).length;
   const total = (f, list = rows) => list.reduce((a, r) => a + r.qty * f(r), 0), grams = mat => total(r => r.g || 0, rows.filter(r => !mat || r.mat === mat));
-  const printed = rows.filter(r => r.mat !== "foam"), time = total(r => r.t, printed), petg = rows.some(r => r.mat === "petg"), foam = rows.find(r => r.area), strip = rows.find(r => r.length);
+  const printed = rows.filter(r => r.mat !== "foam"), time = total(r => r.t, printed), petg = rows.some(r => r.mat === "petg"), foam = rows.find(r => r.area), strip = total(r => r.length || 0);
   const cost = mat => { const p = parseFloat(stored("planner.price." + mat)); return p > 0 ? ` (cost ${(grams(mat) / 1000 * p).toFixed(2)})` : ""; };
   const stack = units * c.layer_pitch + (sup ? sup.pin_height || 0 : 0), many = units > 1, one = `, one ${unit.toLowerCase()}`;
   const price = (id, label, mat) => `<label class="input"><span>${label}</span><input type="number" id="${id}" value="${esc(stored("planner.price." + mat))}" min="0" step="any" inputmode="decimal" placeholder="per kg"></label>`;
@@ -56,7 +56,7 @@ function planner() {
     ${partsTable(rows.map(r => [r.name, [r.mat === "petg" || r.mat === "tpu" ? r.mat.toUpperCase() : "", r.g != null && r.qty > 1 ? g1(r.g) + " g each" : ""].filter(Boolean).join(", "), r.qty, r.g != null ? r.qty * r.g : null, r.qty * r.t]), [total(() => 1, printed), grams(), time])}
     <div>${facts([
       [c.drawers ? "Drawers" : many || unit === "Tray" ? all : unit, cap && `${drawers} × ${each} rounds${last < each ? `; the last one holds ${last}` : ""}${drawers < units * drawersOf(c).length ? "; one bay stays empty" : ""}${isOn("split", c) ? "; each in two halves for a 180 mm bed" : ""}`],
-      ["Seal strip", strip && `${strip.qty} × ${strip.length} mm (${(strip.qty * strip.length / 1000).toFixed(2)} m) of self-adhesive closed-cell sponge strip (EPDM or silicone), plus waste`],
+      ["Seal strip", strip && `${(strip / 1000).toFixed(2)} m of self-adhesive closed-cell sponge strip (EPDM or silicone), with the fit test’s, plus waste`],
       ["Foam", foam && `${plural(foam.qty, "pad")}, ${(foam.area * foam.qty).toFixed(0)} cm² of ${foam.thickness} mm closed-cell foam sheet, plus waste`],
       ["Side by side", c.row_pitch && `${(units * c.row_pitch).toFixed(1)} mm wide${many ? ` for ${named(units)} in a row` : one}`],
       ["Filament", `${g1(grams("tray"))} g ${c.print_parts ? "of PLA" : "for trays"}${cost("tray")}${petg ? `<br>${g1(grams("petg"))} g of PETG${cost("petg")}` : ""}${grams("tpu") ? `<br>${grams("tpu").toFixed(1)} g of TPU` : ""}`],

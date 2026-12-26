@@ -11,7 +11,7 @@ frame and what joins it, drawer.py what is in it, and checks.py checks all of it
   models/v12/checks.json     what the checks measured
   config.json
 
-In config.json "at" is where the lowest corner of a part is, turned as "stand" or "flip" say (viewer/mesh.js), in the lowest drawer's
+In config.json "at" is where the lowest corner of a part is, turned as "stand", "flip" or "side" say (viewer/mesh.js), in the lowest drawer's
 coordinates, shut. Rows and print files with "per": "drawer" are for one drawer, those with "once" are tests; what is neither is for a frame,
 or, if its parts are among the version's "accessories", as many as a wall needs of them. A print file with "instead" is printed in place of
 the one it names and never counted: the narrow and the wide pegs, for the middle ones. "pegs" is how many a plate has; how many a wall
@@ -130,9 +130,10 @@ def caliber_parts(cal):
 
 
 def placed(name, solid, where=None):
-    """How the viewer puts a printed part (where: a solid that is somewhere else than it is drawn) in its place: {"at", "stand" or "flip"}."""
+    """How the viewer puts a printed part (where: a solid that is somewhere else than it is drawn) in its place: {"at", "stand", "flip" or "side"}."""
     lies, there = F.printed(name, solid), where or solid
-    for how, m in (({}, lies), ({"stand": True}, lies.rotate((90, 0, 0)).translate((0, lies.bounding_box()[5], 0))), ({"flip": True}, G.flip(lies))):
+    for how, m in (({}, lies), ({"stand": True}, lies.rotate((90, 0, 0)).translate((0, lies.bounding_box()[5], 0))), ({"flip": True}, G.flip(lies)),
+                   ({"side": True}, lies.rotate((0, -90, 0)).translate((lies.bounding_box()[5], 0, 0)))):
         at = [round(a - b, 3) + 0.0 for a, b in zip(there.bounding_box(), m.bounding_box()[:3])]
         if (m.translate(at) ^ there).volume() > 0.995 * there.volume():
             return {"at": at, **how}
@@ -155,7 +156,7 @@ def pad_svg(path, cal, pad):
 
 def build_shared():
     """Writes the shared parts and returns the places of those that the viewer shows, by their files' names."""
-    parts, left_out = shared_parts(), {"bumper", "cover-side"}               # the viewer has no pose for those two: it gets them as they stand
+    parts, left_out = shared_parts(), {"bumper", "cover-side"}               # the viewer gets those two as they stand
     for name, m in parts.items():
         G.save(F.printed(name, m), PROD / f"{SHARED}{name}.stl")
     stands = {"cover-side": parts["cover-side"], "stop-bumpers": G.add(D.bumpers()), **{f"strip-{bay}": D.strip(bay, True) for bay in M.BAYS}}
@@ -163,7 +164,9 @@ def build_shared():
         G.save(m, PROD / view(name), rest=False)
     places = {name: placed(name, m, F.peg_at("roof")[0] if name == "peg-2" else None) for name, m in parts.items()
               if name not in left_out and not name.startswith(("test", "peg-1", "peg-3", "peg-puller"))}
-    return places | {name: {"at": [0, 0, 0]} for name in stands}
+    steps = {"bumper-left": ("bumper", D.bumpers()[0]), "bumper-right": ("bumper", D.bumpers()[1]), "peg-side": ("peg-2", F.peg_at("left")[0]),
+             "peg-puller": ("peg-puller", F.puller())}               # what only the steps of Build it show: animation()
+    return places | {name: {"at": [0, 0, 0]} for name in stands} | {name: placed(file, parts[file], where) for name, (file, where) in steps.items()}
 
 
 def build_caliber(cid):
@@ -241,7 +244,8 @@ FIT_TEST = {"test-bay": 1, "test-click": 1, "test-tray": 1, "test-stop": 1, "hea
 
 def print_files(cid, bay, foam):
     """What to print, in order. "per": "drawer": so many for each drawer; "once": a test; "boxes": one plate is enough for so many drawers;
-    "instead": printed in place of that file, never counted; "pegs": how many are on it."""
+    "instead": printed in place of that file, never counted; "pegs": how many are on it; "say": its step in Build it, in a sentence (a test's: what to do
+    with it), in place of the note."""
     kind = "-foam" if foam else ""
 
     def plate(name, material, parts, note, file=None, **kw):
@@ -261,39 +265,48 @@ def print_files(cid, bay, foam):
     files = [
         plate("Fit test, two pieces of a frame", "PETG", ["test-bay", "test-click"],
               "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a "
-              f"{brim('test-bay')} brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"{TEST_HEAD}\" and \"{BUMPERS}\" (two of them), and {strip_length('small')} mm of the seal strip: have them all first", file="fit-test-frame", once=True),
+              f"{brim('test-bay')} brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"{TEST_HEAD}\" and \"{BUMPERS}\" (two of them), and {strip_length('small')} mm of the seal strip: have them all first", file="fit-test-frame", once=True,
+              say="The front of a bay, and a ring from its back where a drawer clicks."),
         plate("Fit test, two pieces of a tray", "PLA", ["test-tray", "test-stop"],
               f"flat, with a {brim('test-tray')} brim; " + CUT_TRAY + ". Push the head with its strip onto the front piece, four hooks at once, and that into the bay: it should go in all round "
               "and squeeze the strip. Press the bumpers into the fingers of the back piece and push it into the bay from the front, then pull: it stops, and comes out with both "
-              "fingers pinched. In the ring it should click", file="fit-test-tray", once=True),
+              "fingers pinched. In the ring it should click", file="fit-test-tray", once=True,
+              say="The front piece, with head and strip, should close the bay all round. The back piece, with two bumpers, should stop in it and click in the ring."),
         plate(TEST_HEAD, "PETG", ["head-small"], "on its back, the hood up, no brim. A small head, for the tests are pieces of a small bay; it clicks onto the test piece for good, so no drawer "
-              "gets this one", once=True),
+              "gets this one", once=True, say="It clicks onto the front piece for good, so it is one more than your drawers need."),
         plate("Peg test", "PETG", ["test-slot-a", "test-slot-b", "peg-1", "peg-2", "peg-3", "peg-puller"],
               f"the two halves of a slot, standing, with a {brim('test-slot-a')} brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the "
-              "closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches", file="peg-test", once=True)]
+              "closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches", file="peg-test", once=True,
+              say="Hold the halves together and push each peg in from the closed end. Keep the size that gets tight with its end just inside.")]
     if not foam:
         files.append(plate("Deck-click test", "PLA", ["deck-click-tray", "deck-click-deck"],
-                           "flat. A strip of the tray and one of its hole deck: the deck's strip should click in under the two bumps and stay", file="deck-click", once=True))
+                           "flat. A strip of the tray and one of its hole deck: the deck's strip should click in under the two bumps and stay", file="deck-click", once=True,
+                           say="The deck's strip should click in under the two bumps and stay."))
     files += [
-        plate("Frame", "PETG", [FRAME[bay]], f"for {BAY_NAME[bay]} of any caliber of that size; standing on its closed back, with a {brim(FRAME[bay])} brim: {CUT_FRAME}"),
-        plate("Tray", "PLA", ["tray" + kind], f"flat, with a {brim('tray')} brim: it holds the ends of the two side fingers down as they print. Then " + CUT_TRAY, per="drawer")]
+        plate("Frame", "PETG", [FRAME[bay]], f"for {BAY_NAME[bay]} of any caliber of that size; standing on its closed back, with a {brim(FRAME[bay])} brim: {CUT_FRAME}",
+              say="Cut the brim out of the slot mouths at its back, or no peg goes in."),
+        plate("Tray", "PLA", ["tray" + kind], f"flat, with a {brim('tray')} brim: it holds the ends of the two side fingers down as they print. Then " + CUT_TRAY, per="drawer",
+              say="Cut the brim out of the slots round the two side fingers, or they can't move.")]
     if not foam:
-        files.append(plate("Hole deck", "PLA", ["hole-deck"], "flat, no brim; it clicks into the tray", per="drawer"))
+        files.append(plate("Hole deck", "PLA", ["hole-deck"], "flat, no brim; it clicks into the tray", per="drawer", say="It lies flat and needs no brim."))
     files += [
-        plate("Head", "PETG", [f"head-{bay}"], "on its back, the hood up, no brim; it clicks onto the tray once, for good", per="drawer"),
+        plate("Head", "PETG", [f"head-{bay}"], "on its back, the hood up, no brim; it clicks onto the tray once, for good", per="drawer", say="It lies on its back, the hood up, and needs no brim."),
         plate("Card, two colours", "PLA", ["card" + kind], f"on its back, no brim, in the caliber's colour; filament change to white at Z {CHANGE:g} mm: the label is all that is higher "
-              "(one colour: skip the change)", per="drawer", change=CHANGE),
+              "(one colour: skip the change)", per="drawer", change=CHANGE, say=f"At {CHANGE:g} mm the printer stops for white filament: only the label is higher."),
         plate("Silica cassette and lid", "PETG", [f"silica-cassette-{bay}", f"silica-cassette-lid-{bay}"],
               f"the cassette standing, with a {brim('silica-cassette')} brim, and its lid with a {brim('silica-cassette-lid')} one: trim them off",
-              file=f"silica-cassette-{bay}", per="drawer"),
+              file=f"silica-cassette-{bay}", per="drawer", say="Trim the brims off both."),
         plate(BUMPERS, "TPU", {"bumper": 8},
-              f"in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a {brim('bumper')} brim: trim it off. Two for each drawer", file="bumpers", per="drawer", boxes=4),
-        plate("Pegs, 8, the middle size", "PETG", {"peg-2": 8}, pegs, file="pegs-2", pegs=8),
+              f"in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a {brim('bumper')} brim: trim it off. Two for each drawer", file="bumpers", per="drawer", boxes=4,
+              say="Use TPU 95A, for a softer one takes too little of the knock. Two of the eight go in each drawer: trim their brims off."),
+        plate("Pegs, 8, the middle size", "PETG", {"peg-2": 8}, pegs, file="pegs-2", pegs=8,
+              say="Print only the size that the peg test picked. Each seam takes one, and a plate has eight."),
         plate("Pegs, 8, the narrow size (instead of the middle one)", "PETG", {"peg-1": 8}, pegs, file="pegs-1", pegs=8, instead=f"{SHARED}print-pegs-2.3mf"),
         plate("Pegs, 8, the wide size (instead of the middle one)", "PETG", {"peg-3": 8}, pegs, file="pegs-3", pegs=8, instead=f"{SHARED}print-pegs-2.3mf"),
         plate("Base with its toes and a link", "PLA", ["base", "toe-left", "toe-right", "base-link"],
               f"one plate for each column. The toes print solid, {TOE.infill} % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a {brim('base')} brim, all that a "
-              "180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base", file="base"),
+              "180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base", file="base",
+              say="Each column needs one of these plates. Trim the brim off, also out of the channels under the base, or the toes won't go in."),
         plate("Top cover", "PLA", ["cover-top"], f"as wanted, one for each column; flat, its face down, with a {brim('cover-top')} brim"),
         plate("Side cover", "PLA", ["cover-side"], f"as wanted, one for each bare side of a frame, left or right; flat, its face down, with a {brim('cover-side')} brim")]
     return files
@@ -309,6 +322,122 @@ def all_countable(files, rows, items):
     counted = {f["file"] for f in files if "instead" not in f}
     for f in files:
         assert f.get("instead", f["file"]) in counted, f"{f['file']}: instead of {f.get('instead')}, which isn't a counted print file"
+
+
+# ---------------------------------------------------------------- putting it together: the steps that Build it plays (config.json "animations")
+OUT = -round(D.BACK_Y + EXPLODE, 2)                    # where a drawer is put together, in front of its frame, and where it is when it is out
+RAISED = 60.0                                          # so far over its place a frame starts
+CARD_WAY = {"small": ((-44, -31, 38.5), (-19, 0, 38.5), (-11.1, 0, 23.5), (-3.1, 0, 5.5), (-1.5, 0.4, 2.5)), "tall": ((-31, -38, 17), (-19, 0, 17), (-11, 0, 10), (-3, 0, 2), (-1.4, 0.5, 1))}      # the card's way in
+                                                       # (y, z, degrees leaned back), as card_goes() in checks_fittings.py finds it: under the lip, then over the bumps
+
+
+def moved(a, b):
+    return [round(p + q, 3) + 0.0 for p, q in zip(a, b)]
+
+
+def drawer_items(cid, foam, places, n, at, groups, whole, **kw):
+    """A drawer's parts for the steps, their ids ending in n, moved by at; whole: with what a shut one hides."""
+    cal, bay, kind = M.caliber(cid), M.caliber(cid).bay, "-foam" if foam else ""
+
+    def item(id_, name, says, color, **more):
+        where = places[name]
+        return {"id": f"{id_}{n}", "file": own(cid, name) if not name.startswith("strip") else view(name), "name": says, "color": color, **where,
+                "at": moved(where["at"], at), "group": groups, **kw, **more}
+    items = [{"id": f"tray{n}", "file": own(cid, "tray" + kind), "name": "Tray", "color": C_GREY, "at": moved((0, 0, 0), at), "group": groups, **kw},
+             item("head", f"head-{bay}", "Head", C_GREY), item("card", "card" + kind, "Card", cal.color)]
+    if whole:
+        items += [item("strip", f"strip-{bay}", "Seal strip", C_STRIP), item("deck", *(("foam-pad", "Foam pad", FOAM.C_FOAM) if foam else ("hole-deck", "Hole deck", C_GREY))),
+                  item("cassette", f"silica-cassette-{bay}", "Silica cassette", C_SILICA), item("lid", f"silica-cassette-lid-{bay}", "Silica cassette lid", C_SILICA)]
+    return items
+
+
+def animation(cid, foam, places):
+    """A drawer from its parts, into its frame, and the frame into a wall. Every part goes the way it really goes. A drawer is put together in front of the
+    frame's upper bay; another in the lower bay, and the frames after the first, come as they are when that is done."""
+    cal = M.caliber(cid)
+    bay, stands, tall = cal.bay, M.places(cal.bay), cal.bay == "tall"
+    top, (wide, _, high) = stands[-1], M.OUT
+    start, hidden = moved(top, (0, OUT, 0)), {"alpha": 0}
+
+    def frame(n, at):
+        """Frame n and its drawers, but for the first one's upper drawer."""
+        at, group = moved(at, (0, 0, RAISED if n > 1 else 0)), [f"frame{n}"]
+        where, shut = places[FRAME[bay]], [p for p in stands if n > 1 or p != top]
+        items = [{"id": f"shell{n}", "file": own(cid, FRAME[bay]), "name": "Frame", "color": C_FRAME, **where, "at": moved(where["at"], at), "group": group, **hidden}]
+        for k, p in enumerate(shut):                             # the second frame's upper drawer is the one that comes out again
+            last = n == 2 and p == top
+            items += drawer_items(cid, foam, places, f"{n}{'ab'[k]}", moved(p, at), group + ["again"] * last, last, **hidden)
+        return items
+
+    def loose(id_, name, says, color, by, *groups, file=None):
+        """A part that joins frames, moved by so much."""
+        where = places[name]
+        return {"id": id_, "file": f"{SHARED}{file or name}.stl", "name": says, "color": color, **where, "at": moved(where["at"], by), "group": list(groups), **hidden}
+
+    def by(d, start=(0, 0, 0)):
+        return moved((d * wide, 0, 0), start)
+    drawer = {i["id"]: i for i in drawer_items(cid, foam, places, "", start, ["drawer", "frame1"], True)}
+    up, front, off = 45.0, 45.0, 20.0                            # how far off its place a part starts: over the tray, in front of it, beside it
+    drawer["deck"]["at"][2] += up
+    for id_, y, z in (("head", -front, 0), ("strip", -front, 0), ("cassette", 0, 75), ("lid", 0, 75 + 25)):
+        drawer[id_] |= {"at": moved(drawer[id_]["at"], (0, y, z)), **hidden}
+        drawer[id_]["group"] = drawer[id_]["group"] + [{"head": "front", "strip": "front"}.get(id_, "silica")]
+    if tall:                                                     # it turns about its lower edge, which lands first
+        for id_ in ("head", "strip"):
+            drawer[id_]["hinge"] = moved(start, (0, M.HEAD_T - front, D.GAP))
+    (y, z, a), *way = *CARD_WAY[bay], (0, 0, 0)
+    seat = drawer["card"]["at"]
+    drawer["card"] |= {"at": moved(seat, (0, y, z)), "hinge": moved(start, (0, D.SEAT_Y + y, D.SILL + z)), "tilt": -a, **hidden}
+    lean = [{"card": {"at": moved(seat, (0, y, z)), "tilt": -a, "alpha": 1, "hl": 1}} for y, z, a in way]
+    bumper = [loose(f"bumper-{side}", f"bumper-{side}", "Stop bumper", C_BUMPER, moved(start, (s * off, 0, 0)), "drawer", "frame1", file="bumper")
+              for side, s in (("left", -1), ("right", 1))]
+    behind, under, below = 90.0, -110.0, -high                   # where pegs start, behind the wall; toes, in front of it; and a roof's peg, from the frame under it
+    items = [*drawer.values(), *bumper, {"id": "rounds", "rounds": True, "name": "Rounds", "at": moved(start, (0, 0, 90)), "group": ["drawer", "frame1"], **hidden},
+             *frame(1, (0, 0, 0)), *frame(2, (0, 0, high)), *frame(3, by(1)),
+             *(loose(f"{name}{k + 1}", name, says, C_FRAME, by(k, (0, under if "toe" in name else 0, 0)), "bases", *(["toes"] if "toe" in name else []))
+               for k in (0, 1) for name, says in (("base", "Base"), ("toe-left", "Toe"), ("toe-right", "Toe"))),
+             loose("link", "base-link", "Link", C_FRAME, (0, 0, 40)),
+             loose("peg1", "peg-2", "Peg", C_PEG, (0, behind, below), "pegs"), loose("peg2", "peg-2", "Peg", C_PEG, (0, behind, 0), "pegs"),
+             loose("peg3", "peg-2", "Peg", C_PEG, by(1, (0, behind, below)), "pegs-beside"), loose("peg4", "peg-side", "Peg", C_PEG, by(1, (0, behind, 0)), "pegs-beside", file="peg-2"),
+             loose("puller", "peg-puller", "Peg puller", C_PEG, (-F.HOOK, 60, 0)),
+             {"id": "pull", "arrow": [0, -30, 0], "at": moved(top, (F.XC, -F.OPEN - D.HOOD - 6, D.LIP[bay])), "name": "Pull"},
+             {"id": "push", "arrow": [0, 30, 0], "at": moved(top, (F.XC, -D.HOOD - 36, D.LIP[bay])), "name": "Push"},
+             *({"id": f"pinch{k}", "arrow": [d * 42, 0, 0], "at": moved(top, (x, D.FINGER_Y - F.OPEN + 4, high + 18)), "name": "Pinch"}
+               for k, d, x in ((1, 1, -48), (2, -1, 2 * F.XC + 48)))]
+    down, back = [0, 0, -RAISED], [0, -behind, 0]
+
+    def step(caption, look, *moves, each=1.4, hold=1.8, near=None):
+        """moves: one after the other; look: from where, round and up in radians; near: what fills the view, else all there is."""
+        return {"caption": caption, "look": look, **({"near": near} if near else {}), "duration": each, "hold": hold, "set": moves[0] if len(moves) == 1 else list(moves)}
+    see = {"alpha": 1}
+    lands = {"move": [0, front, 0], "hl": 1}
+    steps = [
+        step("Lay the foam pad into the tray. It lies loose on the posts, so a worn one is soon changed." if foam else
+             "Press the hole deck into the tray. It rests on the posts and clicks in under four bumps.", [-1.0, 0.6], {"deck": {"move": [0, 0, -up], "hl": 1}}),
+        step("Press a stop bumper into each side finger. A loose one gets a drop of glue.", [-0.35, 0.5],
+             {"bumper-left": {"move": [off, 0, 0], "alpha": 1, "hl": 1}, "bumper-right": {"move": [-off, 0, 0], "alpha": 1, "hl": 1}}, near=["bumper-left", "bumper-right"]),
+        step("Stick the seal strip round the head. It lies in the channel, its two ends close together.", [-0.55, 0.35], {"head": see}, {"strip": {"alpha": 1, "hl": 1}}, near=["head"]),
+        step("Press the head onto the tray for good. One long edge goes first, then the other, until all four hooks click.", [-1.0, 0.4],
+             {"front": {**lands, "tilt": 5}}, {"front": {"tilt": 0, "hl": 1}}) if tall else
+        step("Press the head onto the tray for good. Its four hooks click in at once.", [-1.0, 0.4], {"front": lands}),
+        step("Set the card into the head. Its upper edge goes up behind the hood's lip, then its lower edge in over two bumps.", [-0.95, 0.12], *lean, near=["card"], each=0.8),
+        step(f"Fill the cassette with about {D.silica_g(bay):.0f} g of silica and press its lid on. It goes in behind the head, its slots toward the rounds.", [-0.8, 0.6],
+             {"silica": see}, {"lid": {"move": [0, 0, -25], "hl": 1}}, {"silica": {"move": [0, 0, -75], "hl": 1}}),
+        step("Put the rounds in and push the drawer in until it clicks. Pulled open it stops, and most rounds can be lifted out there; the rest with the drawer out.", [-0.9, 0.45],
+             {"rounds": {"alpha": 1, "move": [0, 0, -90]}, "frame1": see, "shell1": {"alpha": 0.3}}, {"drawer": {"move": [0, -OUT, 0]}},
+             {"drawer": {"move": [0, -F.OPEN, 0]}, "pull": {}}, {"drawer": {"move": [0, F.OPEN, 0]}, "push": {}, "shell1": {"alpha": 1}}),
+        step("Slide the toes in and link two bases before a frame goes on. A column of one or two frames slides or tips before its drawer opens: "
+             "hold the top frame, or screw the base down.", [-1.0, 0.5], {"frame1": {"move": [0, 0, RAISED]}, "bases": see}, {"toes": {"move": [0, -under, 0], "hl": 1}},
+             {"link": {**see, "move": [0, 0, -40], "hl": 1}}, {"frame1": {"move": down}}),
+        step("Set the next frame on top. The pegs go in from the back: build the wall where you can reach it, then push it into place.", [0.95, 0.4],
+             {"frame2": {**see, "move": down}}, {"pegs": {**see, "move": back, "hl": 1}}),
+        step("Set a frame beside it on the second base. By our sums two full columns stand with a peg in every side slot, one drawer open at a time.", [0.95, 0.4],
+             {"frame3": {**see, "move": down}}, {"pegs-beside": {**see, "move": back, "hl": 1}}),
+        step("Pinch the two side fingers to take a drawer out. The puller hooks into a peg and pulls it out, and the frame over it lifts off.", [-0.28, 0.65],
+             {"again": {"move": [0, -F.OPEN, 0]}}, {"again": {"move": [0, OUT + F.OPEN, 0]}, "pinch1": {}, "pinch2": {}}, {"puller": {**see, "move": [0, -60, 0]}},
+             {"puller": {"move": [F.HOOK, 0, 0]}}, {"puller": {"move": [0, behind, 0]}, "peg2": {"move": [0, behind, 0], "hl": 1}},
+             {"frame2": {"move": [0, 0, RAISED]}, "again": {"move": down}})]
+    return {"name": "A drawer, its frame and a wall", "items": items, "steps": steps}
 
 
 # ---------------------------------------------------------------- a caliber's entry
@@ -339,7 +468,8 @@ def entry(cid, foam, places, checks, dias, wall):
             row(cid, "bumper", "Stop bumper (TPU 95A)", C_BUMPER, qty=2, **per)]
     if foam:
         rows.append({"name": f"Foam pad (cut, {FOAM.SHEET_PAD} mm sheet)", "mat": "foam", "area_cm2": round(pad["cs"].area() / 100, 1), "thickness": FOAM.SHEET_PAD, **per})
-    rows.append({"name": f"Seal strip ({STRIP}, self-adhesive)", "mat": "foam", "length_mm": seal, **per})
+    rows += [{"name": f"Seal strip ({STRIP}, self-adhesive)", "mat": "foam", "length_mm": seal, **per},
+             {"name": "Seal strip for the fit test", "mat": "foam", "length_mm": strip_length("small"), "once": True}]
     tests = {"test-bay": ("Fit test, front of a bay", C_FRAME), "test-click": ("Fit test, click ring", C_FRAME), "test-tray": ("Fit test, front of a tray", C_GREY),
              "test-stop": ("Fit test, back of a tray", C_GREY), "head-small": (TEST_HEAD, C_GREY),
              "test-slot-a": ("Peg test, half a slot", C_FRAME), "test-slot-b": ("Peg test, the other half", C_FRAME), "peg-1": ("Peg, narrow", C_PEG),
@@ -395,6 +525,7 @@ def entry(cid, foam, places, checks, dias, wall):
         "layer_pitch": M.OUT[2], "row_pitch": M.OUT[0], "size": list(M.OUT),
         "open": [0, -F.OPEN, 0], "stop": F.OPEN, "click_n": d["click"]["pull_n"], "explode": {"drawer": [0, -round(D.BACK_Y + EXPLODE, 2), 0]},
         "files": files, "stl": CP.stl_zip(PROD.name, VERSION, cid), "parts": parts, "specs": specs, "print_parts": rows, "print_files": print_files(cid, bay, foam),
+        "animations": [animation(cid, foam, places)], "buy": [["Under each base", f"{len(F.FEET) + 2} stick-on rubber feet, 10 mm across, or {len(F.SCREWS)} countersunk screws of 4 mm"]],
         "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks, cards, base and covers (PLA) "
                         f"{LIGHT.walls} perimeters, {LIGHT.infill} % gyroid; the frames (PETG) {SHELL.walls} perimeters, {SHELL.infill} %; heads, cassettes, pegs (PETG) and bumpers (TPU) {SMALL.walls} perimeters, "
                         f"{SMALL.infill} % (all {WALLS_06} perimeters with the 0.6 mm nozzle); toes solid. Brims left out; not a timed print",

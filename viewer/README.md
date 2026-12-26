@@ -42,7 +42,7 @@ picked by) and the typeface.
 | `strength.cpp`, `.wasm` | Its two heaviest sums in C++, as WebAssembly: 3 to 5 times faster than the same in JavaScript, with the same answers. [`tools/build_wasm.sh`](../tools/build_wasm.sh) builds `strength.wasm` and, for browsers without SIMD, `strength-plain.wasm` |
 | `stress.js` | The playground's **Stress**, its sums: the loads on a box with its rounds in it and full ones on top, asking the workers, drawing the answer (green to red, `HEAT` in `shade.js`). The parts used last stay ready (`KEEP`); what was asked for parts no longer shown is dropped (`newEra()`) |
 | `shelf.js` | And its page: every box of the wall, on a table or on a shelf, that board's bend, and what the panel says |
-| `prints.js` | The playground's **Print list**: the files a wall takes and how many of each, from Build it's prints of each kind of box, and all of them as a ZIP it writes itself |
+| `prints.js` | The playground's **Print list**: the files a wall takes and how many of each (`wallPlates()`: plates that calibers share are counted together), and all of them as a ZIP it writes itself |
 | `printing.js` | A printing step in Build it: its files and pieces in the panel, and the print card of the piece pointed at (`CARD`, `cardShow()`, `cardPlace()`): its time, filament and settings with their drawing, from `print_files` in `config.json` |
 | `build.js` | **Build it**: the steps from the shopping list to the finished product, and playing them. A step's scene is made whole before it replaces the one on the stage (`sceneOf()`, `BD.on`); the last step asked for wins |
 | `commands.js` | What the command palette (Ctrl K, or `/`) can do here: go to a page, a product or a caliber, use a tool, change how it is drawn |

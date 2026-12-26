@@ -95,6 +95,8 @@ Paths are relative to the product folder.
       slider's build stops at a plate that is none of this.
     - `"boxes": n`: one plate is enough for so many of what `per` says (eight bumpers: four drawers). `"pegs": n`: so many pegs are on it. How many pegs
       a wall needs comes from its joints, not from its frames.
+    - `"say"`: the plate's step in **Build it**, in a sentence (a test's: what to do with it), in place of the `note`, which stays on the Files page. Then the name's first
+      part, up to a comma, is the step's title. An accessory's plate is a step when `animations` uses its first part.
     - `"change": z`: the filament changes at this height, mm (a label in a second colour).
     - `tools/print_3mf.py` adds `bed_mm`; `layout`, each part's `[x, y, degrees]` from the bed's middle, which **Build it** draws; and what the file sets in the slicer:
       `set`, `[walls, infill %, solid layers on top, below]` for most of its parts; `but`, `[[name, walls, infill, top, below], …]` for the others (the base's solid
@@ -106,20 +108,22 @@ Paths are relative to the product folder.
     of building an assembly: `name`, `items` and `steps`, with files relative to the product folder:
     ```json
     {"name": "Opening and shutting", "items": [
-      {"id": "sleeve", "file": "x_sleeve.stl", "stand": true, "color": "#7E8A94"},
+      {"id": "frame", "file": "x_frame.stl", "stand": true, "color": "#7E8A94"},
       {"id": "drawer", "file": "x_drawer.stl", "at": [0, 0, 2], "group": ["drawer"]},
       {"id": "latch", "file": "_assembly/x_latch.stl", "at": [0, 0, 2], "group": ["drawer"], "overlay": true},
       {"id": "pull", "arrow": [0, -30, 0], "at": [40, -7, 19], "group": ["drawer"]}],
      "steps": [
-      {"caption": "Shut.", "set": {"sleeve": {"alpha": 0.3}, "latch": {"hl": 1}}, "duration": 1, "hold": 2},
+      {"caption": "Shut.", "set": {"frame": {"alpha": 0.3}, "latch": {"hl": 1}}, "duration": 1, "hold": 2},
       {"caption": "Pull the plate.", "set": {"drawer": {"move": [0, -80, 0]}, "pull": {}}}]}
     ```
-    An item has an `id`, optional `group` names, `at` (mm), `flip` or `stand` for a part in its print pose, a starting
+    An item has an `id`, optional `group` names, `at` (mm), `flip`, `stand` or `side` (a quarter turn about y) for a part in its print pose, a starting
     `alpha` (0 hidden, 1 solid), and two extras: `overlay` (a copy of part of another item, drawn over it and shown only while
     highlighted) and `arrow` (a vector from `at`, drawn as an orange arrow). `{"id": "rounds", "rounds": true, "at": [...]}` is the
     stand-in rounds of `holes`. Each step changes items by id or group: `at` (absolute), `move` (relative), `alpha`, `hl`
     (1: glow), over `duration` seconds, then holds for `hold` seconds; highlights and arrows last only the step that names them. The
-    caption's first clause is the step's name in the list.
+    caption's first clause is the step's name in the list. Where a part has to turn on its way: `hinge`, a point of it where it starts, and `tilt`, degrees about the x
+    axis through that point, in the item and in `set`. `set` can be a list: moves one after the other, `duration` seconds each. `"look": [round, up]`, radians, is from
+    where a step is seen, and those after it until another says otherwise; `"near": [ids or groups]` is what then fills the view, instead of all there is.
   - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see
     [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the items have a `module` (v11's; the playground doesn't read `bay` and `drawers` yet, so the slider has none for now),
     **Try it** when they have `holes`, `layer_pitch` and `round_g` (a round's weight, which the playground's **Stress** loads the boxes with too; `click_n` and `stop` are the drawer's click, N, and travel, mm).

@@ -226,6 +226,7 @@
        "per": "drawer"
       },
       {"name": "Seal strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 242, "per": "drawer"},
+      {"name": "Seal strip for the fit test", "mat": "foam", "length_mm": 242, "once": true},
       {
        "file": "models/v12/shared/test-bay.stl",
        "name": "Fit test, front of a bay",
@@ -372,6 +373,7 @@
        "once": true
       }
      ],
+     "buy": [["Under each base", "6 stick-on rubber feet, 10 mm across, or 2 countersunk screws of 4 mm"]],
      "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks, cards, base and covers (PLA) 2 perimeters, 10 % gyroid; the frames (PETG) 3 perimeters, 10 %; heads, cassettes, pegs (PETG) and bumpers (TPU) 3 perimeters, 15 % (all 2 perimeters with the 0.6 mm nozzle); toes solid. Brims left out; not a timed print"
     },
     "bay small": {
@@ -402,6 +404,7 @@
        "parts": ["models/v12/shared/test-bay.stl", "models/v12/shared/test-click.stl"],
        "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Head for the fit test\" and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
+       "say": "The front of a bay, and a ring from its back where a drawer clicks.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 29.0, 0], [0.0, -29.0, 0]],
        "set": [3, 10, 4, 3],
@@ -415,6 +418,7 @@
        "parts": ["models/v12/shared/test-tray.stl", "models/v12/shared/test-stop.stl"],
        "note": "flat, with a 3 mm brim; cut the brim out of the slots round the two side fingers, or they can't move; no slicer setting keeps it out of there. Push the head with its strip onto the front piece, four hooks at once, and that into the bay: it should go in all round and squeeze the strip. Press the bumpers into the fingers of the back piece and push it into the bay from the front, then pull: it stops, and comes out with both fingers pinched. In the ring it should click",
        "once": true,
+       "say": "The front piece, with head and strip, should close the bay all round. The back piece, with two bumpers, should stop in it and click in the ring.",
        "bed_mm": [180, 180],
        "layout": [[0.0, -34.82, 0], [0.0, 17.18, 0]],
        "set": [2, 10, 4, 3],
@@ -428,6 +432,7 @@
        "parts": ["models/v12/shared/head-small.stl"],
        "note": "on its back, the hood up, no brim. A small head, for the tests are pieces of a small bay; it clicks onto the test piece for good, so no drawer gets this one. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
+       "say": "It clicks onto the front piece for good, so it is one more than your drawers need.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 15, 5, 4]
@@ -446,6 +451,7 @@
        ],
        "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
+       "say": "Hold the halves together and push each peg in from the closed end. Keep the size that gets tight with its end just inside.",
        "bed_mm": [180, 180],
        "layout": [
         [37.78, -29.25, 90],
@@ -474,6 +480,7 @@
        "parts": ["models/v12/{id}/{id}_deck-click-tray.stl", "models/v12/{id}/{id}_deck-click-deck.stl"],
        "note": "flat. A strip of the tray and one of its hole deck: the deck's strip should click in under the two bumps and stay",
        "once": true,
+       "say": "The deck's strip should click in under the two bumps and stay.",
        "bed_mm": [180, 180],
        "layout": [[13.0, 0.0, 0], [-14.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
@@ -485,6 +492,7 @@
        "material": "PETG",
        "parts": ["models/v12/shared/frame-two.stl"],
        "note": "for two small drawers of any caliber of that size; standing on its closed back, with a 5 mm brim: cut the brim out of the four slot mouths at the back (the end on the bed) before you push a peg in. With a 0.6 mm nozzle set 2 perimeters",
+       "say": "Cut the brim out of the slot mouths at its back, or no peg goes in.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 10, 4, 3],
@@ -497,6 +505,7 @@
        "parts": ["models/v12/{id}/{id}_tray.stl"],
        "note": "flat, with a 3 mm brim: it holds the ends of the two side fingers down as they print. Then cut the brim out of the slots round the two side fingers, or they can't move; no slicer setting keeps it out of there",
        "per": "drawer",
+       "say": "Cut the brim out of the slots round the two side fingers, or they can't move.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
@@ -509,6 +518,7 @@
        "parts": ["models/v12/{id}/{id}_hole-deck.stl"],
        "note": "flat, no brim; it clicks into the tray",
        "per": "drawer",
+       "say": "It lies flat and needs no brim.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3]
@@ -520,6 +530,7 @@
        "parts": ["models/v12/shared/head-small.stl"],
        "note": "on its back, the hood up, no brim; it clicks onto the tray once, for good. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
+       "say": "It lies on its back, the hood up, and needs no brim.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 15, 5, 4]
@@ -532,6 +543,7 @@
        "note": "on its back, no brim, in the caliber's colour; filament change to white at Z 2.4 mm: the label is all that is higher (one colour: skip the change)",
        "per": "drawer",
        "change": 2.4,
+       "say": "At 2.4 mm the printer stops for white filament: only the label is higher.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3]
@@ -543,6 +555,7 @@
        "parts": ["models/v12/shared/silica-cassette-small.stl", "models/v12/shared/silica-cassette-lid-small.stl"],
        "note": "the cassette standing, with a 5 mm brim, and its lid with a 3 mm one: trim them off. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
+       "say": "Trim the brims off both.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 10.0, 0], [0.0, -12.0, 0]],
        "set": [3, 15, 5, 4],
@@ -566,6 +579,7 @@
        "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
        "boxes": 4,
+       "say": "Use TPU 95A, for a softer one takes too little of the knock. Two of the eight go in each drawer: trim their brims off.",
        "bed_mm": [180, 180],
        "layout": [
         [-3.0, 2.02, 0],
@@ -597,6 +611,7 @@
        ],
        "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
        "pegs": 8,
+       "say": "Print only the size that the peg test picked. Each seam takes one, and a plate has eight.",
        "bed_mm": [180, 180],
        "layout": [
         [-4.5, 25.5, 0],
@@ -684,6 +699,7 @@
         "models/v12/shared/base-link.stl"
        ],
        "note": "one plate for each column. The toes print solid, 100 % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a 2.5 mm brim, all that a 180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base",
+       "say": "Each column needs one of these plates. Trim the brim off, also out of the channels under the base, or the toes won't go in.",
        "bed_mm": [180, 180],
        "layout": [[36.97, 0.0, 0], [-36.03, 17.5, 0], [-72.03, 17.5, 180], [-81.03, -82.25, 90]],
        "set": [2, 10, 4, 3],
@@ -712,6 +728,547 @@
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
        "brims": [["Side cover", 2.5]]
+      }
+     ],
+     "animations": [
+      {
+       "name": "A drawer, its frame and a wall",
+       "items": [
+        {
+         "id": "tray",
+         "file": "models/v12/{id}/{id}_tray.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [0.0, -202.6, 38.2],
+         "group": ["drawer", "frame1"]
+        },
+        {
+         "id": "head",
+         "file": "models/v12/shared/head-small.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [0.1, -258.6, 38.65],
+         "stand": true,
+         "group": ["drawer", "frame1", "front"],
+         "alpha": 0
+        },
+        {
+         "id": "card",
+         "file": "models/v12/{id}/{id}_card.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [5.9, -248.0, 10.6],
+         "stand": true,
+         "group": ["drawer", "frame1"],
+         "hinge": [0.0, -245.0, 10.6],
+         "tilt": -38.5,
+         "alpha": 0
+        },
+        {
+         "id": "strip",
+         "file": "models/v12/shared/_assembly/strip-small.stl",
+         "name": "Seal strip",
+         "color": "#1E2328",
+         "at": [0.0, -247.6, 38.2],
+         "group": ["drawer", "frame1", "front"],
+         "alpha": 0
+        },
+        {
+         "id": "deck",
+         "file": "models/v12/{id}/{id}_hole-deck.stl",
+         "name": "Hole deck",
+         "color": "#8C9299",
+         "at": [3.9, -176.8, 95.16],
+         "group": ["drawer", "frame1"]
+        },
+        {
+         "id": "cassette",
+         "file": "models/v12/shared/silica-cassette-small.stl",
+         "name": "Silica cassette",
+         "color": "#ECEBE6",
+         "at": [3.9, -187.6, 114.8],
+         "group": ["drawer", "frame1", "silica"],
+         "alpha": 0
+        },
+        {
+         "id": "lid",
+         "file": "models/v12/shared/silica-cassette-lid-small.stl",
+         "name": "Silica cassette lid",
+         "color": "#ECEBE6",
+         "at": [3.9, -187.6, 157.8],
+         "flip": true,
+         "group": ["drawer", "frame1", "silica"],
+         "alpha": 0
+        },
+        {
+         "id": "bumper-left",
+         "file": "models/v12/shared/bumper.stl",
+         "name": "Stop bumper",
+         "color": "#E8542F",
+         "at": [-20.9, -63.6, 64.3],
+         "side": true,
+         "group": ["drawer", "frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "bumper-right",
+         "file": "models/v12/shared/bumper.stl",
+         "name": "Stop bumper",
+         "color": "#E8542F",
+         "at": [106.7, -63.6, 64.3],
+         "side": true,
+         "group": ["drawer", "frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "rounds",
+         "rounds": true,
+         "name": "Rounds",
+         "at": [0.0, -202.6, 128.2],
+         "group": ["drawer", "frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "shell1",
+         "file": "models/v12/shared/frame-two.stl",
+         "name": "Frame",
+         "color": "#2B2E31",
+         "at": [-4.75, 0.0, -4.4],
+         "stand": true,
+         "group": ["frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "tray1a",
+         "file": "models/v12/{id}/{id}_tray.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [0.0, 0.0, 0.0],
+         "group": ["frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "head1a",
+         "file": "models/v12/shared/head-small.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [0.1, -11.0, 0.45],
+         "stand": true,
+         "group": ["frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "card1a",
+         "file": "models/v12/{id}/{id}_card.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [5.9, -1.4, 3.4],
+         "stand": true,
+         "group": ["frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "shell2",
+         "file": "models/v12/shared/frame-two.stl",
+         "name": "Frame",
+         "color": "#2B2E31",
+         "at": [-4.75, 0.0, 138.4],
+         "stand": true,
+         "group": ["frame2"],
+         "alpha": 0
+        },
+        {
+         "id": "tray2a",
+         "file": "models/v12/{id}/{id}_tray.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [0.0, 0.0, 142.8],
+         "group": ["frame2"],
+         "alpha": 0
+        },
+        {
+         "id": "head2a",
+         "file": "models/v12/shared/head-small.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [0.1, -11.0, 143.25],
+         "stand": true,
+         "group": ["frame2"],
+         "alpha": 0
+        },
+        {
+         "id": "card2a",
+         "file": "models/v12/{id}/{id}_card.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [5.9, -1.4, 146.2],
+         "stand": true,
+         "group": ["frame2"],
+         "alpha": 0
+        },
+        {
+         "id": "tray2b",
+         "file": "models/v12/{id}/{id}_tray.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [0.0, 0.0, 181.0],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "head2b",
+         "file": "models/v12/shared/head-small.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [0.1, -11.0, 181.45],
+         "stand": true,
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "card2b",
+         "file": "models/v12/{id}/{id}_card.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [5.9, -1.4, 184.4],
+         "stand": true,
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "strip2b",
+         "file": "models/v12/shared/_assembly/strip-small.stl",
+         "name": "Seal strip",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, 181.0],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "deck2b",
+         "file": "models/v12/{id}/{id}_hole-deck.stl",
+         "name": "Hole deck",
+         "color": "#8C9299",
+         "at": [3.9, 25.8, 192.96],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "cassette2b",
+         "file": "models/v12/shared/silica-cassette-small.stl",
+         "name": "Silica cassette",
+         "color": "#ECEBE6",
+         "at": [3.9, 15.0, 182.6],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "lid2b",
+         "file": "models/v12/shared/silica-cassette-lid-small.stl",
+         "name": "Silica cassette lid",
+         "color": "#ECEBE6",
+         "at": [3.9, 15.0, 200.6],
+         "flip": true,
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "shell3",
+         "file": "models/v12/shared/frame-two.stl",
+         "name": "Frame",
+         "color": "#2B2E31",
+         "at": [92.05, 0.0, 55.6],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "tray3a",
+         "file": "models/v12/{id}/{id}_tray.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [96.8, 0.0, 60.0],
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "head3a",
+         "file": "models/v12/shared/head-small.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [96.9, -11.0, 60.45],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "card3a",
+         "file": "models/v12/{id}/{id}_card.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [102.7, -1.4, 63.4],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "tray3b",
+         "file": "models/v12/{id}/{id}_tray.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [96.8, 0.0, 98.2],
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "head3b",
+         "file": "models/v12/shared/head-small.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [96.9, -11.0, 98.65],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "card3b",
+         "file": "models/v12/{id}/{id}_card.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [102.7, -1.4, 101.6],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "base1",
+         "file": "models/v12/shared/base.stl",
+         "name": "Base",
+         "color": "#2B2E31",
+         "at": [-4.75, 0.0, -14.4],
+         "group": ["bases"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-left1",
+         "file": "models/v12/shared/toe-left.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [-2.75, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-right1",
+         "file": "models/v12/shared/toe-right.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [64.05, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "base2",
+         "file": "models/v12/shared/base.stl",
+         "name": "Base",
+         "color": "#2B2E31",
+         "at": [92.05, 0.0, -14.4],
+         "group": ["bases"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-left2",
+         "file": "models/v12/shared/toe-left.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [94.05, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-right2",
+         "file": "models/v12/shared/toe-right.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [160.85, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "link",
+         "file": "models/v12/shared/base-link.stl",
+         "name": "Link",
+         "color": "#2B2E31",
+         "at": [86.85, 13.565, 32.0],
+         "group": [],
+         "alpha": 0
+        },
+        {
+         "id": "peg1",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [30.65, 198.5, -6.8],
+         "group": ["pegs"],
+         "alpha": 0
+        },
+        {
+         "id": "peg2",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [30.65, 198.5, 76.0],
+         "group": ["pegs"],
+         "alpha": 0
+        },
+        {
+         "id": "peg3",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [127.45, 198.5, -6.8],
+         "group": ["pegs-beside"],
+         "alpha": 0
+        },
+        {
+         "id": "peg4",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [89.65, 198.5, 24.0],
+         "side": true,
+         "group": ["pegs-beside"],
+         "alpha": 0
+        },
+        {
+         "id": "puller",
+         "file": "models/v12/shared/peg-puller.stl",
+         "name": "Peg puller",
+         "color": "#B9BEC2",
+         "at": [26.65, 227.75, 76.4],
+         "group": [],
+         "alpha": 0
+        },
+        {"id": "pull", "arrow": [0, -30, 0], "at": [43.65, -145.0, 59.0], "name": "Pull"},
+        {"id": "push", "arrow": [0, 30, 0], "at": [43.65, -47.0, 59.0], "name": "Push"},
+        {"id": "pinch1", "arrow": [42, 0, 0], "at": [-48.0, -6.0, 139.0], "name": "Pinch"},
+        {"id": "pinch2", "arrow": [-42, 0, 0], "at": [135.3, -6.0, 139.0], "name": "Pinch"}
+       ],
+       "steps": [
+        {
+         "caption": "Press the hole deck into the tray. It rests on the posts and clicks in under four bumps.",
+         "look": [-1.0, 0.6],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": {"deck": {"move": [0, 0, -45.0], "hl": 1}}
+        },
+        {
+         "caption": "Press a stop bumper into each side finger. A loose one gets a drop of glue.",
+         "look": [-0.35, 0.5],
+         "near": ["bumper-left", "bumper-right"],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": {
+          "bumper-left": {"move": [20.0, 0, 0], "alpha": 1, "hl": 1},
+          "bumper-right": {"move": [-20.0, 0, 0], "alpha": 1, "hl": 1}
+         }
+        },
+        {
+         "caption": "Stick the seal strip round the head. It lies in the channel, its two ends close together.",
+         "look": [-0.55, 0.35],
+         "near": ["head"],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [{"head": {"alpha": 1}}, {"strip": {"alpha": 1, "hl": 1}}]
+        },
+        {
+         "caption": "Press the head onto the tray for good. Its four hooks click in at once.",
+         "look": [-1.0, 0.4],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": {"front": {"move": [0, 45.0, 0], "hl": 1}}
+        },
+        {
+         "caption": "Set the card into the head. Its upper edge goes up behind the hood's lip, then its lower edge in over two bumps.",
+         "look": [-0.95, 0.12],
+         "near": ["card"],
+         "duration": 0.8,
+         "hold": 1.8,
+         "set": [
+          {"card": {"at": [5.9, -223.0, 41.6], "tilt": -38.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -215.1, 41.6], "tilt": -23.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -207.1, 41.6], "tilt": -5.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -205.5, 42.0], "tilt": -2.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -204.0, 41.6], "tilt": 0, "alpha": 1, "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Fill the cassette with about 8 g of silica and press its lid on. It goes in behind the head, its slots toward the rounds.",
+         "look": [-0.8, 0.6],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"silica": {"alpha": 1}},
+          {"lid": {"move": [0, 0, -25], "hl": 1}},
+          {"silica": {"move": [0, 0, -75], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Put the rounds in and push the drawer in until it clicks. Pulled open it stops, and most rounds can be lifted out there; the rest with the drawer out.",
+         "look": [-0.9, 0.45],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"rounds": {"alpha": 1, "move": [0, 0, -90]}, "frame1": {"alpha": 1}, "shell1": {"alpha": 0.3}},
+          {"drawer": {"move": [0, 202.6, 0]}},
+          {"drawer": {"move": [0, -128.0, 0]}, "pull": {}},
+          {"drawer": {"move": [0, 128.0, 0]}, "push": {}, "shell1": {"alpha": 1}}
+         ]
+        },
+        {
+         "caption": "Slide the toes in and link two bases before a frame goes on. A column of one or two frames slides or tips before its drawer opens: hold the top frame, or screw the base down.",
+         "look": [-1.0, 0.5],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"frame1": {"move": [0, 0, 60.0]}, "bases": {"alpha": 1}},
+          {"toes": {"move": [0, 110.0, 0], "hl": 1}},
+          {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}},
+          {"frame1": {"move": [0, 0, -60.0]}}
+         ]
+        },
+        {
+         "caption": "Set the next frame on top. The pegs go in from the back: build the wall where you can reach it, then push it into place.",
+         "look": [0.95, 0.4],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [{"frame2": {"alpha": 1, "move": [0, 0, -60.0]}}, {"pegs": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}]
+        },
+        {
+         "caption": "Set a frame beside it on the second base. By our sums two full columns stand with a peg in every side slot, one drawer open at a time.",
+         "look": [0.95, 0.4],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"frame3": {"alpha": 1, "move": [0, 0, -60.0]}},
+          {"pegs-beside": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Pinch the two side fingers to take a drawer out. The puller hooks into a peg and pulls it out, and the frame over it lifts off.",
+         "look": [-0.28, 0.65],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"again": {"move": [0, -128.0, 0]}},
+          {"again": {"move": [0, -74.6, 0]}, "pinch1": {}, "pinch2": {}},
+          {"puller": {"alpha": 1, "move": [0, -60, 0]}},
+          {"puller": {"move": [2.0, 0, 0]}},
+          {"puller": {"move": [0, 90.0, 0]}, "peg2": {"move": [0, 90.0, 0], "hl": 1}},
+          {"frame2": {"move": [0, 0, 60.0]}, "again": {"move": [0, 0, -60.0]}}
+         ]
+        }
+       ]
       }
      ]
     },
@@ -743,6 +1300,7 @@
        "parts": ["models/v12/shared/test-bay.stl", "models/v12/shared/test-click.stl"],
        "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Head for the fit test\" and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
+       "say": "The front of a bay, and a ring from its back where a drawer clicks.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 29.0, 0], [0.0, -29.0, 0]],
        "set": [3, 10, 4, 3],
@@ -756,6 +1314,7 @@
        "parts": ["models/v12/shared/test-tray.stl", "models/v12/shared/test-stop.stl"],
        "note": "flat, with a 3 mm brim; cut the brim out of the slots round the two side fingers, or they can't move; no slicer setting keeps it out of there. Push the head with its strip onto the front piece, four hooks at once, and that into the bay: it should go in all round and squeeze the strip. Press the bumpers into the fingers of the back piece and push it into the bay from the front, then pull: it stops, and comes out with both fingers pinched. In the ring it should click",
        "once": true,
+       "say": "The front piece, with head and strip, should close the bay all round. The back piece, with two bumpers, should stop in it and click in the ring.",
        "bed_mm": [180, 180],
        "layout": [[0.0, -34.82, 0], [0.0, 17.18, 0]],
        "set": [2, 10, 4, 3],
@@ -769,6 +1328,7 @@
        "parts": ["models/v12/shared/head-small.stl"],
        "note": "on its back, the hood up, no brim. A small head, for the tests are pieces of a small bay; it clicks onto the test piece for good, so no drawer gets this one. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
+       "say": "It clicks onto the front piece for good, so it is one more than your drawers need.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 15, 5, 4]
@@ -787,6 +1347,7 @@
        ],
        "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
+       "say": "Hold the halves together and push each peg in from the closed end. Keep the size that gets tight with its end just inside.",
        "bed_mm": [180, 180],
        "layout": [
         [37.78, -29.25, 90],
@@ -815,6 +1376,7 @@
        "parts": ["models/v12/{id}/{id}_deck-click-tray.stl", "models/v12/{id}/{id}_deck-click-deck.stl"],
        "note": "flat. A strip of the tray and one of its hole deck: the deck's strip should click in under the two bumps and stay",
        "once": true,
+       "say": "The deck's strip should click in under the two bumps and stay.",
        "bed_mm": [180, 180],
        "layout": [[13.0, 0.0, 0], [-14.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
@@ -826,6 +1388,7 @@
        "material": "PETG",
        "parts": ["models/v12/shared/frame-one.stl"],
        "note": "for one tall drawer of any caliber of that size; standing on its closed back, with a 5 mm brim: cut the brim out of the four slot mouths at the back (the end on the bed) before you push a peg in. With a 0.6 mm nozzle set 2 perimeters",
+       "say": "Cut the brim out of the slot mouths at its back, or no peg goes in.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 10, 4, 3],
@@ -838,6 +1401,7 @@
        "parts": ["models/v12/{id}/{id}_tray.stl"],
        "note": "flat, with a 3 mm brim: it holds the ends of the two side fingers down as they print. Then cut the brim out of the slots round the two side fingers, or they can't move; no slicer setting keeps it out of there",
        "per": "drawer",
+       "say": "Cut the brim out of the slots round the two side fingers, or they can't move.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
@@ -850,6 +1414,7 @@
        "parts": ["models/v12/{id}/{id}_hole-deck.stl"],
        "note": "flat, no brim; it clicks into the tray",
        "per": "drawer",
+       "say": "It lies flat and needs no brim.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3]
@@ -861,6 +1426,7 @@
        "parts": ["models/v12/shared/head-tall.stl"],
        "note": "on its back, the hood up, no brim; it clicks onto the tray once, for good. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
+       "say": "It lies on its back, the hood up, and needs no brim.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 15, 5, 4]
@@ -873,6 +1439,7 @@
        "note": "on its back, no brim, in the caliber's colour; filament change to white at Z 2.4 mm: the label is all that is higher (one colour: skip the change)",
        "per": "drawer",
        "change": 2.4,
+       "say": "At 2.4 mm the printer stops for white filament: only the label is higher.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3]
@@ -884,6 +1451,7 @@
        "parts": ["models/v12/shared/silica-cassette-tall.stl", "models/v12/shared/silica-cassette-lid-tall.stl"],
        "note": "the cassette standing, with a 5 mm brim, and its lid with a 3 mm one: trim them off. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
+       "say": "Trim the brims off both.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 10.0, 0], [0.0, -12.0, 0]],
        "set": [3, 15, 5, 4],
@@ -907,6 +1475,7 @@
        "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
        "boxes": 4,
+       "say": "Use TPU 95A, for a softer one takes too little of the knock. Two of the eight go in each drawer: trim their brims off.",
        "bed_mm": [180, 180],
        "layout": [
         [-3.0, 2.02, 0],
@@ -938,6 +1507,7 @@
        ],
        "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
        "pegs": 8,
+       "say": "Print only the size that the peg test picked. Each seam takes one, and a plate has eight.",
        "bed_mm": [180, 180],
        "layout": [
         [-4.5, 25.5, 0],
@@ -1025,6 +1595,7 @@
         "models/v12/shared/base-link.stl"
        ],
        "note": "one plate for each column. The toes print solid, 100 % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a 2.5 mm brim, all that a 180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base",
+       "say": "Each column needs one of these plates. Trim the brim off, also out of the channels under the base, or the toes won't go in.",
        "bed_mm": [180, 180],
        "layout": [[36.97, 0.0, 0], [-36.03, 17.5, 0], [-72.03, 17.5, 180], [-81.03, -82.25, 90]],
        "set": [2, 10, 4, 3],
@@ -1053,6 +1624,462 @@
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
        "brims": [["Side cover", 2.5]]
+      }
+     ],
+     "animations": [
+      {
+       "name": "A drawer, its frame and a wall",
+       "items": [
+        {
+         "id": "tray",
+         "file": "models/v12/{id}/{id}_tray.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [0.0, -202.6, 0.0],
+         "group": ["drawer", "frame1"]
+        },
+        {
+         "id": "head",
+         "file": "models/v12/shared/head-tall.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [0.1, -258.6, 0.45],
+         "stand": true,
+         "group": ["drawer", "frame1", "front"],
+         "alpha": 0,
+         "hinge": [0.0, -237.6, 0.45]
+        },
+        {
+         "id": "card",
+         "file": "models/v12/{id}/{id}_card.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [5.9, -235.0, -34.6],
+         "stand": true,
+         "group": ["drawer", "frame1"],
+         "hinge": [0.0, -232.0, -34.6],
+         "tilt": -17,
+         "alpha": 0
+        },
+        {
+         "id": "strip",
+         "file": "models/v12/shared/_assembly/strip-tall.stl",
+         "name": "Seal strip",
+         "color": "#1E2328",
+         "at": [0.0, -247.6, 0.0],
+         "group": ["drawer", "frame1", "front"],
+         "alpha": 0,
+         "hinge": [0.0, -237.6, 0.45]
+        },
+        {
+         "id": "deck",
+         "file": "models/v12/{id}/{id}_hole-deck.stl",
+         "name": "Hole deck",
+         "color": "#8C9299",
+         "at": [3.9, -176.8, 61.32],
+         "group": ["drawer", "frame1"]
+        },
+        {
+         "id": "cassette",
+         "file": "models/v12/shared/silica-cassette-tall.stl",
+         "name": "Silica cassette",
+         "color": "#ECEBE6",
+         "at": [3.9, -187.6, 79.6],
+         "group": ["drawer", "frame1", "silica"],
+         "alpha": 0
+        },
+        {
+         "id": "lid",
+         "file": "models/v12/shared/silica-cassette-lid-tall.stl",
+         "name": "Silica cassette lid",
+         "color": "#ECEBE6",
+         "at": [3.9, -187.6, 157.8],
+         "flip": true,
+         "group": ["drawer", "frame1", "silica"],
+         "alpha": 0
+        },
+        {
+         "id": "bumper-left",
+         "file": "models/v12/shared/bumper.stl",
+         "name": "Stop bumper",
+         "color": "#E8542F",
+         "at": [-20.9, -63.6, 26.1],
+         "side": true,
+         "group": ["drawer", "frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "bumper-right",
+         "file": "models/v12/shared/bumper.stl",
+         "name": "Stop bumper",
+         "color": "#E8542F",
+         "at": [106.7, -63.6, 26.1],
+         "side": true,
+         "group": ["drawer", "frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "rounds",
+         "rounds": true,
+         "name": "Rounds",
+         "at": [0.0, -202.6, 90.0],
+         "group": ["drawer", "frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "shell1",
+         "file": "models/v12/shared/frame-one.stl",
+         "name": "Frame",
+         "color": "#2B2E31",
+         "at": [-4.75, 0.0, -4.4],
+         "stand": true,
+         "group": ["frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "shell2",
+         "file": "models/v12/shared/frame-one.stl",
+         "name": "Frame",
+         "color": "#2B2E31",
+         "at": [-4.75, 0.0, 138.4],
+         "stand": true,
+         "group": ["frame2"],
+         "alpha": 0
+        },
+        {
+         "id": "tray2a",
+         "file": "models/v12/{id}/{id}_tray.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [0.0, 0.0, 142.8],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "head2a",
+         "file": "models/v12/shared/head-tall.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [0.1, -11.0, 143.25],
+         "stand": true,
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "card2a",
+         "file": "models/v12/{id}/{id}_card.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [5.9, -1.4, 146.2],
+         "stand": true,
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "strip2a",
+         "file": "models/v12/shared/_assembly/strip-tall.stl",
+         "name": "Seal strip",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, 142.8],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "deck2a",
+         "file": "models/v12/{id}/{id}_hole-deck.stl",
+         "name": "Hole deck",
+         "color": "#8C9299",
+         "at": [3.9, 25.8, 159.12],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "cassette2a",
+         "file": "models/v12/shared/silica-cassette-tall.stl",
+         "name": "Silica cassette",
+         "color": "#ECEBE6",
+         "at": [3.9, 15.0, 147.4],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "lid2a",
+         "file": "models/v12/shared/silica-cassette-lid-tall.stl",
+         "name": "Silica cassette lid",
+         "color": "#ECEBE6",
+         "at": [3.9, 15.0, 200.6],
+         "flip": true,
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "shell3",
+         "file": "models/v12/shared/frame-one.stl",
+         "name": "Frame",
+         "color": "#2B2E31",
+         "at": [92.05, 0.0, 55.6],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "tray3a",
+         "file": "models/v12/{id}/{id}_tray.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [96.8, 0.0, 60.0],
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "head3a",
+         "file": "models/v12/shared/head-tall.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [96.9, -11.0, 60.45],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "card3a",
+         "file": "models/v12/{id}/{id}_card.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [102.7, -1.4, 63.4],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "base1",
+         "file": "models/v12/shared/base.stl",
+         "name": "Base",
+         "color": "#2B2E31",
+         "at": [-4.75, 0.0, -14.4],
+         "group": ["bases"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-left1",
+         "file": "models/v12/shared/toe-left.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [-2.75, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-right1",
+         "file": "models/v12/shared/toe-right.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [64.05, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "base2",
+         "file": "models/v12/shared/base.stl",
+         "name": "Base",
+         "color": "#2B2E31",
+         "at": [92.05, 0.0, -14.4],
+         "group": ["bases"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-left2",
+         "file": "models/v12/shared/toe-left.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [94.05, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-right2",
+         "file": "models/v12/shared/toe-right.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [160.85, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "link",
+         "file": "models/v12/shared/base-link.stl",
+         "name": "Link",
+         "color": "#2B2E31",
+         "at": [86.85, 13.565, 32.0],
+         "group": [],
+         "alpha": 0
+        },
+        {
+         "id": "peg1",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [30.65, 198.5, -6.8],
+         "group": ["pegs"],
+         "alpha": 0
+        },
+        {
+         "id": "peg2",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [30.65, 198.5, 76.0],
+         "group": ["pegs"],
+         "alpha": 0
+        },
+        {
+         "id": "peg3",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [127.45, 198.5, -6.8],
+         "group": ["pegs-beside"],
+         "alpha": 0
+        },
+        {
+         "id": "peg4",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [89.65, 198.5, 24.0],
+         "side": true,
+         "group": ["pegs-beside"],
+         "alpha": 0
+        },
+        {
+         "id": "puller",
+         "file": "models/v12/shared/peg-puller.stl",
+         "name": "Peg puller",
+         "color": "#B9BEC2",
+         "at": [26.65, 227.75, 76.4],
+         "group": [],
+         "alpha": 0
+        },
+        {"id": "pull", "arrow": [0, -30, 0], "at": [43.65, -145.0, 54.0], "name": "Pull"},
+        {"id": "push", "arrow": [0, 30, 0], "at": [43.65, -47.0, 54.0], "name": "Push"},
+        {"id": "pinch1", "arrow": [42, 0, 0], "at": [-48.0, -6.0, 100.8], "name": "Pinch"},
+        {"id": "pinch2", "arrow": [-42, 0, 0], "at": [135.3, -6.0, 100.8], "name": "Pinch"}
+       ],
+       "steps": [
+        {
+         "caption": "Press the hole deck into the tray. It rests on the posts and clicks in under four bumps.",
+         "look": [-1.0, 0.6],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": {"deck": {"move": [0, 0, -45.0], "hl": 1}}
+        },
+        {
+         "caption": "Press a stop bumper into each side finger. A loose one gets a drop of glue.",
+         "look": [-0.35, 0.5],
+         "near": ["bumper-left", "bumper-right"],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": {
+          "bumper-left": {"move": [20.0, 0, 0], "alpha": 1, "hl": 1},
+          "bumper-right": {"move": [-20.0, 0, 0], "alpha": 1, "hl": 1}
+         }
+        },
+        {
+         "caption": "Stick the seal strip round the head. It lies in the channel, its two ends close together.",
+         "look": [-0.55, 0.35],
+         "near": ["head"],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [{"head": {"alpha": 1}}, {"strip": {"alpha": 1, "hl": 1}}]
+        },
+        {
+         "caption": "Press the head onto the tray for good. One long edge goes first, then the other, until all four hooks click.",
+         "look": [-1.0, 0.4],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [{"front": {"move": [0, 45.0, 0], "hl": 1, "tilt": 5}}, {"front": {"tilt": 0, "hl": 1}}]
+        },
+        {
+         "caption": "Set the card into the head. Its upper edge goes up behind the hood's lip, then its lower edge in over two bumps.",
+         "look": [-0.95, 0.12],
+         "near": ["card"],
+         "duration": 0.8,
+         "hold": 1.8,
+         "set": [
+          {"card": {"at": [5.9, -223.0, 3.4], "tilt": -17, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -215.0, 3.4], "tilt": -10, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -207.0, 3.4], "tilt": -2, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -205.4, 3.9], "tilt": -1, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -204.0, 3.4], "tilt": 0, "alpha": 1, "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Fill the cassette with about 17 g of silica and press its lid on. It goes in behind the head, its slots toward the rounds.",
+         "look": [-0.8, 0.6],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"silica": {"alpha": 1}},
+          {"lid": {"move": [0, 0, -25], "hl": 1}},
+          {"silica": {"move": [0, 0, -75], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Put the rounds in and push the drawer in until it clicks. Pulled open it stops, and most rounds can be lifted out there; the rest with the drawer out.",
+         "look": [-0.9, 0.45],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"rounds": {"alpha": 1, "move": [0, 0, -90]}, "frame1": {"alpha": 1}, "shell1": {"alpha": 0.3}},
+          {"drawer": {"move": [0, 202.6, 0]}},
+          {"drawer": {"move": [0, -128.0, 0]}, "pull": {}},
+          {"drawer": {"move": [0, 128.0, 0]}, "push": {}, "shell1": {"alpha": 1}}
+         ]
+        },
+        {
+         "caption": "Slide the toes in and link two bases before a frame goes on. A column of one or two frames slides or tips before its drawer opens: hold the top frame, or screw the base down.",
+         "look": [-1.0, 0.5],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"frame1": {"move": [0, 0, 60.0]}, "bases": {"alpha": 1}},
+          {"toes": {"move": [0, 110.0, 0], "hl": 1}},
+          {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}},
+          {"frame1": {"move": [0, 0, -60.0]}}
+         ]
+        },
+        {
+         "caption": "Set the next frame on top. The pegs go in from the back: build the wall where you can reach it, then push it into place.",
+         "look": [0.95, 0.4],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [{"frame2": {"alpha": 1, "move": [0, 0, -60.0]}}, {"pegs": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}]
+        },
+        {
+         "caption": "Set a frame beside it on the second base. By our sums two full columns stand with a peg in every side slot, one drawer open at a time.",
+         "look": [0.95, 0.4],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"frame3": {"alpha": 1, "move": [0, 0, -60.0]}},
+          {"pegs-beside": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Pinch the two side fingers to take a drawer out. The puller hooks into a peg and pulls it out, and the frame over it lifts off.",
+         "look": [-0.28, 0.65],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"again": {"move": [0, -128.0, 0]}},
+          {"again": {"move": [0, -74.6, 0]}, "pinch1": {}, "pinch2": {}},
+          {"puller": {"alpha": 1, "move": [0, -60, 0]}},
+          {"puller": {"move": [2.0, 0, 0]}},
+          {"puller": {"move": [0, 90.0, 0]}, "peg2": {"move": [0, 90.0, 0], "hl": 1}},
+          {"frame2": {"move": [0, 0, 60.0]}, "again": {"move": [0, 0, -60.0]}}
+         ]
+        }
+       ]
       }
      ]
     },
@@ -1213,6 +2240,7 @@
       },
       {"name": "Foam pad (cut, 6.35 mm sheet)", "mat": "foam", "area_cm2": 84.0, "thickness": 6.35, "per": "drawer"},
       {"name": "Seal strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 242, "per": "drawer"},
+      {"name": "Seal strip for the fit test", "mat": "foam", "length_mm": 242, "once": true},
       {
        "file": "models/v12/shared/test-bay.stl",
        "name": "Fit test, front of a bay",
@@ -1358,6 +2386,7 @@
        "parts": ["models/v12/shared/test-bay.stl", "models/v12/shared/test-click.stl"],
        "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Head for the fit test\" and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
+       "say": "The front of a bay, and a ring from its back where a drawer clicks.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 29.0, 0], [0.0, -29.0, 0]],
        "set": [3, 10, 4, 3],
@@ -1371,6 +2400,7 @@
        "parts": ["models/v12/shared/test-tray.stl", "models/v12/shared/test-stop.stl"],
        "note": "flat, with a 3 mm brim; cut the brim out of the slots round the two side fingers, or they can't move; no slicer setting keeps it out of there. Push the head with its strip onto the front piece, four hooks at once, and that into the bay: it should go in all round and squeeze the strip. Press the bumpers into the fingers of the back piece and push it into the bay from the front, then pull: it stops, and comes out with both fingers pinched. In the ring it should click",
        "once": true,
+       "say": "The front piece, with head and strip, should close the bay all round. The back piece, with two bumpers, should stop in it and click in the ring.",
        "bed_mm": [180, 180],
        "layout": [[0.0, -34.82, 0], [0.0, 17.18, 0]],
        "set": [2, 10, 4, 3],
@@ -1384,6 +2414,7 @@
        "parts": ["models/v12/shared/head-small.stl"],
        "note": "on its back, the hood up, no brim. A small head, for the tests are pieces of a small bay; it clicks onto the test piece for good, so no drawer gets this one. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
+       "say": "It clicks onto the front piece for good, so it is one more than your drawers need.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 15, 5, 4]
@@ -1402,6 +2433,7 @@
        ],
        "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
+       "say": "Hold the halves together and push each peg in from the closed end. Keep the size that gets tight with its end just inside.",
        "bed_mm": [180, 180],
        "layout": [
         [37.78, -29.25, 90],
@@ -1429,6 +2461,7 @@
        "material": "PETG",
        "parts": ["models/v12/shared/frame-two.stl"],
        "note": "for two small drawers of any caliber of that size; standing on its closed back, with a 5 mm brim: cut the brim out of the four slot mouths at the back (the end on the bed) before you push a peg in. With a 0.6 mm nozzle set 2 perimeters",
+       "say": "Cut the brim out of the slot mouths at its back, or no peg goes in.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 10, 4, 3],
@@ -1441,6 +2474,7 @@
        "parts": ["models/v12/{id}/{id}_tray-foam.stl"],
        "note": "flat, with a 3 mm brim: it holds the ends of the two side fingers down as they print. Then cut the brim out of the slots round the two side fingers, or they can't move; no slicer setting keeps it out of there",
        "per": "drawer",
+       "say": "Cut the brim out of the slots round the two side fingers, or they can't move.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
@@ -1453,6 +2487,7 @@
        "parts": ["models/v12/shared/head-small.stl"],
        "note": "on its back, the hood up, no brim; it clicks onto the tray once, for good. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
+       "say": "It lies on its back, the hood up, and needs no brim.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 15, 5, 4]
@@ -1465,6 +2500,7 @@
        "note": "on its back, no brim, in the caliber's colour; filament change to white at Z 2.4 mm: the label is all that is higher (one colour: skip the change)",
        "per": "drawer",
        "change": 2.4,
+       "say": "At 2.4 mm the printer stops for white filament: only the label is higher.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3]
@@ -1476,6 +2512,7 @@
        "parts": ["models/v12/shared/silica-cassette-small.stl", "models/v12/shared/silica-cassette-lid-small.stl"],
        "note": "the cassette standing, with a 5 mm brim, and its lid with a 3 mm one: trim them off. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
+       "say": "Trim the brims off both.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 10.0, 0], [0.0, -12.0, 0]],
        "set": [3, 15, 5, 4],
@@ -1499,6 +2536,7 @@
        "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
        "boxes": 4,
+       "say": "Use TPU 95A, for a softer one takes too little of the knock. Two of the eight go in each drawer: trim their brims off.",
        "bed_mm": [180, 180],
        "layout": [
         [-3.0, 2.02, 0],
@@ -1530,6 +2568,7 @@
        ],
        "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
        "pegs": 8,
+       "say": "Print only the size that the peg test picked. Each seam takes one, and a plate has eight.",
        "bed_mm": [180, 180],
        "layout": [
         [-4.5, 25.5, 0],
@@ -1617,6 +2656,7 @@
         "models/v12/shared/base-link.stl"
        ],
        "note": "one plate for each column. The toes print solid, 100 % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a 2.5 mm brim, all that a 180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base",
+       "say": "Each column needs one of these plates. Trim the brim off, also out of the channels under the base, or the toes won't go in.",
        "bed_mm": [180, 180],
        "layout": [[36.97, 0.0, 0], [-36.03, 17.5, 0], [-72.03, 17.5, 180], [-81.03, -82.25, 90]],
        "set": [2, 10, 4, 3],
@@ -1646,6 +2686,547 @@
        "set": [2, 10, 4, 3],
        "brims": [["Side cover", 2.5]]
       }
+     ],
+     "animations": [
+      {
+       "name": "A drawer, its frame and a wall",
+       "items": [
+        {
+         "id": "tray",
+         "file": "models/v12/{id}/{id}_tray-foam.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [0.0, -202.6, 38.2],
+         "group": ["drawer", "frame1"]
+        },
+        {
+         "id": "head",
+         "file": "models/v12/shared/head-small.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [0.1, -258.6, 38.65],
+         "stand": true,
+         "group": ["drawer", "frame1", "front"],
+         "alpha": 0
+        },
+        {
+         "id": "card",
+         "file": "models/v12/{id}/{id}_card-foam.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [5.9, -248.0, 10.6],
+         "stand": true,
+         "group": ["drawer", "frame1"],
+         "hinge": [0.0, -245.0, 10.6],
+         "tilt": -38.5,
+         "alpha": 0
+        },
+        {
+         "id": "strip",
+         "file": "models/v12/shared/_assembly/strip-small.stl",
+         "name": "Seal strip",
+         "color": "#1E2328",
+         "at": [0.0, -247.6, 38.2],
+         "group": ["drawer", "frame1", "front"],
+         "alpha": 0
+        },
+        {
+         "id": "deck",
+         "file": "models/v12/{id}/{id}_foam-pad.stl",
+         "name": "Foam pad",
+         "color": "#3B4550",
+         "at": [3.85, -176.85, 91.71000000000001],
+         "group": ["drawer", "frame1"]
+        },
+        {
+         "id": "cassette",
+         "file": "models/v12/shared/silica-cassette-small.stl",
+         "name": "Silica cassette",
+         "color": "#ECEBE6",
+         "at": [3.9, -187.6, 114.8],
+         "group": ["drawer", "frame1", "silica"],
+         "alpha": 0
+        },
+        {
+         "id": "lid",
+         "file": "models/v12/shared/silica-cassette-lid-small.stl",
+         "name": "Silica cassette lid",
+         "color": "#ECEBE6",
+         "at": [3.9, -187.6, 157.8],
+         "flip": true,
+         "group": ["drawer", "frame1", "silica"],
+         "alpha": 0
+        },
+        {
+         "id": "bumper-left",
+         "file": "models/v12/shared/bumper.stl",
+         "name": "Stop bumper",
+         "color": "#E8542F",
+         "at": [-20.9, -63.6, 64.3],
+         "side": true,
+         "group": ["drawer", "frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "bumper-right",
+         "file": "models/v12/shared/bumper.stl",
+         "name": "Stop bumper",
+         "color": "#E8542F",
+         "at": [106.7, -63.6, 64.3],
+         "side": true,
+         "group": ["drawer", "frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "rounds",
+         "rounds": true,
+         "name": "Rounds",
+         "at": [0.0, -202.6, 128.2],
+         "group": ["drawer", "frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "shell1",
+         "file": "models/v12/shared/frame-two.stl",
+         "name": "Frame",
+         "color": "#2B2E31",
+         "at": [-4.75, 0.0, -4.4],
+         "stand": true,
+         "group": ["frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "tray1a",
+         "file": "models/v12/{id}/{id}_tray-foam.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [0.0, 0.0, 0.0],
+         "group": ["frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "head1a",
+         "file": "models/v12/shared/head-small.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [0.1, -11.0, 0.45],
+         "stand": true,
+         "group": ["frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "card1a",
+         "file": "models/v12/{id}/{id}_card-foam.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [5.9, -1.4, 3.4],
+         "stand": true,
+         "group": ["frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "shell2",
+         "file": "models/v12/shared/frame-two.stl",
+         "name": "Frame",
+         "color": "#2B2E31",
+         "at": [-4.75, 0.0, 138.4],
+         "stand": true,
+         "group": ["frame2"],
+         "alpha": 0
+        },
+        {
+         "id": "tray2a",
+         "file": "models/v12/{id}/{id}_tray-foam.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [0.0, 0.0, 142.8],
+         "group": ["frame2"],
+         "alpha": 0
+        },
+        {
+         "id": "head2a",
+         "file": "models/v12/shared/head-small.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [0.1, -11.0, 143.25],
+         "stand": true,
+         "group": ["frame2"],
+         "alpha": 0
+        },
+        {
+         "id": "card2a",
+         "file": "models/v12/{id}/{id}_card-foam.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [5.9, -1.4, 146.2],
+         "stand": true,
+         "group": ["frame2"],
+         "alpha": 0
+        },
+        {
+         "id": "tray2b",
+         "file": "models/v12/{id}/{id}_tray-foam.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [0.0, 0.0, 181.0],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "head2b",
+         "file": "models/v12/shared/head-small.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [0.1, -11.0, 181.45],
+         "stand": true,
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "card2b",
+         "file": "models/v12/{id}/{id}_card-foam.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [5.9, -1.4, 184.4],
+         "stand": true,
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "strip2b",
+         "file": "models/v12/shared/_assembly/strip-small.stl",
+         "name": "Seal strip",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, 181.0],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "deck2b",
+         "file": "models/v12/{id}/{id}_foam-pad.stl",
+         "name": "Foam pad",
+         "color": "#3B4550",
+         "at": [3.85, 25.75, 189.51],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "cassette2b",
+         "file": "models/v12/shared/silica-cassette-small.stl",
+         "name": "Silica cassette",
+         "color": "#ECEBE6",
+         "at": [3.9, 15.0, 182.6],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "lid2b",
+         "file": "models/v12/shared/silica-cassette-lid-small.stl",
+         "name": "Silica cassette lid",
+         "color": "#ECEBE6",
+         "at": [3.9, 15.0, 200.6],
+         "flip": true,
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "shell3",
+         "file": "models/v12/shared/frame-two.stl",
+         "name": "Frame",
+         "color": "#2B2E31",
+         "at": [92.05, 0.0, 55.6],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "tray3a",
+         "file": "models/v12/{id}/{id}_tray-foam.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [96.8, 0.0, 60.0],
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "head3a",
+         "file": "models/v12/shared/head-small.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [96.9, -11.0, 60.45],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "card3a",
+         "file": "models/v12/{id}/{id}_card-foam.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [102.7, -1.4, 63.4],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "tray3b",
+         "file": "models/v12/{id}/{id}_tray-foam.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [96.8, 0.0, 98.2],
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "head3b",
+         "file": "models/v12/shared/head-small.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [96.9, -11.0, 98.65],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "card3b",
+         "file": "models/v12/{id}/{id}_card-foam.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [102.7, -1.4, 101.6],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "base1",
+         "file": "models/v12/shared/base.stl",
+         "name": "Base",
+         "color": "#2B2E31",
+         "at": [-4.75, 0.0, -14.4],
+         "group": ["bases"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-left1",
+         "file": "models/v12/shared/toe-left.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [-2.75, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-right1",
+         "file": "models/v12/shared/toe-right.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [64.05, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "base2",
+         "file": "models/v12/shared/base.stl",
+         "name": "Base",
+         "color": "#2B2E31",
+         "at": [92.05, 0.0, -14.4],
+         "group": ["bases"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-left2",
+         "file": "models/v12/shared/toe-left.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [94.05, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-right2",
+         "file": "models/v12/shared/toe-right.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [160.85, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "link",
+         "file": "models/v12/shared/base-link.stl",
+         "name": "Link",
+         "color": "#2B2E31",
+         "at": [86.85, 13.565, 32.0],
+         "group": [],
+         "alpha": 0
+        },
+        {
+         "id": "peg1",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [30.65, 198.5, -6.8],
+         "group": ["pegs"],
+         "alpha": 0
+        },
+        {
+         "id": "peg2",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [30.65, 198.5, 76.0],
+         "group": ["pegs"],
+         "alpha": 0
+        },
+        {
+         "id": "peg3",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [127.45, 198.5, -6.8],
+         "group": ["pegs-beside"],
+         "alpha": 0
+        },
+        {
+         "id": "peg4",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [89.65, 198.5, 24.0],
+         "side": true,
+         "group": ["pegs-beside"],
+         "alpha": 0
+        },
+        {
+         "id": "puller",
+         "file": "models/v12/shared/peg-puller.stl",
+         "name": "Peg puller",
+         "color": "#B9BEC2",
+         "at": [26.65, 227.75, 76.4],
+         "group": [],
+         "alpha": 0
+        },
+        {"id": "pull", "arrow": [0, -30, 0], "at": [43.65, -145.0, 59.0], "name": "Pull"},
+        {"id": "push", "arrow": [0, 30, 0], "at": [43.65, -47.0, 59.0], "name": "Push"},
+        {"id": "pinch1", "arrow": [42, 0, 0], "at": [-48.0, -6.0, 139.0], "name": "Pinch"},
+        {"id": "pinch2", "arrow": [-42, 0, 0], "at": [135.3, -6.0, 139.0], "name": "Pinch"}
+       ],
+       "steps": [
+        {
+         "caption": "Lay the foam pad into the tray. It lies loose on the posts, so a worn one is soon changed.",
+         "look": [-1.0, 0.6],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": {"deck": {"move": [0, 0, -45.0], "hl": 1}}
+        },
+        {
+         "caption": "Press a stop bumper into each side finger. A loose one gets a drop of glue.",
+         "look": [-0.35, 0.5],
+         "near": ["bumper-left", "bumper-right"],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": {
+          "bumper-left": {"move": [20.0, 0, 0], "alpha": 1, "hl": 1},
+          "bumper-right": {"move": [-20.0, 0, 0], "alpha": 1, "hl": 1}
+         }
+        },
+        {
+         "caption": "Stick the seal strip round the head. It lies in the channel, its two ends close together.",
+         "look": [-0.55, 0.35],
+         "near": ["head"],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [{"head": {"alpha": 1}}, {"strip": {"alpha": 1, "hl": 1}}]
+        },
+        {
+         "caption": "Press the head onto the tray for good. Its four hooks click in at once.",
+         "look": [-1.0, 0.4],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": {"front": {"move": [0, 45.0, 0], "hl": 1}}
+        },
+        {
+         "caption": "Set the card into the head. Its upper edge goes up behind the hood's lip, then its lower edge in over two bumps.",
+         "look": [-0.95, 0.12],
+         "near": ["card"],
+         "duration": 0.8,
+         "hold": 1.8,
+         "set": [
+          {"card": {"at": [5.9, -223.0, 41.6], "tilt": -38.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -215.1, 41.6], "tilt": -23.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -207.1, 41.6], "tilt": -5.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -205.5, 42.0], "tilt": -2.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -204.0, 41.6], "tilt": 0, "alpha": 1, "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Fill the cassette with about 8 g of silica and press its lid on. It goes in behind the head, its slots toward the rounds.",
+         "look": [-0.8, 0.6],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"silica": {"alpha": 1}},
+          {"lid": {"move": [0, 0, -25], "hl": 1}},
+          {"silica": {"move": [0, 0, -75], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Put the rounds in and push the drawer in until it clicks. Pulled open it stops, and most rounds can be lifted out there; the rest with the drawer out.",
+         "look": [-0.9, 0.45],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"rounds": {"alpha": 1, "move": [0, 0, -90]}, "frame1": {"alpha": 1}, "shell1": {"alpha": 0.3}},
+          {"drawer": {"move": [0, 202.6, 0]}},
+          {"drawer": {"move": [0, -128.0, 0]}, "pull": {}},
+          {"drawer": {"move": [0, 128.0, 0]}, "push": {}, "shell1": {"alpha": 1}}
+         ]
+        },
+        {
+         "caption": "Slide the toes in and link two bases before a frame goes on. A column of one or two frames slides or tips before its drawer opens: hold the top frame, or screw the base down.",
+         "look": [-1.0, 0.5],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"frame1": {"move": [0, 0, 60.0]}, "bases": {"alpha": 1}},
+          {"toes": {"move": [0, 110.0, 0], "hl": 1}},
+          {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}},
+          {"frame1": {"move": [0, 0, -60.0]}}
+         ]
+        },
+        {
+         "caption": "Set the next frame on top. The pegs go in from the back: build the wall where you can reach it, then push it into place.",
+         "look": [0.95, 0.4],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [{"frame2": {"alpha": 1, "move": [0, 0, -60.0]}}, {"pegs": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}]
+        },
+        {
+         "caption": "Set a frame beside it on the second base. By our sums two full columns stand with a peg in every side slot, one drawer open at a time.",
+         "look": [0.95, 0.4],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"frame3": {"alpha": 1, "move": [0, 0, -60.0]}},
+          {"pegs-beside": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Pinch the two side fingers to take a drawer out. The puller hooks into a peg and pulls it out, and the frame over it lifts off.",
+         "look": [-0.28, 0.65],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"again": {"move": [0, -128.0, 0]}},
+          {"again": {"move": [0, -74.6, 0]}, "pinch1": {}, "pinch2": {}},
+          {"puller": {"alpha": 1, "move": [0, -60, 0]}},
+          {"puller": {"move": [2.0, 0, 0]}},
+          {"puller": {"move": [0, 90.0, 0]}, "peg2": {"move": [0, 90.0, 0], "hl": 1}},
+          {"frame2": {"move": [0, 0, 60.0]}, "again": {"move": [0, 0, -60.0]}}
+         ]
+        }
+       ]
+      }
      ]
     },
     "foam, bay tall": {
@@ -1657,6 +3238,7 @@
        "parts": ["models/v12/shared/test-bay.stl", "models/v12/shared/test-click.stl"],
        "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Head for the fit test\" and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
+       "say": "The front of a bay, and a ring from its back where a drawer clicks.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 29.0, 0], [0.0, -29.0, 0]],
        "set": [3, 10, 4, 3],
@@ -1670,6 +3252,7 @@
        "parts": ["models/v12/shared/test-tray.stl", "models/v12/shared/test-stop.stl"],
        "note": "flat, with a 3 mm brim; cut the brim out of the slots round the two side fingers, or they can't move; no slicer setting keeps it out of there. Push the head with its strip onto the front piece, four hooks at once, and that into the bay: it should go in all round and squeeze the strip. Press the bumpers into the fingers of the back piece and push it into the bay from the front, then pull: it stops, and comes out with both fingers pinched. In the ring it should click",
        "once": true,
+       "say": "The front piece, with head and strip, should close the bay all round. The back piece, with two bumpers, should stop in it and click in the ring.",
        "bed_mm": [180, 180],
        "layout": [[0.0, -34.82, 0], [0.0, 17.18, 0]],
        "set": [2, 10, 4, 3],
@@ -1683,6 +3266,7 @@
        "parts": ["models/v12/shared/head-small.stl"],
        "note": "on its back, the hood up, no brim. A small head, for the tests are pieces of a small bay; it clicks onto the test piece for good, so no drawer gets this one. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
+       "say": "It clicks onto the front piece for good, so it is one more than your drawers need.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 15, 5, 4]
@@ -1701,6 +3285,7 @@
        ],
        "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
+       "say": "Hold the halves together and push each peg in from the closed end. Keep the size that gets tight with its end just inside.",
        "bed_mm": [180, 180],
        "layout": [
         [37.78, -29.25, 90],
@@ -1728,6 +3313,7 @@
        "material": "PETG",
        "parts": ["models/v12/shared/frame-one.stl"],
        "note": "for one tall drawer of any caliber of that size; standing on its closed back, with a 5 mm brim: cut the brim out of the four slot mouths at the back (the end on the bed) before you push a peg in. With a 0.6 mm nozzle set 2 perimeters",
+       "say": "Cut the brim out of the slot mouths at its back, or no peg goes in.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 10, 4, 3],
@@ -1740,6 +3326,7 @@
        "parts": ["models/v12/{id}/{id}_tray-foam.stl"],
        "note": "flat, with a 3 mm brim: it holds the ends of the two side fingers down as they print. Then cut the brim out of the slots round the two side fingers, or they can't move; no slicer setting keeps it out of there",
        "per": "drawer",
+       "say": "Cut the brim out of the slots round the two side fingers, or they can't move.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
@@ -1752,6 +3339,7 @@
        "parts": ["models/v12/shared/head-tall.stl"],
        "note": "on its back, the hood up, no brim; it clicks onto the tray once, for good. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
+       "say": "It lies on its back, the hood up, and needs no brim.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 15, 5, 4]
@@ -1764,6 +3352,7 @@
        "note": "on its back, no brim, in the caliber's colour; filament change to white at Z 2.4 mm: the label is all that is higher (one colour: skip the change)",
        "per": "drawer",
        "change": 2.4,
+       "say": "At 2.4 mm the printer stops for white filament: only the label is higher.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3]
@@ -1775,6 +3364,7 @@
        "parts": ["models/v12/shared/silica-cassette-tall.stl", "models/v12/shared/silica-cassette-lid-tall.stl"],
        "note": "the cassette standing, with a 5 mm brim, and its lid with a 3 mm one: trim them off. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
+       "say": "Trim the brims off both.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 10.0, 0], [0.0, -12.0, 0]],
        "set": [3, 15, 5, 4],
@@ -1798,6 +3388,7 @@
        "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
        "boxes": 4,
+       "say": "Use TPU 95A, for a softer one takes too little of the knock. Two of the eight go in each drawer: trim their brims off.",
        "bed_mm": [180, 180],
        "layout": [
         [-3.0, 2.02, 0],
@@ -1829,6 +3420,7 @@
        ],
        "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
        "pegs": 8,
+       "say": "Print only the size that the peg test picked. Each seam takes one, and a plate has eight.",
        "bed_mm": [180, 180],
        "layout": [
         [-4.5, 25.5, 0],
@@ -1916,6 +3508,7 @@
         "models/v12/shared/base-link.stl"
        ],
        "note": "one plate for each column. The toes print solid, 100 % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a 2.5 mm brim, all that a 180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base",
+       "say": "Each column needs one of these plates. Trim the brim off, also out of the channels under the base, or the toes won't go in.",
        "bed_mm": [180, 180],
        "layout": [[36.97, 0.0, 0], [-36.03, 17.5, 0], [-72.03, 17.5, 180], [-81.03, -82.25, 90]],
        "set": [2, 10, 4, 3],
@@ -1944,6 +3537,462 @@
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
        "brims": [["Side cover", 2.5]]
+      }
+     ],
+     "animations": [
+      {
+       "name": "A drawer, its frame and a wall",
+       "items": [
+        {
+         "id": "tray",
+         "file": "models/v12/{id}/{id}_tray-foam.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [0.0, -202.6, 0.0],
+         "group": ["drawer", "frame1"]
+        },
+        {
+         "id": "head",
+         "file": "models/v12/shared/head-tall.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [0.1, -258.6, 0.45],
+         "stand": true,
+         "group": ["drawer", "frame1", "front"],
+         "alpha": 0,
+         "hinge": [0.0, -237.6, 0.45]
+        },
+        {
+         "id": "card",
+         "file": "models/v12/{id}/{id}_card-foam.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [5.9, -235.0, -34.6],
+         "stand": true,
+         "group": ["drawer", "frame1"],
+         "hinge": [0.0, -232.0, -34.6],
+         "tilt": -17,
+         "alpha": 0
+        },
+        {
+         "id": "strip",
+         "file": "models/v12/shared/_assembly/strip-tall.stl",
+         "name": "Seal strip",
+         "color": "#1E2328",
+         "at": [0.0, -247.6, 0.0],
+         "group": ["drawer", "frame1", "front"],
+         "alpha": 0,
+         "hinge": [0.0, -237.6, 0.45]
+        },
+        {
+         "id": "deck",
+         "file": "models/v12/{id}/{id}_foam-pad.stl",
+         "name": "Foam pad",
+         "color": "#3B4550",
+         "at": [3.85, -176.85, 57.87],
+         "group": ["drawer", "frame1"]
+        },
+        {
+         "id": "cassette",
+         "file": "models/v12/shared/silica-cassette-tall.stl",
+         "name": "Silica cassette",
+         "color": "#ECEBE6",
+         "at": [3.9, -187.6, 79.6],
+         "group": ["drawer", "frame1", "silica"],
+         "alpha": 0
+        },
+        {
+         "id": "lid",
+         "file": "models/v12/shared/silica-cassette-lid-tall.stl",
+         "name": "Silica cassette lid",
+         "color": "#ECEBE6",
+         "at": [3.9, -187.6, 157.8],
+         "flip": true,
+         "group": ["drawer", "frame1", "silica"],
+         "alpha": 0
+        },
+        {
+         "id": "bumper-left",
+         "file": "models/v12/shared/bumper.stl",
+         "name": "Stop bumper",
+         "color": "#E8542F",
+         "at": [-20.9, -63.6, 26.1],
+         "side": true,
+         "group": ["drawer", "frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "bumper-right",
+         "file": "models/v12/shared/bumper.stl",
+         "name": "Stop bumper",
+         "color": "#E8542F",
+         "at": [106.7, -63.6, 26.1],
+         "side": true,
+         "group": ["drawer", "frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "rounds",
+         "rounds": true,
+         "name": "Rounds",
+         "at": [0.0, -202.6, 90.0],
+         "group": ["drawer", "frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "shell1",
+         "file": "models/v12/shared/frame-one.stl",
+         "name": "Frame",
+         "color": "#2B2E31",
+         "at": [-4.75, 0.0, -4.4],
+         "stand": true,
+         "group": ["frame1"],
+         "alpha": 0
+        },
+        {
+         "id": "shell2",
+         "file": "models/v12/shared/frame-one.stl",
+         "name": "Frame",
+         "color": "#2B2E31",
+         "at": [-4.75, 0.0, 138.4],
+         "stand": true,
+         "group": ["frame2"],
+         "alpha": 0
+        },
+        {
+         "id": "tray2a",
+         "file": "models/v12/{id}/{id}_tray-foam.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [0.0, 0.0, 142.8],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "head2a",
+         "file": "models/v12/shared/head-tall.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [0.1, -11.0, 143.25],
+         "stand": true,
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "card2a",
+         "file": "models/v12/{id}/{id}_card-foam.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [5.9, -1.4, 146.2],
+         "stand": true,
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "strip2a",
+         "file": "models/v12/shared/_assembly/strip-tall.stl",
+         "name": "Seal strip",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, 142.8],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "deck2a",
+         "file": "models/v12/{id}/{id}_foam-pad.stl",
+         "name": "Foam pad",
+         "color": "#3B4550",
+         "at": [3.85, 25.75, 155.67],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "cassette2a",
+         "file": "models/v12/shared/silica-cassette-tall.stl",
+         "name": "Silica cassette",
+         "color": "#ECEBE6",
+         "at": [3.9, 15.0, 147.4],
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "lid2a",
+         "file": "models/v12/shared/silica-cassette-lid-tall.stl",
+         "name": "Silica cassette lid",
+         "color": "#ECEBE6",
+         "at": [3.9, 15.0, 200.6],
+         "flip": true,
+         "group": ["frame2", "again"],
+         "alpha": 0
+        },
+        {
+         "id": "shell3",
+         "file": "models/v12/shared/frame-one.stl",
+         "name": "Frame",
+         "color": "#2B2E31",
+         "at": [92.05, 0.0, 55.6],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "tray3a",
+         "file": "models/v12/{id}/{id}_tray-foam.stl",
+         "name": "Tray",
+         "color": "#8C9299",
+         "at": [96.8, 0.0, 60.0],
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "head3a",
+         "file": "models/v12/shared/head-tall.stl",
+         "name": "Head",
+         "color": "#8C9299",
+         "at": [96.9, -11.0, 60.45],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "card3a",
+         "file": "models/v12/{id}/{id}_card-foam.stl",
+         "name": "Card",
+         "color": "{color}",
+         "at": [102.7, -1.4, 63.4],
+         "stand": true,
+         "group": ["frame3"],
+         "alpha": 0
+        },
+        {
+         "id": "base1",
+         "file": "models/v12/shared/base.stl",
+         "name": "Base",
+         "color": "#2B2E31",
+         "at": [-4.75, 0.0, -14.4],
+         "group": ["bases"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-left1",
+         "file": "models/v12/shared/toe-left.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [-2.75, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-right1",
+         "file": "models/v12/shared/toe-right.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [64.05, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "base2",
+         "file": "models/v12/shared/base.stl",
+         "name": "Base",
+         "color": "#2B2E31",
+         "at": [92.05, 0.0, -14.4],
+         "group": ["bases"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-left2",
+         "file": "models/v12/shared/toe-left.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [94.05, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "toe-right2",
+         "file": "models/v12/shared/toe-right.stl",
+         "name": "Toe",
+         "color": "#2B2E31",
+         "at": [160.85, -156.0, -14.4],
+         "group": ["bases", "toes"],
+         "alpha": 0
+        },
+        {
+         "id": "link",
+         "file": "models/v12/shared/base-link.stl",
+         "name": "Link",
+         "color": "#2B2E31",
+         "at": [86.85, 13.565, 32.0],
+         "group": [],
+         "alpha": 0
+        },
+        {
+         "id": "peg1",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [30.65, 198.5, -6.8],
+         "group": ["pegs"],
+         "alpha": 0
+        },
+        {
+         "id": "peg2",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [30.65, 198.5, 76.0],
+         "group": ["pegs"],
+         "alpha": 0
+        },
+        {
+         "id": "peg3",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [127.45, 198.5, -6.8],
+         "group": ["pegs-beside"],
+         "alpha": 0
+        },
+        {
+         "id": "peg4",
+         "file": "models/v12/shared/peg-2.stl",
+         "name": "Peg",
+         "color": "#B9BEC2",
+         "at": [89.65, 198.5, 24.0],
+         "side": true,
+         "group": ["pegs-beside"],
+         "alpha": 0
+        },
+        {
+         "id": "puller",
+         "file": "models/v12/shared/peg-puller.stl",
+         "name": "Peg puller",
+         "color": "#B9BEC2",
+         "at": [26.65, 227.75, 76.4],
+         "group": [],
+         "alpha": 0
+        },
+        {"id": "pull", "arrow": [0, -30, 0], "at": [43.65, -145.0, 54.0], "name": "Pull"},
+        {"id": "push", "arrow": [0, 30, 0], "at": [43.65, -47.0, 54.0], "name": "Push"},
+        {"id": "pinch1", "arrow": [42, 0, 0], "at": [-48.0, -6.0, 100.8], "name": "Pinch"},
+        {"id": "pinch2", "arrow": [-42, 0, 0], "at": [135.3, -6.0, 100.8], "name": "Pinch"}
+       ],
+       "steps": [
+        {
+         "caption": "Lay the foam pad into the tray. It lies loose on the posts, so a worn one is soon changed.",
+         "look": [-1.0, 0.6],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": {"deck": {"move": [0, 0, -45.0], "hl": 1}}
+        },
+        {
+         "caption": "Press a stop bumper into each side finger. A loose one gets a drop of glue.",
+         "look": [-0.35, 0.5],
+         "near": ["bumper-left", "bumper-right"],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": {
+          "bumper-left": {"move": [20.0, 0, 0], "alpha": 1, "hl": 1},
+          "bumper-right": {"move": [-20.0, 0, 0], "alpha": 1, "hl": 1}
+         }
+        },
+        {
+         "caption": "Stick the seal strip round the head. It lies in the channel, its two ends close together.",
+         "look": [-0.55, 0.35],
+         "near": ["head"],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [{"head": {"alpha": 1}}, {"strip": {"alpha": 1, "hl": 1}}]
+        },
+        {
+         "caption": "Press the head onto the tray for good. One long edge goes first, then the other, until all four hooks click.",
+         "look": [-1.0, 0.4],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [{"front": {"move": [0, 45.0, 0], "hl": 1, "tilt": 5}}, {"front": {"tilt": 0, "hl": 1}}]
+        },
+        {
+         "caption": "Set the card into the head. Its upper edge goes up behind the hood's lip, then its lower edge in over two bumps.",
+         "look": [-0.95, 0.12],
+         "near": ["card"],
+         "duration": 0.8,
+         "hold": 1.8,
+         "set": [
+          {"card": {"at": [5.9, -223.0, 3.4], "tilt": -17, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -215.0, 3.4], "tilt": -10, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -207.0, 3.4], "tilt": -2, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -205.4, 3.9], "tilt": -1, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -204.0, 3.4], "tilt": 0, "alpha": 1, "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Fill the cassette with about 17 g of silica and press its lid on. It goes in behind the head, its slots toward the rounds.",
+         "look": [-0.8, 0.6],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"silica": {"alpha": 1}},
+          {"lid": {"move": [0, 0, -25], "hl": 1}},
+          {"silica": {"move": [0, 0, -75], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Put the rounds in and push the drawer in until it clicks. Pulled open it stops, and most rounds can be lifted out there; the rest with the drawer out.",
+         "look": [-0.9, 0.45],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"rounds": {"alpha": 1, "move": [0, 0, -90]}, "frame1": {"alpha": 1}, "shell1": {"alpha": 0.3}},
+          {"drawer": {"move": [0, 202.6, 0]}},
+          {"drawer": {"move": [0, -128.0, 0]}, "pull": {}},
+          {"drawer": {"move": [0, 128.0, 0]}, "push": {}, "shell1": {"alpha": 1}}
+         ]
+        },
+        {
+         "caption": "Slide the toes in and link two bases before a frame goes on. A column of one or two frames slides or tips before its drawer opens: hold the top frame, or screw the base down.",
+         "look": [-1.0, 0.5],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"frame1": {"move": [0, 0, 60.0]}, "bases": {"alpha": 1}},
+          {"toes": {"move": [0, 110.0, 0], "hl": 1}},
+          {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}},
+          {"frame1": {"move": [0, 0, -60.0]}}
+         ]
+        },
+        {
+         "caption": "Set the next frame on top. The pegs go in from the back: build the wall where you can reach it, then push it into place.",
+         "look": [0.95, 0.4],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [{"frame2": {"alpha": 1, "move": [0, 0, -60.0]}}, {"pegs": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}]
+        },
+        {
+         "caption": "Set a frame beside it on the second base. By our sums two full columns stand with a peg in every side slot, one drawer open at a time.",
+         "look": [0.95, 0.4],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"frame3": {"alpha": 1, "move": [0, 0, -60.0]}},
+          {"pegs-beside": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Pinch the two side fingers to take a drawer out. The puller hooks into a peg and pulls it out, and the frame over it lifts off.",
+         "look": [-0.28, 0.65],
+         "duration": 1.4,
+         "hold": 1.8,
+         "set": [
+          {"again": {"move": [0, -128.0, 0]}},
+          {"again": {"move": [0, -74.6, 0]}, "pinch1": {}, "pinch2": {}},
+          {"puller": {"alpha": 1, "move": [0, -60, 0]}},
+          {"puller": {"move": [2.0, 0, 0]}},
+          {"puller": {"move": [0, 90.0, 0]}, "peg2": {"move": [0, 90.0, 0], "hl": 1}},
+          {"frame2": {"move": [0, 0, 60.0]}, "again": {"move": [0, 0, -60.0]}}
+         ]
+        }
+       ]
       }
      ]
     }
@@ -2116,14 +4165,16 @@
       "/print_parts/4/time": "0h17",
       "/print_parts/4/nozzle_0.6/time": "0h10",
       "/print_parts/4/nozzle_0.6/g": 4.7,
-      "/print_parts/20/time": "0h53",
-      "/print_parts/20/g": 7.8,
-      "/print_parts/20/nozzle_0.6/time": "0h29",
-      "/print_parts/20/nozzle_0.6/g": 7.8,
-      "/print_parts/21/time": "0h14",
-      "/print_parts/21/g": 2.3,
-      "/print_parts/21/nozzle_0.6/time": "0h09",
-      "/print_parts/21/nozzle_0.6/g": 2.4
+      "/print_parts/21/time": "0h53",
+      "/print_parts/21/g": 7.8,
+      "/print_parts/21/nozzle_0.6/time": "0h29",
+      "/print_parts/21/nozzle_0.6/g": 7.8,
+      "/print_parts/22/time": "0h14",
+      "/print_parts/22/g": 2.3,
+      "/print_parts/22/nozzle_0.6/time": "0h09",
+      "/print_parts/22/nozzle_0.6/g": 2.4,
+      "/animations/0/items/4/at/2": 96.38,
+      "/animations/0/items/22/at/2": 194.18
      },
      "variant_fields": {
       "foam": {
@@ -2142,7 +4193,9 @@
         "/print_parts/3/time": "0h17",
         "/print_parts/3/nozzle_0.6/time": "0h10",
         "/print_parts/3/nozzle_0.6/g": 4.7,
-        "/print_parts/7/area_cm2": 69.0
+        "/print_parts/7/area_cm2": 69.0,
+        "/animations/0/items/4/at/2": 92.93,
+        "/animations/0/items/22/at/2": 190.73
        }
       }
      }
@@ -2347,14 +4400,14 @@
       "/print_parts/5/nozzle_0.6/g": 15.7,
       "/print_parts/6/file": "models/v12/shared/silica-cassette-lid-tall.stl",
       "/print_parts/8/length_mm": 318,
-      "/print_parts/20/time": "0h55",
-      "/print_parts/20/g": 8.5,
-      "/print_parts/20/nozzle_0.6/time": "0h28",
-      "/print_parts/20/nozzle_0.6/g": 8.3,
-      "/print_parts/21/time": "0h17",
-      "/print_parts/21/g": 2.7,
-      "/print_parts/21/nozzle_0.6/time": "0h09",
-      "/print_parts/21/nozzle_0.6/g": 3.2
+      "/print_parts/21/time": "0h55",
+      "/print_parts/21/g": 8.5,
+      "/print_parts/21/nozzle_0.6/time": "0h28",
+      "/print_parts/21/nozzle_0.6/g": 8.3,
+      "/print_parts/22/time": "0h17",
+      "/print_parts/22/g": 2.7,
+      "/print_parts/22/nozzle_0.6/time": "0h09",
+      "/print_parts/22/nozzle_0.6/g": 3.2
      },
      "variant_fields": {
       "foam": {
@@ -2513,14 +4566,16 @@
       "/print_parts/5/nozzle_0.6/g": 15.7,
       "/print_parts/6/file": "models/v12/shared/silica-cassette-lid-tall.stl",
       "/print_parts/8/length_mm": 318,
-      "/print_parts/20/time": "0h56",
-      "/print_parts/20/g": 8.6,
-      "/print_parts/20/nozzle_0.6/time": "0h28",
-      "/print_parts/20/nozzle_0.6/g": 8.4,
-      "/print_parts/21/time": "0h17",
-      "/print_parts/21/g": 2.7,
-      "/print_parts/21/nozzle_0.6/time": "0h09",
-      "/print_parts/21/nozzle_0.6/g": 3.2
+      "/print_parts/21/time": "0h56",
+      "/print_parts/21/g": 8.6,
+      "/print_parts/21/nozzle_0.6/time": "0h28",
+      "/print_parts/21/nozzle_0.6/g": 8.4,
+      "/print_parts/22/time": "0h17",
+      "/print_parts/22/g": 2.7,
+      "/print_parts/22/nozzle_0.6/time": "0h09",
+      "/print_parts/22/nozzle_0.6/g": 3.2,
+      "/animations/0/items/4/at/2": 61.78,
+      "/animations/0/items/16/at/2": 159.58
      },
      "variant_fields": {
       "foam": {
@@ -2565,7 +4620,9 @@
         "/print_parts/4/nozzle_0.6/g": 15.7,
         "/print_parts/5/file": "models/v12/shared/silica-cassette-lid-tall.stl",
         "/print_parts/7/area_cm2": 85.9,
-        "/print_parts/8/length_mm": 318
+        "/print_parts/8/length_mm": 318,
+        "/animations/0/items/4/at/2": 58.33,
+        "/animations/0/items/16/at/2": 156.13
        }
       }
      }
@@ -2704,14 +4761,16 @@
       "/print_parts/4/time": "0h18",
       "/print_parts/4/nozzle_0.6/time": "0h10",
       "/print_parts/4/nozzle_0.6/g": 4.5,
-      "/print_parts/20/time": "1h03",
-      "/print_parts/20/g": 9.0,
-      "/print_parts/20/nozzle_0.6/time": "0h34",
-      "/print_parts/20/nozzle_0.6/g": 9.0,
-      "/print_parts/21/time": "0h26",
-      "/print_parts/21/g": 3.7,
-      "/print_parts/21/nozzle_0.6/time": "0h16",
-      "/print_parts/21/nozzle_0.6/g": 3.9
+      "/print_parts/21/time": "1h03",
+      "/print_parts/21/g": 9.0,
+      "/print_parts/21/nozzle_0.6/time": "0h34",
+      "/print_parts/21/nozzle_0.6/g": 9.0,
+      "/print_parts/22/time": "0h26",
+      "/print_parts/22/g": 3.7,
+      "/print_parts/22/nozzle_0.6/time": "0h16",
+      "/print_parts/22/nozzle_0.6/g": 3.9,
+      "/animations/0/items/4/at/2": 93.22999999999999,
+      "/animations/0/items/22/at/2": 191.03
      },
      "variant_fields": {
       "foam": {
@@ -2731,7 +4790,9 @@
         "/print_parts/3/time": "0h17",
         "/print_parts/3/nozzle_0.6/time": "0h10",
         "/print_parts/3/nozzle_0.6/g": 4.6,
-        "/print_parts/7/area_cm2": 94.4
+        "/print_parts/7/area_cm2": 94.4,
+        "/animations/0/items/4/at/2": 89.78,
+        "/animations/0/items/22/at/2": 187.58
        }
       }
      }
@@ -2845,12 +4906,14 @@
       "/print_parts/5/nozzle_0.6/g": 15.7,
       "/print_parts/6/file": "models/v12/shared/silica-cassette-lid-tall.stl",
       "/print_parts/8/length_mm": 318,
-      "/print_parts/20/time": "1h08",
-      "/print_parts/20/g": 9.9,
-      "/print_parts/20/nozzle_0.6/time": "0h37",
-      "/print_parts/20/nozzle_0.6/g": 9.8,
-      "/print_parts/21/g": 3.3,
-      "/print_parts/21/nozzle_0.6/g": 3.8
+      "/print_parts/21/time": "1h08",
+      "/print_parts/21/g": 9.9,
+      "/print_parts/21/nozzle_0.6/time": "0h37",
+      "/print_parts/21/nozzle_0.6/g": 9.8,
+      "/print_parts/22/g": 3.3,
+      "/print_parts/22/nozzle_0.6/g": 3.8,
+      "/animations/0/items/4/at/2": 72.6,
+      "/animations/0/items/16/at/2": 170.4
      },
      "variant_fields": {
       "foam": {
@@ -2895,7 +4958,9 @@
         "/print_parts/4/nozzle_0.6/g": 15.7,
         "/print_parts/5/file": "models/v12/shared/silica-cassette-lid-tall.stl",
         "/print_parts/7/area_cm2": 70.0,
-        "/print_parts/8/length_mm": 318
+        "/print_parts/8/length_mm": 318,
+        "/animations/0/items/4/at/2": 70.15,
+        "/animations/0/items/16/at/2": 167.95
        }
       }
      }

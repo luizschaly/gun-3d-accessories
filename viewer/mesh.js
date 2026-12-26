@@ -160,9 +160,10 @@ const shifts = (m, off) => m.pose.map(([, , t], a) => t + off[a]);              
 const shown3 = (pose, off, v, i) => pose.map(([k, s], a) => s * v[i + k] + off[a]);      // the file's point v[i..] as shown
 // how.flip: the file is stored in its print pose (from v8 the lids lie plate-down); turn it 180 degrees about X inside
 // its own bounding box to show it assembled. how.stand: the file is stored standing on its end, the way it prints
-// (a slider's frame, its closed back down; its head and card, on their backs); lay it down, its top end towards -y, at y = 0; the file's y is its height. how.turn: [x, y], turn
+// (a slider's frame, its closed back down; its head and card, on their backs); lay it down, its top end towards -y, at y = 0; the file's y is its height. how.side: a quarter turn about y stands up what prints on its side
+// (a bumper), its top at x = 0. how.turn: [x, y], turn
 // it 180 degrees about the vertical line through that point (the second copy of a split tray's half). In that order.
-function posed(m, { flip, stand, turn }, path = "") {
+function posed(m, { flip, stand, side, turn }, path = "") {
   let { min, max, pose } = m, home = m.home || [min, max];      // home: the bounds before the part was changed (edit.js), so it stays where it sits
   const step = (...to) => {
     const over = ([lo, hi]) => [[lo, hi], [hi, lo]].map(([a, b]) => to.map(([k, s, t]) => s * (s > 0 ? a : b)[k] + t));
@@ -170,6 +171,7 @@ function posed(m, { flip, stand, turn }, path = "") {
   };
   if (flip) step([0, 1, 0], [1, -1, home[0][1] + home[1][1]], [2, -1, home[0][2] + home[1][2]]);
   if (stand) step([0, 1, 0], [2, -1, home[1][2]], [1, 1, 0]);
+  if (side) step([2, -1, home[1][2]], [1, 1, 0], [0, 1, 0]);
   if (turn) step([0, -1, 2 * turn[0]], [1, -1, 2 * turn[1]], [2, 1, 0]);
   const rot = new Float32Array(9);                   // the pose's axes as the shader's matrix, by columns
   pose.forEach(([k, s], a) => rot[3 * k + a] = s);
