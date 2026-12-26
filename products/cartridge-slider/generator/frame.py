@@ -1,4 +1,4 @@
-"""The frame and what joins it: pegs and their puller, the base with its toes, the covers. Coordinates: module.py.
+"""The frame and what joins it: pegs and their puller, the base with its toes and link, the covers. Coordinates: module.py.
 
 The frame is a box closed at the back, with two small bays or a tall one. Each of its four long faces has shallow pockets,
 which leave ribs that meet in an X and a flat plate round the slot in the middle of the back edge. Two faces against each
@@ -11,6 +11,8 @@ or a cover.
   the bosses    four low cones on every roof and base stand in sockets under the frame above. They keep its front level and
                 take the pull of a drawer. A frame comes down onto them; then its peg goes in.
   the toes      slide into undercut channels under the base, from the front, up to their shoulders.
+  the link      a flat double wedge laid into the tops of two bases side by side, before the frames come. Pegs can't stop one
+                column from sliding forward past the next, the way a drawer is pulled: their slots widen the other way.
 
 A part is drawn on a flat seam and put on a face of the frame by place(): x across from the slot's middle, y along as
 everywhere, z out of the face. The frame prints standing on its back, so up is toward the front there: what looks back in
@@ -76,6 +78,13 @@ CHANNEL = [(9.4, 0.0), (10.8, 1.4), (6.0, 6.2)]    # half the channel's outline,
                     # 45 degrees to a ceiling of 12 mm, short enough to bridge
 CHANNEL_LIP = (9.8, 0.4)     # its edge on the bed, blunt
 TOE_CLR = (0.2, 0.4)         # the toe in it: off the flanks, under the ceiling, which sags a little
+# the link, half of its pocket in either long edge of a base
+LINK = (4.0, 5.5, 3.6)       # the pocket: half its width in the seam, how far it reaches into a base, deep. No further and no
+                    # deeper: under it a toe's channel closes, and 1.2 mm of base stay
+LINK_SLOPE = 1 / 8  # it widens this much a mm away from the seam, on each side
+LINK_Y = 17.9       # its middle: as far to the front as the boss there lets it
+LINK_CLR = (0.24, 0.3, 0.2)  # the link in it: on each side along y, at its ends, under the base's top. No less than 0.24: a printer
+                    # 0.1 mm fat takes 0.21 of it. No more: a column slides twice as far, because the link moves too
 # the covers
 COVER = (7.0, 3.8, 2.4)      # thick; upright so far, then sloping in at 45 degrees; the skin over its pockets
 
@@ -247,7 +256,22 @@ def base() -> Manifold:
     screw = Manifold.revolve(poly([(0, -1), (hole / 2, -1), (hole / 2, neck), (head / 2, top), (head / 2, BASE_T + 1), (0, BASE_T + 1)]), 48)
     cuts = [channel.translate((x, 0, 0)) for x in (X0 + TOE_X, X1 - TOE_X)] + [ext(circle(FOOT[0], x, y), -1, FOOT[1]) for x, y in FEET]
     cuts += [screw.translate((x, y, 0)) for x, y in SCREWS]
+    seam, reach, deep = LINK
+    wedge = poly([(-1, -seam), (0, -seam), (reach, -seam - reach * LINK_SLOPE), (reach, seam + reach * LINK_SLOPE), (0, seam), (-1, seam)])
+    cuts += [ext(cs.translate((x, LINK_Y)), BASE_T - deep, BASE_T + 1) for x, cs in ((X0, wedge), (X1, wedge.mirror((1, 0))))]
     return (plate - add(cuts)).translate((0, 0, Z0 - BASE_T)) - slot().translate((XC, 0, Z0)) + bosses(Z0)
+
+
+def link() -> Manifold:
+    """In the seam between the base and the one to its right."""
+    (seam, reach, deep), (side, end, under) = LINK, LINK_CLR
+    c, x, thick = 0.6, reach - end, deep - under         # its corners, cut: the pocket's print rounded
+
+    def half(x):
+        return seam - side + x * LINK_SLOPE
+    right = poly([(-1.5, -half(-1.5)), (x - c, -half(x - c)), (x, c - half(x)), (x, half(x) - c), (x - c, half(x - c)), (-1.5, half(-1.5))])
+    right = hull([ext(right.offset(-BED_EDGE, JoinType.Miter), 0, thick), ext(right, BED_EDGE, thick)])
+    return (right + right.mirror((1, 0, 0))).translate((X1, LINK_Y, Z0 - deep))
 
 
 def toe(side: str) -> Manifold:

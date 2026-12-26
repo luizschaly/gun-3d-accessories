@@ -25,6 +25,9 @@ HELD = 1.0          # mm3: what stops a part overlaps it at least this much ...
 PLAY = 0.5          # ... once it has moved this far, mm; and the most the fronts may stand apart
 FAT = 0.1           # mm: how far off a printer's outlines may be, either way
 BED, BRIM, BRIDGE = 180.0, 5.0, 12.0     # mm: the printer, a frame's brim, the longest bridge
+GAP = 5.0           # mm: between parts on one plate
+PULL, OVER = 31.0, 3.0       # N: the hardest pull on a drawer, v11's (the firmest strip, a tall one); times this
+PLA_SHEAR, PLA_BEARING = 20.0, 40.0      # MPa, printed: assumptions, below half and below the whole of its usual 50 in tension
 
 
 def need(ok, **numbers):
@@ -59,8 +62,8 @@ def turned(m, degrees, x):
 def frame_parts():
     """Every part that is printed for the frame, by its file's name."""
     return {"frame-two": F.frame("small"), "frame-one": F.frame("tall"), "peg-1": F.peg(0), "peg-2": F.peg(1), "peg-3": F.peg(2),
-            "peg-puller": F.puller(), "base": F.base(), "toe-left": F.toe("left"), "toe-right": F.toe("right"),
-            "cover-top": F.cover_top(), "cover-side": F.cover_side("right")}
+            "peg-puller": F.puller(), "base": F.base(), "base-link": F.link(), "toe-left": F.toe("left"),
+            "toe-right": F.toe("right"), "cover-top": F.cover_top(), "cover-side": F.cover_side("right")}
 
 
 def outside():
@@ -134,8 +137,11 @@ def beside(m, frames=1):
 def goes_down():
     """Lowered straight down onto its place, the last 10 mm: nothing touches."""
     two, one, base, cover = F.frame("small"), F.frame("tall"), F.base(), F.cover_top()
+    bases = base + beside(base)
+    linked = bases + F.link()
     pairs = {"two on one": (one, above(two)), "one on two": (two, above(one)), "two on base": (base, two), "one on base": (base, one),
-             "cover on two": (two, cover), "cover on one": (one, cover)}
+             "cover on two": (two, cover), "cover on one": (one, cover),
+             "link into bases": (bases, F.link()), "left on linked bases": (linked, two), "right on linked bases": (linked, beside(one))}
     out = {name: sweep(still, m, (0, 0, 1), 10, 1.0) for name, (still, m) in pairs.items()}
     return need(max(out.values()) < TOUCH, **out)
 
@@ -198,8 +204,8 @@ def peg_any_printer():
 
 @functools.cache
 def wall():
-    """Two columns of two frames on bases, with all their pegs: {name: solid}. Names start with the column."""
-    out = {}
+    """Two columns of two frames on linked bases, with all their pegs: {name: solid}. Names start with the column, or "seam"."""
+    out = {"seam link": F.link()}
     for c in (0, 1):
         out[f"{c} base"] = beside(F.base(), c)
         for f in (0, 1):
@@ -214,9 +220,11 @@ FAN = math.degrees(math.asin(PLAY / DEPTH))      # turned this far about its bac
 
 
 def held():
-    """In that wall each frame, moved PLAY any way or turned so that its front moves PLAY, runs into a neighbour or a peg. And
-    a whole column, moved sideways or turned the same with its base: there only the two pegs of the seam hold it. (Forward,
-    the way a drawer is pulled, a peg holds a whole column by friction alone: not in this check.)"""
+    """In that wall each frame, moved PLAY any way or turned so that its front moves PLAY, runs into a neighbour or a peg. And so
+    does a whole column with its base, though no boss holds it: the two pegs of the seam do, and along y the link.
+
+    Along y a peg stops nothing: it goes with the column that is further back, and is loose in the other. And a link gives way
+    by half before it stops anything. So there, link and pegs are moved to where they help least."""
     solids, out = wall(), {}
     moves = {f"{sign}{axis}": lambda m, d=d, k=k: m.translate(tuple(d * (i == k) for i in range(3)))
              for k, axis in enumerate("xyz") for sign, d in (("+", PLAY), ("-", -PLAY))}
@@ -225,10 +233,18 @@ def held():
         for how, move in moves.items():
             bite = sum(ov(move(solids[name]), m) for n, m in solids.items() if n != name)
             out[how] = min(out.get(how, 1e9), need(bite >= HELD, frame=name, moved=how, overlap_mm3=bite)["overlap_mm3"])
-    first, second = ([m for n, m in solids.items() if n[0] in c] for c in ("0s", "1"))
-    for how in ("+x", "-x", "turned +", "turned -"):
-        bite = sum(ov(moves[how](m), still) for m in second for still in first)
-        out[f"column {how}"] = need(bite >= HELD, column=1, moved=how, overlap_mm3=bite)["overlap_mm3"]
+    first, second = ([m for n, m in solids.items() if n[0] == c] for c in "01")
+    pegs, link = [solids["seam0 peg"], solids["seam1 peg"]], solids["seam link"]
+
+    def bite(ms, stills):
+        return sum(ov(m, still) for m in ms for still in stills)
+    for how in ("+x", "-x", "+z", "-z", "turned +", "turned -"):
+        out[f"column {how}"] = need((v := bite(map(moves[how], second), first + pegs)) >= HELD, column=1, moved=how, overlap_mm3=v)["overlap_mm3"]
+    for how, y in (("+y", PLAY), ("-y", -PLAY)):
+        second_there, pegs_there = [moves[how](m) for m in second], [m.translate((0, max(y, 0), 0)) for m in pegs]
+        without = bite(second_there, first) + bite(pegs_there, first + second_there)
+        linked = bite([link.translate((0, y / 2, 0))], first + second_there)
+        out[f"column {how}"] = need(without < TOUCH and linked > RUB, column=1, moved=how, without_link_mm3=without, link_mm3=linked)["link_mm3"]
     return {"turned_degrees": round(FAN, 3), "least_overlap_mm3": {k: round(v, 1) for k, v in out.items()}}
 
 
@@ -246,6 +262,39 @@ def fronts():
         return math.inf
     tight, short = gap(0.0), gap(0.5)
     return need(max(tight, short) <= PLAY, gap_mm=tight, gap_peg_0_5_short_mm=short)
+
+
+def slides(fat):
+    """How far a column can slide along y past the next before the link between their bases stops it, mm, from a printer whose
+    outlines are fat mm off; below 0 the link does not go in. Measured on slices from above: bases and link print lying, so
+    their outlines grow all round, and the bases stand that much further apart."""
+    link = F.link()
+    z = (link.bounding_box()[2] + link.bounding_box()[5]) / 2
+    base, link = (m.slice(z).offset(fat, JoinType.Miter) for m in (F.base(), link.translate((fat, 0, 0))))
+    for k in range(200):                                        # the link goes half as far
+        if (link.translate((0, 0.005 * k)) ^ (base + base.translate((OUT[0] + 2 * fat, 0.01 * k)))).area() > 1e-4:
+            return round(0.01 * (k - 1), 2)
+    return math.inf
+
+
+def links():
+    """The link: it goes in from a printer FAT off, lets a column slide no further than PLAY, lies under the base's top and is
+    kept there by the frame; its pocket leaves M.SKIN to everything else in a base; and it bears the hardest pull, OVER times."""
+    base, link = F.base(), F.link()
+    x0, y0, z0, x1, y1, z1 = link.bounding_box()
+    out = need(slides(FAT) >= 0 and slides(0) <= PLAY, slides_mm={f"{fat:+.2f}": slides(fat) for fat in (-FAT, 0.0, FAT)})
+    out |= need(z1 < Z0 and ov(link.translate((0, 0, PLAY)), F.frame("small")) >= HELD, under_the_top_mm=round(Z0 - z1, 2))
+    air = (block(X0, 0, X1, DEPTH, Z0 - F.BASE_T, Z0) - base).decompose()
+    pockets = [a for a in air if a.bounding_box()[2] > z0 - 0.01 and abs(a.bounding_box()[1] - y0) < 1]
+    need(len(pockets) == 2, pockets_that_reach_no_other_hole=len(pockets))
+    gap = min(p.min_gap(q, 9.0) for p in pockets for q in [a for a in air if a not in pockets] + [F.bosses(Z0)])
+    out |= need(gap >= M.SKIN, skin_mm=round(gap, 2))
+    # the pull goes through its neck as shear, and turns it: so it bears on the pocket's side four times as hard at the seam
+    # as it would spread evenly. Half of the neck is taken as plastic: walls, top and bottom, and little inside
+    neck = (link ^ block(X1 - 0.05, y0, X1 + 0.05, y1, z0, z1)).volume() / 0.1
+    shear, bearing = PULL / (neck / 2), 4 * PULL / ((z1 - z0 - F.BED_EDGE) * (x1 - x0) / 2)
+    return out | need(min(PLA_SHEAR / shear, PLA_BEARING / bearing) >= OVER, neck_mm2=round(neck, 1), shear_mpa=round(shear, 1),
+                      bearing_mpa=round(bearing, 1), times_over=[round(PLA_SHEAR / shear, 1), round(PLA_BEARING / bearing, 1)])
 
 
 def toes():
@@ -324,12 +373,16 @@ def printable(parts, brim=()):
 
 
 def prints():
-    return printable(frame_parts(), brim=("frame-two", "frame-one"))
+    """And a base goes on one plate with its toes and its link, GAP apart in a row. No brims there: the base is 175 mm long."""
+    out = printable(frame_parts(), brim=("frame-two", "frame-one"))
+    plate = [out[k]["size_mm"] for k in ("base", "toe-left", "toe-right", "base-link")]
+    wide, long = round(sum(x for x, _, _ in plate) + GAP * (len(plate) - 1), 2), max(y for _, y, _ in plate)
+    return out | {"base's plate": need(max(wide, long) <= BED, size_mm=[wide, long])}
 
 
 def frame_checks() -> dict:
     """The frame and what joins it: raises AssertionError with the check's name and its numbers."""
-    checks = outside, whole, skin, closed, goes_down, peg_goes_in, peg_any_printer, held, fronts, toes, puller, prints
+    checks = outside, whole, skin, closed, goes_down, peg_goes_in, peg_any_printer, held, fronts, links, toes, puller, prints
     return run({f.__name__: f for f in checks})
 
 
