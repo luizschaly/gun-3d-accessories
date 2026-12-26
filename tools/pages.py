@@ -1,9 +1,10 @@
 """Fill in what the site's pages share, so nothing is written twice or typed by hand.
 
-    python3 tools/pages.py          (after a change to index.html, the docs or a config; tools/build_all.py runs it, tools/check.py checks it)
+    python3 tools/pages.py          (after a change to index.html, products.json, the docs or a config; tools/build_all.py runs it, tools/check.py checks it)
 
-- index.html: every number on the home page, from the configs: <span data-fact="…">, the table of calibers and the figures
-  its storage planner works with (#facts).
+- index.html: the products' cards and the navbar's product menu, by category (products.json; a product's words are in _data/docs.json), and
+  what site/home.js works with (#facts): each card's figures for every caliber, from the configs, and what the search bar looks through.
+- docs/README.md: the tables of calibers.
 - _layouts/default.html (the docs) and 404.html: the navbar and the foot, copied from index.html.
 - search.json: the docs' sections, for the search in the navbar (site/site.js), from the Markdown files _data/docs.json lists.
 """
@@ -18,7 +19,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import configpack as CP                                              # noqa: E402
 
 
-# ---------------------------------------------------------------- the home page's numbers
+# ---------------------------------------------------------------- the products' figures
 def minutes(t):
     h, m = t.split("h")
     return int(h) * 60 + int(m)
@@ -28,68 +29,111 @@ def hm(m):
     return f"{m // 60} h {m % 60:02d}"
 
 
+def grams(g):
+    return f"{int(g + .5)} g"
+
+
 def foam(c):
     return dict(CP.variants(c))["foam"]
 
 
+def total(rows):
+    """[minutes, grams] of (how many, minutes, grams of one)."""
+    return [sum(n * m for n, m, _ in rows), round(sum(n * g for n, _, g in rows), 1)]
+
+
 def box(c):
-    """A slider box with the foam drawer: what it takes to print (per nozzle), and what it weighs full."""
+    """A slider box with the foam drawer, without its base and key, and without the pieces one prints once to try the fit."""
     c = foam(c)
-    parts = [p for p in c["print_parts"] if p.get("mat") != "foam" and "foam" in p.get("variants", ["foam"])]
-    out = {"n": c["capacity"], "mm": c["module"]["mm"]}
-    for nozzle in ("0.4", "0.6"):
-        for key, once in (("", False), ("once", True)):
-            rows = [p if nozzle == "0.4" else p.get("nozzle_0.6", p) for p in parts if bool(p.get("once")) == once]
-            out[key + nozzle] = [sum(minutes(p["time"]) for p in rows), round(sum(p["g"] for p in rows), 1)]
-    out["full"] = round(out["0.4"][1] + c["silica_g"] + c["capacity"] * c["round_g"])
-    return out
+    t, g = total([(1, minutes(p["time"]), p["g"]) for p in c["print_parts"] if p.get("mat") != "foam" and not p.get("once")])
+    return {"n": c["capacity"], "mm": c["module"]["mm"], "t": t, "g": g, "full": g + c["silica_g"] + c["capacity"] * c["round_g"]}
 
 
 def tray(c, size):
     """A foam tray with the supports on it."""
     c = foam(c)
-    s, count = c["supports"], {}
+    s, e, count = c["supports"], c["print_estimate"]["nozzle_0.4"], {}
     for i in s["items"]:
         k = Path(i["file"]).stem.split("_", 1)[1]
         count[k] = count.get(k, 0) + 1
-    out = {"n": c["capacity"], "mm": [*size, c["layer_pitch"]], "top": s.get("pin_height", 0)}
-    for nozzle in ("0.4", "0.6"):
-        e = c["print_estimate"]["nozzle_" + nozzle]
-        rows = [(1, e)] + [(n, e["parts"][k]) for k, n in count.items()]
-        out[nozzle] = [sum(n * minutes(p["time"]) for n, p in rows), round(sum(n * p["filament_g"] for n, p in rows), 1)]
-    out["full"] = round(c["mass_g"]["insert"] + c["mass_g"]["supports_per_layer"] + s["silica_g_per_layer"] + c["capacity"] * c["round_g"])
-    return out
+    t, g = total([(n, minutes(p["time"]), p["filament_g"]) for n, p in [(1, e)] + [(n, e["parts"][k]) for k, n in count.items()]])
+    return {"n": c["capacity"], "mm": [*size, c["layer_pitch"]], "t": t, "g": g, "full": c["mass_g"]["insert"] + c["mass_g"]["supports_per_layer"] + s["silica_g_per_layer"] + c["capacity"] * c["round_g"]}
 
 
-def facts():
-    slider, inserts, sorter = (CP.load(ROOT / f"products/cartridge-{p}/config.json") for p in ("slider", "inserts", "sorter"))
-    boxes, trays = ({c["id"]: c for c in list(p["versions"].values())[0]["calibers"]} for p in (slider, inserts))
-    size = inserts["insert"]["envelope"]
-    cals = [{k: c[k] for k in ("id", "name", "label", "color", "round_g", "cartridge")} | {"box": box(boxes[c["id"]]), "tray": tray(trays[c["id"]], size[:2])}
-            for c in json.loads((ROOT / "calibers.json").read_text())["calibers"]]
-    acc = list(slider["versions"].values())[0]["accessories"]
-    base, key = (next({n: [minutes(p["time"]), p["g"]] for n, p in (("0.4", i), ("0.6", i["nozzle_0.6"]))} for i in acc["items"] if i["id"] == k) for k in ("stack-base", "key"))
-    test = sorter["simulation"]["test"]
-    return {"calibers": cals, "base": base | {"t": acc["base_t"], "toe": acc["toe"]}, "key": key, "rail": next(iter(boxes.values()))["row_extra"]}, {"pours": test["pours"], "poured": test["cases"], "sorted": test["right"]}
+def crank(c):
+    """The sorter with its crank."""
+    t, g = total([(p.get("qty", 1), minutes(p["time"]), p["g"]) for p in c["print_parts"] if "insert" in p.get("variants", ["insert"])])
+    return {"t": t, "g": g}
 
 
-def table(numbers):
-    by = lambda mm: " × ".join(f"{v:.0f}" for v in mm)
-    rows = "\n".join(
-        f'<tr data-id="{c["id"]}" style="--own:{c["color"]}"><th scope="row">{html.escape(c["name"])}</th>'
-        + "".join(f'<td>{c[k]["n"]}</td><td>{by(c[k]["mm"])}</td><td>{c[k]["full"] / 1000:.2f}</td><td>{hm(c[k]["0.4"][0])}</td><td>{c[k]["0.4"][1]:.0f}</td>' for k in ("box", "tray")) + "</tr>"
-        for c in numbers["calibers"])
-    head = "<th>Rounds</th><th>Size, mm</th><th>Full, kg</th><th>Print time</th><th>Filament, g</th>"
-    return (f'\n<table><caption class="sr">What a drawer box and a tray of each caliber hold, measure, weigh and take to print</caption>\n'
-            f'<thead><tr><td></td><th colspan="5" scope="colgroup">Drawer box</th><th colspan="5" scope="colgroup">Tray</th></tr><tr><th>Caliber</th>{head}{head}</tr></thead>\n<tbody>\n{rows}\n</tbody></table>\n'
-            f"<p class=\"note\">With foam, and a 0.4 mm nozzle; a box without its base and key. Sizes are what one more of them adds to a wall or a stack. Times and filament are PrusaSlicer’s estimates.</p>")
+def parts(config):
+    """The names of all that a product is made of, in both variants: "Post 1" and "Post 2" are one, and so are a caliber's own."""
+    version = list(config["versions"].values())[0]
+    lists = [version.get("accessories", {}).get("items", [])] + [x for _, c in CP.variants(version["calibers"][0]) for x in (c.get("print_parts", []), c.get("parts", []), c.get("supports", {}).get("items", []))]
+    return list(dict.fromkeys(re.sub(r"(,| \(| \d+$).*", "", p["name"]) for x in lists for p in x if not p.get("once")))
 
 
-def home(page):
-    numbers, single = facts()
-    page = re.sub(r'(<span data-fact="(\w+)">)[^<]*', lambda m: m[1] + str(single[m[2]]), page)
-    page = re.sub(r"(<!-- calibers -->).*?(<!-- /calibers -->)", lambda m: m[1] + table(numbers) + m[2], page, flags=re.S)
-    return re.sub(r'(<script type="application/json" id="facts">).*?(</script>)', lambda m: m[1] + json.dumps(numbers, ensure_ascii=False, separators=(",", ":")) + m[2], page, flags=re.S)
+class Site:
+    """What the pages say about the products, by the name of their pictures ("frames")."""
+
+    def __init__(self):
+        read = lambda f: json.loads((ROOT / f).read_text())                                # noqa: E731
+        index, self.calibers = read("products.json"), read("calibers.json")["calibers"]
+        self.docs = [d for group in read("_data/docs.json") for d in group["pages"]]
+        self.goods = {d["frames"]: d | next(p for p in index["products"] if p["id"] == d["open"]) for d in self.docs if "frames" in d}
+        self.categories = [(k, goods) for k in index["categories"] if (goods := [g for g in self.goods.values() if g["category"] == k["id"]])]
+        self.configs = {k: CP.load(ROOT / g["path"] / "config.json") for k, g in self.goods.items()}
+        of = {k: {c["id"]: c for c in list(p["versions"].values())[0]["calibers"]} for k, p in self.configs.items()}
+        size = self.configs["inserts"]["insert"]["envelope"][:2]
+        self.box, self.tray = {i: box(c) for i, c in of["slider"].items()}, {i: tray(c, size) for i, c in of["inserts"].items()}
+        made = lambda label, value, x: [[label, value], ["Print time", hm(x["t"])], ["Filament", grams(x["g"])]]      # noqa: E731
+        self.cards = {"slider": {i: made("Holds", f"{x['n']} rounds", x) for i, x in self.box.items()}, "inserts": {i: made("A tray holds", f"{x['n']} rounds", x) for i, x in self.tray.items()},
+                      "sorter": {"all": made("Sorts", f"{len(of['sorter'])} calibers", crank(next(iter(of["sorter"].values()))))}}
+        test = self.configs["sorter"]["simulation"]["test"]
+        for g in self.goods.values():
+            g["text"] = g["text"].format(right=test["right"], cases=test["cases"])
+
+    def facts(self):
+        """#facts, what site/home.js works with."""
+        words = lambda k, g, name: " ".join([g["title"], name, g["text"], g["words"]] + [c[n] for c in list(self.configs[k]["versions"].values())[0]["calibers"] for n in ("name", "label")])      # noqa: E731
+        return {"calibers": [{k: c[k] for k in ("id", "name", "label", "color", "cartridge")} for c in self.calibers], "cards": self.cards,
+                "find": {g["id"]: {"words": words(g["frames"], g, k["name"]), "parts": parts(self.configs[g["frames"]])} for k, goods in self.categories for g in goods}}
+
+    def tables(self):
+        """docs/README.md's: what a box and a tray of each caliber take."""
+        by = lambda mm: " × ".join(f"{v:.0f}" for v in mm)                                 # noqa: E731
+        row = lambda c, x: f"| **{c['name']}** | {x['n']} | {by(x['mm'])} | {x['full'] / 1000:.2f} | {hm(x['t'])} | {int(x['g'] + .5)} |"      # noqa: E731
+        return "\n\n".join(f"### {name}\n\n| Caliber | Rounds | Size, mm | Full, kg | Print time | Filament, g |\n|---|---|---|---|---|---|\n" + "\n".join(row(c, of[c["id"]]) for c in self.calibers)
+                           for name, of in (("A drawer box", self.box), ("A tray", self.tray)))
+
+
+# ---------------------------------------------------------------- the home page
+def spaced(text):
+    """For HTML; a size stays on one line."""
+    return re.sub(r"(?<=\d) (?=×|mm\b)|(?<=×) (?=\d)", "\u00a0", html.escape(text))
+
+
+def card(g, figures):
+    """A product's card. The picture is the "Open in 3D" button once more, larger: one of them is enough for the keyboard and for a screen reader. Without JavaScript the navbar's picture stands in."""
+    act = lambda to, words, kind: f'<a class="btn {kind}" href="viewer.html#{to}" aria-label="{words}: {html.escape(g["title"])}">{words}</a>'      # noqa: E731
+    return f'''    <article class="card plate" id="{g["id"]}" data-turn>
+      <a class="stage" href="viewer.html#{g["show"]}" tabindex="-1" aria-hidden="true"><svg class="bed" viewBox="-100 -50 200 100" preserveAspectRatio="none"><use href="#bed"/></svg><span class="shot" data-frames="{g["frames"]}"><noscript><img src="assets/site/{g["frames"]}.webp" width="428" height="236" alt=""></noscript></span></a>
+      <h3>{html.escape(g["title"])}</h3>
+      <p>{spaced(g["text"])}</p>
+      <p class="has" hidden></p>
+      <dl>{"".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in figures)}</dl>
+      <div class="acts">{act(g["show"], "Open in 3D", "main")}{act(g["print"], "Print files", "bare")}</div>
+    </article>'''
+
+
+def home(page, site):
+    first = lambda k: next(iter(site.cards[k].values()))                                   # noqa: E731
+    cards = "\n".join(f'  <section id="{k["id"]}" data-n="{min(len(goods), 3)}" aria-labelledby="{k["id"]}-h">\n    <h2 id="{k["id"]}-h">{k["name"]}</h2>\n' + "\n".join(card(g, first(g["frames"])) for g in goods) + "\n  </section>" for k, goods in site.categories)
+    menu = "\n".join(f'        <div role="group" aria-label="{k["name"]}"><p aria-hidden="true">{k["name"]}</p>\n' + "\n".join(
+        f'          <a href="viewer.html#{g["id"]}" data-words="{html.escape(g["words"])}"><img src="assets/site/{g["frames"]}.webp" width="428" height="236" alt="" loading="lazy"><b>{html.escape(g["title"])}</b><small>{spaced(g["about"])}</small></a>' for g in goods) + "</div>" for k, goods in site.categories)
+    for name, block, end in (("cards", cards, "  "), ("goods", menu, "        ")):
+        page = re.sub(rf"(<!-- {name} -->).*?(<!-- /{name} -->)", lambda m: f"{m[1]}\n{block}\n{end}{m[2]}", page, flags=re.S)
+    return re.sub(r'(<script type="application/json" id="facts">).*?(</script>)', lambda m: m[1] + json.dumps(site.facts(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + m[2], page, flags=re.S)
 
 
 # ---------------------------------------------------------------- the navbar and the foot, on every page
@@ -101,7 +145,7 @@ def shared(page, source, here=""):
     for part in PARTS:
         pattern = rf"<!-- {part} -->.*?<!-- /{part} -->"
         block = re.search(pattern, source, re.S)[0]
-        block = block.replace('href="./"', 'href="{{ site.baseurl }}/"').replace(" data-clear", "")
+        block = block.replace('href="./"', 'href="{{ site.baseurl }}/"')
         block = re.sub(r'(href|src)="(?![a-z]+:|\{|#)', r'\1="{{ site.baseurl }}/', block)
         if here:
             block = block.replace(f'/{here}">', f'/{here}" aria-current="true">') if part == "navbar" else block
@@ -126,9 +170,9 @@ def anchor(title, seen):
     return a + (f"-{seen[a]}" if seen[a] else "")
 
 
-def sections(doc):
+def sections(doc, text):
     """[title, anchor, text] of a doc's parts, the first from its top."""
-    text = re.sub(r"\A---\n.*?\n---\n", "", (ROOT / doc["file"]).read_text(), flags=re.S)
+    text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)
     code = lambda m: re.sub(r"^#", " #", m[0], flags=re.M)                      # a comment in a code block is no heading
     text = re.sub(r"```.*?```", code, text, flags=re.S)
     seen, parts = {}, re.split(r"^(#{1,6}) +(.+?) *$", text, flags=re.M)
@@ -142,20 +186,21 @@ def sections(doc):
     return out
 
 
-def search():
-    docs = [d for group in json.loads((ROOT / "_data/docs.json").read_text()) for d in group["pages"]]
+def search(docs, new):
+    """new: {file: its text}, of those that are about to be written."""
     return "[\n" + ",\n".join(json.dumps({"t": t, "p": d["title"] if a else d.get("about", ""), "u": d["url"] + (f"#{a}" if a else ""), "x": plain(x)}, ensure_ascii=False)
-                              for d in docs for t, a, x in sections(d)) + "\n]\n"
+                              for d in docs for t, a, x in sections(d, new.get(ROOT / d["file"]) or (ROOT / d["file"]).read_text())) + "\n]\n"
 
 
 # ---------------------------------------------------------------- all of it
 def pages():
     """{file: its text as it should be}"""
-    source = home((ROOT / "index.html").read_text())
-    out = {ROOT / "index.html": source}
+    site = Site()
+    source, guide = home((ROOT / "index.html").read_text(), site), ROOT / "docs/README.md"
+    out = {ROOT / "index.html": source, guide: re.sub(r"(<!-- calibers -->).*?(<!-- /calibers -->)", lambda m: f"{m[1]}\n\n{site.tables()}\n\n{m[2]}", guide.read_text(), flags=re.S)}
     for name, here in (("_layouts/default.html", "docs/"), ("404.html", "")):
         out[ROOT / name] = shared((ROOT / name).read_text(), source, here)
-    return out | {ROOT / "search.json": search()}
+    return out | {ROOT / "search.json": search(site.docs, out)}
 
 
 def stale():
@@ -167,4 +212,4 @@ if __name__ == "__main__":
     for p, text in pages().items():
         if p in old:
             p.write_text(text)
-    print("written: " + ", ".join(str(p.relative_to(ROOT)) for p in old) if old else "the home page's numbers, the navbars and the search are up to date")
+    print("written: " + ", ".join(str(p.relative_to(ROOT)) for p in old) if old else "the home page's cards, the docs' tables, the navbars and the search are up to date")

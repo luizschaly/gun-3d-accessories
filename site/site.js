@@ -1,5 +1,5 @@
 "use strict";
-// Shared by every page: the icons, the navbar's menus, the command palette (Ctrl K, or /), tooltips that show a button's key, the
+// Shared by every page: the icons, the navbar's menus, the command palette (Ctrl K, or /, which on the home page goes to its search bar), tooltips that show a button's key, the
 // pointer's light on the plates, and the chosen caliber's colour, kept from page to page. All of it is in Site.
 const Site = (() => {
   const root = new URL("..", document.currentScript.src).href, calm = matchMedia("(prefers-reduced-motion: reduce)"), mac = /Mac|iP(hone|ad)/.test(navigator.platform);
@@ -73,7 +73,6 @@ const Site = (() => {
     links.addEventListener("click", e => { if (e.target.closest("a") && nav.classList.contains("open")) menu.click(); else if (e.target.closest(".sheet a")) shut(); });
     addEventListener("keydown", e => { if (e.key === "Escape") { shut(); if (nav.classList.contains("open")) menu.click(); } });
   }
-  if (nav && nav.dataset.clear !== undefined) { const f = () => document.body.style.setProperty("--glass", Math.min(1, scrollY / 60)); addEventListener("scroll", f, { passive: true }); f(); }      // over the home page's stage it is clear at first
 
   // ---------------------------------------------------------------- tooltips: an element's title, shown near it at once when its neighbour's just was
   // "Cut it open (X)": the key goes in a cap. The title itself steps aside meanwhile, or the browser would show its own as well.
@@ -96,11 +95,11 @@ const Site = (() => {
 
   // ---------------------------------------------------------------- the command palette
   // Groups of entries, asked for when it opens: {title, sub, icon or color, keys, words (found by them too), href or run()}. A page adds its
-  // own with commands(name, () => entries); the docs' text comes from search.json, which the published site has (docs built by Jekyll).
+  // own with commands(name, () => entries), or commands("", () => [[name, entries], …]); the docs' text comes from search.json, which the published site has (docs built by Jekyll).
   const groups = [], commands = (name, list, first) => groups[first ? "unshift" : "push"]([name, list]);
   const page = (title, sub, href, icon, words = "") => ({ title, sub, href: root + href, icon, words });
+  commands("", () => [...document.querySelectorAll(".nav .goods > div")].map(k => { const name = k.getAttribute("aria-label"); return [name, [...k.querySelectorAll("a")].map(a => ({ title: a.querySelector("b").textContent, sub: a.querySelector("small").textContent, href: a.href, icon: "box", words: `${name} product ${a.dataset.words}` }))]; }));      // the products, by category, as the navbar has them; the viewer's come from its own list (viewer/commands.js)
   commands("Viewer", () => [
-    page("Cartridge slider", "Locking drawer boxes that stack and join", "viewer.html#cartridge-slider", "box", "drawer box product"), page("Cartridge inserts", "Stackable trays", "viewer.html#cartridge-inserts", "box", "tray product"), page("Cartridge sorter", "Sorts empty cases by their height", "viewer.html#cartridge-sorter", "simulate", "machine product cases"),
     page("Try it", "Pick a box up, open it, drop it", "viewer.html#cartridge-slider/try", "try", "physics"), page("Build it", "What to buy, print and put together", "viewer.html#cartridge-slider/build", "build", "assembly steps print files download"), page("Playground", "Plan a wall of boxes", "viewer.html#cartridge-slider/playground", "wall", "shelf layout"), page("Stress", "What a wall of full boxes carries, in the Playground", "viewer.html#cartridge-slider/playground//stress", "stress", "strength load shelf board"),
   ]);
   commands("Site", () => [
@@ -119,7 +118,7 @@ const Site = (() => {
       P.ul.onpointermove = e => { const o = e.target.closest("[role=option]"); if (o && +o.dataset.n !== P.at) mark(+o.dataset.n); };
     }
     if (P.box.open) { P.box.close(); return; }
-    tipOff(); P.input.value = ""; P.all = groups.map(([name, list]) => [name, list()]); P.box.showModal(); find(); P.input.focus();
+    tipOff(); P.input.value = ""; P.all = groups.flatMap(([name, list]) => name ? [[name, list()]] : list()); P.box.showModal(); find(); P.input.focus();
   }
   function rank(e, words) {                             // how well an entry fits the words typed; 0: not at all
     const t = e.title.toLowerCase(), rest = `${e.sub || ""} ${e.words || ""}`.toLowerCase(); let sum = 0;
@@ -149,7 +148,7 @@ const Site = (() => {
   }
   addEventListener("keydown", e => {
     const typing = e.target.closest && e.target.closest("input:not([type=range]):not([type=checkbox]), textarea, select");
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k" || e.key === "/" && !typing && !e.ctrlKey && !e.metaKey) { e.preventDefault(); palette(); }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k" || e.key === "/" && !typing && !e.ctrlKey && !e.metaKey) { e.preventDefault(); const own = e.key === "/" && !(P.box && P.box.open) && document.getElementById("find"); if (own) { own.focus(); own.select(); } else palette(); }      // the home page has a search bar for the products: "/" goes there
   });
   for (const t of ["pageswap", "pagereveal"]) addEventListener(t, e => { const v = e.viewTransition; if (v) for (const k of ["ready", "finished"]) v[k].catch(() => {}); });      // the fade between two pages may be cut short
   addEventListener("hashchange", () => { if (P.box && P.box.open) P.box.close(); });      // Back, with the search open: its entries were for the view that was here

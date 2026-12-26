@@ -9,13 +9,16 @@ product's folder changes another.
 2. Put the STL files in `products/<id>/models/<version>/…` (git leaves them out: the generators make them, and people get them from the
    releases; add a hand-made one with `git add -f`) and write `products/<id>/config.json` (below) and a
    `README.md`. Keep only the current version: a new one replaces it (older ones stay in the repository's history).
-3. Add it to [`../products.json`](../products.json): `{"id": "<id>", "name": "…", "path": "products/<id>/", "summary": "…"}`.
+3. Add it to [`../products.json`](../products.json): `{"id": "<id>", "name": "…", "path": "products/<id>/", "category": "<category>", "summary": "…"}`.
+   `category` is the `id` of one of its `"categories"`; add one there when none fits (one without products isn't shown).
    The first product in the list is the one the viewer opens by default. `"legacy_links": true` marks the product
    that addresses without a product id (links made before the product menu) open. A product that is folded into another
    goes under `"moved": {"<old id>": {"to": "<id>", "variant": "<variant>"}}`, so its old links open that variant.
 4. Run `python3 tools/viewer_meshes.py` from the repository root, so the viewer gets the small copies of the models.
 5. To give people the STL files, name their ZIP in the config (`"stl"` below) and publish it: `python3 tools/releases.py --publish`.
-6. Push. The viewer's product menu lists it; its address starts with `#<id>/`.
+6. Give it a page in [`../_data/docs.json`](../_data/docs.json) with the words and the picture of its card on the home page (see [`../site/README.md`](../site/README.md)), and
+   what the card counts in `../tools/pages.py`; then run that.
+7. Push. The home page, the menus and the search list it under its category; its address in the viewer starts with `#<id>/`.
 
 ## `config.json`
 

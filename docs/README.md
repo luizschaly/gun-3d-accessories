@@ -15,6 +15,49 @@ site. These pages are the notes behind them: what was decided, why, and what nob
 | Add a product | [Products and configs](../products/README.md) |
 | Work on the website | [The viewer's code](../viewer/README.md) and [the website's code](../site/README.md) |
 
+### From file to shelf
+
+1. **Print the calibration plate.** One print tests how trays and boxes fit, at three clearances. Too tight or too loose? Change one number and build again:
+   [how to read the plate](../calibration/README.md).
+2. **Print a box or a tray.** The 3MF projects are for PrusaSlicer, one per print, the parts laid out with their brims and colour changes. Your own profiles
+   apply. They are under Files in the viewer's [Build it](viewer.md#build-it).
+3. **Cut the foam.** Closed-cell sheet, 6.35 mm thick, along a drawing in real size. A test strip finds the hole that grips best:
+   [the foam drawer](../products/cartridge-slider/README.md#foam-drawer).
+4. **Slide it on.** Rails on the roof and one side, and a spring that clicks when the fronts line up. A key locks the lowest box to its base.
+
+## What each caliber takes
+
+With foam, and a 0.4 mm nozzle; a box without its base and key, a tray with its supports. A size is what one more of them adds to a wall or a stack. Times and
+filament are PrusaSlicer's estimates.
+
+<!-- calibers -->
+
+### A drawer box
+
+| Caliber | Rounds | Size, mm | Full, kg | Print time | Filament, g |
+|---|---|---|---|---|---|
+| **9mm Luger** | 50 | 95 × 174 × 39 | 0.81 | 21 h 26 | 202 |
+| **.45 ACP** | 50 | 95 × 174 × 39 | 1.26 | 21 h 28 | 201 |
+| **.38 TPC (Taurus)** | 50 | 95 × 174 × 39 | 0.96 | 21 h 24 | 203 |
+| **.38 Special** | 50 | 95 × 174 × 79 | 1.07 | 30 h 27 | 299 |
+| **.357 Magnum** | 50 | 95 × 174 × 79 | 1.12 | 30 h 36 | 299 |
+| **.22 Long Rifle** | 100 | 95 × 174 × 39 | 0.55 | 21 h 28 | 201 |
+| **.308 Winchester** | 50 | 95 × 174 × 79 | 1.53 | 31 h 54 | 311 |
+
+### A tray
+
+| Caliber | Rounds | Size, mm | Full, kg | Print time | Filament, g |
+|---|---|---|---|---|---|
+| **9mm Luger** | 100 | 85 × 250 × 33 | 1.29 | 9 h 48 | 80 |
+| **.45 ACP** | 50 | 85 × 250 × 36 | 1.15 | 10 h 05 | 85 |
+| **.38 TPC (Taurus)** | 100 | 85 × 250 × 33 | 1.59 | 9 h 51 | 80 |
+| **.38 Special** | 75 | 85 × 250 × 43 | 1.23 | 11 h 52 | 94 |
+| **.357 Magnum** | 75 | 85 × 250 × 44 | 1.31 | 12 h 10 | 96 |
+| **.22 Long Rifle** | 150 | 85 × 250 × 29 | 0.60 | 9 h 25 | 78 |
+| **.308 Winchester** | 50 | 85 × 250 × 75 | 1.36 | 18 h 14 | 141 |
+
+<!-- /calibers -->
+
 ## How far to trust it
 
 Nothing here has been printed yet.
@@ -24,8 +67,10 @@ Nothing here has been printed yet.
 - **Worked out, not measured:** what a box carries ([Stress](viewer.md#stress), in the playground), when a box tips over, how loose things fall
   ([Try it](viewer.md#try-it-trays-and-sliders)). The sums are checked against exact answers; the plastic's figures are typical ones.
 - **Assumed:** every clearance, for a 0.4 mm nozzle. Your printer decides, which is what the [calibration plate](../calibration/README.md) is for.
-- **Estimated by PrusaSlicer:** print times and filament.
-- **The sorter** has only sorted cases in a [simulation](../products/cartridge-sorter/README.md#what-the-test-says-and-doesnt), misses included.
+- **Estimated by PrusaSlicer:** print times and filament. No print has been timed. A file that changes is flagged until it is sliced again.
+- **Open until it is printed:** how well the foam seal keeps damp out, how the foam holds a round, how the clicks and springs feel, and how long they last.
+- **The sorter** has only sorted cases in a [simulation](../products/cartridge-sorter/README.md#what-the-test-says-and-doesnt), misses included. What it makes of
+  real ones, dented, dirty or stuck in one another, is open.
 
 ## Words used here
 

@@ -6,11 +6,17 @@
   ]},
   {"title": "Design notes", "pages": [
     {"title": "Cartridge slider", "url": "products/cartridge-slider/", "file": "products/cartridge-slider/README.md", "about": "Drawer boxes that lock into a wall",
-     "frames": "slider", "open": "cartridge-slider", "say": "Open it in 3D", "print": "cartridge-slider/build/9mm-luger/foam/1/files"},
+     "frames": "slider", "open": "cartridge-slider", "say": "Open it in 3D", "print": "cartridge-slider/build/9mm-luger/foam/1/files",
+     "show": "cartridge-slider/9mm-luger/foam/1/r999", "text": "A box with a drawer that clicks shut, and rails that lock it to the boxes around it.",
+     "words": "boxes drawers case wall stack sealed"},
     {"title": "Cartridge inserts", "url": "products/cartridge-inserts/", "file": "products/cartridge-inserts/README.md", "about": "Trays that stack in a box",
-     "frames": "inserts", "open": "cartridge-inserts", "say": "Open them in 3D", "print": "cartridge-inserts/build/9mm-luger/foam/1/files"},
+     "frames": "inserts", "open": "cartridge-inserts", "say": "Open them in 3D", "print": "cartridge-inserts/build/9mm-luger/foam/1/files",
+     "show": "cartridge-inserts/9mm-luger/foam/2/r999", "text": "Trays that stack in a 90 × 255 mm box, each on the silica gel cassette of the one below.",
+     "words": "tray insert layers stackable rack holder"},
     {"title": "Cartridge sorter", "url": "products/cartridge-sorter/", "file": "products/cartridge-sorter/README.md", "about": "Sorts fired, empty cases by their height",
-     "frames": "sorter", "open": "cartridge-sorter", "say": "Watch it sort", "print": "cartridge-sorter/build/9mm-luger/insert/1/files"}
+     "frames": "sorter", "open": "cartridge-sorter", "say": "Watch it sort", "print": "cartridge-sorter/build/9mm-luger/insert/1/files",
+     "show": "cartridge-sorter", "text": "Sorts fired, empty cases by their height, with a crank or a motor: {right} of {cases} right in simulation.",
+     "words": "brass casings shells spent sorting machine"}
   ]},
   {"title": "Working on it", "pages": [
     {"title": "The repository", "url": "docs/repository.html", "file": "docs/repository.md", "about": "Its folders, and how to rebuild everything"},

@@ -1,5 +1,5 @@
 """Check that every file a config.json (every caliber and variant) names exists (of an STL, which isn't in git, the viewer's
-small copy), that the website says what the configs and the docs say (tools/pages.py), that its pages ask for the scripts and styles as they are now (tools/stamp.py), and that no
+small copy), that the website says what the configs and the docs say (tools/pages.py), that its pages ask for the scripts and styles as they are now (tools/stamp.py), that every product has a category, and that no
 two of the viewer's scripts give the same name to something.
 
     python3 tools/check.py          (tools/build_all.py runs it last; exit 1 when something is wrong)
@@ -31,6 +31,13 @@ def missing():
     return out
 
 
+def shelved():
+    """Products without a category that is in the list (products.json)."""
+    index = json.loads((ROOT / "products.json").read_text())
+    known = {k["id"] for k in index["categories"]}
+    return [f'{p["id"]}: {p.get("category", "none")}' for p in index["products"] if p.get("category") not in known]
+
+
 def twice():
     """Names that two scripts of viewer.html declare: they share one scope, where the later function silently replaces the
     first (and a const stops the page)."""
@@ -46,6 +53,10 @@ def twice():
 def main():
     m = missing()
     print("\n".join(m) if m else "every referenced file exists")
+    lost = shelved()
+    if lost:
+        print("products.json: a product needs the id of one of its categories:\n  " + "\n  ".join(lost))
+        return 1                                                     # the pages can't be compared without it
     behind = pages.stale()
     if behind:
         print("a config, the docs or index.html changed: run python3 tools/pages.py (" + ", ".join(str(p.relative_to(ROOT)) for p in behind) + ")")

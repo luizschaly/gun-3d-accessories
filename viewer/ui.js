@@ -6,7 +6,6 @@ const press = (el, on) => el.setAttribute("aria-pressed", on);
 const PHONE = "(max-width: 860px) and (min-height: 521px), (max-width: 599px)";      // as in viewer.css
 const phone = () => matchMedia(PHONE).matches;
 const calmed = matchMedia("(prefers-reduced-motion: reduce)");
-const EMBED = { on: document.documentElement.classList.contains("embed"), room: null };      // inside the home page (embed.js): room is the space it gives the model
 
 // ------------------------------------------------------------------ messages
 let timer;
@@ -73,7 +72,7 @@ $("menu").addEventListener("toggle", () => {
   if (!$("menu").open) return;
   const item = (i, act, title, on) => `<button class="opt" data-act="${act}" data-n="${i}" aria-current="${on}">${esc(title)}${icon("check")}</button>`;
   const modes = $("modes").offsetWidth ? [] : [...$("modes").children].filter(b => !b.hidden);
-  $("menulist").innerHTML = (INDEX ? INDEX.products : []).map((p, i) => item(i, "product", p.name, p === PRODUCT)).join("")
+  $("menulist").innerHTML = byCategory().map(([name, goods]) => `<div role="group" aria-label="${esc(name)}"><p class="of" aria-hidden="true">${esc(name)}</p>${goods.map(p => item(INDEX.products.indexOf(p), "product", p.name, p === PRODUCT)).join("")}</div>`).join("")
     + (modes.length ? "<hr>" + modes.map(b => item(b.id, "mode", b.textContent, b.getAttribute("aria-pressed"))).join("") : "")
     + `<hr><button class="opt" data-act="folder">Open a folder…${icon("folder")}</button>`;
 });
@@ -148,7 +147,6 @@ const grab = (title, right = "") => { $("grab").innerHTML = `<span class="name">
 // ------------------------------------------------------------------ the space left for the model
 // [x, y, width, height] of the canvas that no panel covers, in CSS pixels: the model is framed in it (render.js).
 function freeArea() {
-  if (EMBED.room) return EMBED.room;
   const W = canvas.clientWidth, H = canvas.clientHeight, on = id => $(id).offsetWidth > 0, box = id => $(id).getBoundingClientRect(), small = on("sheet"), top = box(small && on("legend") ? "legend" : "top").bottom + 10;
   if (sheetOn() || phone()) {                          // the tools are over the sheet, and their card over them
     let b = SHEET.at ? H * .4 - 8 : box("rail").top - 8; for (const t in TOOLS) if (on(t) && !SHEET.at) b = box(t).top - 12; if (on("pcard")) b = Math.min(b, box("pcard").top - 12);      // a piece's print card lies over all of it

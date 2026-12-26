@@ -18,7 +18,7 @@ corner shows which way you look: click a side to look from there.
 - **Drawers** move by hand: drag a slider's drawer or its front out and in, on the Editor and Try it pages and in the
   playground. **O** moves the top one all the way.
 - **Click a part** to pick it: a bar says its name, size and weight, and offers **Edit** (below), **Only this**, **Hide** and **Zoom in**.
-- **The bar at the top.** The logo leads to the home page. The name beside it is the menu: the **product**, and opening a folder. Then
+- **The bar at the top.** The logo leads to the home page. The name beside it is the menu: the **products**, by category, and opening a folder. Then
   the product's pages: [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders), [**Build it**](#build-it),
   [**Playground**](#playground-the-sliders) (the sliders), the sorter's own [**Playground**](#playground-the-sorter), and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
   called **Model**). At the right: the search, **copy a link** to this view, the side panel (**P**), and **Files**, what to print for the one you see.

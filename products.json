@@ -3,10 +3,15 @@
   "github": "luizschaly/gun-3d-accessories",
   "branch": "main"
  },
+ "categories": [
+  {"id": "ammo-storage", "name": "Ammo storage"},
+  {"id": "ammo-reloading", "name": "Ammo reloading"}
+ ],
  "products": [
   {
    "id": "cartridge-inserts",
    "name": "Cartridge inserts",
+   "category": "ammo-storage",
    "path": "products/cartridge-inserts/",
    "summary": "Stackable storage trays for seven calibers in a 90 × 255 mm box, carried by a centre silica gel cassette and light rail columns at the ends. Two variants: a foam deck (drop-in closed-cell foam pads and tighter holes, only the floor and a few posts under the pads; the default) and the standard tray with hexagonal holes.",
    "legacy_links": true
@@ -14,12 +19,14 @@
   {
    "id": "cartridge-slider",
    "name": "Cartridge slider",
+   "category": "ammo-storage",
    "path": "products/cartridge-slider/",
    "summary": "A sealed, modular 50-round box (100 .22 LR) for seven calibers, all the .308 box's width and depth at its full or half height, so any of them stack or join side by side: a sleeve and a click drawer, a sealing front with a foam strip, rails along the floor and a silica cassette on the drawer. Two drawers: hexagonal holes, or a light drawer with a drop-in foam pad."
   },
   {
    "id": "cartridge-sorter",
    "name": "Cartridge sorter",
+   "category": "ammo-reloading",
    "path": "products/cartridge-sorter/",
    "summary": "A machine, with a crank or a motor, that sorts fired, empty cases of seven calibers into boxes: a leaning cup picks them up one at a time, a chute stands them in the pockets of a wheel, and seven blades, each lower than the last, push them out by their height. Every part prints on a 256 mm bed. Tested in a physics simulation, not built yet; the viewer plays the recorded pours and lets you drop cases in yourself."
   }

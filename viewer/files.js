@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const stored = k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };          // settings kept in this browser
-const store = (k, v) => { if (!EMBED.on) try { localStorage.setItem(k, v); } catch {} };
+const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 
 // ------------------------------------------------------------------ files
 // readRoot(path) -> Promise<ArrayBuffer>, from the web server or from a picked/dropped folder, with paths relative to the

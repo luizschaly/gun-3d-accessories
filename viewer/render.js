@@ -158,7 +158,7 @@ canvas.addEventListener("pointerup", e => {
   else if (ptrs.size === 1 && moved > 6 && performance.now() - glideBy.t < 40 && !calmed.matches) coast();
   ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null;
   if (MS.on) { if (click) measureClick(e); }
-  else if (mode === "playground") { if (click) (EMBED.click || playClick)(e); }   // a click (or tap) that didn't move places, removes or opens a box
+  else if (mode === "playground") { if (click) playClick(e); }   // a click (or tap) that didn't move places, removes or opens a box
   else if (mode === "simulate" && click && simClick(e)) lastTap = 0;      // on a case: follow it
   else if (mode === "live" && click && liveClick(e)) lastTap = 0;          // on a case: take it out
   else if (mode === "current" && click && e.pointerType === "mouse") partClick(e);
@@ -212,7 +212,7 @@ function zoom(f, e) {                                  // e: towards what is und
   if (e && cam.free) { const { r, u } = matrices(), [x, y, w, h] = cam.free, c = canvas.getBoundingClientRect(), s = cam.dist * LENS / (h / 2) * k, dx = (e.clientX - c.left - x - w / 2) * s, dy = (y + h / 2 - e.clientY + c.top) * s; cam.target = cam.target.map((t, a) => t + r[a] * dx + u[a] * dy); }
   cam.dist = d; redraw();
 }
-canvas.addEventListener("wheel", e => { if (EMBED.on && !e.ctrlKey) return; e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012), e); }, { passive: false });
+canvas.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012), e); }, { passive: false });
 canvas.addEventListener("dblclick", e => { if (mode !== "playground" && mode !== "try" && !MS.on && !ED.on) look2(e); });
 const look2 = e => { if (mode !== "current" || !partZoom(e)) frameAll(false); };      // twice on a part: closer to it; beside the model: the first view
 

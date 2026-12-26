@@ -75,6 +75,7 @@ $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { if (mo
 // current version is kept, the first in config.json: a link to an older one opens it. Links without a known product are
 // the first product's (from before products.json).
 let INDEX = null, PRODUCT = null;
+const byCategory = () => !INDEX ? [] : [...(INDEX.categories || []), { name: "Products" }].map(k => [k.name, INDEX.products.filter(p => p.category === k.id)]).filter(([, goods]) => goods.length);      // [[a category's name, its products]]; last, those that name none
 // The view's switches: [checkbox (its label is <id>l), the caliber field it needs, its flag in the address]
 const SWITCHES = [["split", "split", "split"], ["row", "row_pitch", "row"]];
 const isOn = (id, c) => mode !== "try" && !!(c && c[SWITCHES.find(s => s[0] === id)[1]] && $(id).checked);

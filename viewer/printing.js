@@ -38,7 +38,7 @@ function printMore(S) {
 // it: the item it is about; pin: a click keeps it; all: what is lit with it (from the list, all alike); over: what the pointer is at now; shut: a piece whose card Esc closed, until the
 // pointer has left it; trail: where the pointer was in the last moments; e: the last of them, on the stage; at: where the card was put; quiet: the panel is being drawn again, which moves the focus
 const CARD = { it: null, pin: false, all: [], over: [], shut: null, trail: [], e: null, due: 0, wait: 0, at: null, quiet: false }, CARD_WAIT = 250;
-const bedPieces = () => mode === "build" && !EMBED.on && BD.want === null && BD.on && BD.on.S === BD.steps[BD.at] ? BD.on.items.filter(it => it.print) : [];      // none while another step, or another caliber's or variant's steps, are on their way
+const bedPieces = () => mode === "build" && BD.want === null && BD.on && BD.on.S === BD.steps[BD.at] ? BD.on.items.filter(it => it.print) : [];      // none while another step, or another caliber's or variant's steps, are on their way
 function cardShow(it, pin = false, all = [it]) {
   clearTimeout(CARD.wait); const el = $("pcard"), other = CARD.it !== it; Object.assign(CARD, { it, pin, all, wait: 0, shut: null }); if (pin) BD.run = false;      // someone reads: playing stops at this step's end
   el.hidden = false; el.classList.toggle("pinned", pin); if (other) { cardFill(); el.scrollTop = 0; } cardMarks(); cardLight(); cardPlace(); if (phone()) relayout();
@@ -101,7 +101,7 @@ function cardAhead() {                                 // whether the pointer go
   return from <= to;
 }
 function cardOver(e) {                                 // the mouse goes over the stage: what is under it, once a frame
-  if (EMBED.on) return; cardTrail(e); CARD.e = e;
+  cardTrail(e); CARD.e = e;
   CARD.due ||= requestAnimationFrame(() => { CARD.due = 0; if (mode !== "build" || ptrs.size) return; const hit = bedPieces().length && pickPoint(CARD.e), it = hit && hit.it.print && hit.it; canvas.style.cursor = it ? "pointer" : ""; cardAim(it ? [it] : []); });
 }
 function cardClick(e) {                                // a click or a tap: on a piece, its card stays; beside them, it goes

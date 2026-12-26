@@ -72,6 +72,7 @@ summary .i:last-child { width: 15px; transition: rotate .25s var(--out); }
 .pop, .tip { position: absolute; z-index: 9; box-shadow: 0 24px 70px rgb(0 0 0 / .7); animation: pop .2s var(--out); }
 @keyframes pop { from { opacity: 0; translate: 0 -5px; scale: .985; } }
 .pop { top: calc(100% + 8px); left: -12px; width: min(290px, 100vw - 24px); padding: 6px; }
+.pop .of { padding: 8px 10px 4px; font-size: 13px; font-weight: 520; line-height: 1.15; color: var(--faint); }
 .pop hr { height: 1px; margin: 6px 10px; border: 0; background: var(--line); }
 .opt { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: none; text-align: left; font-weight: 520; color: var(--soft); transition: background var(--quick), color var(--quick); }
 .opt:hover { background: rgb(255 255 255 / .08); color: var(--ink); } .opt[aria-current=true] { color: var(--ink); font-weight: 640; font-stretch: 112%; } .opt[aria-current=true] .i { color: var(--tint); } .opt[aria-current=false] .i { display: none; }
@@ -207,10 +208,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #msvg .straight { stroke-dasharray: 3 5; opacity: .7; } #msvg .ring { fill: none; stroke: var(--ink); stroke-width: 2.5; paint-order: stroke; }
 #msvg .cutline { fill: none; stroke: var(--ink); stroke-width: 1.5; paint-order: stroke; } #msvg :is(.arrowhead, .mark) { fill: var(--ink); stroke: #000; stroke-width: 2; }
 #readout { position: absolute; left: 0; top: 0; display: grid; gap: 1px; padding: 8px 13px 9px; border-radius: 12px; pointer-events: none; white-space: nowrap; } #readout b { font-size: 19px; font-weight: 640; font-stretch: 108%; line-height: 1.2; }
-
-/* inside the home page (embed.js): the model alone, over the page's own black; the wheel and a finger going up or down scroll the page */
-.embed, .embed body { background: none; overscroll-behavior: auto; } .embed #app::before { display: none; } .embed #app { --side: 0px !important; background: none; } .embed canvas { touch-action: pan-y; }
-.embed :is(#top, #rail, .tip, #pick, #pcard, #dock, #side, #grab, #legend, #cube, #scale, .toasts, #palette) { display: none !important; } .embed #sheet { display: contents !important; }
 
 /* less room: a narrower panel, and what sits beside the line-up goes under it */
 @media (max-width: 1180px) { :root { --side: 324px; } #modes { position: relative; left: auto; translate: none; margin-left: 10px; } .lineup { --mm: 1.05px; grid-auto-columns: minmax(0, 74px); } .lineup.bins { grid-auto-columns: minmax(0, 62px); } }

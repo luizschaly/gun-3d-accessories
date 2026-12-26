@@ -86,7 +86,7 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 
 /* ------------------------------------------------ the navbar: the same bar on every page, the viewer's with its own middle */
 .nav { position: fixed; z-index: 20; inset: 0 0 auto; height: var(--nav); display: flex; align-items: center; gap: 6px; padding: 0 max(16px, var(--notch), calc((100vw - 1240px) / 2)); view-transition-name: nav; }
-:has(> .nav)::before { content: ""; position: fixed; z-index: 19; inset: 0 0 auto; height: var(--nav); border-bottom: 1px solid var(--line); background: rgb(0 0 0 / .66); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); opacity: var(--glass, 1); transition: opacity .3s; pointer-events: none; }      /* the bar's glass, beside it in its parent (the page, or the viewer's #app): in the bar itself, which has a view-transition-name, it would see nothing behind it to blur */
+:has(> .nav)::before { content: ""; position: fixed; z-index: 19; inset: 0 0 auto; height: var(--nav); border-bottom: 1px solid var(--line); background: rgb(0 0 0 / .66); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); pointer-events: none; }      /* the bar's glass, beside it in its parent (the page, or the viewer's #app): in the bar itself, which has a view-transition-name, it would see nothing behind it to blur */
 .logo { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-right: 14px; border-radius: 8px; color: var(--ink); font-size: 16px; font-weight: 640; font-stretch: 118%; letter-spacing: -.015em; text-decoration: none; white-space: nowrap; }
 .logo svg { width: 26px; height: 26px; overflow: visible; } .logo .mid { fill: var(--brass); } .logo .dot { fill: var(--copper); }
 .logo .hex { transform-box: fill-box; transform-origin: center; transition: translate .5s var(--out), scale .5s var(--out); }
@@ -103,7 +103,7 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 .sheet { position: absolute; top: calc(100% + 9px); left: -14px; padding: 8px; opacity: 0; visibility: hidden; translate: 0 -6px; transform-origin: 60px 0; transition: opacity .16s, translate .24s var(--out), visibility 0s .16s; box-shadow: 0 30px 80px rgb(0 0 0 / .7); }
 .sheet::before { content: ""; position: absolute; inset: -14px 0 100%; }                    /* the way down to it keeps it open */
 .sheet.open { opacity: 1; visibility: visible; translate: 0 0; transition: opacity .16s, translate .24s var(--out); }
-.sheet .goods { display: flex; } .sheet .goods a { flex: none; width: 214px; }
+.sheet .goods { display: flex; } .sheet .goods > div { display: grid; grid-auto-flow: column; } .sheet .goods p { grid-column: 1 / -1; padding: 6px 12px 2px; font-size: 13px; font-weight: 520; color: var(--faint); } .sheet .goods a { grid-row: 2; width: 214px; }
 .sheet a { display: grid; gap: 2px; align-content: start; padding: 10px 12px; border-radius: 10px; color: var(--ink); text-decoration: none; transition: background var(--quick); }
 .sheet a:hover { background: rgb(255 255 255 / .07); } .sheet a b { font-weight: 560; } .sheet a small { font-size: 13.5px; line-height: 1.4; color: var(--soft); }
 .sheet .goods img { width: 100%; height: 118px; margin-bottom: 8px; border-radius: 8px; object-fit: contain; background: radial-gradient(80% 90% at 50% 30%, #1C2020, #0A0B0B); transition: scale .5s var(--out); } .sheet .goods a { overflow: clip; } .sheet .goods a:hover img { scale: 1.035; }
@@ -135,7 +135,6 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 :is(.shot:hover, .shot:focus-visible, :is(article, [data-turn]):is(:hover, :focus-within) .shot)::before { opacity: 1; } :is(.shot:hover, .shot:focus-visible, :is(article, [data-turn]):is(:hover, :focus-within) .shot)::after { background-size: 100% 100%, auto; box-shadow: 0 0 18px var(--tint); }
 .shot i { position: absolute; bottom: 0; left: 50%; translate: -50%; aspect-ratio: var(--ar); width: min(100%, var(--h) * var(--ar)); background-repeat: no-repeat; }
 
-
 .foot { position: relative; border-top: 1px solid var(--line); background: #000; }
 .foot > div { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px 32px; max-width: 1280px; margin: 0 auto; padding: 60px var(--gutter) 44px; }
 .foot h2 { margin-bottom: 12px; font-size: 14px; line-height: 1.15; font-stretch: 108%; letter-spacing: 0; } .foot ul { display: grid; gap: 9px; list-style: none; } .foot p { max-width: 34ch; margin-top: 12px; color: var(--soft); }
@@ -146,10 +145,10 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   :root { --nav: 54px; }
   .nav .menubtn { display: inline-flex; } .nav .cta { display: none; }
   .links { position: fixed; inset: var(--nav) 0 0; display: block; padding: 10px 16px 40px; overflow: auto; background: #000; visibility: hidden; opacity: 0; translate: 0 -8px; transition: opacity .18s, translate .28s var(--out), visibility 0s .18s; }
-  .nav.open .links { visibility: visible; opacity: 1; translate: 0 0; transition: opacity .18s, translate .28s var(--out); } :has(> .nav.open)::before { opacity: 1; }
+  .nav.open .links { visibility: visible; opacity: 1; translate: 0 0; transition: opacity .18s, translate .28s var(--out); }
   .links > .hover, .links button .i { display: none; } .links > div > :is(a, button), .links > a { width: 100%; height: 50px; padding: 0; font-size: 20px; font-weight: 560; color: var(--ink); }
   .links > div { border-bottom: 1px solid var(--line); padding-bottom: 12px; } .links > div > button { pointer-events: none; } .links > a { border-bottom: 1px solid var(--line); height: 58px; }
-  .sheet { position: static; opacity: 1; visibility: inherit; translate: 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; } .sheet .goods { display: grid; } .sheet .goods a { width: auto; grid-template-columns: 96px 1fr; gap: 0 14px; align-content: center; padding: 6px 0; } .sheet .goods img { grid-row: span 2; width: 96px; height: 64px; margin: 0; } .sheet .tools { width: auto; } .sheet .tools a { padding: 7px 0; }
+  .sheet { position: static; opacity: 1; visibility: inherit; translate: 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; } .sheet .goods { display: grid; gap: 8px; } .sheet .goods > div { grid-auto-flow: row; } .sheet .goods p { padding: 0; } .sheet .goods a { grid-row: auto; width: auto; grid-template-columns: 96px 1fr; gap: 0 14px; align-content: center; padding: 6px 0; } .sheet .goods img { grid-row: span 2; width: 96px; height: 64px; margin: 0; } .sheet .goods b { align-self: end; } .sheet .goods small { align-self: start; } .sheet .tools { width: auto; } .sheet .tools a { padding: 7px 0; }
   .foot > div { grid-template-columns: 1fr 1fr; padding-block: 44px 34px; } .foot > div > :first-child { grid-column: 1 / -1; }
 }
 @media (pointer: coarse) { .btn { min-height: 42px; } .btn.icon { width: 42px; } .seg > :is(button, a) { min-height: 36px; } .check { min-height: 44px; } }
