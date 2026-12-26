@@ -535,14 +535,16 @@ def apart(cal):
 
 
 def drawer_slides(cal):
-    """Both kinds of drawer, full, pulled from shut to OPEN, then with the fingers pinched until they are out of the frame: nothing
-    touches it but the click's ridges, which click() measures. The pinched fingers touch nothing in the drawer."""
+    """Both kinds of drawer, full, pulled from shut to OPEN, on the bay's floor and lifted to its roof, then with the fingers
+    pinched until they are out of the frame: nothing touches it but the click's ridges, which click() measures. The pinched
+    fingers touch nothing in the drawer."""
     bay, frame, ridges = cal.bay, F.frame(cal.bay), F.ridges(cal.bay)
     fingers, bumpers = D.fingers(cal), add(D.bumpers())
     trays, deck, full, turned_in = D.tray(cal, False) + D.tray(cal, True), D.deck(cal), rounds(cal), pinched(fingers + bumpers)
     body, rest = trays - fingers, add([deck, D.head(bay), full])
     free, slim = in_bays(add([trays, rest, bumpers]), bay), in_bays(add([body, rest, turned_in]), bay)
-    opens = max(ov(frame, m) - ov(ridges, m) for m in (pulled(free, y) for y in np.arange(0, D.OPEN, STEP)))
+    ways = [pulled(free, y).translate((0, 0, up)) for up in (0, D.ROOF_CLR - 0.01) for y in np.arange(0, D.OPEN, STEP)]
+    opens = max(ov(frame, m) - ov(ridges, m) for m in ways)
     leaves = max(ov(frame, pulled(slim, y)) for y in np.arange(D.OPEN, DEPTH + STEP, STEP))
     hits = {n: ov(turned_in, m) for n, m in (("tray", body), ("deck", deck), ("pad", D.pad(cal)["solid"]), ("rounds", full))}
     return need(max(opens, leaves, *hits.values()) <= RUB, opens_mm3=round(opens, 3), leaves_pinched_mm3=leaves, pinched_hits_mm3=hits)
@@ -582,7 +584,8 @@ def stops(cal):
     soft, stop = meets(add(D.bumpers())), {}
     for kind, tray in trays.items():
         hard = meets(tray)
-        faces = [round(p.volume() / (D.OPEN + 1 - hard), 1) for p in (frame ^ pulled(tray, D.OPEN + 1)).decompose()]
+        met = [p.volume() for p in (frame ^ pulled(tray, D.OPEN + 1)).decompose()]
+        faces = [round(v / (D.OPEN + 1 - hard), 1) for v in met if v > TOUCH]
         still_in = tray.bounding_box()[4] - hard
         stop[kind] = need(len(faces) == 2 and min(faces) >= 5 and 0.3 <= hard - soft <= 0.6 and still_in >= 35 and abs(soft - D.OPEN) < 0.02,
                           bumpers_at_mm=soft, bumps_at_mm=hard, faces_mm2=faces, still_in_mm=round(still_in, 1))
@@ -748,7 +751,8 @@ def strong(cal):
     stands("hook", each / (D.HOOK_T * D.HOOK_H) + each * aside / (D.HOOK_H * D.HOOK_T ** 2 / 6), ALONG)
     stands("barb, sheared", each / (D.HOOK_H * (D.BARB_FLAT + D.BARB)), PLA_SHEAR)
     stands("barb, pressed", each / (D.HOOK_H * catch), PLA_BEARING)
-    # the tray's front: standing up from the floor, layer from layer; and as a beam between the tray's sides
+    # the tray's front, with its sides as far as the cassette reaches: standing up from the floor, layer from layer; and as a
+    # beam from side to side
     front, beam, (a, b) = tray ^ block(-1, 0, 90, silica.y1, 0, 100), [], (1.8, 2 * F.XC - 1.8)
     up = [(section(front.slice(z), WALLS, WALLS, 0.10), z) for z in np.arange(cal.floor + 0.1, high - D.HOOK_H / 2, 1.0)]
     stands("front, across its layers", max(pull * (high - z) * e / i for (_, i, e, _), z in up), ACROSS)

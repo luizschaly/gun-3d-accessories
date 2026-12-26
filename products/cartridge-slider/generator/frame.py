@@ -52,13 +52,14 @@ BOSSES = [(x, y) for y in (BOSS_IN, CROSS_Y) for x in (X0 + BOSS_IN, X1 - BOSS_I
 OPEN = 128.0        # a drawer comes out this far, to where its bumpers touch the front ends of their grooves ...
 SOFT = 0.55         # ... and its bumps this much further, on theirs
 STOP_Y = 11.0       # those ends, square: 2 mm behind the band that the seal strip touches
-BUMP_Z, BUMPER_Z = (12.4, 22.8), (26.0, 32.0)    # over a drawer's underside; short, for a groove's end is a bridge as the frame prints
-BUMP_OUT, STOP_CLR = 0.7, 0.25       # the bumps reach this far into the side; the grooves are this much wider and deeper
+BUMP_Z, BUMPER_Z = (12.4, 22.5), (26.0, 31.7)    # over a drawer's underside; short, for a groove's end is a bridge as the frame prints
+BUMP_OUT, STOP_CLR = 0.7, 0.25       # the bumps reach this far into the side; the grooves are this much deeper, and wider below ...
+STOP_OVER = 0.5     # ... and above: as an open drawer tips, the tray's back goes up to the bay's roof, and must get there first
 BUMP_Y = STOP_Y + OPEN + SOFT        # the bumps' square fronts, with the drawer shut
 GROOVE_END = BUMP_Y + 5.5            # the grooves' back ends, behind all that stands out of a finger
 # the click: a ridge across the bumps' groove, just in front of them when the drawer is shut
 CLICK, CLICK_PLAY = 0.3, 0.2         # the finger bends this much on its way over it; the shut drawer moves this much before
-CLICK_Z = (13.4, 22.0)
+CLICK_Z = (13.4, 21.8)
 # the slot, half of it in each face
 SLOT_L, SLOT_D = 70.0, 2.6   # its full depth is this long; 1.8 mm of wall behind it
 SLOT_W = 11.15      # half its width in the seam, at the back
@@ -260,7 +261,7 @@ def stop_grooves(bay):
     deep = BUMP_OUT + STOP_CLR
 
     def groove(z0, z1):
-        z0, z1 = z0 - STOP_CLR, z1 + STOP_CLR
+        z0, z1 = z0 - STOP_CLR, z1 + STOP_OVER
         return along_y(poly([(-CLR + 0.1, z0 - deep - 0.1), (-CLR + 0.1, z1), (-CLR - deep, z1), (-CLR - deep, z0)]), STOP_Y, GROOVE_END)
     return add([two_sides(groove(*BUMP_Z) + groove(*BUMPER_Z)).translate(p) for p in places(bay)])
 
