@@ -2,7 +2,7 @@
 
     python3 products/cartridge-slider/generator/checks.py [frame]
 
-prints each check's numbers. The first one that fails ends it, with its name and its numbers, and exit code 1.
+prints each check's numbers as it finishes. The first one that fails ends it, with its name and its numbers, and exit code 1.
 """
 import functools
 import json
@@ -25,7 +25,9 @@ HELD = 1.0          # mm3: what stops a part overlaps it at least this much ...
 PLAY = 0.5          # ... once it has moved this far, mm; and the most the fronts may stand apart
 FAT = 0.1           # mm: how far off a printer's outlines may be, either way
 BED, BRIM, BRIDGE = 180.0, 5.0, 12.0     # mm: the printer, a frame's brim, the longest bridge
-GAP = 5.0           # mm: between parts on one plate
+FLAT_BRIM = 2.5     # mm: the brim of the flat parts 175 mm long, a base and the covers: all the room there is on the bed
+GAP = 2 * FLAT_BRIM          # mm: between parts on one plate, so that their brims just meet
+LAYER = 0.2         # mm: from one slice to the next, in what is looked at layer by layer
 PULL, OVER = 31.0, 3.0       # N: the hardest pull on a drawer, v11's (the firmest strip, a tall one); times this
 PLA_SHEAR, PLA_BEARING = 20.0, 40.0      # MPa, printed: assumptions, below half and below the whole of its usual 50 in tension
 
@@ -36,14 +38,17 @@ def need(ok, **numbers):
     return numbers
 
 
-def run(checks):
-    """{name: its numbers} of the checks {name: function}, up to the first that fails."""
+def run(checks, tell=None):
+    """{name: its numbers} of the checks {name: function}, up to the first that fails. Each is told as it finishes: tell(name,
+    its numbers)."""
     out = {}
     for name, check in checks.items():
         try:
             out[name] = check()
         except AssertionError as e:
             raise AssertionError(f"{name}: {e}") from None
+        if tell:
+            tell(name, out[name])
     return out
 
 
@@ -146,15 +151,19 @@ def goes_down():
     return need(max(out.values()) < TOUCH, **out)
 
 
+def joints():
+    """Every kind of joint, alone: {name: (the lowest frame's face it is on, that frame, what is pegged to it)}."""
+    two, one = F.frame("small"), F.frame("tall")
+    return {"frame over frame": ("roof", two, above(one)), "frame on base": ("floor", one, F.base()),
+            "frame beside frame": ("right", two, beside(one)), "top cover": ("roof", one, F.cover_top()),
+            "left cover": ("left", two, F.cover_side("left")), "right cover": ("right", two, F.cover_side("right"))}
+
+
 def peg_goes_in():
     """The middle peg slid in from 70 mm behind, at every kind of joint: free up to the last 0.05 mm, tight there, its end a
     little inside the back and some slot left in front of it."""
-    two, one = F.frame("small"), F.frame("tall")
-    joints = {"frame over frame": ("roof", two, above(one)), "frame on base": ("floor", one, F.base()),
-              "frame beside frame": ("right", two, beside(one)), "top cover": ("roof", one, F.cover_top()),
-              "left cover": ("left", two, F.cover_side("left")), "right cover": ("right", two, F.cover_side("right"))}
     out = {}
-    for name, (face, *halves) in joints.items():
+    for name, (face, *halves) in joints().items():
         peg, inside = F.peg_at(face)
         rubs = max(sweep(m, peg.translate((0, 70, 0)), (0, -1, 0), 69.95) for m in halves)
         tight = min(ov(m, peg.translate((0, -0.1, 0))) for m in halves)
@@ -166,23 +175,64 @@ def peg_goes_in():
     return out
 
 
-def ends_inside(size, fat):
-    """How far inside the back a peg's end lies when it is tight, mm, from a printer whose outlines are fat mm off. Measured on
-    slices across the joint of two frames. The frames print standing, so their whole slice grows by fat, their outer
-    faces too: the frames then stand that much further apart. The peg prints lying, so it grows sideways and at its ends."""
-    peg, box = F.peg(size), F.frame("small")
-    end, ys = peg.bounding_box()[4], (115.0, 160.0)
-    lower, upper = (box ^ block(F.XC - 20, 0, F.XC + 20, DEPTH, z, z + 4) for z in (Z1 - 4, Z0))
-    frames = [across(lower, y).offset(fat, JoinType.Miter).translate((0, -fat))
-              + across(upper, y).offset(fat, JoinType.Miter).translate((0, OUT[2] + fat)) for y in ys]
+def joint_holds():
+    """Every kind of joint alone, the middle peg in it: one half moved PLAY off the other. With the peg, and the half that stays
+    holds the peg; without it, and the peg holds the half that goes. Where there are bosses, a half moved PLAY forward or back
+    runs into each of the four."""
+    out, off = {}, {"roof": (0, 0, PLAY), "floor": (0, 0, -PLAY), "left": (-PLAY, 0, 0), "right": (PLAY, 0, 0)}
+    for name, (face, stays, goes) in joints().items():
+        peg = F.peg_at(face)[0]
+        numbers = {"peg_goes_along": ov(stays, peg.translate(off[face])), "peg_stays": ov(goes.translate(off[face]), peg)}
+        if face in ("roof", "floor"):
+            for how, y in (("forward", -PLAY), ("back", PLAY)):
+                bites = [b.volume() for b in (stays ^ goes.translate((0, y, 0))).decompose()]
+                numbers[f"{how}_least_boss"] = min(bites) if len(bites) == len(F.BOSSES) else 0.0
+        out[name] = {k: round(v, 2) for k, v in numbers.items()}
+        need(min(numbers.values()) >= HELD, joint=name, overlap_mm3=out[name])
+    return out
+
+
+PEG_YS = (115.0, 160.0)      # where a joint is sliced: near both ends of the peg
+
+
+def halves(fat):
+    """The joints of a printer whose outlines are fat mm off: {name: (the slices across the lower half, across the upper half)},
+    at PEG_YS, the seam at z = 0. A frame prints standing, so its whole slice grows by fat, its outer face too: that half then
+    stands fat further off. A base and a cover print lying, so they only grow sideways."""
+    def half(part, seam, up):                              # 4 mm of it, above its seam (up 1) or under it (up -1)
+        m = part.translate((0, 0, -seam)) ^ block(F.XC - 20, 0, F.XC + 20, DEPTH, min(0, 4 * up), max(0, 4 * up))
+        return [across(m, y) for y in PEG_YS]
+
+    def stood(up, slices):
+        return [cs.offset(fat, JoinType.Miter).translate((0, up * fat)) for cs in slices]
+    box = F.frame("small")
+    roof, floor = stood(-1, half(box, Z1, -1)), stood(1, half(box, Z0, 1))
+    base, cover = ([wider(cs, fat) for cs in half(*part)] for part in ((F.base(), Z0, -1), (F.cover_top(), Z1, 1)))
+    return {"frame on frame": (roof, floor), "frame on base": (base, floor), "cover on frame": (roof, cover)}
+
+
+def wider(cs, fat):
+    """A slice (x, z) of a part that printed lying: fat mm more to either side, or less."""
+    a, b = (cs.translate((s * abs(fat), 0)) for s in (-1, 1))
+    return a + b if fat > 0 else a ^ b
+
+
+def ends_inside(size, fat, lower, upper):
+    """How far inside the back a peg's end lies when it is tight between two halves(), mm. The peg prints lying, so it grows
+    sideways and at its ends. In the slot it can move up and down a little, and so finds the middle of two unlike halves."""
+    peg = F.peg(size).translate((0, 0, -Z1))
+    end = peg.bounding_box()[4]
 
     def binds(inside):
-        out = 0.0
-        for y, f in zip(ys, frames):
-            cs = across(peg, y + end + fat - (DEPTH - inside))
-            wide = [cs.translate((s * abs(fat), 0)) for s in (-1, 1)]
-            out += ((wide[0] + wide[1] if fat > 0 else wide[0] ^ wide[1]) ^ f).area()
-        return out > 1e-4
+        slices = [wider(across(peg, y + end + fat - (DEPTH - inside)), fat) for y in PEG_YS]
+        down, up = -0.15, 0.15
+        while up - down > 0.002:
+            z = (down + up) / 2
+            low, high = (any((cs.translate((0, z)) ^ h).area() > 1e-4 for cs, h in zip(slices, half)) for half in (lower, upper))
+            if low == high:
+                return low
+            down, up = (down, z) if low else (z, up)           # the lower half pulls it down, the upper one up
+        return True
     lo, hi = -12.0, 12.0
     while hi - lo > 0.005:
         mid = (lo + hi) / 2
@@ -191,12 +241,13 @@ def ends_inside(size, fat):
 
 
 def peg_any_printer():
-    """Frames and pegs both fat, or both thin, by up to FAT: one of the three pegs always ends tight 0 to 3 mm inside the back."""
+    """Everything fat, or everything thin, by up to FAT: one of the three pegs always ends tight 0 to 3 mm inside the back, and
+    it is the same one in every joint, whether its halves printed standing or lying."""
     out = {}
     for k in range(-10, 11):
         fat = k * FAT / 10
-        ends = [round(ends_inside(s, fat), 2) for s in range(3)]
-        need(any(0 <= e <= 3 for e in ends), printer_off_mm=fat, ends_inside_mm=ends)
+        ends = {joint: [round(ends_inside(s, fat, *pair), 2) for s in range(3)] for joint, pair in halves(fat).items()}
+        need(any(all(0 <= e[s] <= 3 for e in ends.values()) for s in range(3)), printer_off_mm=round(fat, 2), ends_inside_mm=ends)
         if k % 5 == 0:
             out[f"{fat:+.2f}"] = ends
     return need(F.SLOT_L - F.PEG_L - 3 - 2 * FAT >= 1, ends_inside_mm=out, slot_left_mm=F.SLOT_L - F.PEG_L - 3)
@@ -223,8 +274,9 @@ def held():
     """In that wall each frame, moved PLAY any way or turned so that its front moves PLAY, runs into a neighbour or a peg. And so
     does a whole column with its base, though no boss holds it: the two pegs of the seam do, and along y the link.
 
-    Along y a peg stops nothing: it goes with the column that is further back, and is loose in the other. And a link gives way
-    by half before it stops anything. So there, link and pegs are moved to where they help least."""
+    Pegs stay where they are here, so this says that no part can leave its place, not that both halves of a joint hold the peg:
+    that is joint_holds(). Along y a peg stops nothing: it goes with the column that is further back, and is loose in the other.
+    And a link gives way by half before it stops anything. So there, link and pegs are moved to where they help least."""
     solids, out = wall(), {}
     moves = {f"{sign}{axis}": lambda m, d=d, k=k: m.translate(tuple(d * (i == k) for i in range(3)))
              for k, axis in enumerate("xyz") for sign, d in (("+", PLAY), ("-", -PLAY))}
@@ -244,6 +296,8 @@ def held():
         second_there, pegs_there = [moves[how](m) for m in second], [m.translate((0, max(y, 0), 0)) for m in pegs]
         without = bite(second_there, first) + bite(pegs_there, first + second_there)
         linked = bite([link.translate((0, y / 2, 0))], first + second_there)
+        # more than RUB, not HELD: the link stops a column after 0.48 mm (slides(0)), so PLAY takes it only 0.02 mm further, and
+        # that is 0.3 mm3. With no more clearance than now it can't stop it sooner, or it won't go in from a fat printer
         out[f"column {how}"] = need(without < TOUCH and linked > RUB, column=1, moved=how, without_link_mm3=without, link_mm3=linked)["link_mm3"]
     return {"turned_degrees": round(FAN, 3), "least_overlap_mm3": {k: round(v, 1) for k, v in out.items()}}
 
@@ -298,14 +352,19 @@ def links():
 
 
 def toes():
-    """Slid into the base from the front: free all the way, stopped 46 mm in front of the frame, and held any other way."""
+    """Slid into the base from the front: free all the way, stopped 46 mm in front of the frame, and held any other way. The
+    column tips over F.TIP_Y: a rubber foot 10 mm across, in the middle of its recess, has its front edge there."""
     out, base = {}, F.base()
     ways = {"in": (0, PLAY, 0), "up": (0, 0, PLAY), "down": (0, 0, -PLAY), "left": (-PLAY, 0, 0), "right": (PLAY, 0, 0)}
     for side in ("left", "right"):
         m = F.toe(side)
         rubs, front = sweep(base, m.translate((0, -100, 0)), (0, 1, 0), 100), m.bounding_box()[1]
         stops = {how: ov(base, m.translate(way)) for how, way in ways.items()}
-        out[side] = need(rubs < TOUCH and min(stops.values()) >= HELD and abs(front + 46) < 1e-6, rubs_mm3=rubs, front_at=front, moved_0_5_mm3=stops)
+        x0, y0, z0, x1, _, _ = m.bounding_box()
+        recess = [b for a in (block(x0, y0, x1, 0, z0 + 0.1, z0 + 0.2) - m).decompose() if (b := a.bounding_box())[1] > y0 + 1]
+        tips = (recess[0][1] + recess[0][4]) / 2 - 5.0
+        out[side] = need(rubs < TOUCH and min(stops.values()) >= HELD and abs(front + 46) < 1e-6 and len(recess) == 1 and abs(tips - F.TIP_Y) < 1e-3,
+                         rubs_mm3=rubs, front_at=front, tips_at=round(tips, 2), moved_0_5_mm3=stops)
     return out
 
 
@@ -338,7 +397,8 @@ def longest_bridge(cs, below):
 
 def overhangs(m):
     """What prints over air: every patch of faces that lean out more than 45 degrees (half a degree for rounding) and are wider
-    than 0.6 mm. Gives (how high, how long a bridge), endless if it is no bridge."""
+    than 0.6 mm; and every piece of a layer that has nothing of the layer below under it, however its edge leans. Gives (how
+    high, how long a bridge), endless if it is no bridge."""
     mesh = to_mesh(m)
     down = (mesh.face_normals[:, 2] < -math.sin(math.radians(45.5))) & (mesh.triangles_center[:, 2] > 0.05)
     joined = mesh.face_adjacency[down[mesh.face_adjacency].all(axis=1)]
@@ -357,42 +417,50 @@ def overhangs(m):
             continue
         z0, z1 = tris[:, :, 2].min(), tris[:, :, 2].max()
         out.append((round(float(z0), 2), round(longest_bridge(cs, m.slice(z0 - 0.05)), 2) if z1 - z0 < 0.01 else math.inf))
+    below = m.slice(LAYER / 2)
+    for k in range(1, math.ceil(m.bounding_box()[5] / LAYER - 0.5)):      # each layer's middle
+        layer = m.slice((k + 0.5) * LAYER)
+        out += [(round(k * LAYER, 2), math.inf) for piece in layer.decompose() if (piece ^ below).area() < 1e-6]
+        below = layer
     return out
 
 
-def printable(parts, brim=()):
-    """Each part as it prints: on the bed, small enough with its brim, and nothing over air but short bridges."""
+def printable(parts, brim):
+    """Each part as it prints: on the bed, small enough with its brim ({name: mm}), and nothing over air but short bridges."""
     out = {}
     for name, m in parts.items():
         m = F.printed(name, m)
-        (x, y, z), b, hang = size(m), 2 * BRIM * (name in brim), overhangs(m)
+        (x, y, z), b, hang = size(m), 2 * brim.get(name, 0), overhangs(m)
         out[name] = {"size_mm": [x, y, z], "bridges_mm": sorted({w for _, w in hang})}
         need(abs(m.bounding_box()[2]) < 1e-6 and max(x + b, y + b, z) <= BED and all(w <= BRIDGE for _, w in hang),
-             part=name, size_mm=[x, y, z], over_air=hang)
+             part=name, size_mm=[x, y, z], brim_mm=b / 2, over_air=hang)
     return out
 
 
 def prints():
-    """And a base goes on one plate with its toes and its link, GAP apart in a row. No brims there: the base is 175 mm long."""
-    out = printable(frame_parts(), brim=("frame-two", "frame-one"))
+    """And a base goes on one plate with its toes and its link, in a row, each with its FLAT_BRIM."""
+    out = printable(frame_parts(), {"frame-two": BRIM, "frame-one": BRIM, "cover-top": FLAT_BRIM, "cover-side": FLAT_BRIM})
     plate = [out[k]["size_mm"] for k in ("base", "toe-left", "toe-right", "base-link")]
-    wide, long = round(sum(x for x, _, _ in plate) + GAP * (len(plate) - 1), 2), max(y for _, y, _ in plate)
-    return out | {"base's plate": need(max(wide, long) <= BED, size_mm=[wide, long])}
+    wide = round(sum(x for x, _, _ in plate) + GAP * (len(plate) - 1) + 2 * FLAT_BRIM, 2)
+    long = round(max(y for _, y, _ in plate) + 2 * FLAT_BRIM, 2)
+    return out | {"base's plate": need(max(wide, long) <= BED, with_brims_mm=[wide, long])}
 
 
-def frame_checks() -> dict:
+def frame_checks(tell=None) -> dict:
     """The frame and what joins it: raises AssertionError with the check's name and its numbers."""
-    checks = outside, whole, skin, closed, goes_down, peg_goes_in, peg_any_printer, held, fronts, links, toes, puller, prints
-    return run({f.__name__: f for f in checks})
+    checks = outside, whole, skin, closed, goes_down, peg_goes_in, joint_holds, peg_any_printer, held, fronts, links, toes, puller, prints
+    return run({f.__name__: f for f in checks}, tell)
 
 
 GROUPS = {"frame": frame_checks}
 
 
 if __name__ == "__main__":
-    for group in sys.argv[1:] or GROUPS:
+    groups = sys.argv[1:] or list(GROUPS)
+    if unknown := [g for g in groups if g not in GROUPS]:
+        sys.exit(f"no group {', '.join(unknown)}: there is {', '.join(GROUPS)}")
+    for group in groups:
         try:
-            for name, numbers in GROUPS[group]().items():
-                print(f"{group} {name}: {json.dumps(numbers)}")
+            GROUPS[group](lambda name, numbers: print(f"{group} {name}: {json.dumps(numbers)}", flush=True))
         except AssertionError as e:
             sys.exit(f"{group}: failed: {e}")

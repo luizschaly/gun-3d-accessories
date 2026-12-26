@@ -25,7 +25,7 @@ import numpy as np
 from manifold3d import triangulate
 
 from module import BACK, BAYS, CLR, DEPTH, FRAME_AT, OUT, SHELF, SKIN, along_y, places
-from geometry import JoinType, Manifold, OpType, add, block, chamfer_rect, circle, ext, hull, poly, rect, union      # after module: it says where
+from geometry import JoinType, Manifold, add, block, chamfer_rect, circle, ext, hull, poly, rect, union      # after module: it says where
 
 X0, _, Z0 = FRAME_AT
 X1, Z1 = X0 + OUT[0], Z0 + OUT[2]
@@ -74,6 +74,9 @@ SCREWS = [(XC - 30, 120.0), (XC + 30, 120.0)]      # far back, where they hold b
 # the toes
 TOE = (46.0, 94.0, 26.0)     # in front of the base; under it; wide
 TOE_X = 15.0        # its middle, from the base's side
+TOE_FOOT = 7.0      # its rubber foot's middle, from its front
+TIP_Y = TOE_FOOT - TOE[0] - 5.0      # that foot's front edge: a column tips over this line, 44 mm in front of the frame, not over
+                    # the toe's own front, which hangs in the air as high as the foot is thick
 CHANNEL = [(9.4, 0.0), (10.8, 1.4), (6.0, 6.2)]    # half the channel's outline, up from the bed: undercut, then closing at
                     # 45 degrees to a ceiling of 12 mm, short enough to bridge
 CHANNEL_LIP = (9.8, 0.4)     # its edge on the bed, blunt
@@ -280,7 +283,7 @@ def toe(side: str) -> Manifold:
     w, e, c = wide / 2, BED_EDGE, 1.5                      # its front part's edges: on the bed, and above
     tail = poly(both([(CHANNEL[0][0] - 1, -1.0)] + CHANNEL[1:])).offset(-flank, JoinType.Miter) ^ rect(-w, 0, w, CHANNEL[-1][1] - over)
     head = hull([block(-w + e, -front + e, w - e, 0, 0, 1), block(-w, -front, w, 0, e, BASE_T - c), block(-w + c, -front + c, w - c, 0, 1, BASE_T)])
-    m = along_y(tail, -1, under) + head - ext(circle(FOOT[0], 0, -front + 7), -1, FOOT[1])
+    m = along_y(tail, -1, under) + head - ext(circle(FOOT[0], 0, TOE_FOOT - front), -1, FOOT[1])
     return m.translate((X0 + TOE_X if side == "left" else X1 - TOE_X, 0, Z0 - BASE_T))
 
 
