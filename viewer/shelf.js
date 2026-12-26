@@ -9,7 +9,7 @@ const BOARDS = {                                       // typical figures: stiff
 };
 const SH = { on: false, flat: true, board: "chip", thick: 18, token: 0, busy: false, again: false, items: [], res: null, big: 0, top: 10 };
 const shelfFlag = () => SH.on && [SH.flat ? "stress" : `on:${SH.board}${SH.thick}`, ST.limit && "limit"].filter(Boolean).join();
-function shelfRead(flag, flat) { const m = /^([a-z]+)([\d.]+)$/.exec(flag), board = !!(m && BOARDS[m[1]]); SH.on = board || flat; if (SH.on) SH.flat = !board; if (board) { SH.board = m[1]; SH.thick = Math.max(3, Math.min(60, +m[2])); } shelfSwitch(); }
+function shelfRead(flag, flat) { const m = /^([a-z]+)([\d.]+)$/.exec(flag), board = !!m && Object.hasOwn(BOARDS, m[1]); SH.on = board || flat; if (SH.on) SH.flat = !board; if (board) { SH.board = m[1]; SH.thick = Math.max(3, Math.min(60, +m[2])); } shelfSwitch(); }
 function shelfSwitch() { $("pload").checked = SH.on; $("pstand").value = SH.flat ? "flat" : "shelf"; $("pstand").hidden = !SH.on; sync(); }
 
 // A beam from 0 to L, mm, on a support at each end. loads: [[from, to, N], …] -> at every step: how far it is down, mm, and its stress

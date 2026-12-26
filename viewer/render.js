@@ -106,7 +106,7 @@ canvas.addEventListener("pointerup", e => {
   if (ED.hand && ED.hand.id === e.pointerId) { editLet(); return; }
   if (LV.grab && LV.grab.id === e.pointerId) { liveLet(); return; }
   const ms = performance.now() - (tap ? tap.t : 0), moved = tap ? Math.hypot(e.clientX - tap.x, e.clientY - tap.y) : Infinity;
-  const click = ptrs.size === 1 && e.button === 0 && ms < 700 && moved < 6;
+  const click = ptrs.size === 1 && e.button === 0 && ms < 700 && moved < 6 && !(held && held.on);      // held.on: it pulled a drawer
   if (held) { if (held.on) drawerLet(held); held = null; }
   else if (ptrs.size === 1 && moved > 6 && performance.now() - glideBy.t < 40 && !calmed.matches) coast();
   ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null;

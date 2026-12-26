@@ -14,18 +14,19 @@ const WDH = ["width", "depth", "height"];
 const PLAY_HIGH = 8, PLAY_WIDE = 40;                   // how many frames in a column, and columns to either side: more than anyone builds, and still drawn
 const playTravel = () => travel(set.calibers[0]);      // how far a drawer comes out: d.open is where it is, mm
 const playOK = () => !!(set && set.accessories && set.calibers.length && set.calibers.every(c => c.drawers && c.size && c.row_pitch && c.layer_pitch && c.open));
-// A drawer's caliber, expanded for its variant: tok is "<caliber>" or "<caliber>~<variant>"
-const playCal = tok => { const [id, v = "insert"] = String(tok || "").split("~"); return set && versionSet(v).calibers.find(c => c.id === id); };
+// A drawer's caliber, expanded for its variant: tok is "<caliber>" or "<caliber>~<variant>" (one the product doesn't have: the standard one)
+const playCal = tok => { const [id, v = "insert"] = String(tok || "").split("~"); return set && versionSet(Object.hasOwn(variantNames(), v) ? v : "insert").calibers.find(c => c.id === id); };
 const playTok = () => PL.cal + (PL.variant && PL.variant !== "insert" ? "~" + PL.variant : "");   // the next drawer
 const calShort = c => c.label.replace(/WIN$/, "Win").replace(/MM$/, "mm"), drawersIn = tok => drawersOf(playCal(tok)).length;
 const playFrame = tok => ({ drawers: Array.from({ length: drawersIn(tok) }, () => ({ id: tok, open: 0 })) });
 const playCol = key => PL.cols.get(key) || [], playRoom = key => playCol(key).length < PLAY_HIGH;
-const playSerial = () => [...PL.cols].filter(([, st]) => st.length).map(([k, st]) => k + "=" + st.map(f => f.drawers.map(d => d.id + (d.open ? "*" + (d.open < playTravel() - 0.5 ? Math.round(d.open) : "") : "")).join("&")).join("+")).join(";");
+const playOut = mm => Math.round(mm) ? "*" + (mm < playTravel() - 0.5 ? Math.round(mm) : "") : "";      // hardly open is shut: "*" alone is all the way out
+const playSerial = () => [...PL.cols].filter(([, st]) => st.length).map(([k, st]) => k + "=" + st.map(f => f.drawers.map(d => d.id + playOut(d.open)).join("&")).join("+")).join(";");
 // The wall an address has, {cols, old}. It keeps what it can read. old: it was made of v11's boxes, a small one for each drawer: such a one shares a frame with the next small one over it in its column, and
 // the last without a mate gets a second drawer of its own caliber, shut
 function playParse(str) {
   const cols = new Map(); let old = false;
-  const drawer = t => { const [, tok, open, mm] = /^([^*]*)(\*(\d*))?/.exec(t.trim()), [id, v] = tok.split("~"), known = v && v !== "insert" && v in variantNames() ? id + "~" + v : id; return playCal(known) && { id: known, open: open ? Math.min(playTravel(), +mm || Infinity) : 0 }; };
+  const drawer = t => { const [, tok, , mm] = /^([^*]*)(\*(\d*))?/.exec(t.trim()), [id, v] = tok.split("~"), known = v && v !== "insert" && Object.hasOwn(variantNames(), v) ? id + "~" + v : id; return playCal(known) && { id: known, open: mm === "" ? playTravel() : Math.min(playTravel(), +(mm || 0)) }; };
   for (const part of (str || "").split(";")) {
     const m = /^\s*(-?\d+),([01])=(.+)$/.exec(part); if (!m || Math.abs(+m[1]) > PLAY_WIDE) continue;
     const st = []; let alone = null;                   // alone: a frame that waits for its second drawer
@@ -122,7 +123,7 @@ async function playBuild(reframe, says) {      // says: a line about the wall, o
   status("");
   for (const it of PL.items) feltDrop(it);
   if (!SH.on) shelfDrop();
-  Object.assign(PL, { boxes, joins, bare, items: lists.flat(), hover: null, ghost: [], ghostSig: null });
+  Object.assign(PL, { boxes, joins, bare, cut: editFlags().length > 0, items: lists.flat(), hover: null, ghost: [], ghostSig: null });
   const reach = new Map(boxes.map(b => [b, []]));      // how far each frame goes with its drawers shut and what is on it, and its heads
   for (const it of PL.items) if (it.kind !== "rounds") { const b = boxOf(it); reach.get(it.box).push(b); if (it.name === "Head") it.box.drawers[it.drawer].head = b; }
   for (const box of boxes) box.outline = around(reach.get(box));
@@ -134,8 +135,9 @@ async function playBuild(reframe, says) {      // says: a line about the wall, o
   if (says) status(says, 8000);
   shelfSoon();
 }
-// What a shut drawer has in it can't be seen, unless the wall is cut open or under Stress: left out, a big wall turns as smoothly as a small one (a tray has five times the triangles of its frame)
-const playShut = it => it.d && it.d.open < 0.01 && !/^(Head|Card|Seal strip)$/.test(it.name) && !SH.on && !$("sec").value;
+// What a shut drawer has in it can't be seen, unless the wall is see-through, cut open or under Stress, or a part was changed in the Editor (cut: it can have a hole): left out, a big wall turns as
+// smoothly as a small one (a tray has five times the triangles of its frame)
+const playShut = it => it.d && it.d.open < 0.01 && !/^(Head|Card|Seal strip)$/.test(it.name) && !SH.on && !LOOK.ghost && !PL.cut && !$("sec").value;
 function playScene() {
   const lit = it => PL.hover && it.box === PL.hover.box && (PL.hover.n === undefined || it.drawer === PL.hover.n);      // hover: {box, n: of its drawers, or none: all of it}
   for (const it of PL.items) it.glow = lit(it) ? 0.6 : PL.over.has(it.box) ? 0.5 : 0;
@@ -177,10 +179,10 @@ function playTarget(e) {
   if (!best) return null;
   const { box, face, drawer, head } = best, p = ray.o.map((v, a) => v + best.t * ray.d[a]), far = ({ head: [lo, hi] }) => Math.abs((lo[2] + hi[2]) / 2 - p[2]);
   const n = best.n ?? box.drawers.reduce((a, b) => far(b) < far(a) ? b : a).n, tg = { box, n, p, drawer, head };      // on the frame: the drawer at that height
-  if (PL.tool !== "add" || drawer) return tg;
-  if (face[2] > 0.5) tg.key = box.key;                                             // its top: on top of its column
+  if (PL.tool !== "add") return tg;
+  if (drawer || face[2] > 0.5 || (box.j ? face[1] > 0.5 : face[1] < -0.5)) tg.key = box.key;      // its top or its front, a drawer's too: on top of its column
   else if (Math.abs(face[0]) > 0.5) { if (Math.abs(box.i + face[0]) <= PLAY_WIDE) tg.key = `${box.i + face[0]},${box.j}`; }      // its side: the next column
-  else if (box.j === 0 ? face[1] > 0.5 : face[1] < -0.5) tg.key = `${box.i},${1 - box.j}`;      // its back: the other row
+  else if (Math.abs(face[1]) > 0.5) tg.key = `${box.i},${1 - box.j}`;      // its back: the other row
   return tg;
 }
 async function playShow(tg) {                          // what the tool would do there: where the frame would stand, or what it would take
@@ -201,8 +203,9 @@ function playHover(e) {
 }
 
 // ------------------------------------------------------------------ changing it
-function playDo(f, was = playSerial()) {               // a change, undoable
-  PL.undo.push(was); if (PL.undo.length > 100) PL.undo.shift();
+function playKeep(was) { PL.undo.push(was); if (PL.undo.length > 100) PL.undo.shift(); }      // a wall to come back to
+function playDo(f) {                                   // a change, undoable
+  glideEnd(); playKeep(playSerial());
   f(); return playBuild(false);
 }
 function playAct(tg) {                                 // the chosen tool, there
@@ -224,8 +227,8 @@ function playSlide(box, n, mm) {                       // its drawer n, so far o
   redraw();
 }
 function playPull(box, n, more) {                      // for parts.js: a drawer that is pulled, undone in one go
-  const { d } = box.drawers[n], was = playSerial();
-  return { full: playTravel(), mm: d.open, ...more, start() { PL.undo.push(was); PL.last = null; if (!PL.mark) playHover(null); }, set(mm) { playSlide(box, n, mm); shelfSoon(); },
+  const { d } = box.drawers[n]; let was;
+  return { full: playTravel(), mm: d.open, ...more, start() { was = playSerial(); playKeep(was); PL.last = null; if (!PL.mark) playHover(null); }, set(mm) { playSlide(box, n, mm); shelfSoon(); },
     done() { if (playSerial() === was && PL.undo[PL.undo.length - 1] === was) PL.undo.pop(); playHash(); if (PL.mark) playMarkShow(); } };
 }
 function playDrawerAt(e) {                             // the drawer under the pointer (drawerPull()); a finger pulls it by its head: beside that, it turns the view
@@ -234,7 +237,7 @@ function playDrawerAt(e) {                             // the drawer under the p
 }
 function playDrawerKey() {                             // the O key: the drawer the arrows or the pointer are at
   const tg = PL.mark ? playMarkAt() : PL.last && playTarget(PL.last); if (!tg || !tg.box) { status("Point at a drawer first", 1800); return; }
-  const H = playPull(tg.box, tg.n); H.start(); drawerGo(H, H.mm > H.full / 2 ? 0 : H.full, 520);
+  glideEnd(); const H = playPull(tg.box, tg.n); H.start(); drawerGo(H, H.mm > H.full / 2 ? 0 : H.full, 520);
 }
 
 // ------------------------------------------------------------------ by keyboard
@@ -308,7 +311,7 @@ function wallNotes() {                                 // what to know before bu
   return [
     `Pull one drawer at a time. By our sums two full columns stand with a peg in every side slot. A column of one or two frames, or a single one with a tall drawer on top, is held by hand or screwed down.`,
     high > most && `The sums stop at ${most} frames in a column: they don’t cover one of ${high}.`,
-    !PL.acc && "They are for a wall on its bases.",
+    !PL.acc && "The sums are for a wall on its bases.",
     keys.some(k => k.endsWith(",1")) && "Two rows are two walls, back to back: their pegs go in from the back, so put them in before the two meet.",
     PL.bare && `${plural(PL.bare, "side cover")} left out: just above a lower column there is no room for one beside that column’s top cover.`,
   ].filter(Boolean);
@@ -373,7 +376,7 @@ function playTool(t) {
 for (const b of $("ptools").children) b.onclick = () => playTool(b.dataset.tool);
 $("pvariant").onchange = () => { PL.variant = $("pvariant").value; playHash(); playAim(); };
 for (const [id, key] of [["prounds", "rounds"], ["pacc", "acc"], ["pcover", "covers"]]) $(id).onchange = () => { PL[key] = $(id).checked; playBuild(false); };
-$("pundo").onclick = () => { if (PL.undo.length) { PL.cols = playParse(PL.undo.pop()).cols; playBuild(false); } };
+$("pundo").onclick = () => { glideEnd(); if (PL.undo.length) { PL.cols = playParse(PL.undo.pop()).cols; playBuild(false); } };
 $("pclear").onclick = () => { if (PL.cols.size) playDo(() => PL.cols.clear()); };
 canvas.addEventListener("pointermove", e => { if (mode === "playground" && !MS.on && !ptrs.size && e.pointerType === "mouse") { playHover(e); if (SH.on) shelfHover(e); } });
 canvas.addEventListener("pointerleave", () => { if (mode === "playground") playHover(null); });
@@ -383,10 +386,11 @@ addEventListener("keydown", e => {
 function playEnter(hash, restored) {
   const parts = (hash ? splitHash(hash).rest : "").replace(/^#/, "").split("/"); let says;
   if (parts[0] === "playground" || !restored) {
-    if (PL.product !== PRODUCT.id) { Object.assign(PL, { dims: null, undo: [], items: [], boxes: [], joins: [], cells: [], product: PRODUCT.id }); }
+    const was = PL.product === PRODUCT.id ? playSerial() : null;      // the wall this one takes the place of: Undo brings it back
+    if (was === null) { Object.assign(PL, { dims: null, undo: [], items: [], boxes: [], joins: [], cells: [], product: PRODUCT.id }); }
     const layout = parts[0] === "playground" ? parts[1] : undefined, fl = (parts[2] || "").split(",");
     const { cols, old } = playParse(layout === undefined || layout === "" ? (cfg.playground || {}).default || "" : layout === "-" ? "" : layout);   // config.json "playground": {"default": layout}
-    PL.cols = cols; if (old) says = "This wall was made with the old boxes. Its drawers are in frames now.";
+    PL.cols = cols; if (was !== null && was !== playSerial()) playKeep(was); if (old) says = "This wall was made with the old boxes. Its drawers are in frames now.";
     const flag = k => (fl.find(f => f.startsWith(k + ":")) || "").slice(k.length + 1), shelf = flag("s").split("x").map(Number), want = flag("c");
     PL.rounds = fl.includes("r"); PL.acc = !fl.includes("nobase"); PL.covers = fl.includes("covers"); PL.tab = fl.includes("list") ? "prints" : "play";
     PL.shelf = shelf.length === 3 && shelf.every(x => x > 0 && x < 1e5) ? shelf : null;

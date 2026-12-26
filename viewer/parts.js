@@ -66,8 +66,8 @@ function drawerDone() {                                // it went out of the pic
   const b = bounds(items.filter(visible)), [x, y, w, h] = cam.free; if (!b || cam.dist < cam.fit * 0.9) return;
   for (let i = 0; i < 8; i++) { const s = toScreen([0, 1, 2].map(a => b[i >> a & 1][a])); if (!s || s[0] < x || s[1] < y || s[0] > x + w || s[1] > y + h) { frameAll(true); return; } }
 }
-function drawerPull(H, e) {
-  if (!H.on) { H.on = true; H.from = H.mm; H.v = 0; H.t = performance.now(); if (H.start) H.start(); cancelAnimationFrame(gliding); canvas.style.cursor = "grabbing"; }
+function drawerPull(H, e) {                           // the one before it is there, and the view stays put under the hand
+  if (!H.on) { glideEnd(); move = null; H.on = true; H.from = H.mm; H.v = 0; H.t = performance.now(); if (H.start) H.start(); canvas.style.cursor = "grabbing"; }
   const now = performance.now(), mm = Math.max(0, Math.min(H.full, H.from + along(e, H.p, H.a, H.y)));
   H.v = 0.6 * H.v + 0.4 * (mm - H.mm) / Math.max(4, now - H.t); H.t = now; H.mm = mm; H.set(mm < CLICK / 2 ? 0 : mm);
 }
@@ -75,14 +75,16 @@ function drawerLet(H) {
   const on = performance.now() - H.t < 60 && !calmed.matches ? H.v * 130 : 0, to = Math.max(0, Math.min(H.full, H.mm + on));
   canvas.style.cursor = ""; drawerGo(H, to < CLICK ? 0 : H.full - to < CLICK ? H.full : to);
 }
-let gliding = 0;
+let gliding = null;                                    // {H, to, raf}: the drawer that glides
+function glideStop() { if (gliding) cancelAnimationFrame(gliding.raf); gliding = null; }      // the scene it is in is gone
+function glideEnd() { const g = gliding; glideStop(); if (g) { g.H.set(g.to); g.H.done(); } }      // something else comes: it is there at once
 function drawerGo(H, to, ms = 260) {                   // to a place, easing out
-  const from = H.mm, t0 = performance.now(); cancelAnimationFrame(gliding);
-  const step = now => { const f = calmed.matches || from === to ? 1 : Math.min(1, Math.max(0, now - t0) / ms); H.set(from + (to - from) * (1 - (1 - f) ** 3)); if (f < 1) gliding = requestAnimationFrame(step); else H.done(); };
+  glideEnd(); const from = H.mm, t0 = performance.now(), me = gliding = { H, to, raf: 0 };
+  const step = now => { const f = calmed.matches || from === to ? 1 : Math.min(1, Math.max(0, now - t0) / ms); H.set(from + (to - from) * (1 - (1 - f) ** 3)); if (f < 1) me.raf = requestAnimationFrame(step); else { gliding = null; H.done(); } };
   step(t0);
 }
 function drawerKey() {                                 // the O key: the top drawer out or in, for when there is no pointer
-  if (ED.on) return;
+  if (ED.on) return; glideEnd();
   if (mode === "try") { tryDrawer(); return; }
   if (mode === "playground") { playDrawerKey(); return; }
   if (mode !== "current" || !shown || !shown.c.open || APART.by) return;

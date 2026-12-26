@@ -18,7 +18,7 @@ function wallPrints() {
   const all = [...kinds.values()], plates = wallPlates(all.map(({ c, n }) => [c, n]), frames, joins), own = (f, c) => f.file.includes(`/${c.id}/`);
   const named = (c, f) => {                            // what tells it from the other tray, frame or head: a caliber's by the variant, a shared one by the size of its drawer
     const name = f.name.replace(/, (two colours|\d.*)$/, ""), { v } = all.find(k => k.c === c) || {}, small = drawersOf(c).length > 1; if (own(f, c)) return name + (v ? ", " + (variantNames()[v] || v).toLowerCase() : "");
-    return set.calibers.some(o => drawersOf(o).length > 1 !== small && o.print_files.some(x => x.file === f.file)) ? name : f.per ? `${name}, ${small ? "small" : "tall"}` : `${name} for ${small ? "two small drawers" : "a tall drawer"}`;
+    return set.calibers.some(o => drawersOf(o).length > 1 !== small && o.print_files.some(x => !x.once && x.file === f.file)) ? name : f.per ? `${name}, ${small ? "small" : "tall"}` : `${name} for ${small ? "two small drawers" : "a tall drawer"}`;
   };
   const row = ({ c, f, n, need }) => { const { g, t } = figuresOf(c, f), parts = [...new Set(f.parts)], stl = parts.filter(changesTo), many = f.boxes || f.pegs; return { file: f.file, name: named(c, f), mat: f.material, n, g: g * (stl.length && f.parts.length === 1 ? grown(stl[0]) : 1), t, uses: many && `${need * f.parts.length / many} of the ${n * f.parts.length} on ${n > 1 ? "them" : "it"}`, stl, whole: stl.length === parts.length }; };
   for (const c of set.calibers) {

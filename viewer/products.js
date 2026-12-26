@@ -41,7 +41,7 @@ function showMode() {                                  // what belongs to this c
 const kept = h => h && cal && `${h}/`.includes(`/${cal.id}/${$("variant").value}/${$("layers").value}/`) ? h : "";
 function setMode(m, hash) {
   if (!cfg || m === mode && !hash || PAGES[m] && !PAGES[m].ok()) return;
-  editOff(true); MS.pts = []; partPick(null);
+  glideEnd(); editOff(true); MS.pts = []; partPick(null);
   const from = PAGES[mode], mode0 = mode;
   if (from && !from.again && m !== mode) from.leave();
   if (["simulate", "live", "try", "build"].includes(m)) { if (MS.on) measureMode(false); tool(); }
@@ -98,7 +98,7 @@ function splitHash(h) {
   const p = INDEX && INDEX.products.find(x => x.id === first);
   if (p) return { prod: p, rest: "#" + raw.slice(first.length).replace(/^\//, "") };
   // a product that became another's variant (products.json "moved"): its address, in that product with the variant
-  const mv = INDEX && INDEX.moved && INDEX.moved[first], to = mv && INDEX.products.find(x => x.id === mv.to);
+  const mv = INDEX && INDEX.moved && Object.hasOwn(INDEX.moved, first) && INDEX.moved[first], to = mv && INDEX.products.find(x => x.id === mv.to);
   if (to) return { prod: to, rest: movedRest(raw.slice(first.length).replace(/^\//, ""), mv.variant) };
   // An address without a product: an old link (they predate the product menu) goes to the product they were made for.
   const legacy = raw && INDEX && INDEX.products.find(x => x.legacy_links);
@@ -128,7 +128,7 @@ function pageOf(rest) {                                // [the page an address i
   rest = liveOK() ? rest.replace(/^#?playground(?=\/|$)/, "#live") : rest.replace(/^#?live(\/.*)?$/, "#playground");      // a machine's playground is another one
   const old = /^#?stress(?:\/|$)(.*)/.exec(rest); if (old) rest = stressAt(old[1]);
   const h = rest.replace(/^#?v[\d.]+\/((?:[^/]*\/){3}(?:[^/]*,)?plan(?:,|$))/, "#build/$1"), page = h.replace(/^#/, "").split("/")[0] || (simOK() ? "simulate" : "");      // the print plan was a page beside the model; a machine opens on its simulation
-  return PAGES[page] && !PAGES[page].ok() ? [simOK() ? "simulate" : "current", "#"] : PAGES[page] ? [page, h] : ["current", h || "#"];
+  return !Object.hasOwn(PAGES, page) ? ["current", h || "#"] : PAGES[page].ok() ? [page, h] : [simOK() ? "simulate" : "current", "#"];
 }
 const withProduct = rest => "#" + PRODUCT.id + (rest.replace(/^#/, "") ? "/" + rest.replace(/^#/, "") : "");
 // The address follows what is on screen: at once, or a moment later while something is dragged (Safari allows 100 changes in half a minute).
@@ -143,6 +143,7 @@ function address() {                                   // -> the address, with t
 }
 addEventListener("pagehide", address);
 addEventListener("hashchange", () => {                // a link or the address bar changed the view (replaceState doesn't fire this)
+  glideEnd();                                          // a drawer on its way is there; what it says of itself (address()) loses to the link
   clearTimeout(ADDRESS.wait); Object.assign(ADDRESS, { next: null, wait: 0, mine: location.hash });
   if (!INDEX) return;                                  // the start reads the address itself
   const { prod, rest } = splitHash(location.hash);
@@ -157,11 +158,11 @@ const pickProduct = p => p !== PRODUCT && useProduct(p, mode ? "#" + (mode === "
 let productToken = 0, asked = "#";                    // asked: the page of the product that is on its way
 async function useProduct(prod, rest) {
   const t = ++productToken; asked = rest;
-  stopClock(); editOff(true); tryLeave(); buildLeave(); shelfOff(); TR.hash = BD.hash = "";
+  stopClock(); editOff(true); tryLeave(); buildLeave(); glideStop(); playLeave(); TR.hash = BD.hash = "";
   PRODUCT = prod; BASE = prod.path;
   document.title = `${prod.name}: viewer`;
   items = []; shown = null; for (const k in saved) saved[k] = null;
-  partPick(null); HIDDEN.clear(); cancelAnimationFrame(gliding); DRAWERS.out = null; liveEnd(); APART.by = 0;
+  partPick(null); HIDDEN.clear(); DRAWERS.out = null; liveEnd(); APART.by = 0;
   Object.assign(SIM, { run: null, playing: false, shapes: null, follow: -1, token: SIM.token + 1 });
   cal = null; cfg = null; expanded.clear(); awake(false); mode = "";      // no page until it is here: nothing on the stage or the keyboard has anything to act on
   cam.box = null; drawn = false; $("title").textContent = prod.name; status(`Loading ${prod.name}…`); redraw();
