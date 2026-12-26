@@ -132,8 +132,8 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 .shot { --h: clamp(220px, 26vw, 340px); position: relative; display: block; height: var(--h); cursor: ew-resize; border-radius: 4px; }
 .shot::before { content: ""; position: absolute; inset: 0 0 -1px; background: radial-gradient(52% 46% at 50% 100%, color-mix(in oklab, var(--tint) 26%, transparent), transparent); opacity: 0; transition: opacity .4s; }
 .shot::after { content: ""; position: absolute; inset: auto calc(var(--over, 0px) * -1) 0; height: 2px; background: linear-gradient(90deg, var(--tint), var(--tint)) 50% 0 / 0% 100% no-repeat, rgb(255 255 255 / .16); transition: background-size .45s var(--out), box-shadow .45s; }
-:is(.shot:hover, .shot:focus-visible, article:is(:hover, :focus-within) .shot)::before { opacity: 1; } :is(.shot:hover, .shot:focus-visible, article:is(:hover, :focus-within) .shot)::after { background-size: 100% 100%, auto; box-shadow: 0 0 18px var(--tint); }
-.shot i { position: absolute; bottom: 1px; left: 50%; translate: -50%; aspect-ratio: var(--ar); width: min(100%, var(--h) * var(--ar)); background-repeat: no-repeat; }
+:is(.shot:hover, .shot:focus-visible, :is(article, [data-turn]):is(:hover, :focus-within) .shot)::before { opacity: 1; } :is(.shot:hover, .shot:focus-visible, :is(article, [data-turn]):is(:hover, :focus-within) .shot)::after { background-size: 100% 100%, auto; box-shadow: 0 0 18px var(--tint); }
+.shot i { position: absolute; bottom: 0; left: 50%; translate: -50%; aspect-ratio: var(--ar); width: min(100%, var(--h) * var(--ar)); background-repeat: no-repeat; }
 
 
 .foot { position: relative; border-top: 1px solid var(--line); background: #000; }

@@ -1,17 +1,23 @@
 "use strict";
-// A product's picture (.shot, on the home page and over its design notes): the pointer goes through what it does, a drawer sliding or trays
-// coming apart; on a touch screen, scrolling does. The frames are one picture, made by tools/pictures.js.
-(() => {
-  const FRAMES = { slider: [729 / 321, .78], inserts: [253 / 380, 0], sorter: [305 / 380, .5] }, N = 24, COLS = 6;      // each picture's shape (tools/pictures.js says it), and how far along it rests; how many frames there are, in rows of
-  const shots = [...document.querySelectorAll("[data-frames]")].map(s => { const i = document.createElement("i"), [shape, rest] = FRAMES[s.dataset.frames]; i.style.setProperty("--ar", shape); i.style.backgroundSize = `${COLS * 100}% ${N / COLS * 100}%`; s.append(i); return { s, i, rest, at: rest * (N - 1), to: rest * (N - 1) }; });
+// A product's picture (.shot data-frames="slider", over its design notes and where products are shown): the pointer goes through what it does, a drawer
+// sliding or trays coming apart; on a touch screen, scrolling does. An element with data-turn around it turns it from its whole width. The frames are one
+// picture for each caliber (data-caliber, or else 9mm; the sorter has one for all), made by tools/pictures.js. Shots.show(el, caliber): another caliber's.
+const Shots = (() => {
+  const FRAMES = { slider: [490 / 280, 14], inserts: [235 / 280, 0], sorter: [225 / 280, 8] }, N = 16, COLS = 4;      // each picture's shape (tools/pictures.js says it), and the frame it rests on; how many frames there are, in rows of
+  const shots = [...document.querySelectorAll("[data-frames]")].map(s => { const i = document.createElement("i"), [shape, rest] = FRAMES[s.dataset.frames]; i.style.setProperty("--ar", shape); i.style.backgroundSize = `${COLS * 100}% ${N / COLS * 100}%`; s.append(i); return { s, i, rest, at: rest, to: rest, near: false, url: "" }; });
   const mouse = matchMedia("(hover: hover)"); let turning = 0;
   function turn() { turning = 0; let more = false; for (const f of shots) { if (Math.abs(f.to - f.at) > .05) { f.at += (f.to - f.at) * (Site.calm.matches ? 1 : .22); more = true; } const k = Math.round(f.at); f.i.style.backgroundPosition = `${k % COLS / (COLS - 1) * 100}% ${Math.floor(k / COLS) / (N / COLS - 1) * 100}%`; } if (more) turning = requestAnimationFrame(turn); }
-  const turnTo = (f, part) => { f.to = Math.max(0, Math.min(N - 1, part * (N - 1))); turning ||= requestAnimationFrame(turn); };
-  for (const f of shots) {
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { f.i.style.backgroundImage = `url(${Site.root}assets/site/${f.s.dataset.frames}-frames.webp)`; near.disconnect(); } }, { rootMargin: "700px" }); near.observe(f.s);
-    f.s.addEventListener("pointermove", e => { if (e.pointerType === "mouse") { const r = f.s.getBoundingClientRect(); turnTo(f, (e.clientX - r.left) / r.width); } });
-    f.s.addEventListener("pointerleave", () => { if (mouse.matches) turnTo(f, f.rest); }); f.s.addEventListener("focus", () => { if (f.s.matches(":focus-visible")) turnTo(f, 1); }); f.s.addEventListener("blur", () => turnTo(f, f.rest));
+  const turnTo = (f, k) => { f.to = Math.max(0, Math.min(N - 1, k)); turning ||= requestAnimationFrame(turn); };
+  function load(f) {                                   // the old picture stays until the new one is here; of two asked for in a row, the last one counts
+    const { frames, caliber = "9mm-luger" } = f.s.dataset, url = `${Site.root}assets/site/turn/${frames}${frames === "sorter" ? "" : "-" + caliber}.webp`; if (!f.near || f.url === url) return;
+    const img = new Image(); img.src = f.url = url; img.decode().then(() => { if (f.url === url) f.i.style.backgroundImage = `url("${url}")`; }, () => { if (f.url === url) f.url = ""; });      // it didn't come: the next time it is asked for again
   }
-  if (!mouse.matches && !Site.calm.matches) addEventListener("scroll", () => { for (const f of shots) { const r = f.s.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) turnTo(f, 1.25 - (r.top + r.height / 2) / innerHeight * 1.5); } }, { passive: true });
+  for (const f of shots) {
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { f.near = true; load(f); near.disconnect(); } }, { rootMargin: "700px" }), host = f.s.closest("[data-turn]") || f.s; near.observe(f.s);
+    host.addEventListener("pointermove", e => { if (e.pointerType === "mouse") { const r = host.getBoundingClientRect(); turnTo(f, (e.clientX - r.left) / r.width * (N - 1)); } });
+    host.addEventListener("pointerleave", () => { if (mouse.matches) turnTo(f, f.rest); }); host.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) turnTo(f, N - 1); }); host.addEventListener("focusout", () => turnTo(f, f.rest));
+  }
+  if (!mouse.matches && !Site.calm.matches) addEventListener("scroll", () => { for (const f of shots) { const r = f.s.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) turnTo(f, (1.25 - (r.top + r.height / 2) / innerHeight * 1.5) * (N - 1)); } }, { passive: true });
   turn();
+  return { show(el, caliber) { const f = shots.find(f => f.s === el); if (f) { el.dataset.caliber = caliber; load(f); } } };
 })();

@@ -7,7 +7,7 @@
 // - hands: a hole in a part in the Editor, a box dropped in Try it, a number of rounds in the Plan, a case followed in Simulate
 // - phone: every page at a phone's size, and the sheet
 // - windows: at every width, a phone held sideways included, no plate lies over another, and no text behind a phone's notch
-// - home: the front page's chapters, its search, and the files the docs' list names
+// - home: the front page's chapters, its search, a product's picture for another caliber, and the files the docs' list names
 // Needs Playwright and its Chromium; without a graphics card it draws in software, which is enough.
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), { execFileSync } = require("child_process"), root = path.join(__dirname, "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
@@ -196,6 +196,8 @@ const PARTS = {
     }
     await page.click("#planload"); await page.wait('!document.getElementById("planheat").hidden && /wall holds/.test(document.getElementById("plansay").textContent)'); ok("home", "its Stress switch colours the wall", true, await page.textContent("#plansay"));
     await page.keyboard.press("Control+k"); await page.keyboard.type("stress"); await page.waitForTimeout(500); ok("home", "the search finds Stress, in the playground", await page.evaluate(() => document.getElementById("palette").open && /Stress[^]*in the Playground/.test(document.getElementById("found").textContent)));
+    await page.evaluate(() => Shots.show(document.querySelector("[data-frames=slider]"), "308-win")); await page.evaluate(() => document.querySelector("[data-frames=slider]").scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.wait('/slider-308-win/.test(document.querySelector("[data-frames=slider] i").style.backgroundImage)'); const none = ["slider", "inserts"].flatMap(p => CALIBERS.map(c => `${p}-${c}`)).concat("sorter").filter(n => !fs.existsSync(path.join(root, `assets/site/turn/${n}.webp`))); ok("home", "a product's picture for every caliber", !none.length, none.join(", "));
     const gone = JSON.parse(fs.readFileSync(path.join(root, "_data/docs.json"))).flatMap(g => g.pages).filter(p => !fs.existsSync(path.join(root, p.file))); ok("home", "every page in the docs' list exists", !gone.length, gone.map(p => p.file).join(", ")); await page.close();
   },
 };
