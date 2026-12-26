@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3 (numpy, trimesh, manifold3d, new: `deflate`), vanilla JS/CSS, WebGL2, Playwright for tests.
 
-**Spec:** `docs/superpowers/specs/2026-12-25-product-browser-design.md`, and for the cards' 3D `docs/superpowers/specs/2026-12-26-live-cards-design.md` (order of work: 1, 2, 4, 3, 8, 5, 6, 7)
+**Spec:** `docs/superpowers/specs/2026-12-25-product-browser-design.md`, and for the cards' 3D `docs/superpowers/specs/2026-12-26-live-cards-design.md` and for the viewer's card and the motion `docs/superpowers/specs/2026-12-26-one-card-design.md` (order of work: 1, 2, 4, 3, 8, 9, 10, 11, 12, 5, 6, 7)
 
 ## Global Constraints
 
@@ -161,6 +161,46 @@ Behaviour:
 - [ ] **Step 4: Look** at the slider's sleeve and test steps, a tray, and the sorter's biggest plate at 1440 × 900, 1024 × 700 and a phone: the card never covers the piece it is about when there is room beside it.
 - [ ] **Step 5:** `docs/viewer.md` says how it works. `node tools/site_test.js build`, `… phone`, `… windows` pass. **Commit** "Build it: the print card shows for the piece pointed at".
 
+#### Addendum of 2026-12-26: categories and a search bar
+
+The owner's words: "Make product categories, like ammo storage, ammo reloading, etc, then make a search bar that searches in each category. Make the product browser have a search bar. […] dont show too much information at a time."
+Where this differs from the brief, this holds.
+
+##### Categories
+- `products.json` gets `"categories": [{"id": "ammo-storage", "name": "Ammo storage"}, {"id": "ammo-reloading", "name": "Ammo reloading"}]`, and each product `"category": "<id>"`: slider and inserts in
+  storage, the sorter in reloading. One source: `pages.py`, the viewer's product menu, the navbar's menu and the palette (Ctrl K) take or repeat it from there; `check.py` fails for a product without a known category. A category without products isn't shown.
+- The sorter's words stay what they are: it sorts fired, empty cases. No other text about reloading, no load data, nothing about live ammunition.
+- Shown as sections: an `h2` with the category's name over its cards (the cards' names become `h3`). Written for any number of products: at 1040 px and up a section is as many columns wide as it has cards, three at most, so storage (2) and
+  reloading (1) share the first row; below that they stand under each other.
+- The viewer's product menu, the navbar's product menu and the palette list products under their category's name.
+
+##### Search bar
+Order on the page: h1, search bar with the categories beside or under it, the caliber line-up, the cards. The first row of cards is still visible at 1440 × 800.
+- `<search><input type="search" id="find">` with a label; as wide as the page's reading column, taller than a normal field: with the line-up it is the page's main control. Placeholder "Search products", in a category "Search ammo storage".
+- Category buttons: "All", "Ammo storage", "Ammo reloading", each with the number of products found for what is typed (so typing "crank" with Ammo storage chosen shows 0 and 1). `aria-pressed`, arrow keys as the site's other switches do it.
+- Filters while typing; every word must be found at the start of a word in: name, category, the card's sentence, the product's part names (from its config, both variants), its calibers' names and labels, and a few synonyms in
+  `docs.json` (`"words"`: box, tray, drawer, brass, …). `pages.py` writes them to `#facts`; case, dots and accents don't matter (".308", "308").
+- A word that names exactly one caliber ("308", "9mm", ".22", "357"; not "38") chooses it, as a click in the line-up does; it doesn't have to be found in the card besides.
+- When only a part's name matched, the card says so in one line: "Has: silica cassette, silica cassette lid" (three at most).
+- Nothing in this category, but elsewhere: "No “crank” in ammo storage. Ammo reloading has 1." with a button that goes there. Nothing at all: "Nothing for “barrel”. Try a caliber or a part, like “drawer”." with "Clear search".
+- The address keeps both (`?in=ammo-storage&q=drawer`, by `replaceState`), so a link and the browser's back button bring the same view. An unknown category in the address means All.
+- Esc in the field clears it. "/" goes to this field on the home page; Ctrl K stays the site's palette.
+- The number found is said to screen readers (`role="status"`), not on every key: once typing rests.
+- Without JavaScript all sections are there and the search bar and buttons aren't.
+
+##### Less on each card
+Name, one sentence, three figures (Holds / Print time / Filament; the sorter: Sorts / Print time / Filament), "Open in 3D" and "Print files". No "Size" row, no "Design notes" link (the navbar's Docs has them), one small line under all cards for what
+the figures are and that nothing is printed yet. The sorter's "431 of 448 right" goes into its sentence.
+
+##### Tests (in place of, or beside, the brief's)
+- .308: the slider card's print time and filament are the config's for .308 (read them in the test), not its size.
+- each category's section has its products; the counts; "drawer" leaves the slider only; "silica cassette lid" names the part; "crank" in Ammo storage offers Ammo reloading, and the button goes there; ".308" chooses .308 and leaves all three; "38" chooses none; "zzz" says
+  nothing was found and clears; the address after typing, opened anew, shows the same; back from the viewer too; an unknown `?in=` is All; `<img onerror>` typed or in the address stays text.
+- all of it by keyboard alone; at 320 px; the figure limits become: `home.js` under 100 lines, `home.css` under 85.
+
+##### Not in this task
+Entrance and filter animations: the site's motion is designed separately and comes afterwards. Filtering may be instant. Keep the markup calm and easy to animate: one element per card, sections as above, no layout by absolute position.
+
 ### Task 8: Live 3D in the cards (after Task 3)
 
 **Files:**
@@ -209,19 +249,76 @@ coasting as in the viewer; 3 s of waiting; idle cards at 30 frames a second, the
 - [ ] **Step 5: Look:** screenshots of a whole turn of each card in steps of 45°, the printing in four steps, pointed at, .308, a phone, at 1440 and 390 px; the product never leaves its card, the bed is under it, nothing flickers between two frames.
 - [ ] **Step 6:** all parts of `site_test.js` and `check.py` pass. **Commit** "Product cards: live 3D on a turning print bed".
 
+### Task 9: The card, and Build it on it (after Task 8)
+
+**Spec:** `docs/superpowers/specs/2026-12-26-one-card-design.md`. Look at the concept: `/tmp/claude-0/s/485890576204/scratchpad/bd/build-it-concept.png` (mock.css and mock.js beside it are throwaway; take the measures, write clean code).
+
+**Files:** Create `viewer/card.js`. Modify `viewer.html`, `viewer/{viewer.css,ui,build,printing,products,prints,planner,commands,start,render}.js|css`, `tools/site_test.js` (build, prints, phone, windows, hands), `docs/viewer.md`, `viewer/README.md`, `products/cartridge-slider/generator/…` or `tools/print_3mf.py` only for a step's words.
+
+**Interfaces:**
+- Produces: `<section id="card" class="plate">` with the line `#ctop` and faces `<div class="face" data-face="<name>" data-for="<modes>">`. `Card.go(name, {from, keep, title})`, `Card.back()`, `Card.main(mode)`, `Card.at` (the face's name), `Card.fold(on)`; `document` event `face`. A face keeps its element's old id and its
+  renderer (`fill($("steps"), …)` still fills the steps), so functions don't change, only where they show.
+- Produces: `freeArea()` leaves out the card (and nothing else), on every size.
+- In this task only Build it uses the card; the other pages keep dock and side panel until Tasks 10 and 11, and must look and work as before.
+
+**Rules of Build it's faces**
+- `step`: as the concept. Print steps: "Download 3MF" (more files: "Download 2 files", one after another as today), "How to print it" for one piece, or the pieces' names as buttons for more; the first step (get the material) lists the material, four rows and "All of it"; joining steps have no figures and "Next step" is their main button.
+- Progress: three bars as wide as their number of steps, filled as far as one is; a click or drag on them goes to the step under the pointer and names it; at least 24 px high to hit (44 on a phone).
+- `piece`: name; time and grams; the cut-away drawing; layers, supports, heat, bed; "All settings" opens the rest (nozzle, notes). Shown while pointing (120 ms after coming, gone 300 ms after leaving), kept by click, tap, Enter. A kept one isn't replaced by pointing elsewhere.
+- `steps`: three groups; done ones ticked; times of print steps; the open one marked and in sight. `files`, `plan`, `choose` ("What to build": line-up, drawer, boxes, split in half).
+- Addresses as now (`s<n>`, `files`, `plan`).
+- No step's words contain "perimeter" or "0.6 mm nozzle" (from Task 5).
+
+- [ ] **Step 1: Tests** for: exactly one `.plate` over the stage in Build it on every face, at 1440, 1024, 844 × 390, 390 and 320 px (the navbar, cube and messages aside); the main face's words are at most 40; each face opens and Back, Esc and the browser's focus return as the spec says; pointing at a piece shows it in the
+  card and the card's box doesn't move sideways or by its bottom edge; leaving gives the step back; a click keeps it, the next caliber, variant, step, page or folder lets it go (Task 4's cases, models held back included); the progress by click, drag and keys; the model is never under the card (project its box); old addresses with
+  `files` and `plan` open those faces; "Hide the card" and back; reduced motion.
+- [ ] **Step 2: They fail. Step 3: `card.js` and the frame. Step 4: Build it's faces. Step 5: what is dead goes** (the floating `#pcard`, `#bstep`, `#bdots`, Build it's tabs). **Step 6: Look** at every face at 1440, 1024, 390 and 320 px, 9mm and .308, slider, trays and sorter. **Step 7:** all parts of `site_test.js` and `check.py` pass. **Commit** "Build it: one card".
+
+### Task 10: Editor, Model and Try it on the card, and the View face (after Task 9)
+
+**Files:** `viewer.html`, `viewer/{viewer.css,card,ui,products,parts,edit,stress,strength,try,commands,start}.js|css` as needed, `tools/site_test.js`, `docs/viewer.md`, `viewer/README.md`.
+
+**Interfaces:** Consumes `Card` (Task 9). Produces the faces `model`, `details`, `parts`, `part`, `edit`, `stress`, `try`, `trywhat`, `weights`, `view`; the top line's "View" button, there on every page of the viewer.
+
+- Rules: the spec's table. `part` replaces `#pick`; it has the part's name, grams and what can be done with it. Clicking a part in the 3D opens it, clicking beside it goes back. Editing keeps its handles and numbers; its face shows the tools, the chosen tool's one line and numbers. `stress` holds the colours' legend. `view` replaces `#rail` and its three
+  cards; the keys do what they did without opening it, except where a slider is needed (E, X).
+- `details`: the lead sentence, then at most seven rows; the rest in folds.
+- [ ] **Step 1: Tests** as in Task 9 for these faces (one plate, 40 words on `model` and `try`, the model not under the card, focus, Esc), every key in `docs/viewer.md` still does what the page says, picking, hiding and changing a part, a stress run from the card, dropping a box.
+- [ ] **Steps 2–5** as in Task 9. **Step 6:** `node tools/strength_test.js`, `node tools/carve_test.js`, all parts of `site_test.js`, `check.py`. **Commit** "Editor and Try it: one card".
+
+### Task 11: Playground, Simulate and the sorter's playground on the card (after Task 10)
+
+**Files:** `viewer.html`, `viewer/{viewer.css,card,ui,playground,shelf,simulate,live,products,start,render}.js|css`, `tools/site_test.js`, `docs/viewer.md`, `viewer/README.md`.
+
+- Rules: the spec's table. Simulate's panel says, halfway through a pour without a miss, "So far nothing: N cases are still in the machine.", at its end "Nothing: every case reached its own box." (from Task 5). The sorter's own playground is called "Try it" in tab, docs and search; its address stays (from Task 5).
+- Then nothing uses them any more: `#side`, `#dock`, `#sheet`, `#grab`, `#rail`, `#tabs`, `SHEET`, `dockAside`, the side panel's button and key P, their styles and tests go.
+- [ ] **Step 1: Tests** as in Task 9 for these faces; adding, removing and undoing boxes, the stress colours and the shelf; playing, seeking, following a case; dropping cases by click, hold and keyboard. `grep` finds none of the names above in `viewer/`, `viewer.html`, `site/`, `tools/`.
+- [ ] **Steps 2–5** as in Task 9. **Step 6:** `node tools/live_test.js`, all parts of `site_test.js`, `check.py`. **Commit** "Playground and Simulate: one card; the side panel, dock and sheet are gone".
+
+### Task 12: Motion (after Task 11)
+
+**Files:** `site/site.css` (the variables and shared movements), `site/site.js` (`Site.flow`), `site/home.{css,js}`, `site/docs.css`, `viewer/{card.js,viewer.css}`, `_layouts/default.html`, `404.html`, `index.html`, `tools/site_test.js`, `site/README.md`.
+
+**Interfaces:** `--open`, `--spring` (a `linear()` curve of a damped spring, 4 % over, computed, with the formula in a comment), `--quick`, `--menu` in `site.css`; `Site.flow(elements, change)`: notes where they are, runs `change()`, and moves those that stay to their new places with the Web Animations API (transform only, so the live 3D goes on), fades in the new
+ones; interrupted by another call it starts from where things are.
+
+- Rules: the spec's table, its numbers exact. The opening is plain CSS (`animation … backwards`), so nothing stays hidden without JavaScript, and coming back by the browser's button doesn't play it. The live 3D's first change-over (Task 8) waits for the opening to end. No `IntersectionObserver` for appearing.
+- [ ] **Step 1: Tests:** the opening's animations and their times are the spec's (`document.getAnimations()`); 1.2 s after opening nothing on the docs moves, and on the home page only the products; scrolling a long page starts no animation; filtering ends with the cards where the layout puts them, after three quick changes too; the live 3D's angle goes on during a
+  filter; a face change ends at the content's own height, after three quick ones too; with reduced motion no animation has a transform; nothing shifts after the opening (`layout-shift` 0).
+- [ ] **Step 2: They fail. Step 3: Build. Step 4: Look:** frames of the opening, a filter and a face change, 60 ms apart. **Step 5:** all parts of `site_test.js`, `check.py`. **Commit** "Motion: one opening, then stillness".
+
 ### Task 5: The viewer's small faults
+
+What was here about the step dots, a step's words, Simulate's panel and the sorter's tab is in Tasks 9 and 11 now.
 
 **Files:** `viewer/build.js`, `viewer/simulate.js`, `viewer/products.js`, `viewer/viewer.css`, `site/site.css`, `site/site.js`, `viewer.html`, `tools/print_3mf.py`, `products/cartridge-slider/generator/build.py`, `products/cartridge-sorter/firmware/sorter/drive.h` (a comment), `_config.yml`, `tools/site_test.js`, `docs/viewer.md`, `products/cartridge-sorter/README.md`, `CLAUDE.md`
 
 - [ ] **Step 1: Tests first**, in the parts named: 
-  - `phone`: on a phone a finger dragged along `#bdots` (44 px high there) names the step under it while it moves and opens it when let go;
-  - `build`: no print step's words contain "perimeter" or "0.6 mm nozzle";
-  - `hands` (Simulate): halfway through a pour without a miss, the panel says "So far nothing: N cases are still in the machine."; at its end "Nothing: every case reached its own box.";
   - `windows`: in the line-ups of the home page (320, 390, 1440 px) and of Build it no two caliber names' boxes overlap or stand closer than 3 px, with each caliber chosen;
-  - `pages`: every page of the viewer has one `h1`, which names the product and the page ("Cartridge slider, Build it"); `viewer.html#cartridge-slider` opens with the foam drawer and its rounds in it; the sorter's tabs are Model, Try it, Build it, Simulate, in the order they have now, and no product shows two pages of one name.
+  - `pages`: every page of the viewer has one `h1`, which names the product and the page ("Cartridge slider, Build it"); `viewer.html#cartridge-slider` opens with the foam drawer and its rounds in it; no product shows two pages of one name.
 - [ ] **Step 2: Run them.** Expected: they fail.
-- [ ] **Step 3: Implement.** `h1` is `.sr`, written by `about()`. The sorter's live page (`#m-live`, `/live` in its address, which stays) is called "Try it" in the tab, docs and search. The slider's config gets `"default_variant": "foam"` from its generator, and a bare product address (`#cartridge-slider`: no caliber in it) opens with every place full; an address that names a caliber means what it always did (no `r<n>`: no rounds). The sleeve's note in `print_3mf.py` loses "with a 0.6 mm nozzle set 2 perimeters" (the card says it); rebuild the config. `_config.yml`: seven calibers, and the sorter (the plans' folder is excluded there already). `drive.h`'s comment: a pour takes about 25 seconds. The dead rule `#sgo`. Links in the foot at least 24 px high.
-- [ ] **Step 4:** the parts touched, `node tools/live_test.js`, `python3 tools/build_all.py` with a clean second run, `check.py` pass. **Commit** "Viewer: steps one can tap, one name per page, the slider opens full".
+- [ ] **Step 3: Implement.** `h1` is `.sr`, written by `about()`. The slider's config gets `"default_variant": "foam"` from its generator, and a bare product address (`#cartridge-slider`: no caliber in it) opens with every place full; an address that names a caliber means what it always did (no `r<n>`: no rounds). The sleeve's note in `print_3mf.py` loses "with a 0.6 mm nozzle set 2 perimeters" (the card says it); rebuild the config. `_config.yml`: seven calibers, and the sorter (the plans' folder is excluded there already). `drive.h`'s comment: a pour takes about 25 seconds. The dead rule `#sgo`. Links in the foot at least 24 px high.
+- [ ] **Step 4:** the parts touched, `node tools/live_test.js`, `python3 tools/build_all.py` with a clean second run, `check.py` pass. **Commit** "Viewer: one heading per page, the slider opens full".
 
 ### Task 6: Design notes with the essentials first
 
