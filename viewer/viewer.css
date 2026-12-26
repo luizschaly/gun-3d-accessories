@@ -187,7 +187,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 
 .toasts { position: absolute; z-index: 6; top: calc(var(--nav) + var(--gap)); left: 76px; right: calc(var(--side) + 100px); display: grid; justify-items: center; gap: 8px; pointer-events: none; }
 .toast { display: flex; align-items: center; gap: 12px; max-width: 460px; padding: 9px 16px; border-radius: 13px; box-shadow: 0 14px 40px rgb(0 0 0 / .5); animation: pop .24s var(--out); pointer-events: auto; }
-#hint { color: var(--soft); text-align: center; text-wrap: balance; pointer-events: none; } #app:has(#status:not([hidden]), #pick:not([hidden]), #pcard:not([hidden])) #hint { display: none; }
+#hint { max-width: 560px; color: var(--soft); text-align: center; text-wrap: balance; pointer-events: none; } #app:has(#status:not([hidden]), #pick:not([hidden]), #pcard:not([hidden])) #hint { display: none; }
 .toast.busy { animation-delay: .25s; animation-fill-mode: backwards; }              /* most loads are over before it shows */
 .toast > .i { color: var(--bad); } .toast .btn { min-height: 30px; margin: -4px -8px -4px 0; padding: 0 10px; color: var(--ink); }
 .spin { width: 16px; height: 16px; flex: none; border-radius: 8px; border: 2px solid rgb(255 255 255 / .16); border-top-color: var(--tint); animation: spin .8s linear infinite; } @keyframes spin { to { rotate: 1turn; } }
@@ -243,7 +243,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   .lineup, .lineup.bins { --mm: 1.02px; grid-auto-columns: minmax(0, 1fr); }
   #bstep { width: auto; } #bstep .bar { flex-wrap: wrap; } #bstep .name { flex: 1 0 100%; min-height: 1.15em; font-size: 19px; } #bnum { margin: 0 auto 0 0; } #bsay { height: 5.8em; }
 }
-@media (max-width: 599px) and (max-height: 700px) { #app:has(#legend:not([hidden])) #hint { display: none; } }
+@media (max-width: 599px) { #app:has(#legend:not([hidden])) #hint { display: none; } }      /* it would lie over the wall's foot and its marks */
+@media (max-width: 389px) { #ptools svg { display: none; } }
 @media (min-width: 640px) and (max-width: 860px) and (min-height: 521px) { #sheet { left: calc(50% - 300px); right: auto; width: 600px; border-inline-width: 1px; } #modes button { flex: 0 1 auto; } }
 /* phones held sideways: everything in one panel on the right */
 @media (max-height: 520px) and (min-width: 600px) {
@@ -257,7 +258,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #side { margin-top: 12px; } #side > * + * { margin-top: 12px; }
   #dock > .acts, #pour, #drive { width: auto; margin-top: 10px; padding: 0; border: 0; } #tacts .check { width: auto; margin-left: auto; gap: 10px; } #tsound { margin-left: 0; } #ptools { flex: 1; width: auto; }
   #pick { bottom: 10px; } .lineup, .lineup.bins { --mm: .95px; grid-auto-columns: minmax(0, 1fr); } .lineup.bins span { font-size: 12.5px; } .toasts { left: calc(var(--left) + 58px); }
-  #legend { left: calc(var(--left) + 52px); top: calc(var(--nav) + 8px); width: min(330px, calc(100% - var(--side) - var(--left) - 140px)); } #app:has(#legend:not([hidden])) #hint { position: fixed; bottom: 10px; max-width: calc(100vw - var(--side) - var(--left) - 158px); } #scale, #app:has(#legend:not([hidden])) #scale { left: auto; right: calc(var(--side) + 12px); bottom: 8px; } #cube { --half: 19px; width: 60px; height: 60px; }
+  #legend { left: calc(var(--left) + 52px); top: calc(var(--nav) + 8px); width: min(330px, calc(100% - var(--side) - var(--left) - 140px)); } #app:has(#legend:not([hidden])) #hint { display: none; } #ptools svg { display: none; } #scale, #app:has(#legend:not([hidden])) #scale { left: auto; right: calc(var(--side) + 12px); bottom: 8px; } #cube { --half: 19px; width: 60px; height: 60px; }
   .pips { width: 38px; gap: 4px 2px; } .pips i { width: 5.5px; }
   #bstep { width: auto; } #bstep .bar { flex-wrap: wrap; } #bstep .name { flex: 1 0 100%; min-height: 2.3em; font-size: 17px; } #bnum { margin: 0 auto 0 0; } #bsay { height: 5.8em; }
 }

@@ -5,7 +5,7 @@
 // Weights: each part's filament (config.json print_parts, or mass_g and supports), its silica gel and its rounds; where the
 // weight sits and how hard a body is to turn come from the part's own mesh. Collisions use plain blocks, not the meshes.
 // Address: #<product>/try/<caliber>/<variant>/<layers>/<flags>, as the Editor's, with the flag "base".
-const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, pull: null, noise: null, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: false, feet: null, mu: null, hash: "" };
+const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, pull: null, noise: null, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: false, feet: null, mu: null, over: 0, hash: "" };      // over: how far a slider's weight is behind the line it tips over, mm
 const DT = 0.002;                                      // the step, s
 // Frictions, all assumed: plastic on plastic (a drawer in its bay too), plastic on a table, and a slider's rubber feet, from a poor to a good grip. Its config.json has the numbers its generator reckons with
 const ASSUMED = { plastic: 0.3, table: 0.35 }, assumed = () => ({ ...ASSUMED, ...(set.accessories || {}).assumed });
@@ -51,6 +51,12 @@ function inertial(pieces) {                            // all of a body's pieces
   const I = [S[1] + S[2], S[0] + S[2], S[0] + S[1], -S[3], -S[4], -S[5]].map(v => (v * 1e-9).toExponential(6));
   return { g, at, xml: `<inertial pos="${mjc(...at)}" mass="${g / 1000}" fullinertia="${I.join(" ")}"/>` };
 }
+// What an item weighs, where it is: itself, and the silica gel in a slider's cassette. The rounds are counted apart
+function piecesOf(c, it) {
+  const g = it.kind === "rounds" ? 0 : partGrams(c, it); return [...(g ? [meshPiece(it, g)] : []), ...(c.open && it.name === "Silica cassette" ? [boxPiece(boxOf(it), c.silica_g / drawersOf(c).length)] : [])];
+}
+// The line a frame, or a column, tips forward over, mm in its own place: its front edge, or that of its toes' feet. Try it's "To spare" and the playground's Stress go by it
+const tipEdge = based => { const { feet } = set.accessories; return based ? Math.min(...feet.at.map(p => p[1])) - feet.r : set.calibers[0].parts.find(p => p.name === "Frame").at[1]; };
 
 // ------------------------------------------------------------------ the bodies
 // The scene's items sorted into bodies, with the weights and the collision boxes. body: {name, pieces, geoms, items, drawers}
@@ -61,15 +67,14 @@ function rounds(c, n, off) {                           // the rounds in their ho
 }
 const roundsTop = c => c.height - c.hole_depth + c.cartridge.overall_length;
 async function sliderBodies(c, layers, list, n) {      // frames joined by their pegs and bosses: one body, with the drawers sliding in it, from the bottom up
-  const A = set.accessories, col = { name: "Frame", pieces: [], geoms: "", items: [], drawers: [], edge: 0 }, places = drawersOf(c), own = (it, B) => { B.items.push(it); const g = it.kind === "rounds" ? 0 : partGrams(c, it); if (g) B.pieces.push(meshPiece(it, g)); return boxOf(it); };
+  const A = set.accessories, col = { name: "Frame", pieces: [], geoms: "", items: [], drawers: [], edge: tipEdge(TR.base) }, places = drawersOf(c), own = (it, B) => { B.items.push(it); B.pieces.push(...piecesOf(c, it)); return boxOf(it); };
   for (let k = 0; k < layers; k++) {
     const ds = places.map((at, nth) => { const m = roundsOf(c, n, nth), off = add(at, [0, 0, k * c.layer_pitch]); return { name: "Drawer", pieces: rounds(c, m, off), geoms: "", items: [], open: c.stop, top: m ? off[2] + roundsTop(c) : -Infinity }; });
     for (const it of list.filter(i => i.layer === k)) {
       const d = it.slides && ds[it.drawer], b = own(it, d || col);
-      if (!d) { col.geoms += solid([b[0], [b[1][0], b[1][1], b[0][2] + c.layer_pitch]]); col.edge = b[0][1]; }      // a frame, closed as it is; without its bosses, which stand in the next one
+      if (!d) { col.geoms += solid([b[0], [b[1][0], b[1][1], b[0][2] + c.layer_pitch]]); }      // a frame, closed as it is; without its bosses, which stand in the next one
       else if (it.kind === "tray") d.geoms += solid([b[0], [b[1][0], b[1][1], Math.max(b[1][2], d.top)]]);
       else if (it.name === "Head") d.geoms += solid(b);
-      else if (it.name === "Silica cassette") d.pieces.push(boxPiece(b, c.silica_g / places.length));
     }
     col.drawers.push(...ds);
   }
@@ -77,9 +82,9 @@ async function sliderBodies(c, layers, list, n) {      // frames joined by their
   if (TR.base) more.push(...["base", "toe-left", "toe-right"].map(id => [of(id), of(id).at]));
   const got = await Promise.all(more.map(([a]) => mesh(a.view || a.file, a)));
   more.forEach(([a, at], i) => { const b = own({ m: got[i], off: at, col: hex(a.color), name: a.name, kind: "part", part: a, src: a }, col); if (a !== peg) col.geoms += solid(b); });
-  if (TR.base) {                                       // rubber feet under it: over the front edge of the toes' it tips
+  if (TR.base) {                                       // rubber feet under it
     const { at, r, out } = A.feet, z = of("base").at[2] - out; TR.feet ||= lathe([[0, 0], [r, 0], [r, out], [0, out]], at.map(p => [...p, z]));
-    col.items.push({ m: TR.feet, off: NOWHERE, col: hex("#1E2328"), name: "Rubber foot", kind: "part", part: {} }); col.edge = Math.min(...at.map(p => p[1])) - r;
+    col.items.push({ m: TR.feet, off: NOWHERE, col: hex("#1E2328"), name: "Rubber foot", kind: "part", part: {} });
     for (const p of at) col.geoms += `<geom type="cylinder" pos="${mjc(...p, z + out / 2)}" size="${mjc(r, out / 2)}" friction="${TR.mu.feet[1]} 0.005 0.0001"/>`;
   }
   return [col];
@@ -126,7 +131,7 @@ function scene(bodies, floor) {                        // as MuJoCo's XML
     const root = Object.assign(b, { id: ++id, root: id, w: inertial(b.pieces) });
     const inner = b.drawers.map(d => {
       Object.assign(d, { id: ++id, root: root.id, w: inertial(d.pieces) });
-      return `<body>${d.w.xml}<joint type="slide" axis="0 -1 0" range="0 ${d.open / 1000}" frictionloss="${(TR.mu.plastic * d.w.g * 9.81e-3).toFixed(4)}" damping="0.4" solreflimit="0.006 0.6"/>${d.geoms}</body>`;
+      return `<body>${d.w.xml}<joint type="slide" axis="0 -1 0" range="0 ${d.open / 1000}" frictionloss="${(TR.mu.plastic * d.w.g * 9.81e-3).toFixed(4)}" damping="0.4" solreflimit="0.006 0.6" solreffriction="0.004 1" solimpfriction="0.999 0.9999 0.001"/>${d.geoms}</body>`;
     }).join("");
     return `<body>${root.w.xml}<freejoint/>${b.geoms}${inner}</body>`;
   }).join("");

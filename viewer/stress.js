@@ -50,7 +50,7 @@ function readied(M) {                                  // in a job of its own ha
   run.catch(e => { if (M.ready === run) stop(M, e); }); return run;
 }
 const warm = M => { if (CREW.busy < HANDS && !M.ready && !M.cases.size) aHand(M, { era: CREW.era }, () => readied(M)).catch(() => {}); };      // a new one, begun ahead by a hand that is free: what loads it is still being worked out
-function solved(M, key, load, rest) {                  // one load's answer, kept: {at, push, set}
+function solved(M, key, load, rest) {                  // one load's answer, kept: {at, push, set, places, rests}: the last two are where the loads and what it rests on really are, [x, y] each, for the grid has them a little beside where they were asked for
   const old = M.cases.get(key); if (old) { M.cases.delete(key); M.cases.set(key, old); old.ask.era = CREW.era; return old.p; }
   const ask = { era: CREW.era }, p = aHand(M, ask, async () => { await readied(M); return tell(M, { load, rest }); }), c = { p, ask, done: false };
   p.then(() => c.done = true, () => { if (M.cases.get(key) === c) M.cases.delete(key); }); M.cases.set(key, c); if (M.cases.size > 24) M.cases.delete(M.cases.keys().next().value);
@@ -79,21 +79,43 @@ const cross2 = (xs, ys, f) => ys.flatMap(y => xs.map(x => f(x, y)));
 const weigh = (c, name, kind = "part") => partGrams(c, { name, kind, part: {} }) || 0, total = o => Object.values(o).reduce((a, b) => a + b, 0);
 // Its rounds, each standing on its rim at its own place
 const standing = c => ({ spots: c.holes.map(h => [h[0], h[1]]), z: c.height - c.hole_depth, r: 0.36 * c.cartridge.rim_diameter, force: [0, 0, -N(c.holes.length * c.round_g)] });
+// Where a full drawer's weight is while it is shut, or its frame's: [g, g × mm behind the frame's front]
+async function leanOf(c, drawer) {
+  const parts = c.parts.filter(p => !!p.with_drawer === drawer).map(p => ({ part: p, name: p.name, kind: "part", off: p.at })), all = (drawer ? [{ part: { file: c.files.insert }, name: "Tray", kind: "tray", off: NOWHERE }] : []).concat(parts).filter(it => partGrams(c, it));
+  await Promise.all(all.map(async it => it.m = await mesh(it.part.file, it.part)));
+  return [...all.flatMap(it => piecesOf(c, it)), ...(drawer ? rounds(c, c.holes.length, NOWHERE) : [])].reduce(([g, m], p) => [g + p.g, m + p.g * p.at[1]], [0, 0]);
+}
+// What pegs, covers and bases weigh together, and where, as leanOf
+const joinsLean = acc => acc.reduce(([g, m], it) => { const y = meshPiece(it, it.acc.g).at[1]; return [g + it.acc.g, m + it.acc.g * (it.box.j ? 2 * PL.dims.wy - y : y)]; }, [0, 0]);
+// What stands by itself: columns side by side are pegged together, the back row isn't to the front one. acc: the items of what joins and covers them, board: a shelf's place, or null
+// -> [{j: its row, cols: which columns, g, over: how far its weight is behind the line it tips over, mm, edge: what that line is}]
+async function wallBodies(boxes, acc, board) {
+  const own = (j, y) => j ? 2 * PL.dims.wy - y : y, bodies = [];
+  for (const { i, j } of boxes.filter(b => !b.k).sort((a, b) => a.j - b.j || a.i - b.i)) { const last = bodies[bodies.length - 1]; if (last && last.j === j && last.cols[last.cols.length - 1] === i - 1) last.cols.push(i); else bodies.push({ j, cols: [i] }); }
+  return Promise.all(bodies.map(async b => {
+    const mine = box => box.j === b.j && b.cols.includes(box.i), loads = await Promise.all(boxes.filter(mine).flatMap(({ drawers }) => [leanOf(drawers[0].c, false), ...drawers.map(({ d, c }) => leanOf(c, true).then(([g, m]) => [g, m - g * d.open]))]));
+    loads.push(joinsLean(acc.filter(it => mine(it.box))));
+    const [g, m] = loads.reduce(([a, b], [c, d]) => [a + c, b + d]), foot = tipEdge(PL.acc), end = board ? own(b.j, b.j ? board.y + board.D : board.y) : -Infinity;
+    return { ...b, g, over: m / g - Math.max(foot, end), edge: end > foot ? "the board’s edge" : PL.acc ? "the front edge of its toes’ feet" : "its front edge" };
+  }));
+}
 // A drawer of this caliber, in its own place (its underside at 0): its tray, what goes in it (g) and where all that lies
 async function drawerPlan(c) {
   const m = await mesh(c.files.insert), D = m.home, silica = c.parts.find(p => p.name === "Silica cassette").at, xs = c.holes.map(h => h[0]), ys = c.holes.map(h => h[1]), R = c.cartridge.rim_diameter / 2, all = [-1e3, 1e3];
   const g = { tray: weigh(c, "Tray", "tray") + weigh(c, "Hole deck") + weigh(c, "Stop bumpers"), head: weigh(c, "Head") + weigh(c, "Card"), silica: weigh(c, "Silica cassette") + weigh(c, "Silica cassette lid") + c.silica_g / drawersOf(c).length };
-  return { c, D, model: model(m, NOWHERE, STIFF.PLA), full: total(g) + c.holes.length * c.round_g, lanes: [[D[0][0] - 1, D[0][0] + 24], [D[1][0] - 24, D[1][0] + 1]], halves: [[D[0][0] - 1, (D[0][0] + D[1][0]) / 2], [(D[0][0] + D[1][0]) / 2, D[1][0] + 1]],
-    load: [standing(c), { region: near(TOP, [Math.min(...xs) - R, Math.max(...xs) + R], [Math.min(...ys) - R, Math.max(...ys) + R], c.height - c.hole_depth), force: [0, 0, -N(g.tray)] },
+  const [all_g, all_m] = await leanOf(c, true), lo = Math.min(...ys) - R, hi = Math.max(...ys) + R;
+  const y = (all_m - c.round_g * ys.reduce((a, b) => a + b, 0) - g.head * (D[0][1] + 4) - g.silica * (silica[1] + 4.4)) / g.tray, half = Math.min(y - lo, hi - y);      // the middle of the tray's weight, so that the drawer's is where it is
+  return { c, D, lean: all_m / all_g, model: model(m, NOWHERE, STIFF.PLA), full: total(g) + c.holes.length * c.round_g, lanes: [[D[0][0] - 1, D[0][0] + 24], [D[1][0] - 24, D[1][0] + 1]], halves: [[D[0][0] - 1, (D[0][0] + D[1][0]) / 2], [(D[0][0] + D[1][0]) / 2, D[1][0] + 1]],
+    load: [standing(c), { region: near(TOP, [Math.min(...xs) - R, Math.max(...xs) + R], [y - half, y + half], c.height - c.hole_depth), force: [0, 0, -N(g.tray)] },
       { region: near(TOP, all, [D[0][1] - 1, D[0][1] + 8], 0, 1e3), force: [0, 0, -N(g.head)] }, { spots: [1, 3, 5, 7].map(k => [D[0][0] + k * (D[1][0] - D[0][0]) / 8, silica[1] + 4.4]), z: silica[2], r: 3, force: [0, 0, -N(g.silica)] }] };
 }
-// A frame with its drawers shut, in the lower one's own place: {drawers: their plans, frame: its model, g: what it weighs itself, bays: [[a drawer's floor, the ceiling over it], …], and where it stands (feet)
+// A frame with its drawers shut, in the lower one's own place: {drawers: their plans, frame: its model, lean: leanOf's, bays: [[a drawer's floor, the ceiling over it], …], and where it stands (feet)
 // and carries the next one (roof): each side's front half, each side's rear half, the back between them}
 async function framePlan({ drawers: ds }) {
-  const cs = ds.map(d => playCal(d.id)), part = cs[0].parts.find(p => p.name === "Frame"), [m, ...drawers] = await Promise.all([mesh(part.file, part), ...cs.map(drawerPlan)]);
+  const cs = ds.map(d => playCal(d.id)), part = cs[0].parts.find(p => p.name === "Frame"), [m, lean, ...drawers] = await Promise.all([mesh(part.file, part), leanOf(cs[0], false), ...cs.map(drawerPlan)]);
   const [x0, y0, z0] = part.at, [wide, deep, high] = cs[0].size, x1 = x0 + wide, y1 = y0 + deep, ym = (y0 + y1) / 2, top = z0 + high, floors = drawersOf(cs[0]).map(p => p[2]), bay = top + z0 - floors[floors.length - 1];      // its roof is as thick as its floor, and its bays are alike
   const stands = (face, z) => [...cross2([[x0 - 1, x0 + 9], [x1 - 9, x1 + 1]], [[y0 - 1, ym], [ym, y1 + 1]], (x, y) => near(face, x, y, z)), near(face, [x0 + 9, x1 - 9], [y1 - 5, y1 + 1], z)];
-  return { drawers, frame: model(m, part.at, STIFF.PETG), g: weigh(cs[0], "Frame"), bays: floors.map(z => [z, z + bay]), feet: stands(UNDER, z0), roof: stands(TOP, top) };
+  return { drawers, frame: model(m, part.at, STIFF.PETG), lean, bays: floors.map(z => [z, z + bay]), feet: stands(UNDER, z0), roof: stands(TOP, top) };
 }
 const SHARES = [[0, 1], [2, 3], [4]];                  // which of those go together: a drawer and all else in a frame weigh on its left and right alike
 // A full drawer, so far out, mm, and what holds it: its bay's floor under all of it, or that floor's edge and, when the drawer would tip, the ceiling above its back
@@ -101,27 +123,35 @@ async function drawerCase({ D, model: M, lanes, halves, load }, out) {
   const a = Math.max(D[0][1], out), b = D[1][1], mid = (a + b - 9) / 2, edge = lanes.map(x => near(UNDER, x, [a - 1, a + 12], 0));
   const rest = [cross2(lanes, [[a - 1, mid], [mid, b]], (x, y) => near(UNDER, x, y, 0)), edge.concat(lanes.map(x => near(UNDER, x, [a - 1, b], 0))), edge.concat(halves.map(x => near(TOP, x, [b - 14, b + 1], D[1][2] - 1, 2.2)))];
   const r = await solved(M, Math.round(out), load, rest), set = rest[r.set];
-  return { r, on: [0, 2].map(i => ({ R: set.slice(i, i + 2), up: r.push[i] + r.push[i + 1] })) };      // left and right of the same place are one
+  return { r, on: [0, 2].map(i => ({ R: set.slice(i, i + 2), mid: r.rests.slice(i, i + 2), up: r.push[i] + r.push[i + 1] })) };      // left and right of the same place are one
 }
-// Every frame of a column, all drawers full, from the bottom up. frames: [{P: framePlan's, out: [mm, …], more: what is pegged to it, g}]
-// -> {parts: [{frame, drawers: [part, …]}, …], under: N on what is under it}, a part: {mix: [[answer, times], …] for blend(), forces: all that acts on it, N upwards}.
-// The lowest frame's floor lies flat on something, so nothing bends it.
+// Every frame of a column, all drawers full, from the bottom up. frames: [{P: framePlan's, out: [mm, …], more: what is pegged to it, [g, g × mm]}]
+// -> {parts: [{frame, drawers: [part, …]}, …], under: N on what is under it, and mid: how far behind the frame's front that is, mm}, a part: {mix: [[answer, times], …] for blend(), forces: all that acts on it, N upwards}.
+// The lowest frame's floor lies flat on something, so nothing bends it. at_y: the same forces, each with how far behind the frame's front it is, [N, mm]: the weights where the parts have them, what comes from
+// another part where it has it. meets: where a drawer's push is on it and on the frame, mm
 async function boxColumn(frames) {
+  const pads = ({ lo, hi }, [x, y], z) => {            // a region as spots about the middle of what really touches there, so that the push keeps its lever
+    const [p, q] = [[x, 0], [y, 1]].map(([m, a]) => { const half = Math.max(1, Math.min(m - lo[a], hi[a] - m)), n = Math.max(4, Math.round(half / 5)); return Array.from({ length: n }, (_, i) => m + half * 0.9 * ((2 * i + 1) / n - 1)); });
+    return { spots: cross2(p, q, (a, b) => [a, b]), z, r: 1 };
+  };
   const asked = frames.map(({ P, out }) => Promise.all(P.drawers.map((D, n) => drawerCase(D, out[n])))); for (const { P } of frames) warm(P.frame);
   const cases = await Promise.all((await Promise.all(asked)).map(async (own, k) => {      // each frame's answers to 1 N at each place where something presses on it
-    const { P, out } = frames[k], unit = (key, regions) => solved(P.frame, key, regions.map(region => ({ region, force: [0, 0, -1 / regions.length] })), [P.feet]);
-    const inside = own.flatMap(({ on }, n) => on.map(({ R, up }) => { const lid = R[0].face[1] === TOP; return { up, flat: !lid && !n && !k, regions: R.map(({ lo, hi }) => near(lid ? UNDER : TOP, [lo[0], hi[0]], [lo[1] - out[n], hi[1] - out[n]], P.bays[n][lid ? 1 : 0], 1.4)), n, lid }; }));
-    const bent = inside.filter(l => !l.flat && l.up), [roof, bays] = await Promise.all([Promise.all(SHARES.map((of, i) => unit("on/" + i, of.map(q => P.roof[q])))), Promise.all(bent.map(({ regions, n, lid }) => unit(["in", n, lid, regions[0].lo[1].toFixed(1), regions[0].hi[1].toFixed(1)].join("/"), regions)))]);
-    return { own, roof, bays, ups: bent.map(l => l.up), flat: inside.filter(l => l.flat).reduce((s, l) => s + l.up, 0) };
+    const { P, out } = frames[k], unit = (key, loads) => solved(P.frame, key, loads.map(load => ({ ...load, force: [0, 0, -1 / loads.length] })), [P.feet]);
+    const inside = own.flatMap(({ on }, n) => on.map(({ R, mid, up }) => { const lid = R[0].face[1] === TOP, back = out[n], to = mid.map(([x, y]) => [x, y - back]); return { up, y: (to[0][1] + to[1][1]) / 2, flat: !lid && !n && !k, pads: R.map(({ lo, hi }, i) => pads({ lo: [lo[0], lo[1] - back], hi: [hi[0], hi[1] - back] }, to[i], P.bays[n][lid ? 1 : 0])), n, lid }; }));
+    const bent = inside.filter(l => !l.flat && l.up), [roof, bays] = await Promise.all([Promise.all(SHARES.map((of, i) => unit("on/" + i, of.map(q => ({ region: P.roof[q] }))))), Promise.all(bent.map(({ pads, n, lid }) => unit(["in", n, lid, ...pads.flatMap(({ spots: [a, ...more] }) => [...a, ...more.pop()].map(v => v.toFixed(1)))].join("/"), pads)))]);
+    return { own, roof, bays, bent, flat: inside.filter(l => l.flat).map(l => [l.up, l.y]) };
   }));
-  const parts = []; let above = [0, 0, 0], under = 0;
+  const parts = []; let above = [0, 0, 0], from = [0, 0, 0], under = 0, mid = 0;
   for (let k = frames.length; k--;) {                  // what a frame pushes down with, the next one bears at the same places
-    const { P, more } = frames[k], { own, roof, bays, ups, flat } = cases[k], self = N(P.g + more) / 2, on = [above[0] + self, above[1] + self, above[2]];
+    const { P, more } = frames[k], { own, roof, bays, bent, flat } = cases[k], ups = bent.map(l => l.up), [g, m] = P.lean.map((v, i) => v + more[i]);
+    const y = roof.map(r => r.places.reduce((s, p) => s + p[1], 0) / r.places.length), off = above.reduce((s, v, i) => s + v * (from[i] - y[i]), 0), rear = (N(g) * (m / g - y[0]) + off) / (y[1] - y[0]), on = [above[0] + N(g) - rear, above[1] + rear, above[2]];      // its own weight, on its sides' two halves so that it is where it is; off: this frame's grid has the places a little beside where the one above has them
     const mix = [...roof.map((r, i) => [r, on[i]]), ...bays.map((r, i) => [r, ups[i]])], push = P.feet.map((_, q) => mix.reduce((s, [r, times]) => s + times * r.push[q], 0));
-    above = SHARES.map(of => of.reduce((s, q) => s + push[q], 0)); under = push.reduce((a, b) => a + b, 0) + flat;
-    parts[k] = { frame: { mix, forces: [...on.concat(ups).map(v => -v), ...push] }, drawers: own.map(({ r }, n) => ({ mix: [[r, 1]], forces: [-N(P.drawers[n].full), ...r.push] })) };
+    const feet = push.map((v, q) => [v, roof[0].rests[q][1]]), at_y = [...above.map((v, i) => [-v, from[i]]), [-N(g), m / g], ...bent.map(l => [-l.up, l.y]), ...feet];
+    above = SHARES.map(of => of.reduce((s, q) => s + push[q], 0)); from = SHARES.map(of => of.reduce((s, q) => s + feet[q][1], 0) / of.length); under = [...feet, ...flat].reduce((s, [n]) => s + n, 0); mid = [...feet, ...flat].reduce((s, [n, y]) => s + n * y, 0) / under;
+    parts[k] = { frame: { mix, forces: [...on.concat(ups).map(v => -v), ...push], at_y, meets: bent.map((l, i) => [l.y, (bays[i].places[0][1] + bays[i].places[1][1]) / 2]) },
+      drawers: own.map(({ r }, n) => ({ mix: [[r, 1]], forces: [-N(P.drawers[n].full), ...r.push], at_y: [[-N(P.drawers[n].full), P.drawers[n].lean], ...r.push.map((v, i) => [v, r.rests[i][1]])] })) };
   }
-  return { parts, under };
+  return { parts, under, mid };
 }
 
 // ------------------------------------------------------------------ onto the model

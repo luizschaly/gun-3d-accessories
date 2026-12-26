@@ -294,7 +294,8 @@ function strength() {
   }
   function answer(P, loads, rest, probe) {
     const { G, n, node, nn, els, eight } = P, v = P.show.at, f = new Float64Array(3 * nn);
-    for (const L of loads) { const { force } = L, on = L.spots ? seats(P, L) : faces(P, L.region); if (!on.length) throw new Error("the load touches nothing"); for (const [a, w] of on) for (let r = 0; r < 3; r++) f[3 * a + r] += w * force[r]; }
+    const middle = on => [0, 1].map(r => on.reduce((t, [a, w]) => t + w * P.pos[3 * a + r], 0)), places = [];      // where, along x and y, each load really is
+    for (const L of loads) { const { force } = L, on = L.spots ? seats(P, L) : faces(P, L.region); if (!on.length) throw new Error("the load touches nothing"); places.push(middle(on)); for (const [a, w] of on) for (let r = 0; r < 3; r++) f[3 * a + r] += w * force[r]; }
     const held = rest && carried(P, f, rest), x = solve(P, f); if (held) level(P, x, held);
     const sig = new Float64Array(6 * nn), much = new Float64Array(nn), own = new Float64Array(24);
     for (let e = 0; e < els.length / 4; e++) {
@@ -313,7 +314,7 @@ function strength() {
       if (all) for (let r = 0; r < 9; r++) at[o + r] = sum[r] / all;
     }
     let push = 0; if (!held) for (let i = 0; i < P.springs.length; i += 3) if (P.springs[i + 1] === 2) push -= P.springs[i + 2] * x[3 * P.springs[i] + 2];
-    return { at, push: held ? held.R.map(r => r.push) : [push], set: held ? held.set : 0, probe: (probe || []).map(r => { const on = faces(P, r); return on.reduce((s, [a, w]) => s + w * x[3 * a + 2], 0); }) };
+    return { at, push: held ? held.R.map(r => r.push) : [push], set: held ? held.set : 0, places, rests: held ? held.R.map(r => r.at.slice(1)) : [], probe: (probe || []).map(r => { const on = faces(P, r); return on.reduce((s, [a, w]) => s + w * x[3 * a + 2], 0); }) };
   }
 }
 if (typeof module !== "undefined") module.exports = strength;      // for tools/strength_test.js
