@@ -420,8 +420,8 @@ def inner_toe(ours, theirs, down):
 def over_tail(n):
     """The base over a toe's tail, with n on the toe's foot. The tail turns in its channel: up at the front, hardest at the very edge, and down at
     the back. The frame's floor lies on the base there and takes what goes straight up; but the channel's flanks slope 45 degrees, so
-    as much again pushes them apart, which pulls and bends the thin ceiling between them. A finite-element model of base and frame
-    came to half of this."""
+    as much again pushes them apart, which pulls and bends the thin ceiling between them. Left out: the frame's push moves
+    outward, off the thin ceiling, as that bends. So this overstates the stress."""
     long, arm = F.TOE[1], -F.TIP_Y
     hardest = n / long * (4 + 6 * arm / long)                     # N a mm at the front edge: straight, and it holds n so far in front
     (_, _), (_, _), (_, low), (_, high) = F.CHANNEL

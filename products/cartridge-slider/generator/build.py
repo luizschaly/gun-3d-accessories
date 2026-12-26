@@ -13,7 +13,9 @@ frame and what joins it, drawer.py what is in it, and checks.py checks all of it
 
 In config.json "at" is where the lowest corner of a part is, turned as "stand" or "flip" say (viewer/mesh.js), in the lowest drawer's
 coordinates, shut. Rows and print files with "per": "drawer" are for one drawer, those with "once" are tests; what is neither is for a frame,
-or, if its parts are among the version's "accessories", for a column.
+or, if its parts are among the version's "accessories", as many as a wall needs of them. A print file with "instead" is printed in place of
+the one it names and never counted: the narrow and the wide pegs, for the middle ones. "pegs" is how many a plate has; how many a wall
+needs comes from its joints, not from its frames. all_countable() stops the build at a print file that says none of this.
 """
 import json
 import shutil
@@ -32,6 +34,7 @@ from checks_fittings import card_parts, silica_parts, test_parts     # noqa: E40
 from checks_frame import frame_parts                                 # noqa: E402
 from checks_wall import COLUMN                                       # noqa: E402
 from pool import pmap                                                # noqa: E402
+from profiles import WALLS_06                                        # noqa: E402
 
 VERSION, PROD = "v12", M.PROD
 SHARED = f"models/{VERSION}/shared/"
@@ -43,9 +46,9 @@ BAY_NAME = {"small": "two small drawers", "tall": "one tall drawer"}
 FRAME = {"small": "frame-two", "tall": "frame-one"}
 
 # PrusaSlicer 2.7.2's figures for each file: time and grams with a 0.4 mm nozzle (0.2 mm layers, 0.45 mm lines), then with a 0.6 mm one
-# (0.3 mm layers, 0.65 mm lines). How each part is sliced: PRINTS in module.py, PROFILES in tools/profiles.py; with the 0.6 mm nozzle
-# shell and full have 2 perimeters, not 3. Gyroid infill; the toes, 100 %, rectilinear. Speeds, mm/s (MK3S class): perimeters 45, outer
-# and small ones 25, infill 80, top 40, first layer 20, travel 180. No brims, no supports. Refreshed by hand after a change
+# (0.3 mm layers, 0.65 mm lines); the first layer as high as the others, its lines the slicer's 200 % of that, 0.40 and 0.60 mm. How each part is sliced: PRINTS in module.py, PROFILES in tools/profiles.py; with the 0.6 mm nozzle
+# WALLS_06 perimeters at most. Gyroid infill; the toes, 100 %, rectilinear. Speeds, mm/s (MK3S class): perimeters 45, outer
+# and small ones 25, infill and solid layers 80, top 40, first layer 20, travel 180. No skirt, no brims, no supports. Refreshed by hand after a change
 # (tools/estimates.py tells which).
 SLICED = {
     "frame-two": ("25h01", 257.5, "13h11", 263.2), "frame-one": ("21h11", 216.9, "11h19", 222.1), "head-small": ("1h31", 21.2, "0h49", 24.2),
@@ -93,9 +96,11 @@ SLICED = {
         "308-win": ("0h19", 3.3, "0h12", 3.8),
     },
 }
-PROFILES = {"0.4": {"nozzle": 0.4, "layer_height": 0.2, "extrusion_width": 0.45, "perimeters": 2, "infill": "10 % gyroid",
-                    "note": "top / bottom layers 4 / 3; the frames 3 perimeters; the heads, cassettes, pegs and bumpers 3 perimeters, 15 %, 5 / 4; the base's toes 100 %"},
-            "0.6": {"nozzle": 0.6, "layer_height": 0.3, "extrusion_width": 0.65, "perimeters": 2, "infill": "10 % gyroid",
+LIGHT, SHELL, SMALL, TOE = (M.prints_as(name).profile for name in ("tray", "frame", "head", "toe"))
+PROFILES = {"0.4": {"nozzle": 0.4, "layer_height": 0.2, "extrusion_width": 0.45, "perimeters": LIGHT.walls, "infill": f"{LIGHT.infill} % gyroid",
+                    "note": f"top / bottom layers {LIGHT.top} / {LIGHT.bottom}; the frames {SHELL.walls} perimeters; the heads, cassettes, pegs and bumpers {SMALL.walls} perimeters, "
+                            f"{SMALL.infill} %, {SMALL.top} / {SMALL.bottom}; the base's toes {TOE.infill} %"},
+            "0.6": {"nozzle": 0.6, "layer_height": 0.3, "extrusion_width": 0.65, "perimeters": min(LIGHT.walls, WALLS_06), "infill": f"{LIGHT.infill} % gyroid",
                     "note": "about half the print time and a little more plastic; the springs and the hexagonal holes are coarser: print the tests with it too"}}
 
 
@@ -216,13 +221,29 @@ def accessories(places):
 
 
 # ---------------------------------------------------------------- the print files
+BUMPERS = "Stop bumpers, 8 (four drawers)"
 CUT_FRAME = "cut the brim out of the four slot mouths at the back (the end on the bed) before you push a peg in"
 CUT_TRAY = "cut the brim out of the slots round the two side fingers, or they can't move; no slicer setting keeps it out of there"
 
 
+def strip_length(bay):
+    """mm: of the seal strip that goes into a head's channel."""
+    return round(D.strip(bay, False).volume() / (D.STRIP[0] * D.STRIP[1]))
+
+
+def brim(name):
+    """A part's brim, for a note: "5 mm"."""
+    return f"{M.prints_as(name).brim:g} mm"
+
+
+FIT_TEST = {"test-bay": 1, "test-click": 1, "test-tray": 1, "test-stop": 1, "head-small": 1, "bumper": 8}       # all of its plates
+
+
 def print_files(cid, bay, foam):
-    """What to print, in order. "per": "drawer": so many for each drawer; "once": a test; "boxes": one plate is enough for so many drawers."""
+    """What to print, in order. "per": "drawer": so many for each drawer; "once": a test; "boxes": one plate is enough for so many drawers;
+    "instead": printed in place of that file, never counted; "pegs": how many are on it."""
     kind, tall = "-foam" if foam else "", bay == "tall"
+    head_plate = "Small head, for the fit test" if tall else "Head"
 
     def plate(name, material, parts, note, file=None, **kw):
         """parts: names of files, with how many of each."""
@@ -231,59 +252,69 @@ def print_files(cid, bay, foam):
         where = own(cid, first)
         folder, stem = where.rsplit("/", 1)
         lead = f"{cid}_" if stem.startswith(cid) else ""
-        assert {M.prints_as(p).material for p in parts} == {material}, (name, "one plate, one material")
+        how = [M.prints_as(p) for p in parts]
+        assert {h.material for h in how} == {material}, (name, "one plate, one material")
+        if max(h.profile.walls for h in how) > WALLS_06:
+            note += f". With a 0.6 mm nozzle set {WALLS_06} perimeters"
         return {"name": name, "file": f"{folder}/{lead}print-{file or first}.3mf", "material": material, "parts": [own(cid, p) for p, n in parts.items() for _ in range(n)],
                 "note": note, **kw}
-    bed = "standing on its closed back, with a 5 mm brim"
     pegs = "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover"
     files = [
         plate("Fit test, two pieces of a frame", "PETG", ["test-bay", "test-click"],
-              "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm "
-              "brim. They go with the two pieces of a tray, a small head with its seal strip and two stop bumpers", file="fit-test-frame", once=True),
+              "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a "
+              f"{brim('test-bay')} brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"{head_plate}\" (a small head: it stays on the test piece"
+              f"{'' if tall else ', so print one more than the drawers need'}) and \"{BUMPERS}\" (two of them), and {strip_length('small')} mm of the seal strip: have them all first", file="fit-test-frame", once=True),
         plate("Fit test, two pieces of a tray", "PLA", ["test-tray", "test-stop"],
-              "flat, with a 3 mm brim; " + CUT_TRAY + ". Push the head with its strip onto the front piece, four hooks at once, and that into the bay: it should go in all round "
+              f"flat, with a {brim('test-tray')} brim; " + CUT_TRAY + ". Push the head with its strip onto the front piece, four hooks at once, and that into the bay: it should go in all round "
               "and squeeze the strip. Press the bumpers into the fingers of the back piece and push it into the bay from the front, then pull: it stops, and comes out with both "
               "fingers pinched. In the ring it should click", file="fit-test-tray", once=True)]
     if tall:
         files.append(plate("Small head, for the fit test", "PETG", ["head-small"], "on its back; the tests are pieces of a small bay, so they need the small head", once=True))
     files += [
         plate("Peg test", "PETG", ["test-slot-a", "test-slot-b", "peg-1", "peg-2", "peg-3", "peg-puller"],
-              "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the "
+              f"the two halves of a slot, standing, with a {brim('test-slot-a')} brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the "
               "closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches", file="peg-test", once=True)]
     if not foam:
         files.append(plate("Deck-click test", "PLA", ["deck-click-tray", "deck-click-deck"],
                            "flat. A strip of the tray and one of its hole deck: the deck's strip should click in under the two bumps and stay", file="deck-click", once=True))
     files += [
-        plate("Frame", "PETG", [FRAME[bay]], f"for {BAY_NAME[bay]} of any caliber of that size; {bed}: {CUT_FRAME}. With a 0.6 mm nozzle set 2 perimeters"),
-        plate("Tray", "PLA", ["tray" + kind], "flat, with a 3 mm brim: it holds the ends of the two side fingers down as they print. Then " + CUT_TRAY, per="drawer")]
+        plate("Frame", "PETG", [FRAME[bay]], f"for {BAY_NAME[bay]} of any caliber of that size; standing on its closed back, with a {brim(FRAME[bay])} brim: {CUT_FRAME}"),
+        plate("Tray", "PLA", ["tray" + kind], f"flat, with a {brim('tray')} brim: it holds the ends of the two side fingers down as they print. Then " + CUT_TRAY, per="drawer")]
     if not foam:
         files.append(plate("Hole deck", "PLA", ["hole-deck"], "flat, no brim; it clicks into the tray", per="drawer"))
     files += [
-        plate("Head", "PETG", [f"head-{bay}"], "on its back, the hood up, no brim; it clicks onto the tray once, for good. With a 0.6 mm nozzle set 2 perimeters", per="drawer"),
+        plate("Head", "PETG", [f"head-{bay}"], "on its back, the hood up, no brim; it clicks onto the tray once, for good", per="drawer"),
         plate("Card, two colours", "PLA", ["card" + kind], f"on its back, no brim, in the caliber's colour; filament change to white at Z {CHANGE:g} mm: the label is all that is higher "
               "(one colour: skip the change)", per="drawer", change=CHANGE),
         plate("Silica cassette and lid", "PETG", [f"silica-cassette-{bay}", f"silica-cassette-lid-{bay}"],
-              "the cassette standing, with a 5 mm brim, and its lid with a 3 mm one: trim them off. With a 0.6 mm nozzle set 2 perimeters",
+              f"the cassette standing, with a {brim('silica-cassette')} brim, and its lid with a {brim('silica-cassette-lid')} one: trim them off",
               file=f"silica-cassette-{bay}", per="drawer"),
-        plate("Stop bumpers, 8 (four drawers)", "TPU", {"bumper": 8},
-              "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer", file="bumpers", per="drawer", boxes=4),
-        plate("Pegs, 8, the middle size", "PETG", {"peg-2": 8}, pegs, file="pegs-2"),
-        plate("Pegs, 8, the narrow size (instead of the middle one)", "PETG", {"peg-1": 8}, pegs, file="pegs-1"),
-        plate("Pegs, 8, the wide size (instead of the middle one)", "PETG", {"peg-3": 8}, pegs, file="pegs-3"),
+        plate(BUMPERS, "TPU", {"bumper": 8},
+              f"in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a {brim('bumper')} brim: trim it off. Two for each drawer", file="bumpers", per="drawer", boxes=4),
+        plate("Pegs, 8, the middle size", "PETG", {"peg-2": 8}, pegs, file="pegs-2", pegs=8),
+        plate("Pegs, 8, the narrow size (instead of the middle one)", "PETG", {"peg-1": 8}, pegs, file="pegs-1", pegs=8, instead=f"{SHARED}print-pegs-2.3mf"),
+        plate("Pegs, 8, the wide size (instead of the middle one)", "PETG", {"peg-3": 8}, pegs, file="pegs-3", pegs=8, instead=f"{SHARED}print-pegs-2.3mf"),
         plate("Base with its toes and a link", "PLA", ["base", "toe-left", "toe-right", "base-link"],
-              "one plate for each column. The toes print solid, 100 % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a 2.5 mm brim, all that a "
+              f"one plate for each column. The toes print solid, {TOE.infill} % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a {brim('base')} brim, all that a "
               "180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base", file="base"),
-        plate("Top cover", "PLA", ["cover-top"], "as wanted, one for each column; flat, its face down, with a 2.5 mm brim"),
-        plate("Side cover", "PLA", ["cover-side"], "as wanted, one for each bare side of a frame, left or right; flat, its face down, with a 2.5 mm brim")]
+        plate("Top cover", "PLA", ["cover-top"], f"as wanted, one for each column; flat, its face down, with a {brim('cover-top')} brim"),
+        plate("Side cover", "PLA", ["cover-side"], f"as wanted, one for each bare side of a frame, left or right; flat, its face down, with a {brim('cover-side')} brim")]
     return files
 
 
+def all_countable(files, rows, items):
+    """Stops the build when a print file doesn't say how often it is printed: "per", "once" or "instead", unless its parts are a frame's
+    own (rows of "print_parts" with neither per nor once) or the accessories (items), which their own count goes for."""
+    frames, extras = {r["file"] for r in rows if "file" in r and not {"per", "once"} & set(r)}, {i["file"] for i in items}
+    for f in files:
+        assert {"per", "once", "instead"} & set(f) or set(f["parts"]) <= frames or set(f["parts"]) <= extras, \
+            f"{f['file']}: neither per, once nor instead, and it isn't a frame's own: how many are to be printed?"
+    counted = {f["file"] for f in files if "instead" not in f}
+    for f in files:
+        assert f.get("instead", f["file"]) in counted, f"{f['file']}: instead of {f.get('instead')}, which isn't a counted print file"
+
+
 # ---------------------------------------------------------------- a caliber's entry
-def strip_length(bay):
-    """mm: of the seal strip that goes into a head's channel."""
-    return round(D.strip(bay, False).volume() / (D.STRIP[0] * D.STRIP[1]))
-
-
 def entry(cid, foam, places, checks, dias, wall):
     """The caliber's config.json entry with the standard drawer, or the foam drawer (foam). places: of all parts, by their files' names."""
     cal, bay = M.caliber(cid), M.caliber(cid).bay
@@ -324,7 +355,7 @@ def entry(cid, foam, places, checks, dias, wall):
     (t, g), (t6, g6), silica = sum_of(made), sum_of(made, 1), round(many * D.silica_g(bay), 1)
     d, pulls, stops = checks["drawer"], wall["pull"][cid], checks["drawer"]["stops"]["foam" if foam else "deck"]
     room, soft, firm = d["room"]["over_the_round_mm"][0], *pulls["opens_at_n"]
-    ft, fg = sum_of([(1, figures(p)) for p in ("test-bay", "test-click", "test-tray", "test-stop")])
+    ft, fg = sum_of([(k, figures(p)) for p, k in FIT_TEST.items()])
     pt, pg = sum_of([(1, figures(p)) for p in ("test-slot-a", "test-slot-b", "peg-1", "peg-2", "peg-3", "peg-puller")])
     layout = f"{cal.rows} rows of {cal.cols}" + (f" and {cal.cols - 1} in turn" if cal.alt else "") + ", staggered"
     specs = {
@@ -350,7 +381,7 @@ def entry(cid, foam, places, checks, dias, wall):
         "Fit": f"a drawer has {M.CLR:g} mm to its bay on each side; {room:g} mm are left over the longest round ({cal.oal:g} mm)",
         "Print": f"about {t} and {g:g} g for a frame with its drawers, or {t6} and {g6:g} g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, "
                  "deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims",
-        "Tests": f"print them first, one set for every caliber: the fit test, pieces of a bay and of a tray ({ft}, {fg:g} g), and the peg test ({pt}, {pg:g} g)"
+        "Tests": f"print them first, one set for every caliber: the fit test, pieces of a bay and of a tray with a small head and a plate of eight stop bumpers ({ft}, {fg:g} g; it also takes {strip_length('small')} mm of the seal strip), and the peg test ({pt}, {pg:g} g)"
                  + ("; cut the foam's fit strip before a pad" if foam else "; then the deck-click test, for this caliber's hole deck"),
     }
     note = "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. "
@@ -367,8 +398,9 @@ def entry(cid, foam, places, checks, dias, wall):
         "layer_pitch": M.OUT[2], "row_pitch": M.OUT[0], "size": list(M.OUT),
         "open": [0, -F.OPEN, 0], "stop": F.OPEN, "click_n": d["click"]["pull_n"], "explode": {"drawer": [0, -round(D.BACK_Y + EXPLODE, 2), 0]},
         "files": files, "stl": CP.stl_zip(PROD.name, VERSION, cid), "parts": parts, "specs": specs, "print_parts": rows, "print_files": print_files(cid, bay, foam),
-        "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks, cards, base and covers (PLA) 2 perimeters, 10 % gyroid; the "
-                        "frames (PETG) 3 perimeters, 10 %; heads, cassettes, pegs (PETG) and bumpers (TPU) 3 perimeters, 15 % (all 2 perimeters with the 0.6 mm nozzle); toes solid. Brims left out; not a timed print",
+        "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks, cards, base and covers (PLA) "
+                        f"{LIGHT.walls} perimeters, {LIGHT.infill} % gyroid; the frames (PETG) {SHELL.walls} perimeters, {SHELL.infill} %; heads, cassettes, pegs (PETG) and bumpers (TPU) {SMALL.walls} perimeters, "
+                        f"{SMALL.infill} % (all {WALLS_06} perimeters with the 0.6 mm nozzle); toes solid. Brims left out; not a timed print",
         "note": note}
 
 
@@ -384,9 +416,11 @@ def main():
     shared, frames, tests, wall, *cals = pmap(run, [(build_shared,), (K.frame_checks,), (K.test_checks,), (K.wall_checks, grams), *((build_caliber, cid) for cid in M.CALIBERS)])
     checks = {"frame": frames, "tests": tests, "wall": wall, "calibers": {cid: c for cid, (_, c, _) in zip(M.CALIBERS, cals)}}
     (PROD / f"models/{VERSION}/checks.json").write_text(json.dumps(checks, indent=1) + "\n")
-    entries = []
+    entries, extra = [], accessories(shared)
     for cid, (places, checked, dias) in zip(M.CALIBERS, cals):
         standard, foam = (entry(cid, kind, shared | places, checked, dias, wall) for kind in (False, True))
+        for e in (standard, foam):
+            all_countable(e["print_files"], e["print_parts"], extra["items"])
         entries.append({**standard, "variant_fields": {"foam": foam}})
     CP.save(PROD / "config.json", {
         "title": "Cartridge slider",
@@ -400,7 +434,7 @@ def main():
         "versions": {VERSION: {"title": "Frames with drawers", "version": "12.0",
                                "description": "One ribbed frame, two insides: two small drawers or a tall one. Tapered pegs join frames, bases and covers; the drawers have a hood to pull, a card that says what is in "
                                               "them, a seal and a silica cassette. Every part prints on a 180 mm bed without supports.",
-                               "calibers": entries, "accessories": accessories(shared)}}})
+                               "calibers": entries, "accessories": extra}}})
     G.refresh_viewer()
 
 

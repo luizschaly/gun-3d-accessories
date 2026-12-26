@@ -14,8 +14,8 @@ expands with the same rules:
   "{label}" and "{color}" stand for the caliber's own. "patch": {"/json/pointer": value} changes single values of the
   fields as the templates give them (applied to the caliber's own layers, and to each variant's own before it merges).
 
-Calibers are grouped for templates by the field named in the config's "pack": {"group_by": "module.height"} (the
-sliders: one template per box height). JSON is written with an indent of 1, short arrays and objects on one line.
+Calibers are grouped for templates by the field named in the config's "pack": {"group_by": "bay"} (the
+slider: one template for each kind of frame; a dot leads into an object, "a.b"). JSON is written with an indent of 1, short arrays and objects on one line.
 """
 import copy
 import json

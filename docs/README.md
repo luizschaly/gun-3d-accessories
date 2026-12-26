@@ -76,12 +76,13 @@ Nothing here has been printed yet.
 
 | Word | What it is |
 |---|---|
-| **Box** | A slider: a **sleeve** (the outside) with a **drawer** in it, closed by the **sealing front** |
+| **Frame** | A slider's outside, the same for every caliber: it takes two small **drawers** or a tall one |
+| **Head**, **card** | The drawer's front, with its hood to pull and its seal; and the plate in it that names the caliber |
 | **Tray** | An insert, which holds the rounds upright in a 90 × 255 mm box |
 | **Hole deck** | The plate with hexagonal holes that clicks into the standard drawer |
 | **Foam deck**, **foam drawer** | The variants with a drop-in pad of closed-cell foam in place of the printed holes |
 | **Cassette** | The small box of silica gel: it rides on the drawer, or stands in the middle of a tray and carries the next one |
 | **Rail columns** | The light supports at a tray's ends, for the tray above |
-| **Seat lock** | The spring tongues that click a box to the one below and beside it |
-| **Base**, **key** | The plate that keeps a box from tipping over, and the flat piece that locks a box to it |
-| **Module** | The one size every box shares: the .308 box's width and depth, and its full height or half of it |
+| **Peg** | The flat, tapered piece that joins two frames; it goes into the seam between them from the back |
+| **Base**, **toes**, **link** | What a column of frames stands on; the two pieces that reach out in front, so it doesn't tip over; and what holds two bases together |
+| **Cover** | A plate for a bare side or top of a wall |

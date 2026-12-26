@@ -131,7 +131,7 @@
       "Silica": null,
       "Fit": null,
       "Print": null,
-      "Tests": "print them first, one set for every caliber: the fit test, pieces of a bay and of a tray (8h29, 88.5 g), and the peg test (3h05, 35.8 g); then the deck-click test, for this caliber's hole deck"
+      "Tests": "print them first, one set for every caliber: the fit test, pieces of a bay and of a tray with a small head and a plate of eight stop bumpers (10h08, 110 g; it also takes 242 mm of the seal strip), and the peg test (3h05, 35.8 g); then the deck-click test, for this caliber's hole deck"
      },
      "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks, cards, base and covers (PLA) 2 perimeters, 10 % gyroid; the frames (PETG) 3 perimeters, 10 %; heads, cassettes, pegs (PETG) and bumpers (TPU) 3 perimeters, 15 % (all 2 perimeters with the 0.6 mm nozzle); toes solid. Brims left out; not a timed print"
     },
@@ -388,7 +388,7 @@
        "file": "models/v12/shared/print-fit-test-frame.3mf",
        "material": "PETG",
        "parts": ["models/v12/shared/test-bay.stl", "models/v12/shared/test-click.stl"],
-       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. They go with the two pieces of a tray, a small head with its seal strip and two stop bumpers",
+       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Head\" (a small head: it stays on the test piece, so print one more than the drawers need) and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [[0.0, 29.0, 0], [0.0, -29.0, 0]],
@@ -421,7 +421,7 @@
         "models/v12/shared/peg-3.stl",
         "models/v12/shared/peg-puller.stl"
        ],
-       "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches",
+       "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [
@@ -540,7 +540,7 @@
         "models/v12/shared/bumper.stl",
         "models/v12/shared/bumper.stl"
        ],
-       "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer",
+       "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
        "boxes": 4,
        "bed_mm": [180, 180],
@@ -572,7 +572,8 @@
         "models/v12/shared/peg-2.stl",
         "models/v12/shared/peg-2.stl"
        ],
-       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover",
+       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
+       "pegs": 8,
        "bed_mm": [180, 180],
        "layout": [
         [-4.5, 25.5, 0],
@@ -601,7 +602,9 @@
         "models/v12/shared/peg-1.stl",
         "models/v12/shared/peg-1.stl"
        ],
-       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover",
+       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
+       "pegs": 8,
+       "instead": "models/v12/shared/print-pegs-2.3mf",
        "bed_mm": [180, 180],
        "layout": [
         [4.37, 33.13, 0],
@@ -630,7 +633,9 @@
         "models/v12/shared/peg-3.stl",
         "models/v12/shared/peg-3.stl"
        ],
-       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover",
+       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
+       "pegs": 8,
+       "instead": "models/v12/shared/print-pegs-2.3mf",
        "bed_mm": [180, 180],
        "layout": [
         [-7.0, 24.5, 0],
@@ -951,7 +956,7 @@
        "file": "models/v12/shared/print-fit-test-frame.3mf",
        "material": "PETG",
        "parts": ["models/v12/shared/test-bay.stl", "models/v12/shared/test-click.stl"],
-       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. They go with the two pieces of a tray, a small head with its seal strip and two stop bumpers",
+       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Small head, for the fit test\" (a small head: it stays on the test piece) and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [[0.0, 29.0, 0], [0.0, -29.0, 0]],
@@ -977,7 +982,7 @@
        "file": "models/v12/shared/print-head-small.3mf",
        "material": "PETG",
        "parts": ["models/v12/shared/head-small.stl"],
-       "note": "on its back; the tests are pieces of a small bay, so they need the small head",
+       "note": "on its back; the tests are pieces of a small bay, so they need the small head. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
@@ -995,7 +1000,7 @@
         "models/v12/shared/peg-3.stl",
         "models/v12/shared/peg-puller.stl"
        ],
-       "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches",
+       "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [
@@ -1114,7 +1119,7 @@
         "models/v12/shared/bumper.stl",
         "models/v12/shared/bumper.stl"
        ],
-       "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer",
+       "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
        "boxes": 4,
        "bed_mm": [180, 180],
@@ -1146,7 +1151,8 @@
         "models/v12/shared/peg-2.stl",
         "models/v12/shared/peg-2.stl"
        ],
-       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover",
+       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
+       "pegs": 8,
        "bed_mm": [180, 180],
        "layout": [
         [-4.5, 25.5, 0],
@@ -1175,7 +1181,9 @@
         "models/v12/shared/peg-1.stl",
         "models/v12/shared/peg-1.stl"
        ],
-       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover",
+       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
+       "pegs": 8,
+       "instead": "models/v12/shared/print-pegs-2.3mf",
        "bed_mm": [180, 180],
        "layout": [
         [4.37, 33.13, 0],
@@ -1204,7 +1212,9 @@
         "models/v12/shared/peg-3.stl",
         "models/v12/shared/peg-3.stl"
        ],
-       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover",
+       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
+       "pegs": 8,
+       "instead": "models/v12/shared/print-pegs-2.3mf",
        "bed_mm": [180, 180],
        "layout": [
         [-7.0, 24.5, 0],
@@ -1333,7 +1343,7 @@
       "Holds": null,
       "Drawer": null,
       "Print": null,
-      "Tests": "print them first, one set for every caliber: the fit test, pieces of a bay and of a tray (8h29, 88.5 g), and the peg test (3h05, 35.8 g); cut the foam's fit strip before a pad"
+      "Tests": "print them first, one set for every caliber: the fit test, pieces of a bay and of a tray with a small head and a plate of eight stop bumpers (10h08, 110 g; it also takes 242 mm of the seal strip), and the peg test (3h05, 35.8 g); cut the foam's fit strip before a pad"
      },
      "files": {
       "insert": "models/v12/{id}/{id}_tray-foam.stl",
@@ -1550,7 +1560,7 @@
        "file": "models/v12/shared/print-fit-test-frame.3mf",
        "material": "PETG",
        "parts": ["models/v12/shared/test-bay.stl", "models/v12/shared/test-click.stl"],
-       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. They go with the two pieces of a tray, a small head with its seal strip and two stop bumpers",
+       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Head\" (a small head: it stays on the test piece, so print one more than the drawers need) and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [[0.0, 29.0, 0], [0.0, -29.0, 0]],
@@ -1583,7 +1593,7 @@
         "models/v12/shared/peg-3.stl",
         "models/v12/shared/peg-puller.stl"
        ],
-       "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches",
+       "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [
@@ -1679,7 +1689,7 @@
         "models/v12/shared/bumper.stl",
         "models/v12/shared/bumper.stl"
        ],
-       "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer",
+       "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
        "boxes": 4,
        "bed_mm": [180, 180],
@@ -1711,7 +1721,8 @@
         "models/v12/shared/peg-2.stl",
         "models/v12/shared/peg-2.stl"
        ],
-       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover",
+       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
+       "pegs": 8,
        "bed_mm": [180, 180],
        "layout": [
         [-4.5, 25.5, 0],
@@ -1740,7 +1751,9 @@
         "models/v12/shared/peg-1.stl",
         "models/v12/shared/peg-1.stl"
        ],
-       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover",
+       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
+       "pegs": 8,
+       "instead": "models/v12/shared/print-pegs-2.3mf",
        "bed_mm": [180, 180],
        "layout": [
         [4.37, 33.13, 0],
@@ -1769,7 +1782,9 @@
         "models/v12/shared/peg-3.stl",
         "models/v12/shared/peg-3.stl"
        ],
-       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover",
+       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
+       "pegs": 8,
+       "instead": "models/v12/shared/print-pegs-2.3mf",
        "bed_mm": [180, 180],
        "layout": [
         [-7.0, 24.5, 0],
@@ -2042,7 +2057,7 @@
        "file": "models/v12/shared/print-fit-test-frame.3mf",
        "material": "PETG",
        "parts": ["models/v12/shared/test-bay.stl", "models/v12/shared/test-click.stl"],
-       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. They go with the two pieces of a tray, a small head with its seal strip and two stop bumpers",
+       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Small head, for the fit test\" (a small head: it stays on the test piece) and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [[0.0, 29.0, 0], [0.0, -29.0, 0]],
@@ -2068,7 +2083,7 @@
        "file": "models/v12/shared/print-head-small.3mf",
        "material": "PETG",
        "parts": ["models/v12/shared/head-small.stl"],
-       "note": "on its back; the tests are pieces of a small bay, so they need the small head",
+       "note": "on its back; the tests are pieces of a small bay, so they need the small head. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
@@ -2086,7 +2101,7 @@
         "models/v12/shared/peg-3.stl",
         "models/v12/shared/peg-puller.stl"
        ],
-       "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches",
+       "note": "the two halves of a slot, standing, with a 5 mm brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [
@@ -2182,7 +2197,7 @@
         "models/v12/shared/bumper.stl",
         "models/v12/shared/bumper.stl"
        ],
-       "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer",
+       "note": "in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a 3 mm brim: trim it off. Two for each drawer. With a 0.6 mm nozzle set 2 perimeters",
        "per": "drawer",
        "boxes": 4,
        "bed_mm": [180, 180],
@@ -2214,7 +2229,8 @@
         "models/v12/shared/peg-2.stl",
         "models/v12/shared/peg-2.stl"
        ],
-       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover",
+       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
+       "pegs": 8,
        "bed_mm": [180, 180],
        "layout": [
         [-4.5, 25.5, 0],
@@ -2243,7 +2259,9 @@
         "models/v12/shared/peg-1.stl",
         "models/v12/shared/peg-1.stl"
        ],
-       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover",
+       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
+       "pegs": 8,
+       "instead": "models/v12/shared/print-pegs-2.3mf",
        "bed_mm": [180, 180],
        "layout": [
         [4.37, 33.13, 0],
@@ -2272,7 +2290,9 @@
         "models/v12/shared/peg-3.stl",
         "models/v12/shared/peg-3.stl"
        ],
-       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover",
+       "note": "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover. With a 0.6 mm nozzle set 2 perimeters",
+       "pegs": 8,
+       "instead": "models/v12/shared/print-pegs-2.3mf",
        "bed_mm": [180, 180],
        "layout": [
         [-7.0, 24.5, 0],

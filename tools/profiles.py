@@ -9,6 +9,7 @@ The walls and layers are a 0.4 mm nozzle's; with a 0.6 mm one shell and full are
 from typing import NamedTuple
 
 LINE, LAYER = 0.45, 0.2      # mm: a line's width and a layer's height, 0.4 mm nozzle
+WALLS_06 = 2                 # with a 0.6 mm nozzle no part has more walls than this
 
 
 class Profile(NamedTuple):

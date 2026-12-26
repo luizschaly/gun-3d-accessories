@@ -70,16 +70,37 @@ Paths are relative to the product folder.
   - `"variants": {"insert": "Standard drawer", "foam": "Foam drawer"}` at the top of the config names the variant
     choices: `insert` is the item as written, any other key a variant in the items' `variant_fields` (below)
     or a `files` key holding another main model. `"default_variant"` is the one the viewer opens with.
-  - `"unit": "Box"` at the top: what one item is called in the layer menu and the planner (default: tray).
+  - `"unit": "Frame"` at the top: what one item is called in the layer menu and the planner (default: tray).
   - In `parts`: `"variants": [...]` draws a part only with those variants; `"stand": true` lays down a part stored
     standing on its end, its top end to the front at y = 0, z = 0; `"with_drawer": true` moves it with the main model when the drawer is open.
   - `"open": [x, y, z]`: how far the main model slides out when it is pulled.
   - `"variant_specs": {"<variant>": {label: text}}`: Details page lines that replace or add to `specs` for that variant.
-  - `"print_parts": [{name, time, g, variants, once, mat}]` and `"print_source"`: the planner's parts per item (`once`:
-    one for the whole order, like a fit test; `mat: "foam"` with `area_cm2` and `thickness` for a cut foam pad;
-    `mat: "petg"` or `"tpu"`, totalled apart from the PLA); `"options"`: the same entries for parts that are printed
-    instead of another (not counted); `"silica_g"`: silica gel per item (planner);
-    `"stack_extra"`: mm a stack adds on top of `layer_pitch` × items (ribs).
+  - `"bay": "small"` or `"tall"`, `"drawers": [[x, y, z], …]`: which drawer a frame takes, and where each of them is, measured from the lowest, shut. The main
+    model, its rounds (`holes`) and the `parts` with `with_drawer` are there once and belong in every one of these places. `capacity`, `silica_g`
+    and `size` (the outside, mm) are a whole frame's; `layer_pitch` and `row_pitch` lead to the next frame up and beside. `"explode": {"drawer": [x, y, z]}`: how far the
+    drawers come out in the exploded view, each part's own `explode` on top.
+  - `"print_parts"` and `"print_source"`: a row for each part of an item, `{file, name, time, g, "nozzle_0.6": {time, g}, color}` for one piece of it, and
+    - `qty`: how many (1 without it); `"per": "drawer"`: so many for each of `drawers`, not for the frame. What an item takes is the sum of `qty` ×
+      (`"per": "drawer"`: how many `drawers`) × `g`, without the `once` and the foam;
+    - `"once": true`: one for the whole order, like a test, never a part of an item;
+    - `mat`: `"petg"` or `"tpu"`, totalled apart from the PLA (no `mat`); `"foam"` for what is bought and cut, without a `file`: a pad's `area_cm2` and
+      `thickness`, a seal strip's `length_mm`;
+    - `profile`: how it is sliced, a name in [`../tools/profiles.py`](../tools/profiles.py) (walls, infill, solid layers); `brim`: mm, none without it. `tools/print_3mf.py` sets both in the
+      3MF files; `variants`: only with those (the sorter).
+  - `"print_files"`: the plates, in the order they are printed: `{name, file, material, parts, note}`, `parts` the STL files on it, one entry for each piece.
+    - How often it is printed, in one of these ways: `"per": "drawer"`, once for each drawer; `"once": true`, a test, once for the whole order;
+      `"instead": "<file>"`, in place of that other plate and **never counted** (the narrow and the wide pegs, for the middle ones); or none of them: once for
+      each frame when its parts are a frame's own rows, and as often as the wall asks when they are the version's `accessories` (bases, covers, pegs). The
+      slider's build stops at a plate that is none of this.
+    - `"boxes": n`: one plate is enough for so many of what `per` says (eight bumpers: four drawers). `"pegs": n`: so many pegs are on it. How many pegs
+      a wall needs comes from its joints, not from its frames.
+    - `"change": z`: the filament changes at this height, mm (a label in a second colour).
+    - `tools/print_3mf.py` adds `bed_mm`; `layout`, each part's `[x, y, degrees]` from the bed's middle, which **Build it** draws; and what the file sets in the slicer:
+      `set`, `[walls, infill %, solid layers on top, below]` for most of its parts; `but`, `[[name, walls, infill, top, below], …]` for the others (the base's solid
+      toes); `brims`, `[[name, mm], …]`; `on`, `[[name, how many], …]` when there is more than one part.
+  - `"accessories": {items, base_t, toe, note}` in a version: what goes with a wall and not with one frame (base, toes, link, peg, covers). An item is a row as in
+    `print_parts`, with an `id` and its place (`at`, `stand` or `flip`); `view` is the model to show when it isn't the one that is printed. `base_t`: how thick the base is, `toe`: how
+    far the toes reach out, mm.
   - `"animations": [{name, variants, items, steps}]`: **Build it** plays the first one for the chosen variant instead
     of building an assembly: `name`, `items` and `steps`, with files relative to the product folder:
     ```json
@@ -99,7 +120,7 @@ Paths are relative to the product folder.
     (1: glow), over `duration` seconds, then holds for `hold` seconds; highlights and arrows last only the step that names them. The
     caption's first clause is the step's name in the list.
   - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see
-    [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the items have a `module`,
+    [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the items have a `module` (v11's; the viewer doesn't read `bay` and `drawers` yet, so the slider has none for now),
     **Try it** when they have `holes`, `layer_pitch` and `round_g` (a round's weight, which the playground's **Stress** loads the boxes with too; `click_n` and `stop` are the drawer's click, N, and travel, mm).
   - `"simulation": {pours, test, views}`: recorded runs of a machine; adds **Simulate**, which the product then opens on (the
     sorter, whose generator writes it; the recordings' format is in
@@ -109,9 +130,7 @@ Paths are relative to the product folder.
     they turn with it; `clear` is how solid a part is drawn there (0 to 1).
   - `"print": {"settings": text}` at the top: what the 3MF files set, in words, for people with another slicer than PrusaSlicer; the **Files** page
     says it.
-  - A machine's `print_files` name their `parts` (STL files, each with its row in `print_parts`) and get their `layout` from
-    `tools/print_3mf.py`: **Build it** shows each plate as it prints. `"buy": [[what, how much]]` adds to its shopping list.
-  - A print file with `"boxes": n` is a plate for so many boxes (the sliders' keys and bumpers): the playground's print list counts by it.
+  - `"buy": [[what, how much]]` adds to a machine's shopping list.
   - `alpha` in `parts`: how solid it is drawn (0 to 1). `"angle": [round, up]` at the top: the first view, in radians.
 
 ## Variants and the packed form
@@ -130,7 +149,7 @@ the items share once, so the files stay small enough to read:
   item's own.
 - `"patch": {"/json/pointer": value}` changes single values in what the templates give (a caption that names the
   caliber, one coordinate).
-- `"pack": {"group_by": "module.height"}` at the top makes one template per group of items (the sliders' box heights).
+- `"pack": {"group_by": "bay"}` at the top makes one template per group of items (the slider's two kinds of frame).
 
 Hand-written configs don't need any of this: a config without `templates`, `variant_fields` or `patch` is read as it is.
 To see an item whole, load it in Python:
@@ -138,7 +157,7 @@ To see an item whole, load it in Python:
 ```python
 import sys; sys.path.insert(0, "tools"); import configpack as CP
 cfg = CP.load("products/cartridge-slider/config.json")          # every item whole, variants under variant_fields
-dict(CP.variants(cfg["versions"]["v11"]["calibers"][0]))["foam"]  # one caliber's foam drawer, whole
+dict(CP.variants(cfg["versions"]["v12"]["calibers"][0]))["foam"]  # one caliber's foam drawer, whole
 ```
 
 `viewer/config.js` expands the same way; the two must stay in step. `CP.save` checks that what it writes expands back
