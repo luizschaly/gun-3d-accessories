@@ -257,7 +257,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #side { margin-top: 12px; } #side > * + * { margin-top: 12px; }
   #dock > .acts, #pour, #drive { width: auto; margin-top: 10px; padding: 0; border: 0; } #tacts .check { width: auto; margin-left: auto; gap: 10px; } #tsound { margin-left: 0; } #ptools { flex: 1; width: auto; }
   #pick { bottom: 10px; } .lineup, .lineup.bins { --mm: .95px; grid-auto-columns: minmax(0, 1fr); } .lineup.bins span { font-size: 12.5px; } .toasts { left: calc(var(--left) + 58px); }
-  #legend { left: calc(var(--left) + 52px); top: calc(var(--nav) + 8px); width: min(330px, calc(100% - var(--side) - var(--left) - 140px)); } #app:has(#legend:not([hidden])) #hint { position: fixed; bottom: 10px; } #scale, #app:has(#legend:not([hidden])) #scale { left: auto; right: calc(var(--side) + 12px); bottom: 8px; } #cube { --half: 19px; width: 60px; height: 60px; }
+  #legend { left: calc(var(--left) + 52px); top: calc(var(--nav) + 8px); width: min(330px, calc(100% - var(--side) - var(--left) - 140px)); } #app:has(#legend:not([hidden])) #hint { position: fixed; bottom: 10px; max-width: calc(100vw - var(--side) - var(--left) - 158px); } #scale, #app:has(#legend:not([hidden])) #scale { left: auto; right: calc(var(--side) + 12px); bottom: 8px; } #cube { --half: 19px; width: 60px; height: 60px; }
   .pips { width: 38px; gap: 4px 2px; } .pips i { width: 5.5px; }
   #bstep { width: auto; } #bstep .bar { flex-wrap: wrap; } #bstep .name { flex: 1 0 100%; min-height: 2.3em; font-size: 17px; } #bnum { margin: 0 auto 0 0; } #bsay { height: 5.8em; }
 }

@@ -1,13 +1,13 @@
 "use strict";
-// The playground's Stress, its sums: what a slider box with its rounds in it carries, drawn on it from green to red. The parts are worked out by
+// The playground's Stress, its sums: what a frame and its drawers carry with their rounds in them, drawn on them from green to red. The parts are worked out by
 // finite elements in workers (strength.js); here are the loads and where the parts touch each other. The wall, the shelf and the panel are shelf.js.
 //
-// The loads: every round stands on its own place in the drawer; the drawer with its deck, the front, the cassette with its silica gel and
-// the sleeve weigh what they weigh; the full boxes above stand on the sleeve's two walls. Every part is free and its forces balance: a
-// drawer by its rounds and by what the sleeve's floor and roof push back, a sleeve by the drawer, by what stands on it and by its two long
-// feet. So a part is made ready once (about a second) and each new load on it takes a moment.
+// The loads: every round stands on its own place in its drawer; the tray with its deck, the head with its card, the cassette with its silica gel and
+// the frame weigh what they weigh. A frame stands with its two sides and its closed back on those of the one under it. Every part is free and its forces balance: a
+// drawer by its rounds and by what its bay pushes back, the floor or the shelf from below and, when it is open, the shelf or the roof on its back end; a frame by its drawers, by what stands on it
+// and by what it stands on. What one part pushes with, the other bears. So a part is made ready once (about a second) and each new load on it takes a moment.
 const ST = { limit: false, top: 1, read: null, hover: 0 };      // limit: red is what breaks the plastic, not the most loaded spot; top: how much of that is red; read, hover: the pointer's
-const FLAT = 50, ACROSS = 25, STIFF = { PLA: 3500, PETG: 2100 };      // MPa, typical of prints: what breaks them, what parts their layers, how stiff they are (the last two as in slider.py)
+const FLAT = 50, ACROSS = 25, STIFF = { PLA: 3500, PETG: 2100 };      // MPa, typical of prints: what breaks them, what parts their layers, how stiff they are (as in the generator's checks_shared.py)
 const N = g => g * 9.81e-3;
 
 // ------------------------------------------------------------------ the workers
@@ -79,36 +79,49 @@ const cross2 = (xs, ys, f) => ys.flatMap(y => xs.map(x => f(x, y)));
 const weigh = (c, name, kind = "part") => partGrams(c, { name, kind, part: {} }) || 0, total = o => Object.values(o).reduce((a, b) => a + b, 0);
 // Its rounds, each standing on its rim at its own place
 const standing = c => ({ spots: c.holes.map(h => [h[0], h[1]]), z: c.height - c.hole_depth, r: 0.36 * c.cartridge.rim_diameter, force: [0, 0, -N(c.holes.length * c.round_g)] });
-// A slider box, drawer shut, in the drawer's own place (its underside at 0): the parts, what they weigh (full: all of them with every round, g) and where they meet
-async function boxPlan(c) {
-  const sl = c.parts.find(p => p.stand), [mD, mS] = await Promise.all([mesh(c.files.insert), mesh(sl.file, sl)]), D = mD.home, S = mS.home.map(p => add(p, sl.at)), mid = (D[0][0] + D[1][0]) / 2, half = c.row_pitch / 2, fl = -sl.at[2], top = c.layer_pitch - fl;
-  const xs = c.holes.map(h => h[0]), ys = c.holes.map(h => h[1]), R = c.cartridge.rim_diameter / 2, ym = (S[0][1] + S[1][1]) / 2;
-  const g = { drawer: weigh(c, "Drawer", "tray") + weigh(c, "Hole deck"), front: weigh(c, "Sealing front"), back: weigh(c, "Silica cassette") + weigh(c, "Silica cassette lid") + (c.silica_g || 0), sleeve: weigh(c, "Sleeve") };
-  return { c, g, full: total(g) + c.holes.length * c.round_g, D, S, fl, top, drawer: model(mD, NOWHERE, STIFF.PLA), sleeve: model(mS, sl.at, STIFF.PETG),
-    lanes: [[D[0][0] - 1, D[0][0] + 24], [D[1][0] - 24, D[1][0] + 1]], sides: [[mid - half - 1, mid - half + 9], [mid + half - 9, mid + half + 1]], halves: [[mid - half, mid], [mid, mid + half]],
-    ends: [[S[0][1] - 1, ym], [ym, S[1][1] + 1]], floor: near(TOP, [Math.min(...xs) - R, Math.max(...xs) + R], [Math.min(...ys) - R, Math.max(...ys) + R], c.height - c.hole_depth) };
+// A drawer of this caliber, in its own place (its underside at 0): its tray, what goes in it (g) and where all that lies
+async function drawerPlan(c) {
+  const m = await mesh(c.files.insert), D = m.home, silica = c.parts.find(p => p.name === "Silica cassette").at, xs = c.holes.map(h => h[0]), ys = c.holes.map(h => h[1]), R = c.cartridge.rim_diameter / 2, all = [-1e3, 1e3];
+  const g = { tray: weigh(c, "Tray", "tray") + weigh(c, "Hole deck") + weigh(c, "Stop bumpers"), head: weigh(c, "Head") + weigh(c, "Card"), silica: weigh(c, "Silica cassette") + weigh(c, "Silica cassette lid") + c.silica_g / drawersOf(c).length };
+  return { c, D, model: model(m, NOWHERE, STIFF.PLA), full: total(g) + c.holes.length * c.round_g, lanes: [[D[0][0] - 1, D[0][0] + 24], [D[1][0] - 24, D[1][0] + 1]], halves: [[D[0][0] - 1, (D[0][0] + D[1][0]) / 2], [(D[0][0] + D[1][0]) / 2, D[1][0] + 1]],
+    load: [standing(c), { region: near(TOP, [Math.min(...xs) - R, Math.max(...xs) + R], [Math.min(...ys) - R, Math.max(...ys) + R], c.height - c.hole_depth), force: [0, 0, -N(g.tray)] },
+      { region: near(TOP, all, [D[0][1] - 1, D[0][1] + 8], 0, 1e3), force: [0, 0, -N(g.head)] }, { spots: [1, 3, 5, 7].map(k => [D[0][0] + k * (D[1][0] - D[0][0]) / 8, silica[1] + 4.4]), z: silica[2], r: 3, force: [0, 0, -N(g.silica)] }] };
 }
-// A full drawer, so far out, mm, and what holds it: the sleeve's floor under all of it, or its edge and, when the drawer would tip, the roof above its back
-async function drawerCase(P, out) {
-  const { g, D, S, lanes, halves, floor } = P, a = Math.max(D[0][1], S[0][1] + out), b = D[1][1], mid = (a + b - 9) / 2, edge = lanes.map(x => near(UNDER, x, [a - 1, a + 12], 0));
+// A frame with its drawers shut, in the lower one's own place: {drawers: their plans, frame: its model, g: what it weighs itself, bays: [[a drawer's floor, the ceiling over it], …], and where it stands (feet)
+// and carries the next one (roof): each side's front half, each side's rear half, the back between them}
+async function framePlan({ drawers: ds }) {
+  const cs = ds.map(d => playCal(d.id)), part = cs[0].parts.find(p => p.name === "Frame"), [m, ...drawers] = await Promise.all([mesh(part.file, part), ...cs.map(drawerPlan)]);
+  const [x0, y0, z0] = part.at, [wide, deep, high] = cs[0].size, x1 = x0 + wide, y1 = y0 + deep, ym = (y0 + y1) / 2, top = z0 + high, floors = drawersOf(cs[0]).map(p => p[2]), bay = top + z0 - floors[floors.length - 1];      // its roof is as thick as its floor, and its bays are alike
+  const stands = (face, z) => [...cross2([[x0 - 1, x0 + 9], [x1 - 9, x1 + 1]], [[y0 - 1, ym], [ym, y1 + 1]], (x, y) => near(face, x, y, z)), near(face, [x0 + 9, x1 - 9], [y1 - 5, y1 + 1], z)];
+  return { drawers, frame: model(m, part.at, STIFF.PETG), g: weigh(cs[0], "Frame"), bays: floors.map(z => [z, z + bay]), feet: stands(UNDER, z0), roof: stands(TOP, top) };
+}
+const SHARES = [[0, 1], [2, 3], [4]];                  // which of those go together: a drawer and all else in a frame weigh on its left and right alike
+// A full drawer, so far out, mm, and what holds it: its bay's floor under all of it, or that floor's edge and, when the drawer would tip, the ceiling above its back
+async function drawerCase({ D, model: M, lanes, halves, load }, out) {
+  const a = Math.max(D[0][1], out), b = D[1][1], mid = (a + b - 9) / 2, edge = lanes.map(x => near(UNDER, x, [a - 1, a + 12], 0));
   const rest = [cross2(lanes, [[a - 1, mid], [mid, b]], (x, y) => near(UNDER, x, y, 0)), edge.concat(lanes.map(x => near(UNDER, x, [a - 1, b], 0))), edge.concat(halves.map(x => near(TOP, x, [b - 14, b + 1], D[1][2] - 1, 2.2)))];
-  const load = [standing(P.c), { region: floor, force: [0, 0, -N(g.drawer)] }, { region: near(TOP, [-1e3, 1e3], [D[0][1] - 1, D[0][1] + 8], 0, 1e3), force: [0, 0, -N(g.front)] }, { region: near(TOP, [-1e3, 1e3], [b - 10, b + 1], 0, 1e3), force: [0, 0, -N(g.back)] }];
-  const r = await solved(P.drawer, Math.round(out), load, rest);
-  return { r, on: rest[r.set].map((R, i) => ({ R, up: r.push[i] })) };
+  const r = await solved(M, Math.round(out), load, rest), set = rest[r.set];
+  return { r, on: [0, 2].map(i => ({ R: set.slice(i, i + 2), up: r.push[i] + r.push[i + 1] })) };      // left and right of the same place are one
 }
-// Every box of a column, all full, from the bottom up. boxes: [{P, out: mm}] -> [{drawer: mix, sleeve: mix, under: N on what is under it}].
-// The lowest box's floor lies flat on something, so nothing bends it.
-async function boxColumn(boxes) {
-  const asked = boxes.map(({ P, out }) => drawerCase(P, out)), res = []; for (const { P } of boxes) warm(P.sleeve);
-  const drawers = await Promise.all(asked); let above = 0;
-  for (let k = boxes.length; k--;) {
-    const { P, out } = boxes[k], { r, on } = drawers[k], M = P.sleeve, feet = [cross2(P.sides, P.ends, (x, y) => near(UNDER, x, y, -P.fl))], mix = [];
-    const inside = on.map(({ R, up }) => { const [u, w] = [R.lo[1] - out, R.hi[1] - out], lid = R.face[1] === TOP; return !lid && !k ? null : { region: near(lid ? UNDER : TOP, [R.lo[0], R.hi[0]], [u, w], lid ? P.top - 2 : 0, 1.4), force: [0, 0, -up] }; }).filter(l => l && l.force[2]);
-    if (inside.length) mix.push([solved(M, `in/${k ? 1 : 0}/${Math.round(out)}`, inside, feet), 1]);
-    if (above || !mix.length) mix.push([solved(M, "walls", P.sides.map(x => ({ region: near(TOP, x, [-1e3, 1e3], P.top), force: [0, 0, -0.5] })), feet), above]);
-    above += N(P.full); res[k] = { drawer: [[r, 1]], sleeve: await Promise.all(mix.map(async ([p, n]) => [await p, n])), under: above };
+// Every frame of a column, all drawers full, from the bottom up. frames: [{P: framePlan's, out: [mm, …], more: what is pegged to it, g}]
+// -> {parts: [{frame, drawers: [part, …]}, …], under: N on what is under it}, a part: {mix: [[answer, times], …] for blend(), forces: all that acts on it, N upwards}.
+// The lowest frame's floor lies flat on something, so nothing bends it.
+async function boxColumn(frames) {
+  const asked = frames.map(({ P, out }) => Promise.all(P.drawers.map((D, n) => drawerCase(D, out[n])))); for (const { P } of frames) warm(P.frame);
+  const cases = await Promise.all((await Promise.all(asked)).map(async (own, k) => {      // each frame's answers to 1 N at each place where something presses on it
+    const { P, out } = frames[k], unit = (key, regions) => solved(P.frame, key, regions.map(region => ({ region, force: [0, 0, -1 / regions.length] })), [P.feet]);
+    const inside = own.flatMap(({ on }, n) => on.map(({ R, up }) => { const lid = R[0].face[1] === TOP; return { up, flat: !lid && !n && !k, regions: R.map(({ lo, hi }) => near(lid ? UNDER : TOP, [lo[0], hi[0]], [lo[1] - out[n], hi[1] - out[n]], P.bays[n][lid ? 1 : 0], 1.4)), n, lid }; }));
+    const bent = inside.filter(l => !l.flat && l.up), [roof, bays] = await Promise.all([Promise.all(SHARES.map((of, i) => unit("on/" + i, of.map(q => P.roof[q])))), Promise.all(bent.map(({ regions, n, lid }) => unit(["in", n, lid, regions[0].lo[1].toFixed(1), regions[0].hi[1].toFixed(1)].join("/"), regions)))]);
+    return { own, roof, bays, ups: bent.map(l => l.up), flat: inside.filter(l => l.flat).reduce((s, l) => s + l.up, 0) };
+  }));
+  const parts = []; let above = [0, 0, 0], under = 0;
+  for (let k = frames.length; k--;) {                  // what a frame pushes down with, the next one bears at the same places
+    const { P, more } = frames[k], { own, roof, bays, ups, flat } = cases[k], self = N(P.g + more) / 2, on = [above[0] + self, above[1] + self, above[2]];
+    const mix = [...roof.map((r, i) => [r, on[i]]), ...bays.map((r, i) => [r, ups[i]])], push = P.feet.map((_, q) => mix.reduce((s, [r, times]) => s + times * r.push[q], 0));
+    above = SHARES.map(of => of.reduce((s, q) => s + push[q], 0)); under = push.reduce((a, b) => a + b, 0) + flat;
+    parts[k] = { frame: { mix, forces: [...on.concat(ups).map(v => -v), ...push] }, drawers: own.map(({ r }, n) => ({ mix: [[r, 1]], forces: [-N(P.drawers[n].full), ...r.push] })) };
   }
-  return res;
+  return { parts, under };
 }
 
 // ------------------------------------------------------------------ onto the model
