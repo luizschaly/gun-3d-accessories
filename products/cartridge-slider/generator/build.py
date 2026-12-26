@@ -32,7 +32,8 @@ import frame as F                                                    # noqa: E40
 import geometry as G                                                 # noqa: E402
 from checks_fittings import card_parts, silica_parts, test_parts     # noqa: E402
 from checks_frame import frame_parts                                 # noqa: E402
-from checks_wall import COLUMN                                       # noqa: E402
+from checks_shared import MU                                         # noqa: E402
+from checks_wall import COLUMN, FEET_MU, FOOT_T                      # noqa: E402
 from pool import pmap                                                # noqa: E402
 from profiles import WALLS_06                                        # noqa: E402
 
@@ -215,10 +216,13 @@ def accessories(places):
     def item(id_, name, color, **kw):
         r = row(None, id_, name, color)
         return {"id": id_, **r, **(places[id_] if id_ != "cover-side" else {"view": view("cover-side"), **places[id_]}), **kw}
+    feet = F.FEET + [(x, F.TOE_FOOT - F.TOE[0]) for x in (F.X0 + F.TOE_X, F.X1 - F.TOE_X)]
     return {"items": [item("base", "Base", C_FRAME), item("toe-left", "Left toe", C_FRAME), item("toe-right", "Right toe", C_FRAME),
                       item("base-link", "Link between two bases", C_FRAME), {**item("peg-2", "Peg", C_PEG), "id": "peg", "beside": places["peg-side"]},
                       item("cover-top", "Top cover", C_GREY), item("cover-side", "Side cover", C_GREY)],
             "base_t": F.BASE_T, "toe": F.TOE[0], "boss": F.BOSS[1], "cover_t": F.COVER[0], "column": COLUMN,
+            "feet": {"at": [[round(v, 2) for v in p] for p in feet], "r": round(F.TOE_FOOT - F.TOE[0] - F.TIP_Y, 2), "out": round(FOOT_T - F.FOOT[1], 2)},
+            "assumed": {"plastic": MU, "feet": list(FEET_MU)},      # frictions, for the viewer's Try it: the checks' own
             "note": f"One set of files for every caliber. Under each column a base, {F.BASE_T:g} mm thick, with two toes that slide into it from the front and reach "
                     f"{F.TOE[0]:g} mm out, so that a column stands with every drawer open; a link between two bases; a peg in every seam, from the back; covers "
                     "for bare sides, as wanted. The left side cover is the right one turned half round. Not printed yet."}
@@ -540,7 +544,7 @@ def entry(cid, foam, places, checks, dias, wall):
         "bay": bay, "drawers": [list(p) for p in drawers], "holes": [[round(x, 2), round(y, 2)] for x, y in cal.holes],
         "height": round(cal.H, 2), "hole_depth": round(cal.depth, 2), "silica_g": silica,
         "layer_pitch": M.OUT[2], "row_pitch": M.OUT[0], "size": list(M.OUT),
-        "open": [0, -F.OPEN, 0], "stop": F.OPEN, "click_n": d["click"]["pull_n"], "explode": {"drawer": [0, -round(D.BACK_Y + EXPLODE, 2), 0]},
+        "open": [0, -F.OPEN, 0], "stop": F.OPEN, "click_n": d["click"]["pull_n"], "strip_n": [pulls["softest_strip_n"], pulls["firmest_strip_n"]], "explode": {"drawer": [0, -round(D.BACK_Y + EXPLODE, 2), 0]},
         "files": files, "stl": CP.stl_zip(PROD.name, VERSION, cid), "parts": parts, "specs": specs, "print_parts": rows, "print_files": print_files(cid, bay, foam),
         "animations": [animation(cid, foam, places)], "buy": [["Under each base", f"{len(F.FEET) + 2} stick-on rubber feet, 10 mm across, or {len(F.SCREWS)} countersunk screws of 4 mm"]],
         "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks, cards, base and covers (PLA) "

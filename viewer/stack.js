@@ -65,11 +65,12 @@ function roundMeshes(c) {
 // Two items, the cases and the bullets, of the first n rounds of a tray at off; turn: as mesh()'s
 const roundsAt = (c, n, off, more, turn) => roundMeshes(c).map((m, i) =>
   ({ m: { ...posed(m, { turn }), count: m.count / c.holes.length * n }, off, col: i ? tipOf(c) : GRAPHITE, name: "Rounds", ...more }));
-function roundsIn(c, layers, n, row) {                 // n rounds in each frame or tray of a stack; the upper drawer is filled first, for that is the one the page opens
-  const out = [], drawers = drawersOf(c), each = c.holes ? c.holes.length : 0;
+const roundsOf = (c, n, drawer) => { const each = (c.holes || []).length; return Math.max(0, Math.min(each, n - (drawersOf(c).length - 1 - drawer) * each)); };      // of n in a frame, how many are in this drawer: the upper one is filled first, for that is the one the page opens
+function roundsIn(c, layers, n, row) {                 // n rounds in each frame or tray of a stack
+  const out = [], drawers = drawersOf(c);
   for (let k = 0; k < layers; k++) drawers.forEach((at, drawer) => {
-    const base = add(boxOff(c, k, row), at), here = Math.min(each, n - (drawers.length - 1 - drawer) * each);
-    if (here > 0) out.push(...roundsAt(c, here, base, { base, kind: "rounds", layer: k, drawer, slides: !!c.open, ex: lifted(c, "rounds", k) }));
+    const base = add(boxOff(c, k, row), at), here = roundsOf(c, n, drawer);
+    if (here) out.push(...roundsAt(c, here, base, { base, kind: "rounds", layer: k, drawer, slides: !!c.open, ex: lifted(c, "rounds", k) }));
   });
   return out;
 }

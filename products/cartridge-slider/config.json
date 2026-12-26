@@ -397,6 +397,7 @@
      "bay": "small",
      "drawers": [[0.0, 0.0, 0.0], [0.0, 0.0, 38.2]],
      "silica_g": 15.6,
+     "strip_n": [10.4, 25.3],
      "files": {
       "insert": "models/v12/{id}/{id}_tray.stl",
       "frame": "models/v12/shared/frame-two.stl",
@@ -1300,6 +1301,7 @@
      "bay": "tall",
      "drawers": [[0.0, 0.0, 0.0]],
      "silica_g": 17.1,
+     "strip_n": [13.6, 33.0],
      "files": {
       "insert": "models/v12/{id}/{id}_tray.stl",
       "frame": "models/v12/shared/frame-one.stl",
@@ -5111,6 +5113,12 @@
     "boss": 1.3,
     "cover_t": 7.0,
     "column": 4,
+    "feet": {
+     "at": [[7.25, 163.0], [80.05, 163.0], [30.25, 12.0], [57.05, 12.0], [10.25, -39.0], [77.05, -39.0]],
+     "r": 5.0,
+     "out": 2.2
+    },
+    "assumed": {"plastic": 0.3, "feet": [0.5, 0.8]},
     "note": "One set of files for every caliber. Under each column a base, 10 mm thick, with two toes that slide into it from the front and reach 46 mm out, so that a column stands with every drawer open; a link between two bases; a peg in every seam, from the back; covers for bare sides, as wanted. The left side cover is the right one turned half round. Not printed yet."
    }
   }
