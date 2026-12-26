@@ -1,4 +1,5 @@
 """The frame and what joins it: pegs and their puller, the base with its toes and link, the covers. Coordinates: module.py.
+What is in it: drawer.py.
 
 The frame is a box closed at the back, with two small bays or a tall one. Each of its four long faces has shallow pockets,
 which leave ribs that meet in an X and a flat plate round the slot in the middle of the back edge. Two faces against each
@@ -47,6 +48,17 @@ BOSS_CLR = (0.15, 0.2)       # the socket's: off the flanks, over the top
 BOSS_IN = 9.0       # from the frame's sides, and the front two from its front; the back two are where a rib meets the border
 BOSS_PAD = 5.8      # no pocket nearer to a boss's middle
 BOSSES = [(x, y) for y in (BOSS_IN, CROSS_Y) for x in (X0 + BOSS_IN, X1 - BOSS_IN)]
+# the drawer's stop: two grooves inside each side of a bay, one for the bump on the drawer's finger, one for its bumper
+OPEN = 128.0        # a drawer comes out this far, to where its bumpers touch the front ends of their grooves ...
+SOFT = 0.55         # ... and its bumps this much further, on theirs
+STOP_Y = 11.0       # those ends, square: 2 mm behind the band that the seal strip touches
+BUMP_Z, BUMPER_Z = (12.4, 22.8), (26.0, 32.0)    # over a drawer's underside; short, for a groove's end is a bridge as the frame prints
+BUMP_OUT, STOP_CLR = 0.7, 0.25       # the bumps reach this far into the side; the grooves are this much wider and deeper
+BUMP_Y = STOP_Y + OPEN + SOFT        # the bumps' square fronts, with the drawer shut
+GROOVE_END = BUMP_Y + 5.5            # the grooves' back ends, behind all that stands out of a finger
+# the click: a ridge across the bumps' groove, just in front of them when the drawer is shut
+CLICK, CLICK_PLAY = 0.3, 0.2         # the finger bends this much on its way over it; the shut drawer moves this much before
+CLICK_Z = (13.4, 22.0)
 # the slot, half of it in each face
 SLOT_L, SLOT_D = 70.0, 2.6   # its full depth is this long; 1.8 mm of wall behind it
 SLOT_W = 11.15      # half its width in the seam, at the back
@@ -76,7 +88,7 @@ TOE = (46.0, 94.0, 26.0)     # in front of the base; under it; wide
 TOE_X = 15.0        # its middle, from the base's side
 TOE_FOOT = 7.0      # its rubber foot's middle, from its front
 TIP_Y = TOE_FOOT - TOE[0] - 5.0      # that foot's front edge: a column tips over this line, 44 mm in front of the frame, not over
-                    # the toe's own front, which hangs in the air as high as the foot is thick
+                    # the toe's own front: that hangs 0.8 mm lower than the foot is thick, for the foot sits in a recess
 CHANNEL = [(9.4, 0.0), (10.8, 1.4), (6.0, 6.2)]    # half the channel's outline, up from the bed: undercut, then closing at
                     # 45 degrees to a ceiling of 12 mm, short enough to bridge
 CHANNEL_LIP = (9.8, 0.4)     # its edge on the bed, blunt
@@ -238,14 +250,38 @@ def bays(bay):
     return add(out)
 
 
+def two_sides(left):
+    """What is in the left side of a drawer, or of its bay, in both sides."""
+    return left + left.translate((-XC, 0, 0)).mirror((1, 0, 0)).translate((XC, 0, 0))
+
+
+def stop_grooves(bay):
+    """The stop's grooves. Their lower flanks slope 45 degrees, as the bumps' do: those print over them."""
+    deep = BUMP_OUT + STOP_CLR
+
+    def groove(z0, z1):
+        z0, z1 = z0 - STOP_CLR, z1 + STOP_CLR
+        return along_y(poly([(-CLR + 0.1, z0 - deep - 0.1), (-CLR + 0.1, z1), (-CLR - deep, z1), (-CLR - deep, z0)]), STOP_Y, GROOVE_END)
+    return add([two_sides(groove(*BUMP_Z) + groove(*BUMPER_Z)).translate(p) for p in places(bay)])
+
+
+def ridges(bay):
+    """The click's ridges in those grooves, 45 degrees up and down."""
+    floor, high = -CLR - BUMP_OUT - STOP_CLR, STOP_CLR + CLICK           # the bump's edge meets the ridge STOP_CLR over the floor
+    foot = BUMP_Y - CLICK_PLAY + STOP_CLR
+    outline = poly([(floor - high, foot), (floor, foot), (floor + high, foot - high), (floor + high, foot - high - 0.4),
+                    (floor, foot - 2 * high - 0.4), (floor - high, foot - 2 * high - 0.4)])
+    return add([two_sides(ext(outline, *CLICK_Z)).translate(p) for p in places(bay)])
+
+
 @functools.cache
 def frame(bay: str) -> Manifold:
-    """The lowest frame, with its "small" bays or its "tall" one."""
+    """The lowest frame, with its "small" bays or its "tall" one. It fits every caliber's drawer of that bay."""
     outline = chamfer_rect(OUT[0], OUT[2], EDGE, X0, Z0)
     body = loft((0, points(outline)), (DEPTH - BED_EDGE, points(outline)), (DEPTH, points(outline.offset(-BED_EDGE, JoinType.Miter))))
     flat, side = pockets(ribs(OUT[0], pads=True)) + slot(), pockets(ribs(OUT[2], pads=False)) + slot()
     cuts = [place(flat, "roof"), place(flat, "floor"), place(side, "left"), place(side, "right"), sockets(Z0), bays(bay)]
-    return body - add(cuts) + bosses(Z1)
+    return body - add(cuts + [stop_grooves(bay) - ridges(bay)]) + bosses(Z1)
 
 
 # ---------------------------------------------------------------- the base and its toes
@@ -309,9 +345,9 @@ def cover_side(side: str) -> Manifold:
 
 # ---------------------------------------------------------------- printing
 def printed(name: str, m: Manifold) -> Manifold:
-    """A part, by its file's name, turned and set down as it prints: a frame stands on its back, a cover lies on its face, the
-    others lie as they are."""
-    if name.startswith("frame"):
+    """A part, by its file's name, turned and set down as it prints: a frame stands on its back, a head lies on its own, a cover
+    on its face, the others as they are."""
+    if name.startswith(("frame", "head")):
         m = m.rotate((-90, 0, 0))
     elif name == "cover-top":
         m = m.rotate((180, 0, 0))

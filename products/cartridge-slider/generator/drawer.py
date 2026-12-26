@@ -1,0 +1,308 @@
+"""What is in a bay: a drawer. Coordinates: module.py; every part stands where it is in the lowest drawer, shut.
+
+  the tray      a thin floor with an opening and a low ring for each case base, and posts that carry the hole deck, or a foam
+                pad. Its sides are low, so the rounds can be picked up; its front holds the head; its back is as high as the bay
+                and keeps the open drawer level. It prints flat.
+  the head      shuts the bay: a hood to pull, a seat for the card under it, and round it a channel for the seal strip, which is
+                squeezed against the bay. It prints on its back, so up is toward the front there: what looks back in it leans
+                45 degrees.
+  the hooks     four, on the tray's front, for they bend along its layers. The head is pushed on once; its pockets are blind, so
+                no air comes through them.
+  the stop      a finger in each side of the tray, cut free but for a thin hinge at its back end. Its square bump runs in a groove of
+                the bay and stops the open drawer; a soft bumper beside it lands first. Pinched, the fingers let the drawer out.
+  the click     the same bumps behind a ridge in their grooves: they hold the drawer shut, but don't hold the head on.
+
+What a frame and a head see of a drawer is the same for every caliber of a bay. Every clearance is an assumption: nothing
+here has been printed yet.
+"""
+import functools
+import math
+from typing import NamedTuple
+
+from module import BAYS, BLOCK_Y, CLR, along_x, along_y
+import geometry as G
+from foam import PAD_CLR, RECESS, SHEET_PAD, circles, pad_posts
+from geometry import JoinType, Manifold, add, block, ext, hull, poly, rect, union
+from frame import BUMP_OUT, BUMP_Y, BUMP_Z, BUMPER_Z, OPEN, SOFT, XC, loft, points, two_sides
+
+
+class Room(NamedTuple):
+    """An empty place, in the order block() takes it."""
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    z0: float
+    z1: float
+
+
+# the head
+GAP = 0.45          # to the bay, all round
+HEAD_T = 10.0       # of it stand in the bay
+HOOD = 11.0         # and this much in front of the frame
+LIP = {"small": 20.8, "tall": 54.0}      # the hood's lower edge: fingers go under it
+LIP_T, LIP_H, LIP_IN = 4.1, 5.0, 7.0     # the lip: thick, its front this high, and this far in from the head's sides
+STRIP = (6.0, 3.0)  # the seal: a self-adhesive closed-cell sponge strip (EPDM or silicone), wide and thick
+CHANNEL = 1.8       # its channel's depth: GAP and this leave 2.25 mm, so it is squeezed 0.75, a quarter
+STRIP_Y = 2.9       # its front edge: behind the bay's lead-in
+# the card's seat in it: open in front, but for the hood over its upper edge and two bumps before its lower one
+SEAT_Y, CARD_T = 1.6, 2.4    # the seat's back; the card's thickness
+SILL, SEAT_IN = 3.4, 5.5     # its lower edge over the bay's floor; its ends, from the head's sides
+UNDER = 6.0         # the seat goes on this far up behind the lip
+CARD_LIFT = 0.8     # and this much over the card, so that it can be lifted over ...
+CARD_BUMP = (0.45, 8.0, 25.0)        # ... the bumps before its lower edge: high, wide, from the middle. Its weight keeps it down
+# the hooks: arms that stand out of the tray's front into the head, a barb on each arm's outer side
+HOOKS = {"small": ((9.0, 18.0), (31.0, 18.0), (56.3, 18.0), (78.3, 18.0)),       # their middles, and their barbs' lower edges
+         "tall": ((9.0, 13.0), (78.3, 13.0), (9.0, 50.0), (78.3, 50.0))}
+HOOK_T, HOOK_H = 1.2, 8.0    # an arm's thickness, the way it bends; its height at the barb
+BARB, BARB_FLAT = 0.85, 0.4  # out of the arm; thick at its tip
+RAKE = 15.0         # its back, and the edge it catches on, lean this many degrees: a pull draws the barb in, not out
+HOOK_CLR = 0.3      # a hook in its pocket
+HOOK_Y = 4.45       # where the barb's back meets the arm
+PLAY = 0.2          # the head on the tray, forward and back
+# the tray
+FRONT_Y, FRONT_T = HEAD_T + PLAY, 4.4    # its front: two walls with little between them, for the hooks pull at it
+HOOK_ROOT = FRONT_Y + 3.2    # the arms begin this deep in it, in slots: so they are long enough to bend
+HOOK_L = HOOK_ROOT - HOOK_Y + BARB_FLAT  # to the barb
+SIDE = 3.6          # its sides
+SILICA_Y = (FRONT_Y + FRONT_T, FRONT_Y + FRONT_T + 9.6)
+FLOOR = 1.6
+WELL_Y = (BLOCK_Y - 0.8, BLOCK_Y + 143.24 + 0.8)     # the rounds' place, which the hole block fills: 143.24 long
+BACK_Y = 172.6      # its back: 0.4 mm in front of the bay's, where the drawer stops when it is pushed in
+ROOF_CLR = 0.4      # its back to the bay's roof
+SLOPE = 1.75        # up, for one back, where the sides rise to the front
+DECK_LOW, DECK_CLR = 1.0, 0.3    # the hole deck: its top under the tray's rim, its play on each side
+DECK_CLICK = (0.65, 10.0)        # the bumps over it, on the walls in front of and behind it: out of the wall, wide
+RING = (0.9, 2.5)   # round each case base: wall, over the floor
+POST_SPACING = 22.0          # the posts are at least this far apart, as in the inserts' foam deck
+# the stop's fingers
+FINGER_T, FINGER_RIB = 1.2, 2.3          # thick; over the tray's side, where there is room, so that only the hinge bends
+FINGER_Y = 118.0    # its free end: 10 mm in front of the frame when the drawer is open
+FINGER_TOP = (33.2, 6.0)     # high at least; over the tray's side at least
+HINGE = (1.0, 7.0, 25.2)     # thick, long, high
+ROOT = BUMP_Y + 19.0         # the hinge's back end
+HINGE_AT = (HINGE[0] / 2, ROOT - HINGE[1] / 2)     # its middle: there a finger turns
+FINGER_SLOT = (1.0, 2.3)     # behind the finger: at its root, at its free end
+PINCH = 3.3         # degrees a finger is turned to let the drawer out
+# the bumpers, printed in TPU, each in a pocket of its finger
+BUMPER_L, BUMPER_IN = 4.0, 0.6           # along the drawer; how deep in the finger
+BUMPER_OUT = 0.55   # past the bay's side: less than the bump, for it is nearer to the hinge and moves less when that is pinched
+
+CARD_SEAT = {bay: Room(-CLR + GAP + SEAT_IN + 0.2, SEAT_Y - CARD_T, b.w - CLR - GAP - SEAT_IN - 0.2, SEAT_Y, SILL, LIP[bay] + UNDER - CARD_LIFT)
+             for bay, b in BAYS.items()}         # the card itself, 0.2 mm of play at each end: 75.7 x 23.1 or 56.3, 2.4 thick
+SILICA_ROOM = {bay: Room(SIDE, SILICA_Y[0], 2 * XC - SIDE, SILICA_Y[1], FLOOR, b.h - 1.5)
+               for bay, b in BAYS.items()}       # what the cassette has, walls of the tray to all sides but up
+
+
+# ---------------------------------------------------------------- the head
+def ring(bay, inset):
+    """The head's outline (x, z), so far inside itself."""
+    (w, h, _), g = BAYS[bay], GAP + inset
+    return rect(-CLR + g, g, w - CLR - g, h - g)
+
+
+def strip(bay: str, squeezed: bool) -> Manifold:
+    """The seal strip in the head's channel, as it is with the drawer shut or by itself."""
+    outer = ring(bay, -GAP if squeezed else CHANNEL - STRIP[1])
+    return along_y(outer - ring(bay, CHANNEL), STRIP_Y, STRIP_Y + STRIP[0])
+
+
+def side_of(x):
+    """-1 for what is left in the drawer, 1 for what is right: which way out is."""
+    return -1 if x < XC else 1
+
+
+def under(z, y):
+    """The lower edge of a hook whose barb's is at z: it rises 45 degrees toward the front, for the tray prints flat."""
+    return z + HOOK_Y - BARB_FLAT - y
+
+
+def hooks(bay: str) -> list:
+    """The tray's four hooks, with their roots in its front."""
+    out, lean = [], math.tan(math.radians(RAKE))
+    tip, root = HOOK_Y - BARB_FLAT - BARB, HOOK_ROOT + 0.5
+    for x, z in HOOKS[bay]:
+        s = side_of(x)
+        e, i, top = x + s * HOOK_T / 2, x - s * HOOK_T / 2, z + HOOK_H               # the arm's outer and inner side
+
+        def from_below(m, outward):
+            """Cut off under(): and as much a mm more, outward from the arm's side."""
+            size = math.sqrt(outward ** 2 + 2)
+            return m.trim_by_plane((-s * outward / size, 1 / size, 1 / size), (under(z, 0) - s * outward * e) / size)
+        arm = from_below(block(min(e, i), tip, max(e, i), root, 0, top), 0)
+        barb = ext(poly([(i, tip), (e, tip), (e + s * BARB, tip + BARB), (e + s * BARB, HOOK_Y + lean * BARB), (e, HOOK_Y), (i, HOOK_Y)]), 0, top)
+        out.append(arm + from_below(from_below(barb, 0), lean + 0.05))       # its edge leans back: cut level, it would begin in the air
+    return out
+
+
+def pockets(bay):
+    """The room for them in the head: a neck wide enough for a barb on its way in, and behind the edge it catches on the room
+    for it to spring out."""
+    out, lean = [], math.tan(math.radians(RAKE))
+    c, end = HOOK_CLR, HOOK_Y - BARB_FLAT - BARB - HOOK_CLR
+    for x, z in HOOKS[bay]:
+        s = side_of(x)
+        e, i, far = x + s * (HOOK_T / 2 + c), x - s * (HOOK_T / 2 + BARB + c), x + s * (HOOK_T / 2 + BARB + c)
+        edge = HOOK_Y + PLAY + lean * c
+        plan = poly([(i, HEAD_T + 1), (i, end), (far, end), (far, edge + lean * BARB), (e, edge), (e, HEAD_T + 1)])
+        low, high = [(y, under(z, y) - 1.5 * c) for y in (end, HEAD_T + 1)], z + HOOK_H + c
+        out.append(ext(plan, 0, 100) ^ along_x(poly(low + [(HEAD_T + 1, high), (end, high)]), -10, 100))
+        a, b = sorted((e, i))                                    # the way in, 0.5 wider: the bed spreads its edge
+        z0, z1 = under(z, HEAD_T) - 1.5 * c, z + HOOK_H + c
+        out.append(loft((HEAD_T - 0.5, points(rect(a, z0, b, z1))), (HEAD_T + 0.01, points(rect(a - 0.5, z0 - 0.5, b + 0.5, z1 + 0.5)))))
+    return add(out)
+
+
+def head(bay: str) -> Manifold:
+    """The drawer's front, for every caliber of a bay."""
+    face, core, (x0, z0, x1, z1), lip = ring(bay, 0), ring(bay, CHANNEL), ring(bay, 0).bounds(), LIP[bay]
+    solid = loft((HEAD_T, points(face.offset(-0.4, JoinType.Miter))), (HEAD_T - 0.4, points(face)), (0, points(face)))
+    nose = rect(x0 + LIP_IN, lip, x1 - LIP_IN, lip + LIP_H)
+    solid += loft((0, points(face)), (-1, points(face.offset(-1, JoinType.Miter))), (0.8 - HOOD, points(nose.offset(0.4, JoinType.Miter))),
+                  (-HOOD, points(nose.offset(-0.4, JoinType.Miter))))
+    # the strip's channel. Its front wall slopes 45 degrees: it hangs over the channel as the head prints
+    y0, y1 = STRIP_Y - 0.1, STRIP_Y + STRIP[0] + 0.1
+    solid -= along_y(face.offset(1, JoinType.Miter), y0 - CHANNEL, y1) - along_y(core, y0 - CHANNEL - 1, y1 + 1) - loft(
+        (y0 - CHANNEL, points(face)), (y0, points(core)))
+    # the card's seat, up behind the lip, and the bumps in front of the card
+    back, top, front = SEAT_Y, lip + UNDER, LIP_T - HOOD
+    seat = poly([(-20, SILL), (back, SILL), (back, top), (front + UNDER, top), (front, lip), (-20, lip)])
+    solid -= along_x(seat, x0 + SEAT_IN, x1 - SEAT_IN)
+    high, wide, aside = CARD_BUMP
+    before = SEAT_Y - CARD_T - 0.25                              # the bumps' backs, this near to the card
+    bump = poly([(before + 0.05, SILL - 0.5), (before, SILL + high), (before - 0.3, SILL + high), (before - 0.3 - high - 0.5, SILL - 0.5)])
+    solid += add([along_x(bump, x - wide / 2, x + wide / 2) for x in (XC - aside, XC + aside)])
+    return solid - pockets(bay)
+
+
+# ---------------------------------------------------------------- the tray
+def well():
+    """Where the rounds stand (x, y), and the deck or the pad over them: 0.8 mm more than the hole block, in front and behind."""
+    return rect(SIDE, WELL_Y[0], 2 * XC - SIDE, WELL_Y[1])
+
+
+def rest_z(cal, foam):
+    """The underside of the hole deck, or of the foam pad."""
+    return cal.H - RECESS if foam else cal.H - DECK_LOW - cal.deck_t
+
+
+def bump(y0, long, z0, z1, x):
+    """What stands out of the left finger as far as x: square in front, its back and its lower side at 45 degrees, so that a drawer
+    pushes in and the tray prints."""
+    far = along_x(rect(y0, z0, y0 + long, z1), x, x + 0.01)
+    return hull([far, along_x(rect(y0, z0 + x, y0 + long - x, z1), 0, 0.01)])
+
+
+def bumper(grow=0.0):
+    """The left bumper, SOFT in front of the finger's bump; or its pocket, a little wider all round."""
+    y0 = BUMP_Y - SOFT
+    return block(-CLR - BUMPER_OUT, y0 - grow, BUMPER_IN + grow, y0 + BUMPER_L + grow, BUMPER_Z[0] + 0.1 - grow, BUMPER_Z[1] - 0.1 + grow)
+
+
+def finger(cal):
+    """The left finger, with its bump and what holds its bumper from behind."""
+    (thick, long, high), h0, side, top = HINGE, ROOT - HINGE[1], cal.H, max(FINGER_TOP[0], cal.H + FINGER_TOP[1])
+    y0, t = FINGER_Y, FINGER_T
+    low = ext(poly([(0, y0), (t, y0), (t, h0), (thick, h0 + 1), (thick, ROOT + 0.5), (0, ROOT + 0.5)]), 0, high)
+    foot = side + 0.6                                            # its rib starts here, on a slope
+    rib = hull([block(0, y0, t, h0, foot, foot + 0.01), block(0, y0, FINGER_RIB, h0, foot + FINGER_RIB - t, top)])
+    grip = add([block(-1, y0 + 3 + 3 * k, 0.4, y0 + 4 + 3 * k, 4, top - 3) for k in range(3)])
+    stop = bump(BUMP_Y, 1.0, *BUMP_Z, -CLR - BUMP_OUT)
+    heel = bump(BUMP_Y - SOFT + BUMPER_L + 0.05, 0.6, *BUMPER_Z, -CLR - BUMPER_OUT + 0.05)
+    return low + block(0, y0, t, h0, 0, top) + rib - grip - bumper(0.05) + stop + heel
+
+
+def finger_slot(cal):
+    """What is cut out of the tray's left side for it."""
+    y0, h0, t, (root, free) = FINGER_Y, ROOT - HINGE[1], FINGER_T, FINGER_SLOT
+    return ext(poly([(-1, y0 - 1), (t + free, y0 - 1), (t + root, h0), (HINGE[0] + root, ROOT), (-1, ROOT)]), -1, cal.H + 0.6)
+
+
+def fingers(cal) -> Manifold:
+    """Both fingers, as they are in the tray."""
+    return two_sides(finger(cal))
+
+
+def bumpers() -> list:
+    """The left one and the right one: the same part."""
+    right, left = two_sides(bumper()).split_by_plane((1, 0, 0), XC)
+    return [left, right]
+
+
+def shell(cal):
+    """The tray's walls, a block without what is empty in it."""
+    top, front = BAYS[cal.bay].h - ROOF_CLR, max(z for _, z in HOOKS[cal.bay]) + HOOK_H + 4
+    y1, x1, side = FRONT_Y + FRONT_T, 2 * XC, cal.H
+    profile = poly([(FRONT_Y, 0), (BACK_Y, 0), (BACK_Y, top - 0.8), (BACK_Y - 0.8, top), (BACK_Y - 5, top), (ROOT, max(side, HINGE[2] + 1)),
+                    (ROOT, side), (y1 + (front - side) / SLOPE, side), (y1, front), (FRONT_Y + 0.6, front), (FRONT_Y, front - 0.6)])
+    e = 0.6                                                      # its lower edges: the first layers spread
+    box = hull([block(e, FRONT_Y + e, x1 - e, BACK_Y - e, 0, 1), block(0, FRONT_Y, x1, BACK_Y, e, top)])
+    empty = [ext(well(), -1, 100), block(*SILICA_ROOM[cal.bay][:5], 100), block(SIDE, SILICA_Y[1] - 1, x1 - SIDE, BLOCK_Y, side, 100)]
+    if cal.bay == "tall":                                        # between its two pairs of hooks the front is lower
+        empty.append(along_y(poly([(18, 100), (18, front), (XC, front - XC + 18), (x1 - 18, front), (x1 - 18, 100)]), 0, y1 + 0.01))
+    return (box ^ along_x(profile, 0, x1)) - add(empty) - windows(side + 2.5, top - 3.5)
+
+
+def windows(z0, z1):
+    """Windows in the tray's high back: hexagons, their points up and at 45 degrees, so they print without bridges."""
+    (half, up), wall = (4.2, 2.0), 2.0                           # half as wide, half as high at the sides; between them
+    step = 2 * half + wall + 0.2
+    rise = 2 * up + 2 * half + wall * 2 ** 0.5 - step / 2
+    cell = poly([(half, -up), (half, up), (0, up + half), (-half, up), (-half, -up), (0, -up - half)])
+    rows = int((z1 - z0 - 2 * (up + half)) / rise) + 1
+    low = (z0 + z1 - (rows - 1) * rise) / 2
+    cells = [cell.translate((XC + (i + (r % 2) / 2) * step, low + r * rise)) for r in range(rows) for i in range(-3, 4 - r % 2)]
+    return along_y(union(cells), BACK_Y - 5, BACK_Y + 1)
+
+
+def slots(bay):
+    """Room for the hooks to bend, in the tray's front."""
+    out, y0 = [], FRONT_Y - 1
+    for x, z in HOOKS[bay]:
+        a, b = sorted((x - side_of(x) * (HOOK_T / 2 + 0.6), x + side_of(x) * (HOOK_T / 2 + 0.5)))
+        high = z + HOOK_H + 0.6
+        out.append(along_x(poly([(y0, under(z, y0) - 1.2), (HOOK_ROOT, under(z, HOOK_ROOT) - 1.2), (HOOK_ROOT, high), (y0, high)]), a, b))
+    return add(out)
+
+
+@functools.cache
+def tray(cal, foam: bool) -> Manifold:
+    """For the hole deck or, without rings round the case bases, for a foam pad."""
+    z, cav = rest_z(cal, foam), well()
+    posts = pad_posts(cav, cal.holes, cal.rim, POST_SPACING, near_f=1.6 if cal.rows > 10 else 1.25)
+    parts = [shell(cal) - two_sides(finger_slot(cal)) - slots(cal.bay), fingers(cal), ext(cav - circles(cal.holes, cal.opening), 0, cal.floor)]
+    parts += hooks(cal.bay) + [Manifold.cylinder(z - cal.floor + 0.01, r, r, 32).translate((x, y, cal.floor - 0.01)) for x, y, r in posts]
+    parts.append(two_sides(block(SIDE - 0.1, FINGER_Y - 3, SIDE + 0.6, ROOT - HINGE[1], 0, z)))      # behind a finger the side is thin: more
+    if not foam:
+        parts.append(ext((hexagons(cal, cal.af + 2 * RING[0]) - hexagons(cal, cal.af)) ^ cav, cal.floor - 0.01, cal.floor + RING[1]))
+        parts.append(deck_clicks(cal, z + cal.deck_t))
+    beside = two_sides(block(FINGER_T + 0.01, FINGER_Y - 1, SIDE + 0.01, FINGER_Y + 18, z, cal.H + 0.5))    # and none where it is under 0.8
+    return add(parts) - beside
+
+
+def deck_clicks(cal, top):
+    """The bumps over the hole deck, on the walls in front of it and behind it."""
+    (c, w), (y0, y1) = DECK_CLICK, WELL_Y
+    cs, z = poly([(-0.01, -c), (c, 0), (-0.01, c)]), top + 0.1 + c / 2
+    ends = cs.translate((y0, z)) + cs.mirror((1, 0)).translate((y1, z))
+    return add([along_x(ends, x - w / 2, x + w / 2) for x in (18, 2 * XC - 18)]) ^ block(0, 0, 100, 200, 0, cal.H)
+
+
+def hexagons(cal, af):
+    return union([G.hexagon(af, x, y, 30) for x, y in cal.holes])
+
+
+@functools.cache
+def deck(cal) -> Manifold:
+    """The hole deck: the cartridge inserts' hexagonal holes in a thin plate."""
+    z, top = rest_z(cal, False), cal.H - DECK_LOW
+    hole = G.hole_cutter(G.Design(cal={"d": cal.d, "H": cal.H, "depth": cal.depth, "opening": cal.opening}, outline=None, notches=None, holes=[]))
+    return ext(well().offset(-DECK_CLR, JoinType.Miter), z, top) - add([hole.translate((x, y, top - cal.H)) for x, y in cal.holes])
+
+
+@functools.cache
+def pad(cal) -> dict:
+    """The foam pad, cut from a 6.35 mm sheet: its outline with its holes, their diameter, the pad."""
+    z, dia = rest_z(cal, True), round(0.90 * cal.case_base, 2)
+    cs = well().offset(-PAD_CLR, JoinType.Round) - circles(cal.holes, dia)
+    return {"cs": cs, "dia": dia, "solid": ext(cs, z, z + SHEET_PAD)}

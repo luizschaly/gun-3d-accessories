@@ -50,8 +50,8 @@ LAYOUTS = {"22-lr": (20, 5, False),                    # 100 rounds: twice as ma
 WALL_MIN = 1.72     # thinnest wall between holes: the 9mm's in the cartridge inserts
 DECKS = {"308-win": 3.0}   # the hole deck's thickness where it isn't 2 mm (its webs are 1.8 mm wide)
 ROOM = 1.0          # least room over the longest round
-BLOCK_Y = 24.0      # the first hole's front corner: behind the head (10 mm of it in the bay), a 2 mm tray front, the silica
-                    # cassette's 9.6 mm and a 1.6 mm wall, less the 0.8 mm the deck reaches in front of the holes
+BLOCK_Y = 26.6      # the first hole's front corner: behind the head (10.2 mm of the bay with its play), the tray's front (4.4), the
+                    # silica cassette's room (9.6), a wall (1.6), and the 0.8 mm the deck reaches in front of the holes
 
 
 @dataclass(frozen=True)

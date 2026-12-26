@@ -1,8 +1,9 @@
 """Every check of the cartridge slider's parts, on the parts themselves: what is measured here is what gets printed.
 
-    python3 products/cartridge-slider/generator/checks.py [frame]
+    python3 products/cartridge-slider/generator/checks.py [frame] [drawer [caliber ...]]
 
-prints each check's numbers as it finishes. The first one that fails ends it, with its name and its numbers, and exit code 1.
+prints each check's numbers: the frame's and one caliber's as they finish, several calibers' when they are done, one on each
+core. The first one that fails ends it, with its name and its numbers, and exit code 1.
 """
 import functools
 import json
@@ -10,12 +11,15 @@ import math
 import sys
 
 import numpy as np
-from manifold3d import CrossSection
+from manifold3d import CrossSection, Manifold
 
+import drawer as D
 import frame as F
 import module as M
 from module import DEPTH, FRAME_AT, OUT, ov, sweep
-from geometry import JoinType, block, rect, size, to_mesh      # after module, which says where it is
+from foam import stand_in_rounds                               # after module, which says where these are
+from geometry import JoinType, add, block, ext, poly, rect, size, to_mesh, union
+from pool import pmap
 
 X0, _, Z0 = FRAME_AT                                    # the lowest frame's box, from corner to corner
 X1, Z1 = X0 + OUT[0], Z0 + OUT[2]
@@ -82,10 +86,10 @@ def outside():
     return out
 
 
-def whole():
+def whole(parts=None):
     """Every part is one watertight solid. Gives its volume, cm3."""
     out = {}
-    for name, m in frame_parts().items():
+    for name, m in (parts or frame_parts()).items():
         need(len(m.decompose()) == 1 and to_mesh(m).is_watertight and m.volume() > 0, part=name, pieces=len(m.decompose()), mm3=m.volume())
         out[name] = round(m.volume() / 1000, 1)
     return out
@@ -107,14 +111,14 @@ def closed():
     return out
 
 
-def skin():
+def skin(which=tuple(M.BAYS)):
     """No wall under M.SKIN between a bay and the outside or another bay: in slices across the frame every 1 mm, in the shelf
     and the roof from slice to slice every 0.25 mm, and at last straight through the solid, in any direction."""
     out, least = {}, M.SKIN - 1e-4
 
     def thin(p, q, reach):
         return (p.offset(reach, JoinType.Round) ^ q).area() > 1e-6
-    for bay, b in M.BAYS.items():
+    for bay, b in ((bay, M.BAYS[bay]) for bay in which):
         outer, bays = air(F.frame(bay))
         walls = [(p, q) for i, p in enumerate(bays) for q in bays[i + 1:] + [outer]]
         for p, q in walls:
@@ -297,7 +301,7 @@ def held():
         without = bite(second_there, first) + bite(pegs_there, first + second_there)
         linked = bite([link.translate((0, y / 2, 0))], first + second_there)
         # more than RUB, not HELD: the link stops a column after 0.48 mm (slides(0)), so PLAY takes it only 0.02 mm further, and
-        # that is 0.3 mm3. With no more clearance than now it can't stop it sooner, or it won't go in from a fat printer
+        # that is 0.3 mm3. It can't stop it sooner: with less clearance it would not go in from a fat printer
         out[f"column {how}"] = need(without < TOUCH and linked > RUB, column=1, moved=how, without_link_mm3=without, link_mm3=linked)["link_mm3"]
     return {"turned_degrees": round(FAN, 3), "least_overlap_mm3": {k: round(v, 1) for k, v in out.items()}}
 
@@ -452,15 +456,374 @@ def frame_checks(tell=None) -> dict:
     return run({f.__name__: f for f in checks}, tell)
 
 
-GROUPS = {"frame": frame_checks}
+# ---------------------------------------------------------------- a drawer
+STEP = 2.0          # mm: from one place of a sliding drawer to the next
+SPONGE = (0.5, 1.0)          # mm: the least and the most the seal strip may be squeezed: a sixth and a third of its 3 mm
+SNAP, PINCH = 2.0, 0.6       # %: what a hook may bend, once, and the hinge of a stop's finger, each time (v11's limit)
+ALONG, ACROSS = 50.0, 25.0   # MPa: what printed PLA or PETG stands along its layers, and across them (half: an assumption)
+E_PLA = 3500.0      # MPa: its stiffness (a typical value, assumed)
+MU = 0.3            # friction (assumed)
+DECK_PUSH, DECK_MPA = 20.0, 32.0         # N: a hand on the hole deck; MPa: v11's limit for it
+SAG = 2.5           # mm: how far a full drawer's front may bend down by itself (v11's limit)
+
+
+def pulled(m, by):
+    """Pulled out by so much."""
+    return m.translate((0, -by, 0))
+
+
+def in_bays(m, bay):
+    """A drawer's part, in every drawer of the frame."""
+    return add([m.translate(p) for p in M.places(bay)])
+
+
+def last_free(free, stuck, touches, digits=2):
+    """How far something can go from free toward stuck before touches(how far)."""
+    while abs(stuck - free) > 0.1 ** digits / 2:
+        mid = (free + stuck) / 2
+        free, stuck = (free, mid) if touches(mid) else (mid, stuck)
+    return round(free, digits)
+
+
+@functools.cache
+def drawer_parts(cal):
+    """Every part that is printed for a drawer, by its file's name (a caliber's own parts without the caliber)."""
+    return {"tray": D.tray(cal, False), "tray-foam": D.tray(cal, True), "hole-deck": D.deck(cal), f"head-{cal.bay}": D.head(cal.bay),
+            "bumper": D.bumpers()[0]}
+
+
+@functools.cache
+def rounds(cal):
+    """Stand-ins of the longest rounds, on the tray's floor."""
+    return stand_in_rounds({"rim": cal.rim, "oal": cal.oal}, cal.holes, cal.floor)
+
+
+def pinched(m):
+    """The stop's fingers, or the bumpers in them, their free ends pinched together: each turned D.PINCH about its hinge's middle.
+    What is behind the hinge's middle is left out."""
+    x, y = D.HINGE_AT
+    right, left = (m ^ block(-50, 0, 150, y, -1, 100)).split_by_plane((1, 0, 0), F.XC)
+    return add([half.translate((-a, -y, 0)).rotate((0, 0, turn)).translate((a, y, 0))
+                for half, a, turn in ((left, x, D.PINCH), (right, 2 * F.XC - x, -D.PINCH))])
+
+
+def drawer_whole(cal):
+    """Every part is one watertight solid, and the strip a closed ring."""
+    ring = D.strip(cal.bay, False)
+    need(len(ring.decompose()) == 1 and ring.genus() == 1, strip_pieces=len(ring.decompose()), holes_through=ring.genus())
+    return whole(drawer_parts(cal))
+
+
+def apart(cal):
+    """Shut, half open and open, no two parts of either kind of drawer overlap, nor a part and the frame (but for the strip, which
+    seals() measures). And the rooms for the card and the silica cassette are empty, the cassette's all the way up."""
+    bay, p, worst = cal.bay, drawer_parts(cal), {}
+    both = {"head": D.head(bay), "bumpers": add(D.bumpers()), "free strip": D.strip(bay, False), "strip": D.strip(bay, True)}
+    kinds = {"deck": {"tray": p["tray"], "deck": p["hole-deck"], "rounds": rounds(cal)},
+             "foam": {"tray": p["tray-foam"], "pad": D.pad(cal)["solid"]}}
+    seat, room = D.CARD_SEAT[bay], D.SILICA_ROOM[bay]
+    rooms = {"card's seat": block(*seat), "cassette's room": block(*room[:5], room.z1 + 50)}
+    for kind, own in kinds.items():
+        parts = own | both | rooms
+        pairs = [(m, n) for i, m in enumerate(parts) for n in list(parts)[i + 1:] if (m, n) != ("free strip", "strip")]
+        overlap = {f"{m}, {n}": ov(parts[m], parts[n]) for m, n in pairs}
+        for by in (0.0, D.OPEN / 2, D.OPEN):
+            overlap |= {f"frame, {n} at {by:g}": ov(F.frame(bay), in_bays(pulled(m, by), bay)) for n, m in (own | both).items() if "strip" not in n}
+        worst[kind] = max(overlap.values())
+        need(worst[kind] <= 0.01, drawer=kind, overlap_mm3={k: v for k, v in overlap.items() if v > 0.01})
+    return {"most_mm3": worst}
+
+
+def drawer_slides(cal):
+    """Both kinds of drawer, full, pulled from shut to OPEN, then with the fingers pinched until they are out of the frame: nothing
+    touches it but the click's ridges, which click() measures. The pinched fingers touch nothing in the drawer."""
+    bay, frame, ridges = cal.bay, F.frame(cal.bay), F.ridges(cal.bay)
+    fingers, bumpers = D.fingers(cal), add(D.bumpers())
+    trays, deck, full, turned_in = D.tray(cal, False) + D.tray(cal, True), D.deck(cal), rounds(cal), pinched(fingers + bumpers)
+    body, rest = trays - fingers, add([deck, D.head(bay), full])
+    free, slim = in_bays(add([trays, rest, bumpers]), bay), in_bays(add([body, rest, turned_in]), bay)
+    opens = max(ov(frame, m) - ov(ridges, m) for m in (pulled(free, y) for y in np.arange(0, D.OPEN, STEP)))
+    leaves = max(ov(frame, pulled(slim, y)) for y in np.arange(D.OPEN, DEPTH + STEP, STEP))
+    hits = {n: ov(turned_in, m) for n, m in (("tray", body), ("deck", deck), ("pad", D.pad(cal)["solid"]), ("rounds", full))}
+    return need(max(opens, leaves, *hits.values()) <= RUB, opens_mm3=round(opens, 3), leaves_pinched_mm3=leaves, pinched_hits_mm3=hits)
+
+
+def hinge(turn, lever):
+    """What it takes to turn a stop's finger by so many degrees: (N on it, lever mm from its hinge's middle; the strain, %)."""
+    (thick, long, high), angle = D.HINGE, math.radians(turn)
+    return E_PLA * high * thick ** 3 / 12 * angle / long / lever, 100 * angle * thick / (2 * long)
+
+
+def click(cal):
+    """Shut, the fingers' bumps lie free behind the ridges in the stop's grooves. To open, they climb them: how far the fingers
+    bend for that, and what the pull is, both together. Nothing else of the drawer touches a ridge."""
+    bay, ridges, fingers = cal.bay, F.ridges(cal.bay), D.fingers(cal)
+    others = add([D.tray(cal, False) - fingers, D.deck(cal), D.head(bay)] + D.bumpers())
+    left, way = fingers.split_by_plane((-1, 0, 0), -F.XC)[0], np.arange(0, 5, 0.05)
+
+    def hits(m, ys):
+        return max(ov(ridges, in_bays(pulled(m, y), bay)) for y in ys)
+    shut, stray = hits(fingers, (-0.3, 0, 0.1)), hits(others, np.arange(0, D.OPEN, STEP))
+    bends = last_free(1.0, 0.0, lambda d: hits(left.translate((d, 0, 0)), way) > TOUCH)
+    lever = D.HINGE_AT[1] - F.BUMP_Y
+    aside, strain = hinge(math.degrees(bends / lever), lever)
+    pull = 2 * aside * (1 + MU) / (1 - MU)                  # both of them, up flanks of 45 degrees
+    return need(max(shut, stray) < TOUCH and 2 <= pull <= 6, shut_mm3=shut, others_mm3=stray, bends_mm=bends, pull_n=round(pull, 1),
+                strain_pct=round(strain, 2))
+
+
+def stops(cal):
+    """Pulled out, both kinds of tray stop on the front ends of the stop's grooves: the bumpers first, at OPEN, then the bumps on
+    both fingers, with enough of the tray still in the bay. To let it out the fingers are pinched, in front of the frame."""
+    frame, trays = F.frame(cal.bay), {"deck": D.tray(cal, False), "foam": D.tray(cal, True)}
+
+    def meets(m):
+        return last_free(D.OPEN - 3, D.OPEN + 3, lambda y: ov(frame, pulled(m, y)) > TOUCH)
+    soft, stop = meets(add(D.bumpers())), {}
+    for kind, tray in trays.items():
+        hard = meets(tray)
+        faces = [round(p.volume() / (D.OPEN + 1 - hard), 1) for p in (frame ^ pulled(tray, D.OPEN + 1)).decompose()]
+        still_in = tray.bounding_box()[4] - hard
+        stop[kind] = need(len(faces) == 2 and min(faces) >= 5 and 0.3 <= hard - soft <= 0.6 and still_in >= 35 and abs(soft - D.OPEN) < 0.02,
+                          bumpers_at_mm=soft, bumps_at_mm=hard, faces_mm2=faces, still_in_mm=round(still_in, 1))
+    force, strain = hinge(D.PINCH, D.HINGE_AT[1] - D.FINGER_Y - 5)              # a fingertip, 5 mm from the free end
+    in_front = D.OPEN - D.FINGER_Y
+    return stop | need(strain <= PINCH and in_front >= 8, fingers_in_front_mm=round(in_front, 1), pinch_n=round(force, 1),
+                       pinch_strain_pct=round(strain, 2))
+
+
+def seals(cal):
+    """Shut, the strip lies squeezed between the floor of the head's channel and the bay's wall, SPONGE deep: measured every 0.5 mm
+    round the mouth, at both edges of the strip and in its middle, in every bay. So head and strip shut the bay: its air
+    reaches the outside nowhere, and M.SKIN at least is between them."""
+    bay, size_, frame, head = cal.bay, M.BAYS[cal.bay], F.frame(cal.bay), D.head(cal.bay)
+    free, tight, squeezed, gaps = D.strip(bay, False), D.strip(bay, True), [], 0.0
+    y0, y1 = free.bounding_box()[1] + 0.05, free.bounding_box()[4] - 0.05
+    for (_, _, z), y in ((p, y) for p in M.places(bay) for y in (y0, (y0 + y1) / 2, y1)):
+        core = poly(max(across(head, y).to_polygons(), key=lambda p: np.ptp(p[:, 0])))
+        room = rect(-M.CLR - 2, -1.8, size_.w - M.CLR + 2, size_.h + 1.8) - across(frame.translate((0, 0, -z)), y) - core
+        gaps = max(gaps, (room - across(tight, y)).area())
+        a, c, b, d = core.bounds()
+        u, v = (a + b) / 2, (c + d) / 2
+        probes = [rect(k, zs[0], k + 0.01, zs[1]) for k in np.arange(a + 0.01, b, 0.5) for zs in ((c - 3, v), (v, d + 3))]
+        probes += [rect(xs[0], k, xs[1], k + 0.01) for k in np.arange(c + 0.01, d, 0.5) for xs in ((a - 3, u), (u, b + 3))]
+        squeezed += [D.STRIP[1] - (room ^ probe).area() / 0.01 for probe in probes]
+    out = need(SPONGE[0] <= min(squeezed) and max(squeezed) <= SPONGE[1] and gaps < 0.01, places=len(squeezed),
+                squeezed_mm=[round(min(squeezed), 2), round(max(squeezed), 2)], gaps_mm2=round(gaps, 3))
+    outer, *inside = sorted((block(X0 - 2, -20, X1 + 2, DEPTH + 2, Z0 - 2, Z1 + 4) - frame - in_bays(head + tight, bay)).decompose(),
+                               key=lambda m: -m.volume())
+    need(len(inside) == size_.drawers, closed_rooms_cm3=[round(m.volume() / 1000, 1) for m in inside])
+    thinnest = min(outer.min_gap(m, 6.0) for m in inside)
+    return out | need(thinnest >= M.SKIN - 1e-4, thinnest_mm=round(thinnest, 2))
+
+
+def bent(hook, by):
+    """One of the tray's hooks with its barb pushed in by so much, as an arm bends that is held at its root."""
+    way = 1 if hook.bounding_box()[0] < F.XC else -1
+
+    def move(points):
+        u = np.clip(D.HOOK_ROOT - points[:, 1], 0, None)
+        near = np.minimum(u, D.HOOK_L)
+        aside = by * (3 * D.HOOK_L * near ** 2 - near ** 3) / (2 * D.HOOK_L ** 3) + 1.5 * by / D.HOOK_L * (u - near)
+        return points + np.c_[way * aside, 0 * u, 0 * u]
+    return hook.refine_to_length(1.0).warp_batch(move)
+
+
+def spring(w, t, L, d, E):
+    """An arm w wide and t thick, held at one end, its other end pushed aside d, L from there: (N, strain at the root in %)."""
+    return 3 * E * (w * t ** 3 / 12) / L ** 3 * d, 100 * 1.5 * t * d / L ** 2
+
+
+def head_goes_on(cal):
+    """Pushed onto the tray from the front, the head bends the four hooks aside, with room in their slots to bend as far as their
+    barbs are high, and they catch behind the edges of its pockets, each. Those faces lean, so a pull draws the barbs in."""
+    head, hooks, tray = D.head(cal.bay), D.hooks(cal.bay), D.tray(cal, False)
+    body, ways = tray - add(hooks), [1 if h.bounding_box()[0] < F.XC else -1 for h in hooks]
+    most = max(last_free(D.BARB + 0.3, 0.0, lambda d: ov(pulled(head, y), add([bent(h, d) for h in hooks])) > TOUCH) for y in np.arange(0, 9, 0.5))
+    in_slots = block(-50, 0, 150, D.HOOK_ROOT, -1, 100)
+    rubs = max(ov(add([bent(h, D.BARB) for h in hooks]) ^ in_slots, body), sweep(body, pulled(head, 12), (0, 1, 0), 12, 0.5), ov(head, add(hooks)))
+    force, strain = spring(D.HOOK_H, D.HOOK_T, D.HOOK_L, most, E_PLA)[0], spring(D.HOOK_H, D.HOOK_T, D.HOOK_L, D.BARB, E_PLA)[1]
+    play = last_free(0.0, 1.0, lambda y: ov(pulled(head, y), add(hooks)) > TOUCH), last_free(0.0, 1.0, lambda y: ov(pulled(head, -y), tray) > TOUCH)
+    catch = [round(ov(pulled(head, play[0] + 0.1), h) / 0.1, 1) for h in hooks]
+    leans = []
+    for h, way in zip(hooks, ways):                         # the barb's back: it looks at the tray, and away from its own tip
+        mesh = to_mesh(h)
+        n = mesh.face_normals[(mesh.face_normals[:, 1] > 0.8) & (mesh.triangles_center[:, 1] < D.HOOK_ROOT - 5)]
+        leans.append(round(float((way * n[:, 0] / n[:, 1]).min()), 3) if len(n) else 0.0)
+    return need(len(hooks) == 4 and most <= D.BARB and rubs <= RUB and strain <= SNAP and min(catch) >= 0.6 and min(leans) >= 0.1
+                and sum(play) <= 0.5, bends_mm=most, strain_at_most_pct=round(strain, 2), rubs_mm3=rubs, push_n=round(4 * force * (1 + MU) / (1 - MU)),
+                play_mm=play, catch_mm2=catch, leans=leans)
+
+
+def room(cal):
+    """Over the longest round, with the drawer on the bay's floor, up to the bay's roof."""
+    (x0, y0, _, x1, y1, top), h, over = rounds(cal).bounding_box(), M.BAYS[cal.bay].h, []
+    for _, _, z in M.places(cal.bay):
+        over.append((F.frame(cal.bay) ^ block(x0, y0, x1, y1, z + h / 2, z + h + 1)).bounding_box()[2] - z - top)
+    return need(min(over) >= M.ROOM, over_the_round_mm=[round(v, 2) for v in over])
+
+
+def holes(cal):
+    """The hole deck: as many holes as rounds, with M.WALL_MIN between them, each over an opening in the tray's floor; held under
+    the tray's bumps, carried by its posts; and it guides a round 1 mm less deep than the cartridge inserts, as v11's."""
+    deck, tray, n = D.deck(cal), D.tray(cal, False), 100 if cal.id == "22-lr" else 50
+    x0, y0, z0, x1, y1, z1 = deck.bounding_box()
+    plate = rect(x0, y0, x1, y1)
+
+    def through(m, z):
+        """What goes through at z, but for slits at the edges."""
+        return [c for c in (plate - m.slice(z)).decompose() if cal.opening ** 2 / 2 < c.area() < cal.af * cal.ac]
+
+    def meet(cut, wall):
+        grown = [c.offset(wall / 2, JoinType.Miter) for c in cut]
+        return sum(c.area() for c in grown) - union(grown).area() > 0.001
+    cut, floor = through(deck, (z0 + z1) / 2), through(tray, cal.floor / 2)
+    wall, guided = last_free(0.0, 9.0, lambda w: meet(cut, w)), round(z1 - cal.floor, 2)
+    on_posts = (deck.translate((0, 0, -0.1)) ^ tray ^ ext(plate.offset(-2, JoinType.Miter), 0, 100)).decompose()
+    held, stands = ov(deck.translate((0, 0, 0.8)), tray), ov(rounds(cal).translate((0, 0, -0.1)), tray)
+    return need(len(cut) == len(floor) == len(cal.holes) == n and wall >= M.WALL_MIN - 0.01 and len(on_posts) >= 10 and min(held, stands) >= HELD
+                and abs(guided - (cal.depth - 1)) < 0.01, holes=len(cut), openings=len(floor), least_wall_mm=wall, posts=len(on_posts),
+                guided_mm=guided, raised_0_8_mm3=held, rounds_lowered_0_1_mm3=stands)
+
+
+def droops(cal):
+    """Open and full, the drawer tips forward until the back of its tray meets the roof (rigid, about the edge of the bay's
+    floor): how far its front drops, and how far it bends down besides. Nothing else touches anything then, not even the
+    drawer below, shut."""
+    bay, tray, head, fingers = cal.bay, D.tray(cal, False), D.head(cal.bay), D.fingers(cal)
+    frame, pivot, others = F.frame(bay), F.LEAD, add([fingers, D.deck(cal), head, rounds(cal)] + D.bumpers())
+    below = head.translate((0, 0, -M.DRAWER_STEP)) if M.BAYS[bay].drawers > 1 else Manifold()
+
+    def tipped(m, degrees):                                      # and pushed back a little, off the stop
+        return pulled(m, D.OPEN - PLAY).translate((0, -pivot, 0)).rotate((degrees, 0, 0)).translate((0, pivot, 0))
+    degrees = last_free(0.0, 3.0, lambda a: ov(frame, tipped(tray - fingers, a)) > RUB)
+    met = (frame ^ tipped(tray, degrees + 0.05)).bounding_box()
+    others_mm3 = ov(frame + below, tipped(others, degrees))
+    front = D.OPEN + pivot - head.bounding_box()[1]
+    return need(met[1] > tray.bounding_box()[4] - D.OPEN - 10 and met[2] > M.BAYS[bay].h - 1 and others_mm3 <= RUB and degrees < 1,
+                degrees=degrees, front_drops_mm=round(front * math.sin(math.radians(degrees)), 1), others_mm3=others_mm3)
+
+
+def section(cs, wall, face, infill):
+    """A printed section's area and bending stiffness about its first axis, as their solid equivalent (mm2, mm4), and how far its
+    outermost edge is: walls and faces solid, the infill inside with its density squared (gyroid, assumed)."""
+    core = cs.scale((1, wall / face)).offset(-wall, JoinType.Miter).scale((1, face / wall))
+    a = s = i = 0.0
+    for part, f in ((cs, 1.0), (core, infill ** 2 - 1)):
+        for p in part.to_polygons():
+            (x, y), (u, v) = np.asarray(p).T, np.roll(np.asarray(p), -1, axis=0).T
+            k = x * v - u * y
+            a, s, i = a + f * k.sum() / 2, s + f * ((y + v) * k).sum() / 6, i + f * ((y * y + y * v + v * v) * k).sum() / 12
+    b, middle = cs.bounds(), s / a
+    return a, i - a * middle ** 2, max(b[3] - middle, middle - b[1]), middle
+
+
+WALLS, FACES = 0.9, 0.6      # mm: section()'s two walls and three layers of a light part, and ...
+HEAD_WALLS = 1.35            # ... a head's three walls
+
+
+def strong(cal):
+    """The hood's lip, the hooks with the tray's front they root in, and the stop's fingers take PULL each, OVER times over, and
+    the open tray its full load. The deck carries a hand. Estimates, on the weakest printed sections: MPa, and how many times
+    over the plastic stands it."""
+    bay, head, tray, silica = cal.bay, D.head(cal.bay), D.tray(cal, False), D.SILICA_ROOM[cal.bay]
+    out = {}
+
+    def stands(name, mpa, limit, over=OVER):
+        mpa = float(mpa)
+        out[name] = {"mpa": round(mpa, 1), "times_over": round(limit / mpa, 1)}
+        need(mpa * over <= limit, part=name, **out[name])
+    # the hood: pulled at its lip's edge it bends over the card, layer from layer
+    lip, hood = D.LIP[bay], []
+    for y in np.arange(1 - D.HOOD, D.HOOK_Y, 0.25):
+        area, i, e, middle = section(across(head, y) ^ rect(-50, lip, 150, 100), HEAD_WALLS, HEAD_WALLS, 0.15)
+        hood.append(PULL / area + PULL * abs(middle - lip) * e / i)
+    stands("hood", max(hood), ACROSS)
+    # the hooks: the head turns about its lower edge, so the highest row carries it all, and more than the pull if that is higher
+    high = max(z for _, z in D.HOOKS[bay]) + D.HOOK_H / 2
+    row = [x for x, z in D.HOOKS[bay] if z + D.HOOK_H / 2 == high]
+    pull = PULL * max(1.0, (lip + 2 - D.GAP) / (high - D.GAP))
+    each, catch = pull / len(row), D.BARB - D.HOOK_CLR
+    aside = D.HOOK_T / 2 + D.HOOK_CLR + catch / 2                  # from an arm's middle to where its barb is held
+    stands("hook", each / (D.HOOK_T * D.HOOK_H) + each * aside / (D.HOOK_H * D.HOOK_T ** 2 / 6), ALONG)
+    stands("barb, sheared", each / (D.HOOK_H * (D.BARB_FLAT + D.BARB)), PLA_SHEAR)
+    stands("barb, pressed", each / (D.HOOK_H * catch), PLA_BEARING)
+    # the tray's front: standing up from the floor, layer from layer; and as a beam between the tray's sides
+    front, beam, (a, b) = tray ^ block(-1, 0, 90, silica.y1, 0, 100), [], (1.8, 2 * F.XC - 1.8)
+    up = [(section(front.slice(z), WALLS, WALLS, 0.10), z) for z in np.arange(cal.floor + 0.1, high - D.HOOK_H / 2, 1.0)]
+    stands("front, across its layers", max(pull * (high - z) * e / i for (_, i, e, _), z in up), ACROSS)
+    plate = (front ^ block(-1, 0, 90, silica.y0, cal.floor, 100)).transform([[0, 0, 1, 0], [0, 1, 0, 0], [-1, 0, 0, 0]])      # (z, y, -x)
+    for x in np.arange(6, F.XC, 1.0):
+        _, i, e, _ = section(plate.slice(-x), FACES, WALLS, 0.10)
+        beam.append((sum(each * (b - h) / (b - a) for h in row) * (x - a) - sum(each * (x - h) for h in row if h < x)) * e / i)
+    stands("front, along its layers", max(beam), ALONG)
+    # the stop, half on each finger: its bump sheared off and pressed, its hinge pressed and bent, for the bump stands beside it
+    each, (thick, _, tall), bump = PULL / 2, D.HINGE, F.BUMP_Z[1] - F.BUMP_Z[0]
+    foot = max(c.area() for c in D.fingers(cal).transform([[0, 0, 1, 0], [0, 1, 0, 0], [-1, 0, 0, 0]]).slice(0.05).decompose())
+    stands("stop's bump, sheared", each / foot, PLA_SHEAR)
+    stands("stop's bump, pressed", each / (bump * F.BUMP_OUT), PLA_BEARING)
+    stands("stop's hinge", each / (thick * tall) + each * (D.HINGE_AT[0] + M.CLR + F.BUMP_OUT / 2) / (tall * thick ** 2 / 6), ALONG)
+    # open: the weight in front of the frame, on the weakest section anywhere
+    body, long = tray - D.fingers(cal), tray.bounding_box()[4]
+    grams = len(cal.holes) * cal.round_g + 1.24e-3 * sum(m.volume() for m in (tray, D.deck(cal), head)) + 40      # and a cassette
+    moment = grams * 9.81e-3 * D.OPEN / long * D.OPEN / 2
+    sections = [section(across(body, y), WALLS, FACES, 0.10) for y in np.arange(silica.y1 + 2, D.HINGE_AT[1] + 5, 1.0)]
+    _, i, e, _ = min(sections, key=lambda q: q[1] / q[2])
+    stands("open tray", moment * e / i, ALONG)
+    sag = moment * D.OPEN ** 2 / (4 * E_PLA * i)
+    # the deck: its webs under a fingertip, 12 mm across, between two posts
+    webs, span = max(2, round(12 / cal.px) + 1) * (cal.px - cal.af), 1.3 * D.POST_SPACING
+    stands("deck", DECK_PUSH * span / 8 / (webs * cal.deck_t ** 2 / 6), DECK_MPA, 1.0)
+    return out | need(sag <= SAG, open_tray_sags_mm=round(sag, 2))
+
+
+def drawer_prints(cal):
+    """Each part as it prints: the head on its back, the others flat."""
+    return printable(drawer_parts(cal), {})
+
+
+def drawer_checks(cal, tell=None) -> dict:
+    """A caliber's drawer, with its hole deck and with foam: raises AssertionError with the check's name and its numbers."""
+    checks = {"whole": drawer_whole, "apart": apart, "slides": drawer_slides, "click": click, "stops": stops, "seals": seals,
+              "skin": lambda c: skin((c.bay,)), "head_goes_on": head_goes_on, "room": room, "holes": holes, "droops": droops,
+              "strong": strong, "prints": drawer_prints}
+    return run({name: functools.partial(check, cal) for name, check in checks.items()}, tell)
+
+
+def _drawer(cid):
+    """For one core: (the caliber, its numbers, what failed)."""
+    try:
+        return cid, drawer_checks(M.caliber(cid)), None
+    except AssertionError as e:
+        return cid, {}, str(e)
+
+
+def drawers(tell=None, cids=M.CALIBERS) -> dict:
+    """Every caliber's drawer, one on each core."""
+    if len(cids) == 1:
+        return {cids[0]: drawer_checks(M.caliber(cids[0]), tell and (lambda name, numbers: tell(f"{cids[0]} {name}", numbers)))}
+    all_ = pmap(_drawer, cids)
+    for cid, numbers, _ in all_:
+        for name in numbers if tell else ():
+            tell(f"{cid} {name}", numbers[name])
+    need(not any(failed for _, _, failed in all_), **{cid: failed for cid, _, failed in all_ if failed})
+    return {cid: numbers for cid, numbers, _ in all_}
+
+
+GROUPS = {"frame": frame_checks, "drawer": drawers}
 
 
 if __name__ == "__main__":
-    groups = sys.argv[1:] or list(GROUPS)
-    if unknown := [g for g in groups if g not in GROUPS]:
-        sys.exit(f"no group {', '.join(unknown)}: there is {', '.join(GROUPS)}")
-    for group in groups:
+    asked = {g: [] for g in GROUPS} if len(sys.argv) == 1 else {}
+    for word in sys.argv[1:]:
+        if word in GROUPS:
+            asked[word] = []
+        elif word in M.CALIBERS and list(asked)[-1:] == ["drawer"]:
+            asked["drawer"].append(word)
+        else:
+            sys.exit(f"no group {word}: there is {', '.join(GROUPS)}; and after drawer any of {', '.join(M.CALIBERS)}")
+    for group, cids in asked.items():
         try:
-            GROUPS[group](lambda name, numbers: print(f"{group} {name}: {json.dumps(numbers)}", flush=True))
+            GROUPS[group](lambda name, numbers: print(f"{group} {name}: {json.dumps(numbers)}", flush=True), *[cids] if cids else [])
         except AssertionError as e:
             sys.exit(f"{group}: failed: {e}")
