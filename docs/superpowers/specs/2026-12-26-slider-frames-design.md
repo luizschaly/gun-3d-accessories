@@ -53,8 +53,8 @@ Sizes are the sketch's. The builder may move them by a few millimetres; the ones
 | Silica cassette and lid | one small, one tall | 80 × 8.8, 31 or 70 high | PETG, white | **At least 7.4 g (small) and 16.7 g (tall)**, v11's amounts |
 | Peg | one per joint | 65 × 26 × 5, slightly tapered | PETG, light grey | Locks two frames, a frame to its base, a cover to a frame |
 | Peg puller | one | about 45 × 30 × 4 | PETG | Pulls a peg out |
-| Base | one per column | 97 × 175 × about 8 | PLA, charcoal | The column stands on it and is pegged to it |
-| Toes | two per base | about 26 × 140 × 5 | PLA, charcoal | Slide into the base from the front and reach 46 mm out, against tipping |
+| Base | one per column | 97 × 175 × 10 (8 at first; the toes were too weak) | PLA, charcoal | The column stands on it and is pegged to it |
+| Toes | two per base | about 26 × 140 × 10 | PLA, charcoal, 100 % infill | Slide into the base from the front and reach 46 mm out, against tipping |
 | Link | one on each base's plate | small and flat, sunk into the base | PLA, charcoal | Joins two bases side by side, so that a column can't slide forward past the next |
 | Top cover, side cover | as wanted | 97 × 175 and 83 × 175, 7 thick | PLA, grey | Finish a wall's bare sides |
 | Bumpers | two per drawer | v11's | TPU | Soft stop |
