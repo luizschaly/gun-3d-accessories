@@ -48,10 +48,11 @@ def total(rows):
 
 
 def box(c):
-    """A slider box with the foam drawer, without its base and key, and without the pieces one prints once to try the fit."""
+    """A slider's frame full of foam drawers, without its base and pegs, and without the pieces one prints once to try the fit."""
     c = foam(c)
-    t, g = total([(1, minutes(p["time"]), p["g"]) for p in c["print_parts"] if p.get("mat") != "foam" and not p.get("once")])
-    return {"n": c["capacity"], "mm": c["module"]["mm"], "t": t, "g": g, "full": g + c["silica_g"] + c["capacity"] * c["round_g"]}
+    each = lambda p: p.get("qty", 1) * (len(c["drawers"]) if p.get("per") == "drawer" else 1)      # noqa: E731
+    t, g = total([(each(p), minutes(p["time"]), p["g"]) for p in c["print_parts"] if p.get("mat") != "foam" and not p.get("once")])
+    return {"n": c["capacity"], "mm": c["size"], "t": t, "g": g, "full": g + c["silica_g"] + c["capacity"] * c["round_g"]}
 
 
 def tray(c, size):
@@ -105,11 +106,11 @@ class Site:
                 "find": {g["id"]: {"words": words(g["frames"], g, k["name"]), "parts": parts(self.configs[g["frames"]])} for k, goods in self.categories for g in goods}}
 
     def tables(self):
-        """docs/README.md's: what a box and a tray of each caliber take."""
+        """docs/README.md's: what a frame with its drawers and a tray of each caliber take."""
         by = lambda mm: " × ".join(f"{v:.0f}" for v in mm)                                 # noqa: E731
         row = lambda c, x: f"| **{c['name']}** | {x['n']} | {by(x['mm'])} | {x['full'] / 1000:.2f} | {hm(x['t'])} | {whole(x['g'])} |"      # noqa: E731
         return "\n\n".join(f"### {name}\n\n| Caliber | Rounds | Size, mm | Full, kg | Print time | Filament, g |\n|---|---|---|---|---|---|\n" + "\n".join(row(c, of[c["id"]]) for c in self.calibers)
-                           for name, of in (("A drawer box", self.box), ("A tray", self.tray)))
+                           for name, of in (("A frame with its drawers", self.box), ("A tray", self.tray)))
 
 
 # ---------------------------------------------------------------- the home page

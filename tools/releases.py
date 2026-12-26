@@ -51,7 +51,7 @@ def wanted():
                                          f"For PrusaSlicer there are projects ready to print, on the website: [Build it, Files]({SITE}viewer.html#{p['id']}/build)."})
                 r["files"][asset] = {Path(f).name: (folder / f, index[f]) for f in sorted(CP.files([c, ver.get("accessories")], ".stl")) if not VIEWERS.search(f)}
     plate = "calibration-plate"
-    out[plate] = {"title": "Calibration plate", "about": f"One print that checks the fits of the trays and boxes before a set: [how to read it]({SITE}calibration/).",
+    out[plate] = {"title": "Calibration plate", "about": f"One print that checks the fits of the trays and the slider before a set: [how to read it]({SITE}calibration/).",
                   "files": {f"{plate}.stl": {f"{plate}.stl": (ROOT / f"calibration/{plate}.stl", json.loads((ROOT / "calibration/checks.json").read_text())["stl_sha1"])}}}
     return out
 

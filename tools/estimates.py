@@ -11,7 +11,8 @@ this script says which, so the part can be sliced again.
 
 An estimate's key is "<product> <version> <caliber> <part>", with the variant after the caliber for a variant's own
 estimates ("cartridge-inserts v10 9mm-luger foam tray"; a variant's part sliced from the same file as the standard one
-is the standard estimate). The sorter's parts are one machine's, not a caliber's: "cartridge-sorter v7 cup". The fingerprint follows the file's content, not its path, and the part's material when its
+is the standard estimate). Where the config lists the printed parts with their files, the key has the file's name instead: "cartridge-sorter v7
+cup", "cartridge-slider v12 9mm-luger_tray". The fingerprint follows the file's content, not its path, and the part's material when its
 estimate names one.
 """
 import hashlib
@@ -25,19 +26,6 @@ import configpack as CP                             # noqa: E402
 STORE = ROOT / "tools" / "estimates.json"
 
 
-# the files a slider's print_parts entry was sliced from, by the start of its name (the names are the generator's)
-SLIDER_FILES = {"fit test, two sleeve": ["coupon_sleeve"], "fit test, drawer": ["coupon_drawer"], "deck-click test": ["deck_click_tray", "deck_click_deck"],
-                "stop bumpers": ["bumper"], "sleeve for columns": ["sleeve_column"], "sleeve": ["sleeve"], "sealing front": ["front"],
-                "seal test cup": ["seal_test"], "silica cassette lid": ["silica_cassette_lid"], "silica cassette": ["silica_cassette"],
-                "hole deck": ["hole_deck"], "drawer": ["insert"], "foam drawer": ["insert"]}
-
-
-def slider_files(c, part):
-    if part.get("mat") == "foam":
-        return []                                   # cut from a sheet, not printed
-    return [c["files"][k] for k in next(ks for n, ks in SLIDER_FILES.items() if part["name"].lower().startswith(n))]
-
-
 def caliber_estimates(c):
     """Yield (part, [files relative to the product], estimate) for one caliber entry."""
     first = lambda pe: next(v for k, v in pe.items() if k.startswith("nozzle_"))
@@ -49,10 +37,6 @@ def caliber_estimates(c):
     if spe:
         for part in first(spe):
             yield f"split {part}", [c["split"]["files"][part]], spe
-    for part in c.get("print_parts", []) + c.get("options", []):
-        files = slider_files(c, part)
-        if files:
-            yield part["name"], files, part
 
 
 def estimates():
@@ -61,10 +45,11 @@ def estimates():
         prod = cfg_path.parent
         rel = lambda p: (prod / p).resolve().relative_to(ROOT).as_posix()
         for ver, v in CP.load(cfg_path)["versions"].items():
-            machine = [p for p in v["calibers"][0].get("print_parts", []) if p.get("file")]      # each caliber lists the same ones
-            for p in machine:
-                yield f"{prod.name} {ver} {Path(p['file']).stem}", [rel(p["file"])], p.get("mat")
-            for c in [] if machine else v["calibers"]:
+            shared = (v.get("accessories") or {}).get("items", [])
+            rows = {p["file"]: p for p in [*shared, *(p for c in v["calibers"] for _, e in CP.variants(c) for p in e.get("print_parts", []))] if p.get("file")}
+            for f, p in rows.items():                    # each file once: many calibers list the same ones
+                yield f"{prod.name} {ver} {Path(f).stem}", [rel(f)], p.get("mat")
+            for c in [] if rows else v["calibers"]:
                 key = f"{prod.name} {ver} {c['id']}"
                 std = {}
                 for vn, e in CP.variants(c):
@@ -74,8 +59,6 @@ def estimates():
                         elif std.get(part) == files:
                             continue                       # the standard part's file: its estimate
                         yield f"{key}{'' if vn == 'insert' else ' ' + vn} {part}", [rel(p) for p in files], est.get("mat")
-            for it in (v.get("accessories") or {}).get("items", []):
-                yield f"{prod.name} {ver} accessories {it['id']}", [rel(it["file"])], None
 
 
 def fingerprint(shas, mat=None):

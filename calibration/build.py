@@ -14,13 +14,11 @@ The pieces take their geometry from the generators, so they follow any change th
                         holes under the support pins are Ø3.7, between the last two.
   3, 4 Split joint (PLA) the split trays' slide-lock hooks (S1-D) cut from a short block instead of a whole tray: the
                         same hooks, bump and 0.15 mm clearance.
-  5, 6 Drawer slide (PLA, the sleeve piece PETG) the cartridge slider's fit test pieces (.22 LR, a half-module drawer), with the middle taken out so
-                        they are 23.6 mm wide: the same 0.35 mm clearance per side and floor rails in their grooves. The
-                        sleeve piece prints standing, as the sleeve does.
-  7, 8 Side joint (PETG) the slider's dovetail (the same on all four faces): a piece of sleeve wall with one 30 mm side
-                        rail, and a channel block with three channels, 0.15, 0.25 (the products' value) and 0.35 mm
-                        clearance, the value engraved on its back. Both print standing, as the sleeve does: the channels
-                        closed at the bed end (the front), open at the top.
+  5, 6 Drawer slide (PLA, the bay's piece PETG) the front of a tray and of its bay, the cartridge slider's own fit test pieces, with
+                        the middle taken out: the same 0.35 mm clearance per side. The bay's piece prints standing on its back end, as
+                        a frame does.
+  7, 8 Peg slot (PETG)  the two halves of the slot between two of the slider's frames, standing as the frames do, and
+  9 to 12               the peg in its three widths, with the puller that takes it out again.
 
 The foam hole strip is not here: it is foam, cut from each foam product's cut sheet.
 """
@@ -39,7 +37,9 @@ import split as SP                                                   # noqa: E40
 import geometry as G                                                 # noqa: E402
 from geometry import PLA, PETG, add, block, rrect, circle, ext, patched, prism, grams, save, size   # noqa: E402
 from manifold3d import JoinType                                      # noqa: E402
-import slider as C                                                   # noqa: E402
+import drawer as D                                                   # noqa: E402  (the cartridge slider's)
+import frame as F                                                    # noqa: E402
+import module as M                                                   # noqa: E402
 
 GAP = 6.0                                     # between pieces on the plate
 POCKET_CLRS = (0.15, B.POCKET_CLR, 0.35)      # centre cassette pocket, clearance per side
@@ -47,9 +47,7 @@ SOCKET_RS = (1.7, B.SOCKET_R, 1.9)            # sockets over the Ø3.1 pins
 PLUG = (30.0, 12.0, 2.0)                      # plug footprint: length, width, corner radius (the cassette's)
 PLATE_T = B.POCKET_D + 1.6                    # tray plate: pocket depth over a 1.6 mm floor
 TEXT_D, TEXT_H = 0.4, 3.2                     # engraving depth, cap height
-SLIDE_CAL, SLIDE_KEEP = "22-lr", 11.8         # drawer slide: caliber, and how much of each side is kept (x)
-JOINT_CLRS = (0.15, C.J_CLR, 0.35)             # side joint: channel clearance all round
-JOINT_CHAN, JOINT_LIP = 36.0, 2.5             # side joint: channel piece length, wall each side of a channel
+SLIDE_KEEP = 11.8                             # drawer slide: how much of each side is kept (x)
 
 
 def label(text, x, y, z_top, cap=TEXT_H, max_w=None):
@@ -125,58 +123,26 @@ def narrow(m, ws, k):
 
 
 def drawer_slide():
-    C.set_caliber(SLIDE_CAL)
-    bx, S, D, _ = C.build()
-    dc, sc, sy1 = C.coupons(bx, S, D, stop=False)
-    ws = C.WS
-    dn, sn = narrow(dc, ws, SLIDE_KEEP), narrow(sc, ws, SLIDE_KEEP)
-    for nm, part in (("drawer", dn), ("sleeve", sn)):
+    test, ws = D.tests(), 2 * F.XC                                    # a drawer's width: its sides are at 0 and there
+    tray, bay = (narrow(test[k], ws, SLIDE_KEEP) for k in ("tray", "bay"))
+    for nm, part in (("tray", tray), ("bay", bay)):
         assert len(part.decompose()) == 1, nm
-    # the drawer piece slides right through the sleeve piece, from in front of the mouth to past its back end
-    slide = max(round((dn.translate((0, dy, 0)) ^ sn).volume(), 3) for dy in range(-40, 32, 2))
+    # the tray's piece slides right through the bay's, from in front of the mouth to past its back end
+    slide = max(round((tray.translate((0, dy, 0)) ^ bay).volume(), 3) for dy in range(-40, 52, 2))
     assert slide < 0.01, slide
-    facts = dict(caliber=SLIDE_CAL, width_mm=round(2 * SLIDE_KEEP, 1), clearance_per_side_mm=C.CLR, rail_clearance_mm=C.RAIL_CLR,
-                 slide_overlap_mm3=slide)
-    return dn, C.stand_pose(sn, sy1), facts
+    b = tray.bounding_box()
+    return tray, F.printed("test-bay", bay), dict(width_mm=round(b[3] - b[0], 1), clearance_per_side_mm=M.CLR, slide_overlap_mm3=slide)
 
 
-# ---------------------------------------------------------------- 7 and 8: side joint
-def side_joint():
-    """The slider's dovetail from the generator (the same on every face and caliber): the first side rail on a piece of
-    sleeve wall, and one channel block with a channel per clearance, stacked along z."""
-    C.set_caliber(SLIDE_CAL)
-    bx = C.Box()
-    h, n, t = C.J
-    y0, ex = -C.POCKET, C.EDGE
-    zc = bx.joint()[2][0]                                          # the first side joint's height
-    pz = t + 2 * max(JOINT_CLRS) + 2 * JOINT_LIP                    # one channel each
-    h0 = zc - pz / 2
-    win = lambda x0, x1, y1: block(x0, y0 - 1, x1, y1, zc - pz / 2, zc + pz / 2)   # noqa: E731
-    bx.ls = 400.0                                                  # a long box: the channel's cap pocket stays far back
-    chans = [bx.joint(c)[1] ^ win(-ex - 2, -ex + h + 1, y0 + JOINT_CHAN + 2) for c in JOINT_CLRS]   # open at the back
-    y_r = y0 + 1.0 + C.J_CLR                                       # the rail's front, as on the sleeve
-    rail = bx.joint()[0] ^ win(C.WS - 0.5, C.WS + h + 1, y_r + C.J_SEG + 0.5)
-    rail_piece = block(C.WS - 4.0, y_r, C.WS, y_r + C.J_SEG, zc - 8.0, zc + 8.0) + rail
-    back = -ex + 4.0
-    blk = block(-ex, y0, back, y0 + JOINT_CHAN, h0, h0 + len(JOINT_CLRS) * pz)
-    cuts = [ch.translate((0, 0, k * pz)) for k, ch in enumerate(chans)]
-    marks = [C.along_x(G.text2d(f"{c:g}", TEXT_H).translate((y0 + JOINT_CHAN / 2, zc + k * pz)), back - TEXT_D, back + 1)
-             for k, c in enumerate(JOINT_CLRS)]
-    chan_piece = blk - add(cuts) - add(marks)
-    for nm, m in (("rail", rail_piece), ("channels", chan_piece)):
-        assert len(m.decompose()) == 1, nm
-    # the channel block slides on from the front over the rail touching nothing, and once on can't move apart, up, down
-    # or further back
-    res = {}
-    for k, c in enumerate(JOINT_CLRS):
-        ch = chan_piece.translate((C.MW, 0, -k * pz))
-        slide = max(round((rail_piece ^ ch.translate((0, -dy, 0))).volume(), 3) for dy in range(0, int(JOINT_CHAN) + 2, 2))
-        held = {d: round((rail_piece ^ ch.translate(v)).volume(), 2) for d, v in
-                (("apart", (1.0, 0, 0)), ("up", (0, 0, 1.0)), ("down", (0, 0, -1.0)), ("further", (0, 1.0, 0)))}
-        assert slide < 0.01 and min(held.values()) > 0.05, (c, slide, held)
-        res[f"{c:g}"] = dict(slide_overlap_mm3=slide, held_mm3=held)
-    facts = dict(clearances_mm=list(JOINT_CLRS), rail_mm=[h, n, t], rail_length_mm=C.J_SEG, checks=res)
-    return C.stand_pose(rail_piece, y_r + C.J_SEG), C.stand_pose(chan_piece, y0 + JOINT_CHAN), facts
+# ---------------------------------------------------------------- 7 to 12: the peg and its slot
+def pegs():
+    """The slider's peg test: the generator's checks (test_checks, peg_any_printer) see that the middle peg gets tight in these halves."""
+    test, sizes = D.tests(), [F.peg(k) for k in range(3)]
+    wide = [size(m)[0] for m in sizes]
+    assert wide[0] < wide[1] < wide[2], wide
+    out = [("slot a", F.printed("test-slot-a", test["slot-a"])), ("slot b", F.printed("test-slot-b", test["slot-b"])),
+           ("peg 1", sizes[0]), ("peg 2", sizes[1]), ("peg 3", sizes[2]), ("puller", F.printed("peg-puller", F.puller()))]
+    return out, dict(peg_widths_mm=wide, peg_length_mm=F.PEG_L)
 
 
 # ---------------------------------------------------------------- the plate
@@ -185,13 +151,13 @@ def main():
     plug, f2 = support_plug()
     jf, jb, f3 = split_joint()
     dn, sn, f5 = drawer_slide()
-    dr, dc, f7 = side_joint()
+    joint, f7 = pegs()
     pieces = [("tray plate", plate_t, PLA), ("support plug", plug, PETG), ("joint front", jf, PLA), ("joint back", jb, PLA),
-              ("slide drawer", dn, PLA), ("slide sleeve", sn, PETG), ("joint rail", dr, PETG), ("joint channels", dc, PETG)]
+              ("slide tray", dn, PLA), ("slide bay", sn, PETG), *((nm, m, PETG) for nm, m in joint)]
     pieces = [(nm, on_bed(m), mat) for nm, m, mat in pieces]
     dims = {nm: size(m, 1) for nm, m, _ in pieces}
-    # rows: the long tray plate; the two joint halves; the slide pieces and the plug
-    rows = [["tray plate"], ["joint front", "joint back"], ["slide drawer", "slide sleeve", "support plug", "joint rail", "joint channels"]]
+    # rows: the long tray plate; the two joint halves; the slide pieces and the plug; the pegs; the slot's halves where there is room
+    rows = [["tray plate", "slot a"], ["joint front", "joint back"], ["slide tray", "slide bay", "support plug", "slot b"], ["peg 1", "peg 2", "peg 3", "puller"]]
     by = {nm: m for nm, m, _ in pieces}
     placed, y = [], 0.0
     for row in rows:
@@ -206,7 +172,7 @@ def main():
     save(plate, HERE / "calibration-plate.stl", rest=False)
     checks = {"stl_sha1": hashlib.sha1((HERE / "calibration-plate.stl").read_bytes()).hexdigest(), "plate_mm": bed, "pieces": {nm: {"size_mm": dims[nm], "mass_g": grams(m, mat), "material": "PETG" if mat == PETG else "PLA"}
                                          for nm, m, mat in pieces},
-              "pin_and_pocket": f1, "sockets": f2, "split_joint": f3, "drawer_slide": f5, "side_joint": f7}
+              "pin_and_pocket": f1, "sockets": f2, "split_joint": f3, "drawer_slide": f5, "peg": f7}
     (HERE / "checks.json").write_text(json.dumps(checks, indent=1) + "\n")
     print(json.dumps(checks, indent=1))
 
