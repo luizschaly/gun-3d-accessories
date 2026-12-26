@@ -55,6 +55,7 @@ Sizes are the sketch's. The builder may move them by a few millimetres; the ones
 | Peg puller | one | about 45 × 30 × 4 | PETG | Pulls a peg out |
 | Base | one per column | 97 × 175 × about 8 | PLA, charcoal | The column stands on it and is pegged to it |
 | Toes | two per base | about 26 × 140 × 5 | PLA, charcoal | Slide into the base from the front and reach 46 mm out, against tipping |
+| Link | one on each base's plate | small and flat, sunk into the base | PLA, charcoal | Joins two bases side by side, so that a column can't slide forward past the next |
 | Top cover, side cover | as wanted | 97 × 175 and 83 × 175, 7 thick | PLA, grey | Finish a wall's bare sides |
 | Bumpers | two per drawer | v11's | TPU | Soft stop |
 
@@ -88,7 +89,9 @@ The hole block and the holes are v11's (79.65 × 143.24 mm, `LAYOUTS`), so no ro
   the puller. The frames stay as they are.
 - **Bosses.** Four low cones (about 1.3 mm) on the roof of every frame and on the base sit in sockets under the frame above; the top cover has the sockets too. They take the pull of a drawer being
   opened, which pegs alone would hold only by friction, and line the fronts up.
-- **Order.** Build from the bottom up: base with its toes, frame, next frame down onto the bosses, pegs from the back. A frame comes out from the top of its column once its pegs are out. This needs the back in
+- **Link.** Side by side, pegs hold two columns together, but forward only by friction, and forward is the way a drawer is pulled. A small double wedge laid into the tops of two neighbouring bases stops that; the
+  frames over it keep it in. Each base's plate has one. (Added on 2026-12-26, when the frame was built.)
+- **Order.** Build from the bottom up: bases with their toes and the links between them, frame, next frame down onto the bosses, pegs from the back. A frame comes out from the top of its column once its pegs are out. This needs the back in
   reach: say so where the wall is explained.
 
 ### Drawer

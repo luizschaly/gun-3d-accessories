@@ -20,7 +20,7 @@
 - No hole, slot or groove goes through a frame's wall; the least skin anywhere is **0.8 mm**. Silica per drawer: at least **7.4 g** (small), **16.7 g** (tall).
 - Every part prints without supports on a 180 × 180 × 180 mm printer, brim included.
 - Colours: frame, base and toes charcoal `#2B2E31`; tray, deck, head and covers grey `#8C9299`; peg and puller light grey `#B9BEC2`; cassette and lid white `#ECEBE6`; card in the caliber's colour, its label white; bumpers `#E8542F`, strip `#1E2328`, as v11.
-- Words on the site: **frame**, **drawer**, **head**, **card**, **peg**, **base**, **toes**, **cover**. Not sleeve, module, dovetail or key.
+- Words on the site: **frame**, **drawer**, **head**, **card**, **peg**, **base**, **toes**, **link**, **cover**. Not sleeve, module, dovetail or key.
 - Slicer figures are PrusaSlicer's own, never guessed. No model name, no person and no email in code or commits. Commit at the end of each task, on this branch; never push, publish a release or open a pull request.
 - Files changed in `viewer/` or `site/`: `python3 tools/stamp.py`, then `python3 tools/check.py`.
 
@@ -72,6 +72,7 @@ def frame(bay: str) -> Manifold
 def peg(size: int) -> Manifold                  # 0, 1, 2: narrow, middle, wide; in the roof's slot, pushed fully in
 def peg_at(face: str) -> tuple[Manifold, float] # face "roof" | "floor" | "left" | "right" -> the middle peg there, tight, and how far its end then lies inside the back, mm
 def puller() -> Manifold; def base() -> Manifold; def toe(side: str) -> Manifold      # "left" | "right"
+def link() -> Manifold                         # in the seam between a base and the one to its right; added after Task 1's first report
 def cover_top() -> Manifold; def cover_side(side: str) -> Manifold
 def printed(name: str, m) -> Manifold           # turned and set down as it prints
 # checks.py
@@ -79,7 +80,7 @@ def frame_checks() -> dict                      # raises AssertionError with the
 ```
 
 What the numbers are: pockets 2.4 mm deep in the outer faces, ribs meeting in an X, a flat plate round the peg's slot, borders 4.5 to 7 mm. Slots 2.6 mm deep, undercut at 45 degrees, 70 mm long from the back edge, half of the peg in each. Slot and peg narrow
-by 1 in 20 on each side toward the front; the pegs are 65 mm long, their sizes 0.14 mm apart per side, and the middle one is tight with its end 1.5 mm inside the back. Bosses 1.3 mm tall, 45 degree flanks, 0.15 mm clearance, at the same four places on roof and base. Lead-in 1.2 mm at the bay's front edge. Base about 8 mm thick, with rubber foot recesses, two
+by 1 in 10 on each side toward the front; the pegs are 65 mm long, their sizes 0.24 mm apart per side, and the middle one is tight with its end 1.5 mm inside the back. Bosses 1.3 mm tall, 45 degree flanks, 0.15 mm clearance, at the same four places on roof and base. Lead-in 1.2 mm at the bay's front edge. Base about 8 mm thick, with rubber foot recesses, two
 4 mm countersunk holes and undercut channels for the toes, which stop 46 mm in front of the frame.
 
 - [ ] **Step 1: Write `frame_checks()` and `python3 …/generator/checks.py frame`** (prints the dict; a failed check exits 1 with its name). It asserts:
@@ -93,7 +94,7 @@ by 1 in 20 on each side toward the front; the pegs are 65 mm long, their sizes 0
 | `goes_down` | a frame lowered onto a frame, onto the base, and the top cover onto a frame: overlap 0 over the last 10 mm |
 | `peg_goes_in` | the middle peg slid in from 70 mm behind to where it ends: overlap ≤ 0.02 mm³ until the last 0.05 mm; its end is then 1.0 to 2.0 mm inside the back, with ≥ 1 mm of slot left in front of it |
 | `peg_any_printer` | slots and pegs both grown, or both shrunk, by 0.1 mm per side, in steps of 0.01: one of the three sizes ends tight 0 to 3 mm inside the back, never outside it |
-| `held` | with the pegs in: a frame moved 0.5 mm along ±x, ±y, ±z, and turned 0.35 degrees about z at its back, overlaps a neighbour or a peg, in a 2 × 2 of frames on bases |
+| `held` | with the pegs in, and the links between bases: a frame, and a whole column with its base, moved 0.5 mm along ±x, ±y, ±z, and turned 0.5 mm at the front about z at its back, overlaps a neighbour or a peg, in a 2 × 2 of frames on bases |
 | `fronts` | the gap at the front that is left with the peg tight, from the check above: ≤ 0.5 mm |
 | `puller` | it hooks into the peg's notches with ≥ 0.2 mm clearance and its hooks overlap the peg when pulled |
 | `prints` | `printed()` parts: fit 180 × 180 × 180 with a 5 mm brim (frame) or none; no face steeper than 45 degrees from upright over air wider than 0.6 mm except bridges ≤ 12 mm |
@@ -207,7 +208,7 @@ def all_checks(cid) -> dict
   `at` where it stands round the lowest frame. `"unit": "Frame"`. `"print": {"profiles", "bed": [180,180]}`. `profile` is `"light"` (tray, deck, card, base, toes, covers), `"shell"` (frames: three walls, 10 %) or `"full"` (head, cassette, lid, pegs, bumpers).
 
 Files: `<caliber>_tray`, `_tray-foam`, `_hole-deck`, `_card`, `_card-foam`, `_deck-click-tray`, `_deck-click-deck`; shared `frame-two`, `frame-one`, `head-small`, `head-tall`, `silica-cassette-small`, `-tall`, `silica-cassette-lid-small`, `-tall`, `peg-1`, `-2`, `-3`, `peg-puller`, `base`, `toe-left`, `toe-right`, `cover-top`, `cover-side`, `bumper`, `test-bay`, `test-tray`, `test-stop`, `test-slot-a`, `test-slot-b`; `models/v12/checks.json`.
-Print files: one per file above, but for: base with both toes; three pegs with the puller and the two slot pieces (the peg test); eight pegs of each size, three files (the print list counts the middle one and says to swap it for the size the test picked); eight bumpers (four drawers); a cassette with its lid; the fit test (bay, tray end, stop end); the deck-click test. Tests are `once`.
+Print files: one per file above, but for: base with both toes and one link; three pegs with the puller and the two slot pieces (the peg test); eight pegs of each size, three files (the print list counts the middle one and says to swap it for the size the test picked); eight bumpers (four drawers); a cassette with its lid; the fit test (bay, tray end, stop end); the deck-click test. Tests are `once`.
 
 - [ ] **Step 1: Give `print_3mf.py` one way to lay out a plate:** a print file that lists its `parts` gets them nested on the product's `print.bed` (default 256, the sorter's; a file too big for 180 fails), with the settings of each row's `profile` and `brim`, and a filament change at `change`. The slider's half of `plates()` and `build_accessories()` go. Test: the sorter's and the inserts' 3MF files come out byte for byte the same (`git status` clean after a rebuild of those two).
 - [ ] **Step 2: Write `build.py`,** `SLICED` empty; run it for one caliber, then all.
@@ -273,7 +274,7 @@ function playParse(str) -> { cols: Map, old: boolean }            // old: it was
 // PL.boxes: one entry per frame { frame, i, j, k, key, z, aabb, drawers: [{ d, c, n }] }; playTarget() names the drawer: { box, n, … }
 ```
   A small caliber that stands alone in an address is v11's: it shares a frame with the next small one over it in its column; the last one without a mate gets a second drawer of its own caliber, shut. Then `status("This wall was made with the old boxes. Its drawers are in frames now.")`, once.
-- `wallPrints()` counts frames by kind, drawers by kind, bumpers (two a drawer, plates of eight), bases with toes (one a column), pegs: one at every place where two frames, or a frame and a base or a cover, meet; covers when they are on.
+- `wallPrints()` counts frames by kind, drawers by kind, bumpers (two a drawer, plates of eight), bases with toes and a link (one plate a column), pegs: one at every place where two frames, or a frame and a base or a cover, meet; covers when they are on.
 
 - [ ] **Step 1: Tests** (a new part `wall`, and `prints`):
   - an empty grid, 9mm chosen, one click: a frame with two 9mm drawers; `.308`: a frame with one; the next click goes on top, 82.8 mm up;
