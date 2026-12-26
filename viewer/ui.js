@@ -1,7 +1,7 @@
 "use strict";
 // The interface's parts: segmented controls, menus, messages, the phone's bottom sheet, and the space they
 // leave for the model. The styles are in viewer.css, over the site's (site/site.css).
-const { icon, tint } = Site;                            // the icons and the caliber's colour are the whole site's (site/site.js)
+const { icon } = Site, tint = color => Site.tint(color, !(cfg && cfg.simulation));      // the icons and the caliber's colour are the whole site's (site/site.js); the sorter is for all of them, so what is lit there isn't the caliber chosen, which the next page still has
 const press = (el, on) => el.setAttribute("aria-pressed", on);
 const PHONE = "(max-width: 860px) and (min-height: 521px), (max-width: 599px)";      // as in viewer.css
 const phone = () => matchMedia(PHONE).matches;

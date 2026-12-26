@@ -17,7 +17,8 @@ What every page of the website shares, the home page and the docs. The viewer is
 calibers and for the search (`#facts`) are written by `../tools/pages.py`, from `../products.json` (the categories, and each product's `category`), the configs and
 `../_data/docs.json`; so the page shows every product without JavaScript, only not the search bar and the line-up. Whenever a caliber is chosen, the first time included, `home.js` sends the event
 `caliber` on `document` (`detail`: its id) and writes it in `data-caliber` on the root. The search bar finds the start of words in a product's name, category, sentence and `words`, and in its
-parts' names; `?in=<category>&q=<words>` in the address is what is chosen and typed.
+parts' names; "trays" finds "tray". A caliber may be spelled "9mm", "9 mm" or ".38spl": it is chosen, and leaves every product. Of a caliber that isn't there (".380 ACP") nothing is found, also not in a size.
+`?in=<category>&q=<words>` in the address is what is chosen and typed.
 
 **A product's picture stands on a print bed** (`.stage` in `home.css`), an ellipse drawn as the camera of the pictures sees a circle on the ground. Its numbers (`--flat`, `--foot`, `--aside`) belong to
 the pictures' angle and crop in `../tools/pictures.js`: change them together. So does `--low` in `docs.css`, how much of a picture's height 9mm takes (the air over it is left out on a product's

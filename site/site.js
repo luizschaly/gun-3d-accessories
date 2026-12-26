@@ -23,7 +23,7 @@ const Site = (() => {
   for (const el of document.querySelectorAll("[data-icon]")) el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon));
 
   // ---------------------------------------------------------------- the caliber's colour, on every page
-  const tint = color => { if (color) { document.documentElement.style.setProperty("--cal", color); keep.set("tint", color); } };
+  const tint = (color, kept = true) => { if (color) { document.documentElement.style.setProperty("--cal", color); if (kept) keep.set("tint", color); } };      // kept: for the next page too
 
   // ---------------------------------------------------------------- going to a part of the page: it slides there, the last screen of the way; a link from elsewhere opens on its part
   const near = el => { const d = el.getBoundingClientRect().top; if (Math.abs(d) > innerHeight * 1.4) scrollBy({ top: d - Math.sign(d) * innerHeight, behavior: "instant" }); };

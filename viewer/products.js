@@ -309,11 +309,11 @@ function info(c, variant) {
   fill($("info"), `<p class="soft">${esc(names.filter(Boolean).join(", "))}</p>` + toPrint(c)
     + (cfg.simulation ? `<p class="note">${esc(c.note)}</p>` : "") + (/untested|printed yet/i.test(c.note || "") ? `<p class="note">Not printed yet: every fit is an estimate. Print the test pieces first.</p>` : "") + `<div>${facts(rows)}</div>`);
 }
-function toPrint(c) {                                 // rounds, time and filament: the tray alone, or the whole box or machine
+function toPrint(c) {                                 // rounds, time and filament: a tray with its supports, or the whole box or machine, without the test pieces, as the home page's cards have it (tools/pages.py)
   if (!c.capacity && !c.print_parts) return "";
-  const rows = c.mass_g || c.print_parts ? planParts(c, 1).filter(r => c.print_parts ? r.mat !== "foam" : r.mat === "tray") : [], sum = f => rows.reduce((a, r) => a + r.qty * (f(r) || 0), 0), t = sum(r => r.t), g = sum(r => r.g);
+  const rows = c.mass_g || c.print_parts ? planParts(c, 1).filter(r => r.mat !== "foam" && !r.once) : [], sum = f => rows.reduce((a, r) => a + r.qty * (f(r) || 0), 0), t = sum(r => r.t), g = sum(r => r.g);
   if (!c.capacity) return `<p class="lead">${sum(() => 1)} printed parts, ${hm(t)} and ${grams(g)} of filament in all.</p>`;
-  return `<p class="lead">Holds ${c.capacity} rounds.${t && g ? ` A ${(cfg.unit || "Tray").toLowerCase()} takes ${hm(t)} to print and ${g1(g)} g of ${c.print_parts ? "filament" : "PLA"}.` : ""}</p>`;
+  return `<p class="lead">Holds ${c.capacity} rounds.${t && g ? ` A ${(cfg.unit || "Tray").toLowerCase()} takes ${hm(t)} to print and ${g1(g)} g of filament.` : ""}</p>`;
 }
 const stlZip = (c, what = "download") => c.stl && INDEX && INDEX.repository ? `https://github.com/${INDEX.repository.github}/releases/${what}/${what === "tag" ? c.stl.split("/")[0] : c.stl}` : "";      // the STL files aren't on the site
 function files(c) {

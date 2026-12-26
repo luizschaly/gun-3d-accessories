@@ -15,10 +15,10 @@ const nozzleMenu = id => cfg.print && cfg.print.profiles ? `<div class="field"><
 const partsTable = (rows, total) => `<table class="parts"><thead><tr><th>Part</th><th>Qty</th><th>Grams</th><th>Time</th></tr></thead><tbody>${rows.map(([name, more, qty, g, t]) =>
   `<tr><th scope="row">${esc(name)}${more ? `<small>${esc(more)}</small>` : ""}</th><td>${qty}</td><td>${g != null ? g1(g) : "–"}</td><td>${isNaN(t) ? "–" : hm(t)}</td></tr>`).join("")}</tbody>
   <tfoot><tr><th scope="row">Printed</th><td>${total[0]}</td><td>${g1(total[1])}</td><td>${isNaN(total[2]) ? "–" : hm(total[2])}</td></tr></tfoot></table>`;
-function planParts(c, trays) {                        // [{name, mat, qty, g (each), t (minutes each), ...}]
+function planParts(c, trays) {                        // [{name, mat, once, qty, g (each), t (minutes each), ...}]
   if (c.print_parts) {                                // another product: its parts per box, for the chosen variant ("once": not per box)
     const v = $("variant").value;
-    return c.print_parts.filter(r => !r.variants || r.variants.includes(v)).map(r => ({ name: r.name, mat: r.mat || "tray", qty: r.once ? 1 : trays * (r.qty || 1),
+    return c.print_parts.filter(r => !r.variants || r.variants.includes(v)).map(r => ({ name: r.name, mat: r.mat || "tray", once: r.once, qty: r.once ? 1 : trays * (r.qty || 1),
       g: r.mat === "foam" ? null : atNozzle(r).g, t: minutes(atNozzle(r).time), area: r.area_cm2, thickness: r.thickness, length: r.length_mm }));
   }
   const pe = c.print_estimate && c.print_estimate["nozzle_" + plan.nozzle], sup = c.supports, rows = [];

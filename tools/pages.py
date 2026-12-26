@@ -29,8 +29,13 @@ def hm(m):
     return f"{m // 60} h {m % 60:02d}"
 
 
+def whole(g):
+    """Grams as people round them, a half up; the sum's own error (202.45000000000002) doesn't count."""
+    return int(round(g, 6) + .5)
+
+
 def grams(g):
-    return f"{int(g + .5)} g"
+    return f"{whole(g)} g"
 
 
 def foam(c):
@@ -39,7 +44,7 @@ def foam(c):
 
 def total(rows):
     """[minutes, grams] of (how many, minutes, grams of one)."""
-    return [sum(n * m for n, m, _ in rows), round(sum(n * g for n, _, g in rows), 1)]
+    return [sum(n * m for n, m, _ in rows), sum(n * g for n, _, g in rows)]
 
 
 def box(c):
@@ -102,7 +107,7 @@ class Site:
     def tables(self):
         """docs/README.md's: what a box and a tray of each caliber take."""
         by = lambda mm: " × ".join(f"{v:.0f}" for v in mm)                                 # noqa: E731
-        row = lambda c, x: f"| **{c['name']}** | {x['n']} | {by(x['mm'])} | {x['full'] / 1000:.2f} | {hm(x['t'])} | {int(x['g'] + .5)} |"      # noqa: E731
+        row = lambda c, x: f"| **{c['name']}** | {x['n']} | {by(x['mm'])} | {x['full'] / 1000:.2f} | {hm(x['t'])} | {whole(x['g'])} |"      # noqa: E731
         return "\n\n".join(f"### {name}\n\n| Caliber | Rounds | Size, mm | Full, kg | Print time | Filament, g |\n|---|---|---|---|---|---|\n" + "\n".join(row(c, of[c["id"]]) for c in self.calibers)
                            for name, of in (("A drawer box", self.box), ("A tray", self.tray)))
 
