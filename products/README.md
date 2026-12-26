@@ -121,7 +121,7 @@ Paths are relative to the product folder.
     (1: glow), over `duration` seconds, then holds for `hold` seconds; highlights and arrows last only the step that names them. The
     caption's first clause is the step's name in the list.
   - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see
-    [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the items have a `module` (v11's; the viewer doesn't read `bay` and `drawers` yet, so the slider has none for now),
+    [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the items have a `module` (v11's; the playground doesn't read `bay` and `drawers` yet, so the slider has none for now),
     **Try it** when they have `holes`, `layer_pitch` and `round_g` (a round's weight, which the playground's **Stress** loads the boxes with too; `click_n` and `stop` are the drawer's click, N, and travel, mm).
   - `"simulation": {pours, test, views}`: recorded runs of a machine; adds **Simulate**, which the product then opens on (the
     sorter, whose generator writes it; the recordings' format is in

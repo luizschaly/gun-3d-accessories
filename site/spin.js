@@ -45,13 +45,13 @@ const Spin = (() => {
       const parts = partsOf(cals[0], variant), pour = cfg.simulation.pours.find(p => p.n === c.pose.pour) || cfg.simulation.pours[0], [run, ...models] = await Promise.all([read(pour.file).then(gunzip).then(parsePour), ...parts.map(p => mesh(p.file, p))]), shapes = caseShapes(cals);
       const machine = machineItems(parts, models), cases = run.cases.map(k => caseItem(shapes.get(k.id), k.length)); return fit(c, { id: "", run, machine, cases, items: [...machine, ...cases], still: machine });
     }
-    const items = await productItems(cal, cal.files[variant] ? variant : "insert", c.layers); BASE = c.path; const rounds = roundsIn(cal, c.layers, cal.holes ? cal.holes.length : 0);
+    const items = await productItems(cal, cal.files[variant] ? variant : "insert", c.layers); BASE = c.path; const rounds = roundsIn(cal, c.layers, roomFor(cal)); for (const it of [...items, ...rounds]) it.pulled = it.slides && onTop(cal, c.layers, it);      // pulled: with the upper drawer, the one that opens
     return fit(c, { id, way: cal.open, items: [...items, ...rounds], still: items, rounds, more: (Math.max(...cals.map(k => k.layer_pitch || 0)) - (cal.layer_pitch || 0)) * c.layers });
   }
   // Its middle, its box when shut, how far it reaches from there while it turns (shut, and opened), and how high its product's tallest caliber gets (more: than this one), here and in the pictures
   function fit(c, S) {
     const [lo, hi] = around(S.still.map(it => boxOf(it))), mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]], w = S.way || NOWHERE, tall = by => S.run ? hi[2] - lo[2] : Math.max(...S.items.map(it => it.m.max[2] + it.off[2] + (S.way ? 0 : it.ex[2] * by))) - lo[2] + S.more;
-    const reach = o => Math.sqrt(S.still.reduce((far, it) => { const { m: { geo: { P }, pose: [[a, s, x], [b, r, y]] }, off } = it, k = o * (it.slides ? .5 : -.5), dx = x + off[0] + w[0] * k - mid[0], dy = y + off[1] + w[1] * k - mid[1]; for (let i = 0; i < P.length; i += 3) { const u = s * P[i + a] + dx, v = r * P[i + b] + dy; far = Math.max(far, u * u + v * v); } return far; }, 0));
+    const reach = o => Math.sqrt(S.still.reduce((far, it) => { const { m: { geo: { P }, pose: [[a, s, x], [b, r, y]] }, off } = it, k = o * (it.pulled ? .5 : -.5), dx = x + off[0] + w[0] * k - mid[0], dy = y + off[1] + w[1] * k - mid[1]; for (let i = 0; i < P.length; i += 3) { const u = s * P[i + a] + dx, v = r * P[i + b] + dy; far = Math.max(far, u * u + v * v); } return far; }, 0));
     const shut = reach(0); S.mid = mid; S.box = [sub(lo, mid), sub(hi, mid)]; S.wide = hi.map((v, a) => v - lo[a] + Math.abs(w[a]));
     S.size = { shut, open: S.way ? reach(1) : shut, high: tall(T.apart), there: tall(c.pose.far || 0) }; return S;
   }
@@ -64,10 +64,10 @@ const Spin = (() => {
     const s = Math.min((W - 2 * ROOM.side) / wide, (H - ROOM.top - ROOM.foot) / (over + under)), up = Math.max(ROOM.foot + under * s, Math.min(ROOM.up, H - ROOM.top - over * s)), y = H - up + mid * s, h = 2 * LENS * D * s;
     Object.assign(cam, { theta, phi: c.phi, dist: D, fit: D, target, free: [W / 2 - h / 2, y - h / 2, h, h] }); return { bed, rim, up, k: wide * s, css: { over: over / wide, under: under / wide, bed: 2 * on[0] / wide, flat: (on[1] - on[2]) / 2 / on[0], rim: (on[2] - all[1][2]) / (on[1] - on[2]) } };
   }
-  function place(c) {                                  // every part where it is now. Opening, the box goes back by half the drawer's way, so it stays in the middle
+  function place(c) {                                  // every part where it is now. Opening, the frame goes back by half the drawer's way, so it stays in the middle
     const S = c.scene, o = c.open, w = S.way || NOWHERE, a = c.pose.from[0] - c.theta, [x, y] = S.mid.map((v, i) => -v - w[i] * o / 2), R = [Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1], body = { R, t: [R[0] * x + R[3] * y, R[1] * x + R[4] * y, -S.mid[2]] }, fall = c.job && c.job.k === "drop" ? c.job.t / T.drop : 1;
-    for (const it of S.items) { it.body = body; if (it.base) it.off = it.base.map((v, i) => v + (it.slides ? w[i] * o : 0) + (S.way ? 0 : it.ex[i] * T.apart * o)); }
-    for (const it of S.rounds || []) { const top = it.layer === c.layers - 1; it.alpha = c.job && c.job.k === "print" || S.way && o < .004 ? 0 : S.way ? 1 : Math.min(1, fall * (top ? 3 : 1)); if (top) it.off[2] += T.high * (1 - fall) ** 2; }      // those of the lower trays have no room to come down
+    for (const it of S.items) { it.body = body; if (it.base) it.off = it.base.map((v, i) => v + (it.pulled ? w[i] * o : 0) + (S.way ? 0 : it.ex[i] * T.apart * o)); }
+    for (const it of S.rounds || []) { const top = it.layer === c.layers - 1; it.alpha = c.job && c.job.k === "print" || S.way && (o < .004 || !it.pulled) ? 0 : S.way ? 1 : Math.min(1, fall * (top ? 3 : 1)); if (top) it.off[2] += T.high * (1 - fall) ** 2; }      // those of the lower trays have no room to come down, and in a shut drawer nobody sees them
     if (S.run) pour(S, c.t);
   }
   function pour(S, t) {                                // after its end the cases are gone, and the machine goes on to where the next one starts

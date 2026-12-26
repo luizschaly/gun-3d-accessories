@@ -178,8 +178,9 @@ const awake = on => { for (const id of ["modes", "rail", "sheet"]) $(id).inert =
 // for extra parts ({file, at, color, name, flip}) and "specs" ({label: text}) for the info panel (versionSet() reads
 // them as calibers and files.insert).
 function start(config, hash = "#") {
-  cfg = config; expanded.clear(); [cam.theta, cam.phi] = cfg.angle || FIRST;      // the side it is first seen from
-  VERSION = Object.keys(cfg.versions)[0]; editRead(hash);
+  cfg = config; expanded.clear(); VERSION = Object.keys(cfg.versions)[0];
+  if (versionSet("insert").calibers.some(c => c.drawers)) cfg.angle ??= [-1.0, 0.28];      // low enough to read the cards under the hoods
+  [cam.theta, cam.phi] = cfg.angle || FIRST; editRead(hash);      // the side it is first seen from
   $("m-sim").hidden = !simOK(); $("m-live").hidden = !liveOK();
   applyCurrentHash("", true);
   const [page, h] = pageOf(hash);
@@ -188,12 +189,12 @@ function start(config, hash = "#") {
 
 function applyCurrentHash(hash, quiet) {
   const parts = decodeURIComponent(splitHash(hash).rest.replace(/^#/, "")).split("/").filter((x, i) => x || i);
-  if (/^v\d+(\.\d+)*$/.test(parts[0] || "")) parts.shift();
+  const old = /^v\d+(\.\d+)*$/.test(parts[0] || "") && parts.shift() !== VERSION;      // old: from a version before; the slider's had other parts, so what it hid by number is something else now
   const [id, variant, layers, flags = ""] = parts;
   const fl = flags.split(",");
   if (/^[123]$/.test(layers)) $("layers").value = layers;
   for (const [box, , flag] of SWITCHES) $(box).checked = fl.includes(flag);
-  partFlags(fl);
+  partFlags(old && versionSet("insert").calibers.some(c => c.drawers) ? fl.filter(f => !/^hide/.test(f)) : fl);
   const r = fl.find(f => /^r\d+$/.test(f));
   pendingRounds = r ? +r.slice(1) : 0;
   useCalibers(id, variant, quiet);
@@ -204,7 +205,7 @@ function useCalibers(id, variant, quiet) {
   const raw = cfg.versions[VERSION], rawCals = raw.calibers || raw.items || [];
   const names = variantNames(), base = versionSet("insert");
   const keys = Object.keys(names).filter(k => k === "insert" || rawCals.some(c => (c.variant_fields || {})[k]) || base.calibers.some(c => c.files[k]));
-  const word = (keys.map(k => names[k].match(/ (\S+)$/)).find(Boolean) || ["", "type"])[1], stack = cfg.unit === "Box" ? "Boxes" : "Trays";      // "Foam drawer": the row is called Drawer, the button Foam
+  const word = (keys.map(k => names[k].match(/ (\S+)$/)).find(Boolean) || ["", "type"])[1], stack = (cfg.unit || "Tray") + "s";      // "Foam drawer": the row is called Drawer, the button Foam
   $("variant").replaceChildren(...keys.map(k => { const o = new Option(names[k], k); o.dataset.short = names[k].replace(" " + word, ""); return o; }));
   for (const id of ["variant", "pvariant"]) $(id).previousElementSibling.textContent = word[0].toUpperCase() + word.slice(1);
   $("layers").previousElementSibling.textContent = stack; $("layers").options[0].dataset.short = "1";
@@ -285,9 +286,10 @@ function info(c, variant) {
   fill($("info"), `<p class="soft">${esc(names.filter(Boolean).join(", "))}</p>` + toPrint(c)
     + (cfg.simulation ? `<p class="note">${esc(c.note)}</p>` : "") + (/untested|printed yet/i.test(c.note || "") ? `<p class="note">Not printed yet: every fit is an estimate. Print the test pieces first.</p>` : "") + `<div>${facts(rows)}</div>`);
 }
-function toPrint(c) {                                 // rounds, time and filament: a tray with its supports, or the whole box or machine, without the test pieces, as the home page's cards have it (tools/pages.py)
+function toPrint(c) {                                 // rounds, time and filament: a tray with its supports, or the whole frame or machine, without the test pieces, as the home page's cards have it (tools/pages.py)
   if (!c.capacity && !c.print_parts) return "";
   const rows = c.mass_g || c.print_parts ? planParts(c, 1).filter(r => r.mat !== "foam" && !r.once) : [], sum = f => rows.reduce((a, r) => a + r.qty * (f(r) || 0), 0), t = sum(r => r.t), g = sum(r => r.g);
+  if (c.drawers) { const n = c.drawers.length; return `<p class="lead">A ${cfg.unit.toLowerCase()} with ${n > 1 ? "two drawers" : "one drawer"}, ${c.capacity / n} rounds${n > 1 ? " each" : ""}. All of it takes ${hm(t)} to print and ${g1(g)} g of filament.</p>`; }
   if (!c.capacity) return `<p class="lead">${sum(() => 1)} printed parts, ${hm(t)} and ${grams(g)} of filament in all.</p>`;
   return `<p class="lead">Holds ${c.capacity} rounds.${t && g ? ` A ${(cfg.unit || "Tray").toLowerCase()} takes ${hm(t)} to print and ${g1(g)} g of filament.` : ""}</p>`;
 }
@@ -331,14 +333,15 @@ function trayRows(c, row) {                          // the cartridge inserts' o
 // case / bullet split and the nose shape are the same for every caliber. They stand rim down on the floor of the hole.
 const roundsWanted = () => $("roundsl").hidden ? 0 : +$("nrounds").value;
 function roundsSlider(c) {
-  const s = $("nrounds"), max = c.holes ? c.holes.length : 0, was = +s.value, wasMax = +s.max;
+  const s = $("nrounds"), max = roomFor(c), was = +s.value, wasMax = +s.max;
   $("roundsl").hidden = !max;
   if (!max) return;
   const want = pendingRounds !== null ? pendingRounds : was && was === wasMax ? max : was;   // a full tray stays full
   s.max = max; s.value = Math.min(want, max); pendingRounds = null;
-  $("nroundsv").textContent = `${s.value} of ${max}`; s.style.setProperty("--n", max); s.style.setProperty("--gap-n", max > 60 ? "1px" : "1.5px");
+  $("nroundsv").textContent = `${s.value} of ${max}`; s.style.setProperty("--n", max > 100 ? max / 4 : max);      // more marks than that would run into each other
+  s.style.setProperty("--gap-n", max > 60 ? "1px" : "1.5px");
 }
-const roundItems = (c, layers, want = roundsWanted()) => roundsIn(c, layers, Math.min(want, c && c.holes ? c.holes.length : 0), isOn("row", c));
+const roundItems = (c, layers, want = roundsWanted()) => roundsIn(c, layers, Math.min(want, c ? roomFor(c) : 0), isOn("row", c));
 $("nrounds").oninput = () => {
   if (mode === "try") { $("nroundsv").textContent = `${$("nrounds").value} of ${$("nrounds").max}`; clearTimeout(TR.wait); TR.wait = setTimeout(tryBuild, 120); return; }
   if (!shown) return;

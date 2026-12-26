@@ -160,7 +160,7 @@ const shifts = (m, off) => m.pose.map(([, , t], a) => t + off[a]);              
 const shown3 = (pose, off, v, i) => pose.map(([k, s], a) => s * v[i + k] + off[a]);      // the file's point v[i..] as shown
 // how.flip: the file is stored in its print pose (from v8 the lids lie plate-down); turn it 180 degrees about X inside
 // its own bounding box to show it assembled. how.stand: the file is stored standing on its end, the way it prints
-// (a slider sleeve, closed end down); lay it down, its top end towards -y, at y = 0; the file's y is its height, 0 at the floor's underside (the seat tongue reaches lower). how.turn: [x, y], turn
+// (a slider's frame, its closed back down; its head and card, on their backs); lay it down, its top end towards -y, at y = 0; the file's y is its height. how.turn: [x, y], turn
 // it 180 degrees about the vertical line through that point (the second copy of a split tray's half). In that order.
 function posed(m, { flip, stand, turn }, path = "") {
   let { min, max, pose } = m, home = m.home || [min, max];      // home: the bounds before the part was changed (edit.js), so it stays where it sits
@@ -173,14 +173,14 @@ function posed(m, { flip, stand, turn }, path = "") {
   if (turn) step([0, -1, 2 * turn[0]], [1, -1, 2 * turn[1]], [2, 1, 0]);
   const rot = new Float32Array(9);                   // the pose's axes as the shader's matrix, by columns
   pose.forEach(([k, s], a) => rot[3 * k + a] = s);
-  return { ...m, min, max, home, pose, rot, tone: labelFace(path, flip, turn), printed: !!path && !/\/_assembly\/|_route\.stl$/.test(path) };      // printed: the file's z is the printer's
+  return { ...m, min, max, home, pose, rot, tone: labelFace(path, flip, turn, stand), raised: RAISED.test(path), printed: !!path && !/\/_assembly\/|_route\.stl$/.test(path) };      // printed: the file's z is the printer's
 }
-// The face a part's two-colour label is engraved in, as [axis, sign] in the mesh as shown (after flip / turn): the
-// sliders' sealing fronts (assembled: the face towards -y; as printed: face down) and the cassette lids (plate down in
-// the file, up when flipped). The generators engrave these 0.6 mm deep and the 3MF files change filament at 0.6 mm.
-function labelFace(path, flip, turn) {
-  const f = /_assembly\/[^/]*sealing-front\.stl$/i.test(path) ? [1, -1] : /sealing-front\.stl$/i.test(path) ? [2, -1]
-    : /cassette-lid\.stl$/i.test(path) ? [2, flip ? 1 : -1] : null;
+// The face a part's two-colour label is on, as [axis, sign] in the mesh as shown (after flip / stand / turn): the sliders' cards (standing in the drawer: the face towards -y; as
+// printed: up) and the trays' cassette lids (plate down in the file, up when flipped). The generators make both 0.6 mm deep, where the 3MF files change filament: a lid's
+// is engraved, a card's stands out (RAISED), so there the second colour is in front.
+const RAISED = /_card(-foam)?\.stl$/i;
+function labelFace(path, flip, turn, stand) {
+  const f = RAISED.test(path) ? stand ? [1, -1] : [2, 1] : /cassette-lid\.stl$/i.test(path) ? [2, flip ? 1 : -1] : null;
   return f && turn && f[0] < 2 ? [f[0], -f[1]] : f;
 }
 

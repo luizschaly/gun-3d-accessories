@@ -83,8 +83,8 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; in float heat; flat in vec3 u
       float a = vo.z / 0.2, b = (vo.x + vo.y) / 0.62, wa = fwidth(a), wb = fwidth(b);
       N = normalize(N + mat.z * (up * side * 0.34 * sin(a * 6.2831853) * (1.0 - smoothstep(0.25, 0.7, wa)) + (1.0 - side) * vec3(0.7, 0.7, 0.0) * 0.12 * sin(b * 6.2831853) * (1.0 - smoothstep(0.25, 0.7, wb))));
     }
-    // two-colour labels: past the first 0.6 mm behind the labelled face (tt: its plane) the print is in the second colour
-    vec3 own = ton > 0.5 && tt.w - dot(vl, tt.xyz) > 0.55 ? col2 : col;
+    // two-colour labels: past the first 0.6 mm behind the labelled face (tt: its plane) the print is in the second colour; one that stands out (ton 2) has it in those 0.6 mm
+    vec3 own = ton > 0.5 && (tt.w - dot(vl, tt.xyz) > 0.55) == (ton < 1.5) ? col2 : col;
     if (heat > -0.5) { float h = clamp(heat, 0.0, 1.0) * 5.0; int i = min(int(h), 4); own = heat > 1.5 ? broken : mix(ramp[i], ramp[i + 1], h - float(i)); }
     vec3 base = lin(mix(own, hot, glow)) * (1.0 - 0.42 * (max(own.r, max(own.g, own.b)) - min(own.r, min(own.g, own.b)))) * (heat > -0.5 ? 1.45 : 1.0);      // glow: a highlight, in the colour hot; the last factor deepens colours and leaves whites and greys
     // on a wall the disc lies along it and slides that way by the pixel: turned about, it would meet the wall's own top now more, now less, and speckle it
@@ -238,6 +238,7 @@ function matter(it) {
   if (it.stretch) return [0.34, 0.6, 0, 1];             // the sorter's empty cases, in their caliber's colour
   if (/foam|sponge|strip/i.test(n)) return [0.95, 0, 0, 0.25];
   if (/bumper/i.test(n)) return [0.7, 0, 0, 0.6];
+  if (n === "Frame") return [0.65, 0, it.m.printed ? 1 : 0, 0.7];      // the slider's, matt
   return [0.42, 0, it.m.printed ? 1 : 0, 1];
 }
 // px: the screen's pixels to one of the page's. clip: the plane that cuts it. tones: a label's second colour shows. marked: the colour of what is picked. size: the picture's, in the canvas' lower left corner.
@@ -297,7 +298,7 @@ function drawItem(it, tones, n, marked) {
   gl.uniform3fv(u.col, n !== null && casts(it) && it.name !== "Rounds" ? PART_COLORS[n % PART_COLORS.length] : it.col); gl.uniform3fv(u.hot, it.glow ? HOT : marked); gl.uniform4fv(u.mat, matter(it));
   gl.uniform1f(u.alpha, overlay ? 1 : alpha); gl.uniform1f(u.glow, overlay ? Math.max(0.55, glow) : glow);
   const f = tones && m.tone;
-  gl.uniform1f(u.ton, f ? 1 : 0);
+  gl.uniform1f(u.ton, f ? m.raised ? 2 : 1 : 0);
   if (f) { const [a, s] = f, tt = [0, 0, 0, s * (m.home[s > 0 ? 1 : 0][a] + off[a])]; tt[a] = s; gl.uniform4fv(u.tt, tt); }
   faces(m);
 }

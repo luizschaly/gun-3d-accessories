@@ -1,30 +1,36 @@
 "use strict";
 // What stands where: a product's parts as they are put together, the rounds in them, and the sorter's parts and cases at a moment of a recorded pour. It takes what it needs from config.json and
 // asks nothing of the page: the viewer's pages and the home page's cards (site/spin.js) both draw with it.
-// ------------------------------------------------------------------ a stack of boxes or trays
-// The parts of a product stack, shut and together: the insert (or drawer) of every layer, its supports (c.supports: the
+// ------------------------------------------------------------------ a stack of frames or trays
+// The parts of a product stack, shut and together: the tray of every layer (in a frame, one for each of its drawers: c.drawers says where they are), its supports (c.supports: the
 // parts between the layers, placed relative to the layer's deck at z = height) and c.parts, drawn on every layer:
-// "variants" limits a part to some variants, "stand" lays down a part stored in its print pose. A part "with_drawer" slides
-// with the drawer. split: the tray as its two halves (c.split): one file drawn twice, the second copy turned round, or
-// front and back files. row: the boxes stand beside each other. route: it is a caliber's way through a machine. The page then opens
-// the drawers and takes things apart (arrange() in parts.js): base is a part's place, ex how far it goes when apart.
-const boxOff = (c, k, row) => row ? [k * c.row_pitch, 0, 0] : [0, 0, k * (c.layer_pitch || 0)];   // box k: beside or above box 1
+// "variants" limits a part to some variants, "stand" lays down a part stored in its print pose. A part "with_drawer" is there
+// once for each drawer and slides with it. split: the tray as its two halves (c.split): one file drawn twice, the second copy turned round, or
+// front and back files. row: the frames stand beside each other. route: it is a caliber's way through a machine. The page then opens
+// the drawers and takes things apart (arrange() in parts.js): base is a part's place, ex how far it goes when apart; of what slides, layer is the frame it is in and drawer which of its drawers, 0 the lowest.
+const boxOff = (c, k, row) => row ? [k * c.row_pitch, 0, 0] : [0, 0, k * (c.layer_pitch || 0)];   // frame or tray k: beside or above the first
+const drawersOf = c => c.drawers || [[0, 0, 0]];         // a product without them is one drawer, or a tray
+const roomFor = c => (c.holes || []).length * drawersOf(c).length;      // how many rounds a frame or a tray takes
+const onTop = (c, layers, it) => it.layer === layers - 1 && it.drawer === drawersOf(c).length - 1;      // the last frame's upper drawer: the one that is open first, and the one that comes apart
 // How far a part of layer k goes when a stack of trays comes apart: pads, rounds, supports and lids in the order they go in
 const LIFT = { tray: 0, part: 26, rounds: 46, support: 90, lid: 118 };
 const lifted = (c, kind, k) => c.layer_pitch && !c.open ? [0, 0, LIFT[kind] + 128 * k] : NOWHERE;
 const partsOf = (c, variant) => (c.parts || []).filter(p => !p.variants || p.variants.includes(variant));
 async function productItems(c, variant, layers, { split, row, route } = {}) {
-  const sup = c.supports ? c.supports.items : [], parts = partsOf(c, variant);
-  const tray = !split ? [{ file: c.files[variant], name: c.open ? "Drawer" : c.layer_pitch ? "Tray" : route ? `Route, ${c.name}` : c.name }]
+  const sup = c.supports ? c.supports.items : [], parts = partsOf(c, variant), drawers = drawersOf(c), file = c.files[variant];
+  const tray = !split ? [{ file, name: c.open || c.layer_pitch ? "Tray" : route ? `Route, ${c.name}` : c.name }]
     : c.split.files.half ? [{ file: c.split.files.half, name: "Tray half" }, { file: c.split.files.half, turn: c.split.turn_about, name: "Tray half" }]
     : [{ file: c.split.files.front, name: "Front half" }, { file: c.split.files.back, name: "Back half" }];
   const load = list => Promise.all(list.map(i => mesh(i.file, i)));
-  const [mTray, mSup, mParts] = await Promise.all([tray, sup, parts].map(load)), col = hex(c.color), out = [];
+  const [mTray, mSup, mParts] = await Promise.all([tray, sup, parts].map(load)), col = hex(((c.print_parts || []).find(p => p.file === file && p.color) || c).color), out = [];
   for (let k = 0; k < layers; k++) {
     const box = boxOff(c, k, row), put = (m, at, color, name, kind, src, more) => { const base = add(box, at); out.push({ m, src, off: base, base, col: color, name, kind, layer: k, ex: lifted(c, kind, k), ...more }); };
-    tray.forEach((i, n) => put(mTray[n], NOWHERE, n ? col.map(v => v * 0.72) : col, i.name, "tray", i, { slides: !!c.open, through: route }));
+    tray.forEach((i, n) => drawers.forEach((at, drawer) => put(mTray[n], at, n ? col.map(v => v * 0.72) : col, i.name, "tray", i, { drawer, slides: !!c.open, through: route })));
     sup.forEach((i, n) => put(mSup[n], add(i.at, [0, 0, c.height]), hex(i.color), i.name.replace(/, (front|back)$/, ""), i.flip || /lid/i.test(i.name) ? "lid" : "support", i));
-    parts.forEach((i, n) => put(mParts[n], i.at || NOWHERE, hex(i.color || c.color), (i.name || "Part").replace(/, (front|back)$/, ""), "part", i, { alpha: i.alpha, part: i, slides: !!i.with_drawer, ...(c.open && { ex: k === layers - 1 && i.explode || NOWHERE }) }));
+    parts.forEach((i, n) => (i.with_drawer ? drawers : [NOWHERE]).forEach((at, nth) => {
+      const drawer = i.with_drawer ? nth : undefined, apart = i.explode && (!i.with_drawer ? k === layers - 1 : onTop(c, layers, { layer: k, drawer })) ? i.explode : NOWHERE;
+      put(mParts[n], add(at, i.at || NOWHERE), hex(i.color || c.color), (i.name || "Part").replace(/, (front|back)$/, ""), "part", i, { drawer, alpha: i.alpha, part: i, slides: !!i.with_drawer, ...(c.open && { ex: apart }) });
+    }));
   }
   return out;
 }
@@ -59,9 +65,12 @@ function roundMeshes(c) {
 // Two items, the cases and the bullets, of the first n rounds of a tray at off; turn: as mesh()'s
 const roundsAt = (c, n, off, more, turn) => roundMeshes(c).map((m, i) =>
   ({ m: { ...posed(m, { turn }), count: m.count / c.holes.length * n }, off, col: i ? tipOf(c) : GRAPHITE, name: "Rounds", ...more }));
-function roundsIn(c, layers, n, row) {                 // n rounds in each box or tray of a stack
-  const out = [];
-  if (n) for (let k = 0; k < layers; k++) { const base = boxOff(c, k, row); out.push(...roundsAt(c, n, base, { base, kind: "rounds", layer: k, slides: !!c.open, ex: lifted(c, "rounds", k) })); }
+function roundsIn(c, layers, n, row) {                 // n rounds in each frame or tray of a stack; the upper drawer is filled first, for that is the one the page opens
+  const out = [], drawers = drawersOf(c), each = c.holes ? c.holes.length : 0;
+  for (let k = 0; k < layers; k++) drawers.forEach((at, drawer) => {
+    const base = add(boxOff(c, k, row), at), here = Math.min(each, n - (drawers.length - 1 - drawer) * each);
+    if (here > 0) out.push(...roundsAt(c, here, base, { base, kind: "rounds", layer: k, drawer, slides: !!c.open, ex: lifted(c, "rounds", k) }));
+  });
   return out;
 }
 

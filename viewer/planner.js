@@ -1,7 +1,7 @@
 "use strict";
 // The print planner: the Plan page of Build it's side panel.
 // How many trays and supports a number of rounds needs, and what printing them takes, for the nozzle chosen. Times and
-// filament are the slicer estimates in config.json: print_estimate (trays) or print_parts (boxes), each with a 0.4 mm and a
+// filament are the slicer estimates in config.json: print_estimate (trays) or print_parts (frames), each with a 0.4 mm and a
 // 0.6 mm figure ("nozzle_0.6" beside a part's 0.4 mm time and grams); the nozzles are cfg.print.profiles. Prices stay in this browser.
 const plan = { rounds: {}, nozzle: "0.4" };
 const minutes = t => { const m = /^(\d+)h(\d+)$/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : NaN; };
@@ -15,10 +15,15 @@ const nozzleMenu = id => cfg.print && cfg.print.profiles ? `<div class="field"><
 const partsTable = (rows, total) => `<table class="parts"><thead><tr><th>Part</th><th>Qty</th><th>Grams</th><th>Time</th></tr></thead><tbody>${rows.map(([name, more, qty, g, t]) =>
   `<tr><th scope="row">${esc(name)}${more ? `<small>${esc(more)}</small>` : ""}</th><td>${qty}</td><td>${g != null ? g1(g) : "–"}</td><td>${isNaN(t) ? "–" : hm(t)}</td></tr>`).join("")}</tbody>
   <tfoot><tr><th scope="row">Printed</th><td>${total[0]}</td><td>${g1(total[1])}</td><td>${isNaN(total[2]) ? "–" : hm(total[2])}</td></tr></tfoot></table>`;
-function planParts(c, trays) {                        // [{name, mat, once, qty, g (each), t (minutes each), ...}]
-  if (c.print_parts) {                                // another product: its parts per box, for the chosen variant ("once": not per box)
+// What so many rounds take: {units: trays or frames, drawers: in them, each: how many a drawer or a tray holds, last: how many are in the last one}. A frame needn't be full: 50 rounds of 9mm are one drawer
+function planFor(c, rounds) {
+  const n = drawersOf(c).length, each = c.capacity / n, drawers = c.capacity ? Math.max(1, Math.ceil(rounds / each)) : n;
+  return { units: Math.ceil(drawers / n), drawers, each, last: rounds - (drawers - 1) * each };
+}
+function planParts(c, trays, drawers = trays * drawersOf(c).length) {      // [{name, mat, once, qty, g (each), t (minutes each), ...}]
+  if (c.print_parts) {                                // another product: its parts per frame or per drawer ("per"), for the chosen variant ("once": neither)
     const v = $("variant").value;
-    return c.print_parts.filter(r => !r.variants || r.variants.includes(v)).map(r => ({ name: r.name, mat: r.mat || "tray", once: r.once, qty: r.once ? 1 : trays * (r.qty || 1),
+    return c.print_parts.filter(r => !r.variants || r.variants.includes(v)).map(r => ({ name: r.name, mat: r.mat || "tray", once: r.once, qty: r.once ? 1 : (r.per === "drawer" ? drawers : trays) * (r.qty || 1),
       g: r.mat === "foam" ? null : atNozzle(r).g, t: minutes(atNozzle(r).time), area: r.area_cm2, thickness: r.thickness, length: r.length_mm }));
   }
   const pe = c.print_estimate && c.print_estimate["nozzle_" + plan.nozzle], sup = c.supports, rows = [];
@@ -38,24 +43,24 @@ function planParts(c, trays) {                        // [{name, mat, once, qty,
   return rows;
 }
 function planner() {
-  const c = cal, el = $("planner"), cap = c.capacity, unit = cfg.unit || "Tray", all = unit + (unit === "Box" ? "es" : "s"), units = n => plural(n, unit.toLowerCase(), all.toLowerCase());
-  const R = Math.max(1, Math.round(plan.rounds[c.id] || cap)), trays = cap ? Math.ceil(R / cap) : 1, last = R - (trays - 1) * cap, rows = planParts(c, trays), sup = c.supports;
+  const c = cal, el = $("planner"), cap = c.capacity, unit = cfg.unit || "Tray", all = unit + "s", units = n => plural(n, unit.toLowerCase(), all.toLowerCase());
+  const R = Math.max(1, Math.round(plan.rounds[c.id] || cap)), { units: trays, drawers, each, last } = planFor(c, R), rows = planParts(c, trays, drawers), sup = c.supports, silica = c.silica_g / drawersOf(c).length;
   const total = (f, list = rows) => list.reduce((a, r) => a + r.qty * f(r), 0), grams = mat => total(r => r.g || 0, rows.filter(r => !mat || r.mat === mat));
   const printed = rows.filter(r => r.mat !== "foam"), time = total(r => r.t, printed), petg = rows.some(r => r.mat === "petg"), foam = rows.find(r => r.area), strip = rows.find(r => r.length);
   const cost = mat => { const p = parseFloat(stored("planner.price." + mat)); return p > 0 ? ` (cost ${(grams(mat) / 1000 * p).toFixed(2)})` : ""; };
-  const stack = trays * c.layer_pitch + (sup ? sup.pin_height || 0 : c.stack_extra || 0), many = trays > 1, one = `, one ${unit.toLowerCase()}`;
+  const stack = trays * c.layer_pitch + (sup ? sup.pin_height || 0 : 0), many = trays > 1, one = `, one ${unit.toLowerCase()}`;
   const price = (id, label, mat) => `<label class="input"><span>${label}</span><input type="number" id="${id}" value="${esc(stored("planner.price." + mat))}" min="0" step="any" inputmode="decimal" placeholder="per kg"></label>`;
   const nozzle = (c.print_estimate || c.print_parts) && nozzleMenu("p-noz"), source = c.print_estimate ? c.print_estimate.source : c.print_parts && (c.print_source || "slicer estimates");
-  fill(el, `<div>${cap ? `<div class="field"><label for="p-rounds">Rounds to store</label>${stepper("p-rounds", "Rounds to store", R, cap)}</div>` : ""}${nozzle || ""}</div>
+  fill(el, `<div>${cap ? `<div class="field"><label for="p-rounds">Rounds to store</label>${stepper("p-rounds", "Rounds to store", R, each)}</div>` : ""}${nozzle || ""}</div>
     <h2 class="name">${esc(units(trays))}</h2>
     ${partsTable(rows.map(r => [r.name, [r.mat === "petg" || r.mat === "tpu" ? r.mat.toUpperCase() : "", r.g != null && r.qty > 1 ? g1(r.g) + " g each" : ""].filter(Boolean).join(", "), r.qty, r.g != null ? r.qty * r.g : null, r.qty * r.t]), [total(() => 1, printed), grams(), time])}
     <div>${facts([
-      [many || unit === "Tray" ? all : unit, cap && `${trays} × ${cap} rounds${last < cap ? `; the last one holds ${last}` : ""}${isOn("split", c) ? "; each in two halves for a 180 mm bed" : ""}`],
-      ["Sponge strip", strip && `${strip.qty} × ${strip.length} mm (${(strip.qty * strip.length / 1000).toFixed(2)} m) of self-adhesive closed-cell sponge strip (EPDM or silicone), plus waste`],
+      [c.drawers ? "Drawers" : many || unit === "Tray" ? all : unit, cap && `${drawers} × ${each} rounds${last < each ? `; the last one holds ${last}` : ""}${drawers < trays * drawersOf(c).length ? "; one bay stays empty" : ""}${isOn("split", c) ? "; each in two halves for a 180 mm bed" : ""}`],
+      ["Seal strip", strip && `${strip.qty} × ${strip.length} mm (${(strip.qty * strip.length / 1000).toFixed(2)} m) of self-adhesive closed-cell sponge strip (EPDM or silicone), plus waste`],
       ["Foam", foam && `${plural(foam.qty, "pad")}, ${(foam.area * foam.qty).toFixed(0)} cm² of ${foam.thickness} mm closed-cell foam sheet, plus waste`],
-      ["Side by side", c.row_pitch && `${(trays * c.row_pitch + (c.row_extra || 0)).toFixed(1)} mm wide${many ? ` for ${units(trays)} in a row` : one}`],
+      ["Side by side", c.row_pitch && `${(trays * c.row_pitch).toFixed(1)} mm wide${many ? ` for ${units(trays)} in a row` : one}`],
       ["Filament", `${g1(grams("tray"))} g ${c.print_parts ? "of PLA" : "for trays"}${cost("tray")}${petg ? `<br>${g1(grams("petg"))} g of PETG${cost("petg")}` : ""}${grams("tpu") ? `<br>${grams("tpu").toFixed(1)} g of TPU` : ""}`],
-      ["Silica gel", c.silica_g ? `${g1(trays * c.silica_g)} g to fill the cassette${many ? "s" : ""} (${c.silica_g} g per ${unit.toLowerCase()})`
+      ["Silica gel", c.silica_g ? `${g1(drawers * silica)} g to fill the cassette${drawers > 1 ? "s" : ""} (${g1(silica)} g per drawer)`
         : sup && sup.silica_g_per_layer && `${g1(trays * sup.silica_g_per_layer)} g to fill the cassette${many ? "s" : ""} (${sup.silica_g_per_layer} g per layer)`],
       ["Stack height", c.layer_pitch && (sup ? `${stack.toFixed(1)} mm with the pins on top; a box needs ${(stack + 0.2).toFixed(1)} mm inside` : `${stack.toFixed(1)} mm${many ? ` for ${units(trays)} stacked` : one}`)],
       ["Colour", sup && sup.items.some(i => i.flip) && swatch(c.color) + "Lids in the caliber colour; centre lid lettering: filament change at Z 0.6 mm"],

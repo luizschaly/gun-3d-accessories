@@ -1,5 +1,5 @@
 "use strict";
-// The Editor: changing a part of a tray or a box by hand. A face pulled out or pushed in, a hole, a pocket, a block, a post;
+// The Editor: changing a part of a tray or a frame by hand. A face pulled out or pushed in, a hole, a pocket, a block, a post;
 // carve.js works out the shape, in a worker, from the part's STL. A changed part is changed on every page (mesh() asks
 // HOST.mesh), for as long as the page is open, and a link carries the changes: "edit~<file>~<change>~<change>…" among its flags.
 // Only the products' own printed parts: not the rounds, nor what is bought or cut from sheet.
@@ -71,16 +71,19 @@ function opRead(t) {
   return op.p.length === 3 && op.d && (op.k === "pull" || op.d > 0 && op.a > 0 && (op.round || op.b > 0)) ? op : null;
 }
 const baseName = path => path.replace(/^.*\/|\.stl$/gi, "");
-const editFlags = id => [...EDITS.values()].filter(E => E.product === PRODUCT.id && E.ops.length && (!id || E.path.includes(`/${id}/`))).map(E => ["edit", baseName(E.path), ...E.ops.map(opText)].join("~"));
+// The models a caliber is shown with, in a variant; and whether a changed one is among a caliber's: some are every caliber's (a slider's frame)
+const modelsOf = (c, v) => [c.files[v], ...(c.parts || []).map(p => p.file), ...(c.supports ? c.supports.items : []).map(p => p.file), ...Object.values(c.split ? c.split.files : {})].filter(Boolean);
+const isPartOf = (path, id) => path.includes(`/${id}/`) || Object.keys(variantNames()).some(v => versionSet(v).calibers.some(c => c.id === id && modelsOf(c, v).includes(path)));
+const editFlags = id => [...EDITS.values()].filter(E => E.product === PRODUCT.id && E.ops.length && (!id || isPartOf(E.path, id))).map(E => ["edit", baseName(E.path), ...E.ops.map(opText)].join("~"));
 function editRead(rest) {                              // a link says all that is changed, for its caliber (the playground's: for all of them)
   const h = decodeURIComponent(rest || "").replace(/^#/, ""); if (!h || cfg.simulation) return;
   const files = new Map(), want = new Map(), ids = (cfg.versions[VERSION].calibers || cfg.versions[VERSION].items || []).map(c => c.id), id = ids.find(i => h.split("/").includes(i)), all = isPlayHash(h);
   for (const f of h.split("/").pop().split(",")) if (f.startsWith("edit~")) {
-    if (!files.size) for (const v of Object.keys(variantNames())) for (const c of versionSet(v).calibers) for (const p of [c.files[v], ...(c.parts || []).map(p => p.file), ...(c.supports ? c.supports.items : []).map(p => p.file), ...Object.values(c.split ? c.split.files : {})]) if (p && !files.has(baseName(p))) files.set(baseName(p), p);
+    if (!files.size) for (const v of Object.keys(variantNames())) for (const c of versionSet(v).calibers) for (const p of modelsOf(c, v)) if (!files.has(baseName(p))) files.set(baseName(p), p);
     const [, name, ...ops] = f.split("~"), got = ops.slice(0, 80).map(opRead).filter(Boolean); if (files.has(name) && got.length) want.set(files.get(name), got);
   }
   const put = (E, ops) => { const last = JSON.stringify(ops); if (last !== E.last) Object.assign(E, { ops, last, undo: [], redo: [] }); };
-  for (const E of EDITS.values()) if (E.product === PRODUCT.id && !want.has(E.path) && (all || id && E.path.includes(`/${id}/`))) put(E, []);
+  for (const E of EDITS.values()) if (E.product === PRODUCT.id && !want.has(E.path) && (all || id && isPartOf(E.path, id))) put(E, []);
   for (const [path, ops] of want) put(editOf(path), ops);
 }
 
@@ -90,7 +93,7 @@ function editRead(rest) {                              // a link says all that i
 const ED = { on: null, it: null, tool: "pull", sel: null, face: null, wall: 0, hand: null, busy: false, again: false, t: 0, sizes: { hole: { a: 5 }, pocket: { a: 12, b: 12 }, block: { a: 10, b: 10, d: 5 }, post: { a: 8, d: 8 } } };
 const KINDS = { pull: ["Pull a face", "Click a flat face, then drag its arrow or type how far it goes."], hole: ["Hole", "Click where a hole goes."], pocket: ["Pocket", "Click where a pocket goes."], block: ["Block", "Click where a block goes."], post: ["Post", "Click where a round post goes."] };
 const kindOf = op => op.k === "pull" ? "pull" : op.k === "cut" ? op.round ? "hole" : "pocket" : op.round ? "post" : "block";
-const editable = it => !!it.src && !cfg.simulation && it.kind !== "rounds" && !it.overlay && !/foam|sponge|bumper/i.test(it.name);
+const editable = it => !!it.src && !cfg.simulation && it.kind !== "rounds" && !it.overlay && !/foam|strip|bumper/i.test(it.name);
 const toWorld = (it, p) => shown3(it.m.pose, shifts(it.m, it.off), p, 0), wayOut = (it, n) => it.m.pose.map(([k, s]) => s * n[k]);
 const toFile = (it, p) => { const o = [], off = shifts(it.m, it.off); it.m.pose.forEach(([k, s], a) => o[k] = s * (p[a] - off[a])); return o; };
 const mm = v => +(+v).toFixed(2);
@@ -267,7 +270,7 @@ function editSays() {                                  // the dock's words and n
   const op = ED.sel, i = op ? E.ops.indexOf(op) : -1, bad = E.bad[i], wall = ED.wall ? ` The wall is ${mm(ED.wall)} mm thick here.` : "";
   $("esay").innerHTML = bad && !ED.busy ? `${icon("alert")}<span>This change does nothing: ${esc(bad)}.</span>` : esc(!op ? KINDS[ED.tool][1] : (op.k === "pull" ? "Drag the arrow, out of the part or into it (below 0)." : `Drag the dot to move it, the arrow for ${op.k === "cut" ? "how deep" : "how far out"} it goes.`) + wall);
   editFields(); pickBar();
-  const c = cal, p = { name: ED.it.name, kind: ED.it.kind, part: ED.it.part, file: E.path }, now = partGrams(c, p), k = grown(E.path), extra = E.pieces[1] - E.pieces[0], print = printTurn(E.path), names = variantNames(), whole = size([ED.it.m.min, ED.it.m.max]);
+  const c = cal, p = { name: ED.it.name, kind: ED.it.kind, part: ED.it.part, file: E.path }, now = partGrams(c, p), k = grown(E.path), extra = E.pieces[1] - E.pieces[0], names = variantNames(), whole = size([ED.it.m.min, ED.it.m.max]);
   grab(ED.it.name, E.ops.length ? plural(E.ops.length, "change") : "");
   fill($("edit"), `<p class="soft">${esc([c.name, names[$("variant").value]].filter(Boolean).join(", "))}</p>
     ${E.ops.length ? `<ul class="parts-list">${E.ops.map((o, n) => { const [a, b] = opName(o); return `<li><button class="pickrow two" id="eo${n}" data-op="${n}" aria-pressed="${o === op}"><span>${a}</span><small class="num">${E.bad[n] ? "does nothing" : b}</small></button><button class="btn icon bare" id="ex${n}" data-drop="${n}" title="Take this change away" aria-label="Take this change away: ${a}">${icon("trash")}</button></li>`; }).join("")}</ul>`
@@ -275,7 +278,7 @@ function editSays() {                                  // the dock's words and n
     ${extra > 0 ? `<p class="verdict no">${icon("alert")}<span>It is now in ${E.pieces[1]} loose pieces.</span></p>` : ""}
     ${facts([["Weight", now && `${k !== 1 ? "about " : ""}${grams(now)}${k !== 1 ? `, ${grams(Math.abs(now - now / k))} ${k > 1 ? "more" : "less"}` : ""}`], ["Size", whole]], false)}
     ${E.ops.length ? `<div class="acts"><button class="btn main" id="estl" data-icon2>${icon("download")}Download STL</button><button class="btn bare" id="eclear">Undo all</button></div>
-    <p class="note">${print ? print + " " : ""}The 3MF print files don't have your changes: slice this STL. Rails, clicks, pins and lids only fit where you leave them as they are.</p>` : ""}`);
+    <p class="note">The 3MF print files don't have your changes: slice this STL. Slots, clicks, pins and lids only fit where you leave them as they are.</p>` : ""}`);
 }
 $("edit").onclick = e => {
   const b = e.target.closest("button"), E = ED.on; if (!b || !E) return;
@@ -295,13 +298,10 @@ function editKey(k, shift) {
 addEventListener("keydown", e => { if (ED.on && (e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key) && !e.target.closest("input")) { e.preventDefault(); if (e.shiftKey || /y/i.test(e.key)) editBack("redo", "undo"); else editBack("undo", "redo"); } });
 
 // ------------------------------------------------------------------ the changed part as a file
-// A few parts are drawn as they sit in the box, not as they print: how to turn one, said in words (printed) or done here
-const FACE_DOWN = /_assembly\/[^/]*sealing-front\.stl$/i, printTurn = path => /_assembly\/[^/]*silica-cassette\.stl$/i.test(path) ? "It leaves out the original's four print pads: give it a brim." : "";
 function saveFile(name, blob) { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const saveSTL = async path => { const [name, data] = await stlOf(path); saveFile(name, new Blob([data], { type: "model/stl" })); };
 async function stlOf(path) {                           // [its name, its bytes]
-  const E = EDITS.get(normPath(BASE + path)), m = E && E.ops.length ? await shaped(E) : await originalMesh(normPath(BASE + path)), v = loose(m), n = v.length / 9, out = new DataView(new ArrayBuffer(84 + 50 * n)), down = FACE_DOWN.test(path), nrm = [0, 0, 0];
-  const lift = down ? -m.min[1] : 0, at = i => down ? [v[i], -v[i + 2], v[i + 1] + lift] : [v[i], v[i + 1], v[i + 2]];
+  const E = EDITS.get(normPath(BASE + path)), m = E && E.ops.length ? await shaped(E) : await originalMesh(normPath(BASE + path)), v = loose(m), n = v.length / 9, out = new DataView(new ArrayBuffer(84 + 50 * n)), at = i => [v[i], v[i + 1], v[i + 2]];
   out.setUint32(80, n, true);
   for (let i = 0, o = 84; i < v.length; i += 9, o += 50) { const c = [at(i), at(i + 3), at(i + 6)]; [norm(cross(sub(c[1], c[0]), sub(c[2], c[0]))), ...c].forEach((p, j) => p.forEach((x, k) => out.setFloat32(o + 12 * j + 4 * k, x, true))); }
   return [baseName(path) + (E && E.ops.length ? "-changed" : "") + ".stl", new Uint8Array(out.buffer)];

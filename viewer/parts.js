@@ -1,22 +1,24 @@
 "use strict";
 // The parts by hand: pulling drawers in and out with the pointer (the Editor and the playground), and in the Editor
 // taking the product apart, picking a part, hiding parts and the list of them.
-// Flags in the address: "shut" or "out<mm>-<mm>…" (the drawers, bottom box first), "apart<percent>", "hide<n>-<n>…" (which
+// Flags in the address: "shut" or "out<mm>-<mm>…" (the drawers, from the bottom up), "apart<percent>", "hide<n>-<n>…" (which
 // parts of the list). Old links' "exploded" and "nocas" (no supports) still work.
 
 // ------------------------------------------------------------------ where every part is
-const DRAWERS = { out: null };                         // how far each box's drawer is out, mm, bottom box first; null: the top one all the way, as the page opens
+const DRAWERS = { out: null };                         // how far each drawer is out, mm, by nthDrawer(); null: the top one all the way, as the page opens
 const APART = { by: 0 };                               // 0 together, 1 apart
 const travel = c => c.open ? Math.hypot(...c.open) : 0;
-const outOf = (c, k, layers) => DRAWERS.out ? Math.min(DRAWERS.out[k] ?? 0, travel(c)) : k === layers - 1 ? travel(c) : 0;
+const nthDrawer = (c, layer, drawer) => layer * drawersOf(c).length + drawer;      // a drawer's number: from the bottom up, one frame after the other
+const outOf = (c, k, layers) => DRAWERS.out ? Math.min(DRAWERS.out[k] ?? 0, travel(c)) : k === nthDrawer(c, layers, 0) - 1 ? travel(c) : 0;
+const allOut = (c, layers) => Array.from({ length: nthDrawer(c, layers, 0) }, (_, k) => outOf(c, k, layers));
 function arrange() {
   if (!shown) return;
   const { c, layers } = shown, full = travel(c), by = c.layer_pitch && mode === "current" ? APART.by : 0;
   for (const it of items) if (it.base) {
     let out = NOWHERE;
     if (it.slides) {
-      out = c.open.map(v => v / full * outOf(c, it.layer, layers));
-      if (by && c.explode && it.layer === layers - 1) out = out.map((v, a) => v + (c.explode.drawer[a] - v) * by);      // boxes: only the top one comes apart
+      out = c.open.map(v => v / full * outOf(c, nthDrawer(c, it.layer, it.drawer), layers));
+      if (by && c.explode && onTop(c, layers, it)) out = out.map((v, a) => v + (c.explode.drawer[a] - v) * by);      // only the top drawer comes apart
     }
     it.off = it.base.map((v, a) => v + out[a] + it.ex[a] * by);
   }
@@ -24,13 +26,13 @@ function arrange() {
 }
 function partFlags(fl) {                               // from the address
   const has = re => (fl.find(f => re.test(f)) || "").match(/\d+/g), out = has(/^out\d/), by = has(/^apart\d/), hide = has(/^hide\d/);
-  DRAWERS.out = fl.includes("shut") ? [0, 0, 0] : out ? out.map(Number) : null;
+  DRAWERS.out = fl.includes("shut") ? [] : out ? out.map(Number) : null;
   APART.by = fl.includes("exploded") ? 1 : by ? Math.min(1, by[0] / 100) : 0;
   HIDDEN.clear(); toHide = hide ? hide.map(n => (_, i) => i === n - 1) : fl.includes("nocas") ? [p => p.kind === "support" || p.kind === "lid"] : [];
 }
 let toHide = [];                                       // what the address hides, until the parts are there
 function partFlagsNow(c) {
-  const layers = layersOf(c), out = Array.from({ length: layers }, (_, k) => Math.round(outOf(c, k, layers))), hide = shown && shown.c === c ? partRows().flatMap((p, i) => HIDDEN.has(p.name) ? i + 1 : []) : [];
+  const layers = layersOf(c), out = allOut(c, layers).map(Math.round), hide = shown && shown.c === c ? partRows().flatMap((p, i) => HIDDEN.has(p.name) ? i + 1 : []) : [];
   return [c.open && DRAWERS.out && (out.some(v => v) ? "out" + out.join("-") : "shut"), APART.by && c.layer_pitch && "apart" + Math.round(APART.by * 100), hide.length && "hide" + hide.join("-")].filter(Boolean);
 }
 function partsShown() {                                // the parts are on screen, or new ones came: put them in place
@@ -52,10 +54,10 @@ function drawerAt(e) {
   if (mode === "playground") return playDrawerAt(e);
   if (mode !== "current" || !shown || !shown.c.open || APART.by) return null;
   const hit = pickPoint(e), { c, layers } = shown, full = travel(c);
-  if (!hit || !hit.it.slides || e.pointerType !== "mouse" && !/front$/i.test(hit.it.name)) return null;      // a finger pulls the front: beside it, it turns the view
-  const k = hit.it.layer;
+  if (!hit || !hit.it.slides || e.pointerType !== "mouse" && !/^(head|card)$/i.test(hit.it.name)) return null;      // a finger pulls the head: beside it, it turns the view
+  const k = nthDrawer(c, hit.it.layer, hit.it.drawer);
   return { k, p: hit.at, a: c.open.map(v => v / full), full, x: e.clientX, y: e.clientY, mm: outOf(c, k, layers),
-    set(mm) { if (!DRAWERS.out) DRAWERS.out = Array.from({ length: layers }, (_, n) => outOf(c, n, layers)); DRAWERS.out[k] = mm; if (shown && shown.c === c) arrange(); }, done: drawerDone };
+    set(mm) { DRAWERS.out = allOut(c, layers); DRAWERS.out[k] = mm; if (shown && shown.c === c) arrange(); }, done: drawerDone };
 }
 function drawerDone() {                                // it went out of the picture: all of it in view again, unless someone zoomed in
   saveCurrentHash();
@@ -81,7 +83,7 @@ function drawerKey() {                                 // the O key: the top dra
   if (ED.on) return;
   if (mode === "try") { tryDrawer(); return; }
   if (mode !== "current" || !shown || !shown.c.open || APART.by) return;
-  const { c, layers } = shown, k = layers - 1, full = travel(c), out = Array.from({ length: layers }, (_, n) => outOf(c, n, layers));
+  const { c, layers } = shown, full = travel(c), out = allOut(c, layers), k = out.length - 1;
   drawerGo({ mm: out[k], set(mm) { out[k] = mm; DRAWERS.out = out; arrange(); }, done: drawerDone }, out[k] > full / 2 ? 0 : full, 520);
 }
 
@@ -137,7 +139,7 @@ function partGrams(c, p) {
 }
 function gramsMade(c, { name, kind, part }) {
   if (kind === "part" && part.g) return part.g;
-  if (c.print_parts) { const as = kind === "tray" ? /drawer$/i : null, p = c.print_parts.find(p => !p.once && (as ? as.test(p.name) : p.name.replace(/ \(.*/, "") === name)); return p && p.g || null; }
+  if (c.print_parts) { const of = p => p.name.replace(/ \(.*/, ""), row = as => c.print_parts.find(p => !p.once && as(p)), one = row(p => of(p) === name), pair = one ? null : row(p => p.qty && of(p) + "s" === name); return one ? one.g || null : pair ? pair.g * pair.qty : null; }      // "Stop bumpers": both of a drawer's, drawn as one part
   if (kind === "tray") { const m = c.split && c.split.mass_g; return name === "Tray half" ? m.half : name === "Front half" ? m.front : name === "Back half" ? m.back : c.mass_g ? c.mass_g[$("variant").value] ?? c.mass_g.insert : null; }
   const g = c.supports && c.supports.mass_g_petg;
   return g && kind !== "part" ? (kind === "lid" ? g["centre-cassette-lid"] : /cassette/i.test(name) ? g["centre-cassette"] : g["rail-columns"]) : null;

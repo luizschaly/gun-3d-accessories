@@ -57,5 +57,5 @@
   find.value = (link.get("q") || "").slice(0, find.maxLength); shelf = shelves.find(s => s.id === link.get("in")) || shelf; asked = named();
   choose(opened && asked || kept || asked || cal.id); look(true);
   const glide = () => slide($("cals"), $("cats")); addEventListener("resize", glide); if (document.fonts) document.fonts.ready.then(glide);
-  Site.commands("Caliber", () => CALS.map(c => ({ title: c.name, sub: `${FACTS.cards.slider[c.id][0][1]} to a box, ${FACTS.cards.inserts[c.id][0][1]} to a tray`, color: c.color, on: c === cal, words: c.label, run: () => choose(c.id) })), true);
+  Site.commands("Caliber", () => CALS.map(c => ({ title: c.name, sub: `${FACTS.cards.slider[c.id][0][1]} to a frame, ${FACTS.cards.inserts[c.id][0][1]} to a tray`, color: c.color, on: c === cal, words: c.label, run: () => choose(c.id) })), true);
 })();
