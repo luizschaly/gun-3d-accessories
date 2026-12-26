@@ -38,18 +38,18 @@ function printMore(S) {
 // it: the item it is about; pin: a click keeps it; all: what is lit with it (from the list, all alike); over: what the pointer is at now; shut: a piece whose card Esc closed, until the
 // pointer has left it; trail: where the pointer was in the last moments; e: the last of them, on the stage; at: where the card was put; quiet: the panel is being drawn again, which moves the focus
 const CARD = { it: null, pin: false, all: [], over: [], shut: null, trail: [], e: null, due: 0, wait: 0, at: null, quiet: false }, CARD_WAIT = 250;
-const bedPieces = () => mode === "build" && !EMBED.on && BD.on && BD.on.S === BD.steps[BD.at] ? BD.on.items.filter(it => it.print) : [];      // none while another step is on its way
+const bedPieces = () => mode === "build" && !EMBED.on && BD.want === null && BD.on && BD.on.S === BD.steps[BD.at] ? BD.on.items.filter(it => it.print) : [];      // none while another step, or another caliber's or variant's steps, are on their way
 function cardShow(it, pin = false, all = [it]) {
   clearTimeout(CARD.wait); const el = $("pcard"), other = CARD.it !== it; Object.assign(CARD, { it, pin, all, wait: 0, shut: null }); if (pin) BD.run = false;      // someone reads: playing stops at this step's end
   el.hidden = false; el.classList.toggle("pinned", pin); if (other) { cardFill(); el.scrollTop = 0; } cardMarks(); cardLight(); cardPlace(); if (phone()) relayout();
 }
-function cardHide() {
-  clearTimeout(CARD.wait); cancelAnimationFrame(CARD.due); const el = $("pcard"), was = CARD.it, back = was && el.contains(document.activeElement) && rowOf(was); Object.assign(CARD, { it: null, pin: false, all: [], over: [], trail: [], shut: null, due: 0, wait: 0, at: null });
-  if (!was) return; cardLight(); el.hidden = true; canvas.style.cursor = ""; cardMarks(); if (phone()) relayout();
-  if (back && back.offsetWidth) { CARD.quiet = true; back.focus({ preventScroll: true }); CARD.quiet = false; }      // the keyboard goes on from the list
+function cardHide() {                                  // first it is gone, then the rest: what it was about may be gone already
+  clearTimeout(CARD.wait); cancelAnimationFrame(CARD.due); const el = $("pcard"), was = CARD.it, inside = el.contains(document.activeElement); Object.assign(CARD, { it: null, pin: false, all: [], over: [], trail: [], shut: null, due: 0, wait: 0, at: null });
+  if (!was) return; el.hidden = true; canvas.style.cursor = ""; cardLight(); cardMarks(); if (phone()) relayout();
+  const back = inside && rowOf(was); if (back && back.offsetWidth) { CARD.quiet = true; back.focus({ preventScroll: true }); CARD.quiet = false; }      // the keyboard goes on from the list
 }
 function cardLight() { if (!BD.on) return; for (const it of BD.on.items) if (it.print) it.glow = CARD.all.includes(it) || CARD.pin && CARD.over.includes(it) ? 0.6 : 0; redraw(); }
-const alike = (p, q) => p.f === q.f && p.name === q.name, rowOf = it => [...$("steps").querySelectorAll("[data-piece]")].find(b => alike(BD.steps[BD.at].pieces[b.dataset.piece], it.print));
+const alike = (p, q) => p.f === q.f && p.name === q.name, pieceOf = b => (BD.steps[BD.at]?.pieces || [])[b.dataset.piece], rowOf = it => [...$("steps").querySelectorAll("[data-piece]")].find(b => pieceOf(b) && alike(pieceOf(b), it.print));      // the list may still be another step's
 function cardMarks() { const row = CARD.it && rowOf(CARD.it); for (const b of $("steps").querySelectorAll("[data-piece]")) { b.setAttribute("aria-expanded", b === row && CARD.pin); b.classList.toggle("lit", b === row); } }
 function cardFill() {
   const S = BD.on.S, { f, name, n, part, row } = CARD.it.print, plate = plateOf(S, f), alone = n === 1 && S.pieces.filter(p => p.f === f).length === 1, { g, t } = row || plate, changed = changesTo(part) > 0, k = changed && (row || alone) ? grown(part) : 1;
@@ -113,7 +113,7 @@ $("pcard").addEventListener("pointerleave", e => { if (e.pointerType === "mouse"
 $("pcard").addEventListener("focusout", () => { if (CARD.it && !CARD.pin && !CARD.quiet) CARD.wait = CARD.wait || setTimeout(cardSettle, CARD_WAIT); });
 $("pcard").addEventListener("click", e => { if (e.target.closest("#pcshut")) cardHide(); });
 $("pcard").addEventListener("change", e => { if (e.target.id === "pc-noz") { plan.nozzle = e.target.value; buildPlanned(); } });
-const listed = e => { const b = e.target.closest("[data-piece]"), p = b && BD.steps[BD.at].pieces[b.dataset.piece]; return p ? bedPieces().filter(it => alike(it.print, p)) : []; };      // the pieces a row of the list is about
+const listed = e => { const b = e.target.closest("[data-piece]"), p = b && pieceOf(b); return p ? bedPieces().filter(it => alike(it.print, p)) : []; };      // the pieces a row of the list is about
 $("steps").addEventListener("pointermove", e => { if (e.pointerType === "mouse" && (CARD.it || e.target.closest("[data-piece]"))) { cardTrail(e); CARD.e = null; cardAim(listed(e)); } });
 $("steps").addEventListener("pointerleave", () => cardAim([]));
 $("steps").addEventListener("focusin", e => { if (!CARD.quiet && e.target.matches("[data-piece]:focus-visible")) { CARD.trail = []; CARD.e = null; cardAim(listed(e)); } });
@@ -122,4 +122,5 @@ $("steps").addEventListener("click", e => {
   const list = listed(e); if (!list.length) return; if (CARD.pin && alike(CARD.it.print, list[0].print)) { cardHide(); return; }
   cardShow(list[0], true, list); if (!e.detail) $("pcard").focus({ preventScroll: true });      // from the keyboard: into the card, and back to here when it closes
 });
-addEventListener("keydown", e => { if (e.key !== "Escape" || !CARD.it || e.target.closest("dialog")) return; const it = CARD.it; cardHide(); CARD.shut = it; });
+// Esc: one thing at a time. An open menu or tool card goes first (ui.js), so this looks before they do
+addEventListener("keydown", e => { if (e.key !== "Escape" || !CARD.it || e.target.closest?.("dialog") || $("menu").open || Object.keys(TOOLS).some(t => $(t).offsetWidth)) return; const it = CARD.it; cardHide(); CARD.shut = it; }, true);

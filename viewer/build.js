@@ -182,7 +182,7 @@ $("bplay").onclick = () => {                           // on from here, step aft
 };
 $("bdots").onclick = e => { const b = e.target.closest("button"); if (b) { BD.run = false; buildGo(+b.dataset.n); } };
 addEventListener("keydown", e => {
-  if (mode !== "build" || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select, summary")) return;
+  if (mode !== "build" || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select, summary, #pcard")) return;      // in a print card they scroll it
   if (e.key === "ArrowRight") $("bnext").click(); else if (e.key === "ArrowLeft") $("bback").click(); else if (e.key === " " && !e.target.closest("button")) $("bplay").click(); else return;
   e.preventDefault();
 });
