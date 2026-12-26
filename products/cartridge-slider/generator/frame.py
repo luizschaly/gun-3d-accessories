@@ -53,7 +53,7 @@ OPEN = 128.0        # a drawer comes out this far, to where its bumpers touch th
 SOFT = 1.5          # ... and with a knock this much further, until its bumps touch theirs: the bumpers' way to stop it softly
 STOP_Y = 11.0       # those ends, square: 2 mm behind the band that the seal strip touches
 BUMP_Z, BUMPER_Z = (12.4, 22.5), (26.0, 32.3)    # over a drawer's underside; short, for a groove's end is a bridge as the frame prints
-BUMP_OUT, STOP_CLR = 0.7, 0.25       # the bumps reach this far into the side; the grooves are this much deeper, and wider below ...
+BUMP_OUT, STOP_CLR = 0.6, 0.25       # the bumps reach this far into the side; the grooves are this much deeper, and wider below ...
 STOP_OVER = 0.5     # ... and above: as an open drawer tips, the tray's back goes up to the bay's roof, and must get there first
 BUMP_Y = STOP_Y + OPEN + SOFT        # the bumps' square fronts, with the drawer shut
 GROOVE_END = BUMP_Y + 5.5            # the grooves' back ends, behind all that stands out of a finger
@@ -347,11 +347,13 @@ def cover_side(side: str) -> Manifold:
 # ---------------------------------------------------------------- printing
 def printed(name: str, m: Manifold) -> Manifold:
     """A part, by its file's name, turned and set down as it prints: a frame stands on its back, a head lies on its own, a cover
-    on its face, the others as they are."""
+    on its face, a bumper on its side, the others as they are."""
     if name.startswith(("frame", "head")):
         m = m.rotate((-90, 0, 0))
     elif name == "cover-top":
         m = m.rotate((180, 0, 0))
+    elif name == "bumper":
+        m = m.rotate((0, 90, 0))
     elif name == "cover-side":
         m = m.rotate((0, 90 if m.bounding_box()[0] > 0 else -90, 0))
     b = m.bounding_box()

@@ -50,8 +50,12 @@ LAYOUTS = {"22-lr": (20, 5, False),                    # 100 rounds: twice as ma
 WALL_MIN = 1.72     # thinnest wall between holes: the 9mm's in the cartridge inserts
 DECKS = {"308-win": 3.0}   # the hole deck's thickness where it isn't 2 mm (its webs are 1.8 mm wide)
 ROOM = 1.0          # least room over the longest round
-BLOCK_Y = 26.6      # the first hole's front corner: behind the head (10.2 mm of the bay with its play), the tray's front (4.4), the
-                    # silica cassette's room (9.6), a wall (1.6), and the 0.8 mm the deck reaches in front of the holes
+# what stands behind each other in a bay, from its front to the first hole's front corner
+HEAD_T, HEAD_PLAY = 10.0, 0.2          # the head, and its play on the tray
+FRONT_T = 4.4       # the tray's front: two walls with little between them, for the head's hooks pull at it
+SILICA_T, SILICA_WALL = 9.6, 1.3       # the silica cassette's room, and the wall behind it
+DECK_OVER = 1.1     # the rounds' place goes on this far in front of the holes, and behind them: SKIN for the deck's edge, and its play
+BLOCK_Y = round(HEAD_T + HEAD_PLAY + FRONT_T + SILICA_T + SILICA_WALL + DECK_OVER, 3)
 
 
 @dataclass(frozen=True)
@@ -93,7 +97,7 @@ CALIBERS: tuple[str, ...] = tuple(_CALIBERS)               # in the menu's order
 
 
 @functools.cache
-def _block():
+def hole_block():
     """The hole block every caliber's holes are spread over: its size (79.65 x 143.24) and the .308's pitch, which sets it."""
     inserts = next(iter(CP.load(PROD.parent / "cartridge-inserts" / "config.json")["versions"].values()))["calibers"]
     ref = next(c for c in inserts if c["id"] == REF_CID)
@@ -108,7 +112,7 @@ def caliber(cid: str) -> Caliber:
     hole = G.caliber(entry)                             # the cartridge inserts' sizes
     af, ac = hole["d"], hole["d"] * 2 / 3 ** 0.5
     rows, cols, alt = LAYOUTS.get(cid, (ROWS, COLS, False))
-    width, length, px, py = _block()
+    width, length, px, py = hole_block()
     if cid != REF_CID:                                 # the .308 keeps its own pitch, to the last digit
         px, py = (width - af) / (cols - 1 if alt else cols - 0.5), (length - ac) / (rows - 1)
     assert hex_wall(px, py, af) >= WALL_MIN - 1e-9, (cid, px, py, hex_wall(px, py, af))
@@ -138,7 +142,7 @@ def along_x(cs, x0, x1):
 
 def ov(a, b) -> float:
     """How much two solids overlap, mm3."""
-    return round((a ^ b).volume(), 3)
+    return round((a ^ b).volume(), 3) + 0.0             # and no -0.0
 
 
 def sweep(still, m, vec, upto, step=5.0) -> float:
