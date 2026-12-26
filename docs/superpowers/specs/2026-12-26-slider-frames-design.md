@@ -119,7 +119,7 @@ or it would tip off it. The base is for every column. The generator works these 
 
 The base is in three pieces because one with toes would be 221 mm long, too long for the bed. The toes slide into undercut channels under it and stop; they can stay off when the base is screwed down.
 
-**Pulling a drawer open** also pulls the column. By weight alone a column on its toes stands about 18 N at its top drawer when full of the lightest rounds (.22 LR, .38 Special, .357), 26 N with 9mm or .308, whatever its
+**Pulling a drawer open** also pulls the column. By weight alone a column on its toes stands about 18 N at its top drawer when full of the lightest rounds (.22 LR, .38 Special, .357), about 25 N with 9mm or .308, whatever its
 height; empty, 6 to 7 N. v11 estimates the strip's drag at 10 to 23 N (small) and 13 to 31 N (tall), softest to firmest strip. So:
 
 - **Must hold (checked):** every column with full drawers, with the softest strip, 1.3 times over.
