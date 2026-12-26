@@ -17,7 +17,7 @@ const Spin = (() => {
   };
   // A product in its pictures (tools/pictures.js): the side it is seen from, its best one, and how it is f of the way through them. far: how far apart the trays get there, end: how far through them the card has room for (as far apart as here). pour: the number of the sorter's
   const POSES = {
-    slider: { from: [-.78, .3], at: f => ({ open: soft(f) }) },
+    slider: { from: [-.92, .22], at: f => ({ open: soft(f) }) },
     inserts: { from: [-.65, .32], at: f => ({ open: .4 * soft(f) / T.apart }), far: .4, end: .5 },
     sorter: { from: [-2.18, .34], at: f => ({ theta: -2.5 + .6 * f, t: 2 + 1.5 * f }), pour: 2 },
   };

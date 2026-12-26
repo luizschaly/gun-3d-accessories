@@ -4,7 +4,7 @@
 // picture for each caliber (data-caliber, or else 9mm; the sorter has one for all), made by tools/pictures.js. Shots.show(el, caliber): another caliber's. Shots.at(el): how far
 // through it is, 0 to 1. Shots.end(el, f): it goes only so far, f of the way. Shots.sleep(el, on): the live 3D has its place (spin.js), so it neither turns nor asks for pictures, until it is needed again.
 const Shots = (() => {
-  const FRAMES = { slider: [490 / 280, 14], inserts: [235 / 280, 0], sorter: [225 / 280, 8] }, N = 16, COLS = 4;      // each picture's shape (tools/pictures.js says it), and the frame it rests on; how many frames there are, in rows of
+  const FRAMES = { slider: [507 / 280, 14], inserts: [235 / 280, 0], sorter: [225 / 280, 8] }, N = 16, COLS = 4;      // each picture's shape (tools/pictures.js says it), and the frame it rests on; how many frames there are, in rows of
   const shots = [...document.querySelectorAll("[data-frames]")].map(s => { const i = document.createElement("i"), [shape, rest] = FRAMES[s.dataset.frames]; i.style.setProperty("--ar", shape); i.style.backgroundSize = `${COLS * 100}% ${N / COLS * 100}%`; s.append(i); return { s, i, rest, end: 1, at: rest, to: rest, near: false, url: "" }; });
   const mouse = matchMedia("(hover: hover)"); let turning = 0;
   function turn() { turning = 0; let more = false; for (const f of shots) { if (Math.abs(f.to - f.at) > .05) { f.at += (f.to - f.at) * (Site.calm.matches ? 1 : .22); more = true; } const k = Math.round(f.at); f.i.style.backgroundPosition = `${k % COLS / (COLS - 1) * 100}% ${Math.floor(k / COLS) / (N / COLS - 1) * 100}%`; } if (more) turning = requestAnimationFrame(turn); }

@@ -7,6 +7,10 @@
  ],
  "pieces": {
   "tray plate": {
+   "at_mm": [
+    0.0,
+    0.0
+   ],
    "size_mm": [
     114.1,
     18.7,
@@ -16,6 +20,10 @@
    "material": "PLA"
   },
   "support plug": {
+   "at_mm": [
+    68.7,
+    50.6
+   ],
    "size_mm": [
     30.0,
     12.0,
@@ -25,6 +33,10 @@
    "material": "PETG"
   },
   "joint front": {
+   "at_mm": [
+    0.0,
+    24.7
+   ],
    "size_mm": [
     68.0,
     19.9,
@@ -34,6 +46,10 @@
    "material": "PLA"
   },
   "joint back": {
+   "at_mm": [
+    74.0,
+    24.7
+   ],
    "size_mm": [
     68.0,
     19.9,
@@ -43,6 +59,10 @@
    "material": "PLA"
   },
   "slide tray": {
+   "at_mm": [
+    0.0,
+    50.6
+   ],
    "size_mm": [
     23.6,
     22.3,
@@ -52,6 +72,10 @@
    "material": "PLA"
   },
   "slide bay": {
+   "at_mm": [
+    29.6,
+    50.6
+   ],
    "size_mm": [
     33.1,
     42.6,
@@ -61,6 +85,10 @@
    "material": "PETG"
   },
   "slot a": {
+   "at_mm": [
+    120.1,
+    0.0
+   ],
    "size_mm": [
     32.3,
     8.4,
@@ -70,6 +98,10 @@
    "material": "PETG"
   },
   "slot b": {
+   "at_mm": [
+    104.7,
+    50.6
+   ],
    "size_mm": [
     32.3,
     8.4,
@@ -79,6 +111,10 @@
    "material": "PETG"
   },
   "peg 1": {
+   "at_mm": [
+    0.0,
+    99.2
+   ],
    "size_mm": [
     25.5,
     65.0,
@@ -88,6 +124,10 @@
    "material": "PETG"
   },
   "peg 2": {
+   "at_mm": [
+    31.5,
+    99.2
+   ],
    "size_mm": [
     26.0,
     65.0,
@@ -97,6 +137,10 @@
    "material": "PETG"
   },
   "peg 3": {
+   "at_mm": [
+    63.5,
+    99.2
+   ],
    "size_mm": [
     26.5,
     65.0,
@@ -106,6 +150,10 @@
    "material": "PETG"
   },
   "puller": {
+   "at_mm": [
+    96.0,
+    99.2
+   ],
    "size_mm": [
     30.0,
     45.0,

@@ -5,19 +5,18 @@ in its pocket, the split trays' joint, the slider's drawer and its pegs. The poc
 value and one step tighter and one looser, so the print says what to change. The cartridge sorter isn't on it: its own
 [small parts](../products/cartridge-sorter/README.md#what-to-print), printed first, show how its screws and nuts fit.
 
-![The calibration plate](calibration.png)
+![The calibration plate from behind, each piece with its name](calibration.jpg)
 
 **Not printed yet.** Every clearance here is an assumption for a 0.4 mm nozzle; this plate is how to find out.
 
 ## Print
 
-[`calibration-plate.stl`](https://github.com/luizschaly/gun-3d-accessories/releases/download/calibration-plate/calibration-plate.stl), as laid out: 152 × 164 mm, the tallest pieces 76 mm. The picture
-is older: it shows the slider's joint and drawer of before, not its bay, slots and pegs. PrusaSlicer 2.7.2 estimates, PLA, 15 %
+[`calibration-plate.stl`](https://github.com/luizschaly/gun-3d-accessories/releases/download/calibration-plate/calibration-plate.stl), as laid out: 152 × 164 mm, the tallest pieces 76 mm. PrusaSlicer 2.7.2 estimates, PLA, 15 %
 gyroid, MK3S-class speeds: **7h19, 80.1 g** with a 0.4 mm nozzle (0.2 mm layers, 3 perimeters); 4h00, 85.4 g with a
 0.6 mm nozzle (0.3 mm layers, 2 perimeters). Not timed prints. PrusaSlicer warns about stability: put a 5 mm brim on the
 standing pieces (the bay's piece and the two slot pieces; cut it out of the slots afterwards) and a 3 mm brim on the tray's piece.
 
-The support plug (the orange one), the bay's piece, the slot pieces, the pegs and the puller stand in for parts printed in PETG: print
+The orange pieces (the support plug, the bay's piece, the slot pieces, the pegs and the puller) stand in for parts printed in PETG: print
 them in PETG for the real fit, or everything in PLA to check the printer first. To print them apart, split the plate to objects in the slicer.
 
 | Piece | Tests | How to read it | What to change |
@@ -42,5 +41,5 @@ from the caliber's foam cut sheet (`<caliber>_foam-pads_6.35mm.svg` in the cartr
 build.py                  builds the plate from the products' generators (python3 calibration/build.py)
 calibration-plate.stl     every piece, laid out as it prints (not in git: the link above, or build.py)
 checks.json               the build's checks: sizes, masses, the split joint sliding, the drawer sliding, the pegs' widths
-calibration.png           the picture above
+calibration.jpg           the picture above (node tools/pictures.js <address> plate)
 ```
