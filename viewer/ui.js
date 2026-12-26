@@ -151,7 +151,7 @@ function freeArea() {
   if (EMBED.room) return EMBED.room;
   const W = canvas.clientWidth, H = canvas.clientHeight, on = id => $(id).offsetWidth > 0, box = id => $(id).getBoundingClientRect(), small = on("sheet"), top = box(small && on("legend") ? "legend" : "top").bottom + 10;
   if (sheetOn() || phone()) {                          // the tools are over the sheet, and their card over them
-    let b = SHEET.at ? H * .4 - 8 : box("rail").top - 8; for (const t in TOOLS) if (on(t) && !SHEET.at) b = box(t).top - 12;
+    let b = SHEET.at ? H * .4 - 8 : box("rail").top - 8; for (const t in TOOLS) if (on(t) && !SHEET.at) b = box(t).top - 12; if (on("pcard")) b = Math.min(b, box("pcard").top - 12);      // a piece's print card lies over all of it
     return [16, top, W - 32, Math.max(120, b - top)];
   }
   const side = small ? box("sheet").left : on("side") ? box("side").left : W, l = small ? 62 : W < 1180 ? 40 : 66;      // held sideways, a phone has both in the sheet

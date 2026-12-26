@@ -154,13 +154,20 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 .steps .pickrow { align-items: start; gap: 12px; width: 100%; min-height: 38px; color: var(--soft); transition: color var(--quick); } .steps .pickrow:hover { color: var(--ink); }
 .steps .num { flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-top: -1px; border-radius: 12px; background: var(--raised); box-shadow: 0 0 0 1px rgb(255 255 255 / .09) inset; font-size: 12.5px; font-weight: 560; transition: background .25s, color .25s; } .steps .pickrow:hover .num { background: var(--raised-hi); } .steps .num .i { width: 14px; height: 14px; stroke-width: 2; }
 .steps .done .num { background: color-mix(in oklab, var(--tint) 24%, var(--plate)); color: var(--tint); } .steps [aria-current=step] .num { background: var(--tint); color: #050606; } .steps [aria-current=step] .pickrow { color: var(--ink); font-weight: 640; font-stretch: 106%; }
-/* a printing step's panel (printing.js): it takes the whole width, over the line that joins the steps */
+/* a printing step's files and pieces (printing.js): they take the whole width, over the line that joins the steps */
 .print { position: relative; display: grid; gap: 12px; margin: 6px 0 16px; padding: 16px 14px 14px; border-radius: 14px; background: var(--well); box-shadow: 0 0 0 1px var(--line) inset; }
 .needs { display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; font-variant-numeric: tabular-nums; } .needs b { font-size: 21px; font-weight: 640; font-stretch: 118%; line-height: 1.2; } .needs span { color: var(--soft); } .needs :nth-child(even) { text-align: right; }
-.print .file { margin-top: -5px; overflow-wrap: anywhere; } .print .field { min-height: 0; } .print .field .seg { width: 150px; } .print .field .seg button { flex: 1; } .print .facts > div { grid-template-columns: 82px 1fr; } .print .fold { margin-top: -12px; }
+.print .facts > div { grid-template-columns: 82px 1fr; }
+.job { display: grid; gap: 6px; } .job + .job { padding-top: 12px; border-top: 1px solid var(--line); } .job > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .job p { flex: 1; font-variant-numeric: tabular-nums; } .job b { font-weight: 640; font-stretch: 112%; } .job small { display: block; } .job span:has(> .btn) { display: grid; gap: 6px; } .job .btn { flex: none; gap: 6px; padding: 0 12px 0 9px; }
 .cut { display: block; width: 100%; font-size: 13.5px; overflow: visible; } .cut pattern rect { fill: var(--tint); } .cut .wave { fill: none; stroke: var(--tint); opacity: .62; } .cut .bed { stroke: rgb(255 255 255 / .3); fill: none; }
-.cut .lead { fill: none; stroke: rgb(255 255 255 / .5); stroke-width: .9; } .cut circle { fill: #FFF; stroke: var(--well); stroke-width: 1.2; } .cut text { fill: var(--ink); font-weight: 520; } .cut .none { fill: var(--soft); font-weight: 440; }
-.onplate { margin: 0; padding: 0; list-style: none; } .onplate li::before { display: none; } .onplate .pickrow { width: 100%; min-height: 32px; gap: 8px; color: var(--soft); } .onplate .qty { width: 30px; text-align: right; font-variant-numeric: tabular-nums; } .onplate .pickrow:is(:hover, [aria-pressed=true]) { color: var(--ink); } .onplate [aria-pressed=true] { font-weight: 600; }
+.cut .lead { fill: none; stroke: rgb(255 255 255 / .5); stroke-width: .9; } .cut circle { fill: #FFF; stroke: var(--plate); stroke-width: 1.2; } .cut text { fill: var(--ink); font-weight: 520; } .cut .none { fill: var(--soft); font-weight: 440; }
+.onplate { margin: 0 -8px; padding: 0; list-style: none; } .onplate li::before { display: none; } .onplate .qty { margin-right: .3em; font-variant-numeric: tabular-nums; }
+.steps .onplate li .pickrow { width: 100%; min-height: 32px; gap: 0; padding: 4px 8px; border-radius: 8px; color: var(--soft); font-weight: 440; font-stretch: 100%; transition: background var(--quick), color var(--quick); }
+.steps .onplate li .pickrow:is(:hover, .lit) { background: rgb(255 255 255 / .06); color: var(--ink); } .steps .onplate li .pickrow[aria-expanded=true] { background: color-mix(in oklab, var(--tint) 17%, transparent); font-weight: 560; }
+/* and the print card of the piece pointed at, beside it (cardPlace()); pinned, it has a button to close it */
+#pcard { position: absolute; z-index: 5; left: 0; top: 0; transform: translate(var(--x, 0px), var(--y, 0px)); display: grid; gap: 12px; align-content: start; width: min(300px, var(--wide, 300px)); max-height: var(--most, 100%); padding: 0 16px 14px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--raised-hi) transparent; box-shadow: 0 24px 70px rgb(0 0 0 / .7); animation: pop .2s var(--out); }
+#pcard header { position: sticky; z-index: 1; top: 0; display: flex; align-items: start; justify-content: space-between; gap: 8px; margin: 0 -16px -4px; padding: 13px 8px 6px 16px; background: linear-gradient(var(--plate) 80%, transparent); } #pcard h3 { padding-top: 5px; font-size: 17px; font-stretch: 116%; overflow-wrap: anywhere; } #pcard header .btn { width: 32px; min-height: 32px; visibility: hidden; } #pcard.pinned header .btn { visibility: visible; }
+#pcard .field { min-height: 0; } #pcard .field .seg { width: 150px; } #pcard .field .seg button { flex: 1; } #pcard .facts > div { grid-template-columns: 82px 1fr; }
 .more { display: grid; gap: 12px; padding: 4px 0 16px 36px; } .more:empty { display: none; } .more .facts > div { grid-template-columns: 74px 1fr; }
 
 /* the sorter's time line (a tick for each landing, a tall one for a stray) and its list of pours */
@@ -179,7 +186,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 
 .toasts { position: absolute; z-index: 6; top: calc(var(--nav) + var(--gap)); left: 76px; right: calc(var(--side) + 100px); display: grid; justify-items: center; gap: 8px; pointer-events: none; }
 .toast { display: flex; align-items: center; gap: 12px; max-width: 460px; padding: 9px 16px; border-radius: 13px; box-shadow: 0 14px 40px rgb(0 0 0 / .5); animation: pop .24s var(--out); pointer-events: auto; }
-#hint { color: var(--soft); text-align: center; text-wrap: balance; pointer-events: none; } #app:has(#status:not([hidden]), #pick:not([hidden])) #hint { display: none; }
+#hint { color: var(--soft); text-align: center; text-wrap: balance; pointer-events: none; } #app:has(#status:not([hidden]), #pick:not([hidden]), #pcard:not([hidden])) #hint { display: none; }
 .toast.busy { animation-delay: .25s; animation-fill-mode: backwards; }              /* most loads are over before it shows */
 .toast > .i { color: var(--bad); } .toast .btn { min-height: 30px; margin: -4px -8px -4px 0; padding: 0 10px; color: var(--ink); }
 .spin { width: 16px; height: 16px; flex: none; border-radius: 8px; border: 2px solid rgb(255 255 255 / .16); border-top-color: var(--tint); animation: spin .8s linear infinite; } @keyframes spin { to { rotate: 1turn; } }
@@ -203,7 +210,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 
 /* inside the home page (embed.js): the model alone, over the page's own black; the wheel and a finger going up or down scroll the page */
 .embed, .embed body { background: none; overscroll-behavior: auto; } .embed #app::before { display: none; } .embed #app { --side: 0px !important; background: none; } .embed canvas { touch-action: pan-y; }
-.embed :is(#top, #rail, .tip, #pick, #dock, #side, #grab, #legend, #cube, #scale, .toasts, #palette) { display: none !important; } .embed #sheet { display: contents !important; }
+.embed :is(#top, #rail, .tip, #pick, #pcard, #dock, #side, #grab, #legend, #cube, #scale, .toasts, #palette) { display: none !important; } .embed #sheet { display: contents !important; }
 
 /* less room: a narrower panel, and what sits beside the line-up goes under it */
 @media (max-width: 1180px) { :root { --side: 324px; } #modes { position: relative; left: auto; translate: none; margin-left: 10px; } .lineup { --mm: 1.05px; grid-auto-columns: minmax(0, 74px); } .lineup.bins { grid-auto-columns: minmax(0, 62px); } }
@@ -221,6 +228,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   .tip { left: 12px; right: 12px; top: auto; bottom: calc(var(--rest, 242px) + 64px); width: auto; max-width: 420px; max-height: calc(100% - var(--rest, 242px) - 190px); overflow: auto; margin: 0 auto; }
   .toasts { top: calc(var(--nav) + 54px + env(safe-area-inset-top, 0px)); left: 14px; right: 14px; } #hint { max-width: calc(100% - 140px); } #app:has(#sheet.open) #hint { display: none; } #app:has(#legend:not([hidden])) #hint { position: fixed; bottom: calc(var(--rest, 242px) + 64px); }
   #pick { bottom: calc(var(--rest, 242px) + 64px); left: 50%; max-width: calc(100% - 24px); padding-block: 8px 3px; }
+  #pcard { z-index: 7; inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px)); transform: none; width: auto; max-height: 62dvh; }
   #cube { --half: 19px; width: 60px; height: 60px; right: 10px; top: calc(var(--nav) + 54px + env(safe-area-inset-top, 0px)); } #cube button { font-size: 10px; }
   #legend { left: 10px; top: calc(var(--nav) + 56px + env(safe-area-inset-top, 0px)); }
   #scale, #app:has(#legend:not([hidden])) #scale { left: 14px; bottom: calc(var(--rest, 242px) + 62px); }

@@ -65,8 +65,10 @@ page tells you when a part has come loose in pieces, not whether it still fits.
 From the shopping list to the finished tray or box, a step at a time.
 
 1. **Get the material**: filament by kind, sponge strip or foam, silica gel, for the rounds set on the **Plan** page. **Copy the list** puts it on the clipboard.
-2. **Print** each file: the part in the pose it prints in, growing from the bed (the smallest bed the 3MF is laid out for). Its panel has all you need to print it: the material, how much and how long, the **3MF** to download, a drawing of the
-   walls, solid layers, infill and brim to set for your nozzle, the layers, the heat and the bed, and what lies on the plate: click a part there and it lights up.
+2. **Print** each file: the part in the pose it prints in, growing from the bed (the smallest bed the 3MF is laid out for). The panel has the material, how long and how much, the **3MF** to download, and the pieces on the plate.
+   Point at a piece on the bed, or at its name in the panel, and it lights up with its print card beside it: its own time and filament, a drawing of the walls, solid layers, infill and brim to set for your nozzle, the layers, the heat and the bed.
+   The card goes when you leave the piece and the card. A click on the piece keeps it, until you close it (**Esc**), click beside the pieces or go to another step; on a phone, tap the piece. From the keyboard, **Tab** goes through the names and
+   **Enter** keeps the card. Where the slicer counted several pieces together, the card says that its time is the whole plate's.
    For the sliders the test pieces come first. A part changed in the Editor offers its STL instead. With the foam variant,
    cutting the foam comes after the prints, with its cut sheet. The sorter's plates show every part where the 3MF has it on the bed.
 3. **Put it together**: the trays layer by layer (split halves joined, foam pads, rounds, the cassette, lids and columns dropping in, the

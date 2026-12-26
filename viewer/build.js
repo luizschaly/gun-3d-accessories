@@ -26,26 +26,36 @@ function partFiles(c) {                                // every file a caliber's
   const all = [...Object.values(c.files), ...Object.values(c.split ? c.split.files : {}), ...(set.accessories ? set.accessories.items.map(a => a.file) : [])].filter(f => /\.stl$/i.test(f));
   return new Map(all.map(f => [baseName(f).replace(c.id + "_", ""), f]));
 }
-// What the slicer says a print file takes for one box: {g, t: minutes}. The base's and the key's figures are their own
-function figuresOf(c, ...files) {
-  const list = files.flatMap(f => { const own = { accessories: /./, keys: /^key$/ }[jobOf(f)]; return own ? set.accessories.items.filter(a => own.test(a.id)).map(a => ({ qty: 1, g: atNozzle(a).g, t: minutes(atNozzle(a).time) })) : planParts(c, 1).filter(r => printOf(f).rows.test(r.name.replace(/ \(.*/, ""))); });
+// The slicer's figures for what is on a print file, for one box: [{name, qty, g (each), t (minutes each)}]. The base's and the key's are their own
+function slicedOf(c, f) {
+  const own = { accessories: /./, keys: /^key$/ }[jobOf(f)];
+  return own ? set.accessories.items.filter(a => own.test(a.id)).map(a => ({ name: a.name, qty: 1, g: atNozzle(a).g, t: minutes(atNozzle(a).time) })) : planParts(c, 1).map(r => ({ ...r, name: r.name.replace(/ \(.*/, "") })).filter(r => printOf(f).rows.test(r.name));
+}
+function figuresOf(c, ...files) {                      // and what the file takes in all: {g, t}
+  const list = files.flatMap(f => slicedOf(c, f));
   return list.length ? { g: list.reduce((a, r) => a + r.qty * (r.g || 0), 0), t: list.reduce((a, r) => a + r.qty * r.t, 0) } : {};
+}
+// Every part on a print file's plate, for its print card (printing.js): {f: the file, part: its model's, name, n: how many like it are on the plate, row: the slicer's
+// figures for one of it, {g, t}, for the nozzle that is set now; undefined where they were counted together}. rows: a machine's parts name themselves
+function platePieces(c, f, parts, rows) {
+  const on = f.on || [[f.name.replace(/, two colours$/, ""), 1]], names = rows ? rows.map(r => r.name) : on.flatMap(([name, n]) => Array(n).fill(name));
+  return parts.map((part, i) => ({ f, part, name: names[i], n: (on.find(o => o[0] === names[i]) || [0, 1])[1], get row() { return rows ? { g: atNozzle(rows[i]).g, t: minutes(atNozzle(rows[i]).time) } : slicedOf(c, f).find(r => r.name === names[i]); } }));
 }
 // A machine (the sorter): its print files name their parts and where each lies on the bed
 const machineSteps = c => c.print_files.map(f => {
   const rows = f.parts.map(p => c.print_parts.find(r => r.file === p)), sum = get => rows.reduce((a, r) => a + get(atNozzle(r)), 0);
-  return { phase: "print", title: "Print the " + f.name[0].toLowerCase() + f.name.slice(1), say: sentence(f.note), files: [f], parts: f.parts, rows, g: sum(r => r.g), t: sum(r => minutes(r.time)), bed: f.bed_mm };
+  return { phase: "print", title: "Print the " + f.name[0].toLowerCase() + f.name.slice(1), say: sentence(f.note), files: [f], parts: f.parts, pieces: platePieces(c, f, f.parts, rows), rows, g: sum(r => r.g), t: sum(r => minutes(r.time)), bed: f.bed_mm };
 });
 function printSteps(c) {
   if (c.print_files[0].layout) return machineSteps(c);
   const files = partFiles(c), halves = c.split && (c.split.files.half ? [c.split.files.half, c.split.files.half] : [c.split.files.front, c.split.files.back]), out = [];
   const parts = names => names.map(n => files.get(n)).filter(Boolean), tests = c.print_files.filter(f => TESTS.test(f.file));
   if (tests.length) out.push({ title: "Print the test pieces first", say: "Nothing has been printed yet, so every fit is an estimate. These small pieces show whether the joint, the drawer and the click fit on your printer, before the long prints.",
-    files: tests, parts: parts(tests.flatMap(f => printOf(f).parts)), ...figuresOf(c, ...tests), loose: true });
+    files: tests, parts: parts(tests.flatMap(f => printOf(f).parts)), pieces: tests.flatMap(f => platePieces(c, f, parts(printOf(f).parts))), ...figuresOf(c, ...tests), loose: true });
   for (const f of c.print_files) {
     const job = jobOf(f), split = /^tray-halves/.test(job), P = printOf(f); if (!P || TESTS.test(f.file) || SKIPPED.test(f.file) || c.split && /^tray/.test(job) && split !== isOn("split", c)) continue;
-    const drawn = P.drawn && (c.parts || []).map(p => p.file).find(p => P.drawn.test(p)), name = f.name.replace(/, .*| for one layer$/g, "");
-    out.push({ title: "Print the " + (split ? "tray’s two halves" : job === "bumpers" ? "two stop bumpers" : name[0].toLowerCase() + name.slice(1)), say: sentence(f.note) + (job === "bumpers" ? " The file has eight, for four boxes." : ""), files: [f], parts: split ? halves : parts(P.parts), drawn, down: P.down, ...figuresOf(c, f), bed: f.bed_mm });
+    const drawn = P.drawn && (c.parts || []).map(p => p.file).find(p => P.drawn.test(p)), made = split ? halves : parts(P.parts), name = f.name.replace(/, .*| for one layer$/g, "");
+    out.push({ title: "Print the " + (split ? "tray’s two halves" : job === "bumpers" ? "two stop bumpers" : name[0].toLowerCase() + name.slice(1)), say: sentence(f.note) + (job === "bumpers" ? " The file has eight, for four boxes." : ""), files: [f], parts: made, pieces: platePieces(c, f, drawn ? [drawn] : made), drawn, down: P.down, ...figuresOf(c, f), bed: f.bed_mm });
   }
   if (c.files.cut_sheet) {
     const pads = Object.keys(c.files).filter(k => /^foam_pad/.test(k)).map(k => c.files[k]);
@@ -54,7 +64,7 @@ function printSteps(c) {
   return out.map(s => ({ phase: "print", ...s }));
 }
 const headSteps = c => [{ phase: "get", title: "Get the material", say: !c.capacity ? `For one ${cfg.unit.toLowerCase()}. Every print fits a bed of ${by(c.print_files[0].bed_mm)} mm. The Plan page lists the parts, and has the figures for a 0.6 mm nozzle.` : `For ${plural(boxesPlanned(c) * c.capacity, "round")}, in ${plural(boxesPlanned(c), (cfg.unit || "Tray").toLowerCase(), cfg.unit === "Box" ? "boxes" : "trays")}${set.accessories ? ", with the test pieces" : ""}. The Plan page works it out for more.` }, ...printSteps(c)];
-function buildPlanned() { headSteps(cal).forEach((s, i) => { const S = BD.steps[i]; if (S && S.phase === s.phase) Object.assign(S, s); }); buildSays(); }      // other rounds or another nozzle: the same steps, other figures
+function buildPlanned() { headSteps(cal).forEach((s, i) => { const S = BD.steps[i]; if (S && S.phase === s.phase) Object.assign(S, s); }); buildSays(); if (CARD.it) cardFill(); }      // other rounds or another nozzle: the same steps, other figures
 // A caption told as a title and the rest: "…and it drops into the sill's hole; the click arm's bump drops…" -> "It drops into the sill's hole", "The click arm's bump drops…"
 function told(t) {
   const s = t.replace(/^…\s*(and )?|^(first, )?once: /i, ""), head = (/^.{12,}?(?=[:;,(…]|\.(\s|$)|$)/.exec(s) || [s.replace(/\.$/, "")])[0], up = x => x && x[0].toUpperCase() + x.slice(1);
@@ -78,7 +88,7 @@ function buildEnter(hash) {
   }
   return buildBuild(want);
 }
-function buildLeave() { BD.token++; BD.go++; BD.playing = BD.run = false; BD.steps = []; BD.on = BD.want = null; A.spec = null; A.list = []; LOOK.grow = LOOK.floor = null; }
+function buildLeave() { cardHide(); BD.token++; BD.go++; BD.playing = BD.run = false; BD.steps = []; BD.on = BD.want = null; A.spec = null; A.list = []; LOOK.grow = LOOK.floor = null; }
 function buildHash() {
   const c = cal, flags = [isOn("split", c) && "split", BD.at && "s" + (BD.at + 1), { planner: "plan", files: "files" }[BD.tab], ...editFlags(c.id)].filter(Boolean).join(",");
   BD.hash = ["build", c.id, $("variant").value, $("layers").value].concat(flags || []).join("/");
@@ -87,7 +97,7 @@ function buildHash() {
 // The steps for what is chosen. want: the step to open them at; without it, the one they were at: the same print, or as far into putting it together
 async function buildBuild(want) {
   const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c), was = BD.steps[BD.at], nth = was ? BD.at - BD.steps.findIndex(s => s.phase === was.phase) : 0;
-  BD.go++; BD.playing = BD.run = false; BD.want = want ?? BD.want ?? -1;
+  cardHide(); BD.go++; BD.playing = BD.run = false; BD.want = want ?? BD.want ?? -1;
   const name = c.capacity ? c.name : PRODUCT.name;
   tint(c.color); grab(name, ""); about();
   $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3"; sync(); status("Loading " + name + "…");
@@ -115,8 +125,8 @@ async function printScene(S) {                         // the parts of one print
   for (const m of ms) { const r = rows[rows.length - 1], w = r.reduce((a, q) => a + side(q)[0] + gap, 0); if (r.length && w + side(m)[0] > W) rows.push([m]); else r.push(m); }
   const deep = rows.map(r => Math.max(...r.map(m => side(m)[1]))), items = [], spots = S.bed && S.files[0].layout; let y = -(deep.reduce((a, b) => a + b, 0) + gap * (rows.length - 1)) / 2;
   const colours = new Map([...(c.parts || []), ...(c.supports ? c.supports.items : []), ...(set.accessories ? set.accessories.items : [])].map(p => [baseName(p.file).replace(c.id + "_", ""), p.color])), colour = m => hex(colours.get(baseName(S.parts[ms.indexOf(m)]).replace(c.id + "_", "").replace("coupon-", "")) || c.color);      // as in the finished box
-  if (spots) ms.forEach((m, i) => { const [x, y, deg] = spots[i]; items.push({ m, off: [0, 1].map(a => -(m.min[a] + m.max[a]) / 2).concat(-m.min[2]), body: { R: turned([0, 0, 1], deg), t: [x, y, 0] }, col: hex(S.rows[i].color), name: S.rows[i].name }); });
-  else rows.forEach((r, i) => { let x = -(r.reduce((a, m) => a + side(m)[0], 0) + gap * (r.length - 1)) / 2; for (const m of r) { const s = side(m); items.push({ m, off: [x - m.min[0], y + (deep[i] - s[1]) / 2 - m.min[1], -m.min[2]], col: colour(m), name: S.title }); x += s[0] + gap; } y += deep[i] + gap; });
+  if (spots) ms.forEach((m, i) => { const [x, y, deg] = spots[i]; items.push({ m, off: [0, 1].map(a => -(m.min[a] + m.max[a]) / 2).concat(-m.min[2]), body: { R: turned([0, 0, 1], deg), t: [x, y, 0] }, col: hex(S.rows[i].color), name: S.rows[i].name, print: S.pieces[i] }); });
+  else rows.forEach((r, i) => { let x = -(r.reduce((a, m) => a + side(m)[0], 0) + gap * (r.length - 1)) / 2; for (const m of r) { const s = side(m), print = S.pieces && S.pieces[items.length]; items.push({ m, off: [x - m.min[0], y + (deep[i] - s[1]) / 2 - m.min[1], -m.min[2]], col: colour(m), name: print ? print.name : S.title, print }); x += s[0] + gap; } y += deep[i] + gap; });
   const box = bounds(items, true), room = Math.max(6, 0.3 * Math.max(...sub(box[1], box[0]))), bed = [[-W / 2, -D / 2, -BED_T], [W / 2, D / 2, 0]];
   const all = !S.bed ? box : spots ? around([box, bed]) : around([box, [box[0].map((v, a) => Math.max(v - room, bed[0][a])), box[1].map((v, a) => a < 2 ? Math.min(v + room, bed[1][a]) : v)]]);      // with some of the bed around it: a small part beside the whole bed would be hard to see
   if (S.bed) items.push(bedItem(W, D));
@@ -133,7 +143,7 @@ function bedItem(W, D) {
 async function buildGo(n, play = true) {               // to a step; play: show it happening
   if (BD.want !== null) { BD.want = Math.max(0, n); return; }      // other steps are on their way: there, once they are here
   const t = ++BD.go, S = BD.steps[n]; if (!S) return;
-  BD.at = n; BD.playing = false; buildHash(); buildSays();
+  cardHide(); BD.at = n; BD.playing = false; buildHash(); buildSays();
   const slow = setTimeout(() => t === BD.go && status(`Loading “${S.title}”…`), 200); let scene;
   try { scene = await sceneOf(S); } catch (err) { if (t === BD.go) { BD.run = false; loadFailed(err, () => buildGo(n, play)); } return; } finally { clearTimeout(slow); }
   if (t !== BD.go || mode !== "build") return;
@@ -189,8 +199,8 @@ function buildSays() {
 }
 function stepList() {                                  // the side panel's Steps page: all of them, the one on screen opened up
   const el = $("steps"), S = BD.steps[BD.at]; if (!S) return;
-  fill(el, Object.entries(PHASES).map(([p, name]) => { const list = BD.steps.map((s, i) => [s, i]).filter(([s]) => s.phase === p); return list.length ? `<section><h3>${name}</h3><ol class="steps">${list.map(([s, i]) =>
-    `<li${s === S ? ' aria-current="step"' : i < BD.at ? ' class="done"' : ""}><button class="pickrow" id="bs${i}" data-n="${i}"><span class="num">${i < BD.at ? icon("check") : i + 1}</span><span>${esc(Site.units(s.title))}</span></button>${s === S ? stepMore(s) : ""}</li>`).join("")}</ol></section>` : ""; }).join(""));
+  CARD.quiet = true; fill(el, Object.entries(PHASES).map(([p, name]) => { const list = BD.steps.map((s, i) => [s, i]).filter(([s]) => s.phase === p); return list.length ? `<section><h3>${name}</h3><ol class="steps">${list.map(([s, i]) =>
+    `<li${s === S ? ' aria-current="step"' : i < BD.at ? ' class="done"' : ""}><button class="pickrow" id="bs${i}" data-n="${i}"><span class="num">${i < BD.at ? icon("check") : i + 1}</span><span>${esc(Site.units(s.title))}</span></button>${s === S ? stepMore(s) : ""}</li>`).join("")}</ol></section>` : ""; }).join("")); CARD.quiet = false; cardMarks();
   const row = $("bs" + BD.at), box = $("side"); if (row && box.scrollHeight > box.clientHeight && !sheetOn()) { const y = row.getBoundingClientRect().top - box.getBoundingClientRect().top, under = $("tabs").offsetHeight + 24; if (y < under || y > box.clientHeight - 160) box.scrollTo({ top: box.scrollTop + y - under - 50, behavior: calmed.matches ? "auto" : "smooth" }); }
 }
 function stepMore(S) {                                 // what the open step needs: amounts, figures, files
