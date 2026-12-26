@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3 (numpy, trimesh, manifold3d, new: `deflate`), vanilla JS/CSS, WebGL2, Playwright for tests.
 
-**Spec:** `docs/superpowers/specs/2026-12-25-product-browser-design.md`
+**Spec:** `docs/superpowers/specs/2026-12-25-product-browser-design.md`, and for the cards' 3D `docs/superpowers/specs/2026-12-26-live-cards-design.md` (order of work: 1, 2, 4, 3, 8, 5, 6, 7)
 
 ## Global Constraints
 
@@ -29,6 +29,7 @@
 3. The step, the caliber, the nozzle or the page changes while a card is open or pinned: no card about a piece that is gone. (Task 4)
 4. A stored `tint` that isn't a caliber's colour (the sorter's grey, an old value): the home page still opens on a caliber. (Task 3)
 5. An old link to a part of the landing page (`./#calibers`, `./#tested`): the page opens at its top without an error. (Task 3)
+6. The page left and come back to (a hidden tab, the browser's back button), a lost graphics context, a window dragged to a screen with another pixel density: the cards go on, sharp, without a jump of the angle. (Task 8)
 
 ---
 
@@ -85,7 +86,8 @@
 
 **Interfaces:**
 - Consumes: `Shots.show(el, caliber)`, `data-frames`, `data-caliber`, `data-turn` (Task 2); `calButton(c, title, onclick)` from `site/lineup.js`; `Site.tint`, `Site.keep`, `Site.commands`, `slide`.
-- Produces: in `index.html`, `<!-- cards -->…<!-- /cards -->` written by `pages.py` from the pages in `_data/docs.json` that have `frames`, in that order. Each: `<article class="card plate" id="<open>" data-turn>`. In `docs/README.md`, `<!-- calibers -->…<!-- /calibers -->`, two Markdown tables (boxes, trays) with the columns of today's table.
+- Produces: in `index.html`, `<!-- cards -->…<!-- /cards -->` written by `pages.py` from the pages in `_data/docs.json` that have `frames`, in that order. Each: `<article class="card plate" id="<open>" data-turn>` with `<a class="stage" …><svg class="bed">…</svg><span class="shot" data-frames="…"></span></a>` (`.stage`: the part Task 8 draws in). The docs' `.shot` keeps its shelf.
+- Produces: `document` event `caliber` (`detail`: the id) whenever `home.js` changes the caliber, the first time included; `document.documentElement.dataset.caliber` holds it. In `docs/README.md`, `<!-- calibers -->…<!-- /calibers -->`, two Markdown tables (boxes, trays) with the columns of today's table.
 - `#facts`: `{"calibers": [{id, name, label, color, cartridge}], "cards": {"<frames>": {"<caliber id>": [[label, value], …]}}}`, values already worded by `pages.py`; the sorter's under `"all"`.
 
 **The page** (left-aligned, 1280 px wide at most, first card row visible at 1440 × 800):
@@ -94,8 +96,8 @@
 nav
 h1 Cartridge storage you print yourself          line-up of seven, "Caliber"
 ┌ card ──────────┐ ┌ card ──────────┐ ┌ card ──────────┐
-│ picture        │ │                │ │                │   the picture stands on the card's shelf, which runs edge to edge
-│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │ │                │ │                │
+│ picture        │ │                │ │                │   about 290 px high, edge to edge; the product stands on a round print bed
+│   (  bed  )    │ │                │ │                │   (an ellipse with a rim and degree marks, SVG), glowing faintly in --tint
 │ Cartridge slider (h2)                                │
 │ one or two sentences                                 │
 │ Holds        50 rounds                               │
@@ -110,7 +112,7 @@ foot
 
 Sorter's figures: Sorts "7 calibers, by height"; In simulation "431 of 448 right" (from the config); Print time; Filament (sums of the crank's `print_parts`). Card texts live in `docs.json` as `"text"`: the slider's and trays' from today's page, shortened to one or two sentences; the sorter's "Pour in fired, empty cases and turn the crank, or let a motor do it: blades, each lower than the last, push them into boxes by their height." What the figures are for (foam, 0.4 mm nozzle, a box without base and key, PrusaSlicer's estimates) is one line under the cards.
 
-Behaviour: choosing a caliber recolours the page (kept from page to page, as now), swaps the figures, the picture, and the caliber in the "Open in 3D" and "Print files" links; the pointer over a card turns its picture and lights its shelf and edge; everything works without JavaScript for 9mm. One column under 720 px, two from 720 (the third spans both), three from 1040. No motion that nobody asked for.
+Behaviour: choosing a caliber recolours the page (kept from page to page, as now), swaps the figures, the picture, and the caliber in the "Open in 3D" and "Print files" links; the pointer over a card turns its picture and lights its bed and edge; the picture is a link to the same place as "Open in 3D"; everything works without JavaScript for 9mm. One column under 720 px, two from 720 (the third spans both), three from 1040. In this task nothing moves by itself: the turning is Task 8's, which draws on a canvas over the picture. A concept picture of the look: `/tmp/claude-0/s/485890576204/scratchpad/spin/concept.png` (its upper half).
 
 - [ ] **Step 1: Write the tests** in `tools/site_test.js`, part `home` (the chapters' tests go; the search's and the docs list's stay):
   - each `docs.json` page with `frames` has a card with its title in an `h2`, a picture, and three links whose `viewer.html#…` or folder exists (`products/<id>/README.md`), and no `iframe` is on the page;
@@ -158,6 +160,54 @@ Behaviour:
 - [ ] **Step 3: Implement.** The pick reuses `pickPoint(e)`; the hover is throttled to a frame like `partHover`.
 - [ ] **Step 4: Look** at the slider's sleeve and test steps, a tray, and the sorter's biggest plate at 1440 × 900, 1024 × 700 and a phone: the card never covers the piece it is about when there is room beside it.
 - [ ] **Step 5:** `docs/viewer.md` says how it works. `node tools/site_test.js build`, `… phone`, `… windows` pass. **Commit** "Build it: the print card shows for the piece pointed at".
+
+### Task 8: Live 3D in the cards (after Task 3)
+
+**Files:**
+- Create: `site/spin.js` (the cards' 3D), `viewer/space.js` (moved out of `render.js`: vectors, `cam`, `LENS`, `matrices`, boxes, `fitDist`), `viewer/stack.js` (moved out of `products.js` and
+  `simulate.js`: what stands where: `productItems`, `lifted`, `lathe`, the rounds, `parsePour`, `caseMesh`, `turned`, the machine's parts and a case at a moment of a pour)
+- Modify: `viewer/{render,products,simulate,shade,mesh,files}.js`, `viewer.html` (the new files, in order), `index.html`, `site/home.css`, `tools/{stamp,check,site_test}.js|py` as needed,
+  `viewer/README.md`, `site/README.md`, `docs/repository.md`
+
+**Interfaces:**
+- Consumes: `.stage`, `.shot`, `data-frames`, the `caliber` event and `data-caliber` on the root (Task 3); `Shots` (Task 2); `config.json` of each product through `viewer/config.js`; the small
+  models through `mesh()`; one recorded pour of the sorter through `config.json`'s `simulation.pours`.
+- Produces: `viewer/shade.js` draws without any element of the viewer's page but its canvas (`#view`): what it asked `$("sec")`, `$("tone")`, `$("scale")`, `status()` for comes from `LOOK` or a hook the viewer sets.
+  `viewer/files.js` gives `readRoot`, `read`, `normPath`, `gunzip`, `parseJSON` without the folder picker's elements (those move to a file of the viewer's own).
+- Produces for tests: `Spin.cards` = `[{name, live, theta, phi, open, grow, held, box}]`, `Spin.still` (nobody has asked for a frame).
+
+**How it is drawn**
+- One WebGL canvas, never shown (`<canvas id="view" hidden>` in the page); each `.stage` has a 2D canvas that gets its picture by `drawImage`. Sizes follow the stage and the screen (at most 2x).
+- The bed turns, not the camera: every item gets the same `body` (`{R, t}`, as physics gives it in Try it), so the light stays put. The light's box is the bed's, the same at every angle, or shadows would crawl. Each card
+  keeps its own two maps (1024 and 512), drawn again only when its parts or its angle changed.
+- The bed: drawn by the 2D canvas under the product, from its circle projected with the card's own camera, its marks turning along; the product's shadow on it comes from the floor's shader without grid.
+- Rest views as the pictures' (`tools/pictures.js` `TURNS`): the live view takes over from the picture in the same pose, in 200 ms, then starts turning.
+- Slider: opening moves the whole box back by half the drawer's way, so it stays in the middle of the bed. The camera has room for the tallest caliber opened: a .308 box is twice as tall as a 9mm one.
+- `getContext("webgl2", {failIfMajorPerformanceCaveat: true, …})`: without a graphics card the pictures stay. Also with `navigator.connection.saveData`.
+
+**Motion** (all times in one table at the top of `spin.js`): a turn 16 s, pace by angle for the slider (front : back = 1 : 2.5); the drawer out while the front is within 50° of the visitor; trays apart by .2 once a turn; the sorter plays its pour at
+real speed over and over; printing 1.4 s with `LOOK.grow`, the rounds after it (trays: they come down 30 mm in .35 s; slider: they are in when it opens); pointed at: 0.7 s to the best side by the short way; drag .008 rad a pixel, height between .1 and 1.2;
+coasting as in the viewer; 3 s of waiting; idle cards at 30 frames a second, the one in hand at the screen's pace. Slow device: `PACE`'s levels, then only the card in hand moves.
+
+**Words:** the hint "Drag to turn" (a small plate at the stage's lower edge, `aria-hidden`), the button "Stop turning" / "Start turning" (`aria-pressed` not needed: the words change), above the cards' right end.
+
+- [ ] **Step 1: Tests first**, a new part `cards` in `tools/site_test.js` (the test's browser has no graphics card: an init script takes `failIfMajorPerformanceCaveat` out of `getContext`'s options):
+  - within 60 s all three cards are `live`; the picture is out of sight, the canvas isn't blank (pixels), there is one WebGL context on the page (count `getContext("webgl2")` calls that gave one);
+  - `theta` of each grows by itself; "Stop turning": it doesn't any more, `Spin.still` is true, and still after a reload; "Start turning": it grows again;
+  - choosing `.308`: `grow` runs from low to null, the canvas' colours change (orange), the box is taller; three calibers chosen in one go end on the last one;
+  - the mouse over the slider's words: `open` reaches 1 and `theta` holds at the best side; away: it shuts and turns on;
+  - a drag of 200 px to the left changes `theta` by about 1.6 and doesn't follow the link; a click without a drag opens the viewer's address; a drag up changes `phi`, not past its ends;
+  - reduced motion: nothing changes by itself, `Spin.still`, a drag still turns; the button starts it;
+  - a card scrolled out of sight isn't drawn (its frame count stands still); a hidden tab neither;
+  - with `getContext` giving null, and with a config that answers 500: the pictures stay and follow the pointer, no page error, no "undefined" on the page;
+  - the context lost and restored (`WEBGL_lose_context`): the cards draw again; lost for good: the pictures are back;
+  - on a phone: a finger down the card scrolls the page, one across it turns the product; at 320 px nothing is wider than the page;
+  - the page asks for at most 1.2 MB in all.
+- [ ] **Step 2: Run it.** Expected: it fails.
+- [ ] **Step 3: Move the shared code** (no copy, no change in what it does): `space.js`, `stack.js`, the hooks in `shade.js` and `files.js`. `node tools/site_test.js pages`, `… hands`, `… build`, `… prints`, `… stress` and `node tools/live_test.js` pass before anything else is written. **Commit** "Viewer: what a card needs too, in files of its own".
+- [ ] **Step 4: `site/spin.js`** and its styles.
+- [ ] **Step 5: Look:** screenshots of a whole turn of each card in steps of 45°, the printing in four steps, pointed at, .308, a phone, at 1440 and 390 px; the product never leaves its card, the bed is under it, nothing flickers between two frames.
+- [ ] **Step 6:** all parts of `site_test.js` and `check.py` pass. **Commit** "Product cards: live 3D on a turning print bed".
 
 ### Task 5: The viewer's small faults
 
