@@ -134,13 +134,13 @@ head 87.1 wide with a hood that comes 11 mm out, its lip rising at 45 degrees be
 | `whole` | each part is one watertight solid |
 | `apart` | no two parts overlap by more than 0.01 mm³, with the drawer shut, half open and open (the strip against the bay and the click's bump excepted; each is measured by itself) |
 | `slides` | tray, head and rounds swept 0 to `OPEN` in 2 mm steps, and on to fully out with the fingers pinched: overlap 0 with the frame |
-| `stops` | at `OPEN` + 1 mm the finger bumps overlap the groove's end by ≥ 5 mm² of face; the bumpers touch 0.3 to 0.6 mm earlier; at least 35 mm of tray are still in the bay |
+| `stops` | at `OPEN` + 2 mm the finger bumps overlap the groove's end by ≥ 5 mm² of face; the bumpers touch 1.2 to 1.6 mm earlier and take the knock of the heaviest drawer at 0.3 m/s; at least 35 mm of tray are still in the bay |
 | `seals` | the squeezed strip touches the bay round the whole mouth: no gap in 0.5 mm steps |
 | `skin` | the frame with this drawer's grooves: Task 1's `skin` again |
 | `head_goes_on` | pushed on from the front the hooks bend ≤ 2 % and then catch by ≥ 0.6 mm² each; pulling draws them in (rake) |
 | `room` | a round of the caliber's longest length has ≥ 1.0 mm over it (report each: 9mm about 4.5, .45 about 1.8, .308 about 1.3) |
 | `holes` | hole count 50 (100), walls ≥ 1.72 mm, guided depth as v11's `deck_checks` |
-| `strong` | hood lip, hooks and stop each take 31 N, three times over, by v11's `section()` and `spring()` sums |
+| `strong` | hood lip, hooks, the tray's front and stop each take the bay's own hardest pull (firmest strip and click, about 38 N tall), three times over, by v11's `section()` and `spring()` sums |
 | `prints` | as Task 1's; the head on its back, the tray and the deck flat |
 
 - [ ] **Step 2: Run it for `9mm-luger`,** see it fail for want of `drawer.py`.
