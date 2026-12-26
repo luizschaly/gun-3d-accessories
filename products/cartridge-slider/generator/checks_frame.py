@@ -11,10 +11,6 @@ from geometry import JoinType, block                                # after modu
 from checks_shared import (BED, FAT, HELD, OVER, PLA_BEARING, PLA_SHEAR, PLAY, PULL, RUB, TOUCH, X0, X1, Z0, Z1,
                            across, need, printable, run, solids)
 
-BRIM = 5.0          # mm: a frame's
-FLAT_BRIM = 2.5     # mm: the brim of the flat parts 175 mm long, a base and the covers: all the room there is on the bed
-GAP = 2 * FLAT_BRIM          # mm: between parts on one plate, so that their brims just meet
-
 
 def turned(m, degrees, x):
     """Turned about the upright axis at x on the frames' back face."""
@@ -343,11 +339,11 @@ def puller():
 
 
 def prints():
-    """And a base goes on one plate with its toes and its link, in a row, each with its FLAT_BRIM."""
-    out = printable(frame_parts(), {"frame-two": BRIM, "frame-one": BRIM, "cover-top": FLAT_BRIM, "cover-side": FLAT_BRIM})
+    """And a base goes on one plate with its toes and its link, in a row, their brims just touching."""
+    out, brim = printable(frame_parts()), 2 * M.prints_as("base").brim
     plate = [out[k]["size_mm"] for k in ("base", "toe-left", "toe-right", "base-link")]
-    wide = round(sum(x for x, _, _ in plate) + GAP * (len(plate) - 1) + 2 * FLAT_BRIM, 2)
-    long = round(max(y for _, y, _ in plate) + 2 * FLAT_BRIM, 2)
+    wide = round(sum(x for x, _, _ in plate) + brim * len(plate), 2)
+    long = round(max(y for _, y, _ in plate) + brim, 2)
     return out | {"base's plate": need(max(wide, long) <= BED, with_brims_mm=[wide, long])}
 
 

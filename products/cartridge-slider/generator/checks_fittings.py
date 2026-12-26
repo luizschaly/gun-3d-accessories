@@ -22,8 +22,6 @@ OPEN_MM2 = 100.0    # mm2: what the silica breathes through at least, over the w
 BARE_MM2 = 100.0    # mm2: a fingertip on each end of the cassette
 E_PETG = 2100.0     # MPa: its stiffness (a typical value, assumed)
 BEND, LID_N = 0.6, 10.0      # %: the most a tab of the lid may bend, each time; N: the most two thumbs may need to open it
-FITTINGS_BRIM = {"silica-cassette-small": 5.0, "silica-cassette-tall": 5.0, "silica-cassette-lid-small": 3.0, "silica-cassette-lid-tall": 3.0,
-                 "test-bay": 5.0, "test-click": 5.0, "test-tray": 3.0, "test-stop": 3.0, "test-slot-a": 5.0, "test-slot-b": 5.0}  # mm; a card: none
 
 
 def side_view(m):
@@ -140,7 +138,7 @@ def label(cal):
 def card_checks(cal, tell=None) -> dict:
     """A caliber's two cards: raises AssertionError with the check's name and its numbers."""
     checks = {"goes": card_goes, "stays": card_stays, "label": label, "whole": lambda c: solids(card_parts(c)),
-              "prints": lambda c: printable(card_parts(c), FITTINGS_BRIM)}
+              "prints": lambda c: printable(card_parts(c))}
     return run({name: functools.partial(check, cal) for name, check in checks.items()}, tell)
 
 
@@ -249,7 +247,7 @@ def lid_holds(bay):
 def silica_checks(bay, tell=None) -> dict:
     """The silica cassette of a bay, in every tray that goes there: raises AssertionError with the check's name and its numbers."""
     checks = {"holds": holds, "fits": fits, "lifts": lifts, "vents": vents, "lid": lid_holds, "whole": lambda b: solids(silica_parts(b)),
-              "walls": lambda b: thick(silica_parts(b)), "prints": lambda b: printable(silica_parts(b), FITTINGS_BRIM)}
+              "walls": lambda b: thick(silica_parts(b)), "prints": lambda b: printable(silica_parts(b))}
     return run({name: functools.partial(check, bay) for name, check in checks.items()}, tell)
 
 
@@ -296,4 +294,4 @@ def do_their_work():
 def test_checks(tell=None) -> dict:
     """The test pieces, one set for every caliber: raises AssertionError with the check's name and its numbers."""
     return run({"cut": cut_from_the_parts, "work": do_their_work, "whole": lambda: solids(test_parts()),
-                "prints": lambda: printable(test_parts(), FITTINGS_BRIM)}, tell)
+                "prints": lambda: printable(test_parts())}, tell)

@@ -21,6 +21,7 @@ from manifold3d import Manifold                                      # noqa: E40
 
 import configpack as CP                                              # noqa: E402
 import geometry as G                                                 # noqa: E402  (the cartridge inserts' shapes)
+from profiles import PROFILES, Profile                               # noqa: E402
 
 
 class Bay(NamedTuple):
@@ -40,6 +41,38 @@ DRAWER_STEP = round(BAYS["small"].h + SHELF, 3)
 OUT = (BAYS["tall"].w + 2 * T, 175.0, BAYS["tall"].h + 2 * T)       # 96.8 x 175 x 82.8: every frame's outside
 DEPTH = OUT[1]
 FRAME_AT = (-T - CLR, 0.0, -T)                                       # the lowest frame's corner
+
+# ---------------------------------------------------------------- how the parts print
+class Print(NamedTuple):
+    material: str
+    profile: Profile    # its walls, infill and solid layers
+    brim: float         # mm
+
+    @property
+    def rho(self):
+        """g/cm3"""
+        return {"PLA": G.PLA, "PETG": G.PETG}[self.material]
+
+
+# By how a part's file is named, without its caliber: the first that fits. What build.py exports and what the checks reckon with
+PRINTS = {"frame": ("PETG", "shell", 5.0),
+          "head": ("PETG", "full", 0.0),
+          "silica-cassette-lid": ("PETG", "full", 3.0),
+          "silica-cassette": ("PETG", "full", 5.0),      # it stands on a foot 9 mm wide
+          "peg": ("PETG", "full", 0.0),                  # and the puller
+          "bumper": ("TPU", "full", 3.0),
+          "test-bay": ("PETG", "shell", 5.0), "test-click": ("PETG", "shell", 5.0), "test-slot": ("PETG", "shell", 5.0),      # pieces of a frame
+          "test": ("PLA", "light", 3.0),                 # and of a tray, whose brim holds the ends of its fingers down. It lies in the
+          "tray": ("PLA", "light", 3.0),                 # slots round them too, which are open to the outside: cut it out of there
+          "hole-deck": ("PLA", "light", 0.0), "card": ("PLA", "light", 0.0), "deck-click": ("PLA", "light", 0.0),
+          "toe": ("PLA", "solid", 2.5),                  # so solid for what a column about to tip puts on it: carries() in checks_wall.py
+          "base": ("PLA", "light", 2.5), "cover": ("PLA", "light", 2.5)}      # 175 mm long: all the brim that a bed of 180 has room for
+
+
+def prints_as(name) -> Print:
+    material, profile, brim = next(how for start, how in PRINTS.items() if name.startswith(start))
+    return Print(material, PROFILES[profile], brim)
+
 
 # ---------------------------------------------------------------- the rounds
 # 50 rounds in 10 staggered rows of 5, spread over the same block for every caliber: the .308's, at its pitch in the

@@ -1,5 +1,5 @@
 """What the checks of the slider's parts share: how good is good enough, how a check is run, what printed plastic stands, and
-how a part prints. The checks: checks_frame.py, checks_drawer.py; checks.py runs them.
+how a part prints. The checks: checks_frame.py, checks_drawer.py, checks_fittings.py, checks_wall.py; checks.py runs them.
 """
 import math
 
@@ -105,12 +105,14 @@ def thick(parts):
 
 
 # ---------------------------------------------------------------- strength
-WALLS, FACES = 0.9, 0.6      # mm: section()'s two walls and three layers of a light part
+FRAME, HEAD, TRAY, TOE = (M.prints_as(name).profile for name in ("frame", "head", "tray", "toe"))      # what section() is given
 
 
-def section(cs, wall, face, infill):
+def section(cs, profile, wall, face):
     """A printed section's area and bending stiffness about its first axis, as their solid equivalent (mm2, mm4), and how far its
-    outermost edge is: walls and faces solid, the infill inside with its density squared (gyroid, assumed)."""
+    outermost edge is: solid as far in as wall says along the first axis and face along the second (mm: the profile's walls or its solid
+    layers, as the part stood when it was printed), the infill inside with its density squared (gyroid, assumed)."""
+    infill = profile.infill / 100
     core = cs.scale((1, wall / face)).offset(-wall, JoinType.Miter).scale((1, face / wall))
     a = s = i = 0.0
     for part, f in ((cs, 1.0), (core, infill ** 2 - 1)):
@@ -175,12 +177,12 @@ def overhangs(m):
     return out
 
 
-def printable(parts, brim):
-    """Each part as it prints: on the bed, small enough with its brim ({name: mm}), and nothing over air but short bridges."""
+def printable(parts):
+    """Each part as it prints: on the bed, small enough with its brim, and nothing over air but short bridges."""
     out = {}
     for name, m in parts.items():
         m = F.printed(name, m)
-        (x, y, z), b, hang = size(m), 2 * brim.get(name, 0), overhangs(m)
+        (x, y, z), b, hang = size(m), 2 * M.prints_as(name).brim, overhangs(m)
         out[name] = {"size_mm": [x, y, z], "bridges_mm": sorted({w for _, w in hang})}
         need(abs(m.bounding_box()[2]) < 1e-6 and max(x + b, y + b, z) <= BED and all(w <= BRIDGE for _, w in hang),
              part=name, size_mm=[x, y, z], brim_mm=b / 2, over_air=hang)

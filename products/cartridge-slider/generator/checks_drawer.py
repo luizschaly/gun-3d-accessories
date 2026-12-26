@@ -12,7 +12,7 @@ from module import DEPTH, ov, sweep
 from foam import stand_in_rounds                                  # after module, which says where these are
 from geometry import PETG, JoinType, add, block, ext, poly, rect, to_mesh, union
 from checks_frame import skin
-from checks_shared import (ACROSS, ALONG, E_PLA, FACES, FAT, HELD, LAYER, MU, OVER, PLA_BEARING, PLA_SHEAR, PLAY, RUB, TOUCH, WALLS, X0, X1, Z0, Z1,
+from checks_shared import (ACROSS, ALONG, E_PLA, FAT, HEAD, HELD, LAYER, MU, OVER, PLA_BEARING, PLA_SHEAR, PLAY, RUB, TOUCH, TRAY, X0, X1, Z0, Z1,
                            across, bears, in_bays, last_free, need, printable, pulled, run, section, solids, thick)
 
 STEP = 2.0          # mm: from one place of a sliding drawer to the next
@@ -28,8 +28,6 @@ SPREAD = 0.2        # mm: a printer's first two layers may be this much fatter s
 SLIP = 0.02         # mm: a pull has to draw a hook's barb in by this much at least, for toward_release() is only a sum
 PUSH = 80.0         # N: what a row of hooks may ask for as a head is pushed on, once: both palms
 ATMOSPHERE = 0.1013          # MPa
-DRAWER_BRIM = {"tray": 3.0, "tray-foam": 3.0, "bumper": 3.0}     # mm, v11's; the deck and the heads have none. It must stay out of the
-                    # slots round the tray's fingers: cut out of there it leaves burrs, and left there it holds them fast
 
 
 @functools.cache
@@ -366,9 +364,6 @@ def droops(cal):
                 degrees=degrees, front_drops_mm=round(front * math.sin(math.radians(degrees)), 1), others_mm3=others_mm3)
 
 
-HEAD_WALLS = 1.35            # mm: section()'s three walls of a head
-
-
 def strong(cal):
     """The hood's lip, the hooks with the tray's front they root in, and the stop's fingers take hardest_pull() each, OVER times
     over, and the open tray its full load. The deck carries a hand. Estimates, on the weakest printed sections: MPa, and how
@@ -382,7 +377,7 @@ def strong(cal):
     # the hood: pulled at its lip's edge it bends over the card, layer from layer
     lip, hood = D.LIP[bay], []
     for y in np.arange(1 - D.HOOD, D.HOOK_Y, 0.25):
-        area, i, e, middle = section(across(head, y) ^ rect(-50, lip, 150, 100), HEAD_WALLS, HEAD_WALLS, 0.15)
+        area, i, e, middle = section(across(head, y) ^ rect(-50, lip, 150, 100), HEAD, HEAD.wall, HEAD.wall)
         hood.append(hardest / area + hardest * abs(middle - lip) * e / i)
     stands("hood", max(hood), ACROSS)
     # the hooks, where their arms are lowest: at the barb
@@ -394,11 +389,11 @@ def strong(cal):
     # the tray's front, with its sides as far as the cassette reaches: standing up from the floor, layer from layer; and as a
     # beam from side to side
     front, beam, (a, b) = tray ^ block(-1, 0, 90, silica.y1, 0, 100), [], (1.8, 2 * F.XC - 1.8)
-    up = [(section(front.slice(z), WALLS, WALLS, 0.10), z) for z in np.arange(cal.floor + 0.1, high - D.HOOK_H / 2, 1.0)]
+    up = [(section(front.slice(z), TRAY, TRAY.wall, TRAY.wall), z) for z in np.arange(cal.floor + 0.1, high - D.HOOK_H / 2, 1.0)]
     stands("front, across its layers", max(pull * (high - z) * e / i for (_, i, e, _), z in up), ACROSS)
     plate = (front ^ block(-1, 0, 90, silica.y0, cal.floor, 100)).transform([[0, 0, 1, 0], [0, 1, 0, 0], [-1, 0, 0, 0]])      # (z, y, -x)
     for x in np.arange(6, F.XC, 1.0):
-        _, i, e, _ = section(plate.slice(-x), FACES, WALLS, 0.10)
+        _, i, e, _ = section(plate.slice(-x), TRAY, TRAY.face, TRAY.wall)
         beam.append((sum(each * (b - h) / (b - a) for h in row) * (x - a) - sum(each * (x - h) for h in row if h < x)) * e / i)
     stands("front, along its layers", max(beam), ALONG)
     # the stop, half on each finger: its bump sheared off and pressed, its hinge pressed and bent
@@ -410,7 +405,7 @@ def strong(cal):
     # open: the weight in front of the frame, on the weakest section anywhere
     body, long = tray - D.fingers(cal), tray.bounding_box()[4]
     moment = grams(cal) * 9.81e-3 * F.OPEN / long * F.OPEN / 2
-    sections = [section(across(body, y), WALLS, FACES, 0.10) for y in np.arange(silica.y1 + 2, D.HINGE_AT[1] + 5, 1.0)]
+    sections = [section(across(body, y), TRAY, TRAY.wall, TRAY.face) for y in np.arange(silica.y1 + 2, D.HINGE_AT[1] + 5, 1.0)]
     _, i, e, _ = min(sections, key=lambda q: q[1] / q[2])
     stands("open tray", moment * e / i, ALONG)
     sag = moment * F.OPEN ** 2 / (4 * E_PLA * i)
@@ -436,12 +431,12 @@ def deck_click(cal):
     parts = {"deck-click-tray": tray, "deck-click-deck": deck}
     return need(left_out < 0.01 and ov(tray, deck) < 0.01 and min(held, aside) >= 0.3, not_from_the_parts_mm3=left_out, raised_0_8_mm3=held,
                 at_one_end_mm3=aside) | {
-        "cm3": solids(parts), "prints": printable(parts, {})}
+        "cm3": solids(parts), "prints": printable(parts)}
 
 
 def drawer_prints(cal):
     """Each part as it prints, with its brim: the head on its back, the bumper on its side, the others flat."""
-    return printable(drawer_parts(cal), DRAWER_BRIM)
+    return printable(drawer_parts(cal))
 
 
 def drawer_checks(cal, tell=None) -> dict:

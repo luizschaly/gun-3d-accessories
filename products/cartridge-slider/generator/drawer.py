@@ -73,7 +73,7 @@ HOOK_T = {"small": 1.0, "tall": 1.2}     # an arm's thickness, the way it bends:
 HOOK_H = 8.0        # its height at the barb; it grows 45 degrees toward its root
 BARB, BARB_FLAT = 0.85, 0.4  # out of the arm; thick at its tip
 RAKE = 15.0         # its back, and the edge it catches on, lean this many degrees, so a pull draws the barb in. It also bends the arm,
-                    # which draws it out: below about 10 degrees (tall: 10.6) that wins and the head lets go (checks.py, toward_release)
+                    # which draws it out: below about 10 degrees (tall: 10.6) that wins and the head lets go (checks_drawer.py, toward_release)
 HOOK_CLR = 0.3      # a hook in its pocket
 HOOK_Y = 4.45       # where the barb's back meets the arm
 PLAY = M.HEAD_PLAY  # the head on the tray, forward and back
@@ -101,7 +101,7 @@ ROOT = BUMP_Y + 24.0         # the hinge's back end. The further behind the bump
 HINGE_AT = (HINGE[0] / 2, ROOT - HINGE[1] / 2)     # its middle: there a finger turns
 FINGER_SLOT = (0.6, 2.2)     # behind the finger: at its hinge, at its free end
 SLOT_EDGE = 0.5     # the slot's edges on the bed, chamfered: the first layers spread, and would take that much of the finger's way
-PINCH = 2.8         # degrees a finger is turned to let the drawer out; 1.8 are needed, 2.4 from a printer 0.1 mm fat (checks.py, turns)
+PINCH = 2.8         # degrees a finger is turned to let the drawer out; 1.8 are needed, 2.4 from a printer 0.1 mm fat (checks_drawer.py, turns)
 # the bumpers, printed in TPU, each in a pocket of its finger
 BUMPER_L, BUMPER_IN = 4.0, 0.6           # along the drawer; how deep in the finger
 BUMPER_OUT = 0.55   # past the bay's side: less than the bump, for it is nearer to the hinge and moves less when that is pinched
