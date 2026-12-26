@@ -221,7 +221,7 @@ def accessories(places):
 
 
 # ---------------------------------------------------------------- the print files
-BUMPERS = "Stop bumpers, 8 (four drawers)"
+BUMPERS, TEST_HEAD = "Stop bumpers, 8 (four drawers)", "Head for the fit test"
 CUT_FRAME = "cut the brim out of the four slot mouths at the back (the end on the bed) before you push a peg in"
 CUT_TRAY = "cut the brim out of the slots round the two side fingers, or they can't move; no slicer setting keeps it out of there"
 
@@ -242,8 +242,7 @@ FIT_TEST = {"test-bay": 1, "test-click": 1, "test-tray": 1, "test-stop": 1, "hea
 def print_files(cid, bay, foam):
     """What to print, in order. "per": "drawer": so many for each drawer; "once": a test; "boxes": one plate is enough for so many drawers;
     "instead": printed in place of that file, never counted; "pegs": how many are on it."""
-    kind, tall = "-foam" if foam else "", bay == "tall"
-    head_plate = "Small head, for the fit test" if tall else "Head"
+    kind = "-foam" if foam else ""
 
     def plate(name, material, parts, note, file=None, **kw):
         """parts: names of files, with how many of each."""
@@ -262,15 +261,13 @@ def print_files(cid, bay, foam):
     files = [
         plate("Fit test, two pieces of a frame", "PETG", ["test-bay", "test-click"],
               "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a "
-              f"{brim('test-bay')} brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"{head_plate}\" (a small head: it stays on the test piece"
-              f"{'' if tall else ', so print one more than the drawers need'}) and \"{BUMPERS}\" (two of them), and {strip_length('small')} mm of the seal strip: have them all first", file="fit-test-frame", once=True),
+              f"{brim('test-bay')} brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"{TEST_HEAD}\" and \"{BUMPERS}\" (two of them), and {strip_length('small')} mm of the seal strip: have them all first", file="fit-test-frame", once=True),
         plate("Fit test, two pieces of a tray", "PLA", ["test-tray", "test-stop"],
               f"flat, with a {brim('test-tray')} brim; " + CUT_TRAY + ". Push the head with its strip onto the front piece, four hooks at once, and that into the bay: it should go in all round "
               "and squeeze the strip. Press the bumpers into the fingers of the back piece and push it into the bay from the front, then pull: it stops, and comes out with both "
-              "fingers pinched. In the ring it should click", file="fit-test-tray", once=True)]
-    if tall:
-        files.append(plate("Small head, for the fit test", "PETG", ["head-small"], "on its back; the tests are pieces of a small bay, so they need the small head", once=True))
-    files += [
+              "fingers pinched. In the ring it should click", file="fit-test-tray", once=True),
+        plate(TEST_HEAD, "PETG", ["head-small"], "on its back, the hood up, no brim. A small head, for the tests are pieces of a small bay; it clicks onto the test piece for good, so no drawer "
+              "gets this one", once=True),
         plate("Peg test", "PETG", ["test-slot-a", "test-slot-b", "peg-1", "peg-2", "peg-3", "peg-puller"],
               f"the two halves of a slot, standing, with a {brim('test-slot-a')} brim (cut it out of the slots), a peg of each size and the puller. Hold the halves together and push each peg in from the "
               "closed end: keep the size that gets tight with its end just inside. The puller hooks into its notches", file="peg-test", once=True)]
@@ -344,7 +341,7 @@ def entry(cid, foam, places, checks, dias, wall):
         rows.append({"name": f"Foam pad (cut, {FOAM.SHEET_PAD} mm sheet)", "mat": "foam", "area_cm2": round(pad["cs"].area() / 100, 1), "thickness": FOAM.SHEET_PAD, **per})
     rows.append({"name": f"Seal strip ({STRIP}, self-adhesive)", "mat": "foam", "length_mm": seal, **per})
     tests = {"test-bay": ("Fit test, front of a bay", C_FRAME), "test-click": ("Fit test, click ring", C_FRAME), "test-tray": ("Fit test, front of a tray", C_GREY),
-             "test-stop": ("Fit test, back of a tray", C_GREY), **({"head-small": ("Fit test, small head", C_GREY)} if bay == "tall" else {}),
+             "test-stop": ("Fit test, back of a tray", C_GREY), "head-small": (TEST_HEAD, C_GREY),
              "test-slot-a": ("Peg test, half a slot", C_FRAME), "test-slot-b": ("Peg test, the other half", C_FRAME), "peg-1": ("Peg, narrow", C_PEG),
              "peg-2": ("Peg", C_PEG), "peg-3": ("Peg, wide", C_PEG), "peg-puller": ("Peg puller", C_PEG),
              **({} if foam else {"deck-click-tray": ("Deck-click test, strip of the tray", C_GREY), "deck-click-deck": ("Deck-click test, strip of the deck", C_GREY)})}

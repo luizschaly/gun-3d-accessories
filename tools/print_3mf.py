@@ -354,8 +354,8 @@ def listed(prod, cfg):
     for ver in cfg["versions"].values():
         shared = (ver.get("accessories") or {}).get("items", [])
         for e in (e for c in ver["calibers"] for _, e in CP.variants(c)):
-            rows = {r["file"]: r for r in [*shared, *e.get("print_parts", [])] if r.get("file")}
-            for f in e.get("print_files") or []:
+            rows = {r["file"]: r for r in reversed([*shared, *e.get("print_parts", [])]) if r.get("file")}      # of two for one file the first: a test's comes last
+            for f in sorted(e.get("print_files") or [], key=lambda f: bool(f.get("once"))):      # a file is named for its plate that isn't a test
                 if "parts" in f:
                     job = prod, f, [rows[p] for p in f["parts"]], wide
                     assert jobs.setdefault(f["file"], job)[1]["parts"] == f["parts"], (f["file"], "two plates of one name")

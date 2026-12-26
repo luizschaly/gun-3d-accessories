@@ -87,7 +87,8 @@ Paths are relative to the product folder.
       `thickness`, a seal strip's `length_mm`;
     - `profile`: how it is sliced, a name in [`../tools/profiles.py`](../tools/profiles.py) (walls, infill, solid layers); `brim`: mm, none without it. `tools/print_3mf.py` sets both in the
       3MF files; `variants`: only with those (the sorter).
-  - `"print_files"`: the plates, in the order they are printed: `{name, file, material, parts, note}`, `parts` the STL files on it, one entry for each piece.
+  - `"print_files"`: the plates, in the order they are printed: `{name, file, material, parts, note}`, `parts` the STL files on it, one entry for each piece. Two entries, and two
+    rows of `print_parts`, may share a file: a small head is printed for each drawer and `once` more for the fit test. So count entries, not files.
     - How often it is printed, in one of these ways: `"per": "drawer"`, once for each drawer; `"once": true`, a test, once for the whole order;
       `"instead": "<file>"`, in place of that other plate and **never counted** (the narrow and the wide pegs, for the middle ones); or none of them: once for
       each frame when its parts are a frame's own rows, and as often as the wall asks when they are the version's `accessories` (bases, covers, pegs). The

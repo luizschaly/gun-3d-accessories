@@ -133,28 +133,6 @@
       "Print": null,
       "Tests": "print them first, one set for every caliber: the fit test, pieces of a bay and of a tray with a small head and a plate of eight stop bumpers (10h08, 110 g; it also takes 242 mm of the seal strip), and the peg test (3h05, 35.8 g); then the deck-click test, for this caliber's hole deck"
      },
-     "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks, cards, base and covers (PLA) 2 perimeters, 10 % gyroid; the frames (PETG) 3 perimeters, 10 %; heads, cassettes, pegs (PETG) and bumpers (TPU) 3 perimeters, 15 % (all 2 perimeters with the 0.6 mm nozzle); toes solid. Brims left out; not a timed print"
-    },
-    "bay small": {
-     "specs": {
-      "Seal": "a self-adhesive closed-cell sponge strip (EPDM or silicone), 6 × 3 mm, about 242 mm of it in a channel round each head, squeezed 0.75 mm against the bay all round",
-      "Silica": "about 7.8 g of silica gel in each drawer, in a cassette right behind the head, with slots toward the rounds. With the drawer open it lifts out by its ends, and refills under its lid"
-     },
-     "bay": "small",
-     "drawers": [[0.0, 0.0, 0.0], [0.0, 0.0, 38.2]],
-     "silica_g": 15.6,
-     "files": {
-      "insert": "models/v12/{id}/{id}_tray.stl",
-      "frame": "models/v12/shared/frame-two.stl",
-      "head": "models/v12/shared/head-small.stl",
-      "card": "models/v12/{id}/{id}_card.stl",
-      "silica_cassette": "models/v12/shared/silica-cassette-small.stl",
-      "silica_cassette_lid": "models/v12/shared/silica-cassette-lid-small.stl",
-      "bumper": "models/v12/shared/bumper.stl",
-      "hole_deck": "models/v12/{id}/{id}_hole-deck.stl",
-      "deck_click_tray": "models/v12/{id}/{id}_deck-click-tray.stl",
-      "deck_click_deck": "models/v12/{id}/{id}_deck-click-deck.stl"
-     },
      "print_parts": [
       {
        "file": "models/v12/shared/frame-two.stl",
@@ -294,6 +272,17 @@
        "once": true
       },
       {
+       "file": "models/v12/shared/head-small.stl",
+       "name": "Head for the fit test",
+       "mat": "petg",
+       "color": "#8C9299",
+       "time": "1h31",
+       "g": 21.2,
+       "nozzle_0.6": {"time": "0h49", "g": 24.2},
+       "profile": "full",
+       "once": true
+      },
+      {
        "file": "models/v12/shared/test-slot-a.stl",
        "name": "Peg test, half a slot",
        "mat": "petg",
@@ -382,13 +371,35 @@
        "once": true
       }
      ],
+     "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks, cards, base and covers (PLA) 2 perimeters, 10 % gyroid; the frames (PETG) 3 perimeters, 10 %; heads, cassettes, pegs (PETG) and bumpers (TPU) 3 perimeters, 15 % (all 2 perimeters with the 0.6 mm nozzle); toes solid. Brims left out; not a timed print"
+    },
+    "bay small": {
+     "specs": {
+      "Seal": "a self-adhesive closed-cell sponge strip (EPDM or silicone), 6 × 3 mm, about 242 mm of it in a channel round each head, squeezed 0.75 mm against the bay all round",
+      "Silica": "about 7.8 g of silica gel in each drawer, in a cassette right behind the head, with slots toward the rounds. With the drawer open it lifts out by its ends, and refills under its lid"
+     },
+     "bay": "small",
+     "drawers": [[0.0, 0.0, 0.0], [0.0, 0.0, 38.2]],
+     "silica_g": 15.6,
+     "files": {
+      "insert": "models/v12/{id}/{id}_tray.stl",
+      "frame": "models/v12/shared/frame-two.stl",
+      "head": "models/v12/shared/head-small.stl",
+      "card": "models/v12/{id}/{id}_card.stl",
+      "silica_cassette": "models/v12/shared/silica-cassette-small.stl",
+      "silica_cassette_lid": "models/v12/shared/silica-cassette-lid-small.stl",
+      "bumper": "models/v12/shared/bumper.stl",
+      "hole_deck": "models/v12/{id}/{id}_hole-deck.stl",
+      "deck_click_tray": "models/v12/{id}/{id}_deck-click-tray.stl",
+      "deck_click_deck": "models/v12/{id}/{id}_deck-click-deck.stl"
+     },
      "print_files": [
       {
        "name": "Fit test, two pieces of a frame",
        "file": "models/v12/shared/print-fit-test-frame.3mf",
        "material": "PETG",
        "parts": ["models/v12/shared/test-bay.stl", "models/v12/shared/test-click.stl"],
-       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Head\" (a small head: it stays on the test piece, so print one more than the drawers need) and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
+       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Head for the fit test\" and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [[0.0, 29.0, 0], [0.0, -29.0, 0]],
@@ -408,6 +419,17 @@
        "set": [2, 10, 4, 3],
        "brims": [["Fit test, front of a tray", 3], ["Fit test, back of a tray", 3]],
        "on": [["Fit test, front of a tray", 1], ["Fit test, back of a tray", 1]]
+      },
+      {
+       "name": "Head for the fit test",
+       "file": "models/v12/shared/print-head-small.3mf",
+       "material": "PETG",
+       "parts": ["models/v12/shared/head-small.stl"],
+       "note": "on its back, the hood up, no brim. A small head, for the tests are pieces of a small bay; it clicks onto the test piece for good, so no drawer gets this one. With a 0.6 mm nozzle set 2 perimeters",
+       "once": true,
+       "bed_mm": [180, 180],
+       "layout": [[0.0, 0.0, 0]],
+       "set": [3, 15, 5, 4]
       },
       {
        "name": "Peg test",
@@ -712,251 +734,13 @@
       "deck_click_tray": "models/v12/{id}/{id}_deck-click-tray.stl",
       "deck_click_deck": "models/v12/{id}/{id}_deck-click-deck.stl"
      },
-     "print_parts": [
-      {
-       "file": "models/v12/shared/frame-one.stl",
-       "name": "Frame",
-       "mat": "petg",
-       "color": "#2B2E31",
-       "time": "21h11",
-       "g": 216.9,
-       "nozzle_0.6": {"time": "11h19", "g": 222.1},
-       "brim": 5,
-       "profile": "shell"
-      },
-      {
-       "file": "models/v12/{id}/{id}_tray.stl",
-       "name": "Tray",
-       "color": "#8C9299",
-       "time": "8h20",
-       "g": 82.6,
-       "nozzle_0.6": {"time": "4h27", "g": 90.7},
-       "brim": 3,
-       "profile": "light",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v12/{id}/{id}_hole-deck.stl",
-       "name": "Hole deck",
-       "color": "#8C9299",
-       "time": "1h04",
-       "g": 11.2,
-       "nozzle_0.6": {"time": "0h36", "g": 13.3},
-       "profile": "light",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v12/shared/head-tall.stl",
-       "name": "Head",
-       "mat": "petg",
-       "color": "#8C9299",
-       "time": "2h22",
-       "g": 35.9,
-       "nozzle_0.6": {"time": "1h17", "g": 42.4},
-       "profile": "full",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v12/{id}/{id}_card.stl",
-       "name": "Card",
-       "color": "{color}",
-       "time": "0h40",
-       "g": 8.7,
-       "nozzle_0.6": {"time": "0h23", "g": 10.6},
-       "profile": "light",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v12/shared/silica-cassette-tall.stl",
-       "name": "Silica cassette",
-       "mat": "petg",
-       "color": "#ECEBE6",
-       "time": "2h23",
-       "g": 15.8,
-       "nozzle_0.6": {"time": "1h20", "g": 15.7},
-       "brim": 5,
-       "profile": "full",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v12/shared/silica-cassette-lid-tall.stl",
-       "name": "Silica cassette lid",
-       "mat": "petg",
-       "color": "#ECEBE6",
-       "time": "0h11",
-       "g": 1.6,
-       "nozzle_0.6": {"time": "0h06", "g": 1.5},
-       "brim": 3,
-       "profile": "full",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v12/shared/bumper.stl",
-       "name": "Stop bumper (TPU 95A)",
-       "mat": "tpu",
-       "color": "#E8542F",
-       "time": "0h01",
-       "g": 0.04,
-       "nozzle_0.6": {"time": "0h01", "g": 0.05},
-       "brim": 3,
-       "profile": "full",
-       "qty": 2,
-       "per": "drawer"
-      },
-      {"name": "Seal strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 318, "per": "drawer"},
-      {
-       "file": "models/v12/shared/test-bay.stl",
-       "name": "Fit test, front of a bay",
-       "mat": "petg",
-       "color": "#2B2E31",
-       "time": "3h29",
-       "g": 37.0,
-       "nozzle_0.6": {"time": "1h47", "g": 37.1},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/test-click.stl",
-       "name": "Fit test, click ring",
-       "mat": "petg",
-       "color": "#2B2E31",
-       "time": "1h04",
-       "g": 10.5,
-       "nozzle_0.6": {"time": "0h34", "g": 10.5},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/test-tray.stl",
-       "name": "Fit test, front of a tray",
-       "color": "#8C9299",
-       "time": "1h31",
-       "g": 17.4,
-       "nozzle_0.6": {"time": "0h49", "g": 18.7},
-       "brim": 3,
-       "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/test-stop.stl",
-       "name": "Fit test, back of a tray",
-       "color": "#8C9299",
-       "time": "2h25",
-       "g": 23.6,
-       "nozzle_0.6": {"time": "1h18", "g": 23.0},
-       "brim": 3,
-       "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/head-small.stl",
-       "name": "Fit test, small head",
-       "mat": "petg",
-       "color": "#8C9299",
-       "time": "1h31",
-       "g": 21.2,
-       "nozzle_0.6": {"time": "0h49", "g": 24.2},
-       "profile": "full",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/test-slot-a.stl",
-       "name": "Peg test, half a slot",
-       "mat": "petg",
-       "color": "#2B2E31",
-       "time": "0h57",
-       "g": 9.9,
-       "nozzle_0.6": {"time": "0h33", "g": 10.1},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/test-slot-b.stl",
-       "name": "Peg test, the other half",
-       "mat": "petg",
-       "color": "#2B2E31",
-       "time": "1h00",
-       "g": 9.9,
-       "nozzle_0.6": {"time": "0h33", "g": 10.0},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/peg-1.stl",
-       "name": "Peg, narrow",
-       "mat": "petg",
-       "color": "#B9BEC2",
-       "time": "0h18",
-       "g": 4.3,
-       "nozzle_0.6": {"time": "0h10", "g": 5.1},
-       "profile": "full",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/peg-2.stl",
-       "name": "Peg",
-       "mat": "petg",
-       "color": "#B9BEC2",
-       "time": "0h18",
-       "g": 4.4,
-       "nozzle_0.6": {"time": "0h10", "g": 5.2},
-       "profile": "full",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/peg-3.stl",
-       "name": "Peg, wide",
-       "mat": "petg",
-       "color": "#B9BEC2",
-       "time": "0h19",
-       "g": 4.5,
-       "nozzle_0.6": {"time": "0h11", "g": 5.4},
-       "profile": "full",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/peg-puller.stl",
-       "name": "Peg puller",
-       "mat": "petg",
-       "color": "#B9BEC2",
-       "time": "0h13",
-       "g": 2.8,
-       "nozzle_0.6": {"time": "0h07", "g": 3.2},
-       "profile": "full",
-       "once": true
-      },
-      {
-       "file": "models/v12/{id}/{id}_deck-click-tray.stl",
-       "name": "Deck-click test, strip of the tray",
-       "color": "#8C9299",
-       "time": "0h55",
-       "g": 8.5,
-       "nozzle_0.6": {"time": "0h28", "g": 8.3},
-       "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v12/{id}/{id}_deck-click-deck.stl",
-       "name": "Deck-click test, strip of the deck",
-       "color": "#8C9299",
-       "time": "0h17",
-       "g": 2.7,
-       "nozzle_0.6": {"time": "0h09", "g": 3.2},
-       "profile": "light",
-       "once": true
-      }
-     ],
      "print_files": [
       {
        "name": "Fit test, two pieces of a frame",
        "file": "models/v12/shared/print-fit-test-frame.3mf",
        "material": "PETG",
        "parts": ["models/v12/shared/test-bay.stl", "models/v12/shared/test-click.stl"],
-       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Small head, for the fit test\" (a small head: it stays on the test piece) and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
+       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Head for the fit test\" and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [[0.0, 29.0, 0], [0.0, -29.0, 0]],
@@ -978,11 +762,11 @@
        "on": [["Fit test, front of a tray", 1], ["Fit test, back of a tray", 1]]
       },
       {
-       "name": "Small head, for the fit test",
+       "name": "Head for the fit test",
        "file": "models/v12/shared/print-head-small.3mf",
        "material": "PETG",
        "parts": ["models/v12/shared/head-small.stl"],
-       "note": "on its back; the tests are pieces of a small bay, so they need the small head. With a 0.6 mm nozzle set 2 perimeters",
+       "note": "on its back, the hood up, no brim. A small head, for the tests are pieces of a small bay; it clicks onto the test piece for good, so no drawer gets this one. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
@@ -1345,17 +1129,6 @@
       "Print": null,
       "Tests": "print them first, one set for every caliber: the fit test, pieces of a bay and of a tray with a small head and a plate of eight stop bumpers (10h08, 110 g; it also takes 242 mm of the seal strip), and the peg test (3h05, 35.8 g); cut the foam's fit strip before a pad"
      },
-     "files": {
-      "insert": "models/v12/{id}/{id}_tray-foam.stl",
-      "card": "models/v12/{id}/{id}_card-foam.stl",
-      "foam_pad": "models/v12/{id}/{id}_foam-pad.stl",
-      "cut_sheet": "models/v12/{id}/{id}_foam-pad_6.35mm.svg",
-      "hole_deck": null,
-      "deck_click_tray": null,
-      "deck_click_deck": null
-     }
-    },
-    "foam, bay small": {
      "print_parts": [
       {
        "file": "models/v12/shared/frame-two.stl",
@@ -1486,6 +1259,17 @@
        "once": true
       },
       {
+       "file": "models/v12/shared/head-small.stl",
+       "name": "Head for the fit test",
+       "mat": "petg",
+       "color": "#8C9299",
+       "time": "1h31",
+       "g": 21.2,
+       "nozzle_0.6": {"time": "0h49", "g": 24.2},
+       "profile": "full",
+       "once": true
+      },
+      {
        "file": "models/v12/shared/test-slot-a.stl",
        "name": "Peg test, half a slot",
        "mat": "petg",
@@ -1554,13 +1338,24 @@
        "once": true
       }
      ],
+     "files": {
+      "insert": "models/v12/{id}/{id}_tray-foam.stl",
+      "card": "models/v12/{id}/{id}_card-foam.stl",
+      "foam_pad": "models/v12/{id}/{id}_foam-pad.stl",
+      "cut_sheet": "models/v12/{id}/{id}_foam-pad_6.35mm.svg",
+      "hole_deck": null,
+      "deck_click_tray": null,
+      "deck_click_deck": null
+     }
+    },
+    "foam, bay small": {
      "print_files": [
       {
        "name": "Fit test, two pieces of a frame",
        "file": "models/v12/shared/print-fit-test-frame.3mf",
        "material": "PETG",
        "parts": ["models/v12/shared/test-bay.stl", "models/v12/shared/test-click.stl"],
-       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Head\" (a small head: it stays on the test piece, so print one more than the drawers need) and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
+       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Head for the fit test\" and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [[0.0, 29.0, 0], [0.0, -29.0, 0]],
@@ -1580,6 +1375,17 @@
        "set": [2, 10, 4, 3],
        "brims": [["Fit test, front of a tray", 3], ["Fit test, back of a tray", 3]],
        "on": [["Fit test, front of a tray", 1], ["Fit test, back of a tray", 1]]
+      },
+      {
+       "name": "Head for the fit test",
+       "file": "models/v12/shared/print-head-small.3mf",
+       "material": "PETG",
+       "parts": ["models/v12/shared/head-small.stl"],
+       "note": "on its back, the hood up, no brim. A small head, for the tests are pieces of a small bay; it clicks onto the test piece for good, so no drawer gets this one. With a 0.6 mm nozzle set 2 perimeters",
+       "once": true,
+       "bed_mm": [180, 180],
+       "layout": [[0.0, 0.0, 0]],
+       "set": [3, 15, 5, 4]
       },
       {
        "name": "Peg test",
@@ -1842,222 +1648,13 @@
      ]
     },
     "foam, bay tall": {
-     "print_parts": [
-      {
-       "file": "models/v12/shared/frame-one.stl",
-       "name": "Frame",
-       "mat": "petg",
-       "color": "#2B2E31",
-       "time": "21h11",
-       "g": 216.9,
-       "nozzle_0.6": {"time": "11h19", "g": 222.1},
-       "brim": 5,
-       "profile": "shell"
-      },
-      {
-       "file": "models/v12/{id}/{id}_tray-foam.stl",
-       "name": "Tray",
-       "color": "#8C9299",
-       "time": "7h30",
-       "g": 75.9,
-       "nozzle_0.6": {"time": "4h06", "g": 83.1},
-       "brim": 3,
-       "profile": "light",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v12/shared/head-tall.stl",
-       "name": "Head",
-       "mat": "petg",
-       "color": "#8C9299",
-       "time": "2h22",
-       "g": 35.9,
-       "nozzle_0.6": {"time": "1h17", "g": 42.4},
-       "profile": "full",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v12/{id}/{id}_card-foam.stl",
-       "name": "Card",
-       "color": "{color}",
-       "time": "0h40",
-       "g": 9.1,
-       "nozzle_0.6": {"time": "0h24", "g": 10.9},
-       "profile": "light",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v12/shared/silica-cassette-tall.stl",
-       "name": "Silica cassette",
-       "mat": "petg",
-       "color": "#ECEBE6",
-       "time": "2h23",
-       "g": 15.8,
-       "nozzle_0.6": {"time": "1h20", "g": 15.7},
-       "brim": 5,
-       "profile": "full",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v12/shared/silica-cassette-lid-tall.stl",
-       "name": "Silica cassette lid",
-       "mat": "petg",
-       "color": "#ECEBE6",
-       "time": "0h11",
-       "g": 1.6,
-       "nozzle_0.6": {"time": "0h06", "g": 1.5},
-       "brim": 3,
-       "profile": "full",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v12/shared/bumper.stl",
-       "name": "Stop bumper (TPU 95A)",
-       "mat": "tpu",
-       "color": "#E8542F",
-       "time": "0h01",
-       "g": 0.04,
-       "nozzle_0.6": {"time": "0h01", "g": 0.05},
-       "brim": 3,
-       "profile": "full",
-       "qty": 2,
-       "per": "drawer"
-      },
-      {"name": "Foam pad (cut, 6.35 mm sheet)", "mat": "foam", "area_cm2": 85.9, "thickness": 6.35, "per": "drawer"},
-      {"name": "Seal strip (6 × 3 mm, self-adhesive)", "mat": "foam", "length_mm": 318, "per": "drawer"},
-      {
-       "file": "models/v12/shared/test-bay.stl",
-       "name": "Fit test, front of a bay",
-       "mat": "petg",
-       "color": "#2B2E31",
-       "time": "3h29",
-       "g": 37.0,
-       "nozzle_0.6": {"time": "1h47", "g": 37.1},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/test-click.stl",
-       "name": "Fit test, click ring",
-       "mat": "petg",
-       "color": "#2B2E31",
-       "time": "1h04",
-       "g": 10.5,
-       "nozzle_0.6": {"time": "0h34", "g": 10.5},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/test-tray.stl",
-       "name": "Fit test, front of a tray",
-       "color": "#8C9299",
-       "time": "1h31",
-       "g": 17.4,
-       "nozzle_0.6": {"time": "0h49", "g": 18.7},
-       "brim": 3,
-       "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/test-stop.stl",
-       "name": "Fit test, back of a tray",
-       "color": "#8C9299",
-       "time": "2h25",
-       "g": 23.6,
-       "nozzle_0.6": {"time": "1h18", "g": 23.0},
-       "brim": 3,
-       "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/head-small.stl",
-       "name": "Fit test, small head",
-       "mat": "petg",
-       "color": "#8C9299",
-       "time": "1h31",
-       "g": 21.2,
-       "nozzle_0.6": {"time": "0h49", "g": 24.2},
-       "profile": "full",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/test-slot-a.stl",
-       "name": "Peg test, half a slot",
-       "mat": "petg",
-       "color": "#2B2E31",
-       "time": "0h57",
-       "g": 9.9,
-       "nozzle_0.6": {"time": "0h33", "g": 10.1},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/test-slot-b.stl",
-       "name": "Peg test, the other half",
-       "mat": "petg",
-       "color": "#2B2E31",
-       "time": "1h00",
-       "g": 9.9,
-       "nozzle_0.6": {"time": "0h33", "g": 10.0},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/peg-1.stl",
-       "name": "Peg, narrow",
-       "mat": "petg",
-       "color": "#B9BEC2",
-       "time": "0h18",
-       "g": 4.3,
-       "nozzle_0.6": {"time": "0h10", "g": 5.1},
-       "profile": "full",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/peg-2.stl",
-       "name": "Peg",
-       "mat": "petg",
-       "color": "#B9BEC2",
-       "time": "0h18",
-       "g": 4.4,
-       "nozzle_0.6": {"time": "0h10", "g": 5.2},
-       "profile": "full",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/peg-3.stl",
-       "name": "Peg, wide",
-       "mat": "petg",
-       "color": "#B9BEC2",
-       "time": "0h19",
-       "g": 4.5,
-       "nozzle_0.6": {"time": "0h11", "g": 5.4},
-       "profile": "full",
-       "once": true
-      },
-      {
-       "file": "models/v12/shared/peg-puller.stl",
-       "name": "Peg puller",
-       "mat": "petg",
-       "color": "#B9BEC2",
-       "time": "0h13",
-       "g": 2.8,
-       "nozzle_0.6": {"time": "0h07", "g": 3.2},
-       "profile": "full",
-       "once": true
-      }
-     ],
      "print_files": [
       {
        "name": "Fit test, two pieces of a frame",
        "file": "models/v12/shared/print-fit-test-frame.3mf",
        "material": "PETG",
        "parts": ["models/v12/shared/test-bay.stl", "models/v12/shared/test-click.stl"],
-       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Small head, for the fit test\" (a small head: it stays on the test piece) and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
+       "note": "print the tests first; one set does for every caliber. The front of a small bay, and a ring from its back where a drawer clicks; both standing, with a 5 mm brim. The test also takes the plates \"Fit test, two pieces of a tray\", \"Head for the fit test\" and \"Stop bumpers, 8 (four drawers)\" (two of them), and 242 mm of the seal strip: have them all first. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [[0.0, 29.0, 0], [0.0, -29.0, 0]],
@@ -2079,11 +1676,11 @@
        "on": [["Fit test, front of a tray", 1], ["Fit test, back of a tray", 1]]
       },
       {
-       "name": "Small head, for the fit test",
+       "name": "Head for the fit test",
        "file": "models/v12/shared/print-head-small.3mf",
        "material": "PETG",
        "parts": ["models/v12/shared/head-small.stl"],
-       "note": "on its back; the tests are pieces of a small bay, so they need the small head. With a 0.6 mm nozzle set 2 perimeters",
+       "note": "on its back, the hood up, no brim. A small head, for the tests are pieces of a small bay; it clicks onto the test piece for good, so no drawer gets this one. With a 0.6 mm nozzle set 2 perimeters",
        "once": true,
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
@@ -2518,14 +2115,14 @@
       "/print_parts/4/time": "0h17",
       "/print_parts/4/nozzle_0.6/time": "0h10",
       "/print_parts/4/nozzle_0.6/g": 4.7,
-      "/print_parts/19/time": "0h53",
-      "/print_parts/19/g": 7.8,
-      "/print_parts/19/nozzle_0.6/time": "0h29",
-      "/print_parts/19/nozzle_0.6/g": 7.8,
-      "/print_parts/20/time": "0h14",
-      "/print_parts/20/g": 2.3,
-      "/print_parts/20/nozzle_0.6/time": "0h09",
-      "/print_parts/20/nozzle_0.6/g": 2.4
+      "/print_parts/20/time": "0h53",
+      "/print_parts/20/g": 7.8,
+      "/print_parts/20/nozzle_0.6/time": "0h29",
+      "/print_parts/20/nozzle_0.6/g": 7.8,
+      "/print_parts/21/time": "0h14",
+      "/print_parts/21/g": 2.3,
+      "/print_parts/21/nozzle_0.6/time": "0h09",
+      "/print_parts/21/nozzle_0.6/g": 2.4
      },
      "variant_fields": {
       "foam": {
@@ -2719,7 +2316,44 @@
       "/parts/6/file": "models/v12/shared/silica-cassette-tall.stl",
       "/parts/6/at/2": 4.6,
       "/parts/7/file": "models/v12/shared/silica-cassette-lid-tall.stl",
-      "/parts/7/at/2": 57.8
+      "/parts/7/at/2": 57.8,
+      "/print_parts/0/file": "models/v12/shared/frame-one.stl",
+      "/print_parts/0/time": "21h11",
+      "/print_parts/0/g": 216.9,
+      "/print_parts/0/nozzle_0.6/time": "11h19",
+      "/print_parts/0/nozzle_0.6/g": 222.1,
+      "/print_parts/1/time": "8h20",
+      "/print_parts/1/g": 82.6,
+      "/print_parts/1/nozzle_0.6/time": "4h27",
+      "/print_parts/1/nozzle_0.6/g": 90.7,
+      "/print_parts/2/time": "1h04",
+      "/print_parts/2/g": 11.2,
+      "/print_parts/2/nozzle_0.6/time": "0h36",
+      "/print_parts/2/nozzle_0.6/g": 13.3,
+      "/print_parts/3/file": "models/v12/shared/head-tall.stl",
+      "/print_parts/3/time": "2h22",
+      "/print_parts/3/g": 35.9,
+      "/print_parts/3/nozzle_0.6/time": "1h17",
+      "/print_parts/3/nozzle_0.6/g": 42.4,
+      "/print_parts/4/time": "0h40",
+      "/print_parts/4/g": 8.7,
+      "/print_parts/4/nozzle_0.6/time": "0h23",
+      "/print_parts/4/nozzle_0.6/g": 10.6,
+      "/print_parts/5/file": "models/v12/shared/silica-cassette-tall.stl",
+      "/print_parts/5/time": "2h23",
+      "/print_parts/5/g": 15.8,
+      "/print_parts/5/nozzle_0.6/time": "1h20",
+      "/print_parts/5/nozzle_0.6/g": 15.7,
+      "/print_parts/6/file": "models/v12/shared/silica-cassette-lid-tall.stl",
+      "/print_parts/8/length_mm": 318,
+      "/print_parts/20/time": "0h55",
+      "/print_parts/20/g": 8.5,
+      "/print_parts/20/nozzle_0.6/time": "0h28",
+      "/print_parts/20/nozzle_0.6/g": 8.3,
+      "/print_parts/21/time": "0h17",
+      "/print_parts/21/g": 2.7,
+      "/print_parts/21/nozzle_0.6/time": "0h09",
+      "/print_parts/21/nozzle_0.6/g": 3.2
      },
      "variant_fields": {
       "foam": {
@@ -2738,7 +2372,33 @@
         "/parts/6/file": "models/v12/shared/silica-cassette-tall.stl",
         "/parts/6/at/2": 4.6,
         "/parts/7/file": "models/v12/shared/silica-cassette-lid-tall.stl",
-        "/parts/7/at/2": 57.8
+        "/parts/7/at/2": 57.8,
+        "/print_parts/0/file": "models/v12/shared/frame-one.stl",
+        "/print_parts/0/time": "21h11",
+        "/print_parts/0/g": 216.9,
+        "/print_parts/0/nozzle_0.6/time": "11h19",
+        "/print_parts/0/nozzle_0.6/g": 222.1,
+        "/print_parts/1/time": "7h30",
+        "/print_parts/1/g": 75.9,
+        "/print_parts/1/nozzle_0.6/time": "4h06",
+        "/print_parts/1/nozzle_0.6/g": 83.1,
+        "/print_parts/2/file": "models/v12/shared/head-tall.stl",
+        "/print_parts/2/time": "2h22",
+        "/print_parts/2/g": 35.9,
+        "/print_parts/2/nozzle_0.6/time": "1h17",
+        "/print_parts/2/nozzle_0.6/g": 42.4,
+        "/print_parts/3/time": "0h40",
+        "/print_parts/3/g": 9.1,
+        "/print_parts/3/nozzle_0.6/time": "0h24",
+        "/print_parts/3/nozzle_0.6/g": 10.9,
+        "/print_parts/4/file": "models/v12/shared/silica-cassette-tall.stl",
+        "/print_parts/4/time": "2h23",
+        "/print_parts/4/g": 15.8,
+        "/print_parts/4/nozzle_0.6/time": "1h20",
+        "/print_parts/4/nozzle_0.6/g": 15.7,
+        "/print_parts/5/file": "models/v12/shared/silica-cassette-lid-tall.stl",
+        "/print_parts/7/area_cm2": 85.9,
+        "/print_parts/8/length_mm": 318
        }
       }
      }
@@ -2823,16 +2483,43 @@
       "/parts/6/at/2": 4.6,
       "/parts/7/file": "models/v12/shared/silica-cassette-lid-tall.stl",
       "/parts/7/at/2": 57.8,
+      "/print_parts/0/file": "models/v12/shared/frame-one.stl",
+      "/print_parts/0/time": "21h11",
+      "/print_parts/0/g": 216.9,
+      "/print_parts/0/nozzle_0.6/time": "11h19",
+      "/print_parts/0/nozzle_0.6/g": 222.1,
       "/print_parts/1/time": "8h25",
       "/print_parts/1/g": 82.9,
       "/print_parts/1/nozzle_0.6/time": "4h29",
       "/print_parts/1/nozzle_0.6/g": 91.3,
+      "/print_parts/2/time": "1h04",
+      "/print_parts/2/g": 11.2,
+      "/print_parts/2/nozzle_0.6/time": "0h36",
+      "/print_parts/2/nozzle_0.6/g": 13.3,
+      "/print_parts/3/file": "models/v12/shared/head-tall.stl",
+      "/print_parts/3/time": "2h22",
+      "/print_parts/3/g": 35.9,
+      "/print_parts/3/nozzle_0.6/time": "1h17",
+      "/print_parts/3/nozzle_0.6/g": 42.4,
       "/print_parts/4/time": "0h41",
+      "/print_parts/4/g": 8.7,
       "/print_parts/4/nozzle_0.6/time": "0h24",
       "/print_parts/4/nozzle_0.6/g": 10.7,
+      "/print_parts/5/file": "models/v12/shared/silica-cassette-tall.stl",
+      "/print_parts/5/time": "2h23",
+      "/print_parts/5/g": 15.8,
+      "/print_parts/5/nozzle_0.6/time": "1h20",
+      "/print_parts/5/nozzle_0.6/g": 15.7,
+      "/print_parts/6/file": "models/v12/shared/silica-cassette-lid-tall.stl",
+      "/print_parts/8/length_mm": 318,
       "/print_parts/20/time": "0h56",
       "/print_parts/20/g": 8.6,
-      "/print_parts/20/nozzle_0.6/g": 8.4
+      "/print_parts/20/nozzle_0.6/time": "0h28",
+      "/print_parts/20/nozzle_0.6/g": 8.4,
+      "/print_parts/21/time": "0h17",
+      "/print_parts/21/g": 2.7,
+      "/print_parts/21/nozzle_0.6/time": "0h09",
+      "/print_parts/21/nozzle_0.6/g": 3.2
      },
      "variant_fields": {
       "foam": {
@@ -2852,12 +2539,32 @@
         "/parts/6/at/2": 4.6,
         "/parts/7/file": "models/v12/shared/silica-cassette-lid-tall.stl",
         "/parts/7/at/2": 57.8,
+        "/print_parts/0/file": "models/v12/shared/frame-one.stl",
+        "/print_parts/0/time": "21h11",
+        "/print_parts/0/g": 216.9,
+        "/print_parts/0/nozzle_0.6/time": "11h19",
+        "/print_parts/0/nozzle_0.6/g": 222.1,
         "/print_parts/1/time": "7h34",
         "/print_parts/1/g": 76.3,
         "/print_parts/1/nozzle_0.6/time": "4h05",
         "/print_parts/1/nozzle_0.6/g": 83.5,
+        "/print_parts/2/file": "models/v12/shared/head-tall.stl",
+        "/print_parts/2/time": "2h22",
+        "/print_parts/2/g": 35.9,
+        "/print_parts/2/nozzle_0.6/time": "1h17",
+        "/print_parts/2/nozzle_0.6/g": 42.4,
         "/print_parts/3/time": "0h41",
-        "/print_parts/3/nozzle_0.6/time": "0h25"
+        "/print_parts/3/g": 9.1,
+        "/print_parts/3/nozzle_0.6/time": "0h25",
+        "/print_parts/3/nozzle_0.6/g": 10.9,
+        "/print_parts/4/file": "models/v12/shared/silica-cassette-tall.stl",
+        "/print_parts/4/time": "2h23",
+        "/print_parts/4/g": 15.8,
+        "/print_parts/4/nozzle_0.6/time": "1h20",
+        "/print_parts/4/nozzle_0.6/g": 15.7,
+        "/print_parts/5/file": "models/v12/shared/silica-cassette-lid-tall.stl",
+        "/print_parts/7/area_cm2": 85.9,
+        "/print_parts/8/length_mm": 318
        }
       }
      }
@@ -2996,14 +2703,14 @@
       "/print_parts/4/time": "0h18",
       "/print_parts/4/nozzle_0.6/time": "0h10",
       "/print_parts/4/nozzle_0.6/g": 4.5,
-      "/print_parts/19/time": "1h03",
-      "/print_parts/19/g": 9.0,
-      "/print_parts/19/nozzle_0.6/time": "0h34",
-      "/print_parts/19/nozzle_0.6/g": 9.0,
-      "/print_parts/20/time": "0h26",
-      "/print_parts/20/g": 3.7,
-      "/print_parts/20/nozzle_0.6/time": "0h16",
-      "/print_parts/20/nozzle_0.6/g": 3.9
+      "/print_parts/20/time": "1h03",
+      "/print_parts/20/g": 9.0,
+      "/print_parts/20/nozzle_0.6/time": "0h34",
+      "/print_parts/20/nozzle_0.6/g": 9.0,
+      "/print_parts/21/time": "0h26",
+      "/print_parts/21/g": 3.7,
+      "/print_parts/21/nozzle_0.6/time": "0h16",
+      "/print_parts/21/nozzle_0.6/g": 3.9
      },
      "variant_fields": {
       "foam": {
@@ -3108,6 +2815,11 @@
       "/parts/6/at/2": 4.6,
       "/parts/7/file": "models/v12/shared/silica-cassette-lid-tall.stl",
       "/parts/7/at/2": 57.8,
+      "/print_parts/0/file": "models/v12/shared/frame-one.stl",
+      "/print_parts/0/time": "21h11",
+      "/print_parts/0/g": 216.9,
+      "/print_parts/0/nozzle_0.6/time": "11h19",
+      "/print_parts/0/nozzle_0.6/g": 222.1,
       "/print_parts/1/time": "9h41",
       "/print_parts/1/g": 93.5,
       "/print_parts/1/nozzle_0.6/time": "5h12",
@@ -3116,16 +2828,27 @@
       "/print_parts/2/g": 12.8,
       "/print_parts/2/nozzle_0.6/time": "0h45",
       "/print_parts/2/nozzle_0.6/g": 15.0,
+      "/print_parts/3/file": "models/v12/shared/head-tall.stl",
+      "/print_parts/3/time": "2h22",
+      "/print_parts/3/g": 35.9,
+      "/print_parts/3/nozzle_0.6/time": "1h17",
+      "/print_parts/3/nozzle_0.6/g": 42.4,
       "/print_parts/4/time": "0h41",
+      "/print_parts/4/g": 8.7,
       "/print_parts/4/nozzle_0.6/time": "0h24",
       "/print_parts/4/nozzle_0.6/g": 10.7,
+      "/print_parts/5/file": "models/v12/shared/silica-cassette-tall.stl",
+      "/print_parts/5/time": "2h23",
+      "/print_parts/5/g": 15.8,
+      "/print_parts/5/nozzle_0.6/time": "1h20",
+      "/print_parts/5/nozzle_0.6/g": 15.7,
+      "/print_parts/6/file": "models/v12/shared/silica-cassette-lid-tall.stl",
+      "/print_parts/8/length_mm": 318,
       "/print_parts/20/time": "1h08",
       "/print_parts/20/g": 9.9,
       "/print_parts/20/nozzle_0.6/time": "0h37",
       "/print_parts/20/nozzle_0.6/g": 9.8,
-      "/print_parts/21/time": "0h19",
       "/print_parts/21/g": 3.3,
-      "/print_parts/21/nozzle_0.6/time": "0h12",
       "/print_parts/21/nozzle_0.6/g": 3.8
      },
      "variant_fields": {
@@ -3146,13 +2869,32 @@
         "/parts/6/at/2": 4.6,
         "/parts/7/file": "models/v12/shared/silica-cassette-lid-tall.stl",
         "/parts/7/at/2": 57.8,
+        "/print_parts/0/file": "models/v12/shared/frame-one.stl",
+        "/print_parts/0/time": "21h11",
+        "/print_parts/0/g": 216.9,
+        "/print_parts/0/nozzle_0.6/time": "11h19",
+        "/print_parts/0/nozzle_0.6/g": 222.1,
         "/print_parts/1/time": "8h52",
         "/print_parts/1/g": 87.0,
         "/print_parts/1/nozzle_0.6/time": "4h46",
         "/print_parts/1/nozzle_0.6/g": 95.5,
+        "/print_parts/2/file": "models/v12/shared/head-tall.stl",
+        "/print_parts/2/time": "2h22",
+        "/print_parts/2/g": 35.9,
+        "/print_parts/2/nozzle_0.6/time": "1h17",
+        "/print_parts/2/nozzle_0.6/g": 42.4,
         "/print_parts/3/time": "0h41",
+        "/print_parts/3/g": 9.1,
         "/print_parts/3/nozzle_0.6/time": "0h25",
-        "/print_parts/7/area_cm2": 70.0
+        "/print_parts/3/nozzle_0.6/g": 10.9,
+        "/print_parts/4/file": "models/v12/shared/silica-cassette-tall.stl",
+        "/print_parts/4/time": "2h23",
+        "/print_parts/4/g": 15.8,
+        "/print_parts/4/nozzle_0.6/time": "1h20",
+        "/print_parts/4/nozzle_0.6/g": 15.7,
+        "/print_parts/5/file": "models/v12/shared/silica-cassette-lid-tall.stl",
+        "/print_parts/7/area_cm2": 70.0,
+        "/print_parts/8/length_mm": 318
        }
       }
      }
