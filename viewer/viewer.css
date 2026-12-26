@@ -127,7 +127,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #sheet, #scroll { display: contents; } #grab { display: none; }
 #dock { position: absolute; z-index: 2; bottom: var(--gap); left: calc((100% - var(--side)) / 2); translate: calc(var(--push, 0px) - 50%) 0; display: flex; align-items: center; gap: 22px; width: max-content; max-width: calc(100% - var(--side) - 2 * var(--gap)); padding: 16px 20px 12px; }
 .editing #dock { display: none; } #dock > .acts { flex: none; width: 248px; padding-left: 22px; border-left: 1px solid var(--line); } #tacts .check { width: 100%; }
-#tsound { margin-left: auto; } #ptools { width: 100%; } #ptools button { flex: 1; } #pclear { margin-left: auto; }
+#tsound { margin-left: auto; } #ptools { width: 100%; } #ptools button { flex: 1 1 auto; padding: 0 9px; gap: 6px; } #pclear { margin-left: auto; }
 #side { position: absolute; z-index: 2; right: var(--gap); top: calc(var(--nav) + var(--gap)); bottom: var(--gap); width: calc(var(--side) - var(--gap)); display: flex; flex-direction: column; gap: 16px; padding: 18px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--raised-hi) transparent; }
 #head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } #head .soft { white-space: nowrap; } #side.slim > .lines:not(:has(#variant)), #side.slim:not(.ways) > .lines, #side.slim #layersl, #side.slim #roundsl { display: none; }
 #tabs { display: flex; position: sticky; z-index: 2; top: -8px; background: #181A1A; box-shadow: 0 1px 2px rgb(0 0 0 / .5) inset, -8px -6px 0 5px var(--plate), 8px -6px 0 5px var(--plate), 0 16px 14px -6px var(--plate); } #tabs button { flex: 1; }      /* stays while what it switches scrolls */

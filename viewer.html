@@ -37,7 +37,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
 <link rel="stylesheet" href="site/site.css?v=acd8e8cf">
-<link rel="stylesheet" href="viewer/viewer.css?v=6e3c81a5">
+<link rel="stylesheet" href="viewer/viewer.css?v=3eba71bb">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
 </script>
@@ -45,6 +45,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <body>
 <main id="app" class="fresh" inert>
   <canvas id="view"></canvas>
+  <p id="pmark" class="sr" role="status"></p>
   <svg id="msvg" aria-hidden="true"></svg>
   <div id="readout" class="plate" hidden></div>
   <div id="scale" class="num" hidden></div>
@@ -57,7 +58,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <button id="m-current" aria-pressed="true" title="Look at it, and change its parts">Editor</button>
       <button id="m-try" aria-pressed="false" hidden title="Pick it up, open it, tip it over: live physics">Try it</button>
       <button id="m-build" aria-pressed="false" hidden title="What to buy, print and put together, step by step">Build it</button>
-      <button id="m-play" aria-pressed="false" hidden title="Build a wall of boxes">Playground</button>
+      <button id="m-play" aria-pressed="false" hidden title="Build a wall of frames">Playground</button>
       <button id="m-sim" aria-pressed="false" hidden title="Watch recorded pours of the physics test">Simulate</button>
       <button id="m-live" aria-pressed="false" hidden title="Drop cases in and turn the crank: live physics">Playground</button>
     </div>
@@ -110,7 +111,6 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     </div>
     <div data-for="playground">
       <label class="check"><input type="checkbox" id="prounds">Rounds in the drawers</label>
-      <label class="check" id="paccl" title="A base under every column and a key under every box"><input type="checkbox" id="pacc">Bases and keys</label>
     </div>
     <details class="fold" id="keys"><summary><span>Keys</span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary><dl></dl></details>
   </div>
@@ -140,14 +140,15 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
         <div id="bdots"></div>
         <p id="bsay" aria-live="polite"></p>
       </div>
-      <div class="lineup" id="pcals" data-for="playground" role="group" aria-label="Caliber of the next box"></div>
+      <div class="lineup" id="pcals" data-for="playground" role="group" aria-label="Caliber of the next drawers"></div>
       <div class="acts" data-for="playground" data-peek>
         <div class="seg" id="ptools" role="group" aria-label="Click to">
-          <button data-tool="add" data-icon="plus" aria-pressed="true" title="Click the grid or a box: on top of it, beside it or behind it">Add</button>
-          <button data-tool="remove" data-icon="minus" aria-pressed="false" title="Click a box to take it away: the boxes above it come down">Remove</button>
+          <button data-tool="add" data-icon="plus" aria-pressed="true" title="Click the grid or a frame: on top of it, beside it or behind it">Add</button>
+          <button data-tool="swap" data-icon="swap" aria-pressed="false" title="Click a drawer to put one of the chosen caliber in its place">Swap</button>
+          <button data-tool="remove" data-icon="minus" aria-pressed="false" title="Click a frame to take it away: the frames above it come down">Remove</button>
         </div>
         <button class="btn icon bare" id="pundo" data-icon="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
-        <button class="btn icon bare" id="pclear" data-icon="trash" title="Take every box away" aria-label="Take every box away"></button>
+        <button class="btn icon bare" id="pclear" data-icon="trash" title="Take every frame away" aria-label="Take every frame away"></button>
       </div>
       <div class="lineup bins" id="bins" data-for="simulate" role="group" aria-label="Boxes"></div>
       <div id="pour" data-for="simulate" data-peek>
@@ -189,8 +190,9 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       </div>
       <div class="enums" id="enums" data-for="edit" data-peek></div>
       <div class="lines" data-for="playground">
-        <div class="line"><span>Drawer</span><select id="pvariant" data-seg aria-label="Drawer of the next box"></select></div>
-        <div class="line two"><label class="check" title="What every box carries, all of them full, from green to red"><input type="checkbox" id="pload" aria-label="Stress">Stress</label>
+        <div class="line"><span>Drawer</span><select id="pvariant" data-seg aria-label="The next drawers"></select></div>
+        <div class="line two"><label class="check" title="A base with two toes under every column"><input type="checkbox" id="pacc">Bases and toes</label><label class="check" title="A cover on every column and on every bare side"><input type="checkbox" id="pcover">Covers</label></div>
+        <div class="line two"><label class="check" title="What every frame carries, all of them full, from green to red"><input type="checkbox" id="pload" aria-label="Stress">Stress</label>
           <select id="pstand" data-seg aria-label="The wall stands on" hidden><option value="flat" data-short="On a table">Standing on a table</option><option value="shelf" data-short="On a shelf">On a shelf, whose board bends</option></select></div>
       </div>
       <div class="seg" id="tabs" data-for="current build playground" role="group" aria-label="Panel">
@@ -231,7 +233,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
   <input type="file" id="folder" webkitdirectory multiple hidden>
 </main>
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
-<script src="site/site.js?v=b32d8aee"></script>
+<script src="site/site.js?v=c0416762"></script>
 <script src="site/lineup.js?v=c1df28af"></script>
 <script src="viewer/files.js?v=fabc7fcf"></script>
 <script src="viewer/folder.js?v=96774a92"></script>
@@ -241,15 +243,15 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/shade.js?v=09e6c51a"></script>
 <script src="viewer/mesh.js?v=feaf8171"></script>
 <script src="viewer/stack.js?v=94eb4117"></script>
-<script src="viewer/render.js?v=a4dab062"></script>
-<script src="viewer/view.js?v=20c418de"></script>
-<script src="viewer/products.js?v=06a087ef"></script>
+<script src="viewer/render.js?v=8eaf2e40"></script>
+<script src="viewer/view.js?v=f6c551d2"></script>
+<script src="viewer/products.js?v=cecd3c5d"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
-<script src="viewer/edit.js?v=7d5f1766"></script>
-<script src="viewer/parts.js?v=d5aa58db"></script>
+<script src="viewer/edit.js?v=231b1c43"></script>
+<script src="viewer/parts.js?v=e0698802"></script>
 <script src="viewer/anim.js?v=93dbbd6b"></script>
-<script src="viewer/planner.js?v=8ca30c8b"></script>
-<script src="viewer/playground.js?v=d185b4eb"></script>
+<script src="viewer/planner.js?v=767664f7"></script>
+<script src="viewer/playground.js?v=3cc99a4a"></script>
 <script src="viewer/simulate.js?v=09072a04"></script>
 <script src="viewer/machine.js?v=73d02bdb"></script>
 <script src="viewer/live.js?v=10058f7a"></script>
@@ -257,8 +259,8 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/strength.js?v=0ce61d9e"></script>
 <script src="viewer/stress.js?v=c393120c"></script>
 <script src="viewer/shelf.js?v=0b8a6fcf"></script>
-<script src="viewer/prints.js?v=28dfa5a0"></script>
-<script src="viewer/printing.js?v=bfd6d124"></script>
+<script src="viewer/prints.js?v=dbd47d8b"></script>
+<script src="viewer/printing.js?v=3012c776"></script>
 <script src="viewer/build.js?v=57df063b"></script>
 <script src="viewer/commands.js?v=fa3069ec"></script>
 <script src="viewer/start.js?v=54e2047d"></script>

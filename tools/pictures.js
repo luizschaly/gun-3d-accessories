@@ -11,7 +11,7 @@
 // - preview: a wall of boxes with its words, for chat apps and social sites.
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
 const [site = "http://localhost:8000/", ...only] = process.argv.slice(2), root = path.join(__dirname, ".."), CALIBERS = JSON.parse(fs.readFileSync(path.join(root, "calibers.json"))).calibers.map(c => c.id);
-const WALL = "#cartridge-slider/playground/0,0=308-win~foam+22-lr~foam+9mm-luger~foam+357-mag~foam;1,0=9mm-luger~foam+45-acp~foam+357-mag~foam+38-tpc~foam+22-lr~foam;2,0=357-mag~foam+38-tpc~foam+22-lr~foam+308-win~foam;3,0=45-acp~foam+38-tpc~foam+308-win~foam+9mm-luger~foam+38-spl~foam/r,v:foam", VIEW = [-1.12, .2];      // the link preview's wall, and the side it is seen from
+const WALL = "#cartridge-slider/playground/0,0=308-win~foam+22-lr~foam&9mm-luger~foam+357-mag~foam;1,0=9mm-luger~foam&45-acp~foam+357-mag~foam+38-tpc~foam&22-lr~foam;2,0=357-mag~foam+38-tpc~foam&22-lr~foam+308-win~foam;3,0=45-acp~foam&38-tpc~foam+308-win~foam+38-spl~foam/r,v:foam", VIEW = [-1.12, .2];      // the link preview's wall, and the side it is seen from
 // A product's address for a caliber, the side it is seen from, and the navbar's tile: seen from, and how it stands there (what T.slider() and its like are given)
 const TURNS = {
   slider: { at: c => `#cartridge-slider/${c}/foam/1/r999,shut`, from: [-.78, .3], tile: [[-.78, .3], .8] },
@@ -28,7 +28,7 @@ const inPage = {                                         // what runs in the vie
     if (mode === "playground") { PL.tileItems = []; playScene(); } else if (mode === "simulate") { simPlay(false); stopClock(); }      // no places for more boxes; and the pour stands still
   },
   look([theta, phi], box, near = 1) { cam.box = box; cam.space = T.room; const fit = fitDist(box, T.room, theta, phi); moveTo({ theta, phi, fit, dist: fit * near, target: box[0].map((v, a) => (v + box[1][a]) / 2), free: T.room }, true); },      // near: 1 just fits the room, less is closer
-  drawers(id) { for (const b of PL.boxes) playSlide(b, b.c.id === id ? playTravel() : 0); for (const it of PL.items) if (it.name === "Rounds") it.alpha = it.box.b.open > 1 ? 1 : 0; },      // of a wall: this caliber's are out. Rounds in a shut one can't be seen, so they aren't drawn
+  drawers(id) { for (const b of PL.boxes) for (const { c, n } of b.drawers) playSlide(b, n, c.id === id ? playTravel() : 0); for (const it of PL.items) if (it.name === "Rounds") it.alpha = it.d.open > 1 ? 1 : 0; },      // of a wall: this caliber's are out. Rounds in a shut one can't be seen, so they aren't drawn
   // Nothing of the page takes room from the model; and the look: realistic, without lines, and with no floor unless asked for
   clean(floor) { freeArea = () => T.room; Object.assign(LOOK, { style: "realistic", edges: false, grid: true }); if (!floor) { const f = gl.drawArrays.bind(gl); gl.drawArrays = (kind, ...a) => { if (kind !== gl.TRIANGLE_STRIP) f(kind, ...a); }; } },
   shot() { move = null; Object.assign(LOOK, { scale: 1, taps: 16 }); draw(true); const c = document.createElement("canvas"); c.width = canvas.width; c.height = canvas.height; c.getContext("2d").drawImage(canvas, 0, 0); return c; },

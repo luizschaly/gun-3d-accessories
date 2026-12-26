@@ -36,7 +36,7 @@
   "bed": [180, 180]
  },
  "pack": {"group_by": "bay"},
- "playground": {"default": "0,0=308-win;1,0=9mm-luger+22-lr;2,0=357-mag;3,0=45-acp+38-tpc;4,0=38-spl"},
+ "playground": {"default": "0,0=308-win+9mm-luger&22-lr;1,0=45-acp&38-tpc+357-mag;2,0=38-spl+22-lr&9mm-luger"},
  "versions": {
   "v12": {
    "title": "Frames with drawers",
@@ -5076,7 +5076,8 @@
       "g": 4.4,
       "nozzle_0.6": {"time": "0h10", "g": 5.2},
       "profile": "full",
-      "at": [30.65, 108.5, 76.0]
+      "at": [30.65, 108.5, 76.0],
+      "beside": {"at": [-7.15, 108.5, 24.0], "side": true}
      },
      {
       "id": "cover-top",
@@ -5107,6 +5108,8 @@
     ],
     "base_t": 10.0,
     "toe": 46.0,
+    "boss": 1.3,
+    "cover_t": 7.0,
     "column": 4,
     "note": "One set of files for every caliber. Under each column a base, 10 mm thick, with two toes that slide into it from the front and reach 46 mm out, so that a column stands with every drawer open; a link between two bases; a peg in every seam, from the back; covers for bare sides, as wanted. The left side cover is the right one turned half round. Not printed yet."
    }

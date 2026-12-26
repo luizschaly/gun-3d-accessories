@@ -31,7 +31,7 @@ picked by) and the typeface.
 | `parts.js` | The parts by hand: pulling drawers, taking apart, picking, hiding, the parts list |
 | `anim.js` | How a product goes together, as a list of steps: a config's own animation, or the tray assembly it builds. `build.js` plays them |
 | `planner.js` | The print planner, Build it's Plan page |
-| `playground.js` | The sliders' playground: building walls of boxes |
+| `playground.js` | The slider's playground: building walls of frames. `wallFacts()` and `wallNotes()` are what its panel says, `playPanel()` how it is laid out |
 | `simulate.js` | The sorter's Simulate page: plays recorded pours on the machine's models |
 | `machine.js` | The sorter live: MuJoCo in a worker, dropping, turning, counting. It runs the product's `live.json`. [`tools/live_test.js`](../tools/live_test.js) runs it in node |
 | `live.js` | The sorter's Playground page: starts that worker, draws what it says, the crank under the pointer, the counts |

@@ -4,7 +4,7 @@
 // An item: {m, off, col, name, ...}. The parts of a product also have kind, layer and what moves them (parts.js).
 let items = [];
 const HIDDEN = new Set();                              // the names of the parts put out of sight in the Editor (parts.js)
-const visible = it => mode !== "current" || !HIDDEN.has(it.name);
+const visible = it => mode === "current" ? !HIDDEN.has(it.name) : mode !== "playground" || !playShut(it);
 // One picture for each frame of the screen: redraw() asks for it, unless a page's own clock runs (tick(): Build it, Simulate, Try it), which draws anyway.
 let frame = 0, ticking = 0, blank = true;              // blank: nothing drawn yet. An empty stage isn't worth the wait for the shaders: the first picture is the first with something on it
 function draw(rested) {

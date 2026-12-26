@@ -15,13 +15,13 @@ const TOUCH = matchMedia("(pointer: coarse)").matches, MODES = { "m-current": "c
 // was given; s: the scene kept from last time) and leaving it. The scenes of those with "again" aren't kept.
 const PAGES = {
   try: { ok: () => tryOK(), enter: h => tryEnter(h), leave: () => tryLeave(), again: true }, build: { ok: () => buildOK(), enter: h => buildEnter(h), leave: () => buildLeave(), again: true },
-  playground: { ok: () => playOK(), enter: (h, s) => playEnter(h, s), leave() { PL.ghost = []; PL.hover = null; shelfOff(); items = playItems(); } },
+  playground: { ok: () => playOK(), enter: (h, s) => playEnter(h, s), leave() { playLeave(); } },
   simulate: { ok: () => simOK(), enter: (h, s) => simEnter(h, s), leave() { SIM.playing = false; } },
   live: { ok: () => liveOK(), enter: h => liveEnter(h), leave: () => liveLeave(), again: true },
 };
 const saved = {};                                      // page -> {items, cam, hash}
-const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap a part to pick it", playground: "Tap a tile or a box to place the next one", simulate: "Tap a case to follow it", live: "Tap a case below to drop it in", try: "Drag a part to pick it up", build: "Play goes on from step to step" }
-  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a box to place the next one", simulate: "Click a case to follow it", live: "Click a case below to drop it in", try: "Drag a part to pick it up, drag beside it to turn the view", build: "The arrow keys go from step to step, space plays on" };
+const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap a part to pick it", playground: "Tap a tile or a frame to place the next one, pull a drawer by its head", simulate: "Tap a case to follow it", live: "Tap a case below to drop it in", try: "Drag a part to pick it up", build: "Play goes on from step to step" }
+  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a frame to place the next one, pull a drawer by its head", simulate: "Click a case to follow it", live: "Click a case below to drop it in", try: "Drag a part to pick it up, drag beside it to turn the view", build: "The arrow keys go from step to step, space plays on" };
 let tabAt = "current";                                 // the page whose tab was brought into view last
 function showMode() {                                  // what belongs to this category: elements marked data-for
   const page = ED.on ? "edit" : mode;                  // changing a part: tools of its own (edit.js)
@@ -92,8 +92,9 @@ function versionSet(variant = currentVariant()) {
   }
   return expanded.get(variant);
 }
+const plainHash = h => (h || "").replace(/^#/, "").replace(/(%[0-9a-f]{2})+/gi, m => { try { return decodeURIComponent(m); } catch { return ""; } });      // an address as text; what is no text in it is left out
 function splitHash(h) {
-  const raw = decodeURIComponent((h || "").replace(/^#/, "")), first = raw.split(/[/?]/)[0];
+  const raw = plainHash(h), first = raw.split(/[/?]/)[0];
   const p = INDEX && INDEX.products.find(x => x.id === first);
   if (p) return { prod: p, rest: "#" + raw.slice(first.length).replace(/^\//, "") };
   // a product that became another's variant (products.json "moved"): its address, in that product with the variant
@@ -105,8 +106,8 @@ function splitHash(h) {
 }
 function movedRest(rest, variant) {
   const p = rest.split("/");
-  if (p[0] === "playground") {                         // every box of the layout, and the next one placed, in the variant
-    if (p[1] && p[1] !== "-") p[1] = p[1].split(";").map(col => col.replace(/=(.*)$/, (m, st) => "=" + st.split("+").map(t => t.replace(/(\*?)$/, "~" + variant + "$1")).join("+"))).join(";");
+  if (p[0] === "playground") {                         // every drawer of the layout, and the next one, in the variant
+    if (p[1] && p[1] !== "-") p[1] = p[1].split(";").map(col => col.replace(/=(.*)$/, (m, st) => "=" + st.split("+").map(t => t.replace(/(\*\d*)?$/, (m, open = "") => "~" + variant + open)).join("+"))).join(";");
     p[2] = [p[2], "v:" + variant].filter(Boolean).join(",");
     return "#" + p.join("/");
   }
@@ -116,12 +117,12 @@ function movedRest(rest, variant) {
   return "#" + p.join("/");
 }
 const isPlayHash = h => /^#?playground(\/|$)/.test(splitHash(h).rest);
-// Stress was a page of its own: a link to it opens that box, with as many on it, in the playground, its Stress on; a tray, in the Editor
+// Stress was a page of its own: a link to it opens its drawers in as many frames as they take, in the playground, its Stress on; a tray, in the Editor
 function stressAt(at) {
   if (!playOK()) return "#" + at;
   const [id, v = "insert", layers = 1, flags = ""] = at.split("/"), tok = id + (v !== "insert" ? "~" + v : ""), c = playCal(tok); if (!c) return "#playground//stress";
-  const most = Math.floor(PLAY_MAX_H * Math.max(...set.calibers.map(x => x.layer_pitch)) / c.layer_pitch + 0.01), on = /\btop(\d+)/.exec(flags);
-  return `#playground/0,0=${Array(Math.min(most, +layers + (on ? +on[1] : 2))).fill(tok).join("+")}/stress${/\blimit\b/.test(flags) ? ",limit" : ""},c:${id},v:${v}`;
+  const each = drawersOf(c).length, on = /\btop(\d+)/.exec(flags), frames = Math.min(set.accessories.column, Math.ceil((+layers + (on ? +on[1] : 2)) / each)) || 1;
+  return `#playground/0,0=${Array(frames).fill(Array(each).fill(tok).join("&")).join("+")}/stress${/\blimit\b/.test(flags) ? ",limit" : ""},c:${id},v:${v}`;
 }
 function pageOf(rest) {                                // [the page an address is for, its address there]
   rest = liveOK() ? rest.replace(/^#?playground(?=\/|$)/, "#live") : rest.replace(/^#?live(\/.*)?$/, "#playground");      // a machine's playground is another one
@@ -187,7 +188,7 @@ function start(config, hash = "#") {
 }
 
 function applyCurrentHash(hash, quiet) {
-  const parts = decodeURIComponent(splitHash(hash).rest.replace(/^#/, "")).split("/").filter((x, i) => x || i);
+  const parts = splitHash(hash).rest.replace(/^#/, "").split("/").filter((x, i) => x || i);
   const old = /^v\d+(\.\d+)*$/.test(parts[0] || "") && parts.shift() !== VERSION;      // old: from a version before; the slider's had other parts, so what it hid by number is something else now
   const [id, variant, layers, flags = ""] = parts;
   const fl = flags.split(",");

@@ -20,11 +20,11 @@ function planFor(c, rounds) {
   const n = drawersOf(c).length, each = c.capacity / n, drawers = c.capacity ? Math.max(1, Math.ceil(rounds / each)) : n;
   return { units: Math.ceil(drawers / n), drawers, each, last: rounds - (drawers - 1) * each };
 }
-// The wall that so many frames make: columns no higher than one is safe (config.json accessories "column"), as even as they get, the fuller first. {base, peg: how many, accessories by their ids; says: "2 columns, 3 high"}.
+// The wall that so many frames make: columns no higher than one is safe (config.json accessories "column"), as even as they get, the fuller first. {base, peg: how many, accessories by their ids; high: mm, its base included; says: "2 columns, 3 high"}.
 // A peg goes under every frame, into its base or the frame below, and one between every two frames side by side
 function wallFor(frames) {
   const n = Math.ceil(frames / set.accessories.column), high = Array.from({ length: n }, (_, i) => Math.floor(frames / n) + (i < frames % n ? 1 : 0));
-  return { base: n, peg: frames + high.slice(1).reduce((a, h) => a + h, 0), says: `${plural(n, "column")}, ${[...new Set(high)].join(" and ")} high` };
+  return { base: n, peg: frames + high.slice(1).reduce((a, h) => a + h, 0), high: set.accessories.base_t + high[0] * set.calibers[0].layer_pitch + set.accessories.boss, says: `${plural(n, "column")}, ${[...new Set(high)].join(" and ")} high` };
 }
 // Frames or trays, and drawers, for the rounds on the Plan page, and the wall they make
 const planned = (c, rounds = plan.rounds[c.id] || c.capacity) => { const p = planFor(c, rounds); return { ...p, ...(set.accessories && wallFor(p.units)) }; };
@@ -71,7 +71,7 @@ function planner() {
       [c.drawers ? "Drawers" : many || unit === "Tray" ? all : unit, cap && `${drawers} × ${each} rounds${last < each ? `; the last one holds ${last}` : ""}${drawers < units * drawersOf(c).length ? "; one bay stays empty" : ""}${isOn("split", c) ? "; each in two halves for a 180 mm bed" : ""}`],
       ["Seal strip", strip && `${(strip / 1000).toFixed(2)} m of self-adhesive closed-cell sponge strip (EPDM or silicone), with the fit test’s, plus waste`],
       ["Foam", foam && `${plural(foam.qty, "pad")}, ${(foam.area * foam.qty).toFixed(0)} cm² of ${foam.thickness} mm closed-cell foam sheet, plus waste`],
-      ["Side by side", c.row_pitch && (need.says ? `${(need.base * c.row_pitch).toFixed(1)} mm wide, ${need.says}` : `${(units * c.row_pitch).toFixed(1)} mm wide${many ? ` for ${named(units)} in a row` : one}`)],
+      ["Side by side", c.row_pitch && (need.says ? `${(need.base * c.row_pitch).toFixed(1)} mm wide and ${need.high.toFixed(1)} mm high, its base included: ${need.says}` : `${(units * c.row_pitch).toFixed(1)} mm wide${many ? ` for ${named(units)} in a row` : one}`)],
       ["Filament", `${g1(grams("tray"))} g ${c.print_parts ? "of PLA" : "for trays"}${cost("tray")}${petg ? `<br>${g1(grams("petg"))} g of PETG${cost("petg")}` : ""}${grams("tpu") ? `<br>${grams("tpu").toFixed(1)} g of TPU` : ""}`],
       ["Silica gel", c.silica_g ? `${g1(drawers * silica)} g to fill the cassette${drawers > 1 ? "s" : ""} (${g1(silica)} g per drawer)`
         : sup && sup.silica_g_per_layer && `${g1(units * sup.silica_g_per_layer)} g to fill the cassette${many ? "s" : ""} (${sup.silica_g_per_layer} g per layer)`],

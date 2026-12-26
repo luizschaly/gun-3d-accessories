@@ -76,7 +76,7 @@ const modelsOf = (c, v) => [c.files[v], ...(c.parts || []).map(p => p.file), ...
 const isPartOf = (path, id) => path.includes(`/${id}/`) || Object.keys(variantNames()).some(v => versionSet(v).calibers.some(c => c.id === id && modelsOf(c, v).includes(path)));
 const editFlags = id => [...EDITS.values()].filter(E => E.product === PRODUCT.id && E.ops.length && (!id || isPartOf(E.path, id))).map(E => ["edit", baseName(E.path), ...E.ops.map(opText)].join("~"));
 function editRead(rest) {                              // a link says all that is changed, for its caliber (the playground's: for all of them)
-  const h = decodeURIComponent(rest || "").replace(/^#/, ""); if (!h || cfg.simulation) return;
+  const h = plainHash(rest); if (!h || cfg.simulation) return;
   const files = new Map(), want = new Map(), ids = (cfg.versions[VERSION].calibers || cfg.versions[VERSION].items || []).map(c => c.id), id = ids.find(i => h.split("/").includes(i)), all = isPlayHash(h);
   for (const f of h.split("/").pop().split(",")) if (f.startsWith("edit~")) {
     if (!files.size) for (const v of Object.keys(variantNames())) for (const c of versionSet(v).calibers) for (const p of modelsOf(c, v)) if (!files.has(baseName(p))) files.set(baseName(p), p);

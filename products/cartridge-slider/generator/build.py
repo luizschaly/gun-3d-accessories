@@ -216,9 +216,9 @@ def accessories(places):
         r = row(None, id_, name, color)
         return {"id": id_, **r, **(places[id_] if id_ != "cover-side" else {"view": view("cover-side"), **places[id_]}), **kw}
     return {"items": [item("base", "Base", C_FRAME), item("toe-left", "Left toe", C_FRAME), item("toe-right", "Right toe", C_FRAME),
-                      item("base-link", "Link between two bases", C_FRAME), {**item("peg-2", "Peg", C_PEG), "id": "peg"},
+                      item("base-link", "Link between two bases", C_FRAME), {**item("peg-2", "Peg", C_PEG), "id": "peg", "beside": places["peg-side"]},
                       item("cover-top", "Top cover", C_GREY), item("cover-side", "Side cover", C_GREY)],
-            "base_t": F.BASE_T, "toe": F.TOE[0], "column": COLUMN,
+            "base_t": F.BASE_T, "toe": F.TOE[0], "boss": F.BOSS[1], "cover_t": F.COVER[0], "column": COLUMN,
             "note": f"One set of files for every caliber. Under each column a base, {F.BASE_T:g} mm thick, with two toes that slide into it from the front and reach "
                     f"{F.TOE[0]:g} mm out, so that a column stands with every drawer open; a link between two bases; a peg in every seam, from the back; covers "
                     "for bare sides, as wanted. The left side cover is the right one turned half round. Not printed yet."}
@@ -575,7 +575,7 @@ def main():
         "status": VERSION, "calibers": {c["id"]: c["name"] for c in entries}, "variants": {"insert": "Standard drawer", "foam": "Foam drawer"},
         "unit": "Frame", "angle": [-1.0, 0.28], "print": {"profiles": PROFILES, "bed": [180, 180]},
         "pack": {"group_by": "bay"},                             # configpack: one template for each kind of frame
-        "playground": {"default": "0,0=308-win;1,0=9mm-luger+22-lr;2,0=357-mag;3,0=45-acp+38-tpc;4,0=38-spl"},   # the viewer's first layout
+        "playground": {"default": "0,0=308-win+9mm-luger&22-lr;1,0=45-acp&38-tpc+357-mag;2,0=38-spl+22-lr&9mm-luger"},   # the viewer's first wall
         "versions": {VERSION: {"title": "Frames with drawers", "version": "12.0",
                                "description": "One ribbed frame, two insides: two small drawers or a tall one. Tapered pegs join frames, bases and covers; the drawers have a hood to pull, a card that says what is in "
                                               "them, a seal and a silica cassette. Every part prints on a 180 mm bed without supports.",

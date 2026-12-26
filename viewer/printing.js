@@ -61,7 +61,7 @@ function cardFill() {
     <div class="needs"><b>${mat}</b>${t ? `<b>${hm(t)}</b>` : ""}${g ? `<span>${changed ? "about " : ""}${gramsOf(g * k)}, ${metres(g * k, mat).toFixed(1)}\u00a0m</span>` : ""}${t ? `<span>${changed ? "before your changes" : !row && !alone ? "the whole plate" : n > 1 ? "each" : "to print"}</span>` : ""}</div>
     ${row && !alone && plate.t ? `<p class="soft num">Whole plate: ${hm(plate.t)}, ${plate.g < 10 ? plate.g.toFixed(1) : Math.round(plate.g)} g</p>` : ""}
     ${nozzleMenu("pc-noz")}${printCut(walls, ...rest, brim)}
-    ${facts([["Layers", `${P.layer_height} mm high`], ["Supports", "none"], ["Second colour", f.change && `change the filament at ${f.change} mm; the file has the stop`], ["Heat", WARMTH[mat].map((w, i) => `${w}\u00a0°C ${["at the nozzle", "on the bed"][i]}`).join("<br>")], ["Bed", by(f.bed_mm, " mm or more")], ["How many", plate.times > 1 && `print it ${plate.times} times, for ${planned(cal).drawers * planned(cal).each} rounds`]], false)}
+    ${facts([["Layers", `${P.layer_height} mm high`], ["Supports", "none"], ["Second colour", f.change && `change the filament at ${f.change} mm; the file has the stop`], ["Heat", WARMTH[mat].map((w, i) => `${w}\u00a0°C ${["at the nozzle", "on the bed"][i]}`).join("<br>")], ["Bed", by(f.bed_mm, " mm or more")], ["How many", !S.once && plate.times > 1 && `print it ${plate.times} times, for ${planned(cal).drawers * planned(cal).each} rounds`]], false)}
     ${notes.map(x => `<p class="note">${x}</p>`).join("")}`);
 }
 // Beside its piece, on the side with room, a little further off where that leaves the others in sight; where there is no room, where it covers least of it. Not under the pointer,

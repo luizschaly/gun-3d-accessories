@@ -84,6 +84,7 @@ function drawerGo(H, to, ms = 260) {                   // to a place, easing out
 function drawerKey() {                                 // the O key: the top drawer out or in, for when there is no pointer
   if (ED.on) return;
   if (mode === "try") { tryDrawer(); return; }
+  if (mode === "playground") { playDrawerKey(); return; }
   if (mode !== "current" || !shown || !shown.c.open || APART.by) return;
   const { c, layers } = shown, full = travel(c), mm = outOf(c, nthDrawer(c, layers, 0) - 1, layers);
   drawerGo({ mm, set: mm => drawerSet(0, mm), done: drawerDone }, mm > full / 2 ? 0 : full, 520);

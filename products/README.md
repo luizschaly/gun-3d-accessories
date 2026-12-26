@@ -101,9 +101,10 @@ Paths are relative to the product folder.
     - `tools/print_3mf.py` adds `bed_mm`; `layout`, each part's `[x, y, degrees]` from the bed's middle, which **Build it** draws; and what the file sets in the slicer:
       `set`, `[walls, infill %, solid layers on top, below]` for most of its parts; `but`, `[[name, walls, infill, top, below], …]` for the others (the base's solid
       toes); `brims`, `[[name, mm], …]`; `on`, `[[name, how many], …]` when there is more than one part.
-  - `"accessories": {items, base_t, toe, note}` in a version: what goes with a wall and not with one frame (base, toes, link, peg, covers). An item is a row as in
-    `print_parts`, with an `id` and its place (`at`, `stand` or `flip`); `view` is the model to show when it isn't the one that is printed. `base_t`: how thick the base is, `toe`: how
-    far the toes reach out, mm; `column`: how many frames may stand over each other, from which `wallFor()` in the viewer works out columns, bases and pegs.
+  - `"accessories": {items, base_t, toe, boss, cover_t, column, note}` in a version: what goes with a wall and not with one frame (base, toes, link, peg, covers). An item is a row as in
+    `print_parts`, with an `id` and its place (`at`, `stand` or `flip`); `view` is the model to show when it isn't the one that is printed; `beside`, the peg's
+    place between two frames side by side, at a frame's left (`side`: lying, a quarter turn about y). `base_t`: how thick the base is, `toe`: how
+    far the toes reach out, `boss`: how far a frame's bosses stand up over its top, `cover_t`: how thick a cover is, mm; `column`: how many frames may stand over each other, from which `wallFor()` in the viewer works out columns, bases and pegs.
   - `"animations": [{name, variants, items, steps}]`: **Build it** plays the first one for the chosen variant instead
     of building an assembly: `name`, `items` and `steps`, with files relative to the product folder:
     ```json
@@ -125,8 +126,8 @@ Paths are relative to the product folder.
     axis through that point, in the item and in `set`. `set` can be a list: moves one after the other, `duration` seconds each. `"look": [round, up]`, radians, is from
     where a step is seen, and those after it until another says otherwise; `"near": [ids or groups]` is what then fills the view, instead of all there is. A move in a list can have both, for the rest of the step. `"glide": true`: a step's moves run into one another.
   - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see
-    [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the items have a `module` (v11's; the playground doesn't read `bay` and `drawers` yet, so the slider has none for now),
-    **Try it** when they have `holes`, `layer_pitch` and `round_g` (a round's weight, which the playground's **Stress** loads the boxes with too; `click_n` and `stop` are the drawer's click, N, and travel, mm).
+    [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the version has `accessories` and the items have `drawers`, `size`, `row_pitch`, `layer_pitch` and `open`,
+    **Try it** when they have `holes`, `layer_pitch` and `round_g` (a round's weight, which the playground's **Stress** loads the drawers with too; `click_n` and `stop` are the drawer's click, N, and travel, mm).
   - `"simulation": {pours, test, views}`: recorded runs of a machine; adds **Simulate**, which the product then opens on (the
     sorter, whose generator writes it; the recordings' format is in
     [`cartridge-sorter/simulation/record.py`](cartridge-sorter/simulation/record.py)). `test` has the score of the whole test, the
