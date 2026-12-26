@@ -19,6 +19,7 @@ HELD = 1.0          # mm3: what stops a part overlaps it at least this much ...
 PLAY = 0.5          # ... once it has moved this far, mm; and the most the fronts may stand apart
 FAT = 0.1           # mm: how far off a printer's outlines may be, either way
 BED, BRIDGE = 180.0, 12.0   # mm: the printer, the longest bridge
+GAP_OPEN = 0.4      # mm: a gap in a part that has to stay open is this wide at least: a printer FAT off leaves half of it
 LAYER = 0.2         # mm: from one slice to the next, in what is looked at layer by layer
 PULL, OVER = 31.0, 3.0       # N: the pull that the link bears, v11's hardest; times this. A drawer's own is hardest_pull()
 PLA_SHEAR, PLA_BEARING = 20.0, 40.0      # MPa, printed: assumptions, below half and below the whole of its usual 50 in tension
@@ -80,6 +81,29 @@ def solids(parts):
     return out
 
 
+def thick(parts):
+    """No wall of a part is thinner than M.SKIN, and no gap in one narrower than GAP_OPEN: in slices about every millimetre,
+    as it prints. A slope that runs out is thin in one slice, but not in the next at the same place: that is no wall. The first
+    layers spread, so what stands on the bed may begin narrower."""
+    out = {}
+    for name, m in parts.items():
+        m = F.printed(name, m)
+        top = m.bounding_box()[5]
+        zs = np.linspace(0.5, top - 0.5, max(2, round(top)))                 # not in the bevels on top
+        cuts = [m.slice(z) for z in zs]
+
+        def lost(there, back, how):
+            """What of a slice, or of the gaps in it, is gone once its edges were moved there and back."""
+            found = [how(cs.offset(there, JoinType.Miter).offset(back, JoinType.Miter), cs) for cs in cuts]
+            return [(round(float(z), 1), *(round(v, 1) for v in c.bounds())) for z, p, q in zip(zs, found, found[1:])
+                    for c in (p ^ q).decompose() if c.area() > 0.1]
+        r, q = M.SKIN / 2 - 0.005, GAP_OPEN / 2 - 0.005
+        thin, tight = lost(-r, r + 0.02, lambda moved, cs: cs - moved), lost(q, -q - 0.02, lambda moved, cs: moved - cs)
+        need(not thin and not tight, part=name, thin_at_z_x_y=thin[:3], thin=len(thin), tight_at_z_x_y=tight[:3], tight=len(tight))
+        out[name] = len(cuts)
+    return {"walls_from_mm": M.SKIN, "gaps_from_mm": GAP_OPEN, "slices": out}
+
+
 # ---------------------------------------------------------------- strength
 WALLS, FACES = 0.9, 0.6      # mm: section()'s two walls and three layers of a light part
 
@@ -96,6 +120,14 @@ def section(cs, wall, face, infill):
             a, s, i = a + f * k.sum() / 2, s + f * ((y + v) * k).sum() / 6, i + f * ((y * y + y * v + v * v) * k).sum() / 12
     b, middle = cs.bounds(), s / a
     return a, i - a * middle ** 2, max(b[3] - middle, middle - b[1]), middle
+
+
+def bears(name, mpa, limit, over=OVER):
+    """So hard is a part pressed, pulled or bent, and so many times over the plastic stands it: at least that often it has to."""
+    mpa = float(mpa)
+    out = {"mpa": round(mpa, 1), "times_over": round(limit / mpa, 1)}
+    need(mpa * over <= limit, part=name, **out)
+    return out
 
 
 # ---------------------------------------------------------------- printing

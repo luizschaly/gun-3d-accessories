@@ -79,7 +79,7 @@ NOTCH_X = 1.5       # half the wall between the two notches
 GRIP = (30.0, 45.0, 4.0, 10.5)   # the puller: wide, long with its prongs, thick; its finger hole's radius
 GRIP_Y = 4.0        # the grip stays this far behind the frame at the middle peg, so it reaches one that is further in
 # the base
-BASE_T = 8.0
+BASE_T = 10.0       # so thick for the toes' sake: a column about to tip stands on them alone, and they print solid (checks_wall.py)
 FOOT = (5.3, 0.8)   # the recess for a stick-on rubber foot, 10 mm across: radius, deep
 FEET = [(X0 + 12, 163.0), (X1 - 12, 163.0), (X0 + 35, 12.0), (X1 - 35, 12.0)]     # beside the toes' channels
 SCREW = (4.4, 8.6, 0.4)      # for a 4 mm countersunk screw: hole, head, how deep it is sunk
@@ -90,8 +90,8 @@ TOE_X = 15.0        # its middle, from the base's side
 TOE_FOOT = 7.0      # its rubber foot's middle, from its front
 TIP_Y = TOE_FOOT - TOE[0] - 5.0      # that foot's front edge: a column tips over this line, 44 mm in front of the frame, not over
                     # the toe's own front: that hangs 0.8 mm lower than the foot is thick, for the foot sits in a recess
-CHANNEL = [(9.4, 0.0), (10.8, 1.4), (6.0, 6.2)]    # half the channel's outline, up from the bed: undercut, then closing at
-                    # 45 degrees to a ceiling of 12 mm, short enough to bridge
+CHANNEL = [(9.4, 0.0), (10.8, 1.4), (10.8, 3.4), (6.0, 8.2)]      # half the channel's outline, up from the bed: undercut, then
+                    # closing at 45 degrees to a ceiling of 12 mm, short enough to bridge
 CHANNEL_LIP = (9.8, 0.4)     # its edge on the bed, blunt
 TOE_CLR = (0.2, 0.4)         # the toe in it: off the flanks, under the ceiling, which sags a little
 # the link, half of its pocket in either long edge of a base
@@ -346,11 +346,11 @@ def cover_side(side: str) -> Manifold:
 
 # ---------------------------------------------------------------- printing
 def printed(name: str, m: Manifold) -> Manifold:
-    """A part, by its file's name, turned and set down as it prints: a frame stands on its back, a head lies on its own, a cover
-    on its face, a bumper on its side, the others as they are."""
-    if name.startswith(("frame", "head")):
+    """A part, by its file's name, turned and set down as it prints: a frame and what is cut from one stand on their backs, a head and
+    a card lie on theirs, a cover and the silica cassette's lid on their faces, a bumper on its side, the others as they are."""
+    if name.startswith(("frame", "head", "card", "test-bay", "test-click", "test-slot")):
         m = m.rotate((-90, 0, 0))
-    elif name == "cover-top":
+    elif name == "cover-top" or name.startswith("silica-cassette-lid"):
         m = m.rotate((180, 0, 0))
     elif name == "bumper":
         m = m.rotate((0, 90, 0))

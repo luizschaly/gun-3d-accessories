@@ -11,6 +11,11 @@
   the stop      a finger in each side of the tray, cut free but for a thin hinge at its back end. Its square bump runs in a groove of
                 the bay and stops the open drawer; a soft bumper beside it lands first. Pinched, the fingers let the drawer out.
   the click     the same bumps behind a ridge in their grooves: they hold the drawer shut, but don't hold the head on.
+  the card      says the caliber, and by its texture whether the drawer has a hole deck or foam. It stands in the head's seat by its
+                weight. It prints on its back, the label on top in white, by one change of filament.
+  the cassette  holds the silica, right behind the head: slots toward the rounds, and a lid that clicks on by a tab at each end.
+                Where the tabs are a hand grips it, so it holds its lid on while it is carried.
+  the tests     pieces of the real parts, to try the fits before a frame is printed.
 
 What a frame and a head see of a drawer is the same for every caliber of a bay. Every clearance is an assumption: nothing
 here has been printed yet.
@@ -23,8 +28,9 @@ import module as M
 from module import BAYS, BLOCK_Y, CLR, DECK_OVER, FRONT_T, HEAD_T, SILICA_T, along_x, along_y
 import geometry as G
 from foam import PAD_CLR, RECESS, SHEET_PAD, circles, pad_posts
-from geometry import JoinType, Manifold, add, block, ext, hull, poly, rect, union
-from frame import BUMP_OUT, BUMP_Y, BUMP_Z, BUMPER_Z, OPEN, SOFT, XC, loft, points, two_sides
+from geometry import FILL, SILICA, JoinType, Manifold, add, block, ext, hull, poly, rect, union
+from frame import (BED_EDGE, BUMP_OUT, BUMP_Y, BUMP_Z, BUMPER_Z, DEPTH, GROOVE_END, SLOT_L, SLOT_W, SOFT, X0, X1, XC, Z0, Z1, frame, loft, points,
+                   two_sides)
 
 
 class Room(NamedTuple):
@@ -51,6 +57,15 @@ SILL, SEAT_IN = 3.4, 5.5     # its lower edge over the bay's floor; its ends, fr
 UNDER = 6.0         # the seat goes on this far up behind the lip
 CARD_LIFT = 1.0     # and this much over the card, so that it can be lifted over ...
 CARD_BUMP = (0.45, 8.0, 25.0)        # ... the bumps before its lower edge: high, wide, from the middle. Its weight keeps it down
+# the card itself. What is measured from its edge is measured from the part of it that the head shows
+TEXTURES = "hexagons", "stripes"         # of a hole deck's drawer, of a foam drawer
+FONT, LABEL_T = "DejaVu Sans:bold", 0.6  # the label stands out this much, over the thickness of the card: that is all that is white
+LABEL_CAP = {"small": 7.4, "tall": 9.0}  # its capitals: one size for all cards of a bay, so that the longest fits
+MARGIN = {"small": (4.5, 2.2, 1.25), "tall": (5.0, 5.0, 5.0)}     # the label's from the left; the texture's from the right, and from below and above
+LABEL_GAP = 3.5     # between them
+TEXTURE_D = 1.4     # deep: 1 mm of card stays behind it
+HEXAGON = {"small": (3.4, 4.2), "tall": (4.8, 6.0)}      # across its flats, and from one to the next
+STRIPE = (1.7, 3.5, 0.5)     # wide, from one to the next, its corners' radius
 # the hooks: arms that stand out of the tray's front into the head, a barb on each arm's outer side
 HOOKS = {"small": ((9.0, 18.0), (31.0, 18.0), (56.3, 18.0), (78.3, 18.0)),       # their middles, and their barbs' lower edges
          "tall": ((9.0, 13.0), (78.3, 13.0), (9.0, 50.0), (78.3, 50.0))}
@@ -90,6 +105,17 @@ PINCH = 2.8         # degrees a finger is turned to let the drawer out; 1.8 are 
 # the bumpers, printed in TPU, each in a pocket of its finger
 BUMPER_L, BUMPER_IN = 4.0, 0.6           # along the drawer; how deep in the finger
 BUMPER_OUT = 0.55   # past the bay's side: less than the bump, for it is nearer to the hinge and moves less when that is pinched
+
+# the silica cassette, and the tabs of its lid
+CASSETTE_CLR = (0.3, 0.4, 0.5)       # in its room: at each end, in front and behind, over it
+CASSETTE_WALL = 1.2                  # its walls, its floor and its lid
+TAB_T, TAB_W, TAB_L = 1.0, 6.0, 13.0     # thick, wide, long under the lid
+TAB_GAP, TAB_BUMP, TAB_CLR = 0.2, 0.65, 0.15     # to the cassette's end; its bump, out of it; the bump in its catch
+RIM = (1.0, 1.5, 0.2)                # the rim under the lid: thick, deep, clear of the walls
+VENT, VENT_WALL, VENT_L = 1.0, 1.4, 14.0         # the slots: wide, the wall between them, long at most
+# the tests
+TEST_CID = "9mm-luger"       # the tray's pieces are this one's; the fits they try are the same for all
+TEST_BAY = 45.0              # the front of a bay: the whole head, and the front ends of the stop's grooves
 
 CARD_SEAT = {bay: Room(-CLR + GAP + SEAT_IN + 0.3, SEAT_Y - CARD_T, b.w - CLR - GAP - SEAT_IN - 0.3, SEAT_Y, SILL, LIP[bay] + UNDER - CARD_LIFT)
              for bay, b in BAYS.items()}         # the card itself, 0.3 mm of play at each end: 75.5 x 22.4 or 55.6, 2.4 thick
@@ -326,3 +352,122 @@ def pad(cal) -> dict:
     z, dia = rest_z(cal, True), round(0.90 * cal.case_base, 2)
     cs = well().offset(-PAD_CLR, JoinType.Round) - circles(cal.holes, dia)
     return {"cs": cs, "dia": dia, "solid": ext(cs, z, z + SHEET_PAD)}
+
+
+# ---------------------------------------------------------------- the card
+def hexes(zone, bay):
+    """As many whole hexagons as go in, points up, in the middle of it: rows of n, every other one half a step aside."""
+    (x0, z0, x1, z1), (af, step) = zone, HEXAGON[bay]
+    rise, high = step * math.sqrt(3) / 2, 2 * af / math.sqrt(3)
+    n, rows = int((x1 - x0 - af) / step + 0.5), int((z1 - z0 - high) / rise) + 1
+    return union([G.hexagon(af, (x0 + x1) / 2 + (i - (n - 0.5) / 2 + r % 2 / 2) * step, (z0 + z1) / 2 + (r - (rows - 1) / 2) * rise, 30)
+                  for r in range(rows) for i in range(n)])
+
+
+def stripes(zone, _):
+    """Slanting up to the right, as far as it reaches; what is left of one in a corner has to be worth it."""
+    (x0, z0, x1, z1), (wide, step, r) = zone, STRIPE
+    long, xm, zm = x1 - x0 + z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2
+    n = int(long / step)
+    cs = union([rect(-long, i * step - wide / 2, long, i * step + wide / 2) for i in range(-n, n + 1)]).rotate(45).translate((xm, zm)) ^ rect(*zone)
+    cs = cs.offset(-r, JoinType.Round).offset(r, JoinType.Round, quality=24)
+    return union([c for c in cs.decompose() if c.area() > 2 * wide ** 2])
+
+
+@functools.cache
+def card(cal, texture: str) -> Manifold:
+    """In its seat: the caliber's name beside its texture, on a tall card under it."""
+    x0, front, x1, back, z0, z1 = CARD_SEAT[cal.bay]
+    (aside, right, edge), top, words = MARGIN[cal.bay], LIP[cal.bay], G.text2d(cal.label.upper(), LABEL_CAP[cal.bay], FONT)
+    a, b, c, d = words.bounds()
+    low = z0 + aside if cal.bay == "tall" else (z0 + top - (d - b)) / 2
+    words = words.translate((x0 + aside - a, low - b))
+    if cal.bay == "tall":
+        zone = x0 + aside, low + d - b + LABEL_GAP, x1 - right, top - edge
+    else:
+        zone = x0 + aside + c - a + LABEL_GAP, z0 + edge, x1 - right, top - edge
+    hollows = {"hexagons": hexes, "stripes": stripes}[texture](zone, cal.bay)
+    outline, e = rect(x0, z0, x1, z1), BED_EDGE
+    solid = hull([along_y(outline, front, back - e), along_y(outline.offset(-e, JoinType.Miter), front, back)])
+    return solid - along_y(hollows, front - 1, front + TEXTURE_D) + along_y(words, front - LABEL_T, front + 0.01)
+
+
+# ---------------------------------------------------------------- the silica cassette
+def cassette_box(bay):
+    """Its outside with the lid on, and the room in it for the beads, up to the lid."""
+    room, (end, face, over), wall = SILICA_ROOM[bay], CASSETTE_CLR, CASSETTE_WALL
+    out = Room(room.x0 + end, room.y0 + face, room.x1 - end, room.y1 - face, room.z0, room.z1 - over)
+    aside = TAB_T + TAB_BUMP + TAB_CLR * math.sqrt(2) + M.SKIN   # a tab, its catch, and what is left behind that
+    return out, Room(out.x0 + aside, out.y0 + wall, out.x1 - aside, out.y1 - wall, out.z0 + wall, out.z1 - wall)
+
+
+def tab_bump(x, z, grow=0.0):
+    """The left tab's bump (x, z), its tip toward the cassette, 45 degrees up and down; or its catch, wider all round."""
+    high = TAB_BUMP + grow * math.sqrt(2)
+    return poly([(x - 1, z - high - 1), (x + high, z), (x - 1, z + high + 1)])
+
+
+@functools.cache
+def cassette(bay: str) -> Manifold:
+    """In its room. At its ends it is narrower for the lid's tabs; under them a nail gets hold of one."""
+    (x0, y0, x1, y1, z0, z1), room = cassette_box(bay)
+    under, foot, e = room.z1, room.z1 - TAB_L, 0.6               # the lid's underside; the tabs' ends
+    side = x0 + TAB_T + TAB_GAP
+    end = poly([(x0 - 1, foot - 1.5), (side, foot - 1.5), (side, under - e), (side + e, under), (side + e, under + 1), (x0 - 1, under + 1)])
+    end += tab_bump(x0 + TAB_T, foot + TAB_BUMP, TAB_CLR) ^ rect(x0, foot - 1.5, side + 5, under)
+    body = hull([block(x0 + e, y0 + e, x1 - e, y1 - e, z0, z0 + 1), block(x0, y0, x1, y1, z0 + e, under)])
+    # the slots, in rows with a band between them, clear of the lid's rim
+    low, high, band, step = room.z0 + 1, under - RIM[1] - 1, 1.6, VENT + VENT_WALL
+    rows = math.ceil((high - low + band) / (VENT_L + band))
+    long, n = (high - low + band) / rows - band, int((room.x1 - room.x0 - VENT) / step)
+    slots = union([rect(x, z, x + VENT, z + long) for x in (XC + (i - n / 2) * step - VENT / 2 for i in range(n + 1))
+                   for z in (low + r * (long + band) for r in range(rows))])
+    return body - two_sides(along_y(end, y0 - 1, y1 + 1)) - block(*room[:5], z1 + 1) - along_y(slots, room.y1 - 0.01, y1 + 1)
+
+
+@functools.cache
+def cassette_lid(bay: str) -> Manifold:
+    """On its cassette. It prints lying on its top: the rim that finds the cassette's walls, and the tabs, stand up."""
+    (x0, y0, x1, y1, _, z1), room = cassette_box(bay)
+    under, foot, e, (thick, deep, clear) = room.z1, room.z1 - TAB_L, 0.4, RIM
+    plate = hull([block(x0 + e, y0 + e, x1 - e, y1 - e, under, z1), block(x0, y0, x1, y1, under, z1 - e)])
+    rim = rect(room.x0, room.y0, room.x1, room.y1).offset(-clear, JoinType.Miter)
+    tab = rect(x0, foot, x0 + TAB_T, under + 0.01) + (tab_bump(x0 + TAB_T, foot + TAB_BUMP) ^ rect(x0, foot, x0 + 5, under))
+    middle = (y0 + y1) / 2
+    return plate + ext(rim - rim.offset(-thick, JoinType.Miter), under - deep, under + 0.01) + two_sides(
+        along_y(tab, middle - TAB_W / 2, middle + TAB_W / 2))
+
+
+@functools.cache
+def silica_g(bay: str) -> float:
+    """What goes in, g: the room but for 0.2 mm along the walls, filled to FILL of its height."""
+    x0, y0, x1, y1, z0, z1 = cassette_box(bay)[1]
+    return round((x1 - x0 - 0.4) * (y1 - y0 - 0.4) * ((z1 - z0) * FILL - 0.2) / 1000 * SILICA, 1)
+
+
+# ---------------------------------------------------------------- the test pieces
+@functools.cache
+def tests() -> dict:
+    """Pieces cut from the real parts, where they are in them:
+
+    bay      the front of a small bay: the whole head with its strip and any small card go in, and the drawer's stop is there
+    click    a ring of the same bay round the click's ridges
+    tray     a tray's front end with its hooks, for the head
+    stop     a tray's back end with its fingers: for the bay's piece and for the ring
+    slot-a, slot-b     the half slots of a roof and of the floor on it, for the peg. A strip of the closed back is their foot"""
+    bay, tray_ = frame("small"), tray(M.caliber(TEST_CID), True)
+    shelf, wide, front = M.DRAWER_STEP, SLOT_W + 5, DEPTH - SLOT_L - 6
+    return {"bay": bay ^ block(X0, 0, X1, TEST_BAY, Z0, shelf),
+            "click": bay ^ block(X0, BUMP_Y - 5, X1, GROOVE_END + 2, Z0, shelf),
+            "tray": tray_ ^ block(-1, 0, 90, WELL_Y[0], 0, 100),
+            "stop": tray_ ^ block(-1, FINGER_Y - 3, 90, DEPTH, 0, 100),
+            "slot-a": bay ^ block(XC - wide, front, XC + wide, DEPTH, Z1 - M.T - 4, Z1),
+            "slot-b": bay ^ block(XC - wide, front, XC + wide, DEPTH, Z0, 4)}
+
+
+def deck_click(cal) -> tuple:
+    """A strip of the tray, from the wall in front of the deck to the one behind it, over one pair of its bumps, and a strip of the
+    deck that clicks into it."""
+    (y0, y1), wall, x = WELL_Y, M.SILICA_WALL, 18
+    strip_ = tray(cal, False) ^ block(x - 11, y0 - wall, x + 11, y1 + wall, 0, cal.H)
+    return strip_, max((deck(cal) ^ block(x - 10, 0, x + 10, DEPTH, 0, 100)).decompose(), key=Manifold.volume)
