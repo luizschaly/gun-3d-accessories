@@ -24,7 +24,7 @@ parts' names; "trays" finds "tray". A caliber may be spelled "9mm", "9 mm" or ".
 **A product's picture stands on a print bed** (`.stage` in `home.css`), an ellipse drawn as the camera of the pictures sees a circle on the ground. A product's numbers there
 (`#cartridge-slider .stage { --over: …; }`) belong to its shape, and to the pictures' angle and crop. `../tools/pictures.js` prints that rule whole after it has taken the product's pictures: put it in, or the product jumps when the
 live 3D takes over. How big it all is on a card of any width (`--k`) and how high it stands (`--up`) follow from them, by one rule for all products, whether they fill the card's width or its height. So does `--low` in `docs.css`, how much of a picture's height 9mm takes (the air over it is left out on a product's
-page): all of a product's calibers are cut out by one frame, so a new caliber or another crop changes it.
+page), and `--sink`, how much of the air under it: all of a product's calibers are cut out by one frame, so a new caliber or another crop changes it.
 
 **The live 3D** (`spin.js`) comes once the page is there. It is drawn by the viewer's own scripts, those listed in `index.html`'s `<template id="space">`: a new one they need goes in that list. One canvas
 that is never shown (`#view`) draws for all cards, and each card gets its picture on a canvas of its own, over the bed, which `spin.js` draws there too. The bed turns, not the camera, so the light stays where it is.
@@ -47,7 +47,7 @@ home page `show` (the address in the viewer of what the picture shows), `text` (
 - `python3 tools/stamp.py` puts each file's fingerprint in the links to it, so that a browser with the old files asks for the new ones. `python3 tools/check.py`
   fails when one of the two is out of date; `python3 tools/build_all.py` runs all three.
 - `node tools/pictures.js http://localhost:8000/` makes the pictures in `../assets/site/` and the link preview again, from the viewer (it needs Playwright). Only needed after a
-  change to how a product looks, or for a new caliber: all of a product's calibers are seen from one place, so they are taken together. When it prints other shapes than `shots.js` has
+  change to how a product looks, or for a new caliber: all of a product's calibers are seen from one place, so they are taken together. A name after the address takes only that one (`slider`, `wall`: the script's head lists them). When it prints other shapes than `shots.js` has
   in `FRAMES`, change them there; it also prints the rule for the pictures' place on the print bed, for `home.css`.
 
 To see the docs as GitHub Pages makes them: `gem install github-pages`, then `jekyll serve` in the repository. The home page and the viewer need only

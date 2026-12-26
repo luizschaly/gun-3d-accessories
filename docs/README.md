@@ -1,7 +1,7 @@
 # Docs
 
-Storage for cartridges in seven calibers that you print yourself: drawer boxes that lock into a wall, and trays that stack in a
-box. Python scripts draw every part as a solid model, and write the print files, the figures and the steps you see on this
+Storage for cartridges in seven calibers that you print yourself: frames with drawers that build into a wall, and trays that stack in
+a box. Python scripts draw every part as a solid model, and write the print files, the figures and the steps you see on this
 site. These pages are the notes behind them: what was decided, why, and what nobody has tested yet.
 
 ## Where to start
@@ -9,7 +9,7 @@ site. These pages are the notes behind them: what was decided, why, and what nob
 | You want to | Read |
 |---|---|
 | Look at the models, change a part or plan a wall | [The 3D viewer](viewer.md): its pages, tools, keys and addresses |
-| Print something | [Calibration plate](../calibration/README.md) first, one print that checks the fits of the trays and boxes. The viewer's [Build it](viewer.md#build-it) page then goes from the shopping list to the finished box |
+| Print something | [Calibration plate](../calibration/README.md) first, one print that checks the fits of the trays, the drawers and the pegs. The viewer's [Build it](viewer.md#build-it) page then goes from the shopping list to the finished wall or stack |
 | Know why a part is the way it is | The design notes: [cartridge slider](../products/cartridge-slider/README.md), [cartridge inserts](../products/cartridge-inserts/README.md), [cartridge sorter](../products/cartridge-sorter/README.md) |
 | Change a size, or add a caliber | [The repository](repository.md): edit `calibers.json` or a generator, then rebuild everything with one command |
 | Add a product | [Products and configs](../products/README.md) |
@@ -17,17 +17,18 @@ site. These pages are the notes behind them: what was decided, why, and what nob
 
 ### From file to shelf
 
-1. **Print the calibration plate.** One print tests how trays and boxes fit, at three clearances. Too tight or too loose? Change one number and build again:
+1. **Print the calibration plate.** One print tests how trays, drawers and pegs fit, at three clearances. Too tight or too loose? Change one number and build again:
    [how to read the plate](../calibration/README.md).
-2. **Print a box or a tray.** The 3MF projects are for PrusaSlicer, one per print, the parts laid out with their brims and colour changes. Your own profiles
+2. **Print a frame with its drawers, or a tray.** The 3MF projects are for PrusaSlicer, one per print, the parts laid out with their brims and colour changes. Your own profiles
    apply. They are under Files in the viewer's [Build it](viewer.md#build-it).
 3. **Cut the foam.** Closed-cell sheet, 6.35 mm thick, along a drawing in real size. A test strip finds the hole that grips best:
    [the foam drawer](../products/cartridge-slider/README.md#foam-drawer).
-4. **Slide it on.** Rails on the roof and one side, and a spring that clicks when the fronts line up. A key locks the lowest box to its base.
+4. **Put it up.** Frames go on a base with two toes and on each other, and flat pegs from the back hold them together. Hold or screw down a column that
+   stands by itself: [what stands and what tips](../products/cartridge-slider/README.md#standing-and-tipping).
 
 ## What each caliber takes
 
-With foam, and a 0.4 mm nozzle; a box without its base and key, a tray with its supports. A size is what one more of them adds to a wall or a stack. Times and
+With foam, and a 0.4 mm nozzle; a frame with its drawers but without pegs and base, a tray with its supports. A size is what one more of them adds to a wall or a stack. Times and
 filament are PrusaSlicer's estimates.
 
 <!-- calibers -->
@@ -63,12 +64,12 @@ filament are PrusaSlicer's estimates.
 Nothing here has been printed yet.
 
 - **Checked by the scripts, at every build:** that the parts fit into and past each other without touching where they shouldn't, that every
-  mesh is watertight, that each part fits its print bed, and how the drawer's click, the locks and the rails move.
-- **Worked out, not measured:** what a box carries ([Stress](viewer.md#stress), in the playground), when a box tips over, how loose things fall
+  mesh is watertight, that each part fits its print bed, and how the drawer's click, its stop and the pegs work.
+- **Worked out, not measured:** what a frame carries ([Stress](viewer.md#stress), in the playground), when a wall [tips over](../products/cartridge-slider/README.md#standing-and-tipping), how loose things fall
   ([Try it](viewer.md#try-it-trays-and-sliders)). The sums are checked against exact answers; the plastic's figures are typical ones.
 - **Assumed:** every clearance, for a 0.4 mm nozzle. Your printer decides, which is what the [calibration plate](../calibration/README.md) is for.
 - **Estimated by PrusaSlicer:** print times and filament. No print has been timed. A file that changes is flagged until it is sliced again.
-- **Open until it is printed:** how well the foam seal keeps damp out, how the foam holds a round, how the clicks and springs feel, and how long they last.
+- **Open until it is printed:** how well the sponge strip keeps damp out, how the foam holds a round, how the clicks and springs feel, and how long they last.
 - **The sorter** has only sorted cases in a [simulation](../products/cartridge-sorter/README.md#what-the-test-says-and-doesnt), misses included. What it makes of
   real ones, dented, dirty or stuck in one another, is open.
 
@@ -81,7 +82,7 @@ Nothing here has been printed yet.
 | **Tray** | An insert, which holds the rounds upright in a 90 × 255 mm box |
 | **Hole deck** | The plate with hexagonal holes that clicks into the standard drawer |
 | **Foam deck**, **foam drawer** | The variants with a drop-in pad of closed-cell foam in place of the printed holes |
-| **Cassette** | The small box of silica gel: it rides on the drawer, or stands in the middle of a tray and carries the next one |
+| **Cassette** | The small box of silica gel: it rides in the drawer, behind its head, or stands in the middle of a tray and carries the next one |
 | **Rail columns** | The light supports at a tray's ends, for the tray above |
 | **Peg** | The flat, tapered piece that joins two frames; it goes into the seam between them from the back |
 | **Base**, **toes**, **link** | What a column of frames stands on; the two pieces that reach out in front, so it doesn't tip over; and what holds two bases together |

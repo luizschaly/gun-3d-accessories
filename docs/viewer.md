@@ -15,7 +15,7 @@ The model fills the window. Drag to turn it, Shift-drag (or the right button) to
 towards the pointer. It stands on a floor whose grid says how big its squares are (1, 10 or 100 mm, by the zoom). The **cube** in the
 corner shows which way you look: click a side to look from there.
 
-- **Drawers** move by hand: drag a slider's drawer or its front out and in, on the Editor and Try it pages and in the
+- **Drawers** move by hand: drag a slider's drawer by its head out and in, on the Editor and Try it pages and in the
   playground. **O** moves the top one all the way.
 - **Click a part** to pick it: a bar says its name, size and weight, and offers **Edit** (below), **Only this**, **Hide** and **Zoom in**.
 - **The bar at the top.** The logo leads to the home page. The name beside it is the menu: the **products**, by category, and opening a folder. Then
@@ -34,16 +34,16 @@ corner shows which way you look: click a side to look from there.
     (each part in its own colour); **Edges**, **See-through** and the **Floor grid**; **Two-colour labels** (the engraved labels in a
     second colour, as printed with a filament change); **Side by side** (the sliders in a row instead of a stack) and **Split in half**
     (the trays). The style, the edges and the grid are remembered. The list of **Keys** is here too.
-- **The dock**, at the bottom: the cartridges, drawn to one scale, pick the caliber. Beside them is what a page does: drop the box, go
-  through the steps, add or remove boxes. The box you choose stays the same from page to page; its load, step and view stay with the page.
+- **The dock**, at the bottom: the cartridges, drawn to one scale, pick the caliber. Beside them is what a page does: drop it, go
+  through the steps, add or remove frames. What you choose stays the same from page to page; its load, step and view stay with the page.
 - **The side panel**, at the right. First the choices: the variant (the inserts' foam deck, the default, or standard tray; the slider's
-  standard or foam drawer), how many trays or boxes, and **Rounds**, which fills the holes. Then **Details**, the figures and facts (a long
+  standard or foam drawer), how many trays or frames, and **Rounds**, which fills the holes. Then **Details**, the figures and facts (a long
   one unfolds), and **Parts**, every part with its weight and an eye to hide it, and the total weight and size. A part lights up on
   the model while the pointer is on its line.
 
 ## Editor
 
-The first page. Pick a part of a tray or a box and press **Edit** (or **C**): the side panel makes way for five tools.
+The first page. Pick a part of a tray or a slider and press **Edit** (or **C**): the side panel makes way for five tools.
 
 - **Pull a face**: click a flat face, then drag the arrow out to add material or in to take it away.
 - **Hole** and **Pocket** cut, **Block** and **Post** add: click where it goes, then drag its dots, or type the numbers under the
@@ -55,14 +55,14 @@ The shapes are worked out exactly, by [Manifold](https://github.com/elalish/mani
 every page: Try it weighs it, Build it prints it and the playground builds with it and loads it. The changes last as long as the
 page is open, and a link carries them.
 
-What it doesn't do: rounded edges and chamfers; moving a caliber's holes or resizing a box (those are the generators' parameters, and
+What it doesn't do: rounded edges and chamfers; moving a caliber's holes or resizing a frame (those are the generators' parameters, and
 the parts would no longer fit each other); parts that aren't printed (foam, sponge) and the rounds. A whole tray and its two halves
-are separate models, so a change to one isn't in the other. The 3MF files and the slicer's times never have your changes: slice the STL. Rails, clicks, pins and lids only fit where you leave them as they are; the
+are separate models, so a change to one isn't in the other. The 3MF files and the slicer's times never have your changes: slice the STL. Pegs, clicks, pins and lids only fit where you leave them as they are; the
 page tells you when a part has come loose in pieces, not whether it still fits.
 
 ## Build it
 
-From the shopping list to the finished tray or box, a step at a time.
+From the shopping list to the finished trays or frames, a step at a time.
 
 1. **Get the material**: filament by kind, sponge strip or foam, silica gel, for the rounds set on the **Plan** page. **Copy the list** puts it on the clipboard.
 2. **Print** each file: the part in the pose it prints in, growing from the bed (the smallest bed the 3MF is laid out for). The panel has the material, how long and how much, the **3MF** to download, and the pieces on the plate.
@@ -72,12 +72,12 @@ From the shopping list to the finished tray or box, a step at a time.
    For the sliders the test pieces come first. A part changed in the Editor offers its STL instead. With the foam variant,
    cutting the foam comes after the prints, with its cut sheet. The sorter's plates show every part where the 3MF has it on the bed.
 3. **Put it together**: the trays layer by layer (split halves joined, foam pads, rounds, the cassette, lids and columns dropping in, the
-   next layer on top); the sliders' front, silica cassette and deck going on, locking, opening, changing the silica and joining a wall; the sorter from its base up. Moving parts glow
+   next layer on top); the slider's drawer (deck or foam, bumpers, seal strip, head, card, silica), then a frame on its base, and the next ones on top and beside it, pegged from the back; the sorter from its base up. Moving parts glow
    orange, arrows show where to push, pull or press, and parts in the way turn see-through.
 
 The arrow keys (or the buttons) go from step to step and space plays on from one to the next; each step has a bar to click, and a line in the
 side panel's **Steps**. The view follows the steps. Turn it or go closer and it stays that way, as long as what a step is about is in view. The panel's other two tabs: **Files**, every 3MF project of the caliber,
-also those no step needs (the seal test cup, the sleeve for columns), and **Plan**, the parts, filament, time, foam and silica for a number of rounds and a nozzle, with
+also those no step needs (the other two sizes of peg, the covers), and **Plan**, the parts, filament, time, foam and silica for a number of rounds and a nozzle, with
 optional prices.
 
 Its address is `#<product>/build/<caliber>/<variant>/<layers>/<flags>`, with the flags `s<n>` (the step), `files` and `plan`:
@@ -85,36 +85,54 @@ Its address is `#<product>/build/<caliber>/<variant>/<layers>/<flags>`, with the
 
 ## Playground (the sliders)
 
-Build with the boxes. Pick a caliber and a drawer, then click a tile or a box: the new box goes on top of that
-column (a box's top), in the next column (its side) or behind it, turned back to back (its back). **Remove** takes a box
-away and the ones above it come down; drag a drawer to open it. Any calibers and drawers mix, since every box is the
-same module. The panel's **Wall** page counts the boxes, rounds, overall size, print time, filament, foam and silica.
+Build a wall of frames. Pick a caliber and a kind of drawer, then one of three tools:
 
-Its **Print list** page (also under **Files** in the top bar) names every file the wall takes: how many times to print it, its material, its time and
-its filament, by caliber, with the bases, keys and bumpers for all of them last. The test pieces come first, of one caliber only: the joints are the same for
-all. **Download all** packs the files into one ZIP, with `_x2` at the end of a name for a file you print twice, and the list as text; **Copy the list** copies that.
-A part you changed in the Editor is there as its STL.
+- **Add:** click a tile or a frame. The new frame, with its drawers in it, goes on top of that column (a click on the roof), beside it, or behind it, turned back to back.
+  A column can be 8 frames high.
+- **Swap:** click a drawer to put one of the picked caliber in its place. So a frame can hold two calibers. A tall drawer needs a frame of its own.
+- **Remove:** click a frame to take it away; the ones above it come down.
 
-**Shelf** (width × depth × height inside, mm) says whether the layout fits, makes the boxes past it glow, and counts
-how many boxes of the picked caliber a shelf takes. Undo (Ctrl+Z) and
-clear are next to the tools; the view options have **Bases and keys** (a base under every column and a key under every
-box, on unless you switch it off) and **Rounds in the drawers**.
+Pull a drawer by its head to open it. Undo (Ctrl+Z) and **Take every frame away** are next to the tools. In the side panel, **Bases and toes** and **Covers** show
+those parts and count them; **Rounds in the drawers** is in the view options.
+
+**By keyboard:** Tab goes to the wall. The left and right arrows go from column to column, up and down from drawer to drawer, **B** to the row behind, Enter does what the
+tool does, and **O** opens or shuts the drawer.
+
+The panel's **Wall** page counts the rounds, frames, drawers, pegs and bases, the size, print time, filament, sponge strip, foam and silica gel, and says **what stands by our
+sums and what you have to hold or screw down**. Read it before you build: the page also draws walls that would tip. The sums stop at four frames high
+([standing and tipping](../products/cartridge-slider/README.md#standing-and-tipping)). **Shelf inside** (W, D, H in mm) says whether the wall fits, makes the frames past it glow, and counts how many a shelf takes.
+
+Its **Print list** page (also under **Files** in the top bar) names every file the wall takes, how often to print it, its material, time and
+filament. **Download all** packs the files into one ZIP, with `_x2` at the end of a name for a file you print twice, and the list as text; **Copy the list** copies that.
+A part you changed in the Editor is there as its STL. The test pieces aren't on this list: a line leads to them in Build it. Print those first.
 
 The build is kept in the address, so a link shares it:
-[`#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger+22-lr~foam).
-Each column is `x,y=` (`y` 0 front row, 1 the row behind) and its boxes bottom to top, joined by `+`; `~foam` marks a
-box with the foam drawer, `*` an open drawer and `*40` one that is 40 mm out. Flags after the next `/`, comma separated: `list` (the print list), `r` (rounds shown), `nobase` (no bases and keys),
-`s:<w>x<d>x<h>` (the shelf), `stress` (on a table) or `on:<board><mm>` (on a board that thick), `limit` (red is what breaks it), `c:<caliber>` (the picked caliber), `v:foam` (the drawer the next box gets). The default
-build is `playground.default` in the slider's `config.json`.
+[`#cartridge-slider/playground/0,0=308-win+9mm-luger&22-lr~foam;1,0=45-acp&45-acp`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/playground/0,0=308-win+9mm-luger&22-lr~foam;1,0=45-acp&45-acp).
+Each column is `x,y=` (`y` 0 front row, 1 the row behind) and its frames from the bottom up, joined by `+`. A frame is its drawers, the lower one first, joined by `&`; `~foam` marks a
+foam drawer, `*` an open drawer and `*40` one that is 40 mm out. After the next `/` come flags, comma separated:
+
+| Flag | What |
+|---|---|
+| `list` | the print list |
+| `r` | rounds shown |
+| `nobase`, `covers` | without bases and toes; with covers |
+| `s:<w>x<d>x<h>` | the shelf, mm |
+| `stress`, `on:<board><mm>` | Stress, on a table or on a board that thick |
+| `limit` | in Stress, red is what breaks it |
+| `c:<caliber>`, `v:foam` | the caliber and the drawer that come next |
+
+Walls made with the old boxes (v11) still open: their drawers are put into frames. The first build is `playground.default` in the slider's `config.json`.
 
 ### Stress
 
-What the wall's boxes carry, drawn on them from **green** (they hardly work) through yellow and orange to **red** (the most), with the most
+What the wall's frames and drawers carry, drawn on them from **green** (they hardly work) through yellow and orange to **red** (the most), with the most
 loaded spot ringed. Anything past breaking turns violet. The bend is drawn larger than it is. Its switch is in the side panel.
 
-- **Every box counts as full.** Each round stands on its own place in the drawer with a typical round's weight (`calibers.json`); the drawer with
-  its deck, the front, the cassette with its silica gel and the sleeve weigh what the slicer says; the boxes above stand on the sleeve's two walls.
-- **Pull a drawer** and it is worked out as it moves: the further out, the more it tips.
+- **Every drawer counts as full.** Each round stands on its own place with a typical round's weight (`calibers.json`); the plastic weighs what the slicer
+  says. A drawer presses on the floor or the shelf of its bay, and a frame stands on the sides and the back of the one under it. Bases, pegs and covers only add their weight.
+- **Pull a drawer** and it is worked out as it moves: the further out, the more it presses on the edge under it and on the roof over it.
+- **It is about strength.** "The wall holds" means that nothing breaks. When the open drawers' weight alone would tip a column, it says that first; what a pull at
+  a drawer does is on the **Wall** page and in the slider's [design notes](../products/cartridge-slider/README.md#standing-and-tipping).
 - **Red is** either the most loaded spot of what you see, so that the weak places show, or what breaks the plastic, so that the colours say how
   near to it everything is. Move the pointer over a part to read a spot: its stress, and how much of what breaks it that is.
 - The wall stands **on a table**, or **on a shelf**: a board held at both ends, which bends under it. Pick the board (chipboard, MDF, plywood or pine)
@@ -129,21 +147,21 @@ takes seconds: a finer one finds up to a third more at the worst spots.
 
 ## Try it (trays and sliders)
 
-The trays or boxes as loose things on a table, with their real weights, worked out live by [MuJoCo](https://mujoco.org), the
+The trays or frames as loose things on a table, with their real weights, worked out live by [MuJoCo](https://mujoco.org), the
 physics engine the sorter was tested with.
 
 - **Drag a part** to pick it up: it hangs from the point you took, and flies on if you let go while moving. The line shows the pull in
-  newtons. Drag a slider's drawer to open it. Drag beside the model to turn the view.
-- **The dock:** **Drop it** (from 10 cm), **Restart** (R), **On its base** (stands the boxes on the printed base) and the sound of things
+  newtons (10 N lift 1 kg). Drag a slider's drawer to open it. Drag beside the model to turn the view.
+- **The dock:** **Drop it** (from 10 cm), **Restart** (R), **On its base** (the frames on a base with its toes and rubber feet) and the sound of things
   landing. The caliber, variant, layers and rounds are chosen as in the Editor.
-- **Side panel:** the tilt, how far the drawer is out, and how far the weight is behind the front of the foot: below zero, the box
-  leans forward. Under it, what everything weighs.
+- **Side panel:** the tilt, which drawers are out, and **To spare**: how far the weight is behind the edge it would tip over. Below zero it leans or
+  falls forward. Under it, what everything weighs.
 
 What it is made of: the sliders' weights are the slicer's grams, the trays' come from their models' volume; the silica gel is the
 amount the cassette takes, and a round weighs a typical figure (`round_g` in `calibers.json`). Each part's centre of weight comes from its own mesh.
-What it leaves out: things bump into each other as plain boxes; plastic doesn't bend; rounds stay in their holes; a stack of
-boxes is one piece, held by its rails and keys; the drawer's click is the design's estimate and all friction is assumed (0.35 on the
-table, 0.8 under the base's rubber feet, 0.3 for the drawer); the sponge strip's drag is left out. A slow device plays it in slow motion.
+
+What it leaves out: **the seal strip's drag**, so a real drawer is harder to open than this one, and a light frame slides or tips before its drawer opens: hold it. The panel has the numbers. Things
+bump into each other as plain blocks; plastic doesn't bend; rounds stay in their holes; stacked frames are one piece, held by their pegs. The click is the design's estimate and all friction is assumed. A slow device plays it in slow motion.
 
 Its address is `#<product>/try/<caliber>/<variant>/<layers>/<flags>`, with the flags `r<n>` (rounds) and `base`:
 [`#cartridge-slider/try/308-win/insert/2/r50,base`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/try/308-win/insert/2/r50,base).
@@ -195,8 +213,8 @@ is `#<product>/<version>/<caliber>/<variant>/<layers>/<flags>`; the other pages 
 |---|---|
 | `r<n>` | rounds shown |
 | `split` | the trays in halves |
-| `row` | the sliders side by side |
-| `out<mm>-<mm>…`, `shut` | how far each drawer is out, the bottom box first |
+| `row` | the slider's frames side by side |
+| `out<mm>-<mm>…`, `shut` | how far each drawer is out, the lowest first |
 | `apart<n>` | taken apart, percent |
 | `hide<n>-<n>…` | parts hidden, by their place in the Parts list |
 | `edit~<file>~<change>~…` | a part changed in the Editor; on every page |
