@@ -1,6 +1,6 @@
 "use strict";
-// The playground's Stress, its sums: what a frame and its drawers carry with their rounds in them, drawn on them from green to red. The parts are worked out by
-// finite elements in workers (strength.js); here are the loads and where the parts touch each other. The wall, the shelf and the panel are shelf.js.
+// Stress, its sums: what a frame and its drawers carry with their rounds in them, drawn on them from green to red, for the playground's wall and for one part in the Editor. The parts are worked out by
+// finite elements in workers (strength.js); here are the loads and where the parts touch each other, and at the end the Editor's face for it. The wall, the shelf and the panel are shelf.js.
 //
 // The loads: every round stands on its own place in its drawer; the tray with its deck, the head with its card, the cassette with its silica gel and
 // the frame weigh what they weigh. A frame stands with its two sides and its closed back on those of the one under it. Every part is free and its forces balance: a
@@ -187,13 +187,63 @@ function bendTo(to) {                                  // the drawn bending grow
 
 // ------------------------------------------------------------------ what it looks like, and in words
 const SLATE = hex("#59676A"), veil = (it, alpha) => Object.assign(it, { alpha, skin: true });      // what isn't worked out; what is seen through
+const WORTH = `Estimates for solid PLA (drawers) and PETG (frames) that break at ${FLAT} MPa, and at ${ACROSS} between the printed layers: infill, warmth, years under load and the thin springs and clips are left out, and nothing has been printed to check them.`;
 // What the colours say: red is the most loaded spot (share: how much of what breaks it), or what breaks the plastic
 function legend(share) {
-  $("legend").hidden = false; $("sscale").value = ST.limit ? "limit" : "here"; sync();
+  $("legend").hidden = Card.on; $("sscale").value = ST.limit ? "limit" : "here"; sync();
   $("rampt").innerHTML = `${ST.limit ? "100 %" : percent(share)}<span> of what breaks it</span>`; $("broke").hidden = share < 1;
 }
 function legendAt(share) { $("tick").hidden = share === undefined; if (share !== undefined) $("tick").style.left = Math.min(1, share / ST.top) * 100 + "%"; }      // where the spot under the pointer is on it
 const percent = s => `${(100 * s).toFixed(s < 0.0995 ? 1 : 0)} %`, spare = s => s >= 1 ? 0 : 1 / Math.max(s, 1e-4), times = x => x >= 100 ? "over 100×" : x >= 10 ? x.toFixed(0) + "×" : x.toFixed(1) + "×", mpaOf = v => v.toFixed(v < 9.95 ? v < 0.095 ? 2 : 1 : 0);
 function nearestOf({ at, count }, p) { let i = 0, d = Infinity; for (let k = 0; k < count; k++) { const q = (at[3 * k] - p[0]) ** 2 + (at[3 * k + 1] - p[1]) ** 2 + (at[3 * k + 2] - p[2]) ** 2; if (q < d) { d = q; i = k; } } return i; }      // the corner nearest to p
 function readoutAt(e) { const c = canvas.getBoundingClientRect(), out = $("readout"); out.style.transform = `translate(${Math.min(c.width - out.offsetWidth - 8, e.clientX - c.left + 18)}px, ${Math.max(8, e.clientY - c.top - 58)}px)`; }
+function readoutOf(p, name, i, e) { ST.read = [viewNow()]; $("readout").innerHTML = `<b class="num">${mpaOf(p.mpa[i])} MPa</b><small>${esc(name)}, ${percent(p.shares[i])} of what breaks it</small>`; legendAt(p.shares[i]); readoutAt(e); }
+function readoutOld() { if (ST.read && ST.read[0] !== viewNow()) { $("readout").hidden = true; legendAt(); ST.read = null; } }      // the view has turned since
+$("sscale").onchange = () => { ST.limit = $("sscale").value === "limit"; if (mode === "playground") { playHash(); if (SH.res) shelfShow(); } else if (PS.felt.length) stressShow(); };
 const viewNow = () => [cam.theta, cam.phi, cam.dist, ...cam.target].join();
+
+// ------------------------------------------------------------------ one part in the Editor: the face "stress"
+// The frames as they are shown, every drawer full; of the chosen part, each one there is, in its colours, and the rest faint. A drawer pulled meanwhile is worked out again.
+// PS: {name: the part ("": none), token, busy, felt: [{layer, drawer, M, at, mpa, shares, …, it}], was: what the items were before, worst}
+const PS = { name: "", token: 0, busy: false, felt: [], was: new Map(), worst: null, big: 1 };
+const bears = name => !!cal.open && /^(Frame|Tray)$/.test(name);      // what the sums know: a frame, and a drawer's tray
+function stressOn(name, from) {
+  if (MS.on) measureMode(false); HIDDEN.delete(name); PS.name = name; Card.go("stress", { title: `Stress in the ${name.toLowerCase()}`, from }); solids(); markPick(); stressRun(); frameAll(true, bounds(items.filter(it => it.name === name)), 600);
+}
+function stressOff() {
+  PS.token++; if (PS.busy) newEra(); stressPlain(); cancelAnimationFrame(bending); LOOK.bend = 0;
+  Object.assign(PS, { name: "", busy: false, felt: [], worst: null }); $("readout").hidden = true; legendAt(); $("msvg").innerHTML = ""; status(""); Card.leave("stress"); solids(); arrange(); frameAll(true);
+}
+function stressPlain() { for (const [it, was] of PS.was) { feltDrop(it); Object.assign(it, was); } PS.was.clear(); }      // the parts as they were
+async function stressRun() {
+  const t = ++PS.token, { c, layers } = shown, each = drawersOf(c).length, outs = allOut(c, layers), id = c.id + ($("variant").value === "insert" ? "" : "~" + $("variant").value), { name } = PS; PS.busy = true; stressSays();
+  try {
+    CREW.made = () => {}; const P = await framePlan({ drawers: Array(each).fill({ id }) }), judged = (M, { mix }, own) => { const at = blend(M, mix); return { M, at, ...own, ...judge(M, at) }; };
+    const all = Array.from({ length: layers }, (_, k) => ({ P, out: outs.slice(k * each, (k + 1) * each), more: [0, 0] })), done = (await Promise.all((isOn("row", c) ? all.map(f => [f]) : [all]).map(boxColumn))).flatMap(r => r.parts);      // side by side, each stands on its own
+    if (t !== PS.token) return;
+    PS.felt = done.flatMap(({ frame, drawers }, layer) => name === "Frame" ? [judged(P.frame, frame, { layer })] : drawers.map((r, drawer) => judged(P.drawers[drawer].model, r, { layer, drawer })));
+    PS.busy = false; stressShow();
+  } catch (e) { if (t === PS.token && e !== STALE) { PS.busy = false; console.error(e); status("Couldn't work out the stress: " + e.message, 0, stressRun); } }
+}
+function stressShow() {                                // each one's own mesh, bent and coloured, in place of the plain one
+  stressPlain(); const w = PS.worst = PS.felt.reduce((a, b) => b.share > a.share ? b : a), frame = PS.name === "Frame" && partsOf(shown.c, $("variant").value).find(p => p.name === "Frame").at;
+  ST.top = ST.limit ? 1 : w.share; legend(w.share);
+  for (const f of PS.felt) {
+    const it = f.it = items.find(i => i.name === PS.name && i.layer === f.layer && (frame || i.drawer === f.drawer)); PS.was.set(it, { m: it.m, col: it.col, base: it.base });
+    it.m = f.M.m; it.col = hex(HEAT[0]); if (frame) it.base = sub(it.base, frame); feel(it, f, ST.top, () => 0);      // the sums have a frame where it stands round its drawer
+  }
+  const sag = Math.max(...PS.felt.map(f => f.sag)), far = Math.hypot(...sub(w.M.m.max, w.M.m.min)); PS.big = LARGER.find(k => k * sag <= far * 0.05) || 1; bendTo(PS.big); arrange(); stressSays();
+}
+function stressSays() {
+  const w = PS.worst, more = PS.felt.length > 1 ? `, in the most loaded of ${PS.felt.length}` : ""; $("stressed").classList.toggle("stale", PS.busy); $("heat").hidden = !w;
+  if (w) fill($("stressed"), `<p class="lead">${w.share >= 1 ? "It would break here." : `${spare(w.share) < 4 ? "It holds, without much to spare." : "It holds."} Its most loaded spot could take ${times(spare(w.share))} as much.`}</p><div class="figs"><span><b>${mpaOf(w.mpa[w.worst])} MPa</b> there</span><span><b>${percent(w.share)}</b> of what breaks it</span></div>`);
+  else $("stressed").innerHTML = '<p class="lead">Working it out…</p>';
+  fill($("stressnote"), `<p class="note">An estimate for solid plastic, with every drawer full${more}. Nothing has been printed to check it.</p>${fold("What it is worth", `Every round is on its own place, and every frame stands on the sides and the back of the one under it. Bending drawn ${PS.big > 1 ? `${PS.big} times ` : ""}larger. ${WORTH}`)}`);
+}
+function stressMarks() {                               // the most loaded spot
+  readoutOld(); const w = PS.worst; if (!w || !w.it) return; const i = w.worst, at = toScreen([0, 1, 2].map(a => w.it.off[a] + w.M.at[3 * i + a] + LOOK.bend * w.at[9 * i + 6 + a]));
+  $("msvg").innerHTML = at ? `<circle class="ring" cx="${at[0]}" cy="${at[1]}" r="8"/>` + label(at, `${mpaOf(w.mpa[i])} MPa`) : "";
+}
+function stressHover(e) {                              // the stress under the pointer
+  if (MS.on || !PS.felt.length) return; const hit = pickPoint(e), f = hit && PS.felt.find(f => f.it === hit.it); $("readout").hidden = !f; if (f) readoutOf(f, PS.name, nearestOf(f.M, sub(hit.at, f.it.off)), e); else legendAt();
+}

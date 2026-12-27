@@ -37,7 +37,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
 <link rel="stylesheet" href="site/site.css?v=acd8e8cf">
-<link rel="stylesheet" href="viewer/viewer.css?v=a52d942e">
+<link rel="stylesheet" href="viewer/viewer.css?v=4e37e69b">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
 </script>
@@ -69,17 +69,13 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     <button class="btn main" id="getfiles" data-icon="download" title="What to print for this one, and its files" hidden>Files</button>
   </header>
 
-  <!-- the tools over the model; three of them open a card -->
+  <!-- the tools over the model; two of them open a card -->
   <div id="rail" class="plate" role="toolbar" aria-label="Tools" data-tips="right">
-    <button class="btn icon bare" id="aparttool" data-icon="apart" data-for="current" title="Take it apart (E)" aria-label="Take it apart" aria-expanded="false" aria-pressed="false" hidden></button>
     <button class="btn icon bare" id="sectool" data-icon="section" title="Cut the model open (X)" aria-label="Section" aria-expanded="false" aria-pressed="false"></button>
     <button class="btn icon bare" id="holotool" data-icon="holo" data-for="simulate live" title="Hologram: look through what stands still (T)" aria-label="Hologram" aria-pressed="false"></button>
     <button class="btn icon bare" id="measure" data-icon="measure" title="Measure between two points (M)" aria-label="Measure" aria-pressed="false"></button>
     <button class="btn icon bare" id="reset" data-icon="fit" title="The first view again (0)" aria-label="The first view again"></button>
     <button class="btn icon bare" id="opttool" data-icon="sliders" title="How it is drawn (V)" aria-label="View options" aria-expanded="false"></button>
-  </div>
-  <div class="tip plate" id="aparttip" hidden>
-    <div class="range"><label for="apart">Taken apart</label><output id="apartv" for="apart"></output><input type="range" id="apart" min="0" max="100" value="0"></div>
   </div>
   <div class="tip plate" id="sectip" hidden><div id="cutting">
     <div class="line"><span>Cut</span>
@@ -105,27 +101,21 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <label class="check"><input type="checkbox" id="grid" checked>Floor grid</label>
       <label class="check" title="The engraved labels in a second colour, as printed with the filament change"><input type="checkbox" id="tone" checked>Two-colour labels</label>
     </div>
-    <div data-for="current build">
-      <label class="check" id="rowl" data-for="current" hidden title="The frames joined in a row instead of stacked"><input type="checkbox" id="row">Side by side</label>
-      <label class="check" id="splitl" hidden title="The tray in two halves that fit a 180 mm print bed"><input type="checkbox" id="split">Split in half</label>
-    </div>
     <div data-for="playground">
       <label class="check"><input type="checkbox" id="prounds">Rounds in the drawers</label>
     </div>
     <details class="fold" id="keys"><summary><span>Keys</span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary><dl></dl></details>
   </div></div>
   <div id="cube" role="group" aria-label="Look from"></div>
-  <div id="pick" class="plate" hidden></div>
-  <div id="legend" class="plate" role="group" aria-label="What the colours say" hidden>
+  <div id="legend" class="plate" hidden><div id="heat" role="group" aria-label="What the colours say">
     <span class="soft">Red is</span><select id="sscale" data-seg aria-label="What red stands for"><option value="here" data-short="Most here">The most loaded spot here</option><option value="limit" data-short="Breaking">What breaks the plastic</option></select>
     <i id="ramp"><b id="tick" hidden></b></i>
     <div class="ends num"><span>0</span><b id="broke" data-icon="alert" hidden>Past breaking</b><span id="rampt"></span></div>
-  </div>
+  </div></div>
 
   <!-- the dock, what is acted with; and the side panel, its choices and what there is to read. On a phone they share one sheet -->
   <div id="sheet" class="plate"><button id="grab" aria-expanded="false"></button><div id="scroll">
     <section id="dock" class="plate" aria-label="Choose and play">
-      <div class="lineup" id="cals" data-for="current try build" role="group" aria-label="Caliber" data-peek></div>
       <div class="lineup" id="pcals" data-for="playground" role="group" aria-label="Caliber of the next drawers"></div>
       <div class="acts" data-for="playground" data-peek>
         <div class="seg" id="ptools" role="group" aria-label="Click to">
@@ -154,42 +144,20 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     </section>
     <section id="side" class="plate" aria-label="About the model">
       <header id="head"><h2 class="name"></h2><span class="soft num"></span></header>
-      <div class="lines" data-for="current live simulate">
+      <div class="lines" data-for="live simulate">
         <div class="line" data-peek id="variantl"><span>Drawer</span><select id="variant" data-seg aria-label="Variant"></select></div>
-        <div class="line" data-peek id="layersl"><span>Layers</span>
-          <select id="layers" data-seg aria-label="Layers">
-            <option value="1">1 layer</option>
-            <option value="2" data-short="2">Stack of 2</option>
-            <option value="3" data-short="3">Stack of 3</option>
-          </select></div>
-        <div class="range rounds" id="roundsl" data-for="current try" hidden><label for="nrounds">Rounds</label><input type="range" id="nrounds" min="0" max="100" value="0"><output id="nroundsv" for="nrounds"></output></div>
       </div>
-      <div class="lines" data-for="edit">
-        <div class="tiles" id="etools" role="group" aria-label="Tool" data-peek>
-          <button data-tool="pull" data-icon="pull" aria-pressed="true" title="Pull a flat face out, or push it in">Pull</button>
-          <button data-tool="hole" data-icon="hole" aria-pressed="false" title="A round hole">Hole</button>
-          <button data-tool="pocket" data-icon="pocket" aria-pressed="false" title="A square-cornered pocket">Pocket</button>
-          <button data-tool="block" data-icon="block" aria-pressed="false" title="A block on a face">Block</button>
-          <button data-tool="post" data-icon="post" aria-pressed="false" title="A round post on a face">Post</button></div>
-        <p id="esay" class="soft" data-peek></p>
-      </div>
-      <div class="enums" id="enums" data-for="edit" data-peek></div>
       <div class="lines" data-for="playground">
         <div class="line"><span>Drawer</span><select id="pvariant" data-seg aria-label="The next drawers"></select></div>
         <div class="line two"><label class="check" title="A base with two toes under every column"><input type="checkbox" id="pacc">Bases and toes</label><label class="check" title="A cover on every column and on every bare side"><input type="checkbox" id="pcover">Covers</label></div>
         <div class="line two"><label class="check" title="What every frame carries, all of them full, from green to red"><input type="checkbox" id="pload" aria-label="Stress">Stress</label>
           <select id="pstand" data-seg aria-label="The wall stands on" hidden><option value="flat" data-short="On a table">Standing on a table</option><option value="shelf" data-short="On a shelf">On a shelf, whose board bends</option></select></div>
       </div>
-      <div class="seg" id="tabs" data-for="current playground" role="group" aria-label="Panel">
-        <button data-tab="info" data-for="current" aria-pressed="true">Details</button>
-        <button data-tab="partlist" data-for="current" aria-pressed="false">Parts</button>
+      <div class="seg" id="tabs" data-for="playground" role="group" aria-label="Panel">
         <button data-tab="play" data-for="playground" aria-pressed="false">Wall</button>
         <button data-tab="prints" data-for="playground" aria-pressed="false">Print list</button>
       </div>
       <div id="panels">
-        <div class="stack" id="info" data-for="current"></div>
-        <div class="stack" id="partlist" data-for="current" hidden></div>
-        <div class="stack" id="edit" data-for="edit"></div>
         <div class="stack" id="play" data-for="playground"></div>
         <div class="stack" id="prints" data-for="playground" hidden></div>
         <div class="stack" id="sim" data-for="simulate"></div>
@@ -205,8 +173,43 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     <div id="ctop">
       <button class="btn icon bare" id="cback" data-icon="back" title="Back (Esc)" aria-label="Back"></button><h2 id="ctitle" tabindex="-1"></h2>
       <div class="cline" data-for="build"><button id="bwhat" class="what" data-go="choose" title="What to build"></button><button id="bnum" class="num" data-go="steps" title="All steps"></button></div>
+      <div class="cline" data-for="current"><button id="mdetails" data-go="details"></button><button id="mparts" data-go="parts"></button></div>
       <div class="cline" data-for="try"><button id="twhat" class="what" data-go="trywhat" title="What to try"></button><button id="tweight" class="num" data-go="weights" title="What it weighs"></button></div>
       <button class="btn icon bare" id="cview" data-icon="sliders" data-go="view" title="View: cut it open, how it is drawn, keys (V)" aria-label="View"></button>
+    </div>
+    <div class="face" data-face="model" data-main data-for="current" role="region" aria-labelledby="mname">
+      <h2 class="name" id="mname" tabindex="-1"></h2>
+      <p class="say" id="msay"></p>
+      <div data-takes="cals"></div>
+      <div class="lines"><div data-takes="variantl"></div><div data-takes="roundsl"></div></div>
+      <div class="acts"><button class="btn main" id="mbuild" title="What to buy, print and put together, step by step">Build it</button></div>
+    </div>
+    <div class="face" data-face="details" data-title="Details" data-for="current" role="region" aria-labelledby="ctitle">
+      <div class="stack" id="info"></div>
+      <div class="lines"><div data-takes="layersl"></div><div data-takes="rowl"></div><div data-takes="splitl"></div>
+        <button class="btn" id="mopen" data-icon="pull" title="The top drawer out or in (O)">Open or shut the drawer</button></div>
+      <div id="mfacts"></div>
+    </div>
+    <div class="face stack" id="partlist" data-face="parts" data-title="Parts" data-for="current" role="region" aria-labelledby="ctitle"></div>
+    <div class="face" id="part" data-face="part" data-view data-for="current" role="region" aria-labelledby="ctitle"></div>
+    <div class="face" data-face="edit" data-view data-for="current" role="region" aria-labelledby="ctitle">
+      <div class="tiles" id="etools" role="group" aria-label="Tool">
+        <button data-tool="pull" data-icon="pull" aria-pressed="true" title="Pull a flat face out, or push it in">Pull</button>
+        <button data-tool="hole" data-icon="hole" aria-pressed="false" title="A round hole">Hole</button>
+        <button data-tool="pocket" data-icon="pocket" aria-pressed="false" title="A square-cornered pocket">Pocket</button>
+        <button data-tool="block" data-icon="block" aria-pressed="false" title="A block on a face">Block</button>
+        <button data-tool="post" data-icon="post" aria-pressed="false" title="A round post on a face">Post</button></div>
+      <p id="esay" class="say"></p>
+      <div class="enums" id="enums"></div>
+      <div id="edit"></div>
+      <div class="acts"><button class="btn main" id="edone" title="Leave the tools">Done</button>
+        <button class="btn icon" id="eundo" data-icon="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+        <button class="btn icon" id="eredo" data-icon="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"></button></div>
+    </div>
+    <div class="face" data-face="stress" data-view data-for="current" role="region" aria-labelledby="ctitle">
+      <div id="stressed"></div>
+      <div data-takes="heat"></div>
+      <div id="stressnote"></div>
     </div>
     <div class="face" data-face="step" data-main data-for="build" role="region" aria-labelledby="bname">
       <div id="way" role="slider" tabindex="0" aria-label="Step" aria-valuemin="1"><i></i><i></i><i></i><b hidden></b></div>
@@ -244,13 +247,27 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
         <label class="check" id="tbasel" title="Stand it on its base, whose two toes reach out in front" hidden><input type="checkbox" id="tbase">On its base, with toes and rubber feet</label></div>
     </div>
     <div class="face stack" id="weights" data-face="weights" data-title="What it weighs" data-for="try" role="region" aria-labelledby="ctitle"></div>
-    <div class="face" data-face="view" data-title="View" data-for="build try" role="region" aria-labelledby="ctitle">
+    <div class="face" data-face="view" data-title="View" data-for="current build try" role="region" aria-labelledby="ctitle">
+      <div class="range" id="apartl" data-for="current"><label for="apart">Taken apart</label><output id="apartv" for="apart"></output><input type="range" id="apart" min="0" max="100" value="0"></div>
       <div data-takes="cutting"></div>
-      <button class="btn" id="cfirst" data-icon="fit" title="The first view again (0)">The first view</button>
+      <div class="chips"><button class="btn" id="cfirst" data-icon="fit" title="The first view again (0)">The first view</button><button class="btn" id="cmeasure" data-icon="measure" aria-pressed="false" title="Between two points of the model (M)">Measure</button></div>
       <div data-takes="drawing"></div>
     </div>
   </section>
   <p id="bsaid" class="sr" role="status"></p>
+  <!-- what several faces take in turn, while none of them has it -->
+  <div hidden>
+    <div class="lineup" id="cals" role="group" aria-label="Caliber"></div>
+    <div class="line" id="layersl"><span>Layers</span>
+      <select id="layers" data-seg aria-label="Layers">
+        <option value="1">1 layer</option>
+        <option value="2" data-short="2">Stack of 2</option>
+        <option value="3" data-short="3">Stack of 3</option>
+      </select></div>
+    <label class="check" id="rowl" hidden title="The frames joined in a row instead of stacked"><input type="checkbox" id="row">Side by side</label>
+    <label class="check" id="splitl" hidden title="The tray in two halves that fit a 180 mm print bed"><input type="checkbox" id="split">Split in half</label>
+    <div class="range rounds" id="roundsl" hidden><label for="nrounds">Rounds</label><input type="range" id="nrounds" min="0" max="100" value="0"><output id="nroundsv" for="nrounds"></output></div>
+  </div>
 
   <div class="toasts"><div class="toast plate busy" id="status" role="status"><span class="spin"></span><span>Loading…</span></div><p class="toast plate" id="hint" hidden></p></div>
   <div id="open" data-icon="folder" hidden>
@@ -267,18 +284,18 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/files.js?v=fabc7fcf"></script>
 <script src="viewer/folder.js?v=96774a92"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
-<script src="viewer/ui.js?v=e240b615"></script>
-<script src="viewer/card.js?v=c7510afe"></script>
+<script src="viewer/ui.js?v=e1ce1954"></script>
+<script src="viewer/card.js?v=b1403928"></script>
 <script src="viewer/space.js?v=cc50c388"></script>
 <script src="viewer/shade.js?v=9ddc000a"></script>
 <script src="viewer/mesh.js?v=daff9767"></script>
 <script src="viewer/stack.js?v=1919330f"></script>
-<script src="viewer/render.js?v=95a74bc0"></script>
-<script src="viewer/view.js?v=292f3dc1"></script>
-<script src="viewer/products.js?v=8e3f8f35"></script>
+<script src="viewer/render.js?v=2df516d1"></script>
+<script src="viewer/view.js?v=b0ca1af0"></script>
+<script src="viewer/products.js?v=22c95328"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
-<script src="viewer/edit.js?v=231b1c43"></script>
-<script src="viewer/parts.js?v=e2816e56"></script>
+<script src="viewer/edit.js?v=2edde0bd"></script>
+<script src="viewer/parts.js?v=dc6a9d17"></script>
 <script src="viewer/anim.js?v=868b632c"></script>
 <script src="viewer/planner.js?v=b1071dbf"></script>
 <script src="viewer/playground.js?v=2ef70ba3"></script>
@@ -287,12 +304,12 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/live.js?v=10058f7a"></script>
 <script src="viewer/try.js?v=08995179"></script>
 <script src="viewer/strength.js?v=9811d9c4"></script>
-<script src="viewer/stress.js?v=f1924ecd"></script>
-<script src="viewer/shelf.js?v=6c5507a4"></script>
+<script src="viewer/stress.js?v=c9b02bc2"></script>
+<script src="viewer/shelf.js?v=51329982"></script>
 <script src="viewer/prints.js?v=8d8a394a"></script>
 <script src="viewer/printing.js?v=e51ae304"></script>
 <script src="viewer/build.js?v=b5a57b50"></script>
-<script src="viewer/commands.js?v=e036bfaf"></script>
+<script src="viewer/commands.js?v=987557b8"></script>
 <script src="viewer/start.js?v=4def2f01"></script>
 </body>
 </html>

@@ -85,18 +85,20 @@ $("menulist").onclick = e => {
 addEventListener("pointerdown", e => { if (!$("menu").contains(e.target)) $("menu").open = false; });
 addEventListener("keydown", e => { if (e.key === "Escape") { $("menu").open = false; tool(); } });
 
-// ------------------------------------------------------------------ the cards under the tools: take apart, section, view options
-const TOOLS = { aparttip: "aparttool", sectip: "sectool", opttip: "opttool" };
-function tool(id) {                                   // open this one, or shut it; none: shut them all. On the card they are one face, View
+// ------------------------------------------------------------------ the cards under the tools: section, view options
+const TOOLS = { sectip: "sectool", opttip: "opttool" };
+let viewed = "";                                      // the tool that was asked for last: asked for again, View shuts
+function tool(id) {                                   // open this one, or shut it; none: shut them all. On the card they are one face, View, and "apart" is there too
   if (Card.on) {
-    const cut = id === "sectip" && !$("sec").value; if (cut) { $("sec").value = "x"; $("sec").onchange(); sync(); }
-    if (id) { if (Card.at === "view" && !cut) Card.back(true); else Card.go("view", { from: $("cview") }); } return;
+    if (!id) return; const cut = id === "sectip" && !$("sec").value, again = Card.at === "view" && viewed === id && !cut; if (cut) { $("sec").value = "x"; $("sec").onchange(); sync(); }
+    viewed = id; if (again) Card.back(); else Card.go("view", { from: $("cview") }); return;
   }
   for (const [t, b] of Object.entries(TOOLS)) { const on = t === id && $(t).hidden; $(t).hidden = !on; $(b).setAttribute("aria-expanded", on); }
   if (!$("sectip").hidden && !$("sec").value) { $("sec").value = "x"; $("sec").onchange(); }      // opening it cuts at once
   sync();
 }
 for (const [t, b] of Object.entries(TOOLS)) $(b).onclick = () => tool(t);
+const viewLit = () => { const on = [$("sec").value && "cut open", MS.on && "measuring", mode === "current" && APART.by > 0 && "taken apart"].filter(Boolean); $("cview").classList.toggle("lit", on.length > 0); $("cview").setAttribute("aria-label", ["View", ...on].join(", ")); };      // the button says what is on behind it
 $("sidebtn").onclick = () => { const off = $("app").classList.toggle("noside"); press($("sidebtn"), !off); relayout(); };
 
 // ------------------------------------------------------------------ the phone's sheet

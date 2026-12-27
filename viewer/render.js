@@ -16,7 +16,7 @@ function draw(rested) {
   moveCam(); blank = false;
   gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   paint(items.filter(it => (it.alpha ?? 1) > 0.01 && visible(it)), matrices(), { px: dpr, clip: clipPlane(), tones: $("tone").checked, marked: tintRGB() });
-  measureDraw(); cubeTurn(); if (mode === "try") tryMarks(); else if (SH.res && mode === "playground") shelfMarks(); else if (ED.on && !MS.on) editMarks();
+  measureDraw(); cubeTurn(); if (mode === "try") tryMarks(); else if (SH.res && mode === "playground") shelfMarks(); else if (ED.on && !MS.on) editMarks(); else if (PS.name && !MS.on) stressMarks();
 }
 const redraw = () => { if (gl && !frame && !ticking) frame = requestAnimationFrame(draw); };
 const tick = f => { if (!ticking) ticking = requestAnimationFrame(ts => { ticking = 0; f(ts); }); }, stopClock = () => { cancelAnimationFrame(ticking); ticking = 0; };      // f asks for its next frame before it draws
@@ -88,7 +88,7 @@ function clipPlane() {
   const n = [0, 0, 0]; n[i] = SEC_SIGN[a] * ($("secflip").getAttribute("aria-pressed") === "true" ? -1 : 1);
   return [...n, n[i] * pos];
 }
-$("sec").onchange = () => { const on = !!$("sec").value; press($("sectool"), on); $("secpos").disabled = $("secflip").disabled = !on; if (!on) $("secposv").textContent = ""; redraw(); };
+$("sec").onchange = () => { const on = !!$("sec").value; press($("sectool"), on); viewLit(); $("secpos").disabled = $("secflip").disabled = !on; if (!on) $("secposv").textContent = ""; redraw(); };
 $("secpos").oninput = redraw;
 $("secflip").onclick = () => { press($("secflip"), $("secflip").getAttribute("aria-pressed") !== "true"); redraw(); };
 
@@ -237,12 +237,13 @@ function measureDraw() {
 }
 function measureMode(on) {
   MS.on = on; MS.pts = []; $("readout").hidden = true;
-  press($("measure"), on);
-  canvas.style.cursor = on ? "crosshair" : ""; if (on) partPick(null);
+  press($("measure"), on); press($("cmeasure"), on); viewLit();
+  canvas.style.cursor = on ? "crosshair" : "";
   if (on) { status("Pick a point on the model, then another", 2500); if (mode === "playground") playHover(null); }
   redraw();
 }
 $("measure").onclick = () => measureMode(!MS.on);
-addEventListener("keydown", e => { if (e.key === "Escape" && MS.on && MS.pts.length) { MS.pts = []; redraw(); } });
+const measureLet = () => { if (!MS.on || !MS.pts.length) return false; MS.pts = []; redraw(); return true; };
+Card.holds(measureLet); addEventListener("keydown", e => { if (e.key === "Escape" && !Card.on) measureLet(); });
 $("tone").checked = stored("tone") !== "0";
 $("tone").onchange = () => { store("tone", $("tone").checked ? "1" : "0"); redraw(); };

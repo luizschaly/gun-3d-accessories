@@ -112,7 +112,7 @@ function tipsSay() {
 }
 function shelfSays() {
   const el = $("shelfres"), R = SH.res; if (!el) return;
-  $("shelfnote").textContent = `Every drawer is counted full, its rounds each on their own place, and every frame stands on the sides and the back of the one under it. Bases, pegs and covers only weigh. Bending drawn ${SH.big > 1 ? `${SH.big} times ` : ""}larger. Estimates for solid PLA (drawers) and PETG (frames) that break at ${FLAT} MPa, and at ${ACROSS} between the printed layers: infill, warmth, years under load and the thin springs and clips are left out, and nothing has been printed to check them.${SH.flat ? "" : " The board’s figures are typical for its material. A shelf’s width and depth, typed in below, are the board’s too."}`; el.classList.toggle("stale", SH.busy);
+  $("shelfnote").textContent = `Every drawer is counted full, its rounds each on their own place, and every frame stands on the sides and the back of the one under it. Bases, pegs and covers only weigh. Bending drawn ${SH.big > 1 ? `${SH.big} times ` : ""}larger. ${WORTH}${SH.flat ? "" : " The board’s figures are typical for its material. A shelf’s width and depth, typed in below, are the board’s too."}`; el.classList.toggle("stale", SH.busy);
   if (!R) { el.innerHTML = `<p class="lead">Working it out…</p>`; return; } if (!R.at) { el.innerHTML = ""; return; }
   const { at, B } = R, w = SH.worst, tips = tipsSay(), lead = say => (tips ? `<p class="lead">${esc(tips)}</p><p>` : `<p class="lead">`) + `${say}</p>`, mm = v => v.toFixed(v < 9.95 ? 1 : 0), all = grams(1000 * R.load / 9.81), high = playCol(w.box.key).length > 1, one = w.box.k ? `frame ${w.box.k + 1} of its column` : `the ${high ? "lowest " : ""}frame${high ? " of its column" : ""}`, name = w.c ? `${feltName(w)}${high ? " in " + one : ""}` : one;
   if (!B) {
@@ -127,7 +127,7 @@ function feltAt({ M, it, turn, at }, i) {              // where a corner of such
   return [x, y, it.off[2] + p[2] - (B ? k * B.down(x - place.x) : 0)];
 }
 function shelfMarks() {                                // the most loaded spot, and how far the board has come down, against where it would be straight
-  if (ST.read && ST.read[0] !== viewNow()) { $("readout").hidden = true; legendAt(); ST.read = null; }
+  readoutOld();
   const R = SH.res; if (!R || !R.at) return; const w = SH.worst, spot = w && w.it && toScreen(feltAt(w, w.worst)), ring = spot ? `<circle class="ring" cx="${spot[0]}" cy="${spot[1]}" r="8"/>` + label(spot, `${mpaOf(w.mpa[w.worst])} MPa, ${esc(w.c ? w.c.name : w.part)}`) : "";      // it can be inside a frame, seen through the others: the name says which
   if (!R.B || !SH.items.length) { $("msvg").innerHTML = ring; return; }
   const { at, B } = R, n = 40, line = f => Array.from({ length: n + 1 }, (_, i) => toScreen([at.x + at.W * i / n, at.y, at.z - SH.thick + f(at.W * i / n)])), [a, c] = [toScreen([at.x, at.y, at.z - SH.thick]), toScreen([at.x + at.W, at.y, at.z - SH.thick])], low = line(x => -B.down(x) * LOOK.bend); if (!a || !c || low.some(p => !p)) return;
@@ -138,10 +138,8 @@ function shelfMarks() {                                // the most loaded spot, 
 function shelfHover(e) {
   if (ST.hover) return; ST.hover = requestAnimationFrame(() => {
     ST.hover = null; if (mode !== "playground") return; const out = $("readout"), hit = SH.res && !ptrs.size && !MS.on && pickPoint(e), b = hit && [...SH.res.felt.values()].flat().find(b => b.it === hit.it); if (!MS.on) out.hidden = !b; legendAt(); if (!b) return;
-    const { M, it, turn } = b, p = turn ? [it.off[0] + 2 * turn[0] - hit.at[0], it.off[1] + 2 * turn[1] - hit.at[1], hit.at[2] - it.off[2]] : sub(hit.at, it.off), i = nearestOf(M, p); ST.read = [viewNow()];
-    out.innerHTML = `<b class="num">${mpaOf(b.mpa[i])} MPa</b><small>${esc(feltName(b))}, ${percent(b.shares[i])} of what breaks it</small>`; legendAt(b.shares[i]); readoutAt(e);
+    const { M, it, turn } = b, p = turn ? [it.off[0] + 2 * turn[0] - hit.at[0], it.off[1] + 2 * turn[1] - hit.at[1], hit.at[2] - it.off[2]] : sub(hit.at, it.off), i = nearestOf(M, p); readoutOf(b, feltName(b), i, e);
   });
 }
 $("pload").onchange = () => { SH.on = $("pload").checked; shelfSwitch(); if (!SH.on) { shelfStop(); bendTo(0); LOOK.floor = null; } playBuild(false); };      // its picture stays until the plain one is there (playBuild)
 $("pstand").onchange = () => { SH.flat = $("pstand").value === "flat"; SH.big = 0; playPanel(); playHash(); shelfSoon(); };
-$("sscale").onchange = () => { ST.limit = $("sscale").value === "limit"; playHash(); if (SH.res) shelfShow(); };

@@ -9,7 +9,7 @@ const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const loadFailed = (err, again = () => show(true)) => { console.warn(err); status(err.status === 0 ? "No connection: the models didn't load" : err.status ? `The server didn't send ${err.message.split("/").pop().replace(/\?.*/, "")}` : "Couldn't load the models: " + err.message, 0, again); };
 
 // Each category has its own scene, camera and address; switching keeps them.
-let mode = "current", tab = "info";                  // tab: the side panel's page for the current products
+let mode = "current";
 const TOUCH = matchMedia("(pointer: coarse)").matches, MODES = { "m-current": "current", "m-play": "playground", "m-try": "try", "m-build": "build", "m-sim": "simulate", "m-live": "live" };
 // The other pages, by the first word of their address: whether this product has one, going to it (hash: its address, if one
 // was given; s: the scene kept from last time) and leaving it. The scenes of those with "again" aren't kept.
@@ -20,23 +20,21 @@ const PAGES = {
   live: { ok: () => liveOK(), enter: h => liveEnter(h), leave: () => liveLeave(), again: true },
 };
 const saved = {};                                      // page -> {items, cam, hash}
-const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap a part to pick it", playground: "Tap a tile or a frame to place the next one, pull a drawer by its head", simulate: "Tap a case to follow it", live: "Tap a case below to drop it in", try: "Drag a part to pick it up", build: "Tap a piece to see how to print it" }
+const HINTS = TOUCH ? { current: "Tap a part to pick it", playground: "Tap a tile or a frame to place the next one, pull a drawer by its head", simulate: "Tap a case to follow it", live: "Tap a case below to drop it in", try: "Drag a part to pick it up", build: "Tap a piece to see how to print it" }
   : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a frame to place the next one, pull a drawer by its head", simulate: "Click a case to follow it", live: "Click a case below to drop it in", try: "Drag a part to pick it up, drag beside it to turn the view", build: "Point at a piece to see how to print it" };
 let tabAt = "current";                                 // the page whose tab was brought into view last
 function showMode() {                                  // what belongs to this category: elements marked data-for
-  const page = ED.on ? "edit" : mode;                  // changing a part: tools of its own (edit.js)
-  Card.main(page);
-  for (const el of document.querySelectorAll("[data-for]")) el.classList.toggle("off", !el.dataset.for.split(" ").includes(page));
-  $("m-current").textContent = cfg && cfg.simulation ? "Model" : "Editor"; $("app").classList.toggle("editing", !!ED.on); $("app").classList.remove("fresh");
+  Card.main(mode);
+  for (const el of document.querySelectorAll("[data-for]")) el.classList.toggle("off", !el.dataset.for.split(" ").includes(mode));
+  $("m-current").textContent = cfg && cfg.simulation ? "Model" : "Editor"; $("app").classList.remove("fresh");
   for (const b in MODES) { press($(b), MODES[b] === mode); if (MODES[b] === mode && mode !== tabAt && phone()) $(b).scrollIntoView({ inline: "center", block: "nearest" }); }
   tabAt = phone() ? mode : "";
   $("getfiles").hidden = !buildOK();
   $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", live: ": playground", try: ": try it", build: ": build it" }[mode]);
-  $("side").classList.toggle("slim", simOK()); $("side").classList.toggle("ways", !$("variant").hidden);      // a machine: no layers or rounds to choose, its variants (crank, motor) if it has any
   $("layersl").hidden = mode === "build" && !!(cal && productAnim(cal));      // one box is put together at a time
-  $("measure").hidden = ["simulate", "live", "try", "build"].includes(mode);      // things that move
+  $("measure").hidden = $("cmeasure").hidden = ["simulate", "live", "try", "build"].includes(mode); viewLit();      // things that move
   hint(mode, HINTS[mode]);
-  sync(); sheetTo(); pickBar();
+  sync(); sheetTo();
 }
 // What a page was at (its rounds, its step) holds for the box it had then; with another one chosen since, it opens on that one
 const kept = h => h && cal && `${h}/`.includes(`/${cal.id}/${$("variant").value}/${$("layers").value}/`) ? h : "";
@@ -68,7 +66,8 @@ function setMode(m, hash) {
 for (const b in MODES) $(b).onclick = () => setMode(MODES[b]);
 $("getfiles").onclick = () => { if (mode === "playground") { playTab("prints"); if ($("app").classList.contains("noside")) $("sidebtn").click(); return; } setMode("build"); Card.go("files", { from: $("getfiles") }); };
 $("reset").onclick = () => { A.hand = false; frameAll(false); };
-$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { if (mode === "playground") playTab(b.dataset.tab); else { tab = b.dataset.tab; about(); } if (SHEET.at === 0) sheetTo(1); } };
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { playTab(b.dataset.tab); if (SHEET.at === 0) sheetTo(1); } };
+$("mbuild").onclick = () => setMode("build"); $("mopen").onclick = () => drawerKey();
 
 // ------------------------------------------------------------------ the address
 // Every address starts with the product: #<product>/<version>/<caliber>/<variant>/<layers>/<flags>. flags, comma
@@ -159,11 +158,11 @@ const pickProduct = p => p !== PRODUCT && useProduct(p, mode ? "#" + (mode === "
 let productToken = 0, asked = "#";                    // asked: the page of the product that is on its way
 async function useProduct(prod, rest) {
   const t = ++productToken; asked = rest;
-  stopClock(); editOff(true); tryLeave(); buildLeave(); glideStop(); playLeave(); TR.hash = BD.hash = "";
+  stopClock(); editOff(true); Card.back(true); tryLeave(); buildLeave(); glideStop(); playLeave(); TR.hash = BD.hash = "";
   PRODUCT = prod; BASE = prod.path;
   document.title = `${prod.name}: viewer`;
   items = []; shown = null; for (const k in saved) saved[k] = null;
-  partPick(null); HIDDEN.clear(); DRAWERS.out = null; liveEnd(); APART.by = 0;
+  partPick(null); HIDDEN.clear(); THROUGH.clear(); DRAWERS.out = null; liveEnd(); APART.by = 0;
   Object.assign(SIM, { run: null, playing: false, shapes: null, follow: -1, token: SIM.token + 1 });
   cal = null; cfg = null; expanded.clear(); awake(false); mode = "";      // no page until it is here: nothing on the stage or the keyboard has anything to act on
   cam.box = null; drawn = false; $("title").textContent = prod.name; status(`Loading ${prod.name}…`); redraw();
@@ -220,7 +219,7 @@ function useCalibers(id, variant, quiet) {
   $("layers").hidden = !set.calibers.some(c => c.layer_pitch);         // stacking products only
   $("layers").options[0].text = cfg.unit ? "1 " + cfg.unit.toLowerCase() : "1 layer";
   $("m-play").hidden = !playOK(); $("m-try").hidden = !tryOK(); $("m-build").hidden = !buildOK();
-  $("aparttool").hidden = !set.calibers.some(c => c.layer_pitch);
+  $("apartl").hidden = !set.calibers.some(c => c.layer_pitch);
   select(set.calibers.some(c => c.id === id) ? id : set.calibers[0].id, quiet);
 }
 for (const id of ["layers", ...SWITCHES.map(s => s[0])]) $(id).onchange = () => show(true);
@@ -251,7 +250,7 @@ async function show(keepAngle, keepView) {
   if (mode === "simulate" && SIM.run) { showMode(); simVariant(); return; }
   if (mode === "live") { showMode(); liveEnter(["live", $("variant").value, LV.view.toLowerCase()].join("/")); return; }
   if (mode !== "current") return;
-  editOff(true); showMode();
+  editOff(true); Card.leave("stress"); showMode();
   const t = ++token, c = cal, chosen = $("variant").value, layers = layersOf(c);
   [2, 3].forEach(n => $("layers").options[n - 1].text = (isOn("row", c) ? "Row of " : "Stack of ") + n);
   tint(c.color);
@@ -268,26 +267,35 @@ async function show(keepAngle, keepView) {
   if (keepView) relayout(); else frameAll(keepAngle);
 }
 
-// The side panel's pages for the chosen caliber and variant.
-function about() {
-  const c = cal, variant = c && c.files[$("variant").value] ? $("variant").value : "insert";
-  if (!c || mode !== "current" || ED.on) return;
-  const pages = { info: () => info(c, variant), partlist: partList };
-  for (const b of $("tabs").children) press(b, b.dataset.tab === tab);
-  for (const p in pages) $(p).hidden = p !== tab;
-  grab(c.name, c.capacity ? plural(c.capacity, "round") : "");
-  pages[tab]();
+// ------------------------------------------------------------------ the Editor's card: what it is ("model"), and all there is to say about it ("details"). The parts' faces are in parts.js, changing one in edit.js, its stress in stress.js
+function about() {                                     // the face on screen, for what is chosen now; one that isn't is filled when it opens
+  if (!cal || mode !== "current") return;
+  const gone = partRows().filter(p => HIDDEN.has(p.name)).length;
+  refresh("mdetails", "Details" + icon("down")); refresh("mparts", `Parts${gone ? `, ${gone} hidden` : ""}${icon("down")}`);
+  ({ model: modelFace, details: detailsFace, parts: partList, part: partFace })[Card.at]?.();
 }
+const COUNT = ["no", "one", "two", "three"];
+function modelFace() {
+  const c = cal, n = layersOf(c), unit = (cfg.unit || "Tray").toLowerCase(), way = (c.specs || {})["The line"];
+  $("mname").textContent = c.capacity ? c.name : PRODUCT.name; $("mbuild").hidden = !buildOK();
+  $("msay").textContent = c.capacity ? `Holds ${plural(c.capacity * n, "round")}${n > 1 ? ` in ${COUNT[n]} ${unit}s` : c.drawers ? ` in ${COUNT[c.drawers.length]} drawer${c.drawers.length > 1 ? "s" : ""}` : ""}.` : way ? `For fired, empty cases: the line is ${way}.` : "";
+}
+function detailsFace() {
+  info(cal, cal.files[$("variant").value] ? $("variant").value : "insert");
+  $("mopen").hidden = !cal.open; $("mopen").disabled = APART.by > 0;
+}
+const ROWS = 7;                                        // so many facts are to be read at once; the rest is folded away
 function info(c, variant) {
-  const rows = [], row = (k, v) => v && rows.push([k, v]), names = [$("variant").hidden ? "" : $("variant").selectedOptions[0].text, `${$("variant").hidden ? "V" : "v"}ersion ${set.version || VERSION}`];
+  const rows = [], row = (k, v) => v && rows.push([k, v]), names = [cfg.simulation && c.name, $("variant").hidden ? "" : $("variant").selectedOptions[0].text, `version ${set.version || VERSION}`].filter(Boolean).join(", ");
   if (c.hole_diameter !== undefined) trayRows(c, row);
   else {                                             // another product: its "specs" (and "variant_specs" over them) and mass
     for (const [k, v] of Object.entries({ ...c.specs, ...(c.variant_specs || {})[variant] })) row(esc(k), esc(v));
     if (c.mass_g && c.mass_g[variant] !== undefined) row("Mass", `${c.mass_g[variant]} g`);
   }
   if (c.note && !cfg.simulation) row("Notes", esc(c.note));
-  fill($("info"), `<p class="soft">${esc(names.filter(Boolean).join(", "))}</p>` + toPrint(c)
-    + (cfg.simulation ? `<p class="note">${esc(c.note)}</p>` : "") + (/untested|printed yet/i.test(c.note || "") ? `<p class="note">Not printed yet: every fit is an estimate. Print the test pieces first.</p>` : "") + `<div>${facts(rows)}</div>`);
+  fill($("info"), `<p class="soft">${esc(names[0].toUpperCase() + names.slice(1))}</p>` + toPrint(c)
+    + (cfg.simulation ? `<p class="note">${esc(c.note)}</p>` : "") + (/untested|printed yet/i.test(c.note || "") ? `<p class="note">Not printed yet: every fit is an estimate. Print the test pieces first.</p>` : ""));
+  fill($("mfacts"), facts(rows.slice(0, ROWS)) + (rows.length > ROWS ? fold("More", facts(rows.slice(ROWS), false)) : ""));
 }
 function toPrint(c) {                                 // rounds, time and filament: a tray with its supports, or the whole frame or machine, without the test pieces, as the home page's cards have it (tools/pages.py)
   if (!c.capacity && !c.print_parts) return "";

@@ -98,20 +98,19 @@ const toWorld = (it, p) => shown3(it.m.pose, shifts(it.m, it.off), p, 0), wayOut
 const toFile = (it, p) => { const o = [], off = shifts(it.m, it.off); it.m.pose.forEach(([k, s], a) => o[k] = s * (p[a] - off[a])); return o; };
 const mm = v => +(+v).toFixed(2);
 
-function editOn(name) {                                // take a part under the tools
-  const it = items.filter(i => i.name === name && editable(i) && visible(i)).pop(); if (!it) return;
-  if (MS.on) measureMode(false); tool(); PICK = name;
+function editOn(name, from) {                          // take a part under the tools: the face "edit"
+  HIDDEN.delete(name); const it = items.filter(i => i.name === name && editable(i) && visible(i)).pop(); if (!it) return;
+  if (MS.on) measureMode(false);
   const E = editOf(it.src.file); Object.assign(ED, { on: E, it, sel: null, face: null, hand: null });
-  for (const i of items) { i.mark = false; i.solid = i.alpha; if (!i.src || i.src.file !== it.src.file) i.alpha = 0.09; }
+  Card.go("edit", { title: name, from }); solids(); markPick();
   status("Loading the part…"); partBase(E).then(() => { if (ED.on === E) { status(""); editSays(); } }, err => { if (ED.on === E) { editOff(); status("Couldn't load the part: " + err.message, 5000); } });
-  showMode(); editSays(); relayout(); frameAll(true, boxOf(it), 600);
+  editSays(); frameAll(true, boxOf(it), 600);
 }
 function editOff(quiet) {                              // done; quiet: another scene comes
   if (!ED.on) return;
   editFace(null); if (ED.hand) editLet();
-  for (const i of items) if ("solid" in i) { i.alpha = i.solid; delete i.solid; }
-  ED.on = ED.it = ED.sel = null; canvas.style.cursor = "";
-  if (!quiet) { showMode(); about(); partsShown(); saveCurrentHash(); frameAll(true); }
+  ED.on = ED.it = ED.sel = null; canvas.style.cursor = ""; Card.leave("edit"); solids();
+  if (!quiet) { markPick(); about(); saveCurrentHash(); frameAll(true); }
 }
 function editRun() {                                   // the newest changes win: while one shape is worked out, only the last is remembered
   const E = ED.on; if (!E) return; if (ED.busy) { ED.again = true; return; }
@@ -242,7 +241,7 @@ function editMarks() {                                 // drawn over the view: t
   $("msvg").innerHTML = h;
 }
 
-// ------------------------------------------------------------------ the dock and the side panel
+// ------------------------------------------------------------------ the face "edit"
 const TILT = "Turn, °";
 function fieldsOf(op) {                                // [key, label, value]
   if (op.k === "pull") return [["d", "Distance", op.d]];
@@ -264,22 +263,24 @@ function opName(op) {
   const k = kindOf(op), s = op.round ? `${mm(op.a)} mm across` : `${mm(op.a)} × ${mm(op.b)} mm`;
   return k === "pull" ? [op.d > 0 ? "Face pulled out" : "Face pushed in", `${mm(Math.abs(op.d))} mm`] : [KINDS[k][0], `${s}, ${mm(op.d)} mm ${op.k === "cut" ? "deep" : "out"}`];
 }
-function editSays() {                                  // the dock's words and numbers, the list of changes, what they do to the part
+function editSays() {                                  // its words and numbers, the list of changes, what they do to the part
   const E = ED.on; if (!E) return;
   for (const b of $("etools").children) press(b, b.dataset.tool === ED.tool);
   const op = ED.sel, i = op ? E.ops.indexOf(op) : -1, bad = E.bad[i], wall = ED.wall ? ` The wall is ${mm(ED.wall)} mm thick here.` : "";
   $("esay").innerHTML = bad && !ED.busy ? `${icon("alert")}<span>This change does nothing: ${esc(bad)}.</span>` : esc(!op ? KINDS[ED.tool][1] : (op.k === "pull" ? "Drag the arrow, out of the part or into it (below 0)." : `Drag the dot to move it, the arrow for ${op.k === "cut" ? "how deep" : "how far out"} it goes.`) + wall);
-  editFields(); pickBar();
+  editFields(); $("eundo").disabled = !E.undo.length; $("eredo").disabled = !E.redo.length;
   const c = cal, p = { name: ED.it.name, kind: ED.it.kind, part: ED.it.part, file: E.path }, now = partGrams(c, p), k = grown(E.path), extra = E.pieces[1] - E.pieces[0], names = variantNames(), whole = size([ED.it.m.min, ED.it.m.max]);
-  grab(ED.it.name, E.ops.length ? plural(E.ops.length, "change") : "");
-  fill($("edit"), `<p class="soft">${esc([c.name, names[$("variant").value]].filter(Boolean).join(", "))}</p>
+  const weighs = now && `${k !== 1 ? "about " : ""}${grams(now)}${k !== 1 ? `, ${grams(Math.abs(now - now / k))} ${k > 1 ? "more" : "less"}` : ""}`;
+  fill($("edit"), `${extra > 0 ? `<p class="verdict no">${icon("alert")}<span>It is now in ${E.pieces[1]} loose pieces.</span></p>` : ""}
+    ${fold("Changes", `<p>${esc([c.name, names[$("variant").value]].filter(Boolean).join(", "))}</p>
     ${E.ops.length ? `<ul class="parts-list">${E.ops.map((o, n) => { const [a, b] = opName(o); return `<li><button class="pickrow two" id="eo${n}" data-op="${n}" aria-pressed="${o === op}"><span>${a}</span><small class="num">${E.bad[n] ? "does nothing" : b}</small></button><button class="btn icon bare" id="ex${n}" data-drop="${n}" title="Take this change away" aria-label="Take this change away: ${a}">${icon("trash")}</button></li>`; }).join("")}</ul>`
       : `<p class="soft">No changes yet. Choose a tool, then click the part where it goes.</p>`}
-    ${extra > 0 ? `<p class="verdict no">${icon("alert")}<span>It is now in ${E.pieces[1]} loose pieces.</span></p>` : ""}
-    ${facts([["Weight", now && `${k !== 1 ? "about " : ""}${grams(now)}${k !== 1 ? `, ${grams(Math.abs(now - now / k))} ${k > 1 ? "more" : "less"}` : ""}`], ["Size", whole]], false)}
-    ${E.ops.length ? `<div class="acts"><button class="btn main" id="estl" data-icon2>${icon("download")}Download STL</button><button class="btn bare" id="eclear">Undo all</button></div>
-    <p class="note">The 3MF print files don't have your changes: slice this STL. Slots, clicks, pins and lids only fit where you leave them as they are.</p>` : ""}`);
+    ${facts([["Weight", weighs], ["Size", whole]], false)}
+    ${E.ops.length ? `<div class="chips"><button class="btn" id="estl">${icon("download")}Download STL</button><button class="btn" id="eclear">Undo all</button></div>
+    <p class="note">The 3MF print files don't have your changes: slice this STL. Slots, clicks, pins and lids only fit where you leave them as they are.</p>` : ""}`, E.ops.length ? `${E.ops.length}, not in the 3MF files` : "none yet")}`);
 }
+$("edone").onclick = () => editOff(); $("eundo").onclick = () => editBack("undo", "redo"); $("eredo").onclick = () => editBack("redo", "undo");
+Card.holds(() => { if (!ED.on || !ED.sel || MS.on) return false; editPick0(); return true; });
 $("edit").onclick = e => {
   const b = e.target.closest("button"), E = ED.on; if (!b || !E) return;
   if (b.dataset.op) { const op = E.ops[b.dataset.op]; editPick(op === ED.sel ? null : op); }
@@ -289,9 +290,8 @@ $("edit").onclick = e => {
 };
 $("etools").onclick = e => { const b = e.target.closest("button"); if (!b) return; ED.tool = b.dataset.tool; if (ED.sel) editPick0(); editSays(); };
 const editPick0 = () => { const t = ED.tool; editPick(null); ED.tool = t; };      // let go of the change, not of the tool
-function editKey(k, shift) {
-  if (k === "escape") { if (ED.sel) editPick0(); else editOff(); }
-  else if ((k === "delete" || k === "backspace") && ED.sel) { const i = ED.on.ops.indexOf(ED.sel); if (i >= 0) ED.on.ops.splice(i, 1); editPick0(); editCommit(); }
+function editKey(k) {
+  if ((k === "delete" || k === "backspace") && ED.sel) { const i = ED.on.ops.indexOf(ED.sel); if (i >= 0) ED.on.ops.splice(i, 1); editPick0(); editCommit(); }
   else return false;
   return true;
 }

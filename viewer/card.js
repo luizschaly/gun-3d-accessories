@@ -5,18 +5,21 @@
 //   Card.go(name, {from, keep, title})  another face. from: the button that opened it: the focus goes to the face's title now, and back to that button later. keep: false: only a look,
 //                    while the pointer is on something; the main face alone makes way for it, and the focus stays where it is. title: else the face's data-title. -> whether it is there now
 //   Card.back(all)   to the face before; all: to the main one
+//   Card.has(name)   whether it is shown or among those gone through to the one shown; Card.leave(name): to what was there before it
+//   Card.holds(f)    f lets go of something and says so: Esc asks it before it closes a face
 //   Card.fold(on)    put away to its top line, or there again; without on: the other way round
 //   Card.on, Card.at, Card.folded  whether this page has the card, the name of the face it shows, whether it is put away
-// Until every page is on the card, a face borrows the controls that also belong to the side panel and the tools (data-takes: their id).
+// Controls that several faces show are lent to the one that has the page (data-takes: their id); until every page is on the card, some belong to the side panel and the tools.
+// A face with data-view has the View button beside its title.
 const Card = (() => {
   const el = $("card"), faces = [...el.querySelectorAll(".face")], homes = new Map();
-  let mode = "", at = "", trail = [], look = false, folded = false;      // trail: [{name, title, from}], the faces gone through to this one; look: only while the pointer is on something
+  const held = []; let mode = "", at = "", trail = [], look = false, folded = false;      // trail: [{name, title, from}], the faces gone through to this one; look: only while the pointer is on something
   const face = name => faces.find(f => f.dataset.face === name && f.dataset.for.split(" ").includes(mode)), first = () => faces.find(f => "main" in f.dataset && f.dataset.for.split(" ").includes(mode))?.dataset.face || "";
   function put(name, title) {
-    const was = at, now = face(name), main = name === first(); at = name;
+    const was = at, now = face(name), main = name === first(), lost = el.querySelector(".face:not([hidden])")?.contains(document.activeElement); at = name;
     for (const f of faces) f.hidden = f !== now;
     if (now && was !== name) now.scrollTop = 0;
-    $("ctitle").textContent = main ? "" : title || now?.dataset.title || ""; el.classList.toggle("main", main);
+    $("ctitle").textContent = main ? "" : title || now?.dataset.title || ""; el.classList.toggle("main", main); el.classList.toggle("view", !!now && "view" in now.dataset); if (lost && now && !look && was !== name) focus();
     document.dispatchEvent(new CustomEvent("face", { detail: { at, was } })); glide();
   }
   function focus(to) {                                 // back to the button that opened a face (drawn again since, perhaps), or to the title of the one shown
@@ -45,6 +48,7 @@ const Card = (() => {
       }
       look = !keep; put(name, title); if (keep && from) focus(); return true;
     },
+    has: name => at === name || trail.some(t => t.name === name), leave(name) { while (name !== first() && card.has(name)) card.back(); }, holds: f => held.push(f),
     back(all) {
       if (at === first()) return false;
       const inside = el.contains(document.activeElement), to = look ? null : all ? trail[0] : trail.at(-1); if (all || look) trail = []; else trail.pop();
@@ -56,12 +60,12 @@ const Card = (() => {
     },
   };
   el.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) card.go(b.dataset.go, { from: b }); });
-  $("cback").onclick = () => card.back(); $("cfold").onclick = () => card.fold(); $("cfirst").onclick = () => $("reset").click();
+  $("cback").onclick = () => card.back(); $("cfold").onclick = () => card.fold(); $("cfirst").onclick = () => $("reset").click(); $("cmeasure").onclick = () => $("measure").click();
   $("ctitle").addEventListener("keydown", e => {       // the keyboard is on the title when a face opens: the keys that scroll do so with the face under it
     const f = face(at), by = { " ": f.clientHeight * (e.shiftKey ? -.85 : .85), PageDown: f.clientHeight * .85, PageUp: -f.clientHeight * .85, ArrowDown: 40, ArrowUp: -40, Home: -1e5, End: 1e5 }[e.key];
     if (by && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); f.scrollBy(0, by); }
   });
   // Esc: one thing at a time. An open menu goes first (ui.js), so this looks before that does
-  addEventListener("keydown", e => { if (e.key === "Escape" && at && !e.target.closest?.("dialog") && !$("menu").open) card.back(true); }, true);
+  addEventListener("keydown", e => { if (e.key === "Escape" && at && !e.target.closest?.("dialog") && !$("menu").open && !held.some(f => f())) card.back(true); }, true);
   return card;
 })();

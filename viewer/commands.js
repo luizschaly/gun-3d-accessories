@@ -4,7 +4,8 @@ Site.commands("Do", () => {
   if (!cfg || $("modes").inert) return [];
   const here = [], add = (title, id, icon, keys, words) => { const b = $(id); if (!b.hidden && !b.closest(".off")) here.push({ title, icon, keys, words, run: () => b.click() }); };
   if (tryOK() && mode === "try") add("Drop it", "tdrop", "try", "", "fall let go");
-  add("Take it apart", "aparttool", "apart", "E", "explode"); add("Cut it open", "sectool", "section", "X", "section slice"); add("Hologram", "holotool", "holo", "T", "transparent see-through moving parts"); add("Measure", "measure", "measure", "M", "distance size"); add("The first view again", "reset", "fit", "0", "reset fit camera");
+  if (mode === "current" && !$("apartl").hidden) here.push({ title: "Take it apart", icon: "apart", keys: "E", words: "explode", run: () => tool("apart") });
+  add("Cut it open", "sectool", "section", "X", "section slice"); add("Hologram", "holotool", "holo", "T", "transparent see-through moving parts"); add("Measure", "measure", "measure", "M", "distance size"); add("The first view again", "reset", "fit", "0", "reset fit camera");
   if (mode === "current" && shown && shown.c.open || mode === "try") here.push({ title: mode === "current" && allOut(shown.c, shown.layers).length > 1 ? "Top drawer out or in" : "Drawer out or in", icon: "box", keys: "O", words: "open close shut pull", run: drawerKey });
   if (mode === "live") { add("Drop a mixed handful in", "lmix", "try", "", "cases pour"); add("Empty the machine", "lempty", "trash", "", "clear reset"); }
   if (mode === "playground") here.push({ title: "Stress", sub: SH.on ? "On" : "Off", icon: "stress", on: SH.on, words: "strength load carries weight shelf board", run: () => $("pload").click() });
