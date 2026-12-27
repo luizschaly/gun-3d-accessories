@@ -225,9 +225,12 @@ document.addEventListener("face", e => {
 // The words a step shows: its "short" and "warn" (the generators write them, or the code above), or its first sentence. "More" has all of "say"; "more" is what the rest is about
 const refresh = (id, html) => { const el = $(id); if (el.made !== html) { fill(el, html); el.made = html; } };      // what is the same stays, with the focus on it
 const variantName = () => { const o = $("variant").hidden ? null : $("variant").selectedOptions[0]; return o ? o.text[0].toLowerCase() + o.text.slice(1) + (o.text === "Standard" ? " tray" : "") : ""; };
+function whatButton(id, c, layered = true) {            // a page's button that opens what it shows, with its name: Build it's and Try it's
+  const n = layersOf(c); refresh(id, `<i style="background:${c.color}"></i><b>${esc(c.capacity ? c.name : PRODUCT.name)}</b><span>${esc(variantName()).replace(/ .*/, "<em>$&</em>")}${layered && n > 1 ? ", " + plural(n, (cfg.unit || "Tray").toLowerCase()) : ""}</span>${icon("down")}`);
+}
 function stepFace(S) {                                 // the main one: which step, its title, a sentence, its figures, and what to do
   const n = BD.steps.length, c = S.c || cal, last = BD.at === n - 1, waits = BD.want !== null, load = [], figs = [], links = [];
-  refresh("bwhat", `<i style="background:${c.color}"></i><b>${esc(c.capacity ? c.name : PRODUCT.name)}</b><span>${esc(variantName()).replace(/ .*/, "<em>$&</em>")}${layersOf(c) > 1 && !productAnim(c) ? ", " + plural(layersOf(c), "tray") : ""}</span>${icon("down")}`); refresh("bnum", `${BD.at + 1} of ${n}${icon("down")}`);
+  whatButton("bwhat", c, !productAnim(c)); refresh("bnum", `${BD.at + 1} of ${n}${icon("down")}`);
   if (S.phase === "get") { const KINDS = ["PLA", "PETG", "Foam sheet", "Sponge strip", "Motor"], all = shopping(c).filter(r => r[0] !== "For the wall"), rows = [...all].sort((a, b) => [a, b].map(r => (KINDS.indexOf(r[0]) + 9) % 9).reduce((x, y) => x - y)).slice(0, 4);      // what this one is made of, then the small things
      figs.push(`<dl class="facts">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${String(v).split(/, |; /)[0]}</dd></div>`).join("")}</dl>`); links.push(`<button class="btn" id="ball" data-go="plan">All ${all.length} things</button>`); }
   else if (S.cut) { const foam = planParts(c, 1, S.times).find(r => r.area); figs.push(`<span><b>${plural(S.parts.length * (S.times || 1), "pad")}</b></span>`, foam ? `<span><b>${Math.ceil(foam.area * foam.qty)} cm²</b> of foam</span>` : ""); load.push(loadLink(S.cut, "Download the cut sheet", "bmain", "main")); }

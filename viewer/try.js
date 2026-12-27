@@ -5,7 +5,7 @@
 // Weights: each part's filament (config.json print_parts, or mass_g and supports), its silica gel and its rounds; where the
 // weight sits and how hard a body is to turn come from the part's own mesh. Collisions use plain blocks, not the meshes.
 // Address: #<product>/try/<caliber>/<variant>/<layers>/<flags>, as the Editor's, with the flag "base".
-const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, pull: null, noise: null, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: false, feet: null, mu: null, over: 0, hash: "" };      // over: how far a slider's weight is behind the line it tips over, mm
+const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, pull: null, noise: null, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: false, feet: null, mu: null, over: 0, told: "", hash: "" };      // over: how far a slider's weight is behind the line it tips over, mm; told: the verdict said last
 const DT = 0.002;                                      // the step, s
 // Frictions, all assumed: plastic on plastic (a drawer in its bay too), plastic on a table, and a slider's rubber feet, from a poor to a good grip. Its config.json has the numbers its generator reckons with
 const ASSUMED = { plastic: 0.3, table: 0.35 }, assumed = () => ({ ...ASSUMED, ...(set.accessories || {}).assumed });
@@ -172,7 +172,7 @@ async function tryBuild(keep = true) {
 }
 function tryStop() { stopClock(); TR.hand = TR.pull = null; TR.owed = TR.last = 0; }
 function tryFree() { if (TR.data) { TR.data.delete(); TR.sim.delete(); } TR.data = TR.sim = null; }
-function tryLeave() { TR.token++; clearTimeout(TR.wait); tryStop(); tryFree(); TR.bodies = []; LOOK.floor = null; }
+function tryLeave() { TR.token++; clearTimeout(TR.wait); tryStop(); tryFree(); TR.bodies = []; LOOK.floor = null; $("bsaid").textContent = ""; }
 function tryHash() {
   const c = cal, at = [c.id, $("variant").value, $("layers").value, [roundsWanted() && "r" + roundsWanted(), TR.base && "base", ...editFlags(c.id)].filter(Boolean).join(",")];
   TR.hash = "try/" + at.join("/").replace(/\/+$/, ""); setAddress(withProduct(TR.hash));
@@ -292,16 +292,16 @@ $("tsound").onclick = () => { sound = !sound; store("sound", sound ? "1" : "0");
 function trySound() { const b = $("tsound"); b.innerHTML = icon(sound ? "sound" : "muted"); b.title = sound ? "Mute" : "Turn the sound on"; b.setAttribute("aria-label", b.title); }
 trySound();
 
-// ------------------------------------------------------------------ the panel
+// ------------------------------------------------------------------ the card: how it stands ("try"), what is tried ("trywhat"), what it weighs and what the sums leave out ("weights")
 function tryPanel() {
-  const c = cal, rows = partRows().filter(p => p.g).map(p => [p.kind === "rounds" ? plural(p.n, "round") : p.name + (p.n > 1 ? ` ×${p.n}` : ""), p.n * p.g]), total = TR.all.reduce((a, b) => a + b.w.g, 0), names = variantNames();
+  const c = cal, rows = partRows().filter(p => p.g).map(p => [p.kind === "rounds" ? plural(p.n, "round") : p.name + (p.n > 1 ? ` ×${p.n}` : ""), p.n * p.g]), total = TR.all.reduce((a, b) => a + b.w.g, 0);
   rows.push(["Silica gel", layersOf(c) * (c.silica_g || c.supports.silica_g_per_layer)]);
-  grab(c.name, grams(total));
-  fill($("try"), `<p class="soft">${esc([names[$("variant").value], c.open ? TR.base ? "on its base, with toes and rubber feet" : "straight on the table" : ""].filter(Boolean).join(", "))}</p><div id="tryfigs"></div><p class="note" id="trysay"></p>
-    <div class="stack"><h3>What it weighs</h3><table class="parts"><tbody>${rows.map(([k, g]) => `<tr><th scope="row">${esc(k)}</th><td>${grams(g)}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">In all</th><td>${grams(total)}</td></tr></tfoot></table></div>
-    ${tryNotes(c).map(t => `<p class="note">${t}</p>`).join("")}`);
-  tryLive(true);
+  whatButton("twhat", c); refresh("tweight", grams(total) + icon("down"));
+  fill($("weights"), `<table class="parts"><tbody>${rows.map(([k, g]) => `<tr><th scope="row">${esc(k)}</th><td>${grams(g)}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">In all</th><td>${grams(total)}</td></tr></tfoot></table>
+    <div class="stack"><h3 id="tout">What it leaves out</h3>${tryNotes(c).map(t => `<p class="note">${t}</p>`).join("")}</div>`);
+  TR.told = ""; tryLive();
 }
+$("tleft").onclick = () => { Card.go("weights", { from: $("tleft") }); $("weights").scrollTop = $("tout").offsetTop - $("weights").offsetTop - 6; };
 function tryNotes(c) {                                 // what the page reckons with, and what it leaves out
   const d = c.open && TR.bodies[0].drawers[TR.bodies[0].drawers.length - 1], opens = d && c.click_n + c.strip_n[0] + TR.mu.plastic * d.w.g * 9.81e-3;
   return [
@@ -309,16 +309,21 @@ function tryNotes(c) {                                 // what the page reckons 
     `${d ? "The prints’ weights are the slicer’s, the rounds’ are typical. " : "The prints’ weights are from the models, the rounds’ are typical. "}${!d || /foam/.test($("variant").value) ? "Foam pads weigh next to nothing and are left out. " : ""}Friction is assumed, and nothing has been printed to check it against. Things bump into each other as plain blocks${d ? ", frames hold together by their pegs and bosses" : ""}, and the rounds stay in their holes even upside down.`,
   ].filter(Boolean);
 }
-// How it stands: the tilt; for frames, how far the drawers are out and where the weight is over the edge they tip over
-function tryLive(force) {
-  if (!$("tryfigs")) return;
-  const b = TR.bodies[0], figs = [], tilt = Math.max(...TR.bodies.map(k => Math.acos(Math.max(-1, Math.min(1, k.body.R[8]))) * 180 / Math.PI)), pulling = TR.hand && `You are pulling with ${TR.hand.n.toFixed(0)} N, about ${grams(TR.hand.n / 9.81e-3)}.`;
-  figs.push(["Tilt", `${tilt.toFixed(tilt < 9.95 ? 1 : 0)}°`]); let say = "";
+// How it stands, in a title, a sentence and figures: the tilt; for frames, where the weight is over the edge they tip over, and how far the drawers are out. Told aloud once it is at rest
+function tryLive() {
+  if (mode !== "try" || !TR.data) return;
+  const b = TR.bodies[0], tilt = Math.max(...TR.bodies.map(k => Math.acos(Math.max(-1, Math.min(1, k.body.R[8]))) * 180 / Math.PI)), figs = [[`${tilt.toFixed(tilt < 9.95 ? 1 : 0)}°`, "tilt"]], up = b.body.t[2] > 1.5, moving = "It is moving", fell = [TR.still ? "It tipped over" : moving, "Restart puts it back."];
+  let says;
   if (b.drawers.length) {
-    const out = b.drawers.map(slid), open = out.filter(v => v > 1), most = Math.max(0, ...out).toFixed(0), over = carryBack(b.body, [0, 1, 2].map(a => TR.data.subtree_com[3 * b.id + a] * 1000))[1] - b.edge, edge = TR.base ? "the front edge of its toes’ feet" : "its front edge"; TR.over = over;
-    figs.push(out.length > 1 ? ["Drawers out", open.length ? `${open.length} of ${out.length}, ${open.length > 1 ? "up to " : ""}${most} mm` : `none of ${out.length}`] : ["Drawer out", `${most} mm`], ["To spare", tilt < 3 ? `${over.toFixed(0)} mm`.replace("-", "−") : "–"]);
-    say = pulling || (tilt > 3 ? TR.still ? "It tipped over. Restart puts it back." : "It is moving." : !open.length && over > 0 ? "Pull a drawer by its head, or pick the frame up." : over < 0 ? `Its weight is ${(-over).toFixed(0)} mm past ${edge}, so it leans on the open drawer’s head.` : `Its weight is ${over.toFixed(0)} mm behind ${edge}, so it stands.`);
-  } else say = pulling || (tilt > 20 ? "Restart puts everything back." : "Pick a tray up by any point and let go.");
-  const html = facts(figs, false); if (force || TR.figs !== html) $("tryfigs").innerHTML = TR.figs = html;
-  if (force || $("trysay").textContent !== say) $("trysay").textContent = say;
+    const out = b.drawers.map(slid), open = out.filter(v => v > 1), most = Math.max(0, ...out).toFixed(0), over = carryBack(b.body, [0, 1, 2].map(a => TR.data.subtree_com[3 * b.id + a] * 1000))[1] - b.edge, edge = TR.base ? "its toes’ feet" : "its front edge", mm = `${Math.abs(over).toFixed(0)} mm`; TR.over = over;
+    if (tilt < 3) figs.push([(over < 0 ? "−" : "") + mm, "to spare"]); if (open.length) figs.push([`${most} mm`, out.length > 1 && open.length > 1 ? `out, ${open.length} of ${out.length}` : "out"]);
+    says = tilt > 3 ? fell : up ? [moving, "It goes where you take it."] : over < 0 ? ["It leans on its drawer", `Its weight is ${mm} past ${edge}.`] : ["It stands", open.length ? `Its weight is ${mm} behind ${edge}.` : "Pull a drawer by its head, or pick the frame up."];
+  } else {
+    const apart = TR.bodies.some(k => { const d = carryBack(b.body, k.body.t); return Math.hypot(d[0], d[1]) > 5 || Math.abs(d[2]) > 5; });      // each starts at 0, where the others do
+    says = tilt > 20 ? [fell[0], "Restart puts everything back."] : apart ? ["The stack came apart", "Restart puts everything back."] : up ? [moving, "Let go, and it falls."] : ["It stands", "Pick a tray up by any point and let go."];
+  }
+  if (TR.hand) says[1] = `You are pulling with ${TR.hand.n.toFixed(0)} N, about ${grams(TR.hand.n / 9.81e-3)}.`;
+  const html = figs.map(([v, what]) => `<span><b>${v}</b> ${what}</span>`).join(""); if (TR.figs !== html) $("tfigs").innerHTML = TR.figs = html;
+  for (const [id, text] of [["tname", says[0]], ["trysay", says[1]]]) if ($(id).textContent !== text) $(id).textContent = text;
+  if (TR.still > 20 && TR.told !== says[0]) { TR.told = says[0]; $("bsaid").textContent = `${says[0]}. ${says[1]}`; }
 }

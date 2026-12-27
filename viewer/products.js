@@ -215,7 +215,7 @@ function useCalibers(id, variant, quiet) {
   $("variant").value = keys.includes(variant) ? variant : keys.includes(cfg.default_variant) ? cfg.default_variant : "insert";
   $("variant").hidden = keys.length < 2;
   set = versionSet();
-  for (const id of ["cals", "bcals"]) { $(id).replaceChildren(...set.calibers.map(c => calButton(c, c.name, () => select(c.id), simOK()))); $(id).classList.remove("ready"); }
+  $("cals").replaceChildren(...set.calibers.map(c => calButton(c, c.name, () => select(c.id), simOK()))); $("cals").classList.remove("ready");
   for (const [box, field] of SWITCHES) $(box + "l").hidden = !set.calibers.some(c => c[field]);
   $("layers").hidden = !set.calibers.some(c => c.layer_pitch);         // stacking products only
   $("layers").options[0].text = cfg.unit ? "1 " + cfg.unit.toLowerCase() : "1 layer";
@@ -230,7 +230,7 @@ $("variant").onchange = () => {                       // the calibers again, exp
 };
 function select(id, quiet) {
   cal = set.calibers.find(c => c.id === id);
-  for (const b of [...$("cals").children, ...$("bcals").children]) press(b, b.dataset.id === id);
+  for (const b of $("cals").children) press(b, b.dataset.id === id);
   if (mode !== "playground") tint(cal.color);
   if (!quiet) show(true);
 }
