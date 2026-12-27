@@ -99,36 +99,36 @@ $("wboard").onchange = e => {
   SH.big = 0; playHash(); shelfSoon(); shelfSays();
 };
 const feltName = ({ box, part, c, n }) => c ? `${c.name}, ${box.drawers.length > 1 ? n ? "upper " : "lower " : ""}${part}` : part;      // a part's, in words
-// The bodies that would tip over (wallBodies), in words; "" when all of them stand. Columns are counted from the left, seen from the front
+// Which of the bodies (wallBodies) would tip over, in words; "" when all of them stand, or when there is but one: the verdict over this face has said it. Columns are counted from the left, seen from the front
 function tipsSay() {
-  const over = SH.res.bodies.filter(b => b.over < 0), row = j => SH.res.bodies.filter(b => b.j === j).flatMap(b => b.cols), mm = b => past(b.over); if (!over.length) return "";
-  if (SH.res.bodies.length === 1 && over[0].cols.length === 1) return `The wall would tip over. Its weight is ${mm(over[0])} past ${over[0].edge}.`;
+  const over = SH.res.bodies.filter(b => b.over < 0), row = j => SH.res.bodies.filter(b => b.j === j).flatMap(b => b.cols), mm = b => past(b.over); if (!over.length || SH.res.bodies.length === 1) return "";
   const name = b => { const at = b.cols.map(i => row(b.j).indexOf(i) + 1), n = at.length, two = row(1 - b.j).length > 0; return row(b.j).length === 1 ? two ? `the ${b.j ? "back" : "front"} row` : "it" : `${n > 1 ? "columns" : "column"} ${at[0]}${n > 1 ? `${n > 2 ? " to" : " and"} ${at[n - 1]}, pegged together` : ""}${two ? `, in the ${b.j ? "back" : "front"} row` : ""}`; };
-  return `The wall would tip over. Too far forward with its weight: ${over.map(b => `${name(b)}, ${mm(b)} past ${b.cols.length > 1 ? b.edge.replace("its", "their") : b.edge}`).join("; ")}.${over.some(b => row(b.j).length > 1) ? " Columns are counted from the left." : ""}`;
+  return `${over.length > 1 ? `Too far forward: ${over.map(b => `${name(b)}, ${mm(b)}`).join("; ")}` : `It is ${name(over[0])}`}.${over.some(b => row(b.j).length > 1) ? " Columns are counted from the left." : ""}`;
 }
-// The verdict in one line, {text, bad: something falls or breaks}, for the main face; and under the card's title while another face is shown, or the card is put away. It is never one of a wall that has changed since
+// The verdict in one line, {text, bad: something falls or breaks}, for the main face; and under the card's title while another face is shown, or the card is put away. It is never one of a wall that has changed since, and it is only about the wall as it stands: a pull at a drawer is wallLone's and the notes'
 function shelfVerdict() {
   const R = SH.res, some = PL.boxes.length > 0; if (!SH.on || !some) return null; if (SH.failed) return { text: "Couldn’t work out the stress.", bad: true };
   if (SH.busy || SH.again || !R || R.boxes !== PL.boxes) return { text: "Working out the stress…" };
   const w = SH.worst, tips = R.bodies.filter(b => b.over < 0).sort((a, b) => a.over - b.over)[0], B = R.B, bad = [tips && `it would tip over: ${past(tips.over)} past ${tips.edge}`, w.share >= 1 && `a ${w.part} would break`, B && B.share >= 1 && "the board would break"].filter(Boolean);
   if (bad.length) return { text: `By our estimate ${bad.join(", and ")}.`, bad: true };
-  const near = spare(w.share) < 4 ? ", without much to spare" : ""; if (!B) return { text: `By our estimate the wall holds${near}.` };
-  return { text: `By our estimate the wall holds${near}${B.share > .4 ? ", but its board is close to its limit" : B.sag * (1 + BOARDS[SH.board].creep) > R.at.W / 300 ? ", but its board sags" : ", and so does its board"}.` };
+  if (wallHigh()) return { text: `No verdict: it is higher than our sums go, ${set.accessories.column} frames in a column.`, bad: true };
+  const board = B && (B.share > .4 ? "its board is close to its limit" : B.sag * (1 + BOARDS[SH.board].creep) > R.at.W / 300 && "its board sags"), but = [spare(w.share) < 4 && "without much to spare", board].filter(Boolean);
+  return { text: `By our estimate nothing breaks or tips as it stands${B && !board ? ", its board included" : ""}${but.length ? ", but " + but.join(", and ") : ""}.` };
 }
-function shelfTell() { const v = shelfVerdict(); if (v && v.text !== SH.said) $("bsaid").textContent = SH.said = v.text; }      // aloud, once
+function shelfTell() { const v = shelfVerdict(), said = v ? `${v.text} ${wallLone()}`.trim() : ""; if (said !== SH.said) $("bsaid").textContent = SH.said = said; }      // aloud, once; no frames: nothing, so that the next wall is told
 function shelfSays() {
   const R = SH.res, v = shelfVerdict(), line = v ? `${v.bad ? icon("alert") : ""}<span>${esc(v.text)}</span>` : PL.boxes.length ? "" : "Pick a caliber, then a tile on the grid.", now = R && R.at && !!v && !/^(Work|Could)/.test(v.text);
-  for (const id of ["wsay", "wover"]) { refresh(id, id === "wsay" || v ? line : ""); $(id).hidden = !$(id).innerHTML; $(id).classList.toggle("bad", !!v?.bad); }
-  const o = playOutline(); refresh("wwarn", (PL.boxes.length ? wallWarns(sub(o[1], o[0]), now && R.bodies.some(b => b.over < 0)) : []).map(t => `<p class="warn">${icon("alert")}<span>${t}</span></p>`).join(""));
+  const lone = PL.boxes.length ? wallLone() : ""; refresh("wsay", line); refresh("wover", v ? `<p>${line}</p>${lone && `<p>${icon("alert")}<span>${lone}</span></p>`}` : ""); $("wsay").hidden = !line; $("wover").hidden = !v; $("wsay").classList.toggle("bad", !!v?.bad);
+  const o = playOutline(); refresh("wwarn", (PL.boxes.length ? wallWarns(sub(o[1], o[0]), now && R.bodies.some(b => b.over < 0), !!v && /^No verdict/.test(v.text)) : []).map(t => `<p class="warn">${icon("alert")}<span>${t}</span></p>`).join(""));
   if (!SH.on) return; $("heat").hidden = !R || !R.at;
   refresh("wboard", SH.flat ? "" : `<div class="boards"><select id="sh-board" data-seg aria-label="Board">${Object.entries(BOARDS).map(([k, b]) => `<option value="${k}" ${k === SH.board ? "selected" : ""}>${b.name}</option>`).join("")}</select></div>
     <div class="field"><label class="soft" for="sh-thick">Thickness, mm</label>${stepper("sh-thick", "Board thickness, mm", SH.thick, 1)}</div>`);
   $("shelfnote").textContent = `Every drawer is counted full, its rounds each on their own place, and every frame stands on the sides and the back of the one under it. Bases, pegs and covers only weigh. Bending drawn ${SH.big > 1 ? `${SH.big} times ` : ""}larger. ${WORTH}${phone() ? " On a phone its grid is coarser than the Editor’s, and finds up to a third less at the worst spots." : ""}${SH.flat ? "" : " The board’s figures are typical for its material. A shelf’s width and depth, typed in under Options, are the board’s too."}`;
   const el = $("shelfres"), old = SH.busy || SH.again; el.classList.toggle("stale", old);
   if (!R || !R.at) { refresh("shelfres", ""); return; }
-  const { at, B } = R, w = SH.worst, tips = tipsSay(), lead = say => old ? "" : `${tips ? `<p class="lead">${esc(tips)}</p>` : ""}<p class="${tips ? "soft" : "lead"}">${say}</p>`, mm = v => v.toFixed(v < 9.95 ? 1 : 0), all = grams(1000 * R.load / 9.81), high = playCol(w.box.key).length > 1, one = w.box.k ? `frame ${w.box.k + 1} of its column` : `the ${high ? "lowest " : ""}frame${high ? " of its column" : ""}`, name = w.c ? `${feltName(w)}${high ? " in " + one : ""}` : one, big = esc(name[0].toUpperCase() + name.slice(1));
+  const { at, B } = R, w = SH.worst, tips = tipsSay(), falls = R.bodies.some(b => b.over < 0), lead = say => old ? "" : `${tips ? `<p class="lead">${esc(tips)}</p>` : ""}<p class="${tips ? "soft" : "lead"}">${say}</p>`, mm = v => v.toFixed(v < 9.95 ? 1 : 0), all = grams(1000 * R.load / 9.81), high = playCol(w.box.key).length > 1, one = w.box.k ? `frame ${w.box.k + 1} of its column` : `the ${high ? "lowest " : ""}frame${high ? " of its column" : ""}`, name = w.c ? `${feltName(w)}${high ? " in " + one : ""}` : one, big = esc(name[0].toUpperCase() + name.slice(1));
   if (!B) {
-    refresh("shelfres", `${lead(w.share >= 1 ? `A ${w.part} would break here.` : `${tips ? "The plastic itself bears it. " : ""}Its most loaded spot could take ${times(spare(w.share))} as much.`)}${facts([["All of it", all], ["Where", big], ["Stress there", `${mpaOf(w.mpa[w.worst])} MPa, ${percent(w.share)} of what breaks it`]], false)}`); return;
+    refresh("shelfres", `${lead(w.share >= 1 ? `A ${w.part} would break here.` : `${falls ? "The plastic itself bears it. " : ""}Its most loaded spot could take ${times(spare(w.share))} as much.`)}${facts([["All of it", all], ["Where", big], ["Stress there", `${mpaOf(w.mpa[w.worst])} MPa, ${percent(w.share)} of what breaks it`]], false)}`); return;
   }
   const b = BOARDS[SH.board], later = B.sag * (1 + b.creep), shows = at.W / 300;
   const say = B.share >= 1 ? "The board would break." : B.share > 0.4 ? "The board is close to its limit: use a thicker one or a support in the middle." : later > shows ? `The board sags ${mm(B.sag)} mm and about ${mm(later)} after some years, which shows. A thicker one or a support in the middle helps.` : `The board stays nearly straight: ${mm(B.sag)} mm down in the middle, about ${mm(later)} after some years.`;

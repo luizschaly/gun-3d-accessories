@@ -62,7 +62,7 @@ The shapes are worked out exactly, by [Manifold](https://github.com/elalish/mani
 every page: Try it weighs it, Build it prints it and the playground builds with it and loads it. The changes last as long as the
 page is open, and a link carries them.
 
-**Stress**, for a slider's frame and its drawers' trays, draws what the part carries on it, from green to red, with the most loaded spot ringed, and says first whether it would all tip over (without a base, as in the playground), then how many times that load the plastic could take. Every drawer counts as full, and
+**Stress**, for a slider's frame and its drawers' trays, draws what the part carries on it, from green to red, with the most loaded spot ringed, and says first whether it would all tip over (without a base, as in the playground; a frame or a stack by itself is to be held in any case), then how many times that load the plastic could take. Every drawer counts as full, and
 each frame of a stack or a row is worked out, the frames pegged together as the build says; the pointer reads a spot, and a drawer you pull is worked out again. Whether it tips is the same sum as [the Playground's](#stress), and the plastic the same estimate, worth as much: solid plastic, and nothing printed to check it.
 On a phone the Playground's grid is coarser, so that a whole wall doesn't take too long, and its figures come out lower there (for one frame 6.0 MPa against 6.9 here).
 
@@ -151,12 +151,13 @@ Walls made with the old boxes (v11) still open: their drawers are put into frame
 
 What the wall's frames and drawers carry, drawn on them from **green** (they hardly work) through yellow and orange to **red** (the most), with the most
 loaded spot ringed. Anything past breaking turns violet. The bend is drawn larger than it is. Its switch is under **Options**;
-**Stress**, on the card, then opens what it found. While it is on, the card always says whether the wall would hold or tip over, whatever else is open on it.
+**Stress**, on the card, then opens what it found. While it is on, the card always says whether anything breaks or tips over as the wall stands, whatever else is open on it.
+That is not "safe to leave alone": a **column by itself** has its own warning, for a pull at a drawer can tip it: hold it, or screw it down. Above the four frames that our sums cover there is **no verdict**.
 
 - **Every drawer counts as full.** Each round stands on its own place with a typical round's weight (`calibers.json`); the plastic weighs what the slicer
   says. A drawer presses on the floor or the shelf of its bay, and a frame stands on the sides and the back of the one under it. Bases, pegs and covers only add their weight.
 - **Pull a drawer** and it is worked out as it moves: the further out, the more it presses on the edge under it and on the roof over it.
-- **It is about strength.** "The wall holds" means that nothing breaks. When the open drawers' weight alone would tip a column, it says that first; what a pull at
+- **It is about strength.** "Nothing breaks or tips as it stands" means the loads and the open drawers' weight, and nobody pulling. When that weight alone would tip a column, it says that first; what a pull at
   a drawer does is under **Frames** and in the slider's [design notes](../products/cartridge-slider/README.md#standing-and-tipping).
 - **Red is** either the most loaded spot of what you see, so that the weak places show, or what breaks the plastic, so that the colours say how
   near to it everything is. Move the pointer over a part to read a spot: its stress, and how much of what breaks it that is.

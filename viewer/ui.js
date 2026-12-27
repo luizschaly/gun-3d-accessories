@@ -21,7 +21,8 @@ function hint(key, text) {                            // how to move the model: 
   const h = $("hint");
   h.hidden = !text || !!stored("hint." + key); h.dataset.key = key; h.textContent = text;
 }
-$("view").addEventListener("pointerdown", () => { const h = $("hint"); if (!h.hidden) { h.hidden = true; store("hint." + h.dataset.key, "seen"); } });
+const hinted = () => { const h = $("hint"); if (!h.hidden) { h.hidden = true; store("hint." + h.dataset.key, "seen"); } };
+$("view").addEventListener("pointerdown", hinted); $("card").addEventListener("pointerdown", e => { if (phone() || e.pointerType === "touch") hinted(); });      // little room: the card's first tap is enough
 $("share").onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(location.href.replace(/#.*/, "") + address()) : Promise.reject())
   .then(() => status("Link copied", 1600), () => status("Couldn't copy it: take the link from the address bar", 3500));
 
