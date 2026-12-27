@@ -754,7 +754,7 @@
          "file": "models/v12/{id}/{id}_tray.stl",
          "name": "Tray",
          "color": "#8C9299",
-         "at": [0.0, -202.6, 38.2],
+         "at": [0.0, -202.6, 0.0],
          "group": ["drawer"]
         },
         {
@@ -762,7 +762,7 @@
          "file": "models/v12/shared/head-small.stl",
          "name": "Head",
          "color": "#8C9299",
-         "at": [0.1, -258.6, 38.65],
+         "at": [0.1, -258.6, 0.45],
          "stand": true,
          "group": ["drawer", "front"],
          "alpha": 0
@@ -772,10 +772,10 @@
          "file": "models/v12/{id}/{id}_card.stl",
          "name": "Card",
          "color": "{color}",
-         "at": [5.9, -248.2, 10.6],
+         "at": [5.9, -248.2, -27.6],
          "stand": true,
          "group": ["drawer"],
-         "hinge": [0.0, -245.2, 10.6],
+         "hinge": [0.0, -245.2, -27.6],
          "tilt": -39,
          "alpha": 0
         },
@@ -784,7 +784,7 @@
          "file": "models/v12/shared/_assembly/strip-small.stl",
          "name": "Seal strip",
          "color": "#1E2328",
-         "at": [0.0, -292.6, 38.2],
+         "at": [0.0, -292.6, 0.0],
          "group": ["drawer", "front"],
          "alpha": 0
         },
@@ -793,7 +793,7 @@
          "file": "models/v12/{id}/{id}_hole-deck.stl",
          "name": "Hole deck",
          "color": "#8C9299",
-         "at": [3.9, -176.8, 95.16],
+         "at": [3.9, -176.8, 56.96],
          "group": ["drawer"]
         },
         {
@@ -801,7 +801,7 @@
          "file": "models/v12/shared/silica-cassette-small.stl",
          "name": "Silica cassette",
          "color": "#ECEBE6",
-         "at": [3.9, -187.6, 114.8],
+         "at": [3.9, -187.6, 76.6],
          "group": ["drawer", "silica"],
          "alpha": 0
         },
@@ -810,7 +810,7 @@
          "file": "models/v12/shared/silica-cassette-lid-small.stl",
          "name": "Silica cassette lid",
          "color": "#ECEBE6",
-         "at": [3.9, -187.6, 157.8],
+         "at": [3.9, -187.6, 119.6],
          "flip": true,
          "group": ["drawer", "silica"],
          "alpha": 0
@@ -820,7 +820,7 @@
          "file": "models/v12/shared/bumper.stl",
          "name": "Stop bumper",
          "color": "#E8542F",
-         "at": [-20.9, -63.6, 64.3],
+         "at": [-20.9, -63.6, 26.1],
          "side": true,
          "group": ["drawer"],
          "alpha": 0
@@ -830,19 +830,12 @@
          "file": "models/v12/shared/bumper.stl",
          "name": "Stop bumper",
          "color": "#E8542F",
-         "at": [106.7, -63.6, 64.3],
+         "at": [106.7, -63.6, 26.1],
          "side": true,
          "group": ["drawer"],
          "alpha": 0
         },
-        {
-         "id": "rounds",
-         "rounds": true,
-         "name": "Rounds",
-         "at": [0.0, -202.6, 128.2],
-         "group": ["drawer"],
-         "alpha": 0
-        },
+        {"id": "rounds", "rounds": true, "name": "Rounds", "at": [0.0, -202.6, 90.0], "group": ["drawer"], "alpha": 0},
         {
          "id": "shell1",
          "file": "models/v12/shared/frame-two.stl",
@@ -854,32 +847,32 @@
          "alpha": 0
         },
         {
-         "id": "tray1a",
+         "id": "tray1b",
          "file": "models/v12/{id}/{id}_tray.stl",
          "name": "Tray",
          "color": "#8C9299",
-         "at": [0.0, -202.6, 0.0],
-         "group": ["in0"],
+         "at": [0.0, -202.6, 38.2],
+         "group": ["in1"],
          "alpha": 0
         },
         {
-         "id": "head1a",
+         "id": "head1b",
          "file": "models/v12/shared/head-small.stl",
          "name": "Head",
          "color": "#8C9299",
-         "at": [0.1, -213.6, 0.45],
+         "at": [0.1, -213.6, 38.65],
          "stand": true,
-         "group": ["in0"],
+         "group": ["in1"],
          "alpha": 0
         },
         {
-         "id": "card1a",
+         "id": "card1b",
          "file": "models/v12/{id}/{id}_card.stl",
          "name": "Card",
          "color": "{color}",
-         "at": [5.9, -204.0, 3.4],
+         "at": [5.9, -204.0, 41.6],
          "stand": true,
-         "group": ["in0"],
+         "group": ["in1"],
          "alpha": 0
         },
         {
@@ -1131,23 +1124,47 @@
         {"id": "foot01", "arrow": [0, 0, 30], "at": [80.05, 83.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot02", "arrow": [0, 0, 30], "at": [30.25, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot03", "arrow": [0, 0, 30], "at": [57.05, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot04", "arrow": [0, 0, 30], "at": [10.25, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot05", "arrow": [0, 0, 30], "at": [77.05, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
+        {
+         "id": "foot04",
+         "arrow": [0, 0, 30],
+         "at": [10.25, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
+        {
+         "id": "foot05",
+         "arrow": [0, 0, 30],
+         "at": [77.05, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
         {"id": "foot10", "arrow": [0, 0, 30], "at": [104.05, 83.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot11", "arrow": [0, 0, 30], "at": [176.85, 83.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot12", "arrow": [0, 0, 30], "at": [127.05, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot13", "arrow": [0, 0, 30], "at": [153.85, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot14", "arrow": [0, 0, 30], "at": [107.05, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot15", "arrow": [0, 0, 30], "at": [173.85, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
+        {
+         "id": "foot14",
+         "arrow": [0, 0, 30],
+         "at": [107.05, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
+        {
+         "id": "foot15",
+         "arrow": [0, 0, 30],
+         "at": [173.85, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
         {"id": "screw00", "arrow": [0, 0, -40], "at": [13.65, 40.0, 39.6], "name": "Screw", "group": ["screws"]},
         {"id": "screw01", "arrow": [0, 0, -40], "at": [73.65, 40.0, 39.6], "name": "Screw", "group": ["screws"]},
         {"id": "screw10", "arrow": [0, 0, -40], "at": [110.45, 40.0, 39.6], "name": "Screw", "group": ["screws"]},
         {"id": "screw11", "arrow": [0, 0, -40], "at": [170.45, 40.0, 39.6], "name": "Screw", "group": ["screws"]},
         {"id": "shove", "arrow": [0, 60, 0], "at": [92.05, -196.0, 0], "name": "Push"},
-        {"id": "pull", "arrow": [0, -30, 0], "at": [43.65, -145.0, 59.0], "name": "Pull"},
-        {"id": "push", "arrow": [0, 30, 0], "at": [43.65, -47.0, 59.0], "name": "Push"},
-        {"id": "pinch1", "arrow": [42, 0, 0], "at": [-48.0, -6.0, 56.2], "name": "Pinch"},
-        {"id": "pinch2", "arrow": [-42, 0, 0], "at": [135.3, -6.0, 56.2], "name": "Pinch"}
+        {"id": "pull", "arrow": [0, -30, 0], "at": [43.65, -145.0, 20.8], "name": "Pull"},
+        {"id": "push", "arrow": [0, 30, 0], "at": [43.65, -47.0, 20.8], "name": "Push"},
+        {"id": "pinch1", "arrow": [42, 0, 0], "at": [-48.0, -6.0, 18.0], "name": "Pinch"},
+        {"id": "pinch2", "arrow": [-42, 0, 0], "at": [135.3, -6.0, 18.0], "name": "Pinch"}
        ],
        "steps": [
         {
@@ -1191,15 +1208,15 @@
          "hold": 1.8,
          "glide": true,
          "set": [
-          {"card": {"at": [5.9, -223.2, 41.6], "tilt": -39, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -219.1, 41.6], "tilt": -31.4, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -215.1, 41.6], "tilt": -23.5, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -211.1, 41.6], "tilt": -15, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -207.1, 41.6], "tilt": -5.5, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -206.3, 42.0], "tilt": -4.3, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -205.5, 42.0], "tilt": -2.5, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -204.0, 42.1], "tilt": 0, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -204.0, 41.6], "tilt": 0, "alpha": 1, "hl": 1}}
+          {"card": {"at": [5.9, -223.2, 3.4], "tilt": -39, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -219.1, 3.4], "tilt": -31.4, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -215.1, 3.4], "tilt": -23.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -211.1, 3.4], "tilt": -15, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -207.1, 3.4], "tilt": -5.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -206.3, 3.8], "tilt": -4.3, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -205.5, 3.8], "tilt": -2.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -204.0, 3.9], "tilt": 0, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -204.0, 3.4], "tilt": 0, "alpha": 1, "hl": 1}}
          ]
         },
         {
@@ -1220,8 +1237,8 @@
          "hold": 1.8,
          "set": [
           {"drawer": {"alpha": 0}, "bases": {"alpha": 1}, "feet": {"alpha": 1}},
-          {"toes": {"move": [0, 110.0, 0], "hl": 1}, "look": [-1.0, 0.5]},
-          {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}}
+          {"toes": {"move": [0, 110.0, 0], "hl": 1}, "feet": {"alpha": 1}, "toe-feet": {"move": [0, 110.0, 0]}},
+          {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}, "feet": {"alpha": 1}}
          ]
         },
         {
@@ -1232,7 +1249,7 @@
          "set": [{"toes": {"move": [0, -110.0, 0], "alpha": 0}}, {"screws": {"alpha": 1}}]
         },
         {
-         "caption": "Set an empty frame on its base and push a peg into the seam from the back. A single frame without a base needs neither: hold it with the other hand whenever you open a drawer.",
+         "caption": "Set an empty frame on its base and push a peg into the seam from the back. Use a base for a single frame too: without a base, a full open drawer can tip it, so hold it for as long as a drawer is out.",
          "look": [-1.0, 0.5],
          "duration": 1.4,
          "hold": 1.8,
@@ -1282,17 +1299,17 @@
          "set": {"wall": {"move": [0, 80.0, 0]}, "shove": {}}
         },
         {
-         "caption": "Push the empty drawers in until they click, the lowest first. To open one, hold its frame with the other hand: an empty wall slides or tips easily, and so does a column by itself.",
+         "caption": "Push the empty drawers in until they click, the lowest first. Hold the frame with the other hand as you push one in or pull it open: an empty wall slides or tips easily, and so does a column by itself.",
          "look": [-0.9, 0.45],
          "duration": 1.4,
          "hold": 1.8,
          "set": [
-          {"in0": {"alpha": 1, "move": [0, 202.6, 0]}, "rounds": {"alpha": 0}},
           {
-           "in1": {"alpha": 1, "move": [0, 202.6, 0]},
+           "in0": {"alpha": 1, "move": [0, 202.6, 0]},
            "drawer": {"alpha": 1, "move": [0, 202.6, 0]},
            "rounds": {"alpha": 0}
           },
+          {"in1": {"alpha": 1, "move": [0, 202.6, 0]}, "rounds": {"alpha": 0}},
           {"in2": {"alpha": 1, "move": [0, 202.6, 0]}, "rounds": {"alpha": 0}},
           {"in3": {"alpha": 1, "move": [0, 202.6, 0]}, "rounds": {"alpha": 0}}
          ]
@@ -1964,14 +1981,38 @@
         {"id": "foot01", "arrow": [0, 0, 30], "at": [80.05, 83.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot02", "arrow": [0, 0, 30], "at": [30.25, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot03", "arrow": [0, 0, 30], "at": [57.05, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot04", "arrow": [0, 0, 30], "at": [10.25, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot05", "arrow": [0, 0, 30], "at": [77.05, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
+        {
+         "id": "foot04",
+         "arrow": [0, 0, 30],
+         "at": [10.25, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
+        {
+         "id": "foot05",
+         "arrow": [0, 0, 30],
+         "at": [77.05, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
         {"id": "foot10", "arrow": [0, 0, 30], "at": [104.05, 83.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot11", "arrow": [0, 0, 30], "at": [176.85, 83.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot12", "arrow": [0, 0, 30], "at": [127.05, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot13", "arrow": [0, 0, 30], "at": [153.85, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot14", "arrow": [0, 0, 30], "at": [107.05, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot15", "arrow": [0, 0, 30], "at": [173.85, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
+        {
+         "id": "foot14",
+         "arrow": [0, 0, 30],
+         "at": [107.05, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
+        {
+         "id": "foot15",
+         "arrow": [0, 0, 30],
+         "at": [173.85, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
         {"id": "screw00", "arrow": [0, 0, -40], "at": [13.65, 40.0, 39.6], "name": "Screw", "group": ["screws"]},
         {"id": "screw01", "arrow": [0, 0, -40], "at": [73.65, 40.0, 39.6], "name": "Screw", "group": ["screws"]},
         {"id": "screw10", "arrow": [0, 0, -40], "at": [110.45, 40.0, 39.6], "name": "Screw", "group": ["screws"]},
@@ -2051,8 +2092,8 @@
          "hold": 1.8,
          "set": [
           {"drawer": {"alpha": 0}, "bases": {"alpha": 1}, "feet": {"alpha": 1}},
-          {"toes": {"move": [0, 110.0, 0], "hl": 1}, "look": [-1.0, 0.5]},
-          {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}}
+          {"toes": {"move": [0, 110.0, 0], "hl": 1}, "feet": {"alpha": 1}, "toe-feet": {"move": [0, 110.0, 0]}},
+          {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}, "feet": {"alpha": 1}}
          ]
         },
         {
@@ -2063,7 +2104,7 @@
          "set": [{"toes": {"move": [0, -110.0, 0], "alpha": 0}}, {"screws": {"alpha": 1}}]
         },
         {
-         "caption": "Set an empty frame on its base and push a peg into the seam from the back. A single frame without a base needs neither: hold it with the other hand whenever you open a drawer.",
+         "caption": "Set an empty frame on its base and push a peg into the seam from the back. Use a base for a single frame too: without a base, a full open drawer can tip it, so hold it for as long as a drawer is out.",
          "look": [-1.0, 0.5],
          "duration": 1.4,
          "hold": 1.8,
@@ -2113,7 +2154,7 @@
          "set": {"wall": {"move": [0, 80.0, 0]}, "shove": {}}
         },
         {
-         "caption": "Push the empty drawers in until they click, the lowest first. To open one, hold its frame with the other hand: an empty wall slides or tips easily, and so does a column by itself.",
+         "caption": "Push the empty drawers in until they click, the lowest first. Hold the frame with the other hand as you push one in or pull it open: an empty wall slides or tips easily, and so does a column by itself.",
          "look": [-0.9, 0.45],
          "duration": 1.4,
          "hold": 1.8,
@@ -2770,7 +2811,7 @@
          "file": "models/v12/{id}/{id}_tray-foam.stl",
          "name": "Tray",
          "color": "#8C9299",
-         "at": [0.0, -202.6, 38.2],
+         "at": [0.0, -202.6, 0.0],
          "group": ["drawer"]
         },
         {
@@ -2778,7 +2819,7 @@
          "file": "models/v12/shared/head-small.stl",
          "name": "Head",
          "color": "#8C9299",
-         "at": [0.1, -258.6, 38.65],
+         "at": [0.1, -258.6, 0.45],
          "stand": true,
          "group": ["drawer", "front"],
          "alpha": 0
@@ -2788,10 +2829,10 @@
          "file": "models/v12/{id}/{id}_card-foam.stl",
          "name": "Card",
          "color": "{color}",
-         "at": [5.9, -248.2, 10.6],
+         "at": [5.9, -248.2, -27.6],
          "stand": true,
          "group": ["drawer"],
-         "hinge": [0.0, -245.2, 10.6],
+         "hinge": [0.0, -245.2, -27.6],
          "tilt": -39,
          "alpha": 0
         },
@@ -2800,7 +2841,7 @@
          "file": "models/v12/shared/_assembly/strip-small.stl",
          "name": "Seal strip",
          "color": "#1E2328",
-         "at": [0.0, -292.6, 38.2],
+         "at": [0.0, -292.6, 0.0],
          "group": ["drawer", "front"],
          "alpha": 0
         },
@@ -2809,7 +2850,7 @@
          "file": "models/v12/{id}/{id}_foam-pad.stl",
          "name": "Foam pad",
          "color": "#3B4550",
-         "at": [3.85, -176.85, 91.71000000000001],
+         "at": [3.85, -176.85, 53.51],
          "group": ["drawer"]
         },
         {
@@ -2817,7 +2858,7 @@
          "file": "models/v12/shared/silica-cassette-small.stl",
          "name": "Silica cassette",
          "color": "#ECEBE6",
-         "at": [3.9, -187.6, 114.8],
+         "at": [3.9, -187.6, 76.6],
          "group": ["drawer", "silica"],
          "alpha": 0
         },
@@ -2826,7 +2867,7 @@
          "file": "models/v12/shared/silica-cassette-lid-small.stl",
          "name": "Silica cassette lid",
          "color": "#ECEBE6",
-         "at": [3.9, -187.6, 157.8],
+         "at": [3.9, -187.6, 119.6],
          "flip": true,
          "group": ["drawer", "silica"],
          "alpha": 0
@@ -2836,7 +2877,7 @@
          "file": "models/v12/shared/bumper.stl",
          "name": "Stop bumper",
          "color": "#E8542F",
-         "at": [-20.9, -63.6, 64.3],
+         "at": [-20.9, -63.6, 26.1],
          "side": true,
          "group": ["drawer"],
          "alpha": 0
@@ -2846,19 +2887,12 @@
          "file": "models/v12/shared/bumper.stl",
          "name": "Stop bumper",
          "color": "#E8542F",
-         "at": [106.7, -63.6, 64.3],
+         "at": [106.7, -63.6, 26.1],
          "side": true,
          "group": ["drawer"],
          "alpha": 0
         },
-        {
-         "id": "rounds",
-         "rounds": true,
-         "name": "Rounds",
-         "at": [0.0, -202.6, 128.2],
-         "group": ["drawer"],
-         "alpha": 0
-        },
+        {"id": "rounds", "rounds": true, "name": "Rounds", "at": [0.0, -202.6, 90.0], "group": ["drawer"], "alpha": 0},
         {
          "id": "shell1",
          "file": "models/v12/shared/frame-two.stl",
@@ -2870,32 +2904,32 @@
          "alpha": 0
         },
         {
-         "id": "tray1a",
+         "id": "tray1b",
          "file": "models/v12/{id}/{id}_tray-foam.stl",
          "name": "Tray",
          "color": "#8C9299",
-         "at": [0.0, -202.6, 0.0],
-         "group": ["in0"],
+         "at": [0.0, -202.6, 38.2],
+         "group": ["in1"],
          "alpha": 0
         },
         {
-         "id": "head1a",
+         "id": "head1b",
          "file": "models/v12/shared/head-small.stl",
          "name": "Head",
          "color": "#8C9299",
-         "at": [0.1, -213.6, 0.45],
+         "at": [0.1, -213.6, 38.65],
          "stand": true,
-         "group": ["in0"],
+         "group": ["in1"],
          "alpha": 0
         },
         {
-         "id": "card1a",
+         "id": "card1b",
          "file": "models/v12/{id}/{id}_card-foam.stl",
          "name": "Card",
          "color": "{color}",
-         "at": [5.9, -204.0, 3.4],
+         "at": [5.9, -204.0, 41.6],
          "stand": true,
-         "group": ["in0"],
+         "group": ["in1"],
          "alpha": 0
         },
         {
@@ -3147,23 +3181,47 @@
         {"id": "foot01", "arrow": [0, 0, 30], "at": [80.05, 83.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot02", "arrow": [0, 0, 30], "at": [30.25, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot03", "arrow": [0, 0, 30], "at": [57.05, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot04", "arrow": [0, 0, 30], "at": [10.25, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot05", "arrow": [0, 0, 30], "at": [77.05, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
+        {
+         "id": "foot04",
+         "arrow": [0, 0, 30],
+         "at": [10.25, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
+        {
+         "id": "foot05",
+         "arrow": [0, 0, 30],
+         "at": [77.05, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
         {"id": "foot10", "arrow": [0, 0, 30], "at": [104.05, 83.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot11", "arrow": [0, 0, 30], "at": [176.85, 83.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot12", "arrow": [0, 0, 30], "at": [127.05, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot13", "arrow": [0, 0, 30], "at": [153.85, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot14", "arrow": [0, 0, 30], "at": [107.05, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot15", "arrow": [0, 0, 30], "at": [173.85, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
+        {
+         "id": "foot14",
+         "arrow": [0, 0, 30],
+         "at": [107.05, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
+        {
+         "id": "foot15",
+         "arrow": [0, 0, 30],
+         "at": [173.85, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
         {"id": "screw00", "arrow": [0, 0, -40], "at": [13.65, 40.0, 39.6], "name": "Screw", "group": ["screws"]},
         {"id": "screw01", "arrow": [0, 0, -40], "at": [73.65, 40.0, 39.6], "name": "Screw", "group": ["screws"]},
         {"id": "screw10", "arrow": [0, 0, -40], "at": [110.45, 40.0, 39.6], "name": "Screw", "group": ["screws"]},
         {"id": "screw11", "arrow": [0, 0, -40], "at": [170.45, 40.0, 39.6], "name": "Screw", "group": ["screws"]},
         {"id": "shove", "arrow": [0, 60, 0], "at": [92.05, -196.0, 0], "name": "Push"},
-        {"id": "pull", "arrow": [0, -30, 0], "at": [43.65, -145.0, 59.0], "name": "Pull"},
-        {"id": "push", "arrow": [0, 30, 0], "at": [43.65, -47.0, 59.0], "name": "Push"},
-        {"id": "pinch1", "arrow": [42, 0, 0], "at": [-48.0, -6.0, 56.2], "name": "Pinch"},
-        {"id": "pinch2", "arrow": [-42, 0, 0], "at": [135.3, -6.0, 56.2], "name": "Pinch"}
+        {"id": "pull", "arrow": [0, -30, 0], "at": [43.65, -145.0, 20.8], "name": "Pull"},
+        {"id": "push", "arrow": [0, 30, 0], "at": [43.65, -47.0, 20.8], "name": "Push"},
+        {"id": "pinch1", "arrow": [42, 0, 0], "at": [-48.0, -6.0, 18.0], "name": "Pinch"},
+        {"id": "pinch2", "arrow": [-42, 0, 0], "at": [135.3, -6.0, 18.0], "name": "Pinch"}
        ],
        "steps": [
         {
@@ -3207,15 +3265,15 @@
          "hold": 1.8,
          "glide": true,
          "set": [
-          {"card": {"at": [5.9, -223.2, 41.6], "tilt": -39, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -219.1, 41.6], "tilt": -31.4, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -215.1, 41.6], "tilt": -23.5, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -211.1, 41.6], "tilt": -15, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -207.1, 41.6], "tilt": -5.5, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -206.3, 42.0], "tilt": -4.3, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -205.5, 42.0], "tilt": -2.5, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -204.0, 42.1], "tilt": 0, "alpha": 1, "hl": 1}},
-          {"card": {"at": [5.9, -204.0, 41.6], "tilt": 0, "alpha": 1, "hl": 1}}
+          {"card": {"at": [5.9, -223.2, 3.4], "tilt": -39, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -219.1, 3.4], "tilt": -31.4, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -215.1, 3.4], "tilt": -23.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -211.1, 3.4], "tilt": -15, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -207.1, 3.4], "tilt": -5.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -206.3, 3.8], "tilt": -4.3, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -205.5, 3.8], "tilt": -2.5, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -204.0, 3.9], "tilt": 0, "alpha": 1, "hl": 1}},
+          {"card": {"at": [5.9, -204.0, 3.4], "tilt": 0, "alpha": 1, "hl": 1}}
          ]
         },
         {
@@ -3236,8 +3294,8 @@
          "hold": 1.8,
          "set": [
           {"drawer": {"alpha": 0}, "bases": {"alpha": 1}, "feet": {"alpha": 1}},
-          {"toes": {"move": [0, 110.0, 0], "hl": 1}, "look": [-1.0, 0.5]},
-          {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}}
+          {"toes": {"move": [0, 110.0, 0], "hl": 1}, "feet": {"alpha": 1}, "toe-feet": {"move": [0, 110.0, 0]}},
+          {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}, "feet": {"alpha": 1}}
          ]
         },
         {
@@ -3248,7 +3306,7 @@
          "set": [{"toes": {"move": [0, -110.0, 0], "alpha": 0}}, {"screws": {"alpha": 1}}]
         },
         {
-         "caption": "Set an empty frame on its base and push a peg into the seam from the back. A single frame without a base needs neither: hold it with the other hand whenever you open a drawer.",
+         "caption": "Set an empty frame on its base and push a peg into the seam from the back. Use a base for a single frame too: without a base, a full open drawer can tip it, so hold it for as long as a drawer is out.",
          "look": [-1.0, 0.5],
          "duration": 1.4,
          "hold": 1.8,
@@ -3298,17 +3356,17 @@
          "set": {"wall": {"move": [0, 80.0, 0]}, "shove": {}}
         },
         {
-         "caption": "Push the empty drawers in until they click, the lowest first. To open one, hold its frame with the other hand: an empty wall slides or tips easily, and so does a column by itself.",
+         "caption": "Push the empty drawers in until they click, the lowest first. Hold the frame with the other hand as you push one in or pull it open: an empty wall slides or tips easily, and so does a column by itself.",
          "look": [-0.9, 0.45],
          "duration": 1.4,
          "hold": 1.8,
          "set": [
-          {"in0": {"alpha": 1, "move": [0, 202.6, 0]}, "rounds": {"alpha": 0}},
           {
-           "in1": {"alpha": 1, "move": [0, 202.6, 0]},
+           "in0": {"alpha": 1, "move": [0, 202.6, 0]},
            "drawer": {"alpha": 1, "move": [0, 202.6, 0]},
            "rounds": {"alpha": 0}
           },
+          {"in1": {"alpha": 1, "move": [0, 202.6, 0]}, "rounds": {"alpha": 0}},
           {"in2": {"alpha": 1, "move": [0, 202.6, 0]}, "rounds": {"alpha": 0}},
           {"in3": {"alpha": 1, "move": [0, 202.6, 0]}, "rounds": {"alpha": 0}}
          ]
@@ -3935,14 +3993,38 @@
         {"id": "foot01", "arrow": [0, 0, 30], "at": [80.05, 83.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot02", "arrow": [0, 0, 30], "at": [30.25, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot03", "arrow": [0, 0, 30], "at": [57.05, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot04", "arrow": [0, 0, 30], "at": [10.25, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot05", "arrow": [0, 0, 30], "at": [77.05, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
+        {
+         "id": "foot04",
+         "arrow": [0, 0, 30],
+         "at": [10.25, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
+        {
+         "id": "foot05",
+         "arrow": [0, 0, 30],
+         "at": [77.05, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
         {"id": "foot10", "arrow": [0, 0, 30], "at": [104.05, 83.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot11", "arrow": [0, 0, 30], "at": [176.85, 83.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot12", "arrow": [0, 0, 30], "at": [127.05, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
         {"id": "foot13", "arrow": [0, 0, 30], "at": [153.85, -68.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot14", "arrow": [0, 0, 30], "at": [107.05, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
-        {"id": "foot15", "arrow": [0, 0, 30], "at": [173.85, -229.0, -50.4], "name": "Rubber foot", "group": ["feet"]},
+        {
+         "id": "foot14",
+         "arrow": [0, 0, 30],
+         "at": [107.05, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
+        {
+         "id": "foot15",
+         "arrow": [0, 0, 30],
+         "at": [173.85, -229.0, -50.4],
+         "name": "Rubber foot",
+         "group": ["feet", "toe-feet"]
+        },
         {"id": "screw00", "arrow": [0, 0, -40], "at": [13.65, 40.0, 39.6], "name": "Screw", "group": ["screws"]},
         {"id": "screw01", "arrow": [0, 0, -40], "at": [73.65, 40.0, 39.6], "name": "Screw", "group": ["screws"]},
         {"id": "screw10", "arrow": [0, 0, -40], "at": [110.45, 40.0, 39.6], "name": "Screw", "group": ["screws"]},
@@ -4022,8 +4104,8 @@
          "hold": 1.8,
          "set": [
           {"drawer": {"alpha": 0}, "bases": {"alpha": 1}, "feet": {"alpha": 1}},
-          {"toes": {"move": [0, 110.0, 0], "hl": 1}, "look": [-1.0, 0.5]},
-          {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}}
+          {"toes": {"move": [0, 110.0, 0], "hl": 1}, "feet": {"alpha": 1}, "toe-feet": {"move": [0, 110.0, 0]}},
+          {"link": {"alpha": 1, "move": [0, 0, -40], "hl": 1}, "feet": {"alpha": 1}}
          ]
         },
         {
@@ -4034,7 +4116,7 @@
          "set": [{"toes": {"move": [0, -110.0, 0], "alpha": 0}}, {"screws": {"alpha": 1}}]
         },
         {
-         "caption": "Set an empty frame on its base and push a peg into the seam from the back. A single frame without a base needs neither: hold it with the other hand whenever you open a drawer.",
+         "caption": "Set an empty frame on its base and push a peg into the seam from the back. Use a base for a single frame too: without a base, a full open drawer can tip it, so hold it for as long as a drawer is out.",
          "look": [-1.0, 0.5],
          "duration": 1.4,
          "hold": 1.8,
@@ -4084,7 +4166,7 @@
          "set": {"wall": {"move": [0, 80.0, 0]}, "shove": {}}
         },
         {
-         "caption": "Push the empty drawers in until they click, the lowest first. To open one, hold its frame with the other hand: an empty wall slides or tips easily, and so does a column by itself.",
+         "caption": "Push the empty drawers in until they click, the lowest first. Hold the frame with the other hand as you push one in or pull it open: an empty wall slides or tips easily, and so does a column by itself.",
          "look": [-0.9, 0.45],
          "duration": 1.4,
          "hold": 1.8,
@@ -4291,7 +4373,7 @@
       "/print_parts/22/g": 2.3,
       "/print_parts/22/nozzle_0.6/time": "0h09",
       "/print_parts/22/nozzle_0.6/g": 2.4,
-      "/animations/0/items/4/at/2": 96.38
+      "/animations/0/items/4/at/2": 58.18
      },
      "variant_fields": {
       "foam": {
@@ -4311,7 +4393,7 @@
         "/print_parts/3/nozzle_0.6/time": "0h10",
         "/print_parts/3/nozzle_0.6/g": 4.7,
         "/print_parts/7/area_cm2": 69.0,
-        "/animations/0/items/4/at/2": 92.93
+        "/animations/0/items/4/at/2": 54.730000000000004
        }
       }
      }
@@ -4883,7 +4965,7 @@
       "/print_parts/22/g": 3.7,
       "/print_parts/22/nozzle_0.6/time": "0h16",
       "/print_parts/22/nozzle_0.6/g": 3.9,
-      "/animations/0/items/4/at/2": 93.22999999999999
+      "/animations/0/items/4/at/2": 55.03
      },
      "variant_fields": {
       "foam": {
@@ -4904,7 +4986,7 @@
         "/print_parts/3/nozzle_0.6/time": "0h10",
         "/print_parts/3/nozzle_0.6/g": 4.6,
         "/print_parts/7/area_cm2": 94.4,
-        "/animations/0/items/4/at/2": 89.78
+        "/animations/0/items/4/at/2": 51.58
        }
       }
      }

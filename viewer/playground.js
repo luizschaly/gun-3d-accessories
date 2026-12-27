@@ -311,7 +311,7 @@ function wallNotes() {                                 // what to know before bu
   return [
     `Pull one drawer at a time. By our sums two full, equally high columns stand with the softest seal strip and a peg in every side slot. Hold the frame, or screw the bases down, while the wall is empty or half full, and for a column by itself.`,
     high > most && `The sums stop at ${most} frames in a column: they don’t cover one of ${high}.`,
-    !PL.acc && "The sums are for a wall on its bases.",
+    !PL.acc && "The sums are for a wall on its bases: without one, a full open drawer can tip a single frame, so hold it for as long as a drawer is out.",
     keys.some(k => k.endsWith(",1")) && "Two rows are two walls, back to back: their pegs go in from the back, so put them in before the two meet.",
     PL.bare && `${plural(PL.bare, "side cover")} left out: just above a lower column there is no room for one beside that column’s top cover.`,
   ].filter(Boolean);

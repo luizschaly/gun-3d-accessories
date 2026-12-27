@@ -378,12 +378,12 @@ def drawer_items(cid, foam, places, n, at, groups, whole, **kw):
 
 def animation(cid, foam, places):
     """A drawer from its parts, a wall from empty frames, and then the drawers into it, their rounds last: nobody lifts or pushes a loaded wall. Every part goes
-    the way it really goes. A drawer is put together in front of its bay, the first frame's upper one; the others come as they are when that is done.
+    the way it really goes. A drawer is put together in front of its bay, the first frame's lowest one; the others come as they are when that is done.
     The wall is built PUSH in front of its place, so that its back is in reach."""
     cal = M.caliber(cid)
     bay, stands, tall = cal.bay, M.places(cal.bay), cal.bay == "tall"
-    top, (wide, _, high) = stands[-1], M.OUT
-    start, hidden = moved(top, (0, OUT, 0)), {"alpha": 0}
+    low, (wide, _, high) = stands[0], M.OUT
+    start, hidden = moved(low, (0, OUT, 0)), {"alpha": 0}
 
     def frame(n, at):
         """Frame n, empty, over its place, and its drawers in front of theirs; the first one's upper drawer is the one that is put together."""
@@ -391,7 +391,7 @@ def animation(cid, foam, places):
         items.append({"id": f"shell{n}", "file": own(cid, FRAME[bay]), "name": "Frame", "color": C_FRAME, **where,
                       "at": moved(where["at"], moved(at, (0, -PUSH, RAISED))), "group": ["wall"], **hidden})
         for k, p in enumerate(stands):
-            if n > 1 or p != top:
+            if n > 1 or k:
                 items += drawer_items(cid, foam, places, f"{n}{'ab'[k]}", moved(moved(p, at), (0, OUT, 0)), [f"in{k + len(stands) * (n == 2)}"], False, **hidden)
         return items
 
@@ -426,14 +426,14 @@ def animation(cid, foam, places):
              loose("peg1", "peg-2", "Peg", C_PEG, (0, behind, below)), loose("peg2", "peg-2", "Peg", C_PEG, (0, behind, 0)),
              loose("peg3", "peg-2", "Peg", C_PEG, by(1, (0, behind, below)), "pegs-beside"), loose("peg4", "peg-side", "Peg", C_PEG, by(1, (0, behind, 0)), "pegs-beside", file="peg-2"),
              loose("puller", "peg-puller", "Peg puller", C_PEG, (-F.HOOK, 60, 0)),
-             *({"id": f"foot{k}{n}", "arrow": [0, 0, 30], "at": [round(x + k * wide, 2), round(y - PUSH + (under if y < 0 else 0), 2), round(F.Z0 - F.BASE_T - 36, 2)], "name": "Rubber foot", "group": ["feet"]}
+             *({"id": f"foot{k}{n}", "arrow": [0, 0, 30], "at": [round(x + k * wide, 2), round(y - PUSH + (under if y < 0 else 0), 2), round(F.Z0 - F.BASE_T - 36, 2)], "name": "Rubber foot", "group": ["feet", *(["toe-feet"] if y < 0 else [])]}
                for k in (0, 1) for n, (x, y) in enumerate(feet_at())),
              *({"id": f"screw{k}{n}", "arrow": [0, 0, -40], "at": [round(x + k * wide, 2), y - PUSH, F.Z0 + 44], "name": "Screw", "group": ["screws"]}
                for k in (0, 1) for n, (x, y) in enumerate(F.SCREWS)),
              {"id": "shove", "arrow": [0, 60, 0], "at": [round(F.XC + wide / 2, 2), -PUSH - F.TOE[0] - 70, 0], "name": "Push"},
-             {"id": "pull", "arrow": [0, -30, 0], "at": moved(top, (F.XC, -F.OPEN - D.HOOD - 6, D.LIP[bay])), "name": "Pull"},
-             {"id": "push", "arrow": [0, 30, 0], "at": moved(top, (F.XC, -D.HOOD - 36, D.LIP[bay])), "name": "Push"},
-             *({"id": f"pinch{k}", "arrow": [d * 42, 0, 0], "at": moved(top, (x, D.FINGER_Y - F.OPEN + 4, 18)), "name": "Pinch"}
+             {"id": "pull", "arrow": [0, -30, 0], "at": moved(low, (F.XC, -F.OPEN - D.HOOD - 6, D.LIP[bay])), "name": "Pull"},
+             {"id": "push", "arrow": [0, 30, 0], "at": moved(low, (F.XC, -D.HOOD - 36, D.LIP[bay])), "name": "Push"},
+             *({"id": f"pinch{k}", "arrow": [d * 42, 0, 0], "at": moved(low, (x, D.FINGER_Y - F.OPEN + 4, 18)), "name": "Pinch"}
                for k, d, x in ((1, 1, -48), (2, -1, 2 * F.XC + 48)))]
     down, back = [0, 0, -RAISED], [0, -behind, 0]
 
@@ -456,10 +456,10 @@ def animation(cid, foam, places):
         step(f"Fill the cassette with about {D.silica_g(bay):.0f} g of silica and press its lid on. It goes in behind the head, its slots toward the rounds.", [-0.8, 0.6],
              {"silica": see}, {"lid": {"move": [0, 0, -25], "hl": 1}}, {"silica": {"move": [0, 0, -75], "hl": 1}}),
         step("Decide how the wall stands: on rubber feet with toes, or screwed down without either. For feet, stick four under each base and one under each toe; then slide the toes in, and lay a link between two bases.",
-             [-0.9, -0.45], {"drawer": hidden, "bases": see, "feet": {"alpha": 1}}, {"toes": {"move": [0, -under, 0], "hl": 1}, "look": [-1.0, 0.5]}, {"link": {**see, "move": [0, 0, -40], "hl": 1}}, each=2.0),
+             [-0.9, -0.45], {"drawer": hidden, "bases": see, "feet": {"alpha": 1}}, {"toes": {"move": [0, -under, 0], "hl": 1}, "feet": see, "toe-feet": {"move": [0, -under, 0]}}, {"link": {**see, "move": [0, 0, -40], "hl": 1}, "feet": see}, each=2.0),
         step(f"Or screw the bases down instead, with no feet and no toes: at the wall's own place, the link laid in, before a frame covers the holes. Leave room for a hand behind it, for the pegs, {F.PEG_L:g} mm long, go in from there.",
              [-1.0, 0.5], {"toes": {"move": [0, under, 0], **hidden}}, {"screws": {"alpha": 1}}),
-        step("Set an empty frame on its base and push a peg into the seam from the back. A single frame without a base needs neither: hold it with the other hand whenever you open a drawer.",
+        step("Set an empty frame on its base and push a peg into the seam from the back. Use a base for a single frame too: without a base, a full open drawer can tip it, so hold it for as long as a drawer is out.",
              [-1.0, 0.5], {"toes": {**see, "move": [0, -under, 0]}, "shell1": see}, {"shell1": {"move": down}}, {"peg1": {**see, "move": back, "hl": 1}, "look": [0.95, 0.4]}),
         step("Set the next frame on top, empty too. The pegs go in from the back: build the wall where you can reach it.", [0.95, 0.4],
              {"shell2": {**see, "move": down}}, {"peg2": {**see, "move": back, "hl": 1}}),
@@ -469,8 +469,8 @@ def animation(cid, foam, places):
              {"puller": {**see, "move": [0, -60, 0]}}, {"puller": {"move": [F.HOOK, 0, 0]}}, {"puller": {"move": [0, behind, 0]}, "peg2": {"move": [0, behind, 0], "hl": 1}}, {"shell2": {"move": [0, 0, RAISED]}},
              {"shell2": {"move": down}, "puller": hidden}, {"peg2": {"move": back}}, near=["shell2", "peg2", "puller"]),
         step("Push the wall into its place while it is still empty. One that is screwed down is there already.", [-1.0, 0.5], {"wall": {"move": [0, PUSH, 0]}, "shove": {}}, each=2.0),
-        step("Push the empty drawers in until they click, the lowest first. To open one, hold its frame with the other hand: an empty wall slides or tips easily, and so does a column by itself.", [-0.9, 0.45],
-             *({key: into for key in (f"in{k}", *(["drawer"] if k == len(stands) - 1 else []))} | {"rounds": hidden} for k in range(2 * len(stands)))),
+        step("Push the empty drawers in until they click, the lowest first. Hold the frame with the other hand as you push one in or pull it open: an empty wall slides or tips easily, and so does a column by itself.", [-0.9, 0.45],
+             *({key: into for key in (f"in{k}", *(["drawer"] if k == 0 else []))} | {"rounds": hidden} for k in range(2 * len(stands)))),
         step("Put the rounds in last, the lowest drawers first and one drawer at a time. Most go in at the stop; for the back rows, pinch the two side fingers and take the drawer out.", [-0.9, 0.45],
              {"drawer": {"move": [0, -F.OPEN, 0]}, "pull": {}, "shell1": {"alpha": 0.3}}, {"drawer": {"move": [0, OUT + F.OPEN, 0]}, "pinch1": {}, "pinch2": {}}, {"rounds": {**see, "move": [0, 0, -90]}},
              {"drawer": {"move": [0, -OUT, 0]}, "push": {}, "shell1": {"alpha": 1}}, near=["drawer", "shell1"])]

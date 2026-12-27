@@ -48,7 +48,8 @@ The viewer's [Build it](../../docs/viewer.md#build-it) page has the shopping lis
      for a hand behind it: the pegs go in from there.
 7. **Set the empty frames** on the bases and on each other, a peg in every seam, the side seams too. Put covers on now, if you want them.
 8. **Push the wall into place** while it is empty (a wall on feet: build it where you can reach its back).
-9. **Push the drawers in, then fill them**, the lowest ones first and one at a time. Don't lift or push a wall with rounds in it.
+9. **Push the drawers in, then fill them**, the lowest ones first and one at a time. Hold the frame with the
+   other hand meanwhile. Don't lift or push a wall with rounds in it.
 
 | Part | Plastic | Walls, infill |
 |---|---|---|
@@ -95,7 +96,8 @@ An open drawer moves weight to the front, and a pull on a tight drawer pulls the
   four frames high, *with the softest strip*. With the firmest strip sold, a tall drawer on top can still tip them. A lower
   neighbour helps less: beside a column of one frame, four frames with a .38 Special drawer on top tip at 23 N, and the drawer opens at 21 N.
 - **An empty wall tips more easily.** Hold it each time you open a drawer until it is full. Two pegged columns too: empty, they tip at 11 N, and a drawer opens at 15 to 19 N.
-- **Always use the base with its toes,** unless you screw it down. A frame without them can tip forwards from the weight of its open drawers alone.
+- **Always use the base with its toes,** unless you screw it down. A frame without them can tip forwards from the weight of its open drawers alone. A single
+  frame needs its base too: without one, hold it for as long as a drawer is out, not only while you pull.
 - **Above four frames our sums stop.** The viewer lets you plan eight; it can't tell you that they stand.
 
 To screw a base down, leave its toes out and use its two holes for 4 mm countersunk screws.
