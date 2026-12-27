@@ -317,12 +317,12 @@ function wallNotes() {                                 // what to know before bu
   ].filter(Boolean);
 }
 // "" or what to do about a column with none beside it: the first note's rule (the slider's README, Standing and tipping). Only a base can be screwed down
-const wallLone = () => PL.boxes.some(({ i, j, k }) => !k && !PL.boxes.some(b => b.j === j && Math.abs(b.i - i) === 1)) ? `A column by itself can tip: hold it${PL.acc ? " or screw it down" : ""}.` : "";
+const wallAlone = () => PL.boxes.filter(({ i, j, k }) => !k && !PL.boxes.some(b => b.j === j && Math.abs(b.i - i) === 1)), wallLone = () => wallAlone().length ? `A column by itself can tip: hold it${PL.acc ? " or screw it down" : ""}.` : "";
 const wallHigh = () => Math.max(0, ...PL.boxes.map(b => b.k + 1)) > set.accessories.column;      // above what our sums cover
 // What would make this wall fall or not fit, a line each, for the main face. tips, high: the verdict of Stress says already that it would tip over, that it is too high
 function wallWarns(size, tips, high) {
   const lone = wallLone(), over = PL.shelf && WDH.map((k, i) => [size[i] - PL.shelf[i], k]).filter(([v]) => v > 0.005);
-  return [lone, !high && wallHigh() && `Higher than our sums go: ${set.accessories.column} frames in a column.`, !PL.acc && !tips && !lone && "Without bases, hold an open frame.", over && over.length && `Too big for the shelf by ${over.map(([v, k]) => `${v.toFixed(1)} mm in ${k}`).join(", ")}.`].filter(Boolean);
+  return [lone, !high && wallHigh() && `Higher than our sums go: ${set.accessories.column} frames in a column.`, !PL.acc && !tips && wallAlone().length < PL.boxes.filter(b => !b.k).length && "Without bases, hold an open frame.", over && over.length && `Too big for the shelf by ${over.map(([v, k]) => `${v.toFixed(1)} mm in ${k}`).join(", ")}.`].filter(Boolean);
 }
 const playBack = () => { $("pundo").disabled = !PL.undo.length; $("pclear").disabled = !PL.cols.size; };
 const playBlank = title => { $("wname").textContent = title; for (const id of ["wsay", "wover", "wrow"]) $(id).hidden = true; refresh("wwarn", ""); playBack(); };      // no wall there to say anything about
