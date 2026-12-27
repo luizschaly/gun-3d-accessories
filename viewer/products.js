@@ -4,7 +4,7 @@
 let cfg, set, cal, VERSION = "";                    // VERSION: the current one ("v10"); set: its {version, stacking, calibers}, for the variant
 const variantNames = () => ({ insert: "Standard", ...(cfg && cfg.variants) });      // a product can name its own: "variants": {file key: name}
 
-// Small builders shared by the panels and menus.
+// Small builders shared by the card and the menus.
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const loadFailed = (err, again = () => show(true)) => status(plainly("Couldn’t load it", err), 0, again);
 
@@ -32,9 +32,9 @@ function showMode() {                                  // what belongs to this c
   $("getfiles").hidden = !buildOK();
   $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", live: ": try it", try: ": try it", build: ": build it" }[mode]);
   $("layersl").hidden = mode === "build" && !!(cal && productAnim(cal));      // one box is put together at a time
-  $("measure").hidden = $("cmeasure").hidden = ["simulate", "live", "try", "build"].includes(mode); viewLit();      // things that move
+  $("measure").hidden = ["simulate", "live", "try", "build"].includes(mode); viewLit();      // things that move
   hint(mode, HINTS[mode]);
-  sync(); sheetTo(); found();
+  sync(); found();
 }
 // What a page was at (its rounds, its step) holds for the box it had then; with another one chosen since, it opens on that one
 const kept = h => h && cal && `${h}/`.includes(`/${cal.id}/${$("variant").value}/${$("layers").value}/`) ? h : "";
@@ -43,7 +43,7 @@ function setMode(m, hash) {
   glideEnd(); editOff(true); MS.pts = []; partPick(null);
   const from = PAGES[mode], mode0 = mode;
   if (from && !from.again && m !== mode) from.leave();
-  if (["simulate", "live", "try", "build"].includes(m)) { if (MS.on) measureMode(false); tool(); }
+  if (["simulate", "live", "try", "build"].includes(m)) { if (MS.on) measureMode(false); }
   arrive(); if (m !== mode) stopClock();
   if (m !== mode) { saved[mode] = !items.length || from && from.again ? null : { items, cam: { ...cam }, hash: address() }; if (from && from.again) from.leave(); }
   const s = m === mode0 || m === "current" && saved[m] && !kept(saved[m].hash) ? null : saved[m];
@@ -51,7 +51,6 @@ function setMode(m, hash) {
   if (m !== mode0) {
     status(""); items = s ? s.items : []; drawn = !!s;      // what was said was about the page left
     if (s) Object.assign(cam, s.cam);
-    SHEET.at = 0;
   }
   showMode();
   redraw();
@@ -158,7 +157,7 @@ let productToken = 0, asked = "#";                    // asked: the page of the 
 async function useProduct(prod, rest) {
   const t = ++productToken; asked = rest;
   stopClock(); editOff(true); Card.back(true); tryLeave(); buildLeave(); glideStop(); playLeave(); TR.hash = BD.hash = "";
-  if (Card.on) $("app").classList.add("fresh");      // the card is about the product left: out of sight, until showMode()
+  $("app").classList.add("fresh");      // the card is about the product left: out of sight, until showMode()
   PRODUCT = prod; BASE = prod.path;
   document.title = `${prod.name}: viewer`;
   items = []; shown = null; for (const k in saved) saved[k] = null;
@@ -175,9 +174,9 @@ async function useProduct(prod, rest) {
   mode = "current"; awake(true); status("");
   start(config, asked);
 }
-const awake = on => { for (const id of ["modes", "rail", "sheet", "card"]) $(id).inert = !on; };      // while a product loads there is nothing its controls could act on
+const awake = on => { for (const id of ["modes", "card"]) $(id).inert = !on; };      // while a product loads there is nothing its controls could act on
 // A product's config.json may use the generic names: "items" for the button row and "files.main" for the model, "parts"
-// for extra parts ({file, at, color, name, flip}) and "specs" ({label: text}) for the info panel (versionSet() reads
+// for extra parts ({file, at, color, name, flip}) and "specs" ({label: text}) for the facts (versionSet() reads
 // them as calibers and files.insert).
 function start(config, hash = "#") {
   cfg = config; expanded.clear(); VERSION = Object.keys(cfg.versions)[0];

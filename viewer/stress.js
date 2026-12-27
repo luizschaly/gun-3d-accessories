@@ -1,6 +1,6 @@
 "use strict";
 // Stress, its sums: what a frame and its drawers carry with their rounds in them, drawn on them from green to red, for the playground's wall and for one part in the Editor. The parts are worked out by
-// finite elements in workers (strength.js); here are the loads and where the parts touch each other, and at the end the Editor's face for it. The wall, the shelf and the panel are shelf.js.
+// finite elements in workers (strength.js); here are the loads and where the parts touch each other, and at the end the Editor's face for it. The wall and the shelf are shelf.js.
 //
 // The loads: every round stands on its own place in its drawer; the tray with its deck, the head with its card, the cassette with its silica gel and
 // the frame weigh what they weigh. A frame stands with its two sides and its closed back on those of the one under it. Every part is free and its forces balance: a

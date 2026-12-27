@@ -46,7 +46,7 @@ function frameAll(keepAngle, given, ms, look) {        // look: from these two a
   moveTo(to, !drawn, ms);
   drawn = true;
 }
-// The space for the model changed (a panel, the sheet, the window): the model moves over and keeps its size relative to it.
+// The space for the model changed (the card, the window): the model moves over and keeps its size relative to it.
 function relayout(at_once) {
   const F = freeArea(), was = cam.space;
   if (was && F.every((v, i) => Math.abs(v - was[i]) < 1)) return;
@@ -88,7 +88,7 @@ function clipPlane() {
   const n = [0, 0, 0]; n[i] = SEC_SIGN[a] * ($("secflip").getAttribute("aria-pressed") === "true" ? -1 : 1);
   return [...n, n[i] * pos];
 }
-$("sec").onchange = () => { const on = !!$("sec").value; press($("sectool"), on); viewLit(); $("secpos").disabled = $("secflip").disabled = !on; if (!on) $("secposv").textContent = ""; redraw(); };
+$("sec").onchange = () => { const on = !!$("sec").value; viewLit(); $("secpos").disabled = $("secflip").disabled = !on; if (!on) $("secposv").textContent = ""; redraw(); };
 $("secpos").oninput = redraw;
 $("secflip").onclick = () => { press($("secflip"), $("secflip").getAttribute("aria-pressed") !== "true"); redraw(); };
 
@@ -183,7 +183,7 @@ function along(e, p, a, y0) {
   const { o, d } = rayAt(e), b = dot(a, d), w = sub(p, o);
   return Math.abs(b) > 0.95 ? (e.clientY - y0) * cam.dist * 2 * LENS / cam.free[3] * -Math.sign(b) : (b * dot(w, d) - dot(w, a)) / (1 - b * b);
 }
-// Words beside a point of the picture: to its right; where they would run off the page or under the side panel, in two lines (at a comma) or to its left
+// Words beside a point of the picture: to its right; where they would run off the page or under the card, in two lines (at a comma) or to its left
 function label(p, text, dy = 5) {
   const room = (Math.min(canvas.clientWidth, cam.free[0] + cam.free[2] + 58) - p[0] - 18) / 9, two = text.length > room ? text.split(/(?<=,) /) : [text], left = Math.max(...two.map(t => t.length)) > room, x = p[0] + (left ? -13 : 13);
   return `<text x="${x}" y="${p[1] + dy - 9 * (two.length - 1)}"${left ? ' text-anchor="end"' : ""}>${two.map((t, i) => i ? `<tspan x="${x}" dy="19">${t}</tspan>` : t).join("")}</text>`;
@@ -237,13 +237,13 @@ function measureDraw() {
 }
 function measureMode(on) {
   MS.on = on; MS.pts = []; $("readout").hidden = true;
-  press($("measure"), on); press($("cmeasure"), on); viewLit();
+  press($("measure"), on); viewLit();
   canvas.style.cursor = on ? "crosshair" : "";
   if (on) { status("Pick a point on the model, then another", 2500); if (mode === "playground") playHover(null); }
   redraw();
 }
 $("measure").onclick = () => measureMode(!MS.on);
-const measureLet = () => { if (!MS.on || !MS.pts.length && !Card.on) return false; if (MS.pts.length) { MS.pts = []; redraw(); } else measureMode(false); return true; };      // the points, then the measuring
-Card.holds(measureLet); addEventListener("keydown", e => { if (e.key === "Escape" && !Card.on) measureLet(); });
+const measureLet = () => { if (!MS.on) return false; if (MS.pts.length) { MS.pts = []; redraw(); } else measureMode(false); return true; };      // the points, then the measuring
+Card.holds(measureLet);
 $("tone").checked = stored("tone") !== "0";
 $("tone").onchange = () => { store("tone", $("tone").checked ? "1" : "0"); redraw(); };

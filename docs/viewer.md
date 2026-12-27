@@ -1,7 +1,7 @@
 # The 3D viewer
 
 `viewer.html` has its own renderer: no install, no build step, and two libraries, each loaded only when it is first needed: the
-physics engine behind [Try it](#try-it-trays-and-sliders) and the solid modeller behind the [Editor](#editor). It needs a browser with
+physics engine behind [Try it](#try-it-trays-and-sliders) (the [sorter's](#try-it-the-sorter) too) and the solid modeller behind the [Editor](#editor). It needs a browser with
 WebGL 2. Its code is in [`viewer/`](../viewer/) (see [`viewer/README.md`](../viewer/README.md)). It shows the models of every product.
 
 - **Online:** https://luizschaly.github.io/gun-3d-accessories/viewer.html, published by GitHub Pages from `main` a minute
@@ -20,23 +20,22 @@ corner shows which way you look: click a side to look from there.
 - **Click a part** in the Editor to pick it: the card says its size and weight and what can be done with it. A click beside it goes back.
 - **The bar at the top.** The logo leads to the home page. The name beside it is the menu: the **products**, by category, and opening a folder. Then
   the product's pages: [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders), [**Build it**](#build-it),
-  [**Playground**](#playground-the-sliders) (the sliders), the sorter's own [**Playground**](#playground-the-sorter), and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
-  called **Model**). At the right: the search, **copy a link** to this view, the side panel (**P**; only on the pages that have one), and **Files**, what to print for the one you see.
+  [**Playground**](#playground-the-sliders) (the sliders), and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
+  called **Model**, and which has [its own **Try it**](#try-it-the-sorter)). At the right: the search, **copy a link** to this view, and **Files**, what to print for the one you see.
 - **Search** (Ctrl K, or **/**) finds everything by name: the tools, pages, products, calibers and styles of the viewer, and the parts
   of these docs. The arrow keys and Enter pick one.
-- **The card.** The Editor (the sorter's Model), Try it and Build it have one card, at the right, or at the bottom of a phone. It shows one thing at a time; what is behind its buttons opens
+- **The card.** Every page has one card, at the right, or at the bottom of a phone. It shows one thing at a time; what is behind its buttons opens
   in its place, and **Back**, at its top left, or Esc goes back. The line at its top edge, or **P**, puts it away and brings it back.
-- **View**, the sliders at the card's top right (**V**), is the same on all three:
+- **View**, the sliders at the card's top right (**V**), is the same on every page:
   - **Taken apart** (**E**; in the Editor, for the sliders and trays) pulls the parts away from each other.
   - **Cut** (**X**) cuts the models across, along or level, at the position you drag to, and can keep the other side.
-  - **The first view** (**0**); so does a double-click beside the model. **Measure** (**M**; in the Editor): click two points on the models for the distance between them and its x, y and z parts
+  - **The first view** (**0**); so does a double-click beside the model. **Measure** (**M**; in the Editor and the Playground): click two points on the models for the distance between them and its x, y and z parts
     (a point near a corner snaps to it, and is drawn as a square; Esc clears).
   - The style: **Standard** (edges drawn), **Realistic** (plastic with its printed layers, metal rounds) or **By part**
     (each part in its own colour); **Edges**, **See-through** and the **Floor grid**; **Two-colour labels** (the engraved labels in a
-    second colour, as printed with a filament change). The style, the edges and the grid are remembered. The list of **Keys** is here too.
+    second colour, as printed with a filament change). **Hologram** (**T**; the sorter's [Simulate](#simulate-the-sorter) and Try it). The style, the edges and the grid are remembered. The list of **Keys** is here too.
 
-  Its button is lit while something is cut, measured or taken apart.
-- **The playgrounds and Simulate** still have a dock at the bottom, a side panel at the right and tools at the left: Section, Hologram, Measure, the first view and the view options, with the same keys.
+  Its button is lit while something is cut, measured, taken apart or a hologram.
 
 What you choose, the caliber, the drawer or deck and how many, stays the same from page to page; a page's load, step and view stay with the page.
 
@@ -64,7 +63,8 @@ every page: Try it weighs it, Build it prints it and the playground builds with 
 page is open, and a link carries them.
 
 **Stress**, for a slider's frame and its drawers' trays, draws what the part carries on it, from green to red, with the most loaded spot ringed, and says first whether it would all tip over (without a base, as in the playground), then how many times that load the plastic could take. Every drawer counts as full, and
-each frame of a stack or a row is worked out; the pointer reads a spot, and a drawer you pull is worked out again. It is the same estimate as [the playground's](#stress), and worth as much: solid plastic, and nothing printed to check it.
+each frame of a stack or a row is worked out, the frames pegged together as the build says; the pointer reads a spot, and a drawer you pull is worked out again. Whether it tips is the same sum as [the Playground's](#stress), and the plastic the same estimate, worth as much: solid plastic, and nothing printed to check it.
+On a phone the Playground's grid is coarser, so that a whole wall doesn't take too long, and its figures come out lower there (for one frame 6.0 MPa against 6.9 here).
 
 What it doesn't do: rounded edges and chamfers; moving a caliber's holes or resizing a frame (those are the generators' parameters, and
 the parts would no longer fit each other); parts that aren't printed (foam, sponge) and the rounds. A whole tray and its two halves
@@ -104,27 +104,31 @@ Its address is `#<product>/build/<caliber>/<variant>/<layers>/<flags>`, with the
 
 ## Playground (the sliders)
 
-Build a wall of frames. Pick a caliber and a kind of drawer, then one of three tools:
+Build a wall of frames. The card says how many there are, their rounds and the time to print them. Pick a caliber from the line-up, then one of three tools:
 
 - **Add:** click a tile or a frame. The new frame, with its drawers in it, goes on top of that column (a click on the roof), beside it, or behind it, turned back to back.
   A column can be 8 frames high.
 - **Swap:** click a drawer to put one of the picked caliber in its place. So a frame can hold two calibers. A tall drawer needs a frame of its own.
 - **Remove:** click a frame to take it away; the ones above it come down.
 
-Pull a drawer by its head to open it. Undo (Ctrl+Z) and **Take every frame away** are next to the tools. In the side panel, **Bases and toes** and **Covers** show
-those parts and count them; **Rounds in the drawers** is in the view options.
+Undo (Ctrl+Z) and **Take every frame away** are beside them. Pull a drawer by its head to open it.
 
 **By keyboard:** Tab goes to the wall. The left and right arrows go from column to column, up and down from drawer to drawer, **B** to the row behind, Enter does what the
 tool does, and **O** opens or shuts the drawer.
 
-The panel's **Wall** page counts the rounds, frames, drawers, pegs and bases, the size, print time, filament, sponge strip, foam and silica gel, and says **what stands by our
-sums and what you have to hold or screw down**: two full, equally high columns stand with the softest seal strip and a peg in every side slot;
-an empty or half full wall, or a column by itself, needs a hand or screws. Read it before you build: the page also draws walls that would tip. The sums stop at four frames high
-([standing and tipping](../products/cartridge-slider/README.md#standing-and-tipping)). **Shelf inside** (W, D, H in mm) says whether the wall fits, makes the frames past it glow, and counts how many a shelf takes.
+What can go wrong with this wall stands on the card, with a warning sign. **Before you build it** opens what to know first: what you have to hold or screw down.
 
-Its **Print list** page (also under **Files** in the top bar) names every file the wall takes, how often to print it, its material, time and
-filament. **Download all** packs the files into one ZIP, with `_x2` at the end of a name for a file you print twice, and the list as text; **Copy the list** copies that.
-A part you changed in the Editor is there as its STL. The test pieces aren't on this list: a line leads to them in Build it. Print those first.
+The card's top line opens the rest, and **Back** or Esc returns:
+
+- **Frames** counts the rounds, frames, drawers, pegs and bases, the size, print time, filament, sponge strip, foam and silica gel, and says **what stands by our
+  sums and what you have to hold or screw down**: two full, equally high columns stand with the softest seal strip and a peg in every side slot;
+  an empty or half full wall, or a column by itself, needs a hand or screws. Read it before you build: the page also draws walls that would tip. The sums stop at four frames high
+  ([standing and tipping](../products/cartridge-slider/README.md#standing-and-tipping)).
+- **Print list** (also under **Files** in the top bar) names every file the wall takes, how often to print it, its material, time and
+  filament. **Download all** packs the files into one ZIP, with `_x2` at the end of a name for a file you print twice, and the list as text; **Copy the list** copies that.
+  A part you changed in the Editor is there as its STL. The test pieces aren't on this list: a line leads to them in Build it. Print those first.
+- **Options**: the kind of drawer that comes next (standard or foam), **Rounds in the drawers**, **Bases and toes** and **Covers** (shown and counted), Stress and what the wall stands on, and **Shelf inside** (W, D, H in mm),
+  which says whether the wall fits, makes the frames past it glow, and counts how many a shelf takes.
 
 The build is kept in the address, so a link shares it:
 [`#cartridge-slider/playground/0,0=308-win+9mm-luger&22-lr~foam;1,0=45-acp&45-acp`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/playground/0,0=308-win+9mm-luger&22-lr~foam;1,0=45-acp&45-acp).
@@ -146,24 +150,25 @@ Walls made with the old boxes (v11) still open: their drawers are put into frame
 ### Stress
 
 What the wall's frames and drawers carry, drawn on them from **green** (they hardly work) through yellow and orange to **red** (the most), with the most
-loaded spot ringed. Anything past breaking turns violet. The bend is drawn larger than it is. Its switch is in the side panel.
+loaded spot ringed. Anything past breaking turns violet. The bend is drawn larger than it is. Its switch is under **Options**;
+**Stress**, on the card, then opens what it found. While it is on, the card always says whether the wall would hold or tip over, whatever else is open on it.
 
 - **Every drawer counts as full.** Each round stands on its own place with a typical round's weight (`calibers.json`); the plastic weighs what the slicer
   says. A drawer presses on the floor or the shelf of its bay, and a frame stands on the sides and the back of the one under it. Bases, pegs and covers only add their weight.
 - **Pull a drawer** and it is worked out as it moves: the further out, the more it presses on the edge under it and on the roof over it.
 - **It is about strength.** "The wall holds" means that nothing breaks. When the open drawers' weight alone would tip a column, it says that first; what a pull at
-  a drawer does is on the **Wall** page and in the slider's [design notes](../products/cartridge-slider/README.md#standing-and-tipping).
+  a drawer does is under **Frames** and in the slider's [design notes](../products/cartridge-slider/README.md#standing-and-tipping).
 - **Red is** either the most loaded spot of what you see, so that the weak places show, or what breaks the plastic, so that the colours say how
   near to it everything is. Move the pointer over a part to read a spot: its stress, and how much of what breaks it that is.
 - The wall stands **on a table**, or **on a shelf**: a board held at both ends, which bends under it. Pick the board (chipboard, MDF, plywood or pine)
-  and its thickness; its width and depth are the shelf's above, or a little more than the wall. The panel says how far it sags now and after
+  and its thickness; its width and depth are the shelf's under **Options**, or a little more than the wall. The card says how far it sags now and after
   years, and how close it is to breaking.
 
 The parts' own models are worked out by finite elements in the browser, a second or two for each kind of part and then a moment for each new load; the
 board by the beam formulas, with typical figures for each material. `node tools/strength_test.js` checks the sums against beams and plates that have an exact answer.
 **These are estimates.** They take solid plastic with typical figures (it breaks at 50 MPa, and at 25 between the printed layers); infill, warmth, years
 under load and the thin springs and clips are left out, and nothing has been printed to check them against. The grid is coarse, so that a whole wall
-takes seconds: a finer one finds up to a third more at the worst spots.
+takes seconds: a finer one finds up to a third more at the worst spots. On a phone it is coarser still, and the figures lower.
 
 ## Try it (trays and sliders)
 
@@ -193,15 +198,16 @@ Plays pours of the cartridge sorter's physics test: 14 empty cases each, two per
 pours; recorded are the first four and every later one in which a case didn't reach its own box. The sorter opens on this page, with the
 first pour that didn't jam.
 
-- **The dock:** a mark under each caliber fills in when a case lands in its box; a stray from another caliber adds one in its own
+- **The card** says which pour it is and how many cases are sorted. A mark under each caliber fills in when a case lands in its box; a stray from another caliber adds one in its own
   colour. Click a caliber to see only its cases. The time line has a tick for every landing (tall: a stray): drag it,
-  pause (space), change the speed, or go to the **next pour**.
-- **Click a case** to follow it (Esc lets go).
-- **Side panel:** the count so far, close-ups of the cup, the chute, the wheel and the two fine blades (what stands in the way turns
-  see-through), and **What went wrong**: click a line to watch it happen. Below it, the recorded pours with their scores.
-- **Hologram** (in the tools on the left, or T): what stands still turns into clear glass with thin outlines, and so does the cup, so the
+  play and pause (space), change the speed, or go to the **next pour**.
+- **Click a case** to follow it. **Let go of it**, or Esc, goes back to the whole machine.
+- **What went wrong** has the count so far and every case that didn't reach its own box: click a line to watch it happen.
+- **All pours**: the recorded ones with their scores, and what the test is worth.
+- **Look closer**: close-ups of the cup, the chute, the wheel and the two fine blades (what stands in the way turns see-through), and the crank or the motor.
+- **Hologram** (under **View**, or T): what stands still turns into clear glass with thin outlines, and so does the cup, so the
   wheel, the gears, the crank and the cases show. The boxes keep a tint of their caliber's colour. It is kept until you
-  switch it off, here and in the sorter's Playground. Without it
+  switch it off, here and in the sorter's Try it. Without it
   every part is solid, but for what stands in the way of a close-up.
 - **Model** shows the machine standing still, with the way one case of the chosen caliber took through it.
 
@@ -209,17 +215,17 @@ Its address is `#cartridge-sorter/simulate/<pour>/<seconds>/<view>/<caliber>`, a
 [`#cartridge-sorter/simulate/1/20/blades`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-sorter/simulate/1/20/blades).
 With a time it waits there, paused.
 
-## Playground (the sorter)
+## Try it (the sorter)
 
 The machine itself, worked out live on your device by [MuJoCo](https://mujoco.org).
 
-- **The dock:** click a case to drop one in, hold it for a stream, or take a **Mixed handful**. The number under each is how many reached their own
+- **The card** says how many cases are in it. Click a case to drop one in, hold it for a stream, or take a **Mixed handful**. The number under each is how many reached their own
   box. 24 at a time is all the machine takes. **Empty it** starts over.
-- **The crank** turns by itself, or **by hand**: drag it round, or hold an arrow key. It gets stiff when something jams. With the **Motor** chosen in the side
-  panel it is on or off, and backs off from a jam by itself.
+- **The crank** turns by itself, or **by hand**: drag it round, or hold an arrow key. It gets stiff when something jams. With the **Motor** chosen under **Look closer**
+  it is on or off, and backs off from a jam by itself.
 - **Click a case in the machine** to take it out; it goes back onto the pile. One that keeps the machine from turning lights up.
 - **Hologram** (T): the same as in Simulate.
-- **Side panel:** the count, close-ups, and what went wrong.
+- **Results**: the count, and what went wrong. **Look closer**: the same close-ups as in Simulate.
 
 It has a longer time step than the recorded test, so that a phone keeps up; the test's score stays the one to trust. A slow device plays it in slow motion.
 Its address is `#cartridge-sorter/live/<insert or motor>/<view>`, `insert` being the crank.
@@ -250,10 +256,8 @@ Old links keep working:
 
 ## Phones and tablets
 
-The card is at the bottom, at most 60 % of the screen high, and the model stands above it. On the playgrounds and Simulate the dock and the side panel share one sheet there. At rest it shows the calibers and what the page does; drag it up, or tap its
-top line, for the choices and the panels. The product's pages are in a strip under the bar, and the tools in a row above the sheet.
-One finger turns the model, two zoom and move it, a tap picks a part, a double-tap resets the view. A phone held sideways has the card, or the sheet
-as a panel, on the right.
+The card is at the bottom, at most 60 % of the screen high, and the model stands above it. The product's pages are in a strip under the bar.
+One finger turns the model, two zoom and move it, a tap picks a part, a double-tap resets the view. A phone held sideways has the card on the right.
 
 ## Small downloads
 

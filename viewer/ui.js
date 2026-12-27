@@ -1,6 +1,5 @@
 "use strict";
-// The interface's parts: segmented controls, menus, messages, the phone's bottom sheet, and the space they
-// leave for the model. The styles are in viewer.css, over the site's (site/site.css).
+// The interface's parts: segmented controls, menus, messages, the face View, and the space the card leaves for the model. The styles are in viewer.css, over the site's (site/site.css).
 const { icon } = Site, tint = color => Site.tint(color, !(cfg && cfg.simulation));      // the icons and the caliber's colour are the whole site's (site/site.js); the sorter is for all of them, so what is lit there isn't the caliber chosen, which the next page still has
 const press = (el, on) => el.setAttribute("aria-pressed", on);
 const phone = () => matchMedia(PHONE).matches;
@@ -47,7 +46,7 @@ let glideDue = 0; const glide = () => { glideDue = glideDue || requestAnimationF
 addEventListener("input", e => { if (e.target.type === "range") e.target.style.setProperty("--f", e.target.value / e.target.max); });
 if (document.fonts) document.fonts.ready.then(glide);
 
-// Fill a panel again: what was unfolded and focused stays so.
+// Fill a face again: what was unfolded and focused stays so.
 function fill(el, html) {
   const open = new Set([...el.querySelectorAll("details[open]")].map(d => d.dataset.k)), at = document.activeElement, id = el.contains(at) && at.id;
   el.innerHTML = Site.units(html);
@@ -86,85 +85,19 @@ $("menulist").onclick = e => {
   else $("folder").click();
 };
 addEventListener("pointerdown", e => { if (!$("menu").contains(e.target)) $("menu").open = false; });
-addEventListener("keydown", e => { if (e.key === "Escape") { $("menu").open = false; tool(); } });
+addEventListener("keydown", e => { if (e.key === "Escape") $("menu").open = false; });
 
-// ------------------------------------------------------------------ the cards under the tools: section, view options
-const TOOLS = { sectip: "sectool", opttip: "opttool" };
-let viewed = "";                                      // the tool that was asked for last: asked for again, View shuts
-function tool(id) {                                   // open this one, or shut it; none: shut them all. On the card they are one face, View, and "apart" is there too
-  if (Card.on) {
-    if (!id) return; const cut = id === "sectip" && !$("sec").value, again = Card.at === "view" && !Card.folded && viewed === id && !cut; if (cut) { $("sec").value = "x"; $("sec").onchange(); sync(); }
-    viewed = id; if (again) Card.back(); else Card.go("view", { from: $("cview") }); return;
-  }
-  for (const [t, b] of Object.entries(TOOLS)) { const on = t === id && $(t).hidden; $(t).hidden = !on; $(b).setAttribute("aria-expanded", on); }
-  if (!$("sectip").hidden && !$("sec").value) { $("sec").value = "x"; $("sec").onchange(); }      // opening it cuts at once
-  sync();
+// ------------------------------------------------------------------ the face View: cutting it open, taking it apart, how it is drawn, the keys
+let viewed = "";                                      // what it was asked for last: asked for again, it shuts
+function tool(id) {                                   // "cut" (which cuts at once), "apart" or "view"
+  const cut = id === "cut" && !$("sec").value, again = Card.at === "view" && !Card.folded && viewed === id && !cut; if (cut) { $("sec").value = "x"; $("sec").onchange(); sync(); }
+  viewed = id; if (again) Card.back(); else Card.go("view", { from: $("cview") });
 }
-for (const [t, b] of Object.entries(TOOLS)) $(b).onclick = () => tool(t);
 const viewLit = () => { const on = [$("sec").value && "cut open", MS.on && "measuring", mode === "current" && APART.by > 0 && "taken apart", /^(simulate|live)$/.test(mode) && LOOK.holo && "a hologram"].filter(Boolean); $("cview").classList.toggle("lit", on.length > 0); $("cview").setAttribute("aria-label", ["View", ...on].join(", ")); };      // the button says what is on behind it
-$("sidebtn").onclick = () => { const off = $("app").classList.toggle("noside"); press($("sidebtn"), !off); relayout(); };
-
-// ------------------------------------------------------------------ the phone's sheet
-// The dock and the side panel in one sheet at the bottom, at three heights: resting (down to the element marked
-// data-peek), half, and full. Drag it, or tap its top line.
-const SHEET = { at: 0, y: 0, drag: null, due: 0 };
-const sheetOn = () => $("grab").offsetWidth > 0;
-function sheetStops() {
-  const el = $("sheet"), h = el.offsetHeight, top = el.getBoundingClientRect().top, safe = parseFloat(getComputedStyle(el).getPropertyValue("--safe")) || 0;
-  const H = $("app").offsetHeight, to = e => e.getBoundingClientRect().bottom - top + $("scroll").scrollTop + 8, peeks = [...el.querySelectorAll("[data-peek]")].filter(e => e.offsetWidth).map(to);
-  while (peeks.length > 1 && peeks[peeks.length - 1] > H * .38) peeks.pop();      // a short screen: less of it, or the model has no room
-  const rest = peeks.pop() || 180;
-  return [Math.max(0, h - rest - safe), Math.max(0, h - H * .6), 0];
-}
-function sheetTo(at = SHEET.at) {
-  if (!sheetOn()) return;
-  const el = $("sheet"), stops = sheetStops(), down = $("scroll").scrollTop;
-  SHEET.at = at; SHEET.y = stops[at]; SHEET.rest = el.offsetHeight - stops[0];
-  el.style.setProperty("--y", SHEET.y + "px"); $("app").style.setProperty("--rest", SHEET.rest + "px");
-  el.classList.toggle("open", at > 0); $("grab").setAttribute("aria-expanded", at > 0);
-  if (!at && down) $("scroll").scrollTop = 0;
-  if (!SHEET.due) SHEET.due = requestAnimationFrame(() => { SHEET.due = 0; relayout(); });      // measuring at once would lay the page out again
-}
-$("sheet").addEventListener("pointerdown", e => {
-  if (sheetOn() && !e.target.closest("input, select") && (!SHEET.at || e.target.closest("#grab"))) SHEET.drag = { id: e.pointerId, y0: e.clientY, from: SHEET.y, t: e.timeStamp, moved: false };
-});
-addEventListener("pointermove", e => {                // on the window: a fast flick leaves the sheet before its first move
-  const d = SHEET.drag, el = $("sheet"); if (!d || e.pointerId !== d.id) return;
-  const dy = e.clientY - d.y0;
-  if (!d.moved) { if (Math.abs(dy) < 6) return; d.moved = true; d.low = sheetStops()[0]; el.setPointerCapture(d.id); el.classList.add("drag"); }
-  const y = d.from + dy;
-  el.style.setProperty("--y", (y < 0 ? y / 4 : y > d.low ? d.low + (y - d.low) / 4 : y) + "px");
-});
-$("sheet").addEventListener("touchmove", e => { if (SHEET.drag && SHEET.drag.moved && e.cancelable) e.preventDefault(); }, { passive: false });      // no fling after it: that would swallow the next tap
-for (const type of ["pointerup", "pointercancel"]) addEventListener(type, e => {
-  const d = SHEET.drag; if (!d || e.pointerId !== d.id) return;
-  SHEET.drag = null; $("sheet").classList.remove("drag");
-  if (!d.moved) return;
-  const dy = e.clientY - d.y0, y = d.from + dy + dy / Math.max(1, e.timeStamp - d.t) * 180, s = sheetStops();      // where it was heading
-  sheetTo(s.reduce((a, v, i) => Math.abs(v - y) < Math.abs(s[a] - y) ? i : a, 0));
-  SHEET.dragged = true; setTimeout(() => SHEET.dragged = false, 60);
-});
-$("sheet").addEventListener("click", e => {
-  if (SHEET.dragged) { e.preventDefault(); e.stopPropagation(); } else if (sheetOn() && e.target.closest("#grab")) sheetTo(SHEET.at ? 0 : 1);
-}, true);
-$("scroll").addEventListener("focusin", e => {         // from the keyboard, what lies below the screen's edge brings the sheet up
-  if (sheetOn() && !SHEET.at && e.target.matches(":focus-visible") && e.target.getBoundingClientRect().bottom + $("scroll").scrollTop > innerHeight) { sheetTo(1); e.target.scrollIntoView({ block: "nearest" }); }
-});
-const grab = (title, right = "") => { $("grab").innerHTML = `<span class="name">${esc(title)}</span><span class="soft num">${esc(right)}</span>`; [$("head").firstChild.textContent, $("head").lastChild.textContent] = [title, right]; };      // the title of the panel, and of the phone's sheet
 
 // ------------------------------------------------------------------ the space left for the model
-// [x, y, width, height] of the canvas that no panel covers, in CSS pixels: the model is framed in it (render.js).
+// [x, y, width, height] of the canvas that nothing covers, in CSS pixels: the model is framed in it (render.js). Left of the card, or above it: on a phone, and when it is put away
 function freeArea() {
-  const W = canvas.clientWidth, H = canvas.clientHeight, on = id => $(id).offsetWidth > 0, box = id => $(id).getBoundingClientRect(), small = on("sheet"), top = box(small && on("legend") ? "legend" : "top").bottom + 10;
-  if (Card.on) {                                       // left of the card, or above it: on a phone, and when it is put away
-    const c = box("card"), under = phone() || Card.folded, x = W < 600 ? 16 : box("scale").left || 20; return under ? [x, top, W - 2 * x, Math.max(30, c.top - 12 - top)] : [x, top, Math.max(120, c.left - 16 - x), Math.max(120, H - 12 - top)];
-  }
-  if (sheetOn() || phone()) {                          // the tools are over the sheet, and their card over them
-    let b = SHEET.at ? H * .4 - 8 : box("rail").top - 8; for (const t in TOOLS) if (on(t) && !SHEET.at) b = box(t).top - 12;
-    return [16, top, W - 32, Math.max(120, b - top)];
-  }
-  const side = small ? box("sheet").left : on("side") ? box("side").left : W, l = small ? 62 : W < 1180 ? 40 : 66;      // held sideways, a phone has both in the sheet
-  let x = l; for (const t in TOOLS) if (on(t) && side - box(t).right > 420) x = box(t).right + 14;
-  const b = small || !on("dock") ? H - 12 : box(on("legend") && $("app").classList.contains("crowded") ? "legend" : "dock").top - 12;
-  return [x, top, Math.max(120, side - (small ? 16 : l) - x), Math.max(120, b - top)];
+  const W = canvas.clientWidth, H = canvas.clientHeight, box = id => $(id).getBoundingClientRect(), top = box("top").bottom + 10, x = W < 600 ? 16 : box("scale").left || 20; if (!$("card").offsetWidth) return [x, top, W - 2 * x, Math.max(120, H - 12 - top)];
+  const c = box("card"); return phone() || Card.folded ? [x, top, W - 2 * x, Math.max(30, c.top - 12 - top)] : [x, top, Math.max(120, c.left - 16 - x), Math.max(120, H - 12 - top)];
 }

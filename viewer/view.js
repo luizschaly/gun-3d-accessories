@@ -36,26 +36,24 @@ function cubeTurn() {                                  // as the camera sees it
   $("scale").hidden = !LOOK.grid || f[2] > -0.02;
 }
 
-$("cfirst").onclick = () => $("reset").click(); $("cmeasure").onclick = () => $("measure").click();      // on the card's face View
-
 // ------------------------------------------------------------------ keys
-$("keys").querySelector("dl").innerHTML = [["O", "Drawer out or in"], ["Tab", "To the wall (Playground), then"], ["← →", "along it, from column to column"], ["↑ ↓", "from drawer to drawer"], ["B", "to its other row"], ["Enter", "add, swap or remove there"], ["C", "Change the picked part"], ["E", "Take it apart"], ["X", "Cut it open"], ["M", "Measure"], ["T", "The sorter as a hologram"], ["H, I, Z", "Hide the picked part, show only it, go closer"], ["Shift H", "Show every part"], ["1 to 7", "Look from a side"], ["0, F", "First view, fit"], ["G", "Floor grid"], ["V", "How it is drawn"], ["P", "The card, or the side panel"], ["/", "Search and commands"], ["R", "Restart (Try it)"], ["Space", "Play or pause"], ["← →", "Step by step (Build it)"], ["Esc", "Let go, close"]]
+$("keys").querySelector("dl").innerHTML = [["O", "Drawer out or in"], ["Tab", "To the wall (Playground), then"], ["← →", "along it, from column to column"], ["↑ ↓", "from drawer to drawer"], ["B", "to its other row"], ["Enter", "add, swap or remove there"], ["C", "Change the picked part"], ["E", "Take it apart"], ["X", "Cut it open"], ["M", "Measure"], ["T", "The sorter as a hologram"], ["H, I, Z", "Hide the picked part, show only it, go closer"], ["Shift H", "Show every part"], ["1 to 7", "Look from a side"], ["0, F", "First view, fit"], ["G", "Floor grid"], ["V", "How it is drawn"], ["P", "The card away, or back"], ["/", "Search and commands"], ["R", "Restart (Try it)"], ["Space", "Play or pause"], ["← →", "Step by step (Build it)"], ["Esc", "Let go, close"]]
   .map(([k, what]) => `<dt>${k.split(/, | to | (?=\S)/).map(c => `<kbd>${c}</kbd>`).join("")}</dt><dd>${what}</dd>`).join("");
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select, textarea") || !$("open").hidden || $("app").inert || !cfg) return;
-  const k = e.key.toLowerCase(), click = id => { const b = $(id); if (Card.on ? !b.hidden && !b.closest(".off") : b.offsetWidth) b.click(); };
+  const k = e.key.toLowerCase(), click = id => { const b = $(id); if (!b.hidden && !b.closest(".off")) b.click(); };
   if (SIDE_KEYS[k]) lookFrom(SIDE_KEYS[k]);
   else if (k === "0") frameAll(false);
   else if (k === "f") frameAll(true);
   else if (k === "m") click("measure");
-  else if (k === "x") click("sectool");
+  else if (k === "x") tool("cut");
   else if (k === "e" && mode === "current" && !$("apartl").hidden) tool("apart");
   else if (k === "t") click("holotool");
   else if (k === "o") drawerKey();
   else if (mode === "current" && partKey(k, e.shiftKey)) ;
   else if (k === "g") $("grid").click();
-  else if (k === "v") click("opttool");
-  else if (k === "p") { if (Card.on) Card.fold(); else click("sidebtn"); }
+  else if (k === "v") tool("view");
+  else if (k === "p") Card.fold();
   else return;
   e.preventDefault();
 });

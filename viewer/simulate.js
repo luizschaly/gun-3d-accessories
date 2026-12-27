@@ -123,7 +123,7 @@ function caseUnder(e, cases) {
   return best;
 }
 
-// ------------------------------------------------------------------ the boxes' count, the time line and the panel
+// ------------------------------------------------------------------ the boxes' count, the time line and the card
 const simLanded = () => SIM.run ? SIM.run.cases.filter(c => c.at && (c.at <= SIM.t || SIM.t >= simEnd())) : [];      // the last one lands with the last picture
 function simCount() { const landed = simLanded(), right = landed.filter(simRight).length, other = landed.length - right; return `${right} of ${SIM.run.cases.length} sorted${other ? `, ${other} elsewhere` : ""}.`; }
 function simTally(force) {                            // what has landed so far; redrawn only when that changes
@@ -148,7 +148,7 @@ function simBar() {
   $("simtime").textContent = `${clock(SIM.t)} of ${clock(simEnd())}`;
   if (b.dataset.state !== state) { b.dataset.state = state; b.innerHTML = icon(state) + { pause: "Pause", restart: "Play again", play: "Play" }[state]; b.title = state === "restart" ? "" : "Space"; }
 }
-function simMarks() {                                 // what is chosen, in the panel and among the boxes
+function simMarks() {                                 // what is chosen, on the card and among the boxes
   for (const b of $("bins").children) press(b, b.dataset.id === SIM.only);
   if (Card.at === "closer") viewsFace(); $("slet").hidden = SIM.follow < 0; simSay();
   for (const b of $("simwrong").querySelectorAll("[data-case]")) b.setAttribute("aria-current", +b.dataset.case === SIM.follow);

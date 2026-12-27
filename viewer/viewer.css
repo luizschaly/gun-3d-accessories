@@ -1,7 +1,6 @@
-/* The viewer's own styles, over the site's (site/site.css: colours, type, buttons, .seg, .check, .plate, the navbar). The model has
-   the whole window. On Build it one card lies over it (.carded: card.js). On the other pages the tools, the dock (what is acted with) and the side panel (choices, and what there is to read) do, as
-   plates. --side is the width the panel takes; --dock is the dock's height and --push how far it moves aside (start.js). The small-screen layouts come last. */
-:root { --side: 354px; --gap: 14px; }
+/* The viewer's own styles, over the site's (site/site.css: colours, type, buttons, .seg, .check, .plate, the navbar). The model has the whole window,
+   and one card lies over it (card.js). --side is the width it takes at the right, --at how far it is from the edges, --card its height (start.js). The small-screen layouts come last. */
+:root { --side: 398px; --at: 28px; --gap: 14px; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { font-size: 14.5px; line-height: 1.45; }
 .name { font-size: 22px; font-stretch: 122%; }
@@ -15,7 +14,7 @@ select[data-seg] { display: none; }
 .lines { display: grid; gap: 6px; }
 .line, .rounds { display: grid; grid-template-columns: 78px 1fr; align-items: center; min-height: 36px; }
 .line > span:first-child, .range label { color: var(--soft); } .line .seg { display: flex; } .line .seg > button { flex: 1 1 auto; padding: 0 8px; }
-.line:not(.two):has(> select[hidden]) { display: none; } .two { grid-template-columns: 1fr; } .two .check { color: var(--soft); }
+.line:has(> select[hidden]) { display: none; }
 
 /* the line-up (site.css), small */
 .face .lineup { --mm: .62px; grid-auto-columns: minmax(0, 1fr); margin: 0 -6px 12px; } .face .lineup button { gap: 9px; min-height: calc(var(--mm) * 74 + 26px); font-size: 13.5px; } .face .lineup button::before { inset-block-start: 0; }
@@ -69,7 +68,7 @@ summary { list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
 summary .i:last-child { width: 15px; transition: rotate .25s var(--out); }
 [open] > summary .i:last-child { rotate: 180deg; }
-.pop, .tip { position: absolute; z-index: 9; box-shadow: 0 24px 70px rgb(0 0 0 / .7); animation: pop .2s var(--out); }
+.pop { position: absolute; z-index: 9; box-shadow: 0 24px 70px rgb(0 0 0 / .7); animation: pop .2s var(--out); }
 @keyframes pop { from { opacity: 0; translate: 0 -5px; scale: .985; } }
 .pop { top: calc(100% + 8px); left: -12px; width: min(290px, 100vw - 24px); padding: 6px; }
 .pop .of { padding: 8px 10px 4px; font-size: 13px; font-weight: 520; line-height: 1.15; color: var(--faint); }
@@ -98,7 +97,7 @@ summary .i:last-child { width: 15px; transition: rotate .25s var(--out); }
 .parts tfoot :is(th, td) { padding-top: 9px; border-top: 1px solid var(--line); font-weight: 600; }
 .parts-list { display: grid; margin-inline: -8px; list-style: none; } .parts-list li { display: flex; align-items: center; gap: 8px; padding-left: 8px; border-radius: 10px; transition: background var(--quick); } .parts-list li:is(:hover, :has([data-pick][aria-pressed=true])) { background: rgb(255 255 255 / .055); }
 .pickrow { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 0; border: 0; background: none; text-align: left; } .pickrow .swatch { margin: 0; }
-.pickrow[aria-pressed=true] span { font-weight: 640; font-stretch: 108%; } .pickrow.two { flex-wrap: wrap; gap: 0 10px; } .pickrow.two span { width: 100%; }
+.pickrow[aria-pressed=true] span { font-weight: 640; font-stretch: 108%; }
 .parts-list li:not(:hover) .btn:not([data-off=true]) { opacity: .4; } .away :is(.pickrow, .num) { opacity: .42; }
 .swatch { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 4px; margin-right: 8px; box-shadow: 0 0 0 1px rgb(255 255 255 / .16) inset; }
 .verdict { display: grid; grid-template-columns: 20px 1fr; gap: 10px; } .verdict.ok .i { color: var(--good); } .verdict.no .i { color: var(--bad); }
@@ -109,42 +108,28 @@ summary .i:last-child { width: 15px; transition: rotate .25s var(--out); }
 .prints li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 0 6px; min-height: 50px; border-top: 1px solid var(--line); } .prints b { font-weight: 440; color: var(--soft); } .prints li:not([data-n="1"]) b { font-weight: 640; color: var(--ink); } .prints small { display: block; } .prints .btn { margin-right: -8px; }
 :is(#shelfres, #stressed) { transition: opacity .2s; } :is(#shelfres, #stressed).stale { opacity: .5; }
 /* the Editor's faces: all there is to say (its controls between the words), a part, its stress */
-#stressed .figs { margin-top: 12px; } [data-face=details] .lines { margin: 14px 0; } #mopen { justify-self: start; margin-top: 6px; } #partlist .btn:not(.icon) { justify-self: start; } #part .btn[aria-pressed=true], :is(#cmeasure, #holotool)[aria-pressed=true] { border-color: color-mix(in oklab, var(--tint) 70%, transparent); background: color-mix(in oklab, var(--tint) 17%, transparent); } #part .figs { margin-top: 8px; } [data-face=stress] #heat { margin: 18px 0; }
+#stressed .figs { margin-top: 12px; } [data-face=details] .lines { margin: 14px 0; } #mopen { justify-self: start; margin-top: 6px; } #partlist .btn:not(.icon) { justify-self: start; } #part .btn[aria-pressed=true], :is(#measure, #holotool)[aria-pressed=true] { border-color: color-mix(in oklab, var(--tint) 70%, transparent); background: color-mix(in oklab, var(--tint) 17%, transparent); } #part .figs { margin-top: 8px; } [data-face=stress] #heat { margin: 18px 0; }
 #sgo { justify-self: start; margin-top: 8px; }
 
 /* ------------------------------------------------ the stage, and what lies over it */
 #app { position: fixed; inset: 0; overflow: clip; background: radial-gradient(44% 50% at calc(50% - var(--side) / 2) 44%, color-mix(in oklab, var(--cal) 15%, transparent), transparent), radial-gradient(75% 80% at calc(50% - var(--side) / 2) 42%, #15181A, #090A0B 58%, #020303); transition: --side .3s; }
-#app.noside { --side: 0px; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #top { padding: 0 var(--gap); } #top::before { background: rgb(3 4 4 / .86); -webkit-backdrop-filter: none; backdrop-filter: none; }      /* a blur here would be worked out again for every frame of the model */
 #top .logo { margin-right: 2px; } #top summary { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 10px; font-size: 16px; font-weight: 640; font-stretch: 116%; letter-spacing: -.01em; white-space: nowrap; transition: background var(--quick); } #top summary:hover, [open] > summary { background: rgb(255 255 255 / .08); }
 #modes { position: absolute; left: 50%; translate: -50% 0; }
-/* .fresh: until the first product's data is here (showMode() takes it off) none of this has anything to show. Then it all comes at once, the phone's sheet from below. */
-.fresh [data-for] { display: none !important; } .fresh :is(#modes, #rail, #dock) { opacity: 0; } :is(#modes, #rail, #dock) { transition: opacity .3s, translate .3s var(--out); }
-#rail { position: absolute; z-index: 4; left: var(--gap); top: calc(var(--nav) + var(--gap)); display: grid; gap: 2px; padding: 5px; border-radius: 15px; }
-#rail .btn:is([aria-pressed=true], [aria-expanded=true]) { background: color-mix(in oklab, var(--tint) 22%, transparent); color: var(--tint); }
-.tip { z-index: 4; left: calc(var(--gap) * 2 + 48px); top: calc(var(--nav) + var(--gap)); width: 296px; display: grid; gap: 8px; padding: 14px 16px; }
-.tip .line { grid-template-columns: 56px 1fr; } .tip #secflip { justify-self: start; margin-left: -10px; } #keys:last-child { margin-bottom: -6px; border-bottom: 0; }
+/* .fresh: until the first product's data is here (showMode() takes it off) none of this has anything to show. Then it all comes at once. */
+.fresh [data-for] { display: none !important; } .fresh #modes { opacity: 0; } #modes { transition: opacity .3s; } .fresh #card { display: none; }
+#keys:last-child { margin-bottom: -6px; border-bottom: 0; }
 #keys dl { display: grid; grid-template-columns: 74px 1fr; gap: 7px 0; align-items: center; padding: 2px 0 4px; font-size: 14px; } #keys dt { display: flex; gap: 3px; } #keys dd { color: var(--soft); }
-#sheet, #scroll { display: contents; } #grab { display: none; }
-#dock { position: absolute; z-index: 2; bottom: var(--gap); left: calc((100% - var(--side)) / 2); translate: calc(var(--push, 0px) - 50%) 0; display: flex; align-items: center; gap: 22px; width: max-content; max-width: calc(100% - var(--side) - 2 * var(--gap)); padding: 16px 20px 12px; }
-#dock > .acts { flex: none; width: 248px; padding-left: 22px; border-left: 1px solid var(--line); }
-#side { position: absolute; z-index: 2; right: var(--gap); top: calc(var(--nav) + var(--gap)); bottom: var(--gap); width: calc(var(--side) - var(--gap)); display: flex; flex-direction: column; gap: 16px; padding: 18px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--raised-hi) transparent; }
-#head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } #head .soft { white-space: nowrap; }
-#tabs { display: flex; position: sticky; z-index: 2; top: -8px; background: #181A1A; box-shadow: 0 1px 2px rgb(0 0 0 / .5) inset, -8px -6px 0 5px var(--plate), 8px -6px 0 5px var(--plate), 0 16px 14px -6px var(--plate); } #tabs button { flex: 1; }      /* stays while what it switches scrolls */
-.noside #side { display: none; }
 
 /* the stress colours and what they say; the tick is the pointer's place among them */
-#legend { position: absolute; z-index: 1; left: var(--gap); bottom: var(--gap); width: 238px; padding: 12px 14px 11px; } #heat { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; } #heat[hidden] { display: none; } #heat .seg { justify-self: end; } #legend .seg button { padding: 0 9px; min-height: 26px; font-size: 13.5px; }
+#heat { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; } #heat[hidden] { display: none; } #heat .seg { justify-self: end; }
 #ramp { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 4px; background: var(--heat); }
 #tick { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: #FFF; box-shadow: 0 0 0 2px var(--plate); transition: left .12s var(--out); }
 .ends { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 10px; margin-top: -4px; font-size: 13.5px; color: var(--soft); } #broke { display: flex; align-items: center; gap: 6px; font-weight: 560; color: #C79BFF; } #broke .i { width: 16px; height: 16px; }
-/* .crowded (start.js): small screens, and windows without room for the colours beside the dock. They stand in one row then, above the dock */
-:where(.crowded) #legend { bottom: calc(var(--dock) + var(--gap) + 10px); width: min(330px, calc(100% - 90px)); padding: 7px 12px 7px 8px; } .crowded #legend #heat { gap: 7px 12px; } .crowded #legend .seg { grid-row: 1 / 3; } .crowded #legend .seg button { min-height: 32px; } .crowded #legend :is(.soft, #rampt span) { display: none; } .crowded #legend :is(#ramp, .ends) { grid-column: 2; } .crowded #legend #ramp { align-self: end; }
 
 /* the card: its top line, and one face. It stands on its bottom edge, so what one presses stays where it is */
 #card { position: absolute; z-index: 5; right: var(--at); bottom: var(--at); width: 384px; max-height: calc(100% - var(--nav) - 2 * var(--at)); display: flex; flex-direction: column; border-radius: 20px; }
-.carded { --at: 28px; } #app.carded { --side: 398px; } .carded :is(#rail, #sheet, #sidebtn) { display: none; } .fresh #card { display: none; }
 #cfold { position: absolute; z-index: 1; top: 0; left: 50%; width: 88px; height: 24px; translate: -50%; border: 0; background: none; } #cfold::before { content: ""; position: absolute; top: 8px; left: 28px; width: 32px; height: 4px; border-radius: 2px; background: rgb(255 255 255 / .16); transition: background var(--quick); } #cfold:hover::before { background: rgb(255 255 255 / .45); }
 #ctop { flex: none; display: flex; align-items: center; gap: 2px; min-height: 36px; margin: 22px 12px 0; } #ctop .btn { width: 36px; } #ctitle { font-size: 16px; font-weight: 600; font-stretch: 106%; line-height: 1.3; outline-offset: 5px; overflow-wrap: anywhere; } #card.main :is(#cback, #ctitle), #card:not(.main) .cline, #card:not(.main, .view) #cview { display: none; } #ctitle { flex: 1; } #cview.lit { background: color-mix(in oklab, var(--tint) 22%, transparent); color: var(--tint); }
 .cline { flex: 1; display: flex; justify-content: space-between; } .cline button { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 6px; border: 0; border-radius: 9px; background: none; color: var(--soft); font-size: 14px; font-weight: 500; white-space: nowrap; transition: background var(--quick), color var(--quick); } .cline button:hover { background: rgb(255 255 255 / .07); color: var(--ink); } .cline .i { flex: none; width: 14px; height: 14px; opacity: .7; }
@@ -170,7 +155,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #steps section { display: grid; gap: 6px; } #steps ol { margin: 0 -10px; padding: 0; list-style: none; } #steps li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: var(--soft); text-align: left; transition: background var(--quick), color var(--quick); } #steps li button:hover { background: rgb(255 255 255 / .04); color: var(--ink); }
 #steps li :is(.i, i) { flex: none; width: 16px; height: 16px; color: var(--tint); } #steps li span { flex: 1; } #steps li small { flex: none; } #steps [aria-current=step] button { background: rgb(255 255 255 / .07); color: var(--ink); font-weight: 560; } #steps [aria-current=step] small { color: var(--ink); }
 .face .lines :is(.line, .rounds) { grid-template-columns: 96px 1fr; min-height: 44px; } .face .lines .rounds { grid-template-columns: 96px 1fr 72px; } .face .lines > .check { min-height: 44px; } #bsum { display: grid; gap: 10px; margin-top: 12px; } #bsum:empty { display: none; }
-#cutting, #drawing { display: grid; gap: 8px; } #cutting:not(.tip *), #drawing:not(.tip *) { margin-top: 14px; } .face #secflip { justify-self: start; margin-left: -10px; } .face .line { grid-template-columns: 78px 1fr; }
+#cutting, #drawing { display: grid; gap: 8px; } :is(#cutting, #drawing) { margin-top: 14px; } .face #secflip { justify-self: start; margin-left: -10px; } .face .line { grid-template-columns: 78px 1fr; }
 /* a printing step's files and pieces, and how one is printed (printing.js) */
 .job { display: grid; gap: 8px; } .job + .job { padding-top: 16px; border-top: 1px solid var(--line); }
 .cut { display: block; width: 100%; font-size: 13.5px; overflow: visible; } .cut pattern rect { fill: var(--tint); } .cut .wave { fill: none; stroke: var(--tint); opacity: .62; } .cut .bed { stroke: rgb(255 255 255 / .3); fill: none; }
@@ -190,7 +175,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 /* the live sorter: how many of each landed in their own box, under the case one drops in; and what drives it */
 #lcals b { height: 26px; font-size: 17px; line-height: 26px; font-weight: 560; } #lcals button { touch-action: manipulation; -webkit-touch-callout: none; user-select: none; } #lcals button:active svg { translate: 0 5px; } #lcals svg { transition: translate .18s var(--out); }
 
-.toasts { position: absolute; z-index: 6; top: calc(var(--nav) + var(--gap)); left: 76px; right: calc(var(--side) + 100px); display: grid; justify-items: center; gap: 8px; pointer-events: none; }
+.toasts { position: absolute; z-index: 6; top: calc(var(--nav) + var(--gap)); left: 100px; right: calc(var(--side) + 100px); display: grid; justify-items: center; gap: 8px; pointer-events: none; }
 .toast { display: flex; align-items: center; gap: 12px; max-width: 460px; padding: 9px 16px; border-radius: 13px; box-shadow: 0 14px 40px rgb(0 0 0 / .5); animation: pop .24s var(--out); pointer-events: auto; }
 #hint { max-width: 560px; color: var(--soft); text-align: center; text-wrap: balance; pointer-events: none; } #app:has(#status:not([hidden])) #hint { display: none; }
 .toast.busy { animation-delay: .25s; animation-fill-mode: backwards; }              /* most loads are over before it shows */
@@ -203,8 +188,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #cube { --half: 24px; position: absolute; z-index: 1; right: calc(var(--side) + var(--gap)); top: calc(var(--nav) + var(--gap) - 4px); width: 78px; height: 78px; perspective: 420px; pointer-events: none; }
 #cube > div { position: absolute; inset: 0; transform-style: preserve-3d; } #cube > div:not([style]) { visibility: hidden; }
 #cube button { position: absolute; left: calc(50% - var(--half)); top: calc(50% - var(--half)); width: calc(2 * var(--half)); height: calc(2 * var(--half)); padding: 0; border: 1px solid rgb(0 0 0 / .8); border-radius: 5px; background: linear-gradient(135deg, #323837, #1F2423); color: #D5DBD8; font-size: 12px; font-weight: 540; font-stretch: 84%; backface-visibility: hidden; pointer-events: auto; transition: background .15s, color .15s; } #cube button:hover { background: var(--tint); color: #050606; } #cube:has(:focus-visible) { border-radius: 14px; outline: 2px solid var(--tint); } #cube button:focus-visible { outline: 0; background: var(--tint); color: #050606; }
-#scale { position: absolute; left: calc(var(--gap) + 6px); bottom: calc(var(--gap) + 2px); font-size: 13px; line-height: 18px; color: var(--faint); pointer-events: none; } #app:has(#legend:not([hidden])) #scale { bottom: calc(var(--gap) + 118px); }
-:where(.crowded) #scale { bottom: calc(var(--dock) + var(--gap) + 8px); } #app:where(.crowded):has(#legend:not([hidden])) #scale { bottom: calc(var(--dock) + var(--gap) + 68px); }
+#scale { position: absolute; left: calc(var(--gap) + 6px); bottom: calc(var(--gap) + 2px); font-size: 13px; line-height: 18px; color: var(--faint); pointer-events: none; }
 
 /* measuring, and what is drawn over the parts */
 #msvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
@@ -214,63 +198,39 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #msvg .cutline { fill: none; stroke: var(--ink); stroke-width: 1.5; paint-order: stroke; } #msvg :is(.arrowhead, .mark) { fill: var(--ink); stroke: #000; stroke-width: 2; }
 #readout { position: absolute; left: 0; top: 0; display: grid; gap: 1px; padding: 8px 13px 9px; border-radius: 12px; pointer-events: none; white-space: nowrap; } #readout b { font-size: 19px; font-weight: 640; font-stretch: 108%; line-height: 1.2; }
 
-/* less room: a narrower panel, and what sits beside the line-up goes under it */
-@media (max-width: 1180px) { :root { --side: 324px; } #modes { position: relative; left: auto; translate: none; margin-left: 10px; } .lineup { --mm: 1.05px; grid-auto-columns: minmax(0, 74px); } .lineup.bins { grid-auto-columns: minmax(0, 62px); } }
-@media (max-width: 1080px) { #dock { flex-wrap: wrap; justify-content: center; gap: 12px; padding: 14px 14px 10px; } #dock > .acts, #pour, #drive { width: 100%; padding: 10px 0 0; border: 0; border-top: 1px solid var(--line); } #ptools { width: auto; flex: 1; } #modes button { padding: 0 9px; } #top .logo { margin: 0; } #top .search { display: none; } }
+/* less room */
+@media (max-width: 1180px) { #modes { position: relative; left: auto; translate: none; margin-left: 10px; } }
+@media (max-width: 1080px) { #modes button { padding: 0 9px; } #top .logo { margin: 0; } #top .search { display: none; } }
 
-/* small screens have the colours at the top */
-@media (max-width: 860px) and (min-height: 521px), (max-width: 599px), (max-height: 520px) and (min-width: 600px) { #legend { bottom: auto; } #app:has(#legend:not([hidden])):has(#hint:not([hidden])) #scale { visibility: hidden; } }
-/* ------------------------------------------------ phones, and tablets held upright: one sheet from the bottom */
+/* ------------------------------------------------ phones, and tablets held upright: the card at the bottom, under the model */
 @media (max-width: 860px) and (min-height: 521px), (max-width: 599px) {
-  #app, #app.noside { --side: 0px; }
+  #app { --side: 0px; --at: 10px; }
   #top { --row: 46px; height: calc(var(--nav) + var(--row) + env(safe-area-inset-top, 0px)); flex-wrap: wrap; align-content: start; gap: 0 4px; padding: env(safe-area-inset-top, 0px) 10px 0 14px; } #top > * { margin-block: calc((var(--nav) - 42px) / 2); } #top summary { height: 42px; }
   #modes { order: 9; flex: 1 0 calc(100% + 24px); margin: 0 -10px 0 -14px !important; padding: 5px 14px; border-radius: 0; background: none; box-shadow: none; overflow: auto; scrollbar-width: none; } #modes::before { top: 5px; bottom: 5px; border-radius: 12px; } #modes button { padding: 0 11px; flex: 1 0 auto; }
-  #sidebtn, #getfiles { display: none; } #top .search { display: inline-flex; width: 42px; }
-  #rail { left: 50%; top: auto; bottom: calc(var(--rest, 242px) + 8px); translate: -50% 0; display: flex; padding: 3px; border-radius: 15px; } #rail .btn { min-height: 40px; }
-  .tip { left: 12px; right: 12px; top: auto; bottom: calc(var(--rest, 242px) + 64px); width: auto; max-width: 420px; max-height: calc(100% - var(--rest, 242px) - 190px); overflow: auto; margin: 0 auto; }
-  .toasts { top: calc(var(--nav) + 54px + env(safe-area-inset-top, 0px)); left: 14px; right: 14px; } #hint { max-width: calc(100% - 140px); } #app:has(#sheet.open) #hint { display: none; } #app:has(#legend:not([hidden])) #hint { position: fixed; bottom: calc(var(--rest, 242px) + 64px); }
+  #getfiles { display: none; } #top .search { display: inline-flex; width: 42px; }
+  .toasts { top: calc(var(--nav) + 54px + env(safe-area-inset-top, 0px)); left: 14px; right: 78px; }
   #cube { --half: 19px; width: 60px; height: 60px; right: 10px; top: calc(var(--nav) + 54px + env(safe-area-inset-top, 0px)); } #cube button { font-size: 10px; }
-  #legend { left: 10px; top: calc(var(--nav) + 56px + env(safe-area-inset-top, 0px)); }
-  #scale, #app:has(#legend:not([hidden])) #scale { left: 14px; bottom: calc(var(--rest, 242px) + 62px); }
-  #sheet { --safe: env(safe-area-inset-bottom, 0px); position: absolute; z-index: 5; inset: auto 0 0; height: calc(100% - var(--nav) - 56px - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; border-width: 1px 0 0; border-radius: 20px 20px 0 0; box-shadow: 0 -20px 60px rgb(0 0 0 / .55); touch-action: none; will-change: transform;
-    transform: translateY(var(--y, calc(100% - 242px))); transition: transform .42s var(--out); }
-  #sheet.drag { transition: none; } .fresh #sheet { transform: translateY(100%); }
-  #grab { flex: none; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; width: 100%; padding: 20px 18px 8px; border: 0; background: none; text-align: left; position: relative; }
-  #grab .name { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #grab::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: rgb(255 255 255 / .22); }
-  #scroll { flex: 1; display: block; overflow: hidden; --foot: calc(24px + var(--y, 0px) + var(--safe)); padding: 0 18px var(--foot); scroll-padding: 60px 0 var(--foot); scrollbar-width: none; }
-  #sheet.open #scroll { overflow: auto; touch-action: pan-y; overscroll-behavior: contain; }
-  #dock, #side, .noside #side { position: static; display: block; width: auto; max-width: none; translate: none; padding: 0; border: 0; background: none; overflow: visible; }
-  #side { margin-top: 12px; } #side > * + * { margin-top: 14px; } #tabs { top: 0; }
-  #dock > .acts, #pour, #drive { width: auto; margin-top: 12px; padding: 0; border: 0; } #ptools { flex: 1; width: auto; }
-  .lineup, .lineup.bins { --mm: 1.02px; grid-auto-columns: minmax(0, 1fr); }
-  #app.carded { --at: 10px; --side: 0px; } #card { left: var(--at); width: auto; max-width: 600px; margin: 0 auto; bottom: calc(var(--at) + env(safe-area-inset-bottom, 0px)); max-height: 60%; } .carded #scale { bottom: calc(var(--card, 0px) + 18px + env(safe-area-inset-bottom, 0px)); }
+  .lineup.bins { --mm: 1.02px; grid-auto-columns: minmax(0, 1fr); }
+  #card { left: var(--at); width: auto; max-width: 600px; margin: 0 auto; bottom: calc(var(--at) + env(safe-area-inset-bottom, 0px)); max-height: 60%; } #scale { left: 14px; bottom: calc(var(--card, 0px) + 18px + env(safe-area-inset-bottom, 0px)); }
   .what em { display: none; } #ctop { margin: 18px 8px 0; } .face { padding: 6px 18px 16px; } #card .name { font-size: 22px; } :is(#bsay, .say) { font-size: 15px; line-height: 1.45; } .face > .figs, #bfigs { margin-top: 12px; } #blinks { margin-top: 10px; } .face .acts { bottom: -16px; margin: 0 -18px -16px; padding: 14px 18px 16px; }
 }
-@media (max-width: 599px) { #app:has(#legend:not([hidden])) #hint { display: none; } }      /* it would lie over the wall's foot and its marks */
 /* a narrow and low one: the navbar's rows and the card leave the model some room */
 @media (max-height: 419px) and (max-width: 599px) {
-  #app.carded { --at: 6px; --nav: 42px; } .carded #top { --row: 36px; } .carded #modes { padding-block: 1px; } .carded :is(#cube, #scale) { display: none; } #card { max-height: max(43%, min(60%, 100% - 146px)); } #ctop { margin-top: 10px; }
+  #app { --at: 6px; --nav: 42px; } #top { --row: 36px; } #modes { padding-block: 1px; } :is(#cube, #scale) { display: none; } #card { max-height: max(43%, min(60%, 100% - 146px)); } #ctop { margin-top: 10px; }
 }
 @media (max-width: 389px) { #ptools svg { display: none; } }
 @media (max-width: 429px) { #bdo .i { display: none; } #bdo .btn { padding: 0 6px; text-align: center; } }
-@media (max-width: 345px) { .carded #hint { display: none; } .face .lines .rounds { grid-template-columns: 58px 1fr auto; gap: 8px; } .what span { display: none; } #card .name { font-size: 20px; } #top { padding-inline: 10px 4px; gap: 0; } #top summary { padding: 0 4px; font-size: 14.5px; } }
-@media (min-width: 640px) and (max-width: 860px) and (min-height: 521px) { #sheet { left: calc(50% - 300px); right: auto; width: 600px; border-inline-width: 1px; } #modes button { flex: 0 1 auto; } }
-/* phones held sideways: everything in one panel on the right */
+@media (max-width: 345px) { #app #hint { display: none; } .face .lines .rounds { grid-template-columns: 58px 1fr auto; gap: 8px; } .what span { display: none; } #card .name { font-size: 20px; } #top { padding-inline: 10px 4px; gap: 0; } #top summary { padding: 0 4px; font-size: 14.5px; } }
+@media (min-width: 640px) and (max-width: 860px) and (min-height: 521px) { #modes button { flex: 0 1 auto; } }
+/* phones held sideways: the card at the right */
 @media (max-height: 520px) and (min-width: 600px) {
   :root { --nav: 46px; --gap: 8px; }
-  #app, #app.noside { --left: max(8px, var(--notch)); --side: calc(310px + max(8px, var(--notch))); }
-  #top { padding-inline: max(12px, var(--notch)); } #sidebtn, #getfiles, #top .search { display: none; } #modes { margin-left: 4px; } #modes button { padding: 0 9px; min-height: 30px; } #top summary { padding: 0 6px; font-size: 15px; }
-  #rail { left: var(--left); top: calc(var(--nav) + 8px); gap: 0; padding: 3px; } #rail .btn { min-height: 38px; width: 38px; }
-  .tip { left: calc(var(--left) + 54px); max-height: calc(100% - var(--nav) - 16px); overflow: auto; }
-  #sheet { position: absolute; z-index: 3; display: block; right: calc(var(--side) - 310px); top: calc(var(--nav) + 8px); bottom: 8px; width: 310px; overflow: hidden auto; padding: 14px 16px; scrollbar-width: none; }
-  #dock, #side, .noside #side { position: static; display: block; width: auto; max-width: none; translate: none; padding: 0; border: 0; background: none; overflow: visible; }
-  #side { margin-top: 12px; } #side > * + * { margin-top: 12px; }
-  #dock > .acts, #pour, #drive { width: auto; margin-top: 10px; padding: 0; border: 0; } #ptools { flex: 1; width: auto; }
-  .lineup, .lineup.bins { --mm: .95px; grid-auto-columns: minmax(0, 1fr); } .lineup.bins span { font-size: 12.5px; } .toasts { left: calc(var(--left) + 58px); }
-  #legend { left: calc(var(--left) + 52px); top: calc(var(--nav) + 8px); width: min(330px, calc(100% - var(--side) - var(--left) - 140px)); } #app:has(#legend:not([hidden])) #hint { display: none; } #ptools svg { display: none; } #scale, #app:has(#legend:not([hidden])) #scale { left: auto; right: calc(var(--side) + 12px); bottom: 8px; } #cube { --half: 19px; width: 60px; height: 60px; }
+  #app { --at: 8px; --left: max(8px, var(--notch)); --side: calc(min(340px, 48vw) + var(--left)); }
+  #top { padding-inline: max(12px, var(--notch)); } #getfiles, #top .search { display: none; } #modes { margin-left: 4px; } #modes button { padding: 0 9px; min-height: 30px; } #top summary { padding: 0 6px; font-size: 15px; }
+  .lineup.bins { --mm: .95px; grid-auto-columns: minmax(0, 1fr); } .lineup.bins span { font-size: 12.5px; } .toasts { left: var(--left); } #ptools svg { display: none; }
+  #cube { --half: 19px; width: 60px; height: 60px; }
   .pips { width: 38px; gap: 4px 2px; } .pips i { width: 5.5px; }
-  #app.carded { --at: 8px; --side: calc(min(340px, 48vw) + var(--left)); } #card { width: min(340px, 48vw); right: var(--left); border-radius: 16px; } .carded #scale { left: var(--left); right: auto; }
+  #card { width: min(340px, 48vw); right: var(--left); border-radius: 16px; } #scale { left: var(--left); bottom: 8px; }
   .what em { display: none; } #ctop { margin: 16px 6px 0; } .face { padding: 2px 16px 14px; } #way { margin-bottom: 4px; } #card .name { font-size: 20px; } :is(#bsay, .say) { margin-top: 4px; font-size: 14.5px; line-height: 1.4; } :is(.face > .figs, .face > .chips, #bfigs, #blinks) { margin-top: 8px; } .face .acts { bottom: -14px; margin: 0 -16px -14px; padding: 12px 16px 14px; }
 }
 /* little room: the Playground's calibers stay in sight, for every click needs them */
@@ -279,11 +239,10 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 @media (max-height: 429px), (max-width: 345px) { [data-face=edit]:not([hidden]) { display: flex; flex-direction: column; } [data-face=edit] > * { flex: none; } #esay:not(:has(.i)), #edit { order: 1; } [data-face=edit] .acts { order: 2; } #enums { grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); } }
 /* a low window: the warning and the big button stay in sight, right under the title. Below 300 px (a phone's page enlarged four times), or 340 when it is narrow too, the card scrolls as a whole, and nothing lies over it */
 @media (max-height: 360px), (max-height: 419px) and (max-width: 599px) {
-  .carded #hint { display: none; } :is([data-main], [data-face=part], [data-face=edit]):not([hidden]) { display: flex; flex-direction: column; } :is([data-main], [data-face=part], [data-face=edit]) > *, #edit > * { flex: none; order: 3; } #card .name { order: 0; font-size: 17px; } .say, .enums, #esay:has(.i) { order: 2; margin-top: 4px; } #esay:not(:has(.i)) { order: 3; min-height: 0; } #edit { display: contents; } #edit > .verdict { order: 0; } #part > * { margin-block: 0; } #bsay { display: contents; } #bsay > * { order: 2; margin-block: 4px 0; align-self: start; color: var(--soft); font-size: 14.5px; line-height: 1.35; }
-  #bsay .warn { order: 1; color: var(--ink); } #way { order: 4; margin: 8px 0 0; } .face .acts { order: 5; bottom: -8px; margin-bottom: -8px; padding-block: 10px 8px; } .face .acts .btn { min-height: 38px; } #card #ctop { margin-top: 8px; min-height: 34px; } .carded .face { padding-block: 0 8px; } #bmore { padding: 0 6px; }
+  #app #hint { display: none; } :is([data-main], [data-face=part], [data-face=edit]):not([hidden]) { display: flex; flex-direction: column; } :is([data-main], [data-face=part], [data-face=edit]) > *, #edit > * { flex: none; order: 3; } #card .name { order: 0; font-size: 17px; } .say, .enums, #esay:has(.i) { order: 2; margin-top: 4px; } #esay:not(:has(.i)) { order: 3; min-height: 0; } #edit { display: contents; } #edit > .verdict { order: 0; } #part > * { margin-block: 0; } #bsay { display: contents; } #bsay > * { order: 2; margin-block: 4px 0; align-self: start; color: var(--soft); font-size: 14.5px; line-height: 1.35; }
+  #bsay .warn { order: 1; color: var(--ink); } #way { order: 4; margin: 8px 0 0; } .face .acts { order: 5; bottom: -8px; margin-bottom: -8px; padding-block: 10px 8px; } .face .acts .btn { min-height: 38px; } #card #ctop { margin-top: 8px; min-height: 34px; } #card .face { padding-block: 0 8px; } #bmore { padding: 0 6px; }
 }
 @media (max-height: 299px), (max-height: 339px) and (max-width: 599px) { .face .acts { position: static; order: 1; margin-bottom: 0; padding-block: 8px 4px; } }
-@media (max-height: 520px) and (min-width: 600px) and (max-width: 735px) { #legend { width: calc(100% - var(--side) - var(--left) - 70px); } #app:has(#legend:not([hidden])) #cube { display: none; } }      /* no room for it beside the colours */
 @media (hover: none) { #keys { display: none; } .parts-list li:not(:hover) .btn { opacity: 1; } }
 @media (pointer: coarse) { #way { margin-block: -8px 0; } #way i { height: 44px; padding-block: 20.5px; } #way:hover i { padding-block: 20.5px; } #way b { bottom: 40px; } #cfold { height: 28px; } #ctop .btn { width: 40px; } .cline button { min-height: 42px; } .chips .btn, #blinks .btn { min-height: 38px; } #steps li button { min-height: 44px; } #bmore { min-height: 36px; } .line, .rounds { min-height: 44px; } .fold summary { min-height: 42px; align-items: center; } .stepper { grid-template-columns: 42px minmax(44px, 62px) 42px; } }
 /* without WebGL (start.js): what it says stands where the model would, and what works without one goes on working */

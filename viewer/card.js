@@ -10,7 +10,7 @@
 //   Card.fold(on)    put away to its top line, or there again; without on: the other way round
 //   Card.focus()     the keyboard on the title of the face shown
 //   Card.on, Card.at, Card.folded  whether this page has the card, the name of the face it shows, whether it is put away
-// Controls that several faces show are lent to the one that has the page (data-takes: their id); until every page is on the card, some belong to the side panel and the tools.
+// Controls that several faces show are lent to the one that has the page (data-takes: their id).
 // A face with data-view has the View button beside its title.
 const Card = (() => {
   const el = $("card"), faces = [...el.querySelectorAll(".face")], homes = new Map();
@@ -37,7 +37,7 @@ const Card = (() => {
     get on() { return !!at; }, get at() { return at; }, get folded() { return folded; },
     main(to) {
       if (to === mode) return; mode = to; trail = []; look = false; const name = first();
-      lend(); el.hidden = !name; $("app").classList.toggle("carded", !!name); put(name);
+      lend(); el.hidden = !name; put(name);
     },
     go(name, { from = null, keep = true, title } = {}) {
       if (!face(name) || !keep && (folded || at !== first() && !look)) return false;
