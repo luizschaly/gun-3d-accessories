@@ -10,13 +10,13 @@ title: Page not found
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="{{ site.baseurl }}/assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{{ site.baseurl }}/site/site.css?v=1cf3f0a2">
+<link rel="stylesheet" href="{{ site.baseurl }}/site/site.css?v=b06466f9">
 <style>
   .lost { display: grid; justify-items: center; align-content: center; gap: 16px; min-height: 100svh; padding: calc(var(--nav) + 20px) var(--gutter) 70px; text-align: center; } :root:not(.back) .lost > * { animation: rise var(--open) backwards; }      /* once, as the page opens */
   .lost img { width: min(560px, 88vw); height: auto; margin-bottom: 6px; } .lost h1 { font-size: clamp(32px, 4.6vw, 58px); font-weight: 600; font-stretch: 122%; letter-spacing: -.038em; line-height: 1.02; }
   .lost p { max-width: 42ch; font-size: 17px; color: var(--soft); text-wrap: pretty; } .lost .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
 </style>
-<script>const to = document.documentElement; to.classList.add("top"); if ((performance.getEntriesByType("navigation")[0] || {}).type === "back_forward") to.classList.add("back"); try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}</script>
+<script>{ const to = document.documentElement; to.classList.add("top"); if ((performance.getEntriesByType("navigation")[0] || {}).type === "back_forward") to.classList.add("back"); } try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}</script>
 </head>
 <body>
 <!-- navbar -->

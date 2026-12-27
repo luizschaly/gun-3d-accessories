@@ -27,24 +27,28 @@ const Card = (() => {
   new ResizeObserver(() => { const by = el.offsetHeight - high; if (by && high && !still() && performance.now() - turned < Site.timeOf("--grow")) edge(tall() - by); else high = el.offsetHeight; }).observe(el);      // what fills a face came a little later: the edge goes on to there from where it is
   const words = e => e.matches(NOW) ? [] : e.querySelector(NOW) ? [...e.children].flatMap(words) : [e], come = (list, from = 0) => { for (const e of list) Site.move(e, { opacity: from, translate: "0 6px" }, "--in", "--out", { after: from ? "" : "--swap" }); };      // once the old ones are gone, so that no two texts are read through each other
   function rest(f) { Site.stop(f); f.classList.remove("leaving"); f.inert = false; f.style.cssText = ""; for (const s of f.querySelectorAll("[data-takes]")) s.style.height = ""; }
-  function away(e, r, done, from = solid(e)) {       // it fades where it stood, r; the card stands on its bottom edge, so that is counted from there
+  function away(e, done, r = e.getBoundingClientRect(), from = solid(e)) {       // it fades where it stood, r; the card stands on its bottom edge, so that is counted from there
     const c = el.getBoundingClientRect(); e.classList.add("leaving"); e.inert = true; Object.assign(e.style, { position: "absolute", left: r.left - c.left - 1 + "px", bottom: c.bottom - r.bottom - 1 + "px", width: r.width + "px", height: r.height + "px", margin: 0 });
     Site.move(e, { opacity: from }, "--swap", "", { to: { opacity: 0 }, done });
   }
   function ghost(e) {                                  // a copy of words that become others, without their ids, to fade in their place
     const r = e.getBoundingClientRect(), s = getComputedStyle(e), from = solid(e), g = e.cloneNode(true); if (!r.width || from < .05) return; for (const x of [g, ...g.querySelectorAll("[id], [data-for]")]) for (const k of ["id", "data-for"]) x.removeAttribute(k);
     if (e.id === "ctop") [...g.children].forEach((x, i) => e.children[i].offsetWidth || x.remove()); else for (const k of ["fontSize", "fontWeight", "fontStretch", "lineHeight", "letterSpacing", "color"]) g.style[k] = s[k];
-    g.setAttribute("aria-hidden", "true"); el.append(g); away(g, r, () => g.remove(), from);
+    g.setAttribute("aria-hidden", "true"); el.append(g); away(g, () => g.remove(), r, from);
   }
   const gone = () => { for (const g of el.querySelectorAll(":scope > .leaving[aria-hidden]")) { Site.stop(g); g.remove(); } };
+  const again = f => { const s = f?.matches(".leaving") ? solid(f) : 0; if (f) rest(f); return s; };      // a face is wanted again, perhaps in the middle of its leaving: -> how much of it was still seen
+  // The card changes. moves: whether that is seen; then leave() has the old words fade and arrive() has the new ones come, and the edge goes from where it is to the new height
+  function turnTo(moves, leave, change, arrive) { if (!moves) { change(); return; } const from = tall(); gone(); leave(); turned = performance.now(); change(); arrive(); edge(from); }
 
   function put(name, title) {
-    const was = at, now = face(name), main = name === first(), old = faces.find(f => !f.hidden), lost = old?.contains(document.activeElement), moves = !!old && old !== now && !folded && !still(), from = moves && tall(), back = now && now.matches(".leaving") ? solid(now) : 0; at = name;
-    if (now) rest(now); if (moves) { gone(); ghost($("ctop")); away(old, old.getBoundingClientRect(), () => rest(old)); turned = performance.now(); } else if (old && old !== now) rest(old);
-    for (const f of faces) f.hidden = f !== now;
-    if (now && was !== name) now.scrollTop = 0;
-    $("ctitle").textContent = main ? "" : title || now?.dataset.title || ""; el.classList.toggle("main", main); el.classList.toggle("view", !!now && "view" in now.dataset); if (lost && now && !look && was !== name) focus();
-    document.dispatchEvent(new CustomEvent("face", { detail: { at, was } })); if (moves) { come([$("ctop")]); if (now) come(words(now), back); edge(from); } glide();
+    const was = at, now = face(name), main = name === first(), old = faces.find(f => !f.hidden), other = old && old !== now, lost = old?.contains(document.activeElement), back = again(now); at = name;
+    turnTo(other && !folded && !still(), () => { ghost($("ctop")); away(old, () => rest(old)); }, () => {
+      for (const f of faces) f.hidden = f !== now;
+      if (now && was !== name) now.scrollTop = 0;
+      $("ctitle").textContent = main ? "" : title || now?.dataset.title || ""; el.classList.toggle("main", main); el.classList.toggle("view", !!now && "view" in now.dataset); if (lost && now && !look && was !== name) focus();
+      document.dispatchEvent(new CustomEvent("face", { detail: { at, was } }));
+    }, () => { come([$("ctop")]); if (now) come(words(now), back); }); glide();
   }
   function focus(to) {                                 // back to the button that opened a face (drawn again since, perhaps), or to the title of the one shown
     const b = to && (to.isConnected ? to : to.id && $(to.id)); (b && b.offsetWidth ? b : at === first() ? face(at).querySelector("h2") : $("ctitle"))?.focus({ preventScroll: true });
@@ -79,14 +83,14 @@ const Card = (() => {
       look = false; put(to ? to.name : first(), to?.title); if (inside) focus(to?.from); return true;
     },
     turn(list, change) {
-      if (folded || still()) { change(); return; } const from = tall(), soon = performance.now() - turned < Site.timeOf("--in"); gone(); if (!soon) for (const e of list()) ghost(e);      // soon: hurried through, each is there to be read at once
-      turned = performance.now(); el.classList.add("turning"); clearTimeout(turning); turning = setTimeout(() => el.classList.remove("turning"), Site.timeOf("--in")); change(); for (const e of list()) if (soon) Site.stop(e); else come([e]); edge(from);
+      const soon = performance.now() - turned < Site.timeOf("--in");      // soon: hurried through, each is there to be read at once
+      turnTo(!folded && !still(), () => { if (!soon) list().forEach(ghost); el.classList.add("turning"); clearTimeout(turning); turning = setTimeout(() => el.classList.remove("turning"), Site.timeOf("--in")); }, change, () => { if (soon) list().forEach(Site.stop); else come(list()); });
     },
     focus: () => folded ? $("cfold").focus({ preventScroll: true }) : focus(),
     fold(on = !folded) {
       if (on && el.contains(document.activeElement)) $("cfold").focus({ preventScroll: true });      // what had it is put away
-      const f = face(at), moves = f && on !== folded && !still(), from = moves && tall(), back = f?.matches(".leaving") ? solid(f) : 0; if (f) rest(f); if (moves) { gone(); turned = performance.now(); if (on) away(f, f.getBoundingClientRect(), () => rest(f)); }
-      folded = on; el.classList.toggle("folded", on); if (moves) { if (!on) come(words(f), back); edge(from); } const say = on ? "Show the card" : "Hide the card"; $("cfold").title = say + " (P)"; $("cfold").setAttribute("aria-label", say); $("cfold").setAttribute("aria-expanded", !on); relayout(); glide();
+      const f = face(at), back = again(f); turnTo(f && on !== folded && !still(), () => { if (on) away(f, () => rest(f)); }, () => { folded = on; el.classList.toggle("folded", on); }, () => { if (!on) come(words(f), back); });
+      const say = on ? "Show the card" : "Hide the card"; $("cfold").title = say + " (P)"; $("cfold").setAttribute("aria-label", say); $("cfold").setAttribute("aria-expanded", !on); relayout(); glide();
     },
   };
   el.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) card.go(b.dataset.go, { from: b }); });
