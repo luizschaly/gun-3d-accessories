@@ -554,6 +554,14 @@ def entry(cid, foam, places, checks, dias, wall):
         "Tests": f"print them first, one set for every caliber: the fit test, pieces of a bay and of a tray with a small head and a plate of eight stop bumpers ({ft}, {fg:g} g; it also takes {strip_length('small')} mm of the seal strip), and the peg test ({pt}, {pg:g} g)"
                  + ("; cut the foam's fit strip before a pad" if foam else "; then the deck-click test, for this caliber's hole deck"),
     }
+    shorts = {                                         # what the viewer's closed rows say of the long ones: whole facts
+        "Holds": f"{many * n} rounds, {n} in each drawer" if many > 1 else f"{n} rounds in one drawer", "Frame": f"{M.OUT[0]:g} × {M.OUT[1]:g} × {M.OUT[2]:g} mm outside",
+        "Joints": "cones on the roof, pegs at the back", "Base": f"one under each column, {F.BASE_T:g} mm thick", "Opening": f"with {soft:.0f} to {firm:.0f} N, by our sums",
+        "Stop": f"{F.OPEN:g} mm out, on two soft bumpers", "Seal": f"a sponge strip, {STRIP}, round each head", "Card": "says the caliber, and lifts out",
+        "Drawer": f"a light tray with a {FOAM.SHEET_PAD} mm foam pad" if foam else f"a light tray with a {cal.deck_t:g} mm hole deck", "Silica": f"about {D.silica_g(bay):g} g in each drawer",
+        "Fit": f"{M.CLR:g} mm on each side of a drawer", "Print": f"about {t} and {g:g} g", "Tests": "print them first",
+    }
+    assert set(shorts) == set(specs)
     note = "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. "
     if room < 2:
         note += f"Only {room:g} mm are left over a round at its longest. "
@@ -567,7 +575,7 @@ def entry(cid, foam, places, checks, dias, wall):
         "height": round(cal.H, 2), "hole_depth": round(cal.depth, 2), "silica_g": silica,
         "layer_pitch": M.OUT[2], "row_pitch": M.OUT[0], "size": list(M.OUT),
         "open": [0, -F.OPEN, 0], "stop": F.OPEN, "click_n": d["click"]["pull_n"], "strip_n": [pulls["softest_strip_n"], pulls["firmest_strip_n"]], "explode": {"drawer": [0, -round(D.BACK_Y + EXPLODE, 2), 0]},
-        "files": files, "stl": CP.stl_zip(PROD.name, VERSION, cid), "parts": parts, "specs": specs, "print_parts": rows, "print_files": print_files(cid, bay, foam),
+        "files": files, "stl": CP.stl_zip(PROD.name, VERSION, cid), "parts": parts, "specs": specs, "spec_shorts": shorts, "print_parts": rows, "print_files": print_files(cid, bay, foam),
         "animations": [animation(cid, foam, places)], "buy": [["Under each base", f"{len(F.FEET) + 2} stick-on rubber feet, 10 mm across, or {len(F.SCREWS)} countersunk screws of 4 mm"]],
         "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks, cards, base and covers (PLA) "
                         f"{LIGHT.walls} perimeters, {LIGHT.infill} % gyroid; the frames (PETG) {SHELL.walls} perimeters, {SHELL.infill} %; heads, cassettes, pegs (PETG) and bumpers (TPU) {SMALL.walls} perimeters, "

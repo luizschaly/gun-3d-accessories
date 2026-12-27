@@ -59,7 +59,7 @@ How it finds files:
 
 After a change here, run `python3 tools/stamp.py`: it puts each file's fingerprint in the pages' links (`?v=…`), so
 a browser that has the old files asks for the new ones. To check it, serve the repository (`python3 -m http.server`) and open `viewer.html` in a browser with the
-console open: the products, both variants, the **Editor** (a part picked, hidden, seen through; a face, a hole, undo; its stress; the view), **Try it** (pick a part up, open the drawer, the base, a stack), **Build it** (play it, each face of the card, a piece pointed at on a printing step, the keyboard alone), the playground with its Stress, its shelf and its print list, the three styles, the sorter's **Simulate**, **Playground** and **Build it**, with crank and motor, and an old link
+console open: the products, both variants, the **Editor** (a part picked, hidden, faded; a face, a hole, undo; its stress; the view), **Try it** (pick a part up, open the drawer, the base, a stack), **Build it** (play it, each face of the card, a piece pointed at on a printing step, the keyboard alone), the playground with its Stress, its shelf and its print list, the three styles, the sorter's **Simulate**, **Playground** and **Build it**, with crank and motor, and an old link
 (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`), at desktop and phone sizes.
 
 A page on the card: give its faces `class="face" data-face="<name>" data-for="<page>"` in `viewer.html`, the main one `data-main` too, the others a `data-title`. A button with `data-go="<name>"`

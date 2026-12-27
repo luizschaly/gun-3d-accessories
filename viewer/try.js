@@ -152,16 +152,15 @@ async function tryBuild(keep = true) {
   tryStop(); $("tbasel").hidden = !c.open; if (!c.open) TR.base = false; TR.mu = assumed();
   tint(c.color); roundsSlider(c); $("tbase").checked = TR.base; sync(); tryHash();
   $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3";
-  const n = roundsWanted(); status(TR.data ? "Loading " + c.name + "…" : "Loading the physics…");
+  const n = roundsWanted(); status(TR.data ? "Loading " + c.name + "…" : "Loading the physics…"); tryFree(); tryBlank("Loading…"); whatButton("twhat", c);      // what still stands there is another one, and stands still
   let mj, list, bodies;
   try {
     [mj, list] = await Promise.all([physics(), productItems(c, variant, layers)]);
     list.push(...roundItems(c, layers, n));
     bodies = c.open ? await sliderBodies(c, layers, list, n) : trayBodies(c, layers, list, n);
-  } catch (err) { if (t === TR.token) status("Couldn't load the physics: " + err.message, 0, () => tryBuild(keep)); return; }
+  } catch (err) { if (t === TR.token) { items = []; TR.bodies = []; redraw(); tryBlank("Couldn’t load it", "The models or the physics didn’t come.", () => tryBuild(keep)); status("Couldn't load it: " + err.message, 0, () => tryBuild(keep)); } return; }
   if (t !== TR.token || mode !== "try") return;
   status("");
-  tryFree();
   items = bodies.flatMap(b => [b, ...b.drawers].flatMap(d => d.items.map(it => Object.assign(it, { of: d }))));
   TR.floor = LOOK.floor = Math.min(...items.map(it => boxOf(it)[0][2]));
   TR.bodies = bodies; TR.all = bodies.flatMap(b => [b, ...b.drawers]); TR.click = c.click_n || 0;
@@ -172,7 +171,7 @@ async function tryBuild(keep = true) {
 }
 function tryStop() { stopClock(); TR.hand = TR.pull = null; TR.owed = TR.last = 0; }
 function tryFree() { if (TR.data) { TR.data.delete(); TR.sim.delete(); } TR.data = TR.sim = null; }
-function tryLeave() { TR.token++; clearTimeout(TR.wait); tryStop(); tryFree(); TR.bodies = []; LOOK.floor = null; $("bsaid").textContent = ""; }
+function tryLeave() { TR.token++; clearTimeout(TR.wait); tryStop(); tryFree(); TR.bodies = []; LOOK.floor = null; tryBlank(); refresh("twhat", ""); }
 function tryHash() {
   const c = cal, at = [c.id, $("variant").value, $("layers").value, [roundsWanted() && "r" + roundsWanted(), TR.base && "base", ...editFlags(c.id)].filter(Boolean).join(",")];
   TR.hash = "try/" + at.join("/").replace(/\/+$/, ""); setAddress(withProduct(TR.hash));
@@ -293,13 +292,19 @@ function trySound() { const b = $("tsound"); b.innerHTML = icon(sound ? "sound" 
 trySound();
 
 // ------------------------------------------------------------------ the card: how it stands ("try"), what is tried ("trywhat"), what it weighs and what the sums leave out ("weights")
+// A verdict is only for what stands on the stage. Until something does: this title and sentence, nothing to press but (again) a way to try once more
+function tryBlank(title = "", say = "", again) {
+  TR.told = TR.figs = $("bsaid").textContent = $("tfigs").innerHTML = ""; $("tname").textContent = title; $("trysay").textContent = say; refresh("tweight", ""); fill($("weights"), title && `<p class="soft">${title}</p>`); tryShut(true);
+  $("tdrop").hidden = !!again; $("tagain").hidden = !again; $("tagain").onclick = () => { status(""); again(); $("tname").focus({ preventScroll: true }); }; if (again) $("bsaid").textContent = `${title}. ${say}`;
+}
+const tryShut = shut => { for (const id of ["tdrop", "trestart"]) $(id).disabled = shut; $("tweight").hidden = $("tleft").hidden = shut; };
 function tryPanel() {
   const c = cal, rows = partRows().filter(p => p.g).map(p => [p.kind === "rounds" ? plural(p.n, "round") : p.name + (p.n > 1 ? ` ×${p.n}` : ""), p.n * p.g]), total = TR.all.reduce((a, b) => a + b.w.g, 0);
   rows.push(["Silica gel", layersOf(c) * (c.silica_g || c.supports.silica_g_per_layer)]);
   whatButton("twhat", c); refresh("tweight", grams(total) + icon("down"));
   fill($("weights"), `<table class="parts"><tbody>${rows.map(([k, g]) => `<tr><th scope="row">${esc(k)}</th><td>${grams(g)}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">In all</th><td>${grams(total)}</td></tr></tfoot></table>
     <div class="stack"><h3 id="tout">What it leaves out</h3>${tryNotes(c).map(t => `<p class="note">${t}</p>`).join("")}</div>`);
-  TR.told = ""; tryLive();
+  TR.told = ""; tryShut(false); tryLive();
 }
 $("tleft").onclick = () => { Card.go("weights", { from: $("tleft") }); $("weights").scrollTop = $("tout").offsetTop - $("weights").offsetTop - 6; };
 function tryNotes(c) {                                 // what the page reckons with, and what it leaves out

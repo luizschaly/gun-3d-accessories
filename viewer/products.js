@@ -67,7 +67,7 @@ for (const b in MODES) $(b).onclick = () => setMode(MODES[b]);
 $("getfiles").onclick = () => { if (mode === "playground") { playTab("prints"); if ($("app").classList.contains("noside")) $("sidebtn").click(); return; } setMode("build"); Card.go("files", { from: $("getfiles") }); };
 $("reset").onclick = () => { A.hand = false; frameAll(false); };
 $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { playTab(b.dataset.tab); if (SHEET.at === 0) sheetTo(1); } };
-$("mbuild").onclick = () => setMode("build"); $("mopen").onclick = () => drawerKey();
+$("mbuild").onclick = () => setMode("build"); $("mopen").onclick = () => { if (APART.by) { $("apart").value = 0; $("apart").oninput(); $("apart").onchange(); } drawerKey(); };      // put together first
 
 // ------------------------------------------------------------------ the address
 // Every address starts with the product: #<product>/<version>/<caliber>/<variant>/<layers>/<flags>. flags, comma
@@ -159,6 +159,7 @@ let productToken = 0, asked = "#";                    // asked: the page of the 
 async function useProduct(prod, rest) {
   const t = ++productToken; asked = rest;
   stopClock(); editOff(true); Card.back(true); tryLeave(); buildLeave(); glideStop(); playLeave(); TR.hash = BD.hash = "";
+  if (Card.on) $("app").classList.add("fresh");      // the card is about the product left: out of sight, until showMode()
   PRODUCT = prod; BASE = prod.path;
   document.title = `${prod.name}: viewer`;
   items = []; shown = null; for (const k in saved) saved[k] = null;
@@ -278,18 +279,18 @@ const COUNT = ["no", "one", "two", "three"];
 function modelFace() {
   const c = cal, n = layersOf(c), unit = (cfg.unit || "Tray").toLowerCase(), way = (c.specs || {})["The line"];
   $("mname").textContent = c.capacity ? c.name : PRODUCT.name; $("mbuild").hidden = !buildOK();
-  $("msay").textContent = c.capacity ? `Holds ${plural(c.capacity * n, "round")}${n > 1 ? ` in ${COUNT[n]} ${unit}s` : c.drawers ? ` in ${COUNT[c.drawers.length]} drawer${c.drawers.length > 1 ? "s" : ""}` : ""}.` : way ? `For fired, empty cases: the line is ${way}.` : "";
+  $("msay").textContent = c.capacity ? `Holds ${plural(c.capacity * n, "round")}${n > 1 ? c.drawers ? ` in ${COUNT[n]} ${unit}s` : `, ${c.capacity} in each ${unit}` : c.drawers ? ` in ${COUNT[c.drawers.length]} drawer${c.drawers.length > 1 ? "s" : ""}` : ""}.` : way ? `For fired, empty cases: the line is ${way}.` : "";
 }
 function detailsFace() {
   info(cal, cal.files[$("variant").value] ? $("variant").value : "insert");
-  $("mopen").hidden = !cal.open; $("mopen").disabled = APART.by > 0;
+  $("mopen").hidden = !cal.open;
 }
 const ROWS = 7;                                        // so many facts are to be read at once; the rest is folded away
 function info(c, variant) {
-  const rows = [], row = (k, v) => v && rows.push([k, v]), names = [cfg.simulation && c.name, $("variant").hidden ? "" : $("variant").selectedOptions[0].text, `version ${set.version || VERSION}`].filter(Boolean).join(", ");
+  const rows = [], row = (k, v, short) => v && rows.push([k, v, short]), names = [cfg.simulation && c.name, $("variant").hidden ? "" : $("variant").selectedOptions[0].text, `version ${set.version || VERSION}`].filter(Boolean).join(", ");
   if (c.hole_diameter !== undefined) trayRows(c, row);
   else {                                             // another product: its "specs" (and "variant_specs" over them) and mass
-    for (const [k, v] of Object.entries({ ...c.specs, ...(c.variant_specs || {})[variant] })) row(esc(k), esc(v));
+    for (const [k, v] of Object.entries({ ...c.specs, ...(c.variant_specs || {})[variant] })) row(esc(k), esc(v), esc((c.spec_shorts || {})[k] || ""));
     if (c.mass_g && c.mass_g[variant] !== undefined) row("Mass", `${c.mass_g[variant]} g`);
   }
   if (c.note && !cfg.simulation) row("Notes", esc(c.note));
@@ -324,15 +325,15 @@ function trayRows(c, row) {                          // the cartridge inserts' o
   row("Size", `${by(cfg.insert.envelope)} × ${c.height} mm`);
   row("Holes", light ? hole : `${hole} × ${c.hole_depth} deep, walls ${layout.min_wall_between_holes}`);
   row("Under the pads", light && `only the ${light.floor} mm floor, with Ø${c.floor_opening.toFixed(2)} openings under the rounds, and ` +
-    `${light.posts} posts (Ø${light.post_diameter_min} and up) that carry the pads: the rounds stand on the floor, the foam holds them upright`);
+    `${light.posts} posts (Ø${light.post_diameter_min} and up) that carry the pads: the rounds stand on the floor, the foam holds them upright`, light && `only the ${light.floor} mm floor`);
   row("Finger notches", notch && `2 side${notch.shape ? ", " + notch.shape : ""}, ${by(notch.width_x_depth)}`);
-  row("Foam pads", pad && `${pad.count} × ${pad.thickness} mm per tray, ${pad.area_cm2} cm² of sheet; holes Ø${pad.hole_diameter} (${pad.rule}, case ${c.cartridge.case_base_diameter} mm); fit strip ${pad.fit_strip[0]}–${pad.fit_strip[pad.fit_strip.length - 1]}`);
+  row("Foam pads", pad && `${pad.count} × ${pad.thickness} mm per tray, ${pad.area_cm2} cm² of sheet; holes Ø${pad.hole_diameter} (${pad.rule}, case ${c.cartridge.case_base_diameter} mm); fit strip ${pad.fit_strip[0]}–${pad.fit_strip[pad.fit_strip.length - 1]}`, pad && `${pad.count} × ${pad.thickness} mm per tray`);
   row("Round above insert", `${c.round_exposed_above_insert} mm`);
   if (isOn("split", c)) {
-    row("Split in half", `${split.same_half ? "one half, printed twice (the second copy turns round)" : "a front half and a back half"}, ${by(split.size_mm, " mm")} each: fits a 180 mm bed. Slide-lock hooks: ${esc(split.assembly)}`);
+    row("Split in half", `${split.same_half ? "one half, printed twice (the second copy turns round)" : "a front half and a back half"}, ${by(split.size_mm, " mm")} each: fits a 180 mm bed. Slide-lock hooks: ${esc(split.assembly)}`, "two halves that fit a 180 mm bed");
     row("CAD mass", (split.same_half ? `2 × ${split.mass_g.half} g halves` : `${split.mass_g.front} g front + ${split.mass_g.back} g back half`) + ` (whole tray ${g.insert} g)`);
   } else row("CAD mass", `${g.insert} g`);
-  row("Stacking", `no posts: the ${st.supports_per_layer} carry the tray above, located by ${st.pins_per_layer} pins Ø${st.pin_diameter}; layer pitch ${c.layer_pitch}`);
+  row("Stacking", `no posts: the ${st.supports_per_layer} carry the tray above, located by ${st.pins_per_layer} pins Ø${st.pin_diameter}; layer pitch ${c.layer_pitch}`, `on pins, a tray every ${c.layer_pitch} mm`);
   row(sup && (sup.label || "Supports"), sup && `${sup.per_layer}; ${sup.silica_g_per_layer ? sup.silica_g_per_layer + " g silica gel and " : ""}${g.supports_per_layer} g PETG per layer${sup.silica_g_per_layer ? "" : ", no silica gel"}; ${sup.height} mm tall, in the bands between the rounds. The cassettes of the version before fit the same pins.`);
   row("Rounds by stacking", c.stacks && Object.entries(c.stacks).map(([r, s]) => `${r}: ${s.trays.length > 1 ? s.trays.join(" + ") + " stacked" : "one " + s.trays[0] + "-round tray"}, box ${s.box_inner_height} mm inside`).join("<br>"));
   row("Box", `${by(cfg.box.outer)} outer`);

@@ -48,7 +48,7 @@ The first page. Its card says what you see and what it holds, and has the choice
 - **Details**: what it takes to print, how many frames or trays, **Side by side** (frames in a row instead of a stack), **Split in half** (the trays), the top drawer open or shut, and the facts. The first seven are there,
   **More** has the others, and a long one unfolds.
 - **Parts**: every part with its weight and an eye to hide it, and the total weight and size. A part lights up on the model while the pointer is on its line; a click opens it.
-- **A part**, from there or from the model: its size and weight, **Only this** (**I**), **Hide** (**H**; Shift H shows them all), **See through**, **Zoom in** (**Z**), and for what can be changed or worked out **Change it** (**C**) and **Stress**.
+- **A part**, from there or from the model: its size and weight, **Only this** (**I**), **Hide** (**H**; Shift H shows them all), **Fade** (only faintly there, so that what is behind it shows), **Zoom in** (**Z**), and for what can be changed or worked out **Change it** (**C**) and **Stress**.
 
 **Change it** opens five tools, with the other parts faint:
 

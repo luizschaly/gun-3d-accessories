@@ -2648,6 +2648,7 @@
       "In the test": "60 of 64 reached the right box",
       "The line": "the way one .22 Long Rifle case took in the test"
      },
+     "spec_shorts": {"Leaves": "down its own shaft into its box"},
      "case": {"rim": 7.06, "body": 5.74, "length": 15.6},
      "variant_fields": {"motor": {"template": ["motor"]}}
     },

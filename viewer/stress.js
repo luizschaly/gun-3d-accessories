@@ -25,7 +25,7 @@ function stop(M, why) {                                 // its worker, and what 
   if (M.W) M.W.terminate(); M.W = M.ready = null; M.done = false;
   const all = [...M.waits.values()]; M.waits.clear(); for (const [, no] of all) no(why); for (const [key, c] of M.cases) if (!c.done) M.cases.delete(key);
 }
-function model(m, base, E, size = phone() ? 7 : 5) {      // size: its grid's boxes, mm. A finer one finds up to a third more at the worst spots, for twice the time
+function model(m, base, E, size = phone() ? 7 : 5) {      // size: its grid's boxes, mm (a wall on a phone has coarser ones, for its many parts). A finer one finds up to a third more at the worst spots, for twice the time
   const key = [m.geo.id, E, size].join("/"); if (!CREW.models.has(key)) CREW.models.set(key, { key, src: m, base, E, size, cases: new Map(), waits: new Map(), asked: 0, using: 0, W: null, ready: null, done: false, m: null });
   return CREW.models.get(key);
 }
@@ -86,6 +86,8 @@ async function leanOf(c, drawer) {
   return [...all.flatMap(it => piecesOf(c, it)), ...(drawer ? rounds(c, c.holes.length, NOWHERE) : [])].reduce(([g, m], p) => [g + p.g, m + p.g * p.at[1]], [0, 0]);
 }
 // What pegs, covers and bases weigh together, and where, as leanOf
+const together = loads => loads.reduce(([a, b], [c, d]) => [a + c, b + d], [0, 0]), leans = (frame, drawers) => [leanOf(frame, false), ...drawers.map(([c, out]) => leanOf(c, true).then(([g, m]) => [g, m - g * out]))];      // a frame's and its drawers', each so far out
+const past = over => `${-over < 1 ? "less than 1" : (-over).toFixed(0)} mm`;      // how far the weight is past the edge, in words
 const joinsLean = acc => acc.reduce(([g, m], it) => { const y = meshPiece(it, it.acc.g).at[1]; return [g + it.acc.g, m + it.acc.g * (it.box.j ? 2 * PL.dims.wy - y : y)]; }, [0, 0]);
 // What stands by itself: columns side by side are pegged together, the back row isn't to the front one. acc: the items of what joins and covers them, board: a shelf's place, or null
 // -> [{j: its row, cols: which columns, g, over: how far its weight is behind the line it tips over, mm, edge: what that line is}]
@@ -93,29 +95,29 @@ async function wallBodies(boxes, acc, board) {
   const own = (j, y) => j ? 2 * PL.dims.wy - y : y, bodies = [];
   for (const { i, j } of boxes.filter(b => !b.k).sort((a, b) => a.j - b.j || a.i - b.i)) { const last = bodies[bodies.length - 1]; if (last && last.j === j && last.cols[last.cols.length - 1] === i - 1) last.cols.push(i); else bodies.push({ j, cols: [i] }); }
   return Promise.all(bodies.map(async b => {
-    const mine = box => box.j === b.j && b.cols.includes(box.i), loads = await Promise.all(boxes.filter(mine).flatMap(({ drawers }) => [leanOf(drawers[0].c, false), ...drawers.map(({ d, c }) => leanOf(c, true).then(([g, m]) => [g, m - g * d.open]))]));
+    const mine = box => box.j === b.j && b.cols.includes(box.i), loads = await Promise.all(boxes.filter(mine).flatMap(({ drawers }) => leans(drawers[0].c, drawers.map(({ d, c }) => [c, d.open]))));
     loads.push(joinsLean(acc.filter(it => mine(it.box))));
-    const [g, m] = loads.reduce(([a, b], [c, d]) => [a + c, b + d]), foot = tipEdge(PL.acc), end = board ? own(b.j, b.j ? board.y + board.D : board.y) : -Infinity;
+    const [g, m] = together(loads), foot = tipEdge(PL.acc), end = board ? own(b.j, b.j ? board.y + board.D : board.y) : -Infinity;
     return { ...b, g, over: m / g - Math.max(foot, end), edge: end > foot ? "the board’s edge" : PL.acc ? "the front edge of its toes’ feet" : "its front edge" };
   }));
 }
 // A drawer of this caliber, in its own place (its underside at 0): its tray, what goes in it (g) and where all that lies
-async function drawerPlan(c) {
+async function drawerPlan(c, size) {
   const m = await mesh(c.files.insert), D = m.home, silica = c.parts.find(p => p.name === "Silica cassette").at, xs = c.holes.map(h => h[0]), ys = c.holes.map(h => h[1]), R = c.cartridge.rim_diameter / 2, all = [-1e3, 1e3];
   const g = { tray: weigh(c, "Tray", "tray") + weigh(c, "Hole deck") + weigh(c, "Stop bumpers"), head: weigh(c, "Head") + weigh(c, "Card"), silica: weigh(c, "Silica cassette") + weigh(c, "Silica cassette lid") + c.silica_g / drawersOf(c).length };
   const [all_g, all_m] = await leanOf(c, true), lo = Math.min(...ys) - R, hi = Math.max(...ys) + R;
   const y = (all_m - c.round_g * ys.reduce((a, b) => a + b, 0) - g.head * (D[0][1] + 4) - g.silica * (silica[1] + 4.4)) / g.tray, half = Math.min(y - lo, hi - y);      // the middle of the tray's weight, so that the drawer's is where it is
-  return { c, D, lean: all_m / all_g, model: model(m, NOWHERE, STIFF.PLA), full: total(g) + c.holes.length * c.round_g, lanes: [[D[0][0] - 1, D[0][0] + 24], [D[1][0] - 24, D[1][0] + 1]], halves: [[D[0][0] - 1, (D[0][0] + D[1][0]) / 2], [(D[0][0] + D[1][0]) / 2, D[1][0] + 1]],
+  return { c, D, lean: all_m / all_g, model: model(m, NOWHERE, STIFF.PLA, size), full: total(g) + c.holes.length * c.round_g, lanes: [[D[0][0] - 1, D[0][0] + 24], [D[1][0] - 24, D[1][0] + 1]], halves: [[D[0][0] - 1, (D[0][0] + D[1][0]) / 2], [(D[0][0] + D[1][0]) / 2, D[1][0] + 1]],
     load: [standing(c), { region: near(TOP, [Math.min(...xs) - R, Math.max(...xs) + R], [y - half, y + half], c.height - c.hole_depth), force: [0, 0, -N(g.tray)] },
       { region: near(TOP, all, [D[0][1] - 1, D[0][1] + 8], 0, 1e3), force: [0, 0, -N(g.head)] }, { spots: [1, 3, 5, 7].map(k => [D[0][0] + k * (D[1][0] - D[0][0]) / 8, silica[1] + 4.4]), z: silica[2], r: 3, force: [0, 0, -N(g.silica)] }] };
 }
 // A frame with its drawers shut, in the lower one's own place: {drawers: their plans, frame: its model, lean: leanOf's, bays: [[a drawer's floor, the ceiling over it], …], and where it stands (feet)
 // and carries the next one (roof): each side's front half, each side's rear half, the back between them}
-async function framePlan({ drawers: ds }) {
-  const cs = ds.map(d => playCal(d.id)), part = cs[0].parts.find(p => p.name === "Frame"), [m, lean, ...drawers] = await Promise.all([mesh(part.file, part), leanOf(cs[0], false), ...cs.map(drawerPlan)]);
+async function framePlan({ drawers: ds }, size) {
+  const cs = ds.map(d => playCal(d.id)), part = cs[0].parts.find(p => p.name === "Frame"), [m, lean, ...drawers] = await Promise.all([mesh(part.file, part), leanOf(cs[0], false), ...cs.map(c => drawerPlan(c, size))]);
   const [x0, y0, z0] = part.at, [wide, deep, high] = cs[0].size, x1 = x0 + wide, y1 = y0 + deep, ym = (y0 + y1) / 2, top = z0 + high, floors = drawersOf(cs[0]).map(p => p[2]), bay = top + z0 - floors[floors.length - 1];      // its roof is as thick as its floor, and its bays are alike
   const stands = (face, z) => [...cross2([[x0 - 1, x0 + 9], [x1 - 9, x1 + 1]], [[y0 - 1, ym], [ym, y1 + 1]], (x, y) => near(face, x, y, z)), near(face, [x0 + 9, x1 - 9], [y1 - 5, y1 + 1], z)];
-  return { drawers, frame: model(m, part.at, STIFF.PETG), lean, bays: floors.map(z => [z, z + bay]), feet: stands(UNDER, z0), roof: stands(TOP, top) };
+  return { drawers, frame: model(m, part.at, STIFF.PETG, size), lean, bays: floors.map(z => [z, z + bay]), feet: stands(UNDER, z0), roof: stands(TOP, top) };
 }
 const SHARES = [[0, 1], [2, 3], [4]];                  // which of those go together: a drawer and all else in a frame weigh on its left and right alike
 // A full drawer, so far out, mm, and what holds it: its bay's floor under all of it, or that floor's edge and, when the drawer would tip, the ceiling above its back
@@ -204,26 +206,28 @@ const viewNow = () => [cam.theta, cam.phi, cam.dist, ...cam.target].join();
 
 // ------------------------------------------------------------------ one part in the Editor: the face "stress"
 // The frames as they are shown, every drawer full; of the chosen part, each one there is, in its colours, and the rest faint. A drawer pulled meanwhile is worked out again.
-// PS: {name: the part ("": none), token, busy, felt: [{layer, drawer, M, at, mpa, shares, …, it}], was: what the items were before, worst}
-const PS = { name: "", token: 0, busy: false, felt: [], was: new Map(), worst: null, big: 1 };
+// Whether they would tip over comes first, by the playground's rule: they stand here without a base, pegged together when they are side by side.
+// PS: {name: the part ("": none), token, busy, felt: [{layer, drawer, M, at, mpa, shares, …, it}], was: what the items were before, worst, over: how far their weight is behind the edge they tip over, mm, failed, said: what was told last}
+const PS = { name: "", token: 0, busy: false, felt: [], was: new Map(), worst: null, big: 1, over: 0, failed: false, said: "" };
 const bears = name => !!cal.open && /^(Frame|Tray)$/.test(name);      // what the sums know: a frame, and a drawer's tray
 function stressOn(name, from) {
   if (MS.on) measureMode(false); HIDDEN.delete(name); PS.name = name; Card.go("stress", { title: `Stress in the ${name.toLowerCase()}`, from }); solids(); markPick(); stressRun(); frameAll(true, bounds(items.filter(it => it.name === name)), 600);
 }
 function stressOff() {
   PS.token++; if (PS.busy) newEra(); stressPlain(); cancelAnimationFrame(bending); LOOK.bend = 0;
-  Object.assign(PS, { name: "", busy: false, felt: [], worst: null }); $("readout").hidden = true; legendAt(); $("msvg").innerHTML = ""; status(""); Card.leave("stress"); solids(); arrange(); frameAll(true);
+  Object.assign(PS, { name: "", busy: false, felt: [], worst: null, failed: false, said: "" }); $("bsaid").textContent = ""; $("readout").hidden = true; legendAt(); $("msvg").innerHTML = ""; status(""); Card.leave("stress"); solids(); arrange(); frameAll(true);
 }
 function stressPlain() { for (const [it, was] of PS.was) { feltDrop(it); Object.assign(it, was); } PS.was.clear(); }      // the parts as they were
 async function stressRun() {
-  const t = ++PS.token, { c, layers } = shown, each = drawersOf(c).length, outs = allOut(c, layers), id = c.id + ($("variant").value === "insert" ? "" : "~" + $("variant").value), { name } = PS; PS.busy = true; stressSays();
+  const t = ++PS.token, { c, layers } = shown, each = drawersOf(c).length, outs = allOut(c, layers), id = c.id + ($("variant").value === "insert" ? "" : "~" + $("variant").value), { name } = PS; PS.busy = true; PS.failed = false; stressSays();
   try {
-    CREW.made = () => {}; const P = await framePlan({ drawers: Array(each).fill({ id }) }), judged = (M, { mix }, own) => { const at = blend(M, mix); return { M, at, ...own, ...judge(M, at) }; };
+    CREW.made = () => {}; const P = await framePlan({ drawers: Array(each).fill({ id }) }, 5), judged = (M, { mix }, own) => { const at = blend(M, mix); return { M, at, ...own, ...judge(M, at) }; };
     const all = Array.from({ length: layers }, (_, k) => ({ P, out: outs.slice(k * each, (k + 1) * each), more: [0, 0] })), done = (await Promise.all((isOn("row", c) ? all.map(f => [f]) : [all]).map(boxColumn))).flatMap(r => r.parts);      // side by side, each stands on its own
+    const [g, m] = together(await Promise.all(all.flatMap(f => leans(P.drawers[0].c, P.drawers.map((D, n) => [D.c, f.out[n]])))));
     if (t !== PS.token) return;
-    PS.felt = done.flatMap(({ frame, drawers }, layer) => name === "Frame" ? [judged(P.frame, frame, { layer })] : drawers.map((r, drawer) => judged(P.drawers[drawer].model, r, { layer, drawer })));
-    PS.busy = false; stressShow();
-  } catch (e) { if (t === PS.token && e !== STALE) { PS.busy = false; console.error(e); status("Couldn't work out the stress: " + e.message, 0, stressRun); } }
+    PS.over = m / g - tipEdge(false); PS.felt = done.flatMap(({ frame, drawers }, layer) => name === "Frame" ? [judged(P.frame, frame, { layer })] : drawers.map((r, drawer) => judged(P.drawers[drawer].model, r, { layer, drawer })));
+    PS.busy = false; stressShow(); stressTell();
+  } catch (e) { if (t === PS.token && e !== STALE) { stressPlain(); Object.assign(PS, { busy: false, failed: true, felt: [], worst: null }); LOOK.bend = 0; arrange(); console.warn(e); stressSays(); stressTell(); } }
 }
 function stressShow() {                                // each one's own mesh, bent and coloured, in place of the plain one
   stressPlain(); const w = PS.worst = PS.felt.reduce((a, b) => b.share > a.share ? b : a), frame = PS.name === "Frame" && partsOf(shown.c, $("variant").value).find(p => p.name === "Frame").at;
@@ -236,10 +240,16 @@ function stressShow() {                                // each one's own mesh, b
 }
 function stressSays() {
   const w = PS.worst, more = PS.felt.length > 1 ? `, in the most loaded of ${PS.felt.length}` : ""; $("stressed").classList.toggle("stale", PS.busy); $("heat").hidden = !w;
-  if (w) fill($("stressed"), `<p class="lead">${w.share >= 1 ? "It would break here." : `${spare(w.share) < 4 ? "It holds, without much to spare." : "It holds."} Its most loaded spot could take ${times(spare(w.share))} as much.`}</p><div class="figs"><span><b>${mpaOf(w.mpa[w.worst])} MPa</b> there</span><span><b>${percent(w.share)}</b> of what breaks it</span></div>`);
+  const breaks = w && w.share >= 1, tight = w && spare(w.share) < 4 ? ", without much to spare" : "", could = w && `its most loaded spot could take ${times(spare(w.share))} as much.`;
+  const says = w && (PS.over < 0 ? [`By our estimate the ${shown.layers < 2 ? "frame" : isOn("row", shown.c) ? "row" : "stack"} would tip over: its weight is ${past(PS.over)} past its front edge.`, breaks ? "And its plastic would break here." : `The plastic itself bears it${tight}: ${could}`]
+    : [breaks ? "By our estimate the plastic would break here." : `By our estimate the plastic holds${tight}: ${could}`]);
+  if (w) fill($("stressed"), `<p class="lead">${says[0]}</p>${says[1] ? `<p>${says[1]}</p>` : ""}<div class="figs"><span><b>${mpaOf(w.mpa[w.worst])} MPa</b> there</span><span><b>${percent(w.share)}</b> of what breaks it</span></div>`);
+  else if (PS.failed) $("stressed").innerHTML = '<p class="lead">Couldn’t work it out.</p><button class="btn" id="sagain">Try again</button>';
   else $("stressed").innerHTML = '<p class="lead">Working it out…</p>';
-  fill($("stressnote"), `<p class="note">An estimate for solid plastic, with every drawer full${more}. Nothing has been printed to check it.</p>${fold("What it is worth", `Every round is on its own place, and every frame stands on the sides and the back of the one under it. Bending drawn ${PS.big > 1 ? `${PS.big} times ` : ""}larger. ${WORTH}`)}`);
+  fill($("stressnote"), `<p class="note">For solid plastic, with every drawer full${more}, and no base under it. Nothing has been printed to check it.</p>${fold("What it is worth", `Every round is on its own place, and every frame stands on the sides and the back of the one under it. Bending drawn ${PS.big > 1 ? `${PS.big} times ` : ""}larger. ${WORTH}`)}`);
 }
+function stressTell() { const said = [...$("stressed").querySelectorAll("p")].map(p => p.textContent).join(" "); if (said !== PS.said) $("bsaid").textContent = PS.said = said; }      // aloud, once
+$("stressed").onclick = e => { if (e.target.closest("#sagain")) { stressRun(); $("ctitle").focus({ preventScroll: true }); } };
 function stressMarks() {                               // the most loaded spot
   readoutOld(); const w = PS.worst; if (!w || !w.it) return; const i = w.worst, at = toScreen([0, 1, 2].map(a => w.it.off[a] + w.M.at[3 * i + a] + LOOK.bend * w.at[9 * i + 6 + a]));
   $("msvg").innerHTML = at ? `<circle class="ring" cx="${at[0]}" cy="${at[1]}" r="8"/>` + label(at, `${mpaOf(w.mpa[i])} MPa`) : "";

@@ -105,7 +105,7 @@ function shelfHook() {
 const feltName = ({ box, part, c, n }) => c ? `${c.name}, ${box.drawers.length > 1 ? n ? "upper " : "lower " : ""}${part}` : part;      // a part's, in words
 // The bodies that would tip over (wallBodies), in words; "" when all of them stand. Columns are counted from the left, seen from the front
 function tipsSay() {
-  const over = SH.res.bodies.filter(b => b.over < 0), row = j => SH.res.bodies.filter(b => b.j === j).flatMap(b => b.cols), mm = b => `${-b.over < 1 ? "less than 1" : (-b.over).toFixed(0)} mm`; if (!over.length) return "";
+  const over = SH.res.bodies.filter(b => b.over < 0), row = j => SH.res.bodies.filter(b => b.j === j).flatMap(b => b.cols), mm = b => past(b.over); if (!over.length) return "";
   if (SH.res.bodies.length === 1 && over[0].cols.length === 1) return `The wall would tip over. Its weight is ${mm(over[0])} past ${over[0].edge}.`;
   const name = b => { const at = b.cols.map(i => row(b.j).indexOf(i) + 1), n = at.length, two = row(1 - b.j).length > 0; return row(b.j).length === 1 ? two ? `the ${b.j ? "back" : "front"} row` : "it" : `${n > 1 ? "columns" : "column"} ${at[0]}${n > 1 ? `${n > 2 ? " to" : " and"} ${at[n - 1]}, pegged together` : ""}${two ? `, in the ${b.j ? "back" : "front"} row` : ""}`; };
   return `The wall would tip over. Too far forward with its weight: ${over.map(b => `${name(b)}, ${mm(b)} past ${b.cols.length > 1 ? b.edge.replace("its", "their") : b.edge}`).join("; ")}.${over.some(b => row(b.j).length > 1) ? " Columns are counted from the left." : ""}`;

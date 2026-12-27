@@ -53,11 +53,11 @@ function fill(el, html) {
   if (id && $(id)) $(id).focus({ preventScroll: true });
 }
 const fold = (title, html, first = "") => `<details class="fold" data-k="${title}"><summary><span>${title}</span>${first && `<span class="first">${first}</span>`}${icon("down")}</summary><div>${html}</div></details>`;
-// Facts, from [label, html] pairs: a short one is a line, a long one folds and shows its first clause.
+// Facts, from [label, html, short]: a brief one is a line, a long one folds and shows its short: a whole fact in a few words (without one, its first clause).
 function facts(pairs, folds = true) {
   const long = ([, v]) => folds && String(v).replace(/<[^>]*>/g, "").length > 74, list = pairs.filter(([, v]) => v);
   const lines = list.filter(p => !long(p)).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
-  return (lines && `<dl class="facts">${lines}</dl>`) + list.filter(long).map(([k, v]) => fold(k, v, /^.{12,}?(?=[:(]|[;,] |$)/.exec(v.replace(/<[^>]*>/g, " "))[0].trim())).join("");
+  return (lines && `<dl class="facts">${lines}</dl>`) + list.filter(long).map(([k, v, short]) => fold(k, v, short || /^.{12,}?(?=[:(]|[;,] |$)/.exec(v.replace(/<[^>]*>/g, " "))[0].trim())).join("");
 }
 const stepper = (id, label, value, step) => `<div class="stepper"><button id="${id}-less" class="btn icon bare" aria-label="${step} fewer" data-step="-${step}" data-of="${id}">${icon("minus")}</button><input
   type="number" id="${id}" value="${value}" min="1" step="1" inputmode="numeric" aria-label="${label}"><button id="${id}-more" class="btn icon bare" aria-label="${step} more" data-step="${step}" data-of="${id}">${icon("plus")}</button></div>`;
@@ -90,7 +90,7 @@ const TOOLS = { sectip: "sectool", opttip: "opttool" };
 let viewed = "";                                      // the tool that was asked for last: asked for again, View shuts
 function tool(id) {                                   // open this one, or shut it; none: shut them all. On the card they are one face, View, and "apart" is there too
   if (Card.on) {
-    if (!id) return; const cut = id === "sectip" && !$("sec").value, again = Card.at === "view" && viewed === id && !cut; if (cut) { $("sec").value = "x"; $("sec").onchange(); sync(); }
+    if (!id) return; const cut = id === "sectip" && !$("sec").value, again = Card.at === "view" && !Card.folded && viewed === id && !cut; if (cut) { $("sec").value = "x"; $("sec").onchange(); sync(); }
     viewed = id; if (again) Card.back(); else Card.go("view", { from: $("cview") }); return;
   }
   for (const [t, b] of Object.entries(TOOLS)) { const on = t === id && $(t).hidden; $(t).hidden = !on; $(b).setAttribute("aria-expanded", on); }

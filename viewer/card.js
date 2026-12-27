@@ -60,7 +60,7 @@ const Card = (() => {
     },
   };
   el.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) card.go(b.dataset.go, { from: b }); });
-  $("cback").onclick = () => card.back(); $("cfold").onclick = () => card.fold(); $("cfirst").onclick = () => $("reset").click(); $("cmeasure").onclick = () => $("measure").click();
+  $("cback").onclick = () => card.back(); $("cfold").onclick = () => card.fold();
   $("ctitle").addEventListener("keydown", e => {       // the keyboard is on the title when a face opens: the keys that scroll do so with the face under it
     const f = face(at), by = { " ": f.clientHeight * (e.shiftKey ? -.85 : .85), PageDown: f.clientHeight * .85, PageUp: -f.clientHeight * .85, ArrowDown: 40, ArrowUp: -40, Home: -1e5, End: 1e5 }[e.key];
     if (by && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); f.scrollBy(0, by); }

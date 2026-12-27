@@ -47,6 +47,7 @@ function shaped(E, quick) {                            // its mesh with the chan
 }
 HOST.mesh = file => { const E = EDITS.get(file); return E && E.ops.length ? shaped(E) : meshes.get(file); };
 async function putShape(E, quick) {                    // the newest shape, on everything here that shows the part
+  if (!E.ops.length) Object.assign(E, { vol: [1, 1], bad: {}, pieces: [1, 1] });      // whole again: what was said of the changes is over
   const m = E.ops.length ? await shaped(E, quick) : await originalMesh(E.file), on = items.filter(it => it.src && it.src.file === E.path && !it.overlay);
   for (const it of on) it.m = posed(m, it.src, E.path);
   for (const old of E.all) if (old !== m) { release(old); E.all.delete(old); }
@@ -280,7 +281,7 @@ function editSays() {                                  // its words and numbers,
     <p class="note">The 3MF print files don't have your changes: slice this STL. Slots, clicks, pins and lids only fit where you leave them as they are.</p>` : ""}`, E.ops.length ? `${E.ops.length}, not in the 3MF files` : "none yet")}`);
 }
 $("edone").onclick = () => editOff(); $("eundo").onclick = () => editBack("undo", "redo"); $("eredo").onclick = () => editBack("redo", "undo");
-Card.holds(() => { if (!ED.on || !ED.sel || MS.on) return false; editPick0(); return true; });
+Card.holds(() => { if (!ED.on || !ED.sel) return false; editPick0(); return true; });
 $("edit").onclick = e => {
   const b = e.target.closest("button"), E = ED.on; if (!b || !E) return;
   if (b.dataset.op) { const op = E.ops[b.dataset.op]; editPick(op === ED.sel ? null : op); }

@@ -36,6 +36,8 @@ function cubeTurn() {                                  // as the camera sees it
   $("scale").hidden = !LOOK.grid || f[2] > -0.02;
 }
 
+$("cfirst").onclick = () => $("reset").click(); $("cmeasure").onclick = () => $("measure").click();      // on the card's face View
+
 // ------------------------------------------------------------------ keys
 $("keys").querySelector("dl").innerHTML = [["O", "Drawer out or in"], ["Tab", "To the wall (Playground), then"], ["← →", "along it, from column to column"], ["↑ ↓", "from drawer to drawer"], ["B", "to its other row"], ["Enter", "add, swap or remove there"], ["C", "Change the picked part"], ["E", "Take it apart"], ["X", "Cut it open"], ["M", "Measure"], ["T", "The sorter as a hologram"], ["H, I, Z", "Hide the picked part, show only it, go closer"], ["Shift H", "Show every part"], ["1 to 7", "Look from a side"], ["0, F", "First view, fit"], ["G", "Floor grid"], ["V", "How it is drawn"], ["P", "The card, or the side panel"], ["/", "Search and commands"], ["R", "Restart (Try it)"], ["Space", "Play or pause"], ["← →", "Step by step (Build it)"], ["Esc", "Let go, close"]]
   .map(([k, what]) => `<dt>${k.split(/, | to | (?=\S)/).map(c => `<kbd>${c}</kbd>`).join("")}</dt><dd>${what}</dd>`).join("");

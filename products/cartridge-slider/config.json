@@ -134,6 +134,21 @@
       "Print": null,
       "Tests": "print them first, one set for every caliber: the fit test, pieces of a bay and of a tray with a small head and a plate of eight stop bumpers (10h08, 110 g; it also takes 242 mm of the seal strip), and the peg test (3h05, 35.8 g); then the deck-click test, for this caliber's hole deck"
      },
+     "spec_shorts": {
+      "Holds": null,
+      "Frame": "96.8 × 175 × 82.8 mm outside",
+      "Joints": "cones on the roof, pegs at the back",
+      "Base": "one under each column, 10 mm thick",
+      "Opening": null,
+      "Stop": "128 mm out, on two soft bumpers",
+      "Seal": "a sponge strip, 6 × 3 mm, round each head",
+      "Card": "says the caliber, and lifts out",
+      "Drawer": null,
+      "Silica": null,
+      "Fit": "0.35 mm on each side of a drawer",
+      "Print": null,
+      "Tests": "print them first"
+     },
      "print_parts": [
       {
        "file": "models/v12/shared/frame-two.stl",
@@ -992,6 +1007,7 @@
       "Seal": "a self-adhesive closed-cell sponge strip (EPDM or silicone), 6 × 3 mm, about 242 mm of it in a channel round each head, squeezed 0.75 mm against the bay all round",
       "Silica": "about 7.8 g of silica gel in each drawer, in a cassette right behind the head, with slots toward the rounds. With the drawer open it lifts out by its ends, and refills under its lid"
      },
+     "spec_shorts": {"Silica": "about 7.8 g in each drawer"},
      "bay": "small",
      "drawers": [[0.0, 0.0, 0.0], [0.0, 0.0, 38.2]],
      "silica_g": 15.6,
@@ -1356,6 +1372,7 @@
       "Seal": "a self-adhesive closed-cell sponge strip (EPDM or silicone), 6 × 3 mm, about 318 mm of it in a channel round each head, squeezed 0.75 mm against the bay all round",
       "Silica": "about 17.1 g of silica gel in each drawer, in a cassette right behind the head, with slots toward the rounds. With the drawer open it lifts out by its ends, and refills under its lid"
      },
+     "spec_shorts": {"Silica": "about 17.1 g in each drawer"},
      "bay": "tall",
      "drawers": [[0.0, 0.0, 0.0]],
      "silica_g": 17.1,
@@ -1789,6 +1806,7 @@
       "Print": null,
       "Tests": "print them first, one set for every caliber: the fit test, pieces of a bay and of a tray with a small head and a plate of eight stop bumpers (10h08, 110 g; it also takes 242 mm of the seal strip), and the peg test (3h05, 35.8 g); cut the foam's fit strip before a pad"
      },
+     "spec_shorts": {"Drawer": "a light tray with a 6.35 mm foam pad", "Print": null},
      "print_parts": [
       {
        "file": "models/v12/shared/frame-two.stl",
@@ -3266,6 +3284,12 @@
       "Fit": "a drawer has 0.35 mm to its bay on each side; 4.51 mm are left over the longest round (29.69 mm)",
       "Print": "about 46h21 and 485.3 g for a frame with its drawers, or 25h01 and 511.2 g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
      },
+     "spec_shorts": {
+      "Holds": "100 rounds, 50 in each drawer",
+      "Opening": "with 17 to 32 N, by our sums",
+      "Drawer": "a light tray with a 2 mm hole deck",
+      "Print": "about 46h21 and 485.3 g"
+     },
      "id": "9mm-luger",
      "name": "9mm Luger",
      "label": "9MM",
@@ -3336,6 +3360,7 @@
         "Drawer": "a light tray and a 6.35 mm closed-cell foam pad on its 15 posts: the rounds stand on the floor, the foam holds them upright. 84.0 cm² of polyethylene (XLPE) or EVA foam, holes Ø8.94 (0.90 of the case base; fit strip 8.34 to 9.53): 9mm-luger_foam-pad_6.35mm.svg",
         "Print": "about 42h15 and 445.5 g for a frame with its drawers, or 22h41 and 464 g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
+       "spec_shorts": {"Print": "about 42h15 and 445.5 g"},
        "note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Whether the foam alone keeps the rounds upright is untested: cut the fit strip first. How much silica a drawer needs is an assumption, not a measured humidity."
       }
      }
@@ -3348,6 +3373,12 @@
       "Drawer": "a light tray and a 2 mm hole deck that clicks in on its 15 posts: hexagonal holes 13.19 mm across flats, the cartridge inserts', and a ring on the floor round each case base; walls between the holes of 2.05 mm at least",
       "Fit": "a drawer has 0.35 mm to its bay on each side; 1.81 mm are left over the longest round (32.39 mm)",
       "Print": "about 46h09 and 475.7 g for a frame with its drawers, or 24h57 and 497.8 g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+     },
+     "spec_shorts": {
+      "Holds": "100 rounds, 50 in each drawer",
+      "Opening": "with 18 to 33 N, by our sums",
+      "Drawer": "a light tray with a 2 mm hole deck",
+      "Print": "about 46h09 and 475.7 g"
      },
      "id": "45-acp",
      "name": ".45 ACP",
@@ -3442,6 +3473,7 @@
         "Drawer": "a light tray and a 6.35 mm closed-cell foam pad on its 15 posts: the rounds stand on the floor, the foam holds them upright. 69.0 cm² of polyethylene (XLPE) or EVA foam, holes Ø10.88 (0.90 of the case base; fit strip 10.16 to 11.61): 45-acp_foam-pad_6.35mm.svg",
         "Print": "about 42h17 and 441.7 g for a frame with its drawers, or 22h39 and 460.6 g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
+       "spec_shorts": {"Print": "about 42h17 and 441.7 g"},
        "note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Only 1.81 mm are left over a round at its longest. Whether the foam alone keeps the rounds upright is untested: cut the fit strip first. How much silica a drawer needs is an assumption, not a measured humidity.",
        "patch": {
         "/parts/5/at/2": 9.73,
@@ -3465,6 +3497,12 @@
       "Drawer": "a light tray and a 2 mm hole deck that clicks in on its 15 posts: hexagonal holes 10.95 mm across flats, the cartridge inserts', and a ring on the floor round each case base; walls between the holes of 4.32 mm at least",
       "Fit": "a drawer has 0.35 mm to its bay on each side; 4.51 mm are left over the longest round (29.69 mm)",
       "Print": "about 46h19 and 485.5 g for a frame with its drawers, or 24h59 and 511.8 g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+     },
+     "spec_shorts": {
+      "Holds": "100 rounds, 50 in each drawer",
+      "Opening": "with 17 to 32 N, by our sums",
+      "Drawer": "a light tray with a 2 mm hole deck",
+      "Print": "about 46h19 and 485.5 g"
      },
      "id": "38-tpc",
      "name": ".38 TPC (Taurus)",
@@ -3543,6 +3581,7 @@
         "Drawer": "a light tray and a 6.35 mm closed-cell foam pad on its 15 posts: the rounds stand on the floor, the foam holds them upright. 84.0 cm² of polyethylene (XLPE) or EVA foam, holes Ø8.94 (0.90 of the case base; fit strip 8.34 to 9.53): 38-tpc_foam-pad_6.35mm.svg",
         "Print": "about 42h13 and 445.5 g for a frame with its drawers, or 22h39 and 464.4 g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
+       "spec_shorts": {"Print": "about 42h13 and 445.5 g"},
        "note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Whether the foam alone keeps the rounds upright is untested: cut the fit strip first. How much silica a drawer needs is an assumption, not a measured humidity.",
        "patch": {"/print_parts/3/time": "0h17", "/print_parts/3/nozzle_0.6/time": "0h10", "/print_parts/3/nozzle_0.6/g": 4.7}
       }
@@ -3556,6 +3595,12 @@
       "Drawer": "a light tray and a 2 mm hole deck that clicks in on its 15 posts: hexagonal holes 12.18 mm across flats, the cartridge inserts', and a ring on the floor round each case base; walls between the holes of 2.81 mm at least",
       "Fit": "a drawer has 0.35 mm to its bay on each side; 33.03 mm are left over the longest round (39.37 mm)",
       "Print": "about 36h13 and 372.8 g for a frame with its drawers, or 19h30 and 396.4 g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+     },
+     "spec_shorts": {
+      "Holds": "50 rounds in one drawer",
+      "Opening": "with 21 to 40 N, by our sums",
+      "Drawer": "a light tray with a 2 mm hole deck",
+      "Print": "about 36h13 and 372.8 g"
      },
      "id": "38-spl",
      "name": ".38 Special",
@@ -4027,6 +4072,7 @@
         "Drawer": "a light tray and a 6.35 mm closed-cell foam pad on its 15 posts: the rounds stand on the floor, the foam holds them upright. 85.9 cm² of polyethylene (XLPE) or EVA foam, holes Ø8.67 (0.90 of the case base; fit strip 8.09 to 9.24): 38-spl_foam-pad_6.35mm.svg",
         "Print": "about 34h19 and 355.3 g for a frame with its drawers, or 18h34 and 375.8 g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
+       "spec_shorts": {"Print": "about 34h19 and 355.3 g"},
        "note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Whether the foam alone keeps the rounds upright is untested: cut the fit strip first. How much silica a drawer needs is an assumption, not a measured humidity.",
        "patch": {
         "/parts/0/file": "models/v12/shared/frame-one.stl",
@@ -4435,6 +4481,12 @@
       "Drawer": "a light tray and a 2 mm hole deck that clicks in on its 15 posts: hexagonal holes 12.18 mm across flats, the cartridge inserts', and a ring on the floor round each case base; walls between the holes of 2.81 mm at least",
       "Fit": "a drawer has 0.35 mm to its bay on each side; 32.01 mm are left over the longest round (40.39 mm)",
       "Print": "about 36h19 and 373.1 g for a frame with its drawers, or 19h33 and 397.1 g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+     },
+     "spec_shorts": {
+      "Holds": "50 rounds in one drawer",
+      "Opening": "with 21 to 40 N, by our sums",
+      "Drawer": "a light tray with a 2 mm hole deck",
+      "Print": "about 36h19 and 373.1 g"
      },
      "id": "357-mag",
      "name": ".357 Magnum",
@@ -4906,6 +4958,7 @@
         "Drawer": "a light tray and a 6.35 mm closed-cell foam pad on its 15 posts: the rounds stand on the floor, the foam holds them upright. 85.9 cm² of polyethylene (XLPE) or EVA foam, holes Ø8.67 (0.90 of the case base; fit strip 8.09 to 9.24): 357-mag_foam-pad_6.35mm.svg",
         "Print": "about 34h24 and 355.7 g for a frame with its drawers, or 18h34 and 376.2 g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
+       "spec_shorts": {"Print": "about 34h24 and 355.7 g"},
        "note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Whether the foam alone keeps the rounds upright is untested: cut the fit strip first. How much silica a drawer needs is an assumption, not a measured humidity.",
        "patch": {
         "/parts/0/file": "models/v12/shared/frame-one.stl",
@@ -5315,6 +5368,12 @@
       "Fit": "a drawer has 0.35 mm to its bay on each side; 8.8 mm are left over the longest round (25.4 mm)",
       "Print": "about 48h35 and 490.1 g for a frame with its drawers, or 26h23 and 512.2 g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
      },
+     "spec_shorts": {
+      "Holds": "200 rounds, 100 in each drawer",
+      "Opening": "with 16 to 31 N, by our sums",
+      "Drawer": "a light tray with a 2 mm hole deck",
+      "Print": "about 48h35 and 490.1 g"
+     },
      "id": "22-lr",
      "name": ".22 Long Rifle",
      "label": ".22 LR",
@@ -5458,6 +5517,7 @@
         "Drawer": "a light tray and a 6.35 mm closed-cell foam pad on its 18 posts: the rounds stand on the floor, the foam holds them upright. 94.4 cm² of polyethylene (XLPE) or EVA foam, holes Ø5.17 (0.90 of the case base; fit strip 4.82 to 5.51): 22-lr_foam-pad_6.35mm.svg",
         "Print": "about 42h09 and 443.1 g for a frame with its drawers, or 22h45 and 460.8 g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
+       "spec_shorts": {"Print": "about 42h09 and 443.1 g"},
        "note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Whether the foam alone keeps the rounds upright is untested: cut the fit strip first. How much silica a drawer needs is an assumption, not a measured humidity.",
        "patch": {
         "/parts/5/at/2": 6.58,
@@ -5482,6 +5542,12 @@
       "Drawer": "a light tray and a 3 mm hole deck that clicks in on its 15 posts: hexagonal holes 13.01 mm across flats, the cartridge inserts', and a ring on the floor round each case base; walls between the holes of 1.8 mm at least",
       "Fit": "a drawer has 0.35 mm to its bay on each side; 1.28 mm are left over the longest round (71.12 mm)",
       "Print": "about 37h43 and 385.3 g for a frame with its drawers, or 20h25 and 410.7 g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+     },
+     "spec_shorts": {
+      "Holds": "50 rounds in one drawer",
+      "Opening": "with 22 to 42 N, by our sums",
+      "Drawer": "a light tray with a 3 mm hole deck",
+      "Print": "about 37h43 and 385.3 g"
      },
      "id": "308-win",
      "name": ".308 Winchester",
@@ -5951,6 +6017,7 @@
         "Drawer": "a light tray and a 6.35 mm closed-cell foam pad on its 15 posts: the rounds stand on the floor, the foam holds them upright. 70.0 cm² of polyethylene (XLPE) or EVA foam, holes Ø10.76 (0.90 of the case base; fit strip 10.05 to 11.48): 308-win_foam-pad_6.35mm.svg",
         "Print": "about 35h42 and 366.4 g for a frame with its drawers, or 19h15 and 388.2 g with a 0.6 mm nozzle; pegs, base and covers come on top. PETG for the frame, head, cassette and pegs, PLA for the tray, deck, card, base and covers, TPU 95A for the bumpers. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
+       "spec_shorts": {"Print": "about 35h42 and 366.4 g"},
        "note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Only 1.28 mm are left over a round at its longest. Whether the foam alone keeps the rounds upright is untested: cut the fit strip first. How much silica a drawer needs is an assumption, not a measured humidity.",
        "patch": {
         "/parts/0/file": "models/v12/shared/frame-one.stl",

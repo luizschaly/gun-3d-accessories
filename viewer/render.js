@@ -243,7 +243,7 @@ function measureMode(on) {
   redraw();
 }
 $("measure").onclick = () => measureMode(!MS.on);
-const measureLet = () => { if (!MS.on || !MS.pts.length) return false; MS.pts = []; redraw(); return true; };
+const measureLet = () => { if (!MS.on || !MS.pts.length && !Card.on) return false; if (MS.pts.length) { MS.pts = []; redraw(); } else measureMode(false); return true; };      // the points, then the measuring
 Card.holds(measureLet); addEventListener("keydown", e => { if (e.key === "Escape" && !Card.on) measureLet(); });
 $("tone").checked = stored("tone") !== "0";
 $("tone").onchange = () => { store("tone", $("tone").checked ? "1" : "0"); redraw(); };

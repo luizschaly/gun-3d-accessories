@@ -49,7 +49,7 @@ Paths are relative to the product folder.
 ```
 
 - `color` is `#rrggbb`. `parts` are drawn with the main model; `at` moves a part (mm) and `flip` turns a part that is
-  stored in its print pose (upside down) over about X. `specs` fills the Details page, `mass_g.insert` adds a mass line.
+  stored in its print pose (upside down) over about X. `specs` fills the Details page (a long one is folded: `spec_shorts`, `{label: text}`, has the few words that stand for it, a whole fact), `mass_g.insert` adds a mass line.
 - Everything else is optional. The cartridge inserts' config uses more fields (calibers, layers, supports, hole
   positions, print estimates) that switch on the viewer's stacking, rounds and print planner controls; a product
   without them simply doesn't show those controls.

@@ -277,7 +277,7 @@ def main():
     for cid in tall:
         rim, body, length, _, neck = S.CASES[cid]
         c = dict(id=cid, name=known[cid]["name"], label=known[cid]["label"], color=known[cid]["color"], cartridge=known[cid]["cartridge"], files={"insert": way[cid], "motor": way[cid]}, stl=CP.stl_zip(HERE.name, "v7"),
-                 **shared, print_files=plates("crank"), buy=[list(r) for r in BUY["crank"]], specs=specs(cid, known, index["test"]), case=dict(rim=rim, body=body, length=length, **({"neck": neck} if neck else {})))
+                 **shared, print_files=plates("crank"), buy=[list(r) for r in BUY["crank"]], specs=specs(cid, known, index["test"]), **({"spec_shorts": {"Leaves": "down its own shaft into its box"}} if cid == "22-lr" else {}), case=dict(rim=rim, body=body, length=length, **({"neck": neck} if neck else {})))
         items.append({**c, "variant_fields": {"motor": {**c, "print_files": plates("motor"), "buy": [list(r) for r in BUY["motor"]]}}})
     above = [v["name"] for k, v in place.items() if k in ("cup", "deck", "bar", "clip-1", "clip-2", "tower", "crank-shaft", "crank-arm", "knob", "crank-cap-1", "crank-cap-2", "motor-head", "coupling", "hood", "drive-gear")]
     view = lambda x, y, z, look, faint=(): dict(box=[[x[0], y[0], z[0]], [x[1], y[1], z[1]]], look=look, **({"faint": faint} if faint else {}))       # noqa: E731
