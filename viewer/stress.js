@@ -221,7 +221,7 @@ function stressPlain() { for (const [it, was] of PS.was) { feltDrop(it); Object.
 async function stressRun() {
   const t = ++PS.token, { c, layers } = shown, each = drawersOf(c).length, outs = allOut(c, layers), id = c.id + ($("variant").value === "insert" ? "" : "~" + $("variant").value), { name } = PS; PS.busy = true; PS.failed = false; stressSays();
   try {
-    CREW.made = () => {}; const P = await framePlan({ drawers: Array(each).fill({ id }) }, 5), judged = (M, { mix }, own) => { const at = blend(M, mix); return { M, at, ...own, ...judge(M, at) }; };
+    CREW.made = () => {}; const P = await framePlan({ drawers: Array(each).fill({ id }) }, 5), /* the fine grid on a phone too: 6 to 10 s on one four times slower than this was tried on, and the coarse one flatters */ judged = (M, { mix }, own) => { const at = blend(M, mix); return { M, at, ...own, ...judge(M, at) }; };
     const all = Array.from({ length: layers }, (_, k) => ({ P, out: outs.slice(k * each, (k + 1) * each), more: [0, 0] })), done = (await Promise.all((isOn("row", c) ? all.map(f => [f]) : [all]).map(boxColumn))).flatMap(r => r.parts);      // side by side, each stands on its own
     const [g, m] = together(await Promise.all(all.flatMap(f => leans(P.drawers[0].c, P.drawers.map((D, n) => [D.c, f.out[n]])))));
     if (t !== PS.token) return;

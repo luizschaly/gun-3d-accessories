@@ -63,7 +63,7 @@ The shapes are worked out exactly, by [Manifold](https://github.com/elalish/mani
 every page: Try it weighs it, Build it prints it and the playground builds with it and loads it. The changes last as long as the
 page is open, and a link carries them.
 
-**Stress**, for a slider's frame and its drawers' trays, draws what the part carries on it, from green to red, with the most loaded spot ringed, and says how many times that load it could take. Every drawer counts as full, and
+**Stress**, for a slider's frame and its drawers' trays, draws what the part carries on it, from green to red, with the most loaded spot ringed, and says first whether it would all tip over (without a base, as in the playground), then how many times that load the plastic could take. Every drawer counts as full, and
 each frame of a stack or a row is worked out; the pointer reads a spot, and a drawer you pull is worked out again. It is the same estimate as [the playground's](#stress), and worth as much: solid plastic, and nothing printed to check it.
 
 What it doesn't do: rounded edges and chamfers; moving a caliber's holes or resizing a frame (those are the generators' parameters, and
