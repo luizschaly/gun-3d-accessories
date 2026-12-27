@@ -38,6 +38,22 @@ are tried again. "Stop turning" is remembered (`spin` in the browser's storage),
 the list of pages, in reading order: add a new page there. A product's page has more in it: `frames`, `open` and `print` (its picture and its buttons), and for its card on the
 home page `show` (the address in the viewer of what the picture shows), `text` (its sentence) and `words` (other names people look for it by).
 
+**What moves.** A page opens once, then it is still; what goes on moving is the products. Scrolling moves nothing: only the navbar gets its ground, once the page is scrolled (`.top` on the root says that it isn't). What is
+pointed at or pressed changes its colour and its light, never its place or size. Every time and curve is a variable at the top of `site.css`, also for scripts (`Site.timeOf("--glide")`); a page has none of its own:
+
+| Variable | For |
+|---|---|
+| `--open`, `--lamp` | The page opens: the headline rises, the products grow on their beds; the light behind them. Plain CSS, so without JavaScript too. Not on the way back to a page (`.back`), nor for a card that was filtered away (`.still`) |
+| `--glide`, `--leave` | The home page's cards go to their new places; those that are filtered out fade |
+| `--swap`, `--grow`, `--in` | The viewer's card: the old words fade, its edge goes to the new height, the new words come |
+| `--menu`, `--quick`, `--bar` | Menus, the search and the mark of what is chosen; what is pointed at or pressed; the navbar's ground |
+| `--wait`, `--round` | Before a load is said to be one, and its ring |
+| `--spring`, `--out` | The curves: a damped spring that goes 4 % too far once, and a plain slowing down |
+
+`Site.flow(elements, change)` does `change()` and lets those of the elements that are still there glide from where they were, by their transform alone, so the live 3D in them goes on. New ones fade in; those that are gone fade where
+they stood, `inert` and out of reach at once. Called again in the middle of it, each goes on from where it is. The elements may have no `translate`, `scale` or `opacity` of their own. `Site.move(element, from, time, curve)` is one
+movement from these looks to its own. Both change things at once with reduced motion and in a hidden tab. `Site.opened` is when the opening is over: the live 3D waits for it. `node tools/site_test.js motion cardmotion` tests all of it.
+
 **Beside the text** a page keeps `--gutter` free: 20 px, and more on a phone held sideways, whose notch would cover it. Use it instead of a number.
 
 ## After a change

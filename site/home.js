@@ -33,15 +33,19 @@
     const score = c.parts.map(([name, t]) => [rest.some(w => has(t, w)) ? words.filter(w => has(t, w)).length : 0, name]), best = Math.max(...score.map(s => s[0]));
     return rest.every(w => c.parts.some(([, t]) => has(t, w))) && score.filter(s => s[0] === best).slice(0, 3).map(s => low(s[1]));
   }
+  const parts = [...cards.map(c => c.el), ...all(".shelves h2, #none, .note, .foot")];      // what goes elsewhere on the page when cards come and go
   function look(first) {
+    if (first) sift(); else Site.flow(parts, sift);
+    clearTimeout(said); $("said").textContent = ""; said = setTimeout(() => { if (!first) $("said").textContent = shelf.n ? `${shelf.n} product${shelf.n === 1 ? "" : "s"}` : $("none").children[0].textContent; keep(); }, 600);      // once typing rests; not before one searched
+  }
+  function sift() {
     const words = typed().filter(g => !g.id).flatMap(g => g.words), q = find.value.trim(), nothing = $("none"), [say, go] = nothing.children;
     for (const c of cards) { c.fits = fits(c, words); const has = c.el.querySelector(".has"); has.hidden = !c.fits.length; has.textContent = c.fits.length ? "Has: " + c.fits.join(", ") : ""; }
-    for (const s of shelves) { s.n = s.cards.filter(c => c.fits).length; $("cats").querySelector(`[value="${s.id}"] span`).textContent = s.n; if (s.el) { s.el.hidden = !s.n || shelf.id && s !== shelf; s.el.dataset.n = Math.min(3, s.n); } }
-    for (const c of cards) c.el.hidden = !c.fits;
+    for (const s of shelves) { s.n = s.cards.filter(c => c.fits).length; $("cats").querySelector(`[value="${s.id}"] span`).textContent = s.n; if (s.el) { s.el.hidden = !s.n || shelf.id && s !== shelf; if (s.n) s.el.dataset.n = Math.min(3, s.n); } }
+    for (const c of cards) { c.el.hidden = !c.fits; if (c.el.closest("[hidden]")) c.el.classList.add("still"); }      // still: when it is back it doesn't open again
     const where = shelf.id && low(shelf.name), other = shelves.slice(1).filter(s => s.n); find.placeholder = `Search ${where || "products"}`; $("wipe").hidden = !find.value; for (const b of $("cats").children) press(b, b.value === shelf.id); slide($("cats"));
-    nothing.hidden = shelf.n > 0; say.textContent = other.length ? `No “${q}” in ${where}. ${other.map(s => `${s.name} has ${s.n}.`).join(" ")}` : `Nothing for “${q}”. Try a caliber or a part, like “drawer”.`;
+    nothing.hidden = shelf.n > 0; if (shelf.n) return; say.textContent = other.length ? `No “${q}” in ${where}. ${other.map(s => `${s.name} has ${s.n}.`).join(" ")}` : `Nothing for “${q}”. Try a caliber or a part, like “drawer”.`;
     go.textContent = other.length ? `Show ${low(other[0].name)}` : "Clear search"; go.onclick = other.length ? () => { pick(other[0]); $("cats").querySelector("[aria-pressed=true]").focus(); } : clear;
-    clearTimeout(said); $("said").textContent = ""; said = setTimeout(() => { if (!first) $("said").textContent = nothing.hidden ? `${shelf.n} product${shelf.n === 1 ? "" : "s"}` : say.textContent; keep(); }, 600);      // once typing rests; not before one searched
   }
   function keep() { const p = new URLSearchParams(); if (shelf.id) p.set("in", shelf.id); if (find.value.trim()) p.set("q", find.value.trim()); try { history.replaceState(null, "", location.pathname + (p.size ? "?" + p : "") + location.hash); } catch { /* opened from a folder: the address stays */ } }
   const pick = s => { shelf = s; look(); }, clear = () => { find.value = ""; heard(); find.focus(); };

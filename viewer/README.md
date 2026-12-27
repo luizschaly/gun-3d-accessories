@@ -67,6 +67,10 @@ opens one; `Card.go()`, `Card.back()`, `Card.at` and `Card.fold()` do the same f
 40 words; a step shows its `short` (or its first sentence) and, always, its `warn`, which the generators write ([`../products/README.md`](../products/README.md)); **More** shows all of its words. `data-takes="<id>"` lends a face a control that several pages show (`#cals`, the variant, the rounds, Stress's colours…; they wait in the hidden block after the card). `data-view` puts the View button beside a face's title.
 A face that stands for something going on (a part picked, being changed, its stress) is left with `Card.leave()`, and what goes on ends when `Card.has()` says that the face is gone, whichever way it went. `Card.holds()` is for what Esc lets go of before it closes a face.
 
+How the card moves is in `card.js`, its times in `../site/site.css`. The card has its new face and its new height at once, so nothing on it goes from under the pointer and the model is framed once, for the height it ends at; only the plate
+it stands on (`#cplate`) springs there. The old face fades where it stood, `inert`; the new words come once it is gone. Only another face, another step (`Card.turn()`) and putting the card away move: a figure or a verdict that changes on a face
+doesn't, and a warning (`.warn`, `.bad`, `.verdict`, or `data-now` in `viewer.html`) is there at once, also with a new face. Give a new verdict's element `data-now`.
+
 Interface rules worth keeping: `--cal` is the chosen caliber's colour and everything chosen or adjustable is drawn in
 `--tint`, made from it; the rounds are graphite with a tip in that tint, brass is for the logo; an element marked `data-for="current|try|build|playground|simulate|live"` shows only on
 that page (or several: `data-for="current try"`; `current` is the Editor, `live` the sorter's Try it). The breakpoint for phones is written

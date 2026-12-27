@@ -10,7 +10,7 @@ const Spin = (() => {
     job: .95, apart: .2, seam: 1.4,                    // the drawer's way, the trays'; how far those come apart (1: as in the viewer); from the end of a pour to the next one
     least: .4,                                         // a drawer already part of the way: at least so much of that time
     strip: .2, print: 1.4, rise: 1.4, drop: .35, high: 30,      // the old one is gone, the new one printed (rise: 1 would be evenly, more is slower at first), its rounds come down, from so many mm
-    side: .7, wait: 3, start: .23, level: .67, glow: .5,      // pointed at: round to the best side; let go: until it turns on; then its pace and its height come back, each by two thirds in so long; and how long the page takes to colour the bed
+    side: .7, wait: 3, start: .23, level: .67, glow: .2,      // pointed at: round to the best side; let go: until it turns on; then its pace and its height come back, each by two thirds in so long; and how long the page takes to colour the bed
     drag: .008, low: .1, top: 1.2,                     // by hand: radians to a pixel, and how low and how high one can look
     throw: .04, coast: .16, end: .02,                  // let go within so long of the last move it coasts, at the pace of that time; it loses two thirds of it in so long, and stops under so many radians a second
     idle: 29,                                          // ms between two pictures of a card nobody touches: 30 a second
@@ -24,7 +24,7 @@ const Spin = (() => {
   const FINE = [1024, 1.5], ROOM = { side: 8, top: 8, foot: 3, up: 73 };      // the light's map, in pixels across, and how much finer than a plain screen it is drawn; what stays free around it on the stage, and how high the bed's middle is on it if there is room, px
   const TURN = 2 * Math.PI, soft = f => f < .5 ? 2 * f * f : 1 - (2 - 2 * f) ** 2 / 2, near = a => ((a + Math.PI) % TURN + TURN) % TURN - Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const root = document.documentElement, glass = document.getElementById("view"), { calm, keep } = Site;
-  let moving = keep.get("spin") ? keep.get("spin") === "on" : !calm.matches, few = false, raf = 0, fine = false, button = null;      // few: a slow device, where only the card in hand moves. fine: they came to rest, so one picture of each in full detail (pace())
+  let moving = keep.get("spin") ? keep.get("spin") === "on" : !calm.matches, few = false, raf = 0, fine = false, button = null, opened = false;      // opened: the page's opening is over; before that no picture is changed for the live one. few: a slow device, where only the card in hand moves. fine: they came to rest, so one picture of each in full detail (pace())
   const lively = () => moving || !calm.matches;
 
   const cards = [...document.querySelectorAll(".card .stage")].map(stage => {
@@ -135,8 +135,8 @@ const Spin = (() => {
   function tick(now) {
     raf = 0; if (document.hidden || gl.isContextLost()) return; if (!programs()) { setTimeout(wake, 30); return; }
     const full = fine; fine = false; if (!full) pace(); if (PACE.level === 2 && PACE.slow > 6 && !few) { few = true; says(); }
-    for (const c of cards) if (c.scene && !c.live && !c.failed) arrive(c);
-    const on = cards.filter(ready), hand = c => c.drag || c.coast || c.held || c.job, due = on.filter(c => (c.busy || c.stale) && (hand(c) || now - c.last >= T.idle)).sort((a, b) => !!hand(b) - !!hand(a) || a.last - b.last); let idle = full ? 3 : 2;      // the others' pictures are spread over the frames
+    if (opened) for (const c of cards) if (c.scene && !c.live && !c.failed) arrive(c);
+    const on = cards.filter(ready), hand = c => c.drag || c.coast || c.held || c.job, due = on.filter(c => !c.el.inert && (c.busy || c.stale) && (hand(c) || now - c.last >= T.idle)).sort((a, b) => !!hand(b) - !!hand(a) || a.last - b.last); let idle = full ? 3 : 2;      // the others' pictures are spread over the frames. One that is leaving (inert, site.js) fades as it stands
     for (const c of due) { if (!hand(c) && !idle--) break; const dt = c.last ? Math.min(.1, (now - c.last) / 1000) : 0; c.last = now; step(c, dt); if (c.stale) draw(c); }
     if (on.some(c => c.busy || c.stale)) raf ||= requestAnimationFrame(tick); else rest();
   }
@@ -188,7 +188,7 @@ const Spin = (() => {
     Object.assign(HOST, { redraw: all, rested() { if (!raf) { fine = true; all(); } }, lost(on) { for (const c of cards) if (on) leave(c); } });
     const see = new IntersectionObserver(es => { for (const e of es) { const c = cards.find(c => c.stage === e.target); c.seen = e.isIntersecting; if (c.seen) { c.last = 0; c.busy = true; wake(c); } } }), come = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { come.unobserve(e.target); load(cards.find(c => c.stage === e.target)); } }, { rootMargin: "400px" });
     const sizes = new ResizeObserver(es => { for (const e of es) if (e.contentRect.width) wake(cards.find(c => c.stage === e.target)); }); for (const c of cards) { see.observe(c.stage); come.observe(c.stage); sizes.observe(c.stage); }
-    document.addEventListener("caliber", change); document.addEventListener("visibilitychange", all); addEventListener("pageshow", all); calm.addEventListener("change", () => { if (!keep.get("spin")) { moving = !calm.matches; says(); } all(); });
+    Site.opened.then(() => { opened = true; wake(); }); document.addEventListener("caliber", change); document.addEventListener("visibilitychange", all); addEventListener("pageshow", all); calm.addEventListener("change", () => { if (!keep.get("spin")) { moving = !calm.matches; says(); } all(); });
     (function sharp() { matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener("change", () => { all(); sharp(); }, { once: true }); })();      // the window went to another screen
   }
   const soon = () => (window.requestIdleCallback || setTimeout)(() => begin().catch(e => console.warn("the pictures stay:", e))); if (document.readyState === "complete") soon(); else addEventListener("load", soon);

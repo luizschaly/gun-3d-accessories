@@ -103,7 +103,7 @@ function buildEnter(hash) {
   }
   const built = buildBuild(want); if (face) Card.go(face); else Card.back(true); return built;
 }
-function buildLeave() { BD.token++; BD.go++; BD.playing = BD.run = false; BD.steps = []; BD.on = BD.want = BD.more = null; A.spec = null; A.list = []; LOOK.grow = LOOK.floor = null; if (mode === "build") Card.back(true); pieceGone(false); }
+function buildLeave() { BD.token++; BD.go++; BD.playing = BD.run = false; BD.steps = []; BD.on = BD.want = BD.more = BD.shows = null; A.spec = null; A.list = []; LOOK.grow = LOOK.floor = null; if (mode === "build") Card.back(true); pieceGone(false); }
 function buildHash() {
   const c = cal, flags = [isOn("split", c) && "split", (BD.want ?? BD.at) && "s" + ((BD.want ?? BD.at) + 1), ["plan", "files"].includes(Card.at) && Card.at, ...editFlags(c.id)].filter(Boolean).join(",");
   BD.hash = ["build", c.id, $("variant").value, $("layers").value].concat(flags || []).join("/");
@@ -213,7 +213,11 @@ addEventListener("keydown", e => {
 });
 
 // ------------------------------------------------------------------ the card's faces
-function buildSays() { const S = BD.steps[BD.at]; if (!S) return; stepFace(S); buildFace(); }
+const stepWords = () => [$("bname"), $("bsay").querySelector("p")];
+function buildSays() {
+  const S = BD.steps[BD.at], key = S && `${BD.at} ${S.title}`, other = BD.shows && BD.shows !== key; if (!S) return; BD.shows = key;      // shows: the step on the card. Another one's title and sentence come as another face does
+  if (other && Card.at === "step") Card.turn(stepWords, () => stepFace(S)); else stepFace(S); buildFace();
+}
 function buildFace() {                                 // the other face that is shown
   const make = { steps: stepList, plan: planner, choose: chooseFace, plate: plateFace, files: () => files(cal) }[Card.at]; $("planner").dataset.title = cal && cal.capacity ? "Rounds and nozzle" : "Parts and nozzle"; if (make) make();
 }
@@ -266,7 +270,7 @@ function wayAt(x) {                                    // the step at this place
 }
 {
   const way = $("way"), tag = way.querySelector("b"); let held = false;
-  const hold = on => { held = on; $("card").style.height = on ? $("card").offsetHeight + "px" : ""; };      // the card stays as high as it is: else the bars would go from under the pointer
+  const hold = on => { held = on; if (on) $("card").style.height = $("card").offsetHeight + "px"; else if ($("card").style.height) Card.turn(() => [], () => { $("card").style.height = ""; }); };      // the card stays as high as it is: else the bars would go from under the pointer
   const name = x => { const i = wayAt(x), S = BD.steps[i], r = way.getBoundingClientRect(); if (!S) return i; tag.hidden = false; tag.textContent = `${i + 1}, ${Site.units(S.title)}`; const half = tag.offsetWidth / 2; tag.style.left = Math.max(half, Math.min(r.width - half, x - r.left)) + "px"; return i; };
   way.addEventListener("pointerdown", e => { if (e.button) return; hold(true); way.setPointerCapture(e.pointerId); BD.run = false; const i = name(e.clientX); if (i !== BD.at) buildGo(i); });
   way.addEventListener("pointermove", e => { if (!held && e.pointerType !== "mouse") return; const i = name(e.clientX); if (held && i !== BD.at) buildGo(i, false); });

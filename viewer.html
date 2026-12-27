@@ -36,8 +36,8 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 </script>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
-<link rel="stylesheet" href="site/site.css?v=acd8e8cf">
-<link rel="stylesheet" href="viewer/viewer.css?v=0e72b7f6">
+<link rel="stylesheet" href="site/site.css?v=1cf3f0a2">
+<link rel="stylesheet" href="viewer/viewer.css?v=b0d4fd8e">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
 </script>
@@ -51,7 +51,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
   <div id="scale" class="num" hidden></div>
 
   <header id="top" class="nav">
-    <a class="logo" href="./" title="Home" aria-label="Gun 3D accessories, home"><svg viewBox="-28 -28 56 56" aria-hidden="true"><polygon class="mid" points="8.0,4.6 0.0,9.2 -8.0,4.6 -8.0,-4.6 -0.0,-9.2 8.0,-4.6"/><circle class="dot" r="4.6"/><polygon class="hex" style="--dx:1.00;--dy:0" fill="#3E6FB0" points="26.1,4.6 18.1,9.2 10.2,4.6 10.2,-4.6 18.1,-9.2 26.1,-4.6"/><polygon class="hex" style="--dx:0.50;--dy:0.87" fill="#C8463D" points="17.0,20.3 9.1,24.9 1.1,20.3 1.1,11.1 9.1,6.5 17.0,11.1"/><polygon class="hex" style="--dx:-0.50;--dy:0.87" fill="#3F9A5B" points="-1.1,20.3 -9.1,24.9 -17.0,20.3 -17.0,11.1 -9.1,6.5 -1.1,11.1"/><polygon class="hex" style="--dx:-1.00;--dy:0" fill="#2B8C93" points="-10.2,4.6 -18.1,9.2 -26.1,4.6 -26.1,-4.6 -18.1,-9.2 -10.2,-4.6"/><polygon class="hex" style="--dx:-0.50;--dy:-0.87" fill="#8E5BA6" points="-1.1,-11.1 -9.1,-6.5 -17.0,-11.1 -17.0,-20.3 -9.1,-24.9 -1.1,-20.3"/><polygon class="hex" style="--dx:0.50;--dy:-0.87" fill="#D9822B" points="17.0,-11.1 9.1,-6.5 1.1,-11.1 1.1,-20.3 9.1,-24.9 17.0,-20.3"/></svg></a>
+    <a class="logo" href="./" title="Home" aria-label="Gun 3D accessories, home"><svg viewBox="-28 -28 56 56" aria-hidden="true"><polygon class="mid" points="8.0,4.6 0.0,9.2 -8.0,4.6 -8.0,-4.6 -0.0,-9.2 8.0,-4.6"/><circle class="dot" r="4.6"/><polygon class="hex" fill="#3E6FB0" points="26.1,4.6 18.1,9.2 10.2,4.6 10.2,-4.6 18.1,-9.2 26.1,-4.6"/><polygon class="hex" fill="#C8463D" points="17.0,20.3 9.1,24.9 1.1,20.3 1.1,11.1 9.1,6.5 17.0,11.1"/><polygon class="hex" fill="#3F9A5B" points="-1.1,20.3 -9.1,24.9 -17.0,20.3 -17.0,11.1 -9.1,6.5 -1.1,11.1"/><polygon class="hex" fill="#2B8C93" points="-10.2,4.6 -18.1,9.2 -26.1,4.6 -26.1,-4.6 -18.1,-9.2 -10.2,-4.6"/><polygon class="hex" fill="#8E5BA6" points="-1.1,-11.1 -9.1,-6.5 -17.0,-11.1 -17.0,-20.3 -9.1,-24.9 -1.1,-20.3"/><polygon class="hex" fill="#D9822B" points="17.0,-11.1 9.1,-6.5 1.1,-11.1 1.1,-20.3 9.1,-24.9 17.0,-20.3"/></svg></a>
     <details class="menu" id="menu"><summary><span id="title">Viewer</span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary>
       <div class="pop plate" id="menulist"></div></details>
     <div class="seg" id="modes" role="group" aria-label="Show">
@@ -70,11 +70,11 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 
   <div id="cube" role="group" aria-label="Look from"></div>
   <!-- the card (viewer/card.js): one face of it at a time, those of the page on screen (data-for). data-main: the one a page opens with; data-go: a button that opens a face;
-       data-takes: a control that several faces show, lent to this one as long as its page is on; its home is the hidden block after the card -->
+       data-takes: a control that several faces show, lent to this one as long as its page is on; its home is the hidden block after the card; data-now: a verdict or a warning, which is there at once when its face comes -->
   <section id="card" class="plate" aria-label="The card" hidden>
-    <button id="cfold" title="Hide the card (P)" aria-label="Hide the card" aria-expanded="true"></button>
-    <div id="ctop">
-      <button class="btn icon bare" id="cback" data-icon="back" title="Back (Esc)" aria-label="Back"></button><h2 id="ctitle" tabindex="-1"></h2>
+    <button id="cfold" title="Hide the card (P)" aria-label="Hide the card" aria-expanded="true"></button><i id="cplate" class="ground" aria-hidden="true"></i>
+    <div id="ctop" class="ctop">
+      <button class="btn icon bare" id="cback" data-icon="back" title="Back (Esc)" aria-label="Back"></button><h2 id="ctitle" class="ctitle" tabindex="-1"></h2>
       <div class="cline" data-for="build"><button id="bwhat" class="what" data-go="choose" title="What to build"></button><button id="bnum" class="num" data-go="steps" title="All steps"></button></div>
       <div class="cline" data-for="current"><button id="mdetails" data-go="details"></button><button id="mparts" data-go="parts"></button></div>
       <div class="cline" data-for="try"><button id="twhat" class="what" data-go="trywhat" title="What to try"></button><button id="tweight" class="num" data-go="weights" title="What it weighs"></button></div>
@@ -106,7 +106,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
         <button data-tool="pocket" data-icon="pocket" aria-pressed="false" title="A square-cornered pocket">Pocket</button>
         <button data-tool="block" data-icon="block" aria-pressed="false" title="A block on a face">Block</button>
         <button data-tool="post" data-icon="post" aria-pressed="false" title="A round post on a face">Post</button></div>
-      <p id="esay" class="say"></p>
+      <p id="esay" data-now class="say"></p>
       <div class="enums" id="enums"></div>
       <div id="edit"></div>
       <div class="acts"><button class="btn main" id="edone" title="Leave the tools">Done</button>
@@ -114,7 +114,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
         <button class="btn icon" id="eredo" data-icon="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"></button></div>
     </div>
     <div class="face" data-face="stress" data-view data-for="current" role="region" aria-labelledby="ctitle">
-      <div id="stressed"></div>
+      <div id="stressed" data-now></div>
       <div data-takes="heat"></div>
       <div id="stressnote"></div>
     </div>
@@ -140,8 +140,8 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <div id="bsum"></div>
     </div>
     <div class="face" data-face="try" data-main data-for="try" role="region" aria-labelledby="tname">
-      <h2 class="name" id="tname" tabindex="-1"></h2>
-      <p class="say" id="trysay"></p>
+      <h2 class="name" id="tname" data-now tabindex="-1"></h2>
+      <p class="say" id="trysay" data-now></p>
       <div class="figs" id="tfigs"></div>
       <div class="chips"><button class="btn" id="tleft">What it leaves out</button></div>
       <div class="acts"><button class="btn main" id="tdrop" title="Lift it 10 cm and let go">Drop it</button><button class="btn main" id="tagain" hidden>Try again</button>
@@ -156,8 +156,8 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     <div class="face stack" id="weights" data-face="weights" data-title="What it weighs" data-for="try" role="region" aria-labelledby="ctitle"></div>
     <div class="face" data-face="wall" data-main data-for="playground" role="region" aria-labelledby="wname">
       <h2 class="name" id="wname" tabindex="-1"></h2>
-      <p class="say" id="wsay" hidden></p>
-      <div id="wwarn"></div>
+      <p class="say" id="wsay" data-now hidden></p>
+      <div id="wwarn" data-now></div>
       <div class="figs" id="wrow"><div class="figs" id="wfigs"></div><button class="btn" id="wknow">Before you build it</button><button class="btn" id="wstress" data-go="stress" title="What the colours say, and where it is loaded most" hidden>Stress</button></div>
       <div class="lineup" id="pcals" role="group" aria-label="Caliber of the next drawers"></div>
       <div class="acts">
@@ -275,13 +275,13 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
   <input type="file" id="folder" webkitdirectory multiple hidden>
 </main>
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
-<script src="site/site.js?v=972ec33f"></script>
+<script src="site/site.js?v=8620b5f5"></script>
 <script src="site/lineup.js?v=c1df28af"></script>
 <script src="viewer/files.js?v=fabc7fcf"></script>
 <script src="viewer/folder.js?v=96774a92"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
 <script src="viewer/ui.js?v=2b153ae0"></script>
-<script src="viewer/card.js?v=1ab63e5b"></script>
+<script src="viewer/card.js?v=ee00575e"></script>
 <script src="viewer/space.js?v=cc50c388"></script>
 <script src="viewer/shade.js?v=9ddc000a"></script>
 <script src="viewer/mesh.js?v=daff9767"></script>
@@ -304,7 +304,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/shelf.js?v=3b068e29"></script>
 <script src="viewer/prints.js?v=b4ed0b2c"></script>
 <script src="viewer/printing.js?v=e51ae304"></script>
-<script src="viewer/build.js?v=b5a57b50"></script>
+<script src="viewer/build.js?v=c75e723f"></script>
 <script src="viewer/commands.js?v=2cc49e46"></script>
 <script src="viewer/start.js?v=bd5b5631"></script>
 </body>

@@ -1,6 +1,6 @@
 "use strict";
 // Shared by every page: the icons, the navbar's menus, the command palette (Ctrl K, or /, which on the home page goes to its search bar), tooltips that show a button's key, the
-// pointer's light on the plates, and the chosen caliber's colour, kept from page to page. All of it is in Site.
+// pointer's light on the plates, what moves (Site.flow(), Site.move()), and the chosen caliber's colour, kept from page to page. All of it is in Site.
 const Site = (() => {
   const root = new URL("..", document.currentScript.src).href, calm = matchMedia("(prefers-reduced-motion: reduce)"), mac = /Mac|iP(hone|ad)/.test(navigator.platform);
   const esc = s => String(s).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -31,6 +31,45 @@ const Site = (() => {
   addEventListener("load", () => requestAnimationFrame(() => document.documentElement.classList.add("slides")));
   document.addEventListener("click", e => { const a = e.target.closest("a[href]"), el = a && a.hash && a.href.split("#")[0] === location.href.split("#")[0] && partOf(a.hash); if (el && !e.ctrlKey && !e.metaKey && !e.shiftKey) near(el); });
 
+  // ---------------------------------------------------------------- what moves. The page opens once, by its styles alone; opened: when that is over
+  const top = document.documentElement, looks = getComputedStyle(top), timeOf = name => parseFloat(looks.getPropertyValue(name)) * 1000, still = () => calm.matches || document.hidden || !top.animate;      // still: nobody wants it to move, or sees it
+  const opened = Promise.all((document.getAnimations ? document.getAnimations() : []).filter(a => /^(rise|grow|lamp)$/.test(a.animationName)).map(a => a.finished.catch(() => {})));
+  const ways = new WeakMap();                          // an element -> the way it is on
+  function stop(el) { const a = ways.get(el); if (a) { ways.delete(el); a.cancel(); } }
+  // From these looks to its own, with a time and a curve of site.css, by their names; what it was on before ends. after: it waits for that time first. -> the animation, or nothing. done(): it got there
+  function move(el, from, time, curve, { to = {}, part = 1, after, done } = {}) {
+    stop(el); if (still()) { if (done) done(); return null; }
+    const own = Object.fromEntries(Object.keys(from).map(k => [k, to[k] ?? { opacity: 1, scale: "1", translate: "0 0" }[k]])), a = el.animate([from, own], { duration: timeOf(time) * part, delay: after ? timeOf(after) : 0, fill: "backwards", easing: looks.getPropertyValue(curve).trim() || "ease-out" });
+    ways.set(el, a); a.onfinish = () => { if (ways.get(el) === a) ways.delete(el); if (done) done(); }; return a;
+  }
+  // flow(elements, change): change() is done, and those of them that are still there glide from where they were to where they are now, by their transform alone, so what lives in them goes on; new ones
+  // fade in; those that are gone fade where they stood, out of reach at once (.leaving, inert). Called again in the middle of it, each goes on from where it is. They have no translate, scale or opacity of their own
+  const goals = new Map();                             // an element on its way -> [left, top] of the place it goes to, on the page; null: it leaves
+  function settle(el) { stop(el); if (goals.get(el) === null) { el.classList.remove("leaving"); el.inert = false; el.style.cssText = ""; } goals.delete(el); }
+  calm.addEventListener("change", () => { for (const el of [...goals.keys()]) settle(el); });
+  function flow(els, change) {
+    if (still()) { els.forEach(settle); change(); return; }
+    const look = el => {                               // where it is seen, how large and how solid; and its place: that without what moves it
+      if (!el.getClientRects().length) return null; const r = el.getBoundingClientRect(), s = getComputedStyle(el), w = el.offsetWidth, h = el.offsetHeight, by = s.translate === "none" ? [0, 0] : s.translate.split(" ").map(parseFloat), x = r.left + (r.width - w) / 2, y = r.top + (r.height - h) / 2;
+      return { x, y, w, h, solid: +s.opacity, scale: s.scale === "none" ? 1 : parseFloat(s.scale), place: [x - by[0], y - (by[1] || 0)] };
+    };
+    const was = els.map(look); for (const el of els) if (goals.get(el) === null) settle(el); change();
+    const now = els.map(look), on = ({ y, h }) => y < innerHeight && y + h > 0, under = was.filter((a, i) => a && now[i] && a.y >= innerHeight).map(a => a.y), far = under.length ? Math.min(...under) - innerHeight : 0;      // far: what comes from below starts at the window's edge, all of it together: from further off, 4 % too far would be a lot
+    els.forEach((el, i) => {
+      const a = was[i], b = now[i]; if (!b) {
+        settle(el); if (!a || !on(a)) return; el.classList.add("leaving"); el.inert = true; Object.assign(el.style, { position: "fixed", zIndex: -1, left: a.x + "px", top: a.y + "px", width: a.w + "px", height: a.h + "px", margin: 0 });
+        goals.set(el, null); move(el, { opacity: a.solid, scale: a.scale }, "--leave", "", { to: { opacity: 0, scale: a.scale }, part: a.solid, done: () => settle(el) }); return;
+      }
+      const goal = [b.place[0] + scrollX, b.place[1] + scrollY], old = goals.get(el), done = () => goals.delete(el); if (old && Math.hypot(old[0] - goal[0], old[1] - goal[1]) < 1) return;      // already on its way there
+      if (!a) { goals.set(el, goal); if (on(b)) move(el, { opacity: 0, scale: .96 }, "--glide", "--spring", { done }); else done(); return; }
+      const by = [a.x - b.place[0], a.y - (a.y >= innerHeight ? far : 0) - b.place[1]], from = {}; if (Math.hypot(...by) > .5) from.translate = by.map(v => v + "px").join(" "); if (a.solid < .99) Object.assign(from, { opacity: a.solid, scale: a.scale });
+      stop(el); goals.delete(el); if (Object.keys(from).length && (on(a) || on({ y: b.place[1], h: b.h }))) { goals.set(el, goal); move(el, from, "--glide", "--spring", { done }); }
+    });
+  }
+
+  // ---------------------------------------------------------------- the navbar gets its ground once the page is scrolled
+  const atTop = () => top.classList.toggle("top", scrollY < 1); if (top.classList.contains("top")) { for (const t of ["scroll", "pageshow"]) addEventListener(t, atTop, { passive: true }); atTop(); }
+
   // ---------------------------------------------------------------- the pointer's light on the plate under it
   let lit = null, at = null;
   addEventListener("pointermove", e => {
@@ -58,9 +97,8 @@ const Site = (() => {
     const open = (b, on) => { b.setAttribute("aria-expanded", on); b.nextElementSibling.classList.toggle("open", on); };
     links.addEventListener("pointerover", e => {
       const b = e.target.closest(".links > a, .links > div > button"); if (!b || !mark) return;
-      const box = b.parentElement === links ? b : b.parentElement; mark.style.setProperty("--x", box.offsetLeft + "px"); mark.style.setProperty("--w", b.offsetWidth + "px"); requestAnimationFrame(() => mark.classList.add("on"));
+      const box = b.parentElement === links ? b : b.parentElement; mark.style.setProperty("--x", box.offsetLeft + "px"); mark.style.setProperty("--w", b.offsetWidth + "px");
     });
-    links.addEventListener("pointerleave", () => mark && mark.classList.remove("on"));
     for (const box of links.querySelectorAll(":scope > div")) {
       const b = box.querySelector("button"); let wait = 0;
       box.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { clearTimeout(wait); shut(); open(b, true); } });
@@ -154,5 +192,5 @@ const Site = (() => {
   addEventListener("hashchange", () => { if (P.box && P.box.open) P.box.close(); });      // Back, with the search open: its entries were for the view that was here
   for (const b of document.querySelectorAll(".search")) { b.addEventListener("click", palette); const s = b.querySelector("span"); if (s) s.innerHTML = caps("Ctrl+K"); }
 
-  return { root, units, goTo, esc, icon, icons, keep, tint, slide, palette, commands, caps, calm };
+  return { root, units, goTo, esc, icon, icons, keep, tint, slide, palette, commands, caps, calm, still, opened, timeOf, move, stop, flow };
 })();
