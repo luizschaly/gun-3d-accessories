@@ -7,12 +7,15 @@ const phone = () => matchMedia(PHONE).matches;
 const calmed = matchMedia("(prefers-reduced-motion: reduce)");
 
 // ------------------------------------------------------------------ messages
+let refocus = false;                                   // "Try again" was pressed and went: the keyboard goes to the card's title, as soon as there is one
+function found() { if (!refocus || !Card.on || $("card").inert || $("app").classList.contains("fresh")) return; refocus = false; if (document.activeElement === document.body || !document.activeElement) Card.focus(); }
+const plainly = (what, err) => { console.warn(err); return err.status === 0 ? `${what}: no connection` : what; };      // what a person reads of a failed load; the file and the reason are in the console
 let timer;
 function status(text, ms, again) {                    // no ms: it stays until the next one; again: what "Try again" does
   const s = $("status"), busy = !ms && !again;
   s.innerHTML = text && (busy ? '<span class="spin"></span>' : again ? icon("alert") : "") + `<span>${esc(text)}</span>` + (again ? '<button class="btn bare">Try again</button>' : "");
   s.classList.toggle("busy", busy); s.hidden = !text;
-  if (again) s.querySelector("button").onclick = () => { status(""); again(); };
+  if (again) s.querySelector("button").onclick = () => { refocus = true; status(""); again(); found(); };
   clearTimeout(timer); if (ms) timer = setTimeout(() => status(""), ms);
 }
 function hint(key, text) {                            // how to move the model: shown until it is first moved, once per browser
@@ -98,7 +101,7 @@ function tool(id) {                                   // open this one, or shut 
   sync();
 }
 for (const [t, b] of Object.entries(TOOLS)) $(b).onclick = () => tool(t);
-const viewLit = () => { const on = [$("sec").value && "cut open", MS.on && "measuring", mode === "current" && APART.by > 0 && "taken apart"].filter(Boolean); $("cview").classList.toggle("lit", on.length > 0); $("cview").setAttribute("aria-label", ["View", ...on].join(", ")); };      // the button says what is on behind it
+const viewLit = () => { const on = [$("sec").value && "cut open", MS.on && "measuring", mode === "current" && APART.by > 0 && "taken apart", /^(simulate|live)$/.test(mode) && LOOK.holo && "a hologram"].filter(Boolean); $("cview").classList.toggle("lit", on.length > 0); $("cview").setAttribute("aria-label", ["View", ...on].join(", ")); };      // the button says what is on behind it
 $("sidebtn").onclick = () => { const off = $("app").classList.toggle("noside"); press($("sidebtn"), !off); relayout(); };
 
 // ------------------------------------------------------------------ the phone's sheet

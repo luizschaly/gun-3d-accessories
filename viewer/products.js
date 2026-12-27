@@ -6,7 +6,7 @@ const variantNames = () => ({ insert: "Standard", ...(cfg && cfg.variants) });  
 
 // Small builders shared by the panels and menus.
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
-const loadFailed = (err, again = () => show(true)) => { console.warn(err); status(err.status === 0 ? "No connection: the models didn't load" : err.status ? `The server didn't send ${err.message.split("/").pop().replace(/\?.*/, "")}` : "Couldn't load the models: " + err.message, 0, again); };
+const loadFailed = (err, again = () => show(true)) => status(plainly("Couldn’t load it", err), 0, again);
 
 // Each category has its own scene, camera and address; switching keeps them.
 let mode = "current";
@@ -20,8 +20,8 @@ const PAGES = {
   live: { ok: () => liveOK(), enter: h => liveEnter(h), leave: () => liveLeave(), again: true },
 };
 const saved = {};                                      // page -> {items, cam, hash}
-const HINTS = TOUCH ? { current: "Tap a part to pick it", playground: "Tap a tile or a frame to place the next one, pull a drawer by its head", simulate: "Tap a case to follow it", live: "Tap a case below to drop it in", try: "Drag a part to pick it up", build: "Tap a piece to see how to print it" }
-  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a frame to place the next one, pull a drawer by its head", simulate: "Click a case to follow it", live: "Click a case below to drop it in", try: "Drag a part to pick it up, drag beside it to turn the view", build: "Point at a piece to see how to print it" };
+const HINTS = TOUCH ? { current: "Tap a part to pick it", playground: "Tap a tile or a frame to place the next one, pull a drawer by its head", simulate: "Tap a case to follow it", live: "Tap a case on the card to drop it in", try: "Drag a part to pick it up", build: "Tap a piece to see how to print it" }
+  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a frame to place the next one, pull a drawer by its head", simulate: "Click a case to follow it", live: "Click a case on the card to drop it in", try: "Drag a part to pick it up, drag beside it to turn the view", build: "Point at a piece to see how to print it" };
 let tabAt = "current";                                 // the page whose tab was brought into view last
 function showMode() {                                  // what belongs to this category: elements marked data-for
   Card.main(mode);
@@ -30,11 +30,11 @@ function showMode() {                                  // what belongs to this c
   for (const b in MODES) { press($(b), MODES[b] === mode); if (MODES[b] === mode && mode !== tabAt && phone()) $(b).scrollIntoView({ inline: "center", block: "nearest" }); }
   tabAt = phone() ? mode : "";
   $("getfiles").hidden = !buildOK();
-  $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", live: ": playground", try: ": try it", build: ": build it" }[mode]);
+  $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", live: ": try it", try: ": try it", build: ": build it" }[mode]);
   $("layersl").hidden = mode === "build" && !!(cal && productAnim(cal));      // one box is put together at a time
   $("measure").hidden = $("cmeasure").hidden = ["simulate", "live", "try", "build"].includes(mode); viewLit();      // things that move
   hint(mode, HINTS[mode]);
-  sync(); sheetTo();
+  sync(); sheetTo(); found();
 }
 // What a page was at (its rounds, its step) holds for the box it had then; with another one chosen since, it opens on that one
 const kept = h => h && cal && `${h}/`.includes(`/${cal.id}/${$("variant").value}/${$("layers").value}/`) ? h : "";
@@ -170,7 +170,7 @@ async function useProduct(prod, rest) {
   try {
     meshIndex(BASE);                                  // fetched alongside
     config = await readJSON("config.json");
-  } catch (e) { if (t === productToken) status(`Couldn't read ${prod.name}: ${e.message}`, 0, () => useProduct(prod, rest)); return; }
+  } catch (e) { if (t === productToken) status(plainly(`Couldn’t load ${prod.name}`, e), 0, () => useProduct(prod, rest)); return; }
   if (t !== productToken) return;
   mode = "current"; awake(true); status("");
   start(config, asked);
@@ -247,7 +247,7 @@ let token = 0, shown = null;                          // shown: the caliber whos
 async function show(keepAngle, keepView) {
   if (mode === "try") { tryBuild(keepAngle); return; }
   if (mode === "build") { showMode(); buildBuild(); return; }
-  if (mode === "simulate" && SIM.run) { showMode(); simVariant(); return; }
+  if (mode === "simulate" && SIM.n >= 0) { showMode(); simVariant(); return; }
   if (mode === "live") { showMode(); liveEnter(["live", $("variant").value, LV.view.toLowerCase()].join("/")); return; }
   if (mode !== "current") return;
   editOff(true); Card.leave("stress"); showMode();
@@ -260,7 +260,7 @@ async function show(keepAngle, keepView) {
   status("Loading " + c.name + "…");
   let list;
   try { list = await productItems(c, c.files[chosen] ? chosen : "insert", layers, laid(c)); }
-  catch (err) { if (t === token) loadFailed(err); return; }
+  catch (err) { if (t === token && mode === "current") { items = []; shown = null; partPick(null); redraw(); about(); loadFailed(err); } return; }      // not the one before, under the name of this one
   if (t !== token || mode !== "current") return;      // a newer selection won
   status("");
   shown = { c, layers }; items = list.concat(roundItems(c, layers)); partsShown();

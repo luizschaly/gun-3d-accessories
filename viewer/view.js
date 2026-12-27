@@ -6,7 +6,7 @@ $("edges").checked = LOOK.edges = stored("edges") ? stored("edges") === "1" : LO
 $("look").onchange = () => { store("look", LOOK.style = $("look").value); $("edges").checked = LOOK.style !== "realistic"; $("edges").onchange(); };      // Realistic comes without lines
 $("edges").onchange = () => { store("edges", (LOOK.edges = $("edges").checked) ? "1" : "0"); redraw(); };
 $("grid").onchange = () => { LOOK.grid = $("grid").checked; store("grid", LOOK.grid ? "1" : "0"); redraw(); };
-const holo = on => { LOOK.holo = on; press($("holotool"), on); store("holo", on ? "1" : "0"); if (mode === "simulate") simKick(); else if (mode === "live") tick(liveFrame); };      // the sorter's (simulate.js)
+const holo = on => { LOOK.holo = on; press($("holotool"), on); viewLit(); store("holo", on ? "1" : "0"); if (mode === "simulate") simKick(); else if (mode === "live") tick(liveFrame); };      // the sorter's (simulate.js)
 $("holotool").onclick = () => holo(!LOOK.holo);
 if (stored("holo") === "1") { LOOK.holo = true; press($("holotool"), true); }
 $("ghost").onchange = () => { LOOK.ghost = $("ghost").checked; redraw(); };

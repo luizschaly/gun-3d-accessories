@@ -206,7 +206,7 @@ const viewNow = () => [cam.theta, cam.phi, cam.dist, ...cam.target].join();
 
 // ------------------------------------------------------------------ one part in the Editor: the face "stress"
 // The frames as they are shown, every drawer full; of the chosen part, each one there is, in its colours, and the rest faint. A drawer pulled meanwhile is worked out again.
-// Whether they would tip over comes first, by the playground's rule: they stand here without a base, pegged together when they are side by side.
+// Whether they would tip over comes first, by the playground's rule: they stand here without a base, pegged together.
 // PS: {name: the part ("": none), token, busy, felt: [{layer, drawer, M, at, mpa, shares, …, it}], was: what the items were before, worst, over: how far their weight is behind the edge they tip over, mm, failed, said: what was told last}
 const PS = { name: "", token: 0, busy: false, felt: [], was: new Map(), worst: null, big: 1, over: 0, failed: false, said: "" };
 const bears = name => !!cal.open && /^(Frame|Tray)$/.test(name);      // what the sums know: a frame, and a drawer's tray
@@ -218,12 +218,15 @@ function stressOff() {
   Object.assign(PS, { name: "", busy: false, felt: [], worst: null, failed: false, said: "" }); $("bsaid").textContent = ""; $("readout").hidden = true; legendAt(); $("msvg").innerHTML = ""; status(""); Card.leave("stress"); solids(); arrange(); frameAll(true);
 }
 function stressPlain() { for (const [it, was] of PS.was) { feltDrop(it); Object.assign(it, was); } PS.was.clear(); }      // the parts as they were
+async function pegLean(row) {                          // the peg that joins a frame to the one beside or under it, as the playground has it (playJoins): [g, g × mm]
+  const { g, at, beside, flip, view, file, name } = set.accessories.items.find(a => a.id === "peg"), m = await mesh(view || file, row ? { side: true } : { flip }); return [g, g * meshPiece({ m, off: row ? beside.at : at, name }, g).at[1]];
+}
 async function stressRun() {
   const t = ++PS.token, { c, layers } = shown, each = drawersOf(c).length, outs = allOut(c, layers), id = c.id + ($("variant").value === "insert" ? "" : "~" + $("variant").value), { name } = PS; PS.busy = true; PS.failed = false; stressSays();
   try {
     CREW.made = () => {}; const P = await framePlan({ drawers: Array(each).fill({ id }) }, 5), /* the fine grid on a phone too: 6 to 10 s on one four times slower than this was tried on, and the coarse one flatters */ judged = (M, { mix }, own) => { const at = blend(M, mix); return { M, at, ...own, ...judge(M, at) }; };
-    const all = Array.from({ length: layers }, (_, k) => ({ P, out: outs.slice(k * each, (k + 1) * each), more: [0, 0] })), done = (await Promise.all((isOn("row", c) ? all.map(f => [f]) : [all]).map(boxColumn))).flatMap(r => r.parts);      // side by side, each stands on its own
-    const [g, m] = together(await Promise.all(all.flatMap(f => leans(P.drawers[0].c, P.drawers.map((D, n) => [D.c, f.out[n]])))));
+    const row = isOn("row", c), peg = layers > 1 ? await pegLean(row) : [0, 0], all = Array.from({ length: layers }, (_, k) => ({ P, out: outs.slice(k * each, (k + 1) * each), more: k ? peg : [0, 0] })), done = (await Promise.all((row ? all.map(f => [f]) : [all]).map(boxColumn))).flatMap(r => r.parts);      // side by side, each stands on its own
+    const [g, m] = together([...await Promise.all(all.flatMap(f => leans(P.drawers[0].c, P.drawers.map((D, n) => [D.c, f.out[n]])))), ...all.map(f => f.more)]);
     if (t !== PS.token) return;
     PS.over = m / g - tipEdge(false); PS.felt = done.flatMap(({ frame, drawers }, layer) => name === "Frame" ? [judged(P.frame, frame, { layer })] : drawers.map((r, drawer) => judged(P.drawers[drawer].model, r, { layer, drawer })));
     PS.busy = false; stressShow(); stressTell();
@@ -246,7 +249,7 @@ function stressSays() {
   if (w) fill($("stressed"), `<p class="lead">${says[0]}</p>${says[1] ? `<p>${says[1]}</p>` : ""}<div class="figs"><span><b>${mpaOf(w.mpa[w.worst])} MPa</b> there</span><span><b>${percent(w.share)}</b> of what breaks it</span></div>`);
   else if (PS.failed) $("stressed").innerHTML = '<p class="lead">Couldn’t work it out.</p><button class="btn" id="sagain">Try again</button>';
   else $("stressed").innerHTML = '<p class="lead">Working it out…</p>';
-  fill($("stressnote"), `<p class="note">For solid plastic, with every drawer full${more}, and no base under it. Nothing has been printed to check it.</p>${fold("What it is worth", `Every round is on its own place, and every frame stands on the sides and the back of the one under it. Bending drawn ${PS.big > 1 ? `${PS.big} times ` : ""}larger. ${WORTH}`)}`);
+  fill($("stressnote"), `<p class="note">For solid plastic, with every drawer full${more}, ${shown.layers > 1 ? "the frames pegged together, " : ""}and no base under ${shown.layers > 1 ? "them" : "it"}. Nothing has been printed to check it.</p>${fold("What it is worth", `Every round is on its own place, and every frame stands on the sides and the back of the one under it. Bending drawn ${PS.big > 1 ? `${PS.big} times ` : ""}larger. ${WORTH}${phone() ? " The Playground’s figures are a little lower on a phone: its grid is coarser." : ""}`)}`);
 }
 function stressTell() { const said = [...$("stressed").querySelectorAll("p")].map(p => p.textContent).join(" "); if (said !== PS.said) $("bsaid").textContent = PS.said = said; }      // aloud, once
 $("stressed").onclick = e => { if (e.target.closest("#sagain")) { stressRun(); $("ctitle").focus({ preventScroll: true }); } };

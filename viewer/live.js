@@ -1,5 +1,5 @@
 "use strict";
-// The Playground of a machine (config.json "simulation": {"live": its live.json}): cases dropped into it and the crank turned, worked out
+// Try it of a machine (config.json "simulation": {"live": its live.json}): cases dropped into it and the crank turned, worked out
 // live by machine.js in a worker. The crank turns by itself or by hand, dragged round; the motor is on or off, and backs off from a jam by itself.
 // Address: #<product>/live[/<variant>[/<view>]]; "playground" works too.
 const LV = { W: null, L: null, ready: null, token: 0, product: "", variant: "", machine: [], cases: [], now: null, view: "All", way: "auto", crank: 0, grab: null, dropped: 0, at: new Map(), wrong: [], own: {}, told: "", full: 0 };
@@ -53,7 +53,7 @@ async function liveEnter(hash) {
   $("lcals").replaceChildren(...set.calibers.map(c => liveButton(c)));
   livePanel(); liveHash(); status(new_ ? "Starting the machine…" : "");
   const parts = simParts(); let meshes; try { [, meshes] = await Promise.all([liveStart(), Promise.all(parts.map(p => mesh(p.file, p)))]); }
-  catch (err) { if (token === LV.token && mode === "live") loadFailed(err, () => liveEnter(hash)); return; }
+  catch (err) { if (token === LV.token && mode === "live") $("lname").textContent = "It didn’t load", $("lsay").textContent = "", loadFailed(err, () => liveEnter(hash)); return; }
   if (token !== LV.token || mode !== "live") return;
   status("");
   LV.machine = machineItems(parts, meshes); LV.cases = LV.L.cases.map(([id, length]) => ({ ...simCase(id, length), alpha: 0 }));
@@ -65,8 +65,8 @@ document.addEventListener("visibilitychange", () => { if (mode === "live") liveT
 const liveHash = () => { const at = ["live"], look = LV.view.toLowerCase(); if (LV.variant !== "insert" || look !== "all") at.push(LV.variant); if (look !== "all") at.push(look); setAddress(withProduct(at.join("/"))); };
 function liveLook(view, keep = true) {
   LV.view = simViews()[view] ? view : "All"; const { box, look } = simViews()[LV.view];
-  frameAll(keep, box, 700, look); for (const b of document.querySelectorAll("#live [data-look]")) press(b, b.dataset.look === LV.view);
-  liveHash(); glide(); tick(liveFrame);
+  frameAll(keep, box, 700, look); if (Card.at === "closer") viewsFace();
+  liveHash(); tick(liveFrame);
 }
 
 // ------------------------------------------------------------------ what one does: drop, turn, empty
@@ -122,34 +122,30 @@ addEventListener("keydown", e => {
 });
 for (const t of ["keyup", "blur"]) addEventListener(t, () => { clearInterval(turning); turning = 0; });
 
-// ------------------------------------------------------------------ the counts and the panel
+// ------------------------------------------------------------------ the counts, and the card
 const WHERE = { again: "in the box to drop in once more", catch: "missed its pocket: in the box behind", lost: "fell beside the boxes" };
+const liveIn = () => LV.now ? LV.now.state.filter(s => s === 1).length : 0;
 function liveCount() {
-  const inside = LV.now ? LV.now.state.filter(s => s === 1).length : 0, right = Object.values(LV.own).reduce((a, b) => a + b, 0), told = [LV.dropped, inside, right, LV.wrong.length, LV.now && LV.now.pace < .8].join();
+  const inside = liveIn(), slow = !!LV.now && LV.now.pace < .8, told = [LV.dropped, inside, Object.values(LV.own).join(), LV.wrong.length, slow, !!LV.now].join("/");
   if (told === LV.told) return; LV.told = told;
-  $("lcount").textContent = `${inside} of ${LIVE_MOST} in it`;
-  [...$("lcals").children].forEach((b, k) => { b.lastElementChild.textContent = LV.own[set.calibers[k].id] || 0; });
-  if ($("lfigs")) {
-    const again = LV.wrong.filter(w => w.box === "again").length;
-    $("lfigs").innerHTML = facts([["Dropped in", String(LV.dropped)], ["In their own box", String(right)], ["To drop in once more", String(again)], ["In a wrong place", String(LV.wrong.length - again)], ["Still in it", String(Math.max(0, LV.dropped - right - LV.wrong.length))]], false);
-    $("lwrong").innerHTML = LV.wrong.length ? LV.wrong.slice(-8).reverse().map(w => `<button class="miss" data-case="${w.i}"><b>${esc(simCal(w.id).name)}</b><small>${esc(WHERE[w.box] || `in the box of the ${simCal(w.box).name} cases`)}</small></button>`).join("") : `<p class="note">${LV.dropped ? "Nothing so far." : "Nothing yet: it is empty."}</p>`;
-    $("lslow").hidden = !(LV.now && LV.now.pace < .8);
-  }
-  grab(motored() ? "Motor" : "Crank", $("lcount").textContent);
+  $("lname").textContent = !LV.now ? "Loading…" : inside ? `${plural(inside, "case")} in it` : "It is empty"; $("lslow").hidden = !slow;
+  $("lsay").hidden = inside > 0; $("lsay").textContent = `${TOUCH ? "Tap" : "Click"} a case to drop one in, hold it for a stream.`;
+  [...$("lcals").children].forEach((b, k) => { b.lastElementChild.textContent = LV.own[set.calibers[k].id] || ""; });
+  if (Card.at === "results") resultsFace();
 }
-function livePanel() {
-  $("lname").textContent = motored() ? "Motor" : "Crank"; const ways = DRIVE[motored() ? "motor" : "crank"];
-  if ($("lway").dataset.of !== LV.variant) { $("lway").dataset.of = LV.variant; $("lway").innerHTML = ways.map(([v, t]) => `<button value="${v}">${t}</button>`).join(""); } for (const b of $("lway").children) press(b, b.value === LV.way);
-  const all = cfg.simulation.test;
-  fill($("live"), `<p class="soft">${TOUCH ? "Tap" : "Click"} a case below to drop one in, hold it for a stream. One in the machine that you ${TOUCH ? "tap" : "click"} goes back onto the pile.</p><div id="lfigs"></div>
-    <div class="seg" role="group" aria-label="Look at">${Object.keys(simViews()).map(v => `<button data-look="${v}" aria-pressed="${v === LV.view}">${v}</button>`).join("")}</div>
-    <div><h3>What went wrong</h3><div id="lwrong"></div></div>
-    <p class="note" id="lslow" hidden>This device can’t keep up, so the machine runs slower than it would.</p>
+function resultsFace() {                               // the face "results": where they went
+  const right = Object.values(LV.own).reduce((a, b) => a + b, 0), again = LV.wrong.filter(w => w.box === "again").length, all = cfg.simulation.test;
+  fill($("live"), `<div>${facts([["Dropped in", String(LV.dropped)], ["In their own box", String(right)], ["To drop in once more", String(again)], ["In a wrong place", String(LV.wrong.length - again)], ["Still in it", String(Math.max(0, LV.dropped - right - LV.wrong.length))]], false)}</div>
+    <div><h3>What went wrong</h3>${LV.wrong.length ? LV.wrong.slice(-8).reverse().map(w => `<button class="miss" id="lw${w.i}" data-case="${w.i}" title="Look at it"><b>${esc(simCal(w.id).name)}</b><small>${esc(WHERE[w.box] || `in the box of the ${simCal(w.box).name} cases`)}</small></button>`).join("") : `<p class="note">${LV.dropped ? "Nothing so far." : "Nothing yet: it is empty."}</p>`}</div>
+    <p class="note">It takes ${LIVE_MOST} at a time. One in the machine that you ${TOUCH ? "tap" : "click"} goes back onto the pile.</p>
     <p class="note">Worked out live on your device, with a longer time step than the recorded test. Its score stays the one to trust: ${all.right} of ${all.cases} right.</p>`);
-  LV.told = ""; liveCount();
+}
+function liveFace() { if (Card.at === "results") resultsFace(); else if (Card.at === "closer") viewsFace(); }
+function livePanel() {
+  $("ldrive").textContent = motored() ? "Motor" : "Crank"; const ways = DRIVE[motored() ? "motor" : "crank"];
+  if ($("lway").dataset.of !== LV.variant) { $("lway").dataset.of = LV.variant; $("lway").innerHTML = ways.map(([v, t]) => `<button value="${v}">${t}</button>`).join(""); } for (const b of $("lway").children) press(b, b.value === LV.way);
+  LV.told = ""; liveCount(); liveFace();
 }
 $("live").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.look) liveLook(b.dataset.look, false);
-  else if (b.dataset.case) { const it = LV.cases[b.dataset.case]; if (it && it.mid && it.alpha) { moveTo({ target: simNear(it.mid), dist: 130 / LENS }, false, 700); if (sheetOn()) sheetTo(0); tick(liveFrame); } }
+  const b = e.target.closest("button"), it = b && LV.cases[b.dataset.case]; if (it && it.mid && it.alpha) { moveTo({ target: simNear(it.mid), dist: 130 / LENS }, false, 700); tick(liveFrame); }
 };

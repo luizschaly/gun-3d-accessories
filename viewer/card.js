@@ -8,6 +8,7 @@
 //   Card.has(name)   whether it is shown or among those gone through to the one shown; Card.leave(name): to what was there before it
 //   Card.holds(f)    f lets go of something and says so: Esc asks it before it closes a face
 //   Card.fold(on)    put away to its top line, or there again; without on: the other way round
+//   Card.focus()     the keyboard on the title of the face shown
 //   Card.on, Card.at, Card.folded  whether this page has the card, the name of the face it shows, whether it is put away
 // Controls that several faces show are lent to the one that has the page (data-takes: their id); until every page is on the card, some belong to the side panel and the tools.
 // A face with data-view has the View button beside its title.
@@ -54,6 +55,7 @@ const Card = (() => {
       const inside = el.contains(document.activeElement), to = look ? null : all ? trail[0] : trail.at(-1); if (all || look) trail = []; else trail.pop();
       look = false; put(to ? to.name : first(), to?.title); if (inside) focus(to?.from); return true;
     },
+    focus: () => folded ? $("cfold").focus({ preventScroll: true }) : focus(),
     fold(on = !folded) {
       if (on && el.contains(document.activeElement)) $("cfold").focus({ preventScroll: true });      // what had it is put away
       folded = on; el.classList.toggle("folded", on); const say = on ? "Show the card" : "Hide the card"; $("cfold").title = say + " (P)"; $("cfold").setAttribute("aria-label", say); $("cfold").setAttribute("aria-expanded", !on); relayout(); glide();

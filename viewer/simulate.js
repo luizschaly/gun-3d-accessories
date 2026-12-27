@@ -39,10 +39,10 @@ function simApply() {
 // Where the camera looks for a case at p: it stays at the machine when one is flicked out of it
 function simNear(p) { const [lo, hi] = simViews().All.box; return p.map((v, i) => Math.max(lo[i] + 30, Math.min(hi[i] - 30, v))); }
 function simFrame(ts) {
-  if (mode !== "simulate" || !SIM.run) return;
+  if (mode !== "simulate") return; if (!SIM.run) { if (move) tick(simFrame); draw(); return; }
   if (SIM.playing) {
     SIM.t += Math.min(.1, SIM.last ? (ts - SIM.last) / 1000 : 0) * SIM.speed; SIM.last = ts;
-    if (SIM.t >= simEnd()) { SIM.t = simEnd(); simPlay(false); }
+    if (SIM.t >= simEnd()) { SIM.t = simEnd(); simPlay(false); $("bsaid").textContent = `Pour ${simPours()[SIM.n].n}: ${simCount()}`; }
   }
   const fades = fadeParts(SIM.machine, SIM.view);
   if (SIM.playing || fades || move && SIM.follow >= 0) tick(simFrame);
@@ -51,12 +51,12 @@ function simFrame(ts) {
 const simEnd = () => (SIM.run.frames - 1) / SIM.run.fps;
 const simKick = () => tick(simFrame);
 function simPlay(on) {
-  if (on && SIM.run && SIM.t >= simEnd()) SIM.t = 0;
+  if (!SIM.run) on = false; if (on) $("bsaid").textContent = ""; if (on && SIM.t >= simEnd()) SIM.t = 0;
   SIM.playing = on; SIM.last = 0;
   if (mode === "simulate") simHash();
   simKick();
 }
-function simSeek(t) { SIM.t = Math.max(0, Math.min(simEnd(), t)); SIM.last = 0; simKick(); }
+function simSeek(t) { if (!SIM.run) return; SIM.t = Math.max(0, Math.min(simEnd(), t)); SIM.last = 0; simKick(); }
 
 // ------------------------------------------------------------------ entering, and choosing a pour
 async function simEnter(hash, kept) {
@@ -65,19 +65,20 @@ async function simEnter(hash, kept) {
   }));
   const [, n, t, look, only] = decodeURIComponent((hash || "").replace(/^#/, "")).split("/");
   if (!hash && kept && SIM.variant !== $("variant").value) return simVariant();
-  if (!hash && kept) { simPanel(); simTally(true); simBar(); simPlay(false); return; }
+  if (!hash && kept && !SIM.run) return simPour(SIM.n, { t: SIM.t });      // left before it was there
+  if (!hash && kept) { simPanel(); simPlay(false); return; }
   SIM.only = set.calibers.some(c => c.id === only) ? only : ""; SIM.follow = -1; SIM.view = "All";
   const asked = simPours().findIndex(p => p.n === parseInt(n)), usual = simPours().findIndex(p => p.stuck < 3);      // without a number: the first pour that didn't jam
   await simPour(Math.max(0, asked < 0 ? usual : asked), { t: t && !isNaN(t) ? +t : undefined, look });
 }
-async function simVariant() { const on = SIM.playing; await simPour(SIM.n, { t: SIM.t }); if (on && SIM.run) simPlay(true); }      // the other drive, at the same moment
+async function simVariant() { const on = SIM.playing || !SIM.run && !calmed.matches; await simPour(SIM.n, { t: SIM.t }); if (on && SIM.run) simPlay(true); }      // the other drive, at the same moment
 async function simPour(n, { t, look } = {}) {
-  const token = ++SIM.token, parts = simParts(), again = SIM.run && items.length && SIM.follow < 0;      // the camera stays, unless it was with a case
-  SIM.n = n; SIM.variant = $("variant").value; SIM.playing = false; SIM.follow = -1; simPanel(); simHash();
+  const token = ++SIM.token, parts = simParts(), again = cam.box && items.length && SIM.follow < 0;      // the camera stays, unless it was with a case
+  if (SIM.variant !== $("variant").value) SIM.machine = []; Object.assign(SIM, { n, variant: $("variant").value, playing: false, follow: -1, run: null, cases: [], t: t ?? 0 }); items = SIM.machine || []; $("simticks").innerHTML = ""; $("bsaid").textContent = ""; simPanel(); simHash(); redraw();      // nothing of the pour before
   status("Loading pour " + simPours()[n].n + "…");
   let run, meshes;
   try { [run, meshes] = await Promise.all([simRun(n), Promise.all(parts.map(p => mesh(p.file, p)))]); }
-  catch (err) { if (token === SIM.token) loadFailed(err, () => simPour(n, { t, look })); return; }
+  catch (err) { if (token === SIM.token && mode === "simulate") $("ssay").textContent = "It didn’t load.", loadFailed(err, () => simPour(n, { t, look })); return; }
   if (token !== SIM.token || mode !== "simulate") return;
   status("");
   const machine = machineItems(parts, meshes);
@@ -88,7 +89,7 @@ async function simPour(n, { t, look } = {}) {
   $("simticks").innerHTML = run.cases.filter(c => c.at).map(c => `<i class="${simRight(c) ? "" : "stray"}" style="--at:${c.at / simEnd()};--own:${simCal(c.id).color}"></i>`).join("");
   const still = calmed.matches || t !== undefined;    // asked for less motion, or a link to a moment: wait for Play
   SIM.t = t ?? (calmed.matches ? 14 : 0); SIM.t = Math.max(0, Math.min(simEnd(), SIM.t));
-  simPanel(); simTally(true); simApply(); simBar();
+  simPanel(); simApply();
   const c = /^c(\d+)$/.exec(look || "");
   if (c && run.cases[c[1]]) { frameAll(false, simViews().All.box); simFollow(+c[1]); } else if (look || !again) simLook(Object.keys(simViews()).find(v => v.toLowerCase() === look) || SIM.view, false);
   simPlay(!still);
@@ -123,52 +124,62 @@ function caseUnder(e, cases) {
 }
 
 // ------------------------------------------------------------------ the boxes' count, the time line and the panel
+const simLanded = () => SIM.run ? SIM.run.cases.filter(c => c.at && (c.at <= SIM.t || SIM.t >= simEnd())) : [];      // the last one lands with the last picture
+function simCount() { const landed = simLanded(), right = landed.filter(simRight).length, other = landed.length - right; return `${right} of ${SIM.run.cases.length} sorted${other ? `, ${other} elsewhere` : ""}.`; }
 function simTally(force) {                            // what has landed so far; redrawn only when that changes
-  const landed = SIM.run ? SIM.run.cases.filter(c => c.at && c.at <= SIM.t) : [], key = landed.length + "/" + SIM.n;
+  const landed = simLanded(), key = `${landed.length}/${SIM.n}/${!!SIM.run && SIM.t >= simEnd()}`;
   if (!force && SIM.tally === key) return;
   SIM.tally = key;
-  const { n, cases: total } = simPours()[SIM.n], of = total / set.calibers.length, right = landed.filter(simRight).length, again = landed.filter(c => c.bin === "again").length;
+  const of = simPours()[SIM.n].cases / set.calibers.length;
   [...$("bins").children].forEach((b, k) => {
     const c = set.calibers[k], here = landed.filter(x => x.bin === c.id), own = here.filter(simRight).length, strays = here.filter(x => !simRight(x));
     b.querySelector(".pips").innerHTML = Array.from({ length: of }, (_, i) => `<i class="${i < own ? "in" : ""}"></i>`).join("") + strays.map(x => `<i class="in stray" style="--own:${simCal(x.id).color}"></i>`).join("");
     const label = `${c.name}: ${own} of ${of} in the box${strays.length ? ", " + plural(strays.length, "stray") : ""}. Show only these`;
     b.title = label; b.setAttribute("aria-label", label);
   });
-  if ($("simfigs")) $("simfigs").innerHTML = facts([["Sorted right", String(right)], ["To pour in once more", String(again)], ["In a wrong place", String(landed.length - right - again)], ["Still in it", String(total - landed.length)]], false);
-  grab(`Pour ${n} of ${cfg.simulation.test.pours}`, `${right} of ${total} sorted`);
+  simSay(); if (Card.at === "wrong") wrongFace();
 }
+const simSay = () => { $("ssay").textContent = !SIM.run ? "Loading…" : simCount() + (SIM.follow >= 0 ? ` Following a ${simCal(SIM.run.cases[SIM.follow].id).name} case.` : ""); };
 function simBar() {
-  if (!SIM.run) return;
+  $("simplay").disabled = $("simpos").disabled = !SIM.run; if (!SIM.run) { $("simtime").textContent = ""; $("simpos").value = 0; $("simpos").style.setProperty("--f", 0); return; }
   simTally();
   const state = SIM.playing ? "pause" : SIM.t >= simEnd() ? "restart" : "play", b = $("simplay"), r = $("simpos");
   r.value = SIM.t; r.style.setProperty("--f", SIM.t / simEnd()); r.setAttribute("aria-valuetext", clock(SIM.t));
   $("simtime").textContent = `${clock(SIM.t)} of ${clock(simEnd())}`;
-  if (b.dataset.state !== state) { b.dataset.state = state; b.innerHTML = icon(state); b.title = { pause: "Pause (Space)", restart: "Play again", play: "Play (Space)" }[state]; b.setAttribute("aria-label", { pause: "Pause", restart: "Play again", play: "Play" }[state]); }
+  if (b.dataset.state !== state) { b.dataset.state = state; b.innerHTML = icon(state) + { pause: "Pause", restart: "Play again", play: "Play" }[state]; b.title = state === "restart" ? "" : "Space"; }
 }
 function simMarks() {                                 // what is chosen, in the panel and among the boxes
   for (const b of $("bins").children) press(b, b.dataset.id === SIM.only);
-  for (const b of document.querySelectorAll("#sim [data-look]")) press(b, SIM.follow < 0 && b.dataset.look === SIM.view);
-  for (const b of document.querySelectorAll("#sim [data-case]")) b.setAttribute("aria-current", +b.dataset.case === SIM.follow);
+  if (Card.at === "closer") viewsFace(); $("slet").hidden = SIM.follow < 0; simSay();
+  for (const b of $("simwrong").querySelectorAll("[data-case]")) b.setAttribute("aria-current", +b.dataset.case === SIM.follow);
   tint(SIM.follow >= 0 ? simCal(SIM.run.cases[SIM.follow].id).color : SIM.only ? simCal(SIM.only).color : "#8A948F"); glide();
 }
-function simPanel() {
-  const pours = simPours(), P = pours[SIM.n], all = cfg.simulation.test, run = SIM.run && SIM.runs.has(BASE + P.file) ? SIM.run : null, first = pours.filter((p, i) => p.n === i + 1).length;
-  $("simname").textContent = `Pour ${P.n} of ${all.pours}`;
-  const wrong = run ? run.misses.map(m => `<button class="miss" data-case="${m.case}" data-at="${m.at}"><b>${esc(simCal(run.cases[m.case].id).name)}</b><span class="soft num">${clock(m.at)}</span><small>${esc(m.why)}</small></button>`).join("") : "";
-  fill($("sim"), `<p class="soft">${P.cases} empty cases, ${P.cases / set.calibers.length} of each</p><div id="simfigs"></div>
-    <div class="seg" role="group" aria-label="Look at">${Object.keys(simViews()).map(v => `<button data-look="${v}">${v}</button>`).join("")}</div>
-    <div>${wrong ? `<h3>What went wrong</h3>${wrong}` : run ? '<h3>What went wrong</h3><p class="note">Nothing: every case reached its own box.</p>' : ""}</div>
-    <div class="stack"><h3>All ${all.pours} pours: ${all.right} of ${all.cases} right</h3><p class="note">Recorded are the first ${first} pours, and every later one in which a case didn’t reach its own box.</p>
-    <div class="pours">${pours.map((p, i) => `<button data-pour="${i}" aria-current="${i === SIM.n}" aria-label="Pour ${p.n}: ${p.right} of ${p.cases} right"><b>${p.right}</b><small>Pour ${p.n}</small></button>`).join("")}</div>
-    <p class="note">This is a physics test: nobody has built the machine yet. The test’s cases are solid and clean, so they can’t nest or be dented, and friction is a guess. When the crank sticks, the test turns it back half a turn and goes on, as a hand would: ${all.backs} times in ${all.pours} pours.</p></div>`);
-  simTally(true); simMarks();
+function simPanel() {                                  // the card, for the pour chosen; its recording may still be on its way (SIM.run: none)
+  $("simname").textContent = `Pour ${simPours()[SIM.n].n} of ${cfg.simulation.test.pours}`;
+  simTally(true); simMarks(); simBar(); simFace();
 }
-$("sim").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.look) simLook(b.dataset.look, false);
-  else if (b.dataset.pour) simPour(+b.dataset.pour);
-  else if (b.dataset.case) { simSeek(+b.dataset.at - 3); simFollow(+b.dataset.case); if (sheetOn()) sheetTo(0); simPlay(!calmed.matches); }
-};
+function simFace() { ({ wrong: wrongFace, pours: poursFace, closer: viewsFace })[Card.at]?.(); }
+document.addEventListener("face", () => { if (mode === "simulate" && SIM.n >= 0 && cfg) simFace(); else if (mode === "live" && cfg) liveFace(); });
+function wrongFace() {                                 // the face "wrong": the count so far, and every miss of this pour, with the moment of it
+  const run = SIM.run; if (!run) { fill($("simwrong"), '<p class="soft">Loading…</p>'); return; }
+  const landed = simLanded(), total = run.cases.length, right = landed.filter(simRight).length, again = landed.filter(c => c.bin === "again").length, left = total - landed.length, still = `${left} ${left === 1 ? "case is" : "cases are"} still in the machine.`;
+  fill($("simwrong"), (run.misses.length ? `<div>${run.misses.map((m, i) => `<button class="miss" id="sm${i}" data-case="${m.case}" data-at="${m.at}" title="Follow it"><b>${esc(simCal(run.cases[m.case].id).name)}</b><span class="soft num">${clock(m.at)}</span><small>${esc(m.why)}</small></button>`).join("")}</div>`
+    : `<p>${!left && right === total ? "Nothing: every case reached its own box." : SIM.t < simEnd() ? `So far nothing: ${still}` : still[0].toUpperCase() + still.slice(1)}</p>`)
+    + `<div>${facts([["Sorted right", String(right)], ["To pour in once more", String(again)], ["In a wrong place", String(landed.length - right - again)], ["Still in it", String(left)]], false)}</div>`); simMarks();
+}
+function poursFace() {                                 // the face "pours": all there are, how good the test says it is, and what that is worth
+  const pours = simPours(), P = pours[SIM.n], all = cfg.simulation.test, first = pours.filter((p, i) => p.n === i + 1).length;
+  fill($("simpours"), `<p class="lead">${all.right} of ${all.cases} cases right, in ${all.pours} pours of ${P.cases}: ${P.cases / set.calibers.length} empty ones of each caliber.</p>
+    <div class="pours">${pours.map((p, i) => `<button id="sp${i}" data-pour="${i}" aria-current="${i === SIM.n}" aria-label="Pour ${p.n}: ${p.right} of ${p.cases} right"><b>${p.right}</b><small>Pour ${p.n}</small></button>`).join("")}</div>
+    <p class="note">Recorded are the first ${first} pours, and every later one in which a case didn’t reach its own box.</p>
+    <p class="note">This is a physics test: nobody has built the machine yet. The test’s cases are solid and clean, so they can’t nest or be dented, and friction is a guess. When the crank sticks, the test turns it back half a turn and goes on, as a hand would: ${all.backs} times in ${all.pours} pours.</p>`);
+}
+function viewsFace() { const on = mode === "live" ? LV.view : SIM.follow < 0 && SIM.view; refresh("views", Object.keys(simViews()).map(v => `<button id="look-at-${v}" data-look="${v}">${v}</button>`).join("")); for (const b of $("views").children) press(b, b.dataset.look === on); glide(); }      // the face "closer", the sorter's Try it's too
+$("views").onclick = e => { const b = e.target.closest("button"); if (b) (mode === "live" ? liveLook : simLook)(b.dataset.look, false); };
+$("simwrong").onclick = e => { const b = e.target.closest("button"); if (!b) return; simSeek(+b.dataset.at - 3); simFollow(+b.dataset.case); simPlay(!calmed.matches); };
+$("simpours").onclick = e => { const b = e.target.closest("button"); if (b) simPour(+b.dataset.pour); };
+const simLet = () => { if (mode !== "simulate" || SIM.follow < 0) return false; simLook("All"); return true; };      // of the case that is followed
+Card.holds(simLet); $("slet").onclick = () => { simLet(); $("simname").focus({ preventScroll: true }); };
 $("simplay").onclick = () => SIM.run && simPlay(!SIM.playing);
 $("simnext").onclick = () => simPour((SIM.n + 1) % simPours().length);
 $("simspeed").onclick = () => { SIM.speed = { 1: 2, 2: 4, 4: .5, .5: 1 }[SIM.speed]; const b = $("simspeed"); b.textContent = (SIM.speed === .5 ? "½" : SIM.speed) + "×"; b.setAttribute("aria-label", "Speed " + b.textContent); };
@@ -176,5 +187,5 @@ $("simpos").oninput = () => { if (SIM.run) simSeek(+$("simpos").value); };
 $("simpos").onchange = () => { if (SIM.run && !SIM.playing) simHash(); };
 addEventListener("keydown", e => {
   if (mode !== "simulate" || !SIM.run || e.target.closest("input, select, button, summary")) return;
-  if (e.key === " ") { e.preventDefault(); simPlay(!SIM.playing); } else if (e.key === "Escape" && SIM.follow >= 0) simLook("All");
+  if (e.key === " ") { e.preventDefault(); simPlay(!SIM.playing); }
 });

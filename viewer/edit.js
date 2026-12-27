@@ -104,7 +104,7 @@ function editOn(name, from) {                          // take a part under the 
   if (MS.on) measureMode(false);
   const E = editOf(it.src.file); Object.assign(ED, { on: E, it, sel: null, face: null, hand: null });
   Card.go("edit", { title: name, from }); solids(); markPick();
-  status("Loading the part…"); partBase(E).then(() => { if (ED.on === E) { status(""); editSays(); } }, err => { if (ED.on === E) { editOff(); status("Couldn't load the part: " + err.message, 5000); } });
+  status("Loading the part…"); partBase(E).then(() => { if (ED.on === E) { status(""); editSays(); } }, err => { if (ED.on === E) { editOff(); status(plainly("Couldn’t load the part", err), 5000); } });
   editSays(); frameAll(true, boxOf(it), 600);
 }
 function editOff(quiet) {                              // done; quiet: another scene comes
@@ -116,7 +116,7 @@ function editOff(quiet) {                              // done; quiet: another s
 function editRun() {                                   // the newest changes win: while one shape is worked out, only the last is remembered
   const E = ED.on; if (!E) return; if (ED.busy) { ED.again = true; return; }
   ED.busy = true; ED.again = false;
-  putShape(E, !!ED.hand).catch(err => status("Couldn't change the part: " + err.message, 5000)).then(() => { ED.busy = false; if (ED.again) editRun(); else if (ED.on === E && !ED.hand) editSays(); });
+  putShape(E, !!ED.hand).catch(err => status(plainly("Couldn’t change the part", err) + (err.status === undefined ? ": " + err.message : ""), 5000)).then(() => { ED.busy = false; if (ED.again) editRun(); else if (ED.on === E && !ED.hand) editSays(); });
 }
 function editCommit() {                                // a change is finished: it can be undone from here
   const E = ED.on, now = JSON.stringify(E.ops);

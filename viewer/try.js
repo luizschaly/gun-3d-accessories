@@ -158,7 +158,7 @@ async function tryBuild(keep = true) {
     [mj, list] = await Promise.all([physics(), productItems(c, variant, layers)]);
     list.push(...roundItems(c, layers, n));
     bodies = c.open ? await sliderBodies(c, layers, list, n) : trayBodies(c, layers, list, n);
-  } catch (err) { if (t === TR.token) { items = []; TR.bodies = []; redraw(); tryBlank("Couldn’t load it", "The models or the physics didn’t come.", () => tryBuild(keep)); status("Couldn't load it: " + err.message, 0, () => tryBuild(keep)); } return; }
+  } catch (err) { if (t === TR.token) { items = []; TR.bodies = []; redraw(); tryBlank("Couldn’t load it", "The models or the physics didn’t come.", () => tryBuild(keep)); status(""); console.warn(err); if (Card.folded) Card.fold(false); } return; }      // the card says it, so it has to be there
   if (t !== TR.token || mode !== "try") return;
   status("");
   items = bodies.flatMap(b => [b, ...b.drawers].flatMap(d => d.items.map(it => Object.assign(it, { of: d }))));
