@@ -249,10 +249,9 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #bwhat em { display: none; } #ctop { margin: 18px 8px 0; } .face { padding: 6px 18px 16px; } #card .name { font-size: 22px; } #bsay { font-size: 15px; line-height: 1.45; } #bfigs { margin-top: 12px; } #blinks { margin-top: 10px; } .face .acts { bottom: -16px; margin: 0 -18px -16px; padding: 14px 18px 16px; }
 }
 @media (max-width: 599px) { #app:has(#legend:not([hidden])) #hint { display: none; } }      /* it would lie over the wall's foot and its marks */
-/* a phone's page enlarged four times, 256 px high: the card scrolls as a whole, and nothing lies over it */
-@media (max-height: 330px), (max-height: 419px) and (max-width: 599px) { .face .acts { position: static; } .carded #hint { display: none; } }
+/* a narrow and low one: the navbar's rows and the card leave the model some room */
 @media (max-height: 419px) and (max-width: 599px) {
-  #app.carded { --at: 6px; --nav: 42px; } .carded #top { --row: 36px; } .carded #modes { padding-block: 1px; } .carded :is(#cube, #scale) { display: none; } #card { max-height: 43%; } #ctop { margin-top: 10px; }
+  #app.carded { --at: 6px; --nav: 42px; } .carded #top { --row: 36px; } .carded #modes { padding-block: 1px; } .carded :is(#cube, #scale) { display: none; } #card { max-height: max(43%, 100% - 146px); } #ctop { margin-top: 10px; }
 }
 @media (max-width: 389px) { #ptools svg { display: none; } }
 @media (max-width: 429px) { #bdo .i { display: none; } #bdo .btn { padding: 0 6px; text-align: center; } }
@@ -275,6 +274,12 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #app.carded { --at: 8px; --side: calc(min(340px, 48vw) + var(--left)); } #card { width: min(340px, 48vw); right: var(--left); border-radius: 16px; } .carded #scale { left: var(--left); right: auto; }
   #bwhat em { display: none; } #ctop { margin: 16px 6px 0; } .face { padding: 2px 16px 14px; } #way { margin-bottom: 4px; } #card .name { font-size: 20px; } #bsay { margin-top: 4px; font-size: 14.5px; line-height: 1.4; } #bfigs { margin-top: 8px; } #blinks { margin-top: 8px; } .face .acts { bottom: -14px; margin: 0 -16px -14px; padding: 12px 16px 14px; }
 }
+/* a low window: the warning and the big button stay in sight, right under the title. Below 300 px (a phone's page enlarged four times) the card scrolls as a whole, and nothing lies over it */
+@media (max-height: 360px), (max-height: 419px) and (max-width: 599px) {
+  .carded #hint { display: none; } [data-face=step]:not([hidden]) { display: flex; flex-direction: column; } [data-face=step] > * { flex: none; order: 3; } #card .name { order: 0; font-size: 17px; } #bsay { display: contents; } #bsay > * { order: 2; margin-block: 4px 0; align-self: start; color: var(--soft); font-size: 14.5px; line-height: 1.35; }
+  #bsay .warn { order: 1; color: var(--ink); } [data-face=step] #way { order: 4; margin: 8px 0 0; } .face .acts { order: 5; bottom: -8px; margin-bottom: -8px; padding-block: 10px 8px; } .face .acts .btn { min-height: 38px; } #card #ctop { margin-top: 8px; min-height: 34px; } .carded .face { padding-block: 0 8px; } #bmore { padding: 0 6px; }
+}
+@media (max-height: 299px) { .face .acts { position: static; order: 1; margin-bottom: 0; padding-block: 8px 4px; } }
 @media (max-height: 520px) and (min-width: 600px) and (max-width: 735px) { #legend { width: calc(100% - var(--side) - var(--left) - 70px); } #app:has(#legend:not([hidden])) #cube { display: none; } }      /* no room for it beside the colours */
 @media (hover: none) { #keys { display: none; } .parts-list li:not(:hover) .btn { opacity: 1; } }
 @media (pointer: coarse) { #way { margin-block: -8px 0; } #way i { height: 44px; padding-block: 20.5px; } #way:hover i { padding-block: 20.5px; } #way b { bottom: 40px; } #cfold { height: 28px; } #ctop .btn { width: 40px; } .cline button { min-height: 42px; } .chips .btn, #blinks .btn { min-height: 38px; } #steps li button { min-height: 44px; } #bmore { min-height: 36px; } .line, .rounds { min-height: 44px; } .fold summary { min-height: 42px; align-items: center; } .stepper { grid-template-columns: 42px minmax(44px, 62px) 42px; } }

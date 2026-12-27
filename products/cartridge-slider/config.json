@@ -877,7 +877,7 @@
          "look": [-0.9, -0.45],
          "duration": 2.0,
          "hold": 1.8,
-         "short": "It stands on rubber feet with toes, or is screwed down without either.",
+         "short": "On feet: stick four under each base, one under each toe. Slide the toes in, and lay the link between two bases.",
          "set": [
           {"drawer": {"alpha": 0}, "bases": {"alpha": 1}, "feet": {"alpha": 1}},
           {"toes": {"move": [0, 110.0, 0], "hl": 1}, "feet": {"alpha": 1}, "toe-feet": {"move": [0, 110.0, 0]}},
@@ -889,16 +889,16 @@
          "look": [-1.0, 0.5],
          "duration": 1.4,
          "hold": 1.8,
-         "short": "Do it at the wall's own place, before a frame covers the holes. Leave room for a hand behind it.",
+         "short": "Use no feet or toes. Lay the link in, at the wall's own place, and leave room for a hand behind.",
          "set": [{"toes": {"move": [0, -110.0, 0], "alpha": 0}}, {"screws": {"alpha": 1}}]
         },
         {
-         "caption": "Set an empty frame on its base and push a peg into the seam from the back. Use a base for a single frame too: without a base, a full open drawer can tip it, so hold it for as long as a drawer is out.",
+         "caption": "Set an empty frame on its base and push a peg into the seam from the back. Use a base for a single frame too, for without a base a full open drawer can tip it, and hold the frame whenever a drawer is out.",
          "look": [-1.0, 0.5],
          "duration": 1.4,
          "hold": 1.8,
-         "short": "Use a base.",
-         "warn": "Without one, hold the frame while a drawer is out.",
+         "short": "Always use a base.",
+         "warn": "Hold the frame whenever a drawer is out.",
          "set": [
           {"toes": {"alpha": 1, "move": [0, 110.0, 0]}, "shell1": {"alpha": 1}},
           {"shell1": {"move": [0, 0, -60.0]}},
@@ -910,7 +910,7 @@
          "look": [0.95, 0.4],
          "duration": 1.4,
          "hold": 1.8,
-         "short": "It is empty too. Build the wall where you can reach its back.",
+         "short": "It is empty too. Push its peg in from the back: build where you can reach that.",
          "set": [{"shell2": {"alpha": 1, "move": [0, 0, -60.0]}}, {"peg2": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}]
         },
         {
@@ -929,7 +929,7 @@
          "near": ["shell2", "peg2", "puller"],
          "duration": 1.4,
          "hold": 1.8,
-         "short": "It pulls a peg out, so that a frame can come off.",
+         "short": "It hooks into a peg's notches and pulls it out, so a frame can come off.",
          "warn": "Take the drawers out of the wall first.",
          "set": [
           {"puller": {"alpha": 1, "move": [0, -60, 0]}},
@@ -972,6 +972,7 @@
          "duration": 1.4,
          "hold": 1.8,
          "short": "Start with the lowest drawers.",
+         "more": "the back rows",
          "warn": "Open one drawer at a time, and hold the frame with your other hand.",
          "set": [
           {"drawer": {"move": [0, -128.0, 0]}, "pull": {}, "shell1": {"alpha": 0.3}},
@@ -1318,7 +1319,7 @@
        ],
        "note": "one plate for each column. The toes print solid, 100 % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a 2.5 mm brim, all that a 180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base",
        "say": "One plate for each column: trim the brim off, also out of the channels under the base, or the toes won't go in.",
-       "short": "Cut all the brim off, or no toe fits.",
+       "short": "Cut all the brim off, the channels' too, or no toe fits.",
        "bed_mm": [180, 180],
        "layout": [[36.97, 0.0, 0], [-36.03, 17.5, 0], [-72.03, 17.5, 180], [-81.03, -82.25, 90]],
        "set": [2, 10, 4, 3],
@@ -1682,7 +1683,7 @@
        ],
        "note": "one plate for each column. The toes print solid, 100 % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a 2.5 mm brim, all that a 180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base",
        "say": "One plate for each column: trim the brim off, also out of the channels under the base, or the toes won't go in.",
-       "short": "Cut all the brim off, or no toe fits.",
+       "short": "Cut all the brim off, the channels' too, or no toe fits.",
        "bed_mm": [180, 180],
        "layout": [[36.97, 0.0, 0], [-36.03, 17.5, 0], [-72.03, 17.5, 180], [-81.03, -82.25, 90]],
        "set": [2, 10, 4, 3],
@@ -2501,7 +2502,7 @@
          "look": [-0.9, -0.45],
          "duration": 2.0,
          "hold": 1.8,
-         "short": "It stands on rubber feet with toes, or is screwed down without either.",
+         "short": "On feet: stick four under each base, one under each toe. Slide the toes in, and lay the link between two bases.",
          "set": [
           {"drawer": {"alpha": 0}, "bases": {"alpha": 1}, "feet": {"alpha": 1}},
           {"toes": {"move": [0, 110.0, 0], "hl": 1}, "feet": {"alpha": 1}, "toe-feet": {"move": [0, 110.0, 0]}},
@@ -2513,16 +2514,16 @@
          "look": [-1.0, 0.5],
          "duration": 1.4,
          "hold": 1.8,
-         "short": "Do it at the wall's own place, before a frame covers the holes. Leave room for a hand behind it.",
+         "short": "Use no feet or toes. Lay the link in, at the wall's own place, and leave room for a hand behind.",
          "set": [{"toes": {"move": [0, -110.0, 0], "alpha": 0}}, {"screws": {"alpha": 1}}]
         },
         {
-         "caption": "Set an empty frame on its base and push a peg into the seam from the back. Use a base for a single frame too: without a base, a full open drawer can tip it, so hold it for as long as a drawer is out.",
+         "caption": "Set an empty frame on its base and push a peg into the seam from the back. Use a base for a single frame too, for without a base a full open drawer can tip it, and hold the frame whenever a drawer is out.",
          "look": [-1.0, 0.5],
          "duration": 1.4,
          "hold": 1.8,
-         "short": "Use a base.",
-         "warn": "Without one, hold the frame while a drawer is out.",
+         "short": "Always use a base.",
+         "warn": "Hold the frame whenever a drawer is out.",
          "set": [
           {"toes": {"alpha": 1, "move": [0, 110.0, 0]}, "shell1": {"alpha": 1}},
           {"shell1": {"move": [0, 0, -60.0]}},
@@ -2534,7 +2535,7 @@
          "look": [0.95, 0.4],
          "duration": 1.4,
          "hold": 1.8,
-         "short": "It is empty too. Build the wall where you can reach its back.",
+         "short": "It is empty too. Push its peg in from the back: build where you can reach that.",
          "set": [{"shell2": {"alpha": 1, "move": [0, 0, -60.0]}}, {"peg2": {"alpha": 1, "move": [0, -90.0, 0], "hl": 1}}]
         },
         {
@@ -2553,7 +2554,7 @@
          "near": ["shell2", "peg2", "puller"],
          "duration": 1.4,
          "hold": 1.8,
-         "short": "It pulls a peg out, so that a frame can come off.",
+         "short": "It hooks into a peg's notches and pulls it out, so a frame can come off.",
          "warn": "Take the drawers out of the wall first.",
          "set": [
           {"puller": {"alpha": 1, "move": [0, -60, 0]}},
@@ -2596,6 +2597,7 @@
          "duration": 1.4,
          "hold": 1.8,
          "short": "Start with the lowest drawers.",
+         "more": "the back rows",
          "warn": "Open one drawer at a time, and hold the frame with your other hand.",
          "set": [
           {"drawer": {"move": [0, -128.0, 0]}, "pull": {}, "shell1": {"alpha": 0.3}},
@@ -2903,7 +2905,7 @@
        ],
        "note": "one plate for each column. The toes print solid, 100 % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a 2.5 mm brim, all that a 180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base",
        "say": "One plate for each column: trim the brim off, also out of the channels under the base, or the toes won't go in.",
-       "short": "Cut all the brim off, or no toe fits.",
+       "short": "Cut all the brim off, the channels' too, or no toe fits.",
        "bed_mm": [180, 180],
        "layout": [[36.97, 0.0, 0], [-36.03, 17.5, 0], [-72.03, 17.5, 180], [-81.03, -82.25, 90]],
        "set": [2, 10, 4, 3],
@@ -3221,7 +3223,7 @@
        ],
        "note": "one plate for each column. The toes print solid, 100 % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a 2.5 mm brim, all that a 180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base",
        "say": "One plate for each column: trim the brim off, also out of the channels under the base, or the toes won't go in.",
-       "short": "Cut all the brim off, or no toe fits.",
+       "short": "Cut all the brim off, the channels' too, or no toe fits.",
        "bed_mm": [180, 180],
        "layout": [[36.97, 0.0, 0], [-36.03, 17.5, 0], [-72.03, 17.5, 180], [-81.03, -82.25, 90]],
        "set": [2, 10, 4, 3],

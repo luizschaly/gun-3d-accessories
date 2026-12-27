@@ -57,7 +57,7 @@ DATE = (2026, 1, 1, 0, 0, 0)
 
 # ---------------------------------------------------------------- plates
 def plates(c):
-    """[(key, name, material, [(file, name, brim mm)], colour change, note, short: what of the note Build it's card shows, whole sentences)] for one caliber entry of the trays."""
+    """[(key, name, material, [(file, name, brim mm)], colour change, note, short: what of the note Build it's card shows, whole sentences, more: what the rest of the note is about)] for one caliber entry of the trays."""
     f = c["files"]
     sp = c["split"]
     halves = [(sp["files"]["half"], "Tray half", 0)] * 2 if sp.get("same_half") else \
@@ -66,16 +66,16 @@ def plates(c):
     return [
         ("tray", "Tray", "PLA", [(f["insert"], "Tray", 0)], False,
          "along the bed's 250 mm side, with no skirt and no brim; in PETG turn it 45 degrees on a 235 mm bed, 5 mm brim",
-         "It lies along the bed's 250 mm side, with no skirt and no brim."),
+         "It lies along the bed's 250 mm side, with no skirt and no brim.", "in PETG"),
         ("tray-halves", "Tray halves, for a 180 mm bed", "PLA", halves, False,
-         "both halves of one tray" + ("; the second copy turns round to join" if sp.get("same_half") else ""), "The file has both halves of one tray."),
+         "both halves of one tray" + ("; the second copy turns round to join" if sp.get("same_half") else ""), "The file has both halves of one tray.", ""),
         ("supports", "Supports for one layer", "PETG", [(f["centre_cassette"], "Centre cassette", cas_brim),
                                                         (f["rail_columns"], "Rail columns", 3), (f["rail_columns"], "Rail columns", 3)],
          False, "the centre cassette and the rail columns for both ends; brims on the rail columns"
-         + (" and the cassette" if cas_brim else ""), "The rail columns print with a brim" + (", the cassette too." if cas_brim else ".")),
+         + (" and the cassette" if cas_brim else ""), "The rail columns print with a brim" + (", the cassette too." if cas_brim else "."), ""),
         ("lid", "Centre cassette lid, two colours", "PETG", [(f["centre_cassette_lid"], "Centre cassette lid", 3)], True,
          f"plate down; filament change at Z {COLOUR_Z} mm: the caliber shows in the second colour",
-         f"Change the filament at {COLOUR_Z} mm: the caliber shows in the second colour."),
+         f"Change the filament at {COLOUR_Z} mm: the caliber shows in the second colour.", ""),
     ]
 
 
@@ -330,11 +330,11 @@ def build_caliber(job):
     out, std = {}, {}
     for variant, e in CP.variants(c):
         out[variant] = []
-        for key, name, mat, parts, colour, note, short in plates(e):
+        for key, name, mat, parts, colour, note, short, more in plates(e):
             entry = std[key][1] if key in std and std[key][0] == parts else None
             if not entry:
                 path = (prod / e["files"]["insert"]).parent / f"{e['id']}_print-{key}{'' if variant == 'insert' else '-' + variant}.3mf"
-                entry = {**plate(prod, path, name, mat, f"{e['name']}: {name} ({mat})", parts, colour, note), "short": short}
+                entry = {**plate(prod, path, name, mat, f"{e['name']}: {name} ({mat})", parts, colour, note), "short": short, **({"more": more} if more else {})}
             if variant == "insert":
                 std[key] = parts, entry
             out[variant].append(entry)

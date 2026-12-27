@@ -48,12 +48,12 @@ const first = t => (/^.*?[.!?](?= [A-Z]|$)/.exec(t) || [t])[0];      // a text's
 function plateSteps(c) {
   const own = productAnim(c), used = new Set(own ? own.items.map(i => i.file) : []), tests = c.print_files.filter(f => f.once || f.test), out = [];
   const step = (title, say, files, more) => { const rows = files.flatMap(f => rowsOf(c, f)), all = files.map(f => figuresOf(c, f)); return { title, say, files, parts: files.flatMap(f => f.parts), rows, pieces: files.flatMap(f => platePieces(c, f, f.parts, rowsOf(c, f))), g: all.reduce((a, r) => a + r.g, 0), t: all.reduce((a, r) => a + r.t, 0), ...more }; };
-  if (tests.length) out.push(step("Print the test pieces first", "No fit has been tried in print yet: try them all before the long prints. The fit test takes two of the stop bumpers, whose plate is the last one here, and some of the strip.", tests, { short: "No fit has been tried in print yet: try them all first.", once: true, loose: true }));
+  if (tests.length) out.push(step("Print the test pieces first", "No fit has been tried in print yet: try them all before the long prints. The fit test takes two of the stop bumpers, whose plate is the last one here, and some of the strip.", tests, { short: "No fit is tried yet. Add two stop bumpers and some sponge strip.", once: true, loose: true }));
   for (const f of c.print_files) {
     if (f.once || f.instead || extra(f) && !used.has(f.parts[0])) continue;
     const times = timesOf(f, planned(c)), name = f.say ? f.name.replace(/, .*/, "") : f.name, instead = c.print_files.filter(o => o.instead === f.file);
     const [count, shown] = f.say ? often(times, f.test) : ["", ""], body = sentence(f.say || f.note);
-    out.push(step("Print the " + name[0].toLowerCase() + name.slice(1), count + body, [f], { short: shown + (f.short || first(body)), warn: f.warn, count: shown ? "" : count, per: f.per, times, bed: f.bed_mm, ...(instead.length && { instead }) }));
+    out.push(step("Print the " + name[0].toLowerCase() + name.slice(1), count + body, [f], { short: shown + (f.short || first(body)), warn: f.warn, more: f.more, count: shown ? "" : count, per: f.per, times, bed: f.bed_mm, ...(instead.length && { instead }) }));
     if (f.parts.includes(c.files.insert)) out.push(...foamStep(c, planned(c).drawers));      // a pad goes in the tray
   }
   return out;
@@ -61,14 +61,14 @@ function plateSteps(c) {
 function foamStep(c, times) {                          // cutting the pads, with their cut sheet; times: for how many trays, when it isn't one
   if (!c.files.cut_sheet) return [];
   const pads = Object.keys(c.files).filter(k => /^foam_pad/.test(k)).map(k => c.files[k]);
-  return [{ title: pads.length * (times || 1) > 1 ? "Cut the foam pads" : "Cut the foam pad", say: `Print the cut sheet at 100 %, lay it on ${(c.pad && c.pad.thickness) || 6.35} mm closed-cell foam and cut along the red lines with a craft knife and a ruler, or a laser or drag-knife cutter. Start with its fit strip: it has five sizes of hole to try a round in.`, warn: "Never laser foam that contains PVC.", short: "Cut the fit strip first. Print the sheet at 100 %.", parts: pads, cut: c.files.cut_sheet, loose: true, ...(times && { per: "drawer", times }) }];
+  return [{ title: pads.length * (times || 1) > 1 ? "Cut the foam pads" : "Cut the foam pad", say: `Print the cut sheet at 100 %, lay it on ${(c.pad && c.pad.thickness) || 6.35} mm closed-cell foam and cut along the red lines with a craft knife and a ruler, or a laser or drag-knife cutter. Start with its fit strip: it has five sizes of hole to try a round in.`, warn: "Never laser PVC foam.", short: "Print the sheet at 100 %. Cut its fit strip first.", parts: pads, cut: c.files.cut_sheet, loose: true, ...(times && { per: "drawer", times }) }];
 }
 function traySteps(c) {
   const files = new Map([...Object.values(c.files), ...Object.values(c.split ? c.split.files : {})].filter(f => /\.stl$/i.test(f)).map(f => [baseName(f).replace(c.id + "_", ""), f])), halves = c.split && (c.split.files.half ? [c.split.files.half, c.split.files.half] : [c.split.files.front, c.split.files.back]), out = [];
   for (const f of c.print_files) {
     const job = jobOf(f), split = job === "tray-halves", P = PRINTS[job]; if (!P || c.split && /^tray/.test(job) && split !== isOn("split", c)) continue;
     const made = split ? halves : P.parts.map(n => files.get(n)).filter(Boolean), name = f.name.replace(/, .*| for one layer$/g, "");
-    out.push({ title: "Print the " + (split ? "tray’s two halves" : name[0].toLowerCase() + name.slice(1)), say: sentence(f.note), short: f.short, warn: f.warn, files: [f], parts: made, pieces: platePieces(c, f, made), times: timesOf(f, planned(c)), ...figuresOf(c, f), bed: f.bed_mm });
+    out.push({ title: "Print the " + (split ? "tray’s two halves" : name[0].toLowerCase() + name.slice(1)), say: sentence(f.note), short: f.short, warn: f.warn, more: f.more, files: [f], parts: made, pieces: platePieces(c, f, made), times: timesOf(f, planned(c)), ...figuresOf(c, f), bed: f.bed_mm });
   }
   return [...out, ...foamStep(c)];
 }
@@ -113,7 +113,7 @@ function buildHash() {
 async function buildBuild(want) {
   const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c), was = BD.steps[BD.at], at = BD.at, first0 = was ? BD.steps.findIndex(s => s.phase === was.phase) : 0;
   pieceHide(); BD.go++; BD.playing = BD.run = false; want ??= BD.want;
-  const name = c.capacity ? c.name : PRODUCT.name, heads = headSteps(c), joins = list => list.map((s, j) => ({ phase: "join", ...told(s.caption), short: s.short, warn: s.warn, j }));
+  const name = c.capacity ? c.name : PRODUCT.name, heads = headSteps(c), joins = list => list.map((s, j) => ({ phase: "join", ...told(s.caption), short: s.short, warn: s.warn, more: s.more, j }));
   const where = steps => {                              // the step to be at, among these
     if (want !== null) return Math.min(want, steps.length - 1); if (!was) return 0; const first = steps.findIndex(s => s.phase === was.phase), last = steps.reduce((a, s, i) => s.phase === was.phase ? i : a, 0);
     const same = steps.findIndex((s, i) => s.phase === was.phase && s.title === was.title && (was.phase !== "join" || i === at)); return same >= 0 ? same : Math.min(first + at - first0, last);
@@ -222,7 +222,7 @@ document.addEventListener("face", e => {
   buildFace(); if (BD.steps.length) buildHash(); if (e.detail.at === "steps") { const row = $("bs" + BD.at), el = $("steps"); if (row) el.scrollTop = Math.max(0, row.offsetTop - el.offsetTop - el.clientHeight / 2); }
 });
 
-// The words a step shows: its "short" and "warn" (the generators write them, or the code above), or its first sentence. "More" has all of "say"
+// The words a step shows: its "short" and "warn" (the generators write them, or the code above), or its first sentence. "More" has all of "say"; "more" is what the rest is about
 const refresh = (id, html) => { const el = $(id); if (el.made !== html) { fill(el, html); el.made = html; } };      // what is the same stays, with the focus on it
 const variantName = () => { const o = $("variant").hidden ? null : $("variant").selectedOptions[0]; return o ? o.text[0].toLowerCase() + o.text.slice(1) + (o.text === "Standard" ? " tray" : "") : ""; };
 function stepFace(S) {                                 // the main one: which step, its title, a sentence, its figures, and what to do
@@ -240,7 +240,7 @@ function stepFace(S) {                                 // the main one: which st
   }
   const next = !load.length, big = !next ? load.length > 1 ? `<button class="btn main" id="bmain" data-do="all">${icon("download")}Download ${load.length} files</button>` : load[0] : `<button class="btn main" id="bmain" data-do="${last ? "first" : "next"}">${last ? icon("restart") + "From the start" : "Next step"}</button>`;
   const shown = S.short || first(S.say), open = BD.more === S, left = shown !== S.say && shown !== S.say.slice((S.count || "").length);
-  refresh("bname", esc(S.title)); refresh("bsay", `<p>${esc(open ? S.say : shown)}</p>${S.warn ? `<p class="warn">${icon("alert")}<span>${esc(S.warn)}</span></p>` : ""}${left ? `<button id="bmore" aria-expanded="${open}">${open ? "Less" : "More"}</button>` : ""}`);
+  refresh("bname", esc(S.title)); refresh("bsay", `<p>${esc(open ? S.say : shown)}</p>${S.warn ? `<p class="warn">${icon("alert")}<span>${esc(S.warn)}</span></p>` : ""}${left ? `<button id="bmore" aria-expanded="${open}">${open ? "Less" : "More" + (S.more ? ": " + esc(S.more) : "")}</button>` : ""}`);
   refresh("bfigs", figs.join("")); refresh("blinks", links.join("")); $("bfigs").hidden = !figs.length; $("blinks").hidden = !links.length;
   const at = document.activeElement, was = BD.main; BD.main = next ? "next" : "load"; refresh("bdo", big); $("bnext").hidden = next; if (was !== BD.main) { if (next && at === $("bnext")) $("bmain").focus(); else if (!next && was && at && at.id === "bmain") $("bnext").focus(); }      // the same key, pressed again, goes on: it doesn't start to download
   const here = BD.on && BD.on.S === S && !waits, state = BD.playing ? "pause" : last && here && BD.t >= BD.on.len ? "restart" : "play", say2 = { pause: "Stop", restart: "From the start", play: "Play on from here" }[state], play = $("bplay");

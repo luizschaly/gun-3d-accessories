@@ -70,7 +70,7 @@ SOURCE = ("PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm
 POST = [f"post-{k + 1}" for k in range(len(D.POSTS))]
 SMALL = ["blade"] * 5 + ["blade-fine"] * 2 + ["thumb-wheel"] * 2 + ["cap"] * 2 + ["clip"] * 2 + ["bar", "sweeper", "gear-arm", "axle"]
 FIRST = "print these first: an M3 screw should cut its own thread in {} and hold there, and a nut should press into a thumb wheel"
-SHORT = {k + m: t for m in ("", "-motor") for k, t in {"small-parts": "Print these first, and try a screw and a nut in them.",      # of a longer note, what the step's card shows
+SHORT = {k + m: t.format("the motor's head" if m else "the crank's arm") for m in ("", "-motor") for k, t in {"small-parts": "First try a screw in {} and a nut in a thumb wheel.",      # of a longer note, what the step's card shows
                                                        "petg-parts": "They carry the load. The door stands on its edge, with a 5 mm brim."}.items()} | {
     "chute": "They stand as in the machine, without supports; the landing has a 5 mm brim.", "posts": "They lie down, their number up.", "base": "It lies flat, its numbers up.", "deck": "It lies flat, its wall up.", "cup": "It stands on its gear, open side up.",
     "wheel-1": "They lie flat, their pins up.", "wheel-2": "They lie flat, their pins up.", "wheel-3": "The plate lies flat, the gear up.", "boxes-1": "They stand open side up. Print them in their calibers' colours, if you like.", "boxes-2": "They stand open side up. Print them in their calibers' colours, if you like."}
@@ -146,7 +146,7 @@ def assembly(place, drive):
     AIR = np.array([-60.0, 40, 70])
 
     def step(caption, *moves, hold=1.6, duration=1.4, **words):
-        """moves: (parts, where they come from, where they go to, from their places). words: short, what of the caption the viewer's card shows, whole sentences; warn: what it always shows with a sign"""
+        """moves: (parts, where they come from, where they go to, from their places). words: short, what of the caption the viewer's card shows, whole sentences; more: what the rest is about; warn: what it always shows with a sign"""
         sets = {}
         for keys, come, go in moves:
             for n, k in enumerate(keys):
@@ -159,47 +159,47 @@ def assembly(place, drive):
     plain, fine = ([s[0] for s in D.STATIONS if s[3] and (s[3] > 3) == f] for f in (False, True))
     bearing = lambda k: tip[(fine if "fine" in k or "thumb" in k else plain)[int(k.split("-")[-1]) - 1]]          # noqa: E731
     box = lambda k: D.box_middle(D.BOXES.index(k[4:]))                                                             # noqa: E731
-    step("Screw the axle to the base: one screw from below. Its flat side fits the hole one way only.", (["axle"], (0, 0, 90), 0), short="One screw from below holds it.")
+    step("Screw the axle to the base: one screw from below. Its flat side fits the hole one way only.", (["axle"], (0, 0, 90), 0), short="One screw from below holds it. Its flat side fits one way only.")
     step("Stand the nine posts on the arms: post 1 on arm 1, and so on, each with two screws from below.", (of("post-"), (0, 0, 70), 0), short="Post 1 goes on arm 1, and so on. Two screws from below hold each.")
     step("Stack the wheel's five plates on the axle: plate 1 first, the pins of each in the holes of the next.", (of("wheel-"), lambda n, k: np.array([0, 0, 60 + 22 * n]), 0), hold=2, short="Plate 1 goes first. The pins of each go in the holes of the next.")
     step("Close it with a cap and a screw: the wheel should now turn freely, without wobbling.", (["cap-1"], (0, 0, 60), 0))
-    step("Screw the transfer gear's arm onto post 5: two screws from above. The gear goes on its pin and into the wheel's teeth, and a cap keeps it there.",
+    step("Screw the transfer gear's arm onto post 5: two screws from above. The gear goes on its pin and into the wheel's teeth, and a cap with a screw keeps it there.",
          (["gear-arm"], out_(D.POSTS[4], 60), 0), (["transfer-gear"], (0, 0, 60), 0), (["cap-2"], (0, 0, 90), 0), hold=2.2,
-         short="Two screws hold it. The gear goes into the wheel's teeth, under a cap.")
+         short="Two screws from above hold it. The gear goes on its pin, and a cap with a screw keeps it there.")
     step("Push the five plain blades in: from outside, between the wheel's plates, each onto the shelf of its post, with one screw. They are all the same; the posts give them their heights.",
          ([k for k in of("blade-") if "fine" not in k], lambda n, k: out_(bearing(k), 60), 0), hold=2.4, short="Each lies on the shelf of its post, between the wheel's plates. One screw holds it.")
     step("The blades for 9mm and .38 TPC stand on thumb wheels: a long screw comes up through the shelf, then the thumb wheel with a nut in it, the blade, and a nut on top.",
          (of("blade-fine", "thumb-wheel"), lambda n, k: out_(bearing(k), 60), 0), hold=2.8,
-         short="A long screw comes up through the shelf, the wheel, the blade and a nut.")
+         short="A long screw from below carries the thumb wheel, a nut in it, then the blade and a nut.")
     step("Screw the door to the chute: two screws, its thin leaf down. It gives way when a case is still halfway in as the wheel moves on.",
          (["chute"], (0, 0, 0), AIR), (["door"], out_(D.LAND + 90, 60), AIR), short="Two screws hold it, its thin leaf down.")
     step("Screw the chute onto the landing: two screws from above. The landing keeps a falling case in its pocket; under it goes the sweeper, with one screw, which clears a pocket that is still full.",
          (["landing"], (0, 0, -60), AIR), (["sweeper"], (0, 0, -90), AIR), hold=2.2, short="Two screws from above hold it. The sweeper goes under the landing, with one screw.")
     step("Set them between posts 9 and 1: four screws, from the sides.", (["chute", "door", "landing", "sweeper"], 0, 0), short="Four screws from the sides hold them.")
     step("Lay the deck on posts 1, 4 and 5 and on the chute: eight screws from above. The bar goes on the raised middle, over the chute's hole, with one screw.",
-         (["deck"], UP * 110, 0), (["bar"], UP * 150, 0), hold=2.4, short="It lies on posts 4 and 5 and on the chute too. The bar goes over the chute's hole.")
+         (["deck"], UP * 110, 0), (["bar"], UP * 150, 0), hold=2.4, short="Posts 4 and 5 and the chute carry it too, with eight screws. One screw holds the bar over the chute's hole.")
     step("Drop the drive gear into the deck: first turn the wheel until its dot points to post 1. The bevel gear under the deck meets the transfer gear's.", (["drive-gear"], UP * 80, 0), hold=2.2)
-    step("Set the cup on the deck: its dot at the deck's dot, its teeth between the drive gear's. Two clips on the deck's wall keep it down, and it turns freely under them.",
-         (["cup"], UP * 110, 0), (of("clip"), UP * 150, 0), hold=2.4, short="Put its dot at the deck's dot. Two clips keep it down, and it turns freely.")
+    step("Set the cup on the deck: its dot at the deck's dot, its teeth between the drive gear's. Two clips on the deck's wall, each with a screw, keep it down, and it turns freely under them.",
+         (["cup"], UP * 110, 0), (of("clip"), UP * 150, 0), hold=2.4, short="Put its dot at the deck's dot. Two clips, each with a screw, keep it down, and it turns freely.")
     if drive == "crank":
         step("Screw the crank's tower over the drive gear: three screws from under the deck, into nuts in its foot. The shaft goes down through it, into the gear's six sides.",
-             (["tower"], UP * 70, 0), (["crank-shaft"], UP * 130, 0), hold=2.2, short="Three screws from under the deck hold it. The shaft goes down through it, into the gear.")
+             (["tower"], UP * 70, 0), (["crank-shaft"], UP * 130, 0), hold=2.2, short="Three screws from under the deck go into nuts in its foot. The shaft goes down through it, into the gear.")
         step("The arm and the knob go on the shaft: each with a cap and a screw.", (["crank-arm"], UP * 50, 0), (["crank-cap-1"], UP * 75, 0), (["knob"], UP * 80, 0), (["crank-cap-2"], UP * 105, 0), short="A cap and a screw hold each.")
         run = "turn the crank clockwise: a little more than one turn a second. If it gets stiff, turn it back a turn and go on."
     else:
-        step("Slide the motor into its head. Two short screws from below hold it. Push the coupling onto its shaft, flat side to flat side.", (["motor-head", "coupling"], UP * 40, UP * 70), hold=2.2, short="Two short screws from below hold it. Push the coupling onto its shaft.")
-        step("Set the head over the drive gear, until the coupling sits in the gear's six sides: three screws from under the deck, into nuts in its foot.", (["motor-head", "coupling"], 0, 0), hold=2.2, short="The coupling goes into the gear's six sides. Three screws from under the deck hold the head.")
+        step("Slide the motor into its head. Two short screws from below hold it. Push the coupling onto its shaft, flat side to flat side.", (["motor-head", "coupling"], UP * 40, UP * 70), hold=2.2, short="Two short screws from below hold it. Push the coupling onto its shaft, flat side to flat side.")
+        step("Set the head over the drive gear, until the coupling sits in the gear's six sides: three screws from under the deck, into nuts in its foot.", (["motor-head", "coupling"], 0, 0), hold=2.2, short="The coupling goes into the gear's six sides. Three screws from under the deck go into nuts in its foot.")
         step("Load the program from firmware/sorter onto the Arduino, and wire it as the top of sorter.ino says. Button and light go in the hood's top, the Arduino, without its pins, slides between its two ribs, and the motor driver, wrapped in tape, lies beside it: a drop of hot glue keeps each in place. "
              "The cable leaves through the hole behind, and two screws hold the hood.", (["hood"], UP * 90, 0), hold=2.8,
-             short="Wire it as the top of sorter.ino says. All of it goes under the hood.", warn="Wrap the motor driver in tape.")
+             short="Wire it as the top of sorter.ino says. Two screws hold the hood.", more="what goes where", warn="Wrap the motor driver in tape.")
         run = "press the button; the cup should turn clockwise, seen from above (if not, swap the motor's two wires). It backs off from a jam by itself, and stops after three minutes. If the light blinks, a case hangs: free it, then press again."
     step("Push the nine boxes in between the posts: their names say where they go. The .22s come down their own shaft into the first one; the last, behind, catches a case that misses its pocket.",
-         (of("box-"), lambda n, k: out_(box(k), 90), 0), hold=2.8, short="Their names say where they go.")
+         (of("box-"), lambda n, k: out_(box(k), 90), 0), hold=2.8, short="Their names say where they go. The one for missed cases goes behind.")
     steps.append(dict(caption="Set the two fine blades: turn their thumb wheels, 0.05 mm a notch, until your shortest fired 9mm just touches the 9mm blade and your longest .38 TPC passes under it; "
-                              "the .38 TPC should touch the next one. Then tighten the nuts on top.", short="Turn their thumb wheels until your shortest fired 9mm just touches its blade. Then tighten the nuts.", set={k: dict(hl=1) for k in of("blade-fine", "thumb-wheel")}, duration=.6, hold=4))
+                              "the .38 TPC should touch the next one. Then tighten the nuts on top.", short="Turn the thumb wheels until your shortest fired 9mm touches its blade and your longest .38 TPC passes under it, touching the next. Tighten the nuts.", set={k: dict(hl=1) for k in of("blade-fine", "thumb-wheel")}, duration=.6, hold=4))
     steps.append(dict(caption=f"Pour in a handful, up to {R.EACH * len(S.CASES)} cases: then {run} Empty the .308 box when a dozen are in it.",
-                      short=("Turn the crank clockwise. If it gets stiff, turn it back a turn." if drive == "crank" else "Press the button. If the light blinks, a case hangs: free it, then press again."),
-                      warn="Look for live rounds first: it is for empty cases only.",
+                      short=(f"At most {R.EACH * len(S.CASES)} cases: turn the crank clockwise, and back a turn if it's stiff. Empty the .308 box after 12." if drive == "crank" else f"At most {R.EACH * len(S.CASES)} cases: press the button. The cup should turn clockwise, or swap the motor's two wires."), **({} if drive == "crank" else {"more": "light, .308 box"}),
+                      warn="Look for live rounds first.",
                       set={k: dict(hl=1) for k in (("crank-arm", "knob") if drive == "crank" else ("hood",))}, duration=.6, hold=4))
     assert set(start) == set(place), set(place) - set(start)
     items = [dict(id=k, file=v["file"], name=v["name"], color=v["color"], at=start[k].round(2).tolist(), **({} if k == "base" else {"alpha": 0})) for k, v in place.items()]

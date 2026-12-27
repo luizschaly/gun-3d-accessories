@@ -1323,7 +1323,7 @@
        "steps": [
         {
          "caption": "Screw the axle to the base: one screw from below. Its flat side fits the hole one way only.",
-         "short": "One screw from below holds it.",
+         "short": "One screw from below holds it. Its flat side fits one way only.",
          "set": {"axle": {"at": [0.0, 0.0, 62.0], "alpha": 1}},
          "duration": 1.4,
          "hold": 1.6
@@ -1365,8 +1365,8 @@
          "hold": 1.6
         },
         {
-         "caption": "Screw the transfer gear's arm onto post 5: two screws from above. The gear goes on its pin and into the wheel's teeth, and a cap keeps it there.",
-         "short": "Two screws hold it. The gear goes into the wheel's teeth, under a cap.",
+         "caption": "Screw the transfer gear's arm onto post 5: two screws from above. The gear goes on its pin and into the wheel's teeth, and a cap with a screw keeps it there.",
+         "short": "Two screws from above hold it. The gear goes on its pin, and a cap with a screw keeps it there.",
          "set": {
           "gear-arm": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "transfer-gear": {"at": [54.96, 10.73, 62.0], "alpha": 1},
@@ -1390,7 +1390,7 @@
         },
         {
          "caption": "The blades for 9mm and .38 TPC stand on thumb wheels: a long screw comes up through the shelf, then the thumb wheel with a nut in it, the blade, and a nut on top.",
-         "short": "A long screw comes up through the shelf, the wheel, the blade and a nut.",
+         "short": "A long screw from below carries the thumb wheel, a nut in it, then the blade and a nut.",
          "set": {
           "blade-fine-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "blade-fine-2": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -1428,7 +1428,7 @@
         },
         {
          "caption": "Lay the deck on posts 1, 4 and 5 and on the chute: eight screws from above. The bar goes on the raised middle, over the chute's hole, with one screw.",
-         "short": "It lies on posts 4 and 5 and on the chute too. The bar goes over the chute's hole.",
+         "short": "Posts 4 and 5 and the chute carry it too, with eight screws. One screw holds the bar over the chute's hole.",
          "set": {"deck": {"at": [0.0, 0.0, 62.0], "alpha": 1}, "bar": {"at": [0.0, 0.0, 62.0], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.4
@@ -1440,8 +1440,8 @@
          "hold": 2.2
         },
         {
-         "caption": "Set the cup on the deck: its dot at the deck's dot, its teeth between the drive gear's. Two clips on the deck's wall keep it down, and it turns freely under them.",
-         "short": "Put its dot at the deck's dot. Two clips keep it down, and it turns freely.",
+         "caption": "Set the cup on the deck: its dot at the deck's dot, its teeth between the drive gear's. Two clips on the deck's wall, each with a screw, keep it down, and it turns freely under them.",
+         "short": "Put its dot at the deck's dot. Two clips, each with a screw, keep it down, and it turns freely.",
          "set": {
           "cup": {"at": [0.0, 31.31, 209.0], "alpha": 1},
           "clip-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -1452,7 +1452,7 @@
         },
         {
          "caption": "Screw the crank's tower over the drive gear: three screws from under the deck, into nuts in its foot. The shaft goes down through it, into the gear's six sides.",
-         "short": "Three screws from under the deck hold it. The shaft goes down through it, into the gear.",
+         "short": "Three screws from under the deck go into nuts in its foot. The shaft goes down through it, into the gear.",
          "set": {"tower": {"at": [0.0, 0.0, 62.0], "alpha": 1}, "crank-shaft": {"at": [54.96, -20.84, 150.05], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.2
@@ -1471,7 +1471,7 @@
         },
         {
          "caption": "Push the nine boxes in between the posts: their names say where they go. The .22s come down their own shaft into the first one; the last, behind, catches a case that misses its pocket.",
-         "short": "Their names say where they go.",
+         "short": "Their names say where they go. The one for missed cases goes behind.",
          "set": {
           "box-22-lr": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "box-308-win": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -1488,7 +1488,7 @@
         },
         {
          "caption": "Set the two fine blades: turn their thumb wheels, 0.05 mm a notch, until your shortest fired 9mm just touches the 9mm blade and your longest .38 TPC passes under it; the .38 TPC should touch the next one. Then tighten the nuts on top.",
-         "short": "Turn their thumb wheels until your shortest fired 9mm just touches its blade. Then tighten the nuts.",
+         "short": "Turn the thumb wheels until your shortest fired 9mm touches its blade and your longest .38 TPC passes under it, touching the next. Tighten the nuts.",
          "set": {
           "blade-fine-1": {"hl": 1},
           "blade-fine-2": {"hl": 1},
@@ -1500,8 +1500,8 @@
         },
         {
          "caption": "Pour in a handful, up to 14 cases: then turn the crank clockwise: a little more than one turn a second. If it gets stiff, turn it back a turn and go on. Empty the .308 box when a dozen are in it.",
-         "short": "Turn the crank clockwise. If it gets stiff, turn it back a turn.",
-         "warn": "Look for live rounds first: it is for empty cases only.",
+         "short": "At most 14 cases: turn the crank clockwise, and back a turn if it's stiff. Empty the .308 box after 12.",
+         "warn": "Look for live rounds first.",
          "set": {"crank-arm": {"hl": 1}, "knob": {"hl": 1}},
          "duration": 0.6,
          "hold": 4
@@ -1923,7 +1923,7 @@
        "steps": [
         {
          "caption": "Screw the axle to the base: one screw from below. Its flat side fits the hole one way only.",
-         "short": "One screw from below holds it.",
+         "short": "One screw from below holds it. Its flat side fits one way only.",
          "set": {"axle": {"at": [0.0, 0.0, 62.0], "alpha": 1}},
          "duration": 1.4,
          "hold": 1.6
@@ -1965,8 +1965,8 @@
          "hold": 1.6
         },
         {
-         "caption": "Screw the transfer gear's arm onto post 5: two screws from above. The gear goes on its pin and into the wheel's teeth, and a cap keeps it there.",
-         "short": "Two screws hold it. The gear goes into the wheel's teeth, under a cap.",
+         "caption": "Screw the transfer gear's arm onto post 5: two screws from above. The gear goes on its pin and into the wheel's teeth, and a cap with a screw keeps it there.",
+         "short": "Two screws from above hold it. The gear goes on its pin, and a cap with a screw keeps it there.",
          "set": {
           "gear-arm": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "transfer-gear": {"at": [54.96, 10.73, 62.0], "alpha": 1},
@@ -1990,7 +1990,7 @@
         },
         {
          "caption": "The blades for 9mm and .38 TPC stand on thumb wheels: a long screw comes up through the shelf, then the thumb wheel with a nut in it, the blade, and a nut on top.",
-         "short": "A long screw comes up through the shelf, the wheel, the blade and a nut.",
+         "short": "A long screw from below carries the thumb wheel, a nut in it, then the blade and a nut.",
          "set": {
           "blade-fine-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "blade-fine-2": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -2028,7 +2028,7 @@
         },
         {
          "caption": "Lay the deck on posts 1, 4 and 5 and on the chute: eight screws from above. The bar goes on the raised middle, over the chute's hole, with one screw.",
-         "short": "It lies on posts 4 and 5 and on the chute too. The bar goes over the chute's hole.",
+         "short": "Posts 4 and 5 and the chute carry it too, with eight screws. One screw holds the bar over the chute's hole.",
          "set": {"deck": {"at": [0.0, 0.0, 62.0], "alpha": 1}, "bar": {"at": [0.0, 0.0, 62.0], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.4
@@ -2040,8 +2040,8 @@
          "hold": 2.2
         },
         {
-         "caption": "Set the cup on the deck: its dot at the deck's dot, its teeth between the drive gear's. Two clips on the deck's wall keep it down, and it turns freely under them.",
-         "short": "Put its dot at the deck's dot. Two clips keep it down, and it turns freely.",
+         "caption": "Set the cup on the deck: its dot at the deck's dot, its teeth between the drive gear's. Two clips on the deck's wall, each with a screw, keep it down, and it turns freely under them.",
+         "short": "Put its dot at the deck's dot. Two clips, each with a screw, keep it down, and it turns freely.",
          "set": {
           "cup": {"at": [0.0, 31.31, 209.0], "alpha": 1},
           "clip-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -2052,7 +2052,7 @@
         },
         {
          "caption": "Slide the motor into its head. Two short screws from below hold it. Push the coupling onto its shaft, flat side to flat side.",
-         "short": "Two short screws from below hold it. Push the coupling onto its shaft.",
+         "short": "Two short screws from below hold it. Push the coupling onto its shaft, flat side to flat side.",
          "set": {
           "motor-head": {"at": [0.0, -52.43, 108.38], "alpha": 1},
           "coupling": {"at": [54.96, -73.27, 196.43], "alpha": 1}
@@ -2062,14 +2062,15 @@
         },
         {
          "caption": "Set the head over the drive gear, until the coupling sits in the gear's six sides: three screws from under the deck, into nuts in its foot.",
-         "short": "The coupling goes into the gear's six sides. Three screws from under the deck hold the head.",
+         "short": "The coupling goes into the gear's six sides. Three screws from under the deck go into nuts in its foot.",
          "set": {"motor-head": {"at": [0.0, 0.0, 62.0], "alpha": 1}, "coupling": {"at": [54.96, -20.84, 150.05], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.2
         },
         {
          "caption": "Load the program from firmware/sorter onto the Arduino, and wire it as the top of sorter.ino says. Button and light go in the hood's top, the Arduino, without its pins, slides between its two ribs, and the motor driver, wrapped in tape, lies beside it: a drop of hot glue keeps each in place. The cable leaves through the hole behind, and two screws hold the hood.",
-         "short": "Wire it as the top of sorter.ino says. All of it goes under the hood.",
+         "short": "Wire it as the top of sorter.ino says. Two screws hold the hood.",
+         "more": "what goes where",
          "warn": "Wrap the motor driver in tape.",
          "set": {"hood": {"at": [0.0, 0.0, 62.0], "alpha": 1}},
          "duration": 1.4,
@@ -2077,7 +2078,7 @@
         },
         {
          "caption": "Push the nine boxes in between the posts: their names say where they go. The .22s come down their own shaft into the first one; the last, behind, catches a case that misses its pocket.",
-         "short": "Their names say where they go.",
+         "short": "Their names say where they go. The one for missed cases goes behind.",
          "set": {
           "box-22-lr": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "box-308-win": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -2094,7 +2095,7 @@
         },
         {
          "caption": "Set the two fine blades: turn their thumb wheels, 0.05 mm a notch, until your shortest fired 9mm just touches the 9mm blade and your longest .38 TPC passes under it; the .38 TPC should touch the next one. Then tighten the nuts on top.",
-         "short": "Turn their thumb wheels until your shortest fired 9mm just touches its blade. Then tighten the nuts.",
+         "short": "Turn the thumb wheels until your shortest fired 9mm touches its blade and your longest .38 TPC passes under it, touching the next. Tighten the nuts.",
          "set": {
           "blade-fine-1": {"hl": 1},
           "blade-fine-2": {"hl": 1},
@@ -2106,8 +2107,9 @@
         },
         {
          "caption": "Pour in a handful, up to 14 cases: then press the button; the cup should turn clockwise, seen from above (if not, swap the motor's two wires). It backs off from a jam by itself, and stops after three minutes. If the light blinks, a case hangs: free it, then press again. Empty the .308 box when a dozen are in it.",
-         "short": "Press the button. If the light blinks, a case hangs: free it, then press again.",
-         "warn": "Look for live rounds first: it is for empty cases only.",
+         "short": "At most 14 cases: press the button. The cup should turn clockwise, or swap the motor's two wires.",
+         "more": "light, .308 box",
+         "warn": "Look for live rounds first.",
          "set": {"hood": {"hl": 1}},
          "duration": 0.6,
          "hold": 4
@@ -2146,7 +2148,7 @@
         "models/v7/crank-cap.stl"
        ],
        "note": "print these first: an M3 screw should cut its own thread in the crank's arm and hold there, and a nut should press into a thumb wheel",
-       "short": "Print these first, and try a screw and a nut in them.",
+       "short": "First try a screw in the crank's arm and a nut in a thumb wheel.",
        "bed_mm": [256, 256],
        "layout": [
         [-14.0, -33.23, 270],
@@ -2396,7 +2398,7 @@
         "models/v7/hood.stl"
        ],
        "note": "print these first: an M3 screw should cut its own thread in the motor's head and hold there, and a nut should press into a thumb wheel",
-       "short": "Print these first, and try a screw and a nut in them.",
+       "short": "First try a screw in the motor's head and a nut in a thumb wheel.",
        "bed_mm": [256, 256],
        "layout": [
         [-21.86, -51.16, 270],
@@ -2692,6 +2694,7 @@
       "/animations/0/items/41/name": "Box, .38 TPC (Taurus)",
       "/animations/0/steps/6/caption": "The blades for 9mm and .38 TPC stand on thumb wheels: a long screw comes up through the shelf, then the thumb wheel with a nut in it, the blade, and a nut on top.",
       "/animations/0/steps/16/caption": "Set the two fine blades: turn their thumb wheels, 0.05 mm a notch, until your shortest fired 9mm just touches the 9mm blade and your longest .38 TPC passes under it; the .38 TPC should touch the next one. Then tighten the nuts on top.",
+      "/animations/0/steps/16/short": "Turn the thumb wheels until your shortest fired 9mm touches its blade and your longest .38 TPC passes under it, touching the next. Tighten the nuts.",
       "/animations/1/items/31/name": "Blade, .38 TPC (Taurus)",
       "/animations/1/items/31/color": "#3F9A5B",
       "/animations/1/items/33/name": "Thumb wheel, .38 TPC (Taurus)",
@@ -2703,6 +2706,7 @@
       "/animations/1/items/41/name": "Box, .38 TPC (Taurus)",
       "/animations/1/steps/6/caption": "The blades for 9mm and .38 TPC stand on thumb wheels: a long screw comes up through the shelf, then the thumb wheel with a nut in it, the blade, and a nut on top.",
       "/animations/1/steps/17/caption": "Set the two fine blades: turn their thumb wheels, 0.05 mm a notch, until your shortest fired 9mm just touches the 9mm blade and your longest .38 TPC passes under it; the .38 TPC should touch the next one. Then tighten the nuts on top.",
+      "/animations/1/steps/17/short": "Turn the thumb wheels until your shortest fired 9mm touches its blade and your longest .38 TPC passes under it, touching the next. Tighten the nuts.",
       "/print_files/11/parts/2": "models/v7/box-38-tpc.stl",
       "/print_files/11/parts/3": "models/v7/box-22-lr.stl",
       "/print_files/11/on/2/0": "Box, .38 TPC",

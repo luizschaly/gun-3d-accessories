@@ -103,7 +103,8 @@
        "note": "along the bed's 250 mm side, with no skirt and no brim; in PETG turn it 45 degrees on a 235 mm bed, 5 mm brim",
        "set": [3, 15, 5, 4],
        "yours": true,
-       "short": "It lies along the bed's 250 mm side, with no skirt and no brim."
+       "short": "It lies along the bed's 250 mm side, with no skirt and no brim.",
+       "more": "in PETG"
       },
       {
        "name": "Tray halves, for a 180 mm bed",
@@ -162,7 +163,8 @@
        "note": "along the bed's 250 mm side, with no skirt and no brim; in PETG turn it 45 degrees on a 235 mm bed, 5 mm brim",
        "set": [3, 15, 5, 4],
        "yours": true,
-       "short": "It lies along the bed's 250 mm side, with no skirt and no brim."
+       "short": "It lies along the bed's 250 mm side, with no skirt and no brim.",
+       "more": "in PETG"
       },
       {
        "name": "Tray halves, for a 180 mm bed",
