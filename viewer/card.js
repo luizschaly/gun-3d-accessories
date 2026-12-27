@@ -22,14 +22,18 @@ const Card = (() => {
   function focus(to) {                                 // back to the button that opened a face (drawn again since, perhaps), or to the title of the one shown
     const b = to && (to.isConnected ? to : to.id && $(to.id)); (b && b.offsetWidth ? b : at === first() ? face(at).querySelector("h2") : $("ctitle"))?.focus({ preventScroll: true });
   }
-  function lend(on) {
-    for (const slot of el.querySelectorAll("[data-takes]")) { const it = $(slot.dataset.takes); if (!homes.has(it)) { const mark = document.createComment(""); it.before(mark); homes.set(it, mark); } if (on) slot.append(it); else homes.get(it).after(it); }
+  function lend() {                                    // each control to the face of this page that takes it; without one, home
+    const slots = [...el.querySelectorAll("[data-takes]")];
+    for (const id of new Set(slots.map(s => s.dataset.takes))) {
+      const it = $(id), slot = slots.find(s => s.dataset.takes === id && s.closest(".face").dataset.for.split(" ").includes(mode)); if (!homes.has(it)) { const mark = document.createComment(""); it.before(mark); homes.set(it, mark); }
+      if (slot) slot.append(it); else homes.get(it).after(it);
+    }
   }
   const card = {
     get on() { return !!at; }, get at() { return at; }, get folded() { return folded; },
     main(to) {
       if (to === mode) return; mode = to; trail = []; look = false; const name = first();
-      lend(!!name); el.hidden = !name; $("app").classList.toggle("carded", !!name); put(name);
+      lend(); el.hidden = !name; $("app").classList.toggle("carded", !!name); put(name);
     },
     go(name, { from = null, keep = true, title } = {}) {
       if (!face(name) || !keep && (folded || at !== first() && !look)) return false;
@@ -47,6 +51,7 @@ const Card = (() => {
       look = false; put(to ? to.name : first(), to?.title); if (inside) focus(to?.from); return true;
     },
     fold(on = !folded) {
+      if (on && el.contains(document.activeElement)) $("cfold").focus({ preventScroll: true });      // what had it is put away
       folded = on; el.classList.toggle("folded", on); const say = on ? "Show the card" : "Hide the card"; $("cfold").title = say + " (P)"; $("cfold").setAttribute("aria-label", say); $("cfold").setAttribute("aria-expanded", !on); relayout(); glide();
     },
   };

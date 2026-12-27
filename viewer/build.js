@@ -41,17 +41,19 @@ function figuresOf(c, f) {
   const list = f.parts ? rowsOf(c, f).map(r => ({ qty: 1, g: atNozzle(r).g, t: minutes(atNozzle(r).time) })) : slicedOf(c, f);
   return list.length ? { g: list.reduce((a, r) => a + r.qty * (r.g || 0), 0), t: list.reduce((a, r) => a + r.qty * r.t, 0) } : {};
 }
-const TWICE = ["", "", "twice", "three times", "four times"], often = (n, test) => { const all = `Print it ${TWICE[n] || n + " times"}`; return n > 1 ? all + (test ? ", the one with the test pieces included. " : ". ") : test ? "Done already, if you printed it with the test pieces. " : ""; };
+const TWICE = ["", "", "twice", "three times", "four times"], often = (n, test) => { const all = `Print it ${TWICE[n] || n + " times"}`; return n > 1 ? test ? [all + ", the one with the test pieces included. ", "One of them came with the test pieces. "] : [all + ". ", ""] : test ? ["Done already, if you printed it with the test pieces. ", "It’s done, if you printed the test pieces. "] : ["", ""]; };      // [all of it, what the card shows: its figures have the number]
+const first = t => (/^.*?[.!?](?= [A-Z]|$)/.exec(t) || [t])[0];      // a text's first whole sentence
 // The printing steps of what names its parts: the tests in one step, then a plate each, as often as "times" says. A plate in place of another (the narrow and the wide pegs) is beside
 // that one, in "instead". What goes with a wall is a step when it is used in putting it together (the covers aren't)
 function plateSteps(c) {
   const own = productAnim(c), used = new Set(own ? own.items.map(i => i.file) : []), tests = c.print_files.filter(f => f.once || f.test), out = [];
   const step = (title, say, files, more) => { const rows = files.flatMap(f => rowsOf(c, f)), all = files.map(f => figuresOf(c, f)); return { title, say, files, parts: files.flatMap(f => f.parts), rows, pieces: files.flatMap(f => platePieces(c, f, f.parts, rowsOf(c, f))), g: all.reduce((a, r) => a + r.g, 0), t: all.reduce((a, r) => a + r.t, 0), ...more }; };
-  if (tests.length) out.push(step("Print the test pieces first", "No fit has been tried in print yet: try them all before the long prints. The fit test takes two of the stop bumpers, whose plate is the last one here, and some of the strip.", tests, { once: true, loose: true }));
+  if (tests.length) out.push(step("Print the test pieces first", "No fit has been tried in print yet: try them all before the long prints. The fit test takes two of the stop bumpers, whose plate is the last one here, and some of the strip.", tests, { short: "No fit has been tried in print yet: try them all first.", once: true, loose: true }));
   for (const f of c.print_files) {
     if (f.once || f.instead || extra(f) && !used.has(f.parts[0])) continue;
     const times = timesOf(f, planned(c)), name = f.say ? f.name.replace(/, .*/, "") : f.name, instead = c.print_files.filter(o => o.instead === f.file);
-    out.push(step("Print the " + name[0].toLowerCase() + name.slice(1), (f.say ? often(times, f.test) : "") + sentence(f.say || f.note), [f], { per: f.per, times, bed: f.bed_mm, ...(instead.length && { instead }) }));
+    const [count, shown] = f.say ? often(times, f.test) : ["", ""], body = sentence(f.say || f.note);
+    out.push(step("Print the " + name[0].toLowerCase() + name.slice(1), count + body, [f], { short: shown + (f.short || first(body)), warn: f.warn, count: shown ? "" : count, per: f.per, times, bed: f.bed_mm, ...(instead.length && { instead }) }));
     if (f.parts.includes(c.files.insert)) out.push(...foamStep(c, planned(c).drawers));      // a pad goes in the tray
   }
   return out;
@@ -59,23 +61,23 @@ function plateSteps(c) {
 function foamStep(c, times) {                          // cutting the pads, with their cut sheet; times: for how many trays, when it isn't one
   if (!c.files.cut_sheet) return [];
   const pads = Object.keys(c.files).filter(k => /^foam_pad/.test(k)).map(k => c.files[k]);
-  return [{ title: pads.length * (times || 1) > 1 ? "Cut the foam pads" : "Cut the foam pad", say: `Print the cut sheet at 100 %, lay it on ${(c.pad && c.pad.thickness) || 6.35} mm closed-cell foam and cut along the red lines with a craft knife and a ruler, or a laser or drag-knife cutter. Start with its fit strip: it has five sizes of hole to try a round in.`, parts: pads, cut: c.files.cut_sheet, loose: true, ...(times && { per: "drawer", times }) }];
+  return [{ title: pads.length * (times || 1) > 1 ? "Cut the foam pads" : "Cut the foam pad", say: `Print the cut sheet at 100 %, lay it on ${(c.pad && c.pad.thickness) || 6.35} mm closed-cell foam and cut along the red lines with a craft knife and a ruler, or a laser or drag-knife cutter. Start with its fit strip: it has five sizes of hole to try a round in.`, warn: "Never laser foam that contains PVC.", short: "Cut the fit strip first. Print the sheet at 100 %.", parts: pads, cut: c.files.cut_sheet, loose: true, ...(times && { per: "drawer", times }) }];
 }
 function traySteps(c) {
   const files = new Map([...Object.values(c.files), ...Object.values(c.split ? c.split.files : {})].filter(f => /\.stl$/i.test(f)).map(f => [baseName(f).replace(c.id + "_", ""), f])), halves = c.split && (c.split.files.half ? [c.split.files.half, c.split.files.half] : [c.split.files.front, c.split.files.back]), out = [];
   for (const f of c.print_files) {
     const job = jobOf(f), split = job === "tray-halves", P = PRINTS[job]; if (!P || c.split && /^tray/.test(job) && split !== isOn("split", c)) continue;
     const made = split ? halves : P.parts.map(n => files.get(n)).filter(Boolean), name = f.name.replace(/, .*| for one layer$/g, "");
-    out.push({ title: "Print the " + (split ? "tray’s two halves" : name[0].toLowerCase() + name.slice(1)), say: sentence(f.note), files: [f], parts: made, pieces: platePieces(c, f, made), times: timesOf(f, planned(c)), ...figuresOf(c, f), bed: f.bed_mm });
+    out.push({ title: "Print the " + (split ? "tray’s two halves" : name[0].toLowerCase() + name.slice(1)), say: sentence(f.note), short: f.short, warn: f.warn, files: [f], parts: made, pieces: platePieces(c, f, made), times: timesOf(f, planned(c)), ...figuresOf(c, f), bed: f.bed_mm });
   }
   return [...out, ...foamStep(c)];
 }
 // All the steps up to putting it together
 function headSteps(c) {
   const { units, drawers, each, says } = planned(c), rounds = drawers * each, tests = c.print_files.some(f => f.once), strip = (c.print_parts || []).some(r => r.length_mm);
-  const say = !c.capacity ? `For one ${cfg.unit.toLowerCase()}. Every print fits a bed of ${by(c.print_files[0].bed_mm)} mm. The parts are listed under “All of it”.`
-    : `For ${plural(rounds, "round")}, in ${plural(units, (cfg.unit || "Tray").toLowerCase())}${says ? ` (${says})` : ""}${tests ? ", with the test pieces" : ""}. ` + (strip ? "Take the softest sponge strip you find: with a firm one a column can tip as you pull a drawer." : "For more, change the rounds under “All of it”.");
-  return [{ phase: "get", title: "Get the material", say }, ...(c.print_files[0].parts ? plateSteps(c) : traySteps(c)).map(s => ({ phase: "print", c, ...s }))];      // c: whose they are, for the card can be drawn while another caliber's are on their way
+  const say = !c.capacity ? `For one ${cfg.unit.toLowerCase()}. Every print fits a bed of ${by(c.print_files[0].bed_mm)} mm. The list of all things names its parts.`
+    : `For ${plural(rounds, "round")}, in ${plural(units, (cfg.unit || "Tray").toLowerCase())}${says ? ` (${says})` : ""}${tests ? ", with the test pieces" : ""}. ` + (strip ? "Take the softest sponge strip you find: with a firm one a column can tip as you pull a drawer." : "For more, change the rounds in the list of all things.");
+  return [{ phase: "get", title: "Get the material", say, short: !c.capacity ? `Every print fits a bed of ${by(c.print_files[0].bed_mm)} mm.` : strip ? `This is for ${plural(rounds, "round")}. Take the softest sponge strip.` : `This is for ${plural(rounds, "round")}, in ${plural(units, (cfg.unit || "Tray").toLowerCase())}.` }, ...(c.print_files[0].parts ? plateSteps(c) : traySteps(c)).map(s => ({ phase: "print", c, ...s }))];      // c: whose they are, for the card can be drawn while another caliber's are on their way
 }
 function buildPlanned() { headSteps(cal).forEach((s, i) => { const S = BD.steps[i]; if (S && S.phase === s.phase) Object.assign(S, s); }); buildSays(); if (PIECE.p) pieceFill(); }      // other rounds or another nozzle: the same steps, other figures
 // A caption told as a title and the rest: "…and it drops into the sill's hole; the click arm's bump drops…" -> "It drops into the sill's hole", "The click arm's bump drops…"
@@ -101,7 +103,7 @@ function buildEnter(hash) {
   }
   const built = buildBuild(want); if (face) Card.go(face); else Card.back(true); return built;
 }
-function buildLeave() { BD.token++; BD.go++; BD.playing = BD.run = false; BD.steps = []; BD.on = BD.want = BD.more = null; A.spec = null; A.list = []; LOOK.grow = LOOK.floor = null; if (mode === "build") Card.back(true); pieceGone(); }
+function buildLeave() { BD.token++; BD.go++; BD.playing = BD.run = false; BD.steps = []; BD.on = BD.want = BD.more = null; A.spec = null; A.list = []; LOOK.grow = LOOK.floor = null; if (mode === "build") Card.back(true); pieceGone(false); }
 function buildHash() {
   const c = cal, flags = [isOn("split", c) && "split", (BD.want ?? BD.at) && "s" + ((BD.want ?? BD.at) + 1), ["plan", "files"].includes(Card.at) && Card.at, ...editFlags(c.id)].filter(Boolean).join(",");
   BD.hash = ["build", c.id, $("variant").value, $("layers").value].concat(flags || []).join("/");
@@ -111,7 +113,7 @@ function buildHash() {
 async function buildBuild(want) {
   const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c), was = BD.steps[BD.at], at = BD.at, first0 = was ? BD.steps.findIndex(s => s.phase === was.phase) : 0;
   pieceHide(); BD.go++; BD.playing = BD.run = false; want ??= BD.want;
-  const name = c.capacity ? c.name : PRODUCT.name, heads = headSteps(c), joins = list => list.map((s, j) => ({ phase: "join", ...told(s.caption), j }));
+  const name = c.capacity ? c.name : PRODUCT.name, heads = headSteps(c), joins = list => list.map((s, j) => ({ phase: "join", ...told(s.caption), short: s.short, warn: s.warn, j }));
   const where = steps => {                              // the step to be at, among these
     if (want !== null) return Math.min(want, steps.length - 1); if (!was) return 0; const first = steps.findIndex(s => s.phase === was.phase), last = steps.reduce((a, s, i) => s.phase === was.phase ? i : a, 0);
     const same = steps.findIndex((s, i) => s.phase === was.phase && s.title === was.title && (was.phase !== "join" || i === at)); return same >= 0 ? same : Math.min(first + at - first0, last);
@@ -216,46 +218,35 @@ function buildFace() {                                 // the other face that is
   const make = { steps: stepList, plan: planner, choose: chooseFace, plate: plateFace, files: () => files(cal) }[Card.at]; $("planner").dataset.title = cal && cal.capacity ? "Rounds and nozzle" : "Parts and nozzle"; if (make) make();
 }
 document.addEventListener("face", e => {
-  if (e.detail.at === "piece") pieceBack(); else pieceGone(); if (mode !== "build" || !cal) return;
+  if (e.detail.at === "piece") pieceBack(); else pieceGone(e.detail.at && e.detail.at !== "step"); if (mode !== "build" || !cal) return;
   buildFace(); if (BD.steps.length) buildHash(); if (e.detail.at === "steps") { const row = $("bs" + BD.at), el = $("steps"); if (row) el.scrollTop = Math.max(0, row.offsetTop - el.offsetTop - el.clientHeight / 2); }
 });
 
-// The words a step shows: as many of its sentences as there is room for, the last perhaps only as far as its first clause -> [them, whether something is left out, whether that has a warning in it]
-const WARNS = /\b(hold|empty) (it|the)\b|\b(don|won|can).t\b|\bnever\b|\btips?\b|\bor (no|they|it|the)\b|\bbrims?\b|\bbefore\b|\bat a time\b|\btoo (little|much)\b|\bif (it|not|the)\b|\btape\b|\bin reach\b|\bcan reach\b|\bfirst(?=[,.:])|\bfirst turn\b/i;      // rather one too many
-const many = t => t.split(/[ \n]+/).filter(w => /[\p{L}\d]/u.test(w)).length;      // a figure is one word with its unit (Site.units())
-function brief(say, room) {
-  if (many(Site.units(say)) <= room) return [say, false, false];
-  const took = []; let left = room - 4, at = 0;        // four are for "More, with a warning"
-  for (const s of say.split(/(?<=[.!?]) (?=[A-Z])/)) {
-    const n = many(Site.units(s)); if (n <= left) { took.push(s); left -= n; at += s.length + 1; continue; }
-    const part = [/^.{8,}?(?=[:;] | \()/, /^.{8,}?(?=, )/].map(r => (r.exec(s) || [""])[0]).find((p, i) => p && (many(p) <= left || i && !took.length)); if (part) { took.push(part + "."); at += part.length; } else if (!took.length) { took.push(s); at += s.length; } break;
-  }
-  const rest = say.slice(at); return [took.join(" "), /\p{L}/u.test(rest), WARNS.test(rest)];
-}
+// The words a step shows: its "short" and "warn" (the generators write them, or the code above), or its first sentence. "More" has all of "say"
 const refresh = (id, html) => { const el = $(id); if (el.made !== html) { fill(el, html); el.made = html; } };      // what is the same stays, with the focus on it
 const variantName = () => { const o = $("variant").hidden ? null : $("variant").selectedOptions[0]; return o ? o.text[0].toLowerCase() + o.text.slice(1) + (o.text === "Standard" ? " tray" : "") : ""; };
 function stepFace(S) {                                 // the main one: which step, its title, a sentence, its figures, and what to do
   const n = BD.steps.length, c = S.c || cal, last = BD.at === n - 1, waits = BD.want !== null, load = [], figs = [], links = [];
   refresh("bwhat", `<i style="background:${c.color}"></i><b>${esc(c.capacity ? c.name : PRODUCT.name)}</b><span>${esc(variantName()).replace(/ .*/, "<em>$&</em>")}${layersOf(c) > 1 && !productAnim(c) ? ", " + plural(layersOf(c), "tray") : ""}</span>${icon("down")}`); refresh("bnum", `${BD.at + 1} of ${n}${icon("down")}`);
-  if (S.phase === "get") { const rows = shopping(c).filter(r => r[0] !== "For the wall").slice(0, 4); figs.push(`<dl class="facts">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${String(v).split(/, |; /)[0]}</dd></div>`).join("")}</dl>`); links.push('<button class="btn" id="ball" data-go="plan">All of it</button>'); }
+  if (S.phase === "get") { const KINDS = ["PLA", "PETG", "Foam sheet", "Sponge strip", "Motor"], all = shopping(c).filter(r => r[0] !== "For the wall"), rows = [...all].sort((a, b) => [a, b].map(r => (KINDS.indexOf(r[0]) + 9) % 9).reduce((x, y) => x - y)).slice(0, 4);      // what this one is made of, then the small things
+     figs.push(`<dl class="facts">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${String(v).split(/, |; /)[0]}</dd></div>`).join("")}</dl>`); links.push(`<button class="btn" id="ball" data-go="plan">All ${all.length} things</button>`); }
   else if (S.cut) { const foam = planParts(c, 1, S.times).find(r => r.area); figs.push(`<span><b>${plural(S.parts.length * (S.times || 1), "pad")}</b></span>`, foam ? `<span><b>${Math.ceil(foam.area * foam.qty)} cm²</b> of foam</span>` : ""); load.push(loadLink(S.cut, "Download the cut sheet", "bmain", "main")); }
   else if (S.phase === "print") {
     const mats = [...new Set(S.files.map(f => f.material))], own = kindsOf(S.pieces), stl = changedIn(S.pieces), k = stl.length && S.pieces.length === 1 ? grown(S.pieces[0].part) : 1, times = S.once ? 1 : S.times || 1;
     if (S.t) figs.push(`<span><b>${times > 1 ? times + "\u00a0×\u00a0" : ""}${hm(S.t)}</b> to print</span>`); if (S.g) figs.push(`<span><b>${stl.length ? "about " : ""}${gramsOf(S.g * k)}</b> ${mats.length > 1 ? "in all" : mats[0]}${times > 1 ? " each" : ""}</span>`);
     for (const f of S.files) { const parts = changedIn(ofFile(S, f)); if (parts.length) load.push(...parts.map(x => loadPart(x, "bmain", "main"))); else load.push(loadLink(f.file, S.instead ? "Download " + sizeOf(f) : "Download 3MF", "bmain", "main")); }
-    if (own.length === 1) links.push(pieceButton(S, own[0]).replace(/>.*<\/button>$/, ">How to print it</button>")); else if (S.files.length === 1 && many(own.map(p => p.name).join(" ")) <= 6) links.push(...own.map(p => pieceButton(S, p))); else links.push(`<button class="btn" id="bpieces" data-go="plate">Its ${S.pieces.length} pieces</button>`);
+    if (own.length === 1) links.push(pieceButton(S, own[0]).replace(/>.*<\/button>$/, ">How to print it</button>")); else if (S.files.length === 1 && own.map(p => p.name).join(" ").split(" ").length <= 6) links.push(...own.map(p => pieceButton(S, p))); else links.push(`<button class="btn" id="bpieces" data-go="plate">Its ${S.pieces.length} pieces</button>`);
     if (S.instead) links.push('<button class="btn" id="bsizes" data-go="plate">Other sizes</button>');
   }
   const next = !load.length, big = !next ? load.length > 1 ? `<button class="btn main" id="bmain" data-do="all">${icon("download")}Download ${load.length} files</button>` : load[0] : `<button class="btn main" id="bmain" data-do="${last ? "first" : "next"}">${last ? icon("restart") + "From the start" : "Next step"}</button>`;
-  const others = many([$("bwhat"), $("bnum")].map(e => e.innerText || e.textContent.replace(PRODUCT.name, PRODUCT.name + " ")).join(" ")) + many(Site.units(S.title)) + many([figs, links, big].flat().join("\n").replace(/<\/?(b|span|small)\b[^>]*>/g, " ").replace(/<[^>]*>/g, "\n"));
-  const [say, left, warns] = BD.more === S ? [S.say, true, false] : brief(S.say, 40 - others);
-  refresh("bname", esc(S.title)); refresh("bsay", `<p>${esc(say)}</p>${left ? `<button id="bmore" aria-expanded="${BD.more === S}">${BD.more === S ? "Less" : warns ? icon("alert") + "More, with a warning" : "More"}</button>` : ""}`);
+  const shown = S.short || first(S.say), open = BD.more === S, left = shown !== S.say && shown !== S.say.slice((S.count || "").length);
+  refresh("bname", esc(S.title)); refresh("bsay", `<p>${esc(open ? S.say : shown)}</p>${S.warn ? `<p class="warn">${icon("alert")}<span>${esc(S.warn)}</span></p>` : ""}${left ? `<button id="bmore" aria-expanded="${open}">${open ? "Less" : "More"}</button>` : ""}`);
   refresh("bfigs", figs.join("")); refresh("blinks", links.join("")); $("bfigs").hidden = !figs.length; $("blinks").hidden = !links.length;
   const at = document.activeElement, was = BD.main; BD.main = next ? "next" : "load"; refresh("bdo", big); $("bnext").hidden = next; if (was !== BD.main) { if (next && at === $("bnext")) $("bmain").focus(); else if (!next && was && at && at.id === "bmain") $("bnext").focus(); }      // the same key, pressed again, goes on: it doesn't start to download
   const here = BD.on && BD.on.S === S && !waits, state = BD.playing ? "pause" : last && here && BD.t >= BD.on.len ? "restart" : "play", say2 = { pause: "Stop", restart: "From the start", play: "Play on from here" }[state], play = $("bplay");
   if (play.dataset.state !== state) { play.dataset.state = state; play.innerHTML = icon(state); play.title = say2 + (state === "play" ? " (Space)" : ""); play.setAttribute("aria-label", say2); } play.hidden = state === "restart"; $("bback").disabled = !BD.at; $("bnext").disabled = last;
-  wayFill(BD.playing && here ? Math.min(1, BD.t / BD.on.len) : 1); const way = $("way"), now = `${BD.at + 1} of ${n}: ${S.title}`; way.setAttribute("aria-valuemax", n); way.setAttribute("aria-valuenow", BD.at + 1); way.setAttribute("aria-valuetext", now);
-  const told = Site.units(`Step ${now}`); if (!waits && $("bsaid").textContent !== told) $("bsaid").textContent = told;
+  wayFill(BD.playing && here ? Math.min(1, BD.t / BD.on.len) : 1); const way = $("way"), now = `${BD.at + 1} of ${n}: ${S.title}${S.warn ? ". " + S.warn : ""}`; way.setAttribute("aria-valuemax", n); way.setAttribute("aria-valuenow", BD.at + 1); way.setAttribute("aria-valuetext", now);
+  const said = Site.units("Step " + now); if (!waits && BD.said !== said) { BD.said = said; $("bsaid").textContent = document.activeElement === way ? "" : said; }      // with the focus on the bars, they say it themselves
 }
 $("bsay").onclick = e => { if (e.target.closest("#bmore")) { const S = BD.steps[BD.at]; BD.more = BD.more === S ? null : S; stepFace(S); } };
 $("bdo").onclick = async e => {
@@ -272,10 +263,11 @@ function wayAt(x) {                                    // the step at this place
 }
 {
   const way = $("way"), tag = way.querySelector("b"); let held = false;
+  const hold = on => { held = on; $("card").style.height = on ? $("card").offsetHeight + "px" : ""; };      // the card stays as high as it is: else the bars would go from under the pointer
   const name = x => { const i = wayAt(x), S = BD.steps[i], r = way.getBoundingClientRect(); if (!S) return i; tag.hidden = false; tag.textContent = `${i + 1}, ${Site.units(S.title)}`; const half = tag.offsetWidth / 2; tag.style.left = Math.max(half, Math.min(r.width - half, x - r.left)) + "px"; return i; };
-  way.addEventListener("pointerdown", e => { if (e.button) return; held = true; way.setPointerCapture(e.pointerId); BD.run = false; const i = name(e.clientX); if (i !== BD.at) buildGo(i); });
+  way.addEventListener("pointerdown", e => { if (e.button) return; hold(true); way.setPointerCapture(e.pointerId); BD.run = false; const i = name(e.clientX); if (i !== BD.at) buildGo(i); });
   way.addEventListener("pointermove", e => { if (!held && e.pointerType !== "mouse") return; const i = name(e.clientX); if (held && i !== BD.at) buildGo(i, false); });
-  for (const type of ["pointerup", "pointercancel"]) way.addEventListener(type, e => { held = false; if (e.pointerType !== "mouse") tag.hidden = true; });
+  for (const type of ["pointerup", "pointercancel"]) way.addEventListener(type, e => { hold(false); if (e.pointerType !== "mouse") tag.hidden = true; });
   way.addEventListener("pointerleave", () => { if (!held) tag.hidden = true; });
   way.addEventListener("keydown", e => { const to = { ArrowRight: BD.at + 1, ArrowUp: BD.at + 1, ArrowLeft: BD.at - 1, ArrowDown: BD.at - 1, Home: 0, End: BD.steps.length - 1 }[e.key]; if (to === undefined || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); BD.run = false; buildGo(to); });
 }

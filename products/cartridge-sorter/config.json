@@ -1323,12 +1323,14 @@
        "steps": [
         {
          "caption": "Screw the axle to the base: one screw from below. Its flat side fits the hole one way only.",
+         "short": "One screw from below holds it.",
          "set": {"axle": {"at": [0.0, 0.0, 62.0], "alpha": 1}},
          "duration": 1.4,
          "hold": 1.6
         },
         {
          "caption": "Stand the nine posts on the arms: post 1 on arm 1, and so on, each with two screws from below.",
+         "short": "Post 1 goes on arm 1, and so on. Two screws from below hold each.",
          "set": {
           "post-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "post-2": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -1345,6 +1347,7 @@
         },
         {
          "caption": "Stack the wheel's five plates on the axle: plate 1 first, the pins of each in the holes of the next.",
+         "short": "Plate 1 goes first. The pins of each go in the holes of the next.",
          "set": {
           "wheel-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "wheel-2": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -1363,6 +1366,7 @@
         },
         {
          "caption": "Screw the transfer gear's arm onto post 5: two screws from above. The gear goes on its pin and into the wheel's teeth, and a cap keeps it there.",
+         "short": "Two screws hold it. The gear goes into the wheel's teeth, under a cap.",
          "set": {
           "gear-arm": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "transfer-gear": {"at": [54.96, 10.73, 62.0], "alpha": 1},
@@ -1373,6 +1377,7 @@
         },
         {
          "caption": "Push the five plain blades in: from outside, between the wheel's plates, each onto the shelf of its post, with one screw. They are all the same; the posts give them their heights.",
+         "short": "Each lies on the shelf of its post, between the wheel's plates. One screw holds it.",
          "set": {
           "blade-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "blade-2": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -1385,6 +1390,7 @@
         },
         {
          "caption": "The blades for 9mm and .38 TPC stand on thumb wheels: a long screw comes up through the shelf, then the thumb wheel with a nut in it, the blade, and a nut on top.",
+         "short": "A long screw comes up through the shelf, the wheel, the blade and a nut.",
          "set": {
           "blade-fine-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "blade-fine-2": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -1396,18 +1402,21 @@
         },
         {
          "caption": "Screw the door to the chute: two screws, its thin leaf down. It gives way when a case is still halfway in as the wheel moves on.",
+         "short": "Two screws hold it, its thin leaf down.",
          "set": {"chute": {"at": [-60.0, 40.0, 132.0], "alpha": 1}, "door": {"at": [-118.58, 55.5, 206.07], "alpha": 1}},
          "duration": 1.4,
          "hold": 1.6
         },
         {
          "caption": "Screw the chute onto the landing: two screws from above. The landing keeps a falling case in its pocket; under it goes the sweeper, with one screw, which clears a pocket that is still full.",
+         "short": "Two screws from above hold it. The sweeper goes under the landing, with one screw.",
          "set": {"landing": {"at": [-60.0, 40.0, 132.0], "alpha": 1}, "sweeper": {"at": [-60.0, 40.0, 132.0], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.2
         },
         {
          "caption": "Set them between posts 9 and 1: four screws, from the sides.",
+         "short": "Four screws from the sides hold them.",
          "set": {
           "chute": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "door": {"at": [-58.58, 15.5, 136.07], "alpha": 1},
@@ -1419,6 +1428,7 @@
         },
         {
          "caption": "Lay the deck on posts 1, 4 and 5 and on the chute: eight screws from above. The bar goes on the raised middle, over the chute's hole, with one screw.",
+         "short": "It lies on posts 4 and 5 and on the chute too. The bar goes over the chute's hole.",
          "set": {"deck": {"at": [0.0, 0.0, 62.0], "alpha": 1}, "bar": {"at": [0.0, 0.0, 62.0], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.4
@@ -1431,6 +1441,7 @@
         },
         {
          "caption": "Set the cup on the deck: its dot at the deck's dot, its teeth between the drive gear's. Two clips on the deck's wall keep it down, and it turns freely under them.",
+         "short": "Put its dot at the deck's dot. Two clips keep it down, and it turns freely.",
          "set": {
           "cup": {"at": [0.0, 31.31, 209.0], "alpha": 1},
           "clip-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -1441,12 +1452,14 @@
         },
         {
          "caption": "Screw the crank's tower over the drive gear: three screws from under the deck, into nuts in its foot. The shaft goes down through it, into the gear's six sides.",
+         "short": "Three screws from under the deck hold it. The shaft goes down through it, into the gear.",
          "set": {"tower": {"at": [0.0, 0.0, 62.0], "alpha": 1}, "crank-shaft": {"at": [54.96, -20.84, 150.05], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.2
         },
         {
          "caption": "The arm and the knob go on the shaft: each with a cap and a screw.",
+         "short": "A cap and a screw hold each.",
          "set": {
           "crank-arm": {"at": [54.96, -20.84, 150.05], "alpha": 1},
           "crank-cap-1": {"at": [54.96, -20.84, 150.05], "alpha": 1},
@@ -1458,6 +1471,7 @@
         },
         {
          "caption": "Push the nine boxes in between the posts: their names say where they go. The .22s come down their own shaft into the first one; the last, behind, catches a case that misses its pocket.",
+         "short": "Their names say where they go.",
          "set": {
           "box-22-lr": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "box-308-win": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -1474,6 +1488,7 @@
         },
         {
          "caption": "Set the two fine blades: turn their thumb wheels, 0.05 mm a notch, until your shortest fired 9mm just touches the 9mm blade and your longest .38 TPC passes under it; the .38 TPC should touch the next one. Then tighten the nuts on top.",
+         "short": "Turn their thumb wheels until your shortest fired 9mm just touches its blade. Then tighten the nuts.",
          "set": {
           "blade-fine-1": {"hl": 1},
           "blade-fine-2": {"hl": 1},
@@ -1485,6 +1500,8 @@
         },
         {
          "caption": "Pour in a handful, up to 14 cases: then turn the crank clockwise: a little more than one turn a second. If it gets stiff, turn it back a turn and go on. Empty the .308 box when a dozen are in it.",
+         "short": "Turn the crank clockwise. If it gets stiff, turn it back a turn.",
+         "warn": "Look for live rounds first: it is for empty cases only.",
          "set": {"crank-arm": {"hl": 1}, "knob": {"hl": 1}},
          "duration": 0.6,
          "hold": 4
@@ -1906,12 +1923,14 @@
        "steps": [
         {
          "caption": "Screw the axle to the base: one screw from below. Its flat side fits the hole one way only.",
+         "short": "One screw from below holds it.",
          "set": {"axle": {"at": [0.0, 0.0, 62.0], "alpha": 1}},
          "duration": 1.4,
          "hold": 1.6
         },
         {
          "caption": "Stand the nine posts on the arms: post 1 on arm 1, and so on, each with two screws from below.",
+         "short": "Post 1 goes on arm 1, and so on. Two screws from below hold each.",
          "set": {
           "post-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "post-2": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -1928,6 +1947,7 @@
         },
         {
          "caption": "Stack the wheel's five plates on the axle: plate 1 first, the pins of each in the holes of the next.",
+         "short": "Plate 1 goes first. The pins of each go in the holes of the next.",
          "set": {
           "wheel-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "wheel-2": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -1946,6 +1966,7 @@
         },
         {
          "caption": "Screw the transfer gear's arm onto post 5: two screws from above. The gear goes on its pin and into the wheel's teeth, and a cap keeps it there.",
+         "short": "Two screws hold it. The gear goes into the wheel's teeth, under a cap.",
          "set": {
           "gear-arm": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "transfer-gear": {"at": [54.96, 10.73, 62.0], "alpha": 1},
@@ -1956,6 +1977,7 @@
         },
         {
          "caption": "Push the five plain blades in: from outside, between the wheel's plates, each onto the shelf of its post, with one screw. They are all the same; the posts give them their heights.",
+         "short": "Each lies on the shelf of its post, between the wheel's plates. One screw holds it.",
          "set": {
           "blade-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "blade-2": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -1968,6 +1990,7 @@
         },
         {
          "caption": "The blades for 9mm and .38 TPC stand on thumb wheels: a long screw comes up through the shelf, then the thumb wheel with a nut in it, the blade, and a nut on top.",
+         "short": "A long screw comes up through the shelf, the wheel, the blade and a nut.",
          "set": {
           "blade-fine-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "blade-fine-2": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -1979,18 +2002,21 @@
         },
         {
          "caption": "Screw the door to the chute: two screws, its thin leaf down. It gives way when a case is still halfway in as the wheel moves on.",
+         "short": "Two screws hold it, its thin leaf down.",
          "set": {"chute": {"at": [-60.0, 40.0, 132.0], "alpha": 1}, "door": {"at": [-118.58, 55.5, 206.07], "alpha": 1}},
          "duration": 1.4,
          "hold": 1.6
         },
         {
          "caption": "Screw the chute onto the landing: two screws from above. The landing keeps a falling case in its pocket; under it goes the sweeper, with one screw, which clears a pocket that is still full.",
+         "short": "Two screws from above hold it. The sweeper goes under the landing, with one screw.",
          "set": {"landing": {"at": [-60.0, 40.0, 132.0], "alpha": 1}, "sweeper": {"at": [-60.0, 40.0, 132.0], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.2
         },
         {
          "caption": "Set them between posts 9 and 1: four screws, from the sides.",
+         "short": "Four screws from the sides hold them.",
          "set": {
           "chute": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "door": {"at": [-58.58, 15.5, 136.07], "alpha": 1},
@@ -2002,6 +2028,7 @@
         },
         {
          "caption": "Lay the deck on posts 1, 4 and 5 and on the chute: eight screws from above. The bar goes on the raised middle, over the chute's hole, with one screw.",
+         "short": "It lies on posts 4 and 5 and on the chute too. The bar goes over the chute's hole.",
          "set": {"deck": {"at": [0.0, 0.0, 62.0], "alpha": 1}, "bar": {"at": [0.0, 0.0, 62.0], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.4
@@ -2014,6 +2041,7 @@
         },
         {
          "caption": "Set the cup on the deck: its dot at the deck's dot, its teeth between the drive gear's. Two clips on the deck's wall keep it down, and it turns freely under them.",
+         "short": "Put its dot at the deck's dot. Two clips keep it down, and it turns freely.",
          "set": {
           "cup": {"at": [0.0, 31.31, 209.0], "alpha": 1},
           "clip-1": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -2024,6 +2052,7 @@
         },
         {
          "caption": "Slide the motor into its head. Two short screws from below hold it. Push the coupling onto its shaft, flat side to flat side.",
+         "short": "Two short screws from below hold it. Push the coupling onto its shaft.",
          "set": {
           "motor-head": {"at": [0.0, -52.43, 108.38], "alpha": 1},
           "coupling": {"at": [54.96, -73.27, 196.43], "alpha": 1}
@@ -2033,18 +2062,22 @@
         },
         {
          "caption": "Set the head over the drive gear, until the coupling sits in the gear's six sides: three screws from under the deck, into nuts in its foot.",
+         "short": "The coupling goes into the gear's six sides. Three screws from under the deck hold the head.",
          "set": {"motor-head": {"at": [0.0, 0.0, 62.0], "alpha": 1}, "coupling": {"at": [54.96, -20.84, 150.05], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.2
         },
         {
          "caption": "Load the program from firmware/sorter onto the Arduino, and wire it as the top of sorter.ino says. Button and light go in the hood's top, the Arduino, without its pins, slides between its two ribs, and the motor driver, wrapped in tape, lies beside it: a drop of hot glue keeps each in place. The cable leaves through the hole behind, and two screws hold the hood.",
+         "short": "Wire it as the top of sorter.ino says. All of it goes under the hood.",
+         "warn": "Wrap the motor driver in tape.",
          "set": {"hood": {"at": [0.0, 0.0, 62.0], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.8
         },
         {
          "caption": "Push the nine boxes in between the posts: their names say where they go. The .22s come down their own shaft into the first one; the last, behind, catches a case that misses its pocket.",
+         "short": "Their names say where they go.",
          "set": {
           "box-22-lr": {"at": [0.0, 0.0, 62.0], "alpha": 1},
           "box-308-win": {"at": [0.0, 0.0, 62.0], "alpha": 1},
@@ -2061,6 +2094,7 @@
         },
         {
          "caption": "Set the two fine blades: turn their thumb wheels, 0.05 mm a notch, until your shortest fired 9mm just touches the 9mm blade and your longest .38 TPC passes under it; the .38 TPC should touch the next one. Then tighten the nuts on top.",
+         "short": "Turn their thumb wheels until your shortest fired 9mm just touches its blade. Then tighten the nuts.",
          "set": {
           "blade-fine-1": {"hl": 1},
           "blade-fine-2": {"hl": 1},
@@ -2072,6 +2106,8 @@
         },
         {
          "caption": "Pour in a handful, up to 14 cases: then press the button; the cup should turn clockwise, seen from above (if not, swap the motor's two wires). It backs off from a jam by itself, and stops after three minutes. If the light blinks, a case hangs: free it, then press again. Empty the .308 box when a dozen are in it.",
+         "short": "Press the button. If the light blinks, a case hangs: free it, then press again.",
+         "warn": "Look for live rounds first: it is for empty cases only.",
          "set": {"hood": {"hl": 1}},
          "duration": 0.6,
          "hold": 4
@@ -2110,6 +2146,7 @@
         "models/v7/crank-cap.stl"
        ],
        "note": "print these first: an M3 screw should cut its own thread in the crank's arm and hold there, and a nut should press into a thumb wheel",
+       "short": "Print these first, and try a screw and a nut in them.",
        "bed_mm": [256, 256],
        "layout": [
         [-14.0, -33.23, 270],
@@ -2159,6 +2196,7 @@
        "material": "PETG",
        "parts": ["models/v7/drive-gear.stl", "models/v7/transfer-gear.stl", "models/v7/door.stl", "models/v7/crank-shaft.stl"],
        "note": "the parts that carry the load, and the door, whose thin leaf has to spring: it stands on its edge, with a 5 mm brim",
+       "short": "They carry the load. The door stands on its edge, with a 5 mm brim.",
        "bed_mm": [256, 256],
        "layout": [[-23.05, -13.47, 0], [8.95, 19.53, 0], [15.95, -31.47, 90], [-23.05, 26.53, 0]],
        "set": [3, 15, 5, 4],
@@ -2171,6 +2209,7 @@
        "material": "PLA",
        "parts": ["models/v7/chute.stl", "models/v7/landing.stl"],
        "note": "as they stand in the machine, without supports; a 5 mm brim on the landing. The slot in the tube shows a case that hangs",
+       "short": "They stand as in the machine, without supports; the landing has a 5 mm brim.",
        "bed_mm": [256, 256],
        "layout": [[-4.26, 8.17, 0], [11.74, -41.83, 90]],
        "set": [3, 15, 5, 4],
@@ -2193,6 +2232,7 @@
         "models/v7/post-9.stl"
        ],
        "note": "lying down, their number up",
+       "short": "They lie down, their number up.",
        "bed_mm": [256, 256],
        "layout": [
         [96.5, 0.0, 0],
@@ -2224,6 +2264,7 @@
        "material": "PLA",
        "parts": ["models/v7/base.stl"],
        "note": "flat, its numbers up",
+       "short": "It lies flat, its numbers up.",
        "bed_mm": [256, 256],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3]
@@ -2234,6 +2275,7 @@
        "material": "PLA",
        "parts": ["models/v7/deck.stl"],
        "note": "flat, its wall up",
+       "short": "It lies flat, its wall up.",
        "bed_mm": [256, 256],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3]
@@ -2244,6 +2286,7 @@
        "material": "PLA",
        "parts": ["models/v7/cup.stl"],
        "note": "open side up, on its gear",
+       "short": "It stands on its gear, open side up.",
        "bed_mm": [256, 256],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3]
@@ -2254,6 +2297,7 @@
        "material": "PLA",
        "parts": ["models/v7/wheel-1.stl", "models/v7/wheel-2.stl"],
        "note": "flat, their pins up",
+       "short": "They lie flat, their pins up.",
        "bed_mm": [256, 256],
        "layout": [[48.85, 48.85, 0], [-50.15, -50.15, 0]],
        "set": [2, 10, 4, 3],
@@ -2265,6 +2309,7 @@
        "material": "PLA",
        "parts": ["models/v7/wheel-3.stl", "models/v7/wheel-4.stl"],
        "note": "flat, their pins up",
+       "short": "They lie flat, their pins up.",
        "bed_mm": [256, 256],
        "layout": [[-48.51, -49.01, 0], [48.49, 48.99, 0]],
        "set": [2, 10, 4, 3],
@@ -2276,6 +2321,7 @@
        "material": "PLA",
        "parts": ["models/v7/wheel-5.stl", "models/v7/box-catch.stl"],
        "note": "flat, the gear up",
+       "short": "The plate lies flat, the gear up.",
        "bed_mm": [256, 256],
        "layout": [[27.55, 26.84, 0], [-39.45, -59.16, 90]],
        "set": [2, 10, 4, 3],
@@ -2292,6 +2338,7 @@
         "models/v7/box-38-spl.stl"
        ],
        "note": "open side up; their calibers' colours, if you like",
+       "short": "They stand open side up. Print them in their calibers' colours, if you like.",
        "bed_mm": [256, 256],
        "layout": [[5.04, 39.79, 0], [-6.96, -48.21, 90], [-36.96, 21.79, 270], [37.04, -8.21, 270]],
        "set": [2, 10, 4, 3],
@@ -2308,6 +2355,7 @@
         "models/v7/box-{id}.stl"
        ],
        "note": "open side up; their calibers' colours, if you like",
+       "short": "They stand open side up. Print them in their calibers' colours, if you like.",
        "bed_mm": [256, 256],
        "layout": [[-38.45, 42.8, 270], [47.55, -15.2, 0], [6.55, 12.8, 0], [-25.45, -39.2, 180]],
        "set": [2, 10, 4, 3],
@@ -2348,6 +2396,7 @@
         "models/v7/hood.stl"
        ],
        "note": "print these first: an M3 screw should cut its own thread in the motor's head and hold there, and a nut should press into a thumb wheel",
+       "short": "Print these first, and try a screw and a nut in them.",
        "bed_mm": [256, 256],
        "layout": [
         [-21.86, -51.16, 270],
@@ -2392,6 +2441,7 @@
        "material": "PETG",
        "parts": ["models/v7/drive-gear.stl", "models/v7/transfer-gear.stl", "models/v7/door.stl", "models/v7/coupling.stl"],
        "note": "the parts that carry the load, and the door, whose thin leaf has to spring: it stands on its edge, with a 5 mm brim",
+       "short": "They carry the load. The door stands on its edge, with a 5 mm brim.",
        "bed_mm": [256, 256],
        "layout": [[-23.05, -13.47, 0], [8.95, 19.53, 0], [15.95, -31.47, 90], [8.95, -12.47, 0]],
        "set": [3, 15, 5, 4],
@@ -2404,6 +2454,7 @@
        "material": "PLA",
        "parts": ["models/v7/chute.stl", "models/v7/landing.stl"],
        "note": "as they stand in the machine, without supports; a 5 mm brim on the landing. The slot in the tube shows a case that hangs",
+       "short": "They stand as in the machine, without supports; the landing has a 5 mm brim.",
        "bed_mm": [256, 256],
        "layout": [[-4.26, 8.17, 0], [11.74, -41.83, 90]],
        "set": [3, 15, 5, 4],
@@ -2426,6 +2477,7 @@
         "models/v7/post-9.stl"
        ],
        "note": "lying down, their number up",
+       "short": "They lie down, their number up.",
        "bed_mm": [256, 256],
        "layout": [
         [96.5, 0.0, 0],
@@ -2457,6 +2509,7 @@
        "material": "PLA",
        "parts": ["models/v7/base.stl"],
        "note": "flat, its numbers up",
+       "short": "It lies flat, its numbers up.",
        "bed_mm": [256, 256],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3]
@@ -2467,6 +2520,7 @@
        "material": "PLA",
        "parts": ["models/v7/deck.stl"],
        "note": "flat, its wall up",
+       "short": "It lies flat, its wall up.",
        "bed_mm": [256, 256],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3]
@@ -2477,6 +2531,7 @@
        "material": "PLA",
        "parts": ["models/v7/cup.stl"],
        "note": "open side up, on its gear",
+       "short": "It stands on its gear, open side up.",
        "bed_mm": [256, 256],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3]
@@ -2487,6 +2542,7 @@
        "material": "PLA",
        "parts": ["models/v7/wheel-1.stl", "models/v7/wheel-2.stl"],
        "note": "flat, their pins up",
+       "short": "They lie flat, their pins up.",
        "bed_mm": [256, 256],
        "layout": [[48.85, 48.85, 0], [-50.15, -50.15, 0]],
        "set": [2, 10, 4, 3],
@@ -2498,6 +2554,7 @@
        "material": "PLA",
        "parts": ["models/v7/wheel-3.stl", "models/v7/wheel-4.stl"],
        "note": "flat, their pins up",
+       "short": "They lie flat, their pins up.",
        "bed_mm": [256, 256],
        "layout": [[-48.51, -49.01, 0], [48.49, 48.99, 0]],
        "set": [2, 10, 4, 3],
@@ -2509,6 +2566,7 @@
        "material": "PLA",
        "parts": ["models/v7/wheel-5.stl", "models/v7/box-catch.stl"],
        "note": "flat, the gear up",
+       "short": "The plate lies flat, the gear up.",
        "bed_mm": [256, 256],
        "layout": [[27.55, 26.84, 0], [-39.45, -59.16, 90]],
        "set": [2, 10, 4, 3],
@@ -2525,6 +2583,7 @@
         "models/v7/box-38-spl.stl"
        ],
        "note": "open side up; their calibers' colours, if you like",
+       "short": "They stand open side up. Print them in their calibers' colours, if you like.",
        "bed_mm": [256, 256],
        "layout": [[5.04, 39.79, 0], [-6.96, -48.21, 90], [-36.96, 21.79, 270], [37.04, -8.21, 270]],
        "set": [2, 10, 4, 3],
@@ -2541,6 +2600,7 @@
         "models/v7/box-{id}.stl"
        ],
        "note": "open side up; their calibers' colours, if you like",
+       "short": "They stand open side up. Print them in their calibers' colours, if you like.",
        "bed_mm": [256, 256],
        "layout": [[-38.45, 42.8, 270], [47.55, -15.2, 0], [6.55, 12.8, 0], [-25.45, -39.2, 180]],
        "set": [2, 10, 4, 3],

@@ -20,8 +20,8 @@ const PAGES = {
   live: { ok: () => liveOK(), enter: h => liveEnter(h), leave: () => liveLeave(), again: true },
 };
 const saved = {};                                      // page -> {items, cam, hash}
-const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap a part to pick it", playground: "Tap a tile or a frame to place the next one, pull a drawer by its head", simulate: "Tap a case to follow it", live: "Tap a case below to drop it in", try: "Drag a part to pick it up", build: "Play goes on from step to step" }
-  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a frame to place the next one, pull a drawer by its head", simulate: "Click a case to follow it", live: "Click a case below to drop it in", try: "Drag a part to pick it up, drag beside it to turn the view", build: "The arrow keys go from step to step, space plays on" };
+const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap a part to pick it", playground: "Tap a tile or a frame to place the next one, pull a drawer by its head", simulate: "Tap a case to follow it", live: "Tap a case below to drop it in", try: "Drag a part to pick it up", build: "Tap a piece to see how to print it" }
+  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a frame to place the next one, pull a drawer by its head", simulate: "Click a case to follow it", live: "Click a case below to drop it in", try: "Drag a part to pick it up, drag beside it to turn the view", build: "Point at a piece to see how to print it" };
 let tabAt = "current";                                 // the page whose tab was brought into view last
 function showMode() {                                  // what belongs to this category: elements marked data-for
   const page = ED.on ? "edit" : mode;                  // changing a part: tools of its own (edit.js)
@@ -66,7 +66,7 @@ function setMode(m, hash) {
   } else PAGES[m].enter(hash, !!s);
 }
 for (const b in MODES) $(b).onclick = () => setMode(MODES[b]);
-$("getfiles").onclick = () => { if (mode === "playground") { playTab("prints"); if ($("app").classList.contains("noside")) $("sidebtn").click(); return; } if (mode !== "build") setMode("build", withProduct(["build", cal.id, $("variant").value, $("layers").value, "files"].join("/"))); Card.go("files", { from: $("getfiles") }); };
+$("getfiles").onclick = () => { if (mode === "playground") { playTab("prints"); if ($("app").classList.contains("noside")) $("sidebtn").click(); return; } setMode("build"); Card.go("files", { from: $("getfiles") }); };
 $("reset").onclick = () => { A.hand = false; frameAll(false); };
 $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { if (mode === "playground") playTab(b.dataset.tab); else { tab = b.dataset.tab; about(); } if (SHEET.at === 0) sheetTo(1); } };
 

@@ -102,7 +102,8 @@
        "bed_mm": [250, 210],
        "note": "along the bed's 250 mm side, with no skirt and no brim; in PETG turn it 45 degrees on a 235 mm bed, 5 mm brim",
        "set": [3, 15, 5, 4],
-       "yours": true
+       "yours": true,
+       "short": "It lies along the bed's 250 mm side, with no skirt and no brim."
       },
       {
        "name": "Tray halves, for a 180 mm bed",
@@ -112,7 +113,8 @@
        "note": "both halves of one tray; the second copy turns round to join",
        "set": [3, 15, 5, 4],
        "yours": true,
-       "on": [["Tray half", 2]]
+       "on": [["Tray half", 2]],
+       "short": "The file has both halves of one tray."
       },
       {
        "name": "Supports for one layer",
@@ -123,7 +125,8 @@
        "set": [3, 15, 5, 4],
        "yours": true,
        "brims": [["Rail columns", 3]],
-       "on": [["Centre cassette", 1], ["Rail columns", 2]]
+       "on": [["Centre cassette", 1], ["Rail columns", 2]],
+       "short": "The rail columns print with a brim."
       },
       {
        "name": "Centre cassette lid, two colours",
@@ -134,7 +137,8 @@
        "set": [3, 15, 5, 4],
        "yours": true,
        "brims": [["Centre cassette lid", 3]],
-       "change": 0.6
+       "change": 0.6,
+       "short": "Change the filament at 0.6 mm: the caliber shows in the second colour."
       }
      ]
     },
@@ -157,7 +161,8 @@
        "bed_mm": [250, 210],
        "note": "along the bed's 250 mm side, with no skirt and no brim; in PETG turn it 45 degrees on a 235 mm bed, 5 mm brim",
        "set": [3, 15, 5, 4],
-       "yours": true
+       "yours": true,
+       "short": "It lies along the bed's 250 mm side, with no skirt and no brim."
       },
       {
        "name": "Tray halves, for a 180 mm bed",
@@ -167,7 +172,8 @@
        "note": "both halves of one tray; the second copy turns round to join",
        "set": [3, 15, 5, 4],
        "yours": true,
-       "on": [["Tray half", 2]]
+       "on": [["Tray half", 2]],
+       "short": "The file has both halves of one tray."
       },
       {
        "name": "Supports for one layer",
@@ -178,7 +184,8 @@
        "set": [3, 15, 5, 4],
        "yours": true,
        "brims": [["Rail columns", 3]],
-       "on": [["Centre cassette", 1], ["Rail columns", 2]]
+       "on": [["Centre cassette", 1], ["Rail columns", 2]],
+       "short": "The rail columns print with a brim."
       },
       {
        "name": "Centre cassette lid, two colours",
@@ -189,7 +196,8 @@
        "set": [3, 15, 5, 4],
        "yours": true,
        "brims": [["Centre cassette lid", 3]],
-       "change": 0.6
+       "change": 0.6,
+       "short": "Change the filament at 0.6 mm: the caliber shows in the second colour."
       }
      ],
      "pad": {
@@ -1856,7 +1864,8 @@
       "/print_files/1/note": "both halves of one tray",
       "/print_files/1/on": [["Tray front half", 1], ["Tray back half", 1]],
       "/print_files/2/note": "the centre cassette and the rail columns for both ends; brims on the rail columns and the cassette",
-      "/print_files/2/brims": [["Centre cassette", 5], ["Rail columns", 3]]
+      "/print_files/2/brims": [["Centre cassette", 5], ["Rail columns", 3]],
+      "/print_files/2/short": "The rail columns print with a brim, the cassette too."
      },
      "variant_fields": {
       "foam": {
@@ -1908,6 +1917,7 @@
         "/print_files/1/on": [["Tray front half", 1], ["Tray back half", 1]],
         "/print_files/2/note": "the centre cassette and the rail columns for both ends; brims on the rail columns and the cassette",
         "/print_files/2/brims": [["Centre cassette", 5], ["Rail columns", 3]],
+        "/print_files/2/short": "The rail columns print with a brim, the cassette too.",
         "/parts/0/at/2": 25.15,
         "/parts/1/at/2": 25.15
        }

@@ -159,7 +159,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #way { position: relative; display: flex; gap: 6px; margin: 0 0 12px; cursor: pointer; touch-action: none; border-radius: 6px; } #way i { flex: 1 1 0; height: 24px; padding: 10.5px 0; border-radius: 12px; background: linear-gradient(90deg, var(--tint) calc(var(--f, 0) * 100%), rgb(255 255 255 / .12) 0) content-box; } #way:hover i { padding-block: 9.5px; }
 #way b { position: absolute; z-index: 2; bottom: 24px; translate: -50%; max-width: 100%; padding: 4px 9px; border-radius: 8px; background: #1D2121; box-shadow: 0 0 0 1px rgb(255 255 255 / .1) inset; font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 #card .name { font-size: 26px; line-height: 1.16; text-wrap: balance; overflow-wrap: anywhere; } #bsay { margin-top: 8px; color: var(--soft); font-size: 15.5px; line-height: 1.5; }
-#bmore { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin: 2px 0 0 -6px; padding: 0 6px; border: 0; border-radius: 7px; background: none; color: var(--ink); font-size: 14.5px; font-weight: 540; } #bmore:hover { background: rgb(255 255 255 / .07); } #bmore .i { width: 16px; height: 16px; color: var(--bad); }
+#bsay .warn { display: flex; gap: 9px; margin-top: 6px; color: var(--ink); } #bsay .warn .i { flex: none; width: 18px; height: 18px; margin-top: .15em; color: var(--bad); }
+#bmore { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin: 2px 0 0 -6px; padding: 0 6px; border: 0; border-radius: 7px; background: none; color: var(--ink); font-size: 14.5px; font-weight: 540; } #bmore:hover { background: rgb(255 255 255 / .07); }
 #bfigs { margin-top: 16px; } #bfigs .facts { flex: 1; } #blinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .face .acts { position: sticky; bottom: -22px; flex-wrap: nowrap; gap: 6px; margin: 0 -22px -22px; padding: 18px 22px 22px; background: linear-gradient(transparent, var(--plate) 14px); border-radius: 0 0 20px 20px; } #bdo { flex: 1; } #bdo .btn { width: 100%; padding: 0 10px; white-space: normal; line-height: 1.2; } .face .acts .btn { min-height: 42px; border-radius: 12px; } .face .acts .btn.icon { width: 42px; }
 
@@ -248,6 +249,11 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #bwhat em { display: none; } #ctop { margin: 18px 8px 0; } .face { padding: 6px 18px 16px; } #card .name { font-size: 22px; } #bsay { font-size: 15px; line-height: 1.45; } #bfigs { margin-top: 12px; } #blinks { margin-top: 10px; } .face .acts { bottom: -16px; margin: 0 -18px -16px; padding: 14px 18px 16px; }
 }
 @media (max-width: 599px) { #app:has(#legend:not([hidden])) #hint { display: none; } }      /* it would lie over the wall's foot and its marks */
+/* a phone's page enlarged four times, 256 px high: the card scrolls as a whole, and nothing lies over it */
+@media (max-height: 330px), (max-height: 419px) and (max-width: 599px) { .face .acts { position: static; } .carded #hint { display: none; } }
+@media (max-height: 419px) and (max-width: 599px) {
+  #app.carded { --at: 6px; --nav: 42px; } .carded #top { --row: 36px; } .carded #modes { padding-block: 1px; } .carded :is(#cube, #scale) { display: none; } #card { max-height: 43%; } #ctop { margin-top: 10px; }
+}
 @media (max-width: 389px) { #ptools svg { display: none; } }
 @media (max-width: 429px) { #bdo .i { display: none; } #bdo .btn { padding: 0 6px; text-align: center; } }
 @media (max-width: 345px) { #bwhat span { display: none; } #card .name { font-size: 20px; } #top { padding-inline: 10px 4px; gap: 0; } #top summary { padding: 0 4px; font-size: 14.5px; } }

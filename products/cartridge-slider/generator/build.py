@@ -254,7 +254,7 @@ FIT_TEST = {"test-bay": 1, "test-click": 1, "test-tray": 1, "test-stop": 1, "hea
 def print_files(cid, bay, foam):
     """What to print, in order. "per": "drawer": so many for each drawer; "once": a test; "boxes": one plate is enough for so many drawers;
     "test": the tests take as much of it as so many drawers do; "instead": printed in place of that file, never counted; "pegs": how many are on it;
-    "say": its step in Build it, in a sentence (a test's: what to do with it), in place of the note."""
+    "say": its step in Build it, in a sentence (a test's: what to do with it), in place of the note; "short": what of that Build it's card shows, whole sentences."""
     kind = "-foam" if foam else ""
 
     def plate(name, material, parts, note, file=None, **kw):
@@ -295,27 +295,27 @@ def print_files(cid, bay, foam):
         plate("Frame", "PETG", [FRAME[bay]], f"for {BAY_NAME[bay]} of any caliber of that size; standing on its closed back, with a {brim(FRAME[bay])} brim: {CUT_FRAME}",
               say="Cut the brim out of the slot mouths at its back, or no peg goes in."),
         plate("Tray", "PLA", ["tray" + kind], f"flat, with a {brim('tray')} brim: it holds the ends of the two side fingers down as they print. Then " + CUT_TRAY, per="drawer",
-              say="Cut the brim out of the slots round the two side fingers, or they can't move.")]
+              say="Cut the brim out of the slots round the two side fingers, or they can't move.", short="Cut the brim out of the slots round the two side fingers, or they can't move.")]
     if not foam:
-        files.append(plate("Hole deck", "PLA", ["hole-deck"], "flat, no brim; it clicks into the tray", per="drawer", say="It lies flat and needs no brim."))
+        files.append(plate("Hole deck", "PLA", ["hole-deck"], "flat, no brim; it clicks into the tray", per="drawer", say="It lies flat and needs no brim.", short="It lies flat and needs no brim."))
     files += [
-        plate("Head", "PETG", [f"head-{bay}"], "on its back, the hood up, no brim; it clicks onto the tray once, for good", per="drawer", say="It lies on its back, the hood up, and needs no brim."),
+        plate("Head", "PETG", [f"head-{bay}"], "on its back, the hood up, no brim; it clicks onto the tray once, for good", per="drawer", say="It lies on its back, the hood up, and needs no brim.", short="It lies on its back, the hood up, and needs no brim."),
         plate("Card, two colours", "PLA", ["card" + kind], f"on its back, no brim, in the caliber's colour; filament change to white at Z {CHANGE:g} mm: the label is all that is higher "
               "(one colour: skip the change)", per="drawer", change=CHANGE, say=f"At {CHANGE:g} mm the printer stops for white filament: only the label is higher."),
         plate("Silica cassette and lid", "PETG", [f"silica-cassette-{bay}", f"silica-cassette-lid-{bay}"],
               f"the cassette standing, with a {brim('silica-cassette')} brim, and its lid with a {brim('silica-cassette-lid')} one: trim them off",
-              file=f"silica-cassette-{bay}", per="drawer", say="Trim the brims off both."),
+              file=f"silica-cassette-{bay}", per="drawer", say="Trim the brims off both.", short="Trim the brims off both."),
         plate(BUMPERS, "TPU", {"bumper": 8},
               f"in TPU 95A: a softer one, 85A, takes only a third of a full drawer's knock. On their side, each with a {brim('bumper')} brim: trim it off. Two for each drawer", file="bumpers", per="drawer", boxes=4, test=1,
-              say="Use TPU 95A, for a softer one takes too little of the knock, and trim the brims off."),
+              say="Use TPU 95A, for a softer one takes too little of the knock, and trim the brims off.", short="Use TPU 95A and trim the brims."),
         plate("Pegs, 8, the middle size", "PETG", {"peg-2": 8}, pegs, file="pegs-2", pegs=8,
-              say="Print only the size that the peg test picked: each seam takes one, and a plate has eight."),
+              say="Print only the size that the peg test picked: each seam takes one, and a plate has eight.", short="Print only the size that the peg test picked."),
         plate("Pegs, 8, the narrow size (instead of the middle one)", "PETG", {"peg-1": 8}, pegs, file="pegs-1", pegs=8, instead=f"{SHARED}print-pegs-2.3mf"),
         plate("Pegs, 8, the wide size (instead of the middle one)", "PETG", {"peg-3": 8}, pegs, file="pegs-3", pegs=8, instead=f"{SHARED}print-pegs-2.3mf"),
         plate("Base with its toes and a link", "PLA", ["base", "toe-left", "toe-right", "base-link"],
               f"one plate for each column. The toes print solid, {TOE.infill} % infill, for a column stands on them as it is pulled: the file sets it, for them alone. Flat, with a {brim('base')} brim, all that a "
               "180 mm bed has room for: trim it off, also out of the channels under the base. The link is for the seam to the next base", file="base",
-              say="One plate for each column: trim the brim off, also out of the channels under the base, or the toes won't go in."),
+              say="One plate for each column: trim the brim off, also out of the channels under the base, or the toes won't go in.", short="Cut all the brim off, or no toe fits."),
         plate("Top cover", "PLA", ["cover-top"], f"as wanted, one for each column; flat, its face down, with a {brim('cover-top')} brim"),
         plate("Side cover", "PLA", ["cover-side"], f"as wanted, one for each bare side of a frame, left or right; flat, its face down, with a {brim('cover-side')} brim")]
     return files
@@ -438,14 +438,14 @@ def animation(cid, foam, places):
     down, back = [0, 0, -RAISED], [0, -behind, 0]
 
     def step(caption, look, *moves, each=1.4, hold=1.8, near=None, **kw):
-        """moves: one after the other; look: from where, round and up in radians; near: what fills the view, else all there is. A move can have both, from then on."""
+        """short: what of the caption the card shows under the step's name, whole sentences; warn: what it always shows with a sign, where something can fall or break. moves: one after the other; look: from where, round and up in radians; near: what fills the view, else all there is. A move can have both, from then on."""
         return {"caption": caption, "look": look, **({"near": near} if near else {}), "duration": each, "hold": hold, **kw, "set": moves[0] if len(moves) == 1 else list(moves)}
     see = {"alpha": 1}
     into = {**see, "move": [0, -OUT, 0]}
     lands = {"move": [0, front, 0], "hl": 1}
     steps = [
         step("Lay the foam pad into the tray. It lies loose on the posts, so a worn one is soon changed." if foam else
-             "Press the hole deck into the tray. It rests on the posts and clicks in under four bumps.", [-1.0, 0.6], {"deck": {"move": [0, 0, -up], "hl": 1}}),
+             "Press the hole deck into the tray. It rests on the posts and clicks in under four bumps.", [-1.0, 0.6], {"deck": {"move": [0, 0, -up], "hl": 1}}, **({} if foam else {"warn": "Don't lean on the deck."})),
         step("Press a stop bumper into each side finger. A loose one gets a drop of glue.", [-0.35, 0.5],
              {"bumper-left": {"move": [off, 0, 0], "alpha": 1, "hl": 1}, "bumper-right": {"move": [-off, 0, 0], "alpha": 1, "hl": 1}}, near=["bumper-left", "bumper-right"]),
         step("Stick the seal strip round the head. It lies in the channel, its two ends close together.", [-0.55, 0.35], {"head": see, "strip": {**see, "hl": 1}}, {"strip": {"move": [0, front, 0], "hl": 1}}, near=["head", "strip"]),
@@ -456,24 +456,30 @@ def animation(cid, foam, places):
         step(f"Fill the cassette with about {D.silica_g(bay):.0f} g of silica and press its lid on. It goes in behind the head, its slots toward the rounds.", [-0.8, 0.6],
              {"silica": see}, {"lid": {"move": [0, 0, -25], "hl": 1}}, {"silica": {"move": [0, 0, -75], "hl": 1}}),
         step("Decide how the wall stands: on rubber feet with toes, or screwed down without either. For feet, stick four under each base and one under each toe; then slide the toes in, and lay a link between two bases.",
-             [-0.9, -0.45], {"drawer": hidden, "bases": see, "feet": {"alpha": 1}}, {"toes": {"move": [0, -under, 0], "hl": 1}, "feet": see, "toe-feet": {"move": [0, -under, 0]}}, {"link": {**see, "move": [0, 0, -40], "hl": 1}, "feet": see}, each=2.0),
+             [-0.9, -0.45], {"drawer": hidden, "bases": see, "feet": {"alpha": 1}}, {"toes": {"move": [0, -under, 0], "hl": 1}, "feet": see, "toe-feet": {"move": [0, -under, 0]}}, {"link": {**see, "move": [0, 0, -40], "hl": 1}, "feet": see}, each=2.0,
+             short="It stands on rubber feet with toes, or is screwed down without either."),
         step(f"Or screw the bases down instead, with no feet and no toes: at the wall's own place, the link laid in, before a frame covers the holes. Leave room for a hand behind it, for the pegs, {F.PEG_L:g} mm long, go in from there.",
-             [-1.0, 0.5], {"toes": {"move": [0, under, 0], **hidden}}, {"screws": {"alpha": 1}}),
+             [-1.0, 0.5], {"toes": {"move": [0, under, 0], **hidden}}, {"screws": {"alpha": 1}},
+             short="Do it at the wall's own place, before a frame covers the holes. Leave room for a hand behind it."),
         step("Set an empty frame on its base and push a peg into the seam from the back. Use a base for a single frame too: without a base, a full open drawer can tip it, so hold it for as long as a drawer is out.",
-             [-1.0, 0.5], {"toes": {**see, "move": [0, -under, 0]}, "shell1": see}, {"shell1": {"move": down}}, {"peg1": {**see, "move": back, "hl": 1}, "look": [0.95, 0.4]}),
+             [-1.0, 0.5], {"toes": {**see, "move": [0, -under, 0]}, "shell1": see}, {"shell1": {"move": down}}, {"peg1": {**see, "move": back, "hl": 1}, "look": [0.95, 0.4]},
+             short="Use a base.", warn="Without one, hold the frame while a drawer is out."),
         step("Set the next frame on top, empty too. The pegs go in from the back: build the wall where you can reach it.", [0.95, 0.4],
-             {"shell2": {**see, "move": down}}, {"peg2": {**see, "move": back, "hl": 1}}),
+             {"shell2": {**see, "move": down}}, {"peg2": {**see, "move": back, "hl": 1}}, short="It is empty too. Build the wall where you can reach its back."),
         step("Set a frame beside it on the second base. Push a peg into every side slot too; covers for bare sides and tops go on now, each with its peg.", [0.95, 0.4],
              {"shell3": {**see, "move": down}}, {"pegs-beside": {**see, "move": back, "hl": 1}}),
         step("Keep the puller for later: it hooks into a peg's notches and pulls it out, so that a frame can come off. Take the drawers out of the wall before you do that.", [1.1, 0.5],
              {"puller": {**see, "move": [0, -60, 0]}}, {"puller": {"move": [F.HOOK, 0, 0]}}, {"puller": {"move": [0, behind, 0]}, "peg2": {"move": [0, behind, 0], "hl": 1}}, {"shell2": {"move": [0, 0, RAISED]}},
-             {"shell2": {"move": down}, "puller": hidden}, {"peg2": {"move": back}}, near=["shell2", "peg2", "puller"]),
+             {"shell2": {"move": down}, "puller": hidden}, {"peg2": {"move": back}}, near=["shell2", "peg2", "puller"],
+             short="It pulls a peg out, so that a frame can come off.", warn="Take the drawers out of the wall first."),
         step("Push the wall into its place while it is still empty. One that is screwed down is there already.", [-1.0, 0.5], {"wall": {"move": [0, PUSH, 0]}, "shove": {}}, each=2.0),
         step("Push the empty drawers in until they click, the lowest first. Hold the frame with the other hand as you push one in or pull it open: an empty wall slides or tips easily, and so does a column by itself.", [-0.9, 0.45],
-             *({key: into for key in (f"in{k}", *(["drawer"] if k == 0 else []))} | {"rounds": hidden} for k in range(2 * len(stands)))),
+             *({key: into for key in (f"in{k}", *(["drawer"] if k == 0 else []))} | {"rounds": hidden} for k in range(2 * len(stands))),
+             short="Start with the lowest.", warn="Hold the frame with your other hand, each time: an empty wall tips easily."),
         step("Put the rounds in last, the lowest drawers first and one drawer at a time. Most go in at the stop; for the back rows, pinch the two side fingers and take the drawer out.", [-0.9, 0.45],
              {"drawer": {"move": [0, -F.OPEN, 0]}, "pull": {}, "shell1": {"alpha": 0.3}}, {"drawer": {"move": [0, OUT + F.OPEN, 0]}, "pinch1": {}, "pinch2": {}}, {"rounds": {**see, "move": [0, 0, -90]}},
-             {"drawer": {"move": [0, -OUT, 0]}, "push": {}, "shell1": {"alpha": 1}}, near=["drawer", "shell1"])]
+             {"drawer": {"move": [0, -OUT, 0]}, "push": {}, "shell1": {"alpha": 1}}, near=["drawer", "shell1"],
+             short="Start with the lowest drawers.", warn="Open one drawer at a time, and hold the frame with your other hand.")]
     return {"name": "A drawer, its frame and a wall", "items": items, "steps": steps}
 
 

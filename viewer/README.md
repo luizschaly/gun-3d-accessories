@@ -64,7 +64,7 @@ console open: the products, both variants, the **Editor** (a face, a hole, undo)
 
 A page on the card: give its faces `class="face" data-face="<name>" data-for="<page>"` in `viewer.html`, the main one `data-main` too, the others a `data-title`. A button with `data-go="<name>"`
 opens one; `Card.go()`, `Card.back()`, `Card.at` and `Card.fold()` do the same from code (the header of `card.js`). What fills a face listens for `face` on the document. The main face has at most
-40 words; what is cut off is behind **More**, and when a warning is in it the button says so (`brief()` and `WARNS` in `build.js`). `data-takes="<id>"` lends a face a control that also belongs to the side panel or the tools.
+40 words; a step shows its `short` (or its first sentence) and, always, its `warn`, which the generators write ([`../products/README.md`](../products/README.md)); **More** shows all of its words. `data-takes="<id>"` lends a face a control that also belongs to the side panel or the tools.
 
 Interface rules worth keeping: `--cal` is the chosen caliber's colour and everything chosen or adjustable is drawn in
 `--tint`, made from it; the rounds are graphite with a tip in that tint, brass is for the logo; an element marked `data-for="current|edit|try|build|playground|simulate"` shows only on

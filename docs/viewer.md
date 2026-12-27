@@ -63,9 +63,10 @@ page tells you when a part has come loose in pieces, not whether it still fits.
 ## Build it
 
 From the shopping list to the finished trays or frames, a step at a time. This page has no dock, side panel or tools: all of it is on **one card**, at the right, or at
-the bottom of a phone. The card shows a step: its title, what to mind, the figures and one big button. **More** shows the rest of a step's words, and says so when there is a warning in them.
+the bottom of a phone. The card shows a step: its title, what to mind, the figures and one big button. **More** shows all of a step's words. What can hurt, fall or be
+ruined always stands on the card, with a warning sign.
 
-1. **Get the material**: filament by kind, sponge strip or foam, silica gel. **All of it** opens the whole list, for the rounds set there; **Copy the list** puts it on the clipboard.
+1. **Get the material**: filament by kind, sponge strip or foam, silica gel. **All … things** opens the whole list, for the rounds set there; **Copy the list** puts it on the clipboard.
 2. **Print** each file: the part in the pose it prints in, growing from the bed (the smallest bed the 3MF is laid out for). The card has how long, how much and of what, and the **3MF** to download; a step of several files downloads them one after another.
    Point at a piece on the bed and the card shows how that piece is printed: its own time and filament, a drawing of the walls, solid layers, infill and brim to set for your nozzle, the layers, the heat and the bed; **All settings** has the rest.
    The step comes back when you leave the piece. A click on the piece, or a tap, keeps it, and so does its button on the card (**How to print it**, the pieces' names, or a list of them), until you go **Back**, press Esc, click beside the pieces or go to another step.

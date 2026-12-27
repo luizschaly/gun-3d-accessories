@@ -97,6 +97,9 @@ Paths are relative to the product folder.
       a wall needs comes from its joints, not from its frames.
     - `"say"`: the plate's step in **Build it**, in a sentence (a test's: what to do with it), in place of the `note`, which stays on the Files page. Then the name's first
       part, up to a comma, is the step's title. An accessory's plate is a step when `animations` uses its first part.
+    - `"short"`: what **Build it**'s card shows of the `say` or the `note`: one or two whole sentences, written for the card, which holds 40 words with its title, figures and buttons.
+      **More** opens the full text. Without it the card shows the text's first sentence. `"warn"`: one short sentence that the card always shows, with a warning sign: only where something can
+      hurt, fall or be ruined for good, and only what the product's README or checks say. Few steps have one, or nobody reads them. `tools/site_test.js` checks both.
     - `"change": z`: the filament changes at this height, mm (a label in a second colour).
     - `tools/print_3mf.py` adds `bed_mm`; `layout`, each part's `[x, y, degrees]` from the bed's middle, which **Build it** draws; and what the file sets in the slicer:
       `set`, `[walls, infill %, solid layers on top, below]` for most of its parts; `but`, `[[name, walls, infill, top, below], …]` for the others (the base's solid
@@ -124,7 +127,7 @@ Paths are relative to the product folder.
     highlighted) and `arrow` (a vector from `at`, drawn as an orange arrow). `{"id": "rounds", "rounds": true, "at": [...]}` is the
     stand-in rounds of `holes`. Each step changes items by id or group: `at` (absolute), `move` (relative), `alpha`, `hl`
     (1: glow), over `duration` seconds, then holds for `hold` seconds; highlights and arrows last only the step that names them. The
-    caption's first clause is the step's name in the list. Where a part has to turn on its way: `hinge`, a point of it where it starts, and `tilt`, degrees about the x
+    caption's first clause is the step's name in the list; `short` and `warn` are what the card shows of the rest, as in `print_files`. Where a part has to turn on its way: `hinge`, a point of it where it starts, and `tilt`, degrees about the x
     axis through that point, in the item and in `set`. `set` can be a list: moves one after the other, `duration` seconds each. `"look": [round, up]`, radians, is from
     where a step is seen, and those after it until another says otherwise; `"near": [ids or groups]` is what then fills the view, instead of all there is. A move in a list can have both, for the rest of the step. `"glide": true`: a step's moves run into one another.
   - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see

@@ -152,7 +152,7 @@ const grab = (title, right = "") => { $("grab").innerHTML = `<span class="name">
 function freeArea() {
   const W = canvas.clientWidth, H = canvas.clientHeight, on = id => $(id).offsetWidth > 0, box = id => $(id).getBoundingClientRect(), small = on("sheet"), top = box(small && on("legend") ? "legend" : "top").bottom + 10;
   if (Card.on) {                                       // left of the card, or above it: on a phone, and when it is put away
-    const c = box("card"), under = phone() || Card.folded, x = W < 600 ? 16 : box("scale").left || 20; return under ? [x, top, W - 2 * x, Math.max(60, c.top - 12 - top)] : [x, top, Math.max(120, c.left - 16 - x), Math.max(120, H - 12 - top)];
+    const c = box("card"), under = phone() || Card.folded, x = W < 600 ? 16 : box("scale").left || 20; return under ? [x, top, W - 2 * x, Math.max(30, c.top - 12 - top)] : [x, top, Math.max(120, c.left - 16 - x), Math.max(120, H - 12 - top)];
   }
   if (sheetOn() || phone()) {                          // the tools are over the sheet, and their card over them
     let b = SHEET.at ? H * .4 - 8 : box("rail").top - 8; for (const t in TOOLS) if (on(t) && !SHEET.at) b = box(t).top - 12;

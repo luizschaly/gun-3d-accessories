@@ -36,8 +36,8 @@ function plateFace() {
 
 // ------------------------------------------------------------------ a piece
 // p: the piece on the card; S: its step; pin: a click keeps it there; lit: what is lit with it on the bed (from a button, all alike); over: the piece the pointer is at now; near: those of the button it is on;
-// shut: one that was put away with the pointer still on it, until that has left; e: where the pointer is on the stage; kept: a pinned one while a face over it is shown; wait: the moment until the card changes
-const PIECE = { kept: null, p: null, S: null, pin: false, lit: [], over: null, near: [], shut: null, e: null, due: 0, wait: 0, for: null }, COMING = 120, LEAVING = 300;
+// shut: one that was put away with the pointer still on it, until that has left; e: where the pointer is on the stage; kept: a pinned one while a face over it is shown; wait: the moment until the card changes, by what (will); trail: where the pointer was a moment ago
+const PIECE = { kept: null, p: null, S: null, pin: false, lit: [], over: null, near: [], shut: null, e: null, due: 0, wait: 0, will: null, trail: [] }, COMING = 120, LEAVING = 300;
 const alike = (p, q) => p.f === q.f && p.name === q.name;
 const bedPieces = () => mode === "build" && BD.want === null && BD.on && BD.on.S === BD.steps[BD.at] ? BD.on.items.filter(it => it.print) : [];      // none while another step, or another caliber's or variant's steps, are on their way
 function pieceShow(p, { pin = false, lit = bedPieces().filter(it => alike(it.print, p)), from } = {}) {
@@ -48,9 +48,18 @@ function pieceShow(p, { pin = false, lit = bedPieces().filter(it => alike(it.pri
 }
 const pieceHide = () => { if (PIECE.p) Card.back(true); };
 const pieceLet = () => { pieceWait(null); if (PIECE.p && !PIECE.pin) Card.back(); };      // the pointer is done with it
-function pieceGone() { if (!PIECE.p) return; pieceWait(null); const { p, S, pin, lit } = PIECE; Object.assign(PIECE, { kept: pin ? { p, S, pin, lit } : null, p: null, S: null, pin: false, lit: [], shut: PIECE.over }); pieceLight(); }      // the card shows another face
+function pieceGone(over) {                              // the card shows another face; over: one that has a way back to it
+  if (!over) PIECE.kept = null; if (!PIECE.p) return; pieceWait(null); const { p, S, pin, lit } = PIECE; Object.assign(PIECE, { kept: over && pin ? { p, S, pin, lit } : null, p: null, S: null, pin: false, lit: [], shut: PIECE.over }); pieceLight();
+}
 function pieceBack() { if (!PIECE.p && PIECE.kept) { Object.assign(PIECE, PIECE.kept, { shut: null }); pieceFill(); pieceLight(); } }      // and again this one
-function pieceWait(what, ms = 0) { if (what && PIECE.wait && PIECE.for === what.key) return; clearTimeout(PIECE.wait); PIECE.wait = 0; PIECE.for = null; if (what) { PIECE.for = what.key; PIECE.wait = setTimeout(() => { PIECE.wait = 0; what.do(); }, ms); } }
+function pieceWait(what) { if (what && PIECE.wait && PIECE.will.key === what.key) return; clearTimeout(PIECE.wait); PIECE.wait = 0; PIECE.will = what; if (what) PIECE.wait = setTimeout(() => { PIECE.wait = 0; what.do(); }, what.ms); }      // what: {key, ms, do}
+// Whether the pointer goes towards the card: straight on from where it was a moment ago, it meets it, or passes close by (a hand moves in a curve)
+function pieceTrail(e) { const now = performance.now(), t = PIECE.trail; t.push([e.clientX, e.clientY, now]); while (t.length > 2 && now - t[0][2] > 120) t.shift(); }
+function cardAhead() {
+  const t = PIECE.trail, [x, y] = t.at(-1) || [0, 0], [dx, dy] = t.length > 1 ? [x - t[0][0], y - t[0][1]] : [0, 0], r = $("card").getBoundingClientRect(); if (Math.hypot(dx, dy) < 3) return false;
+  let from = 0, to = Infinity; for (const [p, d, a, b] of [[x, dx, r.left - 40, r.right + 40], [y, dy, r.top - 40, r.bottom + 40]]) { if (!d) { if (p < a || p > b) return false; continue; } from = Math.max(from, Math.min((a - p) / d, (b - p) / d)); to = Math.min(to, Math.max((a - p) / d, (b - p) / d)); }
+  return from <= to;
+}
 function pieceLight() { if (!BD.on) return; for (const it of BD.on.items) if (it.print) it.glow = PIECE.lit.includes(it) || PIECE.near.includes(it) || PIECE.pin && PIECE.over === it ? 0.6 : 0; redraw(); }
 function pieceFill() {
   const { p: { f, name, n, part, row }, S } = PIECE, plate = plateOf(S.c, f), alone = n === 1 && ofFile(S, f).length === 1, { g, t } = row || plate, changed = changesTo(part) > 0, k = changed && (row || alone) ? grown(part) : 1;
@@ -67,16 +76,18 @@ function pieceFill() {
 }
 
 // ------------------------------------------------------------------ what opens it: the pointer on the stage, a button
-// The pointer is at this item now (null: at none). Its piece has the card a moment later, so one that is only crossed doesn't; and keeps it a moment longer, also while the pointer is in the card
+// The pointer is at this item now (null: at none). Its piece has the card a moment later, so one that is only crossed doesn't; and keeps it a moment longer, also while the pointer is in the card. As long as
+// the pointer goes towards the card, that moment doesn't begin (pieceOver): what lies on the way neither takes the card nor ends the look
 function pieceAim(it) {
   const was = PIECE.over; PIECE.over = it; if (PIECE.shut !== it) PIECE.shut = null;
   if (PIECE.pin) { if (it !== was) pieceLight(); return; }
   if (it && it === PIECE.shut) return;
-  if (it && PIECE.p === it.print) pieceWait(null); else if (it) pieceWait({ key: it, do: () => { if (bedPieces().includes(it)) pieceShow(it.print, { lit: [it] }); } }, COMING);
-  else if (PIECE.p) pieceWait({ key: "leaving", do: () => { if (!$("card").matches(":hover")) pieceLet(); } }, LEAVING); else pieceWait(null);
+  if (it && PIECE.p === it.print) pieceWait(null); else if (it) pieceWait({ key: it, ms: COMING, do: () => { if (bedPieces().includes(it)) pieceShow(it.print, { lit: [it] }); } });
+  else if (PIECE.p) pieceWait({ key: "leaving", ms: LEAVING, do: () => { if (!$("card").matches(":hover")) pieceLet(); } }); else pieceWait(null);
 }
 function pieceOver(e) {                                // the mouse goes over the stage: what is under it, once a frame
-  PIECE.e = e; PIECE.due ||= requestAnimationFrame(() => { PIECE.due = 0; if (mode !== "build" || ptrs.size) return; const hit = bedPieces().length && pickPoint(PIECE.e), it = hit && hit.it.print ? hit.it : null; canvas.style.cursor = it ? "pointer" : ""; pieceAim(it); });
+  PIECE.e = e; pieceTrail(e); if (PIECE.wait && PIECE.p && !PIECE.pin && cardAhead()) { const { will } = PIECE; pieceWait(null); pieceWait(will); }
+  PIECE.due ||= requestAnimationFrame(() => { PIECE.due = 0; if (mode !== "build" || ptrs.size) return; const hit = bedPieces().length && pickPoint(PIECE.e), it = hit && hit.it.print ? hit.it : null; canvas.style.cursor = it ? "pointer" : ""; pieceAim(it); });
 }
 function pieceClick(e) {                               // a click or a tap: on a piece, the card stays with it; beside them, it goes
   const hit = bedPieces().length && pickPoint(e); if (hit && hit.it.print) pieceShow(hit.it.print, { pin: true, lit: [hit.it] }); else pieceHide();

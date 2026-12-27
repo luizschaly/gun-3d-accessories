@@ -109,23 +109,24 @@ async function trayAssembly(c, variant, layers) {      // -> [spec, its items]
   const sp = isOn("split", c) && c.split, st = set.stacking || {}, list = (await productItems(c, variant, layers, laid(c))).concat(roundItems(c, layers, c.holes ? c.holes.length : 0));
   const drop = [0, 0, Math.max(40, (c.layer_pitch || c.height || 20) * 1.3)], steps = [];
   const specItems = list.map((it, n) => ({ id: "i" + n, at: add(it.off, drop), alpha: 0 })), id = it => "i" + list.indexOf(it);
-  const step = (caption, set, duration = 1.0, hold = 0.9) => steps.push({ caption, set, duration, hold });
+  const step = (told, set, duration = 1.0, hold = 0.9) => { const [caption, short] = [].concat(told); steps.push({ caption, short, set, duration, hold }); };      // told: the caption, or [it, what the card shows of it]
   const place = (caption, its, ...time) => its.length && step(caption, Object.fromEntries(its.map(it => [id(it), { at: it.off, alpha: 1 }])), ...time);
   for (let k = 0; k < layers; k++) {
     const kind = t => list.filter(it => it.layer === k && it.kind === t), tray = kind("tray"), parts = kind("part");
     const how = st.pins_per_layer ? `: the ${st.supports_per_layer} carry it, located by ${st.pins_per_layer} pins Ø${st.pin_diameter}` : "";
     const above = k ? `Layer ${k + 1} stacks on top, ${c.layer_pitch} mm higher${how}. ` : "";
+    const higher = above && (st.supports_per_layer ? `The ${st.supports_per_layer} carry it.` : `It stands ${c.layer_pitch} mm higher.`);
     if (sp) {
       const joining = sp.joining || [[0, 22, 0], NOWHERE], aside = Math.abs(joining[0][0]), second = tray[1], [apart, ...joins] = joining.map(d => add(second.off, d));
       specItems[list.indexOf(second)].at = add(apart, drop);
-      place(above + (above ? "First one half of the tray." : "Set down one half of the tray: its pins and pockets face up."), [tray[0]]);
-      step(`The other half goes end to end with it: ${sp.same_half ? "the same print, turned round" : "the back half"}${aside ? `, ${aside} mm out of line` : ""}.`, { [id(second)]: { at: apart, alpha: 1 } });
-      joins.forEach((at, i) => step(i ? "Slide them into line until the bump clicks: now nothing moves them sideways, apart, or up and down. Slide them back to separate them." : `Push the halves together: ${aside ? `still ${aside} mm out of line, so each one's hook runs into the other's tunnel` : "until they meet"}.`, { [id(second)]: { at, alpha: 1, hl: 1 } }, 1.2));
-    } else place((above || `Set down the first tray: ${st.pins_per_layer ? "the pins at its ends and the pocket in the middle face up" : c.name}.`).trim(), tray);
+      place([above + (above ? "First one half of the tray." : "Set down one half of the tray: its pins and pockets face up."), higher], [tray[0]]);
+      step([`The other half goes end to end with it: ${sp.same_half ? "the same print, turned round" : "the back half"}${aside ? `, ${aside} mm out of line` : ""}.`, `It is ${sp.same_half ? "the same print, turned round" : "the back half"}${aside ? `, ${aside} mm out of line` : ""}.`], { [id(second)]: { at: apart, alpha: 1 } });
+      joins.forEach((at, i) => step([i ? "Slide them into line until the bump clicks: now nothing moves them sideways, apart, or up and down. Slide them back to separate them." : `Push the halves together: ${aside ? `still ${aside} mm out of line, so each one's hook runs into the other's tunnel` : "until they meet"}.`].concat(i ? [] : aside ? `They are still ${aside} mm out of line, so each one's hook runs into the other's tunnel.` : "They meet all along their edges."), { [id(second)]: { at, alpha: 1, hl: 1 } }, 1.2));
+    } else place([(above || `Set down the first tray: ${st.pins_per_layer ? "the pins at its ends and the pocket in the middle face up" : c.name}.`).trim(), higher], tray);
     const foam = parts.some(it => /foam/i.test(it.name));
     place(foam ? "The foam pads drop into the recesses: they are a little smaller, so a worn one lifts out and a new one is cut." :
           `The ${[...new Set(parts.map(it => it.name.toLowerCase()))].join(" and ")} go${parts.length > 1 ? "" : "es"} in.`, parts);
-    place(`${c.holes ? c.holes.length : ""} rounds go in, case head down: they stand on the floor, and the ${foam ? "foam holds" : "holes hold"} them upright.`, kind("rounds"), 1.2);
+    place([`${c.holes ? c.holes.length : ""} rounds go in, case head down: they stand on the floor, and the ${foam ? "foam holds" : "holes hold"} them upright.`, `They stand on the floor, case head down, and the ${foam ? "foam holds" : "holes hold"} them upright.`], kind("rounds"), 1.2);
     place(c.supports && c.supports.caption || "The supports go in.", kind("support"));
     place(c.supports && c.supports.silica_g_per_layer ? "The lid closes the cassette: fill it with silica beads first, about 85 % full. The caliber stands on the lid." : "The lids go on.", kind("lid"));
   }
