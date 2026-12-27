@@ -256,9 +256,9 @@ viewer-meshes/                                         small copies of the STL f
 
 Besides what every product has (see [the viewer's manual](../../docs/viewer.md)):
 
-- The side panel picks the variant (**Foam deck** or **Standard**) and 1–3 layers, and its **Parts** hide the supports. With the foam
+- The Editor's card picks the deck (**Foam** or **Standard**), its **Details** 1 to 3 trays, and its **Parts** hide the supports. With the foam
   deck the pads show dark grey in the trays.
-- **Split in half** (view options) shows each tray as its two halves, the second one darker; the Details and the print
+- **Split in half** (in **Details**) shows each tray as its two halves, the second one darker; the Details and the print
   plan switch to the halves too. The `split` flag turns it on: [`#cartridge-inserts/v10/9mm-luger/insert/1/split`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/9mm-luger/insert/1/split).
 - The view is kept in the address: [`#cartridge-inserts/v10/308-win/insert/2`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/308-win/insert/2)
   opens a 2-layer standard .308 stack; `foam` in place of `insert` the foam deck. Add `nocas` to the flags to hide

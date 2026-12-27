@@ -51,7 +51,7 @@ select[data-seg] { display: none; }
 .tiles button { display: grid; justify-items: center; gap: 5px; padding: 11px 0 8px; border: 1px solid var(--line); border-radius: 11px; background: rgb(255 255 255 / .035); color: var(--soft); font-size: 13px; font-weight: 520; transition: background var(--quick), border-color var(--quick), color var(--quick), scale .2s var(--out); }
 .tiles button:hover { background: rgb(255 255 255 / .08); color: var(--ink); } .tiles button:active { scale: .95; } .tiles button:hover .i { translate: 0 -1px; } .tiles .i { width: 22px; height: 22px; transition: translate .25s var(--out); }
 .tiles [aria-pressed=true] { border-color: color-mix(in oklab, var(--tint) 70%, transparent); background: color-mix(in oklab, var(--tint) 17%, transparent); color: var(--ink); } .tiles [aria-pressed=true] .i { color: var(--tint); }
-#esay { display: flex; gap: 8px; min-height: 3em; } #esay .i { flex: none; color: var(--bad); } #edit { margin-top: 12px; }
+#esay { display: flex; gap: 8px; min-height: 3em; } #esay .i { flex: none; color: var(--bad); } .face .enums { margin-top: 10px; } #edit { margin-top: 12px; }
 .enums { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; } .enums:empty { display: none; }
 .enums .input { gap: 6px; padding: 0 0 0 10px; font-size: 14px; } .enums .input span { flex: 1; white-space: nowrap; font-stretch: 88%; } .enums .input input { flex: none; width: 58px; text-align: right; padding-right: 8px; font-weight: 640; font-variant-numeric: tabular-nums; }
 

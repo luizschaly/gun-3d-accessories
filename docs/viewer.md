@@ -17,43 +17,54 @@ corner shows which way you look: click a side to look from there.
 
 - **Drawers** move by hand: drag a slider's drawer by its head out and in, on the Editor and Try it pages and in the
   playground. **O** moves the top one all the way.
-- **Click a part** to pick it: a bar says its name, size and weight, and offers **Edit** (below), **Only this**, **Hide** and **Zoom in**.
+- **Click a part** in the Editor to pick it: the card says its size and weight and what can be done with it. A click beside it goes back.
 - **The bar at the top.** The logo leads to the home page. The name beside it is the menu: the **products**, by category, and opening a folder. Then
   the product's pages: [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders), [**Build it**](#build-it),
   [**Playground**](#playground-the-sliders) (the sliders), the sorter's own [**Playground**](#playground-the-sorter), and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
-  called **Model**). At the right: the search, **copy a link** to this view, the side panel (**P**; not on Build it), and **Files**, what to print for the one you see.
+  called **Model**). At the right: the search, **copy a link** to this view, the side panel (**P**; only on the pages that have one), and **Files**, what to print for the one you see.
 - **Search** (Ctrl K, or **/**) finds everything by name: the tools, pages, products, calibers and styles of the viewer, and the parts
   of these docs. The arrow keys and Enter pick one.
-- **Tools**, at the left:
-  - **Take it apart** (**E**): a slider pulls the parts away from each other.
-  - **Section** (**X**) cuts the models across, along or level, at the position you drag to, and can keep the other side.
-  - **Measure** (**M**): click two points on the models for the distance between them and its x, y and z parts (a point near a
-    corner snaps to it, and is drawn as a square; Esc clears).
-  - **The first view again** (**0**); so does a double-click beside the model.
-  - **View options** (**V**): the style: **Standard** (edges drawn), **Realistic** (plastic with its printed layers, metal rounds) or **By part**
+- **The card.** The Editor (the sorter's Model), Try it and Build it have one card, at the right, or at the bottom of a phone. It shows one thing at a time; what is behind its buttons opens
+  in its place, and **Back**, at its top left, or Esc goes back. The line at its top edge, or **P**, puts it away and brings it back.
+- **View**, the sliders at the card's top right (**V**), is the same on all three:
+  - **Taken apart** (**E**; in the Editor, for the sliders and trays) pulls the parts away from each other.
+  - **Cut** (**X**) cuts the models across, along or level, at the position you drag to, and can keep the other side.
+  - **The first view** (**0**); so does a double-click beside the model. **Measure** (**M**; in the Editor): click two points on the models for the distance between them and its x, y and z parts
+    (a point near a corner snaps to it, and is drawn as a square; Esc clears).
+  - The style: **Standard** (edges drawn), **Realistic** (plastic with its printed layers, metal rounds) or **By part**
     (each part in its own colour); **Edges**, **See-through** and the **Floor grid**; **Two-colour labels** (the engraved labels in a
-    second colour, as printed with a filament change); **Side by side** (the sliders in a row instead of a stack) and **Split in half**
-    (the trays). The style, the edges and the grid are remembered. The list of **Keys** is here too.
-- **The dock**, at the bottom: the cartridges, drawn to one scale, pick the caliber. Beside them is what a page does: drop it,
-  add or remove frames. ([Build it](#build-it) has one card instead of the dock, the side panel and the tools.) What you choose stays the same from page to page; its load, step and view stay with the page.
-- **The side panel**, at the right. First the choices: the variant (the inserts' foam deck, the default, or standard tray; the slider's
-  standard or foam drawer), how many trays or frames, and **Rounds**, which fills the holes. Then **Details**, the figures and facts (a long
-  one unfolds), and **Parts**, every part with its weight and an eye to hide it, and the total weight and size. A part lights up on
-  the model while the pointer is on its line.
+    second colour, as printed with a filament change). The style, the edges and the grid are remembered. The list of **Keys** is here too.
+
+  Its button is lit while something is cut, measured or taken apart.
+- **The playgrounds and Simulate** still have a dock at the bottom, a side panel at the right and tools at the left: Section, Hologram, Measure, the first view and the view options, with the same keys.
+
+What you choose, the caliber, the drawer or deck and how many, stays the same from page to page; a page's load, step and view stay with the page.
 
 ## Editor
 
-The first page. Pick a part of a tray or a slider and press **Edit** (or **C**): the side panel makes way for five tools.
+The first page. Its card says what you see and what it holds, and has the choices: the caliber, from cartridges drawn to one scale, the drawer (standard or foam) or deck, and **Rounds**, which fills the holes.
+**Build it** leads to that page. The card's top line opens the rest:
+
+- **Details**: what it takes to print, how many frames or trays, **Side by side** (frames in a row instead of a stack), **Split in half** (the trays), the top drawer open or shut, and the facts. The first seven are there,
+  **More** has the others, and a long one unfolds.
+- **Parts**: every part with its weight and an eye to hide it, and the total weight and size. A part lights up on the model while the pointer is on its line; a click opens it.
+- **A part**, from there or from the model: its size and weight, **Only this** (**I**), **Hide** (**H**; Shift H shows them all), **See through**, **Zoom in** (**Z**), and for what can be changed or worked out **Change it** (**C**) and **Stress**.
+
+**Change it** opens five tools, with the other parts faint:
 
 - **Pull a face**: click a flat face, then drag the arrow out to add material or in to take it away.
 - **Hole** and **Pocket** cut, **Block** and **Post** add: click where it goes, then drag its dots, or type the numbers under the
   tools: its size, depth or height, place and turn. A hole starts as deep as the wall it is put in.
-- The side panel lists the changes (click one to change it again, or take it away), the part's new weight, and **Download STL**.
-  Undo and redo are in the bar over the part (Ctrl+Z, Ctrl+Y); **Done** or Esc leaves.
+- **Changes** says how many there are, and unfolds into the list (click one to change it again, or take it away), the part's new weight and size, and **Download STL**.
+- **Done** goes back to the part. Undo and redo are beside it (Ctrl+Z, Ctrl+Y). Esc lets go of the chosen change first, then closes the tools.
+- On a phone the part stands above the card, and its arrow and dots are dragged there with a finger. The line at the card's top edge puts it away for more room.
 
 The shapes are worked out exactly, by [Manifold](https://github.com/elalish/manifold), the library the generators use too. A changed part is changed on
 every page: Try it weighs it, Build it prints it and the playground builds with it and loads it. The changes last as long as the
 page is open, and a link carries them.
+
+**Stress**, for a slider's frame and its drawers' trays, draws what the part carries on it, from green to red, with the most loaded spot ringed, and says how many times that load it could take. Every drawer counts as full, and
+each frame of a stack or a row is worked out; the pointer reads a spot, and a drawer you pull is worked out again. It is the same estimate as [the playground's](#stress), and worth as much: solid plastic, and nothing printed to check it.
 
 What it doesn't do: rounded edges and chamfers; moving a caliber's holes or resizing a frame (those are the generators' parameters, and
 the parts would no longer fit each other); parts that aren't printed (foam, sponge) and the rounds. A whole tray and its two halves
@@ -62,8 +73,7 @@ page tells you when a part has come loose in pieces, not whether it still fits.
 
 ## Build it
 
-From the shopping list to the finished trays or frames, a step at a time. This page has no dock, side panel or tools: all of it is on **one card**, at the right, or at
-the bottom of a phone. The card shows a step: its title, what to mind, the figures and one big button. **More** shows all of a step's words. What can hurt, fall or be
+From the shopping list to the finished trays or frames, a step at a time. The card shows a step: its title, what to mind, the figures and one big button. **More** shows all of a step's words. What can hurt, fall or be
 ruined always stands on the card, with a warning sign.
 
 1. **Get the material**: filament by kind, sponge strip or foam, silica gel. **All … things** opens the whole list, for the rounds set there; **Copy the list** puts it on the clipboard.
@@ -85,9 +95,9 @@ The card's top line opens the rest, and **Back** or Esc returns to the step:
 - the caliber: **What to build**, with the caliber, the drawer or deck, the layers, the split trays, and what they come to;
 - **3 of 26**: **All steps**. From there, or from **Files** in the top bar, **All files**: every 3MF project of the caliber, also those no step needs (the other two sizes of peg, the covers).
   And **Rounds and nozzle** (**Parts and nozzle** for the sorter): the parts, filament, time, foam and silica for a number of rounds and a nozzle, with optional prices;
-- the sliders at its right: **View**, with the cut and the view options.
+- the sliders at its right: [**View**](#controls).
 
-The line at the card's top edge, or **P**, puts the card away and brings it back. Without WebGL there is no model, but the card works.
+Without WebGL there is no model, but the card works.
 
 Its address is `#<product>/build/<caliber>/<variant>/<layers>/<flags>`, with the flags `s<n>` (the step), `files` and `plan`:
 [`#cartridge-slider/build/9mm-luger/foam/1/s4`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build/9mm-luger/foam/1/s4).
@@ -162,15 +172,16 @@ physics engine the sorter was tested with.
 
 - **Drag a part** to pick it up: it hangs from the point you took, and flies on if you let go while moving. The line shows the pull in
   newtons (10 N lift 1 kg). Drag a slider's drawer to open it. Drag beside the model to turn the view.
-- **The dock:** **Drop it** (from 10 cm), **Restart** (R), **On its base** (the frames on a base with its toes and rubber feet) and the sound of things
-  landing. The caliber, variant, layers and rounds are chosen as in the Editor.
-- **Side panel:** the tilt, which drawers are out, and **To spare**: how far the weight is behind the edge it would tip over. Below zero it leans or
-  falls forward. Under it, what everything weighs.
+- **The card says how it stands**, as it happens: that it stands, leans on its open drawer, moves, tipped over or came apart, and why. Under it, the tilt, how far the drawers are out, and what is **to spare**: how far the
+  weight is behind the edge it would tip over. Below zero it leans or falls forward.
+- **Drop it** (from 10 cm), **Restart** (R) and the sound of things landing are at its foot.
+- **The caliber**, in its top line, opens **What to try**: the caliber, the drawer or deck, the frames or trays, the rounds, and **On its base** (the frames on a base with its toes and rubber feet).
+- **The weight** beside it opens **What it weighs**, part by part, and under that **what it leaves out**, which has a button of its own too.
 
 What it is made of: the sliders' weights are the slicer's grams, the trays' come from their models' volume; the silica gel is the
 amount the cassette takes, and a round weighs a typical figure (`round_g` in `calibers.json`). Each part's centre of weight comes from its own mesh.
 
-What it leaves out: **the seal strip's drag**, so a real drawer is harder to open than this one, and a light frame slides or tips before its drawer opens: hold it. The panel has the numbers. Things
+What it leaves out: **the seal strip's drag**, so a real drawer is harder to open than this one, and a light frame slides or tips before its drawer opens: hold it. **What it leaves out** has the numbers. Things
 bump into each other as plain blocks; plastic doesn't bend; rounds stay in their holes; stacked frames are one piece, held by their pegs. The click is the design's estimate and all friction is assumed. A slow device plays it in slow motion.
 
 Its address is `#<product>/try/<caliber>/<variant>/<layers>/<flags>`, with the flags `r<n>` (rounds) and `base`:
@@ -239,10 +250,10 @@ Old links keep working:
 
 ## Phones and tablets
 
-Build it's card is at the bottom. On the other pages the dock and the side panel share one sheet there. At rest it shows the calibers and what the page does; drag it up, or tap its
+The card is at the bottom, at most 60 % of the screen high, and the model stands above it. On the playgrounds and Simulate the dock and the side panel share one sheet there. At rest it shows the calibers and what the page does; drag it up, or tap its
 top line, for the choices and the panels. The product's pages are in a strip under the bar, and the tools in a row above the sheet.
-One finger turns the model, two zoom and move it, a tap picks a part, a double-tap resets the view. A phone held sideways has the sheet
-as a panel on the right.
+One finger turns the model, two zoom and move it, a tap picks a part, a double-tap resets the view. A phone held sideways has the card, or the sheet
+as a panel, on the right.
 
 ## Small downloads
 
