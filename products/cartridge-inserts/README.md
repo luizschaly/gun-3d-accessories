@@ -191,7 +191,7 @@ foam deck's are in [its table](#foam-deck)):
 
 The supports for one layer (centre cassette and lid, 2 rail columns), PETG: see the table above.
 
-The per-part figures are in `config.json` (`print_estimate`). The viewer's **Plan** page adds them up for any
+The per-part figures are in `config.json` (`print_estimate`). The viewer's **Rounds and nozzle** (under **Build it**) adds them up for any
 number of rounds.
 
 - **Materials:** trays in PLA or PETG (PETG for any set that rides in a car); cassettes, lids and rail columns in PETG. Dry the
@@ -267,7 +267,7 @@ Besides what every product has (see [the viewer's manual](../../docs/viewer.md))
 - **Rounds** places rounds in the holes, filled front to back on every layer, from none to a full tray. They are
   stand-ins drawn from the rim diameter and overall length in `config.json`, not cartridge models. In the address the
   count is a flag: [`#cartridge-inserts/v10/9mm-luger/insert/2/r60`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/9mm-luger/insert/2/r60).
-- **Plan** (under **Build it**) takes a number of rounds and lists the trays and support parts it needs, with filament, print time
+- **Rounds and nozzle** (under **Build it**) takes a number of rounds and lists the trays and support parts it needs, with filament, print time
   for the 0.4 or 0.6 mm nozzle, silica gel, foam sheet and stack height. Enter a price per kg to see the filament cost (it is kept
   in your browser only). The `plan` flag opens it: [`#cartridge-inserts/v10/308-win/insert/1/plan`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/308-win/insert/1/plan).
 

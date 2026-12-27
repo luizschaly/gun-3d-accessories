@@ -14,11 +14,12 @@ picked by) and the typeface.
 
 | File | What it does |
 |---|---|
-| `viewer.css` | The viewer's own styles, over the site's: the plates over the stage (tools, dock, side panel), what is in them, and the small-screen layouts |
+| `viewer.css` | The viewer's own styles, over the site's: the plates over the stage (the card; tools, dock, side panel), what is in them, and the small-screen layouts |
 | `files.js` | Helpers (`$`, `esc`) and reading files from the web server (a hiccup is tried again twice; `viewer.html` asks for the first three before the scripts are here) |
 | `folder.js` | Starting (`boot()`), and the files from a picked or dropped folder instead of the web server's |
 | `config.js` | Expands a packed `config.json` the way [`tools/configpack.py`](../tools/configpack.py) does (templates, `variant_fields`, `patch`); the two must stay in step |
 | `ui.js` | The interface's parts: segmented controls (each mirrors a hidden `<select data-seg>`, which keeps the value), the caliber line-up, facts and folds, the product menu (by category, from `products.json`), messages, the tools' cards, the phone's sheet, and `freeArea()`, the space the panels leave for the model |
+| `card.js` | The card (`Card`): the one plate over the stage on the pages that have it, today Build it. It shows one face of `viewer.html` at a time, with the way back, the focus and putting it away, and knows nothing of what is on them |
 | `space.js` | Vectors, where an item is in the world, boxes, the camera (`cam`, `matrices()`) and from how far a box is all in view |
 | `shade.js` | How the scene is drawn (WebGL 2, on a see-through canvas over the page's background): the shaders, the light and its two maps (what the lamp sees; the height of everything from straight above, which darkens holes and gaps), the floor and its grid, the drawn edges, the styles, the buffers (kept, so the picture comes back when the browser takes the graphics memory away), and `PACE`, which lowers the detail on a device that can't keep up and brings it back at rest. Of the page it needs only the canvas; the rest it asks of `HOST`, which `render.js` fills in (on the home page `../site/spin.js`, which also sets `LOOK.bed`: a round bed instead of the floor) |
 | `mesh.js` | Meshes: a worker reads the files (the small `viewer-meshes/` copies, or an STL), puts the triangles in order and works out smooth normals and edges; each file is decoded and uploaded once, and turned over, laid down or turned round by the shader. `meet()`: what is under the pointer |
@@ -30,7 +31,7 @@ picked by) and the typeface.
 | `edit.js` | The Editor: the changes to each file (`EDITS`), the handles, the numbers, undo, the address's `edit~` flags, the STL to download. `HOST.mesh` gives every page the changed part |
 | `parts.js` | The parts by hand: pulling drawers, taking apart, picking, hiding, the parts list |
 | `anim.js` | How a product goes together, as a list of steps: a config's own animation, or the tray assembly it builds. `build.js` plays them |
-| `planner.js` | The print planner, Build it's Plan page |
+| `planner.js` | The print planner, Build it's face **Rounds and nozzle**: the rounds, what to get, what to print, prices |
 | `playground.js` | The slider's playground: building walls of frames. `wallFacts()` and `wallNotes()` are what its panel says, `playPanel()` how it is laid out |
 | `simulate.js` | The sorter's Simulate page: plays recorded pours on the machine's models |
 | `machine.js` | The sorter live: MuJoCo in a worker, dropping, turning, counting. It runs the product's `live.json`. [`tools/live_test.js`](../tools/live_test.js) runs it in node |
@@ -43,8 +44,8 @@ picked by) and the typeface.
 | `stress.js` | The playground's **Stress**, its sums: the loads on a column's frames and on each drawer with its rounds in it (`framePlan()`, `boxColumn()`), asking the workers, drawing the answer (green to red, `HEAT` in `shade.js`). The parts used last stay ready (`KEEP`); what was asked for parts no longer shown is dropped (`newEra()`) |
 | `shelf.js` | And its page: every frame of the wall and its drawers, on a table or on a shelf, that board's bend, and what the panel says |
 | `prints.js` | The playground's **Print list**: the files a wall takes and how many of each (`wallPlates()`: plates that calibers share are counted together), and all of them as a ZIP it writes itself |
-| `printing.js` | A printing step in Build it: its files and pieces in the panel, and the print card of the piece pointed at (`CARD`, `cardShow()`, `cardPlace()`): its time, filament and settings with their drawing, from `print_files` in `config.json` |
-| `build.js` | **Build it**: the steps from the shopping list to the finished product, and playing them. A step's scene is made whole before it replaces the one on the stage (`sceneOf()`, `BD.on`); the last step asked for wins |
+| `printing.js` | A printing step in Build it: its files and pieces, and the card's face for the piece pointed at or picked (`PIECE`, `pieceShow()`): its time, filament and settings with their drawing, from `print_files` in `config.json` |
+| `build.js` | **Build it**: the steps from the shopping list to the finished product, and playing them. A step's scene is made whole before it replaces the one on the stage (`sceneOf()`, `BD.on`); the last step asked for wins. It fills the card's faces; the steps' words are there before the models |
 | `commands.js` | What the command palette (Ctrl K, or `/`) can do here: go to a page, a product or a caliber, use a tool, change how it is drawn |
 | `start.js` | Last: starts the viewer once everything is defined |
 
@@ -58,8 +59,12 @@ How it finds files:
 
 After a change here, run `python3 tools/stamp.py`: it puts each file's fingerprint in the pages' links (`?v=…`), so
 a browser that has the old files asks for the new ones. To check it, serve the repository (`python3 -m http.server`) and open `viewer.html` in a browser with the
-console open: the products, both variants, the **Editor** (a face, a hole, undo), **Try it** (pick a part up, open the drawer, the base, a stack), **Build it** (play it, the Plan page, a piece's print card on a printing step), the playground with its Stress, its shelf and its print list, the three styles, the sorter's **Simulate**, **Playground** and **Build it**, with crank and motor, and an old link
+console open: the products, both variants, the **Editor** (a face, a hole, undo), **Try it** (pick a part up, open the drawer, the base, a stack), **Build it** (play it, each face of the card, a piece pointed at on a printing step, the keyboard alone), the playground with its Stress, its shelf and its print list, the three styles, the sorter's **Simulate**, **Playground** and **Build it**, with crank and motor, and an old link
 (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`), at desktop and phone sizes.
+
+A page on the card: give its faces `class="face" data-face="<name>" data-for="<page>"` in `viewer.html`, the main one `data-main` too, the others a `data-title`. A button with `data-go="<name>"`
+opens one; `Card.go()`, `Card.back()`, `Card.at` and `Card.fold()` do the same from code (the header of `card.js`). What fills a face listens for `face` on the document. The main face has at most
+40 words; what is cut off is behind **More**, and when a warning is in it the button says so (`brief()` and `WARNS` in `build.js`). `data-takes="<id>"` lends a face a control that also belongs to the side panel or the tools.
 
 Interface rules worth keeping: `--cal` is the chosen caliber's colour and everything chosen or adjustable is drawn in
 `--tint`, made from it; the rounds are graphite with a tip in that tint, brass is for the logo; an element marked `data-for="current|edit|try|build|playground|simulate"` shows only on

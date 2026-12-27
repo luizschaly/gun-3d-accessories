@@ -21,7 +21,7 @@ corner shows which way you look: click a side to look from there.
 - **The bar at the top.** The logo leads to the home page. The name beside it is the menu: the **products**, by category, and opening a folder. Then
   the product's pages: [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders), [**Build it**](#build-it),
   [**Playground**](#playground-the-sliders) (the sliders), the sorter's own [**Playground**](#playground-the-sorter), and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
-  called **Model**). At the right: the search, **copy a link** to this view, the side panel (**P**), and **Files**, what to print for the one you see.
+  called **Model**). At the right: the search, **copy a link** to this view, the side panel (**P**; not on Build it), and **Files**, what to print for the one you see.
 - **Search** (Ctrl K, or **/**) finds everything by name: the tools, pages, products, calibers and styles of the viewer, and the parts
   of these docs. The arrow keys and Enter pick one.
 - **Tools**, at the left:
@@ -34,8 +34,8 @@ corner shows which way you look: click a side to look from there.
     (each part in its own colour); **Edges**, **See-through** and the **Floor grid**; **Two-colour labels** (the engraved labels in a
     second colour, as printed with a filament change); **Side by side** (the sliders in a row instead of a stack) and **Split in half**
     (the trays). The style, the edges and the grid are remembered. The list of **Keys** is here too.
-- **The dock**, at the bottom: the cartridges, drawn to one scale, pick the caliber. Beside them is what a page does: drop it, go
-  through the steps, add or remove frames. What you choose stays the same from page to page; its load, step and view stay with the page.
+- **The dock**, at the bottom: the cartridges, drawn to one scale, pick the caliber. Beside them is what a page does: drop it,
+  add or remove frames. ([Build it](#build-it) has one card instead of the dock, the side panel and the tools.) What you choose stays the same from page to page; its load, step and view stay with the page.
 - **The side panel**, at the right. First the choices: the variant (the inserts' foam deck, the default, or standard tray; the slider's
   standard or foam drawer), how many trays or frames, and **Rounds**, which fills the holes. Then **Details**, the figures and facts (a long
   one unfolds), and **Parts**, every part with its weight and an eye to hide it, and the total weight and size. A part lights up on
@@ -62,23 +62,31 @@ page tells you when a part has come loose in pieces, not whether it still fits.
 
 ## Build it
 
-From the shopping list to the finished trays or frames, a step at a time.
+From the shopping list to the finished trays or frames, a step at a time. This page has no dock, side panel or tools: all of it is on **one card**, at the right, or at
+the bottom of a phone. The card shows a step: its title, what to mind, the figures and one big button. **More** shows the rest of a step's words, and says so when there is a warning in them.
 
-1. **Get the material**: filament by kind, sponge strip or foam, silica gel, for the rounds set on the **Plan** page. **Copy the list** puts it on the clipboard.
-2. **Print** each file: the part in the pose it prints in, growing from the bed (the smallest bed the 3MF is laid out for). The panel has the material, how long and how much, the **3MF** to download, and the pieces on the plate.
-   Point at a piece on the bed, or at its name in the panel, and it lights up with its print card beside it: its own time and filament, a drawing of the walls, solid layers, infill and brim to set for your nozzle, the layers, the heat and the bed.
-   The card goes when you leave the piece and the card. A click on the piece keeps it, until you close it (**Esc**), click beside the pieces or go to another step; on a phone, tap the piece. From the keyboard, **Tab** goes through the names and
-   **Enter** keeps the card. Where the slicer counted several pieces together, the card says that its time is the whole plate's.
+1. **Get the material**: filament by kind, sponge strip or foam, silica gel. **All of it** opens the whole list, for the rounds set there; **Copy the list** puts it on the clipboard.
+2. **Print** each file: the part in the pose it prints in, growing from the bed (the smallest bed the 3MF is laid out for). The card has how long, how much and of what, and the **3MF** to download; a step of several files downloads them one after another.
+   Point at a piece on the bed and the card shows how that piece is printed: its own time and filament, a drawing of the walls, solid layers, infill and brim to set for your nozzle, the layers, the heat and the bed; **All settings** has the rest.
+   The step comes back when you leave the piece. A click on the piece, or a tap, keeps it, and so does its button on the card (**How to print it**, the pieces' names, or a list of them), until you go **Back**, press Esc, click beside the pieces or go to another step.
+   Where the slicer counted several pieces together, it says that the time is the whole plate's.
    For the sliders the test pieces come first. A part changed in the Editor offers its STL instead. With the foam variant,
    cutting the foam comes after the prints, with its cut sheet. The sorter's plates show every part where the 3MF has it on the bed.
 3. **Put it together**: the trays layer by layer (split halves joined, foam pads, rounds, the cassette, lids and columns dropping in, the
    next layer on top); the slider's drawer (deck or foam, bumpers, seal strip, head, card, silica), then its base, on feet or screwed down, the empty frames pegged from the back, the drawers, and the rounds last; the sorter from its base up. Moving parts glow
    orange, arrows show where to push, pull or press, and parts in the way turn see-through.
 
-The arrow keys (or the buttons) go from step to step and space plays on from one to the next; each step has a bar to click, and a line in the
-side panel's **Steps**. The view follows the steps. Turn it or go closer and it stays that way, as long as what a step is about is in view. The panel's other two tabs: **Files**, every 3MF project of the caliber,
-also those no step needs (the other two sizes of peg, the covers), and **Plan**, the parts, filament, time, foam and silica for a number of rounds and a nozzle, with
-optional prices.
+The arrow keys (or the buttons) go from step to step and space plays on from one to the next. The three bars at the top of the card are getting, printing and putting together: click them, or drag along them, to go to a step.
+The view follows the steps. Turn it or go closer and it stays that way, as long as what a step is about is in view.
+
+The card's top line opens the rest, and **Back** or Esc returns to the step:
+
+- the caliber: **What to build**, with the caliber, the drawer or deck, the layers, the split trays, and what they come to;
+- **3 of 26**: **All steps**. From there, or from **Files** in the top bar, **All files**: every 3MF project of the caliber, also those no step needs (the other two sizes of peg, the covers).
+  And **Rounds and nozzle** (**Parts and nozzle** for the sorter): the parts, filament, time, foam and silica for a number of rounds and a nozzle, with optional prices;
+- the sliders at its right: **View**, with the cut and the view options.
+
+The line at the card's top edge, or **P**, puts the card away and brings it back. Without WebGL there is no model, but the card works.
 
 Its address is `#<product>/build/<caliber>/<variant>/<layers>/<flags>`, with the flags `s<n>` (the step), `files` and `plan`:
 [`#cartridge-slider/build/9mm-luger/foam/1/s4`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build/9mm-luger/foam/1/s4).
@@ -226,11 +234,11 @@ Old links keep working:
 - `#foam-cartridge-inserts/…` and `#foam-cartridge-slider/…` (the foam products before they became variants): the
   same view with the foam variant (`moved` in `products.json`);
 - a version that is gone: the current one;
-- the flag `plan`: Build it, on its Plan page.
+- the flag `plan`: Build it, with **Rounds and nozzle** open.
 
 ## Phones and tablets
 
-The dock and the side panel share one sheet at the bottom. At rest it shows the calibers and what the page does; drag it up, or tap its
+Build it's card is at the bottom. On the other pages the dock and the side panel share one sheet there. At rest it shows the calibers and what the page does; drag it up, or tap its
 top line, for the choices and the panels. The product's pages are in a strip under the bar, and the tools in a row above the sheet.
 One finger turns the model, two zoom and move it, a tap picks a part, a double-tap resets the view. A phone held sideways has the sheet
 as a panel on the right.

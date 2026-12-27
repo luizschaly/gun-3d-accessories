@@ -161,7 +161,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #card .name { font-size: 26px; line-height: 1.16; text-wrap: balance; overflow-wrap: anywhere; } #bsay { margin-top: 8px; color: var(--soft); font-size: 15.5px; line-height: 1.5; }
 #bmore { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin: 2px 0 0 -6px; padding: 0 6px; border: 0; border-radius: 7px; background: none; color: var(--ink); font-size: 14.5px; font-weight: 540; } #bmore:hover { background: rgb(255 255 255 / .07); } #bmore .i { width: 16px; height: 16px; color: var(--bad); }
 #bfigs { margin-top: 16px; } #bfigs .facts { flex: 1; } #blinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-.face .acts { position: sticky; bottom: -22px; flex-wrap: nowrap; gap: 6px; margin: 0 -22px -22px; padding: 18px 22px 22px; background: linear-gradient(transparent, var(--plate) 14px); border-radius: 0 0 20px 20px; } #bdo { flex: 1; } #bdo .btn { width: 100%; padding: 0 10px; } .face .acts .btn { min-height: 42px; border-radius: 12px; } .face .acts .btn.icon { width: 42px; }
+.face .acts { position: sticky; bottom: -22px; flex-wrap: nowrap; gap: 6px; margin: 0 -22px -22px; padding: 18px 22px 22px; background: linear-gradient(transparent, var(--plate) 14px); border-radius: 0 0 20px 20px; } #bdo { flex: 1; } #bdo .btn { width: 100%; padding: 0 10px; white-space: normal; line-height: 1.2; } .face .acts .btn { min-height: 42px; border-radius: 12px; } .face .acts .btn.icon { width: 42px; }
 
 :is(#simplay, #bplay) .i { fill: currentColor; } :is(#simplay, #bplay):is([data-state=restart], [data-state=pause]) .i { fill: none; } :is(#simplay, #bplay)[data-state=pause] .i { stroke-width: 3; }
 /* and its other faces: all the steps, those before ticked */
@@ -248,7 +248,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #bwhat em { display: none; } #ctop { margin: 18px 8px 0; } .face { padding: 6px 18px 16px; } #card .name { font-size: 22px; } #bsay { font-size: 15px; line-height: 1.45; } #bfigs { margin-top: 12px; } #blinks { margin-top: 10px; } .face .acts { bottom: -16px; margin: 0 -18px -16px; padding: 14px 18px 16px; }
 }
 @media (max-width: 599px) { #app:has(#legend:not([hidden])) #hint { display: none; } }      /* it would lie over the wall's foot and its marks */
-@media (max-width: 389px) { #ptools svg, #bdo .i { display: none; } }
+@media (max-width: 389px) { #ptools svg { display: none; } }
+@media (max-width: 429px) { #bdo .i { display: none; } #bdo .btn { padding: 0 6px; text-align: center; } }
 @media (max-width: 345px) { #bwhat span { display: none; } #card .name { font-size: 20px; } #top { padding-inline: 10px 4px; gap: 0; } #top summary { padding: 0 4px; font-size: 14.5px; } }
 @media (min-width: 640px) and (max-width: 860px) and (min-height: 521px) { #sheet { left: calc(50% - 300px); right: auto; width: 600px; border-inline-width: 1px; } #modes button { flex: 0 1 auto; } }
 /* phones held sideways: everything in one panel on the right */
