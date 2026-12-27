@@ -192,7 +192,7 @@ const SLATE = hex("#59676A"), veil = (it, alpha) => Object.assign(it, { alpha, s
 const WORTH = `Estimates for solid PLA (drawers) and PETG (frames) that break at ${FLAT} MPa, and at ${ACROSS} between the printed layers: infill, warmth, years under load and the thin springs and clips are left out, and nothing has been printed to check them.`;
 // What the colours say: red is the most loaded spot (share: how much of what breaks it), or what breaks the plastic
 function legend(share) {
-  $("legend").hidden = Card.on; $("sscale").value = ST.limit ? "limit" : "here"; sync();
+  $("sscale").value = ST.limit ? "limit" : "here"; sync();
   $("rampt").innerHTML = `${ST.limit ? "100 %" : percent(share)}<span> of what breaks it</span>`; $("broke").hidden = share < 1;
 }
 function legendAt(share) { $("tick").hidden = share === undefined; if (share !== undefined) $("tick").style.left = Math.min(1, share / ST.top) * 100 + "%"; }      // where the spot under the pointer is on it

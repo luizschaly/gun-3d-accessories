@@ -37,7 +37,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
 <link rel="stylesheet" href="site/site.css?v=acd8e8cf">
-<link rel="stylesheet" href="viewer/viewer.css?v=1dc6b979">
+<link rel="stylesheet" href="viewer/viewer.css?v=4f0e87b3">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
 </script>
@@ -101,9 +101,6 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <label class="check"><input type="checkbox" id="grid" checked>Floor grid</label>
       <label class="check" title="The engraved labels in a second colour, as printed with the filament change"><input type="checkbox" id="tone" checked>Two-colour labels</label>
     </div>
-    <div data-for="playground">
-      <label class="check"><input type="checkbox" id="prounds">Rounds in the drawers</label>
-    </div>
     <details class="fold" id="keys"><summary><span>Keys</span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary><dl></dl></details>
   </div></div>
   <div id="cube" role="group" aria-label="Look from"></div>
@@ -116,16 +113,6 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
   <!-- the dock, what is acted with; and the side panel, its choices and what there is to read. On a phone they share one sheet -->
   <div id="sheet" class="plate"><button id="grab" aria-expanded="false"></button><div id="scroll">
     <section id="dock" class="plate" aria-label="Choose and play">
-      <div class="lineup" id="pcals" data-for="playground" role="group" aria-label="Caliber of the next drawers"></div>
-      <div class="acts" data-for="playground" data-peek>
-        <div class="seg" id="ptools" role="group" aria-label="Click to">
-          <button data-tool="add" data-icon="plus" aria-pressed="true" title="Click the grid or a frame: on top of it, beside it or behind it">Add</button>
-          <button data-tool="swap" data-icon="swap" aria-pressed="false" title="Click a drawer to put one of the chosen caliber in its place">Swap</button>
-          <button data-tool="remove" data-icon="minus" aria-pressed="false" title="Click a frame to take it away: the frames above it come down">Remove</button>
-        </div>
-        <button class="btn icon bare" id="pundo" data-icon="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
-        <button class="btn icon bare" id="pclear" data-icon="trash" title="Take every frame away" aria-label="Take every frame away"></button>
-      </div>
       <div class="lineup bins" id="bins" data-for="simulate" role="group" aria-label="Boxes"></div>
       <div id="pour" data-for="simulate" data-peek>
         <div class="range time"><label for="simpos" id="simname"></label><output id="simtime" for="simpos"></output><div id="simticks" aria-hidden="true"></div><input type="range" id="simpos" min="0" max="1" step="0.04" value="0"></div>
@@ -147,19 +134,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <div class="lines" data-for="live simulate">
         <div class="line" data-peek id="variantl"><span>Drawer</span><select id="variant" data-seg aria-label="Variant"></select></div>
       </div>
-      <div class="lines" data-for="playground">
-        <div class="line"><span>Drawer</span><select id="pvariant" data-seg aria-label="The next drawers"></select></div>
-        <div class="line two"><label class="check" title="A base with two toes under every column"><input type="checkbox" id="pacc">Bases and toes</label><label class="check" title="A cover on every column and on every bare side"><input type="checkbox" id="pcover">Covers</label></div>
-        <div class="line two"><label class="check" title="What every frame carries, all of them full, from green to red"><input type="checkbox" id="pload" aria-label="Stress">Stress</label>
-          <select id="pstand" data-seg aria-label="The wall stands on" hidden><option value="flat" data-short="On a table">Standing on a table</option><option value="shelf" data-short="On a shelf">On a shelf, whose board bends</option></select></div>
-      </div>
-      <div class="seg" id="tabs" data-for="playground" role="group" aria-label="Panel">
-        <button data-tab="play" data-for="playground" aria-pressed="false">Wall</button>
-        <button data-tab="prints" data-for="playground" aria-pressed="false">Print list</button>
-      </div>
       <div id="panels">
-        <div class="stack" id="play" data-for="playground"></div>
-        <div class="stack" id="prints" data-for="playground" hidden></div>
         <div class="stack" id="sim" data-for="simulate"></div>
         <div class="stack" id="live" data-for="live"></div>
       </div>
@@ -175,8 +150,10 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <div class="cline" data-for="build"><button id="bwhat" class="what" data-go="choose" title="What to build"></button><button id="bnum" class="num" data-go="steps" title="All steps"></button></div>
       <div class="cline" data-for="current"><button id="mdetails" data-go="details"></button><button id="mparts" data-go="parts"></button></div>
       <div class="cline" data-for="try"><button id="twhat" class="what" data-go="trywhat" title="What to try"></button><button id="tweight" class="num" data-go="weights" title="What it weighs"></button></div>
+      <div class="cline" data-for="playground"><button id="wframes" data-go="frames">Frames</button><button id="wprints" data-go="prints">Print list</button><button id="woptions" data-go="options">Options</button></div>
       <button class="btn icon bare" id="cview" data-icon="sliders" data-go="view" title="View: cut it open, how it is drawn, keys (V)" aria-label="View"></button>
     </div>
+    <p id="wover" class="warn" hidden></p>
     <div class="face" data-face="model" data-main data-for="current" role="region" aria-labelledby="mname">
       <h2 class="name" id="mname" tabindex="-1"></h2>
       <p class="say" id="msay"></p>
@@ -247,7 +224,43 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
         <label class="check" id="tbasel" title="Stand it on its base, whose two toes reach out in front" hidden><input type="checkbox" id="tbase">On its base, with toes and rubber feet</label></div>
     </div>
     <div class="face stack" id="weights" data-face="weights" data-title="What it weighs" data-for="try" role="region" aria-labelledby="ctitle"></div>
-    <div class="face" data-face="view" data-title="View" data-for="current build try" role="region" aria-labelledby="ctitle">
+    <div class="face" data-face="wall" data-main data-for="playground" role="region" aria-labelledby="wname">
+      <h2 class="name" id="wname" tabindex="-1"></h2>
+      <p class="say" id="wsay" hidden></p>
+      <div id="wwarn"></div>
+      <div class="figs" id="wrow"><div class="figs" id="wfigs"></div><button class="btn" id="wknow">Before you build it</button><button class="btn" id="wstress" data-go="stress" title="What the colours say, and where it is loaded most" hidden>Stress</button></div>
+      <div class="lineup" id="pcals" role="group" aria-label="Caliber of the next drawers"></div>
+      <div class="acts">
+        <div class="seg" id="ptools" role="group" aria-label="Click to">
+          <button data-tool="add" data-icon="plus" aria-pressed="true" title="Click the grid or a frame: on top of it, beside it or behind it">Add</button>
+          <button data-tool="swap" data-icon="swap" aria-pressed="false" title="Click a drawer to put one of the chosen caliber in its place">Swap</button>
+          <button data-tool="remove" data-icon="minus" aria-pressed="false" title="Click a frame to take it away: the frames above it come down">Remove</button>
+        </div>
+        <button class="btn icon" id="pundo" data-icon="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+        <button class="btn icon" id="pclear" data-icon="trash" title="Take every frame away" aria-label="Take every frame away"></button>
+      </div>
+    </div>
+    <div class="face stack" id="play" data-face="frames" data-title="Frames" data-for="playground" role="region" aria-labelledby="ctitle"></div>
+    <div class="face stack" id="prints" data-face="prints" data-title="Print list" data-for="playground" role="region" aria-labelledby="ctitle"></div>
+    <div class="face stack" id="options" data-face="options" data-title="Options" data-for="playground" role="region" aria-labelledby="ctitle">
+      <div class="lines">
+        <div class="line"><span>Drawer</span><select id="pvariant" data-seg aria-label="The next drawers"></select></div>
+        <label class="check"><input type="checkbox" id="prounds">Rounds in the drawers</label>
+        <label class="check" title="A base with two toes under every column"><input type="checkbox" id="pacc">Bases and toes</label>
+        <label class="check" title="A cover on every column and on every bare side"><input type="checkbox" id="pcover">Covers</label>
+        <label class="check" title="What every frame carries, all of them full, from green to red"><input type="checkbox" id="pload">Stress</label>
+        <div class="line" id="pstandl" hidden><span>It stands</span><select id="pstand" data-seg aria-label="The wall stands on"><option value="flat" data-short="On a table">Standing on a table</option><option value="shelf" data-short="On a shelf">On a shelf, whose board bends</option></select></div>
+        <button class="btn" id="wcolours" data-go="stress" hidden>What the colours say</button>
+      </div>
+      <div class="stack" id="wshelf"></div>
+    </div>
+    <div class="face stack" id="load" data-face="stress" data-title="Stress" data-for="playground" role="region" aria-labelledby="ctitle">
+      <div id="shelfres"></div>
+      <div data-takes="heat"></div>
+      <div id="wboard"></div>
+      <p class="note" id="shelfnote"></p>
+    </div>
+    <div class="face" data-face="view" data-title="View" data-for="current build try playground" role="region" aria-labelledby="ctitle">
       <div class="range" id="apartl" data-for="current"><label for="apart">Taken apart</label><output id="apartv" for="apart"></output><input type="range" id="apart" min="0" max="100" value="0"></div>
       <div data-takes="cutting"></div>
       <div class="chips"><button class="btn" id="cfirst" data-icon="fit" title="The first view again (0)">The first view</button><button class="btn" id="cmeasure" data-icon="measure" aria-pressed="false" title="Between two points of the model (M)">Measure</button></div>
@@ -292,21 +305,21 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/stack.js?v=1919330f"></script>
 <script src="viewer/render.js?v=23dd3d21"></script>
 <script src="viewer/view.js?v=7bfd8b2a"></script>
-<script src="viewer/products.js?v=21ebcd1e"></script>
+<script src="viewer/products.js?v=7c391388"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
 <script src="viewer/edit.js?v=5725e9e9"></script>
 <script src="viewer/parts.js?v=fc67ff5a"></script>
 <script src="viewer/anim.js?v=868b632c"></script>
 <script src="viewer/planner.js?v=b1071dbf"></script>
-<script src="viewer/playground.js?v=2ef70ba3"></script>
+<script src="viewer/playground.js?v=651b717a"></script>
 <script src="viewer/simulate.js?v=09072a04"></script>
 <script src="viewer/machine.js?v=73d02bdb"></script>
 <script src="viewer/live.js?v=10058f7a"></script>
 <script src="viewer/try.js?v=f6054d4a"></script>
 <script src="viewer/strength.js?v=9811d9c4"></script>
-<script src="viewer/stress.js?v=08c5da3a"></script>
-<script src="viewer/shelf.js?v=8789c66e"></script>
-<script src="viewer/prints.js?v=8d8a394a"></script>
+<script src="viewer/stress.js?v=7acff5fc"></script>
+<script src="viewer/shelf.js?v=9ffbb7df"></script>
+<script src="viewer/prints.js?v=b4ed0b2c"></script>
 <script src="viewer/printing.js?v=e51ae304"></script>
 <script src="viewer/build.js?v=b5a57b50"></script>
 <script src="viewer/commands.js?v=987557b8"></script>

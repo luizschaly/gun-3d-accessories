@@ -7,10 +7,11 @@ const BOARDS = {                                       // typical figures: stiff
   chip: { name: "Chipboard", E: 2000, breaks: 12, dense: 650, creep: 2.2 }, mdf: { name: "MDF", E: 2700, breaks: 25, dense: 740, creep: 2.2 },
   ply: { name: "Plywood", E: 7000, breaks: 35, dense: 600, creep: 0.8 }, pine: { name: "Pine", E: 9000, breaks: 35, dense: 480, creep: 0.6 },
 };
-const SH = { on: false, flat: true, board: "chip", thick: 18, token: 0, busy: false, again: false, items: [], res: null, big: 0, top: 10 };
+// busy: it is being worked out, again: once more after that, failed: it couldn't be, said: the verdict told last
+const SH = { on: false, flat: true, board: "chip", thick: 18, token: 0, busy: false, again: false, failed: false, said: "", items: [], res: null, big: 0, top: 10 };
 const shelfFlag = () => SH.on && [SH.flat ? "stress" : `on:${SH.board}${SH.thick}`, ST.limit && "limit"].filter(Boolean).join();
 function shelfRead(flag, flat) { const m = /^([a-z]+)([\d.]+)$/.exec(flag), board = !!m && Object.hasOwn(BOARDS, m[1]); SH.on = board || flat; if (SH.on) SH.flat = !board; if (board) { SH.board = m[1]; SH.thick = Math.max(3, Math.min(60, +m[2])); } shelfSwitch(); }
-function shelfSwitch() { $("pload").checked = SH.on; $("pstand").value = SH.flat ? "flat" : "shelf"; $("pstand").hidden = !SH.on; sync(); }
+function shelfSwitch() { $("pload").checked = SH.on; $("pstand").value = SH.flat ? "flat" : "shelf"; $("pstandl").hidden = $("wcolours").hidden = !SH.on; sync(); }
 
 // A beam from 0 to L, mm, on a support at each end. loads: [[from, to, N], …] -> at every step: how far it is down, mm, and its stress
 function beam(L, deep, thick, { E, breaks, dense }, loads) {
@@ -50,7 +51,7 @@ function props({ x, y, z, W, D }) {                    // what holds it at both 
 // ------------------------------------------------------------------ working it out
 const shelfSoon = () => { if (!SH.on) return; if (SH.busy) SH.again = true; else shelfRun(); };
 async function shelfRun() {
-  const t = SH.token; SH.busy = true; SH.again = false; shelfSays();
+  const t = SH.token; SH.busy = true; SH.again = SH.failed = false; shelfSays();
   const first = !SH.res;
   try {
     const boxes = PL.boxes, acc = PL.items.filter(it => it.acc), cols = new Map(); for (const b of boxes) cols.set(b.key, [...(cols.get(b.key) || []), b]);
@@ -66,8 +67,8 @@ async function shelfRun() {
     status(""); if (boxes !== PL.boxes) { SH.again = true; return; }
     const B = at && !SH.flat && beam(at.W, at.D, SH.thick, BOARDS[SH.board], loads.map(([a, b, w]) => [a - at.x, b - at.x, w]));
     SH.res = { boxes, at, B, felt, bodies, mids, load: loads.reduce((s, l) => s + l[2], 0) }; shelfShow(); if (first) frameAll(true);
-  } catch (e) { if (t === SH.token && e !== STALE) { console.error(e); status("Couldn't work out the stress: " + e.message, 0, shelfSoon); } }
-  finally { if (t === SH.token) { SH.busy = false; if (SH.again) shelfRun(); else shelfSays(); } }
+  } catch (e) { if (t === SH.token && e !== STALE) { console.warn(e); shelfDrop(); Object.assign(SH, { failed: true, res: null }); LOOK.floor = null; LOOK.bend = 0; $("msvg").innerHTML = ""; playScene(); status("Couldn’t work out the stress", 0, () => { SH.again = false; shelfSoon(); }); } }
+  finally { if (t === SH.token) { SH.busy = false; if (SH.again && !SH.failed) shelfRun(); else { shelfSays(); shelfTell(); } } }
 }
 function shelfShow() {                                 // the board, and every frame's and tray's own in place of the plain ones
   const { boxes, at, B, felt } = SH.res; if (boxes !== PL.boxes) return;      // the wall changed since: it is being worked out
@@ -89,19 +90,14 @@ function shelfShow() {                                 // the board, and every f
   LOOK.floor = B ? at.z - SH.thick - 34 : null; legend(Math.max(most, SH.worst.share)); bendTo(SH.big); playScene(); shelfSays();
 }
 function shelfDrop() { for (const it of PL.items) feltDrop(it); for (const it of SH.items) { feltDrop(it); release(it.m); } SH.items = []; }
-function shelfStop() { SH.token++; if (SH.busy) newEra(); SH.busy = SH.again = false; SH.res = null; SH.big = 0; $("legend").hidden = $("readout").hidden = true; legendAt(); $("msvg").innerHTML = ""; status(""); }
+function shelfStop() { SH.token++; if (SH.busy) newEra(); SH.busy = SH.again = SH.failed = false; SH.res = null; SH.big = 0; SH.said = $("bsaid").textContent = ""; $("readout").hidden = true; legendAt(); $("msvg").innerHTML = ""; status(""); }
 function shelfOff() { shelfStop(); shelfDrop(); cancelAnimationFrame(bending); LOOK.bend = 0; LOOK.floor = null; }
 
-// ------------------------------------------------------------------ the panel and the marks
-function shelfPanel() {                                // part of the playground's panel
-  return `<div class="stack" id="shelfres"></div>${SH.flat ? "" : `<div><div class="boards"><select id="sh-board" data-seg aria-label="Board">${Object.entries(BOARDS).map(([k, b]) => `<option value="${k}" ${k === SH.board ? "selected" : ""}>${b.name}</option>`).join("")}</select></div>
-    <div class="field"><label class="soft" for="sh-thick">Thickness, mm</label>${stepper("sh-thick", "Board thickness, mm", SH.thick, 1)}</div></div>`}<p class="note" id="shelfnote"></p>`;
-}
-function shelfHook() {
-  if (!SH.flat) $("sh-board").onchange = () => { SH.board = $("sh-board").value; SH.big = 0; playHash(); shelfSoon(); };
-  if (!SH.flat) $("sh-thick").onchange = () => { SH.thick = Math.max(3, Math.min(60, Math.round(+$("sh-thick").value) || 18)); $("sh-thick").value = SH.thick; SH.big = 0; playHash(); shelfSoon(); };
-  shelfSays();
-}
+// ------------------------------------------------------------------ what it says, and the marks
+$("wboard").onchange = e => {
+  if (e.target.id === "sh-board") SH.board = e.target.value; else if (e.target.id === "sh-thick") SH.thick = Math.max(3, Math.min(60, Math.round(+e.target.value) || 18)); else return;
+  SH.big = 0; playHash(); shelfSoon(); shelfSays();
+};
 const feltName = ({ box, part, c, n }) => c ? `${c.name}, ${box.drawers.length > 1 ? n ? "upper " : "lower " : ""}${part}` : part;      // a part's, in words
 // The bodies that would tip over (wallBodies), in words; "" when all of them stand. Columns are counted from the left, seen from the front
 function tipsSay() {
@@ -110,17 +106,33 @@ function tipsSay() {
   const name = b => { const at = b.cols.map(i => row(b.j).indexOf(i) + 1), n = at.length, two = row(1 - b.j).length > 0; return row(b.j).length === 1 ? two ? `the ${b.j ? "back" : "front"} row` : "it" : `${n > 1 ? "columns" : "column"} ${at[0]}${n > 1 ? `${n > 2 ? " to" : " and"} ${at[n - 1]}, pegged together` : ""}${two ? `, in the ${b.j ? "back" : "front"} row` : ""}`; };
   return `The wall would tip over. Too far forward with its weight: ${over.map(b => `${name(b)}, ${mm(b)} past ${b.cols.length > 1 ? b.edge.replace("its", "their") : b.edge}`).join("; ")}.${over.some(b => row(b.j).length > 1) ? " Columns are counted from the left." : ""}`;
 }
+// The verdict in one line, {text, bad: something falls or breaks}, for the main face; and under the card's title while another face is shown, or the card is put away. It is never one of a wall that has changed since
+function shelfVerdict() {
+  const R = SH.res, some = PL.boxes.length > 0; if (!SH.on || !some) return null; if (SH.failed) return { text: "Couldn’t work out the stress.", bad: true };
+  if (SH.busy || SH.again || !R || R.boxes !== PL.boxes) return { text: "Working out the stress…" };
+  const w = SH.worst, tips = R.bodies.filter(b => b.over < 0).sort((a, b) => a.over - b.over)[0], B = R.B, bad = [tips && `it would tip over: ${past(tips.over)} past ${tips.edge}`, w.share >= 1 && `a ${w.part} would break`, B && B.share >= 1 && "the board would break"].filter(Boolean);
+  if (bad.length) return { text: `By our estimate ${bad.join(", and ")}.`, bad: true };
+  const near = spare(w.share) < 4 ? ", without much to spare" : ""; if (!B) return { text: `By our estimate the wall holds${near}.` };
+  return { text: `By our estimate the wall holds${near}${B.share > .4 ? ", but its board is close to its limit" : B.sag * (1 + BOARDS[SH.board].creep) > R.at.W / 300 ? ", but its board sags" : ", and so does its board"}.` };
+}
+function shelfTell() { const v = shelfVerdict(); if (v && v.text !== SH.said) $("bsaid").textContent = SH.said = v.text; }      // aloud, once
 function shelfSays() {
-  const el = $("shelfres"), R = SH.res; if (!el) return;
-  $("shelfnote").textContent = `Every drawer is counted full, its rounds each on their own place, and every frame stands on the sides and the back of the one under it. Bases, pegs and covers only weigh. Bending drawn ${SH.big > 1 ? `${SH.big} times ` : ""}larger. ${WORTH}${SH.flat ? "" : " The board’s figures are typical for its material. A shelf’s width and depth, typed in below, are the board’s too."}`; el.classList.toggle("stale", SH.busy);
-  if (!R) { el.innerHTML = `<p class="lead">Working it out…</p>`; return; } if (!R.at) { el.innerHTML = ""; return; }
-  const { at, B } = R, w = SH.worst, tips = tipsSay(), lead = say => (tips ? `<p class="lead">${esc(tips)}</p><p>` : `<p class="lead">`) + `${say}</p>`, mm = v => v.toFixed(v < 9.95 ? 1 : 0), all = grams(1000 * R.load / 9.81), high = playCol(w.box.key).length > 1, one = w.box.k ? `frame ${w.box.k + 1} of its column` : `the ${high ? "lowest " : ""}frame${high ? " of its column" : ""}`, name = w.c ? `${feltName(w)}${high ? " in " + one : ""}` : one;
+  const R = SH.res, v = shelfVerdict(), line = v ? `${v.bad ? icon("alert") : ""}<span>${esc(v.text)}</span>` : PL.boxes.length ? "" : "Pick a caliber, then a tile on the grid.", now = R && R.at && !!v && !/^(Work|Could)/.test(v.text);
+  for (const id of ["wsay", "wover"]) { refresh(id, id === "wsay" || v ? line : ""); $(id).hidden = !$(id).innerHTML; $(id).classList.toggle("bad", !!v?.bad); }
+  const o = playOutline(); refresh("wwarn", (PL.boxes.length ? wallWarns(sub(o[1], o[0]), now && R.bodies.some(b => b.over < 0)) : []).map(t => `<p class="warn">${icon("alert")}<span>${t}</span></p>`).join(""));
+  if (!SH.on) return; $("heat").hidden = !R || !R.at;
+  refresh("wboard", SH.flat ? "" : `<div class="boards"><select id="sh-board" data-seg aria-label="Board">${Object.entries(BOARDS).map(([k, b]) => `<option value="${k}" ${k === SH.board ? "selected" : ""}>${b.name}</option>`).join("")}</select></div>
+    <div class="field"><label class="soft" for="sh-thick">Thickness, mm</label>${stepper("sh-thick", "Board thickness, mm", SH.thick, 1)}</div>`);
+  $("shelfnote").textContent = `Every drawer is counted full, its rounds each on their own place, and every frame stands on the sides and the back of the one under it. Bases, pegs and covers only weigh. Bending drawn ${SH.big > 1 ? `${SH.big} times ` : ""}larger. ${WORTH}${phone() ? " On a phone its grid is coarser than the Editor’s, and finds up to a third less at the worst spots." : ""}${SH.flat ? "" : " The board’s figures are typical for its material. A shelf’s width and depth, typed in under Options, are the board’s too."}`;
+  const el = $("shelfres"), old = SH.busy || SH.again; el.classList.toggle("stale", old);
+  if (!R || !R.at) { refresh("shelfres", ""); return; }
+  const { at, B } = R, w = SH.worst, tips = tipsSay(), lead = say => old ? "" : `${tips ? `<p class="lead">${esc(tips)}</p>` : ""}<p class="${tips ? "soft" : "lead"}">${say}</p>`, mm = v => v.toFixed(v < 9.95 ? 1 : 0), all = grams(1000 * R.load / 9.81), high = playCol(w.box.key).length > 1, one = w.box.k ? `frame ${w.box.k + 1} of its column` : `the ${high ? "lowest " : ""}frame${high ? " of its column" : ""}`, name = w.c ? `${feltName(w)}${high ? " in " + one : ""}` : one, big = esc(name[0].toUpperCase() + name.slice(1));
   if (!B) {
-    el.innerHTML = `${lead(w.share >= 1 ? `A ${w.part} would break here.` : `${tips ? "The plastic itself bears it." : spare(w.share) < 4 ? "The wall holds, without much to spare." : "The wall holds."} Its most loaded spot could take ${times(spare(w.share))} as much.`)}${facts([["All of it", all], ["Where", esc(name[0].toUpperCase() + name.slice(1))], ["Stress there", `${mpaOf(w.mpa[w.worst])} MPa, ${percent(w.share)} of what breaks it`]], false)}`; return;
+    refresh("shelfres", `${lead(w.share >= 1 ? `A ${w.part} would break here.` : `${tips ? "The plastic itself bears it. " : ""}Its most loaded spot could take ${times(spare(w.share))} as much.`)}${facts([["All of it", all], ["Where", big], ["Stress there", `${mpaOf(w.mpa[w.worst])} MPa, ${percent(w.share)} of what breaks it`]], false)}`); return;
   }
   const b = BOARDS[SH.board], later = B.sag * (1 + b.creep), shows = at.W / 300;
-  const say = B.share >= 1 ? "The board would break." : B.share > 0.4 ? "The board is close to its limit: use a thicker one or a support in the middle." : later > shows ? `The board holds, but it sags ${mm(B.sag)} mm and about ${mm(later)} after some years, which shows. A thicker one or a support in the middle helps.` : `The board holds and stays nearly straight: ${mm(B.sag)} mm down in the middle, about ${mm(later)} after some years.`;
-  el.innerHTML = `${lead(tips ? say.replace("The board holds", "The board itself bears it") : say)}${facts([["On the board", all], ["Board", `${at.W} × ${at.D} mm, held at both ends, takes ${mpaOf(B.mpa)} of ${b.breaks} MPa`], ["Frames", w.share >= 1 ? `${esc(name[0].toUpperCase() + name.slice(1))}: it would break` : `The most loaded spot, in ${esc(name)}, could take ${times(spare(w.share))} as much`]], false)}`;
+  const say = B.share >= 1 ? "The board would break." : B.share > 0.4 ? "The board is close to its limit: use a thicker one or a support in the middle." : later > shows ? `The board sags ${mm(B.sag)} mm and about ${mm(later)} after some years, which shows. A thicker one or a support in the middle helps.` : `The board stays nearly straight: ${mm(B.sag)} mm down in the middle, about ${mm(later)} after some years.`;
+  refresh("shelfres", `${lead(say)}${facts([["On the board", all], ["Board", `${at.W} × ${at.D} mm, held at both ends, takes ${mpaOf(B.mpa)} of ${b.breaks} MPa`], ["Frames", w.share >= 1 ? `${big}: it would break` : `The most loaded spot, in ${esc(name)}, could take ${times(spare(w.share))} as much`]], false)}`);
 }
 function feltAt({ M, it, turn, at }, i) {              // where a corner of such a part is drawn, bent and all
   const k = LOOK.bend, p = [0, 1, 2].map(a => M.at[3 * i + a] + k * at[9 * i + 6 + a]), [x, y] = [0, 1].map(a => it.off[a] + (turn ? 2 * turn[a] - p[a] : p[a])), { B, at: place } = SH.res;
@@ -142,4 +154,4 @@ function shelfHover(e) {
   });
 }
 $("pload").onchange = () => { SH.on = $("pload").checked; shelfSwitch(); if (!SH.on) { shelfStop(); bendTo(0); LOOK.floor = null; } playBuild(false); };      // its picture stays until the plain one is there (playBuild)
-$("pstand").onchange = () => { SH.flat = $("pstand").value === "flat"; SH.big = 0; playPanel(); playHash(); shelfSoon(); };
+$("pstand").onchange = () => { SH.flat = $("pstand").value === "flat"; SH.big = 0; playHash(); shelfSoon(); shelfSays(); };

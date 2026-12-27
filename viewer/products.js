@@ -64,9 +64,8 @@ function setMode(m, hash) {
   } else PAGES[m].enter(hash, !!s);
 }
 for (const b in MODES) $(b).onclick = () => setMode(MODES[b]);
-$("getfiles").onclick = () => { if (mode === "playground") { playTab("prints"); if ($("app").classList.contains("noside")) $("sidebtn").click(); return; } setMode("build"); Card.go("files", { from: $("getfiles") }); };
+$("getfiles").onclick = () => { if (mode === "playground") { Card.go("prints", { from: $("getfiles") }); return; } setMode("build"); Card.go("files", { from: $("getfiles") }); };
 $("reset").onclick = () => { A.hand = false; frameAll(false); };
-$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { playTab(b.dataset.tab); if (SHEET.at === 0) sheetTo(1); } };
 $("mbuild").onclick = () => setMode("build"); $("mopen").onclick = () => { if (APART.by) { $("apart").value = 0; $("apart").oninput(); $("apart").onchange(); } drawerKey(); };      // put together first
 
 // ------------------------------------------------------------------ the address

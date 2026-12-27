@@ -40,7 +40,7 @@ function printList() {
     <p class="note">The test pieces come first, before any of these: <a href="${esc(tests)}">Build it</a> has them, and what they tell.</p>
     ${L.groups.map(g => `<section><h3>${g.color ? swatch(g.color) : ""}${esc(g.name)}${g.more ? `<span class="soft">${g.more}</span>` : ""}</h3><ul class="prints">${g.rows.map(r => `<li data-file="${esc(r.file.split("/").pop())}" data-n="${r.n}"><b class="num">${r.n} ×</b><span>${esc(r.name)}<small>${esc(takes(r))}${r.stl.length ? ". " + esc(changedSay(r)) : ""}</small></span>${get(r)}</li>`).join("")}</ul></section>`).join("")}
     <p class="note">3MF projects for PrusaSlicer, a plate each. The figures are the slicer’s, brims left out. The pegs are the middle size: the peg test says which you need.${stlZip(c) ? ` For another slicer, <a href="${esc(stlZip(c, "tag"))}">the parts as STL files</a>, a ZIP per caliber.` : ""}</p>`);
-  $("pr-noz").onchange = e => { plan.nozzle = e.target.value; playPanel(); };
+  if ($("pr-noz")) $("pr-noz").onchange = e => { plan.nozzle = e.target.value; playPanel(); };
 }
 $("prints").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
