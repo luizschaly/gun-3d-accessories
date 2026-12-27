@@ -176,8 +176,8 @@ def assembly(place, drive):
     step("Screw the chute onto the landing: two screws from above. The landing keeps a falling case in its pocket; under it goes the sweeper, with one screw, which clears a pocket that is still full.",
          (["landing"], (0, 0, -60), AIR), (["sweeper"], (0, 0, -90), AIR), hold=2.2, short="Two screws from above hold it. The sweeper goes under the landing, with one screw.")
     step("Set them between posts 9 and 1: four screws, from the sides.", (["chute", "door", "landing", "sweeper"], 0, 0), short="Four screws from the sides hold them.")
-    step("Lay the deck on posts 1, 4 and 5 and on the chute: eight screws from above. The bar goes on the raised middle, over the chute's hole, with one screw.",
-         (["deck"], UP * 110, 0), (["bar"], UP * 150, 0), hold=2.4, short="Posts 4 and 5 and the chute carry it too, with eight screws. One screw holds the bar over the chute's hole.")
+    step("Lay the deck on its three posts and the chute: eight screws from above. The posts are 1, 4 and 5. The bar goes on the raised middle, over the chute's hole, with one screw.",
+         (["deck"], UP * 110, 0), (["bar"], UP * 150, 0), hold=2.4, short="Eight screws hold it on posts 1, 4 and 5. One more holds the bar over the chute's hole.")
     step("Drop the drive gear into the deck: first turn the wheel until its dot points to post 1. The bevel gear under the deck meets the transfer gear's.", (["drive-gear"], UP * 80, 0), hold=2.2)
     step("Set the cup on the deck: its dot at the deck's dot, its teeth between the drive gear's. Two clips on the deck's wall, each with a screw, keep it down, and it turns freely under them.",
          (["cup"], UP * 110, 0), (of("clip"), UP * 150, 0), hold=2.4, short="Put its dot at the deck's dot. Two clips, each with a screw, keep it down, and it turns freely.")
@@ -198,8 +198,8 @@ def assembly(place, drive):
     steps.append(dict(caption="Set the two fine blades: turn their thumb wheels, 0.05 mm a notch, until your shortest fired 9mm just touches the 9mm blade and your longest .38 TPC passes under it; "
                               "the .38 TPC should touch the next one. Then tighten the nuts on top.", short="Turn the thumb wheels until your shortest fired 9mm touches its blade and your longest .38 TPC passes under it, touching the next. Tighten the nuts.", set={k: dict(hl=1) for k in of("blade-fine", "thumb-wheel")}, duration=.6, hold=4))
     steps.append(dict(caption=f"Pour in a handful, up to {R.EACH * len(S.CASES)} cases: then {run} Empty the .308 box when a dozen are in it.",
-                      short=(f"At most {R.EACH * len(S.CASES)} cases: turn the crank clockwise, and back a turn if it's stiff. Empty the .308 box after 12." if drive == "crank" else f"At most {R.EACH * len(S.CASES)} cases: press the button. The cup should turn clockwise, or swap the motor's two wires."), **({} if drive == "crank" else {"more": "light, .308 box"}),
-                      warn="Look for live rounds first.",
+                      short=(f"At most {R.EACH * len(S.CASES)} cases: crank clockwise, back a turn if it's stiff. Empty the .308 box after 12." if drive == "crank" else f"At most {R.EACH * len(S.CASES)} cases: press the button. The cup should turn clockwise, or swap its motor's wires."), more="how fast" if drive == "crank" else "light, .308 box",
+                      warn="Take out any live rounds first.",
                       set={k: dict(hl=1) for k in (("crank-arm", "knob") if drive == "crank" else ("hood",))}, duration=.6, hold=4))
     assert set(start) == set(place), set(place) - set(start)
     items = [dict(id=k, file=v["file"], name=v["name"], color=v["color"], at=start[k].round(2).tolist(), **({} if k == "base" else {"alpha": 0})) for k, v in place.items()]

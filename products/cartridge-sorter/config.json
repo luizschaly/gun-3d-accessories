@@ -1427,8 +1427,8 @@
          "hold": 1.6
         },
         {
-         "caption": "Lay the deck on posts 1, 4 and 5 and on the chute: eight screws from above. The bar goes on the raised middle, over the chute's hole, with one screw.",
-         "short": "Posts 4 and 5 and the chute carry it too, with eight screws. One screw holds the bar over the chute's hole.",
+         "caption": "Lay the deck on its three posts and the chute: eight screws from above. The posts are 1, 4 and 5. The bar goes on the raised middle, over the chute's hole, with one screw.",
+         "short": "Eight screws hold it on posts 1, 4 and 5. One more holds the bar over the chute's hole.",
          "set": {"deck": {"at": [0.0, 0.0, 62.0], "alpha": 1}, "bar": {"at": [0.0, 0.0, 62.0], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.4
@@ -1500,8 +1500,9 @@
         },
         {
          "caption": "Pour in a handful, up to 14 cases: then turn the crank clockwise: a little more than one turn a second. If it gets stiff, turn it back a turn and go on. Empty the .308 box when a dozen are in it.",
-         "short": "At most 14 cases: turn the crank clockwise, and back a turn if it's stiff. Empty the .308 box after 12.",
-         "warn": "Look for live rounds first.",
+         "short": "At most 14 cases: crank clockwise, back a turn if it's stiff. Empty the .308 box after 12.",
+         "more": "how fast",
+         "warn": "Take out any live rounds first.",
          "set": {"crank-arm": {"hl": 1}, "knob": {"hl": 1}},
          "duration": 0.6,
          "hold": 4
@@ -2027,8 +2028,8 @@
          "hold": 1.6
         },
         {
-         "caption": "Lay the deck on posts 1, 4 and 5 and on the chute: eight screws from above. The bar goes on the raised middle, over the chute's hole, with one screw.",
-         "short": "Posts 4 and 5 and the chute carry it too, with eight screws. One screw holds the bar over the chute's hole.",
+         "caption": "Lay the deck on its three posts and the chute: eight screws from above. The posts are 1, 4 and 5. The bar goes on the raised middle, over the chute's hole, with one screw.",
+         "short": "Eight screws hold it on posts 1, 4 and 5. One more holds the bar over the chute's hole.",
          "set": {"deck": {"at": [0.0, 0.0, 62.0], "alpha": 1}, "bar": {"at": [0.0, 0.0, 62.0], "alpha": 1}},
          "duration": 1.4,
          "hold": 2.4
@@ -2107,9 +2108,9 @@
         },
         {
          "caption": "Pour in a handful, up to 14 cases: then press the button; the cup should turn clockwise, seen from above (if not, swap the motor's two wires). It backs off from a jam by itself, and stops after three minutes. If the light blinks, a case hangs: free it, then press again. Empty the .308 box when a dozen are in it.",
-         "short": "At most 14 cases: press the button. The cup should turn clockwise, or swap the motor's two wires.",
+         "short": "At most 14 cases: press the button. The cup should turn clockwise, or swap its motor's wires.",
          "more": "light, .308 box",
-         "warn": "Look for live rounds first.",
+         "warn": "Take out any live rounds first.",
          "set": {"hood": {"hl": 1}},
          "duration": 0.6,
          "hold": 4
