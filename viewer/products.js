@@ -25,11 +25,12 @@ const HINTS = TOUCH ? { current: "One finger turns it, two zoom and move it. Tap
 let tabAt = "current";                                 // the page whose tab was brought into view last
 function showMode() {                                  // what belongs to this category: elements marked data-for
   const page = ED.on ? "edit" : mode;                  // changing a part: tools of its own (edit.js)
+  Card.main(page);
   for (const el of document.querySelectorAll("[data-for]")) el.classList.toggle("off", !el.dataset.for.split(" ").includes(page));
   $("m-current").textContent = cfg && cfg.simulation ? "Model" : "Editor"; $("app").classList.toggle("editing", !!ED.on); $("app").classList.remove("fresh");
   for (const b in MODES) { press($(b), MODES[b] === mode); if (MODES[b] === mode && mode !== tabAt && phone()) $(b).scrollIntoView({ inline: "center", block: "nearest" }); }
   tabAt = phone() ? mode : "";
-  $("getfiles").hidden = !buildOK() || mode === "build" && BD.tab === "files";
+  $("getfiles").hidden = !buildOK();
   $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", live: ": playground", try: ": try it", build: ": build it" }[mode]);
   $("side").classList.toggle("slim", simOK()); $("side").classList.toggle("ways", !$("variant").hidden);      // a machine: no layers or rounds to choose, its variants (crank, motor) if it has any
   $("layersl").hidden = mode === "build" && !!(cal && productAnim(cal));      // one box is put together at a time
@@ -65,9 +66,9 @@ function setMode(m, hash) {
   } else PAGES[m].enter(hash, !!s);
 }
 for (const b in MODES) $(b).onclick = () => setMode(MODES[b]);
-$("getfiles").onclick = () => { if (mode === "playground") { playTab("prints"); if ($("app").classList.contains("noside")) $("sidebtn").click(); return; } BD.tab = "files"; if (mode === "build") { about(); buildHash(); } else setMode("build", withProduct(["build", cal.id, $("variant").value, $("layers").value, "files"].join("/"))); };
+$("getfiles").onclick = () => { if (mode === "playground") { playTab("prints"); if ($("app").classList.contains("noside")) $("sidebtn").click(); return; } if (mode !== "build") setMode("build", withProduct(["build", cal.id, $("variant").value, $("layers").value, "files"].join("/"))); Card.go("files", { from: $("getfiles") }); };
 $("reset").onclick = () => { A.hand = false; frameAll(false); };
-$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { if (mode === "build") { BD.tab = b.dataset.tab; about(); buildHash(); } else if (mode === "playground") playTab(b.dataset.tab); else { tab = b.dataset.tab; about(); } if (SHEET.at === 0) sheetTo(1); } };
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { if (mode === "playground") playTab(b.dataset.tab); else { tab = b.dataset.tab; about(); } if (SHEET.at === 0) sheetTo(1); } };
 
 // ------------------------------------------------------------------ the address
 // Every address starts with the product: #<product>/<version>/<caliber>/<variant>/<layers>/<flags>. flags, comma
@@ -175,7 +176,7 @@ async function useProduct(prod, rest) {
   mode = "current"; awake(true); status("");
   start(config, asked);
 }
-const awake = on => { for (const id of ["modes", "rail", "sheet"]) $(id).inert = !on; };      // while a product loads there is nothing its controls could act on
+const awake = on => { for (const id of ["modes", "rail", "sheet", "card"]) $(id).inert = !on; };      // while a product loads there is nothing its controls could act on
 // A product's config.json may use the generic names: "items" for the button row and "files.main" for the model, "parts"
 // for extra parts ({file, at, color, name, flip}) and "specs" ({label: text}) for the info panel (versionSet() reads
 // them as calibers and files.insert).
@@ -185,7 +186,8 @@ function start(config, hash = "#") {
   $("m-sim").hidden = !simOK(); $("m-live").hidden = !liveOK();
   applyCurrentHash("", true);
   const [page, h] = pageOf(hash);
-  if (page === "current") applyCurrentHash(h); else setMode(page, h === "#" + page && PAGES[page].again ? "" : h);
+  if (!gl && buildOK()) setMode("build", page === "build" ? h : "");      // nothing can be drawn: the page that is worth something without it
+  else if (page === "current") applyCurrentHash(h); else setMode(page, h === "#" + page && PAGES[page].again ? "" : h);
 }
 
 function applyCurrentHash(hash, quiet) {
@@ -269,12 +271,12 @@ async function show(keepAngle, keepView) {
 // The side panel's pages for the chosen caliber and variant.
 function about() {
   const c = cal, variant = c && c.files[$("variant").value] ? $("variant").value : "insert";
-  if (!c || mode !== "current" && mode !== "build" || ED.on) return;
-  const make = { steps: stepList, files: () => files(c), planner }, look = { info: () => info(c, variant), partlist: partList }, pages = mode === "build" ? make : look, on = mode === "build" ? BD.tab : tab;
-  for (const b of $("tabs").children) press(b, b.dataset.tab === on);
-  for (const p in { ...make, ...look }) $(p).hidden = p !== on;
-  if (mode === "current") grab(c.name, c.capacity ? plural(c.capacity, "round") : "");
-  pages[on]();
+  if (!c || mode !== "current" || ED.on) return;
+  const pages = { info: () => info(c, variant), partlist: partList };
+  for (const b of $("tabs").children) press(b, b.dataset.tab === tab);
+  for (const p in pages) $(p).hidden = p !== tab;
+  grab(c.name, c.capacity ? plural(c.capacity, "round") : "");
+  pages[tab]();
 }
 function info(c, variant) {
   const rows = [], row = (k, v) => v && rows.push([k, v]), names = [$("variant").hidden ? "" : $("variant").selectedOptions[0].text, `${$("variant").hidden ? "V" : "v"}ersion ${set.version || VERSION}`];

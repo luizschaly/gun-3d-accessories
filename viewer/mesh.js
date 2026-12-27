@@ -119,7 +119,7 @@ function geometry(job, give = []) {                    // to the worker with the
 const AS_FILED = [[0, 1, 0], [1, 1, 0], [2, 1, 0]], PLAIN = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
 let made = 0;
 const asMesh = ({ P, I, N, E, B, lo, hi }) => ({ count: I.length, min: lo, max: hi, pose: AS_FILED, rot: PLAIN,
-  geo: { id: ++made, P, I, B, pos: buffer(P), nrm: buffer(N), idx: buffer(I, gl.ELEMENT_ARRAY_BUFFER), edg: buffer(E, gl.ELEMENT_ARRAY_BUFFER), ends: E.length, asked: true } });
+  geo: { id: ++made, P, I, B, pos: buffer(P), nrm: buffer(N), idx: buffer(I, ORDER), edg: buffer(E, ORDER), ends: E.length, asked: true } });
 function faceNormals(v) {                              // a normal per face, as four signed bytes per corner
   const nrm = new Int8Array(v.length / 3 * 4);
   for (let i = 0, o = 0; i < v.length; i += 9) {
@@ -139,7 +139,7 @@ function refine({ geo }) {
   if (geo.asked) return; geo.asked = true;
   geometry({ v: geo.P }).then(({ N, E }) => {
     if (geo.gone) return;
-    drop(geo.nrm); geo.nrm = buffer(N); geo.edg = buffer(E, gl.ELEMENT_ARRAY_BUFFER); geo.ends = E.length; HOST.redraw();
+    drop(geo.nrm); geo.nrm = buffer(N); geo.edg = buffer(E, ORDER); geo.ends = E.length; HOST.redraw();
   }, e => console.warn("flat shading only:", e));
 }
 const release = m => { if (m) { const g = m.geo; [g.pos, g.nrm, g.idx, g.edg].forEach(drop); g.gone = true; } };

@@ -1,7 +1,7 @@
 "use strict";
 // What the command palette (Ctrl K, site/site.js) can do on this page: its pages, products, calibers and tools, as they are now.
 Site.commands("Do", () => {
-  if (!cfg || $("sheet").inert) return [];
+  if (!cfg || $("modes").inert) return [];
   const here = [], add = (title, id, icon, keys, words) => { const b = $(id); if (!b.hidden && !b.closest(".off")) here.push({ title, icon, keys, words, run: () => b.click() }); };
   if (tryOK() && mode === "try") add("Drop it", "tdrop", "try", "", "fall let go");
   add("Take it apart", "aparttool", "apart", "E", "explode"); add("Cut it open", "sectool", "section", "X", "section slice"); add("Hologram", "holotool", "holo", "T", "transparent see-through moving parts"); add("Measure", "measure", "measure", "M", "distance size"); add("The first view again", "reset", "fit", "0", "reset fit camera");
@@ -9,7 +9,7 @@ Site.commands("Do", () => {
   if (mode === "live") { add("Drop a mixed handful in", "lmix", "try", "", "cases pour"); add("Empty the machine", "lempty", "trash", "", "clear reset"); }
   if (mode === "playground") here.push({ title: "Stress", sub: SH.on ? "On" : "Off", icon: "stress", on: SH.on, words: "strength load carries weight shelf board", run: () => $("pload").click() });
   if (buildOK()) here.push({ title: "Files to print", sub: mode === "playground" ? "The whole wall’s" : cal && cal.name, icon: "download", words: "download 3mf stl print list", run: () => $("getfiles").click() }, { title: "Plan a print", sub: "Rounds, filament, time", icon: "build", words: "planner filament grams hours", run: () => setMode("build", withProduct(["build", cal.id, $("variant").value, $("layers").value, "plan"].join("/"))) });
-  here.push({ title: "Copy a link to this view", icon: "link", words: "share address", run: () => $("share").click() }, { title: "Side panel", icon: "panel", keys: "P", words: "hide show", run: () => $("sidebtn").click() });
+  here.push({ title: "Copy a link to this view", icon: "link", words: "share address", run: () => $("share").click() }, Card.on ? { title: Card.folded ? "Show the card" : "Hide the card", icon: "panel", keys: "P", words: "side panel", run: () => Card.fold() } : { title: "Side panel", icon: "panel", keys: "P", words: "hide show", run: () => $("sidebtn").click() });
   return here;
 }, true);
 Site.commands("Look", () => !cfg ? [] : [...[...$("look").options].map(o => ({ title: o.text, sub: "How it is drawn", icon: "sliders", on: $("look").value === o.value, words: "style view", run: () => { $("look").value = o.value; $("look").onchange(); sync(); } })),

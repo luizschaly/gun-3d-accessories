@@ -1,5 +1,5 @@
 /* The viewer's own styles, over the site's (site/site.css: colours, type, buttons, .seg, .check, .plate, the navbar). The model has
-   the whole window; the tools, the dock (what is acted with) and the side panel (choices, and what there is to read) lie over it as
+   the whole window. On Build it one card lies over it (.carded: card.js). On the other pages the tools, the dock (what is acted with) and the side panel (choices, and what there is to read) do, as
    plates. --side is the width the panel takes; --dock is the dock's height and --push how far it moves aside (start.js). The small-screen layouts come last. */
 :root { --side: 354px; --gap: 14px; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
@@ -143,33 +143,37 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 /* .crowded (start.js): small screens, and windows without room for the colours beside the dock. They stand in one row then, above the dock */
 :where(.crowded) #legend { bottom: calc(var(--dock) + var(--gap) + 10px); width: min(330px, calc(100% - 90px)); gap: 7px 12px; padding: 7px 12px 7px 8px; } .crowded #legend .seg { grid-row: 1 / 3; } .crowded #legend .seg button { min-height: 32px; } .crowded :is(#legend > .soft, #rampt span) { display: none; } .crowded :is(#ramp, .ends) { grid-column: 2; } .crowded #ramp { align-self: end; }
 
-/* Build it: the step on screen, a bar for each step (wider apart where printing ends and putting together begins), and the list of them all */
-#bstep { width: min(640px, calc(100vw - var(--side) - 4 * var(--gap) - 14px)); } #bstep .bar { display: flex; align-items: center; gap: 4px; } #bstep .name { flex: 1; font-size: 19px; overflow-wrap: anywhere; } #bnum { margin-inline: 12px 8px; white-space: nowrap; }
+/* the card: its top line, and one face. It stands on its bottom edge, so what one presses stays where it is */
+#card { position: absolute; z-index: 5; right: var(--at); bottom: var(--at); width: 384px; max-height: calc(100% - var(--nav) - 2 * var(--at)); display: flex; flex-direction: column; border-radius: 20px; }
+.carded { --at: 28px; } #app.carded { --side: 398px; } .carded :is(#rail, #sheet, #sidebtn) { display: none; } .fresh #card { display: none; }
+#cfold { position: absolute; z-index: 1; top: 0; left: 50%; width: 88px; height: 24px; translate: -50%; border: 0; background: none; } #cfold::before { content: ""; position: absolute; top: 8px; left: 28px; width: 32px; height: 4px; border-radius: 2px; background: rgb(255 255 255 / .16); transition: background var(--quick); } #cfold:hover::before { background: rgb(255 255 255 / .45); }
+#ctop { flex: none; display: flex; align-items: center; gap: 2px; min-height: 36px; margin: 22px 12px 0; } #ctop .btn { width: 36px; } #ctitle { font-size: 16px; font-weight: 600; font-stretch: 106%; line-height: 1.3; outline-offset: 5px; overflow-wrap: anywhere; } #card.main :is(#cback, #ctitle), #card:not(.main) :is(.cline, #cview) { display: none; }
+.cline { flex: 1; display: flex; justify-content: space-between; } .cline button { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 6px; border: 0; border-radius: 9px; background: none; color: var(--soft); font-size: 14px; font-weight: 500; white-space: nowrap; transition: background var(--quick), color var(--quick); } .cline button:hover { background: rgb(255 255 255 / .07); color: var(--ink); } .cline .i { flex: none; width: 14px; height: 14px; opacity: .7; }
+#bwhat { min-width: 0; padding-left: 10px; } #bwhat em { font-style: normal; } #bwhat b { flex: none; color: var(--ink); font-weight: 560; } #bwhat span { overflow: hidden; text-overflow: ellipsis; } #bwhat i { flex: none; width: 9px; height: 9px; border-radius: 5px; } #bnum { flex: none; }
+.face { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 8px 22px 22px; scrollbar-width: thin; scrollbar-color: var(--raised-hi) transparent; } .face .facts > div { grid-template-columns: 88px 1fr; } .face :is(p, dd) { text-wrap: pretty; }
+#card.folded .face { display: none; } #card.folded #ctop { margin-bottom: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips .btn, #blinks .btn { min-height: 34px; padding: 0 12px; font-size: 14px; white-space: normal; }
+.figs, #bfigs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 26px; color: var(--soft); } :is(.figs, #bfigs) b { color: var(--ink); font-size: 19px; font-weight: 620; font-stretch: 110%; font-variant-numeric: tabular-nums; }
+
+/* Build it's main face: the progress, a bar for each of its three parts, and the step */
+#way { position: relative; display: flex; gap: 6px; margin: 0 0 12px; cursor: pointer; touch-action: none; border-radius: 6px; } #way i { flex: 1 1 0; height: 24px; padding: 10.5px 0; border-radius: 12px; background: linear-gradient(90deg, var(--tint) calc(var(--f, 0) * 100%), rgb(255 255 255 / .12) 0) content-box; } #way:hover i { padding-block: 9.5px; }
+#way b { position: absolute; z-index: 2; bottom: 24px; translate: -50%; max-width: 100%; padding: 4px 9px; border-radius: 8px; background: #1D2121; box-shadow: 0 0 0 1px rgb(255 255 255 / .1) inset; font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+#card .name { font-size: 26px; line-height: 1.16; text-wrap: balance; overflow-wrap: anywhere; } #bsay { margin-top: 8px; color: var(--soft); font-size: 15.5px; line-height: 1.5; }
+#bmore { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin: 2px 0 0 -6px; padding: 0 6px; border: 0; border-radius: 7px; background: none; color: var(--ink); font-size: 14.5px; font-weight: 540; } #bmore:hover { background: rgb(255 255 255 / .07); } #bmore .i { width: 16px; height: 16px; color: var(--bad); }
+#bfigs { margin-top: 16px; } #bfigs .facts { flex: 1; } #blinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.face .acts { position: sticky; bottom: -22px; flex-wrap: nowrap; gap: 6px; margin: 0 -22px -22px; padding: 18px 22px 22px; background: linear-gradient(transparent, var(--plate) 14px); border-radius: 0 0 20px 20px; } #bdo { flex: 1; } #bdo .btn { width: 100%; padding: 0 10px; } .face .acts .btn { min-height: 42px; border-radius: 12px; } .face .acts .btn.icon { width: 42px; }
+
 :is(#simplay, #bplay) .i { fill: currentColor; } :is(#simplay, #bplay):is([data-state=restart], [data-state=pause]) .i { fill: none; } :is(#simplay, #bplay)[data-state=pause] .i { stroke-width: 3; }
-#bdots { display: flex; gap: 3px; margin: 5px 0 3px; }
-#bdots button { flex: 1; height: 22px; padding: 9px 0; border: 0; border-radius: 11px; background: linear-gradient(90deg, var(--tint) calc(var(--f, 0) * 100%), rgb(255 255 255 / .14) 0) content-box; transition: padding .2s var(--out); } #bdots .part { margin-left: 9px; }
-#bdots button:is(:hover, [aria-current=step]) { padding-block: 7.5px; }
-#bsay { height: 4.35em; overflow: auto; color: var(--soft); text-wrap: pretty; scrollbar-width: none; }
-#steps section { display: grid; gap: 4px; } .steps { position: relative; margin: 0; padding: 0; list-style: none; }
-.steps li { position: relative; } .steps li:not(:last-child)::before { content: ""; position: absolute; left: 11px; top: 31px; bottom: -7px; width: 2px; background: rgb(255 255 255 / .1); } .steps .done::before { background: var(--tint) !important; }
-.steps .pickrow { align-items: start; gap: 12px; width: 100%; min-height: 38px; color: var(--soft); transition: color var(--quick); } .steps .pickrow:hover { color: var(--ink); }
-.steps .num { flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-top: -1px; border-radius: 12px; background: var(--raised); box-shadow: 0 0 0 1px rgb(255 255 255 / .09) inset; font-size: 12.5px; font-weight: 560; transition: background .25s, color .25s; } .steps .pickrow:hover .num { background: var(--raised-hi); } .steps .num .i { width: 14px; height: 14px; stroke-width: 2; }
-.steps .done .num { background: color-mix(in oklab, var(--tint) 24%, var(--plate)); color: var(--tint); } .steps [aria-current=step] .num { background: var(--tint); color: #050606; } .steps [aria-current=step] .pickrow { color: var(--ink); font-weight: 640; font-stretch: 106%; }
-/* a printing step's files and pieces (printing.js): they take the whole width, over the line that joins the steps */
-.print { position: relative; display: grid; gap: 12px; margin: 6px 0 16px; padding: 16px 14px 14px; border-radius: 14px; background: var(--well); box-shadow: 0 0 0 1px var(--line) inset; }
-.needs { display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; font-variant-numeric: tabular-nums; } .needs b { font-size: 21px; font-weight: 640; font-stretch: 118%; line-height: 1.2; } .needs span { color: var(--soft); } .needs :nth-child(even) { text-align: right; }
-.print .facts > div { grid-template-columns: 82px 1fr; }
-.job { display: grid; gap: 6px; } .job + .job { padding-top: 12px; border-top: 1px solid var(--line); } .job > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .job p { flex: 1; font-variant-numeric: tabular-nums; } .job b { font-weight: 640; font-stretch: 112%; } .job small { display: block; } .job span:has(> .btn) { display: grid; gap: 6px; } .job .btn { flex: none; gap: 6px; padding: 0 12px 0 9px; }
+/* and its other faces: all the steps, those before ticked */
+#steps section { display: grid; gap: 6px; } #steps ol { margin: 0 -10px; padding: 0; list-style: none; } #steps li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: var(--soft); text-align: left; transition: background var(--quick), color var(--quick); } #steps li button:hover { background: rgb(255 255 255 / .04); color: var(--ink); }
+#steps li :is(.i, i) { flex: none; width: 16px; height: 16px; color: var(--tint); } #steps li span { flex: 1; } #steps li small { flex: none; } #steps [aria-current=step] button { background: rgb(255 255 255 / .07); color: var(--ink); font-weight: 560; } #steps [aria-current=step] small { color: var(--ink); }
+[data-face=choose] .lineup { margin: 0 -6px 12px; } [data-face=choose] .line { grid-template-columns: 96px 1fr; min-height: 44px; } #bsum { display: grid; gap: 10px; margin-top: 12px; } #bsum:empty { display: none; }
+#cutting, #drawing { display: grid; gap: 8px; } #cutting:not(.tip *) { margin-bottom: 14px; } #drawing:not(.tip *) { margin-top: 14px; } .face #secflip { justify-self: start; margin-left: -10px; } .face .line { grid-template-columns: 78px 1fr; }
+/* a printing step's files and pieces, and how one is printed (printing.js) */
+.job { display: grid; gap: 8px; } .job + .job { padding-top: 16px; border-top: 1px solid var(--line); }
 .cut { display: block; width: 100%; font-size: 13.5px; overflow: visible; } .cut pattern rect { fill: var(--tint); } .cut .wave { fill: none; stroke: var(--tint); opacity: .62; } .cut .bed { stroke: rgb(255 255 255 / .3); fill: none; }
 .cut .lead { fill: none; stroke: rgb(255 255 255 / .5); stroke-width: .9; } .cut circle { fill: #FFF; stroke: var(--plate); stroke-width: 1.2; } .cut text { fill: var(--ink); font-weight: 520; } .cut .none { fill: var(--soft); font-weight: 440; }
-.onplate { margin: 8px -8px 0; padding: 0; list-style: none; } .onplate li::before { display: none; } .onplate .qty { margin-right: .3em; font-variant-numeric: tabular-nums; }
-.steps .onplate li .pickrow { width: 100%; min-height: 32px; gap: 0; padding: 4px 8px; border-radius: 8px; color: var(--soft); font-weight: 440; font-stretch: 100%; transition: background var(--quick), color var(--quick); }
-.steps .onplate li .pickrow:is(:hover, .lit) { background: rgb(255 255 255 / .06); color: var(--ink); } .steps .onplate li .pickrow[aria-expanded=true] { background: color-mix(in oklab, var(--tint) 17%, transparent); font-weight: 560; }
-/* and the print card of the piece pointed at, beside it (cardPlace()); pinned, it has a button to close it */
-#pcard { position: absolute; z-index: 5; left: 0; top: 0; transform: translate(var(--x, 0px), var(--y, 0px)); display: grid; gap: 12px; align-content: start; width: min(300px, var(--wide, 300px)); max-height: var(--most, 100%); padding: 0 16px 14px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--raised-hi) transparent; box-shadow: 0 24px 70px rgb(0 0 0 / .7); animation: pop .2s var(--out); }
-#pcard header { position: sticky; z-index: 1; top: 0; display: flex; align-items: start; justify-content: space-between; gap: 8px; margin: 0 -16px -4px; padding: 13px 8px 6px 16px; background: linear-gradient(var(--plate) 80%, transparent); } #pcard h3 { padding-top: 5px; font-size: 17px; font-stretch: 116%; overflow-wrap: anywhere; } #pcard header .btn { width: 32px; min-height: 32px; visibility: hidden; } #pcard.pinned header .btn { visibility: visible; }
-#pcard .field { min-height: 0; } #pcard .field .seg { width: 150px; } #pcard .field .seg button { flex: 1; } #pcard .facts > div { grid-template-columns: 82px 1fr; }
-.more { display: grid; gap: 12px; padding: 4px 0 16px 36px; } .more:empty { display: none; } .more .facts > div { grid-template-columns: 74px 1fr; }
+#piece .field .seg { width: 150px; } #piece .field .seg button { flex: 1; } #piece .fold > div { display: grid; gap: 10px; }
 
 /* the sorter's time line (a tick for each landing, a tall one for a stray) and its list of pours */
 #pour { width: 292px; padding-left: 22px; border-left: 1px solid var(--line); } .time label { width: auto; }
@@ -187,7 +191,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 
 .toasts { position: absolute; z-index: 6; top: calc(var(--nav) + var(--gap)); left: 76px; right: calc(var(--side) + 100px); display: grid; justify-items: center; gap: 8px; pointer-events: none; }
 .toast { display: flex; align-items: center; gap: 12px; max-width: 460px; padding: 9px 16px; border-radius: 13px; box-shadow: 0 14px 40px rgb(0 0 0 / .5); animation: pop .24s var(--out); pointer-events: auto; }
-#hint { max-width: 560px; color: var(--soft); text-align: center; text-wrap: balance; pointer-events: none; } #app:has(#status:not([hidden]), #pick:not([hidden]), #pcard:not([hidden])) #hint { display: none; }
+#hint { max-width: 560px; color: var(--soft); text-align: center; text-wrap: balance; pointer-events: none; } #app:has(#status:not([hidden]), #pick:not([hidden])) #hint { display: none; }
 .toast.busy { animation-delay: .25s; animation-fill-mode: backwards; }              /* most loads are over before it shows */
 .toast > .i { color: var(--bad); } .toast .btn { min-height: 30px; margin: -4px -8px -4px 0; padding: 0 10px; color: var(--ink); }
 .spin { width: 16px; height: 16px; flex: none; border-radius: 8px; border: 2px solid rgb(255 255 255 / .16); border-top-color: var(--tint); animation: spin .8s linear infinite; } @keyframes spin { to { rotate: 1turn; } }
@@ -225,7 +229,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   .tip { left: 12px; right: 12px; top: auto; bottom: calc(var(--rest, 242px) + 64px); width: auto; max-width: 420px; max-height: calc(100% - var(--rest, 242px) - 190px); overflow: auto; margin: 0 auto; }
   .toasts { top: calc(var(--nav) + 54px + env(safe-area-inset-top, 0px)); left: 14px; right: 14px; } #hint { max-width: calc(100% - 140px); } #app:has(#sheet.open) #hint { display: none; } #app:has(#legend:not([hidden])) #hint { position: fixed; bottom: calc(var(--rest, 242px) + 64px); }
   #pick { bottom: calc(var(--rest, 242px) + 64px); left: 50%; max-width: calc(100% - 24px); padding-block: 8px 3px; }
-  #pcard { z-index: 7; inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px)); transform: none; width: auto; max-height: 62dvh; }
   #cube { --half: 19px; width: 60px; height: 60px; right: 10px; top: calc(var(--nav) + 54px + env(safe-area-inset-top, 0px)); } #cube button { font-size: 10px; }
   #legend { left: 10px; top: calc(var(--nav) + 56px + env(safe-area-inset-top, 0px)); }
   #scale, #app:has(#legend:not([hidden])) #scale { left: 14px; bottom: calc(var(--rest, 242px) + 62px); }
@@ -241,10 +244,12 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #side { margin-top: 12px; } #side > * + * { margin-top: 14px; } #head, #simname { display: none; } #simtime { grid-column: 2; } #tabs { top: 0; }
   #dock > .acts, #pour, #drive { width: auto; margin-top: 12px; padding: 0; border: 0; } #tacts .check { width: auto; margin-left: auto; gap: 10px; } #tsound { margin-left: 0; } #ptools { flex: 1; width: auto; }
   .lineup, .lineup.bins { --mm: 1.02px; grid-auto-columns: minmax(0, 1fr); }
-  #bstep { width: auto; } #bstep .bar { flex-wrap: wrap; } #bstep .name { flex: 1 0 100%; min-height: 1.15em; font-size: 19px; } #bnum { margin: 0 auto 0 0; } #bsay { height: 5.8em; }
+  #app.carded { --at: 10px; --side: 0px; } #card { left: var(--at); width: auto; max-width: 600px; margin: 0 auto; bottom: calc(var(--at) + env(safe-area-inset-bottom, 0px)); max-height: 60%; } .carded #scale { bottom: calc(var(--card, 0px) + 18px + env(safe-area-inset-bottom, 0px)); }
+  #bwhat em { display: none; } #ctop { margin: 18px 8px 0; } .face { padding: 6px 18px 16px; } #card .name { font-size: 22px; } #bsay { font-size: 15px; line-height: 1.45; } #bfigs { margin-top: 12px; } #blinks { margin-top: 10px; } .face .acts { bottom: -16px; margin: 0 -18px -16px; padding: 14px 18px 16px; }
 }
 @media (max-width: 599px) { #app:has(#legend:not([hidden])) #hint { display: none; } }      /* it would lie over the wall's foot and its marks */
-@media (max-width: 389px) { #ptools svg { display: none; } }
+@media (max-width: 389px) { #ptools svg, #bdo .i { display: none; } }
+@media (max-width: 345px) { #bwhat span { display: none; } #card .name { font-size: 20px; } #top { padding-inline: 10px 4px; gap: 0; } #top summary { padding: 0 4px; font-size: 14.5px; } }
 @media (min-width: 640px) and (max-width: 860px) and (min-height: 521px) { #sheet { left: calc(50% - 300px); right: auto; width: 600px; border-inline-width: 1px; } #modes button { flex: 0 1 auto; } }
 /* phones held sideways: everything in one panel on the right */
 @media (max-height: 520px) and (min-width: 600px) {
@@ -260,8 +265,12 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #pick { bottom: 10px; } .lineup, .lineup.bins { --mm: .95px; grid-auto-columns: minmax(0, 1fr); } .lineup.bins span { font-size: 12.5px; } .toasts { left: calc(var(--left) + 58px); }
   #legend { left: calc(var(--left) + 52px); top: calc(var(--nav) + 8px); width: min(330px, calc(100% - var(--side) - var(--left) - 140px)); } #app:has(#legend:not([hidden])) #hint { display: none; } #ptools svg { display: none; } #scale, #app:has(#legend:not([hidden])) #scale { left: auto; right: calc(var(--side) + 12px); bottom: 8px; } #cube { --half: 19px; width: 60px; height: 60px; }
   .pips { width: 38px; gap: 4px 2px; } .pips i { width: 5.5px; }
-  #bstep { width: auto; } #bstep .bar { flex-wrap: wrap; } #bstep .name { flex: 1 0 100%; min-height: 2.3em; font-size: 17px; } #bnum { margin: 0 auto 0 0; } #bsay { height: 5.8em; }
+  #app.carded { --at: 8px; --side: calc(min(340px, 48vw) + var(--left)); } #card { width: min(340px, 48vw); right: var(--left); border-radius: 16px; } .carded #scale { left: var(--left); right: auto; }
+  #bwhat em { display: none; } #ctop { margin: 16px 6px 0; } .face { padding: 2px 16px 14px; } #way { margin-bottom: 4px; } #card .name { font-size: 20px; } #bsay { margin-top: 4px; font-size: 14.5px; line-height: 1.4; } #bfigs { margin-top: 8px; } #blinks { margin-top: 8px; } .face .acts { bottom: -14px; margin: 0 -16px -14px; padding: 12px 16px 14px; }
 }
 @media (max-height: 520px) and (min-width: 600px) and (max-width: 735px) { #legend { width: calc(100% - var(--side) - var(--left) - 70px); } #app:has(#legend:not([hidden])) #cube { display: none; } }      /* no room for it beside the colours */
 @media (hover: none) { #keys { display: none; } .parts-list li:not(:hover) .btn { opacity: 1; } }
-@media (pointer: coarse) { .line, .rounds { min-height: 44px; } .fold summary { min-height: 42px; align-items: center; } .stepper { grid-template-columns: 42px minmax(44px, 62px) 42px; } }
+@media (pointer: coarse) { #way { margin-block: -8px 0; } #way i { height: 44px; padding-block: 20.5px; } #way:hover i { padding-block: 20.5px; } #way b { bottom: 40px; } #cfold { height: 28px; } #ctop .btn { width: 40px; } .cline button { min-height: 42px; } .chips .btn, #blinks .btn { min-height: 38px; } #steps li button { min-height: 44px; } #bmore { min-height: 36px; } .line, .rounds { min-height: 44px; } .fold summary { min-height: 42px; align-items: center; } .stepper { grid-template-columns: 42px minmax(44px, 62px) 42px; } }
+/* without WebGL (start.js): what it says stands where the model would, and what works without one goes on working */
+.flat #open { z-index: 1; inset: var(--nav) var(--side) 0 0; background: none; } .flat :is(#cube, #scale) { display: none; }
+@media (max-width: 860px) and (min-height: 521px), (max-width: 599px) { .flat #open { bottom: calc(var(--card, 0px) + 20px); } }

@@ -1,11 +1,13 @@
 "use strict";
 // Build it: from the shopping list to the finished stack or wall, step by step. What to buy; each print, in the pose it prints in,
 // growing from the bed; cutting the foam; then how it goes together (anim.js).
-// Address: #<product>/build/<caliber>/<variant>/<layers>/<flags>, as the Editor's, with "s<n>" (the step), and "files" or "plan" (that page of the side panel).
-// steps, at: all of them, and the one chosen, which the dock and the list show. on: what the stage shows, all that the picture depends on
+// It is all on the card (card.js): "step", the main face, "steps", "files", "plan" (planner.js), "choose", and "piece" and "plate" (printing.js).
+// Address: #<product>/build/<caliber>/<variant>/<layers>/<flags>, as the Editor's, with "s<n>" (the step), and "files" or "plan" (that face).
+// steps, at: all of them, and the one chosen, which the card shows: its words and files are there before its models. on: what the stage shows, all that the picture depends on
 // (sceneOf()); it changes in one go, when a step's models are there. t: seconds into that; playing: it runs; run: and goes on to the next
-// step by itself. want: where to open the steps that are on their way (after another caliber was chosen); null: none are
-const BD = { steps: [], at: 0, on: null, t: 0, playing: false, run: false, last: 0, token: 0, go: 0, want: null, tab: "steps", hash: "" };
+// step by itself. want: the step to go to when the models that are on their way (after another caliber was chosen) are here; null: none are.
+// more: the step whose words are shown whole; main: what the big button does
+const BD = { steps: [], at: 0, on: null, t: 0, playing: false, run: false, last: 0, token: 0, go: 0, want: null, more: null, main: "", hash: "" };
 const buildOK = () => !!(cfg && set && set.calibers.some(c => c.print_files));
 const PHASES = { get: "Get", print: "Print", join: "Put it together" }, BED_T = 1.6;
 
@@ -57,7 +59,7 @@ function plateSteps(c) {
 function foamStep(c, times) {                          // cutting the pads, with their cut sheet; times: for how many trays, when it isn't one
   if (!c.files.cut_sheet) return [];
   const pads = Object.keys(c.files).filter(k => /^foam_pad/.test(k)).map(k => c.files[k]);
-  return [{ title: pads.length * (times || 1) > 1 ? "Cut the foam pads" : "Cut the foam pad", say: `Print the cut sheet at 100 %, lay it on ${(c.pad && c.pad.thickness) || 6.35} mm closed-cell foam and cut along the red lines. Start with its fit strip: it has five sizes of hole to try a round in.`, parts: pads, cut: c.files.cut_sheet, loose: true, ...(times && { per: "drawer", times }) }];
+  return [{ title: pads.length * (times || 1) > 1 ? "Cut the foam pads" : "Cut the foam pad", say: `Print the cut sheet at 100 %, lay it on ${(c.pad && c.pad.thickness) || 6.35} mm closed-cell foam and cut along the red lines with a craft knife and a ruler, or a laser or drag-knife cutter. Start with its fit strip: it has five sizes of hole to try a round in.`, parts: pads, cut: c.files.cut_sheet, loose: true, ...(times && { per: "drawer", times }) }];
 }
 function traySteps(c) {
   const files = new Map([...Object.values(c.files), ...Object.values(c.split ? c.split.files : {})].filter(f => /\.stl$/i.test(f)).map(f => [baseName(f).replace(c.id + "_", ""), f])), halves = c.split && (c.split.files.half ? [c.split.files.half, c.split.files.half] : [c.split.files.front, c.split.files.back]), out = [];
@@ -71,18 +73,18 @@ function traySteps(c) {
 // All the steps up to putting it together
 function headSteps(c) {
   const { units, drawers, each, says } = planned(c), rounds = drawers * each, tests = c.print_files.some(f => f.once), strip = (c.print_parts || []).some(r => r.length_mm);
-  const say = !c.capacity ? `For one ${cfg.unit.toLowerCase()}. Every print fits a bed of ${by(c.print_files[0].bed_mm)} mm. The Plan page lists the parts, and has the figures for a 0.6 mm nozzle.`
-    : `For ${plural(rounds, "round")}, in ${plural(units, (cfg.unit || "Tray").toLowerCase())}${says ? ` (${says})` : ""}${tests ? ", with the test pieces" : ""}. ` + (strip ? "Take the softest sponge strip you find: with a firm one a column can tip as you pull a drawer." : "The Plan page works it out for more.");
-  return [{ phase: "get", title: "Get the material", say }, ...(c.print_files[0].parts ? plateSteps(c) : traySteps(c)).map(s => ({ phase: "print", c, ...s }))];      // c: whose they are, for the panel can be drawn while another caliber's are on their way
+  const say = !c.capacity ? `For one ${cfg.unit.toLowerCase()}. Every print fits a bed of ${by(c.print_files[0].bed_mm)} mm. The parts are listed under “All of it”.`
+    : `For ${plural(rounds, "round")}, in ${plural(units, (cfg.unit || "Tray").toLowerCase())}${says ? ` (${says})` : ""}${tests ? ", with the test pieces" : ""}. ` + (strip ? "Take the softest sponge strip you find: with a firm one a column can tip as you pull a drawer." : "For more, change the rounds under “All of it”.");
+  return [{ phase: "get", title: "Get the material", say }, ...(c.print_files[0].parts ? plateSteps(c) : traySteps(c)).map(s => ({ phase: "print", c, ...s }))];      // c: whose they are, for the card can be drawn while another caliber's are on their way
 }
-function buildPlanned() { headSteps(cal).forEach((s, i) => { const S = BD.steps[i]; if (S && S.phase === s.phase) Object.assign(S, s); }); buildSays(); if (CARD.it) cardFill(); }      // other rounds or another nozzle: the same steps, other figures
+function buildPlanned() { headSteps(cal).forEach((s, i) => { const S = BD.steps[i]; if (S && S.phase === s.phase) Object.assign(S, s); }); buildSays(); if (PIECE.p) pieceFill(); }      // other rounds or another nozzle: the same steps, other figures
 // A caption told as a title and the rest: "…and it drops into the sill's hole; the click arm's bump drops…" -> "It drops into the sill's hole", "The click arm's bump drops…"
 function told(t) {
   const s = t.replace(/^…\s*(and )?|^(first, )?once: /i, ""), head = (/^.{12,}?(?=[:;,(…]|\.(\s|$)|$)/.exec(s) || [s.replace(/\.$/, "")])[0], up = x => x && x[0].toUpperCase() + x.slice(1);
   const rest = s.slice(head.length).replace(/^[\s.:;,…]+|…$/g, "").replace(/^\(([^)]*)\)\.?$/, "$1").replace(/^\(([^)]*)\) /, "$1, ");
   return { title: up(head.trim()), say: rest && up(rest) + (/[.!?]$/.test(rest) ? "" : ".") };
 }
-function shopping(c) {                                 // [what, how much], for the rounds on the Plan page
+function shopping(c) {                                 // [what, how much], for the rounds planned
   const need = planned(c), { units, drawers } = need, rows = orderParts(c, need), of = mat => rows.filter(r => r.mat === mat).reduce((a, r) => a + r.qty * (r.g || 0), 0), strip = rows.filter(r => r.length), foam = rows.find(r => r.area);
   const tpu = rows.find(r => r.mat === "tpu"), silica = c.silica_g ? drawers * c.silica_g / drawersOf(c).length : c.supports && units * c.supports.silica_g_per_layer;
   return [["PLA", grams(of("tray"))], ["PETG", of("petg") && grams(of("petg"))], [tpu && (/TPU \w+/.exec(tpu.name) || ["TPU"])[0], tpu && `${of("tpu").toFixed(1)} g`], ["For the wall", need.says && `${need.says}: ${plural(need.base, "base")} and ${plural(need.peg, "peg")}, all of it in the sums`],
@@ -92,32 +94,37 @@ function shopping(c) {                                 // [what, how much], for 
 
 // ------------------------------------------------------------------ entering, and the scene of each step
 function buildEnter(hash) {
-  const h = hash || kept(BD.hash); let want = 0;
+  const h = hash || kept(BD.hash); let want = 0, face;
   if (h) {
-    const rest = splitHash(h).rest.replace(/^#?build\/?/, ""), fl = (rest.split("/")[3] || "").split(","), s = fl.find(f => /^s\d+$/.test(f)); want = s ? Math.max(0, +s.slice(1) - 1) : 0; if (fl.includes("plan")) BD.tab = "planner"; else if (fl.includes("files")) BD.tab = "files"; else if (hash) BD.tab = "steps";
-    applyCurrentHash("#" + rest, true);
+    const rest = splitHash(h).rest.replace(/^#?build\/?/, ""), fl = (rest.split("/")[3] || "").split(","), s = fl.find(f => /^s\d+$/.test(f)); want = s ? Math.max(0, +s.slice(1) - 1) : 0; applyCurrentHash("#" + rest, true);
+    face = ["plan", "files"].find(f => fl.includes(f));
   }
-  return buildBuild(want);
+  const built = buildBuild(want); if (face) Card.go(face); else Card.back(true); return built;
 }
-function buildLeave() { cardHide(); BD.token++; BD.go++; BD.playing = BD.run = false; BD.steps = []; BD.on = BD.want = null; A.spec = null; A.list = []; LOOK.grow = LOOK.floor = null; }
+function buildLeave() { BD.token++; BD.go++; BD.playing = BD.run = false; BD.steps = []; BD.on = BD.want = BD.more = null; A.spec = null; A.list = []; LOOK.grow = LOOK.floor = null; if (mode === "build") Card.back(true); pieceGone(); }
 function buildHash() {
-  const c = cal, flags = [isOn("split", c) && "split", BD.at && "s" + (BD.at + 1), { planner: "plan", files: "files" }[BD.tab], ...editFlags(c.id)].filter(Boolean).join(",");
+  const c = cal, flags = [isOn("split", c) && "split", (BD.want ?? BD.at) && "s" + ((BD.want ?? BD.at) + 1), ["plan", "files"].includes(Card.at) && Card.at, ...editFlags(c.id)].filter(Boolean).join(",");
   BD.hash = ["build", c.id, $("variant").value, $("layers").value].concat(flags || []).join("/");
   setAddress(withProduct(BD.hash));
 }
 // The steps for what is chosen. want: the step to open them at; without it, the one they were at: the same print, or as far into putting it together
 async function buildBuild(want) {
-  const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c), was = BD.steps[BD.at], nth = was ? BD.at - BD.steps.findIndex(s => s.phase === was.phase) : 0;
-  cardHide(); BD.go++; BD.playing = BD.run = false; BD.want = want ?? BD.want ?? -1;
-  const name = c.capacity ? c.name : PRODUCT.name;
-  tint(c.color); grab(name, ""); about();
-  $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3"; sync(); status("Loading " + name + "…");
+  const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c), was = BD.steps[BD.at], at = BD.at, first0 = was ? BD.steps.findIndex(s => s.phase === was.phase) : 0;
+  pieceHide(); BD.go++; BD.playing = BD.run = false; want ??= BD.want;
+  const name = c.capacity ? c.name : PRODUCT.name, heads = headSteps(c), joins = list => list.map((s, j) => ({ phase: "join", ...told(s.caption), j }));
+  const where = steps => {                              // the step to be at, among these
+    if (want !== null) return Math.min(want, steps.length - 1); if (!was) return 0; const first = steps.findIndex(s => s.phase === was.phase), last = steps.reduce((a, s, i) => s.phase === was.phase ? i : a, 0);
+    const same = steps.findIndex((s, i) => s.phase === was.phase && s.title === was.title && (was.phase !== "join" || i === at)); return same >= 0 ? same : Math.min(first + at - first0, last);
+  };
+  tint(c.color); $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3"; sync(); status("Loading " + name + "…");
+  // The card doesn't wait for the models. How a tray goes together is only known with them: until then a step of that stays as it was
+  const early = [...heads, ...(own ? joins(own.steps) : [])], soon = own || !was || (want ?? (was.phase === "join" ? Infinity : 0)) < heads.length; if (soon) { BD.steps = early; BD.at = where(early); }
+  const asked = BD.want = want ?? BD.at; BD.more = null; buildSays();
   let made; try { made = await (own ? ownAssembly(c, own) : trayAssembly(c, variant, layers)); } catch (err) { if (t === BD.token) loadFailed(err, () => buildBuild()); return; }
   if (t !== BD.token || mode !== "build") return;
   status(""); animSet(...made); BD.variant = variant;
-  const steps = BD.steps = [...headSteps(c), ...made[0].steps.map((s, j) => ({ phase: "join", ...told(s.caption), j }))], first = was ? steps.findIndex(s => s.phase === was.phase) : 0, last = was ? steps.reduce((a, s, i) => s.phase === was.phase ? i : a, 0) : 0;
-  const same = was ? steps.findIndex((s, i) => s.phase === was.phase && s.title === was.title && (was.phase !== "join" || i === BD.at)) : 0, n = BD.want >= 0 ? BD.want : same >= 0 ? same : Math.min(first + nth, last);
-  BD.want = null; grab(name, plural(steps.length, "step")); await buildGo(Math.min(n, steps.length - 1), !n);
+  const steps = [...heads, ...joins(made[0].steps)]; if (BD.want !== asked) want = BD.want;      // gone on meanwhile
+  const n = where(steps); BD.steps = steps; BD.want = null; await buildGo(n, !n);
   if (t === BD.token) for (const s of steps) if (s.parts) for (const f of s.parts) mesh(f).catch(() => {});      // the other steps' models, ahead
 }
 // What a step shows: {S, items, box, len: how long it plays, s, high: the height it prints up to, floor}
@@ -151,10 +158,15 @@ function bedItem(W, D) {
 }
 
 // ------------------------------------------------------------------ playing them
+function stepOff(S) {                                  // to another step: what the card shows of the one before goes
+  if (S !== BD.steps[BD.at]) BD.more = null;
+  if (PIECE.kept && !(S.pieces || []).some(p => alike(p, PIECE.kept.p))) { PIECE.kept = null; Card.back(true); }
+  if (PIECE.p && !(S.pieces || []).some(p => alike(p, PIECE.p))) pieceHide(); else if (Card.at === "plate" && S !== BD.steps[BD.at]) Card.back(true);
+}
 async function buildGo(n, play = true) {               // to a step; play: show it happening
-  if (BD.want !== null) { BD.want = Math.max(0, n); return; }      // other steps are on their way: there, once they are here
+  if (BD.want !== null) { BD.want = Math.max(0, n); if (BD.steps[n]) { stepOff(BD.steps[n]); BD.at = n; buildHash(); buildSays(); } return; }      // models are on their way: there, once they are here
   const t = ++BD.go, S = BD.steps[n]; if (!S) return;
-  cardHide(); BD.at = n; BD.playing = false; buildHash(); buildSays();
+  stepOff(S); BD.at = n; BD.playing = false; buildHash(); buildSays();
   const slow = setTimeout(() => t === BD.go && status(`Loading “${S.title}”…`), 200); let scene;
   try { scene = await sceneOf(S); } catch (err) { if (t === BD.go) { BD.run = false; loadFailed(err, () => buildGo(n, play)); } return; } finally { clearTimeout(slow); }
   if (t !== BD.go || mode !== "build") return;
@@ -182,7 +194,7 @@ function buildFrame(ts) {
     if (BD.playing) buildKick();
   }
   buildPose(); if (BD.playing && on.S.j !== undefined && viewAt(on.S.j) !== A.view) animLook(on.S.j);      // to the other side, for the rest of the step
-  const d = $("bdots").children[BD.at]; if (d && on.S === BD.steps[BD.at]) d.style.setProperty("--f", Math.min(1, BD.t / on.len));
+  if (on.S === BD.steps[BD.at]) wayFill(Math.min(1, BD.t / on.len));
   draw();
 }
 $("bnext").onclick = () => { BD.run = false; buildGo(BD.at + 1); };
@@ -192,39 +204,89 @@ $("bplay").onclick = () => {                           // on from here, step aft
   const on = BD.on, last = BD.at === BD.steps.length - 1; if (!on || calmed.matches) { buildGo(last ? 0 : BD.at + 1); return; }      // without motion: a step at a time
   BD.run = true; if (on.S !== BD.steps[BD.at]) buildGo(BD.at); else if (BD.t < on.len) { BD.playing = true; BD.last = 0; buildKick(); buildSays(); } else buildGo(last ? 0 : BD.at + 1);
 };
-$("bdots").onclick = e => { const b = e.target.closest("button"); if (b) { BD.run = false; buildGo(+b.dataset.n); } };
 addEventListener("keydown", e => {
-  if (mode !== "build" || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select, summary, #pcard")) return;      // in a print card they scroll it
-  if (e.key === "ArrowRight") $("bnext").click(); else if (e.key === "ArrowLeft") $("bback").click(); else if (e.key === " " && !e.target.closest("button")) $("bplay").click(); else return;
+  if (mode !== "build" || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.target.closest("input, select, summary, dialog") || Card.at !== "step" && e.target.closest("#card")) return;      // on another face they scroll it
+  if (e.key === "ArrowRight") { BD.run = false; buildGo(BD.at + 1); } else if (e.key === "ArrowLeft") { BD.run = false; buildGo(BD.at - 1); } else if (e.key === " " && !e.target.closest("button, a")) $("bplay").click(); else return;
   e.preventDefault();
 });
 
-// ------------------------------------------------------------------ the dock and the side panel
-function buildSays() {
-  const S = BD.steps[BD.at], n = BD.steps.length; if (!S) return;
-  const say = Site.units(S.say); $("bname").textContent = Site.units(S.title); $("bnum").textContent = `${BD.at + 1} of ${n}`; if ($("bsay").textContent !== say) $("bsay").textContent = say;
-  const state = BD.playing ? "pause" : BD.at === n - 1 && BD.on && BD.on.S === S && BD.t >= BD.on.len ? "restart" : "play"; if ($("bplay").dataset.state !== state) { $("bplay").dataset.state = state; $("bplay").innerHTML = icon(state); $("bplay").title = { pause: "Stop", restart: "From the start", play: "Play on from here (Space)" }[state]; $("bplay").setAttribute("aria-label", { pause: "Stop", restart: "From the start", play: "Play on from here" }[state]); }
-  $("bback").disabled = !BD.at; $("bnext").disabled = BD.at === n - 1;
-  const dots = $("bdots"); if (dots.childElementCount !== n) dots.innerHTML = BD.steps.map((s, i) => `<button data-n="${i}" title="${esc(s.title)}" aria-label="Step ${i + 1}: ${esc(s.title)}"${i && s.phase !== BD.steps[i - 1].phase ? ' class="part"' : ""}></button>`).join("");
-  [...dots.children].forEach((d, i) => { if (i !== BD.at) d.style.setProperty("--f", i < BD.at ? 1 : 0); d.setAttribute("aria-current", i === BD.at ? "step" : "false"); });
-  about();
+// ------------------------------------------------------------------ the card's faces
+function buildSays() { const S = BD.steps[BD.at]; if (!S) return; stepFace(S); buildFace(); }
+function buildFace() {                                 // the other face that is shown
+  const make = { steps: stepList, plan: planner, choose: chooseFace, plate: plateFace, files: () => files(cal) }[Card.at]; $("planner").dataset.title = cal && cal.capacity ? "Rounds and nozzle" : "Parts and nozzle"; if (make) make();
 }
-function stepList() {                                  // the side panel's Steps page: all of them, the one on screen opened up
-  const el = $("steps"), S = BD.steps[BD.at]; if (!S) return;
-  CARD.quiet = true; fill(el, Object.entries(PHASES).map(([p, name]) => { const list = BD.steps.map((s, i) => [s, i]).filter(([s]) => s.phase === p); return list.length ? `<section><h3>${name}</h3><ol class="steps">${list.map(([s, i]) =>
-    `<li${s === S ? ' aria-current="step"' : i < BD.at ? ' class="done"' : ""}><button class="pickrow" id="bs${i}" data-n="${i}"><span class="num">${i < BD.at ? icon("check") : i + 1}</span><span>${esc(Site.units(s.title))}</span></button>${s === S ? stepMore(s) : ""}</li>`).join("")}</ol></section>` : ""; }).join("")); CARD.quiet = false; cardMarks();
-  const row = $("bs" + BD.at), box = $("side"); if (row && box.scrollHeight > box.clientHeight && !sheetOn()) { const y = row.getBoundingClientRect().top - box.getBoundingClientRect().top, under = $("tabs").offsetHeight + 24; if (y < under || y > box.clientHeight - 160) box.scrollTo({ top: box.scrollTop + y - under - 50, behavior: calmed.matches ? "auto" : "smooth" }); }
+document.addEventListener("face", e => {
+  if (e.detail.at === "piece") pieceBack(); else pieceGone(); if (mode !== "build" || !cal) return;
+  buildFace(); if (BD.steps.length) buildHash(); if (e.detail.at === "steps") { const row = $("bs" + BD.at), el = $("steps"); if (row) el.scrollTop = Math.max(0, row.offsetTop - el.offsetTop - el.clientHeight / 2); }
+});
+
+// The words a step shows: as many of its sentences as there is room for, the last perhaps only as far as its first clause -> [them, whether something is left out, whether that has a warning in it]
+const WARNS = /\b(hold|empty) (it|the)\b|\b(don|won|can).t\b|\bnever\b|\btips?\b|\bor (no|they|it|the)\b|\bbrims?\b|\bbefore\b|\bat a time\b|\btoo (little|much)\b|\bif (it|not|the)\b|\btape\b|\bin reach\b|\bcan reach\b|\bfirst(?=[,.:])|\bfirst turn\b/i;      // rather one too many
+const many = t => t.split(/[ \n]+/).filter(w => /[\p{L}\d]/u.test(w)).length;      // a figure is one word with its unit (Site.units())
+function brief(say, room) {
+  if (many(Site.units(say)) <= room) return [say, false, false];
+  const took = []; let left = room - 4, at = 0;        // four are for "More, with a warning"
+  for (const s of say.split(/(?<=[.!?]) (?=[A-Z])/)) {
+    const n = many(Site.units(s)); if (n <= left) { took.push(s); left -= n; at += s.length + 1; continue; }
+    const part = [/^.{8,}?(?=[:;] | \()/, /^.{8,}?(?=, )/].map(r => (r.exec(s) || [""])[0]).find((p, i) => p && (many(p) <= left || i && !took.length)); if (part) { took.push(part + "."); at += part.length; } else if (!took.length) { took.push(s); at += s.length; } break;
+  }
+  const rest = say.slice(at); return [took.join(" "), /\p{L}/u.test(rest), WARNS.test(rest)];
 }
-function stepMore(S) {                                 // what the open step needs: amounts, figures, files
-  const c = cal;
-  if (S.phase === "get") return `<div class="more">${facts(shopping(c), false)}<div class="acts"><button class="btn" data-do="copy">Copy the list</button><button class="btn bare" data-do="plan">Change the ${c.capacity ? "rounds or " : ""}nozzle</button></div>
-    <p class="note">Filament as the slicer counts it, without brims and waste.${c.capacity ? " Sponge and foam: add some for the cuts." : ""}</p></div>`;
-  return S.phase === "print" ? printMore(S) : "";      // printing.js
+const refresh = (id, html) => { const el = $(id); if (el.made !== html) { fill(el, html); el.made = html; } };      // what is the same stays, with the focus on it
+const variantName = () => { const o = $("variant").hidden ? null : $("variant").selectedOptions[0]; return o ? o.text[0].toLowerCase() + o.text.slice(1) + (o.text === "Standard" ? " tray" : "") : ""; };
+function stepFace(S) {                                 // the main one: which step, its title, a sentence, its figures, and what to do
+  const n = BD.steps.length, c = S.c || cal, last = BD.at === n - 1, waits = BD.want !== null, load = [], figs = [], links = [];
+  refresh("bwhat", `<i style="background:${c.color}"></i><b>${esc(c.capacity ? c.name : PRODUCT.name)}</b><span>${esc(variantName()).replace(/ .*/, "<em>$&</em>")}${layersOf(c) > 1 && !productAnim(c) ? ", " + plural(layersOf(c), "tray") : ""}</span>${icon("down")}`); refresh("bnum", `${BD.at + 1} of ${n}${icon("down")}`);
+  if (S.phase === "get") { const rows = shopping(c).filter(r => r[0] !== "For the wall").slice(0, 4); figs.push(`<dl class="facts">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${String(v).split(/, |; /)[0]}</dd></div>`).join("")}</dl>`); links.push('<button class="btn" id="ball" data-go="plan">All of it</button>'); }
+  else if (S.cut) { const foam = planParts(c, 1, S.times).find(r => r.area); figs.push(`<span><b>${plural(S.parts.length * (S.times || 1), "pad")}</b></span>`, foam ? `<span><b>${Math.ceil(foam.area * foam.qty)} cm²</b> of foam</span>` : ""); load.push(loadLink(S.cut, "Download the cut sheet", "bmain", "main")); }
+  else if (S.phase === "print") {
+    const mats = [...new Set(S.files.map(f => f.material))], own = kindsOf(S.pieces), stl = changedIn(S.pieces), k = stl.length && S.pieces.length === 1 ? grown(S.pieces[0].part) : 1, times = S.once ? 1 : S.times || 1;
+    if (S.t) figs.push(`<span><b>${times > 1 ? times + "\u00a0×\u00a0" : ""}${hm(S.t)}</b> to print</span>`); if (S.g) figs.push(`<span><b>${stl.length ? "about " : ""}${gramsOf(S.g * k)}</b> ${mats.length > 1 ? "in all" : mats[0]}${times > 1 ? " each" : ""}</span>`);
+    for (const f of S.files) { const parts = changedIn(ofFile(S, f)); if (parts.length) load.push(...parts.map(x => loadPart(x, "bmain", "main"))); else load.push(loadLink(f.file, S.instead ? "Download " + sizeOf(f) : "Download 3MF", "bmain", "main")); }
+    if (own.length === 1) links.push(pieceButton(S, own[0]).replace(/>.*<\/button>$/, ">How to print it</button>")); else if (S.files.length === 1 && many(own.map(p => p.name).join(" ")) <= 6) links.push(...own.map(p => pieceButton(S, p))); else links.push(`<button class="btn" id="bpieces" data-go="plate">Its ${S.pieces.length} pieces</button>`);
+    if (S.instead) links.push('<button class="btn" id="bsizes" data-go="plate">Other sizes</button>');
+  }
+  const next = !load.length, big = !next ? load.length > 1 ? `<button class="btn main" id="bmain" data-do="all">${icon("download")}Download ${load.length} files</button>` : load[0] : `<button class="btn main" id="bmain" data-do="${last ? "first" : "next"}">${last ? icon("restart") + "From the start" : "Next step"}</button>`;
+  const others = many([$("bwhat"), $("bnum")].map(e => e.innerText || e.textContent.replace(PRODUCT.name, PRODUCT.name + " ")).join(" ")) + many(Site.units(S.title)) + many([figs, links, big].flat().join("\n").replace(/<\/?(b|span|small)\b[^>]*>/g, " ").replace(/<[^>]*>/g, "\n"));
+  const [say, left, warns] = BD.more === S ? [S.say, true, false] : brief(S.say, 40 - others);
+  refresh("bname", esc(S.title)); refresh("bsay", `<p>${esc(say)}</p>${left ? `<button id="bmore" aria-expanded="${BD.more === S}">${BD.more === S ? "Less" : warns ? icon("alert") + "More, with a warning" : "More"}</button>` : ""}`);
+  refresh("bfigs", figs.join("")); refresh("blinks", links.join("")); $("bfigs").hidden = !figs.length; $("blinks").hidden = !links.length;
+  const at = document.activeElement, was = BD.main; BD.main = next ? "next" : "load"; refresh("bdo", big); $("bnext").hidden = next; if (was !== BD.main) { if (next && at === $("bnext")) $("bmain").focus(); else if (!next && was && at && at.id === "bmain") $("bnext").focus(); }      // the same key, pressed again, goes on: it doesn't start to download
+  const here = BD.on && BD.on.S === S && !waits, state = BD.playing ? "pause" : last && here && BD.t >= BD.on.len ? "restart" : "play", say2 = { pause: "Stop", restart: "From the start", play: "Play on from here" }[state], play = $("bplay");
+  if (play.dataset.state !== state) { play.dataset.state = state; play.innerHTML = icon(state); play.title = say2 + (state === "play" ? " (Space)" : ""); play.setAttribute("aria-label", say2); } play.hidden = state === "restart"; $("bback").disabled = !BD.at; $("bnext").disabled = last;
+  wayFill(BD.playing && here ? Math.min(1, BD.t / BD.on.len) : 1); const way = $("way"), now = `${BD.at + 1} of ${n}: ${S.title}`; way.setAttribute("aria-valuemax", n); way.setAttribute("aria-valuenow", BD.at + 1); way.setAttribute("aria-valuetext", now);
+  const told = Site.units(`Step ${now}`); if (!waits && $("bsaid").textContent !== told) $("bsaid").textContent = told;
 }
-$("steps").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.n) { BD.run = false; if (+b.dataset.n !== BD.at) buildGo(+b.dataset.n); if (sheetOn()) sheetTo(0); }
-  else if (b.dataset.stl) saveSTL(b.dataset.stl);
-  else if (b.dataset.do === "plan") { BD.tab = "planner"; about(); buildHash(); }
-  else if (b.dataset.do === "copy") (navigator.clipboard ? navigator.clipboard.writeText([PRODUCT.name + (cal.capacity ? `, ${cal.name}` : ""), ...shopping(cal).map(r => r.join(": "))].join("\n")) : Promise.reject()).then(() => status("List copied", 1600), () => status("Couldn't copy it", 2500));
+$("bsay").onclick = e => { if (e.target.closest("#bmore")) { const S = BD.steps[BD.at]; BD.more = BD.more === S ? null : S; stepFace(S); } };
+$("bdo").onclick = async e => {
+  const b = e.target.closest("button"), S = BD.steps[BD.at], what = b && b.dataset.do; if (!b) return; BD.run = false;
+  if (b.dataset.stl) saveSTL(b.dataset.stl); else if (what === "next") buildGo(BD.at + 1); else if (what === "first") buildGo(0);
+  else if (what === "all") for (const f of S.files) { const parts = changedIn(ofFile(S, f)); if (parts.length) for (const x of parts) await saveSTL(x); else Object.assign(document.createElement("a"), { href: assetURL(f.file), download: f.file.split("/").pop() }).click(); await new Promise(later => setTimeout(later, 400)); }      // one after another: a browser drops those that come at once
 };
+
+// The progress: getting, printing and putting together, each bar as wide as its number of steps. f: how far the step on screen is
+const barsOf = () => Object.keys(PHASES).map(p => [BD.steps.findIndex(s => s.phase === p), BD.steps.filter(s => s.phase === p).length]);
+function wayFill(f) { barsOf().forEach(([first, n], i) => { const bar = $("way").children[i]; bar.style.flexGrow = n; bar.hidden = !n; bar.style.setProperty("--f", n ? Math.max(0, Math.min(1, (BD.at - first + f) / n)) : 0); }); }
+function wayAt(x) {                                    // the step at this place of the window
+  let best = [Infinity, 0]; barsOf().forEach(([first, n], i) => { if (!n) return; const r = $("way").children[i].getBoundingClientRect(), off = Math.max(r.left - x, x - r.right, 0); if (off < best[0]) best = [off, first + Math.max(0, Math.min(n - 1, Math.floor((x - r.left) / r.width * n)))]; }); return best[1];
+}
+{
+  const way = $("way"), tag = way.querySelector("b"); let held = false;
+  const name = x => { const i = wayAt(x), S = BD.steps[i], r = way.getBoundingClientRect(); if (!S) return i; tag.hidden = false; tag.textContent = `${i + 1}, ${Site.units(S.title)}`; const half = tag.offsetWidth / 2; tag.style.left = Math.max(half, Math.min(r.width - half, x - r.left)) + "px"; return i; };
+  way.addEventListener("pointerdown", e => { if (e.button) return; held = true; way.setPointerCapture(e.pointerId); BD.run = false; const i = name(e.clientX); if (i !== BD.at) buildGo(i); });
+  way.addEventListener("pointermove", e => { if (!held && e.pointerType !== "mouse") return; const i = name(e.clientX); if (held && i !== BD.at) buildGo(i, false); });
+  for (const type of ["pointerup", "pointercancel"]) way.addEventListener(type, e => { held = false; if (e.pointerType !== "mouse") tag.hidden = true; });
+  way.addEventListener("pointerleave", () => { if (!held) tag.hidden = true; });
+  way.addEventListener("keydown", e => { const to = { ArrowRight: BD.at + 1, ArrowUp: BD.at + 1, ArrowLeft: BD.at - 1, ArrowDown: BD.at - 1, Home: 0, End: BD.steps.length - 1 }[e.key]; if (to === undefined || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); BD.run = false; buildGo(to); });
+}
+
+function stepList() {                                  // all of them, in their three parts
+  const S = BD.steps[BD.at]; if (!S) return;
+  fill($("steps"), `<div class="chips"><button class="btn" id="bplan" data-go="plan">${esc($("planner").dataset.title)}</button><button class="btn" id="bfiles" data-go="files">All files</button></div>` + Object.entries(PHASES).map(([p, name]) => { const list = BD.steps.map((s, i) => [s, i]).filter(([s]) => s.phase === p); return list.length ? `<section><h3>${name}</h3><ol>${list.map(([s, i]) =>
+    `<li${s === S ? ' aria-current="step"' : ""}><button id="bs${i}" data-n="${i}">${i < BD.at ? icon("check") : "<i></i>"}<span>${esc(s.title)}</span>${s.t ? `<small class="num">${s.times > 1 ? s.times + "\u00a0×\u00a0" : ""}${hm(s.t)}</small>` : ""}</button></li>`).join("")}</ol></section>` : ""; }).join(""));
+}
+$("steps").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (!b) return; BD.run = false; Card.back(true); if (+b.dataset.n !== BD.at) buildGo(+b.dataset.n); });
+function chooseFace() {                                // what to build: the choices are in viewer.html; here, what they come to
+  const c = cal, need = planned(c), rounds = c.capacity && (plan.rounds[c.id] || c.capacity), over = (c.print_files || []).filter(f => !f.instead && extra(f) && !BD.steps.some(s => (s.files || []).some(o => o.file === f.file))).map(f => f.name.toLowerCase() + "s");
+  fill($("bsum"), !rounds ? "" : `<p>For ${plural(rounds, "round")}: ${[plural(need.units, (cfg.unit || "Tray").toLowerCase()), need.says && plural(need.base, "base"), need.says && plural(need.peg, "peg")].filter(Boolean).join(", ")}${need.says ? ` (${need.says})` : ""}.</p>${over.length ? `<p class="note">${esc(over.join(" and ").replace(/^./, x => x.toUpperCase()))} are extra: their plates are under All files.</p>` : ""}<div class="chips"><button class="btn" id="bmoreof" data-go="plan">${esc($("planner").dataset.title)}</button><button class="btn" id="bfilesof" data-go="files">All files</button></div>`);
+}

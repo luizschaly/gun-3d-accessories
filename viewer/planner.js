@@ -1,5 +1,5 @@
 "use strict";
-// The print planner: the Plan page of Build it's side panel.
+// The print planner: Build it's face for the rounds and the nozzle ("plan"), with all there is to buy and to print.
 // How many trays and supports a number of rounds needs, and what printing them takes, for the nozzle chosen. Times and
 // filament are the slicer estimates in config.json: print_estimate (trays) or print_parts (frames), each with a 0.4 mm and a
 // 0.6 mm figure ("nozzle_0.6" beside a part's 0.4 mm time and grams); the nozzles are cfg.print.profiles. Prices stay in this browser.
@@ -26,7 +26,7 @@ function wallFor(frames) {
   const n = Math.ceil(frames / set.accessories.column), high = Array.from({ length: n }, (_, i) => Math.floor(frames / n) + (i < frames % n ? 1 : 0));
   return { base: n, peg: frames + high.slice(1).reduce((a, h) => a + h, 0), high: set.accessories.base_t + high[0] * set.calibers[0].layer_pitch + set.accessories.boss, says: `${plural(n, "column")}, ${[...new Set(high)].join(" and ")} high` };
 }
-// Frames or trays, and drawers, for the rounds on the Plan page, and the wall they make
+// Frames or trays, and drawers, for the rounds planned, and the wall they make
 const planned = (c, rounds = plan.rounds[c.id] || c.capacity) => { const p = planFor(c, rounds); return { ...p, ...(set.accessories && wallFor(p.units)) }; };
 function orderParts(c, need) {                        // planParts() for all that is planned, with the bases, their toes and links, and the pegs
   const rows = planParts(c, need.units, need.drawers); if (!set.accessories) return rows;
@@ -66,7 +66,9 @@ function planner() {
   const nozzle = (c.print_estimate || c.print_parts) && nozzleMenu("p-noz"), source = c.print_estimate ? c.print_estimate.source : c.print_parts && (c.print_source || "slicer estimates");
   fill(el, `<div>${cap ? `<div class="field"><label for="p-rounds">Rounds to store</label>${stepper("p-rounds", "Rounds to store", R, each)}</div>` : ""}${nozzle || ""}</div>
     <h2 class="name">${esc(named(units))}</h2>${need.says ? `<p class="soft">${need.says}, on ${plural(need.base, "base")} and with ${plural(need.peg, "peg")}</p>` : ""}
-    ${partsTable(rows.map(r => [r.name, [r.mat === "petg" || r.mat === "tpu" ? r.mat.toUpperCase() : "", r.g != null && r.qty > 1 ? g1(r.g) + " g each" : ""].filter(Boolean).join(", "), r.qty, r.g != null ? r.qty * r.g : null, r.qty * r.t]), [total(() => 1, printed), grams(), time])}
+    <h3>To get</h3><div>${facts(shopping(c), false)}</div><div class="chips"><button class="btn" id="p-copy" data-do="copy">Copy the list</button></div>
+    <p class="note">Filament as the slicer counts it, without brims and waste.${cap ? " Sponge and foam: add some for the cuts." : ""}</p>
+    <h3>To print</h3>${partsTable(rows.map(r => [r.name, [r.mat === "petg" || r.mat === "tpu" ? r.mat.toUpperCase() : "", r.g != null && r.qty > 1 ? g1(r.g) + " g each" : ""].filter(Boolean).join(", "), r.qty, r.g != null ? r.qty * r.g : null, r.qty * r.t]), [total(() => 1, printed), grams(), time])}
     <div>${facts([
       [c.drawers ? "Drawers" : many || unit === "Tray" ? all : unit, cap && `${drawers} × ${each} rounds${last < each ? `; the last one holds ${last}` : ""}${drawers < units * drawersOf(c).length ? "; one bay stays empty" : ""}${isOn("split", c) ? "; each in two halves for a 180 mm bed" : ""}`],
       ["Seal strip", strip && `${(strip / 1000).toFixed(2)} m of self-adhesive closed-cell sponge strip (EPDM or silicone), with the fit test’s, plus waste`],
@@ -82,6 +84,7 @@ function planner() {
     <p class="note">${source ? `Times and filament: ${esc(source)}. Total time is every part printed one after another; brims not included.`
       : "No slicer estimate for this version: grams are CAD masses (PLA 1.24, PETG 1.27 g/cm³)."} Prices stay in this browser.</p>`);
   const change = (id, f) => { if ($(id)) $(id).onchange = e => { f(e.target.value); if (c === cal) buildPlanned(); }; };      // typed, and gone to another product: kept for later
+  $("p-copy").onclick = () => (navigator.clipboard ? navigator.clipboard.writeText([PRODUCT.name + (cap ? `, ${c.name}` : ""), ...shopping(c).map(r => r.join(": "))].join("\n")) : Promise.reject()).then(() => status("List copied", 1600), () => status("Couldn't copy it", 2500));
   change("p-rounds", v => plan.rounds[c.id] = Math.max(1, Math.round(+v) || cap));
   change("p-noz", v => plan.nozzle = v);
   change("p-ptray", v => store("planner.price.tray", v));

@@ -8,7 +8,7 @@ const visible = it => mode === "current" ? !HIDDEN.has(it.name) : mode !== "play
 // One picture for each frame of the screen: redraw() asks for it, unless a page's own clock runs (tick(): Build it, Simulate, Try it), which draws anyway.
 let frame = 0, ticking = 0, blank = true;              // blank: nothing drawn yet. An empty stage isn't worth the wait for the shaders: the first picture is the first with something on it
 function draw(rested) {
-  cancelAnimationFrame(frame); frame = 0; if (rested !== true) pace();
+  cancelAnimationFrame(frame); frame = 0; if (!gl) return; if (rested !== true) pace();
   const cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = DPR(), w = Math.round(cw * dpr), h = Math.round(ch * dpr);
   if (!w || !h || !cam.free || blank && !items.length || gl.isContextLost()) return;
   if (!programs()) { setTimeout(redraw, 20); return; }
@@ -16,7 +16,7 @@ function draw(rested) {
   moveCam(); blank = false;
   gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   paint(items.filter(it => (it.alpha ?? 1) > 0.01 && visible(it)), matrices(), { px: dpr, clip: clipPlane(), tones: $("tone").checked, marked: tintRGB() });
-  measureDraw(); cubeTurn(); if (mode === "try") tryMarks(); else if (SH.res && mode === "playground") shelfMarks(); else if (ED.on && !MS.on) editMarks(); if (CARD.it) cardPlace();
+  measureDraw(); cubeTurn(); if (mode === "try") tryMarks(); else if (SH.res && mode === "playground") shelfMarks(); else if (ED.on && !MS.on) editMarks();
 }
 const redraw = () => { if (gl && !frame && !ticking) frame = requestAnimationFrame(draw); };
 const tick = f => { if (!ticking) ticking = requestAnimationFrame(ts => { ticking = 0; f(ts); }); }, stopClock = () => { cancelAnimationFrame(ticking); ticking = 0; };      // f asks for its next frame before it draws
@@ -115,10 +115,10 @@ canvas.addEventListener("pointerup", e => {
   else if (mode === "simulate" && click && simClick(e)) lastTap = 0;      // on a case: follow it
   else if (mode === "live" && click && liveClick(e)) lastTap = 0;          // on a case: take it out
   else if (mode === "current" && click && e.pointerType === "mouse") partClick(e);
-  else if (mode === "build" && click && e.pointerType === "mouse") cardClick(e);      // on a piece of the print bed: its card stays (printing.js)
+  else if (mode === "build" && click && e.pointerType === "mouse") pieceClick(e);      // on a piece of the print bed: the card stays with it (printing.js)
   // double-tap resets the view (touch screens don't send dblclick reliably)
   else if (e.pointerType !== "mouse" && ms < 300 && moved < 12) {
-    if (performance.now() - lastTap < 350) { look2(e); lastTap = 0; } else { lastTap = performance.now(); if (mode === "current") partClick(e); else if (mode === "build") cardClick(e); }
+    if (performance.now() - lastTap < 350) { look2(e); lastTap = 0; } else { lastTap = performance.now(); if (mode === "current") partClick(e); else if (mode === "build") pieceClick(e); }
   }
 });
 canvas.addEventListener("pointercancel", e => { if (ED.hand && ED.hand.id === e.pointerId) editLet(); if (LV.grab && LV.grab.id === e.pointerId) liveLet(); ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null; if (held && held.on) drawerLet(held); held = null; });
@@ -140,10 +140,10 @@ function pan(dx, dy) {
 canvas.addEventListener("pointermove", e => {
   if (ED.hand && ED.hand.id === e.pointerId) { editDrag(e); return; }
   if (LV.grab && LV.grab.id === e.pointerId) { liveDrag(e); return; }
-  if (!ptrs.has(e.pointerId)) { if (e.pointerType === "mouse") { if (mode === "current") partHover(e); else if (mode === "live") liveHover(e); else if (mode === "build") cardOver(e); } return; }
+  if (!ptrs.has(e.pointerId)) { if (e.pointerType === "mouse") { if (mode === "current") partHover(e); else if (mode === "live") liveHover(e); else if (mode === "build") pieceOver(e); } return; }
   const [x0, y0] = ptrs.get(e.pointerId), dx = e.clientX - x0, dy = e.clientY - y0;
   ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-  if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) { tap = null; if (CARD.it && !CARD.pin) cardHide(); }      // the view turns: no card for what goes by under the pointer
+  if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) { tap = null; pieceLet(); }      // the view turns: the card is not for what goes by under the pointer
   if (ptrs.size > 2) return;
   if (held && ptrs.size === 1) { if (held.on || Math.hypot(e.clientX - held.x, e.clientY - held.y) > 4) drawerPull(held, e); return; }
   held = null;

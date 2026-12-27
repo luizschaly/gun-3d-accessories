@@ -87,7 +87,11 @@ addEventListener("keydown", e => { if (e.key === "Escape") { $("menu").open = fa
 
 // ------------------------------------------------------------------ the cards under the tools: take apart, section, view options
 const TOOLS = { aparttip: "aparttool", sectip: "sectool", opttip: "opttool" };
-function tool(id) {                                   // open this one, or shut it; none: shut them all
+function tool(id) {                                   // open this one, or shut it; none: shut them all. On the card they are one face, View
+  if (Card.on) {
+    const cut = id === "sectip" && !$("sec").value; if (cut) { $("sec").value = "x"; $("sec").onchange(); sync(); }
+    if (id) { if (Card.at === "view" && !cut) Card.back(true); else Card.go("view", { from: $("cview") }); } return;
+  }
   for (const [t, b] of Object.entries(TOOLS)) { const on = t === id && $(t).hidden; $(t).hidden = !on; $(b).setAttribute("aria-expanded", on); }
   if (!$("sectip").hidden && !$("sec").value) { $("sec").value = "x"; $("sec").onchange(); }      // opening it cuts at once
   sync();
@@ -102,7 +106,7 @@ const SHEET = { at: 0, y: 0, drag: null, due: 0 };
 const sheetOn = () => $("grab").offsetWidth > 0;
 function sheetStops() {
   const el = $("sheet"), h = el.offsetHeight, top = el.getBoundingClientRect().top, safe = parseFloat(getComputedStyle(el).getPropertyValue("--safe")) || 0;
-  const H = $("app").offsetHeight, to = e => e.getBoundingClientRect().bottom - top + $("scroll").scrollTop + 8, peeks = (mode === "build" ? [$("bstep")] : [...el.querySelectorAll("[data-peek]")].filter(e => e.offsetWidth)).map(to);
+  const H = $("app").offsetHeight, to = e => e.getBoundingClientRect().bottom - top + $("scroll").scrollTop + 8, peeks = [...el.querySelectorAll("[data-peek]")].filter(e => e.offsetWidth).map(to);
   while (peeks.length > 1 && peeks[peeks.length - 1] > H * .38) peeks.pop();      // a short screen: less of it, or the model has no room
   const rest = peeks.pop() || 180;
   return [Math.max(0, h - rest - safe), Math.max(0, h - H * .6), 0];
@@ -147,8 +151,11 @@ const grab = (title, right = "") => { $("grab").innerHTML = `<span class="name">
 // [x, y, width, height] of the canvas that no panel covers, in CSS pixels: the model is framed in it (render.js).
 function freeArea() {
   const W = canvas.clientWidth, H = canvas.clientHeight, on = id => $(id).offsetWidth > 0, box = id => $(id).getBoundingClientRect(), small = on("sheet"), top = box(small && on("legend") ? "legend" : "top").bottom + 10;
+  if (Card.on) {                                       // left of the card, or above it: on a phone, and when it is put away
+    const c = box("card"), under = phone() || Card.folded, x = W < 600 ? 16 : box("scale").left || 20; return under ? [x, top, W - 2 * x, Math.max(60, c.top - 12 - top)] : [x, top, Math.max(120, c.left - 16 - x), Math.max(120, H - 12 - top)];
+  }
   if (sheetOn() || phone()) {                          // the tools are over the sheet, and their card over them
-    let b = SHEET.at ? H * .4 - 8 : box("rail").top - 8; for (const t in TOOLS) if (on(t) && !SHEET.at) b = box(t).top - 12; if (on("pcard")) b = Math.min(b, box("pcard").top - 12);      // a piece's print card lies over all of it
+    let b = SHEET.at ? H * .4 - 8 : box("rail").top - 8; for (const t in TOOLS) if (on(t) && !SHEET.at) b = box(t).top - 12;
     return [16, top, W - 32, Math.max(120, b - top)];
   }
   const side = small ? box("sheet").left : on("side") ? box("side").left : W, l = small ? 62 : W < 1180 ? 40 : 66;      // held sideways, a phone has both in the sheet

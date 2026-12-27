@@ -1,6 +1,6 @@
 "use strict";
-// A printing step of Build it: its files and the pieces on them under the step's name in the side panel, and the print card of the piece pointed at: the material
-// and how much of it, the time, and what to set in the slicer, drawn as a cut through the print, to scale for the nozzle chosen (printCut()).
+// A printing step of Build it: two faces of the card (card.js), "plate", its files and the pieces on them, and "piece", how to print the one pointed at: the time and
+// how much filament, and what to set in the slicer, drawn as a cut through the print, to scale for the nozzle chosen (printCut()).
 // The settings are the files' own: tools/print_3mf.py writes them to config.json beside each file ("set", "but", "brims", "on", "yours", "change").
 const WARMTH = { PLA: ["200–220", "60"], PETG: ["230–250", "70–85"], TPU: ["220–235", "40–60"] };      // °C, at the nozzle and on the bed
 const CARE = { PETG: "Dry PETG strings less. Let the bed cool before you take the print off.", TPU: "Print TPU slowly, about 25 mm/s." };
@@ -21,106 +21,72 @@ const gramsOf = g => g < 10 ? g.toFixed(1) + " g" : grams(g), changedIn = own =>
 // What a print file's plate takes: {g, t: minutes, times: how often it is printed for the rounds planned}
 const plateOf = (c, f) => ({ ...figuresOf(c, f), times: timesOf(f, planned(c)) });
 
-// Under the open step in the side panel: each file in a line, and the pieces on its plate, which open their cards
-function printMore(S) {
-  const link = (f, label, cls = "", name = f.split("/").pop()) => `<a class="btn ${cls}" href="${esc(assetURL(f))}" download="${esc(name)}" title="${esc(name)}" aria-label="${label}, ${esc(name)}">${icon("download")}${label}</a>`;
-  if (S.cut) { const foam = planParts(S.c, 1, S.times).find(r => r.area); return `<div class="print">${link(S.cut, "Download the cut sheet", "main")}${facts([["File", `${esc(S.cut.split("/").pop())}, on paper at 100 %`], ["Foam", foam && `${Math.ceil(foam.area * foam.qty)} cm² of closed-cell foam, ${foam.thickness} mm thick`], ["Pieces", plural(S.parts.length * (S.times || 1), "pad")], ["Tools", "a craft knife and a ruler; or a laser or drag-knife cutter"]], false)}</div>`; }
-  const main = S.files.length > 1 ? "" : "main", size = f => S.instead ? `<small>${esc(sentence(/, (the [^(]*[^( ])/.exec(f.name)[1]))}</small>` : "";      // plates in place of each other are told apart by the end of their names
-  return `<div class="print">${S.files.map(f => {
-    const { g, t, times: all } = plateOf(S.c, f), times = S.once ? 1 : all, own = S.pieces.filter(p => p.f === f), stl = changedIn(own), k = stl.length && own.length === 1 ? grown(own[0].part) : 1, x = times > 1 ? times + " × " : "";
-    return `<section class="job"><div><p><b>${f.material}</b>${t ? ` ${x}${hm(t)}` : ""}${g ? `<small>${stl.length ? "about " : ""}${gramsOf(g * k)}${x && " each"}</small>` : ""}${size(f)}</p>${stl.length ? `<span>${stl.map(x => `<button class="btn ${main}" data-stl="${esc(x)}" title="${esc(x.split("/").pop())}, with your changes" aria-label="Download STL, ${esc(x.split("/").pop())}, with your changes">${icon("download")}Download STL</button>`).join("")}</span>` : link(f.file, "Download 3MF", main)}</div>${S.files.length > 1 && f.say ? `<p class="soft">${esc(f.say)}</p>` : ""}
-      <ul class="onplate">${own.map((p, i) => own.findIndex(q => q.name === p.name) < i ? "" : `<li><button class="pickrow" id="bp${S.pieces.indexOf(p)}" data-piece="${S.pieces.indexOf(p)}" aria-expanded="false" aria-controls="pcard">${p.n > 1 ? `<span class="qty">${p.n} ×</span> ` : ""}<span>${esc(p.name)}</span></button></li>`).join("")}</ul></section>`; }).join("")}${(S.instead || []).map(f => `<section class="job"><div><p><b>Or instead</b>${size(f)}</p>${link(f.file, "Download 3MF")}</div></section>`).join("")}
-    <p class="note">${TOUCH ? "Tap" : "Point at"} a piece on the bed for how to print it.</p></div>`;
+// Its files, each with what to know and the pieces on its plate; and those that can be printed in place of one
+const loadLink = (f, label, id = "", cls = "") => { const name = esc(f.split("/").pop()); return `<a class="btn ${cls}"${id && ` id="${id}"`} href="${esc(assetURL(f))}" download="${name}" title="${name}" aria-label="${label}, ${name}">${icon("download")}${label}</a>`; };
+const loadPart = (f, id = "", cls = "") => { const name = esc(f.split("/").pop()); return `<button class="btn ${cls}"${id && ` id="${id}"`} data-stl="${esc(f)}" title="${name}, with your changes" aria-label="Download STL, ${name}, with your changes">${icon("download")}Download STL</button>`; };
+const ofFile = (S, f) => S.pieces.filter(p => p.f === f), kindsOf = list => list.filter((p, i) => list.findIndex(q => alike(p, q)) === i), sizeOf = f => (/, (the [^(]*[^( ])/.exec(f.name) || ["", ""])[1];      // plates in place of each other are told apart by the end of their names
+const pieceButton = (S, p) => `<button class="btn" id="bp${S.pieces.indexOf(p)}" data-piece="${S.pieces.indexOf(p)}">${p.n > 1 ? `<span class="soft">${p.n} ×</span>` : ""}${esc(p.name)}</button>`;
+function plateFace() {
+  const S = BD.steps[BD.at]; if (!S || !S.pieces) return;
+  fill($("plate"), S.files.map(f => { const { g, t, times: all } = plateOf(S.c, f), own = ofFile(S, f), stl = changedIn(own), k = stl.length && own.length === 1 ? grown(own[0].part) : 1, times = S.once ? 1 : all;
+    return `<section class="job"><h3>${esc(f.name)}</h3><p class="soft">${[f.material, t && (times > 1 ? times + " × " : "") + hm(t), g && (stl.length ? "about " : "") + gramsOf(g * k) + (times > 1 ? " each" : "")].filter(Boolean).join(", ")}</p>${f.say ? `<p>${esc(f.say)}</p>` : ""}
+      <div class="chips">${kindsOf(own).map(p => pieceButton(S, p)).join("")}</div><div class="chips">${stl.length ? stl.map(x => loadPart(x)).join("") : loadLink(f.file, "Download 3MF")}</div></section>`; }).join("")
+    + (S.instead || []).map(f => `<section class="job"><h3>Or ${esc(sizeOf(f))} instead</h3><div class="chips">${loadLink(f.file, "Download 3MF")}</div></section>`).join(""));
 }
 
-// ------------------------------------------------------------------ the print card
-// How to print one piece. It opens beside the piece the pointer is at (cardPlace(); on a phone it lies at the bottom) and goes when the pointer has left both; a click on the piece keeps it.
-// it: the item it is about; pin: a click keeps it; all: what is lit with it (from the list, all alike); over: what the pointer is at now; shut: a piece whose card Esc closed, until the
-// pointer has left it; trail: where the pointer was in the last moments; e: the last of them, on the stage; at: where the card was put; quiet: the panel is being drawn again, which moves the focus
-const CARD = { it: null, pin: false, all: [], over: [], shut: null, trail: [], e: null, due: 0, wait: 0, at: null, quiet: false }, CARD_WAIT = 250;
+// ------------------------------------------------------------------ a piece
+// p: the piece on the card; S: its step; pin: a click keeps it there; lit: what is lit with it on the bed (from a button, all alike); over: the piece the pointer is at now; near: those of the button it is on;
+// shut: one that was put away with the pointer still on it, until that has left; e: where the pointer is on the stage; kept: a pinned one while a face over it is shown; wait: the moment until the card changes
+const PIECE = { kept: null, p: null, S: null, pin: false, lit: [], over: null, near: [], shut: null, e: null, due: 0, wait: 0, for: null }, COMING = 120, LEAVING = 300;
+const alike = (p, q) => p.f === q.f && p.name === q.name;
 const bedPieces = () => mode === "build" && BD.want === null && BD.on && BD.on.S === BD.steps[BD.at] ? BD.on.items.filter(it => it.print) : [];      // none while another step, or another caliber's or variant's steps, are on their way
-function cardShow(it, pin = false, all = [it]) {
-  clearTimeout(CARD.wait); const el = $("pcard"), other = CARD.it !== it; Object.assign(CARD, { it, pin, all, wait: 0, shut: null }); if (pin) BD.run = false;      // someone reads: playing stops at this step's end
-  el.hidden = false; el.classList.toggle("pinned", pin); if (other) { cardFill(); el.scrollTop = 0; } cardMarks(); cardLight(); cardPlace(); if (phone()) relayout();
+function pieceShow(p, { pin = false, lit = bedPieces().filter(it => alike(it.print, p)), from } = {}) {
+  pieceWait(null); const was = { ...PIECE }; Object.assign(PIECE, { p, S: BD.steps[BD.at], pin, lit, shut: null }); if (pin) BD.run = false;      // someone reads: playing stops at this step's end
+  if (was.p !== p) pieceFill();
+  if (!Card.go("piece", { from, keep: pin, title: p.name })) Object.assign(PIECE, was);
+  pieceLight();
 }
-function cardHide() {                                  // first it is gone, then the rest: what it was about may be gone already
-  clearTimeout(CARD.wait); cancelAnimationFrame(CARD.due); const el = $("pcard"), was = CARD.it, inside = el.contains(document.activeElement); Object.assign(CARD, { it: null, pin: false, all: [], over: [], trail: [], shut: null, due: 0, wait: 0, at: null });
-  if (!was) return; el.hidden = true; canvas.style.cursor = ""; cardLight(); cardMarks(); if (phone()) relayout();
-  const back = inside && rowOf(was); if (back && back.offsetWidth) { CARD.quiet = true; back.focus({ preventScroll: true }); CARD.quiet = false; }      // the keyboard goes on from the list
-}
-function cardLight() { if (!BD.on) return; for (const it of BD.on.items) if (it.print) it.glow = CARD.all.includes(it) || CARD.pin && CARD.over.includes(it) ? 0.6 : 0; redraw(); }
-const alike = (p, q) => p.f === q.f && p.name === q.name, pieceOf = b => (BD.steps[BD.at]?.pieces || [])[b.dataset.piece], rowOf = it => [...$("steps").querySelectorAll("[data-piece]")].find(b => pieceOf(b) && alike(pieceOf(b), it.print));      // the list may still be another step's
-function cardMarks() { const row = CARD.it && rowOf(CARD.it); for (const b of $("steps").querySelectorAll("[data-piece]")) { b.setAttribute("aria-expanded", b === row && CARD.pin); b.classList.toggle("lit", b === row); } }
-function cardFill() {
-  const S = BD.on.S, { f, name, n, part, row } = CARD.it.print, plate = plateOf(S.c, f), alone = n === 1 && S.pieces.filter(p => p.f === f).length === 1, { g, t } = row || plate, changed = changesTo(part) > 0, k = changed && (row || alone) ? grown(part) : 1;
+const pieceHide = () => { if (PIECE.p) Card.back(true); };
+const pieceLet = () => { pieceWait(null); if (PIECE.p && !PIECE.pin) Card.back(); };      // the pointer is done with it
+function pieceGone() { if (!PIECE.p) return; pieceWait(null); const { p, S, pin, lit } = PIECE; Object.assign(PIECE, { kept: pin ? { p, S, pin, lit } : null, p: null, S: null, pin: false, lit: [], shut: PIECE.over }); pieceLight(); }      // the card shows another face
+function pieceBack() { if (!PIECE.p && PIECE.kept) { Object.assign(PIECE, PIECE.kept, { shut: null }); pieceFill(); pieceLight(); } }      // and again this one
+function pieceWait(what, ms = 0) { if (what && PIECE.wait && PIECE.for === what.key) return; clearTimeout(PIECE.wait); PIECE.wait = 0; PIECE.for = null; if (what) { PIECE.for = what.key; PIECE.wait = setTimeout(() => { PIECE.wait = 0; what.do(); }, ms); } }
+function pieceLight() { if (!BD.on) return; for (const it of BD.on.items) if (it.print) it.glow = PIECE.lit.includes(it) || PIECE.near.includes(it) || PIECE.pin && PIECE.over === it ? 0.6 : 0; redraw(); }
+function pieceFill() {
+  const { p: { f, name, n, part, row }, S } = PIECE, plate = plateOf(S.c, f), alone = n === 1 && ofFile(S, f).length === 1, { g, t } = row || plate, changed = changesTo(part) > 0, k = changed && (row || alone) ? grown(part) : 1;
   const mat = f.material, P = cfg.print.profiles[plan.nozzle], first = plan.nozzle === "0.4", but = (f.but || []).find(b => b[0] === name), [walls0, ...rest] = but ? but.slice(1) : f.set, walls = first ? walls0 : P.perimeters, brim = ((f.brims || []).find(b => b[0] === name) || [0, 0])[1];
-  const notes = [changed ? `You changed this part, and its 3MF doesn't have that: slice the STL with these settings.`
-    : f.yours ? "PrusaSlicer reads the infill and the brim from the file; set the walls and the solid layers yourself. Another slicer opens the parts where they lie: set all of it."
-    : `PrusaSlicer reads these settings from the file${!first && walls0 !== walls ? `, but for the walls: it says ${walls0}, for a 0.4 mm nozzle` : ""}. Another slicer opens the parts where they lie: set the rest by hand.`, `${CARE[mat] || ""} The heat is what ${mat} usually takes; your spool’s label goes first.`];
-  fill($("pcard"), `<header><div><h3 id="pcname">${esc(name)}</h3>${n > 1 ? `<small>${n} on the plate</small>` : ""}</div><button class="btn icon bare" id="pcshut" title="Close (Esc)" aria-label="Close">${icon("close")}</button></header>
-    <div class="needs"><b>${mat}</b>${t ? `<b>${hm(t)}</b>` : ""}${g ? `<span>${changed ? "about " : ""}${gramsOf(g * k)}, ${metres(g * k, mat).toFixed(1)}\u00a0m</span>` : ""}${t ? `<span>${changed ? "before your changes" : !row && !alone ? "the whole plate" : n > 1 ? "each" : "to print"}</span>` : ""}</div>
-    ${row && !alone && plate.t ? `<p class="soft num">Whole plate: ${hm(plate.t)}, ${plate.g < 10 ? plate.g.toFixed(1) : Math.round(plate.g)} g</p>` : ""}
-    ${nozzleMenu("pc-noz")}${printCut(walls, ...rest, brim)}
-    ${facts([["Layers", `${P.layer_height} mm high`], ["Supports", "none"], ["Second colour", f.change && `change the filament at ${f.change} mm; the file has the stop`], ["Heat", WARMTH[mat].map((w, i) => `${w}\u00a0°C ${["at the nozzle", "on the bed"][i]}`).join("<br>")], ["Bed", by(f.bed_mm, " mm or more")], ["How many", !S.once && plate.times > 1 && `print it ${plate.times} times, for ${planned(cal).drawers * planned(cal).each} rounds`]], false)}
-    ${notes.map(x => `<p class="note">${x}</p>`).join("")}`);
-}
-// Beside its piece, on the side with room, a little further off where that leaves the others in sight; where there is no room, where it covers least of it. Not under the pointer,
-// nor over the tools and the cube: rather lower than that. It goes along when the view turns
-function cardPlace() {
-  const el = $("pcard"), it = CARD.it, F = freeArea(), [x, y, w, h] = F, was = CARD.at && CARD.at.it === it ? CARD.at : null; if (phone()) return;
-  const key = [...F, cam.theta, cam.phi, cam.dist, ...cam.target, ...cam.free].join(), css = (name, v) => el.style.setProperty(name, Math.floor(v) + "px"), put = at => { CARD.at = { ...at, it, key }; css("--x", at.left); css("--y", at.top); css("--most", at.most); };
-  if (was && was.key === key) { put({ ...was, top: Math.max(y, Math.min(was.top, y + h - el.offsetHeight)) }); return; }      // other figures: it stays where it was, or the switch would slip away from under the pointer
-  css("--wide", w); css("--most", h); const W = el.offsetWidth, H = el.offsetHeight, within = (v, a, b) => Math.max(a, Math.min(b, v)), both = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));      // how much two share, in square pixels
-  const seen = it => { const [lo, hi] = boxOf(it), q = Array.from({ length: 8 }, (_, i) => toScreen(lo.map((v, a) => i >> a & 1 ? hi[a] : v))); return q.some(p => !p) ? [x, y, x + w, y + h] : [0, 1].map(a => Math.min(...q.map(p => p[a]))).concat([0, 1].map(a => Math.max(...q.map(p => p[a])))); };
-  const box = seen(it), rest = bedPieces().filter(o => o !== it).map(seen), taken = ["rail", "cube", "scale", ...Object.keys(TOOLS)].map($).filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()).map(r => [r.left - 8, r.top - 8, r.right + 8, r.bottom + 8]), e = CARD.e && [CARD.e.clientX - 12, CARD.e.clientY - 12, CARD.e.clientX + 12, CARD.e.clientY + 12];
-  const mid = a => (box[a] + box[a + 2]) / 2, beside = [box[2] + 16, box[0] - 16 - W], xs = [...(mid(0) < x + w / 2 + 20 ? beside : beside.reverse()), x, x + w - W, ...taken.flatMap(r => [r[2], r[0] - W])], ys = [mid(1) - H / 2, y, y + h - H, ...taken.flatMap(r => [r[3], r[1] - H])].map(top => [within(top, y, y + h - H), h]).concat(taken.map(r => [r[3], y + h - r[3]]).filter(([top, most]) => top > y && most > 260));      // [top, how high it may be]
-  let best = null;
-  for (const px of xs) for (const [top, most] of ys) {
-    const left = within(px, x, x + w - W), high = Math.min(H, most), me = [left, top, left + W, top + high], side = Math.sign(left + W / 2 - mid(0));
-    const cost = both(me, box) + rest.reduce((a, r) => a + both(me, r), 0) / 16 + 8 * taken.reduce((a, r) => a + both(me, r), 0) + (e ? 4000 * both(me, e) : 0) + 120 * (H - high) + (was && was.side !== side ? 4000 : 0) + 2 * Math.max(0, left - box[2], box[0] - left - W) + Math.abs(top + high / 2 - mid(1)) / 2;
-    if (!best || cost < best.cost - 0.5) best = { cost, left, top, most, side };
-  }
-  put(best);
+  const must = changed ? "You changed this part, and its 3MF doesn't have that: slice the STL with these settings." : f.yours ? "Set the walls and the solid layers yourself: the file has only the infill and the brim." : "";      // what goes wrong when it isn't read stands on the face itself
+  const notes = [changed ? "" : f.yours ? "PrusaSlicer reads the infill and the brim from the file. Another slicer opens the parts where they lie: set all of it."
+    : `PrusaSlicer reads these settings from the file${!first && walls0 !== walls ? `, but for the walls: it says ${walls0}, for a 0.4 mm nozzle` : ""}. Another slicer opens the parts where they lie: set the rest by hand.`, `${CARE[mat] || ""} The heat is what ${mat} usually takes; your spool’s label goes first.`].filter(Boolean);
+  fill($("piece"), `<div class="figs">${t ? `<span><b>${hm(t)}</b> ${changed ? "before your changes" : !row && !alone ? "the whole plate" : n > 1 ? "each" : "to print"}</span>` : ""}${g ? `<span><b>${changed ? "about " : ""}${gramsOf(g * k)}</b> ${mat}</span>` : `<span><b>${mat}</b></span>`}</div>
+    ${printCut(walls, ...rest, brim)}${must && `<p>${must}</p>`}
+    ${facts([["Layers", `${P.layer_height} mm high`], ["Supports", "none"], ["Heat", `${WARMTH[mat][0]} °C, bed ${WARMTH[mat][1]} °C`], ["Bed", by(f.bed_mm, " mm or more")], ["Second colour", f.change && `change the filament at ${f.change} mm; the file has the stop`]], false)}
+    <details class="fold" data-k="all"><summary><span>All settings</span>${icon("down")}</summary><div>${nozzleMenu("pc-noz")}
+    ${facts([["How many", !S.once && plate.times > 1 ? `print it ${plate.times} times, for ${planned(cal).drawers * planned(cal).each} rounds` : ""], ["On a plate", n > 1 && `${n} on the plate`], ["Whole plate", row && !alone && plate.t && `${hm(plate.t)}, ${plate.g < 10 ? plate.g.toFixed(1) : Math.round(plate.g)} g`], ["Filament", g && `${metres(g * k, mat).toFixed(1)} m`]], false)}
+    ${notes.map(x => `<p class="note">${x}</p>`).join("")}</div></details>`);
 }
 
-// ------------------------------------------------------------------ what opens it: the pointer on the stage or on the list, the keyboard
-// The pointer is at these now (none: at nothing). Another piece takes the card over at once, unless the pointer is on its way to the card: then, and beside every piece, the card waits for it a moment
-function cardAim(list) {
-  const it = list[0], was = CARD.over[0]; CARD.over = list; if (CARD.shut !== it) CARD.shut = null;
-  if (CARD.pin) { if (it !== was) cardLight(); } else if (it && it === CARD.shut) return; else if (it && it === CARD.it) { clearTimeout(CARD.wait); CARD.wait = 0; } else if (it && !(CARD.it && cardAhead())) cardShow(it, false, list);
-  else if (CARD.it && (!CARD.wait || cardAhead())) { clearTimeout(CARD.wait); CARD.wait = setTimeout(cardSettle, CARD_WAIT); }
+// ------------------------------------------------------------------ what opens it: the pointer on the stage, a button
+// The pointer is at this item now (null: at none). Its piece has the card a moment later, so one that is only crossed doesn't; and keeps it a moment longer, also while the pointer is in the card
+function pieceAim(it) {
+  const was = PIECE.over; PIECE.over = it; if (PIECE.shut !== it) PIECE.shut = null;
+  if (PIECE.pin) { if (it !== was) pieceLight(); return; }
+  if (it && it === PIECE.shut) return;
+  if (it && PIECE.p === it.print) pieceWait(null); else if (it) pieceWait({ key: it, do: () => { if (bedPieces().includes(it)) pieceShow(it.print, { lit: [it] }); } }, COMING);
+  else if (PIECE.p) pieceWait({ key: "leaving", do: () => { if (!$("card").matches(":hover")) pieceLet(); } }, LEAVING); else pieceWait(null);
 }
-function cardSettle() {                                // the wait is over: the card of what the pointer is at now, or none; it stays while the pointer or the keyboard is in it
-  const el = $("pcard"); CARD.wait = 0; if (CARD.pin || !CARD.it || el.matches(":hover, :focus-visible") || el.querySelector(":focus-visible")) return;
-  if (CARD.over.length) cardShow(CARD.over[0], false, CARD.over); else cardHide();
+function pieceOver(e) {                                // the mouse goes over the stage: what is under it, once a frame
+  PIECE.e = e; PIECE.due ||= requestAnimationFrame(() => { PIECE.due = 0; if (mode !== "build" || ptrs.size) return; const hit = bedPieces().length && pickPoint(PIECE.e), it = hit && hit.it.print ? hit.it : null; canvas.style.cursor = it ? "pointer" : ""; pieceAim(it); });
 }
-function cardTrail(e) { const now = performance.now(), t = CARD.trail; t.push([e.clientX, e.clientY, now]); while (t.length > 2 && now - t[0][2] > 120) t.shift(); }
-function cardAhead() {                                 // whether the pointer goes towards the card: straight on from where it was a moment ago, it meets it
-  const t = CARD.trail, [x, y] = t[t.length - 1] || [0, 0], [dx, dy] = t.length > 1 ? [x - t[0][0], y - t[0][1]] : [0, 0], r = $("pcard").getBoundingClientRect(); if (Math.hypot(dx, dy) < 3 || phone()) return false;
-  let from = 0, to = Infinity; for (const [p, d, a, b] of [[x, dx, r.left - 10, r.right + 10], [y, dy, r.top - 10, r.bottom + 10]]) { if (!d) { if (p < a || p > b) return false; continue; } from = Math.max(from, Math.min((a - p) / d, (b - p) / d)); to = Math.min(to, Math.max((a - p) / d, (b - p) / d)); }
-  return from <= to;
+function pieceClick(e) {                               // a click or a tap: on a piece, the card stays with it; beside them, it goes
+  const hit = bedPieces().length && pickPoint(e); if (hit && hit.it.print) pieceShow(hit.it.print, { pin: true, lit: [hit.it] }); else pieceHide();
 }
-function cardOver(e) {                                 // the mouse goes over the stage: what is under it, once a frame
-  cardTrail(e); CARD.e = e;
-  CARD.due ||= requestAnimationFrame(() => { CARD.due = 0; if (mode !== "build" || ptrs.size) return; const hit = bedPieces().length && pickPoint(CARD.e), it = hit && hit.it.print && hit.it; canvas.style.cursor = it ? "pointer" : ""; cardAim(it ? [it] : []); });
+canvas.addEventListener("pointerleave", () => { cancelAnimationFrame(PIECE.due); PIECE.due = 0; if (mode === "build") pieceAim(null); });
+$("card").addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && PIECE.p && !PIECE.pin) pieceAim(PIECE.over); });
+$("piece").addEventListener("change", e => { if (e.target.id === "pc-noz") { plan.nozzle = e.target.value; buildPlanned(); } });
+const litBy = e => { const b = e.target.closest("[data-piece]"), p = b && (BD.steps[BD.at]?.pieces || [])[b.dataset.piece]; return p ? bedPieces().filter(it => alike(it.print, p)) : []; }, lightUp = list => { if (list.length || PIECE.near.length) { PIECE.near = list; pieceLight(); } };      // a button lights its pieces up on the bed
+for (const face of [$("blinks"), $("plate")]) {
+  for (const type of ["pointerover", "focusin"]) face.addEventListener(type, e => lightUp(litBy(e)));
+  for (const type of ["pointerleave", "focusout"]) face.addEventListener(type, () => lightUp([]));
+  face.addEventListener("click", e => { const b = e.target.closest("[data-piece]"); lightUp([]); if (b) pieceShow(BD.steps[BD.at].pieces[b.dataset.piece], { pin: true, from: b }); else { const part = e.target.closest("[data-stl]"); if (part) saveSTL(part.dataset.stl); } });
 }
-function cardClick(e) {                                // a click or a tap: on a piece, its card stays; beside them, it goes
-  const hit = bedPieces().length && pickPoint(e); CARD.e = e; if (hit && hit.it.print) cardShow(hit.it, true); else cardHide();
-}
-canvas.addEventListener("pointerleave", () => { cancelAnimationFrame(CARD.due); CARD.due = 0; if (mode === "build") cardAim([]); });
-$("pcard").addEventListener("pointerenter", () => { clearTimeout(CARD.wait); cancelAnimationFrame(CARD.due); CARD.wait = CARD.due = 0; });
-$("pcard").addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { CARD.trail = []; if (CARD.it && !CARD.pin) CARD.wait = CARD.wait || setTimeout(cardSettle, CARD_WAIT); } });
-$("pcard").addEventListener("focusout", () => { if (CARD.it && !CARD.pin && !CARD.quiet) CARD.wait = CARD.wait || setTimeout(cardSettle, CARD_WAIT); });
-$("pcard").addEventListener("click", e => { if (e.target.closest("#pcshut")) cardHide(); });
-$("pcard").addEventListener("change", e => { if (e.target.id === "pc-noz") { plan.nozzle = e.target.value; buildPlanned(); } });
-const listed = e => { const b = e.target.closest("[data-piece]"), p = b && pieceOf(b); return p ? bedPieces().filter(it => alike(it.print, p)) : []; };      // the pieces a row of the list is about
-$("steps").addEventListener("pointermove", e => { if (e.pointerType === "mouse" && (CARD.it || e.target.closest("[data-piece]"))) { cardTrail(e); CARD.e = null; cardAim(listed(e)); } });
-$("steps").addEventListener("pointerleave", () => cardAim([]));
-$("steps").addEventListener("focusin", e => { if (!CARD.quiet && e.target.matches("[data-piece]:focus-visible")) { CARD.trail = []; CARD.e = null; cardAim(listed(e)); } });
-$("steps").addEventListener("focusout", () => { if (!CARD.quiet) cardAim([]); });
-$("steps").addEventListener("click", e => {
-  const list = listed(e); if (!list.length) return; if (CARD.pin && alike(CARD.it.print, list[0].print)) { cardHide(); return; }
-  cardShow(list[0], true, list); if (!e.detail) $("pcard").focus({ preventScroll: true });      // from the keyboard: into the card, and back to here when it closes
-});
-// Esc: one thing at a time. An open menu or tool card goes first (ui.js), so this looks before they do
-addEventListener("keydown", e => { if (e.key !== "Escape" || !CARD.it || e.target.closest?.("dialog") || $("menu").open || Object.keys(TOOLS).some(t => $(t).offsetWidth)) return; const it = CARD.it; cardHide(); CARD.shut = it; }, true);

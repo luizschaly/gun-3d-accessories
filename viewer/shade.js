@@ -152,7 +152,8 @@ function programs() {                                  // false: not compiled ye
 // with the page in the background, a driver that starts again) and give an empty one back; then all of it is sent again.
 const BUFFERS = new Set();
 const send = b => { b.at = gl.createBuffer(); gl.bindBuffer(b.target, b.at); gl.bufferData(b.target, b.arr, gl.STATIC_DRAW); };
-function buffer(arr, target = gl.ARRAY_BUFFER) { const b = { arr, target, type: arr instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT }; send(b); BUFFERS.add(b); return b; }
+const CORNERS = 0x8892, ORDER = 0x8893;               // WebGL's ARRAY_BUFFER and ELEMENT_ARRAY_BUFFER, there also without it: then a mesh has its shape, and nothing to draw it from
+function buffer(arr, target = CORNERS) { if (!gl) return null; const b = { arr, target, type: arr instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT }; send(b); BUFFERS.add(b); return b; }
 const bind = b => gl.bindBuffer(b.target, b.at), drop = b => { if (b && BUFFERS.delete(b)) gl.deleteBuffer(b.at); };
 let gone = 0;                                          // born: which life of the graphics memory it is: what was made in another one is made again
 canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); gone = setTimeout(() => HOST.lost(true), 3000); });
