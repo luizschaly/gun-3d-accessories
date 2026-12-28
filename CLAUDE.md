@@ -2,33 +2,35 @@
 
 3D-printable cartridge storage: Python generators (manifold3d, trimesh) write STL/3MF files and each product's
 `config.json`, and a WebGL viewer without a build step (`viewer.html` + `viewer/`; its libraries are MuJoCo, for Try it, and Manifold, for the Editor) shows them. GitHub Pages serves `main`:
-the home page (`index.html`), the viewer, and the README.md files and `docs/` as web pages (Jekyll).
+the home page (`index.html`, a product browser), the viewer, and the README.md files and `docs/` as web pages (Jekyll).
 
 ## Map
 
-- `products.json`: the products (viewer menu); `moved` sends retired product links to a variant.
-- `calibers.json`: the seven calibers' name, label, colour, cartridge dimensions and a round's typical weight. Edit calibers here, then rebuild.
+- `products.json`: the products and their categories (the home page, the menus and the search list them by it); `moved` sends retired product links to a variant.
+- `calibers.json`: the seven calibers' name, label, colour, cartridge dimensions, a round's typical weight, and other names of the same
+  cartridge (`also`, for the home page's search; never another cartridge). Edit calibers here, then rebuild.
 - `products/cartridge-inserts/`: stackable trays, v10. Variants `insert` (standard) and `foam` (foam deck, the default).
   Generators in `generator/`: `build.py` (tray, supports), `split.py` (halves), `build_foam.py` (foam deck), shared
   geometry in `geometry.py`, `layout.py`, `foam.py`.
-- `products/cartridge-slider/`: modular slider boxes, v11. Variants `insert` (standard drawer, a light tray with a click-in hole deck) and `foam` (foam drawer).
-  `generator/slider.py` holds the geometry and checks; the box's parameters are the UPPER_CASE constants near its top
-  (`set_caliber()` sizes the per-caliber ones). `generator/build.py` exports both drawers, a second sleeve for columns, and the base, key and stop bumper (`models/v11/accessories/`), and writes the config, with
-  the hand-entered slicer estimates in `SLICED`.
+- `products/cartridge-slider/`: frames with drawers that peg together into a wall, v12. Variants `insert` (a tray with a click-in hole deck) and `foam` (the default).
+  In `generator/`: `module.py` holds the sizes and how each part prints (`PRINTS`), `frame.py` the frame, pegs, base and covers, `drawer.py` what is in a bay, `checks*.py` the
+  checks and the sums for a whole wall, `build.py` the export and the config, with the hand-entered slicer estimates in `SLICED`. Parts for every caliber are in `models/v12/shared/`.
 - `products/cartridge-sorter/`: a machine that sorts fired, empty cases by their height, v7. Variants `insert` (crank) and `motor`.
   `generator/sorter.py` is the design: the shapes a case touches, and their numbers. `generator/parts.py` makes the printed parts from them,
   `generator/build.py` writes the models and the config, with the hand-entered slicer estimates in `SLICED`; run `tools/print_3mf.py` after it (it adds each plate's layout to the config).
   `firmware/sorter/` is the motor's program for an Arduino; after a change to its `drive.h`: `g++ -std=c++11 -Wall firmware/test.cpp -o /tmp/t && /tmp/t`.
   `simulation/sorter_sim.py` is the physics test (MuJoCo) on the same shapes; `simulation/record.py` runs it and records pours for the
-  viewer's Simulate page (`pours/`, about 15 min; rerun it after any change to the test or to `sorter.py`, then `build.py`). `simulation/live.py` is the same machine for the viewer's Playground (`live.json`, which `build.py` writes).
+  viewer's Simulate page (`pours/`, about 15 min; rerun it after any change to the test or to `sorter.py`, then `build.py`). `simulation/live.py` is the same machine for its Try it in the viewer (`live.json`, which `build.py` writes).
 - `calibration/`: one plate that tests the fits of the trays and sliders (not the sorter's). Its README maps each test to the constant it tunes.
-- `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`,
-  `viewer_meshes.py`, `estimates.py`, `pages.py` (the website's numbers, navbars and search), `stamp.py`, `check.py`, `releases.py` (the STL files, in GitHub releases), `build_wasm.sh` (Stress's C++),
-  `pictures.js` (takes the website's pictures from the viewer), `site_test.js` (the website in a browser), and three node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor), `live_test.js` (the sorter's Playground).
+- `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`, `profiles.py` (the print profiles),
+  `viewer_meshes.py`, `strips.py` (the order those two write meshes in; test: `python3 tools/strips_test.py`), `estimates.py`, `pages.py` (the home page's cards, the docs' tables, navbars and search), `stamp.py`, `check.py`, `releases.py` (the STL files, in GitHub releases), `build_wasm.sh` (Stress's C++),
+  `pictures.js` (takes the website's pictures from the viewer, and prints their place in the cards for `site/home.css`), `site_test.js` (the website in a browser), and three node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor), `live_test.js` (the sorter's Try it).
 - `index.html` + `site/`: the home page, and the look and behaviour every page shares, the viewer included (`site.css`, `site.js`, `fonts/`); see `site/README.md`.
-  The home page's 3D is the viewer in a frame (`viewer.html?embed`, `viewer/embed.js`).
+  The home page's cards are written by `tools/pages.py` from `products.json`, the configs and a product's words in `_data/docs.json`. Their live 3D is `site/spin.js`, drawn by six of
+  the viewer's scripts (`<template id="space">` in `index.html`), which must not use anything else of the viewer's. The view of a product stands in `site/spin.js` (`POSES`) and `tools/pictures.js` (`TURNS`): change both.
 - `_layouts/default.html`, `_data/docs.json`, `site/docs.*`: the page around the docs, and their list (a new README.md page goes in it). `404.html`.
 - `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html`, its styles, and `mujoco/` and `manifold/`, the published libraries (don't read or edit them) (see `viewer/README.md`);
+  every page of it shows one card, one face at a time (`card.js`; the faces are in `viewer.html`, `data-face`);
   manual in `docs/viewer.md`.
 - Each product's `README.md` is the design record: what was decided, what is untested.
 
@@ -39,14 +41,15 @@ the home page (`index.html`), the viewer, and the README.md files and `docs/` as
   ```python
   import sys; sys.path.insert(0, "tools"); import configpack as CP
   cfg = CP.load("products/cartridge-slider/config.json")
-  c = cfg["versions"]["v11"]["calibers"][0]; foam = dict(CP.variants(c))["foam"]
+  c = cfg["versions"]["v12"]["calibers"][0]; foam = dict(CP.variants(c))["foam"]
   ```
 - `products/cartridge-sorter/live.json`: written by `generator/build.py`. `products/cartridge-sorter/pours/`: written by `simulation/record.py`. Never leave out a bad pour.
 - `products/*/models/**` (STL, 3MF, SVG, `checks.json`), `products/*/viewer-meshes/**`, `tools/estimates.json`.
   The STL files are not in git: a fresh clone has none until `tools/build_all.py` has run, and people get them from the GitHub releases.
-- `search.json`, and in the pages what stands between the `navbar`, `foot` and `calibers` comments, `data-fact` and `#facts`: written by `tools/pages.py`.
-  Edit the navbar and the foot in `index.html`; it copies them to the other pages.
-- `assets/site/`, `assets/preview.jpg`: `node tools/pictures.js`; take them again when the models or the renderer's look change.
+- `search.json`, and in the pages what stands between the `navbar`, `foot`, `cards`, `goods` and `calibers` comments, and `#facts`: written by `tools/pages.py`.
+  Edit the navbar and the foot in `index.html`, but the product menu's words in `_data/docs.json`; it copies them to the other pages.
+- `assets/site/`, `assets/preview.jpg`: `node tools/pictures.js`; take them again when the models, the calibers or the renderer's look change,
+  and copy the shapes it prints to `FRAMES` in `site/shots.js`.
 - To change any of these, change the generator (or `calibers.json`) and rebuild.
 
 ## Build and check
@@ -65,17 +68,22 @@ git status                        # with no design change, nothing may differ
   numbers.
 - After any change in `viewer/` or `site/`, run `python3 tools/stamp.py`: the pages link each file with its fingerprint
   (`?v=…`), so browsers don't mix a new page with cached old scripts (a blank screen). After one to `index.html`, a
-  README.md or `docs/`, run `python3 tools/pages.py`. `check.py` fails without them.
+  README.md or `docs/`, run `python3 tools/pages.py`. `check.py` fails without them
+  (it needs Node to see that no two scripts of a page use one name).
 - `viewer/config.js` mirrors `tools/configpack.py`'s expansion rules; change both together.
 - After a change to `strength.js` or `carve.js`: `node tools/strength_test.js`, `node tools/carve_test.js`. After one to
   `strength.cpp`: `sh tools/build_wasm.sh` first (it needs `pip install ziglang`), and both `node tools/strength_test.js` and `… plain`.
 - After a change to `machine.js` or to the sorter: `node tools/live_test.js`.
-- After any change in `viewer/` or `site/`: `node tools/site_test.js` (Playwright; two and a half minutes without a graphics
-  card). It works every product, both variants, every page and step of the viewer, a phone size, windows of every width, the styles,
-  old links and the home page; `node tools/site_test.js build` runs one part. Then look at what you changed: `python3 -m http.server`.
+- After any change in `viewer/` or `site/`: `node tools/site_test.js` (Playwright; over ten minutes without a graphics card, so run it
+  in the background). It works every product, both variants, every page and step of the viewer, a phone size, windows of every width, the styles,
+  old links and the home page; `node tools/site_test.js build` runs one part:
+  `cards` after a change to `site/spin.js` or its six viewer scripts, `docs` after one to a README's folds or headings. Then look at what you changed: `python3 -m http.server`.
 
 ## Conventions
 
+- Movement: every time and curve is a variable at the top of `site/site.css`; `Site.flow()` moves what changes place, `viewer/card.js` the card. A figure, a verdict or a warning never moves.
+- In a README, never fold away what to print, a warning or what is untested; how a fold is written: `site/README.md`.
 - Only the current version of a product is kept; older ones live in git history. READMEs link to commits for them.
 - Every fit and clearance is unprinted until the README says otherwise; keep that honest in docs.
-- Scope: storage, presentation, and sorting fired, empty cases. Nothing about reloading or live ammunition.
+- Scope: storage, presentation, and sorting fired, empty cases. Nothing about reloading or live ammunition
+  ("Ammo reloading" is only the name of the sorter's category).
