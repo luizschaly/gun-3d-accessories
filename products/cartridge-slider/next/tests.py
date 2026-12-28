@@ -12,9 +12,10 @@ import sys
 from pathlib import Path
 
 import front as F
+import joints as J
 import module as M
 import rail as R
-from module import DEPTH, DRAWER_STEP, FRAME_AT, OUT, T
+from module import BACK, DEPTH, DRAWER_STEP, FRAME_AT, OUT, T
 from geometry import Manifold, add, block, hull, to_mesh              # after module, which says where it is
 
 X0, _, Z0 = FRAME_AT
@@ -23,14 +24,21 @@ SIDE_TOP = 24.0     # and how high it is at least: as the rail
 # what the test has of each part, along y: both stops and what they need, no more
 CHANNEL_Y, RUNNER_Y, TEST_RAIL_Y = (0.0, 60.0), (43.0, 137.0), (90.5, 170.0)
 MOUTH_L = 45.0      # and of the mouth: its ledges and its channels' front ends
-CLIP_IN = 1.6       # the deepest a front clip may be in a frame's edge, from outside (joints.py will say)
+CLIP_IN = J.DEEP    # as deep as a front clip is in a frame's edge, from outside
+CORNER = (38.0, 45.0, 33.0, 15.0)        # and of two frames' corners: to behind the clip and to behind the tab's slot; their side walls, over the seam and under it
 
 
 @functools.cache
 def frame_box() -> Manifold:
     """A frame's walls round a tall bay, with both levels' channels."""
-    box = block(X0, 0, X0 + OUT[0], DEPTH, Z0, Z0 + OUT[2]) - block(X0 + T, -1, X0 + OUT[0] - T, DEPTH - T, Z0 + T, Z0 + OUT[2] - T)
+    box = block(X0, 0, X0 + OUT[0], DEPTH, Z0, Z0 + OUT[2]) - block(X0 + T, -1, X0 + OUT[0] - T, DEPTH - BACK, Z0 + T, Z0 + OUT[2] - T)
     return box - add([R.grooves(k) for k in (0, 1)]) + add([R.channels(k) for k in (0, 1)])
+
+
+@functools.cache
+def joined_box() -> Manifold:
+    """The same with all that joins it to others: tabs on its roof, slots under it, room for clips at every side."""
+    return frame_box() + J.tabs() - add([J.slots(), J.clip_room("over"), J.clip_room("beside")])
 
 
 @functools.cache
@@ -76,6 +84,14 @@ def tray_side(side: str, press: float = 0) -> Manifold:
     return M.on_side(strip(), side) - R.rail_room(side) + R.rail(side, press)
 
 
+def small_fronts() -> dict[str, Manifold]:
+    """What the mouth test tries in it: both fronts of a small bay, all their parts, each with a card without letters."""
+    left, right = F.bolts("small", 0)
+    return {"front-knob-small": F.knob_front("small", F.PATTERNS[0]), "knob-small": F.knob("small", 0), "knob-bar-small": F.knob_bar("small", 0),
+            "knob-roof-small": F.roof("small"), "knob-cam-small": F.cam("small"), "bolt-small-left": left, "bolt-small-right": right,
+            "front-pull-small": F.pull_front("small"), "card-knob-small": F.card_blank("small", "knob"), "card-pull-small": F.card_blank("small", "pull")}
+
+
 @functools.cache
 def runner_test() -> dict[str, Manifold]:
     """Short pieces of the left side's channel, runner and rail, where they are in the parts, shut. The channel's is open at its back, so
@@ -88,14 +104,26 @@ def runner_test() -> dict[str, Manifold]:
             "rail": tray_side("left") ^ block(-20, TEST_RAIL_Y[0], 20, TEST_RAIL_Y[1], -20, 60)}
 
 
+@functools.cache
+def clip_test() -> dict[str, Manifold]:
+    """The front left corners of two frames over each other, where they are: with the clip all that joins frames. Each is a strip of roof or floor and of the
+    side wall, with a tab or its slot and one clip's room.
+    corner-low: the lower frame's.     corner-high: the upper one's, with the room for a clip beside it too. A second one turned over about y stands
+    beside it as the next column does."""
+    (wide, long, high, low), z, x = CORNER, Z0 + OUT[2], X0 + T
+    return {"corner-low": joined_box() ^ (block(X0, 0, X0 + wide, long, z - T, z + T) + block(X0, 0, x, long, z - low, z)),
+            "corner-high": joined_box().translate((0, 0, OUT[2])) ^ (block(X0, 0, X0 + wide, long, z, z + T) + block(X0, 0, x, long, z, z + high))}
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     folder = Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
     pieces = {f"runner-test-{name}": m for name, m in (runner_test() | {"runner-stop": R.runner_stop(), "bumper": R.bumper()}).items()}
-    pieces |= {f"mouth-test-{name}": m for name, m in mouth_test().items()}
+    pieces |= {f"mouth-test-{name}": m for name, m in (mouth_test() | small_fronts()).items()}
+    pieces |= {f"clip-test-{name}": m for name, m in (clip_test() | {"clip": J.clip()}).items()}
     for name, m in pieces.items():
         file = folder / f"{name}.stl"
         to_mesh(M.printed(name.split("test-")[1], m)).export(file)
-        print(file, "print two" if name.endswith("bumper") else "")
+        print(file, "print two" if name.endswith(("bumper", "test-tray", "corner-high")) else "")

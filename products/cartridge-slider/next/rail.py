@@ -24,7 +24,7 @@ import math
 
 import numpy as np
 
-from module import DEPTH, DRAWER_STEP, FIRST, FULL, GAP, MOUTH, T, along_x, along_y, on_side
+from module import BACK, DEPTH, DRAWER_STEP, FIRST, FULL, GAP, MOUTH, along_x, along_y, on_side
 from geometry import JoinType, Manifold, add, block, ext, hull, poly, rect             # after module, which says where it is
 
 JOINT = FULL / 2    # how far each of the two joints moves
@@ -105,7 +105,7 @@ def channels(level: int) -> Manifold:
     root, tall = WALL - 0.2, RUN_H + PLAY_Z
     edge = EDGE_X + PLAY_EDGE - PLAY_Z
     lip = [(root, tall), (edge, tall), (edge + UNDER, tall - UNDER), (CHANNEL_X, tall - UNDER), (CHANNEL_X, CHANNEL_H), (root, CHANNEL_H)]
-    back, cam = DEPTH - T + 0.2, LEDGE_X - HOLD
+    back, cam = DEPTH - BACK + 0.2, LEDGE_X - HOLD
     # its front corner slopes, so that the finger of a drawer that is pushed home slides past it
     front = [(root, MOUTH), (cam, MOUTH), (LEDGE_X, MOUTH + HOLD)]
     ledge = poly(front + [(LEDGE_X, LEDGE_Y), (root, LEDGE_Y - LEAN * (LEDGE_X - root))])

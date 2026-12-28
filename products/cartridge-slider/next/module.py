@@ -41,7 +41,8 @@ class Room(NamedTuple):
 
 
 # ---------------------------------------------------------------- sizes (every fit is an assumption: not printed yet)
-T = 4.6             # the frame's walls, its closed back too, which it prints on
+T = 4.6             # the frame's walls
+BACK = 2.0          # its closed back, which it prints on: what is in a bay needs the rest
 SKIN = 0.8          # the least wall left anywhere: two lines of a 0.4 mm nozzle
 OUT = (108.0, 175.0, 90.0)               # every frame's outside
 DEPTH = OUT[1]
@@ -71,6 +72,7 @@ class Print(NamedTuple):
 # By how a part's file is named, without its caliber: the first that fits. What build.py exports and what the checks reckon with
 PRINTS = {"channel": ("PETG", "shell", 5.0),             # pieces of a frame
           "mouth": ("PETG", "shell", 5.0),
+          "corner": ("PETG", "shell", 5.0),
           "rail": ("PLA", "light", 3.0),                 # and of a tray
           "tray": ("PLA", "light", 3.0),
           "runner-stop": ("PETG", "solid", 3.0),
@@ -79,11 +81,13 @@ PRINTS = {"channel": ("PETG", "shell", 5.0),             # pieces of a frame
           "front-pull": ("PETG", "full", 0.0),
           "front-knob": ("PETG", "shell", 0.0),
           "knob": ("PETG", "full", 0.0),                 # with its bar, its roof and its cam
-          "bolt": ("PETG", "full", 3.0)}
+          "bolt": ("PETG", "full", 3.0),
+          "clip": ("PETG", "full", 0.0),
+          "card": ("PLA", "light", 0.0)}
 # What is up as a part prints, by the same names; z where it isn't here. What is of a frame stands on its back, and so do the pull front, the
-# knob, its roof and its cam; the knob front and the knob's bar lie on their faces. A runner lies on the side that looks at the tray, and so do its stop and
-# the bumpers; what is of a tray prints as it is
-UP = {"channel": "-y", "mouth": "-y", "front-pull": "-y", "front-knob": "y", "knob-bar": "y", "knob": "-y", "runner": "x", "bumper": "x"}
+# knob, its roof, its cam and a card; the knob front and the knob's bar lie on their faces. A runner lies on the side that looks at the tray,
+# and so do its stop and the bumpers; what is of a tray prints as it is
+UP = {"channel": "-y", "mouth": "-y", "corner": "-y", "card": "-y", "front-pull": "-y", "front-knob": "y", "knob-bar": "y", "knob": "-y", "runner": "x", "bumper": "x"}
 
 
 def by_name(table, name, otherwise=None):
