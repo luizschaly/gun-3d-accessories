@@ -5,6 +5,7 @@ Where a part lies on another or comes to a stop is looked for, not taken from th
 """
 import functools
 import math
+import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -35,6 +36,11 @@ COLUMN_N = 105.0    # N: four frames full of .308 (v12's weights: 2.6 kg each), 
 RUBBER = (5.0, 2.2)          # mm: a stick-on foot, its radius, and how far it stands out of its recess (3 mm thick, a common size: assumed)
 TIE_GAP = (5.0, 30.0)        # mm: between frame and wall
 MUS = C.MUS
+
+
+def side_by_side():
+    """Four processes, each begun afresh: a copy of this one would wait for ever for the threads that Manifold has started here."""
+    return ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
 
 
 # ---------------------------------------------------------------- the parts, where they are
@@ -310,7 +316,7 @@ def stacks():
     checks_joints.py's. And a cover slides out between two others."""
     jobs = [(s, fat) for s in ("base", "cover") for fat in (0.0, FAT, -FAT)]
     out = {}
-    with ProcessPoolExecutor(4) as pool:
+    with side_by_side() as pool:
         for seam_, fat, numbers in pool.map(stack, *zip(*jobs)):
             out.setdefault(seam_, {})[fat] = numbers
     handle = ov(B.cover("handle"), frame()) + sum(ov(B.cover("handle"), J.clip_at("over", k)) for k in (0, 1))
@@ -463,7 +469,10 @@ def tie_place():
 # ---------------------------------------------------------------- printing
 def any_printer():
     """The divider and the feet from a printer whose outlines are FAT off, either way."""
-    return {f"{fat:+.1f}": {"divider_goes": divider_goes(fat), "feet": feet(fat)} for fat in (FAT, -FAT)}
+    jobs = [(check, fat) for fat in (FAT, -FAT) for check in (divider_goes, feet)]
+    with side_by_side() as pool:
+        runs = [pool.submit(check, fat) for check, fat in jobs]
+        return {f"{check.__name__}, {fat:+.1f}": r.result() for (check, fat), r in zip(jobs, runs)}
 
 
 def prints():
