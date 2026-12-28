@@ -1,16 +1,24 @@
 """Every check of the cartridge slider's parts, on the parts themselves: what is measured here is what gets printed.
 
-    python3 products/cartridge-slider/next/checks.py [rail]
+    python3 products/cartridge-slider/next/checks.py [rail] [front]
 
 prints each check's numbers as it finishes. The first one that fails ends it, with its name and its numbers, and exit code 1. The
-checks themselves: checks_rail.py.
+checks themselves: checks_rail.py, checks_front.py.
 """
 import json
 import sys
 
+import module as M
+from checks_front import front_checks
 from checks_rail import rail_checks
 
-GROUPS = {"rail": rail_checks}
+
+def fronts(tell=None) -> dict:
+    """Both bays' fronts."""
+    return {bay: front_checks(bay, tell and (lambda name, numbers: tell(f"{bay} {name}", numbers))) for bay in M.BAYS}
+
+
+GROUPS = {"rail": rail_checks, "front": fronts}
 
 
 if __name__ == "__main__":

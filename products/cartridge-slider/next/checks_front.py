@@ -1,0 +1,714 @@
+"""The checks of what shuts a bay: front.py. Run them with checks.py.
+
+Both fronts are looked at in the frame's mouth as it is at its worst (tests.py, mouth()): the widest lead-in at the bay, the deepest clip
+from outside. Out means pulled out along y; turn is the knob's, 0 locked and 90 free.
+
+What carries the locked front: its bolts, behind the first stop's ledges. The cord and a hand push and pull it out, the bolts' tips hold on
+the ledges, their bars in the front's own tunnels. The tray and its hooks only come along, so they are weighed with a pull on an open drawer.
+"""
+import functools
+import math
+
+import numpy as np
+
+import front as F
+import module as M
+import rail as R
+import tests as TP
+from module import DRAWER_STEP, XC, along_y, ov, sweep
+from geometry import Manifold, add, block, circle, inside, poly, rect, to_mesh              # after module, which says where it is
+from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, E_PLA, FAT, MU, OVER, RUB, TOUCH, across, bears, last_free, need, printable,
+                           printed_off, pulled, run, section, solids, thick)
+
+TURNS = tuple(range(90, -1, -3))
+FACE = 5.0          # mm2: what holds on a ledge, a side, at least
+DRAWN_IN = (0.8, 1.2)        # mm: how far the last of the turn pulls the front in
+TORQUE = 400.0      # N mm: all that thumb and finger are asked for
+SPONGE_MPA = (0.014, 0.034)  # how hard the softest and the firmest soft sponge press, squeezed a quarter (ASTM D1056, 2C1; as v12's strip) ...
+FIRM = 0.062        # ... and the next grade's firmest (2C2): only told, for a cord sold as "medium" is that
+SPONGE_MU = 0.5     # its friction (assumed, as v12's)
+PULL, TWIST = 60.0, 1000.0   # N on the shut front, N mm on its knob: what they have to bear
+CLICK = (3.0, 6.0)  # N: what opens a drawer that nothing else holds
+SPONGE = (0.5, 1.0)          # mm: the least and the most the pull front's strip may be squeezed (v12)
+TILTED = 0.3        # mm: so much at least the cord is still squeezed where the front leans away from it
+SNAP, BEND = 2.0, 0.6        # %: what bends once, and what bends each time (v12)
+SLIP, PUSH = 0.02, 80.0      # mm, N: v12's, for the hooks
+FINGER = (16.0, 13.0)        # mm: a thumb or a finger beside the knob's bar: along it, and thick
+PLAY_X, PLAY_Z = 0.32, 0.9   # mm: a shut drawer can go so far to either side and up in its runners; measured by play()
+HANGS = F.HOOK_OVER # mm: a front hangs so much lower on its hooks than it is drawn
+PATTERN = "hexagons"         # where both are alike
+
+
+# ---------------------------------------------------------------- the parts, where they are
+@functools.cache
+def frame(bay, fat=0.0):
+    return printed_off("channel", TP.mouth(bay), fat)
+
+
+@functools.cache
+def fixed(bay, fat=0.0):
+    """What of the drawer stays as the knob turns."""
+    return {"front": printed_off(f"front-knob-{bay}", F.knob_front(bay, PATTERN), fat), "tray": printed_off("tray-front", F.tray_front(bay), fat)}
+
+
+@functools.cache
+def turning(bay, turn, fat=0.0):
+    """What moves with it. A printer's fault turns with a part, so it is put on as a part is drawn, locked."""
+    def at(name, m):
+        return F.turned(printed_off(name, m, fat), bay, turn)
+    now = {name: F.turned(m, bay, -turn) for name, m in F.drive(bay, turn, 2 * fat).items()}
+    left, right = (printed_off(f"bolt-{bay}", b, fat) for b in F.bolts(bay, turn))
+    return {"knob": at(f"knob-{bay}", F.knob(bay, 0)), "bar": at(f"knob-bar-{bay}", F.knob_bar(bay, 0)),
+            **{name: at(name, m) for name, m in now.items()}, "left bolt": left, "right bolt": right}
+
+
+def bolts(bay, turn, fat=0.0):
+    return add([m for name, m in turning(bay, turn, fat).items() if "bolt" in name])
+
+
+def rubs(parts, others=()):
+    """{which two: mm3} of all pairs of parts that overlap, and of parts with others."""
+    names = list(parts)
+    pairs = [(a, b, parts[a], parts[b]) for i, a in enumerate(names) for b in names[i + 1:]]
+    pairs += [(a, name, parts[a], m) for a in names for name, m in dict(others).items()]
+    return {f"{a}, {b}": v for a, b, m, n in pairs if (v := ov(m, n)) > RUB}
+
+
+@functools.cache
+def out_at(bay, turn, fat=0.0):
+    """How far out the front can stand with the knob turned so: as far as its bolts are from their ledges. None if they don't hold it."""
+    m = bolts(bay, turn, fat)
+    return last_free(-1.0, 3.0, lambda y: ov(frame(bay, fat), pulled(m, y)) > TOUCH, 3) if ov(frame(bay, fat), pulled(m, 3.0)) > TOUCH else None
+
+
+def cord_long(bay):
+    """mm: along its middle."""
+    b = M.BAYS[bay]
+    return 2 * (b.w + b.h + 4 * F.CORD_AT) - 8 * F.CORD_R + 2 * math.pi * F.CORD_R
+
+
+def sponge_n(squeezed, mpa, n=1.0):
+    """N a mm of the round cord: a rubber cylinder's (Lindley: 1.25 E D (squeeze / D)^1.5, without the last part, for sponge doesn't fill
+    up), E from how hard the sheet presses at a quarter."""
+    return 1.25 * mpa / 0.25 * F.CORD * (max(squeezed, 0.0) / F.CORD) ** 1.5 * n
+
+
+def cord_n(bay, out, mpa=SPONGE_MPA[1]):
+    """N on the front, stood out so far from where it is drawn shut."""
+    return sponge_n(F.SQUEEZE - out, mpa) * cord_long(bay)
+
+
+def parts(bay):
+    """What is printed for this bay's fronts, by their files' names."""
+    return {**{f"front-knob-{bay}-{p}": F.knob_front(bay, p) for p in F.PATTERNS}, f"knob-{bay}": F.knob(bay, 0), f"knob-bar-{bay}": F.knob_bar(bay, 0),
+            **F.drive(bay), f"bolt-{bay}-left": F.bolts(bay, 0)[0], f"bolt-{bay}-right": F.bolts(bay, 0)[1], f"front-pull-{bay}": F.pull_front(bay),
+            "tray-front": F.tray_front(bay)}
+
+
+# ---------------------------------------------------------------- the knob front
+def whole(bay):
+    """Every part one watertight solid; the cords and the strip closed rings."""
+    for name, m in (("cord", F.cord(bay, False)), ("knob's ring", F.knob_ring(bay, False)), ("strip", F.strip(bay, False))):
+        need(len(m.decompose()) == 1 and m.genus() == 1, ring=name, pieces=len(m.decompose()), holes_through=m.genus())
+    return solids(parts(bay))
+
+
+def play(bay):
+    """How far a shut drawer goes aside and up in its runners: what the numbers above say."""
+    runner, tray, still = R.runner_at("left", 0), TP.tray_side("left"), TP.frame_box()
+    out = sum(last_free(0.0, 2.0, lambda d: ov(a, b.translate((-d, 0, 0))) > RUB) for a, b in ((still, runner), (runner, tray)))
+    up = sum(last_free(0.0, 2.0, lambda d: ov(a, b.translate((0, 0, d))) > RUB) for a, b in ((still, runner), (runner, tray)))
+    return need(out <= PLAY_X + 0.01 and up <= PLAY_Z + 0.01, aside_mm=round(out, 2), up_mm=round(up, 2))
+
+
+def goes_together(bay):
+    """In the order of front.py: the bar into the knob, along its groove; the ring round it; both into the front from behind; the bolts from
+    the sides; the cam from behind, onto the knob and the bolts; and the whole onto the tray. Then nothing comes off: the bar can't slide
+    in its groove, the knob can't go forward, the bolts not back, the cam not off."""
+    front, tray = fixed(bay).values()
+    now = turning(bay, 0)
+    knob, bar, left, right, (cam,) = now["knob"], now["bar"], now["left bolt"], now["right bolt"], [now[name] for name in F.drive(bay)]
+    way = {"bar into knob": sweep(knob, bar, (1, 0, 0), 30, 1.0), "knob into front": sweep(front, knob + bar, (0, 1, 0), 40, 1.0),
+           "left bolt into front": sweep(front + knob, left, (-1, 0, 0), 60, 1.0), "right bolt": sweep(front + knob, right, (1, 0, 0), 60, 1.0),
+           "cam onto it": sweep(front + knob + left + right, cam, (0, 1, 0), 20, 0.5),
+           "front onto tray": sweep(tray - add(F.hooks(bay)), front + left + right + cam, (0, -1, 0), 25, 0.5)}
+    held = {"bar, along": min(ov(front, bar.translate((s * 0.6, 0, 0))) for s in (-1, 1)), "bar, out": ov(knob, pulled(bar, 0.6)),
+            "knob, out": ov(front, pulled(knob, 0.6)), "left bolt, back": ov(front, pulled(left, -0.6)), "right bolt, back": ov(front, pulled(right, -0.6)),
+            "cam, back": ov(tray, pulled(cam, -0.6))}
+    return need(max(way.values()) <= RUB and min(held.values()) >= 1.0, on_the_way_mm3=way, held_mm3=held)
+
+
+def turns(bay, fat=0.0):
+    """The front shut and its knob turned from free to locked, nothing overlaps anything: neither where the bolts draw it to, up to 0.1 further in than
+    locked, nor stood out as far as they let the cord push it, nor with the front hanging as low on its hooks as it can."""
+    frame_ = frame(bay, fat)
+    for turn in TURNS:
+        out = min(F.SQUEEZE, o) if (o := out_at(bay, turn, fat)) is not None else F.SQUEEZE
+        drawn = fixed(bay, fat) | turning(bay, turn, fat)
+        now = {name: pulled(m, min(out - 0.002, 0.0)) for name, m in drawn.items()}
+        found, still = rubs(now, {"frame": frame_}), {name: pulled(m, out) for name, m in drawn.items()}
+        found |= {f"{pair} at {out} out": v for pair, v in rubs({k: still[k] for k in ("tray", "left bolt", "right bolt", "front")}, {"frame": frame_}).items()}
+        low = {name: m.translate((0, 0, fat - HANGS)) for name, m in now.items() if name != "tray"}
+        found |= {f"{pair}, hung low": v for pair, v in rubs(low, {"frame": frame_, "tray": now["tray"]}).items() if "tray" in pair or "frame" in pair}
+        need(not found, turn=turn, fat=fat, overlap_mm3=found)
+    return {"turns": len(TURNS), "overlap_mm3": 0.0}
+
+
+def anywhere(bay):
+    """The same with the drawer anywhere in the play of its runners: to either side and up, as far as the front's plug lets it. Aside, one bolt's slope is
+    further on its ledge than drawn, so the front is drawn in deeper on the way; there is room for that at the plate's back."""
+    front, deepest = F.knob_front(bay, PATTERN), {}
+    up = last_free(0.0, PLAY_Z + HANGS, lambda d: ov(frame(bay), front.translate((0, 0, d))) > TOUCH)
+    need(up < 0.8, front_goes_up_mm=up, to_the_one_over_it_mm=0.8)
+    for dz in (0.0, up / 2, up):
+        for dx in (-PLAY_X, 0.0, PLAY_X):
+            for turn in (90, 75, 60, 52, 48, 44, 30, 0):
+                m = (bolts(bay, turn) + front).translate((dx, 0, dz))
+                need(ov(frame(bay), pulled(m, F.BACK + 0.05)) <= RUB, turn=turn, aside_mm=dx, up_mm=dz)
+                deepest[turn] = min(deepest.get(turn, 1.0), last_free(F.BACK + 0.05, 1.0, lambda y: ov(frame(bay), pulled(m, y)) > TOUCH))
+    return need(min(deepest.values()) >= F.BACK + 0.1, up_mm=up, aside_mm=PLAY_X, stands_out_mm=deepest)
+
+
+def tips(bay):
+    """Each end of a bolt that holds on a ledge: (side, level)."""
+    return [(s, k) for s in ("left", "right") for k in range(len(F.TIPS[bay]))]
+
+
+def shares(bay, z):
+    """How a side's tips, lowest first, share what pulls the front out at the height z: by their levers."""
+    if len(F.TIPS[bay]) < 2:
+        return [1.0]
+    low, high = (k * DRAWER_STEP + sum(tip) / 2 for k, tip in enumerate(F.TIPS[bay]))
+    upper = min(max((z - low) / (high - low), 0.0), 1.0)
+    return [1 - upper, upper]
+
+
+def middle_of(bay):
+    """The height of the cord's middle, where it pushes."""
+    return M.BAYS[bay].h / 2 - M.GAP
+
+
+def of_tip(m, side, level):
+    x0, x1 = (-20, XC) if side == "left" else (XC, 110)
+    return m ^ block(x0, -60, x1, 60, level * DRAWER_STEP - 1, level * DRAWER_STEP + 40)
+
+
+def locks(bay, fat=0.0):
+    """Locked, a pull has the ledges in its way, at every end of a bolt. Free, the bolts leave through the mouth and past the ledges with 0.3 mm to
+    spare (from a fat printer, what is left of it)."""
+    m, face = pulled(bolts(bay, 0, fat), 1.5), {}
+    for side, level in tips(bay):
+        met = frame(bay, fat) ^ of_tip(m, side, level)
+        face[f"{side} {level}"] = round(met.rotate((-90, 0, 0)).project().area(), 1)
+    free, still = bolts(bay, 90, fat), frame(bay, fat) ^ block(-6, 0, 94, 30, -1, 60)
+    gap = min(still.min_gap(pulled(free, y), 2.0) for y in np.arange(0, 32, 0.5))
+    return need(min(face.values()) >= FACE and gap >= 0.3 - 2 * max(fat, 0.0) - 1e-3, holds_on_mm2=face, free_by_mm=round(gap, 2))
+
+
+def pulls_in(bay):
+    """How far out the front stands as the bolts first catch, and locked: the last of the turn draws it in by the difference."""
+    outs = {turn: out_at(bay, turn) for turn in range(90, -1, -1)}
+    caught = {turn: out for turn, out in outs.items() if out is not None}
+    first = max(caught)
+    way = caught[first] - caught[0]
+    return need(DRAWN_IN[0] <= way <= DRAWN_IN[1] and abs(caught[0]) <= 0.03 and caught[first] < F.SQUEEZE and 90 not in caught, drawn_in_mm=round(way, 2),
+                locked_out_mm=caught[0], catches_at_turn=first, cord_squeezed_then_mm=round(F.SQUEEZE - caught[first], 2))
+
+
+def leaf():
+    """The cam's leaf that clicks: (N on its bump to press it as far as the bore does, the strain it bends by in %)."""
+    thick_, long, wide = F.LEAF[0], F.LEAF[1], F.CAM_Y[1] - F.CAM_Y[0]
+    press = F.LEAF[2]
+    return 3 * E_PETG * wide * thick_ ** 3 / 12 * press / long ** 3, 100 * 1.5 * thick_ * press / long ** 2
+
+
+def shaft_drag(bay, mpa=SPONGE_MPA[1]):
+    """N mm: the knob's ring, squeezed between it and the front."""
+    r = F.BORE[bay]
+    return sponge_n(F.CORD - F.RING_H, mpa) * 2 * math.pi * r * SPONGE_MU * r
+
+
+def twist(bay, mpa):
+    """At every degree of the way to locked: {turn: (N mm at the knob, N on a bolt's pin, N that push a bolt's tips in, N that pull at them)}. The
+    cord presses the front out; on the wedge of the tips and in the tunnels that is friction and a push inward on the bolts; the cam
+    pushes them out against it, by its track's slope and friction. And the ring's drag and the leaf's all the way."""
+    rho, out = math.atan(MU), {}
+    force, _ = leaf()
+    idle = shaft_drag(bay, mpa) + force * MU * F.BORE[bay]
+    where = {t: F.bolts(bay, t)[0].bounding_box()[0] for t in range(0, 92)}
+    for t in range(1, 91):
+        stands, before = out_at(bay, t), out_at(bay, t - 1)
+        goes = where[t] - where[t - 1]                           # mm a degree, out
+        side = cord_n(bay, stands, mpa) / 2 if stands is not None and stands < F.SQUEEZE else 0.0
+        slope = math.atan((stands - before) / goes) if side and goes > 1e-6 else 0.0        # of the wedge, where it touches
+        pin = side * (math.tan(slope + rho) + MU) if goes > 1e-6 else 0.0
+        r = math.dist((XC, F.AXIS[bay]), F.pin_at(bay, t))
+        out[t] = idle + 2 * pin * r * math.tan(math.atan(math.degrees(goes) / r) + rho), pin, side * math.tan(slope + rho) if pin else 0.0, side
+    return out
+
+
+def torque(bay):
+    """Turning it shut takes less than TORQUE with a soft cord. What the next firmer grade would ask is told."""
+    ways = {mpa: twist(bay, mpa) for mpa in (*SPONGE_MPA, FIRM)}
+    most = {mpa: max(way, key=lambda t: way[t][0]) for mpa, way in ways.items()}
+    return need(ways[SPONGE_MPA[1]][most[SPONGE_MPA[1]]][0] < TORQUE, cord_n=[round(cord_n(bay, 0.0, mpa)) for mpa in SPONGE_MPA],
+                n_m=[round(ways[mpa][most[mpa]][0] / 1000, 2) for mpa in SPONGE_MPA], hardest_at_turn=most[SPONGE_MPA[1]],
+                on_a_pin_n=round(ways[SPONGE_MPA[1]][most[SPONGE_MPA[1]]][1]), of_that_ring_n_m=round(shaft_drag(bay) / 1000, 3),
+                with_a_medium_cord_n_m=round(ways[FIRM][most[FIRM]][0] / 1000, 2))
+
+
+def rests(bay):
+    """At both ends the knob stays by itself. Its first degrees move no bolt, so nothing that presses on the front or the bolts can turn it; and from
+    locked the front would have to go further in first. The cam's leaf lies in a notch there, and has to be pressed to get out."""
+    front, now = F.knob_front(bay, PATTERN), {}
+    cam = add(list(F.drive(bay).values()))
+    still = {t: F.bolts(bay, t)[0].bounding_box()[0] for t in range(0, 91)}
+    dwell = {"locked": max(t for t in still if abs(still[t] - still[0]) < 1e-3), "free": 90 - min(t for t in still if abs(still[t] - still[90]) < 1e-3)}
+    over = out_at(bay, 0) - min(out_at(bay, t) for t in range(0, 60) if out_at(bay, t) is not None)              # so much further in, on the way out
+    first_out = min(t for t in range(0, 60) if (o := out_at(bay, t)) is not None and o > out_at(bay, 0) + 0.005)
+    for name, turn in (("locked", 0), ("free", 90)):
+        now[name] = {"in_notch_mm3": ov(front, F.turned(cam, bay, turn)), "beside_mm3": min(ov(front, F.turned(cam, bay, turn + d)) for d in (-6, 6))}
+    force, strain = leaf()
+    click = force * (1 + MU) / (1 - MU) * F.BORE[bay]            # out of the notch, up a flank of 45 degrees
+    notched = all(v["in_notch_mm3"] <= RUB and v["beside_mm3"] > 0.1 for v in now.values())
+    return need(min(dwell.values()) >= 4 and first_out > dwell["locked"] and over >= 0.05 and notched and strain <= BEND and click >= 30,
+                bolts_stand_still_deg=dwell, has_to_go_in_first_mm=round(over, 2), front_comes_out_from_turn=first_out, leaf=now,
+                click_n_m=round(click / 1000, 3), leaf_strain_pct=round(strain, 2))
+
+
+def bolts_out(bay, fat=0.0):
+    """Pushed in with its bolts out, they pass the mouth and meet the ledges' front: until then nothing touches, and the ledges stop it with the
+    front still well outside."""
+    m, tray = bolts(bay, 0, fat), fixed(bay, fat)["tray"]
+    meets = last_free(40.0, 0.0, lambda y: ov(frame(bay, fat), pulled(m, y)) > RUB)
+    others = add([fixed(bay, fat)["front"], turning(bay, 0, fat)["knob"], tray - F.click_fingers()])
+    most = max(ov(frame(bay, fat), pulled(others, y)) for y in np.arange(meets, 45, 1.0))
+    side = min(R.WALL * -1 + of_tip(m, s, k).bounding_box()[0] if s == "left" else 2 * XC - R.WALL - of_tip(m, s, k).bounding_box()[3] for s, k in tips(bay))
+    return need(meets > 2 and most <= RUB and side >= 0.05, meets_at_mm_out=meets, others_mm3=most, tips_inside_the_mouth_by_mm=round(side, 2))
+
+
+# ---------------------------------------------------------------- its seals
+def round_mouth(bay, step=0.5):
+    """Points on the cord's middle, step apart, with the way outward there: [((x, z), (nx, nz)), ...]."""
+    line = np.asarray(F.round_the_mouth(bay, F.CORD_AT, F.CORD_R).to_polygons()[0])
+    ends = np.roll(line, -1, axis=0)
+    long = np.hypot(*(ends - line).T)
+    at = np.arange(0, long.sum(), step)
+    k = np.clip(np.searchsorted(np.cumsum(long), at, side="right"), 0, len(line) - 1)
+    share = ((at - (np.cumsum(long) - long)[k]) / long[k])[:, None]
+    along = ((ends - line) / long[:, None])[k]
+    return line[k] + along * (at - (np.cumsum(long) - long)[k])[:, None], np.c_[along[:, 1], -along[:, 0]]
+
+
+def cord_flat(bay):
+    """Every STEP along the cord: how much of the frame's edge, or of the divider's bar, lies flat under it, beside the widest lead-in and the deepest
+    clip. In the frame itself, a hair behind its edge."""
+    least, off = math.inf, math.inf
+    flat = across(frame(bay), 0.01)
+    line, outward = round_mouth(bay)
+    ways = [np.linspace(-F.CORD / 2, F.CORD / 2, 61)] + [np.linspace(-F.CORD / 2, F.CORD / 2, 61) + d for d in (-PLUG_OFF, PLUG_OFF)]
+    for k, way in enumerate(ways):
+        there = inside(flat, (line[:, None] + outward[:, None] * way[None, :, None]).reshape(-1, 2)).reshape(len(line), -1)
+        wide = there.sum(axis=1).min() * F.CORD / 60
+        least, off = (min(least, wide), off) if k == 0 else (least, min(off, wide))
+    said = abs(F.FLAT - (M.T - M.LEAD - TP.CLIP_IN)) < 1e-9 and F.FLAT >= 2
+    return need(least >= 2.0 - 1e-6 and off >= 1.0 and said, places=len(line), flat_mm=round(least, 2), flat_if_the_front_sits_aside_mm=round(off, 2))
+
+
+PLUG_OFF = 0.45     # mm: the front can sit so far aside in the mouth, as far as its plug lets it
+
+
+def air_tight(bay):
+    """Shut and locked, front, cord and the knob's ring close the bay: its air and the outside's are nowhere the same, the hollow round the drive
+    included; and between the two at least M.SKIN of plastic. Only a cord, where there is one, is what is between."""
+    now, x0, z0 = turning(bay, 0), M.FRAME_AT[0], M.FRAME_AT[2]
+    solid = one_bay(bay) + F.knob_front(bay, PATTERN) + now["knob"] + now["bar"] + F.cord(bay, True) + F.knob_ring(bay, True)
+    air = block(x0 - 2, -30, x0 + M.OUT[0] + 2, M.DEPTH + 2, z0 - 2, z0 + M.OUT[2] + 2) - solid
+    outer, *rooms = sorted(air.decompose(), key=lambda m: -m.bounding_box()[4] + m.bounding_box()[1])
+    big = max(rooms, key=Manifold.volume, default=None)
+    need(big is not None, rooms=0)
+    probe = block(10, 60, 20, 70, 5, 15)
+    need(ov(outer, probe) < 1 and ov(big, probe) > 990, bay_is_open=True)
+    plastic = frame(bay) + F.knob_front(bay, PATTERN)
+    return {"rooms": len(rooms), "bay_cm3": round(big.volume() / 1000)} | skin_between(outer, big, plastic, bay)
+
+
+def one_bay(bay):
+    """The frame with its other small bay filled: the divider that parts them isn't here yet."""
+    return frame(bay) + (block(R.WALL, 0, R.WALL + M.BAYS[bay].w, M.DEPTH, M.BAYS[bay].h - M.GAP, M.BAYS["tall"].h - M.GAP) if bay == "small" else Manifold())
+
+
+def skin_between(outer, inner, plastic, bay):
+    """The least wall between two airs, but where a cord closes the way."""
+    soft = (F.cord(bay, True) + F.knob_ring(bay, True)).bounding_box()
+    ring = add([along_y(F.round_the_mouth(bay, F.CORD_AT + 2.6, 3) - F.round_the_mouth(bay, F.CORD_AT - 2.6, 1), -2.5, 1.0),
+                along_y(circle(F.BORE[bay] + 1, XC, F.AXIS[bay]), -9, soft[4] + 3)])
+    a, b = outer - ring, inner - ring
+    gap = a.min_gap(b, 5.0)
+    return need(gap >= M.SKIN - 1e-3, least_wall_mm=round(gap, 2))
+
+
+def riser(bolt, z):
+    """A bolt's riser, cut at z, turned so that it bends about its first axis."""
+    return (bolt.slice(z) ^ rect(-10, 0, F.RISER[1] + 0.1, F.BAR_Y[1] + 0.1)).rotate(90)
+
+
+def lags(bay):
+    """How far a tall bolt's upper tip stays behind its lower one as it is pushed out, and how much further out the front stands there for it: its bar
+    tips in its tunnel's play, and its riser bends, from the bar up."""
+    if len(F.TIPS[bay]) < 2:
+        return 0.0, 0.0
+    left, z0, z1, full = F.bolts(bay, 0)[0], F.AXIS[bay] + F.BAR_TOP, DRAWER_STEP + F.TIP_Z[0], M.prints_as(f"bolt-{bay}").profile
+    push = max(v[2] for v in twist(bay, SPONGE_MPA[1]).values()) * shares(bay, middle_of(bay))[1]
+    _, stiff, _, _ = section(riser(left, z0 + 5), full, full.wall, full.wall)
+    tips_ = (F.TUNNEL[0] + F.TUNNEL[1]) / (XC - F.BORE[bay] - F.NOTCH_X[bay]) * (z1 - F.TIP_Z[0])
+    behind = tips_ + push * (z1 - z0) ** 3 / (3 * E_PETG * stiff)
+    upper = of_tip(left, "left", 1).translate((behind, 0, 0))
+    return behind, max(0.0, last_free(-1.0, 3.0, lambda y: ov(frame(bay), pulled(upper, y)) > TOUCH, 3))
+
+
+def seal_holds(bay):
+    """The locked front leans and bows under its cord. It can lean about its bolts until the cord presses evenly round them, the tray no help at all; and
+    it bows between and beside them. How much the cord is still squeezed where it is least, against its even squeeze."""
+    line, _ = round_mouth(bay)
+    z, lean = line[:, 1], 0.0
+    ends = [k * DRAWER_STEP + v for k, tip in enumerate(F.TIPS[bay]) for v in (tip[0], tip[1])]
+    low, high = min(ends), max(ends)
+
+    def moment(angle):
+        """About the bolts' upper end; above 0 the cord still leans the front out over it. The front's place there is fixed by the bolts."""
+        press = np.array([sponge_n(F.SQUEEZE - (v - high) * angle, SPONGE_MPA[1]) for v in z]) * 0.5
+        return (press * (z - high)).sum()
+    if moment(0.0) > 0:
+        lean = last_free(0.0, 0.05, lambda a: moment(a) < 0, 5)
+    behind, stays_out = lags(bay)
+    leans = lean * (z.max() - high) + stays_out * (z.max() - low) / (high - low)
+    # bowing, as a beam across between the bolts and as one that stands up over them: its weakest slices, solid but for the infill
+    front, full = F.knob_front(bay, PATTERN), M.prints_as(f"front-knob-{bay}").profile
+    load = cord_n(bay, 0.0)
+    upright = front.transform([[0, 0, 1, 0], [0, 1, 0, 0], [-1, 0, 0, 0]])                      # (z, y, -x): cut at x
+    wide = min(section(upright.slice(-x), full, full.wall, full.face)[1] for x in np.arange(4.0, 84.0, 2.0))
+    tall = min(section(front.rotate((0, 0, 0)).slice(v), full, full.wall, full.face)[1] for v in np.arange(high, z.max() - 4, 2.0))
+    span, over = M.BAYS[bay].w, z.max() - high
+    bows = 5 * load * span ** 3 / (384 * E_PETG * wide) + load / 2 * over ** 3 / (8 * E_PETG * tall)
+    left = F.SQUEEZE - leans - bows
+    return need(left >= TILTED, squeezed_at_least_mm=round(left, 2), leans_out_mm=round(leans, 2), upper_tips_lag_mm=round(behind, 2),
+                bows_mm=round(bows, 2), bolts_hold_from_z=round(low, 1), to_z=round(high, 1))
+
+
+# ---------------------------------------------------------------- strength
+def knob_strong(bay):
+    """PULL on the shut front at its knob, with the cord's push: the bolts' tips and legs, their ledges, the straps of the front behind their bars. TWIST on
+    the knob: its stops, its bar in its groove. What the drive passes on as it turns. A drawer pulled at its stop by the knob: the flange. All OVER times over."""
+    of_cord = shares(bay, middle_of(bay))
+    loads = [(PULL * a + cord_n(bay, 0.0) * b) / 2 for a, b in zip(shares(bay, F.AXIS[bay]), of_cord)]          # two sides
+    out = {"on_a_tip_n": [round(v, 1) for v in loads]}
+    left, frame_ = F.bolts(bay, 0)[0], frame(bay)
+    full, way = M.prints_as(f"bolt-{bay}").profile, twist(bay, SPONGE_MPA[1])
+    for level, each in enumerate(loads):
+        met = frame_ ^ pulled(of_tip(left, "left", level), 0.05)
+        area, box = met.volume() / 0.05, met.bounding_box()
+        out[f"tip {level}, on its ledge"] = {"mm2": round(area, 1)} | bears("tip on ledge", each / area, BEARING)
+        x = (box[0] + box[3]) / 2
+        worst = turning_ = 0.0
+        for y in np.arange(F.BAR_Y[1] + 0.3, R.LEDGE_Y - 0.2, 0.5):                          # its leg: pulled, and bent, for the tip stands out of it
+            cs = across(of_tip(left, "left", level), y)
+            a, i, e, middle = section(cs.rotate(90), full, full.wall, full.wall)             # its second axis is x then
+            b, d = cs.bounds(), cs.area()
+            up = (box[2] + box[5]) / 2 - (b[1] + b[3]) / 2
+            worst = max(worst, each / a + each * abs(x - middle) * e / i + each * abs(up) * 6 / (d * (b[3] - b[1])))
+            far = R.LEDGE_Y + F.DRAWS - y
+            turning_ = max(turning_, *(((pull * abs(x - middle) + push * far) * e / i + pull / a) * of_cord[level] for _, _, push, pull in way.values()))
+        out[f"leg {level}"] = bears("leg", worst, ALONG)
+        out[f"leg {level}, as it is pushed out"] = bears("leg pushed out", turning_, ALONG)
+        root = R.LEDGE_Y - R.LEAN * (R.LEDGE_X - R.WALL) - M.MOUTH                             # the ledge's root, on the frame's wall
+        high = min(R.CHANNEL_MID - R.CHANNEL_H + M.GAP, box[5] - box[2] + 2 * (x - R.WALL))    # it spreads 45 degrees up and down on the way there
+        out[f"ledge {level}"] = bears("ledge", each * (x - R.WALL) / (high * root ** 2 / 6) + each / (high * root), ALONG)
+    front, shell = F.knob_front(bay, PATTERN), M.prints_as(f"front-knob-{bay}").profile
+    for level, (each, (z0, z1, y1)) in enumerate(zip(loads, F.STRAPS[bay])):                 # from wall to wall of the tunnel, along its layers
+        x0 = F.NOTCH_X[bay]
+        z = (z0 + z1) / 2
+        beam = min((front ^ block(x - 0.05, y1 + 0.05, x + 0.05, F.HEAD_T + 1, z - 1, z + 1)).volume() / 0.2 for x in np.arange(x0 + 0.3, x0 + 6, 0.5))
+        out[f"strap {level}"] = {"thick_mm": round(beam, 1)} | bears("strap", each * (z1 - z0) / 8 / (6.0 * beam ** 2 / 6), ALONG)
+        out[f"strap {level}, off its walls"] = bears("strap's walls", each / (6.0 * 2 * 2 * shell.wall), ACROSS)
+    if len(loads) > 1:
+        push = max(v[2] for v in way.values()) * of_cord[1]
+        out["riser"] = bears("riser", max(push * (box[2] - z) * e / i for z in np.arange(F.AXIS[bay] + F.BAR_TOP + 0.5, F.ARM[0] - 8, 1.0)
+                                          for _, i, e, _ in [section(riser(left, z), full, full.wall, full.wall)]), ACROSS)
+    # the knob
+    r_lug = F.KNOB_R[bay] + F.LUG[0] / 2
+    lugs = F.knob(bay, -4.0)
+    face = ov(front, lugs) / (math.radians(4.0 - F.STOP_FREE) * r_lug)
+    out["stops"] = {"mm2": round(face, 1)} | bears("stops", TWIST / (r_lug * face), BEARING)
+    out["lugs, sheared"] = bears("lugs", TWIST / (r_lug * 2 * (F.LUG[1] * 2 * math.radians(F.LUG[2]) * r_lug)), 0.6 * ALONG)
+    long, deep = 2 * F.KNOB_R[bay], F.FOOT[2]
+    out["bar in its groove"] = bears("bar in its groove", TWIST * 6 / (long ** 2 * deep), BEARING)
+    out["bar's neck, pulled"] = bears("bar's neck", PULL / (2 * F.FOOT[0] * long), ACROSS)
+    ring = math.pi * (F.BORE[bay] ** 2 - (F.KNOB_R[bay] + F.KNOB_CLR) ** 2) * (1 - 4 * (90 + 2 * F.LUG[2] + 2 * F.STOP_FREE) / 720)
+    out["flange"] = bears("flange", PULL / ring, BEARING)
+    # the drive, as it turns; and held up by something in the bolts' way, which nothing but the plastic stops
+    most, pin = max(v[0] for v in way.values()), max(v[1] for v in way.values())
+    a, b, deep = F.KEY
+    out["key"] = bears("key", most / (deep * a ** 2 / 6), BEARING)
+    out["pins"] = bears("pins", pin / (math.pi * F.PIN ** 2), 0.6 * ALONG)
+    steep = max(math.degrees(F.slide(t) - F.slide(t + 1)) for t in range(0, 90))
+    stuck = TWIST / 2 / (10 * math.tan(math.atan(steep / 10) + math.atan(MU)))
+    out["held up, 1 N m"] = {"on_a_pin_n": round(stuck)} | bears("pins held up", stuck / (math.pi * F.PIN ** 2), 0.6 * ALONG, 1.5) | {
+        "key": bears("key held up", TWIST / (deep * a ** 2 / 6), BEARING, 1.5)}
+    return out
+
+
+def light_click(bay):
+    """With the knob free the tray's two click fingers hold the drawer behind the same ledges: free over the way that the cord pushes it out, then they have
+    to be bent past the ledges' edge. How far, and what pull that is; from a printer FAT off, only told."""
+    out = {}
+    for fat in (0.0, FAT, -FAT):
+        still = frame(bay, fat)
+        left = printed_off("tray-front", F.click_finger(), fat)
+        ways = np.arange(0, 6, 0.05)
+        begins = last_free(0.0, 6.0, lambda y: ov(still, pulled(left, y)) > TOUCH)
+        bends = max(last_free(1.6, 0.0, lambda d: ov(still, pulled(left.translate((d, 0, 0)), y)) > TOUCH) for y in ways)
+        thick_, long, high = F.CLICK[0] + 2 * fat, F.CLICK[1], F.CLICK[2]
+        aside = 3 * E_PLA * high * thick_ ** 3 / 12 * bends / long ** 3
+        pull, strain = 2 * aside * (1 + MU) / (1 - MU), 100 * 1.5 * thick_ * bends / long ** 2         # both, up flanks of 45 degrees
+        out[f"{fat:+.1f}"] = {"free_mm": begins, "bends_mm": bends, "pull_n": round(pull, 1), "strain_pct": round(strain, 2)}
+    drawn, tray = out["+0.0"], F.tray_front(bay)
+    before = block(-10, 0, 10, F.CLICK_Y + F.CLICK[1] - 2, -1, 9)                                 # all of it but its root
+    room = max(ov(tray - F.click_fingers(), F.click_finger(d) ^ before) for d in (0.0, drawn["bends_mm"], drawn["bends_mm"] + 2 * FAT))
+    stays = ov(frame(bay), F.tray_front(bay))
+    shuts = max(last_free(1.6, 0.0, lambda d: ov(frame(bay), pulled(F.click_finger().translate((d, 0, 0)), y)) > TOUCH) for y in np.arange(3, 9, 0.1))
+    return need(CLICK[0] <= drawn["pull_n"] <= CLICK[1] and drawn["strain_pct"] <= BEND and drawn["free_mm"] >= F.SQUEEZE and room <= RUB and stays <= RUB
+                and shuts <= drawn["bends_mm"] + 0.05, **out, in_its_room_mm3=room)
+
+
+# ---------------------------------------------------------------- the pull front: v12's checks of its head, in the new bay
+def seals(bay):
+    """v12's: shut, the strip is squeezed SPONGE deep between its channel and the bay, every 0.5 mm all round, at both its edges and in its middle; and
+    front and strip close the bay, with M.SKIN at least."""
+    b, still, head = M.BAYS[bay], frame(bay), F.pull_front(bay)
+    free, tight, squeezed, gaps = F.strip(bay, False), F.strip(bay, True), [], 0.0
+    y0, y1 = free.bounding_box()[1] + 0.05, free.bounding_box()[4] - 0.05
+    for y in (y0, (y0 + y1) / 2, y1):
+        core = poly(max(across(head, y).to_polygons(), key=lambda p: np.ptp(p[:, 0])))
+        room = rect(R.WALL - 1.8, -M.GAP - 1.8, R.WALL + b.w + 1.8, b.h - M.GAP + 1.8) - across(still, y) - core
+        gaps = max(gaps, (room - across(tight, y)).area())
+        a, c, d, e = core.bounds()
+        u, v = (a + d) / 2, (c + e) / 2
+        probes = [rect(k, zs[0], k + 0.01, zs[1]) for k in np.arange(a + 0.01, d, 0.5) for zs in ((c - 3, v), (v, e + 3))]
+        probes += [rect(xs[0], k, xs[1], k + 0.01) for k in np.arange(c + 0.01, e, 0.5) for xs in ((a - 3, u), (u, d + 3))]
+        squeezed += [F.STRIP[1] - (room ^ probe).area() / 0.01 for probe in probes]
+    out = need(SPONGE[0] <= min(squeezed) and max(squeezed) <= SPONGE[1] and gaps < 0.01, places=len(squeezed),
+               squeezed_mm=[round(min(squeezed), 2), round(max(squeezed), 2)], gaps_mm2=round(gaps, 3))
+    x0, z0 = M.FRAME_AT[0], M.FRAME_AT[2]
+    solid = one_bay(bay) + head + tight
+    rooms = (block(x0 - 2, -20, x0 + M.OUT[0] + 2, M.DEPTH + 2, z0 - 2, z0 + M.OUT[2] + 2) - solid).decompose()
+    probe = block(10, 60, 20, 70, 5, 15)
+    outer, inner = min(rooms, key=lambda m: m.bounding_box()[1]), next(m for m in rooms if ov(m, probe) > 990)
+    need(ov(outer, probe) < 1, bay_is_open=True)
+    return out | need((gap := outer.min_gap(inner, 6.0)) >= M.SKIN - 1e-4, thinnest_mm=round(gap, 2))
+
+
+def strip_drag(bay, mpa):
+    """N: how hard a strip that presses so hard drags on the bay's wall, all round the mouth (v12)."""
+    return mpa * SPONGE_MU * F.STRIP[0] * 2 * (M.BAYS[bay].w + M.BAYS[bay].h)
+
+
+def hardest_pull(bay):
+    """N: what opens a shut drawer with the firmest strip: its drag and the click together (v12)."""
+    return strip_drag(bay, SPONGE_MPA[1]) + light_click(bay)["+0.0"]["pull_n"]
+
+
+def arm(n=200):
+    """The hooks' arms, in n slices from the barb to the root: how far from the barb, and how high. Their undersides slope 45 degrees."""
+    s = (np.arange(n) + 0.5) * F.HOOK_L / n
+    return s, F.HOOK_H + s
+
+
+def bent(hook, by):
+    """One of the tray's hooks with its barb pushed in by so much, as its arm bends that is held at its root."""
+    (s, high), way = arm(), 1 if hook.bounding_box()[0] < XC else -1
+    lean = np.r_[0, np.cumsum((s / high)[::-1])]                 # from the root out: how steeply it stands, and how far aside
+    aside = np.r_[0, np.cumsum((lean[1:] + lean[:-1]) / 2)]
+    at, lean, aside = np.linspace(0, F.HOOK_L, len(lean)), by * lean[-1] / aside[-1] * len(s) / F.HOOK_L, by * aside / aside[-1]
+
+    def move(points):
+        u = np.clip(F.HOOK_ROOT - points[:, 1], 0, None)
+        off = np.interp(u, at, aside) + lean * np.clip(u - F.HOOK_L, 0, None)
+        return points + np.c_[way * off, 0 * u, 0 * u]
+    return hook.refine_to_length(1.0).warp_batch(move)
+
+
+def hook_spring(bay, by):
+    """What it takes to push a hook's barb aside by so much: (N on it, the strain at its arm's root in %)."""
+    (s, high), t = arm(), F.HOOK_T[bay]
+    force = by * E_PLA / ((s ** 2 / (high * t ** 3 / 12)).sum() * F.HOOK_L / len(s))
+    return float(force), float(100 * force * F.HOOK_L / ((F.HOOK_H + F.HOOK_L) * t ** 2 / 6) / E_PLA)
+
+
+def hook_pull(bay, hardest, at):
+    """A pull at the height at turns the front about its lower edge, so the highest row of hooks carries it all, and more than the pull where that is
+    higher: (how high that row is, in its middle, N on it, where its hooks are)."""
+    foot, high = -M.GAP, max(z for _, z in F.HOOKS[bay]) + F.HOOK_H / 2
+    row = [x for x, z in F.HOOKS[bay] if z + F.HOOK_H / 2 == high]
+    return high, hardest * max(1.0, (at - foot) / (high - foot)), row
+
+
+def hook_aside(bay):
+    """From an arm's middle to the middle of where its barb is held."""
+    return F.HOOK_T[bay] / 2 + F.HOOK_CLR + (F.BARB - F.HOOK_CLR) / 2
+
+
+def toward_release(bay, pull, lean):
+    """How far such a pull on a hook moves its barb toward letting go, mm (v11's sum, without friction): it pulls beside the arm's middle, which bends
+    the arm in, and the barb's back leans (mm a mm), which pushes it out. Below 0 it only goes in deeper."""
+    k = math.sqrt(pull / (E_PLA * F.HOOK_H * F.HOOK_T[bay] ** 3 / 12))
+    return hook_aside(bay) * (1 - 1 / math.cosh(k * F.HOOK_L)) - lean * (F.HOOK_L - math.tanh(k * F.HOOK_L) / k)
+
+
+def goes_on(bay, front, at):
+    """v12's head_goes_on, for either front: pushed onto the tray it bends the four hooks aside, with room in their slots, and they catch in its pockets,
+    each; a pull at the height at, the drawer's hardest and three times that, only draws them in."""
+    hooks, tray = F.hooks(bay), F.tray_front(bay)
+    body, ways = tray - add(hooks), [1 if h.bounding_box()[0] < XC else -1 for h in hooks]
+    most = max(last_free(F.BARB + 0.3, 0.0, lambda d: ov(pulled(front, y), add([bent(h, d) for h in hooks])) > TOUCH) for y in np.arange(0, 9, 0.5))
+    in_slots = block(-50, 0, 150, F.HOOK_ROOT, -1, 100)
+    rub = max(ov(add([bent(h, F.BARB) for h in hooks]) ^ in_slots, body), sweep(body, pulled(front, 12), (0, 1, 0), 12, 0.5), ov(front, add(hooks)))
+    force, strain = hook_spring(bay, most)[0] * (1 + MU) / (1 - MU), hook_spring(bay, F.BARB)[1]             # up slopes of 45 degrees
+    rows = [sum(z == row for _, z in F.HOOKS[bay]) for row in sorted({z for _, z in F.HOOKS[bay]})]
+    slack = last_free(0.0, 1.0, lambda y: ov(pulled(front, y), add(hooks)) > TOUCH), last_free(0.0, 1.0, lambda y: ov(pulled(front, -y), tray) > TOUCH)
+    catch = [round(ov(pulled(front, slack[0] + 0.1), h) / 0.1, 1) for h in hooks]
+    leans = []
+    for h, way in zip(hooks, ways):                         # the barb's back: it looks at the tray, and away from its own tip
+        mesh = to_mesh(h)
+        n = mesh.face_normals[(mesh.face_normals[:, 1] > 0.8) & (mesh.triangles_center[:, 1] < F.HOOK_ROOT - 5)]
+        leans.append(round(float((way * n[:, 0] / n[:, 1]).min()), 3) + 0.0 if len(n) else 0.0)
+    _, pull, row = hook_pull(bay, hardest_pull(bay), at)
+    slips = [round(toward_release(bay, times * pull / len(row), min(leans)), 3) for times in (1, OVER)]
+    return need(len(hooks) == 4 and most <= F.BARB and rub <= RUB and strain <= SNAP and min(catch) >= 0.6 and max(slips) <= -SLIP and sum(slack) <= 0.5
+                and max(rows) * force <= PUSH, bends_mm=most, strain_at_most_pct=round(strain, 2), rubs_mm3=rub,
+                push_n={"a row": round(max(rows) * force), "all at once": round(4 * force)}, play_mm=slack, catch_mm2=catch, leans=leans,
+                toward_release_mm=dict(zip(("at the pull", "at three times"), slips)))
+
+
+def hooks_strong(bay, hardest, at):
+    """The hooks and the tray's front they root in, pulled so hard at the height at: v12's sums, but for how much of the sides counts."""
+    (high, pull, row), thick_ = hook_pull(bay, hardest, at), F.HOOK_T[bay]
+    each, catch, light = pull / len(row), F.BARB - F.HOOK_CLR, M.prints_as("tray-front").profile
+    out = {"pull_n": round(hardest, 1), "hook": bears("hook", each / (thick_ * F.HOOK_H) + each * hook_aside(bay) / (F.HOOK_H * thick_ ** 2 / 6), ALONG),
+           "barb, pressed": bears("barb", each / (F.HOOK_H * catch), BEARING)}
+    front, beam, (a, b) = F.tray_front(bay), [], (1.8, 2 * XC - 1.8)
+    # the sides help it: 8 mm of them (v12), and further down more, a third as far as the pull is up from there (assumed)
+    up = [(section(front.slice(z) ^ rect(-1, 0, 90, F.FRONT_Y + F.FRONT_T + max(8, (high - z) / 3)), light, light.wall, light.wall), z)
+          for z in np.arange(2.0, high - F.HOOK_H / 2, 1.0)]
+    out["front, across its layers"] = bears("front, across", max(pull * (high - z) * e / i for (_, i, e, _), z in up), ACROSS)
+    plate = (front ^ block(-1, 0, 90, F.FRONT_Y + F.FRONT_T, 2, 100)).transform([[0, 0, 1, 0], [0, 1, 0, 0], [-1, 0, 0, 0]])           # (z, y, -x)
+    for x in np.arange(6, XC, 1.0):
+        _, i, e, _ = section(plate.slice(-x), light, light.face, light.wall)
+        beam.append((sum(each * (b - h) / (b - a) for h in row) * (x - a) - sum(each * (x - h) for h in row if h < x)) * e / i)
+    return out | {"front, along its layers": bears("front, along", max(beam), ALONG)}
+
+
+def pull_front(bay):
+    """v12's checks of its head: seals, head_goes_on, strong and click."""
+    front, at = F.pull_front(bay), F.LIP[bay] + 2
+    hardest, full, hood = hardest_pull(bay), M.prints_as(f"front-pull-{bay}").profile, []
+    for y in np.arange(1 - F.HOOD, F.HOOK_Y, 0.25):              # pulled at its lip's edge the hood bends over the card, layer from layer
+        area, i, e, middle = section(across(front, y) ^ rect(-50, F.LIP[bay], 150, 100), full, full.wall, full.wall)
+        hood.append(hardest / area + hardest * abs(middle - F.LIP[bay]) * e / i)
+    return {"seals": seals(bay), "goes_on": goes_on(bay, front, at), "strong": {"hood": bears("hood", max(hood), ACROSS)} | hooks_strong(bay, hardest, at),
+            "click_n": light_click(bay)["+0.0"]["pull_n"], "strip_n": [round(strip_drag(bay, mpa), 1) for mpa in SPONGE_MPA], "in_the_frame_mm3": need(
+                (v := ov(frame(bay), front + F.tray_front(bay))) <= RUB, frame_mm3=v)["frame_mm3"]}
+
+
+def fronts_alike(bay):
+    """The knob front goes onto the same tray by the same hooks. Its hooks carry no lock and no strip, only a hand that pulls the open drawer: at its stop, with
+    PULL, they still bear it, and so do the pull front's."""
+    knob = goes_on(bay, F.knob_front(bay, PATTERN), F.AXIS[bay])
+    hard = {}
+    for name, at in (("knob", F.AXIS[bay]), ("pull", F.LIP[bay] + 2)):
+        _, pull, row = hook_pull(bay, PULL, at)
+        each, thick_ = pull / len(row), F.HOOK_T[bay]
+        lean = min(knob["leans"])
+        hard[name] = {"slips_mm": round(toward_release(bay, each, lean), 3)} | bears(
+            "hook at a stop", each / (thick_ * F.HOOK_H) + each * hook_aside(bay) / (F.HOOK_H * thick_ ** 2 / 6), ALONG, 1.5)
+        need(hard[name]["slips_mm"] <= -SLIP, front=name, **hard[name])
+    return {"goes_on": knob, "pulled_60_n_at_a_stop": hard}
+
+
+# ---------------------------------------------------------------- how it looks and what a hand needs
+def grid(bay):
+    """A front covers its share of the frame's front but for EDGE all round, and stands FRONT_OUT in front of it; two over each other, the lower one lifted and
+    the upper one hung as far as they go once they are shut, don't touch."""
+    x0, z0, step = M.FRAME_AT[0], M.FRAME_AT[2], DRAWER_STEP * 2 / M.BAYS[bay].drawers
+    want = (x0 + F.EDGE, z0 + F.EDGE, x0 + M.OUT[0] - F.EDGE, z0 + step - F.EDGE)
+    front = F.knob_front(bay, PATTERN)
+    b = front.bounding_box()
+    up = last_free(0.0, 2.0, lambda d: ov(frame(bay), front.translate((0, 0, d))) > TOUCH)
+    apart = step - (b[5] - b[2]) - up - HANGS
+    return need(np.allclose((b[0], b[2], b[3], b[5]), want, atol=0.01) and abs(b[1] + F.FRONT_OUT) < 0.01 and apart > 0,
+                covers_mm=[round(b[3] - b[0], 2), round(b[5] - b[2], 2)], in_front_mm=round(-b[1], 2), apart_mm=round(step - (b[5] - b[2]), 2), at_worst_mm=round(apart, 2))
+
+
+def hand(bay):
+    """Thumb and finger hold the bar on both sides and turn it, a quarter, with every drawer round it shut, their knobs in either place: they touch nothing but
+    the front's face, which they stay clear of too."""
+    r, half, (along, thick_) = F.KNOB_R[bay], F.GRIP_W / 2, FINGER
+    y0, y1 = -F.FRONT_OUT - F.GRIP_OUT - 6, -F.FRONT_OUT - 0.5
+    pads = add([along_y(rect(-along / 2, s * half if s > 0 else -half - thick_, along / 2, half + thick_ if s > 0 else -half), y0, y1) for s in (-1, 1)])
+    pads = pads.translate((XC, 0, F.AXIS[bay]))
+    others = [F.knob_front(bay, PATTERN)]
+    for name in M.BAYS:                                         # beside it, over it and under it, each of either height
+        over, under = (DRAWER_STEP * 2 / M.BAYS[k].drawers for k in (bay, name))
+        shut = [F.knob_front(name, PATTERN) + F.knob(name, turn) + F.knob_bar(name, turn) for turn in (0, 90)] + [F.pull_front(name)]
+        others += [m.translate((dx, 0, dz)) for m in shut for dx, dz in ((-M.OUT[0], 0), (M.OUT[0], 0), (0, over), (0, -under))]
+    most = max(ov(m, F.turned(pads, bay, t)) for t in range(0, 91, 10) for m in others)
+    return need(most <= RUB and F.GRIP_OUT >= 8, touches_mm3=most, bar_mm=[round(2 * r, 1), F.GRIP_W, F.GRIP_OUT])
+
+
+def card(bay):
+    """A blank card goes into its place in the knob front as a sliding door does: up behind the upper lip, in, and down behind the lower one. There it stands by its
+    weight and can't come out, until it is lifted by more than a millimetre."""
+    front, blank, seat = F.knob_front(bay, PATTERN), F.card_blank(bay, "knob"), F.seat(bay, "knob")
+    y, z, lean = seat.y0, seat.z1, math.degrees(math.atan(3.6 / (seat.z1 - seat.z0)))
+
+    def tipped(degrees, up, out=0.0):
+        return blank.translate((0, -y, -z)).rotate((-degrees, 0, 0)).translate((0, y - out, z + up))
+    stands, lifted = ov(front, blank), F.CARD_LIFT
+    way = max(ov(front, tipped(a, lifted)) for a in np.linspace(0, lean, 9))
+    leaves = max(ov(front, tipped(lean, lifted - d, d / 10)) for d in np.arange(0, 6, 0.25))
+    held = {"out": ov(front, blank.translate((0, -0.8, 0))), "out, lifted by 0.5": ov(front, blank.translate((0, -0.8, 0.5))),
+            "tipped out": ov(front, tipped(3.0, 0.0))}
+    pull = F.card_blank(bay, "pull")
+    return need(stands <= RUB and way <= RUB and leaves <= RUB and min(held.values()) >= 1 and ov(F.pull_front(bay), pull) <= RUB,
+                in_place_mm3=stands, on_the_way_mm3=way, out_and_down_mm3=leaves, held_mm3=held, shows_mm=[round(v, 1) for v in F.CARD_SHOWS[bay]],
+                pull_mm=[round(v, 1) for v in (pull.bounding_box()[3] - pull.bounding_box()[0], pull.bounding_box()[5] - pull.bounding_box()[2])])
+
+
+# ---------------------------------------------------------------- printing, and the test
+def any_printer(bay):
+    """Turning, locking, and pushed in with the bolts out, from a printer whose outlines are FAT off, either way."""
+    return {f"{fat:+.1f}": {"turns_mm3": turns(bay, fat)["overlap_mm3"], "locks": locks(bay, fat), "bolts_out": bolts_out(bay, fat)} for fat in (FAT, -FAT)}
+
+
+def test_is_real():
+    """The test's pieces are cut from the real parts, whole: the mouth with its ledges, and the end of a tray, which takes either front, that goes in and shuts."""
+    test, real = TP.mouth_test(), {"mouth": TP.mouth("small"), "tray": TP.tray_end("small")}
+    extra = {name: round(m.volume() - ov(m, real[name]), 2) + 0.0 for name, m in test.items()}
+    need(all(abs(v) < 0.01 for v in extra.values()), not_in_the_real_part_mm3=extra)
+    fits = {}
+    for name, front in (("knob", add([F.knob_front("small", PATTERN), *F.bolts("small", 90)])), ("pull", F.pull_front("small"))):
+        ways = [ov(test["mouth"], pulled(front + (test["tray"] - F.click_fingers()), y)) for y in np.arange(0, 50, 2.0)]
+        caught = [round(ov(pulled(front, 0.4), h), 2) for h in F.hooks("small")]
+        fits[name] = need(max(ways) <= RUB and min(caught) > 0.3 and ov(front, test["tray"]) <= RUB, front=name, on_the_way_mm3=max(ways), hooks_mm3=caught)
+    held = [round((test["mouth"] ^ pulled(b, 1.5)).rotate((-90, 0, 0)).project().area(), 1) for b in F.bolts("small", 0)]
+    return need(min(held) >= FACE, bolts_hold_on_mm2=held) | {"fits": fits, "cm3": solids(test), "prints": printable(test)}
+
+
+def front_checks(bay, tell=None) -> dict:
+    """What shuts a bay: raises AssertionError with the check's name and its numbers."""
+    checks = {f.__name__: f for f in (whole, play, goes_together, turns, anywhere, locks, pulls_in, rests, torque, bolts_out, cord_flat, air_tight, seal_holds,
+                                      knob_strong, light_click, pull_front, fronts_alike, grid, hand, card, any_printer)}
+    checks |= {"walls": lambda b: thick(parts(b)), "prints": lambda b: printable(parts(b))}
+    if bay == "small":
+        checks["test_is_real"] = lambda _: test_is_real()
+    return run({name: functools.partial(check, bay) for name, check in checks.items()}, tell)

@@ -1,5 +1,5 @@
 """What the checks of the slider's parts share: how good is good enough, how a check is run, what printed plastic stands, and
-how a part prints. The checks: checks_rail.py; checks.py runs them.
+how a part prints. The checks: checks_rail.py, checks_front.py; checks.py runs them.
 """
 import math
 
@@ -19,6 +19,7 @@ OVER = 3.0          # so many times over a part has to stand what it is put to
 BEARING = 40.0      # MPa: what printed PLA or PETG stands pressed (an assumption, below PLA's usual 50 in tension)
 ALONG, ACROSS = 50.0, 25.0   # MPa: what printed PLA or PETG stands along its layers, and across them (half: an assumption)
 E_PLA, E_PETG = 3500.0, 2000.0           # MPa: their stiffness (typical values, assumed)
+MU = 0.3            # their friction on each other (assumed)
 
 
 def need(ok, **numbers):

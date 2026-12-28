@@ -30,6 +30,16 @@ class Bay(NamedTuple):
     drawers: int        # how many of them stand in a frame, over each other
 
 
+class Room(NamedTuple):
+    """An empty place, in the order block() takes it."""
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    z0: float
+    z1: float
+
+
 # ---------------------------------------------------------------- sizes (every fit is an assumption: not printed yet)
 T = 4.6             # the frame's walls, its closed back too, which it prints on
 SKIN = 0.8          # the least wall left anywhere: two lines of a 0.4 mm nozzle
@@ -40,7 +50,8 @@ FRAME_AT = (-10.35, 0.0, -(T + GAP))     # the lowest frame's corner: so a tray 
 BAR = 9.2           # between the two small bays: the divider's front, as thick as two walls
 DRAWER_STEP = 45.0
 BAYS = {"small": Bay(98.8, 35.8, 2), "tall": Bay(98.8, 80.8, 1)}
-MOUTH = 12.0        # behind the frame's front edge a bay is plain and flat this far
+MOUTH = 12.0        # behind the frame's front edge a bay is plain and flat this far ...
+LEAD = 0.8          # ... but for its lead-in, at most: the knob front's cord lies right beside it
 TRAY_W = 87.3       # a tray, without its rails
 XC = TRAY_W / 2     # the middle of a tray, and of the frame
 FIRST, FULL = 128.0, 184.0               # how far out a drawer stops by itself, and with its first releases pressed
@@ -58,27 +69,40 @@ class Print(NamedTuple):
 
 
 # By how a part's file is named, without its caliber: the first that fits. What build.py exports and what the checks reckon with
-PRINTS = {"channel": ("PETG", "shell", 5.0),             # a piece of a frame
+PRINTS = {"channel": ("PETG", "shell", 5.0),             # pieces of a frame
+          "mouth": ("PETG", "shell", 5.0),
           "rail": ("PLA", "light", 3.0),                 # and of a tray
+          "tray": ("PLA", "light", 3.0),
           "runner-stop": ("PETG", "solid", 3.0),
           "runner": ("PETG", "solid", 3.0),              # solid: its edges carry the bending, and infill there would do nothing
-          "bumper": ("TPU", "full", 3.0)}
+          "bumper": ("TPU", "full", 3.0),
+          "front-pull": ("PETG", "full", 0.0),
+          "front-knob": ("PETG", "shell", 0.0),
+          "knob": ("PETG", "full", 0.0),                 # with its bar and its cam
+          "bolt": ("PETG", "full", 3.0)}
+# What is up as a part prints, by the same names; z where it isn't here. What is of a frame stands on its back, and so do the pull front, the
+# knob and its cam; the knob front and the knob's bar lie on their faces. A runner lies on the side that looks at the tray, and so do its stop and
+# the bumpers; what is of a tray prints as it is
+UP = {"channel": "-y", "mouth": "-y", "front-pull": "-y", "front-knob": "y", "knob-bar": "y", "knob": "-y", "runner": "x", "bumper": "x"}
+
+
+def by_name(table, name, otherwise=None):
+    return next((how for start, how in table.items() if name.startswith(start)), otherwise)
 
 
 def prints_as(name) -> Print:
-    material, profile, brim = next(how for start, how in PRINTS.items() if name.startswith(start))
+    material, profile, brim = by_name(PRINTS, name)
     return Print(material, PROFILES[profile], brim)
 
 
 def prints_up(name: str) -> int:
     """Which way a part's layers lie, by its file's name: the axis that is up as it prints, 0 to 2 for x to z."""
-    return 1 if name.startswith("channel") else 0 if name.startswith(("runner", "bumper")) else 2
+    return "xyz".index(by_name(UP, name, "z")[-1])
 
 
 def printed(name: str, m: Manifold) -> Manifold:
-    """A part, by its file's name, turned and set down as it prints: what is of a frame stands on its back; a runner lies on the side
-    that looks at the tray, and so do its stop and the bumpers; what is of a tray prints as it is."""
-    m = m.rotate({0: (0, 90, 0), 1: (-90, 0, 0), 2: (0, 0, 0)}[prints_up(name)])
+    """A part, by its file's name, turned and set down as it prints."""
+    m = m.rotate({"x": (0, 90, 0), "-y": (-90, 0, 0), "y": (90, 0, 0), "z": (0, 0, 0)}[by_name(UP, name, "z")])
     b = m.bounding_box()
     return m.translate((-b[0], -b[1], -b[2]))
 
