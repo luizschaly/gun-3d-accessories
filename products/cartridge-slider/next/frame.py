@@ -5,15 +5,17 @@
   the divider   makes two small bays of it, from the front, and comes out again. It carries nothing: the upper drawer hangs in the frame's own channels.
                 Its bar's ends lie in the lead-in of the frame's mouth, 45 degrees on 45 degrees. There it stops, and there no slit is left under a front's cord, which runs over
                 from the frame's edge to the bar; a printer that is off only puts the bar a third of a millimetre before or behind that edge. Shut fronts press it on its seat. Behind the seat the bar
-                has room at both ends, so two small bays share a little air there.
+                has room at both ends; there a piece of the fronts' cord stands in a groove (end_cords()), or a pull front's strip, which lies beside that room, would let air past.
+                Behind the bar two small bays share a little air.
                 Its plate lies on two guides over the lower channels, under two others further back; in front its shoulders stand under the ribs of the upper ledges.
   its catches   one a side: a barb in a pocket of the frame's wall, on a leaf that begins behind the bar and runs back beside the wall. A pull on the divider pulls that leaf long. The
                 barb's face leans (CATCH_LEAN), so the pull goes past the leaf on its outer side and turns the barb further out. A tab on each stands behind the bar, well away
                 from the side: thumb and finger, from the front over the bar, press the two together and pull the divider out by them.
   the base      a slab with a roof's tabs. Two feet slide in it from front to back, in undercut channels open below.
-  a foot        solid. Its thick part holds it in its channel; behind that two arms end in bumps. A gate in the base lets them in once and never out again: its faces lean as the
-                catches' do. A ridge behind the gate and one at the other end of the way make the clicks. In, it is wholly under the base. To draw it out after carrying, tip the
-                stack back a little: a hollow under its front end takes a fingertip.
+  a foot        solid. Its thick part holds it in its channel; behind that two arms end in bumps. A gate in the base lets them in by themselves, but not out again: its faces lean as
+                the catches' do. To take a foot out, turn the base over, draw the foot out as far as it goes, press its two arms together near their ends with long-nosed pliers in the
+                open channel, and pull. A ridge behind the gate and one at the other end of the way make the clicks. In, it is wholly under the base. To draw it out after carrying, tip
+                the stack back a little: a hollow under its front end takes a fingertip.
   the covers    slots and clips' pockets as every underside has them, lying on the bed; at the back two channels for a wall tie's tongue. The plain one and the handle's are alike but
                 for how they print: the handle's own place is the middle, HANDLE.
 
@@ -46,8 +48,12 @@ RIB_Y, RIB_Z = (33.0, 168.0), 9.5        # so far along, clear of the clip besid
 PLATE = 2.0         # behind its bar: ten layers
 AT_SIDES = 0.25     # its room to either side: a printer 0.1 mm fat takes 0.2 of it
 AT_TOP = 0.25       # and its room up under the guides and the ribs. Only the frame's outlines change it: a fat one takes 0.2
-BAR_IN, LAND = 0.15, 1.2     # its face, so far behind the frame's edge but for two lands, half as wide, under the fronts' cords: a fat printer's bar stands 0.34 further out, and the back of its
-                    # fronts comes to 0.2 before that edge as the bolts draw them in
+BAR_IN = 0.15       # its face, so far behind the frame's edge: a fat printer's bar stands 0.34 further out, and the back of its fronts comes to 0.2 before that edge as the bolts draw them in
+LAND_IN, LAND = 0.1, 1.2     # but for two lands under the fronts' cords, half as wide. From a thin printer they lie 0.34 deeper, from a fat one so much higher: here both leave the cords
+                    # squeezed about the same
+END_GROOVE = (3.1, 2.7, 2.25)            # an upright groove in each of its ends for a piece of cord: its middle; wide, a little less than the cord, so that it stays in when the divider is out;
+                    # deep, which leaves the cord 2.5 to the wall. As far forward as a wall of 0.8 lets it: a pull front's strip has 1.5 of the cord under it, and what a knob front, whose cord
+                    # lies before the bar, leaves open behind the seat is the smallest
 BAR_BACK = MOUTH - 0.3       # the bar's ends: before the ribs of the upper ledges also where a thin printer lets it sink deeper, so nothing but the seat stops it
 PLATE_END = 172.2   # its plate, 0.8 before the frame's back
 DEEPER, DEEPER_X = 26.0, 6.0 # between the drawers' sides it goes on to here, which makes it stiff; so far in from the bay's sides
@@ -72,7 +78,7 @@ FOOT_X = 17.0       # its middle, from the base's side
 CHANNEL = [(9.8, 0.0), (11.2, 1.4), (11.2, 3.4), (6.0, 8.6)]        # half its channel, up from the bed: undercut, then closing at 45 degrees to a ceiling of 12 mm.
                     # Over it 1.8 mm stay under a clip's pocket
 LIP_H = 1.4
-FOOT_CLR = (0.3, 0.4)        # the foot in it: off the flanks, under the ceiling, which sags a little
+FOOT_CLR = (0.25, 0.35)      # the foot in it: off the flanks, under the ceiling, which sags a little. A fat printer leaves 0.11 at the flanks
 DOVE_L = 96.0       # its thick part: half of it is still in the base when it is out
 RUBBER_Y, RUBBER_R, RUBBER_D = 7.0, 5.3, 0.8          # the recess for a stick-on rubber foot, 10 mm across: its middle from the foot's front, its radius, deep
 TIP_Y = RUBBER_Y - TOE_OUT - 5.0         # that rubber's front edge: a column tips over it
@@ -203,13 +209,29 @@ def catch(press):
     return ext(moved(leaf), 0, LEAF_H) + ext(moved(arm), 0, PLATE) + ext(moved(tab), 0, TAB_H)
 
 
+def end_groove(out=1.0):
+    """The left one, from so far outside the bar's end inward."""
+    y, wide, deep = END_GROOVE
+    x = LEFT + AT_SIDES
+    return rect(x - out, y - wide / 2, x + deep, y + wide / 2)
+
+
+def end_cords(squeezed: bool = True) -> Manifold:
+    """What is bought for a divider: two pieces of the fronts' round cord, each as long as its bar is high, BAR. One stands in either end; squeezed as it is on the frame's wall with the divider in place,
+    or by itself."""
+    y, _, deep = END_GROOVE
+    cs = end_groove(AT_SIDES) if squeezed else circle(F.CORD / 2, LEFT + AT_SIDES + deep - F.CORD / 2, y)
+    return add([on_side(ext(cs, ROOF, ROOF + BAR), s) for s in ("left", "right")])
+
+
 @functools.cache
 def divider(press: float = False) -> Manifold:
     """In its place. press: its two catches held, or a share of that."""
     a, b, far = LEFT, LEFT + AT_SIDES, 2 * XC
     bar = poly([(a - LEAD, 0), (b, LEAD + AT_SIDES), (b, BAR_BACK), (far - b, BAR_BACK), (far - b, LEAD + AT_SIDES), (far - a + LEAD, 0)])
     line = F.round_the_mouth("small", F.CORD_AT + LAND, F.CORD_R + LAND) - F.round_the_mouth("small", F.CORD_AT - LAND, F.CORD_R - LAND)
-    recess = block(a - 1, -1, far - a + 1, BAR_IN, ROOF, ROOF + BAR) - add([along_y(line, -2, 1).translate((0, 0, k * DRAWER_STEP)) for k in (0, 1)])
+    recess = block(a - 1, -1, far - a + 1, BAR_IN, ROOF, ROOF + BAR) - add([along_y(line, LAND_IN, 1).translate((0, 0, k * DRAWER_STEP)) for k in (0, 1)])
+    recess += add([on_side(ext(end_groove(), ROOF - 1, ROOF + BAR + 1), s) for s in ("left", "right")])              # over the inset first layers too: the cord fills those
     bar = ext(bar + rect(a + DEEPER_X, BAR_BACK - 1, far - a - DEEPER_X, DEEPER), 0, BAR)
     # the plate, and in it on either side the room for a catch to swing
     e = 0.6

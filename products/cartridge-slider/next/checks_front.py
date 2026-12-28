@@ -19,7 +19,7 @@ import rail as R
 import tests as TP
 from module import DRAWER_STEP, XC, along_y, ov, sweep
 from geometry import CrossSection, Manifold, add, block, circle, inside, poly, rect, to_mesh              # after module, which says where it is
-from checks_frame import divider_at
+from checks_frame import bar_step, divider, divider_at, home
 from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, E_PLA, FAT, MU, OVER, RUB, TOUCH, across, bears, last_free, need, printable,
                            printed_off, pulled, run, section, solids, thick)
 
@@ -36,7 +36,8 @@ FELT = 20.0         # N mm: a knob's click that a hand can feel, from any printe
 PULL, TWIST = 60.0, 1000.0   # N on the shut front, N mm on its knob: what they have to bear
 CLICK = (3.0, 6.0)  # N: what opens a drawer that nothing else holds
 SPONGE = (0.5, 1.0)          # mm: the least and the most the pull front's strip may be squeezed (v12)
-TILTED = 0.3        # mm: so much at least the cord is still squeezed where the front leans away from it
+TILTED = 0.3        # mm: so much at least the cord is still squeezed where the front leans away from it ...
+TILTED_OFF = 0.25   # ... and so much where a printer FAT off puts the divider's bar higher or deeper than the frame's edge
 SNAP, BEND = 2.0, 0.6        # %: what bends once, and what bends each time (v12)
 SLIP, PUSH = 0.02, 80.0      # mm, N: v12's, for the hooks
 FINGER = (16.0, 13.0)        # mm: a thumb or a finger beside the knob's bar: along it, and thick
@@ -539,7 +540,7 @@ def cord_flat(bay):
     """Every STEP along the cord: how much of the frame's edge, or of the divider's bar, lies flat under it, beside the widest lead-in and the deepest
     clip. In the frame itself, a hair behind its edge."""
     least, off = math.inf, math.inf
-    flat = across(frame(bay), 0.01)
+    flat = across(B.frame(), 0.01) + (across(B.divider(), B.LAND_IN + 0.01) if bay == "small" else rect(0, 0, 0, 0))
     line, outward = round_mouth(bay)
     ways = [np.linspace(-F.CORD / 2, F.CORD / 2, 61)] + [np.linspace(-F.CORD / 2, F.CORD / 2, 61) + d for d in (-PLUG_OFF, PLUG_OFF)]
     for k, way in enumerate(ways):
@@ -557,7 +558,8 @@ def air_tight(bay):
     """Shut and locked, front, cord and the knob's ring close the bay: its air and the outside's are nowhere the same, the hollow round the drive
     included; and between the two at least M.SKIN of plastic. Only a cord, where there is one, is what is between."""
     now, x0, z0 = turning(bay, 0), M.FRAME_AT[0], M.FRAME_AT[2]
-    solid = one_bay(bay) + F.knob_front(bay, PATTERN) + now["knob"] + now["bar"] + F.cord(bay, True) + F.knob_ring(bay, True)
+    cord = F.cord(bay, True) + pulled(F.cord(bay, True), -B.LAND_IN)                     # on the divider's bar it reaches a little deeper
+    solid = one_bay(bay) + F.knob_front(bay, PATTERN) + now["knob"] + now["bar"] + cord + F.knob_ring(bay, True)
     air = block(x0 - 2, -30, x0 + M.OUT[0] + 2, M.DEPTH + 2, z0 - 2, z0 + M.OUT[2] + 2) - solid
     outer, *rooms = sorted(air.decompose(), key=lambda m: -m.bounding_box()[4] + m.bounding_box()[1])
     big = max(rooms, key=Manifold.volume, default=None)
@@ -569,19 +571,22 @@ def air_tight(bay):
 
 
 def one_bay(bay):
-    """The frame, and for a small bay the other one filled, its mouth's lead-in too: shut by its own front. Beside the divider and behind it the two share their air, so a small bay is as tight as
-    the other one's front."""
+    """The frame, and for a small bay the divider's two pieces of cord and the other bay filled, its mouth's lead-in too: shut by its own front. Behind the bar the two share their air, past the plate, so
+    a small bay is as tight as the other one's front. The room at the bar's ends stays as it is."""
     if bay == "tall":
         return frame(bay)
     other = B.lead_ins(bay).trim_by_plane((0, 0, 1), B.ROOF + M.BAR / 2).trim_by_plane((0, 1, 0), 0)
-    return frame(bay) + block(R.WALL, 0, R.WALL + M.BAYS[bay].w, M.DEPTH, B.ROOF, M.BAYS["tall"].h - M.GAP) + other
+    top, x = M.BAYS["tall"].h - M.GAP, R.WALL + M.BAYS[bay].w
+    return frame(bay) + B.end_cords() + block(R.WALL, 0, x, M.DEPTH, B.ROOF + M.BAR, top) + block(R.WALL, B.BAR_BACK, x, M.DEPTH, B.ROOF, top) + other
 
 
 def skin_between(outer, inner, plastic, bay):
-    """The least wall between two airs, but where a cord closes the way."""
+    """The least wall between two airs, but where a cord closes the way, or the bar's seat."""
     soft = (F.cord(bay, True) + F.knob_ring(bay, True)).bounding_box()
     ring = add([along_y(F.round_the_mouth(bay, F.CORD_AT + 2.6, 3) - F.round_the_mouth(bay, F.CORD_AT - 2.6, 1), -2.5, 1.0),
                 along_y(circle(F.BORE[bay] + 1, XC, F.AXIS[bay]), -9, soft[4] + 3)])
+    if bay == "small":                                               # nor where the bar sits in the lead-in: seat_leaks() sums that
+        ring += block(R.WALL - 3, -1, 2 * M.XC - R.WALL + 3, M.LEAD + B.AT_SIDES + M.SKIN, B.ROOF, B.ROOF + M.BAR) - block(R.WALL + 1, -2, 2 * M.XC - R.WALL - 1, 9, 0, 99)
     a, b = outer - ring, inner - ring
     gap = a.min_gap(b, 5.0)
     return need(gap >= M.SKIN - 1e-3, least_wall_mm=round(gap, 2))
@@ -594,18 +599,22 @@ def riser(bolt, z):
 
 def seal_holds(bay):
     """The locked front leans and bows under its cord. It can lean about its bolts until the cord presses evenly round them, the tray no help at all; and
-    it bows between and beside them. How much the cord is still squeezed where it is least, against its even squeeze."""
+    it bows between and beside them. How much the cord is still squeezed where it is least, against its even squeeze. A small front, lower or upper, has one side of its cord on the divider's bar,
+    which from a printer FAT off lies higher or deeper than the frame's edge, and leans by that too."""
     line, _ = round_mouth(bay)
-    z, lean = line[:, 1], 0.0
+    z = line[:, 1]
     ends = [k * DRAWER_STEP + v for k, tip in enumerate(F.TIPS[bay]) for v in (tip[0], tip[1])]
     low, high = min(ends), max(ends)
 
-    def moment(angle):
-        """About the bolts' upper end; above 0 the cord still leans the front out over it. The front's place there is fixed by the bolts."""
-        press = np.array([sponge_n(F.SQUEEZE - (v - high) * angle, SPONGE_MPA[1]) for v in z]) * 0.5
-        return (press * (z - high)).sum()
-    if moment(0.0) > 0:
-        lean = last_free(0.0, 0.05, lambda a: moment(a) < 0, 5)
+    def leans_on(deeper):
+        """(How far it leans over its height, mm a mm; how much is left of the cord's squeeze then, where), the edge under the cord so much deeper at each place."""
+        def moment(angle):
+            """About the bolts' upper end; above 0 the cord still leans the front out over it. The front's place there is fixed by the bolts."""
+            press = np.array([sponge_n(F.SQUEEZE - d - (v - high) * angle, SPONGE_MPA[1]) for v, d in zip(z, deeper)]) * 0.5
+            return (press * (z - high)).sum()
+        angle = last_free(0.0, 0.05, lambda a: moment(a) < 0, 5) if moment(0.0) > 0 else 0.0
+        return angle, F.SQUEEZE - deeper - (z - high) * angle
+    lean = leans_on(0.0 * z)[0]
     behind = pushed(bay, F.STROKE, SPONGE_MPA[1])[2]
     stays_out = max(0.0, stands(bay, 1, F.STROKE - behind)[0]) if behind else 0.0
     leans = lean * (z.max() - high) + stays_out * (z.max() - low) / (high - low)
@@ -617,9 +626,15 @@ def seal_holds(bay):
     tall = min(section(front.rotate((0, 0, 0)).slice(v), full, full.wall, full.face)[1] for v in np.arange(high, z.max() - 4, 2.0))
     span, over = M.BAYS[bay].w, z.max() - high
     bows = 5 * load * span ** 3 / (384 * E_PETG * wide) + load / 2 * over ** 3 / (8 * E_PETG * tall)
-    left = F.SQUEEZE - leans - bows
+    left, bars = F.SQUEEZE - leans - bows, {}
+    for level in range(M.BAYS[bay].drawers if bay == "small" else 0):
+        there = inside(across(B.divider(), B.LAND_IN + 0.01), line + (0.0, level * DRAWER_STEP))
+        for fat in (0.0, FAT, -FAT):
+            squeezed = leans_on(np.where(there, bar_step(fat), 0.0))[1] - bows
+            bars[f"{('lower', 'upper')[level]}, {fat:+.1f}"] = {"on_the_bar_mm": round(squeezed[there].min(), 2), "on_the_frame_mm": round(squeezed[~there].min(), 2)}
+            need(there.any() and squeezed.min() >= (TILTED_OFF if fat else TILTED) - 0.005, **bars)
     return need(left >= TILTED, squeezed_at_least_mm=round(left, 2), leans_out_mm=round(leans, 2), upper_tips_lag_mm=round(behind, 2),
-                bows_mm=round(bows, 2), bolts_hold_from_z=round(low, 1), to_z=round(high, 1))
+                bows_mm=round(bows, 2), bolts_hold_from_z=round(low, 1), to_z=round(high, 1), **({"beside_the_divider": bars} if bars else {}))
 
 
 # ---------------------------------------------------------------- strength
@@ -721,29 +736,26 @@ def light_click(bay):
 
 
 # ---------------------------------------------------------------- the pull front: v12's checks of its head, in the new bay
-# g: past one slit, at most, with the bay dry and the room at 21 degrees and half humid (9 g of water in a m3; it spreads 2.5e-5 m2/s in still air): as wide as it is, taken as high as the
-# strip is wide, and as long
-SLIT_G = 2.5e-5 * 9 * (B.AT_SIDES + B.BED_IN * B.FOOT / F.STRIP[0]) / 1000 * 365 * 86400
-
-
 def seals(bay):
     """v12's: shut, the strip is squeezed SPONGE deep between its channel and the bay, every 0.5 mm all round, at both its edges and in its middle; and
-    front and strip close the bay, with M.SKIN at least. But for the slits at the divider's two ends, which this strip, unlike a cord, doesn't cross in front, where they are shut: it lies
-    beside them, and by SLIT_G a year each of water comes past it."""
+    front and strip close the bay, with M.SKIN at least. Beside the divider's bar the strip lies along the room at its two ends: the divider's cords shut that, under the strip's front half."""
     b, still, head = M.BAYS[bay], frame(bay), F.pull_front(bay)
-    slit = rect(R.WALL - 1.8, B.ROOF, R.WALL + B.AT_SIDES + B.BED_IN + 0.01, B.ROOF + 3) if bay == "small" else rect(0, 0, 0, 0)
-    slits = slit + slit.mirror((1, 0)).translate((2 * M.XC, 0))
     free, tight, squeezed, gaps = F.strip(bay, False), F.strip(bay, True), [], 0.0
     y0, y1 = free.bounding_box()[1] + 0.05, free.bounding_box()[4] - 0.05
     for y in (y0, (y0 + y1) / 2, y1):
         core = poly(max(across(head, y).to_polygons(), key=lambda p: np.ptp(p[:, 0])))
-        room = rect(R.WALL - 1.8, -M.GAP - 1.8, R.WALL + b.w + 1.8, b.h - M.GAP + 1.8) - across(still, y) - core - slits
+        room = rect(R.WALL, -M.GAP, R.WALL + b.w, b.h - M.GAP) - across(still, y) - core
         gaps = max(gaps, (room - across(tight, y)).area())
         a, c, d, e = core.bounds()
         u, v = (a + d) / 2, (c + e) / 2
         probes = [rect(k, zs[0], k + 0.01, zs[1]) for k in np.arange(a + 0.01, d, 0.5) for zs in ((c - 3, v), (v, e + 3))]
         probes += [rect(xs[0], k, xs[1], k + 0.01) for k in np.arange(c + 0.01, e, 0.5) for xs in ((a - 3, u), (u, d + 3))]
         squeezed += [F.STRIP[1] - (room ^ probe).area() / 0.01 for probe in probes]
+    if bay == "small":
+        y = (y0 + B.END_GROOVE[0] + B.END_GROOVE[1] / 2) / 2         # where the strip and the cords lie on each other
+        core = poly(max(across(head, y).to_polygons(), key=lambda p: np.ptp(p[:, 0])))
+        shut = across(still + B.end_cords(), y)
+        gaps = max(gaps, (rect(R.WALL - 1.8, -M.GAP - 1.8, R.WALL + b.w + 1.8, b.h - M.GAP + 1.8) - shut - core - across(tight, y)).area())
     out = need(SPONGE[0] <= min(squeezed) and max(squeezed) <= SPONGE[1] and gaps < 0.01, places=len(squeezed),
                squeezed_mm=[round(min(squeezed), 2), round(max(squeezed), 2)], gaps_mm2=round(gaps, 3))
     x0, z0 = M.FRAME_AT[0], M.FRAME_AT[2]
@@ -752,8 +764,49 @@ def seals(bay):
     probe = block(10, 60, 20, 70, 5, 15)
     outer, inner = min(rooms, key=lambda m: m.bounding_box()[1]), next(m for m in rooms if ov(m, probe) > 990)
     need(ov(outer, probe) < 1, bay_is_open=True)
-    out |= need((gap := outer.min_gap(inner, 6.0)) >= M.SKIN - 1e-4, thinnest_mm=round(gap, 2))
-    return out | ({"slits_mm": [B.AT_SIDES, F.STRIP[0]], "past_them_g_a_year": round(2 * SLIT_G, 1)} if bay == "small" else {})
+    return out | need((gap := outer.min_gap(inner, 6.0)) >= M.SKIN - 1e-4, thinnest_mm=round(gap, 2))
+
+
+CORDS_IN = 0.25     # mm: so much at least the cords in the bar's ends are squeezed ...
+CORDS_UNDER = 1.0   # ... and so wide at least they and a pull front's strip lie on each other
+SEAT_OPEN = 0.05    # mm: how far the bar's seat in the lead-in, plastic on plastic, stands open on average (assumed: the layers' ridges)
+SEAT_G = 1.0        # g of water a year: so much at most comes in past both ends of the bar by it. A small bay's silica takes 1.5 to 2
+
+
+def bar_ends(bay):
+    """The two pieces of cord in the ends of the divider's bar. In place each is squeezed CORDS_IN at least on the frame's wall, and no harder on its way in; it goes in past the edge of the mouth's
+    lead-in without catching. Both pull fronts' strips lie CORDS_UNDER at least on its ends. The groove is narrower than the cord, so it stays in; and all that a hand feels of them is a little drag.
+    A knob front's cord lies before the bar, so in front of these cords the bay's air reaches the bar's seat, between the two fronts' cords: seat_leaks()."""
+    y, _, deep = B.END_GROOVE
+    z, out = B.ROOF + M.BAR / 2, {}
+    for fat in (0.0, FAT, -FAT):
+        still, floor, squeezed = printed_off("frame", B.frame(), fat), R.WALL + B.AT_SIDES + deep, []
+        for way in np.arange(0.0, y - M.LEAD, 0.5):
+            at = y + home(fat) - way
+            room = rect(R.WALL - 3, at - 0.005, floor + 1, at + 0.005) - (still + divider_at(float(way), 1.0, fat)).slice(z)
+            squeezed.append(F.CORD - max(c.bounds()[2] - c.bounds()[0] for c in room.decompose()))              # from the groove's floor to the wall
+        end = R.WALL + B.AT_SIDES - fat
+        opening = (rect(end + 0.005, y - 2, end + 0.015, y + 2) - divider(0.0, fat).slice(z)).area() / 0.01
+        edge = B.end_cords(False).bounding_box()[0] - fat - (R.WALL - M.LEAD + fat)
+        under = y + opening / 2 + home(fat) - F.strip(bay, False).bounding_box()[1]
+        out[f"{fat:+.1f}"] = need(min(squeezed) >= CORDS_IN and opening < F.CORD and edge >= 0 and under >= CORDS_UNDER, fat=fat, squeezed_mm=[round(min(squeezed), 2), round(max(squeezed), 2)],
+                                  under_the_strips_mm=round(under, 2), groove_holds_by_mm=round(F.CORD - opening, 2), passes_the_edge_by_mm=round(edge, 2),
+                                  drag_n=round(2 * sponge_n(max(squeezed), SPONGE_MPA[1], M.BAR) * SPONGE_MU, 2))
+    return out | {"a_piece_mm": M.BAR, "pieces": 2} | seat_leaks()
+
+
+def seat_leaks():
+    """g of water a year that come to a small bay with a knob front past the bar's seat, both ends, the bay dry and the room at 21 degrees and half humid (9 g in a m3; it spreads
+    2.5e-5 m2/s in still air). The way in: through the seat where it is bare, between the two fronts' cords, SEAT_OPEN wide, and along the room between the seat and the bar's own cord, to the bay past the front's cord."""
+    y, wide, _ = B.END_GROOVE
+    room = (rect(R.WALL - M.LEAD, 0, R.WALL + B.AT_SIDES, y - wide / 2) - (B.frame() + divider_at(0.0)).slice(B.ROOF + M.BAR / 2)).decompose()
+    room = max((c for c in room if c.bounds()[3] > M.LEAD + 0.5), key=lambda c: c.area()).area()                 # mm2 across
+    under = F.CORD_AT + math.sqrt(F.SQUEEZE * (2 * F.CORD - F.SQUEEZE)) / 2              # mm from the bay's edge to where the seat is bare: the cord lies so wide
+    bare, long = M.BAR - 2 * under, M.LEAD * math.sqrt(2)
+    seat = SEAT_OPEN / long                                          # open, by the way through: for each mm along the bar's end
+    way = math.sqrt(room * seat) * math.tanh(bare * math.sqrt(seat / room))
+    grams = 2 * 2.5e-5 * 9 / 1000 / (under / room + 1 / way) * 365 * 86400
+    return need(bare > 0 and grams <= SEAT_G, behind_the_seat_mm2=round(room, 2), past_the_seat_g_a_year=round(grams, 2))
 
 
 def strip_drag(bay, mpa):
@@ -958,5 +1011,6 @@ def front_checks(bay, tell=None) -> dict:
                                       seal_holds, knob_strong, light_click, pull_front, fronts_alike, grid, hand, card, any_printer)}
     checks |= {"walls": lambda b: thick(parts(b)), "prints": lambda b: printable(parts(b))}
     if bay == "small":
+        checks["bar_ends"] = bar_ends
         checks["test_is_real"] = lambda _: test_is_real()
     return run({name: functools.partial(check, bay) for name, check in checks.items()}, tell)

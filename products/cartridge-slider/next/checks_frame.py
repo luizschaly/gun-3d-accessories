@@ -30,8 +30,8 @@ PINCH = 1.0         # %: what a catch may bend, which is held only when a frame 
 BEND = 0.6          # %: and a foot's arms, which bend each time
 BAR_N, BAR_MOVES = 20.0, 0.5             # N, mm: a hand on the divider's bar, and what that may move it
 DRAG = 60.0         # N: what pulls the divider out: a drawer that is stuck to it, pulled as hard as one at its stop (checks_rail.py, PULL)
+FOOT_GIVES = 1.0    # mm: so far at most the rubber under a foot that is out goes up before it bears
 FOOT_HOLDS, FOOT_N = 30.0, 60.0          # N: a foot stays in both places against so much along y, and a hand needs no more to move it
-STEP_OFF = 0.35     # mm: so far at most the divider's bar stands before or behind the frame's edge where the fronts' cords cross that step, from a printer FAT off. They are squeezed by 1.0
 COLUMN_N = 105.0    # N: four frames full of .308 (v12's weights: 2.6 kg each), which stand on the two feet alone as they are about to tip
 RUBBER = (5.0, 2.2)          # mm: a stick-on foot, its radius, and how far it stands out of its recess (3 mm thick, a common size: assumed)
 TIE_GAP = (5.0, 30.0)        # mm: between frame and wall
@@ -132,10 +132,10 @@ def skin():
 
 
 def mouth():
-    """The first MOUTH behind the edge: a bay's opening is its own size, to 0.01, every half millimetre, and in front it is wider by LEAD at most. With the divider the
-    same for both small ones."""
+    """The first MOUTH behind the edge: a bay's opening is its own size, to 0.01, every half millimetre, and in front it is wider by LEAD at most. With the divider and
+    its cords the same for both small ones."""
     out = {}
-    for bay, m in (("tall", frame()), ("small", frame() + divider())):
+    for bay, m in (("tall", frame()), ("small", frame() + divider() + B.end_cords())):
         b, off, lead = M.BAYS[bay], 0.0, 0.0
         for _, _, z in M.places(bay):
             want = rect(R.WALL, z - M.GAP, R.WALL + b.w, z - M.GAP + b.h)
@@ -145,7 +145,7 @@ def mouth():
                 seam = (hole - want).offset(-0.2, JoinType.Miter)                    # beside the bar's ends a gap is left, no wider than that
                 off = max([off] + [abs(p - q) for p, q in zip((hole ^ want).bounds(), want.bounds())] + [0.0 if seam.is_empty() else math.inf])
                 need((want - hole).area() < 0.01, bay=bay, y=y, stands_in_the_mouth_mm2=(want - hole).area())
-            front = next(h for h in (rect(X0, Z0, X1, Z1) - across(m, 0.001)).decompose() if (h ^ rect(XC - 1, z + 9, XC + 1, z + 11)).area() > 1)
+            front = next(h for h in (rect(X0, Z0, X1, Z1) - across(m, 0.001 + (B.LAND_IN if bay == "small" else 0))).decompose() if (h ^ rect(XC - 1, z + 9, XC + 1, z + 11)).area() > 1)
             lead = max([lead] + [abs(p - q) for p, q in zip(front.bounds(), want.bounds())])
         out[bay] = need(off <= 0.01 and lead <= LEAD + 0.005, bay=bay, off_mm=round(off, 3), lead_in_mm=round(lead, 3))
     return out
@@ -172,8 +172,8 @@ def catch_press(out, fat=0.0):
 
 
 def divider_goes(fat=0.0):
-    """Straight in from the front: it touches nothing but with its catches, which give way by themselves, and click over the last bit. Its bar is level with the frame's edge
-    then, and closes the seam at both ends. It can't come forward, not with one catch held either; with both held by fingertips it comes all the way. Those
+    """Straight in from the front: it touches nothing but with its catches, which give way by themselves, and click over the last bit. Its bar's ends sit in the mouth's
+    lead-in then. It can't come forward, not with one catch held either; with both held by fingertips it comes all the way. Those
     have FINGER of room beside each tab, on their way there over the bar, with every runner still in the frame."""
     way = [0.0, *np.arange(0.1, 3.0, 0.1), *np.arange(3.0, 60.0, 3.0), *np.arange(60.0, DEPTH + 1, 5.0)]
     held = max(ov(frame(fat), divider_at(float(y), 1.0, fat)) for y in way)
@@ -185,7 +185,6 @@ def divider_goes(fat=0.0):
     for side, cut in (("left", block(-50, -200, XC, 300, -50, 200)), ("right", block(XC, -200, 150, 300, -50, 200))):
         other = divider_at(plays + 1.0, 0.0, fat) - cut
         one[f"{side} held"] = ov(frame(fat), other + (divider_at(plays + 1.0, 1.0, fat) ^ cut))
-    stands = seam(fat)["steps_mm"][0]
     runners = add([CR.on_level(s, k, part="runner").translate((0, -at, 0)) for s in CR.SIDES for k in CR.LEVELS for at in (0.0, R.JOINT)])
     (y0, y1), top = B.TAB_Y, B.ROOF + B.TAB_H
     reach = {}
@@ -196,8 +195,8 @@ def divider_goes(fat=0.0):
         reach[how] = max(ov(frame() + runners + divider(press), M.on_side(there + way_in, s)) for s in CR.SIDES)
     n, strain = press_n(fat)
     return need(held <= RUB and needs[0.0] == 0 and 0.3 <= most <= 0.95 and clicks <= 2.0 and plays <= 0.5 + 3 * abs(min(fat, 0)) + 1e-9 and min(one.values()) >= 1.0 and
-                abs(stands) <= STEP_OFF and max(reach.values()) <= TOUCH and y1 - y0 >= FINGER and strain <= PINCH, held_mm3=held, sits_at_mm=round(home(fat), 2), gives_way_of_a_press=most,
-                clicks_over_mm=round(clicks, 2), comes_forward_mm=plays, one_catch_holds_mm3=one, bar_stands_off_mm=stands, finger_touches_mm3=reach, press_n=round(n, 1),
+                max(reach.values()) <= TOUCH and y1 - y0 >= FINGER and strain <= PINCH, held_mm3=held, sits_at_mm=round(home(fat), 2), gives_way_of_a_press=most,
+                clicks_over_mm=round(clicks, 2), comes_forward_mm=plays, one_catch_holds_mm3=one, finger_touches_mm3=reach, press_n=round(n, 1),
                 strain_pct=round(strain, 2))
 
 
@@ -215,24 +214,30 @@ def press_n(fat=0.0):
     return E_PETG * B.LEAF_H * min(leaf) ** 3 / 12 * curve, curve * lever * max(leaf) / 2 * 100
 
 
+def bar_step(fat=0.0):
+    """How far behind the frame's edge (- before it) the bar's lands are, on which the fronts' cords lie: by its seat, and by what the printer adds in front. checks_front.py's seal_holds() lays the cords
+    over that step."""
+    return home(fat) + B.LAND_IN - fat
+
+
 def seam(fat=0.0):
-    """Where the bar meets the frame's edge, in front: how far it stands before (-) or behind it, and how wide the gap is, on both sides. The fronts' cords cross it."""
+    """Where the bar meets the frame's edge, in front: that step, and how wide the gap is, on both sides. The fronts' cords cross it."""
     bar, still = divider_at(0.0, 0.0, fat), frame(fat)
-    y = home(fat) - fat                                              # its face under the cords, by the seat and by what the printer adds in front
+    y = bar_step(fat)
     gaps = []
     for x in (X0 + 1, X1 - T):
         spot = rect(x, B.ROOF + F.CORD_AT - 0.5, x + T - 1, B.ROOF + F.CORD_AT + 0.5)
         cut = max(y, 0.0) + 0.02
         both = (across(bar + still, cut)) ^ spot
         gaps.append(round((spot.area() - both.area()) / 2, 3) + 0.0)
-    return {"steps_mm": [round(y, 2)], "gaps_mm": gaps}
+    return {"step_mm": round(y, 2), "gaps_mm": gaps}
 
 
 def seam_shut():
     """The bar's ends lie in the mouth's lead-in, so in front no slit is left between the two, through which a bay's air would get out behind the cord that crosses it. A fat printer's bar stands
     before the frame's edge, a thin one's behind it."""
     out = {f"{fat:+.1f}": seam(fat) for fat in (0.0, FAT, -FAT)}
-    return need(all(max(v["gaps_mm"]) <= 0.01 and abs(v["steps_mm"][0]) <= STEP_OFF for v in out.values()), **out)
+    return need(all(max(v["gaps_mm"]) <= 0.01 for v in out.values()), **out)
 
 
 def catches_hold():
@@ -403,6 +408,43 @@ def feet(fat=0.0):
                 stops_mm2=faces, hangs_mm=hangs, rises_mm=rises)
 
 
+@functools.cache
+def foot_rises(fat=0.0):
+    """mm that the rubber under a foot that is out goes up, from level with the base's own, until the foot bears: it rises and tilts in its channel until its top meets the ceiling in front and its
+    back end lies on the channel's edges. A column that tips forward leans so far first."""
+    level = Z0 - B.BASE_T
+    held, lever, most = pulled(foot(0.0, fat), B.TOE_OUT).translate((0, 0, -level)), B.TOE_OUT - B.RUBBER_Y, 0.0
+    for up in np.arange(-0.6, 0.6, 0.05):                            # so high at the base's front edge, and tilted about that
+        free = [a for a in np.arange(0.0, 2.0, 0.04) if ov(base(fat), held.rotate((-float(a), 0, 0)).translate((0, 0, level + up))) <= RUB]
+        most = max([most] + [up + math.tan(math.radians(a)) * lever for a in free])
+    return round(most, 2)
+
+
+def column_leans(fat=0.0):
+    """Degrees that a column leans forward, on the base's front rubber feet, before the feet that are out bear."""
+    return math.degrees(math.atan(foot_rises(fat) / (B.FEET[2][1] + B.TOE_OUT - B.RUBBER_Y)))
+
+
+def foot_gives():
+    """How loose a foot is that is out: how far its rubber rises, how far a column leans by that, and what that is at the top of four frames with their base."""
+    high = B.BASE_T + 4 * OUT[2]
+    out = {f"{fat:+.1f}": {"rubber_rises_mm": foot_rises(fat), "leans_deg": round(column_leans(fat), 2), "at_the_top_mm": round(math.tan(math.radians(column_leans(fat))) * high, 1)}
+           for fat in (0.0, FAT, -FAT)}
+    return need(out["+0.0"]["rubber_rises_mm"] <= FOOT_GIVES, **out)
+
+
+def foot_comes_out():
+    """With the base turned over a foot that is out comes the rest of the way, its arms pressed together as far as they go. Two tips of long-nosed pliers, 2 wide, find room beside the ends of the arms;
+    so they do from below in the open channel, all the way until the arms are out of the gate."""
+    m, low = B.foot("left", False, B.ARM_IN), Z0 - B.BASE_T
+    most = max(ov(base(), pulled(m, float(y))) for y in np.arange(B.TOE_OUT, 160.0, 1.0))
+    x, y0, beside = X0 + B.FOOT_X, B.BUMP_Y - 14.0, B.ARM_X[1] + 1.05
+    tips = add([block(x + s * beside - 1, y0, x + s * beside + 1, y0 + 6, low - 20, low + 4) for s in (-1, 1)])
+    room = max(ov(base() + pulled(B.foot("left", False), B.TOE_OUT), pulled(tips, B.TOE_OUT)), max(ov(base(), pulled(tips, float(y))) for y in np.arange(B.TOE_OUT, 62.0, 1.0)))
+    k, strain = arm_spring()
+    return need(most <= RUB and room <= RUB and B.ARM_IN * strain <= PINCH, comes_mm3=most, pliers_mm3=room, press_n=round(k * B.ARM_IN, 1), strain_pct=round(B.ARM_IN * strain, 2))
+
+
 def feet_bear():
     """Four full frames about to tip stand on the two feet, or, where the ground isn't level, on one. A foot is a beam then, held in the base from its front edge to the end of its thick part: every section of it, the finger's
     hollow with it; the channel's edges under its back end; and the gate's faces with twice FOOT_HOLDS on them, whose pull goes past an arm on the outer side."""
@@ -416,10 +458,8 @@ def feet_bear():
         moment = n * (y - tip) if y < 0 else n * -tip * (1 - y / (last - 5))
         worst = max(worst, (moment * e / i, float(y)))
     out = {"on_a_foot_n": n, "weakest_at_y": worst[1], "foot": bears("foot", worst[0], ALONG), "one foot takes all": bears("foot alone", 2 * worst[0], ALONG, C.UNEVEN)}
-    low = across(base(), 45.0) ^ rect(X0, Z0 - B.BASE_T, X0 + B.FOOT_X, Z0)
     lip = B.LIP_H                                                    # the edge: so high at least where the slope ends, as a short beam from the side wall
     out["channel's edges"] = bears("channel's edges", under / 2 / (10.0 * lip) * 1.5, C.STRIPS) | {"n": round(under, 1)}
-    need(low.area() > 0, side_wall=0)
     met = base() ^ pulled(foot(), B.TOE_OUT + 0.5)
     x0, _, _, x1, _, _ = (met ^ block(X0, 0, X0 + B.FOOT_X, 200, -50, 0)).bounding_box()
     lever, off = B.BUMP_Y - B.ARM[0], X0 + B.FOOT_X - B.ARM_X[1] + (B.ARM_X[1] - B.ARM_X[0]) / 2 - (x0 + x1) / 2
@@ -441,7 +481,7 @@ def covers_bear():
         worst = (0.0, 0.0)
         for x in np.arange(tab + 6.0, XC + B.HANDLE[0], 1.0):
             spread = rect(J.TAB_Y[1] - (x - tab), Z1, J.TAB_Y[1] + J.TAB_L + (x - tab), Z1 + 10)
-            _, i, e, _ = section(across(m.rotate((0, 0, -90)).mirror((0, 1, 0)), -x) ^ spread if False else along(m, x) ^ spread, how, how.wall, how.face)
+            _, i, e, _ = section(along(m, x) ^ spread, how, how.wall, how.face)
             worst = max(worst, (n * (x - tab) * e / i, float(x - X0)))
         out[case] = {"lip": bears("cover's slot, across its layers", joint["slot, up"] * n / long, ACROSS, over), "lip, along them": bears("cover's slot", joint["slot"] * n / long, ALONG, over),
                      "cover": bears("cover", worst[0], ALONG, over) | {"from_its_side_mm": round(worst[1], 1)}}
@@ -481,6 +521,6 @@ def prints():
 
 def frame_checks(tell=None) -> dict:
     """The frame, its divider, the base and the covers: raises AssertionError with the check's name and its numbers."""
-    checks = (outside, whole, closed, skin, mouth, divider_goes, seam_shut, catches_hold, divider_apart, stacks, tool_low, base_free, feet, feet_bear, covers_bear, tie_place, any_printer,
-              prints)
+    checks = (outside, whole, closed, skin, mouth, divider_goes, seam_shut, catches_hold, divider_apart, stacks, tool_low, base_free, feet, foot_gives, foot_comes_out, feet_bear,
+              covers_bear, tie_place, any_printer, prints)
     return run({f.__name__: f for f in checks}, tell)
