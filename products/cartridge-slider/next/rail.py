@@ -1,5 +1,7 @@
 """What a drawer runs in: on each side a channel in the frame, a runner in it, and on the tray a rail in the runner. Coordinates:
-module.py; everything is drawn on the left of the lowest drawer, shut, and mirrored for the right. h is up or down from MID.
+module.py; everything is drawn on the left of the lowest drawer, shut, and mirrored for the right. It is drawn as it hangs: the runner
+lies on the channel's lower lip, the rail on the runner, and all the play is over them. h is up or down from a part's middle, MID,
+RUN_MID or CHANNEL_MID.
 
   the joints    a drawer goes FULL out, half of it from runner to frame and half from tray to runner, in any order. So a runner can be
                 anywhere in runner_range(), and its place says nothing about the drawer's.
@@ -22,12 +24,12 @@ import math
 
 import numpy as np
 
-from module import DEPTH, DRAWER_STEP, FIRST, FULL, MOUTH, T, along_x, along_y, on_side
+from module import DEPTH, DRAWER_STEP, FIRST, FULL, GAP, MOUTH, T, along_x, along_y, on_side
 from geometry import JoinType, Manifold, add, block, ext, hull, poly, rect             # after module, which says where it is
 
 JOINT = FULL / 2    # how far each of the two joints moves
 WALL = -5.75        # the frame's side
-MID = 20.5          # the middle of rail and runner: as low as the fingers and the frame's ledge under them allow
+MID = 20.05         # the middle of the rail: so low that the runner's upper lug stays under a small bay's roof, lifted as far as it goes
 # the runner. Its bending decides: this high it adds 1.5 mm to what a drawer hangs down (checks_rail.py, sag)
 RUN_X = (-5.63, -0.45)       # near the wall, for it can only move away from there; clear of the tray's side
 RUN_Y = (12.7, 170.0)
@@ -36,18 +38,21 @@ EDGE_X, UNDER = -4.0, 0.9    # so high up to here; then it is undercut, by so mu
 LIP, STAIR = 2.5, 0.5        # its opening, half of it, where it is narrowest; from there three steps outward to the tray
 WEB_X = -3.3        # its web's inner side
 # the frame's channel, and its play
-PLAY_Z = 0.22       # over and under the runner: a printer 0.1 mm fat takes 0.2 of it
-PLAY_EDGE = 0.35    # at its undercut edges, up and down
+PLAY_Z = 0.25       # half of what the runner can go up in it: a printer 0.1 mm fat takes 0.2 of it. Each 0.1 costs 0.8 mm of sag
+PLAY_EDGE = 0.38    # at its undercut edges, up and down
 CHANNEL_X = -2.5    # its lips reach this far in
 CHANNEL_H = 12.5    # and it is so high outside, half of it: the lower lip carries the drawer
 # the rail
 RAIL_Y = (10.8, 170.0)
 RAIL_X = -3.0       # its outer side
-RAIL_Z = 0.12       # its play up and down: layers make its faces, so a fat printer takes 0.1
+RAIL_Z = 0.2        # half of what it can go up in the runner: layers make its faces, so a fat printer takes 0.1
+RAIL_EDGE = 0.32    # its play at the undercut, up and down
+RUN_MID = MID + RAIL_Z       # the rail lies on the runner, ...
+CHANNEL_MID = RUN_MID + PLAY_Z           # ... and that on the channel's lip
 SHOULDER = (12.4, 4.3)       # in front of the runner it is closed, up to here and so far out: that pushes the runner home
 # the ledge that the first stop meets
 LEDGE_X, LEDGE_Y = -3.2, MOUTH + 3.0     # its edge
-LEAN = math.tan(math.radians(10))        # its face leans, so a pull goes past the finger's hinge on the inner side and turns it further in
+LEAN = math.tan(math.radians(8.4))       # its face leans, so a pull goes past the finger's hinge on the inner side and turns it further in
 # the fingers
 HOLD = 1.3          # each stop holds by this much, and a release moves 0.25 more: a printer 0.1 mm fat takes 0.2
 PRESS = (HOLD + 0.25, HOLD + 0.25)
@@ -56,10 +61,10 @@ ROOM_X = 2.75       # the room behind them: 0.85 of the tray's side stay
 FINGER_TOP = 13.4   # they are so high, under the rail's root
 LOW, THICK = 5.5, (-2.8, -2.6)           # and up to here thicker, each outward to here: under the lugs, clear of the ledge
 SLIT = (-1.25, -0.7, 0.8)    # in the first one's thick part, from here to here and over this floor: so both sides print as solid walls
-HINGE = ((103.0, 108.0, 1.1, LEAN), (169.0, 163.0, 0.9, 0.12))      # root, end, thick; and how it leans in toward its root, mm a mm:
+HINGE = ((95.5, 100.5, 1.1, LEAN), (169.0, 163.0, 0.9, 0.12))      # root, end, thick; and how it leans in toward its root, mm a mm:
                     # along the pull that goes through it, so that hardly bends it
 END = (150.6, 152.4)         # their free ends
-ROOMS = ((103.0, 151.0), (152.0, 169.0))
+ROOMS = ((95.5, 151.0), (152.0, 169.0))
 STOP_Y = (LEDGE_Y + FIRST, 153.4)        # what meets, with the drawer shut: the first one's bumper, the second one itself
 FIRST_CLEAR = 139.0          # so far out the first finger is in front of the frame
 TAIL_X = -0.5       # the second one's free end, low down: thick enough for the first layers
@@ -73,7 +78,7 @@ ARROW = [(-0.1, 0.9), (0.5, 0.9), (1.2, 1.6), (1.4, 1.6), (2.1, 0.9)]        # h
 LUG_X = (-2.05, RUN_X[1])
 LUG_Y = STOP_Y[1] - JOINT - PAD[1]       # its back; its bumper behind it
 LUG_L = 6.0         # so long at its lower end, and longer above
-LUG_Z = 5.9         # its lower end, 0.4 over what of the first finger passes under it
+LUG_Z = 6.0         # its lower end, 0.5 over what of the first finger passes under it
 # the runner's own stop: through its web into a groove in the frame's wall
 STOP_IN = (124.0, 134.0)     # where in the runner
 STOP_X = (WALL - 1.45, WEB_X - 0.05)
@@ -89,8 +94,8 @@ def runner_range(out: float) -> tuple[float, float]:
 
 
 def both(half):
-    """An outline (x, z) from its upper half [(x, h), ...], for what is the same upside down."""
-    return poly([(x, MID + h) for x, h in half] + [(x, MID - h) for x, h in reversed(half)])
+    """An outline (x, z) of a runner from its upper half [(x, h), ...], for it is the same upside down."""
+    return poly([(x, RUN_MID + h) for x, h in half] + [(x, RUN_MID - h) for x, h in reversed(half)])
 
 
 # ---------------------------------------------------------------- the frame's part
@@ -105,9 +110,10 @@ def channels(level: int) -> Manifold:
     front = [(root, MOUTH), (cam, MOUTH), (LEDGE_X, MOUTH + HOLD)]
     ledge = poly(front + [(LEDGE_X, LEDGE_Y), (root, LEDGE_Y - LEAN * (LEDGE_X - root))])
     foot = poly(front + [(LEDGE_X, LEDGE_Y + 0.2), (root, LEDGE_Y + 0.2 + LEDGE_X - root)])
-    left = [along_y(poly([(x, MID + s * h) for x, h in lip]), MOUTH, back) for s in (-1, 1)] + [ext(ledge, -0.5, MID - CHANNEL_H + 0.1)]
+    left = [along_y(poly([(x, CHANNEL_MID + s * h) for x, h in lip]), MOUTH, back) for s in (-1, 1)]
+    left.append(ext(ledge, -GAP - 0.1, CHANNEL_MID - CHANNEL_H + 0.1))
     if level:
-        left.append(ext(foot, -2.4, -0.4))
+        left.append(ext(foot, -GAP - 2, -GAP))
     left = add(left)
     return add([on_side(left, s) for s in ("left", "right")]).translate((0, 0, level * DRAWER_STEP))
 
@@ -115,7 +121,7 @@ def channels(level: int) -> Manifold:
 def grooves(level: int) -> Manifold:
     """What the runners' stops need in the frame's walls: to cut from them before channels() are added."""
     floor, half = GROOVE
-    left = along_y(rect(floor, MID - half, WALL + 0.1, MID + half), STOP_IN[0] - JOINT, STOP_IN[1] + 1)
+    left = along_y(rect(floor, CHANNEL_MID - half, WALL + 0.1, CHANNEL_MID + half), STOP_IN[0] - JOINT, STOP_IN[1] + 1)
     return add([on_side(left, s) for s in ("left", "right")]).translate((0, 0, level * DRAWER_STEP))
 
 
@@ -145,28 +151,29 @@ def runner(press: int = 0) -> Manifold:
                (c - UNDER, LIP + UNDER), (WEB_X, LIP + UNDER)]
     y0, y1 = RUN_Y
     body = along_y(both(outside) - both(opening), y0, y1)
-    ends = poly([(y0, MID - RUN_H + 1), (y0 + 1, MID - RUN_H), (y1 - 1, MID - RUN_H), (y1, MID - RUN_H + 1),             # its corners, cut: a way in
-                 (y1, MID + RUN_H - 1), (y1 - 1, MID + RUN_H), (y0 + 1, MID + RUN_H), (y0, MID + RUN_H - 1)])
-    foot = MID - RUN_H + UNDER                                   # where a lug begins, on the runner's lower edge
+    ends = poly([(y0, RUN_MID - RUN_H + 1), (y0 + 1, RUN_MID - RUN_H), (y1 - 1, RUN_MID - RUN_H), (y1, RUN_MID - RUN_H + 1),   # corners cut: a way in
+                 (y1, RUN_MID + RUN_H - 1), (y1 - 1, RUN_MID + RUN_H), (y0 + 1, RUN_MID + RUN_H), (y0, RUN_MID + RUN_H - 1)])
+    foot = RUN_MID - RUN_H + UNDER                               # where a lug begins, on the runner's lower edge
     front = LUG_Y - LUG_L
     lug = poly([(front - (foot - LUG_Z), foot + 0.1), (front - (foot - LUG_Z), foot), (front, LUG_Z), (LUG_Y, LUG_Z), (LUG_Y, foot + 0.1)])
     lug = along_x(lug - arrow(0.05).translate((LUG_Y, LUG_Z + 0.2 + PAD[2] / 2)), *LUG_X)
     # the stop's hole, wider toward the tray: straight, it would leave a strip on either side that hangs in the air as it prints
     half, wide = STOP_H + STOP_CLR, LIP + UNDER
     hole = along_y(both([(x0 - 1, half), (WEB_X - wide + half, half), (WEB_X, wide), (WEB_X + 0.1, wide)]), STOP_IN[0] - 2 * STOP_CLR, STOP_IN[1])
-    return (body ^ along_x(ends, x0 - 1, x1 + 1)) - hole + lug + lug.mirror((0, 0, 1)).translate((0, 0, 2 * MID))
+    return (body ^ along_x(ends, x0 - 1, x1 + 1)) - hole + lug + lug.mirror((0, 0, 1)).translate((0, 0, 2 * RUN_MID))
 
 
 def runner_stop() -> Manifold:
     """In the left runner's web, shut, against the back of its hole, as a pull puts it: a plug, split from behind, that clicks in from the
     tray's side by a ridge on each half."""
     (y0, y1), (x0, x1) = STOP_IN, STOP_X
-    plug = block(x0, y0, x1, y1, MID - STOP_H, MID + STOP_H) - block(x0 - 1, y0 + SPLIT[0], x1 + 1, y1 + 1, MID - SPLIT[1], MID + SPLIT[1])
+    plug = block(x0, y0, x1, y1, RUN_MID - STOP_H, RUN_MID + STOP_H)
+    plug -= block(x0 - 1, y0 + SPLIT[0], x1 + 1, y1 + 1, RUN_MID - SPLIT[1], RUN_MID + SPLIT[1])
     high, x = STOP_H + STOP_CLR + RIDGE, RUN_X[0] - 0.05         # the ridge begins where the hole ends
     foot = high - STOP_H
     ridge = along_y(poly([(x + 0.1, STOP_H - 0.1), (x + 0.1, high - 0.3), (x - 0.2, high), (x - 0.3, high), (x - 0.3 - foot, STOP_H),
                           (x - 0.3 - foot, STOP_H - 0.1)]), y1 - 2.5, y1 - 0.5)
-    return plug + ridge.translate((0, 0, MID)) + ridge.mirror((0, 0, 1)).translate((0, 0, MID))
+    return plug + ridge.translate((0, 0, RUN_MID)) + ridge.mirror((0, 0, 1)).translate((0, 0, RUN_MID))
 
 
 def placed(m, side, moved):
@@ -265,7 +272,7 @@ def bar() -> Manifold:
     steps = [(0.2, low)]
     for k in range(round(-RAIL_X / STAIR)):
         steps += [(-k * STAIR, low + k * STAIR), (-(k + 1) * STAIR, low + k * STAIR)]
-    neck = -0.7 - 2 * STAIR - 0.2                                # its undercut keeps 0.2 mm off the runner's, sideways
+    neck = -0.7 - 2 * STAIR - RAIL_EDGE + RAIL_Z
     top = MID + LIP + UNDER - RAIL_Z
     profile = poly(steps + [(RAIL_X, top), (neck - (top - high), top), (neck, high), (0.2, high)])
     closed, out = SHOULDER

@@ -20,7 +20,7 @@ X0, _, Z0 = FRAME_AT
 SIDE = 3.6          # a tray's side, as v12's
 SIDE_TOP = 24.0     # and how high it is at least: as the rail
 # what the test has of each part, along y: both stops and what they need, no more
-CHANNEL_Y, RUNNER_Y, TEST_RAIL_Y = (0.0, 60.0), (43.0, 137.0), (98.0, 170.0)
+CHANNEL_Y, RUNNER_Y, TEST_RAIL_Y = (0.0, 60.0), (43.0, 137.0), (90.5, 170.0)
 
 
 @functools.cache
@@ -47,7 +47,7 @@ def runner_test() -> dict[str, Manifold]:
     the other two go through it. With a runner stop and two bumpers they do all that a drawer does: run, stop twice, let go twice.
     channel: the frame's side and a strip of its floor, from the front edge to behind the groove's front end.
     runner: from its lugs to its stop's hole.     rail: the tray's side with both fingers."""
-    z1 = R.MID + R.CHANNEL_H + 2
+    z1 = R.CHANNEL_MID + R.CHANNEL_H + 2
     return {"channel": frame_box() ^ block(X0, CHANNEL_Y[0], 2, CHANNEL_Y[1], Z0, z1),
             "runner": R.runner() ^ block(-20, RUNNER_Y[0], 20, RUNNER_Y[1], -20, 60),
             "rail": tray_side("left") ^ block(-20, TEST_RAIL_Y[0], 20, TEST_RAIL_Y[1], -20, 60)}

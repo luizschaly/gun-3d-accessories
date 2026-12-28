@@ -35,7 +35,8 @@ T = 4.6             # the frame's walls, its closed back too, which it prints on
 SKIN = 0.8          # the least wall left anywhere: two lines of a 0.4 mm nozzle
 OUT = (108.0, 175.0, 90.0)               # every frame's outside
 DEPTH = OUT[1]
-FRAME_AT = (-10.35, 0.0, -5.0)           # the lowest frame's corner: so a tray has 5.75 mm on each side for its runners, and 0.4 under it
+GAP = 0.7           # under a tray that hangs in its runners: it leans as it comes out (checks_rail.py, off_the_floor)
+FRAME_AT = (-10.35, 0.0, -(T + GAP))     # the lowest frame's corner: so a tray has 5.75 mm on each side for its runners
 BAR = 9.2           # between the two small bays: the divider's front, as thick as two walls
 DRAWER_STEP = 45.0
 BAYS = {"small": Bay(98.8, 35.8, 2), "tall": Bay(98.8, 80.8, 1)}
@@ -159,7 +160,7 @@ def caliber(cid: str) -> Caliber:
     assert hex_wall(px, py, af) >= WALL_MIN - 1e-9, (cid, px, py, hex_wall(px, py, af))
     x0, y0 = (TRAY_W - width) / 2 + af / 2, BLOCK_Y + ac / 2
     holes = tuple((x0 + (i + (r % 2) / 2) * px, y0 + r * py) for r in range(rows) for i in range(cols - (alt and r % 2)))
-    bay = next(b for b, size in BAYS.items() if size.h - hole["floor"] - hole["oal"] >= ROOM)
+    bay = next(b for b, size in BAYS.items() if size.h - GAP - hole["floor"] - hole["oal"] >= ROOM)
     return Caliber(cid, entry["name"], entry["label"], entry["color"], hole["d"], af, ac, hole["depth"], hole["H"], hole["oal"],
                    hole["rim"], entry["cartridge"]["case_base_diameter"], hole["floor"], hole["opening"], px, py, rows, cols, alt,
                    holes, DECKS.get(cid, 2.0), entry["round_g"], bay)
