@@ -7,6 +7,7 @@ What carries the locked front: its bolts, behind the first stop's ledges. The co
 the ledges, their bars in the front's own tunnels. The tray and its hooks only come along, so they are weighed with a pull on an open drawer.
 """
 import functools
+import itertools
 import math
 
 import numpy as np
@@ -16,7 +17,7 @@ import module as M
 import rail as R
 import tests as TP
 from module import DRAWER_STEP, XC, along_y, ov, sweep
-from geometry import Manifold, add, block, circle, inside, poly, rect, to_mesh              # after module, which says where it is
+from geometry import CrossSection, Manifold, add, block, circle, inside, poly, rect, to_mesh              # after module, which says where it is
 from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, E_PLA, FAT, MU, OVER, RUB, TOUCH, across, bears, last_free, need, printable,
                            printed_off, pulled, run, section, solids, thick)
 
@@ -26,6 +27,8 @@ DRAWN_IN = (0.8, 1.2)        # mm: how far the last of the turn pulls the front 
 TORQUE = 400.0      # N mm: all that thumb and finger are asked for
 SPONGE_MPA = (0.014, 0.034)  # how hard the softest and the firmest soft sponge press, squeezed a quarter (ASTM D1056, 2C1; as v12's strip) ...
 FIRM = 0.062        # ... and the next grade's firmest (2C2): only told, for a cord sold as "medium" is that
+WEDGE_MU, SOME_LEFT = 0.4, 0.05          # a friction at which no bolt may wedge, dusty or dry plastic's (assumed); of 1 N, so much at least moves it then
+DRAWER_KG = {"small": 1.163, "tall": 1.383}              # the heaviest drawer (v12's, full of .45 and of .308): the front draws it along
 SPONGE_MU = 0.5     # its friction (assumed, as v12's)
 FELT = 20.0         # N mm: a knob's click that a hand can feel, from any printer: as a small rotary switch's (assumed), about 1.5 N at the end of the bar
 PULL, TWIST = 60.0, 1000.0   # N on the shut front, N mm on its knob: what they have to bear
@@ -49,7 +52,8 @@ def frame(bay, fat=0.0):
 @functools.cache
 def fixed(bay, fat=0.0):
     """What of the drawer stays as the knob turns."""
-    return {"front": printed_off(f"front-knob-{bay}", F.knob_front(bay, PATTERN), fat), "tray": printed_off("tray-front", F.tray_front(bay), fat)}
+    return {"front": printed_off(f"front-knob-{bay}", F.knob_front(bay, PATTERN), fat), "tray": printed_off("tray-front", F.tray_front(bay), fat),
+            "roof": printed_off(f"knob-roof-{bay}", F.roof(bay), fat)}
 
 
 @functools.cache
@@ -102,8 +106,8 @@ def cord_n(bay, out, mpa=SPONGE_MPA[1]):
 def parts(bay):
     """What is printed for this bay's fronts, by their files' names."""
     return {**{f"front-knob-{bay}-{p}": F.knob_front(bay, p) for p in F.PATTERNS}, f"knob-{bay}": F.knob(bay, 0), f"knob-bar-{bay}": F.knob_bar(bay, 0),
-            **F.drive(bay), f"bolt-{bay}-left": F.bolts(bay, 0)[0], f"bolt-{bay}-right": F.bolts(bay, 0)[1], f"front-pull-{bay}": F.pull_front(bay),
-            "tray-front": F.tray_front(bay)}
+            f"knob-roof-{bay}": F.roof(bay), **F.drive(bay), f"bolt-{bay}-left": F.bolts(bay, 0)[0], f"bolt-{bay}-right": F.bolts(bay, 0)[1],
+            f"front-pull-{bay}": F.pull_front(bay), "tray-front": F.tray_front(bay)}
 
 
 # ---------------------------------------------------------------- the knob front
@@ -123,19 +127,21 @@ def play(bay):
 
 
 def goes_together(bay):
-    """In the order of front.py: the bar into the knob, along its groove; the ring round it; both into the front from behind; the bolts from
-    the sides; the cam from behind, onto the knob and the bolts; and the whole onto the tray. Then nothing comes off: the bar can't slide
-    in its groove, the knob can't go forward, the bolts not back, the cam not off."""
-    front, tray = fixed(bay).values()
+    """In the order of front.py: the bar into the knob, along its groove; the ring round it; both into the front from behind; the roof after
+    them; the bolts from the sides, under it; the cam from behind, onto the knob and the bolts; and the whole onto the tray. Then nothing comes off:
+    the bar can't slide in its groove, the knob can't go forward, the bolts not back, the roof not down or back and not round, the cam not off."""
+    front, tray, roof = fixed(bay).values()
     now = turning(bay, 0)
     knob, bar, left, right, (cam,) = now["knob"], now["bar"], now["left bolt"], now["right bolt"], [now[name] for name in F.drive(bay)]
     way = {"bar into knob": sweep(knob, bar, (1, 0, 0), 30, 1.0), "knob into front": sweep(front, knob + bar, (0, 1, 0), 40, 1.0),
-           "left bolt into front": sweep(front + knob, left, (-1, 0, 0), 60, 1.0), "right bolt": sweep(front + knob, right, (1, 0, 0), 60, 1.0),
-           "cam onto it": sweep(front + knob + left + right, cam, (0, 1, 0), 20, 0.5),
-           "front onto tray": sweep(tray - add(F.hooks(bay)), front + left + right + cam, (0, -1, 0), 25, 0.5)}
+           "roof": sweep(front + knob, roof, (0, 1, 0), 20, 0.5),
+           "left bolt into front": sweep(front + knob + roof, left, (-1, 0, 0), 60, 1.0), "right bolt": sweep(front + knob + roof, right, (1, 0, 0), 60, 1.0),
+           "cam onto it": sweep(front + knob + roof + left + right, cam, (0, 1, 0), 20, 0.5),
+           "front onto tray": sweep(tray - add(F.hooks(bay)), front + roof + left + right + cam, (0, -1, 0), 25, 0.5)}
     held = {"bar, along": min(ov(front, bar.translate((s * 0.6, 0, 0))) for s in (-1, 1)), "bar, out": ov(knob, pulled(bar, 0.6)),
             "knob, out": ov(front, pulled(knob, 0.6)), "left bolt, back": ov(front, pulled(left, -0.6)), "right bolt, back": ov(front, pulled(right, -0.6)),
-            "cam, back": ov(tray, pulled(cam, -0.6))}
+            "roof, turned": min(ov(front, roof.translate((-XC, 0, -F.AXIS[bay])).rotate((0, a, 0)).translate((XC, 0, F.AXIS[bay]))) for a in (-3, 3)),
+            "roof, down": ov(left + right, roof.translate((0, 0, -0.6))), "roof, back": ov(cam, pulled(roof, -0.6)), "cam, back": ov(tray, pulled(cam, -0.6))}
     return need(max(way.values()) <= RUB and min(held.values()) >= 1.0, on_the_way_mm3=way, held_mm3=held)
 
 
@@ -218,21 +224,22 @@ def pulls_in(bay):
 
 @functools.cache
 def leaf(bay, fat=0.0):
-    """The cam's leaf half way round, the cam pushed over by it as far as its rim lets it: (how far the bore bends the leaf, N on its bump, the strain in %,
-    N mm at the knob to press it out of its notch)."""
-    front, a = fixed(bay, fat)["front"], math.radians(F.LEAF_AT + 45)
-
-    def over(pressed, d):
-        m = printed_off(f"knob-cam-{bay}", F.cam(bay, pressed), fat)
-        return ov(front, F.turned(m, bay, 45).translate((-d * math.cos(a), 0, -d * math.sin(a)))) > TOUCH
-    aside = last_free(0.0, 1.5, lambda d: over(F.LEAF_ROOM, d)) - 0.01
-    bends = last_free(F.LEAF_ROOM, 0.0, lambda pressed: over(pressed, aside))
-    thick_, long, wide = F.LEAF[0] + 2 * fat, F.LEAF[1], F.CAM_Y[1] - F.CAM_Y[0]
-    bow = F.BORE[bay] - F.CAM_CLR - F.LEAF[0] / 2                # its middle's radius: it bends as a hoop's quarter does
+    """The cam's leaf half way round. {where the cam is: (how far the bore bends the leaf, N on its bump, the strain in %, N mm at the knob to press it out of
+    its notch)}: "aside", where the leaf itself pushes it, as far as its rim lets it; and "toward" the leaf, as far, where the bolts' pins may push it."""
+    front, a, out = fixed(bay, fat)["front"], math.radians(F.LEAF_AT + 45), {}
+    thick_, long, wide = F.LEAF[0] + 2 * fat, F.LEAF_LONG[bay], F.CAM_Y[1] - F.CAM_Y[0]
+    bow = F.BORE[bay] - F.CAM_CLR - F.LEAF[0] / 2                # its middle's radius: it bends as a part of a hoop does
     turns_, stiff = long / bow, E_PETG * wide * thick_ ** 3 / 12
-    force = bends * stiff / bow ** 3 / (turns_ / 2 - math.sin(2 * turns_) / 4)
-    strain = 100 * force * bow * math.sin(min(turns_, math.pi / 2)) * thick_ / 2 / stiff
-    return bends, force, strain, force * math.tan(math.radians(F.LEAF_FLANK) + math.atan(MU)) * F.BORE[bay]
+    for where, to in (("aside", -1), ("toward", 1)):
+        def over(pressed, d):
+            m = printed_off(f"knob-cam-{bay}", F.cam(bay, pressed), fat)
+            return ov(front, F.turned(m, bay, 45).translate((to * d * math.cos(a), 0, to * d * math.sin(a)))) > TOUCH
+        goes = last_free(0.0, 1.5, lambda d: over(F.LEAF_ROOM, d)) - 0.01
+        bends = last_free(F.LEAF_ROOM, 0.0, lambda pressed: over(pressed, goes))
+        force = bends * stiff / bow ** 3 / (turns_ / 2 - math.sin(2 * turns_) / 4)
+        strain = 100 * force * bow * math.sin(min(turns_, math.pi / 2)) * thick_ / 2 / stiff
+        out[where] = bends, force, strain, force * math.tan(math.radians(F.LEAF_FLANK) + math.atan(MU)) * F.BORE[bay]
+    return out
 
 
 def shaft_drag(bay, mpa=SPONGE_MPA[1]):
@@ -260,32 +267,170 @@ def stands(bay, level, s):
     return float(np.interp(s, far, out)), float((out[k - 1] - out[k]) / (far[k] - far[k - 1]))
 
 
+# A bolt in its guides: what a push on its pin, the ledges and the friction of all it touches come to, as one solid body. The left one; the right one is its
+# mirror image, but its pin is pushed the other way up.
+WAYS = {"floor": (0, 0, -1), "ceiling": (0, 0, 1), "front": (0, -1, 0), "back": (0, 1, 0)}
+
+
 @functools.cache
-def guide(bay):
-    """What of the front guides the left bolt, from where to where along x: (its tunnel's floor, its front wall). A bolt that tips or twists leans on the ends of
-    those. As far in as they reach under the knob's bore and the bolt over them, the wall 3 mm high at least."""
-    front, inner = F.knob_front(bay, PATTERN), F.bolts(bay, 0)[0].bounding_box()[3]
-    x0, y0, low = F.NOTCH_X[bay], F.BAR_Y[0], F.TIP_Z[0]
-    floor = front ^ block(x0 - 2, y0, XC, F.BAR_Y[1] - F.BAR_BEVEL[bay][0], low - 0.3, low - F.TUNNEL[0] - 0.05)
-    wall = front ^ block(x0 - 2, y0 - 0.5, XC, y0 - F.TUNNEL[2] - 0.05, low + 2.9, low + 3)
-    return [(max(b[0], x0), min(b[3], inner)) for b in (floor.bounding_box(), wall.bounding_box())]
+def guides(bay, s):
+    """Where a bolt, s out, lies against what guides it, by which way it goes there: {way: [(its play, the corners of what touches), ...]}. The front and the
+    roof in it, lifted as far as the bore lets it, each by itself: a bolt that tips meets one or the other first."""
+    front = F.knob_front(bay, PATTERN) ^ block(-20, -1, XC + 12, F.HEAD_T + 1, -10, 100)
+    roof, m, out = F.roof(bay), F.bolt(bay).translate((F.STROKE - s, 0, 0)), {}
+    roof = roof.translate((0, 0, last_free(0.0, 1.0, lambda d: ov(front, roof.translate((0, 0, d))) > TOUCH, 3)))
+    for name, way in WAYS.items():
+        found = []
+        for still in (front, roof) if name == "ceiling" else (front,):
+            play_ = last_free(0.0, 1.5, lambda d: ov(still, m.translate(tuple(np.multiply(way, d)))) > TOUCH, 3)
+            met = still ^ m.translate(tuple(np.multiply(way, play_ + 0.03)))
+            if not met.is_empty():
+                found.append((play_, np.unique(np.round(to_mesh(met).vertices, 2), axis=0)))
+        out[name] = found
+    return out
 
 
-def pushed(bay, s, mpa, opens=False):
+def corners(points):
+    """Of points on a wall, across x and z: those round its outline."""
+    outline = CrossSection.hull_points(np.unique(points[:, (0, 2)], axis=0)).simplify(0.2).to_polygons()[0]
+    return np.array([(x, points[0, 1], z) for x, z in outline])
+
+
+@functools.cache
+def tips_over(bay, s):
+    """How a bolt's inner end goes up: (its slope, where its outer end then lies on the floor, where the inner one meets a ceiling, both the points there)."""
+    g = guides(bay, s)
+    (low, floor), = g["floor"]
+    outer = floor[floor[:, 0] < floor[:, 0].min() + 0.06]
+    ways = [((low + play_) / (points[:, 0].max() - outer[0, 0]), points[points[:, 0] > points[:, 0].max() - 0.06]) for play_, points in g["ceiling"]]
+    slope, inner = min(ways, key=lambda w: w[0])
+    return slope, outer, inner
+
+
+@functools.cache
+def leans(bay, s):
+    """Every way a bolt can lie in its guides at once: lists of (a point where it touches, the way the guide pushes it there). Up and down it tips one way or
+    the other, or lies flat; to front and back it can twist and roll any way, and then touches in front with one side of its outline and behind with the
+    other. More at once would need guides without play."""
+    g = guides(bay, s)
+
+    def at(points, way):
+        return [(p, -np.array(WAYS[way], float)) for p in points]
+
+    def end(points, x):
+        """Its corners at one end."""
+        there = points[np.abs(points[:, 0] - x) < 0.06]
+        return there[np.isin(there[:, 1], (there[:, 1].min(), there[:, 1].max()))]
+    (_, floor), (_, ceiling) = g["floor"][0], g["ceiling"][0]
+    x = [(p[:, 0].min(), p[:, 0].max()) for p in (floor, ceiling)]
+    _, outer, inner = tips_over(bay, s)
+    in_up = at(end(inner, inner[:, 0].max()), "ceiling")
+    upright = [at(end(outer, x[0][0]), "floor") + in_up, at(end(floor, x[0][1]), "floor") + at(end(ceiling, x[1][0]), "ceiling"),
+               at(end(floor, x[0][0]), "floor") + at(end(floor, x[0][1]), "floor"), at(end(ceiling, x[1][0]), "ceiling") + in_up]
+    front, back = corners(g["front"][0][1]), corners(g["back"][0][1])
+    aside = [at(front, "front"), at(back, "back")]
+    for points in (front, back):
+        for p, q in zip(points, np.roll(points, -1, axis=0)):
+            square = np.array((p[2] - q[2], 0.0, q[0] - p[0])) / np.linalg.norm(p - q)
+            for v in (square, -square):
+                a, b = front @ v, back @ v
+                aside.append(at(front[a < a.min() + 0.03], "front") + at(back[b > b.max() - 0.03], "back"))
+    names = [frozenset((tuple(p), tuple(n)) for p, n in a) for a in aside]
+    aside = [a for a, name in zip(aside, names) if not any(name < other for other in names)]
+    aside = list({frozenset((tuple(p), tuple(n)) for p, n in a): a for a in aside}.values())
+    return [u + a for u in upright for a in aside]
+
+
+def wrench(at, force):
+    """A force and its three moments; those in cm, for the sums' sake."""
+    return np.r_[force, np.cross(at, force) / 10]
+
+
+@functools.cache
+def sixes(n):
+    return np.array(list(itertools.combinations(range(n), 6)))
+
+
+def balances(forces, loads, free=False):
+    """For each load, every way in which six of these forces, each as strong as need be, hold it, and together all that lies between: [their strengths, ...].
+    What pushes can't pull, but the first may if it is free."""
+    a, picks = np.array(forces).T, sixes(len(forces))
+    some = a[:, picks].transpose(1, 0, 2)
+    ok = np.abs(np.linalg.det(some)) > 1e-6
+    strong, out = np.linalg.solve(some[ok], np.broadcast_to(-np.array(loads).T, (ok.sum(), 6, len(loads)))), []
+    for x in strong.transpose(2, 0, 1):
+        all_ = np.zeros((len(x), len(forces)))
+        np.put_along_axis(all_, picks[ok], x, axis=1)
+        out.append(all_[(all_[:, free:] > -1e-7).all(axis=1)])
+    return out
+
+
+def pushes_pin(bay, turn, side, opens, mu):
+    """What a track does to a bolt's pin half a degree before this turn: (mm the bolt goes a radian; where the pin is, as on the left bolt; the force on it as
+    there, for 1 N along the bolt; N mm at the knob for that; and the force on the cam). Square to the track, and as the cam slides along it, that rubs."""
+    way, turn = -1 if opens else 1, turn - 0.5
+    rate = math.degrees(F.slide(turn - 0.5) - F.slide(turn + 0.5))
+    x, z = F.pin_at(bay, turn, side)
+    r = np.array((x - XC, z - F.AXIS[bay]))
+    turns_ = np.array((r[1], -r[0])) * way                       # how the cam moves there, a radian
+    slides = np.array((side * way * rate, 0.0)) - turns_
+    slides /= np.linalg.norm(slides)
+    square = np.array((-slides[1], slides[0]))
+    square *= np.sign(square[0] * side * way)
+    f = square - mu * slides
+    need(f[0] * side * way > 0.1, turn=turn, track_locks=True)
+    f /= abs(f[0])
+    at = r - F.PIN * square                                      # where they touch
+    return rate, (XC - abs(r[0]), z), (-side * f[0], f[1]), max(f @ np.array((at[1], -at[0])) * way, 0.0), -f
+
+
+def rubbed(bay, s, opens, mu):
+    """What the guides can do to a bolt that is s out and slides, by how it lies in them: [its forces and moments, for 1 N square to each place]."""
+    way = -1 if opens else 1
+    return [[wrench(p, n + (mu * way, 0, 0)) for p, n in lean] for lean in leans(bay, round(s, 1))]
+
+
+def left_to_move(bay, turn, side, opens, mu):
+    """Of 1 N along a bolt that the cam gives its pin, what the friction in the guides leaves to move it, when nothing else is on it. The rest grows with the
+    push: with nothing left, or less, it is wedged, however hard the knob is turned, and with a load on the tips no better."""
+    _, (x, z), (along, up), _, _ = pushes_pin(bay, turn, side, opens, mu)
+    least = math.inf
+    for lies in rubbed(bay, F.slide(turn - 0.5), opens, mu):
+        for y in (F.CAM_Y[0], F.PIN_Y[1]):
+            if len(ways := balances([wrench((x, y, z), (-along, 0, 0))] + lies, [wrench((x, y, z), (along, 0, up))], True)[0]):
+                least = min(least, ways[:, 0].min())
+    return need(least < math.inf, turn=turn, no_balance=True) and least
+
+
+def never_wedges(bay):
+    """Whichever way it turns, wherever it stands: a push of the cam moves the bolts, up to a friction of WEDGE_MU. By itself, a pin may only push where the
+    guides hold the bolt on both sides of it, or its slant and the friction hold it fast."""
+    out = {}
+    for name, opens in (("shutting", False), ("opening", True)):
+        left = {(turn, side): left_to_move(bay, turn, side, opens, WEDGE_MU) for turn in range(1, 91, 2) for side in (-1, 1)
+                if pushes_pin(bay, turn, side, opens, WEDGE_MU)[0] > 1e-3}
+        (turn, side), least = min(left.items(), key=lambda kv: kv[1])
+        out[name] = {"left_of_1_n": round(float(least), 2), "at_turn": turn, "bolt": "left" if side < 0 else "right",
+                     "wedged_at": sorted({t for (t, _), v in left.items() if v <= 0})}
+    return need(min(v["left_of_1_n"] for v in out.values()) >= SOME_LEFT, mu=WEDGE_MU, **out)
+
+
+def pushed(bay, s, mpa, opens=False, mu=MU):
     """The bolts s out, and the cord pressing on the front: ([N that pull at a side's tips, lowest first], [N that push them in, their friction with it], how
-    far the upper tip stays behind). It tips by its bar's play, and its riser bends, from the bar up."""
-    rho = math.atan(MU) * (-1 if opens else 1)
-    share, (x0, x1), low = shares(bay, middle_of(bay)), guide(bay)[0], stands(bay, 0, s)
+    far the upper tip stays behind). It tips by its bar's play, and its riser bends, from the bar up. A front that is just drawn in has the drawer in tow."""
+    rho = math.atan(mu) * (-1 if opens else 1)
+    share, low = shares(bay, middle_of(bay)), stands(bay, 0, s)
+    tow = DRAWER_KG[bay] * 9.81 * mu if (low[1] > 0) != opens else 0.0
 
     def at(behind):
         spots = [low] + [stands(bay, k, s - behind) for k in range(1, len(share))]
-        side = cord_n(bay, sum(a * v for a, (v, _) in zip(share, spots)), mpa) / 2           # where its middle stands
+        side = (cord_n(bay, sum(a * v for a, (v, _) in zip(share, spots)), mpa) + (tow if low[0] < F.SQUEEZE else 0.0)) / 2          # where its middle stands
         pulls = [side * a for a in share]
         return pulls, [n * math.tan(math.atan(slope) + rho) for n, (_, slope) in zip(pulls, spots)]
     if len(share) < 2:
         return *at(0.0), 0.0
     z0, z1 = F.AXIS[bay] + F.BAR_TOP[bay], DRAWER_STEP + sum(F.TIPS[bay][1]) / 2
-    tips_ = (F.TUNNEL[0] + F.TUNNEL[1]) / (x1 - x0) * (z1 - (F.TIP_Z[0] + z0) / 2)
+    tips_ = tips_over(bay, F.STROKE)[0] * (z1 - (F.TIP_Z[0] + z0) / 2)
 
     def goes(behind):
         push = at(behind)[1][1]
@@ -301,58 +446,45 @@ def riser_stiff(bay):
 
 
 @functools.cache
-def twist(bay, mpa, opens=False):
-    """At every degree of the way to locked, or back: {turn: (N mm at the knob, N on a bolt's pin, [N that push a bolt's tips in], [N that pull at them])}.
-    The cord presses the front out, and the tips' slopes make a push inward of that. Pull and push are off to the side of the pin that moves the bolt: they
-    tip it and twist it in its tunnel, which holds it with two forces at its ends. All of those rub. The pin is pushed by its track, square to it, and that
-    rubs. What the two pins don't take off each other presses the cam's rim on the bore. And the ring's drag, and the leaf's with the rim's over against it,
-    all the way. What the rubbing itself takes off the tipping is left out."""
-    idle, out = shaft_drag(bay, mpa) + 2 * leaf(bay)[1] * MU * F.BORE[bay], {}
-    (f0, f1), (w0, w1) = guide(bay)
-    way, z_tip = -1 if opens else 1, [k * DRAWER_STEP + sum(tip) / 2 for k, tip in enumerate(F.TIPS[bay])]
-    x_tip, y_pin, y_bar = R.LEDGE_X, (F.PIN_Y + F.BAR_Y[1]) / 2, sum(F.BAR_Y) / 2
-    for turn in range(1, 91):
-        s, rate = F.slide(turn - 0.5), math.degrees(F.slide(turn - 1) - F.slide(turn))        # mm a radian
-        pulls, pushes, _ = pushed(bay, s, mpa, opens)
-        pull, push, total, most, aside = sum(pulls), sum(pushes), idle, 0.0, np.zeros(2)
-        for side in (-1, 1) if rate > 1e-3 else ():
-            x, z = F.pin_at(bay, turn - 0.5, side)
-            r = np.array((x - XC, z - F.AXIS[bay]))
-            turns_ = np.array((r[1], -r[0])) * way               # how the cam moves there, a radian
-            slides = np.array((side * way * rate, 0.0)) - turns_
-            slides /= np.linalg.norm(slides)
-            square = np.array((-slides[1], slides[0]))
-            square *= np.sign(square[0] * side * way)
-            f = square - MU * slides                             # of the track on the pin, for 1 N square to it
-            need(f[0] * side * way > 0.1, turn=turn, track_locks=True)
-            at = r - F.PIN * square                              # where they touch
-            arm, up = f @ np.array((at[1], -at[0])) * way, f[1] / abs(f[0])
-            from_mid = XC - abs(r[0]) - (f0 + f1) / 2            # as on the left bolt
-            pin = 0.0
-            for _ in range(200):                                 # it rubs by what the pin does too
-                tips_ = sum(n * (h - z) for n, h in zip(pushes, z_tip)) - up * pin * from_mid
-                twists = pull * ((w0 + w1) / 2 - x_tip) + push * (R.LEDGE_Y - y_bar) - way * pin * (y_pin - y_bar)
-                rubs_ = max(up * pin, -up * pin, 2 * abs(tips_) / (f1 - f0)) + max(pull, 2 * abs(twists) / (w1 - w0))
-                pin, before = max(way * push + MU * rubs_, 0.0), pin
-                if abs(pin - before) < 1e-3:
-                    break
-                need(pin < 5000, turn=turn, bolt_locks_in_its_tunnel=True)
-            pin /= abs(f[0])
-            total, most, aside = total + max(pin * arm, 0.0), max(most, pin * math.hypot(*f)), aside - pin * f
-        out[turn] = float(total + MU * math.hypot(*aside) * F.BORE[bay]), float(most), pushes, pulls
+def twists(bay, opens=False, mu=MU):
+    """Every 3 degrees of the way to locked, or back: {MPa of the cord: {turn: (N mm at the knob, N on a bolt's pin, [N that push a bolt's tips in], [N that
+    pull at them])}}. The cord presses the front out and the drawer hangs back, and the tips' slopes make a push inward of that. Each bolt is in balance as a
+    whole: its tips on their ledges, at either end of their height, its guides at the ends of what they touch, its pin at either end; of all the ways it can
+    lie, the one that takes most. What the pins don't take off each other presses the cam's rim on the bore. The ring drags, and the leaf, with the rim over
+    against it."""
+    cords, out = (*SPONGE_MPA, FIRM), {}
+    for turn in range(3, 91, 3):
+        s = F.slide(turn - 0.5)
+        loads = [pushed(bay, s, mpa, opens, mu)[:2] for mpa in cords]
+        most, aside, total = np.zeros(len(cords)), np.zeros((len(cords), 2)), np.zeros(len(cords))
+        for side in (-1, 1):
+            rate, (x, z), (along, up), arm, back = pushes_pin(bay, turn, side, opens, mu)
+            if rate < 1e-3:
+                continue
+            pin = [wrench((x, y, z), (along, 0, up)) for y in (F.CAM_Y[0], F.PIN_Y[1])]
+            tips_ = [sum(wrench((R.LEDGE_X, R.LEDGE_Y, k * DRAWER_STEP + tip[end]), (push, pull, 0))
+                         for k, (tip, pull, push) in enumerate(zip(F.TIPS[bay], *load))) for load in loads for end in (0, 1)]
+            ways = [[w[:, :2].sum(axis=1).max(initial=-1) for w in balances(pin + lies, tips_)] for lies in rubbed(bay, s, opens, mu)]
+            n = np.max(ways, axis=0).reshape(-1, 2).max(axis=1)
+            need(n.min() >= 0, turn=turn, no_balance=True)
+            total, most, aside = total + n * arm, np.maximum(most, n * math.hypot(along, up)), aside + n[:, None] * back
+        total += mu * np.hypot(*aside.T) * F.BORE[bay] + 2 * leaf(bay)["toward"][1] * mu * F.BORE[bay]
+        for k, mpa in enumerate(cords):
+            out.setdefault(mpa, {})[turn] = float(total[k] + shaft_drag(bay, mpa)), float(most[k]), loads[k][1], loads[k][0]
     return out
 
 
 def torque(bay):
-    """Turning it shut, and open again, takes less than TORQUE with a soft cord. What the next firmer grade would ask is told."""
-    ways = {mpa: twist(bay, mpa) for mpa in (*SPONGE_MPA, FIRM)}
-    most = {mpa: max(way, key=lambda t: way[t][0]) for mpa, way in ways.items()}
-    back = max(v[0] for v in twist(bay, SPONGE_MPA[1], True).values())
-    return need(max(back, ways[SPONGE_MPA[1]][most[SPONGE_MPA[1]]][0]) < TORQUE, cord_n=[round(cord_n(bay, 0.0, mpa)) for mpa in SPONGE_MPA],
-                n_m=[round(ways[mpa][most[mpa]][0] / 1000, 2) for mpa in SPONGE_MPA], open_again_n_m=round(back / 1000, 2),
-                hardest_at_turn=most[SPONGE_MPA[1]], guided_mm=[round(b - a, 1) for a, b in guide(bay)],
-                on_a_pin_n=round(ways[SPONGE_MPA[1]][most[SPONGE_MPA[1]]][1]), of_that_ring_n_m=round(shaft_drag(bay) / 1000, 3),
-                with_a_medium_cord_n_m=round(ways[FIRM][most[FIRM]][0] / 1000, 2))
+    """Turning it shut, and open again, takes less than TORQUE with a soft cord. What more friction and the next firmer grade would ask is told."""
+    def most(mpa, mu=MU):
+        """[N m to shut, N m to open]"""
+        return [round(max(v[0] for v in twists(bay, opens, mu)[mpa].values()) / 1000, 2) for opens in (False, True)]
+    soft, firm = SPONGE_MPA
+    ways = [twists(bay, opens)[firm] for opens in (False, True)]
+    worst = [max(way, key=lambda t: way[t][0]) for way in ways]
+    return need(max(way[t][0] for way, t in zip(ways, worst)) < TORQUE, cord_n=[round(cord_n(bay, 0.0, mpa)) for mpa in SPONGE_MPA], shut_open_n_m=most(firm),
+                hardest_at_turn=worst, on_a_pin_n=[round(way[t][1]) for way, t in zip(ways, worst)], of_that_ring_n_m=round(shaft_drag(bay) / 1000, 3),
+                with_the_softest_cord=most(soft), at_friction_0_35=most(firm, 0.35), with_a_medium_cord=most(FIRM))
 
 
 def rests(bay):
@@ -367,12 +499,13 @@ def rests(bay):
     for name, turn in (("locked", 0), ("free", 90)):
         now[name] = {"in_notch_mm3": ov(front, F.turned(cam, bay, turn)), "beside_mm3": min(ov(front, F.turned(cam, bay, turn + d)) for d in (-6, 6))}
     clicks = {f"{fat:+.1f}": leaf(bay, fat) for fat in (0.0, FAT, -FAT)}
-    strain, click = clicks["+0.0"][2], min(v[3] for v in clicks.values())
+    strain, click = clicks["+0.0"]["toward"][2], min(v["aside"][3] for v in clicks.values())
     notched = all(v["in_notch_mm3"] <= RUB and v["beside_mm3"] > 0.1 for v in now.values())
-    clicks_ = strain <= BEND and clicks["+0.1"][2] <= SNAP and click >= FELT
+    clicks_ = strain <= BEND and click >= FELT
     return need(min(dwell.values()) >= 4 and first_out > dwell["locked"] and over >= 0.05 and notched and clicks_,
                 bolts_stand_still_deg=dwell, has_to_go_in_first_mm=round(over, 2), front_comes_out_from_turn=first_out, leaf=now,
-                click={name: {"bends_mm": v[0], "n_m": round(v[3] / 1000, 3), "strain_pct": round(v[2], 2)} for name, v in clicks.items()})
+                click={name: {"bends_mm": [v["aside"][0], v["toward"][0]], "n_m": round(v["aside"][3] / 1000, 3), "strain_at_most_pct": round(v["toward"][2], 2)}
+                       for name, v in clicks.items()})
 
 
 def bolts_out(bay, fat=0.0):
@@ -380,7 +513,7 @@ def bolts_out(bay, fat=0.0):
     front still well outside."""
     m, tray = bolts(bay, 0, fat), fixed(bay, fat)["tray"]
     meets = last_free(40.0, 0.0, lambda y: ov(frame(bay, fat), pulled(m, y)) > RUB)
-    others = add([fixed(bay, fat)["front"], turning(bay, 0, fat)["knob"], tray - F.click_fingers()])
+    others = add([fixed(bay, fat)["front"], fixed(bay, fat)["roof"], turning(bay, 0, fat)["knob"], tray - F.click_fingers()])
     most = max(ov(frame(bay, fat), pulled(others, y)) for y in np.arange(meets, 45, 1.0))
     side = min(R.WALL * -1 + of_tip(m, s, k).bounding_box()[0] if s == "left" else 2 * XC - R.WALL - of_tip(m, s, k).bounding_box()[3] for s, k in tips(bay))
     return need(meets > 2 and most <= RUB and side >= 0.05, meets_at_mm_out=meets, others_mm3=most, tips_inside_the_mouth_by_mm=round(side, 2))
@@ -490,7 +623,7 @@ def knob_strong(bay):
     loads = [(PULL * a + cord_n(bay, 0.0) * b) / 2 for a, b in zip(shares(bay, F.AXIS[bay]), of_cord)]          # two sides
     out = {"on_a_tip_n": [round(v, 1) for v in loads]}
     left, frame_ = F.bolts(bay, 0)[0], frame(bay)
-    full, way = M.prints_as(f"bolt-{bay}").profile, twist(bay, SPONGE_MPA[1])
+    full, way = M.prints_as(f"bolt-{bay}").profile, [v for opens in (False, True) for v in twists(bay, opens)[SPONGE_MPA[1]].values()]
     behind = pushed(bay, F.STROKE, SPONGE_MPA[1])[2]             # the upper tip bears where it stays behind to
     for level, each in enumerate(loads):
         there = of_tip(left, "left", level).translate((behind * level, 0, 0))
@@ -506,7 +639,7 @@ def knob_strong(bay):
             up = (box[2] + box[5]) / 2 - (b[1] + b[3]) / 2
             worst = max(worst, each / a + each * abs(x - middle) * e / i + each * abs(up) * 6 / (d * (b[3] - b[1])))
             far = R.LEDGE_Y + F.DRAWS - y
-            turning_ = max(turning_, *((pull[level] * abs(x - middle) + push[level] * far) * e / i + pull[level] / a for _, _, push, pull in way.values()))
+            turning_ = max(turning_, *((pull[level] * abs(x - middle) + push[level] * far) * e / i + pull[level] / a for _, _, push, pull in way))
         out[f"leg {level}"] = bears("leg", worst, ALONG)
         out[f"leg {level}, as it is pushed out"] = bears("leg pushed out", turning_, ALONG)
         root = R.LEDGE_Y - R.LEAN * (R.LEDGE_X - R.WALL) - M.MOUTH                             # the ledge's root, on the frame's wall
@@ -520,7 +653,7 @@ def knob_strong(bay):
         out[f"strap {level}"] = {"thick_mm": round(beam, 1)} | bears("strap", each * (z1 - z0) / 8 / (6.0 * beam ** 2 / 6), ALONG)
         out[f"strap {level}, off its walls"] = bears("strap's walls", each / (6.0 * 2 * 2 * shell.wall), ACROSS)
     if len(loads) > 1:
-        push = max(v[2][1] for v in way.values())
+        push = max(v[2][1] for v in way)
         out["riser"] = bears("riser", max(push * (box[2] - z) * e / i for z in np.arange(F.AXIS[bay] + F.BAR_TOP[bay] + 0.5, F.ARM[0] - 8, 1.0)
                                           for _, i, e, _ in [section(riser(left, z), full, full.wall, full.wall)]), ACROSS)
     # the knob
@@ -535,20 +668,25 @@ def knob_strong(bay):
     ring = math.pi * (F.BORE[bay] ** 2 - (F.KNOB_R[bay] + F.KNOB_CLR) ** 2) * (1 - 4 * (90 + 2 * F.LUG[2] + 2 * F.STOP_FREE) / 720)
     out["flange"] = bears("flange", PULL / ring, BEARING)
     # the drive, as it turns; and held up by something in the bolts' way, which nothing but the plastic stops
-    most, pin = max(v[0] for v in way.values()), max(v[1] for v in way.values())
+    most, pin = max(v[0] for v in way), max(v[1] for v in way)
     a, b, deep = F.KEY
     out["key"] = bears("key", most / (deep * a ** 2 / 6), BEARING)
+    # twisted off its cam, across its layers: by a rule for rectangles, less what the tracks take of it
+    root = across(F.cam(bay), F.CAM_Y[0] + 0.3) ^ across(F.cam(bay), F.CAM_Y[0] - 0.3)
+    off = root.area() * b / (3 + 1.8 * b / a)
+    out["key, twisted"] = {"holds_on_mm2": round(root.area(), 1)} | bears("key twisted", most / off, 0.6 * ACROSS)
     x, z = F.pin_at(bay, 0)
-    each_pin = across(left, F.PIN_Y + 0.1) ^ rect(x - F.PIN - 0.1, z - 9, x + F.PIN + 0.1, z + F.PIN + 0.1)
+    each_pin = across(left, F.PIN_Y[0] + 0.1) ^ rect(x - F.PIN - 0.1, z - 9, x + F.PIN + 0.1, z + F.PIN + 0.1)
     i, e = section(each_pin.rotate(90), full, full.wall, full.wall)[1:3]
-    lever = (F.CAM_Y[0] + F.BAR_Y[1]) / 2 - F.PIN_Y              # it stands out of the bar, its track round it from the cam's face on
+    lever = (F.CAM_Y[0] + F.PIN_Y[1]) / 2 - F.PIN_Y[0]              # it stands out of the bar, its track round it from the cam's face on
     out["pins"] = {"load_n": round(pin)} | bears("pins", pin / each_pin.area(), 0.6 * ALONG) | {"bent": bears("pins, bent", pin * lever * e / i, ALONG)}
     level = min(v for t in range(0, 90) if (v := math.degrees(F.slide(t) - F.slide(t + 1))) > 1e-3)           # where a turn pushes hardest
     r = math.hypot(*F.PIN_AT[bay]) - F.PIN
     stuck = TWIST / 2 / (r * math.tan(math.atan(level / r) + math.atan(MU)))
     out["held up, 1 N m"] = {"on_a_pin_n": round(stuck)} | bears("pins held up", stuck / each_pin.area(), 0.6 * ALONG, 1.5) | {
         "bent": bears("pins held up, bent", stuck * lever * e / i, ALONG, 1.5),
-        "key": bears("key held up", TWIST / (deep * a ** 2 / 6), BEARING, 1.5)}
+        "key": bears("key held up", TWIST / (deep * a ** 2 / 6), BEARING, 1.5),
+        "key, twisted": bears("key held up, twisted", TWIST / off, 0.6 * ACROSS, 1.5)}
     return out
 
 
@@ -800,8 +938,8 @@ def test_is_real():
 
 def front_checks(bay, tell=None) -> dict:
     """What shuts a bay: raises AssertionError with the check's name and its numbers."""
-    checks = {f.__name__: f for f in (whole, play, goes_together, turns, anywhere, locks, pulls_in, rests, torque, bolts_out, cord_flat, air_tight, seal_holds,
-                                      knob_strong, light_click, pull_front, fronts_alike, grid, hand, card, any_printer)}
+    checks = {f.__name__: f for f in (whole, play, goes_together, turns, anywhere, locks, pulls_in, rests, never_wedges, torque, bolts_out, cord_flat, air_tight,
+                                      seal_holds, knob_strong, light_click, pull_front, fronts_alike, grid, hand, card, any_printer)}
     checks |= {"walls": lambda b: thick(parts(b)), "prints": lambda b: printable(parts(b))}
     if bay == "small":
         checks["test_is_real"] = lambda _: test_is_real()

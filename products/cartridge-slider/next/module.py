@@ -78,10 +78,10 @@ PRINTS = {"channel": ("PETG", "shell", 5.0),             # pieces of a frame
           "bumper": ("TPU", "full", 3.0),
           "front-pull": ("PETG", "full", 0.0),
           "front-knob": ("PETG", "shell", 0.0),
-          "knob": ("PETG", "full", 0.0),                 # with its bar and its cam
+          "knob": ("PETG", "full", 0.0),                 # with its bar, its roof and its cam
           "bolt": ("PETG", "full", 3.0)}
 # What is up as a part prints, by the same names; z where it isn't here. What is of a frame stands on its back, and so do the pull front, the
-# knob and its cam; the knob front and the knob's bar lie on their faces. A runner lies on the side that looks at the tray, and so do its stop and
+# knob, its roof and its cam; the knob front and the knob's bar lie on their faces. A runner lies on the side that looks at the tray, and so do its stop and
 # the bumpers; what is of a tray prints as it is
 UP = {"channel": "-y", "mouth": "-y", "front-pull": "-y", "front-knob": "y", "knob-bar": "y", "knob": "-y", "runner": "x", "bumper": "x"}
 

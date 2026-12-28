@@ -5,14 +5,15 @@ everything is drawn on the lowest drawer, shut and locked.
                   pressed on the frame's edge; it doesn't rub as the drawer slides.
   the drive       a quarter turn of the knob moves two bolts outward. The knob sits in the plate's bore from behind, so a pull on it goes straight into
                   the front. Behind it are the bolts, and behind those the cam, whose key goes between them into the knob: its tracks lead the bolts'
-                  pins. The knob stops on lugs of its own. A leaf of the cam clicks at both ends, and there the tracks run level, so nothing but the
-                  knob moves the bolts.
-  the bolts       go in tunnels through the plug, whose back wall takes what the front is pulled with. Each has a leg that reaches past the tray's corner
+                  pins, which stand about as high as the knob's axis, so that they are pushed straight outward, at a nearly even pace. The knob stops on
+                  lugs of its own. A leaf of the cam clicks at both ends, and there the tracks run level, so nothing but the knob moves the bolts.
+  the bolts       go in tunnels through the plug, whose back wall takes what the front is pulled with. In the knob's bore a roof goes on over them, past
+                  their pins: a bolt held only on one side of its pin would tip, and wedge. Each has a leg that reaches past the tray's corner
                   and a tip that goes behind the first stop's ledge (rail.py): the tip slopes, so the last of the turn draws the front in; then it lies
                   flat on the ledge. A tall front's reach up and hold on the upper drawer's ledges too: its cord is too far up to be held from below.
   together        1. the bar into the knob, along its groove; the front's hole then keeps it there. 2. a ring of cord round the knob, and both into the
-                  front from behind. 3. the bolts from the sides. 4. the cam from behind. 5. the cord into its groove. 6. the whole onto the tray, for
-                  good, whose front then keeps all of it in. No screw, no spring.
+                  front from behind. 3. the roof after them. 4. the bolts from the sides, under it. 5. the cam from behind: it keeps the roof in.
+                  6. the cord into its groove. 7. the whole onto the tray, for good, whose front then keeps all of it in. No screw, no spring.
   the pull front  v12's head: a hood to pull, a seat for the card under it, and round it a channel for the seal strip, which is squeezed against the
                   bay. It prints on its back, so up is toward the front there: what looks back in it leans 45 degrees.
   the hooks       four, on the tray's front, for they bend along its layers. Either front is pushed on once; its pockets are blind, so no air comes
@@ -66,33 +67,42 @@ FOOT_CLR = 0.2
 STROKE = 2.6
 LEG_X = (-2.8, 1.1)  # its leg: 0.4 beside the ledge, more than a shut drawer can go aside in its runners
 TIP_X = R.LEDGE_X - 2.2      # its tip's end, 0.35 before the frame's side: more than that too
-FLAT_IN = 0.7, 0.8   # so far past the ledge's edge the tip is flat, along its face; from there it slopes. A tall one's upper tip stays behind the lower
+FLAT_IN = 0.7, 0.9   # so far past the ledge's edge the tip is flat, along its face; from there it slopes. A tall one's upper tip stays behind the lower
                     # one, its bar tipped in its tunnel: so its flat is longer
 DRAWS = 0.85        # the slope draws the front in by so much
+TIP_BENDS = (0.2, 0.14), (0.4, 0.3), (0.6, 0.47), (0.8, 0.69)      # its bends, from the flat to its end: shares of its way out, of its way in. The
+                    # harder the cord presses the gentler, so that the bolts are pushed about as hard all the way
 TIP_Y = 20.0        # its back
 TIP_Z = (2.6, 7.5)  # over the click's finger, under the channel's lip, with room for a front that hangs lower or is lifted
 TIPS = {"small": (TIP_Z,), "tall": (TIP_Z, (2.6, 7.5))}      # one for each level of ledges
-BAR_Y = (1.5, 7.4)  # its bar; behind the knob it is only as thick as up to PIN_Y, and the pin stands out of that
+BAR_Y = (1.5, 7.4)  # its bar; behind the knob it is only as thick as up to PIN_Y[0], and the pin stands out of that
 BAR_TOP = {"small": 0.6, "tall": 2.4}   # its upper side, from the axis; its underside is the tip's
-PIN, PIN_Y = 2.25, 5.0       # radius; from here to the bar's back
-PIN_AT = {"small": (8.5, 1.75), "tall": (8.5, -0.1)}     # from the knob's axis, locked: outward and down. Nearer to its height it turns lighter
-BAR_BEVEL = {"small": (2.0, 2.0), "tall": (4.3, 2.0)}    # its back edges, the lower and the upper: so its tunnel's ceiling is short enough to print
-TUNNEL = (0.1, 0.2, 0.3)     # play under a bar, over it, before and behind it. A tall bolt tips in the first two, so they are small
+PIN, PIN_Y = 2.25, (4.2, 6.0)            # radius; from here to there: short and far forward, for a push behind the bar twists it
+PIN_AT = {"small": (8.4, 0.6), "tall": (8.4, 0.0)}       # from the knob's axis, locked: outward and down. At its height the cam pushes straight outward, on
+                    # both sides; a small one's bar ends too low for that, and the top of its pin with it
+BAR_BEVEL = {"small": (2.0, 2.0), "tall": (4.5, 2.0)}    # its back edges, the lower and the upper: so its tunnel's ceiling is short enough to print
+ROOF = (1.2, 4.2, 0.25, 0.1)             # the roof over them in the knob's bore: its front, its back; its play in the bore, and over the bars. Lifted, it
+                    # still ends a tipping bolt's way before the tunnels do
+ROOF_EAR = (0.55, 2.6)       # its ears: out of the bore, high
+TUNNEL = (0.1, 0.3, 0.3)     # play under a bar, over it, before and behind it
 NOTCH_X = {"small": 4.0, "tall": 6.3}    # the plug's sides are cut back to here for the legs, and for a tall one's
 RISER = (-5.2, 3.4)  # ... riser, which pushes its upper tip out: from side to side in the mouth, for a leg's thickness would bend by millimetres
 ARM = (40.5, 45.0, 9.0, 5.0)         # its second bar: its underside at its end, its top, how far in, how thick (from BAR_Y's front, to here)
 # the cam
-CAM_Y = (5.3, 9.9)
-TRACK, TRACK_CLR = 7.7, 0.25             # its tracks' floor; their play round a pin
+CAM_Y = (4.5, 9.9)
+TRACK, TRACK_CLR = 6.3, 0.25             # its tracks' floor; their play round a pin
 CAM_CLR = 0.25      # its rim in the bore: the leaf presses it over to the other side
 DWELL = 5.0         # degrees at each end over which the bolts stand still
-EASE = 10.0         # the bolts go so many times faster at first, where nothing presses yet, than at last, and 1 more
-KEY = (9.2, 5.0, 6.0)        # its key: wide, thick, deep in the knob
+EASE = 0.8          # the bolts go so many times faster at first, where nothing presses yet, than at last, and 1 more. Much faster and they would wedge there
+KEY = (10.4, 6.4, 6.0)       # its key: wide, thick, deep in the knob; less what the tracks take of its corners. It prints upright, so a twist shears it across
+                    # its layers: as thick as the pins leave room for
 KEY_CLR = 0.25
-LEAF = (1.6, 22.0, 1.25)     # the leaf in its rim: thick, long, its bump out of the bore's radius. Long and bent far, for a printer 0.1 off changes that by 0.4
+LEAF = (1.4, 1.7)   # the leaf in its rim: thick, its bump out of the bore's radius. Long and bent far, for a printer 0.1 off changes that by
+                    # 0.4, and the cam's play by as much
+LEAF_LONG = {"small": 30.0, "tall": 28.0}        # about as long as its hoop lets it: it is bent on every turn
 LEAF_FLANK = 55.0   # its bump's flanks, degrees: steeper clicks harder, from about 70 on it would lock
-LEAF_ROOM = 1.75    # behind it
-LEAF_AT = 45.0      # its bump's place, degrees over the right
+LEAF_ROOM = 2.3     # behind it
+LEAF_AT = 25.0      # its bump's place, degrees over the right
 # the card's place in it: a card goes in as a sliding door does
 CARD_SHOWS = {"small": (-4.3, 23.7, 4.5, 29.9), "tall": (-4.3, 23.7, 37.0, 74.9)}     # what is seen of it: x0, x1, z0, z1
 LIP_FACE = 1.2      # the face over its edges, thick
@@ -224,17 +234,24 @@ def track(bay, side):
 
 def bump(bay, grow=0.0):
     """The leaf's bump, out of the cam's rim into its notch in the bore; or the notch, wider all round."""
-    r, high = BORE[bay], LEAF[2] + grow
+    r, high = BORE[bay], LEAF[1] + grow
     flank = (high + 0.5) / math.tan(math.radians(LEAF_FLANK))
     tip = 0.4 + grow * 0.4
     return poly([(r - 0.5, -tip - flank), (r + high, -tip), (r + high, tip), (r - 0.5, tip + flank)]).rotate(LEAF_AT)
 
 
 @functools.cache
+def key(bay):
+    """The key's outline, round (0, 0), locked."""
+    a, b, _ = KEY
+    return rect(-a / 2, -b / 2, a / 2, b / 2) - track(bay, -1) - track(bay, 1)
+
+
+@functools.cache
 def cam(bay: str, pressed: float = 0) -> Manifold:
     """The cam as it is locked: its tracks forward, its key into the knob, a leaf in its rim, in its notch or pressed in so far by the bore. It prints
     on its back."""
-    r, (thick, long, _), (y0, y1) = BORE[bay] - CAM_CLR, LEAF, CAM_Y
+    r, (thick, _), long, (y0, y1) = BORE[bay] - CAM_CLR, LEAF, LEAF_LONG[bay], CAM_Y
     end = LEAF_AT + math.degrees(long / (r - thick / 2))         # its root
     a = math.radians(end)
     leaf, root = sector(r - thick, r, LEAF_AT - 7, end) + (bump(bay) - circle(r - 0.5)), ((r - thick / 2) * math.cos(a), (r - thick / 2) * math.sin(a))
@@ -243,13 +260,12 @@ def cam(bay: str, pressed: float = 0) -> Manifold:
     disc = circle(r) - sector(r - thick - LEAF_ROOM, r + 3, LEAF_AT - 11, end) + leaf + sector(r - thick, r, end - 1, end + 1)
     solid = along_y(round_axis(bay, disc), y0, y1)
     tracks = along_y(round_axis(bay, track(bay, -1) + track(bay, 1)), y0 - 1, TRACK)
-    a, b, deep = KEY
-    return solid - tracks + along_y(round_axis(bay, rect(-a / 2, -b / 2, a / 2, b / 2)), KNOB_Y[2] - deep, y0 + 0.1)
+    return solid - tracks + along_y(round_axis(bay, key(bay)), KNOB_Y[2] - KEY[2], y0 + 0.1)
 
 
 def drive(bay: str, turn: float = 0, more: float = 0) -> dict[str, Manifold]:
     """What the knob needs besides its bar and the bolts, by its file's name. Between its ends its leaf is pressed in, or by more in a tight bore."""
-    return {f"knob-cam-{bay}": turned(cam(bay, LEAF[2] + 0.15 + more if turn % 90 else 0), bay, turn)}
+    return {f"knob-cam-{bay}": turned(cam(bay, LEAF[1] + 0.3 + more if turn % 90 else 0), bay, turn)}
 
 
 def foot(clear=0.0):
@@ -264,7 +280,7 @@ def foot(clear=0.0):
 @functools.cache
 def knob_locked(bay):
     r, bore, (y0, y1, y2) = KNOB_R[bay], BORE[bay] - KNOB_CLR, KNOB_Y
-    (out, long, half), (a, b, deep) = LUG, KEY
+    out, long, half = LUG
     disc = loft((y0, round_axis(bay, circle(r - 0.4))), (y0 + 0.4, round_axis(bay, circle(r))), (y1 + 0.1, round_axis(bay, circle(r))))
     lugs = along_y(round_axis(bay, sector(r - 1, r + out, -half, half) + sector(r - 1, r + out, 180 - half, 180 + half)), y1 - long, y1 + 0.1)
     # the ring's groove: its back wall, its floor, its front wall at 45 degrees
@@ -273,8 +289,7 @@ def knob_locked(bay):
     flange = Manifold.revolve(lathe, 96).rotate((-90, 0, 0))
     flange = flange.translate((XC, 0, AXIS[bay]))
     groove = along_x(foot(FOOT_CLR), XC - 40, XC + 40).translate((0, 0, AXIS[bay]))
-    key = along_y(round_axis(bay, rect(-a / 2, -b / 2, a / 2, b / 2).offset(KEY_CLR, JoinType.Miter)), y2 - deep - 0.3, y2 + 1)
-    return disc + lugs + flange - groove - key
+    return disc + lugs + flange - groove - along_y(round_axis(bay, key(bay).offset(KEY_CLR, JoinType.Miter)), y2 - KEY[2] - 0.3, y2 + 1)
 
 
 def knob(bay: str, turn: float) -> Manifold:
@@ -303,8 +318,17 @@ def tip(y0, z0, z1, level=0):
     def on_ledge(x):
         return edge[1] - lean * (edge[0] - x)
     flat = edge[0] - FLAT_IN[level]
-    return ext(poly([(x0, y0), (x1, y0), (x1, TIP_Y), (TIP_X + 0.6, TIP_Y), (TIP_X, TIP_Y - 0.6), (TIP_X, edge[1] + DRAWS), (flat, on_ledge(flat)),
+    a, b = np.array((flat, on_ledge(flat))), np.array((TIP_X, edge[1] + DRAWS))
+    slope = [tuple(a + (b - a) * share) for share in reversed(TIP_BENDS)]
+    return ext(poly([(x0, y0), (x1, y0), (x1, TIP_Y), (TIP_X + 0.6, TIP_Y), (TIP_X, TIP_Y - 0.6), (TIP_X, edge[1] + DRAWS), *slope, (flat, on_ledge(flat)),
                      (x0, on_ledge(x0))]), z0, z1)
+
+
+def key_room(bay):
+    """Where the cam's key turns, seen from the left bolt, which goes along meanwhile; and the other way round, as the right one sees it."""
+    room = key(bay).offset(TRACK_CLR, JoinType.Miter)
+    return union([round_axis(bay, seen).translate((slide(turn) - STROKE, 0)) for turn in range(0, 93, 3)
+                  for seen in (room.rotate(turn), room.rotate(turn).mirror((1, 0)))])
 
 
 @functools.cache
@@ -314,9 +338,9 @@ def bolt(bay):
     x, z = pin_at(bay, 0)
     profile = poly([(y0, z0), (y1 - e, z0), (y1, z0 + e), (y1, top - f), (y1 - f, top), (y0, top)])
     end = XC - BORE[bay] - STROKE                                # free, the thick part ends beside the bore: there the cam is
-    solid = along_x(profile, x0, end) + along_x(profile ^ rect(y0, z0, PIN_Y, top), end - 0.1, x + PIN + 0.4)
-    solid -= along_y(round_axis(bay, circle(math.hypot(KEY[0], KEY[1]) / 2 + STROKE + 0.4)), -20, 20) ^ block(x + 1, -20, XC, 20, 0, 99)
-    solid += along_y(drop(PIN).translate((x, z)), PIN_Y - 0.1, y1) ^ along_x(profile, 0, XC)               # it goes in through the tunnel too
+    solid = along_x(profile, x0, end) + along_x(profile ^ rect(y0, z0, PIN_Y[0], top), end - 0.1, x + PIN + 0.4)
+    solid += along_y(drop(PIN).translate((x, z)), PIN_Y[0] - 0.1, PIN_Y[1]) ^ along_x(profile, 0, XC)               # it goes in through the tunnel too
+    solid -= along_y(key_room(bay), -20, CAM_Y[0] + 0.2)
     solid += tip(y1 - e - 0.1, z0, z1)
     if len(TIPS[bay]) > 1:                                       # up along the plug's side, in to hold there, and back to the upper ledge
         under, over, deep, thick = ARM
@@ -334,6 +358,23 @@ def bolts(bay: str, turn: float) -> list[Manifold]:
     """The left one and the right one."""
     left = bolt(bay).translate((STROKE - slide(turn), 0, 0))
     return [on_side(left, side) for side in ("left", "right")]
+
+
+def ears(bay, clear=0.0):
+    """The roof's lower corners, out of the bore's round, round the knob's axis; or their room in the front, wider by its play."""
+    r, low, (out, high) = BORE[bay], BAR_TOP[bay] + ROOF[3], ROOF_EAR
+    right = rect(r - 2.5, low - clear, r + out + clear, low + high + clear)
+    return right + right.mirror((1, 0))
+
+
+@functools.cache
+def roof(bay: str) -> Manifold:
+    """Half a disc in the knob's bore, on the bolts' bars. The front's tunnels have to end at that bore, which the knob goes in through; here their ceiling
+    goes on, up to the cam's key: past the pins, so that the cam's push can't tip a bolt till it wedges. One bolt pushes it up beside its middle: its ears
+    keep it from turning in the bore and leaning on the other."""
+    (y0, y1, clear, over), r = ROOF, BORE[bay]
+    disc = circle(r - clear) ^ rect(-r, BAR_TOP[bay] + over, r, r)
+    return along_y(round_axis(bay, disc + ears(bay)) - round_axis(bay, circle(math.hypot(*KEY[:2]) / 2 + 0.25)), y0, y1)
 
 
 def tunnels(bay):
@@ -441,6 +482,7 @@ def knob_front(bay: str, pattern: str) -> Manifold:
     solid -= loft((-FRONT_OUT - 0.1, round_axis(bay, circle(r + 0.6))), (rim, round_axis(bay, circle(r)))) + along_y(round_axis(bay, circle(r)), rim - 0.1, 0)
     solid -= along_y(round_axis(bay, circle(BORE[bay], seg=96)), KNOB_Y[1] - 0.1, HEAD_T + 1) + along_y(round_axis(bay, ways), KNOB_Y[1] - long - 0.3, 0)
     solid -= along_y(round_axis(bay, bump(bay, 0.25) + bump(bay, 0.25).rotate(90)), CAM_Y[0] - 0.3, HEAD_T + 1)
+    solid -= along_y(round_axis(bay, ears(bay, ROOF[2])), ROOF[0] - 0.3, HEAD_T + 1)
     left, cut = tunnels(bay), along_y(pattern_cut(bay, pattern), -FRONT_OUT - 1, PATTERN_D - FRONT_OUT)
     return solid - on_side(left, "left") - on_side(left, "right") - pockets(bay) - card_place(bay) - cut
 
