@@ -222,137 +222,6 @@ It can't tell:
 - How well the gears run, how stiff the door is, and how long either lasts.
 - How strong the motor you buy is.
 
-## From v6 to v7
-
-[v6](https://github.com/luizschaly/gun-3d-accessories/blob/3423f19/products/cartridge-sorter/README.md) turned at 8 a minute: any faster, and its tube jammed or its wheel missed.
-
-| In the first 32 pours, those without a jam | v6 | v7 |
-|---|---|---|
-| The cup, the wheel, turns a minute | 8, 4 | **15, 6¼** |
-| From one case into the chute to the next, on average | 2.1 s | **1.1 s** |
-| Waits of more than 6 s | 7 of 403 | **1 of 403** |
-| The longest wait | 11 s | **7.6 s** |
-| The last case is in the chute after | 33 s | **17 s** |
-| Everything is sorted after | 43 s | **23 s** |
-| Right, of 448 | 433 | 431 |
-
-Each step came from following in the test's log what went wrong:
-
-- **The tube is 17 mm high all the way**, and under the hole its floor is raised. v6's jams were a 9mm or .38 TPC that stood up at the hole's lower end and locked there.
-- **Twelve pockets instead of ten:** the wheel turns slower against the cup, and a case has more time to fall in. The last pair of gears now has 12 and 72 teeth.
-- **The chamfers on the wheel's second plate:** as they were, a short case could lean 30° between the plates and stayed that way. Up to 28° a 9mm falls back onto its foot. Cases that stayed leaning went from 9 in 16 pours to none in 32.
-- **A high wall on the 9mm box**, as on the .308 box: now and then the blade pinches the shortest 9mm, and it shoots out over a low one. That was 5 of 448 cases, now it falls into its own box.
-- **Slower isn't better any more.** At 10, 11 and 12.5 turns the same 32 pours gave 412, 418 and 403 right, at 15 they gave 415.
-- **18 turns** mixed far more: 87 to 90 of 112 right.
-
-Tried and dropped, all against the two cases in one slot: a second bar on the way up (it jammed, 185 and 129 of 224), and the bar moved nearer the top (203, against 207 where it is).
-
-## From v5 to v6
-
-[v5](https://github.com/luizschaly/gun-3d-accessories/blob/c523c60/products/cartridge-sorter/README.md) let you wait for every case. Its log showed why: a case is
-picked up at once, but then rides two thirds of a turn to the hole, 8 seconds, and four slots of ten came empty.
-
-| In the first 32 pours, those without a jam | v5 | v6 |
-|---|---|---|
-| The cup, the wheel, turns a minute | 5, 5 | 8, 4 |
-| From one case into the chute to the next, on average | 3.6 s | **2.1 s** |
-| Waits of more than 6 s | 59 of 416 | **7 of 403** |
-| The longest wait | 24 s | **11 s** |
-| The last case is in the chute after | 56 s | **33 s** |
-| Everything is sorted after | 64 s | **43 s** |
-| Right, of 448 | 440 | 433 |
-
-- **The wheel is what can't be hurried**, not the cup. With both faster, 207 of 224 went right at 9 turns. So the last pair of gears changed, from 16 and 40 teeth to 12 and 60: the cup turns faster,
-  the wheel slower, and every pocket has its slot.
-- v4 had tried such a wheel and it mixed the cases. That was with the tube that held them up.
-- **10 and 12 turns** were faster still (35 and 29 s), but two pours and one pour of 16 jammed.
-- **Other slots** (deeper, wider, a longer finger, a higher bar) and another slope: none fed faster without letting pairs through.
-- **Against the jam:** a tube that narrows only at its very end jammed there instead. One that doesn't narrow at all never jammed, but its .45s landed leaning, and 31 of 224 cases went wrong.
-
-## From v4 to v5
-
-
-[v4](https://github.com/luizschaly/gun-3d-accessories/blob/cd6f6cd/products/cartridge-sorter/README.md) worked until a case stuck in its tube.
-
-| | v4 | v5 |
-|---|---|---|
-| Right in the test | 93.3 % | 98.2 % |
-| Pours that jammed, of 32 | 3 | 0 |
-| Times the crank had to turn back | 141 | 36 |
-| All of it with the crank, 0.4 mm nozzle | 82 h 54, 1.04 kg | 74 h 09, 0.90 kg |
-| The boxes | 265 g, 23 h 40 | 156 g, 16 h 13 |
-| The tube | 17 mm high | 23.3 mm |
-| The motor in a jam | stands still until you switch it back | backs off by itself |
-
-**What jammed.** The test's log of the three pours shows the same thing each time: one 9mm, 19 mm long, standing across the start of the tube. The tube was 17 mm high,
-with the hole over it 22, and between them the deck came down at 23°. A case held between two faces can't slide out as long as the angle between them is less than twice that
-of friction: 33° at the friction of 0.3 that the test takes.
-
-- **Only a steeper slope, 45°:** the three pours that had jammed went through. But of all 32, two others jammed (429 of 448 right, 5 in a wrong box): one 9mm stood up in the hole
-  itself, held by the cases behind it, and once two cases lay side by side in the bend.
-- **The same, with the tube 6 mm shorter:** dropped. No jam in 19 pours, but 4 cases of 266 went into a wrong box.
-- **A tube of 23.3 mm with that slope:** no short case can lock in it any more. This is v5.
-
-How both do on pours they had not seen: [above](#what-the-test-says-and-doesnt).
-
-Tried and dropped: holes in the wheel's plates. They saved 16 g and cost 35 minutes, for all their edges.
-
-## From v3 to v4
-
-[v3](https://github.com/luizschaly/gun-3d-accessories/blob/a01a734/products/cartridge-sorter/README.md) was mostly cup: 252 mm across, with ten slots and a box
-for the .22s up beside it.
-
-| | v3 | v4 |
-|---|---|---|
-| Widest part | 252 mm | 165 mm the cup, 231 mm the base |
-| The cup | 194 g, 14 h 03 | 114 g, 9 h 04 |
-| All of it, 0.4 mm nozzle | 85 h 47, 1.12 kg | 82 h 54, 1.04 kg |
-| On the table, and high | 305 × 280, 274 mm | 239 × 275, 302 mm |
-| Calibers | 6 | 7 |
-| A pour in the test | 48 | 14 |
-| Right in the test | 95.4 % | 93.3 % |
-
-- Five slots instead of ten, and the case leaves along its own length instead of tipping over an edge: that is what made the cup small. It
-  takes a smaller pour for it.
-- The .22s fall down a shaft into a box in the ring, so every caliber has one box and there is none on top.
-- The wheel has five plates instead of six, and the .38 Special has a blade of its own.
-- Screws hold what carries load; nuts came only to the drive.
-
-Tried and dropped: a wheel at half the cup's speed (it mixed cases; v6 came back to it), a bar standing higher (it jammed far more), turning back four times as far after a second jam (two cases
-then landed in one pocket).
-
-## From v2 to v3
-
-[v2](https://github.com/luizschaly/gun-3d-accessories/blob/859cbac/products/cartridge-sorter/README.md) lost two of its 768 cases beside the boxes: one flew over the
-.308 box, one fell back under the landing. v3 has a high wall for the first and a ninth box for the second, and no case was lost in either
-way in its test. The test itself now pours 48 cases instead of 24.
-
-A **hopper** for bigger pours was tried and dropped. On legs in the cup it jammed the chute; hung in the cup it sent second cases along in about one slot of five or
-more. The bare cup kept up with 96 cases as well as with 24.
-
-Other shapes of the cup's slots were tried too, to stop a 9mm that lies in front of a .357 from coming down with it. None was better.
-
-## From v1 to v2
-
-[v1](https://github.com/luizschaly/gun-3d-accessories/blob/dc3a15c/products/cartridge-sorter/README.md) laid the cases down between two rollers and sorted
-them by their rims; only 9mm and .38 TPC stood up, under one bar. It got 204 of 240 cases right (85 %) and was never drawn as
-parts. Since v2 every caliber is told apart standing up, by height alone, and every part can be printed.
-
-Rules the test turned up:
-
-- **One turn, one case.** The cup and the wheel must be geared together. A wheel with its own rhythm drops cases on pocket walls.
-- The slot's inner wall ends just behind the first 9mm in it. Then a second case has nothing to lean on and rolls out. It starts again at the
-  slot's front end: without that bit a .308's front end strays inwards, and the cup's floor carries it over the hole, round after round.
-- The slit for the .22s and the slits across the track must not meet. Where they did, a 9mm dropped through standing up.
-- The hole's first edge has to be round (20 mm radius), or the cases tumble into the chute.
-- The chute narrows at 30°. A steeper one jams on fewer of the cases that come down flat, but starts to jam on ordinary ones.
-- Between the wheel's plates the pocket's inner wall steps back 1 mm, no more. A deeper gap lets a short case lean in, a sharp ledge
-  catches a falling one.
-
-Tried in the test and dropped, because more cases jammed or went wrong: drum feeders, a turntable with notches in no fixed step with
-the chute, a hopper in the cup, a wheel turning over a fixed floor, landing on a flat disc without pockets, funnel-shaped pockets, twelve pockets for ten
-slots, a narrower tube, a finger over the slots, a wedge in the tube, a lip on the blades.
-
 ## Files
 
 | File | What it is |
@@ -379,3 +248,142 @@ older than the design.
    .38 TPC cases past them by hand: the finest fit of the machine, before the long prints.
 3. Try the motor's program on a real motor, and set its `amps`.
 4. A test with hollow cases, which can get stuck in one another.
+
+<details markdown="1">
+<summary markdown="1">
+
+## Earlier versions
+
+</summary>
+
+### From v6 to v7
+
+[v6](https://github.com/luizschaly/gun-3d-accessories/blob/3423f19/products/cartridge-sorter/README.md) turned at 8 a minute: any faster, and its tube jammed or its wheel missed.
+
+| In the first 32 pours, those without a jam | v6 | v7 |
+|---|---|---|
+| The cup, the wheel, turns a minute | 8, 4 | **15, 6¼** |
+| From one case into the chute to the next, on average | 2.1 s | **1.1 s** |
+| Waits of more than 6 s | 7 of 403 | **1 of 403** |
+| The longest wait | 11 s | **7.6 s** |
+| The last case is in the chute after | 33 s | **17 s** |
+| Everything is sorted after | 43 s | **23 s** |
+| Right, of 448 | 433 | 431 |
+
+Each step came from following in the test's log what went wrong:
+
+- **The tube is 17 mm high all the way**, and under the hole its floor is raised. v6's jams were a 9mm or .38 TPC that stood up at the hole's lower end and locked there.
+- **Twelve pockets instead of ten:** the wheel turns slower against the cup, and a case has more time to fall in. The last pair of gears now has 12 and 72 teeth.
+- **The chamfers on the wheel's second plate:** as they were, a short case could lean 30° between the plates and stayed that way. Up to 28° a 9mm falls back onto its foot. Cases that stayed leaning went from 9 in 16 pours to none in 32.
+- **A high wall on the 9mm box**, as on the .308 box: now and then the blade pinches the shortest 9mm, and it shoots out over a low one. That was 5 of 448 cases, now it falls into its own box.
+- **Slower isn't better any more.** At 10, 11 and 12.5 turns the same 32 pours gave 412, 418 and 403 right, at 15 they gave 415.
+- **18 turns** mixed far more: 87 to 90 of 112 right.
+
+Tried and dropped, all against the two cases in one slot: a second bar on the way up (it jammed, 185 and 129 of 224), and the bar moved nearer the top (203, against 207 where it is).
+
+### From v5 to v6
+
+[v5](https://github.com/luizschaly/gun-3d-accessories/blob/c523c60/products/cartridge-sorter/README.md) let you wait for every case. Its log showed why: a case is
+picked up at once, but then rides two thirds of a turn to the hole, 8 seconds, and four slots of ten came empty.
+
+| In the first 32 pours, those without a jam | v5 | v6 |
+|---|---|---|
+| The cup, the wheel, turns a minute | 5, 5 | 8, 4 |
+| From one case into the chute to the next, on average | 3.6 s | **2.1 s** |
+| Waits of more than 6 s | 59 of 416 | **7 of 403** |
+| The longest wait | 24 s | **11 s** |
+| The last case is in the chute after | 56 s | **33 s** |
+| Everything is sorted after | 64 s | **43 s** |
+| Right, of 448 | 440 | 433 |
+
+- **The wheel is what can't be hurried**, not the cup. With both faster, 207 of 224 went right at 9 turns. So the last pair of gears changed, from 16 and 40 teeth to 12 and 60: the cup turns faster,
+  the wheel slower, and every pocket has its slot.
+- v4 had tried such a wheel and it mixed the cases. That was with the tube that held them up.
+- **10 and 12 turns** were faster still (35 and 29 s), but two pours and one pour of 16 jammed.
+- **Other slots** (deeper, wider, a longer finger, a higher bar) and another slope: none fed faster without letting pairs through.
+- **Against the jam:** a tube that narrows only at its very end jammed there instead. One that doesn't narrow at all never jammed, but its .45s landed leaning, and 31 of 224 cases went wrong.
+
+### From v4 to v5
+
+[v4](https://github.com/luizschaly/gun-3d-accessories/blob/cd6f6cd/products/cartridge-sorter/README.md) worked until a case stuck in its tube.
+
+| | v4 | v5 |
+|---|---|---|
+| Right in the test | 93.3 % | 98.2 % |
+| Pours that jammed, of 32 | 3 | 0 |
+| Times the crank had to turn back | 141 | 36 |
+| All of it with the crank, 0.4 mm nozzle | 82 h 54, 1.04 kg | 74 h 09, 0.90 kg |
+| The boxes | 265 g, 23 h 40 | 156 g, 16 h 13 |
+| The tube | 17 mm high | 23.3 mm |
+| The motor in a jam | stands still until you switch it back | backs off by itself |
+
+**What jammed.** The test's log of the three pours shows the same thing each time: one 9mm, 19 mm long, standing across the start of the tube. The tube was 17 mm high,
+with the hole over it 22, and between them the deck came down at 23°. A case held between two faces can't slide out as long as the angle between them is less than twice that
+of friction: 33° at the friction of 0.3 that the test takes.
+
+- **Only a steeper slope, 45°:** the three pours that had jammed went through. But of all 32, two others jammed (429 of 448 right, 5 in a wrong box): one 9mm stood up in the hole
+  itself, held by the cases behind it, and once two cases lay side by side in the bend.
+- **The same, with the tube 6 mm shorter:** dropped. No jam in 19 pours, but 4 cases of 266 went into a wrong box.
+- **A tube of 23.3 mm with that slope:** no short case can lock in it any more. This is v5.
+
+How both do on pours they had not seen: [above](#what-the-test-says-and-doesnt).
+
+Tried and dropped: holes in the wheel's plates. They saved 16 g and cost 35 minutes, for all their edges.
+
+### From v3 to v4
+
+[v3](https://github.com/luizschaly/gun-3d-accessories/blob/a01a734/products/cartridge-sorter/README.md) was mostly cup: 252 mm across, with ten slots and a box
+for the .22s up beside it.
+
+| | v3 | v4 |
+|---|---|---|
+| Widest part | 252 mm | 165 mm the cup, 231 mm the base |
+| The cup | 194 g, 14 h 03 | 114 g, 9 h 04 |
+| All of it, 0.4 mm nozzle | 85 h 47, 1.12 kg | 82 h 54, 1.04 kg |
+| On the table, and high | 305 × 280, 274 mm | 239 × 275, 302 mm |
+| Calibers | 6 | 7 |
+| A pour in the test | 48 | 14 |
+| Right in the test | 95.4 % | 93.3 % |
+
+- Five slots instead of ten, and the case leaves along its own length instead of tipping over an edge: that is what made the cup small. It
+  takes a smaller pour for it.
+- The .22s fall down a shaft into a box in the ring, so every caliber has one box and there is none on top.
+- The wheel has five plates instead of six, and the .38 Special has a blade of its own.
+- Screws hold what carries load; nuts came only to the drive.
+
+Tried and dropped: a wheel at half the cup's speed (it mixed cases; v6 came back to it), a bar standing higher (it jammed far more), turning back four times as far after a second jam (two cases
+then landed in one pocket).
+
+### From v2 to v3
+
+[v2](https://github.com/luizschaly/gun-3d-accessories/blob/859cbac/products/cartridge-sorter/README.md) lost two of its 768 cases beside the boxes: one flew over the
+.308 box, one fell back under the landing. v3 has a high wall for the first and a ninth box for the second, and no case was lost in either
+way in its test. The test itself now pours 48 cases instead of 24.
+
+A **hopper** for bigger pours was tried and dropped. On legs in the cup it jammed the chute; hung in the cup it sent second cases along in about one slot of five or
+more. The bare cup kept up with 96 cases as well as with 24.
+
+Other shapes of the cup's slots were tried too, to stop a 9mm that lies in front of a .357 from coming down with it. None was better.
+
+### From v1 to v2
+
+[v1](https://github.com/luizschaly/gun-3d-accessories/blob/dc3a15c/products/cartridge-sorter/README.md) laid the cases down between two rollers and sorted
+them by their rims; only 9mm and .38 TPC stood up, under one bar. It got 204 of 240 cases right (85 %) and was never drawn as
+parts. Since v2 every caliber is told apart standing up, by height alone, and every part can be printed.
+
+Rules the test turned up:
+
+- **One turn, one case.** The cup and the wheel must be geared together. A wheel with its own rhythm drops cases on pocket walls.
+- The slot's inner wall ends just behind the first 9mm in it. Then a second case has nothing to lean on and rolls out. It starts again at the
+  slot's front end: without that bit a .308's front end strays inwards, and the cup's floor carries it over the hole, round after round.
+- The slit for the .22s and the slits across the track must not meet. Where they did, a 9mm dropped through standing up.
+- The hole's first edge has to be round (20 mm radius), or the cases tumble into the chute.
+- The chute narrows at 30°. A steeper one jams on fewer of the cases that come down flat, but starts to jam on ordinary ones.
+- Between the wheel's plates the pocket's inner wall steps back 1 mm, no more. A deeper gap lets a short case lean in, a sharp ledge
+  catches a falling one.
+
+Tried in the test and dropped, because more cases jammed or went wrong: drum feeders, a turntable with notches in no fixed step with
+the chute, a hopper in the cup, a wheel turning over a fixed floor, landing on a flat disc without pockets, funnel-shaped pockets, twelve pockets for ten
+slots, a narrower tube, a finger over the slots, a wedge in the tube, a lip on the blades.
+
+</details>

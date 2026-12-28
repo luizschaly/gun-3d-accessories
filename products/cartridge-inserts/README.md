@@ -217,7 +217,12 @@ number of rounds.
 - **Foam deck:** the pads are cut, not printed (see [Foam deck](#foam-deck)); the posts under them are slender, so slow
   down if they wobble.
 
+<details markdown="1">
+<summary markdown="1">
+
 ## Earlier versions and prototypes
+
+</summary>
 
 Only v10 is kept here. The earlier versions (v3.2 to v9: round and square holes, posts, the H1 cassettes, the L2
 cassette-carried stack) and the prototypes that led to them are in the repository's history, e.g.
@@ -228,6 +233,8 @@ last version as a product of its own (v4) in
 [`c24e806`](https://github.com/luizschaly/gun-3d-accessories/tree/c24e806/products/foam-cartridge-inserts). The rail
 columns come from prototype K2 and the split trays from S1, both of the foam inserts. [`prototype/README.md`](prototype/README.md) says what each prototype was
 for.
+
+</details>
 
 ## What's here
 

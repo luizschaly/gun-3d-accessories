@@ -11,7 +11,7 @@ What every page of the website shares, the home page and the docs. The viewer is
 | `shots.js` | The product pictures that move under the pointer, one for each caliber (`data-caliber`): `Shots.show(el, caliber)` changes it. An element with `data-turn` around a picture turns it from its whole width. `Shots.at(el)` is how far through its pictures one is, `Shots.end(el, f)` lets it go only so far, `Shots.sleep(el, true)` stops it while live 3D stands in its place |
 | `spin.js` | The live 3D in the home page's cards: the product on a print bed that turns, and what the pointer, a finger and the keyboard do with it |
 | `home.css`, `home.js` | The home page, `../index.html`: the products' cards, the caliber chosen for all of them, the search bar and the categories |
-| `docs.css`, `docs.js` | The docs: the list of pages, the parts of a page, copy buttons, tables |
+| `docs.css`, `docs.js` | The docs: the list of pages, the parts of a page, copy buttons, tables, folds |
 | `fonts/` | The typeface: a cut of [Archivo](https://github.com/Omnibus-Type/Archivo) (weights 400 to 700, widths 84 to 125 %; licence in `OFL.txt`). What is chosen in a line-up or a list turns wider and heavier |
 
 **The home page** is the product browser: a card for each product, in sections by category. The cards, for 9mm, and what `home.js` needs for the other
@@ -39,6 +39,24 @@ are tried again. "Stop turning" is remembered (`spin` in the browser's storage),
 **The docs** are the repository's own Markdown files. `../_layouts/default.html` is the page around them and `../_data/docs.json`
 the list of pages, in reading order: add a new page there. A product's page has more in it: `frames`, `open` and `print` (its picture and its buttons), and for its card on the
 home page `show` (the address in the viewer of what the picture shows), `text` (its sentence) and `words` (other names people look for it by).
+
+**A fold** in a doc holds what explains or tells the history, never what to print, a warning or what is untested. Its heading is in its summary, so it is seen while the fold is closed.
+The empty lines and both `markdown="1"` are needed: GitHub wants the ones, Jekyll the others.
+
+```
+<details markdown="1">
+<summary markdown="1">
+
+## Earlier versions
+
+</summary>
+
+The text, in Markdown, with headings of its own if it needs them.
+
+</details>
+```
+
+Every way to a heading opens the fold it is in (`Site.unfold`, `docs.js`): a link, an address, the search, the way back. On paper all are open. `node tools/site_test.js docs` tests it.
 
 **What moves.** A page opens once, then it is still; what goes on moving is the products. Scrolling moves nothing: only the navbar gets its ground, once the page is scrolled (`.top` on the root says that it isn't). What is
 pointed at or pressed changes its colour and its light, never its place or size. Every time and curve is a variable at the top of `site.css`, also for scripts (`Site.timeOf("--glide")`); a page has none of its own:

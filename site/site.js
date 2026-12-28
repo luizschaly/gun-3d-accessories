@@ -25,11 +25,12 @@ const Site = (() => {
   // ---------------------------------------------------------------- the caliber's colour, on every page
   const tint = (color, kept = true) => { if (color) { document.documentElement.style.setProperty("--cal", color); if (kept) keep.set("tint", color); } };      // kept: for the next page too
 
-  // ---------------------------------------------------------------- going to a part of the page: it slides there, the last screen of the way; a link from elsewhere opens on its part
-  const near = el => { const d = el.getBoundingClientRect().top; if (Math.abs(d) > innerHeight * 1.4) scrollBy({ top: d - Math.sign(d) * innerHeight, behavior: "instant" }); };
-  const partOf = hash => { try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return null; } }, goTo = id => { const el = partOf("#" + id); if (el) near(el); location.hash = id; };
+  // ---------------------------------------------------------------- going to a part of the page: it slides there, the last screen of the way; a link from elsewhere opens on its part. A part in a closed fold, or its heading, opens it
+  const unfold = el => { let was = false; for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) if (!d.open) was = d.open = true; return was; };      // -> was it closed?
+  const near = el => { unfold(el); const d = el.getBoundingClientRect().top; if (Math.abs(d) > innerHeight * 1.4) scrollBy({ top: d - Math.sign(d) * innerHeight, behavior: "instant" }); };
+  const partOf = hash => { try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return null; } }, nearTo = href => { const [page, id] = href.split("#"), el = id && page === location.href.split("#")[0] && partOf("#" + id); if (el) near(el); }, goTo = id => { const el = partOf("#" + id); if (el) near(el); if (el && location.hash === "#" + id) el.scrollIntoView(); else location.hash = id; };      // the address it has already moves nothing
   addEventListener("load", () => requestAnimationFrame(() => document.documentElement.classList.add("slides")));
-  document.addEventListener("click", e => { const a = e.target.closest("a[href]"), el = a && a.hash && a.href.split("#")[0] === location.href.split("#")[0] && partOf(a.hash); if (el && !e.ctrlKey && !e.metaKey && !e.shiftKey) near(el); });
+  document.addEventListener("click", e => { const a = e.target.closest("a[href]"); if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) nearTo(a.href); });
 
   // ---------------------------------------------------------------- what moves. The page opens once, by its styles alone; opened: when that is over
   const top = document.documentElement, looks = getComputedStyle(top), timeOf = name => parseFloat(looks.getPropertyValue(name)) * 1000, still = () => calm.matches || document.hidden || !top.animate;      // still: nobody wants it to move, or sees it
@@ -182,7 +183,7 @@ const Site = (() => {
   }
   function go(n, apart) {
     const e = P.list[n]; if (!e) return; P.box.close();
-    if (e.run) e.run(); else if (apart || /^https:\/\/github/.test(e.href)) open(e.href, "_blank", "noopener"); else location.href = e.href;
+    if (e.run) e.run(); else if (apart || /^https:\/\/github/.test(e.href)) open(e.href, "_blank", "noopener"); else { nearTo(new URL(e.href, location).href); location.href = e.href; }
   }
   addEventListener("keydown", e => {
     const typing = e.target.closest && e.target.closest("input:not([type=range]):not([type=checkbox]), textarea, select");
@@ -192,5 +193,5 @@ const Site = (() => {
   addEventListener("hashchange", () => { if (P.box && P.box.open) P.box.close(); });      // Back, with the search open: its entries were for the view that was here
   for (const b of document.querySelectorAll(".search")) { b.addEventListener("click", palette); const s = b.querySelector("span"); if (s) s.innerHTML = caps("Ctrl+K"); }
 
-  return { root, units, goTo, esc, icon, icons, keep, tint, slide, palette, commands, caps, calm, still, opened, timeOf, move, stop, flow };
+  return { root, units, goTo, partOf, unfold, esc, icon, icons, keep, tint, slide, palette, commands, caps, calm, still, opened, timeOf, move, stop, flow };
 })();

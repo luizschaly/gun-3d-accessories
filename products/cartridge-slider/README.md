@@ -147,7 +147,12 @@ Everything is untested. These are the points to look at first, each with what to
   and 1.9 times with only the lowest side peg in; a toe with the firmest strip, 2.3 times. So peg every side slot. Every other place in the checks
   bears 3 times its load or more.
 
+<details markdown="1">
+<summary markdown="1">
+
 ## Why it is as it is
+
+</summary>
 
 **The frame.** One outside for all calibers makes any mix of drawers a flat wall on a plain grid. Two small bays with a shelf between them take the
 height of one tall bay. Pockets round an X, 2.4 mm deep, save plastic on the outside; at least 0.8 mm of wall stays, and no hole goes
@@ -189,7 +194,14 @@ The same drawer, with a pad of closed-cell foam (polyethylene, XLPE, or EVA) 6.3
 - **Cut the fit strip on the same sheet first**: its holes go from 0.84 to 0.96 times, and the one that grips best is yours.
 - The .38 TPC's case base (9.93 mm) is not a published figure: it is the 9mm Luger's, its parent case.
 
+</details>
+
+<details markdown="1">
+<summary markdown="1">
+
 ## Where it comes from
+
+</summary>
 
 The look, a wall of drawers in open frames with an X on their sides, was inspired by
 [NODESTACK](https://thangs.com/designer/Smackmax/3d-model/NODESTACK%20-%20BASE%20PACK-1399749). This is a system of its own: none of that pack's files, renders or
@@ -199,7 +211,14 @@ Up to v11 the slider was one box for each drawer, and the boxes locked into each
 [design record, models and generators](https://github.com/luizschaly/gun-3d-accessories/tree/c33e203/products/cartridge-slider) are in the
 repository's history. v11 parts don't fit v12's.
 
+</details>
+
+<details markdown="1">
+<summary markdown="1">
+
 ## Files
+
+</summary>
 
 | File | What it is |
 |---|---|
@@ -214,3 +233,5 @@ repository's history. v11 parts don't fit v12's.
 
 The STL files are not in git: they are in the [release of v12](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-slider-v12), or the generator
 makes them. After a change, `python3 tools/build_all.py` builds and checks everything.
+
+</details>

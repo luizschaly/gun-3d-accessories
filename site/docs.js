@@ -1,6 +1,6 @@
 "use strict";
 // The docs' pages (_layouts/default.html): the parts of a page, lit as they are read; links to a part and code to copy; tables that scroll
-// by themselves; the list of pages on a phone. Without it the text is all there.
+// by themselves; the folds, which open for what is looked for in them; the list of pages on a phone. Without it the text is all there.
 (() => {
   const { icon, esc } = Site, $ = id => document.getElementById(id), text = $("text"), list = $("list"), parts = $("parts"), where = $("where"), all = (q, el = document) => [...el.querySelectorAll(q)];
   const said = (b, was) => { b.innerHTML = icon("check"); b.classList.add("done"); setTimeout(() => { b.innerHTML = icon(was); b.classList.remove("done"); }, 1500); }, copy = async (t, b, was) => { try { await navigator.clipboard.writeText(t); said(b, was); } catch { /* not allowed to: the address bar has it, and code can be selected */ } };
@@ -13,10 +13,11 @@
     const a = document.createElement("a"); a.className = "hash"; a.href = "#" + h.id; a.title = "Copy a link to this part"; a.setAttribute("aria-label", `Link to ${h.textContent}`); a.innerHTML = icon("link"); h.append(a);
     a.onclick = e => { if (!e.ctrlKey && !e.metaKey) copy(a.href, a, "link"); };
   }
+  const inside = h => !h.closest("summary") && h.closest("details:not([open])");      // in a closed fold: its place is not to be asked
   let due = 0;
   function read() {                                     // the rail's light runs from the first part on the screen to the last
-    due = 0; if (!rail) return; const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 24, tops = heads.map(h => h.getBoundingClientRect().top); let a = -1, b = -1;
-    tops.forEach((y, i) => { if (y < innerHeight - 60 && (i + 1 === tops.length ? text.getBoundingClientRect().bottom : tops[i + 1]) > top) { if (a < 0) a = i; b = i; } });
+    due = 0; if (!rail) return; const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 24, seen = heads.map((h, i) => [i, h]).filter(([, h]) => !inside(h)).map(([i, h]) => [i, h.getBoundingClientRect().top]); let a = -1, b = -1;
+    seen.forEach(([i, y], n) => { if (y < innerHeight - 60 && (n + 1 === seen.length ? text.getBoundingClientRect().bottom : seen[n + 1][1]) > top) { if (a < 0) a = i; b = i; } });
     if (a < 0) { rail.style.setProperty("--h", "0px"); where.querySelector("span").textContent = ""; links.forEach(l => l.removeAttribute("aria-current")); return; }
     if (!links[a].hasAttribute("aria-current")) { links.forEach(l => l.removeAttribute("aria-current")); links[a].setAttribute("aria-current", "true"); where.querySelector("span").textContent = links[a].textContent; if (parts.parentElement !== list && parts.scrollHeight > parts.clientHeight) parts.scrollTo({ top: links[a].offsetTop - parts.clientHeight / 2 }); }
     const y = links[a].offsetTop; rail.style.setProperty("--y", y + "px"); rail.style.setProperty("--h", links[b].offsetTop + links[b].offsetHeight - y + "px");
@@ -25,6 +26,11 @@
   const roomy = matchMedia("(min-width: 1161px)"), here = list.querySelector("[aria-current=page]");      // too narrow for a third column: the parts go under the page's name in the list
   function settle() { if (roomy.matches || !here) text.after(parts); else here.parentElement.append(parts); later(); }
   roomy.addEventListener("change", settle); settle(); if (document.fonts) document.fonts.ready.then(later);
+
+  // ---------------------------------------------------------------- the folds. A link opens the one it leads into (Site.unfold); so do an address and the way back to it, and on paper all are open
+  const reveal = () => { const to = Site.partOf(location.hash); if (to && Site.unfold(to) && !to.closest("summary")) to.scrollIntoView({ behavior: "instant" }); };
+  addEventListener("hashchange", reveal); reveal(); text.addEventListener("toggle", later, true);
+  addEventListener("beforeprint", () => { for (const d of all("details:not([open])", text)) { d.open = true; d.dataset.shut = ""; } }); addEventListener("afterprint", () => { for (const d of all("[data-shut]", text)) { d.open = false; delete d.dataset.shut; } });
 
   // ---------------------------------------------------------------- the list of pages: a light under the pointer; on a phone it opens from the strip
   const mark = list.querySelector(".hover");

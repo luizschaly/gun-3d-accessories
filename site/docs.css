@@ -32,6 +32,12 @@ html { scroll-padding-top: calc(var(--nav) + 28px); }
 .text article :is(ul, ol) { padding-left: 20px; color: #C6CCC9; } .text article li { margin-bottom: 9px; padding-left: 4px; } .text article li::marker { color: var(--faint); } .text article li > :is(ul, ol) { margin: 9px 0 0; }
 .text article img { display: block; max-width: 100%; height: auto; border-radius: 12px; } .text blockquote { padding: 2px 0 2px 18px; border-left: 2px solid var(--brass); }
 .text code { overflow-wrap: anywhere; } .text a code { color: inherit; }
+/* a fold: its heading, with an arrow, under a line. On paper it is open */
+.text details { border-top: 1px solid var(--line); } .text :not(details) + details { margin-top: 62px; } .text details:not(:has(+ details)) { border-bottom: 1px solid var(--line); }
+.text summary { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 14px 7px 14px 0; border-radius: 9px; list-style: none; cursor: pointer; } .text summary::-webkit-details-marker { display: none; } .text summary :is(h2, h3) { flex: 1; margin: 0; }
+.text summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-top: -4px; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; rotate: 45deg; transform-origin: 75% 75%; transition: rotate var(--menu) var(--out), border-color var(--quick); } .text [open] > summary::after { rotate: 225deg; } .text summary:hover::after { border-color: var(--ink); }
+.text details > summary + * { margin-top: 6px; } .text details > :last-child:not(summary) { margin-bottom: 30px; }
+@media print { .text details::details-content { content-visibility: visible; } }
 /* a heading's link to itself, for sharing */
 .hash { display: inline-grid; place-items: center; width: 30px; height: 30px; margin: -8px 0 -8px 6px; border-radius: 8px; vertical-align: middle; color: var(--faint); opacity: 0; transition: opacity var(--quick), color var(--quick), background var(--quick); } .hash .i { width: 16px; height: 16px; } :is(h2, h3):hover > .hash, .hash:focus-visible { opacity: 1; } .hash:hover { background: rgb(255 255 255 / .08); color: var(--ink); } .hash.done { opacity: 1; color: var(--good); }
 /* code, with a button that copies it */
