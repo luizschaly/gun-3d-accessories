@@ -152,7 +152,8 @@ Walls made with the old boxes (v11) still open: their drawers are put into frame
 What the wall's frames and drawers carry, drawn on them from **green** (they hardly work) through yellow and orange to **red** (the most), with the most
 loaded spot ringed. Anything past breaking turns violet. The bend is drawn larger than it is. Its switch is under **Options**;
 **Stress**, on the card, then opens what it found. While it is on, the card always says whether anything breaks or tips over as the wall stands, whatever else is open on it.
-That is not "safe to leave alone": a **column by itself** has its own warning, for a pull at a drawer can tip it: hold it, or screw it down. Above the four frames that our sums cover there is **no verdict**.
+That is not "safe to leave alone": a **column by itself** has its own warning, for a pull at a drawer can tip it: hold it, or screw it down. Above the four frames that our sums cover there is **no verdict**,
+nor on a shelf that a frame stands out over: one whose weight is past the board's front or rear edge would tip.
 
 - **Every drawer counts as full.** Each round stands on its own place with a typical round's weight (`calibers.json`); the plastic weighs what the slicer
   says. A drawer presses on the floor or the shelf of its bay, and a frame stands on the sides and the back of the one under it. Bases, pegs and covers only add their weight.
@@ -235,7 +236,8 @@ Its address is `#cartridge-sorter/live/<insert or motor>/<view>`, `insert` being
 
 The view is kept in the address, starting with the product:
 [`#cartridge-inserts/v10/308-win/foam/2`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/308-win/foam/2)
-is `#<product>/<version>/<caliber>/<variant>/<layers>/<flags>`; the other pages put their name where the version is. Flags, comma separated:
+is `#<product>/<version>/<caliber>/<variant>/<layers>/<flags>`; the other pages put their name where the version is.
+A product alone (`#cartridge-slider`) opens with its foam variant and a round in every place; an address that names a caliber shows as many rounds as its `r` says, and none without it. Flags, comma separated:
 
 | Flag | What |
 |---|---|

@@ -30,15 +30,15 @@ function partFlags(fl) {                               // from the address
   const has = re => (fl.find(f => re.test(f)) || "").match(/\d+/g), out = has(/^out\d/), by = has(/^apart\d/), hide = has(/^hide\d/);
   DRAWERS.out = fl.includes("shut") ? [] : out ? out.map(Number).reverse() : null;      // the address has them from the bottom up
   APART.by = fl.includes("exploded") ? 1 : by ? Math.min(1, by[0] / 100) : 0;
-  HIDDEN.clear(); toHide = hide ? hide.map(n => (_, i) => i === n - 1) : fl.includes("nocas") ? [p => p.kind === "support" || p.kind === "lid"] : [];
+  HIDDEN.clear(); toHide = hide ? { flag: "hide" + hide.join("-"), is: (_, i) => hide.includes(String(i + 1)) } : fl.includes("nocas") ? { flag: "nocas", is: p => p.kind === "support" || p.kind === "lid" } : null;
 }
-let toHide = [];                                       // what the address hides, until the parts are there
+let toHide = null;                                     // what the address hides, until the parts are there; the address keeps its flag so long
 function partFlagsNow(c) {
   const layers = layersOf(c), out = allOut(c, layers).map(Math.round), hide = shown && shown.c === c ? partRows().flatMap((p, i) => HIDDEN.has(p.name) ? i + 1 : []) : [];
-  return [c.open && DRAWERS.out && (out.some(v => v) ? "out" + out.join("-") : "shut"), APART.by && c.layer_pitch && "apart" + Math.round(APART.by * 100), hide.length && "hide" + hide.join("-")].filter(Boolean);
+  return [c.open && DRAWERS.out && (out.some(v => v) ? "out" + out.join("-") : "shut"), APART.by && c.layer_pitch && "apart" + Math.round(APART.by * 100), toHide ? toHide.flag : hide.length && "hide" + hide.join("-")].filter(Boolean);
 }
 function partsShown() {                                // the parts are on screen, or new ones came: put them in place
-  if (toHide.length) { partRows().forEach((p, i) => { if (toHide.some(f => f(p, i))) HIDDEN.add(p.name); }); toHide = []; }
+  if (toHide) { partRows().forEach((p, i) => { if (toHide.is(p, i)) HIDDEN.add(p.name); }); toHide = null; }
   $("apart").value = APART.by * 100; apartSays(); arrange();
   if (!items.some(it => it.name === PICK)) partPick(null);
   solids(); markPick(); about();

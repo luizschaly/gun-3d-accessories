@@ -142,6 +142,11 @@ Paths are relative to the product folder.
     they turn with it; `clear` is how solid a part is drawn there (0 to 1).
   - `"print": {"settings": text}` at the top: what the 3MF files set, in words, for people with another slicer than PrusaSlicer; the **Files** page
     says it.
+  - `"print": {"profiles": {"0.4": {nozzle, layer_height, extrusion_width, perimeters, infill, note}, "0.6": {…}}}`: the nozzles to choose from in **Rounds and
+    nozzle**; the drawing on **How to print it** goes by the chosen one's layers, line width and walls. The 3MF files are for the 0.4 mm one.
+  - `"print": {"bed": [180, 180]}`: the square bed that the 3MF files are laid out on, mm; without it 256 × 256. `tools/print_3mf.py` stops at a plate that doesn't fit.
+  - `"light": true` in a `print_parts` row (the sorter's): the part is sliced with few walls and little infill, the profile `light` in
+    [`../tools/profiles.py`](../tools/profiles.py); without it, `full`. A row's `"profile"` names any of them.
   - `"buy": [[what, how much]]` adds to a machine's shopping list.
   - `alpha` in `parts`: how solid it is drawn (0 to 1). `"angle": [round, up]` at the top: the first view, in radians.
 

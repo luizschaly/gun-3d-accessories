@@ -55,7 +55,7 @@ search { display: grid; grid-column: 1; align-content: end; justify-items: start
 }
 @media (max-width: 719.9px) {
   main { padding-top: calc(var(--nav) + 22px); } h1 { margin-bottom: 18px; } search { grid-template-columns: minmax(0, 1fr); } .shelves section { --n: 1; } .field { height: 52px; }
-  .lineup { grid-auto-columns: minmax(0, 1fr); width: 100%; } #cats { width: 100%; } .card { --pad: 18px; } .stage { --tall: 266px; }
+  .lineup { grid-auto-columns: auto; column-gap: 4px; width: 100%; } #cats { width: 100%; } .card { --pad: 18px; } .stage { --tall: 266px; }
 }
 @media (max-width: 420px) { #cats button { gap: 5px; padding: 0 6px; font-size: 14px; font-stretch: 90%; } }
 @media (hover: none) { .field kbd { display: none; } }

@@ -83,14 +83,15 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 .lineup svg * { transition: fill var(--quick); }
 .lineup .case { fill: var(--case); } .lineup .bullet { fill: var(--bullet); } .lineup .shade { fill: rgb(0 0 0 / .24); } .lineup .shine { fill: rgb(255 255 255 / .22); }
 .lineup .dot { width: 18px; height: 18px; border-radius: 9px; background: var(--case); }
-.lineup span { font-weight: 480; font-stretch: 84%; line-height: 18px; white-space: nowrap; }
+.lineup { --bold: 112%; } .lineup span { display: grid; justify-items: center; font-weight: 480; font-stretch: 84%; line-height: 18px; white-space: nowrap; }
+.lineup span::after { content: attr(data-t); height: 0; overflow: hidden; visibility: hidden; font-weight: 680; font-stretch: var(--bold); }      /* the room its name takes when it is chosen: no other moves aside then */
 .lineup button:hover { color: var(--ink); --case: #828C88; --bullet: #69726E; }
-.lineup button[aria-pressed=true] { color: var(--ink); --case: #B3BDB8; --bullet: var(--tint); } .lineup button[aria-pressed=true] .empty { --case: var(--tint); } .lineup button[aria-pressed=true]::before { opacity: 1; } .lineup button[aria-pressed=true] span { font-weight: 680; font-stretch: 112%; }
+.lineup button[aria-pressed=true] { color: var(--ink); --case: #B3BDB8; --bullet: var(--tint); } .lineup button[aria-pressed=true] .empty { --case: var(--tint); } .lineup button[aria-pressed=true]::before { opacity: 1; } .lineup button[aria-pressed=true] span { font-weight: 680; font-stretch: var(--bold); }
 .lineup::before, .lineup::after { content: ""; position: absolute; bottom: 23px; left: 0; height: 2px; border-radius: 1px; pointer-events: none; }
 .lineup::before { width: 100%; background: rgb(255 255 255 / .1); }
 .lineup::after { width: var(--w, 0); translate: var(--x, 0); background: var(--tint); box-shadow: 0 0 14px var(--tint); }
 .lineup.ready::after { transition: translate var(--menu) var(--out), width var(--menu) var(--out); }
-@media (max-width: 350px) { .lineup span { font-size: 12.5px; } }      /* the names would touch */
+@media (max-width: 420px) { .lineup { --bold: 100%; } } @media (max-width: 350px) { .lineup { --bold: 92%; } .lineup span { font-size: 12.5px; } }      /* the names would touch */
 
 /* ------------------------------------------------ the navbar: the same bar on every page, the viewer's with its own middle */
 .nav { position: fixed; z-index: 20; inset: 0 0 auto; height: var(--nav); display: flex; align-items: center; gap: 6px; padding: 0 max(16px, var(--notch), calc((100vw - 1240px) / 2)); view-transition-name: nav; }
@@ -145,8 +146,8 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 .leaving { pointer-events: none; }
 .foot { position: relative; border-top: 1px solid var(--line); background: #000; }
 .foot > div { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px 32px; max-width: 1280px; margin: 0 auto; padding: 60px var(--gutter) 44px; }
-.foot h2 { margin-bottom: 12px; font-size: 14px; line-height: 1.15; font-stretch: 108%; letter-spacing: 0; } .foot ul { display: grid; gap: 9px; list-style: none; } .foot p { max-width: 34ch; margin-top: 12px; color: var(--soft); }
-.foot li a { color: var(--soft); text-decoration: none; } .foot li a:hover { color: var(--ink); }
+.foot h2 { margin-bottom: 12px; font-size: 14px; line-height: 1.15; font-stretch: 108%; letter-spacing: 0; } .foot ul { display: grid; gap: 4px; list-style: none; } .foot p { max-width: 34ch; margin-top: 12px; color: var(--soft); }
+.foot li a { display: inline-block; min-height: 24px; line-height: 24px; color: var(--soft); text-decoration: none; } .foot li a:hover { color: var(--ink); }
 
 @media (max-width: 1000px) { .nav .search { min-width: 0; width: 38px; padding: 0; justify-content: center; } .nav .search b, .nav .search span { display: none; } }
 @media (max-width: 760px) {

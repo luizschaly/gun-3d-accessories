@@ -101,8 +101,8 @@ class Site:
 
     def facts(self):
         """#facts, what site/home.js works with."""
-        words = lambda k, g, name: " ".join([g["title"], name, g["text"], g["words"]] + [c[n] for c in list(self.configs[k]["versions"].values())[0]["calibers"] for n in ("name", "label")])      # noqa: E731
-        return {"calibers": [{k: c[k] for k in ("id", "name", "label", "color", "cartridge")} for c in self.calibers], "cards": self.cards,
+        words = lambda k, g, name: " ".join([g["title"], name, g["text"], g["words"]] + [c[n] for c in list(self.configs[k]["versions"].values())[0]["calibers"] for n in ("name", "label")] + [n for c in self.calibers for n in c.get("also", [])])      # noqa: E731
+        return {"calibers": [{k: c[k] for k in ("id", "name", "label", "color", "also", "cartridge") if k in c} for c in self.calibers], "cards": self.cards,
                 "find": {g["id"]: {"words": words(g["frames"], g, k["name"]), "parts": parts(self.configs[g["frames"]])} for k, goods in self.categories for g in goods}}
 
     def tables(self):

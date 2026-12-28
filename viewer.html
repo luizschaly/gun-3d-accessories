@@ -36,14 +36,15 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 </script>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
-<link rel="stylesheet" href="site/site.css?v=b06466f9">
-<link rel="stylesheet" href="viewer/viewer.css?v=b0d4fd8e">
+<link rel="stylesheet" href="site/site.css?v=4719a923">
+<link rel="stylesheet" href="viewer/viewer.css?v=5c0f5174">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
 </script>
 </head>
 <body>
 <main id="app" class="fresh" inert>
+  <h1 id="h1" class="sr">3D viewer</h1>
   <canvas id="view"></canvas>
   <p id="pmark" class="sr" role="status"></p>
   <svg id="msvg" aria-hidden="true"></svg>
@@ -276,32 +277,32 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 </main>
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
 <script src="site/site.js?v=8620b5f5"></script>
-<script src="site/lineup.js?v=c1df28af"></script>
+<script src="site/lineup.js?v=3572f0e5"></script>
 <script src="viewer/files.js?v=fabc7fcf"></script>
 <script src="viewer/folder.js?v=96774a92"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
 <script src="viewer/ui.js?v=2b153ae0"></script>
 <script src="viewer/card.js?v=7f4c0a48"></script>
-<script src="viewer/space.js?v=cc50c388"></script>
+<script src="viewer/space.js?v=bf7f78de"></script>
 <script src="viewer/shade.js?v=9ddc000a"></script>
 <script src="viewer/mesh.js?v=daff9767"></script>
 <script src="viewer/stack.js?v=1919330f"></script>
-<script src="viewer/render.js?v=244b5251"></script>
+<script src="viewer/render.js?v=6952887d"></script>
 <script src="viewer/view.js?v=a232eccd"></script>
-<script src="viewer/products.js?v=0d472120"></script>
+<script src="viewer/products.js?v=ade02f9c"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
 <script src="viewer/edit.js?v=083f6669"></script>
-<script src="viewer/parts.js?v=400874f6"></script>
+<script src="viewer/parts.js?v=404208d8"></script>
 <script src="viewer/anim.js?v=868b632c"></script>
 <script src="viewer/planner.js?v=b1071dbf"></script>
-<script src="viewer/playground.js?v=1d52f12b"></script>
+<script src="viewer/playground.js?v=83566b6d"></script>
 <script src="viewer/simulate.js?v=6969c30d"></script>
 <script src="viewer/machine.js?v=73d02bdb"></script>
 <script src="viewer/live.js?v=dd4942a4"></script>
 <script src="viewer/try.js?v=e986639c"></script>
 <script src="viewer/strength.js?v=9811d9c4"></script>
-<script src="viewer/stress.js?v=5a5669e6"></script>
-<script src="viewer/shelf.js?v=3b068e29"></script>
+<script src="viewer/stress.js?v=e5299386"></script>
+<script src="viewer/shelf.js?v=50e8cef6"></script>
 <script src="viewer/prints.js?v=b4ed0b2c"></script>
 <script src="viewer/printing.js?v=143e5556"></script>
 <script src="viewer/build.js?v=c75e723f"></script>

@@ -22,6 +22,7 @@ const PAGES = {
 const saved = {};                                      // page -> {items, cam, hash}
 const HINTS = TOUCH ? { current: "Tap a part to pick it", playground: "Tap a tile or a frame to place the next one, pull a drawer by its head", simulate: "Tap a case to follow it", live: "Tap a case on the card to drop it in", try: "Drag a part to pick it up", build: "Tap a piece to see how to print it" }
   : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a frame to place the next one, pull a drawer by its head", simulate: "Click a case to follow it", live: "Click a case on the card to drop it in", try: "Drag a part to pick it up, drag beside it to turn the view", build: "Point at a piece to see how to print it" };
+const tabName = () => $(Object.keys(MODES).find(b => MODES[b] === mode)).textContent;
 let tabAt = "current";                                 // the page whose tab was brought into view last
 function showMode() {                                  // what belongs to this category: elements marked data-for
   Card.main(mode);
@@ -29,7 +30,7 @@ function showMode() {                                  // what belongs to this c
   $("m-current").textContent = cfg && cfg.simulation ? "Model" : "Editor"; $("app").classList.remove("fresh");
   for (const b in MODES) { press($(b), MODES[b] === mode); if (MODES[b] === mode && mode !== tabAt && phone()) $(b).scrollIntoView({ inline: "center", block: "nearest" }); }
   tabAt = phone() ? mode : "";
-  $("getfiles").hidden = !buildOK();
+  $("getfiles").hidden = !buildOK(); $("h1").textContent = `${PRODUCT.name}, ${tabName()}`;
   $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", live: ": try it", try: ": try it", build: ": build it" }[mode]);
   $("layersl").hidden = mode === "build" && !!(cal && productAnim(cal));      // one box is put together at a time
   $("measure").hidden = ["simulate", "live", "try", "build"].includes(mode); viewLit();      // things that move
@@ -164,7 +165,7 @@ async function useProduct(prod, rest) {
   partPick(null); HIDDEN.clear(); THROUGH.clear(); DRAWERS.out = null; liveEnd(); APART.by = 0;
   Object.assign(SIM, { run: null, playing: false, shapes: null, follow: -1, token: SIM.token + 1 });
   cal = null; cfg = null; expanded.clear(); awake(false); mode = "";      // no page until it is here: nothing on the stage or the keyboard has anything to act on
-  cam.box = null; drawn = false; $("title").textContent = prod.name; status(`Loading ${prod.name}…`); redraw();
+  cam.box = null; drawn = false; $("title").textContent = $("h1").textContent = prod.name; status(`Loading ${prod.name}…`); redraw();
   let config;
   try {
     meshIndex(BASE);                                  // fetched alongside
@@ -197,7 +198,7 @@ function applyCurrentHash(hash, quiet) {
   for (const [box, , flag] of SWITCHES) $(box).checked = fl.includes(flag);
   partFlags(old && versionSet("insert").calibers.some(c => c.drawers) ? fl.filter(f => !/^hide/.test(f)) : fl);
   const r = fl.find(f => /^r\d+$/.test(f));
-  pendingRounds = r ? +r.slice(1) : 0;
+  pendingRounds = r ? +r.slice(1) : id ? 0 : 1e4;      // a bare product opens full; an address that names a caliber says itself how many
   useCalibers(id, variant, quiet);
 }
 let pendingRounds = null;
@@ -262,7 +263,7 @@ async function show(keepAngle, keepView) {
   catch (err) { if (t === token && mode === "current") { items = []; shown = null; partPick(null); redraw(); about(); loadFailed(err); } return; }      // not the one before, under the name of this one
   if (t !== token || mode !== "current") return;      // a newer selection won
   status("");
-  shown = { c, layers }; items = list.concat(roundItems(c, layers)); partsShown();
+  shown = { c, layers }; items = list.concat(roundItems(c, layers)); partsShown(); saveCurrentHash();      // once more: what is hidden goes by the parts' numbers
   if (keepView) relayout(); else frameAll(keepAngle);
 }
 

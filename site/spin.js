@@ -11,8 +11,7 @@ const Spin = (() => {
     least: .4,                                         // a drawer already part of the way: at least so much of that time
     strip: .2, print: 1.4, rise: 1.4, drop: .35, high: 30,      // the old one is gone, the new one printed (rise: 1 would be evenly, more is slower at first), its rounds come down, from so many mm
     side: .7, wait: 3, start: .23, level: .67, glow: .2,      // pointed at: round to the best side; let go: until it turns on; then its pace and its height come back, each by two thirds in so long; and how long the page takes to colour the bed
-    drag: .008, low: .1, top: 1.2,                     // by hand: radians to a pixel, and how low and how high one can look
-    throw: .04, coast: .16, end: .02,                  // let go within so long of the last move it coasts, at the pace of that time; it loses two thirds of it in so long, and stops under so many radians a second
+    low: .1, top: 1.2,                                 // by hand it turns as in the viewer (HAND in viewer/space.js); how low and how high one can look here
     idle: 29,                                          // ms between two pictures of a card nobody touches: 30 a second
   };
   // A product in its pictures (tools/pictures.js): the side it is seen from, its best one, and how it is f of the way through them. far: how far apart the trays get there, end: how far through them the card has room for (as far apart as here). pour: the number of the sorter's
@@ -109,7 +108,7 @@ const Spin = (() => {
     else if (c.held) {                                 // the short way round to its best side
       c.coast = null; c.wait = 0; const G = c.go ||= { t: 0, a: c.theta, by: near(c.best - c.theta), p: c.phi }, f = soft(Math.min(1, (G.t += dt) / T.side)); c.theta = G.a + G.by * f; c.phi = G.p + (c.pose.from[1] - G.p) * f; if (G.t < T.side) c.busy = true;
     } else if (c.coast) {
-      const v = c.coast; turnBy(c, v[0] * dt, v[1] * dt); c.coast = v.map(x => x * Math.exp(-dt / T.coast)); c.busy = true; if (Math.hypot(...c.coast) < T.end) { c.coast = null; c.wait = T.wait; }
+      const v = c.coast; turnBy(c, v[0] * dt, v[1] * dt); c.coast = v.map(x => x * Math.exp(-dt / HAND.coast)); c.busy = true; if (Math.hypot(...c.coast) < HAND.end) { c.coast = null; c.wait = T.wait; }
     } else if (c.wait > 0) { c.wait -= dt; c.busy = auto; }
     else if (auto) {
       c.pace += (1 - c.pace) * Math.min(1, dt / T.start); c.theta += dt * c.pace * speed(c); c.phi += (c.pose.from[1] - c.phi) * Math.min(1, dt / T.level); c.busy = true;
@@ -126,7 +125,7 @@ const Spin = (() => {
   // A drawer's front goes by slowly, its back quickly; the others turn evenly. A turn takes the same time
   const speed = c => { const k = c.scene.way ? T.back : 1, a = (k + 1) / 2, b = (k - 1) / 2; return TURN / T.turn / Math.sqrt(a * a - b * b) * (a - b * Math.cos(c.theta - c.face)); }, turnBy = (c, a, b) => { c.theta += a; c.phi = clamp(c.phi + b, T.low, T.top); };
   function stand(c, S) {                               // the bed gets another product, or its first
-    c.scene = S; c.caliber = S.id; c.box = S.box; if (S.way) c.face = Math.atan2(S.way[1], S.way[0]);
+    c.before = c.scene; c.scene = S; tidy(); c.caliber = S.id; c.box = S.box; if (S.way) c.face = Math.atan2(S.way[1], S.way[0]);
     if (!c.size || ["shut", "open", "high"].some(k => S.size[k] > c.size[k] + 1)) { c.size = S.size; const w = S.wide.map(v => v / 2); c.dist = fitDist([[-w[0], -w[1], 0], [w[0], w[1], S.size.there]], [0, 0, 900, 700], ...c.pose.from); }      // seen from as far as in its pictures, whichever caliber was the first
   }
 
@@ -149,9 +148,16 @@ const Spin = (() => {
     if (c.job && c.job.next) stand(c, c.job.next); c.job = c.grow = null; if (c.live) { c.live = false; c.stage.classList.remove("live"); Shots.sleep(c.shot, false); } button.hidden = !cards.some(c => c.live); }
 
   // ---------------------------------------------------------------- calibers: the last one asked for counts
+  let coming = 0;
+  async function tidy() {                              // a caliber's models take megabytes: those on no bed, now, next or just before, are let go of. Not while others are read: they may be about to use one
+    const all = await Promise.allSettled([...meshes].map(async ([path, m]) => [path, await m])); if (coming) return;
+    const kept = new Set(cards.flatMap(c => [c.scene, c.before, c.job && c.job.next]).flatMap(S => S ? S.items.map(it => it.m.geo) : [])), idle = m => !kept.has(m.geo);
+    for (const { value } of all) if (value && idle(value[1])) { release(value[1]); meshes.delete(value[0]); }
+    for (const [key, ms] of roundCache) if (ms.every(idle)) { ms.forEach(release); roundCache.delete(key); }
+  }
   async function load(c) {
-    const n = ++c.asked, id = root.dataset.caliber; let S; c.wanted = true;
-    try { S = await make(c, id); } catch (e) { if (n === c.asked) { c.failed = true; leave(c); } console.warn("the picture stays:", e); return; } if (n !== c.asked) return;
+    const n = ++c.asked, id = root.dataset.caliber; let S; c.wanted = true; coming++;
+    try { S = await make(c, id); } catch (e) { if (n === c.asked) { c.failed = true; leave(c); } console.warn("the picture stays:", e); return; } finally { if (!--coming) setTimeout(tidy); } if (n !== c.asked) return;
     c.failed = false; if (!c.live) { stand(c, S); wake(); return; }
     if (lively() && !few && c.seen && !document.hidden) { c.job = { k: "strip", t: 0, from: c.grow ?? around(c.scene.items.filter(casts).map(it => boxOf(it)))[1][2], next: S }; c.busy = true; wake(c); }
     else { stand(c, S); c.job = c.grow = null; c.stale = true; if (!gl.isContextLost() && programs()) draw(c); }      // nobody sees it, or wants it to move: it is there at once
@@ -167,9 +173,9 @@ const Spin = (() => {
     stage.addEventListener("pointermove", e => {
       const G = c.grip; if (!G || e.pointerId !== G.id) return; if (!e.buttons) { up(); return; } const dx = e.clientX - G.x, dy = e.clientY - G.y, now = performance.now() / 1000;
       if (!c.drag) { if (Math.hypot(dx, dy) < 6 || e.pointerType !== "mouse" && Math.abs(dx) < Math.abs(dy)) return; c.drag = G; c.moved = c.freed = true; c.coast = null; c.wait = 0; stage.setPointerCapture(G.id); if (!keep.get("dragged")) { keep.set("dragged", "yes"); for (const h of document.querySelectorAll(".drag")) h.remove(); } }
-      const by = [-dx * T.drag, dy * T.drag], dt = Math.max(.001, now - (G.t || now - .016)), k = Math.min(1, dt / T.throw); G.v = by.map((v, i) => G.v[i] * (1 - k) + v / dt * k); G.t = now; G.x = e.clientX; G.y = e.clientY; turnBy(c, ...by); wake(c);
+      const by = [-dx * HAND.turn, dy * HAND.turn], dt = Math.max(.001, now - (G.t || now - .016)), k = Math.min(1, dt / HAND.throw); G.v = by.map((v, i) => G.v[i] * (1 - k) + v / dt * k); G.t = now; G.x = e.clientX; G.y = e.clientY; turnBy(c, ...by); wake(c);
     });
-    const up = () => { const G = c.drag; c.drag = c.grip = null; if (!G) return; if (lively() && performance.now() / 1000 - G.t < T.throw) c.coast = G.v; else c.wait = T.wait; c.busy = true; wake(); };
+    const up = () => { const G = c.drag; c.drag = c.grip = null; if (!G) return; if (lively() && performance.now() / 1000 - G.t < HAND.throw) c.coast = G.v; else c.wait = T.wait; c.busy = true; wake(); };
     stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up); stage.addEventListener("dragstart", e => { if (c.live) e.preventDefault(); }); stage.addEventListener("click", e => { if (c.moved) e.preventDefault(); c.moved = false; });
   }
   const says = () => { const on = moving && !few; button.innerHTML = Site.icon(on ? "pause" : "play") + (on ? "Stop turning" : "Start turning"); };

@@ -90,15 +90,15 @@ const together = loads => loads.reduce(([a, b], [c, d]) => [a + c, b + d], [0, 0
 const past = over => `${-over < 1 ? "less than 1" : (-over).toFixed(0)} mm`;      // how far the weight is past the edge, in words
 const joinsLean = acc => acc.reduce(([g, m], it) => { const y = meshPiece(it, it.acc.g).at[1]; return [g + it.acc.g, m + it.acc.g * (it.box.j ? 2 * PL.dims.wy - y : y)]; }, [0, 0]);
 // What stands by itself: columns side by side are pegged together, the back row isn't to the front one. acc: the items of what joins and covers them, board: a shelf's place, or null
-// -> [{j: its row, cols: which columns, g, over: how far its weight is behind the line it tips over, mm, edge: what that line is}]
+// -> [{j: its row, cols: which columns, g, over: how far its weight is from the line it would tip over, mm, edge: what that line is, back: it is the board's rear edge}]
 async function wallBodies(boxes, acc, board) {
   const own = (j, y) => j ? 2 * PL.dims.wy - y : y, bodies = [];
   for (const { i, j } of boxes.filter(b => !b.k).sort((a, b) => a.j - b.j || a.i - b.i)) { const last = bodies[bodies.length - 1]; if (last && last.j === j && last.cols[last.cols.length - 1] === i - 1) last.cols.push(i); else bodies.push({ j, cols: [i] }); }
   return Promise.all(bodies.map(async b => {
     const mine = box => box.j === b.j && b.cols.includes(box.i), loads = await Promise.all(boxes.filter(mine).flatMap(({ drawers }) => leans(drawers[0].c, drawers.map(({ d, c }) => [c, d.open]))));
     loads.push(joinsLean(acc.filter(it => mine(it.box))));
-    const [g, m] = together(loads), foot = tipEdge(PL.acc), end = board ? own(b.j, b.j ? board.y + board.D : board.y) : -Infinity;
-    return { ...b, g, over: m / g - Math.max(foot, end), edge: end > foot ? "the board’s edge" : PL.acc ? "the front edge of its toes’ feet" : "its front edge" };
+    const [g, m] = together(loads), foot = tipEdge(PL.acc), [end, rear] = board ? [board.y, board.y + board.D].map(y => own(b.j, y)).sort((a, b) => a - b) : [-Infinity, Infinity], front = m / g - Math.max(foot, end), back = rear - m / g < front;
+    return { ...b, g, back, over: back ? rear - m / g : front, edge: back || end > foot ? "the board’s edge" : PL.acc ? "the front edge of its toes’ feet" : "its front edge" };
   }));
 }
 // A drawer of this caliber, in its own place (its underside at 0): its tray, what goes in it (g) and where all that lies

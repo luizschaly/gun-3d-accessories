@@ -409,7 +409,8 @@ function playEnter(hash, restored) {
     PL.rounds = fl.includes("r"); PL.acc = !fl.includes("nobase"); PL.covers = fl.includes("covers"); if (fl.includes("list")) Card.go("prints"); else if (Card.at === "prints") Card.back(true);
     PL.shelf = shelf.length === 3 && shelf.every(x => x > 0 && x < 1e5) ? shelf : null;
     PL.cal = playCal(want) ? playCal(want).id : PL.cal && playCal(PL.cal) ? PL.cal : set.calibers[0].id;
-    PL.variant = flag("v") || currentVariant(); shelfRead(flag("on"), fl.includes("stress")); if (SH.on) ST.limit = fl.includes("limit");
+    PL.variant = flag("v") || (layout ? "insert" : currentVariant());      // a wall's address names any other than the standard drawer
+    shelfRead(flag("on"), fl.includes("stress")); if (SH.on) ST.limit = fl.includes("limit");
   }
   // the drawers the next ones are: the product's variants (the main view's menu)
   $("pvariant").replaceChildren(...[...$("variant").options].map(o => o.cloneNode(true)));

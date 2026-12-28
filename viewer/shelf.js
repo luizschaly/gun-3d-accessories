@@ -103,8 +103,10 @@ const feltName = ({ box, part, c, n }) => c ? `${c.name}, ${box.drawers.length >
 function tipsSay() {
   const over = SH.res.bodies.filter(b => b.over < 0), row = j => SH.res.bodies.filter(b => b.j === j).flatMap(b => b.cols), mm = b => past(b.over); if (!over.length || SH.res.bodies.length === 1) return "";
   const name = b => { const at = b.cols.map(i => row(b.j).indexOf(i) + 1), n = at.length, two = row(1 - b.j).length > 0; return row(b.j).length === 1 ? two ? `the ${b.j ? "back" : "front"} row` : "it" : `${n > 1 ? "columns" : "column"} ${at[0]}${n > 1 ? `${n > 2 ? " to" : " and"} ${at[n - 1]}, pegged together` : ""}${two ? `, in the ${b.j ? "back" : "front"} row` : ""}`; };
-  return `${over.length > 1 ? `Too far forward: ${over.map(b => `${name(b)}, ${mm(b)}`).join("; ")}` : `It is ${name(over[0])}`}.${over.some(b => row(b.j).length > 1) ? " Columns are counted from the left." : ""}`;
+  return `${over.length > 1 ? `Too far ${over.some(b => b.back) ? "out" : "forward"}: ${over.map(b => `${name(b)}, ${mm(b)}`).join("; ")}` : `It is ${name(over[0])}`}.${over.some(b => row(b.j).length > 1) ? " Columns are counted from the left." : ""}`;
 }
+// How far the frames that stand on the board stand out over its edges, mm; their heads and toes may
+const shelfOut = ({ x, y, W, D }) => { const [lo, hi] = around(PL.boxes.filter(b => !b.k).map(b => b.aabb)); return Math.max(x - lo[0], hi[0] - x - W, y - lo[1], hi[1] - y - D); };
 // The verdict in one line, {text, bad: something falls or breaks}, for the main face; and under the card's title while another face is shown, or the card is put away. It is never one of a wall that has changed since, and it is only about the wall as it stands: a pull at a drawer is wallLone's and the notes'
 function shelfVerdict() {
   const R = SH.res, some = PL.boxes.length > 0; if (!SH.on || !some) return null; if (SH.failed) return { text: "Couldn’t work out the stress.", bad: true };
@@ -112,6 +114,7 @@ function shelfVerdict() {
   const w = SH.worst, tips = R.bodies.filter(b => b.over < 0).sort((a, b) => a.over - b.over)[0], B = R.B, bad = [tips && `it would tip over: ${past(tips.over)} past ${tips.edge}`, w.share >= 1 && `a ${w.part} would break`, B && B.share >= 1 && "the board would break"].filter(Boolean);
   if (bad.length) return { text: `By our estimate ${bad.join(", and ")}.`, bad: true };
   if (wallHigh()) return { text: `No verdict: it is higher than our sums go, ${set.accessories.column} frames in a column.`, bad: true };
+  const out = B ? shelfOut(R.at) : 0; if (out > 1) return { text: `No verdict: it stands ${out.toFixed(0)} mm past the board’s edge, and our sums need a board under all of it.`, bad: true };
   const board = B && (B.share > .4 ? "its board is close to its limit" : B.sag * (1 + BOARDS[SH.board].creep) > R.at.W / 300 && "its board sags"), but = [spare(w.share) < 4 && "without much to spare", board].filter(Boolean);
   return { text: `By our estimate nothing breaks or tips as it stands${B && !board ? ", its board included" : ""}${but.length ? ", but " + but.join(", and ") : ""}.` };
 }

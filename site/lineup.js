@@ -18,6 +18,6 @@ function cartridge({ id, cartridge: size }, empty) {      // empty: the fired ca
 function calButton(c, title, onclick, empty) {
   const b = document.createElement("button"), short = (SHAPES[c.id] || [c.label || c.name])[0];
   b.dataset.id = c.id; b.title = title; b.setAttribute("aria-label", title.includes(short) ? title : `${short}, ${title}`); b.onclick = onclick;
-  b.innerHTML = cartridge(c, empty) + `<span>${Site.esc(short)}</span>`;
+  b.innerHTML = cartridge(c, empty) + `<span data-t="${Site.esc(short)}">${Site.esc(short)}</span>`;      // data-t: site.css keeps the room its bold letters take
   return b;
 }

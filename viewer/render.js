@@ -108,7 +108,7 @@ canvas.addEventListener("pointerup", e => {
   const ms = performance.now() - (tap ? tap.t : 0), moved = tap ? Math.hypot(e.clientX - tap.x, e.clientY - tap.y) : Infinity;
   const click = ptrs.size === 1 && e.button === 0 && ms < 700 && moved < 6 && !(held && held.on);      // held.on: it pulled a drawer
   if (held) { if (held.on) drawerLet(held); held = null; }
-  else if (ptrs.size === 1 && moved > 6 && performance.now() - glideBy.t < 40 && !calmed.matches) coast();
+  else if (ptrs.size === 1 && moved > 6 && performance.now() - glideBy.t < 1000 * HAND.throw && !calmed.matches) coast();
   ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null;
   if (MS.on) { if (click) measureClick(e); }
   else if (mode === "playground") { if (click) playClick(e); }   // a click (or tap) that didn't move places, removes or opens a box
@@ -127,9 +127,9 @@ const glideBy = { v: [0, 0], t: 0, raf: 0 };           // let go while turning: 
 function coast() {
   let last = performance.now();
   const step = now => {
-    const dt = Math.min(50, now - last); last = now; glideBy.raf = 0;
-    turnBy(...glideBy.v.map(v => v * dt)); glideBy.v = glideBy.v.map(v => v * Math.exp(-dt / 160)); redraw();
-    if (Math.hypot(...glideBy.v) > 2e-5) glideBy.raf = requestAnimationFrame(step);
+    const dt = Math.min(.05, (now - last) / 1000); last = now; glideBy.raf = 0;
+    turnBy(...glideBy.v.map(v => v * dt)); glideBy.v = glideBy.v.map(v => v * Math.exp(-dt / HAND.coast)); redraw();
+    if (Math.hypot(...glideBy.v) > HAND.end) glideBy.raf = requestAnimationFrame(step);
   };
   cancelAnimationFrame(glideBy.raf); glideBy.raf = requestAnimationFrame(step);
 }
@@ -154,9 +154,8 @@ canvas.addEventListener("pointermove", e => {
   } else if (e.buttons & 2 || e.shiftKey) {               // pan
     pan(dx, dy);
   } else {                                                // orbit
-    turnBy(-dx * 0.008, dy * 0.008);
-    const now = performance.now(), dt = Math.max(1, now - glideBy.t), k = Math.min(1, dt / 40); glideBy.t = now;
-    glideBy.v = [-dx * 0.008, dy * 0.008].map((v, i) => glideBy.v[i] * (1 - k) + v / dt * k);
+    const by = [-dx * HAND.turn, dy * HAND.turn], now = performance.now(), dt = Math.max(.001, (now - glideBy.t) / 1000), k = Math.min(1, dt / HAND.throw); turnBy(...by); glideBy.t = now;
+    glideBy.v = by.map((v, i) => glideBy.v[i] * (1 - k) + v / dt * k);
   }
   redraw();
 });

@@ -12,6 +12,8 @@ function mul(a, b) { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++
 // drawing itself fills the canvas. box: what was last framed, for the space "space".
 const FIRST = [-1.05, 0.6];                             // a product's first view, unless its config.json has its own "angle"
 const cam = { theta: FIRST[0], phi: FIRST[1], dist: 400, target: [0, 0, 0], fit: 400, free: null, space: null, box: null };
+// Turned by hand, there and here: radians to a pixel. Let go within so many seconds of the last move it coasts, at the pace of that time; it loses two thirds of it in `coast` seconds, and stops under `end` radians a second
+const HAND = { turn: .008, throw: .04, coast: .16, end: .02 };
 const LENS = Math.tan(0.3);                            // half the free height, seen from a distance of 1
 const backward = (theta, phi) => [Math.cos(phi) * Math.cos(theta), Math.cos(phi) * Math.sin(theta), Math.sin(phi)];      // from the target to the eye
 function matrices(W = canvas.clientWidth, H = canvas.clientHeight) {

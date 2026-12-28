@@ -18,7 +18,8 @@ What every page of the website shares, the home page and the docs. The viewer is
 calibers and for the search (`#facts`) are written by `../tools/pages.py`, from `../products.json` (the categories, and each product's `category`), the configs and
 `../_data/docs.json`; so the page shows every product without JavaScript, only not the search bar and the line-up. Whenever a caliber is chosen, the first time included, `home.js` sends the event
 `caliber` on `document` (`detail`: its id) and writes it in `data-caliber` on the root. The search bar finds the start of words in a product's name, category, sentence and `words`, and in its
-parts' names; "trays" finds "tray". A caliber may be spelled "9mm", "9 mm" or ".38spl": it is chosen, and leaves every product. Of a caliber that isn't there (".380 ACP") nothing is found, also not in a size.
+parts' names; "trays" finds "tray". A caliber may be spelled "9mm", "9 mm" or ".38spl": it is chosen, and leaves every product. Its other names
+("9x19") are `also` in `../calibers.json`, only for the same cartridge. Of a caliber that isn't there (".380 ACP", ".45 Colt") nothing is found, also not in a size, and the page says which there are. "50 rounds" finds what holds so many of some caliber, and says of which.
 `?in=<category>&q=<words>` in the address is what is chosen and typed.
 
 **A product's picture stands on a print bed** (`.stage` in `home.css`), an ellipse drawn as the camera of the pictures sees a circle on the ground. A product's numbers there
@@ -28,7 +29,7 @@ page), and `--sink`, how much of the air under it: all of a product's calibers a
 
 **The live 3D** (`spin.js`) comes once the page is there. It is drawn by the viewer's own scripts, those listed in `index.html`'s `<template id="space">`: a new one they need goes in that list. One canvas
 that is never shown (`#view`) draws for all cards, and each card gets its picture on a canvas of its own, over the bed, which `spin.js` draws there too. The bed turns, not the camera, so the light stays where it is.
-Every time and pace stands in one table, `T`, at the top of the file, and the room left around a product in `ROOM` (the px of `--k` and `--up` in `home.css` are the same); a product's sizes, parts and what slides come from its config, and only `POSES`, the side it is seen from and what it does in its pictures,
+Every time and pace stands in one table, `T`, at the top of the file (how it turns by hand is the viewer's too: `HAND` in `../viewer/space.js`), and the room left around a product in `ROOM` (the px of `--k` and `--up` in `home.css` are the same); a product's sizes, parts and what slides come from its config, and only `POSES`, the side it is seen from and what it does in its pictures,
 is written by hand: it has to match `TURNS` and `T` in `../tools/pictures.js`. The pictures stay without a graphics card, with a wish to save data, and when a file doesn't come; they are back when the browser takes the graphics memory for good.
 Nothing is drawn for a card out of sight, for a hidden tab, or while everything stands still. On a device too slow for all of them only the card in hand moves, and the button says "Start turning": pressed, they
 are tried again. "Stop turning" is remembered (`spin` in the browser's storage), and so is that somebody dragged once (`dragged`): then the hint is left out. With reduced motion it starts stopped, and nothing is animated;
