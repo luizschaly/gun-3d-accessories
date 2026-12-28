@@ -37,7 +37,9 @@
   "bed": [180, 180]
  },
  "pack": {"group_by": "bay"},
- "playground": {"default": "0,0=308-win+9mm-luger&22-lr;1,0=45-acp&38-tpc+357-mag;2,0=38-spl+22-lr&9mm-luger"},
+ "playground": {
+  "default": "0,0=308-win~foam+9mm-luger~foam&22-lr~foam;1,0=45-acp~foam&38-tpc~foam+357-mag~foam;2,0=38-spl~foam+22-lr~foam&9mm-luger~foam"
+ },
  "versions": {
   "v12": {
    "title": "Frames with drawers",

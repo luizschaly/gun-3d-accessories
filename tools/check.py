@@ -1,6 +1,6 @@
 """Check that every file a config.json (every caliber and variant) names exists (of an STL, which isn't in git, the viewer's
 small copy), that the website says what the configs and the docs say (tools/pages.py), that its pages ask for the scripts and styles as they are now (tools/stamp.py), that every product has a category, and that no
-two of the viewer's scripts give the same name to something.
+two of a page's scripts give the same name to something (that needs Node).
 
     python3 tools/check.py          (tools/build_all.py runs it last; exit 1 when something is wrong)
 
@@ -9,7 +9,10 @@ are the same part, so nothing is stored twice.
 """
 import json
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,86 +41,30 @@ def shelved():
     return [f'{p["id"]}: {p.get("category", "none")}' for p in index["products"] if p.get("category") not in known]
 
 
-def declared(js):
-    """The names a script declares outside every bracket: each one of "const a = 1, b = 2", and those that {a, b: c} and [a, b] take apart."""
-    names, i, depth, among, name, last = set(), 0, 0, False, False, ";"      # among: in a const, let or var, whose next comma brings another; name: what comes next is one; last: the character before, without the spaces
-    while i < len(js):
-        c, word = js[i], re.compile(r"[\w$]+").match(js, i)
-        if js.startswith(("//", "/*"), i):
-            i = js.find("\n", i) if js[i + 1] == "/" else js.find("*/", i) + 2
-            continue
-        if c in "'\"`" or c == "/" and last in "(,=:[!&|?{};+-*%<>~^":
-            i, last = text(js, i), '"'
-            continue
-        if word:
-            if not depth and name:
-                names.add(word[0])
-                name = False
-            elif not depth and word[0] in ("const", "let", "var"):
-                among = name = True
-            elif not depth and word[0] in ("function", "class") and last in ";})":
-                name = True
-            i, last = word.end(), last if word[0] == "async" else "(" if word[0] == "return" else "a"
-            continue
-        if name and c in "{[":
-            end, name = closing(js, i), False
-            names.update(re.findall(r"([\w$]+)\s*(?=[,=}\]])", re.sub(r"[\w$]+\s*:|=[^,}\]]*", "", js[i:end + 1])))
-            i = end + 1
-            continue
-        depth += (c in "([{") - (c in ")]}")
-        if c == "(":
-            name = False
-        elif not depth and c in ",;":
-            among = name = among and c == ","
-        if not c.isspace():
-            last = c
-        i += 1
-    return names
-
-
-def closing(code, i):
-    """Where the bracket at i closes."""
-    depth = 0
-    while i < len(code):
-        if code[i] in "'\"`":
-            i = text(code, i)
-            continue
-        depth += (code[i] in "([{") - (code[i] in ")]}")
-        if not depth:
-            return i
-        i += 1
-    raise ValueError("a bracket isn't closed")
-
-
-def text(code, i):
-    """Past the string, template or regular expression that starts at i."""
-    end, i, among = code[i], i + 1, False
-    while i < len(code):
-        if code[i] == "\\":
-            i += 1
-        elif end == "`" and code.startswith("${", i):
-            i = closing(code, i + 1)
-        elif end == "/" and code[i] in "[]":
-            among = code[i] == "["
-        elif code[i] == end and not among:
-            return i + 1
-        i += 1
-    raise ValueError("a string isn't closed")
-
-
 def twice():
-    """Names that two scripts of a page declare: they share one scope, where the later function silently replaces the
-    first (and a const stops the page). The home page's cards are drawn by some of the viewer's."""
+    """What Node finds wrong with all the scripts of a page as one module: two of them that declare one name. They share one scope, where the later function silently replaces the first (and a const stops the page);
+    in a module both are an error that says the name. The home page's cards are drawn by some of the viewer's. None: there is no Node."""
+    if not shutil.which("node"):
+        return None
     out = []
     for page in ("viewer.html", "index.html"):
-        seen = {}
-        for f in re.findall(r'<script src="([\w./-]+?\.js)', (ROOT / page).read_text()):
-            for n in sorted(declared((ROOT / f).read_text())):
-                if n in seen:
-                    out.append(f"{page}: {n}: in {seen[n]} and in {f}")
-                seen[n] = f
-        if not seen:
+        files = re.findall(r'<script src="([\w./-]+?\.js)', (ROOT / page).read_text())
+        if not files:
             out.append(f"{page}: none of its scripts found")
+            continue
+        with tempfile.TemporaryDirectory() as folder:
+            whole = Path(folder) / "page.mjs"
+            whole.write_text(";\n".join((ROOT / f).read_text() for f in files))
+            run = subprocess.run(["node", "--check", whole], capture_output=True, text=True)
+        if run.returncode:
+            at, line = re.search(r"page\.mjs:(\d+)", run.stderr), re.search(r"^\w*Error: .*", run.stderr, re.M)
+            left = int(at[1]) if at else 1
+            for f in files:                                          # which script that line is in
+                n = (ROOT / f).read_text().count("\n") + 1
+                if left <= n:
+                    break
+                left -= n
+            out.append(f"{page}: {f}, line {left}: {line[0] if line else run.stderr.strip()}")
     return out
 
 
@@ -133,7 +80,9 @@ def main():
         print("a config, the docs or index.html changed: run python3 tools/pages.py (" + ", ".join(str(p.relative_to(ROOT)) for p in behind) + ")")
     same = twice()
     if same:
-        print("two of the viewer's scripts use one name for something:\n  " + "\n  ".join(same))
+        print("the scripts of a page don't go together (two may use one name for something):\n  " + "\n  ".join(same))
+    elif same is None:
+        print("left out: whether two scripts of a page use one name. It needs Node, which isn't installed")
     old = stamp.stale()
     if old:
         print("viewer/ or site/ changed: run python3 tools/stamp.py, or returning visitors get old scripts with the new page")

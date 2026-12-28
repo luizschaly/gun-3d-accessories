@@ -145,7 +145,7 @@ foam drawer, `*` an open drawer and `*40` one that is 40 mm out. After the next 
 | `limit` | in Stress, red is what breaks it |
 | `c:<caliber>`, `v:foam` | the caliber and the drawer that come next |
 
-Walls made with the old boxes (v11) still open: their drawers are put into frames. The first build is `playground.default` in the slider's `config.json`.
+Walls made with the old boxes (v11) still open: their drawers are put into frames. The first build, of foam drawers, is `playground.default` in the slider's `config.json`.
 
 ### Stress
 
@@ -237,7 +237,9 @@ Its address is `#cartridge-sorter/live/<insert or motor>/<view>`, `insert` being
 The view is kept in the address, starting with the product:
 [`#cartridge-inserts/v10/308-win/foam/2`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/308-win/foam/2)
 is `#<product>/<version>/<caliber>/<variant>/<layers>/<flags>`; the other pages put their name where the version is.
-A product alone (`#cartridge-slider`) opens with its foam variant and a round in every place; an address that names a caliber shows as many rounds as its `r` says, and none without it. Flags, comma separated:
+A product alone (`#cartridge-slider`) opens with its foam variant and a round in every place; an address that names a caliber shows as many rounds as its `r` says, and none without it.
+Without a variant it opens the default one, foam: `#cartridge-slider/9mm-luger` is the foam drawer, `#cartridge-slider/9mm-luger/insert` the standard one. In a wall's address a drawer is standard unless it says `~foam`,
+and so is the next one without `v:foam`. Flags, comma separated:
 
 | Flag | What |
 |---|---|

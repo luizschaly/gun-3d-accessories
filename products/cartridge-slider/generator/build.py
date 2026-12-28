@@ -18,6 +18,7 @@ the one it names and never counted: the narrow and the wide pegs, for the middle
 needs comes from its joints, not from its frames. all_countable() stops the build at a print file that says none of this.
 """
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -336,6 +337,7 @@ def all_countable(files, rows, items):
 
 
 # ---------------------------------------------------------------- putting it together: the steps that Build it plays (config.json "animations")
+VARIANT = "foam"                                       # what the viewer opens with, and what its first wall is made of
 OUT = -round(D.BACK_Y + EXPLODE, 2)                    # where a drawer is put together, in front of its frame, and where it is when it is out
 RAISED = 60.0                                          # so far over its place a frame starts
 PUSH = 80.0                                            # so far in front of its place the wall is built
@@ -609,9 +611,9 @@ def main():
                        "other, joined by pegs from the back. A drawer is pulled by its hood, closes on a sponge strip, comes to a soft stop and has its own silica gel; a card in the caliber's colour says what is in "
                        "it. The rounds stand in hexagonal holes, or in a drop-in closed-cell foam pad.",
         "status": VERSION, "calibers": {c["id"]: c["name"] for c in entries}, "variants": {"insert": "Standard drawer", "foam": "Foam drawer"},
-        "default_variant": "foam", "unit": "Frame", "angle": [-1.0, 0.28], "print": {"profiles": PROFILES, "bed": [180, 180]},
+        "default_variant": VARIANT, "unit": "Frame", "angle": [-1.0, 0.28], "print": {"profiles": PROFILES, "bed": [180, 180]},
         "pack": {"group_by": "bay"},                             # configpack: one template for each kind of frame
-        "playground": {"default": "0,0=308-win+9mm-luger&22-lr;1,0=45-acp&38-tpc+357-mag;2,0=38-spl+22-lr&9mm-luger"},   # the viewer's first wall
+        "playground": {"default": re.sub(r"[\w-]+(?=[+&;]|$)", rf"\g<0>~{VARIANT}", "0,0=308-win+9mm-luger&22-lr;1,0=45-acp&38-tpc+357-mag;2,0=38-spl+22-lr&9mm-luger")},   # the viewer's first wall, of the drawers it adds
         "versions": {VERSION: {"title": "Frames with drawers", "version": "12.0",
                                "description": "One ribbed frame, two insides: two small drawers or a tall one. Tapered pegs join frames, bases and covers; the drawers have a hood to pull, a card that says what is in "
                                               "them, a seal and a silica cassette. Every part prints on a 180 mm bed without supports.",
