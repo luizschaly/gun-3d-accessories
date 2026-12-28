@@ -15,6 +15,7 @@ Decided by the owner:
 2. **Mostly at a wall,** and "don't underestimate the carrying around part".
 3. **The look "Colour fronts":** the whole front in the caliber's colour, black frames, light knob bars and handle. It borrows a little from USSA's VAULT: flat fronts, a round knob, a chunky handle.
 4. **A second front, by preference:** the one of v12, with a hood to pull and no knob.
+5. **The functional pieces work the way VAULT's do,** in shapes and sizes of our own.
 
 Everything else here is a proposal, approved with this document. The ones worth a look are in [Calls made](#calls-made).
 
@@ -61,7 +62,7 @@ Sizes are targets that may move by 2 mm; the ones in **bold** are limits.
 | Handle | one per stack to carry | opening **at least 95 × 32** | PETG, light, printed lying on its side | |
 | Wall tie: bracket and pin | one per column | about 46 × 40 | PETG, light | Holds the column's top to the wall |
 
-Side covers go: with no slots in the sides there is nothing to cover. The outside of a frame is black with fine ribs along it.
+Side covers go: with no slots in the sides there is nothing to cover. The outside of a frame is black with five fine lines along each side.
 
 ### Frame and divider
 

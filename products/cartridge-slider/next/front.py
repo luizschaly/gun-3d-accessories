@@ -65,8 +65,10 @@ RING_W = 1.8        # its groove's floor; in front that slopes 45 degrees, for t
 # its bar, which is what fingers hold: along x as it is locked
 GRIP_W, GRIP_OUT, GRIP_SOFT = 8.0, 14.0, 2.4         # wide, with round ends; out of the front's face, 9.5 of it out of the knob; its outer edges' radius: they lie on the bed, so they take 1.4 of it
 GRIP_IN = 0.5       # its ends, inside the knob's edge
-GRIP_BACK, RIB = 5.0, 1.2    # its neck and foot begin so far inside the groove's open end, where they would show white; and the rib that goes on, wide: three lines
-FOOT = (3.0, 4.7, 7.2)       # its neck, half of it, its foot, half of it, and how deep in the knob: behind the front's face, whose hole keeps it in
+FOOT = (3.0, 5.3, 7.2, 1.5)  # its neck, half of it, its foot, half of it, how deep in the knob, and how much of that its foot is as wide as it is. The front's hole keeps it in
+PRONG = (1.1, 3.9)  # by its foot's two corners, which go on to the hole's wall and meet it over so much of its depth, from so far beside its middle: behind the disc, for white would show
+                    # in the groove's open end, which is up on an open drawer. The neck and all else end as far inside that as 45 degrees let these reach
+HOLLOW = (4.2, 6.0, 0.6)     # for a thumb, in its face at that end, the upper one on an open drawer: across, along, deep. Its flanks print at 45 degrees, its floor is a bridge
 FOOT_CLR = 0.2
 FOOT_WALL = 0.9     # its groove is open at the right only: so much wall is left at the other end
 # the bolts, the left one, locked
@@ -114,10 +116,12 @@ CARD_SHOWS = {"small": (-6.35, 28.0, 1.65, 32.75), "tall": (-6.35, 24.75, 31.7, 
                     # prints over that hole, so it closes at 45 degrees to a ceiling of CEILING, and has to be closed SKIN before the bolts' tunnels
 CARD_R = 4.0        # its corners
 CARD_OUT = 0.6      # its face, before the front's
-LIP_FACE = 0.8      # what of the front's face is before its four tongues, thick
-TONGUE = (9.0, 0.8)          # they are wide and thick; two at the top, two at the bottom, beside its round corners
-CARD_DOWN, CARD_UP, CARD_LIFT = 0.6, 0.6, 0.9        # they go so far behind the face, below and above; and it can be lifted so far, which a gap over it shows
-CARD_CLR = (0.3, 0.2)        # beside it and its tongues; and over it when it is lifted, under it, and behind the front's face
+LIP_FACE = 0.8      # what of the front's face is before its rim, thick
+RIM_T, POST = 0.8, 0.9       # its rim, which is wider than its face above and below and holds it, thick; and two posts across the rim's room, wide: they make three bridges of that. So
+                    # it is black all along the gap over the card, round its corners too, but for the posts
+CARD_DOWN, CARD_UP, CARD_LIFT = 0.5, 1.0, 0.9        # the rim goes so far behind the face, below and above; and the card can be lifted so far, which the gap over it shows. 0.4 of the
+                    # upper goes when a printer makes all thin
+CARD_CLR = (0.3, 0.2)        # beside it, and beside the posts; and over it when it is lifted, under it, and behind the front's face
 CEILING = 12.0      # the longest bridge
 # the pattern
 PATTERN_D = 2.6     # deep: most of its floor is in shadow, so that it is darker than the face, as in the picture
@@ -287,9 +291,9 @@ def drive(bay: str, turn: float = 0, more: float = 0) -> dict[str, Manifold]:
 
 def foot(clear=0.0):
     """The bar's neck and its foot in the knob (z, y), round z = 0; or their groove."""
-    (neck, wide, deep), y = FOOT, KNOB_Y[0]
+    (neck, wide, deep, flat), y = FOOT, KNOB_Y[0]
     neck, wide, end = neck + clear, wide + clear, y + deep + clear
-    slope = end - 0.6 - clear * math.sqrt(2)                      # its flanks, 45 degrees, clear by as much
+    slope = end - flat - clear * math.sqrt(2)                     # its flanks, 45 degrees, clear by as much
     half = [(neck, y - 1.0), (neck, slope - (wide - neck)), (wide, slope), (wide, end)]
     return poly([(v, h) for h, v in half] + [(v, -h) for h, v in reversed(half)])
 
@@ -324,11 +328,17 @@ def bar_locked(bay):
     long, half = r - GRIP_IN, GRIP_W / 2
     plan = rounded(-long, -half, long, half, half - 0.01)
     grip = loft(*[(y0 + y, round_axis(bay, plan.offset(-by, JoinType.Round))) for y, by in arc(GRIP_SOFT, on_bed=True)], (top, round_axis(bay, plan)))
-    # neck and foot end inside the groove's open end, which is up on an open drawer and stays dark so. Only a rib goes on to the hole's wall, which holds the bar there: at 45 degrees, for it prints so
-    right, tip = r - GRIP_BACK, r - 0.1
-    held = along_x(foot(), foot_end(bay), right) ^ along_y(circle(tip, seg=96), top - 0.1, end)
-    rib = ext(poly([(right - 1, top - 0.1), (right, top - 0.1), (right, end - 0.6 - (tip - right)), (tip, end - 0.6), (tip, end), (right - 1, end)]), -RIB / 2, RIB / 2)
-    return grip + (held + rib).translate((XC, 0, AXIS[bay]))
+    wide, along, deep = HOLLOW
+    rim = (GRIP_W - 2 * arc(GRIP_SOFT, on_bed=True)[0][1] - wide) / 2           # as far from the face's end as from its sides
+    x = long - GRIP_W / 2 + wide / 2
+    hollow = [rounded(x - along + d, d - wide / 2, x - d, wide / 2 - d, wide / 2 - d - 0.01) for d in (0.0, deep)]
+    # the foot's corners, up to the hole's wall, at 45 degrees from where the foot first is wide enough for them
+    (_, wide, _, flat), (meets, beside) = FOOT, PRONG
+    right = math.sqrt(r ** 2 - beside ** 2) - (flat + wide - beside - meets)
+    held = along_x(foot(), foot_end(bay), right)
+    prongs = along_x(foot(), right - 1, r) ^ along_y(circle(r, seg=96), top, end)
+    prongs = (prongs - block(right, top - 1, r, end + 1, -beside, beside)) ^ ext(poly([(right - 1, top), (right, end - flat - wide + beside), (r, end - flat - wide + beside + r - right), (r, end), (right - 1, end)]), -wide, wide)
+    return grip - loft((y0, round_axis(bay, hollow[0])), (y0 + deep, round_axis(bay, hollow[1]))) + (held + prongs).translate((XC, 0, AXIS[bay]))
 
 
 def knob_bar(bay: str, turn: float) -> Manifold:
@@ -440,39 +450,42 @@ def knob_ring(bay: str, squeezed: bool) -> Manifold:
 
 
 def seat(bay: str, front: str) -> Room:
-    """The card's place, for a card as big as that: front "knob" or "pull". The knob front's has round corners, CARD_R less what is free beside it, and its tongues stand out of that above and
+    """The card's place, for a card as big as that: front "knob" or "pull". The knob front's has round corners, CARD_R less what is free beside it, and its rim stands out of that above and
     below (card_blank()). Its letters stand on it, forward."""
     if front == "knob":
         (x0, x1, z0, z1), (aside, over) = CARD_SHOWS[bay], CARD_CLR
-        return Room(x0 + aside, -FRONT_OUT - CARD_OUT, x1 - aside, LIP_FACE + over + TONGUE[1] - FRONT_OUT, z0 + over, z1 - CARD_LIFT - over)
+        return Room(x0 + aside, -FRONT_OUT - CARD_OUT, x1 - aside, LIP_FACE + over + RIM_T - FRONT_OUT, z0 + over, z1 - CARD_LIFT - over)
     x0, x1 = WALL + HEAD_GAP + SEAT_IN + 0.3, WALL + BAYS[bay].w - HEAD_GAP - SEAT_IN - 0.3
     return Room(x0, SEAT_Y - CARD_T, x1, SEAT_Y, SILL - GAP, LIP[bay] + UNDER - SEAT_LIFT)
 
 
 def card_blank(bay: str, front: str) -> Manifold:
-    """A card without its letters, in its place. The knob front's is a plate in the front's opening, held by four tongues behind the face."""
+    """A card without its letters, in its place. The knob front's is a plate in the front's opening, held by its rim behind the face."""
     s = seat(bay, front)
     if front == "pull":
         return block(*s)
     _, _, z0, z1 = CARD_SHOWS[bay]
     outline = rounded(s.x0, s.z0, s.x1, s.z1, CARD_R - CARD_CLR[0])
     plate = loft(*[(s.y0 + y, outline.offset(-by, JoinType.Round)) for y, by in arc(0.4)], (s.y1, outline))
-    return plate + add([block(a, s.y1 - TONGUE[1], b, s.y1, z0 - CARD_DOWN, z1 + CARD_UP) for a, b in tongues(bay)])
+    aside, top = CARD_CLR[0], z1 + CARD_UP           # square above, for that leaves last, lower down, where the opening is as wide; below, its corners are the opening's, which they go in through
+    rim = rounded(s.x0, z0 - CARD_DOWN, s.x1, top, CARD_R - aside) + rounded(s.x0, top - 9, s.x1, top, aside) - posts(bay, s.z0, s.z1, aside)
+    return plate + along_y(rim, s.y1 - RIM_T, s.y1)
 
 
-def tongues(bay, clear=0.0):
-    """From where to where across its tongues go, or their rooms, wider by the play."""
-    (x0, x1, *_), at, wide = CARD_SHOWS[bay], CARD_R + CARD_CLR[0], TONGUE[0]
-    return [(x0 + at - clear, x0 + at + wide + clear), (x1 - at - wide - clear, x1 - at + clear)]
+def posts(bay, z0, z1, clear=0.0):
+    """The posts across the rim's room, under z0 and over z1; or the slots for them in the rim, wider by the play."""
+    x0, x1, half = *CARD_SHOWS[bay][:2], POST / 2 + clear
+    return union([rect(x - half, a, x + half, b) for x in ((2 * x0 + x1) / 3, (x0 + 2 * x1) / 3) for a, b in ((z0 - 9, z0), (z1, z1 + 9))])
 
 
 def card_place(bay):
-    """What of the knob front is empty for the card, and behind it, for the plate prints over that hole: its opening, the rooms of its tongues, each a bridge as wide as it is, with 0.3 more
-    behind for it to tip in; and the hollow, which closes at 45 degrees."""
+    """What of the knob front is empty for the card, and behind it, for the plate prints over that hole: its opening; behind the face its rim's room, square, so that the rim goes round the
+    corners too, with 0.3 more behind for it to tip in, which prints as bridges from post to post; and the hollow, which closes at 45 degrees."""
     (x0, x1, z0, z1), lip, back = CARD_SHOWS[bay], LIP_FACE - FRONT_OUT, seat(bay, "knob").y1
-    opening, rise = rounded(x0, z0, x1, z1, CARD_R), (min(x1 - x0, z1 - z0) - CEILING) / 2
-    out = [along_y(opening, -FRONT_OUT - 1, back), loft((back, opening), *[(back + by, rect(x0 + by, z0 + by, x1 - by, z1 - by)) for by in (CARD_R, rise)])]
-    return add(out + [block(a, lip, b, back + 0.3, z0 - CARD_DOWN, z1 + CARD_UP + CARD_LIFT + CARD_CLR[1]) for a, b in tongues(bay, CARD_CLR[0])])
+    rise, top = (min(x1 - x0, z1 - z0) - CEILING) / 2, z1 + CARD_UP + CARD_LIFT + CARD_CLR[1]
+    room = [along_y(rect(x0, z0 - CARD_DOWN, x1, top) - rect(x0 - 1, z0 + in_, x1 + 1, z1 - in_) - posts(bay, z0 + in_, z1 - in_), lip, back + in_) for in_ in (0.0, 0.3)]
+    return add([along_y(rounded(x0, z0, x1, z1, CARD_R), -FRONT_OUT - 1, back), along_y(rect(x0, z0, x1, z1), lip, back), *room,
+                loft((back, rect(x0, z0, x1, z1)), (back + rise, rect(x0 + rise, z0 + rise, x1 - rise, z1 - rise)))])
 
 
 def pattern_cut(bay, pattern):
