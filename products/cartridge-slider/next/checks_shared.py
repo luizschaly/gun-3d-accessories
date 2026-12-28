@@ -81,10 +81,21 @@ def solids(parts):
     return out
 
 
+def torn(cs, r):
+    """In how many places a slice comes apart once its edges came in by r: into more pieces, or a hole of it opens. So thin is a wall there, if only at one point, between two corners."""
+    out = 0
+    for piece in cs.decompose():
+        core = piece.offset(-r, JoinType.Round, quality=64)
+        if parts := core.decompose():
+            out += len(parts) - 1 + max(0, len(piece.to_polygons()) - 1 - (len(core.to_polygons()) - len(parts)))
+    return out
+
+
 def thick(parts):
     """No wall of a part is thinner than M.SKIN, and no gap in one narrower than GAP_OPEN: in slices about every millimetre,
     as it prints. A slope that runs out is thin in one slice, but not in the next at the same place: that is no wall. The first
-    layers spread, so what stands on the bed may begin narrower."""
+    layers spread, so what stands on the bed may begin narrower. A wall that is thin only at a point leaves nothing to see so: torn() finds it, in
+    three slices half a millimetre apart."""
     out = {}
     for name, m in parts.items():
         m = M.printed(name, m)
@@ -99,6 +110,10 @@ def thick(parts):
                     for c in (p ^ q).decompose() if c.area() > 0.1]
         r, q = M.SKIN / 2 - 0.005, GAP_OPEN / 2 - 0.005
         thin, tight = lost(-r, r + 0.02, lambda moved, cs: cs - moved), lost(q, -q - 0.02, lambda moved, cs: moved - cs)
+        fine = np.linspace(0.5, top - 0.5, max(2, round(2 * top)))
+        points = [torn(m.slice(z), M.SKIN / 2 - 0.003) for z in fine]
+        at = [round(float(z), 1) for z, a, b, c in zip(fine, points, points[1:], points[2:]) if a and b and c]
+        need(not at, part=name, thin_at_a_point_at_z=at)
         need(not thin and not tight, part=name, thin_at_z_x_y=thin[:3], thin=len(thin), tight_at_z_x_y=tight[:3], tight=len(tight))
         out[name] = len(cuts)
     return {"walls_from_mm": M.SKIN, "gaps_from_mm": GAP_OPEN, "slices": out}

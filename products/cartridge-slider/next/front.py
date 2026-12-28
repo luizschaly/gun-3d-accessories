@@ -58,19 +58,20 @@ KNOB_CLR = 0.3      # in the hole, and the flange in its bore
 BORE = {"small": 15.3, "tall": 17.0}
 KNOB_Y = (-15.5, -5.6, 0.9)  # its face, 4.5 before the front's, its flange's front, its back
 KNOB_SOFT = 1.0     # its face's edge
-LUG = (2.4, 2.6, 15.0)       # out of the disc, along y, half as wide in degrees
+LUG = (2.4, 1.8, 15.0)       # out of the disc, along y, half as wide in degrees: short, for the hole's wall ends before them, and the bar's prongs want it deep
 STOP_FREE = 1.2     # degrees it goes past either end before a lug meets its stop
 RING_H = 2.5        # what a ring of the same cord has left between knob and bore: it only rubs, so it is squeezed half as much
 RING_W = 1.8        # its groove's floor; in front that slopes 45 degrees, for the knob prints on its back
 # its bar, which is what fingers hold: along x as it is locked
 GRIP_W, GRIP_OUT, GRIP_SOFT = 8.0, 14.0, 2.4         # wide, with round ends; out of the front's face, 9.5 of it out of the knob; its outer edges' radius: they lie on the bed, so they take 1.4 of it
 GRIP_IN = 0.5       # its ends, inside the knob's edge
-FOOT = (3.0, 5.3, 7.2, 1.5)  # its neck, half of it, its foot, half of it, how deep in the knob, and how much of that its foot is as wide as it is. The front's hole keeps it in
-PRONG = (1.1, 3.9)  # by its foot's two corners, which go on to the hole's wall and meet it over so much of its depth, from so far beside its middle: behind the disc, for white would show
-                    # in the groove's open end, which is up on an open drawer. The neck and all else end as far inside that as 45 degrees let these reach
+FOOT = (3.0, 6.0, 8.0, 1.5)  # its neck, half of it, its foot, half of it, how deep in the knob, and how much of that its foot is as wide as it is. The front's hole keeps it in
+PRONG = (1.1, 4.6)  # by its foot's two corners, which go on to the hole's wall and meet it over so much of its depth, from so far beside its middle: behind the disc, for white would show
+                    # in the groove's open end, which is up on an open drawer. The neck and all else end as far inside that as 45 degrees let these reach. The deeper they are, the
+                    # less shows; the further aside, the less from in front, but the more from above
 HOLLOW = (4.2, 6.0, 0.6)     # for a thumb, in its face at that end, the upper one on an open drawer: across, along, deep. Its flanks print at 45 degrees, its floor is a bridge
 FOOT_CLR = 0.2
-FOOT_WALL = 0.9     # its groove is open at the right only: so much wall is left at the other end
+FOOT_WALL = 0.9     # its groove is open at the right only: so much wall is left at the other end, where its corners come nearest to the knob's edge
 # the bolts, the left one, locked
 STROKE = 2.6
 LEG_X = (-2.8, 1.1)  # its leg: 0.4 beside the ledge, more than a shut drawer can go aside in its runners
@@ -300,7 +301,7 @@ def foot(clear=0.0):
 
 def foot_end(bay, clear=0.0):
     """Where the left end of the bar's foot is, from the knob's axis; or that of its groove, clear of it."""
-    return FOOT_CLR - clear + FOOT_WALL - math.sqrt(KNOB_R[bay] ** 2 - (FOOT[1] + FOOT_CLR) ** 2)
+    return FOOT_CLR - clear - math.sqrt((KNOB_R[bay] - FOOT_WALL) ** 2 - (FOOT[1] + FOOT_CLR) ** 2)
 
 
 @functools.cache
@@ -315,6 +316,10 @@ def knob_locked(bay):
     flange = Manifold.revolve(lathe, 96).rotate((-90, 0, 0))
     flange = flange.translate((XC, 0, AXIS[bay]))
     groove = along_x(foot(FOOT_CLR), XC + foot_end(bay, FOOT_CLR), XC + 40).translate((0, 0, AXIS[bay]))
+    wide, floor = FOOT[1] + FOOT_CLR, y0 + FOOT[2] + FOOT_CLR     # its open end's corners, which would be sharp, lead the foot in
+    edge = math.sqrt(r ** 2 - wide ** 2)
+    corner = poly([(edge - 0.6, wide - 0.1), (edge + 1, wide - 0.1), (edge + 1, wide + 1.6), (edge - 0.6, wide)])
+    groove += along_y(round_axis(bay, corner + corner.mirror((0, 1))), floor - FOOT[3], floor)
     return disc + lugs + flange - groove - along_y(round_axis(bay, key(bay).offset(KEY_CLR, JoinType.Miter)), y2 - KEY[2] - 0.3, y2 + 1)
 
 
