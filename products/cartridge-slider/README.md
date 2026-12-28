@@ -11,6 +11,7 @@ pushed in from the back, join the frames, and a base with two toes carries each 
 ![A wall of two columns of two frames, their drawers with cards in the calibers' colours; one drawer is open](../../assets/site/wall.webp)
 
 This is v12. **Nothing of it is printed yet**: every fit, force and clearance below is calculated or assumed. Print the tests first.
+Parts of v11 don't fit v12's.
 
 ## What fits where
 
@@ -38,6 +39,8 @@ The viewer's [Build it](../../docs/viewer.md#build-it) page has the shopping lis
    pull**: a light one only gets to the soft bumpers.
 2. **Print the peg test**, and keep the peg that gets tight with its end just inside the back: one dot is the narrow size, three the wide
    one. For the standard drawer, print the caliber's deck-click test too.
+   For a [foam drawer](#foam-drawer), **cut the fit strip first**, on the same sheet as the pad: its holes go from 0.84 to 0.96 times the case base,
+   and the one that grips best is yours.
 3. **Print the frames, drawers and a base for each column.** Everything stands or lies on a 180 mm bed without supports.
 4. **Cut the brims away** from the slots beside the two side fingers, from the slot mouths at a frame's back and from the channels under
    the base. A finger with brim left beside it can't move, and a peg or toe won't go in.
@@ -141,6 +144,7 @@ Everything is untested. These are the points to look at first, each with what to
 - **Side covers** are held forwards by friction alone, and none fits on a frame right above the top cover of a lower column.
 - **The seal**: the strip is squeezed by 0.75 mm all round. How well it keeps damp out, and for how long, nobody has measured.
 - **The foam** alone holds the rounds upright in a foam drawer. Whether it does, its fit strip has to show.
+  The .38 TPC's case base (9.93 mm), which its pad's holes follow, is not a published figure: it is the 9mm Luger's, its parent case.
 - **Don't lean on the hole deck.** Under a hand that presses with 20 N (2 kg) it is only 1.7 times as strong as needed for .38 Special and .357 Magnum,
   2.0 for .45 ACP, 2.4 for .308, 2.6 for 9mm and .38 TPC, 4.7 for .22 LR.
 - **The other weak spots in the sums**: the wall behind a roof slot, with the base screwed down and the firmest strip, is 1.4 times as strong as needed,
@@ -190,9 +194,7 @@ four bumps.
 The same drawer, with a pad of closed-cell foam (polyethylene, XLPE, or EVA) 6.35 mm thick instead of the hole deck, and
 5 to 10 % less filament for a frame. The rounds stand on the tray's floor; the pad lies loose on the posts and holds them upright.
 
-- Cut it along the sheet in real size, `<caliber>_foam-pad_6.35mm.svg`. Its holes are 0.90 times the case base.
-- **Cut the fit strip on the same sheet first**: its holes go from 0.84 to 0.96 times, and the one that grips best is yours.
-- The .38 TPC's case base (9.93 mm) is not a published figure: it is the 9mm Luger's, its parent case.
+Cut it along the sheet in real size, `<caliber>_foam-pad_6.35mm.svg`. Its holes are 0.90 times the case base.
 
 </details>
 
@@ -209,7 +211,7 @@ dimensions are in this repository.
 
 Up to v11 the slider was one box for each drawer, and the boxes locked into each other. Its
 [design record, models and generators](https://github.com/luizschaly/gun-3d-accessories/tree/c33e203/products/cartridge-slider) are in the
-repository's history. v11 parts don't fit v12's.
+repository's history.
 
 </details>
 

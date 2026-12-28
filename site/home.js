@@ -51,7 +51,7 @@
     if (ask.foreign) return null; const { words } = ask, lines = ask.towards ? [`For ${ask.towards}`] : [];
     for (const count of ask.counts) {
       const held = new Map(); for (const k of counted(ask)) { const n = rounds(c, k); if (n === count || ask.least && n >= count) held.set(n, [...held.get(n) || [], k.name]); } if (!held.size) return null;
-      lines.push(`${c.figures[CALS[0].id][0][0]} ${[...held].map(([n, names], i) => `${n}${i ? "" : " rounds"} of ${list(names, "or")}`).join(", or ")}`);
+      const line = `${c.figures[CALS[0].id][0][0]} ${[...held].map(([n, names], i) => `${n}${i ? "" : " rounds"} of ${list(names, "or")}`).join(", or ")}`; if (!lines.includes(line)) lines.push(line);      // of two counts that come to the same, once
     }
     const rest = words.filter(w => !has(c.words, w)); if (!rest.length) return lines.join(". ");
     const score = c.parts.map(([name, t]) => [rest.some(w => has(t, w)) ? words.filter(w => has(t, w)).length : 0, name]), best = Math.max(...score.map(s => s[0]));

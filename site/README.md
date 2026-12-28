@@ -56,7 +56,7 @@ The text, in Markdown, with headings of its own if it needs them.
 </details>
 ```
 
-Every way to a heading opens the fold it is in (`Site.unfold`, `docs.js`): a link, an address, the search, the way back. On paper all are open. `node tools/site_test.js docs` tests it.
+Every way to a heading opens the fold it is in (`Site.unfold`, `docs.js`): a link, an address, the search, the way back. On paper all are open. What one opened is open again after a reload and on the way back, not on a new visit. `node tools/site_test.js docs` tests it.
 
 **What moves.** A page opens once, then it is still; what goes on moving is the products. Scrolling moves nothing: only the navbar gets its ground, once the page is scrolled (`.top` on the root says that it isn't). What is
 pointed at or pressed changes its colour and its light, never its place or size. Every time and curve is a variable at the top of `site.css`, also for scripts (`Site.timeOf("--glide")`); a page has none of its own:

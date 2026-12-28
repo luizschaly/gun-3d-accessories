@@ -173,6 +173,7 @@ swap. With the motor also the motor, two screws M3 × 6 mm, the electronics and 
 
 - Pour in **up to 14 cases** at a time. That is what the test did; with 21 it still sorted, but more pairs came down together.
 - Turn the crank clockwise, a little more than one turn a second (75 a minute). A pour takes about 25 seconds. Turning slower is no harm, and in the test no gain either.
+  Don't turn faster: at 90 turns a minute the test mixed far more cases.
 - **The crank gets stiff:** turn it back one turn, then go on.
 - **It gets stiff again at once:** look into the cup. A long case that leans on the bar has to be picked out and dropped on the pile.
 - **Nothing comes down:** look through the slot in the tube's outer side, and push the case that hangs there on with a pencil. In the test that happened in 2 pours of 128.

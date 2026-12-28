@@ -10,6 +10,7 @@
   if (heads.length > 1) parts.innerHTML = `<h2>On this page</h2><div class="rail"><ul>${heads.map(h => `<li${h.tagName === "H3" ? ' class="sub"' : ""}><a href="#${h.id}">${esc(h.textContent)}</a></li>`).join("")}</ul></div>`;
   const links = all("a", parts), rail = parts.querySelector(".rail");
   for (const h of heads) {
+    const fold = h.closest("summary"); if (fold) fold.setAttribute("aria-label", h.textContent);      // the control is called what the heading says, without the link in it
     const a = document.createElement("a"); a.className = "hash"; a.href = "#" + h.id; a.title = "Copy a link to this part"; a.setAttribute("aria-label", `Link to ${h.textContent}`); a.innerHTML = icon("link"); h.append(a);
     a.onclick = e => { if (!e.ctrlKey && !e.metaKey) copy(a.href, a, "link"); };
   }
@@ -27,9 +28,12 @@
   function settle() { if (roomy.matches || !here) text.after(parts); else here.parentElement.append(parts); later(); }
   roomy.addEventListener("change", settle); settle(); if (document.fonts) document.fonts.ready.then(later);
 
-  // ---------------------------------------------------------------- the folds. A link opens the one it leads into (Site.unfold); so do an address and the way back to it, and on paper all are open
+  // ---------------------------------------------------------------- the folds. A link opens the one it leads into (Site.unfold); so do an address and the way back to it, and on paper all are open. Those left open
+  // are open again after a reload or on the way back, before the browser goes to where one was; a new visit starts with all closed
+  const KEY = "folds " + location.pathname, folds = all("details", text), idOf = d => d.querySelector("summary [id]")?.id, keep = () => { try { sessionStorage.setItem(KEY, folds.filter(d => d.open && !("shut" in d.dataset)).map(idOf).join(" ")); } catch { /* no storage: they are closed again */ } };
+  if ((performance.getEntriesByType("navigation")[0] || {}).type !== "navigate") try { const was = (sessionStorage.getItem(KEY) || "").split(" "); for (const d of folds) if (was.includes(idOf(d))) d.open = true; } catch { /* the same */ }
   const reveal = () => { const to = Site.partOf(location.hash); if (to && Site.unfold(to) && !to.closest("summary")) to.scrollIntoView({ behavior: "instant" }); };
-  addEventListener("hashchange", reveal); reveal(); text.addEventListener("toggle", later, true);
+  addEventListener("hashchange", reveal); reveal(); keep(); text.addEventListener("toggle", () => { later(); keep(); }, true);
   addEventListener("beforeprint", () => { for (const d of all("details:not([open])", text)) { d.open = true; d.dataset.shut = ""; } }); addEventListener("afterprint", () => { for (const d of all("[data-shut]", text)) { d.open = false; delete d.dataset.shut; } });
 
   // ---------------------------------------------------------------- the list of pages: a light under the pointer; on a phone it opens from the strip
