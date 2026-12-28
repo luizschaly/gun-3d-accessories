@@ -22,9 +22,9 @@ X0, _, Z0 = FRAME_AT
 SIDE = 3.6          # a tray's side, as v12's
 SIDE_TOP = 24.0     # and how high it is at least: as the rail
 # what the test has of each part, along y: both stops and what they need, no more
-CHANNEL_Y, RUNNER_Y, TEST_RAIL_Y = (0.0, 60.0), (43.0, 137.0), (90.5, 170.0)
+CHANNEL_Y, RUNNER_Y, TEST_RAIL_Y = (0.0, 60.0), (43.0, 159.0), (90.5, 170.0)
 MOUTH_L = 45.0      # and of the mouth: its ledges and its channels' front ends
-CORNER = (38.0, 45.0, 33.0, 15.0)        # and of two frames' corners: to behind the clip and to behind the tab's slot; their side walls, over the seam and under it
+CORNER = (38.0, 45.0, 33.0, 12.5)        # and of two frames' corners: to behind the clip and to behind the tab's slot; their side walls, over the seam and under it, as far as the spring's pocket
 
 
 @functools.cache
@@ -71,7 +71,7 @@ def small_fronts() -> dict[str, Manifold]:
 @functools.cache
 def runner_test() -> dict[str, Manifold]:
     """Short pieces of the left side's channel, runner and rail, where they are in the parts, shut. The channel's is open at its back, so
-    the other two go through it. With a runner stop and two bumpers they do all that a drawer does: run, stop twice, let go twice.
+    the other two go through it. With a runner stop and a spring they do all that a drawer does: run, stop twice, let go twice.
     channel: the frame's side and a strip of its floor, from the front edge to behind the groove's front end.
     runner: from its lugs to its stop's hole.     rail: the tray's side with both fingers."""
     z1 = R.CHANNEL_MID + R.CHANNEL_H + 2
@@ -96,10 +96,10 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     folder = Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
-    pieces = {f"runner-test-{name}": m for name, m in (runner_test() | {"runner-stop": R.runner_stop(), "bumper": R.bumper()}).items()}
+    pieces = {f"runner-test-{name}": m for name, m in (runner_test() | {"runner-stop": R.runner_stop(), "runner-spring": R.spring()}).items()}
     pieces |= {f"mouth-test-{name}": m for name, m in (mouth_test() | small_fronts()).items()}
     pieces |= {f"clip-test-{name}": m for name, m in (clip_test() | {"clip": J.clip()}).items()}
     for name, m in pieces.items():
         file = folder / f"{name}.stl"
         to_mesh(M.printed(name.split("test-")[1], m)).export(file)
-        print(file, "print two" if name.endswith(("bumper", "test-tray", "corner-high")) else "")
+        print(file, "print two" if name.endswith(("test-tray", "corner-high")) else "")

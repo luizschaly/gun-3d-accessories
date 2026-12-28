@@ -17,8 +17,8 @@ import tests as TP
 from profiles import LAYER, LINE
 from module import DEPTH, OUT, T, XC, ov, sweep
 from geometry import JoinType, add, block, circle, ext, inside, rect, size              # after module, which says where it is
-from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, FAT, MU, OVER, RUB, across, bears, last_free, need, printable, printed_off,
-                           run, solids, thick)
+from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, FAT, MU, OVER, PATCH, RUB, across, bears, last_free, need, pixel_stiffness, printable, printed_off,
+                           run, solids, strain, thick)
 
 PLAY = 0.5          # mm: so far at most a joint lets a frame go, at its worst corner
 LOOSE = 4 * FAT     # and so much further up, or away from its neighbour, from a printer FAT thin, at a corner that tips by its lever more: the faces that lie
@@ -35,7 +35,6 @@ HANDLE_Y = 93.0     # behind the front: there it is lifted, over its weight
 BASE_OVER = 1.0     # a base's tabs have only not to break
 UNEVEN = 1.5        # so many times over it still stands if one tab, or one barb, takes all that it can come to
 FLAT_EDGE = 0.6     # mm: three layers: so thick are the clip's edges, and the T they hold
-PATCH = 0.6         # mm: a stress is taken as the mean over a square this wide: a sharp corner's own would grow with ever finer steps
 STRIPS = 15.0       # MPa: what tears two layers apart along each other (assumed, as in front.py's key)
 BLADE = (5.0, 1.0, 12.0)     # mm: a flat screwdriver's, wide, thick, long
 SHAFT, GRIP = (3.0, 100.0), (14.0, 100.0)                # its shaft and its handle: radius, long
@@ -415,22 +414,6 @@ def walls():
 
 
 # ---------------------------------------------------------------- strength
-def pixel_stiffness():
-    """A square pixel of plastic, 1 mm thick: its stiffness (its corners' x and z, counter-clockwise from the lower left), and what stress a strain is."""
-    nu = 0.35
-    d = E_PETG / (1 - nu ** 2) * np.array([[1, nu, 0], [nu, 1, 0], [0, 0, (1 - nu) / 2]])
-    k = sum(strain(a, b).T @ d @ strain(a, b) / 4 for a in (-3 ** -0.5, 3 ** -0.5) for b in (-3 ** -0.5, 3 ** -0.5))
-    return k, d
-
-
-def strain(a, b):
-    """At (a, b) in a pixel one wide, from -1 to 1 each way: its corners' ways to its strain."""
-    dx, dz = np.array([-(1 - b), 1 - b, 1 + b, -(1 + b)]) / 2, np.array([-(1 - a), -(1 + a), 1 + a, 1 - a]) / 2
-    out = np.zeros((3, 8))
-    out[0, ::2], out[1, 1::2], out[2, ::2], out[2, 1::2] = dx, dz, dz, dx
-    return out
-
-
 def filled(cs, how, flat):
     """What of a section is walls and solid layers as it prints, the rest is infill. Of what stands on its back the walls run along this section, so they follow its outline; of what lies flat
     they stand to both sides of it, and the solid layers lie on top and below, where a top goes on under a wall."""
@@ -466,7 +449,7 @@ def lifted(seam="over", h=0.2):
     hows = [M.prints_as(name).profile for name in names]
     walls_ = [inside(filled(cs, how, name != "frame"), np.c_[xs.ravel(), zs.ravel()]).reshape(nx, nz) for cs, how, name in zip((low, up), hows, names)]
     solid = [np.where(w, 1.0, (how.infill / 100) ** 2) for w, how in zip(walls_, hows)]
-    stiff, elastic = pixel_stiffness()
+    stiff, elastic = pixel_stiffness(E_PETG)
     n = 4 * (nz + 1)                                                 # unknowns in a column of corners: both parts', x and z
 
     def at(part, row, way):

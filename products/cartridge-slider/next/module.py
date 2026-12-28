@@ -82,8 +82,8 @@ PRINTS = {"frame": ("PETG", "shell", 5.0),
           "rail": ("PLA", "light", 5.0),                 # and of a tray: this piece is tall and narrow
           "tray": ("PLA", "light", 3.0),
           "runner-stop": ("PETG", "solid", 3.0),
+          "runner-spring": ("PETG", "solid", 0.0),       # a brim would hang in its slots
           "runner": ("PETG", "solid", 3.0),              # solid: its edges carry the bending, and infill there would do nothing
-          "bumper": ("TPU", "full", 3.0),
           "front-pull": ("PETG", "full", 0.0),
           "front-knob": ("PETG", "shell", 0.0),
           "knob-bar": ("PETG", "full", 3.0),
@@ -93,8 +93,8 @@ PRINTS = {"frame": ("PETG", "shell", 5.0),
           "card": ("PLA", "light", 0.0)}
 # What is up as a part prints, by the same names; z where it isn't here. What is of a frame stands on its back, and so do the pull front, the
 # knob, its roof, its cam and a card; the knob front and the knob's bar lie on their faces. A runner lies on the side that looks at the tray,
-# and so do its stop and the bumpers; what is of a tray prints as it is
-UP = {"frame": "-y", "channel": "-y", "mouth": "-y", "corner": "-y", "card": "-y", "front-pull": "-y", "front-knob": "y", "knob-bar": "y", "knob": "-y", "runner": "x", "bumper": "x"}
+# and so do its stop and its spring; what is of a tray prints as it is
+UP = {"frame": "-y", "channel": "-y", "mouth": "-y", "corner": "-y", "card": "-y", "front-pull": "-y", "front-knob": "y", "knob-bar": "y", "knob": "-y", "runner": "x"}
 
 
 def by_name(table, name, otherwise=None):

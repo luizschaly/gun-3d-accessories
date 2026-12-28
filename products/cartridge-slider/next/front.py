@@ -9,7 +9,7 @@ everything is drawn on the lowest drawer, shut and locked.
                   lugs of its own. A leaf of the cam clicks at both ends, and there the tracks run level, so nothing but the knob moves the bolts.
   the bolts       go in tunnels through the plug, whose back wall takes what the front is pulled with. In the knob's bore a roof goes on over them, past
                   their pins: a bolt held only on one side of its pin would tip, and wedge. Each has a leg that reaches past the tray's corner
-                  and a tip that goes behind the first stop's ledge (rail.py): the tip slopes, so the last of the turn draws the front in; then it lies
+                  and a tip that goes behind a ledge in the frame's side (rail.py): the tip slopes, so the last of the turn draws the front in; then it lies
                   flat on the ledge. A tall front's reach up and hold on the upper drawer's ledges too: its cord is too far up to be held from below.
   together        1. the bar into the knob, along its groove; the front's hole then keeps it there. 2. a ring of cord round the knob, and both into the
                   front from behind. 3. the roof after them. 4. the bolts from the sides, under it. 5. the cam from behind: it keeps the roof in.

@@ -304,11 +304,10 @@ def divider_apart():
     m, most = divider(), 0.0
     channels = ov(m, add([R.channels(k) for k in CR.LEVELS]))
     for out in CR.way(M.FULL):
-        hold = CR.needs(out)
         for side in CR.SIDES:
             for k in CR.LEVELS:
                 rides = [CR.on_level(side, k, part="runner").translate((0, -at, lift)) for at in CR.places(out) for lift in ((-R.PLAY_Z, R.PLAY_Z) if out in (0, *CR.places(out)) else (R.PLAY_Z,))]
-                most = max([most, ov(m, pulled(CR.on_level(side, k, hold), out))] + [ov(m, r) for r in rides])
+                most = max([most, *(ov(m, pulled(CR.on_level(side, k, hold), out)) for hold in (0.0, 1.0))] + [ov(m, r) for r in rides])
     shut = 0.0
     for turn in (0, 45, 90):
         for front in (F.knob_front("small", "hexagons") + add(list(F.drive("small", turn).values())) + add(F.bolts("small", turn)) + F.tray_front("small"), F.pull_front("small")):

@@ -7,7 +7,7 @@ import numpy as np
 from manifold3d import CrossSection
 
 import module as M
-from geometry import JoinType, OpType, Manifold, rect, size, to_mesh           # after module, which says where it is
+from geometry import JoinType, OpType, Manifold, inside, rect, size, to_mesh           # after module, which says where it is
 
 TOUCH = 0.001       # mm3: less is rounding, where two parts share a face
 RUB = 0.02          # mm3: the most a part may touch on its way in
@@ -20,6 +20,7 @@ BEARING = 40.0      # MPa: what printed PLA or PETG stands pressed (an assumptio
 ALONG, ACROSS = 50.0, 25.0   # MPa: what printed PLA or PETG stands along its layers, and across them (half: an assumption)
 E_PLA, E_PETG = 3500.0, 2000.0           # MPa: their stiffness (typical values, assumed)
 MU = 0.3            # their friction on each other (assumed)
+PATCH = 0.6         # mm: a stress is taken as the mean over a square this wide: a sharp corner's own would grow with ever finer steps
 
 
 def need(ok, **numbers):
@@ -120,6 +121,87 @@ def thick(parts):
 
 
 # ---------------------------------------------------------------- strength
+def pixel_stiffness(e):
+    """A square pixel of plastic, 1 mm thick: its stiffness (its corners' two ways, counter-clockwise from the lower left), and what stress a strain is."""
+    nu = 0.35
+    d = e / (1 - nu ** 2) * np.array([[1, nu, 0], [nu, 1, 0], [0, 0, (1 - nu) / 2]])
+    k = sum(strain(a, b).T @ d @ strain(a, b) / 4 for a in (-3 ** -0.5, 3 ** -0.5) for b in (-3 ** -0.5, 3 ** -0.5))
+    return k, d
+
+
+def strain(a, b):
+    """At (a, b) in a pixel one wide, from -1 to 1 each way: its corners' ways to its strain."""
+    dx, dz = np.array([-(1 - b), 1 - b, 1 + b, -(1 + b)]) / 2, np.array([-(1 - a), -(1 + a), 1 + a, 1 - a]) / 2
+    out = np.zeros((3, 8))
+    out[0, ::2], out[1, 1::2], out[2, ::2], out[2, 1::2] = dx, dz, dz, dx
+    return out
+
+
+def squeezed(cs, e, half, h=0.2):
+    """A flat spring, 1 mm thick, as pixels h wide, squeezed along its first axis between a flat face and a pusher half so high about its middle; both only push.
+    Per millimetre: (N, the strain in %, the most of it, by the stress it makes), then how far it goes until two of its beams meet, and where its corners go then."""
+    x0, z0, x1, z1 = cs.bounds()
+    nx, nz = int((x1 - x0) / h + 1e-6), int((z1 - z0) / h + 1e-6)
+    zs = z0 + np.arange(nz + 1) * h
+    full = inside(cs, np.stack(np.meshgrid(x0 + (np.arange(nx) + 0.5) * h, zs[:-1] + h / 2, indexing="ij"), 2).reshape(-1, 2)).reshape(nx, nz)
+    (stiff, elastic), n = pixel_stiffness(1.0), 2 * (nz + 1)         # unknowns in a column of corners: along, up
+    own, link, hard = np.zeros((nx + 1, n, n)), np.zeros((nx, n, n)), 1e4
+    left, right = [0, 1, 6, 7], [2, 3, 4, 5]
+    for i in range(nx):
+        j = np.flatnonzero(full[i])
+        to = np.stack([2 * j, 2 * j + 1, 2 * j + 2, 2 * j + 3], 1)
+        for p in range(4):
+            for q in range(4):
+                np.add.at(own[i], (to[:, p], to[:, q]), stiff[left[p], left[q]])
+                np.add.at(own[i + 1], (to[:, p], to[:, q]), stiff[right[p], right[q]])
+                np.add.at(link[i], (to[:, p], to[:, q]), stiff[left[p], right[q]])
+    ends = [np.flatnonzero(np.diag(own[i])[::2] > 1e-9) for i in (0, nx)]
+    may = [set(ends[0].tolist()), {k for k in ends[1].tolist() if abs(zs[k]) <= half + 1e-6}]
+    for i in range(nx + 1):
+        empty = np.flatnonzero(np.abs(np.diag(own[i])) < 1e-9)
+        own[i][empty, empty] = 1.0
+    for i, face in zip((0, nx), may):                                # an end's middle doesn't slide up or down
+        k = min(face, key=lambda k: abs(zs[k]))
+        own[i][2 * k + 1, 2 * k + 1] += hard
+    meet = may
+    for _ in range(30):                                              # which corners of the two ends are pressed: until that stays as it is
+        a, r, back = own.copy(), np.zeros((nx + 1, n)), []
+        for i, to in ((0, 0.0), (nx, -1.0)):
+            for k in meet[i > 0]:
+                a[i][2 * k, 2 * k] += hard
+                r[i][2 * k] += hard * to
+        for i in range(nx):                                          # column by column, and back
+            w = np.linalg.solve(a[i], np.c_[link[i], r[i]])
+            back.append(w)
+            a[i + 1] -= link[i].T @ w[:, :-1]
+            r[i + 1] -= link[i].T @ w[:, -1]
+        u = [np.linalg.solve(a[nx], r[nx])]
+        for w in reversed(back):
+            u.append(w[:, -1] - w[:, :-1] @ u[-1])
+        u = np.array(u[::-1])
+        into = {k: -u[0][2 * k] for k in may[0]}, {k: 1 + u[nx][2 * k] for k in may[1]}               # so far each corner is in the face: a ten-thousandth is rounding
+        now = [{k for k, far in one.items() if far > (0 if k in had else 1e-4)} for one, had in zip(into, meet)]
+        if now == meet:
+            break
+        meet = now
+    else:
+        need(False, spring="which corners of its ends are pressed doesn't settle")
+    force = sum(hard * (1 + u[nx][2 * k]) for k in meet[1])
+    i, j = np.nonzero(full)
+    s = np.stack([u[i + p, 2 * (j + q) + way] for p, q in ((0, 0), (1, 0), (1, 1), (0, 1)) for way in (0, 1)], 1) / h @ strain(0, 0).T @ elastic.T
+    middle, off = (s[:, 0] + s[:, 1]) / 2, np.hypot((s[:, 0] - s[:, 1]) / 2, s[:, 2])
+    most, k = np.full(full.shape, np.nan), round(PATCH / h)
+    most[i, j] = np.maximum(abs(middle + off), abs(middle - off))
+    most = float(np.nanmax(np.lib.stride_tricks.sliding_window_view(most, (k, k)).mean((2, 3))))
+    along, shut = (u[:, :-2:2] + u[:, 2::2]) / 2, math.inf
+    for row in range(nz):
+        has = np.flatnonzero(full[:, row])
+        for k in np.flatnonzero(np.diff(has) > 1):
+            a, b = has[k] + 1, has[k + 1]
+            shut = min(shut, (b - a) * h / max(along[a, row] - along[b, row], 1e-9))
+    return force * e, 100 * most, shut, u.reshape(nx + 1, nz + 1, 2)
+
+
 def section(cs, profile, wall, face):
     """A printed section's area and bending stiffness about its first axis, as their solid equivalent (mm2, mm4), and how far its
     outermost edge is: solid as far in as wall says along the first axis and face along the second (mm: the profile's walls or its solid
@@ -150,7 +232,7 @@ def longest_bridge(cs, below):
     def way(cs, below):
         x0, y0, x1, y1 = cs.bounds()
         longest = 0.0
-        for y in np.arange(y0 + 0.05, y1, 0.5):
+        for y in np.arange(y0 + 0.05, y1 - 0.02, 0.5):               # a line on the very end would rest on nothing
             for piece in (cs ^ rect(x0 - 1, y, x1 + 1, y + 0.01)).decompose():
                 a, _, b, _ = piece.bounds()
                 ends = [(below ^ rect(x - 0.15, y, x + 0.15, y + 0.01)).area() > 0 for x in (a, b)]
