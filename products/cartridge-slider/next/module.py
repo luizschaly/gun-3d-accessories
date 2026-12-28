@@ -73,14 +73,15 @@ class Print(NamedTuple):
 PRINTS = {"channel": ("PETG", "shell", 5.0),             # pieces of a frame
           "mouth": ("PETG", "shell", 5.0),
           "corner": ("PETG", "shell", 5.0),
-          "rail": ("PLA", "light", 3.0),                 # and of a tray
+          "rail": ("PLA", "light", 5.0),                 # and of a tray: this piece is tall and narrow
           "tray": ("PLA", "light", 3.0),
           "runner-stop": ("PETG", "solid", 3.0),
           "runner": ("PETG", "solid", 3.0),              # solid: its edges carry the bending, and infill there would do nothing
           "bumper": ("TPU", "full", 3.0),
           "front-pull": ("PETG", "full", 0.0),
           "front-knob": ("PETG", "shell", 0.0),
-          "knob": ("PETG", "full", 0.0),                 # with its bar, its roof and its cam
+          "knob-bar": ("PETG", "full", 3.0),
+          "knob": ("PETG", "full", 0.0),                 # with its roof and its cam
           "bolt": ("PETG", "full", 3.0),
           "clip": ("PETG", "full", 0.0),
           "card": ("PLA", "light", 0.0)}

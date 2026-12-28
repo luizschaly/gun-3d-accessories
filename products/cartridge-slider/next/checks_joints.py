@@ -13,8 +13,9 @@ import front as F
 import joints as J
 import module as M
 import tests as TP
+from profiles import LAYER, LINE
 from module import DEPTH, OUT, T, XC, ov, sweep
-from geometry import add, block, circle, ext, inside, rect, size              # after module, which says where it is
+from geometry import JoinType, add, block, circle, ext, inside, rect, size              # after module, which says where it is
 from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, FAT, MU, OVER, RUB, across, bears, last_free, need, overhangs, printable, printed_off,
                            run, solids, thick)
 
@@ -23,12 +24,16 @@ LOOSE = 4 * FAT     # and so much further up, or away from its neighbour, from a
                     # on each other and the two that hold are four, all drawn in its layers, so a gap that a fat one can still close is as much wider from a thin one
 TIGHT = 0.3         # mm: only at its last so much a frame may rub as it is pushed back
 AIM = (0.3, 1.0)    # mm: a hand sets a frame down so far beside its place, and before or behind it, and the slots still take the tabs
+BODY_ROOM = 0.05    # mm: and so much its body has in the neck at least, both sides together: more than nothing, from any printer
 SNAP = 2.0          # %: what a clip's arms may bend
 MUS = (0.2, MU, 0.4)         # frictions a click has to work at
 CLIP_HOLDS, CLIP_N = 2.0, 60.0           # N: a clip stays in against so much at least, and comes out, and goes in, with no more
 LIFT, PUSH = 200.0, 100.0    # N: a stack on its handle, on four tabs; a pull forward, on two clips
+APART = 40.0        # N: a hand pulls two columns apart in front; each half of the clip between them holds it
 HANDLE_Y = 93.0     # behind the front: there it is lifted, over its weight
+BASE_OVER = 1.0     # a base's tabs have only not to break
 UNEVEN = 1.5        # so many times over it still stands if one tab, or one barb, takes all that it can come to
+FLAT_EDGE = 0.6     # mm: three layers: so thick are the clip's edges, and the T they hold
 PATCH = 0.6         # mm: a stress is taken as the mean over a square this wide: a sharp corner's own would grow with ever finer steps
 STRIPS = 15.0       # MPa: what tears two layers apart along each other (assumed, as in front.py's key)
 BLADE = (5.0, 1.0, 12.0)     # mm: a flat screwdriver's, wide, thick, long
@@ -95,20 +100,20 @@ def lines_up():
 
 
 # ---------------------------------------------------------------- the clip goes in, and stays
-def least_press(seam, out, fat=0.0, second=0.0):
-    """How far a clip's arms have to be pressed in, pulled out so far: nothing of it touches then. The second frame may stand so far forward."""
+def least_press(seam, out, fat=0.0, aside=0.0):
+    """How far a clip's arms have to be pressed in, pulled out so far: nothing of it touches then. The second frame may stand so far aside; the clip goes between."""
     a, b = rooms(seam, fat)
-    still = a + forward(b, second)
+    still = a + b.translate((aside, 0, 0))
     for pressed in np.arange(0, 3.01, 0.05):
-        if ov(still, forward(clip(round(float(pressed), 2), fat), out)) <= RUB:
+        if ov(still, forward(clip(round(float(pressed), 2), fat), out).translate((aside / 2, 0, 0))) <= RUB:
             return round(float(pressed), 2)
     return math.inf
 
 
 @functools.cache
-def rests(seam, fat=0.0, second=0.0):
+def rests(seam, fat=0.0, aside=0.0):
     """Where a clip stays once it is in: (how far its arms are pressed in, how far forward it lies). Its arms spring out as far as they can."""
-    return min((least_press(seam, float(out), fat, second), abs(round(float(out), 2)), round(float(out), 2)) for out in np.arange(-0.3, 0.61, 0.05))[::2]
+    return min((least_press(seam, float(out), fat, aside), abs(round(float(out), 2)), round(float(out), 2)) for out in np.arange(-0.3, 0.61, 0.05))[::2]
 
 
 def spring(fat=0.0):
@@ -137,20 +142,32 @@ def goes_with(mu, fat=0.0):
     return 2 * k * (J.OUT_U - J.POCKET_U + 2 * fat) * push / left if left > 0 else math.inf
 
 
+@functools.cache
+def aside(fat=0.0):
+    """How far to a side a frame can lie on the one under it: its tabs stop it."""
+    low, high = frame(fat), above(frame(fat), fat)
+    return min(last_free(0.0, 3.0, lambda d: ov(low, high.translate((s * d, 0, 0))) > RUB) for s in (1, -1))
+
+
 def clip_goes(fat=0.0):
     """From the front, straight in: at every step its arms are bent as little as lets it through, and no more than SNAP. Then they spring out
-    over the last two millimetres, and draw it home: the click. Out of the same way it comes with a pull that a friction from 0.2 to 0.4 doesn't lock. In both seams."""
-    out = {}
+    over the last two millimetres, and draw it home: the click. Out of the same way it comes with a pull that a friction from 0.2 to 0.4 doesn't lock. In both seams,
+    also where the one frame lies as far aside on the other as it can; and there its body, which can't give way, has room in the neck."""
+    out, play = {}, aside(fat)
     _, percent, _ = spring(fat)
     for seam in ("over", "beside"):
-        ways = [*np.arange(0.0, 2.0, 0.1), *np.arange(2.0, 30.0, 1.0)]
-        pressed = {round(float(way), 1): least_press(seam, float(way), fat) for way in ways}
-        rest, at = rests(seam, fat)
-        pressed = {way: p for way, p in pressed.items() if way >= at}
-        most = max(pressed.values())
-        clicks = round(next(way for way, p in sorted(pressed.items()) if p >= most - 0.1) - at, 2)
-        out[seam] = need(most * percent <= SNAP and most - rest >= 1.0 and clicks <= 2.0, pressed_mm=most, strain_pct=round(most * percent, 2),
-                         pressed_at_rest_mm=rest, clicks_over_mm=clicks)
+        for where, off in (("", 0.0), (", aside", play), (", aside the other way", -play)):
+            ways = [*np.arange(0.0, 2.0, 0.1), *np.arange(2.0, 30.0, 1.0)]
+            pressed = {round(float(way), 1): least_press(seam, float(way), fat, off) for way in ways}
+            rest, at = rests(seam, fat, off)
+            pressed = {way: p for way, p in pressed.items() if way >= at}
+            most = max(pressed.values())
+            clicks = round(next(way for way, p in sorted(pressed.items()) if p >= most - 0.1) - at, 2)
+            a, b = rooms(seam, fat)
+            free = 18 - ((a.slice(-0.1) + b.translate((off, 0, 0)).slice(0.1)) ^ rect(-9, 2, 9, 2.1)).area() / 0.1
+            body = (clip(0.0, fat).slice(-0.1) ^ rect(-9, 2, 9, 2.1)).area() / 0.1
+            out[seam + where] = need(most * percent <= SNAP and most - rest >= 1.0 and clicks <= 2.0 and free - body >= BODY_ROOM, seam=seam + where, pressed_mm=most,
+                                     strain_pct=round(most * percent, 2), pressed_at_rest_mm=rest, clicks_over_mm=clicks, body_has_mm=round(free - body, 2))
     pull, push = ({mu: round(n(mu, fat), 1) for mu in MUS} for n in (comes_with, goes_with))
     return need(min(pull.values()) >= CLIP_HOLDS and max(*pull.values(), *push.values()) <= CLIP_N, **out, pull_out_n=pull, push_in_n=push)
 
@@ -333,12 +350,38 @@ def clip_shallow():
                 flat_mm=round(flat, 2), cord_lies_over_air_mm2=round(missing, 3), clip_behind_the_edge_mm=round(behind, 2), to_a_shut_front_mm=round(near, 2))
 
 
+def through(name, m, least, h=0.1):
+    """The thinnest a part is through its layers, as it prints: thick() only looks along them. In columns h apart: every run of layers that is less than least, with
+    room for a line's width square. Slopes run out thin, but narrow."""
+    m = M.printed(name, m)
+    x, y, z = size(m)
+    layers = [m.slice((k + 0.5) * LAYER) for k in range(round(z / LAYER))]
+    xs, ys = np.arange(h / 2, x, h), np.arange(h / 2, y, h)
+    grid = np.stack(np.meshgrid(xs, ys, indexing="ij"), -1).reshape(-1, 2)
+    full = np.array([inside(cs, grid).reshape(len(xs), len(ys)) for cs in layers] + [np.zeros((len(xs), len(ys)), bool)])
+    run_, thin, k = np.zeros(full.shape[1:], int), [], math.ceil(LINE / h)
+    for at, layer in enumerate(full):
+        short = ~layer & (run_ > 0) & (run_ * LAYER < least - 1e-6)
+        if short.any():
+            found = np.lib.stride_tricks.sliding_window_view(short, (k, k)).all((2, 3))
+            thin += [(round(float(run_[a, b] * LAYER), 2), round(at * LAYER, 1), round(float(xs[a]), 1), round(float(ys[b]), 1)) for a, b in np.argwhere(found)]
+        run_ = np.where(layer, run_ + 1, 0)
+    return need(not thin, part=name, thin_z_x_y=sorted(thin)[:4], thin=len(thin))
+
+
 def walls():
-    """No wall under M.SKIN, no gap too narrow, in the clip and the two corners; and what is left between the bay and all that is cut from outside."""
+    """No wall under M.SKIN, no gap too narrow, in the clip and the two corners; what is left between the bay and all that is cut from outside; and nothing thin
+    through the layers either: the clip's edges and the T, only they, are FLAT_EDGE."""
     bay = block(J.X0 + T, 0, J.X1 - T, DEPTH - M.BACK, J.Z0 + T, J.Z1 - T) + add([TP.R.grooves(k) for k in (0, 1)])
     left = {name: round(bay.min_gap(cut ^ block(-50, 0, 150, DEPTH, -50, 150), 9.0), 2)
             for name, cut in (("slots", J.slots()), ("clips over", J.clip_room("over")), ("clip beside", J.clip_room("beside")))}
-    return need(min(left.values()) >= M.SKIN, left_to_the_bay_mm=left) | thick({"clip": clip(), **TP.clip_test()})
+    through("clip", clip(), FLAT_EDGE)
+    near = block(-1.5, J.TEE_Y[0] - 0.5, 1.5, J.BODY + 1, -J.DEEP, J.DEEP)           # the T's place, filled: a frame's thin edges are measured by edges_bear()
+    ts = add([J.in_seam(near, "over"), J.in_seam(near, "beside").translate((-OUT[0], 0, OUT[2]))])
+    corners = {name: m + (ts ^ (block(J.X0, 0, 60, 60, -50, J.Z1) if name == "corner-low" else block(J.X0, 0, 60, 60, J.Z1, 200))) for name, m in TP.clip_test().items()}
+    for name, m in corners.items():
+        through(name, m, M.SKIN, 0.2)
+    return need(min(left.values()) >= M.SKIN, left_to_the_bay_mm=left) | thick({"clip": clip(), **corners})
 
 
 # ---------------------------------------------------------------- strength
@@ -359,18 +402,32 @@ def strain(a, b):
 
 
 @functools.cache
-def lifted(aside=0.0, h=0.2):
+def lifted(base=False, h=0.2):
     """A tab in its slot, lifted, seen along y: the slices of both frames at the tab's middle, in pixels h wide, from the side wall to the middle of the bay.
     The lower wall is held, the upper one pulled up; the lips press on the tab's edges where they only push. So the plastic itself says how much of the
     lift goes over the outer lip and how much over the inner one. Every slice is taken to carry its own share: what lies before and behind the tab
-    would help. Per newton a millimetre of tab: {"outer": its share, "tab" and "slot": the hardest pull, MPa, "um": what the joint gives}."""
+    would help. Filled as it prints: walls and solid layers, and between them the infill, as stiff as its density squared; the walls are what counts for the stress.
+    A frame's walls run along this section, so they follow its outline. base: the tab is on a slab that prints flat, whose walls stand to both sides and whose solid
+    layers lie on top and below. A base needs three walls for this, as a frame has: with two, a tab's neck has a third less. (PrusaSlicer fills so small a neck
+    whole; other slicers don't, so it isn't counted.)
+    Per newton a millimetre of tab: {"outer": its share, "tab" and "slot": the hardest pull, MPa, "um": what the joint gives}."""
     y, (high, wide) = J.TAB_Y[1] + 6, (10.0, 40.0)
-    low, up = across(frame(), y), across(above(frame()).translate((aside, 0, J.HANG)), y)
+    slab = block(J.X0, 0, J.X1, DEPTH, J.Z1 - 12, J.Z1) + J.tabs()
+    low, up = across(slab if base else frame(), y), across(above(frame()).translate((0, 0, J.HANG)), y)
     face = J.Z1 + J.LIP + J.HANG                                     # where they meet: between two rows of pixels
     nx, nz = round(wide / h), round(2 * high / h)
     x0, z0 = J.X0, face - nz // 2 * h
     xs, zs = np.meshgrid(x0 + (np.arange(nx) + 0.5) * h, z0 + (np.arange(nz) + 0.5) * h, indexing="ij")
     full = [inside(cs, np.c_[xs.ravel(), zs.ravel()]).reshape(nx, nz) for cs in (low, up)]
+    shell = M.prints_as("corner").profile
+    walls_ = [inside(cs - cs.offset(-shell.wall, JoinType.Miter), np.c_[xs.ravel(), zs.ravel()]).reshape(nx, nz) for cs in (low, up)]
+    if base:                                                         # only sideways to a wall, up to a top and down to an underside; and a top goes on under a wall
+        moved = [low.translate(way) for way in ((shell.wall, 0), (-shell.wall, 0), (0, -shell.faces[0]), (0, shell.faces[1]))]
+        filled = low - (moved[0] ^ moved[1] ^ moved[2] ^ moved[3])
+        for by in np.linspace(-shell.wall, shell.wall, 7):
+            filled += (low - moved[2]).translate((by, 0)) ^ low
+        walls_[0] = inside(filled, np.c_[xs.ravel(), zs.ravel()]).reshape(nx, nz)
+    solid = [np.where(w, 1.0, (shell.infill / 100) ** 2) for w in walls_]
     stiff, elastic = pixel_stiffness()
     n = 4 * (nz + 1)                                                 # unknowns in a column of corners: both parts', x and z
 
@@ -380,13 +437,13 @@ def lifted(aside=0.0, h=0.2):
     for part, has in enumerate(full):
         for i in range(nx):
             j = np.flatnonzero(has[i])
-            to = np.stack([at(part, j, 0), at(part, j, 1), at(part, j + 1, 0), at(part, j + 1, 1)], 1)
+            to, e = np.stack([at(part, j, 0), at(part, j, 1), at(part, j + 1, 0), at(part, j + 1, 1)], 1), solid[part][i, j]
             left, right = [0, 1, 6, 7], [2, 3, 4, 5]
             for p in range(4):
                 for q in range(4):
-                    np.add.at(own[i], (to[:, p], to[:, q]), stiff[left[p], left[q]])
-                    np.add.at(own[i + 1], (to[:, p], to[:, q]), stiff[right[p], right[q]])
-                    np.add.at(link[i], (to[:, p], to[:, q]), stiff[left[p], right[q]])
+                    np.add.at(own[i], (to[:, p], to[:, q]), stiff[left[p], left[q]] * e)
+                    np.add.at(own[i + 1], (to[:, p], to[:, q]), stiff[right[p], right[q]] * e)
+                    np.add.at(link[i], (to[:, p], to[:, q]), stiff[left[p], right[q]] * e)
     push, hard = np.zeros((nx + 1, n)), 1e8
     for i in range(nx + 1):                                          # the lower wall held, the upper one moved up by 1; at the bay's middle nothing goes aside
         for part, row, to in ((0, 0, 0.0), (1, nz, 1.0)):
@@ -422,7 +479,7 @@ def lifted(aside=0.0, h=0.2):
         meet = [i for i in meet if press[i] >= 0]
     total, out = sum(press.values()), {}
     for part, name in enumerate(("tab", "slot")):
-        i, j = np.nonzero(full[part])
+        i, j = np.nonzero(full[part] & walls_[part])
         ways = np.stack([u[i + p, at(part, j + q, way)] for p, q in ((0, 0), (1, 0), (1, 1), (0, 1)) for way in (0, 1)], 1) / total / h
         s = ways @ strain(0, 0).T @ elastic.T
         most = np.full(full[part].shape, np.nan)
@@ -455,12 +512,13 @@ def bearing_faces():
 def tabs_bear():
     """LIFT, up at the handle. How the four tabs share it their stiffness has no say in: the front pair and the back pair are a lever's two ends, and each side
     takes half. The back ones take more. Within a tab the two lips share as they give (lifted()). One tab alone can come to half of all, where the frames
-    are warped or a tab is lower: then it bears on that and the one across from it."""
+    are warped or a tab is lower: then it bears on that and the one across from it. A base's tabs, across their layers, are told: when a wall is carried they
+    hold nothing but the base."""
     faces, far = bearing_faces()
     long = faces["drawn"][2]
     front, back = (y + long / 2 for y in J.TAB_Y)
     share = {"back": LIFT / 2 * (HANDLE_Y - front) / (back - front), "front": LIFT / 2 * (back - HANDLE_Y) / (back - front)}
-    joint = lifted()
+    joint, base = lifted(), lifted(base=True)
     out = {"on_a_tab_n": {k: round(v, 1) for k, v in share.items()}, "outer_lip_takes": round(float(joint["outer"]), 2),
            "gives_mm": round(float(share["back"] / long * joint["um"] / 1000), 3),
            "edge_mm2": [round(v, 1) for v in faces["drawn"][:2]], "edge_if_aside_mm2": [round(v, 1) for v in faces["aside"][:2]], "aside_mm": far}
@@ -470,7 +528,7 @@ def tabs_bear():
             return max(n * outer / faces[where][0], n * (1 - outer) / faces[where][1])
         out[how] = {"edges": bears("tab's edge", side("drawn"), BEARING, over), "edges, aside": bears("tab's edge, aside", side("aside"), BEARING, over),
                     "slot in a frame": bears("slot", joint["slot"] * n / long, ALONG, over), "tab on a frame": bears("tab", joint["tab"] * n / long, ALONG, over),
-                    "tab on a base": bears("tab on a base", joint["tab"] * n / long, ACROSS, over)}
+                    "tab on a base": bears("tab on a base", base["tab"] * n / long, ACROSS, BASE_OVER)}
     return out
 
 
@@ -513,14 +571,43 @@ def post_bears():
     return out
 
 
+def edge_strength(half, aside):
+    """N that a clip's edges and the T they hold bear before one breaks, in the half that lies in the first part (0) or the second (1), the clip so far aside. Measured
+    where they meet once the parts are pulled as far apart as they go: how long, how far from where each is rooted, how thick there. An edge gives as its
+    lever cubed, so the one with the shorter lever takes more. Both bend along their layers."""
+    near = block(-2, 4, 2, J.BODY + 0.5, -4, 4)
+    c, part = clip().translate((aside, 0, 0)) ^ near, rooms("beside")[half] ^ near
+    way = (-1, 1)[half]
+    gap = last_free(0.0, 1.0, lambda d: ov(c, part.translate((0, 0, way * d))) > 1e-3)
+    pulled_ = part.translate((0, 0, way * (gap + 0.05)))
+    met = c ^ pulled_
+    flat, z = met.project(), sum(met.bounding_box()[2::3]) / 2
+    held = []
+    for spot in (p for p in flat.decompose() if p.area() > 0.02):
+        x0, y0, x1, y1 = spot.bounds()
+        u, long, side = (x0 + x1) / 2, spot.area() / (x1 - x0), 1 if x0 + x1 > 0 else -1
+        post = block(u - 0.02, (y0 + y1) / 2 - 0.02, u + 0.02, (y0 + y1) / 2 + 0.02, -4, 4)
+        for m, root in ((c, side * (J.BAR + J.BAR_CLR + J.TEE) + aside), (pulled_, side * J.BAR)):
+            thick_ = next(p.volume() / 0.04 ** 2 for p in (m ^ post).decompose() if p.bounding_box()[2] - 0.06 < z < p.bounding_box()[5] + 0.06)
+            held.append((m is c, long, abs(root - u), thick_))
+    out = {}
+    for name, of_clip in (("clip", True), ("t", False)):
+        edges = [(long, lever, thick_) for mine, long, lever, thick_ in held if mine is of_clip]
+        share = np.array([long * t ** 3 / lever ** 3 for long, lever, t in edges])
+        out[name] = min(ALONG * long * t ** 2 / 6 / lever / q for (long, lever, t), q in zip(edges, share / share.sum()))
+        out[name + "_thick"] = min(t for *_, t in edges)
+    return out | {"long": sum(long for mine, long, *_ in held if mine)}
+
+
 def edges_bear():
-    """What a clip beside bears before two fronts part: its edges under the bars' T, bent along its layers. Only told: nothing pulls columns apart but a hand."""
-    a, _ = rooms("beside")
-    met = a ^ clip().translate((0, 0, 0.21 + 0.05))
-    flat = met.slice(-J.LEVELS[1] + 0.23)
-    b, thick_ = flat.bounds(), J.HALF - J.LEVELS[1]
-    long, lever = b[3] - b[1], J.TEE / 2
-    return need(flat.area() > 1.0, holds_apart_n=round(2 * ALONG * long * thick_ ** 2 / 6 / lever, 0), edge_mm2=round(flat.area(), 2))
+    """What pulls two columns apart in front goes through the clip beside: from one part's T to that half's edges, through the clip, and out by the other half's. So
+    each half has to hold all of it; the one with the screwdriver's room has a shorter edge. And the same with the clip as far aside as it goes, where one side has the longer lever."""
+    out = {}
+    for half, name in enumerate(("whole half", "half with the room")):
+        e, aside = edge_strength(half, 0.0), min(edge_strength(half, d)[k] for d in (-J.BAR_CLR + 0.01, J.BAR_CLR - 0.01) for k in ("clip", "t"))
+        out[name] = {"clip_n": round(float(e["clip"]), 1), "t_n": round(float(e["t"]), 1), "clip_aside_n": round(float(aside), 1), "long_mm": round(e["long"], 2),
+                     "thick_mm": [round(e["clip_thick"], 2), round(e["t_thick"], 2)]}
+    return need(all(min(v["clip_n"], v["t_n"], v["clip_aside_n"]) >= APART and min(v["thick_mm"]) >= FLAT_EDGE - 0.02 for v in out.values()), **out)
 
 
 # ---------------------------------------------------------------- printing, and the test

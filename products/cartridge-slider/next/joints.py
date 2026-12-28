@@ -39,14 +39,14 @@ TAB_Y = (10.0, 139.0)        # their front ends
 TAB_L = 15.0        # long, with the slope at its back
 HANG = 0.42         # what a frame can be lifted before it hangs. A printer FAT off changes four faces, 0.1 each: a fat one leaves 0.02, a thin
                     # one 0.82
-SIDE = 0.22         # and what it can go aside: two faces
+SIDE = 0.22         # and what it can go aside: two faces. The clip's room follows it
 LIP = 1.4           # a slot's lip, thick where it bears
 NECK, FLANK, EDGE = 2.3, 0.6, 0.59       # half a tab: its neck; from there it slopes out so far; and then its edge is flat below, so far
 LIP_FLAT = 3.0      # a lip is flat from here outward: so its slope never bears
 TAB_H, TAB_BEVEL = 2.9, 0.4  # high; its top edges
-SLOT_CLR = (0.3, 0.22)       # over a tab, beside its edge
+SLOT_OVER = 0.3     # a slot's room over a tab. Beside a tab, at its neck, its edges and its nose, it is SIDE everywhere
 NOSE = 2.0          # half of a tab's front end, which is the stop. From there it widens at 45 degrees: a slot's front end is a bridge no wider
-MOUTH_CLR = (0.15, 1.5)      # a slot's wide end: more beside a tab than SLOT_CLR, and behind one that is set down
+MOUTH_CLR = (0.15, 1.5)      # a slot's wide end: more beside a tab than SIDE, and behind one that is set down
 MOUTH_BEVEL = 0.6   # its edge
 
 # ---------------------------------------------------------------- the clip and its pocket
@@ -55,31 +55,36 @@ HALF = 1.4          # half the clip, thick: 0.2 less, and whole layers
 CLIP_AT = 28.0      # the two over each other: so far to either side of the middle
 CLIP_UP = 22.5      # the one beside: over a frame's underside. The middle of a lower small front: only that one is in its way
 FRONT_IN = 0.5      # its front end, behind the frame's edge: nothing stands out
-END = 28.0          # its back end
-POCKET_U, CLIP_U = 5.95, 5.75            # half the pocket's neck: a cover bridges it; half the clip's body
-BODY = 8.8          # its body's back end
+END = 29.5          # its back end
+POCKET_U = 5.95     # half the pocket's neck: a cover bridges it
+CLIP_U = POCKET_U - SIDE / 2 - 0.14      # half the clip's body: two frames may lie SIDE aside, and from a fat printer 0.1 mm in all are still left
+BODY = 10.3         # its body's back end
 POST = (3.2, 2.5)   # what a 5 mm screwdriver pushes on: a post's corner, on one side of the clip's upper half. It leans on the pocket's other corner meanwhile
 PRY = [(2.1, -1), (2.1, 1.25), POST, (3.95, 2.95), (1.0, 7.1), (0.2, 7.0), (-7, 2.1), (-7, -1)]         # its room in that half: it goes in at 47 degrees to the front,
                     # and at 36 the clip is out by 2 mm, more than its click
 WEB = 6.2           # the lower half is whole up to here
-ARM = (4.6, 5.7)    # an arm, from its inner to its outer side
+ARM_T = 1.1         # an arm, thick
+ARM = (CLIP_U - ARM_T, CLIP_U)           # from its inner to its outer side: no wider than the body
 OUT_U = 8.05        # the barbs' outer ends
 LEAN = math.tan(math.radians(31))        # of a barb's front, mm a mm: more than friction takes back (it would hold from 0.6 on)
 LEAN_BACK = math.tan(math.radians(18))   # and of its back: by the difference a barb is a wedge, far too blunt a one to be squeezed out
-SHOULDER = 22.95    # the shoulder's front edge, in the seam
+SHOULDER = 24.45    # the shoulder's front edge, in the seam
 STEP = 0.6          # the shoulder's stairs: each level so much further back than the one nearer to the seam
-LEVELS = (0.4, 1.01, HALF)   # the clip's levels end here: whole layers as it prints
+LEVELS = (0.4, 1.0, HALF)    # the clip's levels end here: whole layers as it prints
 ROOMS = (0.5, 1.09, DEEP)    # and the pocket's: no stair wider than 0.6
-BARB_IN = 4.15      # a barb's inner corner, at its back: bent in, it still passes the bar
+BARB_IN = 4.25      # a barb's inner corner, at its back: bent in, it still passes the T
 SNUG = 0.09         # a barb's play, before and behind it. A fat printer takes more than that: then the barb stays half a millimetre further in
 OUT_CLR = 0.2       # and beside it
 BACK_CLR = 0.3      # behind its slope
 PAD_IN = 3.85       # the back wall meets the barbs from here outward; further in it keeps clear, for the arms pass there bent
 # the bar in the pocket
 BAR = 0.4           # half of it
+BAR_CLR = SIDE / 2 + 0.11    # the clip's room beside it, for the same reason
 TEE = 0.55          # its edges in front, over that
-TEE_Y = (6.5, 8.6)  # its front end; how far back its edges are whole
-TEE_T = 0.8         # its edges, thick: the clip's begin 0.21 further out (LEVELS), so two parts can move 0.42 apart, as over a tab
+TEE_Y = (6.5, 10.1) # its front end; how far back its edges are whole
+TEE_T = 0.6         # its edges, thick; and as much is left for the clip's, which begin at GRIP: so two parts can move 0.42 apart, as over a tab. Nowhere else
+                    # is anything so thin: the pocket is no deeper, and each half has to hold what pulls two columns apart
+GRIP = TEE_T + 0.21
 
 
 def both(half):
@@ -105,11 +110,10 @@ def tab():
 def slot():
     """What a tab needs over it, on the seam: its lips along the tab at home, and behind them the wide end that a tab goes into. In front both are stopped by
     the same flat end; what is beside it keeps clear."""
-    (over, beside), top = SLOT_CLR, TAB_H + SLOT_CLR[0]
-    edge, wide = NECK + SIDE, NECK + FLANK + EDGE + beside
+    top, edge, wide = TAB_H + SLOT_OVER, NECK + SIDE, NECK + FLANK + EDGE + SIDE
     outline = poly(both([(edge, -1), (edge, LIP - LIP_FLAT + edge), (LIP_FLAT, LIP), (wide, LIP), (wide, top)]))
     room, (aside, behind) = wide + MOUTH_CLR[0], MOUTH_CLR
-    nose, end = NOSE + 0.25, HOOK_IN + TAB_L + behind
+    nose, end = NOSE + SIDE, HOOK_IN + TAB_L + behind
     lips = along_y(outline, 0, HOOK_IN) ^ ext(poly(both([(nose, 0), (room, room - nose), (room, HOOK_IN)])), -2, top + 1)
     from_y = HOOK_IN - behind                                       # here it is wide; the lips end toward it at 45 degrees
     mouth = poly(both([(edge, from_y - room + edge), (room, from_y), (room, end)]))
@@ -166,7 +170,7 @@ def arm(level, pressed):
 
 def body(narrow):
     """The clip's front part, with its slot for the bar: narrow where the clip's edges hold the T."""
-    half = BAR + SIDE + (0 if narrow else TEE)
+    half = BAR + BAR_CLR + (0 if narrow else TEE)
     plate = poly(both([(CLIP_U - 0.5, FRONT_IN), (CLIP_U, FRONT_IN + 0.5), (CLIP_U, BODY)]))
     return plate - rect(-half, WEB, half, BODY + 1)
 
@@ -175,11 +179,10 @@ def flat_clip(pressed: float = 0.0) -> Manifold:
     """The clip on the seam z = 0; its arms pressed inward so far, at their barbs' front corners."""
     out, low = [], 0.0
     for level, high in enumerate(LEVELS):
-        cs = body(level == len(LEVELS) - 1)
-        right = arm(level, pressed)
-        cs = cs + right + right.mirror((1, 0))
+        cs = arm(level, pressed) + arm(level, pressed).mirror((1, 0))
         out += [ext(cs, low, high), ext(cs, -high, -low)]
         low = high
+    out += [ext(body(narrow=False), -GRIP, GRIP), ext(body(narrow=True), GRIP, HALF), ext(body(narrow=True), -HALF, -GRIP)]
     return add(out) - ext(poly(PRY), 0, HALF + 1)
 
 
