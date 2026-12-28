@@ -64,30 +64,34 @@ FOOT = (3.0, 4.7, 2.5)       # its neck, half of it, its foot, half of it, and h
 FOOT_CLR = 0.2
 # the bolts, the left one, locked
 STROKE = 2.6
-LEG_X = (-2.8, 1.0)  # its leg: 0.4 beside the ledge, more than a shut drawer can go aside in its runners
+LEG_X = (-2.8, 1.1)  # its leg: 0.4 beside the ledge, more than a shut drawer can go aside in its runners
 TIP_X = R.LEDGE_X - 2.2      # its tip's end, 0.35 before the frame's side: more than that too
-FLAT_X = R.LEDGE_X - 0.7     # so far out the tip is flat, along the ledge's face; from there it slopes
+FLAT_IN = 0.7, 0.8   # so far past the ledge's edge the tip is flat, along its face; from there it slopes. A tall one's upper tip stays behind the lower
+                    # one, its bar tipped in its tunnel: so its flat is longer
 DRAWS = 0.85        # the slope draws the front in by so much
 TIP_Y = 20.0        # its back
 TIP_Z = (2.6, 7.5)  # over the click's finger, under the channel's lip, with room for a front that hangs lower or is lifted
 TIPS = {"small": (TIP_Z,), "tall": (TIP_Z, (2.6, 7.5))}      # one for each level of ledges
 BAR_Y = (1.5, 7.4)  # its bar; behind the knob it is only as thick as up to PIN_Y, and the pin stands out of that
-PIN, PIN_Y = 2.5, 5.0        # radius; from here to the bar's back
-PIN_AT = (10.0, 4.5)         # from the knob's axis, locked: outward and down
-BAR_TOP = -0.6      # its upper side, from the axis
-BAR_BEVEL = 2.0     # its back edges: so its tunnel's ceiling is short enough to print
-TUNNEL = (0.1, 0.3, 0.3)     # play under a bar, over it, before and behind it
-NOTCH_X = {"small": 3.9, "tall": 6.3}    # the plug's sides are cut back to here for the legs, and for a tall one's
+BAR_TOP = {"small": 0.6, "tall": 2.4}   # its upper side, from the axis; its underside is the tip's
+PIN, PIN_Y = 2.25, 5.0       # radius; from here to the bar's back
+PIN_AT = {"small": (8.5, 1.75), "tall": (8.5, -0.1)}     # from the knob's axis, locked: outward and down. Nearer to its height it turns lighter
+BAR_BEVEL = {"small": (2.0, 2.0), "tall": (4.3, 2.0)}    # its back edges, the lower and the upper: so its tunnel's ceiling is short enough to print
+TUNNEL = (0.1, 0.2, 0.3)     # play under a bar, over it, before and behind it. A tall bolt tips in the first two, so they are small
+NOTCH_X = {"small": 4.0, "tall": 6.3}    # the plug's sides are cut back to here for the legs, and for a tall one's
 RISER = (-5.2, 3.4)  # ... riser, which pushes its upper tip out: from side to side in the mouth, for a leg's thickness would bend by millimetres
 ARM = (40.5, 45.0, 9.0, 5.0)         # its second bar: its underside at its end, its top, how far in, how thick (from BAR_Y's front, to here)
 # the cam
 CAM_Y = (5.3, 9.9)
 TRACK, TRACK_CLR = 7.7, 0.25             # its tracks' floor; their play round a pin
-DWELL = 7.0         # degrees at each end over which the bolts stand still
-EASE = 1.7          # above 1 the bolts go fast at first and slowly where they press
+CAM_CLR = 0.25      # its rim in the bore: the leaf presses it over to the other side
+DWELL = 5.0         # degrees at each end over which the bolts stand still
+EASE = 10.0         # the bolts go so many times faster at first, where nothing presses yet, than at last, and 1 more
 KEY = (9.2, 5.0, 6.0)        # its key: wide, thick, deep in the knob
 KEY_CLR = 0.25
-LEAF = (1.5, 14.0, 0.5)      # the leaf in its rim: thick, long, pressed in by the bore
+LEAF = (1.6, 22.0, 1.25)     # the leaf in its rim: thick, long, its bump out of the bore's radius. Long and bent far, for a printer 0.1 off changes that by 0.4
+LEAF_FLANK = 55.0   # its bump's flanks, degrees: steeper clicks harder, from about 70 on it would lock
+LEAF_ROOM = 1.75    # behind it
 LEAF_AT = 45.0      # its bump's place, degrees over the right
 # the card's place in it: a card goes in as a sliding door does
 CARD_SHOWS = {"small": (-4.3, 23.7, 4.5, 29.9), "tall": (-4.3, 23.7, 37.0, 74.9)}     # what is seen of it: x0, x1, z0, z1
@@ -119,8 +123,8 @@ CARD_BUMP = (0.45, 8.0, 25.0)        # ... the bumps before its lower edge: high
 # ---------------------------------------------------------------- the hooks, and the tray's front end
 # arms that stand out of the tray's front into the front, a barb on each arm's outer side: their middles, and their barbs' lower edges. Beside the
 # knob's bore and over its bolts
-HOOKS = {"small": ((9.0, 20.2), (25.0, 20.2), (62.3, 20.2), (78.3, 20.2)),
-         "tall": ((9.0, 21.2), (78.3, 21.2), (9.0, 52.0), (78.3, 52.0))}
+HOOKS = {"small": ((9.0, 21.4), (25.0, 21.4), (62.3, 21.4), (78.3, 21.4)),
+         "tall": ((9.0, 24.6), (78.3, 24.6), (9.0, 52.0), (78.3, 52.0))}
 HOOK_T = {"small": 1.0, "tall": 1.2}     # an arm's thickness, the way it bends: a small front goes on with all four at once
 HOOK_H = 8.0        # its height at the barb; it grows 45 degrees toward its root
 BARB, BARB_FLAT = 0.85, 0.4  # out of the arm; thick at its tip
@@ -191,14 +195,14 @@ def sector(r0, r1, a0, a1):
 
 # ---------------------------------------------------------------- the drive
 def slide(turn):
-    """How far out the bolts are at a turn: 0 free, STROKE locked. Level at both ends, and slower the harder they press."""
+    """How far out the bolts are at a turn: 0 free, STROKE locked. Level at both ends, and slower the harder they press, so that it turns about evenly."""
     p = np.clip((90 - DWELL - turn) / (90 - 2 * DWELL), 0, 1)
-    return float(STROKE * (1 - (1 - p) ** EASE))
+    return float(STROKE * math.log(1 + EASE * p) / math.log(1 + EASE))
 
 
 def pin_at(bay, turn, side=-1):
     """The middle of a bolt's pin (x, z): the left one's, or with 1 the right one's."""
-    out, down = PIN_AT
+    out, down = PIN_AT[bay]
     return XC + side * (out - STROKE + slide(turn)), AXIS[bay] - down
 
 
@@ -221,7 +225,7 @@ def track(bay, side):
 def bump(bay, grow=0.0):
     """The leaf's bump, out of the cam's rim into its notch in the bore; or the notch, wider all round."""
     r, high = BORE[bay], LEAF[2] + grow
-    flank = high + 0.5
+    flank = (high + 0.5) / math.tan(math.radians(LEAF_FLANK))
     tip = 0.4 + grow * 0.4
     return poly([(r - 0.5, -tip - flank), (r + high, -tip), (r + high, tip), (r - 0.5, tip + flank)]).rotate(LEAF_AT)
 
@@ -230,13 +234,13 @@ def bump(bay, grow=0.0):
 def cam(bay: str, pressed: float = 0) -> Manifold:
     """The cam as it is locked: its tracks forward, its key into the knob, a leaf in its rim, in its notch or pressed in so far by the bore. It prints
     on its back."""
-    r, (thick, long, _), (y0, y1) = BORE[bay] - KNOB_CLR, LEAF, CAM_Y
+    r, (thick, long, _), (y0, y1) = BORE[bay] - CAM_CLR, LEAF, CAM_Y
     end = LEAF_AT + math.degrees(long / (r - thick / 2))         # its root
     a = math.radians(end)
     leaf, root = sector(r - thick, r, LEAF_AT - 7, end) + (bump(bay) - circle(r - 0.5)), ((r - thick / 2) * math.cos(a), (r - thick / 2) * math.sin(a))
     if pressed:                                                  # turned round its root, about as it bends
-        leaf = leaf.translate((-root[0], -root[1])).rotate(-math.degrees(pressed / long)).translate(root)
-    disc = circle(r) - sector(r - thick - 1.2, r + 3, LEAF_AT - 11, end) + leaf + sector(r - thick, r, end - 1, end + 1)
+        leaf = leaf.translate((-root[0], -root[1])).rotate(-math.degrees(pressed / (r - thick / 2) / math.sin(a - math.radians(LEAF_AT)))).translate(root)
+    disc = circle(r) - sector(r - thick - LEAF_ROOM, r + 3, LEAF_AT - 11, end) + leaf + sector(r - thick, r, end - 1, end + 1)
     solid = along_y(round_axis(bay, disc), y0, y1)
     tracks = along_y(round_axis(bay, track(bay, -1) + track(bay, 1)), y0 - 1, TRACK)
     a, b, deep = KEY
@@ -292,33 +296,34 @@ def knob_bar(bay: str, turn: float) -> Manifold:
     return turned(bar_locked(bay), bay, turn)
 
 
-def tip(y0, z0, z1):
-    """A leg from y0 back with its tip, locked. The tip's face: along the ledge's as far as FLAT_X, then sloping back."""
+def tip(y0, z0, z1, level=0):
+    """A leg from y0 back with its tip, locked. The tip's face: along the ledge's as far as FLAT_IN, then sloping back."""
     (x0, x1), edge, lean = LEG_X, (R.LEDGE_X, R.LEDGE_Y), R.LEAN
 
     def on_ledge(x):
         return edge[1] - lean * (edge[0] - x)
-    return ext(poly([(x0, y0), (x1, y0), (x1, TIP_Y), (TIP_X + 0.6, TIP_Y), (TIP_X, TIP_Y - 0.6), (TIP_X, edge[1] + DRAWS), (FLAT_X, on_ledge(FLAT_X)),
+    flat = edge[0] - FLAT_IN[level]
+    return ext(poly([(x0, y0), (x1, y0), (x1, TIP_Y), (TIP_X + 0.6, TIP_Y), (TIP_X, TIP_Y - 0.6), (TIP_X, edge[1] + DRAWS), (flat, on_ledge(flat)),
                      (x0, on_ledge(x0))]), z0, z1)
 
 
 @functools.cache
 def bolt(bay):
     """The left one, locked. It prints on its underside, so that a pull bends its leg along its layers."""
-    (y0, y1), (x0, x1), (z0, z1), top, e = BAR_Y, LEG_X, TIP_Z, AXIS[bay] + BAR_TOP, BAR_BEVEL
+    (y0, y1), (x0, x1), (z0, z1), top, (e, f) = BAR_Y, LEG_X, TIP_Z, AXIS[bay] + BAR_TOP[bay], BAR_BEVEL[bay]
     x, z = pin_at(bay, 0)
-    profile = poly([(y0, z0), (y1 - e, z0), (y1, z0 + e), (y1, top - e), (y1 - e, top), (y0, top)])
+    profile = poly([(y0, z0), (y1 - e, z0), (y1, z0 + e), (y1, top - f), (y1 - f, top), (y0, top)])
     end = XC - BORE[bay] - STROKE                                # free, the thick part ends beside the bore: there the cam is
     solid = along_x(profile, x0, end) + along_x(profile ^ rect(y0, z0, PIN_Y, top), end - 0.1, x + PIN + 0.4)
     solid -= along_y(round_axis(bay, circle(math.hypot(KEY[0], KEY[1]) / 2 + STROKE + 0.4)), -20, 20) ^ block(x + 1, -20, XC, 20, 0, 99)
-    solid += along_y(drop(PIN).translate((x, z)), PIN_Y - 0.1, y1)
+    solid += along_y(drop(PIN).translate((x, z)), PIN_Y - 0.1, y1) ^ along_x(profile, 0, XC)               # it goes in through the tunnel too
     solid += tip(y1 - e - 0.1, z0, z1)
     if len(TIPS[bay]) > 1:                                       # up along the plug's side, in to hold there, and back to the upper ledge
         under, over, deep, thick = ARM
         a, b = RISER
         solid += block(a, y0, b, y1, z0, DRAWER_STEP + z1)
         solid += along_y(poly([(b - 0.1, under - (deep - b) - 0.1), (deep, under), (deep, over), (b - 0.1, over)]), y0, thick)
-        upper = tip(y1 - 0.1, 20, DRAWER_STEP + z1)
+        upper = tip(y1 - 0.1, 20, DRAWER_STEP + z1, 1)
         upper = upper.trim_by_plane((0, -1, 1), (DRAWER_STEP + z0 - TIP_Y) / math.sqrt(2))                 # its underside, 45 degrees up to the back ...
         # ... and out to the tip's end
         solid += upper.trim_by_plane((1, 0, 1), (DRAWER_STEP + z0 + TIP_X) / math.sqrt(2)) + (upper ^ block(x0, 0, x1, 30, 0, 99))
@@ -333,11 +338,11 @@ def bolts(bay: str, turn: float) -> list[Manifold]:
 
 def tunnels(bay):
     """What the left bolt needs in the front: its tunnels through the plug, from the side to the bore, and the plug's side cut back for its leg."""
-    (y0, y1), top, e, (under, over, aside) = BAR_Y, AXIS[bay] + BAR_TOP, BAR_BEVEL, TUNNEL
+    (y0, y1), top, (e, f), (under, over, aside) = BAR_Y, AXIS[bay] + BAR_TOP[bay], BAR_BEVEL[bay], TUNNEL
     a, b, c, d = y0 - aside, y1 + aside, TIP_Z[0] - under, top + over
     r, notch = XC - BORE[bay], NOTCH_X[bay]
-    out = [along_x(poly([(a, c), (b - e, c), (b, c + e), (b, d - e), (b - e, d), (a, d)]), notch - 0.1, XC),
-           block(r, b - e, XC, HEAD_T + 1, c + e, d - e),        # beside the round bore its ceiling would end in the air
+    out = [along_x(poly([(a, c), (b - e, c), (b, c + e), (b, d - f), (b - f, d), (a, d)]), notch - 0.1, XC),
+           block(r, b - 2, XC, HEAD_T + 1, c + e, d - f),        # beside the round bore its ceiling would end in the air
            block(WALL - 0.5, a, notch, HEAD_T + 1, c - 0.4, d if len(TIPS[bay]) == 1 else DRAWER_STEP + TIP_Z[1] + 0.8)]
     if len(TIPS[bay]) > 1:
         low, high, deep, thick = ARM
@@ -346,7 +351,7 @@ def tunnels(bay):
 
 
 # Where the bolts' bars press as the front is pulled, by level: from z0 to z1, on what is behind y
-STRAPS = {bay: tuple([(TIP_Z[0], AXIS[bay] + BAR_TOP, BAR_Y[1] + TUNNEL[2])] + [(ARM[0] - 5.0, ARM[1], ARM[3] + TUNNEL[2])] * (len(TIPS[bay]) - 1))
+STRAPS = {bay: tuple([(TIP_Z[0], AXIS[bay] + BAR_TOP[bay], BAR_Y[1] + TUNNEL[2])] + [(ARM[0] - 5.0, ARM[1], ARM[3] + TUNNEL[2])] * (len(TIPS[bay]) - 1))
           for bay in BAYS}
 
 
