@@ -19,7 +19,8 @@ calibers and for the search (`#facts`) are written by `../tools/pages.py`, from 
 `../_data/docs.json`; so the page shows every product without JavaScript, only not the search bar and the line-up. Whenever a caliber is chosen, the first time included, `home.js` sends the event
 `caliber` on `document` (`detail`: its id) and writes it in `data-caliber` on the root. The search bar finds the start of words in a product's name, category, sentence and `words`, and in its
 parts' names; "trays" finds "tray". A caliber may be spelled "9mm", "9 mm" or ".38spl": it is chosen, and leaves every product. Its other names
-("9x19") are `also` in `../calibers.json`, only for the same cartridge. Of a caliber that isn't there (".380 ACP", ".45 Colt") nothing is found, also not in a size, and the page says which there are. "50 rounds" finds what holds so many of some caliber, and says of which.
+("9x19") are `also` in `../calibers.json`, only for the same cartridge. Of a caliber that isn't there (".380 ACP", ".45 Colt") nothing is found, also not in a size, and the page says which there are. "50 rounds" finds what holds so many of some caliber, and says of which;
+"50 rounds 9mm", which nothing holds just so, what holds more, and "500 rounds 9mm" says the most one holds.
 `?in=<category>&q=<words>` in the address is what is chosen and typed.
 
 **A product's picture stands on a print bed** (`.stage` in `home.css`), an ellipse drawn as the camera of the pictures sees a circle on the ground. A product's numbers there

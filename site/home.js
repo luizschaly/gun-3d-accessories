@@ -3,7 +3,7 @@
 // ("caliber", on document; data-caliber on the root). What is typed in the search bar, and a category, leave the cards that fit; the address keeps both.
 (() => {
   const $ = id => document.getElementById(id), all = (q, el = document) => [...el.querySelectorAll(q)], { slide, units } = Site, FACTS = JSON.parse($("facts").textContent), CALS = FACTS.calibers, find = $("find"), root = document.documentElement;
-  const press = (b, on) => b.setAttribute("aria-pressed", on), plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f.'’]/g, "").replace(/(\d)\s*[x×]\s*(?=\d|$)/g, "$1x").replace(/(\d)(?=\p{L})(?!x(\d|$))/gu, "$1 ").replace(/[^\p{L}\p{N}]+/gu, " ").replace(/(?<!\S)(s w|l r|m m|a c p|t p c|s p l)(?!\S)/g, m => m.replaceAll(" ", "")).trim();      // as words are compared: no capitals, accents or dots, "9mm" is "9 mm", a size is one word, "9x19", and so are "s&w" and "l r"
+  const press = (b, on) => b.setAttribute("aria-pressed", on), plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f.'’]/g, "").replace(/(\d)\s*[x×]\s*(?=\d|$)/g, "$1x").replace(/(\d)(?=\p{L})(?!x(\d|$))/gu, "$1 ").replace(/[^\p{L}\p{N}]+/gu, " ").replace(/(?<!\S)(s and w|smith (and )?wesson)(?!\S)/g, "s w").replace(/(?<!\S)(s w|l r|m m|a c p|t p c|s p l)(?!\S)/g, m => m.replaceAll(" ", "")).trim();      // as words are compared: no capitals, accents or dots, "9mm" is "9 mm", a size is one word, "9x19", and so are "s&w", also written out, and "l r"
   const cards = all(".card").map(el => { const f = FACTS.find[el.id], shot = el.querySelector(".shot"); return { el, shot, figures: FACTS.cards[shot.dataset.frames], words: ` ${plain(f.words)} `, parts: f.parts.map(name => [name, ` ${plain(name)} `]) }; });
   const shelves = [{ id: "", name: "All" }, ...all(".shelves > section").map(el => ({ id: el.id, name: el.querySelector("h2").textContent, el, cards: cards.filter(c => el.contains(c.el)) }))]; shelves[0].cards = cards;
 
@@ -17,16 +17,16 @@
   }
   $("cals").append(...CALS.map(c => calButton(c, c.name, () => choose(c.id))));
   const NAMES = CALS.map(c => { const full = [c.name, c.label, ...c.also || []]; return { id: c.id, full: full.map(n => [n, plain(n)]), words: plain(full.join(" ")).split(" ") }; }), number = w => /^\d+(x\d*)?$/.test(w), NUMBERS = NAMES.flatMap(n => n.words.filter(number)), isName = w => NAMES.some(n => n.words.includes(w));
-  const SMALL = ["in", "or", "of", "to", "for", "and", "a", "the", "with"], one = w => w.replace(/(x|ch|sh|ss)es$|(\p{L}[^\Ws])s$/u, "$1$2");      // one: "trays" is "tray"
+  const SMALL = ["in", "on", "or", "of", "to", "for", "and", "a", "the", "with"], one = w => w.replace(/(x|ch|sh|ss)es$|(\p{L}[^\Ws])s$/u, "$1$2");      // one: "trays" is "tray"
   // What is typed, understood here and nowhere else. A caliber is a number of ours with the names after it, or a name alone; the last word may be only begun
   //   calibers: those named, one id each; the last is chosen      unsure: one that isn't chosen yet, for "22 br" may be .22 and brass, or a cartridge that isn't ours
   //   towards: ".38 S&W" and ".22 Long" are cartridges of their own, and on the way to this one of ours      foreign: a cartridge that isn't ours is named ("22 mag", "45 s&w"), so nothing fits
-  //   counts: "50 rounds"; of: the calibers they are counted for, none: all      words: what a product has to have, "30…" for a number only begun      numbers: any number but a count
+  //   counts: "50 rounds"; of: the calibers they are counted for, none: all; least: no product holds just so many of them, so those that hold more will do      words: what a product has to have, "30…" for a number only begun      numbers: any number but a count
   function read(query) {
     const ask = { calibers: [], unsure: "", towards: "", foreign: false, counts: [], of: [], words: [], numbers: false }, open = !/\s$/.test(query), words = plain(query).split(" ").filter(w => w && !SMALL.includes(w)).map(w => !isName(w) && isName(one(w)) ? one(w) : w);
     for (let i = 0; i < words.length;) {
       const w = words[i++], ours = NUMBERS.includes(w), names = [w], last = () => open && i === words.length - 1;
-      if (number(w) && !ours && i < words.length && ("rounds".startsWith(words[i]) || /^rds?$/.test(words[i]))) { ask.counts.push(`${w} rounds`); i++; continue; }
+      if (number(w) && !ours && i < words.length && ("rounds".startsWith(words[i]) || /^rds?$/.test(words[i]))) { ask.counts.push(+w); i++; continue; }
       if (number(w)) ask.numbers = true; else if (w === "sw") { ask.foreign = true; continue; } else if (!isName(w)) { ask.words.push(w); continue; }
       while (i < words.length && isName(words[i]) && !number(words[i])) names.push(words[i++]);
       if (number(w) && !ours) { if (open && i === words.length && names.length === 1) names[0] += "…"; ask.words.push(...names); continue; }      // another cartridge's, or a size's
@@ -42,16 +42,24 @@
 
   // ---------------------------------------------------------------- the search bar and the categories
   let shelf = shelves[0], asked = "", said = 0;        // asked: the caliber the words named last
-  const typed = () => read(find.value), named = () => { const ask = typed(); return cards.some(c => fits(c, ask) !== null) && ask.calibers.at(-1) || ""; }, low = s => s.replace(/^\p{Lu}(?=\p{Ll})/u, c => c.toLowerCase());
+  const typed = () => { const ask = read(find.value); ask.least = ask.of.length > 0 && cards.every(c => fits(c, ask) === null); return ask; }, named = () => { const ask = typed(); return cards.some(c => fits(c, ask) !== null) && ask.calibers.at(-1) || ""; }, low = s => s.replace(/^\p{Lu}(?=\p{Ll})/u, c => c.toLowerCase());
   const list = (names, and) => names.length > 1 ? `${names.slice(0, -1).join(", ")} ${and} ${names.at(-1)}` : names[0];
   // Does a word start one of these? "Trays" as "tray" does; a number is one of them, or of a size's; and "30…", the last thing typed, is on the way to "308". So ".25" isn't found in a size of 255 mm, nor ".30-30" in .308
   const has = (text, w) => /^\d/.test(w) ? new RegExp(`[ x]${w.replace("…", "")}[ x]`).test(text) || w.endsWith("…") && NUMBERS.some(n => n.startsWith(w.slice(0, -1)) && text.includes(` ${n} `)) : text.includes(" " + one(w));
+  const counted = ask => CALS.filter(k => !ask.of.length || ask.of.includes(k.id)), rounds = (c, k) => { const [n, what] = (c.figures[k.id] || c.figures.all)[0][1].split(" "); return what === "rounds" ? +n : -1; };      // -1: it holds none, but sorts
   function fits(c, ask) {                              // is every word in its own, or in a part's name, and does it hold so many rounds? -> what to say of that, "" for nothing; null: it doesn't fit
     if (ask.foreign) return null; const { words } = ask, lines = ask.towards ? [`For ${ask.towards}`] : [];
-    for (const count of ask.counts) { const of = CALS.filter(k => (!ask.of.length || ask.of.includes(k.id)) && plain((c.figures[k.id] || c.figures.all)[0][1]) === count); if (!of.length) return null; lines.push(`${c.figures[of[0].id][0][0]} ${count} of ${list(of.map(k => k.name), "or")}`); }
+    for (const count of ask.counts) {
+      const held = new Map(); for (const k of counted(ask)) { const n = rounds(c, k); if (n === count || ask.least && n >= count) held.set(n, [...held.get(n) || [], k.name]); } if (!held.size) return null;
+      lines.push(`${c.figures[CALS[0].id][0][0]} ${[...held].map(([n, names], i) => `${n}${i ? "" : " rounds"} of ${list(names, "or")}`).join(", or ")}`);
+    }
     const rest = words.filter(w => !has(c.words, w)); if (!rest.length) return lines.join(". ");
     const score = c.parts.map(([name, t]) => [rest.some(w => has(t, w)) ? words.filter(w => has(t, w)).length : 0, name]), best = Math.max(...score.map(s => s[0]));
     return rest.every(w => c.parts.some(([, t]) => has(t, w))) ? [...lines, "Has: " + score.filter(s => s[0] === best).slice(0, 3).map(s => low(s[1])).join(", ")].join(". ") : null;
+  }
+  function most(ask) {                                 // more of a caliber than anything holds: how many the most is, of what has the other words; "" where that isn't what failed
+    if (!ask.counts.length || !ask.of.length) return ""; const all = cards.filter(c => fits(c, { ...ask, counts: [] }) !== null).flatMap(c => counted(ask).map(k => [rounds(c, k), k.name])), n = Math.max(0, ...all.map(a => a[0])), words = ask.words.filter(w => !isName(w)); if (!n) return "";
+    return `${words.length ? `With “${words.join(" ")}”, the most` : "The most one holds"} is ${n} rounds of ${list([...new Set(all.filter(a => a[0] === n).map(a => a[1]))], "or")}.`;
   }
   const parts = [...cards.map(c => c.el), ...all(".shelves h2, #none, .note, .foot")];      // what goes elsewhere on the page when cards come and go
   function look(first) {
@@ -64,7 +72,7 @@
     for (const s of shelves) { s.n = s.cards.filter(c => c.fits).length; $("cats").querySelector(`[value="${s.id}"] span`).textContent = s.n; if (s.el) { s.el.hidden = !s.n || shelf.id && s !== shelf; if (s.n) s.el.dataset.n = Math.min(3, s.n); } }
     for (const c of cards) { c.el.hidden = !c.fits; if (c.el.closest("[hidden]")) c.el.classList.add("still"); }      // still: when it is back it doesn't open again
     const where = shelf.id && low(shelf.name), other = shelves.slice(1).filter(s => s.n); find.placeholder = `Search ${where || "products"}`; $("wipe").hidden = !find.value; for (const b of $("cats").children) press(b, b.value === shelf.id); slide($("cats"));
-    nothing.hidden = shelf.n > 0; if (shelf.n) return; say.textContent = other.length ? `No “${q}” in ${where}. ${other.map(s => `${s.name} has ${s.n}.`).join(" ")}` : `Nothing for “${q}”. ${(ask.foreign || ask.numbers) && cards.every(c => fits(c, { ...ask, counts: [] }) === null) ? `The calibers are ${list(CALS.map(c => c.name), "and")}.` : "Try a caliber or a part, like “drawer”."}`;
+    nothing.hidden = shelf.n > 0; if (shelf.n) return; say.textContent = other.length ? `No “${q}” in ${where}. ${other.map(s => `${s.name} has ${s.n}.`).join(" ")}` : `Nothing for “${q}”. ${(ask.foreign || ask.numbers) && cards.every(c => fits(c, { ...ask, counts: [] }) === null) ? `The calibers are ${list(CALS.map(c => c.name), "and")}.` : most(ask) || "Try a caliber or a part, like “drawer”."}`;
     go.textContent = other.length ? `Show ${low(other[0].name)}` : "Clear search"; go.onclick = other.length ? () => { pick(other[0]); $("cats").querySelector("[aria-pressed=true]").focus(); } : clear;
   }
   function keep() { const p = new URLSearchParams(); if (shelf.id) p.set("in", shelf.id); if (find.value.trim()) p.set("q", find.value.trim()); try { history.replaceState(null, "", location.pathname + (p.size ? "?" + p : "") + location.hash); } catch { /* opened from a folder: the address stays */ } }
