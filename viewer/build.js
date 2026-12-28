@@ -177,7 +177,7 @@ async function buildGo(n, play = true) {               // to a step; play: show 
 function buildStage(scene, play) {                     // the only place where the picture changes to another step
   const { S, items: list, box, len } = scene, was = BD.on, joins = S.j !== undefined, fresh = !was || !joins || was.items !== list;
   BD.on = scene; BD.t = play ? 0 : len; BD.playing = play; BD.run = BD.run && play; BD.last = 0;
-  items = list; LOOK.floor = scene.floor ?? null; buildPose();
+  items = list; LOOK.floor = scene.floor ?? null; buildPose(); hint("build", list.some(it => it.print) ? HINTS.build : "");      // only where there is a piece to point at
   if (fresh) A.hand = false;
   if (joins) animLook(S.j, fresh); else { frameAll(!!was && !A.look, box); A.look = null; }
   buildKick(); buildSays();

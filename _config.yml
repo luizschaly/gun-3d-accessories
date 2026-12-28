@@ -9,7 +9,7 @@ defaults:
       path: ""
     values:
       image: /assets/preview.jpg
-# Jekyll leaves out folders starting with "_": the slider's view-only models are in _assembly/.
+# Jekyll leaves out folders starting with "_": the slider's and the sorter's view-only models are in _assembly/.
 include:
   - _assembly
 # Notes for the coding assistant and plans, not pages.

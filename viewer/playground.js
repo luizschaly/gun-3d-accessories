@@ -408,7 +408,7 @@ function playEnter(hash, restored) {
     const flag = k => (fl.find(f => f.startsWith(k + ":")) || "").slice(k.length + 1), shelf = flag("s").split("x").map(Number), want = flag("c");
     PL.rounds = fl.includes("r"); PL.acc = !fl.includes("nobase"); PL.covers = fl.includes("covers"); if (fl.includes("list")) Card.go("prints"); else if (Card.at === "prints") Card.back(true);
     PL.shelf = shelf.length === 3 && shelf.every(x => x > 0 && x < 1e5) ? shelf : null;
-    PL.cal = playCal(want) ? playCal(want).id : PL.cal && playCal(PL.cal) ? PL.cal : set.calibers[0].id;
+    PL.cal = (playCal(want) || cal && playCal(cal.id) || playCal(PL.cal) || set.calibers[0]).id;      // the one chosen on the page before
     PL.variant = flag("v") || (layout ? "insert" : currentVariant());      // a wall's address names any other than the standard drawer
     shelfRead(flag("on"), fl.includes("stress")); if (SH.on) ST.limit = fl.includes("limit");
   }

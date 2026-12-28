@@ -1,7 +1,7 @@
 # Cartridge sorter (v7, ready to print, not printed yet)
 
-Pour a handful of **fired, empty** cases into a cup, turn a crank or switch on a motor, and they drop into boxes by caliber. Printed,
-for the seven calibers in [`calibers.json`](../../calibers.json).
+Pour a handful of **fired, empty** cases into a cup, turn a crank or switch on a motor, and they drop into boxes by caliber. It is
+drawn for the seven calibers in [`calibers.json`](../../calibers.json).
 
 - **[Watch it sort](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-sorter)**: the viewer plays pours of the
   physics test, with everything that went wrong.
