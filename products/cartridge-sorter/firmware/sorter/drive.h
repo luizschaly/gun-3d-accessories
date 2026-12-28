@@ -12,7 +12,7 @@ struct Limits {
   uint16_t rest = 60;        // ms it stands before it changes direction
   uint8_t tries = 4;         // so many jams, each within `soon` of the last: it stops and blinks
   uint16_t soon = 4000;
-  uint32_t most = 180000;    // it switches itself off after three minutes: a pour takes about one
+  uint32_t most = 180000;    // it switches itself off after three minutes: a pour takes about 25 seconds
 };
 
 struct Drive {

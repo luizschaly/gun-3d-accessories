@@ -266,8 +266,6 @@ def print_files(cid, bay, foam):
         lead = f"{cid}_" if stem.startswith(cid) else ""
         how = [M.prints_as(p) for p in parts]
         assert {h.material for h in how} == {material}, (name, "one plate, one material")
-        if max(h.profile.walls for h in how) > WALLS_06:
-            note += f". With a 0.6 mm nozzle set {WALLS_06} perimeters"
         return {"name": name, "file": f"{folder}/{lead}print-{file or first}.3mf", "material": material, "parts": [own(cid, p) for p, n in parts.items() for _ in range(n)],
                 "note": note, **kw}
     pegs = "flat; wide end to the back. The peg test says which of the three sizes: print that one. One peg for each seam between two frames, a frame and its base, or a frame and a cover"
@@ -323,7 +321,8 @@ def print_files(cid, bay, foam):
 
 def all_countable(files, rows, items):
     """Stops the build when a print file doesn't say how often it is printed: "per", "once" or "instead", unless its parts are a frame's
-    own (rows of "print_parts" with neither per nor once) or the accessories (items), which their own count goes for."""
+    own (rows of "print_parts" with neither per nor once) or the accessories (items), which their own count goes for. And when a part
+    that is to be printed is on none of them."""
     frames, extras = {r["file"] for r in rows if "file" in r and not {"per", "once"} & set(r)}, {i["file"] for i in items}
     for f in files:
         assert {"per", "once", "instead"} & set(f) or set(f["parts"]) <= frames or set(f["parts"]) <= extras, \
@@ -331,6 +330,9 @@ def all_countable(files, rows, items):
     counted = {f["file"] for f in files if "instead" not in f}
     for f in files:
         assert f.get("instead", f["file"]) in counted, f"{f['file']}: instead of {f.get('instead')}, which isn't a counted print file"
+    ways = lambda f: {"once" in f, "once" in f or "test" in f}                              # noqa: E731  (a test's part is on a test's plate, or on one that has some more for it)
+    missing = {(r["file"], "once" in r) for r in [*rows, *items] if "file" in r} - {(p, way) for f in files if "instead" not in f for p in f["parts"] for way in ways(f)}
+    assert not missing, f"on no print file: {', '.join(sorted(part for part, _ in missing))}"
 
 
 # ---------------------------------------------------------------- putting it together: the steps that Build it plays (config.json "animations")
@@ -456,7 +458,7 @@ def animation(cid, foam, places):
         step(f"Fill the cassette with about {D.silica_g(bay):.0f} g of silica and press its lid on. It goes in behind the head, its slots toward the rounds.", [-0.8, 0.6],
              {"silica": see}, {"lid": {"move": [0, 0, -25], "hl": 1}}, {"silica": {"move": [0, 0, -75], "hl": 1}}),
         step("Decide how the wall stands: on rubber feet with toes, or screwed down without either. For feet, stick four under each base and one under each toe; then slide the toes in, and lay a link between two bases.",
-             [-0.9, -0.45], {"drawer": hidden, "bases": see, "feet": {"alpha": 1}}, {"toes": {"move": [0, -under, 0], "hl": 1}, "feet": see, "toe-feet": {"move": [0, -under, 0]}}, {"link": {**see, "move": [0, 0, -40], "hl": 1}, "feet": see}, each=2.0,
+             [-0.9, -0.45], {"drawer": hidden, "bases": see, "feet": {"alpha": 1}}, {"toes": {"move": [0, -under, 0], "hl": 1}, "feet": see, "toe-feet": {"move": [0, -under, 0]}}, {"link": {**see, "move": [0, 0, -40], "hl": 1}, "feet": see, "look": [-0.9, 0.6]}, each=2.0,
              short="On feet: stick four under each base, one under each toe. Slide the toes in, and lay the link between two bases."),
         step(f"Or screw the bases down instead, with no feet and no toes: at the wall's own place, the link laid in, before a frame covers the holes. Leave room for a hand behind it, for the pegs, {F.PEG_L:g} mm long, go in from there.",
              [-1.0, 0.5], {"toes": {"move": [0, under, 0], **hidden}}, {"screws": {"alpha": 1}},
@@ -607,7 +609,7 @@ def main():
                        "other, joined by pegs from the back. A drawer is pulled by its hood, closes on a sponge strip, comes to a soft stop and has its own silica gel; a card in the caliber's colour says what is in "
                        "it. The rounds stand in hexagonal holes, or in a drop-in closed-cell foam pad.",
         "status": VERSION, "calibers": {c["id"]: c["name"] for c in entries}, "variants": {"insert": "Standard drawer", "foam": "Foam drawer"},
-        "unit": "Frame", "angle": [-1.0, 0.28], "print": {"profiles": PROFILES, "bed": [180, 180]},
+        "default_variant": "foam", "unit": "Frame", "angle": [-1.0, 0.28], "print": {"profiles": PROFILES, "bed": [180, 180]},
         "pack": {"group_by": "bay"},                             # configpack: one template for each kind of frame
         "playground": {"default": "0,0=308-win+9mm-luger&22-lr;1,0=45-acp&38-tpc+357-mag;2,0=38-spl+22-lr&9mm-luger"},   # the viewer's first wall
         "versions": {VERSION: {"title": "Frames with drawers", "version": "12.0",

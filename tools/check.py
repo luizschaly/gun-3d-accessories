@@ -38,6 +38,73 @@ def shelved():
     return [f'{p["id"]}: {p.get("category", "none")}' for p in index["products"] if p.get("category") not in known]
 
 
+def declared(js):
+    """The names a script declares outside every bracket: each one of "const a = 1, b = 2", and those that {a, b: c} and [a, b] take apart."""
+    names, i, depth, among, name, last = set(), 0, 0, False, False, ";"      # among: in a const, let or var, whose next comma brings another; name: what comes next is one; last: the character before, without the spaces
+    while i < len(js):
+        c, word = js[i], re.compile(r"[\w$]+").match(js, i)
+        if js.startswith(("//", "/*"), i):
+            i = js.find("\n", i) if js[i + 1] == "/" else js.find("*/", i) + 2
+            continue
+        if c in "'\"`" or c == "/" and last in "(,=:[!&|?{};+-*%<>~^":
+            i, last = text(js, i), '"'
+            continue
+        if word:
+            if not depth and name:
+                names.add(word[0])
+                name = False
+            elif not depth and word[0] in ("const", "let", "var"):
+                among = name = True
+            elif not depth and word[0] in ("function", "class") and last in ";})":
+                name = True
+            i, last = word.end(), last if word[0] == "async" else "(" if word[0] == "return" else "a"
+            continue
+        if name and c in "{[":
+            end, name = closing(js, i), False
+            names.update(re.findall(r"([\w$]+)\s*(?=[,=}\]])", re.sub(r"[\w$]+\s*:|=[^,}\]]*", "", js[i:end + 1])))
+            i = end + 1
+            continue
+        depth += (c in "([{") - (c in ")]}")
+        if c == "(":
+            name = False
+        elif not depth and c in ",;":
+            among = name = among and c == ","
+        if not c.isspace():
+            last = c
+        i += 1
+    return names
+
+
+def closing(code, i):
+    """Where the bracket at i closes."""
+    depth = 0
+    while i < len(code):
+        if code[i] in "'\"`":
+            i = text(code, i)
+            continue
+        depth += (code[i] in "([{") - (code[i] in ")]}")
+        if not depth:
+            return i
+        i += 1
+    raise ValueError("a bracket isn't closed")
+
+
+def text(code, i):
+    """Past the string, template or regular expression that starts at i."""
+    end, i, among = code[i], i + 1, False
+    while i < len(code):
+        if code[i] == "\\":
+            i += 1
+        elif end == "`" and code.startswith("${", i):
+            i = closing(code, i + 1)
+        elif end == "/" and code[i] in "[]":
+            among = code[i] == "["
+        elif code[i] == end and not among:
+            return i + 1
+        i += 1
+    raise ValueError("a string isn't closed")
+
+
 def twice():
     """Names that two scripts of a page declare: they share one scope, where the later function silently replaces the
     first (and a const stops the page). The home page's cards are drawn by some of the viewer's."""
@@ -45,7 +112,7 @@ def twice():
     for page in ("viewer.html", "index.html"):
         seen = {}
         for f in re.findall(r'<script src="([\w./-]+?\.js)', (ROOT / page).read_text()):
-            for n in set(re.findall(r"^(?:async )?(?:function\*?|const|let|var|class) (\w+)", (ROOT / f).read_text(), re.M)):
+            for n in sorted(declared((ROOT / f).read_text())):
                 if n in seen:
                     out.append(f"{page}: {n}: in {seen[n]} and in {f}")
                 seen[n] = f
