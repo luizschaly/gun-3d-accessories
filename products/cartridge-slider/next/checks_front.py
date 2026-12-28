@@ -1,7 +1,6 @@
 """The checks of what shuts a bay: front.py. Run them with checks.py.
 
-Both fronts are looked at in the frame's mouth as it is at its worst (tests.py, mouth()): the widest lead-in at the bay, the deepest clip
-from outside. Out means pulled out along y; turn is the knob's, 0 locked and 90 free.
+Both fronts are looked at in the real frame, the small ones with its divider in. Out means pulled out along y; turn is the knob's, 0 locked and 90 free.
 
 What carries the locked front: its bolts, behind the first stop's ledges. The cord and a hand push and pull it out, the bolts' tips hold on
 the ledges, their bars in the front's own tunnels. The tray and its hooks only come along, so they are weighed with a pull on an open drawer.
@@ -12,12 +11,15 @@ import math
 
 import numpy as np
 
+import frame as B
 import front as F
+import joints as J
 import module as M
 import rail as R
 import tests as TP
 from module import DRAWER_STEP, XC, along_y, ov, sweep
 from geometry import CrossSection, Manifold, add, block, circle, inside, poly, rect, to_mesh              # after module, which says where it is
+from checks_frame import divider_at
 from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, E_PLA, FAT, MU, OVER, RUB, TOUCH, across, bears, last_free, need, printable,
                            printed_off, pulled, run, section, solids, thick)
 
@@ -46,7 +48,8 @@ PATTERN = "hexagons"         # where both are alike
 # ---------------------------------------------------------------- the parts, where they are
 @functools.cache
 def frame(bay, fat=0.0):
-    return printed_off("channel", TP.mouth(bay), fat)
+    """For small drawers with its divider, which shut fronts press on its seat: there the two are one."""
+    return printed_off("frame", B.frame(), fat) + (Manifold() if bay == "tall" else divider_at(0.0, 0.0, fat) if fat else B.divider())
 
 
 @functools.cache
@@ -120,7 +123,7 @@ def whole(bay):
 
 def play(bay):
     """How far a shut drawer goes aside and up in its runners: what the numbers above say."""
-    runner, tray, still = R.runner_at("left", 0), TP.tray_side("left"), TP.frame_box()
+    runner, tray, still = R.runner_at("left", 0), TP.tray_side("left"), B.frame()
     out = sum(last_free(0.0, 2.0, lambda d: ov(a, b.translate((-d, 0, 0))) > RUB) for a, b in ((still, runner), (runner, tray)))
     up = sum(last_free(0.0, 2.0, lambda d: ov(a, b.translate((0, 0, d))) > RUB) for a, b in ((still, runner), (runner, tray)))
     return need(out <= PLAY_X + 0.01 and up <= PLAY_Z + 0.01, aside_mm=round(out, 2), up_mm=round(up, 2))
@@ -543,7 +546,7 @@ def cord_flat(bay):
         there = inside(flat, (line[:, None] + outward[:, None] * way[None, :, None]).reshape(-1, 2)).reshape(len(line), -1)
         wide = there.sum(axis=1).min() * F.CORD / 60
         least, off = (min(least, wide), off) if k == 0 else (least, min(off, wide))
-    said = abs(F.FLAT - (M.T - M.LEAD - TP.CLIP_IN)) < 1e-9 and F.FLAT >= 2
+    said = abs(F.FLAT - (M.T - M.LEAD - J.DEEP)) < 1e-9 and F.FLAT >= 2
     return need(least >= 2.0 - 1e-6 and off >= 1.0 and said, places=len(line), flat_mm=round(least, 2), flat_if_the_front_sits_aside_mm=round(off, 2))
 
 
@@ -566,8 +569,12 @@ def air_tight(bay):
 
 
 def one_bay(bay):
-    """The frame with its other small bay filled: the divider that parts them isn't here yet."""
-    return frame(bay) + (block(R.WALL, 0, R.WALL + M.BAYS[bay].w, M.DEPTH, M.BAYS[bay].h - M.GAP, M.BAYS["tall"].h - M.GAP) if bay == "small" else Manifold())
+    """The frame, and for a small bay the other one filled, its mouth's lead-in too: shut by its own front. Beside the divider and behind it the two share their air, so a small bay is as tight as
+    the other one's front."""
+    if bay == "tall":
+        return frame(bay)
+    other = B.lead_ins(bay).trim_by_plane((0, 0, 1), B.ROOF + M.BAR / 2).trim_by_plane((0, 1, 0), 0)
+    return frame(bay) + block(R.WALL, 0, R.WALL + M.BAYS[bay].w, M.DEPTH, B.ROOF, M.BAYS["tall"].h - M.GAP) + other
 
 
 def skin_between(outer, inner, plastic, bay):
@@ -714,15 +721,23 @@ def light_click(bay):
 
 
 # ---------------------------------------------------------------- the pull front: v12's checks of its head, in the new bay
+# g: past one slit, at most, with the bay dry and the room at 21 degrees and half humid (9 g of water in a m3; it spreads 2.5e-5 m2/s in still air): as wide as it is, taken as high as the
+# strip is wide, and as long
+SLIT_G = 2.5e-5 * 9 * (B.AT_SIDES + B.BED_IN * B.FOOT / F.STRIP[0]) / 1000 * 365 * 86400
+
+
 def seals(bay):
     """v12's: shut, the strip is squeezed SPONGE deep between its channel and the bay, every 0.5 mm all round, at both its edges and in its middle; and
-    front and strip close the bay, with M.SKIN at least."""
+    front and strip close the bay, with M.SKIN at least. But for the slits at the divider's two ends, which this strip, unlike a cord, doesn't cross in front, where they are shut: it lies
+    beside them, and by SLIT_G a year each of water comes past it."""
     b, still, head = M.BAYS[bay], frame(bay), F.pull_front(bay)
+    slit = rect(R.WALL - 1.8, B.ROOF, R.WALL + B.AT_SIDES + B.BED_IN + 0.01, B.ROOF + 3) if bay == "small" else rect(0, 0, 0, 0)
+    slits = slit + slit.mirror((1, 0)).translate((2 * M.XC, 0))
     free, tight, squeezed, gaps = F.strip(bay, False), F.strip(bay, True), [], 0.0
     y0, y1 = free.bounding_box()[1] + 0.05, free.bounding_box()[4] - 0.05
     for y in (y0, (y0 + y1) / 2, y1):
         core = poly(max(across(head, y).to_polygons(), key=lambda p: np.ptp(p[:, 0])))
-        room = rect(R.WALL - 1.8, -M.GAP - 1.8, R.WALL + b.w + 1.8, b.h - M.GAP + 1.8) - across(still, y) - core
+        room = rect(R.WALL - 1.8, -M.GAP - 1.8, R.WALL + b.w + 1.8, b.h - M.GAP + 1.8) - across(still, y) - core - slits
         gaps = max(gaps, (room - across(tight, y)).area())
         a, c, d, e = core.bounds()
         u, v = (a + d) / 2, (c + e) / 2
@@ -737,7 +752,8 @@ def seals(bay):
     probe = block(10, 60, 20, 70, 5, 15)
     outer, inner = min(rooms, key=lambda m: m.bounding_box()[1]), next(m for m in rooms if ov(m, probe) > 990)
     need(ov(outer, probe) < 1, bay_is_open=True)
-    return out | need((gap := outer.min_gap(inner, 6.0)) >= M.SKIN - 1e-4, thinnest_mm=round(gap, 2))
+    out |= need((gap := outer.min_gap(inner, 6.0)) >= M.SKIN - 1e-4, thinnest_mm=round(gap, 2))
+    return out | ({"slits_mm": [B.AT_SIDES, F.STRIP[0]], "past_them_g_a_year": round(2 * SLIT_G, 1)} if bay == "small" else {})
 
 
 def strip_drag(bay, mpa):
@@ -924,7 +940,7 @@ def any_printer(bay):
 
 def test_is_real():
     """The test's pieces are cut from the real parts, whole: the mouth with its ledges, and the end of a tray, which takes either front, that goes in and shuts."""
-    test, real = TP.mouth_test(), {"mouth": TP.mouth("small"), "tray": TP.tray_end("small")}
+    test, real = TP.mouth_test(), {"mouth": B.frame() + TP.test_bar(), "tray": TP.tray_end("small")}
     extra = {name: round(m.volume() - ov(m, real[name]), 2) + 0.0 for name, m in test.items()}
     need(all(abs(v) < 0.01 for v in extra.values()), not_in_the_real_part_mm3=extra)
     fits = {}

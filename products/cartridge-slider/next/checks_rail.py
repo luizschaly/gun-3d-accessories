@@ -12,6 +12,7 @@ import math
 
 import numpy as np
 
+import frame as B
 import module as M
 import rail as R
 import tests as TP
@@ -44,7 +45,7 @@ G_N = 9.81e-3       # N a gram weighs
 # ---------------------------------------------------------------- the parts, where they are
 @functools.cache
 def frame(fat=0.0):
-    return printed_off("channel", TP.frame_box(), fat)
+    return printed_off("frame", B.frame(), fat)
 
 
 @functools.cache
@@ -218,9 +219,9 @@ def one_shape():
 
 
 def divider_room():
-    """Between the two levels the frame's sides are free for the divider's plate and its grooves, behind its front bar; and nothing of the
-    lower drawer's comes up to that bar."""
-    all_ = add([R.channels(k) for k in LEVELS] + [pulled(R.runner_at(s, 0), at) for s in SIDES for at in (0, R.JOINT)])
+    """Between the two levels the frame's sides are free for the divider's plate and its guides, behind its front bar; and nothing of the
+    lower drawer's comes up to that bar, its runners lifted as far as they go."""
+    all_ = add([R.channels(k) for k in LEVELS] + [pulled(R.runner_at(s, 0), at).translate((0, 0, 2 * R.PLAY_Z)) for s in SIDES for at in (0, R.JOINT)])
     x0, x1 = R.WALL, 2 * XC - R.WALL
     roof = M.FRAME_AT[2] + M.T + M.BAYS["small"].h              # the lower small bay's
     low = (all_ ^ block(x0, -200, x1, 200, 0, 38)).bounding_box()[5]
@@ -425,27 +426,36 @@ def sag():
     return out
 
 
+def leaning(m, high, y):
+    """A part, y further out, each point of it moved up by high(where it is then)."""
+    return pulled(m, y).warp_batch(lambda v: v + np.c_[np.zeros((len(v), 2)), high(v[:, 1])])
+
+
+def over_floor(floor, fat=0.0):
+    """The least that is left between the heaviest drawer's underside, as it hangs and leans by its own weight, and what is under it, all the way out and wherever its runners are."""
+    side, over = {press: tray("left", press, fat).translate((0, 0, R.MID - R.CHANNEL_MID)) for press in (0.0, 1.0)}, {}
+    floor = floor ^ block(R.WALL - 1, 0, XC, M.DEPTH, M.FRAME_AT[2], 4)
+    for y in [*way(FIRST), *(o for o in way(FULL) if o > FIRST)]:
+        for at in places(y):
+            m = leaning(side[needs(y)], hangs(y, at, 0.0, fat)["drawer"], y)
+            over[y] = min(over.get(y, math.inf), last_free(-1.0, 2.0, lambda d: ov(floor, m.translate((0, 0, -d))) > TOUCH))
+    worst = min(over, key=over.get)
+    return {"over_mm": over[worst], "with_the_drawer_out_mm": worst, "shut_mm": over[0.0]}
+
+
 def off_the_floor():
     """The same drawer, all the way from shut to fully out, wherever its runners are: as it hangs there by its own weight, its underside
     stays over the bay's floor, whose front edge is where it comes nearest; and a runner whose inner end that lifts stays under a small bay's
     roof. Also from a printer FAT thin, whose joints have the most play."""
-    def leaning(m, high, y):
-        """A part, y further out, each point of it moved up by high(where it is then)."""
-        return pulled(m, y).warp_batch(lambda v: v + np.c_[np.zeros((len(v), 2)), high(v[:, 1])])
     roof, out = M.FRAME_AT[2] + M.T + M.BAYS["small"].h, {}
     for fat in (0.0, -FAT):
-        floor = frame(fat) ^ block(R.WALL - 1, 0, XC, M.DEPTH, M.FRAME_AT[2], 4)
-        side = {press: tray("left", press, fat).translate((0, 0, R.MID - R.CHANNEL_MID)) for press in (0.0, 1.0)}
-        rides, over, under = runner("left", fat).translate((0, 0, R.RUN_MID - R.CHANNEL_MID)), {}, math.inf
+        rides, under = runner("left", fat).translate((0, 0, R.RUN_MID - R.CHANNEL_MID)), math.inf
         for y in [*way(FIRST), *(o for o in way(FULL) if o > FIRST)]:
             for at in places(y):
-                now = hangs(y, at, 0.0, fat)
-                m = leaning(side[needs(y)], now["drawer"], y)
-                over[y] = min(over.get(y, math.inf), last_free(-1.0, 2.0, lambda d: ov(floor, m.translate((0, 0, -d))) > TOUCH))
-                under = min(under, roof - (leaning(rides, now["runner"], at) ^ block(-20, M.MOUTH, 20, 200, 0, 60)).bounding_box()[5])
-        worst = min(over, key=over.get)
-        out[f"{fat:+.1f}"] = need(over[worst] > 0 and under > 0, fat=fat, tray_over_floor_mm=over[worst], with_the_drawer_out_mm=worst,
-                                  shut_mm=over[0.0], runner_under_roof_mm=round(under, 2))
+                under = min(under, roof - (leaning(rides, hangs(y, at, 0.0, fat)["runner"], at) ^ block(-20, M.MOUTH, 20, 200, 0, 60)).bounding_box()[5])
+        floor = over_floor(frame(fat), fat)
+        out[f"{fat:+.1f}"] = need(floor["over_mm"] > 0 and under > 0, fat=fat, tray_over_floor_mm=floor["over_mm"], with_the_drawer_out_mm=floor["with_the_drawer_out_mm"],
+                                  shut_mm=floor["shut_mm"], runner_under_roof_mm=round(under, 2))
     return out
 
 
@@ -524,8 +534,8 @@ def yank():
 
 # ---------------------------------------------------------------- printing, and the test
 def parts():
-    """By their files' names. The channel and the rail are what stands in for a frame and a tray."""
-    return {"channel": TP.frame_box(), "runner": R.runner(), "runner-stop": R.runner_stop(), "bumper": R.bumper(), "rail": TP.tray_side("left")}
+    """By their files' names. The channel is a frame, whose walls checks_frame.py looks through; the rail is what stands in for a tray."""
+    return {"channel": B.frame(), "runner": R.runner(), "runner-stop": R.runner_stop(), "bumper": R.bumper(), "rail": TP.tray_side("left")}
 
 
 def any_printer():
@@ -554,4 +564,4 @@ def rail_checks(tell=None) -> dict:
                 "one_hand": one_hand, "leaves": leaves, "small_parts_fit": small_parts_fit, "one_shape": one_shape,
                 "divider_room": divider_room, "bolts_can_catch": bolts_can_catch, "yank": yank, "reach": reach, "turns_free": turns_free,
                 "held_sideways": held_sideways, "overlap": overlap, "strong": strong, "sag": sag, "off_the_floor": off_the_floor, "any_printer": any_printer,
-                "walls": lambda: thick(parts()), "prints": lambda: printable(parts()), "test_is_real": test_is_real}, tell)
+                "walls": lambda: thick({name: m for name, m in parts().items() if name != "channel"}), "prints": lambda: printable(parts()), "test_is_real": test_is_real}, tell)

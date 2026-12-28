@@ -70,7 +70,13 @@ class Print(NamedTuple):
 
 
 # By how a part's file is named, without its caliber: the first that fits. What build.py exports and what the checks reckon with
-PRINTS = {"channel": ("PETG", "shell", 5.0),             # pieces of a frame
+PRINTS = {"frame": ("PETG", "shell", 5.0),
+          "divider": ("PETG", "shell", 2.5),             # as deep as a frame: more brim than this the bed has no room for
+          "base": ("PLA", "shell", 2.5),                 # its tabs' necks want the third wall
+          "foot": ("PLA", "solid", 3.0),                 # so solid for what a column about to tip puts on it
+          "cover-handle": ("PETG", "full", 2.5),         # it carries a stack
+          "cover": ("PLA", "shell", 2.5),
+          "channel": ("PETG", "shell", 5.0),             # pieces of a frame
           "mouth": ("PETG", "shell", 5.0),
           "corner": ("PETG", "shell", 5.0),
           "rail": ("PLA", "light", 5.0),                 # and of a tray: this piece is tall and narrow
@@ -88,7 +94,7 @@ PRINTS = {"channel": ("PETG", "shell", 5.0),             # pieces of a frame
 # What is up as a part prints, by the same names; z where it isn't here. What is of a frame stands on its back, and so do the pull front, the
 # knob, its roof, its cam and a card; the knob front and the knob's bar lie on their faces. A runner lies on the side that looks at the tray,
 # and so do its stop and the bumpers; what is of a tray prints as it is
-UP = {"channel": "-y", "mouth": "-y", "corner": "-y", "card": "-y", "front-pull": "-y", "front-knob": "y", "knob-bar": "y", "knob": "-y", "runner": "x", "bumper": "x"}
+UP = {"frame": "-y", "channel": "-y", "mouth": "-y", "corner": "-y", "card": "-y", "front-pull": "-y", "front-knob": "y", "knob-bar": "y", "knob": "-y", "runner": "x", "bumper": "x"}
 
 
 def by_name(table, name, otherwise=None):

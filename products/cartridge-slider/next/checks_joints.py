@@ -1,7 +1,7 @@
 """The checks of what joins the frames: joints.py. Run them with checks.py.
 
-The frames here are the boxes of tests.py with their real tabs, slots and pockets, standing on each other and side by side; from a printer whose outlines
-are off they stand as much further apart, or closer. Up to the clip what can move is moved: how far something goes before it touches says more than
+Two frames on each other and side by side; and by checks_frame.py the same with a frame on its base and a cover on a frame. A seam is named by what is in it, SEAMS. From a printer
+whose outlines are off frames stand as much further apart, or closer; a base and a cover print flat, so their faces in the seam stay, and what they have there moves along y too. Up to the clip what can move is moved: how far something goes before it touches says more than
 that it touches after half a millimetre, and a clip goes along with what pushes it until it can't.
 """
 import functools
@@ -9,6 +9,7 @@ import math
 
 import numpy as np
 
+import frame as B
 import front as F
 import joints as J
 import module as M
@@ -16,7 +17,7 @@ import tests as TP
 from profiles import LAYER, LINE
 from module import DEPTH, OUT, T, XC, ov, sweep
 from geometry import JoinType, add, block, circle, ext, inside, rect, size              # after module, which says where it is
-from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, FAT, MU, OVER, RUB, across, bears, last_free, need, overhangs, printable, printed_off,
+from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, FAT, MU, OVER, RUB, across, bears, last_free, need, printable, printed_off,
                            run, solids, thick)
 
 PLAY = 0.5          # mm: so far at most a joint lets a frame go, at its worst corner
@@ -44,7 +45,25 @@ COLUMNS = (-1, 0, 1)
 # ---------------------------------------------------------------- the frames, where they stand
 @functools.cache
 def frame(fat=0.0):
-    return printed_off("channel", TP.joined_box(), fat)
+    return printed_off("frame", B.frame(), fat)
+
+
+SEAMS = {"over": "a frame on a frame", "base": "a frame on its base", "cover": "a cover on a frame", "beside": "two frames"}
+
+
+@functools.cache
+def pair(seam, fat=0.0):
+    """What a seam joins, where it stands: the lower one, or the left one, where the lowest frame is drawn, so its roof is a base's top; and the other one."""
+    if seam == "beside":
+        return frame(fat), beside(frame(fat), fat)
+    if seam == "base":                                               # the frame's own underside is what a fat printer lowers
+        return printed_off("base", B.base(), fat).translate((0, 0, OUT[2])), frame(fat).translate((0, 0, OUT[2] + fat))
+    return frame(fat), above(frame(fat), fat) if seam == "over" else printed_off("cover-plain", B.cover("plain"), fat).translate((0, 0, fat))
+
+
+def seam_at(seam, fat):
+    """How high the seam is over where it is drawn."""
+    return 0.0 if seam == "base" else fat
 
 
 def above(m, fat=0.0, frames=1):
@@ -69,21 +88,23 @@ def clip(pressed=0.0, fat=0.0):
 def rooms(seam, fat=0.0):
     """The two frames' halves of a clip's surroundings, on its seam: what of both is near it. The first is the lower one, or the left one."""
     near = block(-12, -1, 12, 34, -4, 4)
-    first, second = frame(fat), (above if seam == "over" else beside)(frame(fat), fat)
-    if seam == "over":
-        return tuple(m.translate((J.CLIP_AT - XC, 0, -J.Z1 - fat)) ^ near for m in (first, second))
+    first, second = pair(seam, fat)
+    if seam != "beside":
+        return tuple(m.translate((J.CLIP_AT - XC, 0, -J.Z1 - seam_at(seam, fat))) ^ near for m in (first, second))
     return tuple(m.translate((-J.X1 - fat, 0, -J.Z0 - J.CLIP_UP)).rotate((0, -90, 0)) ^ near for m in (first, second))
 
 
 # ---------------------------------------------------------------- a frame goes on another
-def stops(fat=0.0):
+@functools.cache
+def stops(fat=0.0, seam="over"):
     """How far back a frame goes on the one under it, from where it is drawn: + further back."""
-    return last_free(-2.0, 1.0, lambda y: ov(frame(fat), above(frame(fat), fat).translate((0, y, 0))) > RUB)
+    low, high = pair(seam, fat)
+    return last_free(-2.0, 1.0, lambda y: ov(low, high.translate((0, y, 0))) > RUB)
 
 
-def hooks_in(fat=0.0):
+def hooks_in(fat=0.0, seam="over"):
     """Straight down HOOK_IN too far forward, then back: nothing touches but at its last TIGHT. And it may be set down so far off."""
-    low, high, end = frame(fat), above(frame(fat), fat), stops(fat)
+    (low, high), end = pair(seam, fat), stops(fat, seam)
     start = forward(high, J.HOOK_IN)
     down = sweep(low, start, (0, 0, 1), 10, 1.0)
     back = sweep(low, start, (0, 1, 0), J.HOOK_IN + min(end, 0.0), 1.0)
@@ -143,19 +164,19 @@ def goes_with(mu, fat=0.0):
 
 
 @functools.cache
-def aside(fat=0.0):
+def aside(fat=0.0, seam="over"):
     """How far to a side a frame can lie on the one under it: its tabs stop it."""
-    low, high = frame(fat), above(frame(fat), fat)
+    low, high = pair(seam, fat)
     return min(last_free(0.0, 3.0, lambda d: ov(low, high.translate((s * d, 0, 0))) > RUB) for s in (1, -1))
 
 
-def clip_goes(fat=0.0):
+def clip_goes(fat=0.0, seams=("over", "beside")):
     """From the front, straight in: at every step its arms are bent as little as lets it through, and no more than SNAP. Then they spring out
     over the last two millimetres, and draw it home: the click. Out of the same way it comes with a pull that a friction from 0.2 to 0.4 doesn't lock. In both seams,
     also where the one frame lies as far aside on the other as it can; and there its body, which can't give way, has room in the neck."""
-    out, play = {}, aside(fat)
-    _, percent, _ = spring(fat)
-    for seam in ("over", "beside"):
+    out, (_, percent, _) = {}, spring(fat)
+    for seam in seams:
+        play = aside(fat, seam if seam != "beside" else "over")
         for where, off in (("", 0.0), (", aside", play), (", aside the other way", -play)):
             ways = [*np.arange(0.0, 2.0, 0.1), *np.arange(2.0, 30.0, 1.0)]
             pressed = {round(float(way), 1): least_press(seam, float(way), fat, off) for way in ways}
@@ -184,7 +205,7 @@ def screwdriver(seam, out, slant, fat=0.0, back=0.0):
     corner = np.array([-J.POCKET_U + fat, 0.0])
     post = np.array([J.POST[0] - fat, J.POST[1] - out + fat])
     at = corner + side * (wide + 0.02) + along * ((post - corner) @ along + 0.5 - back)
-    return J.in_seam(m.rotate((0, 0, slant - 90)).translate((*at, (J.DEEP + fat) / 2)), seam)
+    return J.in_seam(m.rotate((0, 0, slant - 90)).translate((*at, (J.DEEP + fat) / 2)), "beside" if seam == "beside" else "over")
 
 
 @functools.cache
@@ -202,7 +223,7 @@ def pries(seam, fat=0.0):
 
 def flat_in(seam, m):
     """What stands in a seam laid flat, as rooms() are."""
-    if seam == "over":
+    if seam != "beside":
         return m.translate((J.CLIP_AT - XC, 0, -J.Z1))
     return m.translate((-J.X1, 0, -J.Z0 - J.CLIP_UP)).rotate((0, -90, 0))
 
@@ -214,9 +235,9 @@ def fronts(drop):
                 for c in COLUMNS for f in (0, 1) for k in (0, 1) if (c, f, k) not in drop])
 
 
-def pried(fat=0.0):
+def pried(fat=0.0, seams=("over", "beside")):
     """That it does so in both seams from any printer."""
-    slants = {seam: list(pries(seam, fat).values()) for seam in ("over", "beside")}
+    slants = {seam: list(pries(seam, fat).values()) for seam in seams}
     return need(all(b < a for s in slants.values() for a, b in zip(s, s[1:])), slants={k: [float(s[0]), float(s[-1])] for k, s in slants.items()})
 
 
@@ -251,11 +272,11 @@ def lets_go(seam, way, fat=0.0):
     return last_free(0.0, 1.5, touches)
 
 
-def turns(fat=0.0):
+def turns(fat=0.0, seam="over"):
     """How far a corner of the upper frame goes, turned about the opposite edge, before the tabs stop it: upright to either side, and tipped up on each
     side and end. It stands as far forward as its clips let it, clear of the tabs' front ends."""
-    low, high = frame(fat), forward(above(frame(fat), fat), lets_go("over", (0, -1, 0), fat) - stops(fat))
-    seam, out = J.Z1 + fat, {}
+    low, high = pair(seam, fat)
+    high, seam, out = forward(high, lets_go(seam, (0, -1, 0), fat) - stops(fat, seam)), J.Z1 + seam_at(seam, fat), {}
     for how, axis, at, arm in (("right corner, turned", 2, (J.X0, 0, 0), OUT[0]), ("back, turned", 2, (J.X0, 0, 0), DEPTH), ("front, turned", 2, (J.X0, DEPTH, 0), DEPTH),
                                ("front, tipped up", 0, (0, DEPTH, seam), DEPTH), ("back, tipped up", 0, (0, 0, seam), DEPTH),
                                ("right side, tipped up", 1, (J.X0, 0, seam), OUT[0]), ("left side, tipped up", 1, (J.X1, 0, seam), OUT[0])):
@@ -268,27 +289,36 @@ def turns(fat=0.0):
     return out
 
 
-def held(fat=0.0):
+def held(fat=0.0, seam="over"):
     """How far a frame that is joined to the one under it can go, any way: aside and up by its tabs alone, also where it lies aside in them; forward by its
-    clips, which go along until they stop. And how far one beside another, by one clip alone. LOOSE more where a thin printer's four faces add up."""
-    low, high = frame(fat), above(frame(fat), fat)
+    clips, which go along until they stop. And how far one beside another, by one clip alone. LOOSE more where a thin printer's four faces add up:
+    with a base or a cover, which lie flat as the clip does, that is forward too."""
+    low, high = pair(seam, fat)
 
     def goes(way, at=(0, 0, 0)):
         return last_free(0.0, 3.0, lambda d: ov(low, high.translate(tuple(p + d * v for p, v in zip(at, way)))) > RUB)
     aside = goes((1, 0, 0)), goes((-1, 0, 0))
-    slips = lets_go("over", (0, -1, 0), fat)
+    slips = lets_go(seam, (0, -1, 0), fat)
     over = {"right": aside[0], "left": aside[1], "back": goes((0, 1, 0)), "forward": slips, "up": goes((0, 0, 1)),
-            "up, from aside": goes((0, 0, 1), (max(aside[0] - 0.01, 0), 0, 0)), "up, from forward": goes((0, 0, 1), (0, -slips, 0))} | turns(fat)
-    next_to = {"apart": lets_go("beside", (0, 0, 1), fat), "up": lets_go("beside", (-1, 0, 0), fat), "down": lets_go("beside", (1, 0, 0), fat),
+            "up, from aside": goes((0, 0, 1), (max(aside[0] - 0.01, 0), 0, 0)), "up, from forward": goes((0, 0, 1), (0, -slips, 0))} | turns(fat, seam)
+    next_to = {} if seam != "over" else {"apart": lets_go("beside", (0, 0, 1), fat), "up": lets_go("beside", (-1, 0, 0), fat), "down": lets_go("beside", (1, 0, 0), fat),
                "forward": lets_go("beside", (0, -1, 0), fat), "back": lets_go("beside", (0, 1, 0), fat)}
-    next_to["fronts apart, turned"] = round(next_to["apart"] * DEPTH / (DEPTH - J.TEE_Y[0]), 2)
-    loose = {k for k in over if "up" in k} | {"apart", "up", "down", "fronts apart, turned"}
+    if next_to:
+        next_to["fronts apart, turned"] = round(next_to["apart"] * DEPTH / (DEPTH - J.TEE_Y[0]), 2)
+    loose = {k for k in over if "up" in k} | {"apart", "up", "down", "fronts apart, turned"} | ({"forward"} if seam != "over" else set())
     lever = DEPTH / (J.TAB_Y[1] + J.TAB_L - J.TAB_H)                 # tipped about its front edge a frame's back goes further than its tabs
 
     def limit(k):
         return PLAY + 1e-9 + (LOOSE * (lever if "tipped" in k else 1) if fat < 0 and k in loose else 0)
     bad = {k: v for where in (over, next_to) for k, v in where.items() if v > limit(k)}
     return need(not bad, too_far=bad, over_mm=over, beside_mm=next_to)
+
+
+def stands_back(seam, fat=0.0):
+    """How far behind both parts' edges a clip's front end rests, mm: below 0 it stands out."""
+    pressed, at = rests(seam, fat)
+    edges = [m.bounding_box()[1] + y for m, y in zip(pair(seam, fat), (0.0, stops(fat, seam)))]
+    return round(forward(clip(pressed, fat), at).bounding_box()[1] - max(edges), 2)
 
 
 def never_slips():
@@ -334,7 +364,7 @@ def clip_shallow():
     """At the frame's front: how deep the clips' room is in its edge, and what of the edge stays flat between it and the widest lead-in at the bay. All that
     the cord lies on is whole. And nothing of a clip stands out in front, where a shut front is."""
     edge = across(frame(), 0.01)
-    outer = rect(J.X0, J.Z0, J.X1, J.Z1)
+    outer = edge.hull()
     gaps = [g.bounds() for g in (outer - edge).decompose() if g.bounds()[2] - g.bounds()[0] < 90]
     deep = [min(b[2] - b[0], b[3] - b[1]) for b in gaps]
     flat = T - M.LEAD - max(deep)
@@ -401,33 +431,41 @@ def strain(a, b):
     return out
 
 
+def filled(cs, how, flat):
+    """What of a section is walls and solid layers as it prints, the rest is infill. Of what stands on its back the walls run along this section, so they follow its outline; of what lies flat
+    they stand to both sides of it, and the solid layers lie on top and below, where a top goes on under a wall."""
+    if not flat:
+        return cs - cs.offset(-how.wall, JoinType.Miter)
+    moved = [cs.translate(way) for way in ((how.wall, 0), (-how.wall, 0), (0, -how.faces[0]), (0, how.faces[1]))]
+    out = cs - (moved[0] ^ moved[1] ^ moved[2] ^ moved[3])
+    for by in np.linspace(-how.wall, how.wall, 7):
+        out += (cs - moved[2]).translate((by, 0)) ^ cs
+    return out
+
+
 @functools.cache
-def lifted(base=False, h=0.2):
-    """A tab in its slot, lifted, seen along y: the slices of both frames at the tab's middle, in pixels h wide, from the side wall to the middle of the bay.
-    The lower wall is held, the upper one pulled up; the lips press on the tab's edges where they only push. So the plastic itself says how much of the
-    lift goes over the outer lip and how much over the inner one. Every slice is taken to carry its own share: what lies before and behind the tab
-    would help. Filled as it prints: walls and solid layers, and between them the infill, as stiff as its density squared; the walls are what counts for the stress.
-    A frame's walls run along this section, so they follow its outline. base: the tab is on a slab that prints flat, whose walls stand to both sides and whose solid
-    layers lie on top and below. A base needs three walls for this, as a frame has: with two, a tab's neck has a third less. (PrusaSlicer fills so small a neck
-    whole; other slicers don't, so it isn't counted.)
-    Per newton a millimetre of tab: {"outer": its share, "tab" and "slot": the hardest pull, MPa, "um": what the joint gives}."""
-    y, (high, wide) = J.TAB_Y[1] + 6, (10.0, 40.0)
-    slab = block(J.X0, 0, J.X1, DEPTH, J.Z1 - 12, J.Z1) + J.tabs()
-    low, up = across(slab if base else frame(), y), across(above(frame()).translate((0, 0, J.HANG)), y)
+def lifted(seam="over", h=0.2):
+    """A tab in its slot, lifted, seen along y: the slices of what a seam joins at the tab's middle, in pixels h wide, from the side wall to the middle of the bay.
+    The lower wall is held. A frame is pulled up by its own wall; a cover from its middle, where the handle stands: so that end is moved up, straight, and only what is near the tab is looked at,
+    for further in the load spreads along the cover (checks_frame.py bends it). The lips press on the tab's edges where they
+    only push. So the plastic itself says how much of the lift goes over the outer lip and how much over the inner one. Every slice is taken to carry its own share: what lies before
+    and behind the tab would help. Filled as it prints: walls and solid layers, and between them the infill, as stiff as its density squared; the walls are what counts for the stress.
+    A base needs three walls for this, as a frame has: with two, a tab's neck has a third less. (PrusaSlicer fills so small a neck whole; other slicers don't, so it isn't counted.)
+    Per newton a millimetre of tab: {"outer": its share, "tab" and "slot": the hardest pull, MPa, and of it what goes straight up: "..., up"; "um": what the joint gives}."""
+    y, (high, wide) = J.TAB_Y[1] + 6, (10.0, 14.0 if seam == "cover" else 40.0)
+    names = "base" if seam == "base" else "frame", "cover-handle" if seam == "cover" else "frame"
+    low, up = pair(seam)
+    if seam == "cover":
+        up = B.cover("handle")
+    low, up = across(low, y), across(up.translate((0, 0, J.HANG)), y)
     face = J.Z1 + J.LIP + J.HANG                                     # where they meet: between two rows of pixels
     nx, nz = round(wide / h), round(2 * high / h)
     x0, z0 = J.X0, face - nz // 2 * h
     xs, zs = np.meshgrid(x0 + (np.arange(nx) + 0.5) * h, z0 + (np.arange(nz) + 0.5) * h, indexing="ij")
     full = [inside(cs, np.c_[xs.ravel(), zs.ravel()]).reshape(nx, nz) for cs in (low, up)]
-    shell = M.prints_as("corner").profile
-    walls_ = [inside(cs - cs.offset(-shell.wall, JoinType.Miter), np.c_[xs.ravel(), zs.ravel()]).reshape(nx, nz) for cs in (low, up)]
-    if base:                                                         # only sideways to a wall, up to a top and down to an underside; and a top goes on under a wall
-        moved = [low.translate(way) for way in ((shell.wall, 0), (-shell.wall, 0), (0, -shell.faces[0]), (0, shell.faces[1]))]
-        filled = low - (moved[0] ^ moved[1] ^ moved[2] ^ moved[3])
-        for by in np.linspace(-shell.wall, shell.wall, 7):
-            filled += (low - moved[2]).translate((by, 0)) ^ low
-        walls_[0] = inside(filled, np.c_[xs.ravel(), zs.ravel()]).reshape(nx, nz)
-    solid = [np.where(w, 1.0, (shell.infill / 100) ** 2) for w in walls_]
+    hows = [M.prints_as(name).profile for name in names]
+    walls_ = [inside(filled(cs, how, name != "frame"), np.c_[xs.ravel(), zs.ravel()]).reshape(nx, nz) for cs, how, name in zip((low, up), hows, names)]
+    solid = [np.where(w, 1.0, (how.infill / 100) ** 2) for w, how in zip(walls_, hows)]
     stiff, elastic = pixel_stiffness()
     n = 4 * (nz + 1)                                                 # unknowns in a column of corners: both parts', x and z
 
@@ -446,13 +484,16 @@ def lifted(base=False, h=0.2):
                     np.add.at(link[i], (to[:, p], to[:, q]), stiff[left[p], right[q]] * e)
     push, hard = np.zeros((nx + 1, n)), 1e8
     for i in range(nx + 1):                                          # the lower wall held, the upper one moved up by 1; at the bay's middle nothing goes aside
-        for part, row, to in ((0, 0, 0.0), (1, nz, 1.0)):
+        for part, row, to in ((0, 0, 0.0),) if seam == "cover" else ((0, 0, 0.0), (1, nz, 1.0)):
             for way in (0, 1):
                 own[i][at(part, row, way), at(part, row, way)] += hard
                 push[i][at(part, row, way)] += hard * to * way
         if i == nx:
             for k in (at(part, row, 0) for part in (0, 1) for row in range(nz + 1)):
                 own[i][k, k] += hard
+            for k in (at(1, row, 1) for row in range(nz + 1) if seam == "cover"):
+                own[i][k, k] += hard
+                push[i][k] += hard
         empty = np.flatnonzero(np.abs(np.diag(own[i])) < 1e-9)
         own[i][empty, empty] = 1.0
     row = nz // 2
@@ -482,14 +523,17 @@ def lifted(base=False, h=0.2):
         i, j = np.nonzero(full[part] & walls_[part])
         ways = np.stack([u[i + p, at(part, j + q, way)] for p, q in ((0, 0), (1, 0), (1, 1), (0, 1)) for way in (0, 1)], 1) / total / h
         s = ways @ strain(0, 0).T @ elastic.T
-        most = np.full(full[part].shape, np.nan)
-        most[i, j] = (s[:, 0] + s[:, 1]) / 2 + np.hypot((s[:, 0] - s[:, 1]) / 2, s[:, 2])
         k = round(PATCH / h)
-        out[name] = float(np.nanmax(np.lib.stride_tricks.sliding_window_view(most, (k, k)).mean((2, 3))))
+        for what, pull in ((name, (s[:, 0] + s[:, 1]) / 2 + np.hypot((s[:, 0] - s[:, 1]) / 2, s[:, 2])), (name + ", up", s[:, 1])):
+            most = np.full(full[part].shape, np.nan)
+            most[i, j] = pull
+            most = np.lib.stride_tricks.sliding_window_view(most, (k, k)).mean((2, 3))
+            out[what] = float(np.nanmax(most))
     middle = J.X0 + J.TAB_X
     return out | {"outer": sum(v for i, v in press.items() if x0 + i * h < middle) / total, "um": 1000 / total}
 
 
+@functools.cache
 def bearing_faces():
     """How much of a slot's lips lies under a tab's edges, hanging: {"outer", "inner"} mm2, and how long along y. As drawn, and aside as far as the slopes under
     the edges let a hanging frame lie."""
@@ -509,16 +553,20 @@ def bearing_faces():
     return out, far
 
 
+def tab_shares():
+    """N on a back tab and on a front one: a lever's two ends about the handle."""
+    long = bearing_faces()[0]["drawn"][2]
+    front, back = (y + long / 2 for y in J.TAB_Y)
+    return {"back": LIFT / 2 * (HANDLE_Y - front) / (back - front), "front": LIFT / 2 * (back - HANDLE_Y) / (back - front)}
+
+
 def tabs_bear():
     """LIFT, up at the handle. How the four tabs share it their stiffness has no say in: the front pair and the back pair are a lever's two ends, and each side
     takes half. The back ones take more. Within a tab the two lips share as they give (lifted()). One tab alone can come to half of all, where the frames
     are warped or a tab is lower: then it bears on that and the one across from it. A base's tabs, across their layers, are told: when a wall is carried they
     hold nothing but the base."""
-    faces, far = bearing_faces()
+    (faces, far), share, joint, base = bearing_faces(), tab_shares(), lifted(), lifted("base")
     long = faces["drawn"][2]
-    front, back = (y + long / 2 for y in J.TAB_Y)
-    share = {"back": LIFT / 2 * (HANDLE_Y - front) / (back - front), "front": LIFT / 2 * (back - HANDLE_Y) / (back - front)}
-    joint, base = lifted(), lifted(base=True)
     out = {"on_a_tab_n": {k: round(v, 1) for k, v in share.items()}, "outer_lip_takes": round(float(joint["outer"]), 2),
            "gives_mm": round(float(share["back"] / long * joint["um"] / 1000), 3),
            "edge_mm2": [round(v, 1) for v in faces["drawn"][:2]], "edge_if_aside_mm2": [round(v, 1) for v in faces["aside"][:2]], "aside_mm": far}
@@ -617,21 +665,14 @@ def any_printer():
 
 
 def prints():
-    """A frame stands on its back; the clip and what a base and a cover have of tabs, slots and rooms lie flat, here as plates."""
-    out = printable({"channel": TP.joined_box(), "clip": clip(), **TP.clip_test()})
-    base = block(J.X0, 0, J.X1, DEPTH, J.Z1 - 12, J.Z1) + J.tabs() - J.clip_room("over")
-    cover = block(J.X0, 0, J.X1, DEPTH, J.Z0, J.Z0 + 7) - J.slots() - J.clip_room("over")
-    for name, plate in (("base", base), ("cover", cover)):
-        m = plate.translate((0, 0, -plate.bounding_box()[2]))
-        hang = overhangs(m)
-        out[f"a {name}'s, flat"] = need(all(w <= 12.0 for _, w in hang), part=name, over_air=hang) | {"bridges_mm": sorted({w for _, w in hang})}
-    return out
+    """A frame stands on its back; the clip lies flat."""
+    return printable({"frame": B.frame(), "clip": clip(), **TP.clip_test()})
 
 
 def test_is_real():
     """The test's corners are cut from the real frames, whole; one goes on the other as frames do, a clip holds them, and a second high one turned over stands beside
     the first with a clip between them."""
-    test, real = TP.clip_test(), {"corner-low": TP.joined_box(), "corner-high": above(TP.joined_box())}
+    test, real = TP.clip_test(), {"corner-low": B.frame(), "corner-high": above(B.frame())}
     extra = {name: round(m.volume() - ov(m, real[name]), 2) + 0.0 for name, m in test.items()}
     need(all(abs(v) < 0.01 for v in extra.values()), not_in_the_real_part_mm3=extra)
     low, high, own = test["corner-low"], test["corner-high"], J.clip_at("over", 0)
@@ -648,7 +689,7 @@ def test_is_real():
 
 def whole():
     """Each is one watertight solid."""
-    return solids({"frame": TP.joined_box(), "clip": clip(), **TP.clip_test()})
+    return solids({"frame": B.frame(), "clip": clip(), **TP.clip_test()})
 
 
 def joint_checks(tell=None) -> dict:
