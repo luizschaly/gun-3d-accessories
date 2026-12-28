@@ -11,6 +11,7 @@ import math
 
 import numpy as np
 
+import checks_joints as C
 import frame as B
 import front as F
 import joints as J
@@ -44,6 +45,7 @@ FINGER = (16.0, 13.0)        # mm: a thumb or a finger beside the knob's bar: al
 PLAY_X, PLAY_Z = 0.32, 0.9   # mm: a shut drawer can go so far to either side and up in its runners; measured by play()
 HANGS = F.HOOK_OVER # mm: a front hangs so much lower on its hooks than it is drawn
 PATTERN = "hexagons"         # where both are alike
+HEXAGONS = 3.0, 6.6, {"small": (5, 4), "tall": (5, 9)}   # the picture's: their corners' radius, from one to the next, and how many
 
 
 # ---------------------------------------------------------------- the parts, where they are
@@ -111,7 +113,7 @@ def parts(bay):
     """What is printed for this bay's fronts, by their files' names."""
     return {**{f"front-knob-{bay}-{p}": F.knob_front(bay, p) for p in F.PATTERNS}, f"knob-{bay}": F.knob(bay, 0), f"knob-bar-{bay}": F.knob_bar(bay, 0),
             f"knob-roof-{bay}": F.roof(bay), **F.drive(bay), f"bolt-{bay}-left": F.bolts(bay, 0)[0], f"bolt-{bay}-right": F.bolts(bay, 0)[1],
-            f"front-pull-{bay}": F.pull_front(bay), "tray-front": F.tray_front(bay)}
+            f"front-pull-{bay}": F.pull_front(bay), "tray-front": F.tray_front(bay), f"card-knob-{bay}": F.card_blank(bay, "knob")}
 
 
 # ---------------------------------------------------------------- the knob front
@@ -142,11 +144,12 @@ def goes_together(bay):
            "left bolt into front": sweep(front + knob + roof, left, (-1, 0, 0), 60, 1.0), "right bolt": sweep(front + knob + roof, right, (1, 0, 0), 60, 1.0),
            "cam onto it": sweep(front + knob + roof + left + right, cam, (0, 1, 0), 20, 0.5),
            "front onto tray": sweep(tray - add(F.hooks(bay)), front + roof + left + right + cam, (0, -1, 0), 25, 0.5)}
-    held = {"bar, along": min(ov(front, bar.translate((s * 0.6, 0, 0))) for s in (-1, 1)), "bar, out": ov(knob, pulled(bar, 0.6)),
+    held = {"bar, along": min(ov(front + knob, bar.translate((s * 1.5, 0, 0))) for s in (-1, 1)), "bar, out": ov(knob, pulled(bar, 0.6)),
             "knob, out": ov(front, pulled(knob, 0.6)), "left bolt, back": ov(front, pulled(left, -0.6)), "right bolt, back": ov(front, pulled(right, -0.6)),
             "roof, turned": min(ov(front, roof.translate((-XC, 0, -F.AXIS[bay])).rotate((0, a, 0)).translate((XC, 0, F.AXIS[bay]))) for a in (-3, 3)),
             "roof, down": ov(left + right, roof.translate((0, 0, -0.6))), "roof, back": ov(cam, pulled(roof, -0.6)), "cam, back": ov(tray, pulled(cam, -0.6))}
-    return need(max(way.values()) <= RUB and min(held.values()) >= 1.0, on_the_way_mm3=way, held_mm3=held)
+    slides = [last_free(0.0, 2.0, lambda d: ov(front + knob, bar.translate((s * d, 0, 0))) > RUB) for s in (-1, 1)]
+    return need(max(way.values()) <= RUB and min(held.values()) >= 1.0 and max(slides) <= 0.5, on_the_way_mm3=way, held_mm3=held, bar_slides_mm=slides)
 
 
 def turns(bay, fat=0.0):
@@ -572,7 +575,7 @@ def air_tight(bay):
 
 def one_bay(bay):
     """The frame, and for a small bay the divider's two pieces of cord and the other bay filled, its mouth's lead-in too: shut by its own front. Behind the bar the two share their air, past the plate, so
-    a small bay is as tight as the other one's front. The room at the bar's ends stays as it is."""
+    a small bay is no tighter than the other one's front, nor than the bar's seat between the two, which leaks most beside a pull front: seat_leaks(). The room at the bar's ends stays as it is."""
     if bay == "tall":
         return frame(bay)
     other = B.lead_ins(bay).trim_by_plane((0, 0, 1), B.ROOF + M.BAR / 2).trim_by_plane((0, 1, 0), 0)
@@ -684,9 +687,10 @@ def knob_strong(bay):
     face = ov(front, lugs) / (math.radians(4.0 - F.STOP_FREE) * r_lug)
     out["stops"] = {"mm2": round(face, 1)} | bears("stops", TWIST / (r_lug * face), BEARING)
     out["lugs, sheared"] = bears("lugs", TWIST / (r_lug * 2 * (F.LUG[1] * 2 * math.radians(F.LUG[2]) * r_lug)), 0.6 * ALONG)
-    long, deep = 2 * F.KNOB_R[bay], F.FOOT[2]
+    neck, deep = across(F.knob_bar(bay, 0), F.KNOB_Y[0] + 0.5), F.FOOT[2]
+    long = neck.bounds()[2] - neck.bounds()[0]
     out["bar in its groove"] = bears("bar in its groove", TWIST * 6 / (long ** 2 * deep), BEARING)
-    out["bar's neck, pulled"] = bears("bar's neck", PULL / (2 * F.FOOT[0] * long), ACROSS)
+    out["bar's neck, pulled"] = bears("bar's neck", PULL / neck.area(), ACROSS)
     ring = math.pi * (F.BORE[bay] ** 2 - (F.KNOB_R[bay] + F.KNOB_CLR) ** 2) * (1 - 4 * (90 + 2 * F.LUG[2] + 2 * F.STOP_FREE) / 720)
     out["flange"] = bears("flange", PULL / ring, BEARING)
     # the drive, as it turns; and held up by something in the bolts' way, which nothing but the plastic stops
@@ -792,21 +796,22 @@ def bar_ends(bay):
         out[f"{fat:+.1f}"] = need(min(squeezed) >= CORDS_IN and opening < F.CORD and edge >= 0 and under >= CORDS_UNDER, fat=fat, squeezed_mm=[round(min(squeezed), 2), round(max(squeezed), 2)],
                                   under_the_strips_mm=round(under, 2), groove_holds_by_mm=round(F.CORD - opening, 2), passes_the_edge_by_mm=round(edge, 2),
                                   drag_n=round(2 * sponge_n(max(squeezed), SPONGE_MPA[1], M.BAR) * SPONGE_MU, 2))
-    return out | {"a_piece_mm": M.BAR, "pieces": 2} | seat_leaks()
+    return out | {"a_piece_mm": M.BAR, "pieces": 2, "leaks": {f"{fat:+.1f}": seat_leaks(fat) for fat in (0.0, FAT, -FAT)}}
 
 
-def seat_leaks():
+def seat_leaks(fat=0.0):
     """g of water a year that come to a small bay with a knob front past the bar's seat, both ends, the bay dry and the room at 21 degrees and half humid (9 g in a m3; it spreads
-    2.5e-5 m2/s in still air). The way in: through the seat where it is bare, between the two fronts' cords, SEAT_OPEN wide, and along the room between the seat and the bar's own cord, to the bay past the front's cord."""
+    2.5e-5 m2/s in still air). The way in: through the seat where it is bare, between the two fronts' cords, SEAT_OPEN wide, and along the room between the seat and the bar's own cord, to the bay past the
+    front's cord. Beside a pull front, whose strip lies behind that room, the seat is bare as far as the bar's edge, and there the room is open to the outside."""
     y, wide, _ = B.END_GROOVE
-    room = (rect(R.WALL - M.LEAD, 0, R.WALL + B.AT_SIDES, y - wide / 2) - (B.frame() + divider_at(0.0)).slice(B.ROOF + M.BAR / 2)).decompose()
+    room = (rect(R.WALL - M.LEAD - 0.1, 0, R.WALL + B.AT_SIDES + 0.1, y - wide / 2 - fat) - (frame("tall", fat) + divider_at(0.0, 0.0, fat)).slice(B.ROOF + M.BAR / 2)).decompose()
     room = max((c for c in room if c.bounds()[3] > M.LEAD + 0.5), key=lambda c: c.area()).area()                 # mm2 across
     under = F.CORD_AT + math.sqrt(F.SQUEEZE * (2 * F.CORD - F.SQUEEZE)) / 2              # mm from the bay's edge to where the seat is bare: the cord lies so wide
-    bare, long = M.BAR - 2 * under, M.LEAD * math.sqrt(2)
+    bare, long, pull = M.BAR - 2 * under, M.LEAD * math.sqrt(2), M.BAR - under
     seat = SEAT_OPEN / long                                          # open, by the way through: for each mm along the bar's end
-    way = math.sqrt(room * seat) * math.tanh(bare * math.sqrt(seat / room))
-    grams = 2 * 2.5e-5 * 9 / 1000 / (under / room + 1 / way) * 365 * 86400
-    return need(bare > 0 and grams <= SEAT_G, behind_the_seat_mm2=round(room, 2), past_the_seat_g_a_year=round(grams, 2))
+    ways = {"past_the_seat": math.sqrt(room * seat) * math.tanh(bare * math.sqrt(seat / room)), "beside_a_pull_front": math.sqrt(room * seat) / math.tanh(pull * math.sqrt(seat / room))}
+    grams = {f"{name}_g_a_year": round(2 * 2.5e-5 * 9 / 1000 / (under / room + 1 / way) * 365 * 86400, 2) for name, way in ways.items()}
+    return need(bare > 0 and max(grams.values()) <= SEAT_G, fat=fat, behind_the_seat_mm2=round(room, 2), **grams)
 
 
 def strip_drag(bay, mpa):
@@ -950,11 +955,32 @@ def grid(bay):
                 covers_mm=[round(b[3] - b[0], 2), round(b[5] - b[2], 2)], in_front_mm=round(-b[1], 2), apart_mm=round(step - (b[5] - b[2]), 2), at_worst_mm=round(apart, 2))
 
 
+def pattern(bay):
+    """Beside the card, level with it, stand the picture's whole hexagons, or the stripes in the same field; both clear of the knob's hole and of the face's round edge, and as deep. What is behind them is
+    SKIN thick at least."""
+    out, card, (r, step, many) = {}, F.CARD_SHOWS[bay], HEXAGONS
+    n, rows = many[bay]
+    hole, flat = circle(F.KNOB_R[bay] + F.KNOB_CLR + 0.5, XC, F.AXIS[bay]), F.face(bay).offset(-F.arc(F.SOFT, on_bed=True)[0][1] - 0.005)
+    want, wide = 1.5 * math.sqrt(3) * r ** 2, (n - 0.5) * step + r * math.sqrt(3)          # of one; and all of them, side by side
+    for name in F.PATTERNS:
+        front = F.knob_front(bay, name)
+        cut = [c for c in (flat - across(front, 0.05 - F.FRONT_OUT) - hole - rect(-20, -20, XC, 100)).decompose() if c.area() > 0.1]
+        b = np.array([c.bounds() for c in cut])
+        x0, z0, x1, z1 = b[:, 0].min(), b[:, 1].min(), b[:, 2].max(), b[:, 3].max()
+        shape = functools.reduce(lambda p, q: p + q, cut)
+        floor = along_y(shape.offset(-0.02), F.PATTERN_D - F.FRONT_OUT + 0.001, F.PATTERN_D - F.FRONT_OUT + M.SKIN) - front                # nothing but plastic there
+        clear = (shape.offset(M.SKIN) - flat).area() + (shape.offset(M.SKIN) ^ hole).area()
+        out[name] = need(floor.volume() < TOUCH and (name != "hexagons" or len(cut) == n * rows and max(abs(c.area() - want) for c in cut) < 0.05) and clear < 0.01 and abs(x1 - x0 - wide) < 0.1
+                         and abs((z0 + z1) - (card[2] + card[3])) < 0.6, pattern=name, bay=bay, pieces=len(cut), field_mm=[round(float(v), 1) for v in (x0, z0, x1, z1)], deep_mm=F.PATTERN_D,
+                         too_thin_mm3=round(floor.volume(), 3), smallest_mm2=round(min(c.area() for c in cut), 1))
+    return out
+
+
 def hand(bay):
     """Thumb and finger hold the bar on both sides and turn it, a quarter, with every drawer round it shut, their knobs in either place: they touch nothing but
     the front's face, which they stay clear of too."""
-    r, half, (along, thick_) = F.KNOB_R[bay], F.GRIP_W / 2, FINGER
-    y0, y1 = -F.FRONT_OUT - F.GRIP_OUT - 6, -F.FRONT_OUT - 0.5
+    r, half, high, (along, thick_) = F.KNOB_R[bay], F.GRIP_W / 2, F.KNOB_Y[0] + F.FRONT_OUT + F.GRIP_OUT, FINGER      # high: out of the disc
+    y0, y1 = -F.FRONT_OUT - F.GRIP_OUT - 6, F.KNOB_Y[0] - 0.5
     pads = add([along_y(rect(-along / 2, s * half if s > 0 else -half - thick_, along / 2, half + thick_ if s > 0 else -half), y0, y1) for s in (-1, 1)])
     pads = pads.translate((XC, 0, F.AXIS[bay]))
     others = [F.knob_front(bay, PATTERN)]
@@ -963,14 +989,14 @@ def hand(bay):
         shut = [F.knob_front(name, PATTERN) + F.knob(name, turn) + F.knob_bar(name, turn) for turn in (0, 90)] + [F.pull_front(name)]
         others += [m.translate((dx, 0, dz)) for m in shut for dx, dz in ((-M.OUT[0], 0), (M.OUT[0], 0), (0, over), (0, -under))]
     most = max(ov(m, F.turned(pads, bay, t)) for t in range(0, 91, 10) for m in others)
-    return need(most <= RUB and F.GRIP_OUT >= 8, touches_mm3=most, bar_mm=[round(2 * r, 1), F.GRIP_W, F.GRIP_OUT])
+    return need(most <= RUB and high >= 8, touches_mm3=most, bar_mm=[round(2 * (r - F.GRIP_IN), 1), F.GRIP_W, round(high, 1)])
 
 
 def card(bay):
-    """A blank card goes into its place in the knob front as a sliding door does: up behind the upper lip, in, and down behind the lower one. There it stands by its
-    weight and can't come out, until it is lifted by more than a millimetre."""
+    """A blank card goes into its place in the knob front as a sliding door does: its upper tongues up behind the face, in, and down with the lower ones behind it. There it stands by its
+    weight and can't come out, until it is lifted by more than half a millimetre."""
     front, blank, seat = F.knob_front(bay, PATTERN), F.card_blank(bay, "knob"), F.seat(bay, "knob")
-    y, z, lean = seat.y0, seat.z1, math.degrees(math.atan(3.6 / (seat.z1 - seat.z0)))
+    y, z, lean = seat.y0, seat.z1, math.degrees(math.atan((seat.y1 + F.FRONT_OUT + 0.25) / (seat.z1 - seat.z0)))       # till its foot is out of the face
 
     def tipped(degrees, up, out=0.0):
         return blank.translate((0, -y, -z)).rotate((-degrees, 0, 0)).translate((0, y - out, z + up))
@@ -978,7 +1004,8 @@ def card(bay):
     way = max(ov(front, tipped(a, lifted)) for a in np.linspace(0, lean, 9))
     leaves = max(ov(front, tipped(lean, lifted - d, d / 10)) for d in np.arange(0, 6, 0.25))
     held = {"out": ov(front, blank.translate((0, -0.8, 0))), "out, lifted by 0.5": ov(front, blank.translate((0, -0.8, 0.5))),
-            "tipped out": ov(front, tipped(3.0, 0.0))}
+            "tipped out": ov(front, tipped(lean / 2, 0.0)), "tipped out, lifted by 0.3": ov(front, tipped(lean / 2, 0.3))}
+    C.through(f"card-knob-{bay}", blank, M.SKIN, 0.25)
     pull = F.card_blank(bay, "pull")
     return need(stands <= RUB and way <= RUB and leaves <= RUB and min(held.values()) >= 1 and ov(F.pull_front(bay), pull) <= RUB,
                 in_place_mm3=stands, on_the_way_mm3=way, out_and_down_mm3=leaves, held_mm3=held, shows_mm=[round(v, 1) for v in F.CARD_SHOWS[bay]],
@@ -1008,7 +1035,7 @@ def test_is_real():
 def front_checks(bay, tell=None) -> dict:
     """What shuts a bay: raises AssertionError with the check's name and its numbers."""
     checks = {f.__name__: f for f in (whole, play, goes_together, turns, anywhere, locks, pulls_in, rests, never_wedges, torque, bolts_out, cord_flat, air_tight,
-                                      seal_holds, knob_strong, light_click, pull_front, fronts_alike, grid, hand, card, any_printer)}
+                                      seal_holds, knob_strong, light_click, pull_front, fronts_alike, grid, pattern, hand, card, any_printer)}
     checks |= {"walls": lambda b: thick(parts(b)), "prints": lambda b: printable(parts(b))}
     if bay == "small":
         checks["bar_ends"] = bar_ends

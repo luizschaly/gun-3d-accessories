@@ -363,15 +363,15 @@ def slides_out():
 def clip_shallow():
     """At the frame's front: how deep the clips' room is in its edge, and what of the edge stays flat between it and the widest lead-in at the bay. All that
     the cord lies on is whole. And nothing of a clip stands out in front, where a shut front is."""
-    edge = across(frame(), 0.01)
+    edge = across(frame(), 0.01)                                 # it is round (B.SOFT): so deep is meant from the frame's sides
     outer = edge.hull()
     gaps = [g.bounds() for g in (outer - edge).decompose() if g.bounds()[2] - g.bounds()[0] < 90]
-    deep = [min(b[2] - b[0], b[3] - b[1]) for b in gaps]
+    deep = [min(b[2] - J.X0, J.X1 - b[0], b[3] - J.Z0, J.Z1 - b[1]) for b in gaps]
+    need(deep, rooms=0)
     flat = T - M.LEAD - max(deep)
 
-    def round_bay(by):
-        return rect(J.X0 + T - by, J.Z0 + T - by, J.X1 - T + by, J.Z1 - T + by)
-    missing = (round_bay(M.LEAD + F.FLAT) - round_bay(M.LEAD) - edge).area()
+    cord = F.round_the_mouth("tall", M.LEAD + F.FLAT, F.CORD_R + M.LEAD + F.FLAT - F.CORD_AT) - rect(J.X0 + T - M.LEAD, J.Z0 + T - M.LEAD, J.X1 - T + M.LEAD, J.Z1 - T + M.LEAD)
+    missing = (cord - edge).area()
     clips = [J.clip_at("over", 0), J.clip_at("over", 1), J.clip_at("beside")]
     behind = min(m.bounding_box()[1] for m in clips)
     shut = [F.knob_front("tall", "hexagons"), F.pull_front("tall")]

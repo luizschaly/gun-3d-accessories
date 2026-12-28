@@ -89,6 +89,34 @@ def outside():
                 prints_high_mm=round(high, 2), others_off_mm=offs)
 
 
+def looks():
+    """Frame, base and covers have one roundness along their edges: where two lie on each other, what is cut off their corners is the same from both sides, and as in the picture an edge is no chamfer: it
+    is as far in as an arc at every height, but for the 45 degrees where it lies on the bed. In front and behind it is soft. Down a frame's sides go five fine lines, evenly, all from one place to
+    another, and nothing else but the clip's pocket."""
+    r, soft, x, heights = B.ROUND, B.SOFT, X1 - 2 * T, np.array((0.1, 0.5, 1.0, 2.0, 3.0))
+    arc = r - np.sqrt(r * r - (r - heights) ** 2)
+    edges = {"frame, above": (B.frame(), Z1, -1), "frame, below": (B.frame(), Z0, 1), "base, above": (B.base(), Z0, -1), "cover, above": (B.cover("plain"), Z1 + B.COVER_T, -1),
+             "base, on the bed": (B.base(), Z0 - B.BASE_T, 1), "cover, on the bed": (B.cover("plain"), Z1, 1)}
+    off, corner = {}, {}
+    for name, (m, z, up) in edges.items():
+        cs = across(m, DEPTH / 2)
+        far = [X1 - (cs ^ rect(x, z + up * h - 0.005, X1 + 1, z + up * h + 0.005)).bounds()[2] for h in heights]
+        want = np.where(heights < r * (1 - math.sqrt(0.5)), r * (2 - math.sqrt(2)) - heights, arc) if "bed" in name else arc
+        off[name] = round(float(max(abs(far - want))), 3)
+    for name, (m, z) in {"frame": (B.frame(), Z1 - 9), "base": (B.base(), Z0 - 6), "cover": (B.cover("plain"), Z1 + 3.5)}.items():
+        plan = m.slice(z)
+        corner[name] = [round(X1 - (plan ^ rect(x, y - 0.005, X1 + 1, y + 0.005)).bounds()[2], 2) for y in (0.05, soft, DEPTH - 0.05)]
+    side = block(X0, 0, X0 + 0.02, DEPTH, Z0, Z1) - B.frame() - block(X0 - 1, -1, X0 + 1, DEPTH + 1, Z0 - 1, Z0 + r + 0.1) - block(X0 - 1, -1, X0 + 1, DEPTH + 1, Z1 - r - 0.1, Z1 + 1)
+    side -= block(X0 - 1, -1, X0 + 1, soft + 0.1, Z0, Z1) + block(X0 - 1, DEPTH - soft - 0.1, X0 + 1, DEPTH + 1, Z0, Z1)
+    marks = sorted((m.bounding_box() for m in side.decompose() if m.volume() > 0.01), key=lambda b: (b[4] - b[1] < 100, b[2]))
+    fine = [b for b in marks if b[4] - b[1] > 100]
+    at = [round((b[2] + b[5]) / 2 - (Z0 + Z1) / 2, 2) for b in fine]
+    pocket = max((b[4] for b in marks if b not in fine), default=math.inf)
+    alike = max(b[1] for b in fine) - min(b[1] for b in fine) + max(b[4] for b in fine) - min(b[4] for b in fine)
+    return need(max(off.values()) <= 0.03 and all(0.5 <= a[0] <= soft and a[1] <= 0.01 and a[2] <= soft for a in corner.values()) and at == [-24.0, -12.0, 0.0, 12.0, 24.0] and alike < 0.01
+                and fine[0][1] > pocket + 2, round_mm=r, off_mm=off, in_at_the_ends_mm=corner, lines_at=at, from_to_mm=[round(fine[0][1], 1), round(fine[0][4], 1)], pocket_to_mm=round(pocket, 1))
+
+
 def whole():
     """Every part is one watertight solid; and one foot does for both sides."""
     left, right = B.foot("left"), B.foot("right")
@@ -521,6 +549,6 @@ def prints():
 
 def frame_checks(tell=None) -> dict:
     """The frame, its divider, the base and the covers: raises AssertionError with the check's name and its numbers."""
-    checks = (outside, whole, closed, skin, mouth, divider_goes, seam_shut, catches_hold, divider_apart, stacks, tool_low, base_free, feet, foot_gives, foot_comes_out, feet_bear,
+    checks = (outside, looks, whole, closed, skin, mouth, divider_goes, seam_shut, catches_hold, divider_apart, stacks, tool_low, base_free, feet, foot_gives, foot_comes_out, feet_bear,
               covers_bear, tie_place, any_printer, prints)
     return run({f.__name__: f for f in checks}, tell)

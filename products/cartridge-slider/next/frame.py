@@ -4,7 +4,7 @@
                 depth prints upright, what looks back in it is a short bridge.
   the divider   makes two small bays of it, from the front, and comes out again. It carries nothing: the upper drawer hangs in the frame's own channels.
                 Its bar's ends lie in the lead-in of the frame's mouth, 45 degrees on 45 degrees. There it stops, and there no slit is left under a front's cord, which runs over
-                from the frame's edge to the bar; a printer that is off only puts the bar a third of a millimetre before or behind that edge. Shut fronts press it on its seat. Behind the seat the bar
+                from the frame's edge to the bar; a printer 0.1 off only puts the bar 0.24 before that edge (a fat one) or 0.44 behind it (a thin one). Shut fronts press it on its seat. Behind the seat the bar
                 has room at both ends; there a piece of the fronts' cord stands in a groove (end_cords()), or a pull front's strip, which lies beside that room, would let air past.
                 Behind the bar two small bays share a little air.
                 Its plate lies on two guides over the lower channels, under two others further back; in front its shoulders stand under the ribs of the upper ledges.
@@ -30,19 +30,18 @@ import front as F
 import joints as J
 import rail as R
 from module import BACK, BAR, BAYS, DEPTH, DRAWER_STEP, GAP, LEAD, MOUTH, OUT, T, XC, along_y, on_side, places
-from geometry import JoinType, Manifold, add, block, chamfer_rect, circle, ext, hull, poly, rect            # after module, which says where it is
+from geometry import JoinType, Manifold, add, block, circle, ext, hull, poly, rect            # after module, which says where it is
 
 X0, X1, Z0, Z1 = J.X0, J.X1, J.Z0, J.Z1
 LEFT, RIGHT = X0 + T, X1 - T             # a bay's sides
 ROOF = -GAP + BAYS["small"].h            # the lower small bay's: the divider's underside
 
 # ---------------------------------------------------------------- the frame
-EDGE = 0.6          # its long edges, chamfered: four frames meet at one. No more: 2.4 mm of wall stay outside a tab's slot
-BED_EDGE = 0.6      # an edge that prints on the bed: the first layers spread, and faces that touch must stay flat
-BED_IN, FOOT = 0.3, 0.4      # the same for what has to slide: so much further in, so far up
-RIBS = (3.6, 1.4, 0.5)       # grooves down its sides leave ribs: from one to the next; wide, half a millimetre less at the floor's sides; deep. A rib is wider
-                    # than a groove, so two columns' ribs can't sink into each other
-RIB_Y, RIB_Z = (33.0, 168.0), 9.5        # so far along, clear of the clip beside; and from the roof and the underside, clear of tabs and slots
+ROUND, SOFT = 3.5, 1.2       # its long edges' radius, and that of the edges in front and behind: the base's and the covers' too, so that all outlines meet. No more: a cover is twice
+                    # ROUND high, and past SOFT the frame's edge has to be flat for the fronts' cords
+BED_IN, FOOT = 0.3, 0.4      # an edge of what has to slide, on the bed, where the first layers spread: so much further in, so far up
+LINES = (-24.0, -12.0, 0.0, 12.0, 24.0)  # five fine lines down its smooth sides, from the middle of its height
+LINE_Y, LINE = (34.0, 162.5), (1.2, 0.4)     # they begin behind the clip beside, all at one place; wide, deep
 
 # ---------------------------------------------------------------- the divider
 PLATE = 2.0         # behind its bar: ten layers
@@ -84,7 +83,7 @@ RUBBER_Y, RUBBER_R, RUBBER_D = 7.0, 5.3, 0.8          # the recess for a stick-o
 TIP_Y = RUBBER_Y - TOE_OUT - 5.0         # that rubber's front edge: a column tips over it
 FEET = [(X0 + 12.0, 164.0), (X1 - 12.0, 164.0), (X0 + 36.0, 9.0), (X1 - 36.0, 9.0)]          # the base's own
 HOLLOW = (13.5, 14.0, 8.6, 4.5)          # for a fingertip under its front end: from here, long, half as wide, deep. Its front end is upright, to pull on
-ROUND = 4.0         # its front corners
+FOOT_ROUND = 4.8, 7.0        # its long edges: at its sides, whose upright part is no higher than that needs, and over their slopes
 ARM_X, ARM_H = (2.35, 7.0), 7.0          # an arm, from its inner to its outer side; high
 ARM = (DOVE_L, 54.0)         # from here, long
 BUMP_Y, BUMP, BUMP_L, BUMP_H = 146.0, 2.2, 1.2, 4.2  # a bump's face, at the arm; out of it; its flat end, long; high
@@ -99,7 +98,7 @@ ARM_IN = 2.3        # an arm can be pressed in so far
 LONGER = 0.1        # its clips' pockets and the covers', at both ends: flat_pockets()
 
 # ---------------------------------------------------------------- the covers
-COVER_T, COVER_EDGE = 7.0, 1.5
+COVER_T = 7.0
 SPREAD = (0.2, 0.4) # the clips' pockets lie on the bed there: so much wider, so far up, against the first layers' spreading. The slots' own edges slope by more
 TIE_U, TIE_Y, TIE_DEEP = (12.0, 24.0), 134.5, 3.2    # the tie's two channels: from the cover's middle; from here to the back; deep
 PIN_AT, PIN_R = (18.0, 166.0), 3.2       # the pins' holes in their floors: from the middle; along; radius
@@ -154,16 +153,22 @@ def lead_ins(bay):
     return add(out)
 
 
+def slab(z0, z1):
+    """What lies flat, as wide and as deep as a frame, with the same edges; where it lies on the bed they come down at 45 degrees."""
+    half = [(X1 - XC - x, z0 + z) for z, x in F.arc(ROUND, on_bed=True)] + [(X1 - XC - x, z1 - z) for z, x in F.arc(ROUND)[::-1]]
+    outline = poly(both(half)).translate((XC, 0))
+    ends = [(y, outline.offset(-by, JoinType.Round)) for y, by in F.arc(SOFT)]
+    ends.append((0.0, ends[0][1].translate((0, -SOFT * (math.sqrt(2) - 1)))))                # so much lower the tangent at 45 degrees ends
+    return F.loft(*ends, *[(DEPTH - y, cs) for y, cs in ends])
+
+
 # ---------------------------------------------------------------- the frame
-def ribs():
-    """Grooves in both sides, ribs between them. Their front ends slope, for they are ceilings as a frame prints."""
-    step, wide, deep = RIBS
-    low, high, (y0, y1) = Z0 + RIB_Z, Z1 - RIB_Z, RIB_Y
-    n = int((high - low - wide) / step) + 1
-    first = (low + high) / 2 - (n - 1) * step / 2
-    one = hull([block(X0 - 1, y0, X0, y1, -wide / 2, wide / 2), block(X0 - 1, y0 + deep, X0 + deep, y1, -wide / 2 + deep, wide / 2 - deep)])
-    left = add([one.translate((0, 0, first + k * step)) for k in range(n)])
-    return left + left.translate((-XC, 0, 0)).mirror((1, 0, 0)).translate((XC, 0, 0))
+def lines():
+    """The fine grooves in both sides. Their front ends slope, for they are ceilings as a frame prints."""
+    (wide, deep), (y0, y1) = LINE, LINE_Y
+    one = hull([block(X0 - 1, y0, X0, y1, -wide / 2, wide / 2), block(X0 - 1, y0 + deep, X0 + deep, y1, -wide / 2, wide / 2)])
+    left = add([one.translate((0, 0, (Z0 + Z1) / 2 + z)) for z in LINES])
+    return add([on_side(left, s) for s in ("left", "right")])
 
 
 def guides():
@@ -187,9 +192,9 @@ def catch_pockets():
 @functools.cache
 def frame() -> Manifold:
     """The lowest one."""
-    outline = chamfer_rect(OUT[0], OUT[2], EDGE, X0, Z0)
-    body = hull([along_y(outline, 0, DEPTH - BED_EDGE), along_y(outline.offset(-BED_EDGE, JoinType.Miter), DEPTH - 0.01, DEPTH)])
-    body -= block(LEFT, -1, RIGHT, DEPTH - BACK, Z0 + T, Z1 - T) + lead_ins("tall") + ribs() + add([R.grooves(k) for k in (0, 1)]) + catch_pockets()
+    outline = F.rounded(X0, Z0, X1, Z1, ROUND)
+    body = F.loft(*[(y, outline.offset(-by, JoinType.Round)) for y, by in F.arc(SOFT)], *[(DEPTH - y, outline.offset(-by, JoinType.Round)) for y, by in F.arc(SOFT, on_bed=True)])
+    body -= block(LEFT, -1, RIGHT, DEPTH - BACK, Z0 + T, Z1 - T) + lead_ins("tall") + lines() + add([R.grooves(k) for k in (0, 1)]) + catch_pockets()
     return body + add([R.channels(k) for k in (0, 1)] + [guides(), J.tabs()]) - add([J.slots(), J.clip_room("over"), J.clip_room("beside")])
 
 
@@ -269,25 +274,29 @@ def trough():
 @functools.cache
 def base() -> Manifold:
     """What a column stands on: a roof's tabs and pockets on top, under it the feet's channels and recesses for four rubber feet. It prints flat."""
-    outline = chamfer_rect(OUT[0], BASE_T, EDGE, X0, 0)
-    plate = along_y(outline, 0, DEPTH)
     channel = along_y(poly(both(CHANNEL)), -1, DOVE_L + CLICK_GAP) + trough()
     channel += ext(channel.slice(0.01).offset(BED_IN, JoinType.Miter), -1, FOOT)             # its edges on the bed
     cuts = [channel.translate((x, 0, 0)) for x in (X0 + FOOT_X, X1 - FOOT_X)] + [ext(circle(RUBBER_R, x, y), -1, RUBBER_D) for x, y in FEET]
     down = (0, 0, -OUT[2])
-    return (plate - add(cuts)).translate((0, 0, Z0 - BASE_T)) - flat_pockets(Z0) + J.tabs().translate(down)
+    return (slab(0, BASE_T) - add(cuts)).translate((0, 0, Z0 - BASE_T)) - flat_pockets(Z0) + J.tabs().translate(down)
 
 
 @functools.cache
 def flat_foot(pressed):
     """A foot about its middle, in, its front end at y = 0 and lying on z = 0; its arms pressed in so far at their bumps."""
     flank, over = FOOT_CLR
-    thick = along_y(poly(both([(CHANNEL[0][0] - 1, -1.0)] + CHANNEL[1:])).offset(-flank, JoinType.Miter) ^ rect(-20, 0, 20, CHANNEL[-1][1] - over), 0, DOVE_L)
-    wide = CHANNEL[1][0]
-    front = rect(-wide, 0, wide, DOVE_L).offset(-ROUND, JoinType.Round).offset(ROUND, JoinType.Round, quality=48) + rect(-wide, 20, wide, DOVE_L)
+    high, (side, slope), wide = CHANNEL[-1][1] - over, FOOT_ROUND, 40.0
+    channel = poly(both([(CHANNEL[0][0] - 1, -1.0)] + CHANNEL[1:])).offset(-flank, JoinType.Miter) ^ rect(-wide, 0, wide, high)
+    (x, z), top = CHANNEL[2], CHANNEL[3]                         # its two edges on either side, each rounded by itself: what lies under them goes on far enough
+    upper = poly(both([(top[0] + wide, top[1] - wide), top])).offset(-flank, JoinType.Miter) ^ rect(-wide - 9, -wide, wide + 9, high)
+    lower = poly(both([(x, -wide), (x, z), top])).offset(-flank, JoinType.Miter)
+    for cs, r in ((lower, side), (upper, slope)):
+        channel ^= cs.offset(-r, JoinType.Round).offset(r, JoinType.Round, quality=96)
+    ends = [(y, channel.offset(-by, JoinType.Round)) for y, by in F.arc(SOFT)]
+    thick = add([F.loft(*[(at, cs.translate((0, down))) for (at, cs), (_, by) in zip(ends, F.arc(SOFT)) for down in (0.0, -by)]), along_y(channel, SOFT, DOVE_L)])
     y, long, half, deep = HOLLOW
     hollow = along_y(poly(both([(half + 1, -1), (half - deep, deep)])), y, y + long)
-    m = (thick ^ ext(front, -1, 20)) - ext(circle(RUBBER_R, 0, RUBBER_Y), -1, RUBBER_D) - hollow
+    m = thick - ext(circle(RUBBER_R, 0, RUBBER_Y), -1, RUBBER_D) - hollow
     (inner, outer), (root, more), tip = ARM_X, ARM, ARM_X[1] + BUMP
     face = BUMP_Y - BUMP * GATE_LEAN
     line = [(inner, root - 1), (outer, root - 1), (outer, BUMP_Y), (tip, face), (tip, face + BUMP_L), (outer, face + BUMP_L + BUMP / FLANK), (outer, root + more), (inner, root + more)]
@@ -307,8 +316,6 @@ def foot(side: str, out: bool = True, pressed: float = 0.0) -> Manifold:
 @functools.cache
 def cover(kind: str) -> Manifold:
     """On the lowest frame's roof: "plain", or "handle", in whose middle HANDLE is left whole for what checks and holds the handle."""
-    c, e = COVER_EDGE, EDGE
-    plate = hull([block(X0 + e, 0, X1 - e, DEPTH, 0, 1), block(X0, 0, X1, DEPTH, e, COVER_T - c), block(X0 + c, c, X1 - c, DEPTH - c, e, COVER_T)]).translate((0, 0, Z1))
     pockets, (wider, up) = flat_pockets(Z1), SPREAD
     on_bed = pockets.slice(Z1 + 0.05)
     grown = on_bed.offset(wider, JoinType.Miter)
@@ -318,4 +325,4 @@ def cover(kind: str) -> Manifold:
     (u0, u1), floor = TIE_U, Z1 + COVER_T - TIE_DEEP
     tie = [block(XC + s * (u0 + u1) / 2 - (u1 - u0) / 2, TIE_Y, XC + s * (u0 + u1) / 2 + (u1 - u0) / 2, DEPTH + 1, floor, floor + 10) for s in (-1, 1)]
     pins = [ext(circle(PIN_R, XC + s * PIN_AT[0], PIN_AT[1]), Z1 - 1, floor + 1) for s in (-1, 1)]
-    return plate - add([under] + tie + pins)
+    return slab(Z1, Z1 + COVER_T) - add([under] + tie + pins)
