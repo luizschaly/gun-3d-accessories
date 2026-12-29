@@ -22,7 +22,7 @@ X0, _, Z0 = FRAME_AT
 SIDE = 3.6          # a tray's side, as v12's
 SIDE_TOP = 24.0     # and how high it is at least: as the rail
 # what the test has of each part, along y: both stops and what they need, no more
-CHANNEL_Y, RUNNER_Y, TEST_RAIL_Y = (0.0, 84.0), (43.0, R.RUN_Y[1]), (90.5, 170.0)
+CHANNEL_Y, RUNNER_Y, TEST_RAIL_Y = (0.0, 84.0), (43.0, R.RUN_Y[1]), (89.0, 170.0)
 MOUTH_L = 45.0      # and of the mouth: its ledges and its channels' front ends
 CORNER = (38.0, 45.0, 33.0, 9.0)        # and of two frames' corners: to behind the clip and to behind the tab's slot; their side walls, over the seam and under it, as far as the spring's pocket
 

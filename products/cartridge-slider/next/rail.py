@@ -9,14 +9,14 @@ RUN_MID or CHANNEL_MID.
                 rail those faces are three steps, as deep as they are high: the tray prints flat, and a wider one would hang in the air.
   the runner    the same upside down, so one shape is right on both sides. It lies on the side that looks at the tray as it prints.
   the stops     every pull goes the same way: a finger in the tray's side meets a lug on the runner, the runner's stop a spring in the frame.
-                The stop is a small part that clicks in through the runner's web, once that is in its channel, and never lets go by itself; a small
-                screwdriver lifts it out (checks_rail.py, stop_comes_out).
+                The stop is a small part that clicks in through the runner's web, once that is in its channel, and never lets go by itself;
+                tweezers take it out (checks_rail.py, stop_comes_out).
                 A finger hangs on a hinge behind what it meets and further in, so a pull turns it further in too. There are two of them.
   first stop    the first finger lets the rail go only AHEAD in front of its runner, and that goes JOINT in the frame: FIRST together, in
                 any order. Past it the finger springs out again. On the way home the lug has to bend it aside, and by that it pushes the runner; so
                 two arms hold that in its outer place by a light click until the rail is home in it, and the drawer has its first stop again
-                as soon as it is less than FIRST out, empty or full (checks_rail.py, arms_again). Should somebody push a bare runner in, out of
-                the arms, the drawer runs on to FULL, where it always stops; shut once, it is as it was.
+                as soon as it is less than FIRST out, empty or full (checks_rail.py, arms_again). Should a runner not be in the arms, for somebody
+                pushed it in by itself, or let go of the first stop a little before it and didn't pull on, the drawer runs on to FULL, where it always stops; shut once, it is as it was.
   full stop     the second finger, JOINT ahead.
   the springs   a flat zigzag for each runner, in the runner's plastic, lying in a pocket of the frame's wall behind the runner: put in before
                 that, which then keeps it there. It takes the knock of both stops, for it is in the way of both. The arms are part of it.
@@ -67,18 +67,19 @@ LEAN = math.tan(math.radians(8.4))       # its face leans, so a pull draws what 
 # the fingers
 HOLD = 1.3          # each stop holds by this much, and a release moves 0.25 more: a printer 0.1 mm fat takes 0.2
 PRESS = HOLD + 0.25
-BLADE_X, TIP_X = (-0.15, 1.0), 0.65       # a finger, clear of the runner's lugs; thinner at its free end, which moves most
+BLADE_X, TIP_X = (-0.15, 1.2), 0.65       # a finger, clear of the runner's lugs; thinner at its free end, which moves most
 ROOM_X = 2.75       # the room behind it: 0.85 of the tray's side stay
 FINGER_TOP = 13.4   # it is so high, under the rail's root
 LOW, THICK = 5.5, -2.6       # and up to here thicker, outward to here: under the lugs, clear of the ledge
 STOP_Y = (153.4 - JOINT + AHEAD, 153.4)  # what meets the lug, with the drawer shut
-HINGE = ((STOP_Y[0] + 22, STOP_Y[0] + 14, 0.9, 0.1), (169.0, 163.0, 0.9, 0.11))          # root, end, thick; the first one is bent each time, so it is longer. And how it leans in
-                    # toward its root, mm a mm: along the pull that goes through it, so that hardly bends it
+HINGE = ((STOP_Y[0] + 22, STOP_Y[0] + 12, 0.95, 0.07), (169.0, 162.0, 0.87, 0.03))      # root, end, thick in its middle; the first one is bent each time, so it is longer. And how it leans in
+                    # toward its root, mm a mm: so that a pull bends both its ends about as hard (checks_rail.py, yank)
+FLARE = (0.35, 1.7) # and so much thicker each is at both its ends, over so much: a pull bends it most there, once its finger rests
 BUMP = 4.4          # behind a stop its finger slopes, over so much: on the way home it is pushed aside by the lug, and must not push the runner home by that (checks_rail.py, arms_again)
-END = tuple(y - 1.0 for y in STOP_Y)     # the free ends
-ROOMS = tuple((y - 1.4, root) for y, (root, *_) in zip(STOP_Y, HINGE))
-TAIL_X = -0.5       # a finger's free end, low down: thick enough for the first layers
-POST_GAP = 0.5      # between that and the post that holds it
+END = tuple(y - 2.5 for y in STOP_Y)     # the free ends
+TAIL, TAIL_L = (-1.0, 1.0), 6.0          # low down each goes on in front of its stop, so far, thinner toward its end: its outer side, and how thick it ends
+ROOMS = tuple((y - TAIL_L - 0.4, root) for y, (root, *_) in zip(STOP_Y, HINGE))
+POST_GAP = 0.5      # between that and the post that holds it. A pull turns a finger until it rests there, or on the lug's side: the longer the tail, the less it turns
 POST = 1.0          # so thick is that
 FOOT = 0.4          # the first layers spread. So the rooms' edges on the bed are chamfered this far up, ...
 BED_IN = 0.3        # ... and the fingers' and the posts' lie this much further in up to there
@@ -109,8 +110,8 @@ STOP_IN = (JOINT + SPRING_Y + SPRING_L, JOINT + SPRING_Y + SPRING_L + ARM_L - 0.
 STOP_X = (WALL - 1.45, WEB_X - 0.05)
 STOP_H, STOP_CLR, STOP_NOSE = 2.3, 0.2, 0.6    # half its height; its play in the web; its front corners cut: a way in between the arms
 RIDGE = 2.9         # half its height over the ridge near its rear end, outside the web: that clicks it in, and the arms take hold of it
-SPLIT = (10.5, 0.9) # it is split from behind, so far and half so wide: so its halves bend
-PRY = (3.0, 0.8, 1.2, 2.2, 1.4)          # what a small screwdriver lifts it out by: a lip at its front end, so wide and thick, over a hole from here to there, so deep
+SPLIT = (10.5, 0.85) # it is split from behind, so far and half so wide: so its halves bend
+EAR = (1.65, 1.5, 5.3, 1.3)  # by these tweezers take its halves, to press the ridges in: over the web they are only so high, so deep, from so far before its rear end to there
 GROOVE = (WALL - 1.7, 3.5)   # its floor: 2.9 mm of the frame's wall behind it; half its height
 
 
@@ -156,8 +157,8 @@ def grooves(level: int) -> Manifold:
 
 # ---------------------------------------------------------------- the runner, its stop and its spring
 def spring() -> Manifold:
-    """The left one, in its pocket in the frame, its front end on that's. Upside down it is as good, and that is a right one. Its outline on both faces is a little smaller: a first layer spreads, and
-    either may be it."""
+    """The left one, in its pocket in the frame, its front end on that's. Upside down it is as good, and that is a right one. Its outline on both faces is a little smaller, and its noses' reach: a first layer
+    spreads, and either may be it."""
     (inner, edge), (r, middle, mouth, wide), (first, last) = SPRING_H, np.divide(SLOT, 2), SPRING_END
     outline = poly([(0, CORNER - edge), (CORNER, -edge), (SPRING_L, -edge), (SPRING_L, edge), (CORNER, edge), (0, edge - CORNER)])
     plan, turn = outline, np.radians(np.arange(0, 181, 6))
@@ -174,7 +175,8 @@ def spring() -> Manifold:
     nose = RIDGE - CATCH + rn
     arm += (circle(rn, y1, nose) + poly([(y1 - rn / math.sin(math.atan(STEEP)), nose), (y1, nose - 0.01), (tip, nose), (tip, ARM_IN + 0.1), (y1 - 1, ARM_IN + 0.1)])).hull()
     plan += arm + arm.mirror((0, 1))
-    faces = plan ^ (outline.offset(-BED_IN, JoinType.Miter) + rect(y0 - BED_IN - 0.1, -ARM_IN - thick - BED_IN, tip + 1, ARM_IN + thick + BED_IN))
+    faces = plan ^ (outline.offset(-BED_IN, JoinType.Miter) + rect(y0 - BED_IN - 0.1, -ARM_IN - thick - BED_IN, tip + 1, ARM_IN + thick + BED_IN)) - rect(y0 + 2, CATCH - BED_IN - RIDGE, tip + 1, RIDGE - CATCH + BED_IN)
+    faces -= rect(y0 + 2, -ARM_IN - BED_IN, y1 - 0.5, ARM_IN + BED_IN)
     body = along_x(faces, *SPRING_X) + along_x(plan, SPRING_X[0] + FOOT, SPRING_X[1] - FOOT)
     return body.translate((0, SPRING_Y, CHANNEL_MID))
 
@@ -208,12 +210,12 @@ def runner(press: int = 0) -> Manifold:
 
 def runner_stop() -> Manifold:
     """In the left runner's web, shut, against the back of its hole, as a pull puts it: a plug, split from behind, that clicks in from the
-    tray's side by a ridge on each half. In the frame's groove the spring's arms hold on to the ridges."""
+    tray's side by a ridge on each half; tweezers press those in again (checks_rail.py, stop_comes_out). In the frame's groove the spring's arms hold on to the ridges."""
     (y0, y1), (x0, x1), (long, half) = STOP_IN, STOP_X, SPLIT
-    (wide, lip, a, b, deep), x, high = PRY, RUN_X[0], RIDGE - STOP_H
+    (ear, deep, a, b), x, high = EAR, RUN_X[0], RIDGE - STOP_H
     plug = along_x(poly([(y0, STOP_NOSE - STOP_H), (y0 + STOP_NOSE, -STOP_H), (y1, -STOP_H), (y1, STOP_H), (y0 + STOP_NOSE, STOP_H), (y0, STOP_H - STOP_NOSE)]), x0, x) + block(x, y0, x1, y1, -STOP_H, STOP_H)
     plug -= block(x0 - 1, y1 - long, x1 + 1, y1 + 1, -half, half)
-    plug -= block(x1 - lip - deep, y0 - 1, x1 + 1, y0 + a, -wide / 2, wide / 2) + block(x1 - lip - deep, y0 - 1, x1 - lip, y0 + b, -wide / 2, wide / 2)
+    plug -= add([block(x1 - deep, y1 - a, x1 + 1, y1 - b, *sorted((up * ear, up * 9))) for up in (-1, 1)])
     along = poly([(y1 - 0.2, STOP_H - 0.1), (y1 - 0.2, STOP_H), (y1 - 0.2 - high / STEEP, RIDGE), (y1 - 0.8 - high / STEEP, RIDGE), (y1 - 0.8 - high / STEEP - high / EASY, STOP_H),
                   (y1 - 0.8 - high / STEEP - high / EASY, STOP_H - 0.1)])
     out = poly([(x0, STOP_H - 0.1), (x + 0.15, STOP_H - 0.1), (x + 0.15, STOP_H + STOP_CLR - 0.15), (x + STOP_CLR - high, RIDGE), (x0 + high, RIDGE), (x0, STOP_H)])       # it leaves the hole's edge by a slope
@@ -235,6 +237,14 @@ def runner_stop_at(side: str, moved: float) -> Manifold:
 
 
 # ---------------------------------------------------------------- the tray's part
+def hinge_faces(which, s):
+    """Its two faces, inner and outer, off its middle line, s from its finger: its outer one stays flat at the finger, for the lug passes there."""
+    root, end, thick, _ = HINGE[which]
+    much, over = FLARE
+    near, far = (much * np.clip(1 - v / over, 0, 1) for v in (s, root - end - s))
+    return thick / 2 + near + far / 2, -thick / 2 - far / 2
+
+
 def pressed(which, share):
     """A finger's hinge as it is bent, and what puts the rest of the finger where it is then, which stays straight: share 0 to 1 of
     a press, which moves it PRESS aside at its stop."""
@@ -246,8 +256,8 @@ def pressed(which, share):
     x0 = BLADE_X[0] + thick / 2
     steps = np.diff(s, prepend=s[0]) * math.hypot(1, slope)
     middle = np.c_[x0 + slope * (long - s[0]) + np.cumsum(np.sin(angle) * steps), root - s[0] - np.cumsum(np.cos(angle) * steps)]
-    across = np.c_[np.cos(angle), np.sin(angle)] * thick / 2
-    hinge = poly(np.r_[middle + across, (middle - across)[::-1]])
+    normal, (inner, outer) = np.c_[np.cos(angle), np.sin(angle)], hinge_faces(which, s)
+    hinge = poly(np.r_[middle + normal * inner[:, None], (middle + normal * outer[:, None])[::-1]])
     x, y = (np.interp(long, s, middle[:, k]) for k in (0, 1))
 
     def put(m):
@@ -269,7 +279,7 @@ def fingers(press):
         end, free, stop = HINGE[which][1], END[which], STOP_Y[which]
         taper = (end + free) / 2
         blade = poly([(x0, end), (x1, end), (x1, taper), (TIP_X, free), (x0, free)])
-        thick = [(TAIL_X, free), (TAIL_X, stop), (tip, stop), (THICK, stop + 3), (THICK, end - 3), (x0, end - 0.5), (x0, end), (x1, end), (x1, taper), (TIP_X, free)]
+        thick = [(TAIL[0], stop - TAIL_L), (TAIL[0], stop), (tip, stop), (THICK, stop + 3), (THICK, end - 3.5), (x0, end), (x1, end), (x1, taper), (TIP_X, free), (sum(TAIL), stop - TAIL_L)]
         bump = poly([(x0 + 0.1, stop), (tip, stop), (tip, stop + 0.8), (x0 + 0.1, stop + 0.8 + BUMP)])
         solid = on_bed(poly(thick), LOW) + ext(bump, 1, MID - RUN_H + UNDER - 0.4)
         out += [ext(hinge, 0, FINGER_TOP), put(ext(blade, LOW - 0.1, FINGER_TOP) + solid)]
@@ -301,7 +311,7 @@ def bar() -> Manifold:
     closed, out = SHOULDER
     shoulder = poly([(0.2, low - 3), (0, low - 3), (-out, low - 3 + out), (-out, top), (0.2, top)])
     # a post reaches past its finger's free end, so a pull can't turn that out further than POST_GAP
-    x0, x1 = TAIL_X - POST_GAP - POST, TAIL_X - POST_GAP
+    x0, x1 = TAIL[0] - POST_GAP - POST, TAIL[0] - POST_GAP
     posts = [on_bed(rect(x0, room - 1, 0.5, room) + rect(x0, room - 1, x1, stop - 0.4), LOW) for (room, _), stop in zip(ROOMS, STOP_Y)]
     return add([along_y(profile, y0, y1), along_y(shoulder, y0, closed), *posts])
 

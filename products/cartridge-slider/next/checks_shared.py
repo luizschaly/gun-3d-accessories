@@ -1,6 +1,7 @@
 """What the checks of the slider's parts share: how good is good enough, how a check is run, what printed plastic stands, and
 how a part prints. The checks: checks_rail.py, checks_front.py; checks.py runs them.
 """
+import functools
 import math
 
 import numpy as np
@@ -137,7 +138,46 @@ def strain(a, b):
     return out
 
 
-class Flat:
+class Chained:
+    """What bends, as layers of corners, each joined only to the next: own[i] is a layer's stiffness, link[i] what joins it to the one after."""
+
+    def chain(self, own, link):
+        for one in own:
+            empty = np.flatnonzero(np.abs(np.diag(one)) < 1e-9)
+            one[empty, empty] = 1.0
+        self.link, self.back = link, [np.linalg.inv(own[0])]
+        for i in range(len(link)):
+            self.back.append(np.linalg.inv(own[i + 1] - link[i].T @ self.back[i] @ link[i]))
+
+    def moved(self, loads):
+        """Where every corner goes under each of the loads: (layers, ways in a layer, loads)."""
+        r, u = loads.copy(), np.empty_like(loads)
+        for i in range(len(self.link)):
+            r[i + 1] -= self.link[i].T @ (self.back[i] @ r[i])
+        u[-1] = self.back[-1] @ r[-1]
+        for i in reversed(range(len(self.link))):
+            u[i] = self.back[i] @ (r[i] - self.link[i] @ u[i + 1])
+        return u
+
+
+def settle(opens, apart, on):
+    """How hard things push that only push where they meet: so far apart they are, and so much each push opens each of them. on: what may meet first."""
+    on = set(on)
+    for go in range(400):                                             # until what presses stays as it is
+        i, push = np.array(sorted(on), int), np.zeros(len(apart))
+        push[i] = np.linalg.solve(opens[np.ix_(i, i)] + 1e-9 * np.eye(len(i)), -apart[i])
+        left = apart + opens @ push
+        loose, new = [k for k in i if push[k] < -1e-12], [k for k in np.flatnonzero(left < -1e-6) if k not in on]
+        if not loose and not new:
+            return push, on
+        if go < 20:
+            on = on - set(loose) | set(new)
+        else:                                                         # one by one
+            on = on - {min(loose, key=push.__getitem__)} if loose else on | {min(new, key=left.__getitem__)}
+    need(False, pushes="which of them press doesn't settle")
+
+
+class Flat(Chained):
     """A flat part, 1 mm thick, bent in its own plane: as square pixels h wide of a plastic whose stiffness is 1, those on its edge as soft as they are empty. Its bends are taken as small. It hangs on
     springs as soft as a hair, so whatever pushes on it has to be pushed back elsewhere on it."""
 
@@ -158,28 +198,13 @@ class Flat:
                     np.add.at(own[i], (to[:, p], to[:, q]), stiff[left[p], left[q]] * much)
                     np.add.at(own[i + 1], (to[:, p], to[:, q]), stiff[right[p], right[q]] * much)
                     np.add.at(link[i], (to[:, p], to[:, q]), stiff[left[p], right[q]] * much)
-        for one in own:
-            empty = np.flatnonzero(np.abs(np.diag(one)) < 1e-9)
-            one[empty, empty] = 1.0
         middle = 2 * self.row(0.0)
         for i, way in ((0, middle), (0, middle + 1), (nx, middle + 1)):
             own[i][way, way] += 1e-3
-        self.link, self.back = link, [np.linalg.inv(own[0])]         # column by column
-        for i in range(nx):
-            self.back.append(np.linalg.inv(own[i + 1] - link[i].T @ self.back[i] @ link[i]))
+        self.chain(own, link)
 
     def row(self, z):
         return round((z - self.at[1]) / self.h)
-
-    def moved(self, loads):
-        """Where every corner goes under each of the loads: (columns, along and up, loads)."""
-        r, u = loads.copy(), np.empty_like(loads)
-        for i in range(len(self.link)):
-            r[i + 1] -= self.link[i].T @ (self.back[i] @ r[i])
-        u[-1] = self.back[-1] @ r[-1]
-        for i in reversed(range(len(self.link))):
-            u[i] = self.back[i] @ (r[i] - self.link[i] @ u[i + 1])
-        return u
 
     def edge(self, u):
         """What the plastic is stretched along its edge, in %, every quarter of a millimetre of it: (where, how much). The pixels at the edge are stairs, so it is taken from a curve through what is
@@ -233,23 +258,80 @@ def squeezed(flat, half, energy, force, far=0.25):
     out, meet = [(0.0, 0.0, 0.0, 0 * u[..., 0], 0)], set(range(ends))
     while out[-1][2] < energy or out[-1][1] < force:
         way = out[-1][0] + far
-        for go in range(400):                                         # which of them press: until that stays as it is
-            on, push = np.array(sorted(meet)), np.zeros(len(pairs))
-            push[on] = np.linalg.solve(opens[np.ix_(on, on)] + 1e-9 * np.eye(len(on)), pusher[on] * way - apart[on])
-            left = apart - pusher * way + opens @ push
-            loose, new = [k for k in on if push[k] < -1e-12], [k for k in np.flatnonzero(left < -1e-6) if k not in meet]
-            if not loose and not new:
-                break
-            if go < 20:
-                meet = meet - set(loose) | set(new)
-            else:                                                    # one by one
-                meet = meet - {min(loose, key=push.__getitem__)} if loose else meet | {min(new, key=left.__getitem__)}
-        else:
-            need(False, spring="which corners press doesn't settle", at_mm=way)
+        push, meet = settle(opens, apart - pusher * way, meet)
         hard = float(push @ pusher)
         out.append((way, hard, out[-1][2] + (hard + out[-1][1]) / 2 * far, u @ push, sum(k >= ends for k in meet)))
         need(way < 20, spring="takes too little")
     return out
+
+
+CORNERS = np.array([[a, b, c] for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)])           # a brick's: along x, y, z
+
+
+@functools.cache
+def brick(size, lean, e):
+    """A brick of plastic, leaning so much in x for each mm of y: its stiffness (its corners' three ways, in CORNERS' order), what a pull along y of 1 MPa adds to that, and what moving its corners makes of the stress
+    in the middle of its two sides in x. It can also bend in itself, or a thin wall of few bricks would be far too stiff."""
+    nu, (dx, dy, dz) = 0.35, size
+    d = np.zeros((6, 6))
+    d[:3, :3], d[range(3), range(3)], d[range(3, 6), range(3, 6)] = nu, 1 - nu, 0.5 - nu
+    d *= e / ((1 + nu) * (1 - 2 * nu))
+    way = np.array([[2 / dx, 0, 0], [-2 * lean / dx, 2 / dy, 0], [0, 0, 2 / dz]])
+
+    def strains(p):
+        grow = np.stack([CORNERS[:, i] * np.prod([1 + CORNERS[:, j] * p[j] for j in range(3) if j != i], 0) / 8 for i in range(3)], 1)
+        out = np.zeros((6, 33))
+        for a, (x, y, z) in enumerate(np.r_[grow, np.diag(-2.0 * np.asarray(p))] @ way.T):     # the last three: its own bends
+            out[[0, 3, 5], 3 * a], out[[1, 3, 4], 3 * a + 1], out[[2, 4, 5], 3 * a + 2] = (x, y, z), (y, x, z), (z, y, x)
+        return out
+    k, pull = np.zeros((33, 33)), np.zeros((24, 24))
+    for p in CORNERS * 3 ** -0.5:
+        b, n = strains(p), CORNERS[:, 1] * (1 + CORNERS[:, 0] * p[0]) * (1 + CORNERS[:, 2] * p[2]) / 4 / dy
+        k, pull = k + b.T @ d @ b * np.prod(size) / 8, pull + np.kron(np.outer(n, n), np.diag([1, 0, 1])) * np.prod(size) / 8
+    own = np.r_[np.eye(24), -np.linalg.solve(k[24:, 24:], k[24:, :24])]
+    return own.T @ k @ own, pull, [d @ strains((side, 0, 0)) @ own for side in (-1, 1)]
+
+
+class Bricks(Chained):
+    """A part held at its far end in y, as bricks between the planes xs, ys and zs, each as stiff as it is full; those in x lean along with it: lean(y) is how far. squeeze: N that press it along y, behind `behind`, so that it bends more."""
+
+    def __init__(self, solid, xs, ys, zs, lean, e, squeeze, behind):
+        self.xs, self.ys, self.zs, self.bricks = xs, ys, zs, []
+        ways, cell = 3 * len(xs) * len(zs), np.outer(np.diff(xs), np.diff(zs))
+        own, link, self.f, off = np.zeros((len(ys), ways, ways)), np.zeros((len(ys) - 1, ways, ways)), np.array([3 * n + w for n in (0, 1, 4, 5) for w in range(3)]), [lean(y) for y in ys]
+        for j, (y0, y1) in enumerate(zip(ys, ys[1:])):
+            cs, by, slope = across(solid, (y0 + y1) / 2), (off[j] + off[j + 1]) / 2, round(float((off[j + 1] - off[j]) / (y1 - y0)), 6)
+            columns = [cs ^ rect(a + by, -1, b + by, 99) for a, b in zip(xs, xs[1:])]
+            full = np.array([[(column ^ rect(-99, a, 99, b)).area() for a, b in zip(zs, zs[1:])] for column in columns]) / cell
+            full = np.where(full < 0.05, 0, np.minimum(full, 1))
+            for a, c in zip(*np.nonzero(full)):
+                size = tuple(round(float(v), 6) for v in (xs[a + 1] - xs[a], y1 - y0, zs[c + 1] - zs[c]))
+                k, pull, _ = brick(size, slope, e)
+                k = full[a, c] * (k - (squeeze / (full * cell).sum() * pull if y0 >= behind - 1e-6 else 0))
+                at = np.array([self.way(a + p, c + q, w) for p in (0, 1) for q in (0, 1) for w in range(3)])
+                own[j][np.ix_(at, at)] += k[np.ix_(self.f, self.f)]
+                own[j + 1][np.ix_(at, at)] += k[np.ix_(self.f + 6, self.f + 6)]
+                link[j][np.ix_(at, at)] += k[np.ix_(self.f, self.f + 6)]
+                if full[a, c] > 0.6:
+                    self.bricks.append((j, a, c, at, size, slope, e))
+        self.there = np.abs(own.diagonal(axis1=1, axis2=2)) > 1e-9
+        own[-1] += np.eye(ways) * 1e9
+        self.chain(own, link)
+
+    def way(self, a, c, w):
+        """Of the corner at xs[a] and zs[c] in its layer, the way w: 0 to 2 for x to z."""
+        return 3 * (a * len(self.zs) + c) + w
+
+    def stress(self, u):
+        """The largest there is on either side in x of each brick, in its middle, so a mean over about PATCH: [(y, x, z, MPa)]."""
+        out = []
+        for j, a, c, at, size, slope, e in self.bricks:
+            v = np.empty(24)
+            v[self.f], v[self.f + 6] = u[j][at], u[j + 1][at]
+            for side, makes in enumerate(brick(size, slope, e)[2]):
+                x, y, z, xy, yz, zx = makes @ v
+                out.append(((self.ys[j] + self.ys[j + 1]) / 2, self.xs[a + side], (self.zs[c] + self.zs[c + 1]) / 2, np.abs(np.linalg.eigvalsh([[x, xy, zx], [xy, y, yz], [zx, yz, z]])).max()))
+        return np.array(out)
 
 
 def section(cs, profile, wall, face):
