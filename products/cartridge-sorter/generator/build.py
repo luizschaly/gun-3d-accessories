@@ -185,19 +185,19 @@ def assembly(place, drive):
         step("Screw the crank's tower over the drive gear: three screws from under the deck, into nuts in its foot. The shaft goes down through it, into the gear's six sides.",
              (["tower"], UP * 70, 0), (["crank-shaft"], UP * 130, 0), hold=2.2, short="Three screws from under the deck go into nuts in its foot. The shaft goes down through it, into the gear.")
         step("The arm and the knob go on the shaft: each with a cap and a screw.", (["crank-arm"], UP * 50, 0), (["crank-cap-1"], UP * 75, 0), (["knob"], UP * 80, 0), (["crank-cap-2"], UP * 105, 0), short="A cap and a screw hold each.")
-        run = "turn the crank clockwise: a little more than one turn a second. If it gets stiff, turn it back a turn and go on."
+        run = "turn the crank clockwise: a little more than one turn a second. When it gets stiff, turn it back a turn and go on."
     else:
         step("Slide the motor into its head. Two short screws from below hold it. Push the coupling onto its shaft, flat side to flat side.", (["motor-head", "coupling"], UP * 40, UP * 70), hold=2.2, short="Two short screws from below hold it. Push the coupling onto its shaft, flat side to flat side.")
         step("Set the head over the drive gear, until the coupling sits in the gear's six sides: three screws from under the deck, into nuts in its foot.", (["motor-head", "coupling"], 0, 0), hold=2.2, short="The coupling goes into the gear's six sides. Three screws from under the deck go into nuts in its foot.")
-        step("Load the program from firmware/sorter onto the Arduino, and wire it as the top of sorter.ino says. Button and light go in the hood's top, the Arduino, without its pins, slides between its two ribs, and the motor driver, wrapped in tape, lies beside it: a drop of hot glue keeps each in place. "
-             "The cable leaves through the hole behind, and two screws hold the hood.", (["hood"], UP * 90, 0), hold=2.8,
+        step("Load the program from firmware/sorter onto the Arduino, and wire it as the top of sorter.ino says. Button and light go in the hood's top, the Arduino, without its pins, slides between its two ribs, and the motor driver, wrapped in tape, lies beside it: a drop from a glue gun keeps each in place. "
+             "The cable leaves through the hole behind, and two screws keep the hood on.", (["hood"], UP * 90, 0), hold=2.8,
              short="Wire it as the top of sorter.ino says. Two screws hold the hood.", more="what goes where", warn="Wrap the motor driver in tape.")
-        run = "press the button; the cup should turn clockwise, seen from above (if not, swap the motor's two wires). It backs off from a jam by itself, and stops after three minutes. If the light blinks, a case hangs: free it, then press again."
+        run = "press the button; the cup should turn clockwise, seen from above (or swap the motor's two wires). It backs off from a jam by itself, and stops after three minutes. A blinking light says that a case hangs: free it, then press again."
     step("Push the nine boxes in between the posts: their names say where they go. The .22s come down their own shaft into the first one; the last, behind, catches a case that misses its pocket.",
          (of("box-"), lambda n, k: out_(box(k), 90), 0), hold=2.8, short="Their names say where they go. The one for missed cases goes behind.")
     steps.append(dict(caption="Set the two fine blades: turn their thumb wheels, 0.05 mm a notch, until your shortest fired 9mm just touches the 9mm blade and your longest .38 TPC passes under it; "
                               "the .38 TPC should touch the next one. Then tighten the nuts on top.", short="Turn the thumb wheels until your shortest fired 9mm touches its blade and your longest .38 TPC passes under it, touching the next. Tighten the nuts.", set={k: dict(hl=1) for k in of("blade-fine", "thumb-wheel")}, duration=.6, hold=4))
-    steps.append(dict(caption=f"Pour in a handful, up to {R.EACH * len(S.CASES)} cases: then {run} Empty the .308 box when a dozen are in it.",
+    steps.append(dict(caption=f"Pour in a handful, up to {R.EACH * len(S.CASES)} cases: then {run} The .308 box is to be emptied when a dozen are in it.",
                       short=(f"At most {R.EACH * len(S.CASES)} cases: crank clockwise, back a turn if it's stiff. Empty the .308 box after 12." if drive == "crank" else f"At most {R.EACH * len(S.CASES)} cases: press the button. The cup should turn clockwise, or swap its motor's wires."), more="how fast" if drive == "crank" else "light, .308 box",
                       warn="Take out any live rounds first.",
                       set={k: dict(hl=1) for k in (("crank-arm", "knob") if drive == "crank" else ("hood",))}, duration=.6, hold=4))

@@ -110,12 +110,14 @@ function buildHash() {
 }
 // The steps for what is chosen. want: the step to open them at; without it, the one they were at: the same print, or as far into putting it together
 async function buildBuild(want) {
-  const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c), was = BD.steps[BD.at], at = BD.at, first0 = was ? BD.steps.findIndex(s => s.phase === was.phase) : 0;
+  const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c), was = BD.steps[BD.at], old = was ? BD.steps.filter(s => s.phase === was.phase) : [], k = old.indexOf(was);
   pieceHide(); BD.go++; BD.playing = BD.run = false; want ??= BD.want;
   const name = c.capacity ? c.name : PRODUCT.name, heads = headSteps(c), joins = list => list.map((s, j) => ({ phase: s.phase || "join", ...told(s.caption), short: s.short, warn: s.warn, more: s.more, j }));
-  const where = steps => {                              // the step to be at, among these
-    if (want !== null) return Math.min(want, steps.length - 1); if (!was) return 0; const first = steps.findIndex(s => s.phase === was.phase), last = steps.reduce((a, s, i) => s.phase === was.phase ? i : a, 0);
-    const same = steps.findIndex((s, i) => s.phase === was.phase && s.title === was.title && (was.j === undefined || i === at)); return same >= 0 ? same : Math.min(first + at - first0, last);
+  const once = (all, { title }) => all.filter(s => s.title === title).length === 1;
+  const where = steps => {                              // the step to be at, among these: the one of the same name; without it as far on from the last one before it that is here too, but never past the next such one
+    if (want !== null) return Math.min(want, steps.length - 1); if (!was) return 0; const here = steps.filter(s => s.phase === was.phase), nth = s => here.findIndex(h => h.title === s.title), both = s => once(old, s) && once(here, s);
+    if (!here.length) return 0; if (once(here, was)) return steps.indexOf(here[nth(was)]);
+    const from = old.findLastIndex((s, i) => i < k && both(s)), to = old.findIndex((s, i) => i > k && both(s)); return steps.indexOf(here[0]) + Math.max(0, Math.min(from < 0 ? k : nth(old[from]) + k - from, to < 0 ? here.length - 1 : nth(old[to]) - 1));
   };
   tint(c.color); $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3"; sync(); status("Loading " + name + "…");
   // The card doesn't wait for the models. How a tray goes together is only known with them: until then a step of that stays as it was
@@ -236,7 +238,7 @@ function stepFace(S) {                                 // the main one: which st
     const mats = [...new Set(S.files.map(f => f.material))], own = kindsOf(S.pieces), stl = changedIn(S.pieces), k = stl.length && S.pieces.length === 1 ? grown(S.pieces[0].part) : 1, times = S.once ? 1 : S.times || 1;
     if (S.t) figs.push(`<span><b>${times > 1 ? times + "\u00a0×\u00a0" : ""}${hm(S.t)}</b> to print</span>`); if (S.g) figs.push(`<span><b>${stl.length ? "about " : ""}${gramsOf(S.g * k)}</b> ${mats.length > 1 ? "in all" : mats[0]}${times > 1 ? " each" : ""}</span>`);
     for (const f of S.files) { const parts = changedIn(ofFile(S, f)); if (parts.length) load.push(...parts.map(x => loadPart(x, "bmain", "main"))); else load.push(loadLink(f.file, "Download 3MF", "bmain", "main")); }
-    if (own.length === 1) links.push(pieceButton(S, own[0]).replace(/>.*<\/button>$/, ">How to print it</button>")); else if (S.files.length === 1 && own.map(p => p.name).join(" ").split(" ").length <= 6) links.push(...own.map(p => pieceButton(S, p))); else links.push(`<button class="btn" id="bpieces" data-go="plate">Its ${S.pieces.length} pieces</button>`);
+    if (own.length === 1) links.push(pieceButton(S, own[0]).replace(/>.*<\/button>$/, ">How to print it</button>")); else if (S.files.length === 1 && own.map(p => p.name).join(" ").split(" ").length <= 6) links.push(...own.map(p => pieceButton(S, p, p.name.replace(own[0].name + "'s ", "").replace(/^./, a => a.toUpperCase())))); else links.push(`<button class="btn" id="bpieces" data-go="plate">Its ${S.pieces.length} pieces</button>`);
   }
   const next = !load.length, big = !next ? load.length > 1 ? `<button class="btn main" id="bmain" data-do="all">${icon("download")}Download ${load.length} files</button>` : load[0] : `<button class="btn main" id="bmain" data-do="${last ? "first" : "next"}">${last ? icon("restart") + "From the start" : "Next step"}</button>`;
   const shown = S.short || first(S.say), open = BD.more === S, left = shown !== S.say && shown !== S.say.slice((S.count || "").length);

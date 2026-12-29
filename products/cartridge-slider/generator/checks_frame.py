@@ -489,6 +489,17 @@ def column_leans(fat=0.0):
     return math.degrees(math.atan(foot_rises(fat) / (B.FEET[2][1] + B.TOE_OUT - B.RUBBER_Y)))
 
 
+@functools.cache
+def tilt_for_a_finger():
+    """Degrees that a column with its feet in is tipped back, on the back edge of its base's rubber feet, for a finger to draw a foot out: FINGER wide and thick, it lies flat on the floor and reaches from in front, under the foot's own
+    rubber, all along the hollow. Tipped so far nothing touches it."""
+    radius, stands = RUBBER
+    rubbers = [ext(circle(radius, x, y), Z0 - B.BASE_T - stands, Z0 - B.BASE_T + 0.5) for x, y in (*B.FEET[2:], (X0 + B.FOOT_X, B.RUBBER_Y))]
+    finger = block(X0 + B.FOOT_X - FINGER / 2, -60, X0 + B.FOOT_X + FINGER / 2, sum(B.HOLLOW[:2]), GROUND, GROUND + FINGER)
+    low, back = base() + foot() + add(rubbers), B.FEET[0][1] + radius
+    return last_free(15.0, 0.0, lambda deg: ov(low.translate((0, -back, -GROUND)).rotate((-deg, 0, 0)).translate((0, back, GROUND)), finger) > RUB, digits=1)
+
+
 def foot_gives():
     """How loose a foot is that is out: how far its rubber rises, how far a column leans by that, and what that is at the top of four frames with their base."""
     high = B.BASE_T + 4 * OUT[2]

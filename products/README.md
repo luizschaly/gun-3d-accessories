@@ -126,12 +126,12 @@ Paths are relative to the product folder.
     `alpha` (0 hidden, 1 solid), and two extras: `overlay` (a copy of part of another item, drawn over it and shown only while
     highlighted) and `arrow` (a vector from `at`, drawn as an orange arrow). `{"id": "rounds", "rounds": true, "at": [...]}` is the
     stand-in rounds of `holes`. Each step changes items by id or group: `at` (absolute), `move` (relative), `alpha`, `hl`
-    (1: glow), over `duration` seconds, then holds for `hold` seconds; highlights and arrows last only the step that names them. Items without a `file`:
+    (1: glow), over `duration` seconds (with `"once": true` what appears is there at once, not faded in), then holds for `hold` seconds; highlights and arrows last only the step that names them. Items without a `file`:
     `lathe`, `[[radius, height], …]`, is round about `dir` (up without it) at each of its `spots`; `box`, `[wide, deep, high]`, is a slab from `at`; and `"like": [ids or groups]` is a copy of each of those, whole and in its
     place, so far away as each of its `places` says, under this item's own `id` and `group`. `places` works with a `file` too. `from`: how far from `at` a part starts; `at` is then its place in the finished thing. `turns` and `locks`, as in `parts`, are for what
     a knob moves, and `free`, 0 to 1 in an item or in `set`, is how far it is turned. A step with `"phase": "carry"` is in a part of its own, **Carrying**, after **Put it together**. The
     caption's first clause is the step's name in the list; `short`, `more` and `warn` are what the card shows of the rest, as in `print_files`. Where a part has to turn on its way: `hinge`, a point of it where it starts, and `tilt`, degrees about the x
-    axis through that point, in the item and in `set`. `set` can be a list: moves one after the other, `duration` seconds each. `"look": [round, up]`, radians, is from
+    axis through that point, in the item and in `set`; `lean` in `set`, `[degrees, y, z]`, tips all that is named about the line along x through there, back when the degrees are below 0. `set` can be a list: moves one after the other, `duration` seconds each. `"look": [round, up]`, radians, is from
     where a step is seen, and those after it until another says otherwise; `"near": [ids or groups]` is what then fills the view, instead of all there is. A move in a list can have either, for the rest of the step. `"glide": true`: a step's moves run into one another.
   - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see
     [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the version has `accessories` and the items have `drawers`, `size`, `row_pitch`, `layer_pitch` and `open`,

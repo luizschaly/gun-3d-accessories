@@ -788,6 +788,60 @@
     ]
    }
   },
+  "tips_back": {
+   "full, 1": {
+    "frames": 1,
+    "tipped_deg": 5.1,
+    "falls_at_deg": 49.6,
+    "times": 9.7,
+    "worst": ".22 LR pull front, foam, full; over it .45 ACP pull front, hole deck, full",
+    "begins_with_n": [
+     7.5,
+     14.9
+    ],
+    "behind_the_front_feet_mm": 80
+   },
+   "full, 2": {
+    "frames": 2,
+    "tipped_deg": 5.1,
+    "falls_at_deg": 33.2,
+    "times": 6.5,
+    "worst": [
+     ".22 LR pull front, foam, full; over it .22 LR pull front, foam, full",
+     ".45 ACP pull front, hole deck, full; over it .45 ACP pull front, hole deck, full"
+    ],
+    "begins_with_n": [
+     8.7,
+     18.1
+    ],
+    "behind_the_front_feet_mm": 80
+   },
+   "told: full or empty, 1": {
+    "tipped_deg": 5.1,
+    "falls_at_deg": 47.2,
+    "times": 9.3,
+    "worst": ".45 ACP pull front, foam, empty; over it .45 ACP pull front, hole deck, full",
+    "begins_with_n": [
+     3.7,
+     14.9
+    ],
+    "behind_the_front_feet_mm": 71
+   },
+   "told: full or empty, 2": {
+    "tipped_deg": 5.1,
+    "falls_at_deg": 30.1,
+    "times": 5.9,
+    "worst": [
+     ".38 SPL pull front, foam, empty",
+     ".45 ACP pull front, foam, full; over it .45 ACP pull front, hole deck, full"
+    ],
+    "begins_with_n": [
+     3.9,
+     18.1
+    ],
+    "behind_the_front_feet_mm": 70
+   }
+  },
   "knob_forgotten": {
    "small": {
     "bay": "small",

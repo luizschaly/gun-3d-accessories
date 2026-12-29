@@ -47,6 +47,7 @@ ASIDE = {"to the left": (-1, 0), "to the right": (1, 0), "forward": (0, -1), "ba
 BOX = (2.0, 1.0, 1.0)        # mm, across, along and up: the hooks and the cover's lips are pulled so hard as the mean over that: at a corner's very edge a finer brick would only find more
 HAND_WIDE = 80.0    # mm: the four fingers that lift it
 BARELY = 5.0        # N: what a lighter pull forward at an open drawer tips stands, but only just: a hand that is taking out a round, or a drawer that meets its stop, may well pull as hard
+FAR = 4.0           # so many times as far as for a finger under a foot a column leans back before it falls, at least: nobody measures how far he tips it
 HIGHER = 0.7        # mm: so much higher than drawn a tie may sit on its wall
 OUTS = ("one-first", "one-full", "all-first", "all-full")
 OWN = ("card", "tray", "hole-deck")     # what is a caliber's own: its file's name begins with the caliber
@@ -351,21 +352,42 @@ def column_n(w):
     return heaviest(w, COLUMN, "cover-plain") * G_N
 
 
+def standing(w, fills):
+    """What is carried, on its base, both feet in: {how many frames: (what is in the one of a number, their loads, one a row)}."""
+    says, rows = full_frames(w, fills)
+    low, up = w["base"] + w["feet"][False], np.array([0, 0, OUT[2]])
+    return {1: (lambda k: says[k], rows + low + w["cover-handle"]),
+            2: (lambda k: [says[k // len(rows)], says[k % len(rows)]], (rows[:, None] + rows[None, :] + up * rows[None, :, :1] + low + moved(w["cover-handle"], 0.0, OUT[2])).reshape(-1, 3))}
+
+
 def level(w):
     """One or two full frames of any mix on the handle, their drawers shut, base and feet under them: they hang LEVEL aslant at most, from front to back. The hand is where it likes in the opening, so this is for one in
     its middle. And they weigh no more than CARRIED_G. Told: also with drawers that are empty."""
     grip, out = STANDS + B.UNDER_IT + B.OPENING[1], {}
     for name, fills in (("full", "full"), ("told: full or empty", "or empty")):
-        says, rows = full_frames(w, fills)
-        for frames in range(1, B.HANDLE_FRAMES + 1):
-            up = (frames - 1) * OUT[2]
-            stand = w["base"] + w["feet"][False] + moved(w["cover-handle"], 0.0, up)
-            loads = rows + stand if frames == 1 else (rows[:, None] + rows[None, :] + np.array([0, 0, OUT[2]]) * rows[None, :, :1] + stand).reshape(-1, 3)
-            aslant = np.degrees(np.arctan2(loads[:, 1] / loads[:, 0] - B.HANDLE_Y, grip + up - loads[:, 2] / loads[:, 0]))
+        for frames, (says, loads) in standing(w, fills).items():
+            aslant = np.degrees(np.arctan2(loads[:, 1] / loads[:, 0] - B.HANDLE_Y, grip + (frames - 1) * OUT[2] - loads[:, 2] / loads[:, 0]))
             k = int(np.abs(aslant).argmax())
             now = {"aslant_deg": [round(float(aslant.min()), 2), round(float(aslant.max()), 2)], "weighs_g": [round(float(v)) for v in (loads[:, 0].min(), loads[:, 0].max())],
-                   "worst": says[k] if frames == 1 else [says[k // len(rows)], says[k % len(rows)]]}
+                   "worst": says(k)}
             out[f"{name}, {frames}"] = now if fills != "full" else need(np.abs(aslant).max() <= LEVEL and heaviest(w, frames, "cover-handle") <= CARRIED_G, frames=frames, heaviest_g=round(heaviest(w, frames, "cover-handle")), **now)
+    return out
+
+
+def tips_back(w):
+    """Put down again, one or two full frames of any mix are tipped back, their drawers shut, on the back edge of the base's rubber feet, until a finger draws the feet out: by CF.tilt_for_a_finger(), and only at FAR times that do they
+    fall backwards. Told: with how much at the handle they begin to tip; how far behind the base's front rubber feet their middle is, which they stand on while the feet are in; and the same for columns with empty drawers."""
+    back, tilt, out = B.FEET[0][1] + CF.RUBBER[0], CF.tilt_for_a_finger(), {}
+    for name, fills in (("full", "full"), ("told: full or empty", "or empty")):
+        for frames, (says, loads) in standing(w, fills).items():
+            y, z = (loads[:, 1:] / loads[:, :1]).T
+            falls = np.degrees(np.arctan2(back - y, z - GROUND))
+            k = int(falls.argmin())
+            grip = STANDS + B.UNDER_IT + B.OPENING[1] + (frames - 1) * OUT[2] - GROUND
+            pull = loads[:, 0] * G_N * (back - y) / grip
+            now = {"tipped_deg": tilt, "falls_at_deg": round(float(falls[k]), 1), "times": round(float(falls[k]) / tilt, 1), "worst": says(k), "begins_with_n": [round(float(v), 1) for v in (pull.min(), pull.max())],
+                   "behind_the_front_feet_mm": round(float((y - FEET_IN).min()))}
+            out[f"{name}, {frames}"] = now if fills != "full" else need(falls[k] >= FAR * tilt, frames=frames, **now)
     return out
 
 
@@ -741,5 +763,5 @@ def channels_bear(w):
 def wall_checks(grams=None, tell=None) -> dict:
     """What a wall and a carried stack have to stand: raises AssertionError with the check's name and its numbers. grams: the slicer's, from build.py; see weights()."""
     w = weights(grams)
-    checks = (carries_200, level, knob_forgotten, face_down, tie_100, tied, free, drawn_too, feet_bear, channels_bear)
+    checks = (carries_200, level, tips_back, knob_forgotten, face_down, tie_100, tied, free, drawn_too, feet_bear, channels_bear)
     return run({f.__name__: functools.partial(f, w) for f in checks}, tell)

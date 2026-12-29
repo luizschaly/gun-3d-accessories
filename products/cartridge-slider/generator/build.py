@@ -41,7 +41,7 @@ import joints as J                                                   # noqa: E40
 import rail as R                                                     # noqa: E402
 import tests as TP                                                   # noqa: E402
 from checks_fittings import pull_way                                 # noqa: E402
-from checks_frame import RUBBER, SCREW                               # noqa: E402
+from checks_frame import GROUND, RUBBER, SCREW, tilt_for_a_finger                               # noqa: E402
 from checks_front import SPONGE_MPA, card_way, light_click, strip_drag    # noqa: E402
 from checks_rail import GRIP                                         # noqa: E402
 from checks_shared import MU                                         # noqa: E402
@@ -376,7 +376,8 @@ def in_steps(way, n=8):
 
 
 def card_moves(cal, front):
-    """How a card goes into its place, by the way its check takes it out: (where it starts, the point it turns about when it is in, how far it leans at the start, the moves)."""
+    """How a card goes into its place, by the way its check takes it out: (where it starts, the point it turns about when it is in, how far it leans at the start, the moves). It is there at once:
+    half faded in, its letters would flicker."""
     if front == "knob":
         seat = F.seat(cal.bay, front)
         way, about = [(0, 0, 0)] + [(-out, up, -lean) for out, up, lean in card_way(cal.bay)], (seat.y0, seat.z1)
@@ -384,7 +385,7 @@ def card_moves(cal, front):
         way, about, _ = pull_way(cal)
         way = [(y, z, -lean) for y, z, lean in way]
     way = in_steps(way + [(way[-1][0] - 35, *way[-1][1:])])[::-1]
-    return [0, *way[0][:2]], [round(M.XC, 3), *(round(v, 3) for v in about)], way[0][2], [{"card": {"move": [0, *moved(b[:2], a[:2], -1)], "tilt": b[2], "alpha": 1, "hl": 1}} for a, b in zip(way, way[1:])]
+    return [0, *way[0][:2]], [round(M.XC, 3), *(round(v, 3) for v in about)], way[0][2], [{"card": {"move": [0, *moved(b[:2], a[:2], -1)], "tilt": b[2], "hl": 1, **({} if n else {"alpha": 1, "once": True})}} for n, (a, b) in enumerate(zip(way, way[1:]))]
 
 
 def animation(cid, places):
@@ -501,6 +502,12 @@ def animation(cid, places):
     def clear(alpha):
         """The first column, to look through."""
         return dict.fromkeys(("frame1", "frame2", "cover1", "clips1", "clips2", "divider", "dividers", "base1", "feet1", "rubber1"), {"alpha": alpha})
+    aside, most = 60, {1: "one", 2: "two"}[B.HANDLE_FRAMES]          # it is put down so far to the left of where it was; and how many frames at most
+    top_drawer = [{"top": {"free": 1}}, {"top": go(-M.FIRST), "top-runners": go(-M.FIRST / 2)}], [{"top": go(M.FIRST), "top-runners": go(M.FIRST / 2)}, {"top": {"free": 0}}]
+
+    def tipped(deg):
+        """The drawn-out column, tipped back so far on the back edge of its rubber feet."""
+        return {k: {"lean": [-deg, B.FEET[0][1] + RUBBER[0] - drawn, round(GROUND, 3)]} for k in ("column", "carrier")}
     close, whole = {"look": [-1.15, 0.5], "near": ["clips-cover1"]}, {"look": [-0.85, 0.45], "near": ["column", "carrier"]}
     steps = [
         step("Press the hole deck into the tray. It rests on the posts and clicks in under four bumps.", [-1.0, 0.6], {"deck": go(z=-on[2], **lit)}, variants=["insert"], warn="Don't lean on the deck."),
@@ -510,7 +517,7 @@ def animation(cid, places):
         step("Stick the seal strip round the front. It lies in the channel, its two ends close together.", [-0.7, 0.8], {**bare, "front": see}, {"seal": go(z=-45, **lit)}, near=["front", "seal"], **pull),
         step("Put the bar and a ring of cord on the knob. The bar slides in from the side, and the ring goes on from behind.", [-0.7, 0.7], {"front": hidden, "seal": hidden, "knob": see, "bar": see}, {"bar": go(x=-45, **lit)}, {"ring": go(z=-25, **see, **lit)},
              near=["knobs"], **knob),
-        step("Put the knob into the front. It goes in from behind, then the roof over it, the bolts from both sides, and the cam. The roof is loose until the bolts hold it.", [-0.7, 0.8], {"front": see, "seal": see, "roof": hidden, "bolt-left": hidden, "bolt-right": hidden, "cam": hidden}, {"knobs": go(z=-over, **lit)},
+        step("Put the knob into the front. It goes in from behind, then the roof over it, the bolts from both sides, and the cam. Only the bolts keep the roof in.", [-0.7, 0.8], {"front": see, "seal": see, "roof": hidden, "bolt-left": hidden, "bolt-right": hidden, "cam": hidden}, {"knobs": go(z=-over, **lit)},
              {"roof": go(z=-40, **see, **lit)}, {"bolt-left": go(x=60, **see, **lit), "bolt-right": go(x=-60, **see, **lit)}, {"cam": go(z=-40, **see, **lit)}, near=["front"], short="It goes in from behind, then roof, bolts and cam.", more="which way", warn="Keep the front on its face until the bolts are in.", **knob),
         step("Press the front onto the tray for good. Its four hooks click in.", [-1.0, 0.4], {"front": {"tilt": 0}, "tray": see, "deck": see}, {"front": go(-away, **lit)}),
         *(step(says, [-0.8, 0.2], *cards[front], each=0.45, near=["card", "front"], glide=True, front=front) for front, says in (
@@ -539,12 +546,12 @@ def animation(cid, places):
           for front, title, turned in (("knob", "Slide the drawer in with its knob upright", {"free": 1}), ("pull", "Slide the drawer in", {}))),
         *(step(f"{title}. {says} The rounds stand on their bases, bullets up.", [-0.8, 0.45], {"drawer": go(-M.FULL), "runners": go(-M.FULL / 2)}, {"rounds": go(z=-90, **see)}, {"drawer": go(M.FULL), "runners": go(M.FULL / 2)}, *shut, {"fronts": see, "near": ["column", "side"], "look": [-1.05, 0.28]},
                near=["drawer", "frame1"], short=says, more="which way up", front=front)
-          for front, title, says, shut in (("knob", "Fill the drawer and lock it", "Press the front in as the knob starts to turn; with the others filled too, the wall is done.", [{"drawer": {"free": 0}, "knobs": lit, "near": ["front"]}]),
+          for front, title, says, shut in (("knob", "Fill the drawer and lock it", "Press the front in lightly as the knob starts to turn; with the others filled too, the wall is done.", [{"drawer": {"free": 0}, "knobs": lit, "near": ["front"]}]),
                                            ("pull", "Fill the drawer and shut it", "Push it until it clicks; with the others filled too, the wall is done.", []))),
-        *(step(f"To carry a column: take out the clips at its side while it is still tied. {how} This is only for moving the wall, two frames together.", view, *before, {"beside": go(-60, **lit)}, {"beside": hidden, **{k: v for m in after[:1] for k, v in m.items()}, "look": [-0.95, 0.3], "near": ["column", "side"]},
-               *after[1:], near=["beside"], short=short, more="which ones", front=front, **by_hand)
+        *(step(f"To carry a column: take out the clips at its side while it is still tied. {how} This is only for moving the wall. A higher column stays tied, or is emptied and taken down frame by frame.", view, *before, {"beside": go(-60, **lit)}, {"beside": hidden, **{k: v for m in after[:1] for k, v in m.items()}, "look": [-0.95, 0.3], "near": ["column", "side"]},
+               *after[1:], near=["beside"], short=short, warn=f"Only for a column of {'one or ' * (B.HANDLE_FRAMES > 1)}{most} frames.", front=front, **by_hand)
           for front, view, how, short, before, after in (
-              ("knob", [-1.35, 0.85], "A knob front covers them, so open the two drawers at each clip to their first stop, pry it out with a small screwdriver, and shut and lock the drawers again.", "Take out the clips at its side while it is still tied, with the two drawers there open.",
+              ("knob", [-1.35, 0.85], "A knob front covers them, so open the two drawers at each clip to their first stop, pry it out with a small screwdriver, and shut and lock the drawers again.", "Take out its side clips while it is still tied, with the two drawers there open.",
                [{"drawer": {"free": 1}, "next": {"free": 1}, "look": [-1.2, 0.3], "near": ["drawer", "next"]}, {"drawer": go(-M.FIRST), "next": go(-M.FIRST), "runners": go(-M.FIRST / 2), "next-runners": go(-M.FIRST / 2)}, {"look": [-1.35, 0.85], "near": ["beside"]}],
                [{"drawer": go(M.FIRST), "next": go(M.FIRST), "runners": go(M.FIRST / 2), "next-runners": go(M.FIRST / 2)}, {"drawer": {"free": 0}, "next": {"free": 0}}]),
               ("pull", [-1.2, 0.3], "There is one in each seam between two frames side by side; a small screwdriver pries it out.", "Take out the clips at its side while it is still tied.", [], []))),
@@ -556,13 +563,21 @@ def animation(cid, places):
         *(step(f"Change the covers. {says}", [-0.85, 0.45], *before, {"clips-cover1": go(-60, **lit), **close}, {"clips-cover1": hidden, "cover1": go(-J.HOOK_IN), **whole}, {"cover1": go(z=60, **hidden), "carrier": go(-J.HOOK_IN)}, {"carrier": go(z=-air)}, {"carrier": go(J.HOOK_IN, **lit)},
                {"clips-cover1": see, **close}, {"clips-cover1": go(60, **lit)}, {**whole, **{k: v for m in after[:1] for k, v in m.items()}}, *after[1:], each=1.0, near=["column", "carrier"], front=front, **more, **by_hand)
           for front, says, before, after, more in (
-              ("knob", "The same two clips hold the handle's, with only the top drawer open.", [{"top": {"free": 1}}, {"top": go(-M.FIRST), "top-runners": go(-M.FIRST / 2)}], [{"top": go(M.FIRST), "top-runners": go(M.FIRST / 2)}, {"top": {"free": 0}}],
+              ("knob", "The same two clips hold the handle's, with only the top drawer open.", *top_drawer,
                {"warn": "While it stands free, open one drawer, to its first stop only."}),
               ("pull", "The handle's cover goes on as the plain one did, with the same two clips.", [], [], {}))),
-        step("Slide its feet in and lift. Grip the handle in its middle with your whole hand, and lift straight up.", [-0.85, 0.35], {"feet1": go(B.TOE_OUT, **lit)}, {"column": go(z=70), "carrier": go(z=70)}, near=["column", "carrier"],
-             warn=f"Carry {['no', 'one', 'two'][B.HANDLE_FRAMES]} frames at most, and don't swing them.", **by_hand),
-        step("Put it down and slide its feet out. Pull them until they click, then tie it again. As long as it stands free, open one drawer at a time, to its first stop only, and don't pull at it.", [-0.85, 0.4], {"column": go(z=-70, x=-60), "carrier": go(z=-70, x=-60)},
-             {"feet1": go(-B.TOE_OUT, **lit)}, near=["column", "carrier"], short="Pull them until they click, then tie it again.", more="until then", warn="Don't open a drawer before the feet are out.", **by_hand)]
+        step("Slide its feet in and lift. Push each in until it clicks, then lift straight up by the handle's middle. With its drawers shut it stands on the base's own rubber feet meanwhile. Hold its lowest frame from behind as you push, and lift with your whole hand.",
+             [-0.85, 0.35], {"feet1": go(B.TOE_OUT, **lit)}, {"column": go(z=70), "carrier": go(z=70)}, near=["column", "carrier"], short="Push each in until it clicks, then lift straight up by the handle's middle.",
+             warn=f"Carry {most} frames at most, and don't swing them.", **by_hand),
+        step("Put it down and slide its feet out. Tip it back a little by the handle; draw each foot out by its hollow. That is under the foot's front end, behind its rubber, and takes a fingertip. Hold on to the handle, and pull until the foot clicks, your thumb against the base, so that the column stays where it is. "
+             "Put it down a hand's breadth off the wall, so that its top has room.", [-0.85, 0.4], {"column": go(z=-70, x=-aside), "carrier": go(z=-70, x=-aside)}, {**tipped(tilt_for_a_finger()), "look": [-1.3, -0.12], "near": ["feet1"]}, {"feet1": go(-B.TOE_OUT, **lit)},
+             {**tipped(0), "look": [-0.85, 0.4], "near": ["column", "carrier"]}, near=["column", "carrier"], short="Tip it back a little by the handle; draw each foot out by its hollow.", warn="Feet out before any drawer opens.", **by_hand),
+        *(step(f"Tie it again. Change the covers back, push it to the wall and tie it. {says}The handle's cover is in the way of the tie's screws, and at a new place the tie comes along. The clips at its side go in last, as they came out.", [-0.85, 0.45],
+               {"tie1": go(z=45, x=-aside, **hidden), "screws1": go(-45, x=-aside, **hidden), **{k: v for m in before[:1] for k, v in m.items()}}, *before[1:], {"clips-cover1": go(-60, **lit), **close}, {"clips-cover1": hidden, "carrier": go(-J.HOOK_IN), **whole}, {"carrier": go(z=air, **hidden), "cover1": see},
+               {"cover1": go(z=-60)}, {"cover1": go(J.HOOK_IN, **lit)}, {"clips-cover1": see, **close}, {"clips-cover1": go(60, **lit)}, {**whole, **{k: v for m in after[:1] for k, v in m.items()}}, *after[1:], {"column": go(drawn, **lit), "near": ["column", "tie1"]},
+               {"tie1": see, "look": [-0.6, 0.55], "near": ["tie1", "screws1", "pin1"]}, {"tie1": go(z=-45, **lit)}, {"screws1": see}, {"screws1": go(45, **lit)}, {"pin1": {"move": [-aside, 0, 0], **see}}, {"pin1": go(z=-45, **lit)}, {"look": [-0.8, 0.45], "near": ["column", "side"]},
+               each=1.0, near=["column", "carrier"], short="Change the covers back, push it to the wall and tie it.", warn="Untied, open one drawer, to its first stop, and don't pull at it.", front=front, **by_hand)
+          for front, says, (before, after) in (("knob", "For its clips open only the top drawer. ", top_drawer), ("pull", "", ([], []))))]
     return {"name": "A drawer, a wall, and how to carry it", "items": items, "steps": steps}
 
 
@@ -640,7 +655,7 @@ def print_files(cid, foam):
     files += [
         plate("Runners, two, with their stops and springs", "PETG", RUNS,
               f"solid, {SOLID.infill} % infill: the file sets it. Lying on their sides, the runners and stops with a {brim('runner')} brim: trim it off clean, for it lies where they slide, also out of the runners' long groove, or the tray can't go in, and out of the stops' split, or they can't click in", file="runners", **drawer_,
-              say="They print solid. Trim the brims off clean, also out of the runners' long groove, where the tray slides, and out of the stops' split, or they can't click in.", short="Trim the brims off clean, the long groove's and splits' too."),
+              say="They print solid. Trim the brims off clean, also out of the runners' long groove, where the tray slides, and out of the stops' split, or they can't click in.", short="Trim the brims off clean, also in the runners' groove and the stops' split."),
         plate("Tray", "PLA", ["tray" + kind], f"flat, with a {brim('tray')} brim: it holds the ends of the fingers down as they print. Trim it off, or the front doesn't go on, also out of the rooms behind the three fingers on each side, two for the stops and one, at the front, for the click, or they can't move: {NO_SETTING}", **drawer_,
               say=CUT_TRAY, short="Trim the brim off, also behind the three fingers on each side, or they can't move.")]
     if not foam:

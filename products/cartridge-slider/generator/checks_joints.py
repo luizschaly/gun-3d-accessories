@@ -9,14 +9,17 @@ import math
 
 import numpy as np
 
+import drawer as D
 import frame as B
 import front as F
 import joints as J
 import module as M
+import rail as R
 import tests as TP
 from profiles import LAYER, LINE
-from module import DEPTH, OUT, T, XC, ov, sweep
-from geometry import JoinType, add, block, circle, ext, inside, rect, size              # after module, which says where it is
+from module import DEPTH, FIRST, OUT, T, XC, ov, sweep
+from foam import stand_in_rounds                                  # after module, which says where these are
+from geometry import JoinType, add, block, circle, ext, inside, rect, size
 from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, FAT, MU, OVER, PATCH, RUB, across, bears, last_free, need, pixel_stiffness, printable, printed_off,
                            run, solids, strain, thick)
 
@@ -37,7 +40,9 @@ FLAT_EDGE = 0.6     # mm: three layers: so thick are the clip's edges, and the T
 STRIPS = 15.0       # MPa: what tears two layers apart along each other (assumed, as in front.py's key)
 BLADE = (5.0, 1.0, 12.0)     # mm: a flat screwdriver's, wide, thick, long
 SHAFT, GRIP = (3.0, 100.0), (14.0, 100.0)                # its shaft and its handle: radius, long
+SMALL = (10.0, 100.0)        # the handle of a small one: 20 mm thick, as those of 5 mm blades and less often are. Beside an open drawer the usual one of 28 touches a runner that stands furthest out, at a cover's right clip
 COLUMNS = (-1, 0, 1)
+TAKEN = 60.0        # mm: so far a clip comes straight forward before a hand takes it up
 
 
 # ---------------------------------------------------------------- the frames, where they stand
@@ -191,11 +196,11 @@ def clip_goes(fat=0.0, seams=("over", "beside")):
     return need(min(pull.values()) >= CLIP_HOLDS and max(*pull.values(), *push.values()) <= CLIP_N, **out, pull_out_n=pull, push_in_n=push)
 
 
-def screwdriver(seam, out, slant, fat=0.0, back=0.0):
+def screwdriver(seam, out, slant, fat=0.0, back=0.0, handle=GRIP):
     """A flat one in a seam, slanting so many degrees to the front: one side of its blade against the pocket's corner, its tip half a millimetre behind the
     post's corner of a clip that is out so far; and drawn back along itself."""
     wide, thick_, long = BLADE
-    (r, shaft), (grip, handle) = SHAFT, GRIP
+    (r, shaft), (grip, handle) = SHAFT, handle
     m = block(-wide, -long, 0, 0, -thick_ / 2, thick_ / 2)
     m += (ext(circle(r), 0, shaft) + ext(circle(grip), shaft, shaft + handle)).rotate((90, 0, 0)).translate((-wide / 2, -long, 0))
     a = math.radians(slant)
@@ -226,11 +231,15 @@ def flat_in(seam, m):
     return m.translate((-J.X1, 0, -J.Z0 - J.CLIP_UP)).rotate((0, -90, 0))
 
 
-def fronts(drop):
-    """Shut knob fronts with their knobs in three columns of two frames, small ones, but those that are taken out: (column, frame, drawer)."""
-    front = add([F.knob_front("small", "hexagons"), F.knob("small", 0), F.knob_bar("small", 0)])
-    return add([beside(above(front.translate((0, 0, k * M.DRAWER_STEP)), frames=f), frames=c)
-                for c in COLUMNS for f in (0, 1) for k in (0, 1) if (c, f, k) not in drop])
+def fronts(drop, bay="small"):
+    """Shut knob fronts with their knobs in three columns of two frames, but those that are taken out: (column, frame, drawer)."""
+    front = add([F.knob_front(bay, "hexagons"), F.knob(bay, 0), F.knob_bar(bay, 0)])
+    return add([in_bay(front, *at) for at in ((c, f, k) for c in COLUMNS for f in (0, 1) for k in range(M.BAYS[bay].drawers)) if at not in drop])
+
+
+def in_bay(m, column, frame_, drawer):
+    """What is drawn in the lowest frame's lower place, in another."""
+    return beside(above(m.translate((0, 0, drawer * M.DRAWER_STEP)), frames=frame_), frames=column)
 
 
 def pried(fat=0.0, seams=("over", "beside")):
@@ -251,6 +260,35 @@ def tool():
         enters = max(ov(still + J.in_seam(clip(), seam), screwdriver(seam, 0.0, slants[0.0], back=back)) for back in np.arange(0, 20, 1.0))
         turns_ = max(ov(still, screwdriver(seam, way, s)) for way, s in slants.items())
         out[seam] = need(falls and max(enters, turns_) <= RUB, drawers_out=len(drop), enters_mm3=enters, turns_mm3=turns_, slants={k: float(v) for k, v in slants.items()})
+    return out
+
+
+@functools.cache
+def open_drawer(bay, out, runner):
+    """All of a full drawer with a knob front, its knob free, pulled out so far, and its runners so far: with the bay's rounds that stand highest."""
+    cal = max((c for c in map(M.caliber, M.CALIBERS) if c.bay == bay), key=lambda c: c.floor + c.oal)
+    rides = [D.tray(cal, False), D.deck(cal), D.cassette(bay), D.cassette_lid(bay), F.card(cal, "knob"), stand_in_rounds({"rim": cal.rim, "oal": cal.oal}, cal.holes, cal.floor), *F.on_tray(bay, "knob", turn=90).values()]
+    return forward(add(rides), out) + add([m for s in ("left", "right") for m in (R.runner_at(s, runner), R.runner_stop_at(s, runner))])
+
+
+def carried_free(opened=FIRST):
+    """To carry a column its clips come out with full drawers with knob fronts standing open at them, no further than their first stop: the one between two neighbours with the two drawers beside it, a cover's two with the drawer under
+    it. A small screwdriver goes in as in tool() and drives the clip over its click, and the clip comes forward out of the seam: all the way nothing touches anything, wherever the runners are. With those drawers shut the fronts are in the
+    way of both. Every other drawer is shut, and its knob locked."""
+    stands = [B.base(), B.foot("left"), B.foot("right"), frame(), above(frame()), above(B.cover("plain"))]
+    wall, out = add([beside(add(stands), frames=c) for c in COLUMNS]), {}
+    for bay, b in M.BAYS.items():
+        for seam, at in (("beside", [(0, 0, 0), (1, 0, 0)]), ("cover", [(0, 1, b.drawers - 1)])):
+            slants, places = pries(seam), [(0, 0, 0)] if seam == "beside" else [(0, 0, OUT[2]), (2 * J.CLIP_AT, 0, OUT[2])]
+            ways = {"tool": [screwdriver(seam, 0.0, slants[0.0], back=back, handle=SMALL) for back in np.arange(0, 20, 2.0)] + [screwdriver(seam, way, slant, handle=SMALL) for way, slant in slants.items()],
+                    "clip": [J.in_seam(forward(clip(least_press(seam, float(way)) if way <= J.END else 0.0), float(way)), "beside" if seam == "beside" else "over") for way in [*np.arange(0.0, 2.0, 0.2), *np.arange(2.0, TAKEN + 1, 2.0)]]}
+            most = {}
+            for name, stills in (("open", [(opened, runner) for runner in R.runner_range(opened)]), ("shut", [(0.0, 0.0)])):
+                for drawer, runner in stills:
+                    still = wall + fronts(at, bay) + add([in_bay(open_drawer(bay, drawer, runner), *one) for one in at])
+                    for what, ms in ways.items():
+                        most[f"{what}, {name}"] = max(most.get(f"{what}, {name}", 0.0), *(ov(still, m.translate(p)) for m in ms for p in places))
+            out[f"{bay}, {seam}"] = need(max(most["tool, open"], most["clip, open"]) <= RUB and min(most["tool, shut"], most["clip, shut"]) > 10, bay=bay, seam=seam, drawers_open=len(at), open_to=opened, touch_mm3=most)
     return out
 
 
@@ -676,6 +714,6 @@ def whole():
 
 def joint_checks(tell=None) -> dict:
     """What joins the frames: raises AssertionError with the check's name and its numbers."""
-    checks = (whole, hooks_in, lines_up, held, clip_goes, tool, never_slips, clip_shallow, slides_out, any_printer, tabs_bear, clips_bear, post_bears, edges_bear, walls,
+    checks = (whole, hooks_in, lines_up, held, clip_goes, tool, carried_free, never_slips, clip_shallow, slides_out, any_printer, tabs_bear, clips_bear, post_bears, edges_bear, walls,
               prints)
     return run({f.__name__: f for f in checks}, tell)

@@ -25,7 +25,7 @@ const plateOf = (c, f) => ({ ...figuresOf(c, f), times: timesOf(f, planned(c)) }
 const loadLink = (f, label, id = "", cls = "") => { const name = esc(f.split("/").pop()); return `<a class="btn ${cls}"${id && ` id="${id}"`} href="${esc(assetURL(f))}" download="${name}" title="${name}" aria-label="${label}, ${name}">${icon("download")}${label}</a>`; };
 const loadPart = (f, id = "", cls = "") => { const name = esc(f.split("/").pop()); return `<button class="btn ${cls}"${id && ` id="${id}"`} data-stl="${esc(f)}" title="${name}, with your changes" aria-label="Download STL, ${name}, with your changes">${icon("download")}Download STL</button>`; };
 const ofFile = (S, f) => S.pieces.filter(p => p.f === f), kindsOf = list => list.filter((p, i) => list.findIndex(q => alike(p, q)) === i);
-const pieceButton = (S, p) => `<button class="btn" id="bp${S.pieces.indexOf(p)}" data-piece="${S.pieces.indexOf(p)}">${p.n > 1 ? `<span class="soft">${p.n} ×</span>` : ""}${esc(p.name)}</button>`;
+const pieceButton = (S, p, name = p.name) => `<button class="btn" id="bp${S.pieces.indexOf(p)}" data-piece="${S.pieces.indexOf(p)}">${p.n > 1 ? `<span class="soft">${p.n} ×</span>` : ""}${esc(name)}</button>`;
 function plateFace() {
   const S = BD.steps[BD.at]; if (!S || !S.pieces) return;
   fill($("plate"), S.files.map(f => { const { g, t, times: all } = plateOf(S.c, f), own = ofFile(S, f), stl = changedIn(own), k = stl.length && own.length === 1 ? grown(own[0].part) : 1, times = S.once ? 1 : all;

@@ -1065,7 +1065,7 @@
        "note": "solid, 100 % infill: the file sets it. Lying on their sides, the runners and stops with a 3 mm brim: trim it off clean, for it lies where they slide, also out of the runners' long groove, or the tray can't go in, and out of the stops' split, or they can't click in",
        "per": "drawer",
        "say": "They print solid. Trim the brims off clean, also out of the runners' long groove, where the tray slides, and out of the stops' split, or they can't click in.",
-       "short": "Trim the brims off clean, the long groove's and splits' too.",
+       "short": "Trim the brims off clean, also in the runners' groove and the stops' split.",
        "bed_mm": [180, 180],
        "layout": [[8.22, 0.0, 0], [-27.78, 0.0, 180], [33.22, 41.0, 0], [33.22, 69.0, 0], [36.22, 0.0, 0], [36.22, -54.0, 0]],
        "set": [2, 100, 4, 3],
@@ -2167,7 +2167,7 @@
          ]
         },
         {
-         "caption": "Put the knob into the front. It goes in from behind, then the roof over it, the bolts from both sides, and the cam. The roof is loose until the bolts hold it.",
+         "caption": "Put the knob into the front. It goes in from behind, then the roof over it, the bolts from both sides, and the cam. Only the bolts keep the roof in.",
          "look": [-0.7, 0.8],
          "near": ["front"],
          "duration": 1.2,
@@ -2213,14 +2213,14 @@
          "glide": true,
          "front": "knob",
          "set": [
-          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 3.17, 2.76], "tilt": -4.59, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 0.0, 3.34], "tilt": 0.0, "alpha": 1, "hl": 1}}
+          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "hl": 1, "alpha": 1, "once": true}},
+          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "hl": 1}},
+          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "hl": 1}},
+          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "hl": 1}},
+          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "hl": 1}},
+          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "hl": 1}},
+          {"card": {"move": [0, 3.17, 2.76], "tilt": -4.59, "hl": 1}},
+          {"card": {"move": [0, 0.0, 3.34], "tilt": 0.0, "hl": 1}}
          ]
         },
         {
@@ -2232,14 +2232,14 @@
          "glide": true,
          "front": "pull",
          "set": [
-          {"card": {"move": [0, 6.85, 0.0], "tilt": -9.89, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 6.86, 0.0], "tilt": -9.89, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 6.85, 0.0], "tilt": -9.89, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 6.85, 0.0], "tilt": -9.89, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 6.85, 0.0], "tilt": -9.89, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 5.82, 2.54], "tilt": -16.02, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 5.87, 2.94], "tilt": -9.38, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 5.45, 1.17], "tilt": -0.0, "alpha": 1, "hl": 1}}
+          {"card": {"move": [0, 6.85, 0.0], "tilt": -9.89, "hl": 1, "alpha": 1, "once": true}},
+          {"card": {"move": [0, 6.86, 0.0], "tilt": -9.89, "hl": 1}},
+          {"card": {"move": [0, 6.85, 0.0], "tilt": -9.89, "hl": 1}},
+          {"card": {"move": [0, 6.85, 0.0], "tilt": -9.89, "hl": 1}},
+          {"card": {"move": [0, 6.85, 0.0], "tilt": -9.89, "hl": 1}},
+          {"card": {"move": [0, 5.82, 2.54], "tilt": -16.02, "hl": 1}},
+          {"card": {"move": [0, 5.87, 2.94], "tilt": -9.38, "hl": 1}},
+          {"card": {"move": [0, 5.45, 1.17], "tilt": -0.0, "hl": 1}}
          ]
         },
         {
@@ -2459,12 +2459,12 @@
          ]
         },
         {
-         "caption": "Fill the drawer and lock it. Press the front in as the knob starts to turn; with the others filled too, the wall is done. The rounds stand on their bases, bullets up.",
+         "caption": "Fill the drawer and lock it. Press the front in lightly as the knob starts to turn; with the others filled too, the wall is done. The rounds stand on their bases, bullets up.",
          "look": [-0.8, 0.45],
          "near": ["drawer", "frame1"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "Press the front in as the knob starts to turn; with the others filled too, the wall is done.",
+         "short": "Press the front in lightly as the knob starts to turn; with the others filled too, the wall is done.",
          "more": "which way up",
          "front": "knob",
          "set": [
@@ -2492,13 +2492,13 @@
          ]
         },
         {
-         "caption": "To carry a column: take out the clips at its side while it is still tied. A knob front covers them, so open the two drawers at each clip to their first stop, pry it out with a small screwdriver, and shut and lock the drawers again. This is only for moving the wall, two frames together.",
+         "caption": "To carry a column: take out the clips at its side while it is still tied. A knob front covers them, so open the two drawers at each clip to their first stop, pry it out with a small screwdriver, and shut and lock the drawers again. This is only for moving the wall. A higher column stays tied, or is emptied and taken down frame by frame.",
          "look": [-1.35, 0.85],
          "near": ["beside"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "Take out the clips at its side while it is still tied, with the two drawers there open.",
-         "more": "which ones",
+         "short": "Take out its side clips while it is still tied, with the two drawers there open.",
+         "warn": "Only for a column of one or two frames.",
          "front": "knob",
          "phase": "carry",
          "set": [
@@ -2524,13 +2524,13 @@
          ]
         },
         {
-         "caption": "To carry a column: take out the clips at its side while it is still tied. There is one in each seam between two frames side by side; a small screwdriver pries it out. This is only for moving the wall, two frames together.",
+         "caption": "To carry a column: take out the clips at its side while it is still tied. There is one in each seam between two frames side by side; a small screwdriver pries it out. This is only for moving the wall. A higher column stays tied, or is emptied and taken down frame by frame.",
          "look": [-1.2, 0.3],
          "near": ["beside"],
          "duration": 1.2,
          "hold": 1.6,
          "short": "Take out the clips at its side while it is still tied.",
-         "more": "which ones",
+         "warn": "Only for a column of one or two frames.",
          "front": "pull",
          "phase": "carry",
          "set": [
@@ -2645,11 +2645,12 @@
          ]
         },
         {
-         "caption": "Slide its feet in and lift. Grip the handle in its middle with your whole hand, and lift straight up.",
+         "caption": "Slide its feet in and lift. Push each in until it clicks, then lift straight up by the handle's middle. With its drawers shut it stands on the base's own rubber feet meanwhile. Hold its lowest frame from behind as you push, and lift with your whole hand.",
          "look": [-0.85, 0.35],
          "near": ["column", "carrier"],
          "duration": 1.2,
          "hold": 1.6,
+         "short": "Push each in until it clicks, then lift straight up by the handle's middle.",
          "warn": "Carry two frames at most, and don't swing them.",
          "phase": "carry",
          "set": [
@@ -2658,18 +2659,110 @@
          ]
         },
         {
-         "caption": "Put it down and slide its feet out. Pull them until they click, then tie it again. As long as it stands free, open one drawer at a time, to its first stop only, and don't pull at it.",
+         "caption": "Put it down and slide its feet out. Tip it back a little by the handle; draw each foot out by its hollow. That is under the foot's front end, behind its rubber, and takes a fingertip. Hold on to the handle, and pull until the foot clicks, your thumb against the base, so that the column stays where it is. Put it down a hand's breadth off the wall, so that its top has room.",
          "look": [-0.85, 0.4],
          "near": ["column", "carrier"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "Pull them until they click, then tie it again.",
-         "more": "until then",
-         "warn": "Don't open a drawer before the feet are out.",
+         "short": "Tip it back a little by the handle; draw each foot out by its hollow.",
+         "warn": "Feet out before any drawer opens.",
          "phase": "carry",
          "set": [
           {"column": {"move": [-60, 0, -70]}, "carrier": {"move": [-60, 0, -70]}},
-          {"feet1": {"move": [0, -46.0, 0], "hl": 1}}
+          {
+           "column": {"lean": [-5.1, 49.0, -19.5]},
+           "carrier": {"lean": [-5.1, 49.0, -19.5]},
+           "look": [-1.3, -0.12],
+           "near": ["feet1"]
+          },
+          {"feet1": {"move": [0, -46.0, 0], "hl": 1}},
+          {
+           "column": {"lean": [0, 49.0, -19.5]},
+           "carrier": {"lean": [0, 49.0, -19.5]},
+           "look": [-0.85, 0.4],
+           "near": ["column", "carrier"]
+          }
+         ]
+        },
+        {
+         "caption": "Tie it again. Change the covers back, push it to the wall and tie it. For its clips open only the top drawer. The handle's cover is in the way of the tie's screws, and at a new place the tie comes along. The clips at its side go in last, as they came out.",
+         "look": [-0.85, 0.45],
+         "near": ["column", "carrier"],
+         "duration": 1.0,
+         "hold": 1.6,
+         "short": "Change the covers back, push it to the wall and tie it.",
+         "warn": "Untied, open one drawer, to its first stop, and don't pull at it.",
+         "front": "knob",
+         "phase": "carry",
+         "set": [
+          {
+           "tie1": {"move": [-60, 0, 45], "alpha": 0},
+           "screws1": {"move": [-60, -45, 0], "alpha": 0},
+           "top": {"free": 1}
+          },
+          {"top": {"move": [0, -128.0, 0]}, "top-runners": {"move": [0, -64.0, 0]}},
+          {"clips-cover1": {"move": [0, -60, 0], "hl": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {
+           "clips-cover1": {"alpha": 0},
+           "carrier": {"move": [0, -16.0, 0]},
+           "look": [-0.85, 0.45],
+           "near": ["column", "carrier"]
+          },
+          {"carrier": {"move": [0, 0, 110], "alpha": 0}, "cover1": {"alpha": 1}},
+          {"cover1": {"move": [0, 0, -60]}},
+          {"cover1": {"move": [0, 16.0, 0], "hl": 1}},
+          {"clips-cover1": {"alpha": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {"clips-cover1": {"move": [0, 60, 0], "hl": 1}},
+          {
+           "look": [-0.85, 0.45],
+           "near": ["column", "carrier"],
+           "top": {"move": [0, 128.0, 0]},
+           "top-runners": {"move": [0, 64.0, 0]}
+          },
+          {"top": {"free": 0}},
+          {"column": {"move": [0, 120, 0], "hl": 1}, "near": ["column", "tie1"]},
+          {"tie1": {"alpha": 1}, "look": [-0.6, 0.55], "near": ["tie1", "screws1", "pin1"]},
+          {"tie1": {"move": [0, 0, -45], "hl": 1}},
+          {"screws1": {"alpha": 1}},
+          {"screws1": {"move": [0, 45, 0], "hl": 1}},
+          {"pin1": {"move": [-60, 0, 0], "alpha": 1}},
+          {"pin1": {"move": [0, 0, -45], "hl": 1}},
+          {"look": [-0.8, 0.45], "near": ["column", "side"]}
+         ]
+        },
+        {
+         "caption": "Tie it again. Change the covers back, push it to the wall and tie it. The handle's cover is in the way of the tie's screws, and at a new place the tie comes along. The clips at its side go in last, as they came out.",
+         "look": [-0.85, 0.45],
+         "near": ["column", "carrier"],
+         "duration": 1.0,
+         "hold": 1.6,
+         "short": "Change the covers back, push it to the wall and tie it.",
+         "warn": "Untied, open one drawer, to its first stop, and don't pull at it.",
+         "front": "pull",
+         "phase": "carry",
+         "set": [
+          {"tie1": {"move": [-60, 0, 45], "alpha": 0}, "screws1": {"move": [-60, -45, 0], "alpha": 0}},
+          {"clips-cover1": {"move": [0, -60, 0], "hl": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {
+           "clips-cover1": {"alpha": 0},
+           "carrier": {"move": [0, -16.0, 0]},
+           "look": [-0.85, 0.45],
+           "near": ["column", "carrier"]
+          },
+          {"carrier": {"move": [0, 0, 110], "alpha": 0}, "cover1": {"alpha": 1}},
+          {"cover1": {"move": [0, 0, -60]}},
+          {"cover1": {"move": [0, 16.0, 0], "hl": 1}},
+          {"clips-cover1": {"alpha": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {"clips-cover1": {"move": [0, 60, 0], "hl": 1}},
+          {"look": [-0.85, 0.45], "near": ["column", "carrier"]},
+          {"column": {"move": [0, 120, 0], "hl": 1}, "near": ["column", "tie1"]},
+          {"tie1": {"alpha": 1}, "look": [-0.6, 0.55], "near": ["tie1", "screws1", "pin1"]},
+          {"tie1": {"move": [0, 0, -45], "hl": 1}},
+          {"screws1": {"alpha": 1}},
+          {"screws1": {"move": [0, 45, 0], "hl": 1}},
+          {"pin1": {"move": [-60, 0, 0], "alpha": 1}},
+          {"pin1": {"move": [0, 0, -45], "hl": 1}},
+          {"look": [-0.8, 0.45], "near": ["column", "side"]}
          ]
         }
        ]
@@ -3595,7 +3688,7 @@
        "note": "solid, 100 % infill: the file sets it. Lying on their sides, the runners and stops with a 3 mm brim: trim it off clean, for it lies where they slide, also out of the runners' long groove, or the tray can't go in, and out of the stops' split, or they can't click in",
        "per": "drawer",
        "say": "They print solid. Trim the brims off clean, also out of the runners' long groove, where the tray slides, and out of the stops' split, or they can't click in.",
-       "short": "Trim the brims off clean, the long groove's and splits' too.",
+       "short": "Trim the brims off clean, also in the runners' groove and the stops' split.",
        "bed_mm": [180, 180],
        "layout": [[8.22, 0.0, 0], [-27.78, 0.0, 180], [33.22, 41.0, 0], [33.22, 69.0, 0], [36.22, 0.0, 0], [36.22, -54.0, 0]],
        "set": [2, 100, 4, 3],
@@ -4609,7 +4702,7 @@
          ]
         },
         {
-         "caption": "Put the knob into the front. It goes in from behind, then the roof over it, the bolts from both sides, and the cam. The roof is loose until the bolts hold it.",
+         "caption": "Put the knob into the front. It goes in from behind, then the roof over it, the bolts from both sides, and the cam. Only the bolts keep the roof in.",
          "look": [-0.7, 0.8],
          "near": ["front"],
          "duration": 1.2,
@@ -4655,14 +4748,14 @@
          "glide": true,
          "front": "knob",
          "set": [
-          {"card": {"move": [0, 5.89, 0.0], "tilt": -3.0, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 5.9, 0.0], "tilt": -3.0, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 5.89, 0.0], "tilt": -3.0, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 5.9, 0.0], "tilt": -3.0, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 5.89, 0.0], "tilt": -3.0, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 5.9, 0.0], "tilt": -3.0, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 3.38, 2.51], "tilt": -2.82, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 0.0, 3.59], "tilt": 0.0, "alpha": 1, "hl": 1}}
+          {"card": {"move": [0, 5.89, 0.0], "tilt": -3.0, "hl": 1, "alpha": 1, "once": true}},
+          {"card": {"move": [0, 5.9, 0.0], "tilt": -3.0, "hl": 1}},
+          {"card": {"move": [0, 5.89, 0.0], "tilt": -3.0, "hl": 1}},
+          {"card": {"move": [0, 5.9, 0.0], "tilt": -3.0, "hl": 1}},
+          {"card": {"move": [0, 5.89, 0.0], "tilt": -3.0, "hl": 1}},
+          {"card": {"move": [0, 5.9, 0.0], "tilt": -3.0, "hl": 1}},
+          {"card": {"move": [0, 3.38, 2.51], "tilt": -2.82, "hl": 1}},
+          {"card": {"move": [0, 0.0, 3.59], "tilt": 0.0, "hl": 1}}
          ]
         },
         {
@@ -4674,14 +4767,14 @@
          "glide": true,
          "front": "pull",
          "set": [
-          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 6.13, 2.51], "tilt": -6.22, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 6.02, 3.02], "tilt": -3.57, "alpha": 1, "hl": 1}},
-          {"card": {"move": [0, 5.85, 1.32], "tilt": -0.0, "alpha": 1, "hl": 1}}
+          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "hl": 1, "alpha": 1, "once": true}},
+          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "hl": 1}},
+          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "hl": 1}},
+          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "hl": 1}},
+          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "hl": 1}},
+          {"card": {"move": [0, 6.13, 2.51], "tilt": -6.22, "hl": 1}},
+          {"card": {"move": [0, 6.02, 3.02], "tilt": -3.57, "hl": 1}},
+          {"card": {"move": [0, 5.85, 1.32], "tilt": -0.0, "hl": 1}}
          ]
         },
         {
@@ -4878,12 +4971,12 @@
          ]
         },
         {
-         "caption": "Fill the drawer and lock it. Press the front in as the knob starts to turn; with the others filled too, the wall is done. The rounds stand on their bases, bullets up.",
+         "caption": "Fill the drawer and lock it. Press the front in lightly as the knob starts to turn; with the others filled too, the wall is done. The rounds stand on their bases, bullets up.",
          "look": [-0.8, 0.45],
          "near": ["drawer", "frame1"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "Press the front in as the knob starts to turn; with the others filled too, the wall is done.",
+         "short": "Press the front in lightly as the knob starts to turn; with the others filled too, the wall is done.",
          "more": "which way up",
          "front": "knob",
          "set": [
@@ -4911,13 +5004,13 @@
          ]
         },
         {
-         "caption": "To carry a column: take out the clips at its side while it is still tied. A knob front covers them, so open the two drawers at each clip to their first stop, pry it out with a small screwdriver, and shut and lock the drawers again. This is only for moving the wall, two frames together.",
+         "caption": "To carry a column: take out the clips at its side while it is still tied. A knob front covers them, so open the two drawers at each clip to their first stop, pry it out with a small screwdriver, and shut and lock the drawers again. This is only for moving the wall. A higher column stays tied, or is emptied and taken down frame by frame.",
          "look": [-1.35, 0.85],
          "near": ["beside"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "Take out the clips at its side while it is still tied, with the two drawers there open.",
-         "more": "which ones",
+         "short": "Take out its side clips while it is still tied, with the two drawers there open.",
+         "warn": "Only for a column of one or two frames.",
          "front": "knob",
          "phase": "carry",
          "set": [
@@ -4943,13 +5036,13 @@
          ]
         },
         {
-         "caption": "To carry a column: take out the clips at its side while it is still tied. There is one in each seam between two frames side by side; a small screwdriver pries it out. This is only for moving the wall, two frames together.",
+         "caption": "To carry a column: take out the clips at its side while it is still tied. There is one in each seam between two frames side by side; a small screwdriver pries it out. This is only for moving the wall. A higher column stays tied, or is emptied and taken down frame by frame.",
          "look": [-1.2, 0.3],
          "near": ["beside"],
          "duration": 1.2,
          "hold": 1.6,
          "short": "Take out the clips at its side while it is still tied.",
-         "more": "which ones",
+         "warn": "Only for a column of one or two frames.",
          "front": "pull",
          "phase": "carry",
          "set": [
@@ -5064,11 +5157,12 @@
          ]
         },
         {
-         "caption": "Slide its feet in and lift. Grip the handle in its middle with your whole hand, and lift straight up.",
+         "caption": "Slide its feet in and lift. Push each in until it clicks, then lift straight up by the handle's middle. With its drawers shut it stands on the base's own rubber feet meanwhile. Hold its lowest frame from behind as you push, and lift with your whole hand.",
          "look": [-0.85, 0.35],
          "near": ["column", "carrier"],
          "duration": 1.2,
          "hold": 1.6,
+         "short": "Push each in until it clicks, then lift straight up by the handle's middle.",
          "warn": "Carry two frames at most, and don't swing them.",
          "phase": "carry",
          "set": [
@@ -5077,18 +5171,110 @@
          ]
         },
         {
-         "caption": "Put it down and slide its feet out. Pull them until they click, then tie it again. As long as it stands free, open one drawer at a time, to its first stop only, and don't pull at it.",
+         "caption": "Put it down and slide its feet out. Tip it back a little by the handle; draw each foot out by its hollow. That is under the foot's front end, behind its rubber, and takes a fingertip. Hold on to the handle, and pull until the foot clicks, your thumb against the base, so that the column stays where it is. Put it down a hand's breadth off the wall, so that its top has room.",
          "look": [-0.85, 0.4],
          "near": ["column", "carrier"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "Pull them until they click, then tie it again.",
-         "more": "until then",
-         "warn": "Don't open a drawer before the feet are out.",
+         "short": "Tip it back a little by the handle; draw each foot out by its hollow.",
+         "warn": "Feet out before any drawer opens.",
          "phase": "carry",
          "set": [
           {"column": {"move": [-60, 0, -70]}, "carrier": {"move": [-60, 0, -70]}},
-          {"feet1": {"move": [0, -46.0, 0], "hl": 1}}
+          {
+           "column": {"lean": [-5.1, 49.0, -19.5]},
+           "carrier": {"lean": [-5.1, 49.0, -19.5]},
+           "look": [-1.3, -0.12],
+           "near": ["feet1"]
+          },
+          {"feet1": {"move": [0, -46.0, 0], "hl": 1}},
+          {
+           "column": {"lean": [0, 49.0, -19.5]},
+           "carrier": {"lean": [0, 49.0, -19.5]},
+           "look": [-0.85, 0.4],
+           "near": ["column", "carrier"]
+          }
+         ]
+        },
+        {
+         "caption": "Tie it again. Change the covers back, push it to the wall and tie it. For its clips open only the top drawer. The handle's cover is in the way of the tie's screws, and at a new place the tie comes along. The clips at its side go in last, as they came out.",
+         "look": [-0.85, 0.45],
+         "near": ["column", "carrier"],
+         "duration": 1.0,
+         "hold": 1.6,
+         "short": "Change the covers back, push it to the wall and tie it.",
+         "warn": "Untied, open one drawer, to its first stop, and don't pull at it.",
+         "front": "knob",
+         "phase": "carry",
+         "set": [
+          {
+           "tie1": {"move": [-60, 0, 45], "alpha": 0},
+           "screws1": {"move": [-60, -45, 0], "alpha": 0},
+           "top": {"free": 1}
+          },
+          {"top": {"move": [0, -128.0, 0]}, "top-runners": {"move": [0, -64.0, 0]}},
+          {"clips-cover1": {"move": [0, -60, 0], "hl": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {
+           "clips-cover1": {"alpha": 0},
+           "carrier": {"move": [0, -16.0, 0]},
+           "look": [-0.85, 0.45],
+           "near": ["column", "carrier"]
+          },
+          {"carrier": {"move": [0, 0, 110], "alpha": 0}, "cover1": {"alpha": 1}},
+          {"cover1": {"move": [0, 0, -60]}},
+          {"cover1": {"move": [0, 16.0, 0], "hl": 1}},
+          {"clips-cover1": {"alpha": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {"clips-cover1": {"move": [0, 60, 0], "hl": 1}},
+          {
+           "look": [-0.85, 0.45],
+           "near": ["column", "carrier"],
+           "top": {"move": [0, 128.0, 0]},
+           "top-runners": {"move": [0, 64.0, 0]}
+          },
+          {"top": {"free": 0}},
+          {"column": {"move": [0, 120, 0], "hl": 1}, "near": ["column", "tie1"]},
+          {"tie1": {"alpha": 1}, "look": [-0.6, 0.55], "near": ["tie1", "screws1", "pin1"]},
+          {"tie1": {"move": [0, 0, -45], "hl": 1}},
+          {"screws1": {"alpha": 1}},
+          {"screws1": {"move": [0, 45, 0], "hl": 1}},
+          {"pin1": {"move": [-60, 0, 0], "alpha": 1}},
+          {"pin1": {"move": [0, 0, -45], "hl": 1}},
+          {"look": [-0.8, 0.45], "near": ["column", "side"]}
+         ]
+        },
+        {
+         "caption": "Tie it again. Change the covers back, push it to the wall and tie it. The handle's cover is in the way of the tie's screws, and at a new place the tie comes along. The clips at its side go in last, as they came out.",
+         "look": [-0.85, 0.45],
+         "near": ["column", "carrier"],
+         "duration": 1.0,
+         "hold": 1.6,
+         "short": "Change the covers back, push it to the wall and tie it.",
+         "warn": "Untied, open one drawer, to its first stop, and don't pull at it.",
+         "front": "pull",
+         "phase": "carry",
+         "set": [
+          {"tie1": {"move": [-60, 0, 45], "alpha": 0}, "screws1": {"move": [-60, -45, 0], "alpha": 0}},
+          {"clips-cover1": {"move": [0, -60, 0], "hl": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {
+           "clips-cover1": {"alpha": 0},
+           "carrier": {"move": [0, -16.0, 0]},
+           "look": [-0.85, 0.45],
+           "near": ["column", "carrier"]
+          },
+          {"carrier": {"move": [0, 0, 110], "alpha": 0}, "cover1": {"alpha": 1}},
+          {"cover1": {"move": [0, 0, -60]}},
+          {"cover1": {"move": [0, 16.0, 0], "hl": 1}},
+          {"clips-cover1": {"alpha": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {"clips-cover1": {"move": [0, 60, 0], "hl": 1}},
+          {"look": [-0.85, 0.45], "near": ["column", "carrier"]},
+          {"column": {"move": [0, 120, 0], "hl": 1}, "near": ["column", "tie1"]},
+          {"tie1": {"alpha": 1}, "look": [-0.6, 0.55], "near": ["tie1", "screws1", "pin1"]},
+          {"tie1": {"move": [0, 0, -45], "hl": 1}},
+          {"screws1": {"alpha": 1}},
+          {"screws1": {"move": [0, 45, 0], "hl": 1}},
+          {"pin1": {"move": [-60, 0, 0], "alpha": 1}},
+          {"pin1": {"move": [0, 0, -45], "hl": 1}},
+          {"look": [-0.8, 0.45], "near": ["column", "side"]}
          ]
         }
        ]
@@ -6015,7 +6201,7 @@
        "note": "solid, 100 % infill: the file sets it. Lying on their sides, the runners and stops with a 3 mm brim: trim it off clean, for it lies where they slide, also out of the runners' long groove, or the tray can't go in, and out of the stops' split, or they can't click in",
        "per": "drawer",
        "say": "They print solid. Trim the brims off clean, also out of the runners' long groove, where the tray slides, and out of the stops' split, or they can't click in.",
-       "short": "Trim the brims off clean, the long groove's and splits' too.",
+       "short": "Trim the brims off clean, also in the runners' groove and the stops' split.",
        "bed_mm": [180, 180],
        "layout": [[8.22, 0.0, 0], [-27.78, 0.0, 180], [33.22, 41.0, 0], [33.22, 69.0, 0], [36.22, 0.0, 0], [36.22, -54.0, 0]],
        "set": [2, 100, 4, 3],
@@ -7123,7 +7309,7 @@
        "note": "solid, 100 % infill: the file sets it. Lying on their sides, the runners and stops with a 3 mm brim: trim it off clean, for it lies where they slide, also out of the runners' long groove, or the tray can't go in, and out of the stops' split, or they can't click in",
        "per": "drawer",
        "say": "They print solid. Trim the brims off clean, also out of the runners' long groove, where the tray slides, and out of the stops' split, or they can't click in.",
-       "short": "Trim the brims off clean, the long groove's and splits' too.",
+       "short": "Trim the brims off clean, also in the runners' groove and the stops' split.",
        "bed_mm": [180, 180],
        "layout": [[8.22, 0.0, 0], [-27.78, 0.0, 180], [33.22, 41.0, 0], [33.22, 69.0, 0], [36.22, 0.0, 0], [36.22, -54.0, 0]],
        "set": [2, 100, 4, 3],

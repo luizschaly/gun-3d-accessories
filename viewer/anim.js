@@ -6,10 +6,10 @@
 // (alpha: 0 hidden, about 0.2 see-through, 1 solid) and glow (hl: 1 pulses the part orange for that step). They
 // come from the product's config.json ("animations"), or are built here: the trays' assembly.
 // spec: { name, items: [{ id, group: [names], at, from, alpha, overlay, arrow, hinge, tilt, turns, locks, free }], steps: [{ caption, duration, hold, look, near,
-//         set: { <id or group>: { at, move, tilt, free, alpha, hl } } }] }, with one drawn item per spec item (see animSet).
+//         set: { <id or group>: { at, move, tilt, lean, free, alpha, once, hl } } }] }, with one drawn item per spec item (see animSet).
 // from: how far from at it starts; at is then its place in the finished thing, and hinge, turns and locks are told there. set: or a list of them, one after the other, each in the step's duration.
-// tilt: degrees about the x axis through hinge, a point of the part. free: how far a knob is turned, 0 to 1, for what turns with it or is drawn in (turns, locks: knobTurn(), stack.js). look: from where a step is seen, [round, up], until another says otherwise; near: the ids and groups that fill the view. A move in
-// the list can have either, for what comes from then on. glide: the moves run into one another.
+// tilt: degrees about the x axis through hinge, a point of the part. lean: [degrees, y, z], everything named tips about the line along x through there, whatever else it does: below 0 back. free: how far a knob is turned, 0 to 1, for what turns with it or is drawn in (turns, locks: knobTurn(), stack.js). look: from where a step is seen, [round, up], until another says otherwise; near: the ids and groups that fill the view. A move in
+// the list can have either, for what comes from then on. glide: the moves run into one another. once: what appears in it is there at once, not faded in.
 // overlay: a copy of part of another item (a latch, a hook, a rib) drawn over it, shown only while highlighted.
 // arrow: [dx, dy, dz], a pointer (a push, a pull, a press) from at; arrows show only in the steps that set them.
 // Highlights also last only their step, or their part of one.
@@ -35,22 +35,24 @@ function boxMesh([W, D, H]) {                          // from its corner: a pri
 }
 const movesOf = st => [].concat(st.set || {});
 function animStates(spec) {                          // for each step the state of every item before it, and after each of its moves
-  let now = spec.items.map(i => ({ at: i.at, alpha: i.arrow ? 0 : i.alpha ?? 1, tilt: i.tilt || 0, free: i.free || 0, hl: 0 }));
+  let now = spec.items.map(i => ({ at: i.at, alpha: i.arrow ? 0 : i.alpha ?? 1, tilt: i.tilt || 0, lean: [0, 0, 0], free: i.free || 0, hl: 0 }));
   return spec.steps.map(st => [now, ...movesOf(st).map(set => now = now.map((old, n) => {
-    const i = spec.items[n], s = { at: old.at, alpha: i.arrow ? 0 : old.alpha, tilt: old.tilt, free: old.free, hl: 0 };
+    const i = spec.items[n], s = { at: old.at, alpha: i.arrow ? 0 : old.alpha, tilt: old.tilt, lean: old.lean, free: old.free, hl: 0 };
     for (const [k, ch] of Object.entries(set)) if (i.id === k || (i.group || []).includes(k)) {
       if (ch.at) s.at = ch.at;
       if (ch.move) s.at = add(s.at, ch.move);
-      s.tilt = ch.tilt ?? s.tilt; s.free = ch.free ?? s.free;
+      s.tilt = ch.tilt ?? s.tilt; s.lean = ch.lean ?? s.lean; s.free = ch.free ?? s.free;
       s.alpha = ch.alpha ?? (i.arrow && i.id === k ? 1 : s.alpha);       // an arrow named in a step shows in it
-      s.hl = ch.hl ?? s.hl;
+      s.hl = ch.hl ?? s.hl; s.once = !!ch.once;
     }
     return s;
   }))]);
 }
-// A drawn item where it is, at off: leaning by tilt, its knob turned so far. turns is told where the part is at home
-function animPut(it, i, off, { tilt, free }) {
-  it.off = off; let body; if (i.hinge) { const R = turned([1, 0, 0], tilt), c = add(i.hinge, off); body = { R, t: sub(c, carry({ R, t: NOWHERE }, c)) }; }
+// A drawn item where it is, at off: leaning by tilt, or all of it by lean, its knob turned so far. turns is told where the part is at home
+function animPut(it, i, off, { tilt, lean: [deg, y, z], free }) {
+  const about = (c, deg) => { const R = turned([1, 0, 0], deg); return { R, t: sub(c, carry({ R, t: NOWHERE }, c)) }; };
+  it.off = off; let body; if (i.hinge) body = about(add(i.hinge, off), tilt);
+  if (deg) { const all = about([0, y, z], deg); body = body ? { R: turned([1, 0, 0], tilt + deg), t: carry(all, body.t) } : all; }
   if (i.turns || i.locks) knobTurn(it, free, body); else it.body = body;
 }
 function animApply() {
@@ -61,10 +63,10 @@ function animApply() {
   const s0 = states[k][i], s1 = states[k][i + 1], pulse = 0.62 + 0.38 * Math.sin(A.t * 6.5);
   A.list.forEach((it, n) => {
     const a = s0[n], b = s1[n], i = spec.items[n];
-    const mid = (v, w) => v + (w - v) * f; animPut(it, i, a.at.map((v, ax) => mid(v, b.at[ax])), { tilt: mid(a.tilt, b.tilt), free: mid(a.free, b.free) });
+    const mid = (v, w) => v + (w - v) * f; animPut(it, i, a.at.map((v, ax) => mid(v, b.at[ax])), { tilt: mid(a.tilt, b.tilt), lean: [mid(a.lean[0], b.lean[0]), ...(b.lean[0] ? b : a).lean.slice(1)], free: mid(a.free, b.free) });
     const hl = a.hl + (b.hl - a.hl) * f;
     if (i.overlay) { it.alpha = hl; it.glow = hl * pulse; }
-    else { it.alpha = a.alpha + (b.alpha - a.alpha) * f; it.glow = hl * pulse * 0.75; }
+    else { it.alpha = b.once ? b.alpha : a.alpha + (b.alpha - a.alpha) * f; it.glow = hl * pulse * 0.75; }
     if (i.arrow && it.alpha > 0) {                    // arrows nudge along their direction
       const w = 3 * Math.sin(A.t * 7);
       it.off = add(it.off, norm(i.arrow).map(v => v * w));

@@ -19,7 +19,7 @@ import module as M
 import rail as R
 import tests as TP
 from module import DRAWER_STEP, FIRST, FULL, XC, ov
-from geometry import JoinType, add, block, hull, rect                    # after module, which says where it is
+from geometry import JoinType, add, block, circle, ext, hull, rect                    # after module, which says where it is
 from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, E_PLA, FAT, LAYER, MU, OVER, PATCH, RUB, SLICER, TOUCH, Bricks, Flat, across, bears, last_free, need, printable,
                            printed_g, printed_off, pulled, run, section, settle, solids, squeezed, thick)
 
@@ -49,6 +49,8 @@ SPREAD = 0.2        # mm: a printer's first two layers may be this much fatter s
 PASSES = 16.0       # mm: so much further out than its stop a finger's bump is in front of the lug
 PROUD = 0.5         # mm: a spring that wasn't pushed all the way into its pocket
 TWEEZERS, SLANT = (2.0, 0.6, 85.0, 4.0, 8.0), 40.0        # mm, degrees: the tips of common ones, wide and thick; how long they are, and how far open and how wide at their end; and how they go in, to the wall
+THIN, THIN_SLANT = ((4.0, 1.0, 12.0), (2.0, 100.0), (14.0, 100.0)), 20.0        # mm, degrees: what a stop is pushed home with, a small flat screwdriver, 4 wide, for the runner's lips are 5 apart: its blade, wide, thick, long; its
+                    # shaft and its handle, radius and long; and how it goes in, to the wall. At 30 its handle would meet the bay's other side
 GRIP = 10.0         # mm: a fingertip on a release, wide and high
 G_N = 9.81e-3       # N a gram weighs
 SLICE = 10.0        # mm: a part's weight is taken to be in pieces so long
@@ -364,12 +366,13 @@ def small_parts_fit():
                 proud_mm3=slides_in, moved_out_mm3=held, halves_bend_mm=aside_, strain_pct=round(strain, 2))
 
 
-def stop_comes_out():
-    """Tweezers take a runner's stop out again, to change a spring, with one hand, the frame standing or on its side: with the drawer and the divider out and the runner pulled out to its spring they go in slanting from the front of the bay,
-    one leg over the stop's two halves and one under them; pressed together they bend the ridges into the hole, and pulled they bring the stop along, first a hair to the front, off the back of its hole. Step by step on the solids: nothing in the way of the legs, nor of the stop."""
+def stop_comes_out(around=None):
+    """Tweezers take a runner's stop out again, to change a spring, with one hand, the frame standing or on its side: with the drawer out and the runner pulled out to its spring they go in slanting from the front of the bay,
+    one leg over the stop's two halves and one under them; pressed together they bend the ridges into the hole, and pulled they bring the stop along, first a hair to the front, off the back of its hole. Step by step on the solids: nothing in the way of the legs, nor of the stop.
+    around: what else to look at it in than the frame alone, so far as the lowest drawer's left side sees it."""
     (wide, thick_, long, grip, back), at = TWEEZERS, R.CHANNEL_MID - R.RUN_MID
     y = 0.3 - R.JOINT                                            # so far the runner may be off its spring, and its arms still don't touch
-    still, stop = R.runner().translate((0, y, at)) + frame(), R.runner_stop().translate((0, y - R.STOP_CLR, at))
+    still, stop = R.runner().translate((0, y, at)) + (around or frame()), R.runner_stop().translate((0, y - R.STOP_CLR, at))
     (ear, deep, a, b), rear, z = R.EAR, R.STOP_IN[1] + y - R.STOP_CLR, R.CHANNEL_MID
     root = rear - R.SPLIT[0]
     held = rear - b - wide / 2 * math.sin(math.radians(SLANT)) - 0.3                 # here the legs press
@@ -395,6 +398,37 @@ def stop_comes_out():
     ends = leg(ear, 0.0).bounding_box()
     return need(max(out.values()) <= RUB and press <= R.SPLIT[1] - 0.05 and force <= 10 and 100 * 1.5 * thin * press / (held - root) ** 2 <= SNAP and ends[1] <= 15 and ends[3] <= 90, **out,
                 each_half_pressed_mm=round(press, 2), free_at_mm=round(free, 2), with_n=round(force, 1), strain_pct=round(100 * 1.5 * thin * press / (held - root) ** 2, 2), tweezers_reach_x_y=(round(ends[3], 1), round(ends[1], 1)))
+
+
+def in_place(m, side, level):
+    """What stands in the lowest frame, as this side and level of it sees it: drawn where the lowest drawer's left side is."""
+    return M.on_side(m, side).translate((0, 0, -level * DRAWER_STEP))
+
+
+def with_divider():
+    """A runner's stop and its spring go in and come out with the divider in its place too, on both sides and both levels: the tweezers and the stop as in stop_comes_out(), and then the stop, or a spring before its runner is in,
+    forward out of the bay between the two runners. A fingertip gets the stop in only until it meets the runner; so deep the last push is, which takes something THIN: straight in from the front it reaches the stop, and goes with
+    it all the way home."""
+    at, y, out = R.CHANNEL_MID - R.RUN_MID, 0.3 - R.JOINT, {}
+    runners = add([M.on_side(R.runner(), s) for s in SIDES]).translate((0, y, at))
+    stop, coil_ = R.runner_stop().translate((0, y - R.STOP_CLR, at)), R.spring()
+    (wide, thick_, long), (r, shaft), (grip, handle) = THIN
+    face_, middle = R.STOP_X[1], stop.bounding_box()[4] - wide / 2 - 1
+    tool = block(-thick_, -long, 0, 0, -wide / 2, wide / 2) + (ext(circle(r), 0, shaft) + ext(circle(grip), shaft, shaft + handle)).rotate((90, 0, 0)).translate((-thick_ / 2, -long, 0))
+    a = math.radians(THIN_SLANT)
+    tool = tool.rotate((0, 0, THIN_SLANT)).translate((face_ + 0.02 + thick_ * math.cos(a), middle, R.CHANNEL_MID))
+    tip = block(face_, middle - GRIP / 2, face_ + GRIP, middle + GRIP / 2, R.CHANNEL_MID - GRIP / 2, R.CHANNEL_MID + GRIP / 2)
+    for side in SIDES:
+        for level in LEVELS:
+            empty, full_ = (in_place(m + B.divider(), side, level) for m in (B.frame(), frame()))
+            still = full_ + runners
+            deep = last_free(6.0, 0.0, lambda d: ov(tip.translate((d, 0, 0)), still) > RUB)
+            ways = {"stop_forward": max(ov(stop.translate((12, -d, 0)), still) for d in np.arange(0, 100, STEP)),
+                    "spring": max(ov(coil_.translate((d, 0, 0)), empty) for d in np.arange(0, 22.1, 0.5)), "spring_forward": max(ov(coil_.translate((22, -d, 0)), empty) for d in np.arange(0, 100, STEP)),
+                    "tool_in": max(ov(tool.translate((deep + math.sin(a) * d, -math.cos(a) * d, 0)), still + stop.translate((deep, 0, 0))) for d in np.arange(0, 100, STEP)),
+                    "tool_pushes": max(ov(tool.translate((d, 0, 0)), still) for d in np.arange(0, deep + 0.1, 0.1))}
+            out[f"{side}, {level}"] = need(max(ways.values()) <= RUB, side=side, level=level, last_push_mm=round(deep, 2), touch_mm3=ways) | {"tweezers": stop_comes_out(full_)}
+    return out
 
 
 def nothing_soft():
@@ -836,7 +870,7 @@ def test_is_real():
 def rail_checks(tell=None) -> dict:
     """What a drawer runs in: raises AssertionError with the check's name and its numbers."""
     return run({"whole": lambda: solids(parts()), "sides_apart": sides_apart, "slides": slides, "first_stop": first_stop, "full_stop": full_stop,
-                "arms_again": arms_again, "one_hand": one_hand, "leaves": leaves, "small_parts_fit": small_parts_fit, "stop_comes_out": stop_comes_out, "nothing_soft": nothing_soft, "one_shape": one_shape,
+                "arms_again": arms_again, "one_hand": one_hand, "leaves": leaves, "small_parts_fit": small_parts_fit, "stop_comes_out": stop_comes_out, "with_divider": with_divider, "nothing_soft": nothing_soft, "one_shape": one_shape,
                 "divider_room": divider_room, "bolts_can_catch": bolts_can_catch, "cushions": cushions, "yank": yank, "reach": reach, "turns_free": turns_free,
                 "held_sideways": held_sideways, "overlap": overlap, "strong": strong, "sag": sag, "off_the_floor": off_the_floor, "any_printer": any_printer,
                 "walls": lambda: thick({name: m for name, m in parts().items() if name != "channel"}), "prints": lambda: printable(parts())}, tell)
