@@ -2645,12 +2645,12 @@
          ]
         },
         {
-         "caption": "Slide its feet in and lift. Push each in until it clicks, then lift straight up by the handle's middle. With its drawers shut it stands on the base's own rubber feet meanwhile. Hold its lowest frame from behind as you push, and lift with your whole hand.",
+         "caption": "Slide its feet in and lift. Hold the lowest frame from behind as you push; lift by the handle's middle. Push each foot until it clicks. With its drawers shut the column stands on the base's own rubber feet meanwhile. Then lift straight up, with your whole hand.",
          "look": [-0.85, 0.35],
          "near": ["column", "carrier"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "Push each in until it clicks, then lift straight up by the handle's middle.",
+         "short": "Hold the lowest frame from behind as you push; lift by the handle's middle.",
          "warn": "Carry two frames at most, and don't swing them.",
          "phase": "carry",
          "set": [
@@ -2659,13 +2659,13 @@
          ]
         },
         {
-         "caption": "Put it down and slide its feet out. Tip it back a little by the handle; draw each foot out by its hollow. That is under the foot's front end, behind its rubber, and takes a fingertip. Hold on to the handle, and pull until the foot clicks, your thumb against the base, so that the column stays where it is. Put it down a hand's breadth off the wall, so that its top has room.",
+         "caption": "Put it down and slide its feet out. Set it a hand's breadth off the wall, so that its top has room. Tip it back slightly; pull each foot with your thumb against the base. A finger goes into the hollow under the foot's front end, behind its rubber. Pull until it clicks: the thumb keeps the column where it is.",
          "look": [-0.85, 0.4],
          "near": ["column", "carrier"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "Tip it back a little by the handle; draw each foot out by its hollow.",
-         "warn": "Feet out before any drawer opens.",
+         "short": "Tip it back slightly; pull each foot with your thumb against the base.",
+         "warn": "Hold the handle; feet out before drawers open.",
          "phase": "carry",
          "set": [
           {"column": {"move": [-60, 0, -70]}, "carrier": {"move": [-60, 0, -70]}},
@@ -5157,12 +5157,12 @@
          ]
         },
         {
-         "caption": "Slide its feet in and lift. Push each in until it clicks, then lift straight up by the handle's middle. With its drawers shut it stands on the base's own rubber feet meanwhile. Hold its lowest frame from behind as you push, and lift with your whole hand.",
+         "caption": "Slide its feet in and lift. Hold the lowest frame from behind as you push; lift by the handle's middle. Push each foot until it clicks. With its drawers shut the column stands on the base's own rubber feet meanwhile. Then lift straight up, with your whole hand.",
          "look": [-0.85, 0.35],
          "near": ["column", "carrier"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "Push each in until it clicks, then lift straight up by the handle's middle.",
+         "short": "Hold the lowest frame from behind as you push; lift by the handle's middle.",
          "warn": "Carry two frames at most, and don't swing them.",
          "phase": "carry",
          "set": [
@@ -5171,13 +5171,13 @@
          ]
         },
         {
-         "caption": "Put it down and slide its feet out. Tip it back a little by the handle; draw each foot out by its hollow. That is under the foot's front end, behind its rubber, and takes a fingertip. Hold on to the handle, and pull until the foot clicks, your thumb against the base, so that the column stays where it is. Put it down a hand's breadth off the wall, so that its top has room.",
+         "caption": "Put it down and slide its feet out. Set it a hand's breadth off the wall, so that its top has room. Tip it back slightly; pull each foot with your thumb against the base. A finger goes into the hollow under the foot's front end, behind its rubber. Pull until it clicks: the thumb keeps the column where it is.",
          "look": [-0.85, 0.4],
          "near": ["column", "carrier"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "Tip it back a little by the handle; draw each foot out by its hollow.",
-         "warn": "Feet out before any drawer opens.",
+         "short": "Tip it back slightly; pull each foot with your thumb against the base.",
+         "warn": "Hold the handle; feet out before drawers open.",
          "phase": "carry",
          "set": [
           {"column": {"move": [-60, 0, -70]}, "carrier": {"move": [-60, 0, -70]}},

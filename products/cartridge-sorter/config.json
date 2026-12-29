@@ -1499,7 +1499,7 @@
          "hold": 4
         },
         {
-         "caption": "Pour in a handful, up to 14 cases: then turn the crank clockwise: a little more than one turn a second. When it gets stiff, turn it back a turn and go on. The .308 box is to be emptied when a dozen are in it.",
+         "caption": "Pour in a handful, up to 14 cases: then turn the crank clockwise: a little more than one turn a second. If it gets stiff, turn it back a turn and go on. Empty the .308 box when a dozen are in it.",
          "short": "At most 14 cases: crank clockwise, back a turn if it's stiff. Empty the .308 box after 12.",
          "more": "how fast",
          "warn": "Take out any live rounds first.",
@@ -2069,7 +2069,7 @@
          "hold": 2.2
         },
         {
-         "caption": "Load the program from firmware/sorter onto the Arduino, and wire it as the top of sorter.ino says. Button and light go in the hood's top, the Arduino, without its pins, slides between its two ribs, and the motor driver, wrapped in tape, lies beside it: a drop from a glue gun keeps each in place. The cable leaves through the hole behind, and two screws keep the hood on.",
+         "caption": "Load the program from firmware/sorter onto the Arduino, and wire it as the top of sorter.ino says. Button and light go in the hood's top, the Arduino, without its pins, slides between its two ribs, and the motor driver, wrapped in tape, lies beside it: a drop of hot glue keeps each in place. The cable leaves through the hole behind, and two screws hold the hood.",
          "short": "Wire it as the top of sorter.ino says. Two screws hold the hood.",
          "more": "what goes where",
          "warn": "Wrap the motor driver in tape.",
@@ -2107,9 +2107,9 @@
          "hold": 4
         },
         {
-         "caption": "Pour in a handful, up to 14 cases: then press the button; the cup should turn clockwise, seen from above (or swap the motor's two wires). It backs off from a jam by itself, and stops after three minutes. A blinking light says that a case hangs: free it, then press again. The .308 box is to be emptied when a dozen are in it.",
-         "short": "At most 14 cases: press the button. The cup should turn clockwise, or swap its motor's wires.",
-         "more": "light, .308 box",
+         "caption": "Pour in a handful, up to 14 cases: then press the button; the cup should turn clockwise, seen from above (if not, swap the motor's two wires). It backs off from a jam by itself, and stops after three minutes. If the light blinks, a case hangs: free it, then press again. Empty the .308 box when a dozen are in it.",
+         "short": "At most 14 cases: press the button. Empty the .308 box after 12.",
+         "more": "which way, the light",
          "warn": "Take out any live rounds first.",
          "set": {"hood": {"hl": 1}},
          "duration": 0.6,
