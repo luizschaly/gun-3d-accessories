@@ -25,8 +25,10 @@ Every clearance is an assumption: nothing here has been printed yet.
 """
 import functools
 import math
+from pathlib import Path
 
 import numpy as np
+from matplotlib import font_manager
 
 import module as M
 import rail as R
@@ -147,13 +149,16 @@ CARD_BUMP = (0.45, 8.0, 25.0)        # ... the bumps before its lower edge: high
 
 # ---------------------------------------------------------------- what the cards say
 FONT = "DejaVu Sans:bold"
+for file in sorted((Path(__file__).parent / "fonts").glob("*.ttf")):
+    font_manager.fontManager.addfont(file)
 LABEL_T = 0.6       # its letters, white: three layers, the last ones, so a card takes one change of filament. They stand on its face
-# the knob front's: the caliber, and small under it how many rounds
-LABEL_CAP = 6.4     # its capitals, for every caliber alike. ".45 ACP" and ".357 MAG" fit beside the knob in one line only so small that their strokes would be thinner than two lines of a
-                    # nozzle; so what has two words has two lines
-LABEL_X, LABEL_LINE = 2.6, 2.4           # from the plate's left side, as in the picture; and between its two lines
-ROUNDS = ("DejaVu Sans", 3.4, 0.3, 0.09) # that small line: its type, its height, so much more between its letters and so much fatter: then its strokes and its gaps are one line of a nozzle wide
-ROUNDS_GAP = 3.2    # under the name
+# the knob front's, as in the picture: the caliber, and small under it how many rounds, in the picture's own type (Archivo; fonts/OFL.txt). Its thin strokes are thinner than two lines of a nozzle
+# at this size: so every letter is made fatter all round, and up and down some more, and then they are moved apart
+LABEL = {"small": ("Slider Card:bold", 5.3, 0.1, 0.0, 0.1), "tall": ("Slider Card Narrow:bold", 4.4, 0.1, 0.05, 0.26)}          # the type, its capitals, one size for all cards of a bay, so
+                    # that the longest fits; so much fatter, so much more up and down, and so much more between two letters
+ROUNDS = ("Slider Card Small:500", 3.4, 0.08, 0.0, 0.3)          # the same of the small line
+LABEL_X = 2.7       # from the plate's left side
+LABEL_Z, ROUNDS_Z = 1.5, 5.7             # the name's lower edge under the plate's middle, and the small line's under that
 # the pull front's (v12's card): the caliber, and beside it, on a tall one over it, a texture that says what is in the drawer
 PULL_CAP = {"small": 7.4, "tall": 9.0}   # one size for all cards of a bay, so that the longest fits
 MARGIN = {"small": (4.5, 2.2, 1.25), "tall": (5.0, 5.0, 5.0)}        # the label's from the left; the texture's from the right, and from below and above
@@ -519,17 +524,18 @@ def left_low(cs, x, z):
     return cs.translate((x - b[0], z - b[1]))
 
 
+def line(text, font, cap, fat, high, more):
+    """A line of a knob front's card, from (0, 0): LABEL and ROUNDS say how."""
+    letters = sorted(G.text2d(text, cap - 2 * (fat + high), font).decompose(), key=lambda c: c.bounds()[0])          # every one is a piece
+    fatter = [c.translate((i * more, 0)).offset(fat, JoinType.Miter) for i, c in enumerate(letters)]
+    return left_low(union([c.translate((0, z)) for c in fatter for z in (-high, 0, high)]), 0, 0)
+
+
 def says(cal):
-    """(x, z) What the knob front's card says: its lines from below, in the middle of the plate's height."""
-    font, cap, more, fat = ROUNDS
-    small = sorted(G.text2d(f"{len(cal.holes)} rounds", cap, font).decompose(), key=lambda c: c.bounds()[0])           # every letter is one piece
-    lines = [union([c.translate((i * more, 0)) for i, c in enumerate(small)]).offset(fat, JoinType.Miter)] + [G.text2d(word, LABEL_CAP, FONT) for word in reversed(cal.label.upper().split())]
-    gaps, s = [0.0, ROUNDS_GAP, LABEL_LINE], seat(cal.bay, "knob")
-    high, z, out = [c.bounds()[3] - c.bounds()[1] for c in lines], 0.0, []
-    for cs, h, gap in zip(lines, high, gaps):
-        out.append(left_low(cs, s.x0 + LABEL_X, z + gap))
-        z += gap + h
-    return union(out).translate((0, (s.z0 + s.z1 - z) / 2))
+    """(x, z) What the knob front's card says: the name over the middle of the plate, the rounds under it, both from the left."""
+    s = seat(cal.bay, "knob")
+    x, z = s.x0 + LABEL_X, (s.z0 + s.z1) / 2 - LABEL_Z
+    return line(cal.label.upper(), *LABEL[cal.bay]).translate((x, z)) + line(f"{len(cal.holes)} rounds", *ROUNDS).translate((x, z - ROUNDS_Z))
 
 
 @functools.cache
@@ -700,6 +706,15 @@ def click_finger(bent: float = 0.0) -> Manifold:
 def click_fingers() -> Manifold:
     left = click_finger()
     return on_side(left, "left") + on_side(left, "right")
+
+
+def on_tray(bay: str, front: str, pattern: str = PATTERNS[0], turn: float = 0) -> dict[str, Manifold]:
+    """All that is printed of a front but its card, by its file's name, on the tray, the knob turned so."""
+    if front == "pull":
+        return {f"front-pull-{bay}": pull_front(bay)}
+    left, right = bolts(bay, turn)
+    return {f"front-knob-{bay}-{pattern}": knob_front(bay, pattern), f"knob-{bay}": knob(bay, turn), f"knob-bar-{bay}": knob_bar(bay, turn), f"knob-roof-{bay}": roof(bay), **drive(bay, turn),
+            f"bolt-{bay}-left": left, f"bolt-{bay}-right": right}
 
 
 def corner(bay):

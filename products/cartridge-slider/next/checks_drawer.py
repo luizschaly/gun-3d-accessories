@@ -42,10 +42,8 @@ def rounds(cal):
 
 @functools.cache
 def fittings(cal, front, turn=0):
-    """What a front puts on the tray: itself, its card and, with the knob turned so, its drive and its bolts."""
-    if front == "pull":
-        return F.pull_front(cal.bay) + F.card(cal, front) + F.card(cal, front, True)
-    return add([F.knob_front(cal.bay, F.PATTERNS[0]), F.knob(cal.bay, turn), F.knob_bar(cal.bay, turn), F.roof(cal.bay), *F.drive(cal.bay, turn).values(), *F.bolts(cal.bay, turn), F.card(cal, front)])
+    """What a front puts on the tray: itself, with the knob turned so, and its cards."""
+    return add([*F.on_tray(cal.bay, front, turn=turn).values(), F.card(cal, front), F.card(cal, front, True)])
 
 
 @functools.cache
@@ -67,8 +65,7 @@ def apart(cal):
     for front in FRONTS:
         for kind, own in kinds.items():
             cassette = {"cassette": D.cassette(cal.bay), "its lid": D.cassette_lid(cal.bay)}
-            alone = F.pull_front(cal.bay) if front == "pull" else fittings(cal, front) - F.card(cal, front)
-            parts = own | cassette | {"front": alone, "card": F.card(cal, front, kind == "foam"), "the cassette's room": block(*room[:5], room.z1 + 50)}
+            parts = own | cassette | {"front": add(F.on_tray(cal.bay, front).values()), "card": F.card(cal, front, kind == "foam"), "the cassette's room": block(*room[:5], room.z1 + 50)}
             names = list(parts)
             overlap = {f"{a}, {b}": ov(parts[a], parts[b]) for i, a in enumerate(names) for b in names[i + 1:] if not (a in cassette and b == names[-1])}
             worst[f"{kind}, {front}"] = max(overlap.values())

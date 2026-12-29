@@ -5,8 +5,8 @@
                 for the runners hold an open drawer level. It prints flat, rails and all: nothing of it hangs more than a rail's steps.
   the deck      a thin plate with the cartridge inserts' hexagonal holes. It clicks in under two bumps before it and two behind it.
   the pad       foam in the deck's place, cut from a sheet.
-  the cassette  holds the silica, right behind the front: slots toward the rounds, and a lid that clicks on by a tab at each end. Where the tabs are a hand grips it, over
-                the tray's sides, so it holds its lid on while it is carried.
+  the cassette  holds the silica, right behind the front: slots toward the rounds, and a lid that clicks on by a tab at each end. The lid is longer than the cassette:
+                a fingertip goes under each of its ends, over the tray's sides, and lifts it out.
 
 What a frame and a front see of a drawer is the same for every caliber of a bay. Every clearance is an assumption: nothing here has been printed yet.
 """
@@ -39,9 +39,10 @@ POST_SPACING = 22.0          # the posts are at least this far apart, as in the 
 CASSETTE_CLR = (0.3, 0.4, 0.5)       # in its room: at each end, in front and behind, over it
 CASSETTE_WALL = 1.2                  # its walls, its floor and its lid
 TAB_T, TAB_W, TAB_L = 1.0, 6.0, 13.0     # thick, wide, long under the lid
-TAB_GAP, TAB_BUMP, TAB_CLR = 0.2, 0.65, 0.15     # to the cassette's end; its bump, out of it; the bump in its catch
+TAB_GAP, TAB_BUMP, TAB_CLR = 0.2, 0.75, 0.15     # to the cassette's end; its bump, out of it; the bump in its catch
 RIM = (1.0, 1.5, 0.2)                # the rim under the lid: thick, deep, clear of the walls
 VENT, VENT_WALL, VENT_L = 1.0, 1.4, 14.0         # the slots: wide, the wall between them, long at most
+EAR = 4.0           # the lid stands out over each end of the cassette so far: as deep as the pad of a fingertip that lifts it there, and still inside the tray's outside
 UNDER_ROOF = 0.8    # its room ends so far under the bay's roof, and itself 0.5 lower: a drawer can be lifted 0.9 in its runners
 SILICA_ROOM = {bay: Room(F.SIDE_IN[0], SILICA_Y[0], TRAY_W - F.SIDE_IN[0], SILICA_Y[1], FLOOR, b.h - GAP - UNDER_ROOF) for bay, b in BAYS.items()}       # what the cassette has, walls of the tray to all sides but up
 
@@ -167,10 +168,10 @@ def cassette(bay: str) -> Manifold:
 
 @functools.cache
 def cassette_lid(bay: str) -> Manifold:
-    """On its cassette. It prints lying on its top: the rim that finds the cassette's walls, and the tabs, stand up."""
+    """On its cassette, an ear over each end. It prints lying on its top: the rim that finds the cassette's walls, and the tabs, stand up."""
     (x0, y0, x1, y1, _, z1), room = cassette_box(bay)
     under, foot, e, (thick, deep, clear) = room.z1, room.z1 - TAB_L, 0.4, RIM
-    plate = hull([block(x0 + e, y0 + e, x1 - e, y1 - e, under, z1), block(x0, y0, x1, y1, under, z1 - e)])
+    plate = hull([block(x0 - EAR + e, y0 + e, x1 + EAR - e, y1 - e, under, z1), block(x0 - EAR, y0, x1 + EAR, y1, under, z1 - e)])
     rim = rect(room.x0, room.y0, room.x1, room.y1).offset(-clear, JoinType.Miter)
     tab = rect(x0, foot, x0 + TAB_T, under + 0.01) + (tab_bump(x0 + TAB_T, foot + TAB_BUMP) ^ rect(x0, foot, x0 + 5, under))
     middle = (y0 + y1) / 2
@@ -189,12 +190,7 @@ def parts(cal, front: str, foam: bool = False) -> dict[str, Manifold]:
     """All that is printed for a drawer with that front, "knob" or "pull", by its file's name (a caliber's own without the caliber): shut, its knob locked. The runners are the frame's."""
     bay, kind = cal.bay, "-foam" if foam else ""
     out = {f"tray{kind}": tray(cal, foam), **({} if foam else {"hole-deck": deck(cal)}), f"silica-cassette-{bay}": cassette(bay), f"silica-cassette-lid-{bay}": cassette_lid(bay)}
-    if front == "pull":
-        return out | {f"front-pull-{bay}": F.pull_front(bay), f"card-pull{kind}": F.card(cal, front, foam)}
-    left, right = F.bolts(bay, 0)
-    pattern = F.PATTERNS[foam]
-    return out | {f"front-knob-{bay}-{pattern}": F.knob_front(bay, pattern), "card-knob": F.card(cal, front), f"knob-{bay}": F.knob(bay, 0), f"knob-bar-{bay}": F.knob_bar(bay, 0),
-                  f"knob-roof-{bay}": F.roof(bay), **F.drive(bay), f"bolt-{bay}-left": left, f"bolt-{bay}-right": right}
+    return out | F.on_tray(bay, front, F.PATTERNS[foam]) | {f"card-{front}{kind if front == 'pull' else ''}": F.card(cal, front, foam)}
 
 
 def deck_click(cal) -> tuple:
