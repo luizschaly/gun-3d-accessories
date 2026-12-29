@@ -62,5 +62,16 @@ const E = 2000, F = 5;
   console.log(`     two things standing on a beam: the strips push ${push.map(p => p.toFixed(3)).join(" and ")} N`);
   near("its sag, mm", -probe[0], F * x * (3 * span ** 2 - 4 * x * x) / (4 * E * b * h ** 3), 0.03); near("its stress, MPa", s, 3 * F * x / (b * h * h), 0.05); near("each strip, N", push[0], F / 2, 0.001);
 }
+{ // pushed aside at its top and held back at its foot, a tower stands on its edges: FH / span more on the one, less on the other
+  const v = tris([[0, 0, 0], [12, 20, 60]]), strip = (y, z, face) => ({ spots: [3, 6, 9].map(x => [x, y]), z, r: 0.4, face: [2, face] });
+  ask({ part: 7, prepare: { v, size: [4, 5, 10], E } });
+  const { push } = ask({ part: 7, load: [{ ...strip(10, 60), force: [0, F, 0] }, { ...strip(10, 0), force: [0, -F, 0] }, { ...strip(10, 60), force: [0, 0, -40] }], rest: [[strip(2, 0, -1), strip(18, 0, -1)]] });
+  near("a push aside, the edge it leans away from, N", push[0], 20 - F * 60 / 16, 0.001); near("and the other", push[1], 20 + F * 60 / 16, 0.001);
+}
+{ // long and thin, in boxes as long as they like: a beam whose forces balance as they are, seen from where it is held: sag FL³/48EI
+  const L = 160, b = 6, h = 12, v = tris([[0, 0, 0], [b, L, h]]), at = (y, z) => ({ spots: [1.5, 4.5].map(x => [x, y]), z, r: 0.4 }), load = [{ ...at(80, h), force: [0, 0, -40] }, { ...at(20, 0), force: [0, 0, 20] }, { ...at(140, 0), force: [0, 0, 20] }];
+  const { nodes } = ask({ part: 8, prepare: { v, size: [1.5, 4, 1.5], E, nu: 0 } }).ready, { probe, at: out } = ask({ part: 8, load, sits: [at(20, 0), at(140, 0)], probe: [at(80, 0), at(20, 0), at(140, 0)] }), I = b * h ** 3 / 12; let s = 0; for (let o = 0; o < out.length; o += 9) s = Math.max(s, out[o + 1]);
+  console.log(`     a long beam: ${nodes} nodes`); near("its sag, mm", -probe[0], 40 * 120 ** 3 / (48 * E * I) + 40 * 120 / (4 * (E / 2) * b * h * 5 / 6), 0.02); near("its two holds stay where they are, mm", 1 + Math.hypot(probe[1], probe[2]), 1, 1e-6); near("its stress, MPa", s, 40 * 120 / 4 / (b * h * h / 6), 0.05);
+}
 console.log(bad ? `${bad} off` : "the stress worker agrees with the book");
 process.exit(bad ? 1 : 0);

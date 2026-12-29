@@ -363,7 +363,7 @@ const tryMix = () => { const mix = []; for (const d of TR.bodies[0].drawers) (mi
 // How a column stands, in the Playground's words and by its sum, whatever is about to happen; tied, by what the tie is pulled with here
 function tryStands() {
   const sum = TR.base ? columnSum(tryMix()) : {}, { sums } = set.accessories, outs = TR.bodies[0].drawers.map(slid).filter(mm => mm > 1), much = tied() && TR.pulls > sums.tied.holds_n, n = `${TR.pulls.toFixed(0)} N`;
-  const V = columnsSay([{ ...sum, key: "0,0", tied: tied(), how: !TR.base ? "bare" : much ? "gives" : tied() ? "stands" : standsHow(sum), out: outs.length ? `${outs.length > 1 ? "all" : "one"}-${Math.max(...outs) > stopsOf(cal)[0] + 0.5 ? "full" : "first"}` : "" }], tied());
+  const V = columnsSay([{ ...sum, key: "0,0", tied: tied(), based: TR.base, how: !TR.base ? "bare" : much ? "gives" : tied() ? "stands" : standsHow(sum), out: outs.length ? `${outs.length > 1 ? "all" : "one"}-${Math.max(...outs) > stopsOf(cal)[0] + 0.5 ? "full" : "first"}` : "" }], tied());
   if (much) V.say = `It is pulled with ${n}. It is meant to hold ${sums.tied.holds_n} N.`; else if (tied()) Object.assign(V, { care: false, say: "Screwed to the wall, the tie holds it with any drawer out." });      // here it is screwed on
   return { ...V, spare: tied() ? undefined : sum.spare_mm };
 }

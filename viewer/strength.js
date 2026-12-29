@@ -9,17 +9,19 @@
 // shapes, so one box through a wall bends as it should. The equations are solved directly (nested dissection, a multifrontal
 // Cholesky): slow once for a part and the way it is held, then each load on it takes a moment.
 //
-// Messages: {wasm: the compiled module}, first; then {id, prepare: {v: triangles, mm (9 floats each), size: the boxes' size, mm, nodes: at most about so many, E: MPa,
+// Messages: {wasm: the compiled module}, first; then {id, prepare: {v: triangles, mm (9 floats each), size: the boxes' size, mm, one number or one for each axis, nodes: at most about so many, E: MPa,
 //   nu, fine: the longest edge to draw, mm, holds: [region] or none}} -> {id, ready: {nodes, boxes, for its triangles cut to "fine", so
 //   colours have corners to sit on: count: how many corners, at: their places, map: the three corners of every triangle}}
-//   {id, load: [{region, force: [N, N, N]}, …], rest: [[region, …], …], probe: [region, …]} -> {id, at: 9 floats for each
+//   {id, load: [{region, force: [N, N, N]}, …], rest: [[region, …], …], sits: [region, …], probe: [region, …]} -> {id, at: 9 floats for each
 //   numbered corner, the stress (xx yy zz xy yz zx, MPa) and the movement (mm), push: what the rest pushes, N upwards, a number
 //   for each of its regions, set: which rest it was, probe: how far each region moved up, mm}
 // region: {lo, hi, face: [axis, sign]}: the part's faces towards sign along axis inside the box lo to hi. holds: the same,
 // with "way" (the axes held; all three without it). A part without holds is free, and carried by its "rest": the regions
-// that push back up (or, from above, down) so that the forces balance. The first rest that only pushes is taken, or the last.
-// A load can also stand on a floor at many places instead of a region: {spots: [[x, y], …], z: the floor's height, r: how far
-// around each it reaches, force}, the same share at each place.
+// that push back up (or, from above, down) so that the forces and their moments balance, those of forces aside too, which must add up
+// to nothing by themselves. The first rest that only pushes is taken, or the last. Forces that balance as they are need no rest: "sits"
+// says from which regions its movement is seen.
+// A load, and a region, can also be many places on a floor: {spots: [[x, y], …], z: the floor's height, r: how far
+// around each it reaches, face: a rest's, force: a load's}, the same share at each place.
 function strength() {
   const parts = new Map(); let wasm = null;
   onmessage = ({ data }) => {
@@ -27,7 +29,7 @@ function strength() {
       if (data.wasm) { wasm = data.wasm; return; }
       if (data.prepare) { const P = prepare(data.prepare); parts.set(data.part, P); const { map, count } = P.show, at = P.show.at.slice(); P.show.map = null; postMessage({ id: data.id, ready: { nodes: P.nn, boxes: P.els.length / 4, at, map, count } }, [at.buffer, map.buffer]); return; }
       const P = parts.get(data.part); if (!P) throw new Error("the part is gone");
-      const r = answer(P, data.load, data.rest, data.probe); postMessage({ id: data.id, ...r }, [r.at.buffer]);
+      const r = answer(P, data); postMessage({ id: data.id, ...r }, [r.at.buffer]);
     } catch (e) { postMessage({ id: data.id, error: e.message }); }
   };
 
@@ -103,8 +105,8 @@ function strength() {
     const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
     for (let i = 0; i < v.length; i += 3) for (let a = 0; a < 3; a++) { if (v[i + a] < lo[a]) lo[a] = v[i + a]; if (v[i + a] > hi[a]) hi[a] = v[i + a]; }
     let G, full, n, node, els, nn;
-    for (let turn = 0; turn < 6; turn++, size *= 1.25) {      // too many: a coarser one
-      G = [0, 1, 2].map(a => lines(v, a, lo, hi, size, 0.012 * 1.6 ** turn)); full = filled(v, G); n = G.map(L => L.length);
+    for (let turn = 0; turn < 6; turn++) {      // too many: a coarser one
+      G = [0, 1, 2].map(a => lines(v, a, lo, hi, (size[a] ?? size) * 1.25 ** turn, 0.012 * 1.6 ** turn)); full = filled(v, G); n = G.map(L => L.length);
       node = new Int32Array(n[0] * n[1] * n[2]).fill(-1); els = []; nn = 0;
       const used = joined(full, n);
       for (let k = 0, e = 0; k + 1 < n[2]; k++) for (let j = 0; j + 1 < n[1]; j++) for (let i = 0; i + 1 < n[0]; i++, e++) if (used[e]) {
@@ -209,6 +211,7 @@ function strength() {
     }
     return [...share].map(([a, w]) => [a, w / all]);
   }
+  const touched = (P, region) => region.spots ? seats(P, region) : faces(P, region);
 
   // ---------------------------------------------------------------- solving
   // Room in the C++ module's memory for lists of numbers, one after another: {name: [kind, how many]} -> {name: the list, with .at: where it is}
@@ -274,12 +277,15 @@ function strength() {
     return A.map(r => r[3]);
   }
   const outer = (rows, w = () => 1) => [0, 1, 2].map(i => [0, 1, 2].map(j => rows.reduce((s, r, k) => s + r[i] * r[j] * w(k), 0)));
+  function under(P, set) {                             // the regions of it that touch something: where each is, and all of them about their middle, for plane()
+    const R = set.map(region => { const on = touched(P, region); return { on, s: region.face && region.face[1], at: [1, ...[0, 1].map(r => on.reduce((t, [a, w]) => t + w * P.pos[3 * a + r], 0))] }; }).filter(r => r.on.length), mid = [1, 2].map(a => R.reduce((t, r) => t + r.at[a], 0) / R.length);
+    return { R, mid, rows: R.map(r => [1, (r.at[1] - mid[0]) / 50, (r.at[2] - mid[1]) / 50]) };
+  }
   function carried(P, f, rest) {                       // the forces that balance f, shared by the regions it rests on: [{on, at, push}]
-    const { pos } = P, sum = [0, 0, 0]; let far = 0; for (let a = 0; a < P.nn; a++) { const z = f[3 * a + 2]; sum[0] += z; sum[1] += z * pos[3 * a]; sum[2] += z * pos[3 * a + 1]; far += Math.abs(z); }
+    const { pos } = P, sum = [0, 0, 0]; let far = 0; for (let a = 0; a < P.nn; a++) { const [x, y, z] = f.subarray(3 * a, 3 * a + 3), h = pos[3 * a + 2]; sum[0] += z; sum[1] += z * pos[3 * a] - x * h; sum[2] += z * pos[3 * a + 1] - y * h; far += Math.abs(z); }
     let got; rest.some((set, k) => {
-      const R = set.map(region => { const on = faces(P, region); return { on, s: region.face[1], at: [1, ...[0, 1].map(r => on.reduce((t, [a, w]) => t + w * pos[3 * a + r], 0))] }; }).filter(r => r.on.length);
-      if (!R.length) return false;
-      const mid = [1, 2].map(a => R.reduce((t, r) => t + r.at[a], 0) / R.length), rows = R.map(r => [1, (r.at[1] - mid[0]) / 50, (r.at[2] - mid[1]) / 50]), y = plane(outer(rows), [-sum[0], -(sum[1] - mid[0] * sum[0]) / 50, -(sum[2] - mid[1] * sum[0]) / 50]);
+      const { R, mid, rows } = under(P, set); if (!R.length) return false;
+      const y = plane(outer(rows), [-sum[0], -(sum[1] - mid[0] * sum[0]) / 50, -(sum[2] - mid[1] * sum[0]) / 50]);
       rows.forEach((r, i) => R[i].push = r[0] * y[0] + r[1] * y[1] + r[2] * y[2]); got = { set: k, R, mid, rows };
       return R.every(r => r.push * r.s <= far * 0.02);
     });
@@ -292,11 +298,11 @@ function strength() {
     for (let a = 0; a < P.nn; a++) { const z = pos[3 * a + 2]; x[3 * a] += b * z; x[3 * a + 1] += c * z; x[3 * a + 2] -= a0 + b * (pos[3 * a] - mid[0]) + c * (pos[3 * a + 1] - mid[1]); }
     const s = [0, 1].map(k => R.reduce((t, r) => t + mean(r, k), 0) / R.length); for (let a = 0; a < P.nn; a++) { x[3 * a] -= s[0]; x[3 * a + 1] -= s[1]; }
   }
-  function answer(P, loads, rest, probe) {
+  function answer(P, { load: loads, rest, sits, probe }) {
     const { G, n, node, nn, els, eight } = P, v = P.show.at, f = new Float64Array(3 * nn);
     const middle = on => [0, 1].map(r => on.reduce((t, [a, w]) => t + w * P.pos[3 * a + r], 0)), places = [];      // where, along x and y, each load really is
-    for (const L of loads) { const { force } = L, on = L.spots ? seats(P, L) : faces(P, L.region); if (!on.length) throw new Error("the load touches nothing"); places.push(middle(on)); for (const [a, w] of on) for (let r = 0; r < 3; r++) f[3 * a + r] += w * force[r]; }
-    const held = rest && carried(P, f, rest), x = solve(P, f); if (held) level(P, x, held);
+    for (const L of loads) { const { force } = L, on = touched(P, L.region || L); if (!on.length) throw new Error("the load touches nothing"); places.push(middle(on)); for (const [a, w] of on) for (let r = 0; r < 3; r++) f[3 * a + r] += w * force[r]; }
+    const held = rest && carried(P, f, rest), x = solve(P, f), seen = held || sits && under(P, sits); if (seen) level(P, x, seen);
     const sig = new Float64Array(6 * nn), much = new Float64Array(nn), own = new Float64Array(24);
     for (let e = 0; e < els.length / 4; e++) {
       const w = els[4 * e + 3], { S } = P.type[e], o = 8 * e; for (let b = 0; b < 8; b++) for (let r = 0; r < 3; r++) own[3 * b + r] = x[3 * eight[o + b] + r];
@@ -314,7 +320,7 @@ function strength() {
       if (all) for (let r = 0; r < 9; r++) at[o + r] = sum[r] / all;
     }
     let push = 0; if (!held) for (let i = 0; i < P.springs.length; i += 3) if (P.springs[i + 1] === 2) push -= P.springs[i + 2] * x[3 * P.springs[i] + 2];
-    return { at, push: held ? held.R.map(r => r.push) : [push], set: held ? held.set : 0, places, rests: held ? held.R.map(r => r.at.slice(1)) : [], probe: (probe || []).map(r => { const on = faces(P, r); return on.reduce((s, [a, w]) => s + w * x[3 * a + 2], 0); }) };
+    return { at, push: held ? held.R.map(r => r.push) : [push], set: held ? held.set : 0, places, rests: held ? held.R.map(r => r.at.slice(1)) : [], probe: (probe || []).map(r => { const on = touched(P, r); return on.reduce((s, [a, w]) => s + w * x[3 * a + 2], 0); }) };
   }
 }
 if (typeof module !== "undefined") module.exports = strength;      // for tools/strength_test.js
