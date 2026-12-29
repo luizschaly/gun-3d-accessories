@@ -46,7 +46,7 @@ $("apart").onchange = () => { saveCurrentHash(); frameAll(true); };
 // ------------------------------------------------------------------ a drawer under the pointer
 // It follows the pointer along its rails, to its first stop; taken from there, on to the last one. Let go, it glides on a little, or between two stops to the nearer one, and clicks shut over the last few millimetres.
 // Its knob turns first, as the hand begins to pull, and back when the drawer is shut.
-// H: {p: the point held, a: the way out, mm, stops: stopsOf() its caliber, knob: it has one, x, y: where the pointer took it, set(mm), start(), done()}
+// H: {p: the point held, a: the way out, mm, stops: stopsOf() its caliber, knob: it has one, x, y: where the pointer took it, e: where it is now, set(mm), start(), done()}
 const CLICK = 4, GRIP = 8;                             // GRIP: the hand's first few mm turn the knob, and as many more bring the drawer up to it
 const isFront = p => / front$/.test(p.name), onFront = p => isFront(p) || /^(Card$|Knob)/.test(p.name);      // a drawer's front, whichever it has; and what one sees or takes hold of there
 const hasKnob = (layer, drawer) => items.some(it => it.layer === layer && it.drawer === drawer && it.part && it.part.turns);
@@ -69,9 +69,10 @@ function handAt({ from, last, knob }, by) {            // where it is with the h
   const mm = Math.max(0, Math.min(last, from + by)), shut = mm < CLICK / 2;
   return !knob ? shut ? 0 : mm : from ? shut ? UNLOCK : mm : mm < GRIP ? mm / GRIP * UNLOCK : mm < 2 * GRIP ? UNLOCK + (mm - GRIP) * (2 * GRIP - UNLOCK) / GRIP : mm;      // pushed shut, its knob stays free until it is let go
 }
-function drawerPull(H, e) {                           // the one before it is there, and the view stays put under the hand
-  if (!H.on) { glideEnd(); move = null; H.on = true; H.from = H.mm; H.last = H.stops.find(s => s > H.mm + 1) ?? H.stops.at(-1); H.v = 0; H.t = performance.now(); if (H.start) H.start(); canvas.style.cursor = "grabbing"; }
-  const now = performance.now(), mm = handAt(H, along(e, H.p, H.a, H.y));
+const inHand = () => !!(held?.on || gliding);          // a drawer is pulled, or on its way: nothing is laid out anew until it is at rest (relayout(), wallSays()), or it would go from under the hand
+function drawerPull(H, e) {                           // the one before it is there, and the view stays put under the hand: on its way elsewhere, it stays where it is
+  if (!H.on) { glideEnd(); if (move) { move = null; cam.space = cam.free; } H.on = true; H.from = H.mm; H.last = H.stops.find(s => s > H.mm + 1) ?? H.stops.at(-1); H.v = 0; H.t = performance.now(); if (H.start) H.start(); canvas.style.cursor = "grabbing"; }
+  H.e = e; const now = performance.now(), mm = handAt(H, along(e, H.p, H.a, H.y));
   H.v = 0.6 * H.v + 0.4 * (mm - H.mm) / Math.max(4, now - H.t); H.t = now; H.mm = mm; H.set(mm);
 }
 function drawerLet(H) {
@@ -80,14 +81,14 @@ function drawerLet(H) {
 }
 let gliding = null;                                    // {H, to, raf}: the drawer that glides
 function glideStop() { if (gliding) cancelAnimationFrame(gliding.raf); gliding = null; }      // the scene it is in is gone
-function glideEnd() { const g = gliding; glideStop(); if (g) { g.H.set(g.to); g.H.done(); } }      // something else comes: it is there at once
+function glideEnd() { const g = gliding; glideStop(); if (g) { g.H.set(g.to); g.H.done(); relayout(); } }      // something else comes: it is there at once
 function drawerGo(H, to, ms = 260) {                   // to a place, easing out. Its knob turns before it, or, when it shuts, after it
   glideEnd(); const from = H.mm, me = gliding = { H, to, raf: 0 }, turn = H.knob ? Site.timeOf("--knob") : 0, go = Math.max(from, UNLOCK), end = Math.max(to, UNLOCK), before = from < UNLOCK ? turn : 0, slid = before + (go === end ? 0 : ms), all = slid + (to < UNLOCK ? turn : 0);
   const at = t => t < before ? from + (go - from) * t / before : t < slid ? go + (end - go) * (1 - (1 - (t - before) / (slid - before)) ** 3) : end + (to - end) * (t - slid) / (all - slid);
   let start = performance.now(), was = 0;
   const step = now => {
     let t = Math.max(0, now - start); const next = [before / 2, before, slid, (slid + all) / 2].find(v => was < v && t > v); if (next) { start = now - next; t = next; }      // however slow the device, it shows the knob turning and turned, the drawer shut
-    was = t; const there = calmed.matches || from === to || t >= all; H.set(there ? to : at(t)); if (there) { gliding = null; H.done(); } else me.raf = requestAnimationFrame(step);
+    was = t; const there = calmed.matches || from === to || t >= all; H.set(there ? to : at(t)); if (there) { gliding = null; H.done(); relayout(); } else me.raf = requestAnimationFrame(step);
   };
   step(start);
 }

@@ -245,7 +245,7 @@ function stressSays() {
   const w = PS.worst, more = PS.felt.length > 1 ? `, in the most loaded of ${PS.felt.length}` : ""; $("stressed").classList.toggle("stale", PS.busy); $("heat").hidden = !w;
   const breaks = w && w.share >= 1, tight = w && spare(w.share) < 4 ? ", but without much to spare" : "", could = w && `its most loaded spot could take ${times(spare(w.share))} as much.`;
   const says = w && (PS.over < 0 ? [`By our estimate the ${shown.layers < 2 ? "frame" : isOn("row", shown.c) ? "row" : "stack"} would tip over: its weight is ${past(PS.over)} past its front edge.`, breaks ? "And its plastic would break here." : `The plastic itself bears it${tight}: ${could}`]
-    : [breaks ? "By our estimate the plastic would break here." : `By our estimate nothing breaks or tips as it stands${tight}: ${could}`]), alone = shown.layers < 2 || !isOn("row", shown.c);      // alone: as in the playground (wallLone)
+    : [breaks ? "By our estimate the plastic would break here." : `By our estimate nothing breaks or tips as it stands${tight}: ${could}`]), alone = shown.layers < 2 || !isOn("row", shown.c);      // alone: no column stands beside it
   if (w) fill($("stressed"), `<p class="lead">${says[0]}</p>${says[1] ? `<p>${says[1]}</p>` : ""}${alone ? `<p class="warn">${icon("alert")}<span>A column by itself can tip: hold it.</span></p>` : ""}<div class="figs"><span><b>${mpaOf(w.mpa[w.worst])} MPa</b> there</span><span><b>${percent(w.share)}</b> of what breaks it</span></div>`);
   else if (PS.failed) $("stressed").innerHTML = '<p class="lead">Couldn’t work it out.</p><button class="btn" id="sagain">Try again</button>';
   else $("stressed").innerHTML = '<p class="lead">Working it out…</p>';

@@ -38,7 +38,7 @@
  },
  "pack": {"group_by": "bay"},
  "playground": {
-  "default": "0,0=9mm-luger~foam&9mm-luger~foam+308-win~foam+22-lr~foam&45-acp~foam;1,0=357-mag~foam+9mm-luger~foam&45-acp~foam*+38-spl~foam;2,0=45-acp~foam&22-lr~foam+308-win~foam/r"
+  "default": "0,0=9mm-luger&9mm-luger+308-win+22-lr&45-acp;1,0=357-mag+9mm-luger&45-acp*+38-spl;2,0=45-acp&22-lr+308-win/r"
  },
  "versions": {
   "v13": {
@@ -8508,6 +8508,8 @@
     "column": 4,
     "handle_frames": 2,
     "tie_gap": [5.0, 30.0],
+    "tie_out": [5.0, 33.6],
+    "handle_up": 53.0,
     "feet": {
      "at": [[1.65, 164.0], [85.65, 164.0], [25.65, 9.0], [61.65, 9.0], [6.65, -39.0], [80.65, -39.0]],
      "r": 5.0,

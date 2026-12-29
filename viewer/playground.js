@@ -208,16 +208,16 @@ function playHover(e) {
 
 // ------------------------------------------------------------------ changing it
 function playKeep(was) { PL.undo.push(was); if (PL.undo.length > 100) PL.undo.shift(); }      // a wall to come back to
-function playDo(f) {                                   // a change, undoable
+function playDo(f, says) {                             // a change, undoable; says: a line about it, once it is there
   glideEnd(); playKeep(playSerial());
-  f(); return playBuild(false);
+  f(); return playBuild(false, says);
 }
 function playAct(tg) {                                 // the chosen tool, there
   const tok = playTok(), c = playCal(tok); if (!tg || !c) return;
   if (PL.tool === "add") {
-    if (!tg.key) return;
+    if (!tg.key) return; const most = set.accessories.handle_frames;
     if (!playRoom(tg.key)) { status(`A column is at most ${PLAY_HIGH} frames high here`, 2500); return; }
-    return playDo(() => PL.cols.set(tg.key, [...playCol(tg.key), playFrame(tok)]));
+    return playDo(() => PL.cols.set(tg.key, [...playCol(tg.key), playFrame(tok)]), PL.handle && playCol(tg.key).length === most && `The handle carries ${most === 2 ? "two" : most} frames at most: this column has a plain cover now`);
   }
   if (!tg.box) return;
   const { box, n } = tg, { frame, key, k } = box;
@@ -233,7 +233,7 @@ function playSlide(box, n, mm) {                       // its drawer n, so far o
 function playPull(box, n, more) {                      // for parts.js: a drawer that is pulled, undone in one go
   const { d, c } = box.drawers[n]; let was;
   return { stops: stopsOf(c), knob: c.parts.some(p => p.turns), mm: d.open, ...more, start() { was = playSerial(); playKeep(was); PL.last = null; if (!PL.mark) playHover(null); }, set(mm) { playSlide(box, n, mm); shelfSoon(); },
-    done() { if (playSerial() === was && PL.undo[PL.undo.length - 1] === was) PL.undo.pop(); playHash(); wallTell(); if (PL.mark) playMarkShow(); } };
+    done() { if (playSerial() === was && PL.undo[PL.undo.length - 1] === was) PL.undo.pop(); playHash(); wallSays(); wallTell(); if (PL.mark) playMarkShow(); else if (this.e?.pointerType === "mouse" && !PL.last) Object.assign(PL, { last: this.e, pulled: { e: this.e, box, n } }); } };      // the pointer rests on it: O is for this drawer
 }
 function playDrawerAt(e) {                             // the drawer under the pointer (drawerPull()); a finger pulls it by its front: beside that, it turns the view
   const tg = playTarget(e); if (!tg || !tg.drawer || e.pointerType !== "mouse" && !tg.front) return null;
@@ -292,8 +292,9 @@ function playShelf() {
 // How many frames a shelf takes: columns side by side, frames on each other as high as the sums go, one row (two back to back in a shelf open at the back: the back row's drawers open to the back)
 function playShelfFit(S) {
   const D = PL.dims, A = set.accessories, c = playCal(playTok()), high = c.layer_pitch, front = D.y0 - Math.min(...c.parts.filter(onFront).map(p => p.at[1])), whole = v => Math.max(0, Math.floor(v + 1e-9));
-  const cols = whole(S[0] / D.P), room = whole((S[2] - (PL.acc ? A.base_t : 0) - A.cover_t) / high), levels = Math.min(A.column, room), depth = D.y1 - D.y0 + (PL.acc ? A.foot_out : front), rows = Math.min(2, whole(S[1] / depth));      // the bases' feet, or else the fronts, stand out furthest
-  return { cols, levels, more: room > levels, rows, n: cols * levels * rows, depth };
+  const cols = whole(S[0] / D.P), bare = D.y1 - D.y0 + (PL.acc ? A.foot_out : front), two = S[1] >= 2 * bare, tie = PL.tie && !two, depth = bare + (tie ? A.tie_out[0] : 0), rows = two ? 2 : Math.min(1, whole(S[1] / depth));      // the bases' feet, or else the fronts, stand out furthest, and a tie behind; two rows have none
+  const held = n => PL.handle && n <= A.handle_frames, takes = n => (PL.acc ? A.base_t : 0) + n * high + A.cover_t + Math.max(tie ? A.tie_out[1] : 0, held(n) ? A.handle_up : 0) <= S[2] + 1e-9, levels = Array.from({ length: A.column }, (_, i) => i + 1).findLast(takes) || 0;
+  return { cols, levels, more: levels === A.column && takes(levels + 1), rows, n: cols * levels * rows, depth, tie, handle: held(levels || 1) };
 }
 
 // ------------------------------------------------------------------ what the card has to say, and its faces
@@ -313,7 +314,7 @@ function wallFacts() {
 function wallNotes() {                                 // what to know before building it, a sentence or two each
   const A = set.accessories, high = Math.max(0, ...PL.boxes.map(b => b.k + 1)), back = PL.boxes.some(b => b.j), [near, far] = A.tie_gap; if (!high) return [];
   return [
-    "Whether it stands is by our sums, each column by itself and every drawer full, whether you show the rounds or not. An empty drawer under an open one makes a column tip sooner.",
+    "Whether it stands is by our sums, each column by itself and every drawer full, whether you show the rounds or not. One that isn’t tied is also summed with fewer rounds in its drawers, as they are worst for it: “It stands, full” means that with fewer a light pull, or nothing more, tips it.",
     playTied() ? `A wall tie reaches a wall ${near} to ${far} mm behind its frame. Until it is screwed there, open one drawer at a time, to its first stop only.` : `A column that isn’t tied has both feet pulled out: open one drawer at a time, to its first stop only${back ? "" : ", or tie it to the wall"}.`,
     back && "Two rows are two walls, back to back: nothing ties or clips one to the other.",
     high > A.column && `The sums stop at ${A.column} frames in a column: they don’t cover one of ${high}.`,
@@ -343,38 +344,47 @@ function columnSum(mix) {
   const [g, spare] = behind("feet-out", free.line, free.leans_a_metre / 1000), arm = tied.z - ground + top, [heavy, back] = behind("feet-in", tied.line, tied.gives / arm), holds = Math.max(0, -back * heavy * G_N / arm), high = hands.length ? Math.max(...hands) : null;
   return { spare_mm: spare, a_pull_tips_it_n: high && Math.max(0, spare * g * G_N / high), at_the_tie_n: holds, and_pulled_n: high && holds + tied.pulled_n * high / arm };
 }
+// The same column with the rounds in it that are worst for it, free: a row does it harm as far as its middle is in front of the line that the column tips over, and that is each row's own matter, so there are only the front ones that are
+function worstFill(mix) {
+  const { ground, free } = set.accessories.sums, pitch = set.calibers[0].layer_pitch;
+  return mix.map((drawers, k) => drawers.map(d => ({ ...d, rows: new Set(d.c.holes.map(h => h[1]).filter(y => y - d.out - free.leans_a_metre / 1000 * (d.c.rounds_z + k * pitch + drawersOf(d.c)[d.n][2] - ground) < free.line)).size })));
+}
 const standsHow = s => s.spare_mm < 0 ? "tips" : s.a_pull_tips_it_n !== null && s.a_pull_tips_it_n < set.accessories.sums.barely_n ? "barely" : "stands";      // free, in a word
 // How the column stands as it is drawn, every drawer full, its handle's cover counted as the lighter plain one: {key, tied, how: "tips", "bare" (no base: tips easily, there is no sum), "high" (more than the sums cover),
-// "gives" (more than the tie holds), "barely" or "stands", stands, out: which of accessories.tipping it is like ("one-first", …; "": shut), ...columnSum()'s}
+// "gives" (more than the tie holds), "barely", "full" (it stands, but not with every filling: least, the worst one's sum) or "stands", stands, out: which of accessories.tipping it is like ("one-first", …; "": shut), ...columnSum()'s}
 function playVerdict(key) {
   const st = playCol(key), A = set.accessories, tied = playTied(), open = st.flatMap(f => f.drawers).map(d => outAt(d.open)).filter(mm => mm > 0), out = open.length && `${open.length > 1 ? "all" : "one"}-${Math.max(...open) > playFirst() + 0.5 ? "full" : "first"}`;
-  const sum = PL.acc && st.length <= A.column ? columnSum(st.map(f => f.drawers.map((d, n) => ({ c: playCal(d.id), n, out: outAt(d.open) })))) : {};
-  const how = !PL.acc ? "bare" : st.length > A.column ? "high" : !tied ? standsHow(sum) : Math.max(sum.at_the_tie_n, sum.and_pulled_n) > A.sums.tied.holds_n ? "gives" : "stands";
-  return { key, tied, how, stands: how === "stands", out: out || "", ...sum };
+  const mix = st.map(f => f.drawers.map((d, n) => ({ c: playCal(d.id), n, out: outAt(d.open) }))), sum = PL.acc && st.length <= A.column ? columnSum(mix) : {}, least = !tied && sum.spare_mm !== undefined && standsHow(sum) === "stands" ? columnSum(worstFill(mix)) : null;
+  const how = !PL.acc ? "bare" : st.length > A.column ? "high" : !tied ? least && standsHow(least) !== "stands" ? "full" : standsHow(sum) : Math.max(sum.at_the_tie_n, sum.and_pulled_n) > A.sums.tied.holds_n ? "gives" : "stands";
+  return { key, tied, how, stands: how === "stands", out: out || "", least, ...sum };
 }
 // The wall's: the worst that any of its columns is, first the word that everything hangs on: {title, say, bad: it doesn't stand, care: it does, but for what is said}; null: there is no wall
-const WORST = ["tips", "bare", "high", "gives", "barely", "stands"];
+const WORST = ["tips", "bare", "high", "gives", "barely", "full", "stands"];
 function wallVerdict() {
   const all = [...PL.cols.keys()].filter(k => playCol(k).length).map(playVerdict), how = WORST.find(w => all.some(v => v.how === w)), these = all.filter(v => v.how === how), A = set.accessories; if (!how) return null;
   const least = k => Math.min(...these.map(v => v[k])), most = Math.max(...these.map(v => Math.max(v.at_the_tie_n, v.and_pulled_n))), rows = new Set(all.map(v => v.key.split(",")[1])), newton = n => `${n.toFixed(n < 9.95 ? 1 : 0)} N`;
   const at = v => { const [i, j] = v.key.split(","); return { j, n: [...PL.cols.keys()].filter(k => playCol(k).length && k.endsWith("," + j)).map(parseFloat).sort((a, b) => a - b).indexOf(+i) + 1 }; };      // counted from the left, seen from the front
   const some = these.map(at), one = rows.size > 1 ? ` in the ${+some[0].j ? "back" : "front"} row` : "", who = all.length === 1 ? "It" : these.length === all.length ? "Every column" : these.length === 1 ? `Column ${some[0].n}${one}` : rows.size > 1 ? `${these.length} columns` : `Columns ${some.map(a => a.n).sort((a, b) => a - b).join(", ").replace(/, (\d+)$/, " and $1")}`;
-  const many = these.length > 1 && these.length < all.length, low = who[0].toLowerCase() + who.slice(1), less = `Shut ${these.some(v => /^all/.test(v.out)) ? "all but one" : "a drawer"}${rows.size > 1 || PL.tie ? "" : ", or tie it"}.`;
+  const many = these.length > 1 && these.length < all.length, low = who[0].toLowerCase() + who.slice(1), less = `Shut ${these.some(v => /^all/.test(v.out)) ? "all but one" : "a drawer"}${these.length > 1 ? " in each" : ""}${rows.size > 1 || PL.tie ? "" : `, or tie ${these.length > 1 ? "them" : "it"}`}.`;
+  const open = all.filter(v => v.out), broken = !playTied() && (open.length > 1 || open.some(v => v.out !== "one-first")), few = these.some(v => v.least?.spare_mm < 0);      // broken: more is open than the rule for a free wall lets be, one drawer at a time, to its first stop. The card has 40 words: with fewer rounds it says the half that matters now, the notes say both
   const loose = WORST.find(w => these.some(v => PL.acc && v.how === "stands" && standsHow(v) === w));      // how it stood if its ties weren't screwed on yet
   return { how, bad: how !== "stands", ...{
-    tips: { title: "It tips", say: `${who} ${many ? "fall" : "falls"} forward, ${-least("spare_mm") < 1 ? "less than 1" : (-least("spare_mm")).toFixed(0)} mm past its feet. ${less}` },
+    tips: { title: "It tips", say: `${who} ${many ? "fall" : "falls"} forward, ${-least("spare_mm") < 1 ? "less than 1" : (-least("spare_mm")).toFixed(0)} mm past ${many ? "their" : "its"} feet. ${less}` },
     bare: { title: "It tips easily", say: `Without ${all.length > 1 ? "bases" : "a base"} it has no feet. Hold it while a drawer is out.` },
-    high: { title: "Too high for our sums", say: `They stop at ${A.column} frames in a column. ${who} ${many ? "have" : "has"} more.` },
+    high: { title: "Too high to judge", say: `Our sums stop at ${A.column} frames in a column. ${who} ${many ? "have" : "has"} more.` },
     gives: { title: "Too much for the tie", say: `${who} ${many ? "pull" : "pulls"} it with ${newton(most)}. It is meant to hold ${newton(A.sums.tied.holds_n)}. Shut a drawer.` },
-    barely: { title: "It barely stands", say: `A light pull of ${newton(least("a_pull_tips_it_n"))} tips ${low}. ${less}` },
+    barely: { title: "It barely stands", say: `A light pull, ${newton(least("a_pull_tips_it_n"))}, tips ${low}. ${less}` },
+    full: { title: "It stands, full", say: `With fewer rounds, ${few ? `${low} ${many ? "tip" : "tips"}` : `a light pull tips ${low}`}. ${broken && open.length < 2 ? "First stop only." : "One drawer at a time."}` },
     stands: playTied() ? { title: "It stands, tied", care: loose !== "stands", say: loose === "stands" ? "Screwed to the wall, the tie holds it with any drawer out." : `Until the tie is screwed to the wall, ${loose === "tips" ? "it tips as it is" : "a light pull tips it"}.` }
-      : { title: "It stands", say: `${rows.size > 1 && PL.tie ? "Back to back, untied" : "Not tied"}: open one drawer at a time, to its first stop.` },
+      : broken ? { title: "It stands", care: true, say: "Free, only one drawer at a time, to its first stop." } : { title: "It stands", say: `${rows.size > 1 && PL.tie ? "Back to back, untied" : "Not tied"}: open one drawer at a time, to its first stop.` },
   }[how] };
 }
-// The main face from its top: whether it stands, and what of it, what Stress says, whether the shelf is too small (by how much is under Options); the figures only where nothing is wrong: they are under Frames too. While another face is shown, or the card is put away, what is wrong stands under the card's title
+// The main face from its top: whether it stands, and what of it, what Stress says, whether the shelf is too small (by how much is under Options); the figures, unless Stress or the shelf has the room: they are under Frames too. While another
+// face is shown, or the card is put away, what is wrong stands under the card's title. While a drawer is in the hand or on its way (inHand()), each line keeps the height it has: a longer one is whole once the drawer is at rest
 function wallSays() {
   const v = wallVerdict(), load = shelfVerdict(), sign = icon("alert"), line = load ? `${load.bad ? sign : ""}<span>${esc(load.text)}</span>` : v ? "" : "Pick a caliber, then a tile on the grid.", o = PL.shelf && playOutline(), big = !!o && sub(o[1], o[0]).some((v, k) => v > PL.shelf[k] + 0.005), put = (id, html) => { refresh(id, html); $(id).hidden = !html; };
-  refresh("wname", v ? `${v.bad ? sign : ""}<span>${v.title}</span>` : "No frames yet"); put("wtell", v ? `${v.care ? sign : ""}<span>${v.say}</span>` : ""); put("wsay", line); $("wtell").classList.toggle("bad", !!(v?.bad || v?.care)); $("wsay").classList.toggle("bad", !!load?.bad); $("wfigs").hidden = !v || v.bad || big || !!load; refresh("wwarn", big ? `<p class="warn">${sign}<span>Too big for the shelf.</span></p>` : "");
+  for (const id of ["wname", "wtell", "wsay"]) { const e = $(id), high = e.getBoundingClientRect().height; if (!inHand()) e.style.height = ""; else if (high && !e.style.height) e.style.height = high + "px"; }
+  refresh("wname", v ? `${v.bad ? sign : ""}<span>${v.title}</span>` : "No frames yet"); put("wtell", v ? `${v.care ? sign : ""}<span>${v.say}</span>` : ""); put("wsay", line); $("wtell").classList.toggle("bad", !!(v?.bad || v?.care)); $("wsay").classList.toggle("bad", !!load?.bad); $("wfigs").hidden = !v || big || !!load; refresh("wwarn", big ? `<p class="warn">${sign}<span>Too big for the shelf.</span></p>` : "");
   put("wover", (v?.bad || v?.care ? `<p>${sign}<span><b>${v.title}.</b> ${v.say}</span></p>` : "") + (load ? `<p>${line}</p>` : ""));
 }
 function wallTell() { const v = wallVerdict(), said = v ? `${v.title}. ${v.say}` : ""; if (said !== PL.told) $("bsaid").textContent = PL.told = said; }      // aloud, once a drawer is where it goes
@@ -416,7 +426,7 @@ function optionsFace({ frames: n, size }) {            // the face "options": wh
     <div class="wdh">${WDH.map((k, i) => `<label class="input"><span>${k[0].toUpperCase()}</span><input type="number" min="0" step="1" id="pl-s${i}" inputmode="decimal" aria-label="Shelf ${k}, mm" value="${S ? S[i] : ""}"></label>`).join("")}</div>
     ${S && n ? (over.every(v => v <= 0.005) ? verdict(true, `<b>The wall fits.</b> <span class="soft">${over.map((v, k) => `${(-v).toFixed(1)} mm to spare in ${WDH[k]}`).join(", ")}. Leave room in front to pull the drawers out.</span>`)
       : verdict(false, `<b>Too big by ${over.map((v, k) => v > 0.005 ? `${v.toFixed(1)} mm in ${WDH[k]}` : "").filter(Boolean).join(", ")}.</b> <span class="soft">${plural(PL.over.size, "frame")} past it glow${PL.over.size === 1 ? "s" : ""}.</span>`)) : ""}
-    ${fit ? `<p class="soft">It takes <b class="num">${fit.n}</b> frames, ${fit.n * cal.capacity} rounds of ${esc(cal.name)}: ${fit.cols} across, ${fit.levels} high${fit.more ? ", as high as the sums go" : ""}${fit.rows === 2 ? ", 2 back to back in a shelf that opens at the back" : ""}${fit.rows ? "" : `; a frame needs ${fit.depth.toFixed(1)} mm of depth`}${PL.acc ? ", on bases and under covers" : ", under covers"}.</p>` : ""}
+    ${fit ? `<p class="soft">It takes <b class="num">${fit.n}</b> frames, ${fit.n * cal.capacity} rounds of ${esc(cal.name)}: ${fit.cols} across, ${fit.levels} high${fit.more ? ", as high as the sums go" : ""}${fit.rows === 2 ? ", 2 back to back in a shelf that opens at the back" : ""}${fit.rows ? "" : `; a frame needs ${fit.depth.toFixed(1)} mm of depth`}${PL.acc ? ", on bases and under covers" : ", under covers"}${fit.tie || fit.handle ? `, with ${[fit.tie && "a wall tie", fit.handle && "a handle"].filter(Boolean).join(" and ")} on each column` : ""}.</p>` : ""}
     ${S ? `<button class="btn" id="pl-snone">Remove the shelf</button>` : ""}`);
   const setShelf = shelf => { PL.shelf = shelf; playShelf(); playScene(); playPanel(); playHash(); SH.big = 0; shelfSoon(); };
   const shelfIn = () => {

@@ -54,7 +54,7 @@ C_BLACK, C_TRAY, C_LIGHT, C_SILICA, C_SEAL = "#1B1D1F", "#4A4F54", "#C9CDD0", "#
 EXPLODE = 30.0                                         # exploded view: between parts pulled apart
 CARD_CHANGE = 2.4                                      # a card's filament change: what stands higher is its white label
 FRONTS = {"knob": "Knob", "pull": "Pull"}              # the first is what the viewer opens with
-VARIANT = "foam"                                       # and with this drawer; its first wall is made of them too
+VARIANT = "foam"                                       # and with this drawer; its first wall is of standard ones, whose fronts have hexagons
 PARTS = {"frame": ("Frame", C_BLACK), "divider": ("Divider", C_BLACK), "runner-stop": ("Runner's stop", C_LIGHT), "runner-spring": ("Runner's spring", C_LIGHT), "runner": ("Runner", C_LIGHT), "tray": ("Tray", C_TRAY),
          "hole-deck": ("Hole deck", C_TRAY), "silica-cassette-lid": ("Silica cassette's lid", C_SILICA), "silica-cassette": ("Silica cassette", C_SILICA), "front-knob": ("Knob front", None), "front-pull": ("Pull front", None),
          "knob-bar": ("Knob's bar", C_LIGHT), "knob-roof": ("Knob's roof", C_BLACK), "knob-cam": ("Knob's cam", C_BLACK), "knob": ("Knob", C_BLACK), "bolt": ("Bolt", C_BLACK), "card": ("Card", C_BLACK)}
@@ -346,10 +346,12 @@ def accessories(places, w):
         r = row(None, name or id_, *WALL[name or id_])
         return {"id": id_, **r, **places[place or name or id_], **kw}
     column, _ = W.numbers(w)
+    cover, tie, pin, handle = (m.bounding_box() for m in (B.cover("plain"), B.tie(), B.pin(), B.handle()))
     assert not {*places["clip"], *places["clip-2"]} - {"at"} and places["clip-beside"].get("side") == -1, "a clip lies as its file does in a seam over a frame, and is turned as \"side\": -1 beside one: the viewer knows no other"
     return {"items": [item("base"), item("foot-left", "foot"), item("foot-right", "foot", "foot-right"), *(item(name) for name in ("cover-plain", "cover-handle", "handle", "handle-lock", "tie", "pin")),
                       item("clip", over=[places[name]["at"] for name in ("clip", "clip-2")], beside=places["clip-beside"]["at"])],
             "base_t": B.BASE_T, "cover_t": B.COVER_T, "foot_out": B.TOE_OUT, "column": W.COLUMN, "handle_frames": B.HANDLE_FRAMES, "tie_gap": list(B.TIE_GAP),
+            "tie_out": [round(tie[4] - cover[4], 1), round(max(tie[5], pin[5]) - cover[5], 1)], "handle_up": round(handle[5] - cover[5], 1),      # what they take of a shelf: behind the frame, where the wall is nearest, and over a plain cover
             "feet": {"at": [list(p) for some in rubber() for p in some], "r": RUBBER[0], "out": RUBBER[1]},
             "assumed": {"plastic": MU, "feet": list(FEET_MU)},      # frictions, for the viewer's Try it: the checks' own, and the feet's
             "tipping": tips(w), "sums": column,
@@ -882,7 +884,7 @@ def main():
         "status": VERSION, "calibers": {c["id"]: c["name"] for c in entries}, "variants": {"insert": "Standard drawer", "foam": "Foam drawer"},
         "default_variant": VARIANT, "unit": "Frame", "angle": [-1.0, 0.28], "print": {"profiles": PROFILES, "bed": [180, 180]},
         "pack": {"group_by": "bay"},                             # configpack: one template for each kind of frame
-        "playground": {"default": re.sub(r"[\w-]+(?=[*+&;/])", rf"\g<0>~{VARIANT}", "0,0=9mm-luger&9mm-luger+308-win+22-lr&45-acp;1,0=357-mag+9mm-luger&45-acp*+38-spl;2,0=45-acp&22-lr+308-win/r")},   # the viewer's first wall, of the drawers it adds: with its rounds (r), one drawer at its first stop
+        "playground": {"default": "0,0=9mm-luger&9mm-luger+308-win+22-lr&45-acp;1,0=357-mag+9mm-luger&45-acp*+38-spl;2,0=45-acp&22-lr+308-win/r"},   # the viewer's first wall: with its rounds (r), one drawer at its first stop
         "versions": {VERSION: {"title": "Runners, two fronts, and a wall that comes apart from the front", "version": "13.0",
                                "description": "One frame with a divider that comes out; drawers on telescoping printed runners, with a knob front or a pull front; clips from the front; a wall tie, and a handle to carry two "
                                               "frames by. Every part prints on a 180 mm bed without supports.",

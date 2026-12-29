@@ -120,12 +120,13 @@ tool does, and **O** opens the drawer to its first stop, or shuts it.
 
 - **It tips**: a column falls forward with its drawers where they are. The card says which one, and by how much.
 - **It barely stands**: it stands by itself, but a light pull at a drawer tips it. The card says how light.
-- **It stands**: open one drawer at a time, to its first stop.
+- **It stands, full**: with every drawer full it does, but with fewer rounds in them a light pull, or nothing more, tips it.
+- **It stands**: with any filling. Not tied, open one drawer at a time, to its first stop: a warning says so when more is open.
 - **It stands, tied**: the wall tie holds it with any drawer out, once it is screwed to the wall. If the wall would tip or barely stand without it, a warning says so.
 - **It tips easily**: without a base there are no feet, and no figure.
-- **Too high for our sums**: they stop at four frames in a column, and so does our word on it.
+- **Too high to judge**: our sums stop at four frames in a column, and so does our word on it.
 
-Each column is judged by itself, with every drawer full, whether you show the rounds or not: an empty drawer under an open one makes a column tip sooner. These are sums, and nothing has been printed
+Each column is judged by itself, with every drawer full, whether you show the rounds or not, and one that isn't tied also with fewer rounds in its drawers, as they are worst for it. These are sums, and nothing has been printed
 to check them ([standing and tipping](../products/cartridge-slider/README.md#standing-and-tipping)). A warning stays in sight on every face of the card.
 
 The card's top line opens the rest, and **Back** or Esc returns:
@@ -153,7 +154,7 @@ foam drawer, `~pull` a pull front, `*` a drawer at its first stop and `*40` one 
 | `limit` | in Stress, red is what breaks it |
 | `c:<caliber>`, `v:foam`, `f:pull` | the caliber, the drawer and the front that come next |
 
-Links to walls of the last two versions still open: v12's `covers` changes nothing, for every column has a cover now, and the drawers of v11's boxes are put into frames. The first build, of foam drawers, is `playground.default` in the slider's `config.json`.
+Links to walls of the last two versions still open: v12's `covers` changes nothing, for every column has a cover now, and the drawers of v11's boxes are put into frames. The first build is `playground.default` in the slider's `config.json`.
 
 ### Stress
 

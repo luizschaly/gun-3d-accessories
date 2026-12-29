@@ -48,6 +48,7 @@ function frameAll(keepAngle, given, ms, look) {        // look: from these two a
 }
 // The space for the model changed (the card, the window): the model moves over and keeps its size relative to it.
 function relayout(at_once) {
+  if (inHand() && !at_once) return;                    // once the drawer is at rest
   const F = freeArea(), was = cam.space;
   if (was && F.every((v, i) => Math.abs(v - was[i]) < 1)) return;
   cam.space = F;
@@ -102,12 +103,13 @@ canvas.addEventListener("pointerdown", e => {
   tap = ptrs.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
   held = tap && !e.button && !e.shiftKey ? drawerAt(e) : null;
 });
+function handOff() { const H = held; held = null; if (H?.on) drawerLet(H); }      // it lets go of the drawer
 canvas.addEventListener("pointerup", e => {
   if (ED.hand && ED.hand.id === e.pointerId) { editLet(); return; }
   if (LV.grab && LV.grab.id === e.pointerId) { liveLet(); return; }
   const ms = performance.now() - (tap ? tap.t : 0), moved = tap ? Math.hypot(e.clientX - tap.x, e.clientY - tap.y) : Infinity;
   const click = ptrs.size === 1 && e.button === 0 && ms < 700 && moved < 6 && !(held && held.on);      // held.on: it pulled a drawer
-  if (held) { if (held.on) drawerLet(held); held = null; }
+  if (held) handOff();
   else if (ptrs.size === 1 && moved > 6 && performance.now() - glideBy.t < 1000 * HAND.throw && !calmed.matches) coast();
   ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null;
   if (MS.on) { if (click) measureClick(e); }
@@ -121,7 +123,7 @@ canvas.addEventListener("pointerup", e => {
     if (performance.now() - lastTap < 350) { look2(e); lastTap = 0; } else { lastTap = performance.now(); if (mode === "current") partClick(e); else if (mode === "build") pieceClick(e); }
   }
 });
-canvas.addEventListener("pointercancel", e => { if (ED.hand && ED.hand.id === e.pointerId) editLet(); if (LV.grab && LV.grab.id === e.pointerId) liveLet(); ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null; if (held && held.on) drawerLet(held); held = null; });
+canvas.addEventListener("pointercancel", e => { if (ED.hand && ED.hand.id === e.pointerId) editLet(); if (LV.grab && LV.grab.id === e.pointerId) liveLet(); ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null; handOff(); });
 function turnBy(a, b) { cam.theta += a; cam.phi = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cam.phi + b)); }
 const glideBy = { v: [0, 0], t: 0, raf: 0 };           // let go while turning: the view coasts to a stop
 function coast() {
@@ -146,7 +148,7 @@ canvas.addEventListener("pointermove", e => {
   if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) { tap = null; pieceLet(); }      // the view turns: the card is not for what goes by under the pointer
   if (ptrs.size > 2) return;
   if (held && ptrs.size === 1) { if (held.on || Math.hypot(e.clientX - held.x, e.clientY - held.y) > 4) drawerPull(held, e); return; }
-  held = null;
+  handOff();
   if (ptrs.size === 2) {                                   // two fingers: pinch zoom and pan
     const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     if (pinch) zoom(pinch / d, { clientX: m[0], clientY: m[1] }); pinch = d;
