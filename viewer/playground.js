@@ -328,7 +328,7 @@ function wallNotes() {                                 // what to know before bu
 // mix: its frames from the bottom up, [{c: playCal()'s, n: 0 the lower drawer, out: mm, rows: how many rows of its rounds are there, from its front, or rounds: how many, front row first; all of them unless it says so}]
 // board: it stands on one that is only there from this y to that one: its front edge is one more line to tip over, and so is its rear one, over which nothing has to lean first
 // -> {g, y: what it weighs, free, and where its middle is; spare_mm: free, its feet out: how far its middle is behind the line it tips over, edge: "board" when that is one of the board's, back: its rear one, a_pull_tips_it_n: the pull forward at an open drawer that is enough for that, at_the_tie_n, and_pulled_n: tied, its feet in: what
-// the tie holds, and with a pull at a drawer besides}. Both pulls are null while every drawer is shut
+// the tie holds, and with a pull at a drawer besides, board_mm: how far its middle is from the board's nearer edge}. Both pulls are null while every drawer is shut
 const G_N = 9.81e-3;                                   // N a gram weighs
 function columnSum(mix, [from, to] = [-Infinity, Infinity]) {
   const { loads: L, hand, ground, runners_go, free, tied } = set.accessories.sums, pitch = set.calibers[0].layer_pitch, top = (mix.length - 1) * pitch, parts = [[L.base, 0, 0], [L["cover-plain"], 0, top]], hands = [];      // parts: each one's load, [g, y, z of its middle], how far out, how far up
@@ -344,7 +344,7 @@ function columnSum(mix, [from, to] = [-Infinity, Infinity]) {
     const [g, y, z] = [...parts, [L[feet], 0, 0]].reduce((a, [[m, y, z], out, up]) => [a[0] + m, a[1] + m * (y - out), a[2] + m * (z + up)], [0, 0, 0]); return [g, (y - leans * (z - ground * g)) / g - line, y / g];
   };
   const [g, ahead, y] = behind("feet-out", Math.max(free.line, from), free.leans_a_metre / 1000), behindIt = to - y, arm = tied.z - ground + top, [heavy, back] = behind("feet-in", tied.line, tied.gives / arm), holds = Math.max(0, -back * heavy * G_N / arm), high = hands.length ? Math.max(...hands) : null;
-  return { g, y, spare_mm: Math.min(ahead, behindIt), edge: behindIt < ahead || from > free.line ? "board" : "feet", back: behindIt < ahead, a_pull_tips_it_n: high && Math.max(0, ahead * g * G_N / high), at_the_tie_n: holds, and_pulled_n: high && holds + tied.pulled_n * high / arm };
+  return { g, y, spare_mm: Math.min(ahead, behindIt), edge: behindIt < ahead || from > free.line ? "board" : "feet", back: behindIt < ahead, a_pull_tips_it_n: high && Math.max(0, ahead * g * G_N / high), at_the_tie_n: holds, and_pulled_n: high && holds + tied.pulled_n * high / arm, board_mm: Math.min(y - from, to - y) };
 }
 // The same column with the rounds in it that are worst for it, free: a row does it harm as far as its middle is in front of the line that the column tips over, and that is each row's own matter, so there are only the front ones that are
 function worstFill(mix, [from] = [-Infinity]) {
@@ -355,10 +355,13 @@ const standsHow = s => s.spare_mm < 0 ? "tips" : s.a_pull_tips_it_n !== null && 
 // How a column stands (columnHow(): any one, mix: columnSum()'s; based: on its base), in the Playground as it is drawn, every drawer full, its handle's cover counted as the lighter plain one: {key, tied, how: "tips", "bare" (no base: tips easily, there is no sum), "high" (more than the sums cover),
 // "gives" (more than the tie holds), "barely", "full" (it stands, but not with every filling: least, the worst one's sum) or "stands", stands, out: which of accessories.tipping it is like ("one-first", …; "": shut), ...columnSum()'s}
 const playVerdict = key => columnHow(playCol(key).map(f => f.drawers.map((d, n) => ({ c: playCal(d.id), n, out: outAt(d.open) }))), { key, tied: playTied(), based: PL.acc, board: shelfEdges(+key.split(",")[1]) });
-function columnHow(mix, { key, tied, based, board }) {
+// only: with the rounds that mix has and no others; pulls: N that its tie is really pulled with (Try it). A tie holds a column at a wall, not on a board: past its edge it is told as a free one
+function columnHow(mix, { key, tied, based, board, only, pulls }) {
   const A = set.accessories, open = mix.flat().map(d => d.out).filter(mm => mm > 0), out = open.length && `${open.length > 1 ? "all" : "one"}-${Math.max(...open) > stopsOf(set.calibers[0])[0] + 0.5 ? "full" : "first"}`;
-  const sum = based && mix.length <= A.column ? columnSum(mix, board) : {}, least = !tied && sum.spare_mm !== undefined && standsHow(sum) === "stands" ? columnSum(worstFill(mix, board), board) : null;
-  const how = !based ? "bare" : mix.length > A.column ? "high" : !tied ? least && standsHow(least) !== "stands" ? "full" : standsHow(sum) : Math.max(sum.at_the_tie_n, sum.and_pulled_n) > A.sums.tied.holds_n ? "gives" : "stands";
+  const sum = based && mix.length <= A.column ? columnSum(mix, board) : {}, past = tied && sum.board_mm < 0, least = !tied && !only && sum.spare_mm !== undefined && standsHow(sum) === "stands" ? columnSum(worstFill(mix, board), board) : null;
+  if (past && sum.edge !== "board") Object.assign(sum, { spare_mm: sum.board_mm, edge: "board", back: false });
+  if (pulls !== undefined) sum.at_the_tie_n = sum.and_pulled_n = pulls;
+  const how = !based ? "bare" : mix.length > A.column ? "high" : past ? "tips" : !tied ? least && standsHow(least) !== "stands" ? "full" : standsHow(sum) : Math.max(sum.at_the_tie_n, sum.and_pulled_n) > A.sums.tied.holds_n ? "gives" : "stands";
   return { key, tied, based, how, stands: how === "stands", out: out || "", least, ...sum };
 }
 // The wall's: the worst that any of its columns is, first the word that everything hangs on: {title, say, bad: it doesn't stand, care: it does, but for what is said}; null: there is no wall
@@ -391,7 +394,12 @@ function wallSays() {
   const v = wallVerdict(), load = shelfVerdict(), sign = icon("alert"), line = load ? `${load.bad ? sign : ""}<span>${esc(load.text)}</span>` : v ? "" : "Pick a caliber, then a tile on the grid.", o = PL.shelf && playOutline(), big = !!o && sub(o[1], o[0]).some((v, k) => v > PL.shelf[k] + 0.005), put = (id, html) => { refresh(id, html); $(id).hidden = !html; };
   sameHigh(["wname", "wtell", "wsay"], inHand());
   refresh("wname", v ? `${v.bad ? sign : ""}<span>${v.title}</span>` : "No frames yet"); put("wtell", v ? `${v.care ? sign : ""}<span>${v.say}</span>` : ""); put("wsay", line); $("wtell").classList.toggle("bad", !!(v?.bad || v?.care)); $("wsay").classList.toggle("bad", !!load?.bad); $("wfigs").hidden = !v || big || !!load; refresh("wwarn", big ? `<p class="warn">${sign}<span>Too big for the shelf.</span></p>` : "");
-  put("wover", (v?.bad || v?.care ? `<p>${sign}<span><b>${v.title}.</b> ${v.say}</span></p>` : "") + (load ? `<p>${line}</p>` : ""));
+  wrongSays((v?.bad || v?.care ? `<p>${sign}<span><b>${v.title}.</b> ${v.say}</span></p>` : "") + (load ? `<p>${line}</p>` : ""), inHand());
+}
+// What is wrong, under the title of a face that hides the main one; Try it's too. hold: a drawer is in the hand, so what goes away leaves its room. Where the card can't grow, the face goes up by as much: a switch that brought it stays under the finger
+function wrongSays(html, hold) {
+  const e = $("wover"), off = !html && (!hold || e.hidden), face = off !== e.hidden && [...$("card").querySelectorAll(".face")].find(f => f.offsetHeight), top = face && face.getBoundingClientRect().top - $("card").getBoundingClientRect().top, high = face && face.clientHeight;
+  if (html || !hold) refresh("wover", html); e.style.visibility = html ? "" : "hidden"; e.hidden = off; if (face && face.clientHeight !== high) face.scrollTop += face.getBoundingClientRect().top - $("card").getBoundingClientRect().top - top;
 }
 function sameHigh(ids, on) { for (const id of ids) { const e = $(id), high = on && !e.style.height && e.getBoundingClientRect().height; if (!on) e.style.height = ""; else if (high) e.style.height = high + "px"; } }      // on: each keeps the height that it has
 function wallTell() { const v = wallVerdict(), said = v ? `${v.title}. ${v.say}` : ""; if (said !== PL.told) $("bsaid").textContent = PL.told = said; }      // aloud, once a drawer is where it goes

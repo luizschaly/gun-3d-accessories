@@ -11,7 +11,7 @@ const nthDrawer = (c, layer, drawer) => layer * drawersOf(c).length + drawer;   
 const outOf = (c, k, layers) => { const down = nthDrawer(c, layers, 0) - 1 - k; return DRAWERS.out ? Math.min(DRAWERS.out[down] ?? 0, travel(c)) : down ? 0 : stopsOf(c)[0]; };      // k: by nthDrawer()
 const allOut = (c, layers) => Array.from({ length: nthDrawer(c, layers, 0) }, (_, k) => outOf(c, k, layers));      // from the bottom up
 const drawersFit = () => { if (DRAWERS.out) DRAWERS.out = allOut(cal, layersOf(cal)).reverse(); };      // those of what is chosen now: new ones are shut, and what one was at that is gone is forgotten
-function drawerSet(down, mm) { if (!cal) return; DRAWERS.out ||= [stopsOf(cal)[0]]; DRAWERS.out[down] = mm; drawersFit(); arrange(); }      // down: which one, from the top
+function drawerSet(down, mm) { if (!cal) return; DRAWERS.out ||= [stopsOf(cal)[0]]; DRAWERS.out[down] = mm; drawersFit(); arrange(); if (PS.name) stressStands(); }      // down: which one, from the top
 function arrange() {
   if (!shown) return;
   const { c, layers } = shown, by = c.layer_pitch && mode === "current" ? APART.by : 0;
