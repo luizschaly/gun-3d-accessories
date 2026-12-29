@@ -76,6 +76,7 @@ PRINTS = {"frame": ("PETG", "shell", 5.0),
           "foot": ("PLA", "solid", 3.0),                 # so solid for what a column about to tip puts on it
           "cover-handle": ("PETG", "full", 2.5),         # it carries a stack
           "cover": ("PLA", "shell", 2.5),
+          "handle": ("PETG", "full", 0.0), "tie": ("PETG", "full", 3.0), "pin": ("PETG", "full", 0.0),             # and its lock
           "channel": ("PETG", "shell", 5.0),             # pieces of a frame
           "mouth": ("PETG", "shell", 5.0),
           "corner": ("PETG", "shell", 5.0),
@@ -96,9 +97,9 @@ PRINTS = {"frame": ("PETG", "shell", 5.0),
           "card": ("PLA", "light", 0.0)}
 # What is up as a part prints, by the same names; z where it isn't here. What is of a frame stands on its back, and so do the pull front, the
 # knob, its roof, its cam and a card; the knob front and the knob's bar lie on their faces, the silica cassette's lid on its top. A runner lies on the side that looks at the tray,
-# and so do its stop and its spring; what is of a tray prints as it is
+# and so do its stop and its spring, a handle on its right side, a tie on the plate's back; what is of a tray prints as it is
 UP = {"frame": "-y", "channel": "-y", "mouth": "-y", "corner": "-y", "card": "-y", "front-pull": "-y", "front-knob": "y", "knob-bar": "y", "knob": "-y", "runner": "x",
-      "silica-cassette-lid": "-z"}
+      "handle-lock": "z", "handle": "x", "tie": "-y", "pin": "-y", "silica-cassette-lid": "-z"}
 
 
 def by_name(table, name, otherwise=None):

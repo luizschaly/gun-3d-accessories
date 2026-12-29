@@ -31,7 +31,6 @@ MUS = (0.2, MU, 0.4)         # frictions a click has to work at
 CLIP_HOLDS, CLIP_N = 2.0, 60.0           # N: a clip stays in against so much at least, and comes out, and goes in, with no more
 LIFT, PUSH = 200.0, 100.0    # N: a stack on its handle, on four tabs; a pull forward, on two clips
 APART = 40.0        # N: a hand pulls two columns apart in front; each half of the clip between them holds it
-HANDLE_Y = 93.0     # behind the front: there it is lifted, over its weight
 BASE_OVER = 1.0     # a base's tabs have only not to break
 UNEVEN = 1.5        # so many times over it still stands if one tab, or one barb, takes all that it can come to
 FLAT_EDGE = 0.6     # mm: three layers: so thick are the clip's edges, and the T they hold
@@ -540,7 +539,7 @@ def tab_shares():
     """N on a back tab and on a front one: a lever's two ends about the handle."""
     long = bearing_faces()[0]["drawn"][2]
     front, back = (y + long / 2 for y in J.TAB_Y)
-    return {"back": LIFT / 2 * (HANDLE_Y - front) / (back - front), "front": LIFT / 2 * (back - HANDLE_Y) / (back - front)}
+    return {"back": LIFT / 2 * (B.HANDLE_Y - front) / (back - front), "front": LIFT / 2 * (back - B.HANDLE_Y) / (back - front)}
 
 
 def tabs_bear():

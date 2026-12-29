@@ -197,15 +197,17 @@ def settle(opens, apart, on):
 
 class Flat(Chained):
     """A flat part, 1 mm thick, bent in its own plane: as square pixels h wide of a plastic whose stiffness is 1, those on its edge as soft as they are empty. Its bends are taken as small. It hangs on
-    springs as soft as a hair, so whatever pushes on it has to be pushed back elsewhere on it."""
+    springs as soft as a hair, at its two ends, so high, so whatever pushes on it has to be pushed back elsewhere on it. much: how much of its thickness is plastic at each of these points, where that isn't all."""
 
-    def __init__(self, cs, h):
+    def __init__(self, cs, h, much=None, hangs=0.0):
         x0, z0, x1, z1 = cs.bounds()
         self.cs, self.h, self.at, fine = cs, h, np.array([x0, z0]), 5
         nx, nz = (math.ceil((b - a) / h - 1e-6) for a, b in ((x0, x1), (z0, z1)))
         xs, zs = (a + (np.arange(n * fine) + 0.5) * h / fine for a, n in ((x0, nx), (z0, nz)))
         full = inside(cs, np.stack(np.meshgrid(xs, zs, indexing="ij"), 2).reshape(-1, 2)).reshape(nx, fine, nz, fine).mean((1, 3))
         self.full = np.where(full < 0.15, 0.0, full)
+        if much is not None:
+            self.full *= much(np.stack(np.meshgrid(x0 + (np.arange(nx) + 0.5) * h, z0 + (np.arange(nz) + 0.5) * h, indexing="ij"), 2).reshape(-1, 2)).reshape(nx, nz)
         (stiff, self.elastic), n = pixel_stiffness(1.0), 2 * (nz + 1)                          # unknowns in a column of corners: along, up
         own, link, left, right = np.zeros((nx + 1, n, n)), np.zeros((nx, n, n)), [0, 1, 6, 7], [2, 3, 4, 5]
         for i in range(nx):
@@ -216,13 +218,24 @@ class Flat(Chained):
                     np.add.at(own[i], (to[:, p], to[:, q]), stiff[left[p], left[q]] * much)
                     np.add.at(own[i + 1], (to[:, p], to[:, q]), stiff[right[p], right[q]] * much)
                     np.add.at(link[i], (to[:, p], to[:, q]), stiff[left[p], right[q]] * much)
-        middle = 2 * self.row(0.0)
+        middle = 2 * self.row(hangs)
         for i, way in ((0, middle), (0, middle + 1), (nx, middle + 1)):
             own[i][way, way] += 1e-3
         self.chain(own, link)
 
     def row(self, z):
         return round((z - self.at[1]) / self.h)
+
+    def pulls(self, u):
+        """The hardest pull or push there is in each pixel of plastic, MPa under loads in N for each mm of thickness: a mean over PATCH, and where that has no room, or where there is only infill, none."""
+        nx, nz = self.full.shape
+        v = u.reshape(nx + 1, nz + 1, 2)
+        s = np.concatenate([v[:-1, :-1], v[1:, :-1], v[1:, 1:], v[:-1, 1:]], 2) / self.h @ strain(0, 0).T @ self.elastic.T
+        most = np.abs(s[..., 0] + s[..., 1]) / 2 + np.hypot((s[..., 0] - s[..., 1]) / 2, s[..., 2])
+        k = max(1, round(PATCH / self.h))
+        out = np.full((nx, nz), np.nan)
+        out[k // 2:nx - k + 1 + k // 2, k // 2:nz - k + 1 + k // 2] = np.lib.stride_tricks.sliding_window_view(np.where(self.full > 0.05, most, np.nan), (k, k)).mean((2, 3))
+        return out
 
     def edge(self, u):
         """What the plastic is stretched along its edge, in %, every quarter of a millimetre of it: (where, how much). The pixels at the edge are stairs, so it is taken from a curve through what is

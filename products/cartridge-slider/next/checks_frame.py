@@ -19,7 +19,7 @@ import module as M
 import rail as R
 import tests as TP
 from module import DEPTH, DRAWER_STEP, LEAD, MOUTH, OUT, T, XC, ov, sweep
-from geometry import JoinType, Manifold, add, block, rect                          # after module, which says where it is
+from geometry import JoinType, Manifold, add, block, circle, ext, rect                          # after module, which says where it is
 from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, E_PLA, FAT, MU, RUB, TOUCH, across, bears, last_free, need, printable, printed_off, pulled,
                            run, section, solids, thick)
 
@@ -33,9 +33,17 @@ BAR_N, BAR_MOVES = 20.0, 0.5             # N, mm: a hand on the divider's bar, a
 DRAG = 60.0         # N: what pulls the divider out: a drawer that is stuck to it, pulled as hard as one at its stop (checks_rail.py, PULL)
 FOOT_GIVES = 1.0    # mm: so far at most the rubber under a foot that is out goes up before it bears
 FOOT_HOLDS, FOOT_N = 30.0, 60.0          # N: a foot stays in both places against so much along y, and a hand needs no more to move it
-COLUMN_N = 105.0    # N: four frames full of .308 (v12's weights: 2.6 kg each), which stand on the two feet alone as they are about to tip
 RUBBER = (5.0, 2.2)          # mm: a stick-on foot, its radius, and how far it stands out of its recess (3 mm thick, a common size: assumed)
-TIE_GAP = (5.0, 30.0)        # mm: between frame and wall
+HANDLE_LOOSE = 0.8  # mm: so far at most the handle goes in its cover, any way: a rattle, no more
+LOCK_N = (1.0, 20.0)         # N: what takes the handle's lock out of a cover that lies in the hand: more than its weight, and less than a finger's nail pulls
+LOCK_MEETS = 3.0    # mm3: what a handle pushed back half a millimetre overlaps its lock, at least
+OPENING = (95.0, 32.0)       # mm: the handle's, at least, from any printer
+HAND = (80.0, 25.0, 10.0)    # mm: four fingers through it, wide and thick, and how round that is at its corners
+SCREW_ASIDE = 0.2       # mm: a screw's place in its slot, beside it
+SCREW = (4.0, 8.0, 2.2)      # mm: a wall screw: its shaft, its countersunk head, high (common sizes, assumed)
+DRIVER = (8.0, 60.0)         # mm: what turns it: across, long
+UP_DOWN = 6.0       # mm: a screw may sit so much too high or too low in the wall
+FINGERS = (12.0, 11.0, 14.0) # mm: a fingertip beside the pin's ring: across, along, high
 MUS = C.MUS
 
 
@@ -48,7 +56,8 @@ def side_by_side():
 @functools.cache
 def parts():
     """Every part that is printed for the frame, by its file's name."""
-    return {"frame": B.frame(), "divider": B.divider(), "base": B.base(), "foot": B.foot("left"), "cover-plain": B.cover("plain"), "cover-handle": B.cover("handle")}
+    return {"frame": B.frame(), "divider": B.divider(), "base": B.base(), "foot": B.foot("left"), "cover-plain": B.cover("plain"), "cover-handle": B.cover("handle"),
+            "handle": B.handle(), "handle-lock": B.handle_lock(), "tie": B.tie(), "pin": B.pin()}
 
 
 @functools.cache
@@ -65,6 +74,22 @@ def divider(press=0.0, fat=0.0):
 @functools.cache
 def base(fat=0.0):
     return printed_off("base", B.base(), fat)
+
+
+@functools.cache
+def cover(kind, fat=0.0):
+    return printed_off(f"cover-{kind}", B.cover(kind), fat)
+
+
+@functools.cache
+def handle(fat=0.0):
+    """Standing on its cover: a fat printer's foot is lower, and so it stands higher."""
+    return printed_off("handle", B.handle(), fat).translate((0, 0, fat))
+
+
+@functools.cache
+def lock(pressed=0.0, fat=0.0):
+    return printed_off("handle-lock", B.handle_lock(pressed), fat)
 
 
 @functools.cache
@@ -473,71 +498,152 @@ def foot_comes_out():
     return need(most <= RUB and room <= RUB and B.ARM_IN * strain <= PINCH, comes_mm3=most, pliers_mm3=room, press_n=round(k * B.ARM_IN, 1), strain_pct=round(B.ARM_IN * strain, 2))
 
 
-def feet_bear():
-    """Four full frames about to tip stand on the two feet, or, where the ground isn't level, on one. A foot is a beam then, held in the base from its front edge to the end of its thick part: every section of it, the finger's
-    hollow with it; the channel's edges under its back end; and the gate's faces with twice FOOT_HOLDS on them, whose pull goes past an arm on the outer side."""
-    how, m, n = M.prints_as("foot").profile, pulled(B.foot("left", False), B.TOE_OUT), COLUMN_N / 2
-    tip = B.RUBBER_Y - B.TOE_OUT
-    last = B.DOVE_L - B.TOE_OUT
-    under = n * -tip / (last - 5.0)                                  # its back end pushes down on the channel's edges, 10 mm of them
-    worst = (0.0, 0.0)
-    for y in np.arange(tip + 1, last - 5, 1.0):
-        area, i, e, _ = section(across(m, y), how, how.wall, how.face)
-        moment = n * (y - tip) if y < 0 else n * -tip * (1 - y / (last - 5))
-        worst = max(worst, (moment * e / i, float(y)))
-    out = {"on_a_foot_n": n, "weakest_at_y": worst[1], "foot": bears("foot", worst[0], ALONG), "one foot takes all": bears("foot alone", 2 * worst[0], ALONG, C.UNEVEN)}
-    lip = B.LIP_H                                                    # the edge: so high at least where the slope ends, as a short beam from the side wall
-    out["channel's edges"] = bears("channel's edges", under / 2 / (10.0 * lip) * 1.5, C.STRIPS) | {"n": round(under, 1)}
-    met = base() ^ pulled(foot(), B.TOE_OUT + 0.5)
-    x0, _, _, x1, _, _ = (met ^ block(X0, 0, X0 + B.FOOT_X, 200, -50, 0)).bounding_box()
-    lever, off = B.BUMP_Y - B.ARM[0], X0 + B.FOOT_X - B.ARM_X[1] + (B.ARM_X[1] - B.ARM_X[0]) / 2 - (x0 + x1) / 2
-    s = np.linspace(0, B.ARM[1], 100)
-    outward = float(((B.GATE_LEAN * (lever - s) - off) * (lever - s)).mean())
-    face = CR.face(base(), foot(), B.TOE_OUT + 0.3)
-    out["gate"] = need(outward > 0, turned_out=round(outward, 1)) | bears("gate", 2 * FOOT_HOLDS / face, BEARING)
-    return out
-
-
 # ---------------------------------------------------------------- the covers
 def covers_bear():
     """LIFT at the handle goes through the handle cover to the lowest frame's four tabs: C.OVER times over, and UNEVEN times where one tab takes half. Beside a tab its slot's lip is pulled across its
-    layers. Further in the cover bends, along them, from the tab to HANDLE: over the width that the load has spread to at 45 degrees, where the tie's channels and pins take their part of it."""
+    layers. Further in the cover bends, along them, from the tab to the handle's hooks, and as much between those: over the width that the load has spread to at 45 degrees, less what the hooks' rooms and the
+    tie's channels and holes take of it."""
     share, joint, m, how = C.tab_shares(), C.lifted("cover"), B.cover("handle"), M.prints_as("cover-handle").profile
-    long, tab = C.bearing_faces()[0]["drawn"][2], X0 + J.TAB_X
+    long, tab, hook = C.bearing_faces()[0]["drawn"][2], X0 + J.TAB_X, XC - B.HOOK_X
     out = {"outer_lip_takes": round(float(joint["outer"]), 2), "a_tab_n": round(share["back"], 1)}
     for case, n, over in (("shared", share["back"], C.OVER), ("one takes half", C.LIFT / 2, C.UNEVEN)):
         worst = (0.0, 0.0)
-        for x in np.arange(tab + 6.0, XC + B.HANDLE[0], 1.0):
+        for x in (*np.arange(tab + 6.0, hook, 1.0), XC):
             spread = rect(J.TAB_Y[1] - (x - tab), Z1, J.TAB_Y[1] + J.TAB_L + (x - tab), Z1 + 10)
             _, i, e, _ = section(along(m, x) ^ spread, how, how.wall, how.face)
-            worst = max(worst, (n * (x - tab) * e / i, float(x - X0)))
+            worst = max(worst, (n * (min(x, hook) - tab) * e / i, float(x - X0)))
         out[case] = {"lip": bears("cover's slot, across its layers", joint["slot, up"] * n / long, ACROSS, over), "lip, along them": bears("cover's slot", joint["slot"] * n / long, ALONG, over),
                      "cover": bears("cover", worst[0], ALONG, over) | {"from_its_side_mm": round(worst[1], 1)}}
     return out
 
 
-def tie_place():
-    """What the wall tie finds on either cover: two shallow channels at the back, open behind, for the two prongs of a flat tongue; and in the floor of each a hole for a pin from above. The prongs here
-    are as long as a frame 30 mm from its wall needs them: with the frame 5 mm from it they still go in all the way."""
+# ---------------------------------------------------------------- the handle in its cover
+def lock_out(m, by):
+    """The lock, or what goes with it, so far down out of the cover: along its block's slant."""
+    return m.translate((0, by * B.LOCK_WAY, -by))
+
+
+@functools.cache
+def handle_forward(fat):
+    """How far forward the handle goes from its place, until its necks meet the cover."""
+    return last_free(0.0, 5.0, lambda d: ov(cover("handle", fat), handle(fat).translate((0, -d, 0))) > RUB) - 0.01
+
+
+@functools.cache
+def lock_press(by, fat=0.0):
+    """How far the lock's arms have to be pressed in, mm at their bumps, so far out, with the handle held forward."""
+    still = cover("handle", fat) + handle(fat).translate((0, -handle_forward(fat), 0))
+
+    def stuck(pressed):
+        return ov(still, lock_out(lock(round(pressed, 2), fat), by)) > RUB
+    if not stuck(0.0):
+        return 0.0
+    return math.inf if stuck(B.LOCK_IN) else round(last_free(B.LOCK_IN, 0.0, stuck), 2)
+
+
+def lock_spring(fat=0.0):
+    """An arm of the lock: (N that press its bump in by a millimetre, % that bends it). Its thickness is measured."""
+    root, long = B.LOCK_ARM[:2]
+    thick_ = min((lock(0.0, fat).slice(Z1 + 1.5) ^ rect(XC + 1, y, XC + 20, y + 0.1)).area() / 0.1 for y in np.arange(root + 1, root + long - 4, 2.0))
+    lever = long - B.LOCK_BUMP[1] / 2
+    return 3 * E_PETG * B.LOCK_T * thick_ ** 3 / 12 / lever ** 3, 100 * 1.5 * thick_ / lever ** 2
+
+
+def handle_goes(fat=0.0):
+    """Off the column, the handle goes straight down into its cover, B.HANDLE_IN too far back, and forward: nothing touches. Then its hooks lie under the cover's lips. From below the lock goes up behind
+    the front hook and clicks. With it the handle can't go HANDLE_LOOSE any way. Pushed back, up or not, the handle meets the lock with a face that leans, and that drives the lock further in: up, into the
+    cover. And once the cover is on a frame, the lock can't fall out either: the frame's roof is under it, and lying on that it holds as well."""
+    plate, grip = cover("handle", fat), handle(fat)
+    back = grip.translate((0, B.HANDLE_IN, 0))
+    down, home = sweep(plate, back, (0, 0, 1), 10, 0.5), sweep(plate, back, (0, -1, 0), B.HANDLE_IN, 0.3)
+    ways = np.round(np.arange(0.0, 9.0, 0.1), 2)
+    press = {float(w): lock_press(float(w), fat) for w in ways}
+    most = max(press.values())
+    k, percent = lock_spring(fat)
+    out_n = 2 * k * most * (1 + MU) / (1 - MU)                       # up slopes of 45 degrees
+    still = plate + lock(0.0, fat)
+
+    def goes(way, still=still, at=(0, 0, 0)):
+        return last_free(0.0, 5.0, lambda d: ov(still, grip.translate(tuple(p + d * v for p, v in zip(at, way)))) > RUB)
+    loose = {"up": goes((0, 0, 1)), "back": goes((0, 1, 0)), "forward": handle_forward(fat), "aside": max(goes((1, 0, 0)), goes((-1, 0, 0)))}
+    loose["back, pulled up"] = goes((0, 1, 0), at=(0, 0, loose["up"] - 0.01))
+    pressed = {}
+    for how, up in (("standing", 0.0), ("pulled up", loose["up"])):
+        meets = grip.translate((0, last_free(0.0, 5.0, lambda d: ov(lock(0.0, fat), grip.translate((0, d, up))) > RUB) + 0.15, up))
+        pressed[how] = [ov(meets, lock_out(lock(0.0, fat), by)) for by in (-0.3, 0.0, 0.3)]                  # the lock further in, in its place, further out
+    drop = J.HANG + 2 * abs(min(fat, 0)) + (lock(0.0, fat).bounding_box()[2] - Z1)                           # down to the roof of the frame, with the cover lifted as far as it goes
+    low = ov(lock_out(lock(B.LOCK_IN, fat), drop), grip.translate((0, 0.5 + loose["back"], loose["up"])))
+    limit = HANDLE_LOOSE + (C.LOOSE if fat < 0 else 0)
+    return need(max(down, home) <= RUB and press[0.0] == 0 and 0.2 <= most <= B.LOCK_IN and most * percent <= PINCH and LOCK_N[0] / (4 if fat < 0 else 1) <= out_n <= LOCK_N[1] and max(loose.values()) <= limit
+                and all(a < b < c for a, b, c in pressed.values()) and low >= LOCK_MEETS, down_mm3=down, forward_mm3=home, lock_gives_mm=most, strain_pct=round(most * percent, 2), lock_out_n=round(out_n, 1),
+                loose_mm=loose, meets_the_lock_mm3=pressed, lock_lies_on_the_roof_mm=round(drop, 2), and_holds_mm3=low)
+
+
+def handle_room():
+    """The opening, seen from the side through all of the handle: from a printer FAT fat it is OPENING at least, and four fingers go through."""
     out = {}
-    (u0, u1), front, deep = B.TIE_U, B.TIE_Y, B.TIE_DEEP
-    for kind in ("plain", "handle"):
-        m = B.cover(kind)
-        long = TIE_GAP[1] + DEPTH - B.PIN_AT[1] + 5.0                # from the wall to 5 mm past the pin
-        tongue = add([block(XC + s * (u0 + u1) / 2 - (u1 - u0) / 2 + 0.25, DEPTH + TIE_GAP[0] - long, XC + s * (u0 + u1) / 2 + (u1 - u0) / 2 - 0.25, DEPTH + 40, Z1 + B.COVER_T - deep, Z1 + B.COVER_T)
-                      for s in (-1, 1)])
-        slides_in = sweep(m, tongue, (0, 1, 0), 60)
-        pins = [Manifold.cylinder(30, B.PIN_R - 0.2, B.PIN_R - 0.2, 48).translate((XC + s * B.PIN_AT[0], B.PIN_AT[1], Z1)) for s in (-1, 1)]
-        hold = min(ov(m, p.translate((0, -0.7, 0))) for p in pins)
-        floor = B.COVER_T - deep
-        out[kind] = need(slides_in <= 0.0 and max(ov(m, p) for p in pins) <= 0.0 and hold >= 1.0 and floor >= 3.0, cover=kind, tongue_mm3=slides_in, pin_moved_0_7_mm3=hold, floor_mm=round(floor, 2))
-    return out
+    for fat in (0.0, FAT):
+        seen = handle(fat).transform([[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 0]]).project()
+        whole_ = seen.hull() - seen
+        hole = max(whole_.decompose(), key=lambda c: c.area())
+        a, b, c, d = hole.bounds()
+        y, z = (a + c) / 2, (b + d) / 2
+        wide, high = (hole ^ rect(a - 1, z, c + 1, z + 0.01)).area() / 0.01, (hole ^ rect(y, b - 1, y + 0.01, d + 1)).area() / 0.01
+        fingers = F.rounded(y - HAND[0] / 2, d - HAND[1], y + HAND[0] / 2, d, HAND[2])
+        out[f"{fat:+.1f}"] = need(wide >= OPENING[0] and high >= OPENING[1] and (fingers - hole).area() < 0.01, fat=fat, opening_mm=[round(wide, 2), round(high, 2)],
+                                  no_room_for_fingers_mm2=round((fingers - hole).area(), 2))
+    b = B.handle().bounding_box()
+    return out | {"middle_y": need(abs((b[1] + b[4]) / 2 - B.HANDLE_Y) < 1e-6, middle_y=(b[1] + b[4]) / 2)["middle_y"], "handle_mm": [round(b[4] - b[1], 2), round(b[5] - Z1 - B.COVER_T, 2), round(b[3] - b[0], 2)]}
+
+
+def cover_swaps():
+    """On a column that is drawn off its tie, between two others: the plain cover comes HOOK_IN forward and up, and the handle's goes down there and back with its handle on. No frame moves, and the
+    fronts under it are shut."""
+    shut = F.knob_front("tall", "hexagons") + F.knob("tall", 0) + F.knob_bar("tall", 0)
+    still = add([frame() + shut] + [C.beside(add([frame(), shut, C.above(frame()), C.above(shut)]), frames=c) for c in (-1, 1)])        # they are a frame higher
+    out = {}
+    for name, m in (("plain, off", B.cover("plain")), ("handle's, on", B.cover("handle") + B.handle() + B.handle_lock())):
+        out[name] = max(sweep(still, m, (0, -1, 0), J.HOOK_IN, 1.0), sweep(still, pulled(m, J.HOOK_IN), (0, 0, 1), 70, 1.0))
+    return need(max(out.values()) <= RUB, touches_mm3=out)
+
+
+# ---------------------------------------------------------------- the wall tie
+def tie_reaches():
+    """Behind a column with either cover, the handle on its own: with the frame 5 to 30 mm from its wall, in steps of B.TIE_STEP, one pair of holes in the tongue lies over the cover's, the pin goes in
+    from above and out again, and neither can the column go forward then nor touches anything. The screws may sit UP_DOWN too high or too low. Two fingers find the pin's ring beside them. With the pin out
+    the column comes straight forward off the tongue; nothing reaches past its sides, where its neighbours are. All of it also from a printer FAT off."""
+    gaps, out = np.arange(B.TIE_GAP[0], B.TIE_GAP[1] + 0.01, B.TIE_STEP), {}
+    need(tuple(B.TIE_GAP) == (5.0, 30.0) and gaps[-1] == B.TIE_GAP[1], gaps=[float(g) for g in gaps])
+    for fat in (0.0, FAT, -FAT):
+        pin, most, play, room = printed_off("pin", B.pin(), fat), 0.0, [], 0.0
+        for gap in gaps:
+            tie = printed_off("tie", B.tie(float(gap)), fat)
+            for kind in ("plain", "handle"):
+                column = cover(kind, fat) + frame(fat).translate((0, 0, -max(fat, 0))) + (handle(fat) + lock(0.0, fat) if kind == "handle" else B.cover("plain"))
+                most = max(most, ov(column, tie), sweep(column + tie, pin, (0, 0, 1), 30, 2.0), sweep(tie, column, (0, -1, 0), 60, 4.0))
+                a, b = (last_free(0.0, 3.0, lambda d: ov(still, moved.translate((0, -s * d, 0))) > RUB) for still, moved, s in ((cover(kind, fat), pin, -1), (tie, pin, 1)))
+                play.append(a + b)
+                if not fat:
+                    ring = pin.bounding_box()
+                    wide, deep, high = FINGERS
+                    tips = add([block(XC + s * (B.PIN_RING[0] + wide / 2) - wide / 2, B.PIN_AT[1] - deep / 2, XC + s * (B.PIN_RING[0] + wide / 2) + wide / 2, B.PIN_AT[1] + deep / 2, ring[5] - high, ring[5] + 5) for s in (-1, 1)])
+                    room = max(room, ov(column + tie + pin, tips))
+        b = B.tie().bounding_box()
+        out[f"{fat:+.1f}"] = need(most <= RUB and room <= RUB and max(play) <= 1.5 and b[0] > X0 and b[3] < X1, fat=fat, touches_mm3=most, fingers_mm3=room, forward_mm=round(max(play), 2))
+    shaft, head, high = SCREW
+    wall, screws = DEPTH + B.TIE_GAP[0], 0.0
+    for up in (-UP_DOWN, 0.0, UP_DOWN):
+        for s in (-1, 1):
+            for aside in (-SCREW_ASIDE, SCREW_ASIDE):
+                one = add([ext(circle(shaft / 2), -5, 20), Manifold.cylinder(high, shaft / 2, head / 2, 48).translate((0, 0, B.TIE_T[1] - high + 0.01)), ext(circle(DRIVER[0] / 2), B.TIE_T[1] + 0.01, B.TIE_T[1] + DRIVER[1])])
+                screws = max(screws, ov(B.tie(), one.rotate((90, 0, 0)).translate((XC + s * B.SCREW_AT[0] + aside, wall, Z1 + B.COVER_T + B.SCREW_AT[1] + up))))
+    return out | need(screws <= RUB, screws_mm3=screws) | {"gaps_mm": [float(g) for g in gaps]}
 
 
 # ---------------------------------------------------------------- printing
 def any_printer():
-    """The divider and the feet from a printer whose outlines are FAT off, either way."""
-    jobs = [(check, fat) for fat in (FAT, -FAT) for check in (divider_goes, feet)]
+    """The divider, the feet and the handle from a printer whose outlines are FAT off, either way."""
+    jobs = [(check, fat) for fat in (FAT, -FAT) for check in (divider_goes, feet, handle_goes)]
     with side_by_side() as pool:
         runs = [pool.submit(check, fat) for check, fat in jobs]
         return {f"{check.__name__}, {fat:+.1f}": r.result() for (check, fat), r in zip(jobs, runs)}
@@ -549,6 +655,6 @@ def prints():
 
 def frame_checks(tell=None) -> dict:
     """The frame, its divider, the base and the covers: raises AssertionError with the check's name and its numbers."""
-    checks = (outside, looks, whole, closed, skin, mouth, divider_goes, seam_shut, catches_hold, divider_apart, stacks, tool_low, base_free, feet, foot_gives, foot_comes_out, feet_bear,
-              covers_bear, tie_place, any_printer, prints)
+    checks = (outside, looks, whole, closed, skin, mouth, divider_goes, seam_shut, catches_hold, divider_apart, stacks, tool_low, base_free, feet, foot_gives, foot_comes_out,
+              covers_bear, handle_goes, handle_room, cover_swaps, tie_reaches, any_printer, prints)
     return run({f.__name__: f for f in checks}, tell)

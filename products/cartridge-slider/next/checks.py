@@ -1,9 +1,9 @@
 """Every check of the cartridge slider's parts, on the parts themselves: what is measured here is what gets printed.
 
-    python3 products/cartridge-slider/next/checks.py [rail] [front] [joints] [frame] [drawer [caliber ...]] [tests]
+    python3 products/cartridge-slider/next/checks.py [rail] [front] [joints] [frame] [drawer [caliber ...]] [tests] [wall]
 
 prints each check's numbers as it finishes, several calibers' when they are done, one on each core. The first one that fails ends it, with its name and its numbers, and exit code 1. The
-checks themselves: checks_rail.py, checks_front.py, checks_joints.py, checks_frame.py, checks_drawer.py, checks_fittings.py (cards, silica cassettes, test pieces).
+checks themselves: checks_rail.py, checks_front.py, checks_joints.py, checks_frame.py, checks_drawer.py, checks_fittings.py (cards, silica cassettes, test pieces), checks_wall.py (columns, and stacks that are carried).
 """
 import json
 import os
@@ -19,6 +19,7 @@ from checks_front import front_checks          # noqa: E402
 from checks_joints import joint_checks         # noqa: E402
 from checks_rail import rail_checks            # noqa: E402
 from checks_shared import need                 # noqa: E402
+from checks_wall import wall_checks            # noqa: E402
 
 
 def under(name, tell):
@@ -59,7 +60,7 @@ def drawers(tell=None, cids=M.CALIBERS) -> dict:
     return {cid: numbers for cid, numbers, *_ in all_}
 
 
-GROUPS = {"rail": rail_checks, "front": fronts, "joints": joint_checks, "frame": frame_checks, "drawer": drawers, "tests": test_checks}
+GROUPS = {"rail": rail_checks, "front": fronts, "joints": joint_checks, "frame": frame_checks, "drawer": drawers, "tests": test_checks, "wall": lambda tell=None: wall_checks(tell=tell)}
 
 
 if __name__ == "__main__":
