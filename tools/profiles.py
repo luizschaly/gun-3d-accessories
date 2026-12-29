@@ -3,6 +3,7 @@
 
     light    trays, decks, cards, a base, covers       shell    frames
     full     small parts that bear something           solid    the base's toes, which hold up a column
+    dense    a handle, whose hooks bend: their walls bear only with what fills them
 
 The walls and layers are a 0.4 mm nozzle's; with a 0.6 mm one shell and full are sliced with 2 walls, which are as thick.
 """
@@ -40,4 +41,4 @@ class Profile(NamedTuple):
                 "perimeters": self.walls, "top_solid_layers": self.top, "bottom_solid_layers": self.bottom}
 
 
-PROFILES = {"light": Profile(2, 10, 4, 3), "shell": Profile(3, 10, 4, 3), "full": Profile(3, 15, 5, 4), "solid": Profile(2, 100, 4, 3)}
+PROFILES = {"light": Profile(2, 10, 4, 3), "shell": Profile(3, 10, 4, 3), "full": Profile(3, 15, 5, 4), "solid": Profile(2, 100, 4, 3), "dense": Profile(3, 30, 5, 4)}

@@ -38,12 +38,17 @@ HANDLE_LOOSE = 0.8  # mm: so far at most the handle goes in its cover, any way: 
 LOCK_N = (1.0, 20.0)         # N: what takes the handle's lock out of a cover that lies in the hand: more than its weight, and less than a finger's nail pulls
 LOCK_MEETS = 3.0    # mm3: what a handle pushed back half a millimetre overlaps its lock, at least
 OPENING = (95.0, 32.0)       # mm: the handle's, at least, from any printer
+BARS = (10.0, 8.0, 16.0)     # mm: and the bars round it, at least: under it, over it, at its ends. The picture's handle is a stout one
 HAND = (80.0, 25.0, 10.0)    # mm: four fingers through it, wide and thick, and how round that is at its corners
 SCREW_ASIDE = 0.2       # mm: a screw's place in its slot, beside it
 SCREW = (4.0, 8.0, 2.2)      # mm: a wall screw: its shaft, its countersunk head, high (common sizes, assumed)
 DRIVER = (8.0, 60.0)         # mm: what turns it: across, long
 UP_DOWN = 6.0       # mm: a screw may sit so much too high or too low in the wall
 FINGERS = (12.0, 11.0, 14.0) # mm: a fingertip beside the pin's ring: across, along, high
+GROUND = Z0 - B.BASE_T - RUBBER[1]       # the floor under the lowest frame of a column
+FEET_IN = B.FEET[2][1] - RUBBER[0]       # with its feet in, a column tips over the front edge of the base's own rubber feet
+FRAMES = 4          # over each other, at most
+PIN_FIRST = 0.25    # mm: where the pin holds a tied column, so much further it could still come before it lifts the tongue: as far as a tie with its screws at the top of their slots bends under 100 N
 MUS = C.MUS
 
 
@@ -383,14 +388,14 @@ def stacks():
 
 def tool_low():
     """The screwdriver at the lowest seam, on a base with its rubber feet on, both feet out: it gets there and turns the clip out, and its handle stays over the ground."""
-    ground, back = Z0 - B.BASE_T - RUBBER[1], -OUT[2]
+    back = -OUT[2]
     still = frame() + base() + pulled(foot(), B.TOE_OUT) + M.on_side(pulled(foot(), B.TOE_OUT), "right") + F.knob_front("small", "hexagons").translate((0, 0, DRAWER_STEP))
     out = {}
     slants = C.pries("over")
     for name, there in (("goes in", [C.screwdriver("over", 0.0, slants[0.0], back=b) for b in np.arange(0, 20, 2.0)]), ("turns", [C.screwdriver("over", w, s) for w, s in slants.items()])):
         out[name] = max(ov(still, m.translate((0, 0, back))) for m in there)
         low = min(m.bounding_box()[2] for m in there) + back
-    return need(max(out.values()) <= RUB and low - ground > 0, touches_mm3=out, handle_over_the_ground_mm=round(low - ground, 2), without_rubber_mm=round(low - ground - RUBBER[1], 2))
+    return need(max(out.values()) <= RUB and low - GROUND > 0, touches_mm3=out, handle_over_the_ground_mm=round(low - GROUND, 2), without_rubber_mm=round(low - GROUND - RUBBER[1], 2))
 
 
 def base_free():
@@ -580,13 +585,16 @@ def handle_goes(fat=0.0):
 
 
 def handle_room():
-    """The opening, seen from the side through all of the handle: from a printer FAT fat it is OPENING at least, and four fingers go through."""
+    """The opening, seen from the side through all of the handle: from a printer FAT fat it is OPENING at least, and four fingers go through. And as drawn the bars round it are BARS at least."""
     out = {}
     for fat in (0.0, FAT):
         seen = handle(fat).transform([[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 0]]).project()
-        whole_ = seen.hull() - seen
-        hole = max(whole_.decompose(), key=lambda c: c.area())
+        hole = max((seen.hull() - seen).decompose(), key=lambda c: c.area())
         a, b, c, d = hole.bounds()
+        if not fat:
+            (y0, _, y1, z1), low = seen.bounds(), Z1 + B.COVER_T
+            bars = {"under": b - low, "over": z1 - d, "ends": min(a - y0, y1 - c)}
+            out["bars_mm"] = need(all(v >= least - 1e-6 for v, least in zip(bars.values(), BARS)), bars_mm={k: round(v, 2) for k, v in bars.items()})["bars_mm"]
         y, z = (a + c) / 2, (b + d) / 2
         wide, high = (hole ^ rect(a - 1, z, c + 1, z + 0.01)).area() / 0.01, (hole ^ rect(y, b - 1, y + 0.01, d + 1)).area() / 0.01
         fingers = F.rounded(y - HAND[0] / 2, d - HAND[1], y + HAND[0] / 2, d, HAND[2])
@@ -640,10 +648,56 @@ def tie_reaches():
     return out | need(screws <= RUB, screws_mm3=screws) | {"gaps_mm": [float(g) for g in gaps]}
 
 
+def pin_first(fat=0.0):
+    """A tied column, one to FRAMES high, that tips forward turns about its front feet, which are in: so the cover's back rises toward the tie's prongs and tongue as its top comes forward. Before it lifts them, which would
+    bend them up across their layers, the pin holds it, and PIN_FIRST is left for what gives under the pull; and the frame's roof, which rises too, doesn't push the pin out. Told for each height, in the worst of all gaps and
+    both covers: how far forward the cover's hole has come until the pin bears, leaning as far as its holes let it, and until the tongue would be lifted; how much lower than drawn the tie could sit; and how much of the leg's
+    whole thickness is in the cover then."""
+    near = block(XC, 150, XC + 40, DEPTH + 10, Z1 - 4, Z1 + 25)
+    (u, y), hole = B.PIN_AT, Z1 + (B.COVER_T - B.TIE_DEEP) / 2
+    pin = printed_off("pin", B.pin(), fat)
+    leg = (pin ^ near) ^ block(XC, 0, XC + 40, 200, 0, Z1 + B.COVER_T - B.TIE_DEEP)
+    thick_ = [z for z in np.arange(leg.bounding_box()[2] + 0.05, leg.bounding_box()[5], 0.1) if leg.slice(z).area() > 0.95 * B.PIN_LEG[0] * B.PIN_LEG[1] - 2 * abs(fat) * B.PIN_LEG[1]]
+    columns = {kind: (cover(kind, fat) + (handle(fat) + lock(0.0, fat) if kind == "handle" else Manifold()), cover(kind, fat) ^ near) for kind in ("plain", "handle")}
+    out = {}
+    for frames in range(1, FRAMES + 1):
+        foot_z, now = GROUND - (frames - 1) * OUT[2], []
+
+        def turned(m, forward):
+            return m.translate((0, -FEET_IN, -foot_z)).rotate((math.degrees(forward / (hole - foot_z)), 0, 0)).translate((0, FEET_IN, foot_z))
+        for gap in np.arange(B.TIE_GAP[0], B.TIE_GAP[1] + 0.01, B.TIE_STEP):
+            tie, places = printed_off("tie", B.tie(float(gap)), fat), leaning_pins(float(gap), fat)
+            for kind, (column, part) in columns.items():
+                lifted = last_free(0.0, 6.0, lambda d: ov(turned(column, d), tie) > TOUCH)
+                bears_ = last_free(0.0, 6.0, lambda d: all(ov(turned(part, d), m) > TOUCH for m in places))
+                now.append((lifted - bears_, bears_, lifted, float(gap), kind))
+        spare, bears_, lifted, gap, kind = min(now)
+        rises = (y - FEET_IN) / (hole - foot_z)                      # mm up at the pin for a mm forward
+        roof = leg.bounding_box()[2] - Z1 - bears_ * rises
+        out[f"{frames} frames"] = need(spare >= PIN_FIRST and roof >= 0, frames=frames, fat=fat, pin_bears_at_mm=bears_, tongue_lifted_at_mm=lifted, spare_mm=round(spare, 2), could_sit_lower_mm=round((spare - PIN_FIRST) * rises, 2),
+                                       leg_in_the_cover_mm=round(float(B.COVER_T - B.TIE_DEEP + bears_ * rises - (min(thick_) - Z1)), 2), pin_over_the_roof_mm=round(roof, 2), gap=gap, cover=kind)
+    return out
+
+
+@functools.cache
+def leaning_pins(gap, fat):
+    """The pin's one leg, as far forward in the tie's hole as it goes, upright and leaning forward below, as a pull leans it: all that has room."""
+    near = block(XC, 150, XC + 40, DEPTH + 10, Z1 - 4, Z1 + 25)
+    tie, pin, middle = printed_off("tie", B.tie(gap), fat) ^ near, printed_off("pin", B.pin(), fat) ^ near, Z1 + B.COVER_T - B.TIE_DEEP + B.PRONG[2] + B.PRONG[1] / 2
+    out = []
+    for lean in np.arange(0.0, 9.0, 0.5):
+        m = pin.translate((0, -B.PIN_AT[1], -middle)).rotate((-float(lean), 0, 0)).translate((0, B.PIN_AT[1], middle + 1.0))              # off the tongue, on which it sinks again
+        free = [y for y in np.arange(-0.4, 0.41, 0.05) if ov(tie, m.translate((0, float(y), 0))) <= TOUCH]
+        if free:
+            m = m.translate((0, float(min(free)), 0))
+            out.append(m.translate((0, 0, -last_free(0.0, 1.5, lambda d: ov(tie, m.translate((0, 0, -d))) > TOUCH))))
+    return out
+
+
 # ---------------------------------------------------------------- printing
 def any_printer():
-    """The divider, the feet and the handle from a printer whose outlines are FAT off, either way."""
-    jobs = [(check, fat) for fat in (FAT, -FAT) for check in (divider_goes, feet, handle_goes)]
+    """The divider, the feet, the handle and the tie of a column that tips, from a printer whose outlines are FAT off, either way."""
+    jobs = [(check, fat) for fat in (FAT, -FAT) for check in (divider_goes, feet, handle_goes, pin_first)]
     with side_by_side() as pool:
         runs = [pool.submit(check, fat) for check, fat in jobs]
         return {f"{check.__name__}, {fat:+.1f}": r.result() for (check, fat), r in zip(jobs, runs)}
@@ -656,5 +710,5 @@ def prints():
 def frame_checks(tell=None) -> dict:
     """The frame, its divider, the base and the covers: raises AssertionError with the check's name and its numbers."""
     checks = (outside, looks, whole, closed, skin, mouth, divider_goes, seam_shut, catches_hold, divider_apart, stacks, tool_low, base_free, feet, foot_gives, foot_comes_out,
-              covers_bear, handle_goes, handle_room, cover_swaps, tie_reaches, any_printer, prints)
+              covers_bear, handle_goes, handle_room, cover_swaps, tie_reaches, pin_first, any_printer, prints)
     return run({f.__name__: f for f in checks}, tell)

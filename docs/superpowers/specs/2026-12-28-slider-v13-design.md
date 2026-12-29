@@ -59,7 +59,7 @@ Sizes are targets that may move by 2 mm; the ones in **bold** are limits.
 | Front clip | two per seam above each other, one per seam side by side | about 18 × 26, **at most 1.6 deep into each frame's edge** | PETG, light | Locks frames together from the front |
 | Base with two feet | one per column | 108 × 175 × about 12 | PLA, light; feet 100 % infill | The feet slide out 46 mm in front, or in under the base |
 | Top cover | plain, or for the handle | 108 × 175, about 7 | PLA, black; the handle's one PETG | Ends a column; takes the wall tie |
-| Handle | one per stack to carry | opening **at least 95 × 32** | PETG, light, printed lying on its side | |
+| Handle | one per stack to carry | 128 × 51 × 26, opening **at least 95 × 32** | PETG, light, printed lying on its side | |
 | Wall tie: bracket and pin | one per column | about 46 × 40 | PETG, light | Holds the column's top to the wall |
 
 Side covers go: with no slots in the sides there is nothing to cover. The outside of a frame is black with five fine lines along each side.
@@ -122,7 +122,7 @@ Both fronts join the tray by the same hooks, for good, as today. Which one is ch
 
 ### Carrying
 
-- Pull the pin, take the side clips out, draw the stack forward, push the feet in, lift. The handle runs from front to back over the middle of the weight (93 mm behind the front, for all full mixes), so a stack hangs within 5 degrees of level.
+- Pull the pin, take the side clips out, draw the stack forward, push the feet in, lift. The handle runs from front to back over the middle of the weight (83 to 92 mm behind the front for full mixes, by their calibers; its middle is at 91 mm), so a full stack hangs within 5 degrees of level.
 - **At most two frames.** v12's parts weigh 2.3 to 5.2 kg for two full frames; the check allows 7 kg.
 - Handle, cover, tabs and clips bear **200 N**, about three times that, along the layers wherever they are pulled.
 - The handle's tabs slide into its cover and are locked by a clip that can't work loose while it is lifted. The plain cover changes for the handle's without taking the column down.
@@ -131,17 +131,20 @@ Both fronts join the tray by the same hooks, for good, as today. Which one is ch
 
 ### Standing and tipping
 
-First sums with v12's weights and base, a drawer 184 mm out:
+Sums with v13's parts, on its feet, in the worst mix there is (`checks_wall.py`, `free`; nothing is printed yet). A mix may have empty frames and half-empty drawers. The millimetres are what the weight alone has to spare; the
+newtons, how light a pull forward at an open drawer tips it. What less than 5 N tips is "barely", never "stands":
 
-| Free-standing on its feet | One drawer fully out | Every drawer fully out |
-|---|---|---|
-| One frame | **tips** with a tall .308 drawer (14 mm over) | **tips** (up to 22 mm over) |
-| Two to four frames | stands (58 mm to spare or more) | **tips** (24 to 26 mm over) |
+| Free-standing on its feet | One drawer, first stop | One drawer, fully out | Every drawer, first stop | Every drawer, fully out |
+|---|---|---|---|---|
+| One frame | barely: 25 mm, 4.0 N | **tips** (13 mm over) | barely: 15 mm, 3.0 N | **tips** (26 mm over) |
+| Two frames | barely: 39 mm, 3.8 N | barely: 5 mm, 0.6 N | barely: 8 mm, 1.4 N | **tips** (34 mm over) |
+| Three frames | barely: 48 mm, 3.6 N | barely: 16 mm, 1.5 N | barely: 4 mm, 0.7 N | **tips** (38 mm over) |
+| Four frames | barely: 54 mm, 3.6 N | barely: 25 mm, 1.9 N | barely: 1 mm, 0.1 N | **tips** (42 mm over) |
 
 At the first stop none of them tips by weight alone. So the rules the README gives:
 
 - **At a wall:** every column is tied. Then any drawer may be fully out.
-- **Free, as after carrying:** feet out, one drawer at a time, to its first stop. With two frames that one drawer may go fully out.
+- **Free, as after carrying:** feet out, one drawer at a time, to its first stop only, however many frames.
 - Runners and the knob's seal take away most of the pull that tips a column in v12. The pull front keeps its strip's drag.
 
 ## What it will cost

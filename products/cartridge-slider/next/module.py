@@ -76,7 +76,8 @@ PRINTS = {"frame": ("PETG", "shell", 5.0),
           "foot": ("PLA", "solid", 3.0),                 # so solid for what a column about to tip puts on it
           "cover-handle": ("PETG", "full", 2.5),         # it carries a stack
           "cover": ("PLA", "shell", 2.5),
-          "handle": ("PETG", "full", 0.0), "tie": ("PETG", "full", 3.0), "pin": ("PETG", "full", 0.0),             # and its lock
+          "handle-lock": ("PETG", "full", 0.0), "tie": ("PETG", "full", 3.0), "pin": ("PETG", "full", 0.0),
+          "handle": ("PETG", "dense", 0.0),
           "channel": ("PETG", "shell", 5.0),             # pieces of a frame
           "mouth": ("PETG", "shell", 5.0),
           "corner": ("PETG", "shell", 5.0),

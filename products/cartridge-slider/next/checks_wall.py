@@ -29,19 +29,19 @@ from checks_shared import (ACROSS, ALONG, BEARING, E_PLA, FAT, Flat, OVER, TOUCH
 X0, Z0, X1, Z1 = J.X0, J.Z0, J.X1, J.Z1
 TOP = Z1 + B.COVER_T
 G_N = CR.G_N
-COLUMN = 4          # frames over each other, at most
-GROUND = Z0 - B.BASE_T - CF.RUBBER[1]
-FEET_IN = B.FEET[2][1] - CF.RUBBER[0]    # with its feet in, a column tips over the front edge of the base's own rubber feet
+COLUMN, GROUND, FEET_IN = CF.FRAMES, CF.GROUND, CF.FEET_IN
 TIE_N, PULL_N = 100.0, 40.0  # N: what the tie has to hold; a firm pull at the top drawer
 TIE_Z = Z1 + B.COVER_T - B.TIE_DEEP + B.PRONG[2] + B.PRONG[1] / 2      # how high it holds
 TIE_PLAY = 1.5      # mm: so far the top of a tied column can come forward before the tie holds it (checks_frame.py, tie_reaches)
 TILT = 10.0         # degrees: a stack in the hand, or a lift that isn't straight
+ASLANT = 2.0        # so many times over the handle and its cover bear C.LIFT TILT off straight up, or from a thin printer
 LEVEL = 5.0         # degrees: so far a stack may hang aslant
 CARRIED_G = 7000.0  # g: the heaviest that hangs on a handle; C.LIFT is about three times that
 SOFTEST = 1.2       # so many times over the pull front's click and softest strip hold a full drawer whose front looks straight down
-PIXEL = 0.3         # mm: the handle's, seen from the side
+PIXEL, STRIP = 0.3, 0.25     # mm: the handle's, seen from the side, and across
 HAND_WIDE = 80.0    # mm: the four fingers that lift it
-BARELY = 3.0        # mm: what these sums leave out may come to as much
+BARELY = 5.0        # N: what a lighter pull forward at an open drawer tips stands, but only just: a hand that is taking out a round, or a drawer that meets its stop, may well pull as hard
+HIGHER = 0.7        # mm: so much higher than drawn a tie may sit on its wall
 OUTS = ("one-first", "one-full", "all-first", "all-full")
 OWN = ("card", "tray", "hole-deck")     # what is a caliber's own: its file's name begins with the caliber
 
@@ -129,9 +129,15 @@ def leans(w):
     return math.tan(math.radians(max(CF.column_leans(fat) for fat in (0.0, -FAT)))) + bends / (B.FEET[2][1] - tip)
 
 
-def worst(w, frames, out, line, lean, least_per_g=True):
-    """The mix that does least against tipping over a line across the front, leaning so much: (its weight in g, how far its middle is behind that line, what is where). least_per_g: whose middle is furthest forward, or, without, that
-    takes most to hold back. Its middle is a sum over a sum, so what is worst in one place depends on the rest: it is looked for with the last middle taken off, until that stays."""
+def hand_z(bay, n, k):
+    """How high over the ground a hand pulls at the n-th drawer in the k-th frame from below."""
+    return n * DRAWER_STEP + F.LIP[bay] + 2 - GROUND + k * OUT[2]
+
+
+def worst(w, frames, out, line, lean, what="middle"):
+    """The mix that does least against tipping over a line across the front, leaning so much: (its weight in g, how far its middle is behind that line, what is where). what: "middle", whose middle is furthest forward; "moment", that
+    takes most to hold back; or "pull", which the lightest pull forward at an open drawer, the highest one, tips: that in N, instead of the weight. A middle is a sum over a sum, so what is worst in one place depends on the rest: it is
+    looked for with the last middle taken off, until that stays."""
     one, by = out.startswith("one"), {"first": FIRST, "full": FULL}[out.split("-")[1]]
     stand = w["base"] + w["feet"][line == B.TIP_Y] + moved(w["cover-plain"], 0.0, (frames - 1) * OUT[2])
     limit = 0.0
@@ -152,16 +158,32 @@ def worst(w, frames, out, line, lean, least_per_g=True):
                 load = load + loads[at_]
         return float(keeps(load)), load, "; ".join(inside_) or "nothing"
 
+    def ways_in(k, open_):
+        """What can be in that frame, with drawers out as asked, or all shut: [(bay, which are open, the worst of it)]."""
+        return [(bay, o, frame_(k, bay, o)) for bay, b in M.BAYS.items() for o in (((),) if not open_ else [(n,) for n in range(b.drawers)] if one else [tuple(range(b.drawers))])]
+
+    def least(open_):
+        return [min((f for *_, f in ways_in(k, open_)), key=lambda f: f[0]) for k in range(frames)]
+
+    def told(mix):
+        return [f"frame {k + 1}: {m[2]}" for k, m in enumerate(mix)]
+
+    if what == "pull":
+        others, found = least(not one), []
+        for there in range(frames):                                  # in this frame a hand pulls, at its highest drawer that is open
+            for bay, open_, mine in ways_in(there, True):
+                mix = others[:there] + [mine] + others[there + 1:]
+                found.append((max(0.0, float(keeps(stand)) + sum(m[0] for m in mix)) * G_N / hand_z(bay, max(open_), there), told(mix)))
+        return min(found, key=lambda f: f[0])
     for _ in range(30):
-        shut = [min((frame_(k, bay, ()) for bay in M.BAYS), key=lambda f: f[0]) for k in range(frames)]
-        mix = [min((frame_(k, bay, opened) for bay, b in M.BAYS.items() for opened in ([(n,) for n in range(b.drawers)] if one else [tuple(range(b.drawers))])), key=lambda f: f[0]) for k in range(frames)]
+        shut, mix = least(False), least(True)
         if one:
             there = min(range(frames), key=lambda k: mix[k][0] - shut[k][0])
             mix = [mix[k] if k == there else shut[k] for k in range(frames)]
         load = stand + sum(m[1] for m in mix)
         spare = float((load[1] - lean * (load[2] - GROUND * load[0])) / load[0]) - line
-        if not least_per_g or abs(spare - limit) < 1e-6:
-            return float(load[0]), spare, [f"frame {k + 1}: {m[2]}" for k, m in enumerate(mix)]
+        if what == "moment" or abs(spare - limit) < 1e-6:
+            return float(load[0]), spare, told(mix)
         limit = spare
     return need(False, tipping="no worst mix found")
 
@@ -169,23 +191,24 @@ def worst(w, frames, out, line, lean, least_per_g=True):
 @functools.cache
 def tipping(w, frames: int, out: str, tied: bool) -> dict:
     """A column of so many frames with "one" drawer out or "all" of them, to their "first" stop or "full"ly, in the worst mix. Free it stands on its feet that are out, and leans on them (leans()): spare_mm is
-    how far its middle is behind the line that it tips over, below 0 before it. Tied, its feet are in, as they may be at a wall, which is worse; it leans on the tie: spare_mm is how much further forward its middle could be
-    before the tie has more than TIE_N to hold, a pull of PULL_N at its top drawer included."""
+    how far its middle is behind the line that it tips over, below 0 before it; a_pull_tips_it_n: the lightest pull forward at an open drawer that does it, in the mix that is worst for that. Tied, its feet are in, as they may be
+    at a wall, which is worse; it leans on the tie: spare_mm is how much further forward its middle could be before the tie has more than TIE_N to hold, a pull of PULL_N at its top drawer included."""
     if not tied:
         grams, spare, mix = worst(w, frames, out, B.TIP_Y, leans(w))
-        return {"spare_mm": round(spare, 1), "stands": spare > 0, "column_g": round(grams), "mix": mix}
+        pull, easiest = worst(w, frames, out, B.TIP_Y, leans(w), "pull")
+        return {"spare_mm": round(spare, 1), "stands": spare > 0, "a_pull_tips_it_n": round(pull, 1), "column_g": round(grams), "mix": mix, "mix_for_a_pull": easiest}
     arm = TIE_Z - GROUND + (frames - 1) * OUT[2]
-    grams, spare, mix = worst(w, frames, out, FEET_IN, TIE_PLAY / arm, False)
-    hand = max(n.drawers * DRAWER_STEP - DRAWER_STEP + F.LIP[bay] + 2 for bay, n in M.BAYS.items()) - GROUND + (frames - 1) * OUT[2]
+    grams, spare, mix = worst(w, frames, out, FEET_IN, TIE_PLAY / arm, "moment")
+    hand = max(hand_z(bay, b.drawers - 1, frames - 1) for bay, b in M.BAYS.items())
     by_weight = max(0.0, -spare * grams * G_N / arm)
     holds = by_weight + PULL_N * hand / arm
     return {"spare_mm": round((TIE_N - holds) * arm / (grams * G_N), 1), "stands": holds <= TIE_N, "at_the_tie_n": round(by_weight, 1), "and_pulled_n": round(holds, 1), "column_g": round(grams), "mix": mix}
 
 
 def in_words(now):
-    """Never "stands" for what tips, nor for what is about to."""
+    """Never "stands" for what tips, nor for what a light pull tips."""
     much = f"{abs(now['spare_mm']):.0f} mm"
-    return f"TIPS, {much} over" if not now["stands"] else f"stands, {much} to spare" if now["spare_mm"] >= BARELY else f"barely, {much} to spare"
+    return f"TIPS, {much} over" if not now["stands"] else f"{'stands' if now['a_pull_tips_it_n'] >= BARELY else 'barely'}, {much} to spare, a pull of {now['a_pull_tips_it_n']} N tips it"
 
 
 def tied(w):
@@ -198,7 +221,8 @@ def tied(w):
 
 
 def free(w):
-    """Not tied, its feet out, by its weight alone: a pull at a drawer isn't in it. One drawer at its first stop: stands, from one frame to COLUMN; one fully out: from two. The rest is told."""
+    """Not tied, its feet out. Asked is only what it does by its weight alone: with one drawer at its first stop it doesn't tip, from one frame to COLUMN, nor with one fully out, from two. Told is all, in three words: "TIPS"; "barely",
+    when a pull forward at an open drawer that is lighter than BARELY tips it; and "stands"."""
     out = {}
     for frames in range(1, COLUMN + 1):
         now = {how: tipping(w, frames, how, False) for how in OUTS}
@@ -206,6 +230,7 @@ def free(w):
         out[f"{frames} frames"] = {how: in_words(v) for how, v in now.items()}
         if frames == 1:
             out["worst mixes"] = {how: v["mix"] for how, v in now.items()}
+        out["worst mixes for a pull"] = {how: v["mix_for_a_pull"] for how, v in now.items() if v["stands"]}
     return out | {"it_leans_deg": round(math.degrees(math.atan(leans(w))), 2)}
 
 
@@ -370,45 +395,65 @@ def handle_pulled(fat=0.0):
     return out
 
 
-def handle_lips():
-    """What of the cover's lips the handle's hooks lie under, once it is lifted: {hook: (mm2, along y, across, how thick the lip is over it)}."""
-    plate, m = CF.cover("handle"), CF.handle()
+@functools.cache
+def handle_lips(fat=0.0):
+    """What of the cover's lips the handle's hooks lie under, once it is lifted: {hook: (how far back they lie under it in each STRIP across, [(x from the middle, mm), ...]; how thick the lip is over that; how far
+    the middle of what they push on is from the lip's root)}."""
+    plate, m, out = CF.cover("handle", fat), CF.handle(fat), {}
     up = last_free(0.0, 2.0, lambda d: ov(plate, m.translate((0, 0, d))) > TOUCH, 3)
     met = plate ^ m.translate((0, 0, up + 0.05))
-    out = {}
     for name, y in zip(("front", "rear"), B.HOOK_Y):
-        one = met ^ block(X0, y - 8, X1, y + 1, Z1, TOP - 1)
-        flat = one.project()
+        flat = (met ^ block(X0, y - 8, X1, y + 1, Z1, TOP - 1)).project()
         a, b, c, d = flat.bounds()
-        thick_ = ((plate ^ block((a + c) / 2 - 0.05, b, (a + c) / 2 + 0.05, b + 0.5, Z1, TOP + 1)).volume() / 0.05)
-        out[name] = flat.area(), d - b, c - a, thick_
+        xs = np.arange(a + STRIP / 2, c, STRIP)
+        reach = [(flat ^ rect(x - STRIP / 2, b - 1, x + STRIP / 2, d + 1)).area() / STRIP for x in xs]
+        x, y = xs[int(np.argmax(reach))], (b + d) / 2
+        thick_ = (plate ^ block(x - 0.05, y - 0.05, x + 0.05, y + 0.05, Z1, TOP + 1)).volume() / 0.01
+        root = last_free(0.0, 9.0, lambda d: ov(plate, block(x - 0.05, y - d, x + 0.05, y, Z1 + 3, Z1 + 3.1)) > 1e-6)
+        out[name] = np.c_[xs - XC, reach], thick_, root
     return out
 
 
+def leaned(strips, aside):
+    """How the hooks' lips share a lift whose line crosses them so far beside the handle's middle, on the side where that is worse: they only push, and one that is moved further pushes harder, but they stay in one plane. So many
+    times as hard as if all of them had it alike the hardest strip has it. The line has to go well within the lips, or the handle would turn until its foot stood on the cover, and hang by their ends."""
+    x, much = strips.T
+    much, most = much / much.max(), 0.0
+    for line in (aside, -aside):
+        reach = float((x * math.copysign(1, line)).max())
+        need(abs(line) <= reach - 1.0, hooks_reach_mm=reach, the_lift_goes_by_at_mm=round(abs(line), 1))
+        on = np.ones(len(x), bool)
+        while True:                                                  # those that would have to pull let go
+            k = much * on
+            push = (np.c_[np.ones(len(x)), x] @ np.linalg.solve([[k.sum(), k @ x], [k @ x, k @ x ** 2]], [1.0, line])) * on
+            if (push >= 0).all():
+                break
+            on &= push > 0
+        most = max(most, float(push.max()))
+    return most * float(much.sum())
+
+
 def handle_bears():
-    """C.LIFT at the handle, straight up and TILT off it. Straight up it is OVER times over, along the layers; aslant, and from a printer FAT thin, less: UNEVEN and 2 times. Tilted aside, the loop stands on the
-    cover with one edge of its foot, and the hooks hold it down beside that: harder than they are lifted, and most at their far end."""
-    out, lips = {}, handle_lips()
-    for how, (loop, hooks, where) in handle_pulled().items():
-        over = OVER if how == "straight up" else C.UNEVEN
-        out[how] = {"loop": bears("handle", loop, ALONG, over), "hooks": bears("handle's hooks", hooks, ALONG, over), "worst_at_y_and_over_the_cover": where}
-    loop, hooks, _ = handle_pulled(-FAT)["straight up"]
-    out["from a thin printer"] = {"loop": bears("thin handle", loop, ALONG, 2.0), "hooks": bears("thin handle's hooks", hooks, ALONG, 2.0)}
-    # aside: the loop turns about its foot's edge, and the hooks take the more the further they are from there
+    """C.LIFT at the handle, straight up and TILT off it any way: OVER times over straight up, ASLANT times aslant, and ASLANT times from a printer FAT thin. Seen from the side the handle is bent (handle_pulled). Pulled
+    aside, the lift's line goes by the hooks' middle where it crosses their lips, and those on that side take the more of it, the outermost most (leaned)."""
+    out = {}
     up, aside = (C.LIFT * f(math.radians(TILT)) for f in (math.cos, math.sin))
-    foot = B.HANDLE[2] / 2 - F.arc(B.HANDLE_SOFT, on_bed=True)[0][1]
-    across_ = lips["front"][2]
-    turns = aside * (B.UNDER_IT + B.OPENING[1] + B.LIP_T)
-    total = (up * foot + turns) / (foot + across_ ** 2 / 12 / foot)
-    sharper = total * (1 + across_ / 2 / foot) / C.LIFT
-    out["aside"] = {"on_the_hooks_n": round(total), "at_their_edge_times_as_hard": round(sharper, 2), "hooks": bears("handle's hooks, aside", handle_pulled()["straight up"][1] * sharper, ALONG, C.UNEVEN)}
-    # the cover's lips: a plate held on three sides. As if it were held at its root alone, or at its two ends alone: it is stronger than either
-    for (name, (area, long, wide, thick_)), n in zip(lips.items(), lip_shares(C.LIFT)):
-        need(thick_ >= 2.5, lip=name, thick=thick_)
-        root, ends = n * (long / 2 + B.HOOK_FILLET + B.HOOK_CLR[1]) * 6 / (wide * thick_ ** 2), n * wide / 8 * 6 / (long * thick_ ** 2)
-        out[f"cover's lip, {name}"] = {"n": round(n), "mm2": round(area, 1), "thick_mm": round(thick_, 2), "pressed": bears("cover's lip, pressed", n / area, BEARING),
-                                       "bent": bears("cover's lip", min(root, ends), ALONG), "bent, aside": bears("cover's lip, aside", min(root, ends) * sharper, ALONG, C.UNEVEN),
-                                       "shorn": bears("cover's lip, shorn", 1.5 * n / ((wide + 2 * long) * thick_), 0.6 * ALONG)}
+    for name, fat, straight in (("as drawn", 0.0, OVER), ("from a thin printer", -FAT, ASLANT)):
+        now, pulls, lips = {}, handle_pulled(fat), handle_lips(fat)
+        for how, (loop, hooks, where) in pulls.items():
+            over = straight if how == "straight up" else ASLANT
+            now[how] = {"loop": bears("handle", loop, ALONG, over), "hooks": bears("handle's hooks", hooks, ALONG, over), "worst_at_y_and_over_the_cover": where}
+        off = aside / up * (B.UNDER_IT + B.OPENING[1] + B.LIP_T)
+        now["aside"] = {"goes_by_the_middle_at_mm": round(off, 1), "the_lips_reach_mm": [round(float(v), 1) for v in lips["front"][0][[0, -1], 0]]}
+        # the cover's lips, bent up from their root by a strip of the hook's, as if the strips beside it, the ends and the rib between didn't help
+        for (hook, (strips, thick_, root)), n in zip(lips.items(), lip_shares(C.LIFT)):
+            sharper = leaned(strips, off) * up / C.LIFT
+            mm = n / (strips[:, 1] / strips[:, 1].max()).sum() / STRIP                        # N on each mm across, straight up
+            now["aside"][f"{hook} hook"] = {"times_as_hard": round(sharper, 2)} | bears("handle's hooks, aside", pulls["straight up"][1] * sharper, ALONG, ASLANT)
+            for how, harder, over in (("straight up", 1.0, straight), ("aside", sharper, ASLANT)):
+                now[how][f"cover's lip, {hook}"] = {"n_a_mm": round(mm * harder, 1), "thick_mm": round(thick_, 2), "bent": bears("cover's lip", mm * harder * root * 6 / thick_ ** 2, ALONG, over),
+                                                    "pressed": bears("cover's lip, pressed", mm * harder / strips[:, 1].max(), BEARING, over), "shorn": bears("cover's lip, shorn", 1.5 * mm * harder / thick_, 0.6 * ALONG, over)}
+        out[name] = now
     # the lock: all of what goes back along y
     face = (CF.handle().translate((0, 0.8, 0)) ^ CF.lock()).rotate((90, 0, 0)).project().area()
     out["lock"] = {"mm2": round(face, 1)} | bears("handle's lock", aside / face, BEARING)
@@ -430,8 +475,9 @@ def carries_200(w):
 
 # ---------------------------------------------------------------- the tie
 def tie_100(w):
-    """TIE_N forward on the column's top. The cover pushes the pin's legs forward low down, the prongs' holes hold them higher up; from the prongs it goes into the plate, which bends round its screws and leans on the wall with its
-    upper edge. The screws are taken where the bracket makes it hardest for them: at the slots' upper ends. All OVER times over; one leg alone UNEVEN times. What the screws and the wall hold is not in it: only what they are asked."""
+    """TIE_N forward on the column's top. The cover pushes the pin's legs forward low down, the prongs' holes hold them higher up, also where the tie, and the pin with it, sits HIGHER than drawn. From the prongs it goes into the plate, which
+    bends round its screws and leans on the wall with its upper edge. The screws are taken where the bracket makes it hardest for them: at the slots' upper ends. All OVER times over; one leg alone UNEVEN times. The cover's
+    back rises as the column turns, but it doesn't lift the tongue (checks_frame.py, pin_first). What the screws and the wall hold is not in it: only what they are asked."""
     how, u = M.prints_as("tie").profile, B.PIN_AT[0]
     m, leg, cover_ = B.tie(), B.pin(), B.cover("plain")
     wall, half = DEPTH + B.TIE_GAP[0], TIE_N / 2
@@ -441,8 +487,10 @@ def tie_100(w):
     cs = leg.slice(low) ^ rect(XC, 0, X1, DEPTH)
     pin_how = M.prints_as("pin").profile
     _, i, e, _ = section(cs, pin_how, pin_how.wall, pin_how.face)
-    into = low - B.PRONG[2] - max(Z1, leg.bounding_box()[2] + 2.5)
+    into = low - B.PRONG[2] - max(Z1, leg.bounding_box()[2] + B.PIN_END[1])
     moment = half * (B.PRONG[1] + 2 * B.PRONG[2] + into) / 4
+    need(into - HIGHER >= 0.5, leg_in_the_cover_mm=into)
+    out["leg, tie higher"] = bears("pin's leg", half * (B.PRONG[1] + 2 * (B.PRONG[2] + HIGHER) + into - HIGHER) / 4 * e / i, ALONG)
     out["leg"] = bears("pin's leg", moment * e / i, ALONG) | {"shorn": bears("pin's leg, shorn", 1.5 * half / cs.area(), 0.6 * ALONG)}
     out["one leg takes all"] = bears("pin's one leg", 2 * moment * e / i, ALONG, C.UNEVEN)
     # its hole in the prong: the web before it, held at both ends; what is left beside it; pressed
