@@ -145,6 +145,23 @@ UNDER = 6.0         # the seat goes on this far up behind the lip
 SEAT_LIFT = 1.0     # and this much over the card, so that it can be lifted over ...
 CARD_BUMP = (0.45, 8.0, 25.0)        # ... the bumps before its lower edge: high, wide, from the middle. Its weight keeps it down
 
+# ---------------------------------------------------------------- what the cards say
+FONT = "DejaVu Sans:bold"
+LABEL_T = 0.6       # its letters, white: three layers, the last ones, so a card takes one change of filament. They stand on its face
+# the knob front's: the caliber, and small under it how many rounds
+LABEL_CAP = 6.4     # its capitals, for every caliber alike. ".45 ACP" and ".357 MAG" fit beside the knob in one line only so small that their strokes would be thinner than two lines of a
+                    # nozzle; so what has two words has two lines
+LABEL_X, LABEL_LINE = 2.6, 2.4           # from the plate's left side, as in the picture; and between its two lines
+ROUNDS = ("DejaVu Sans", 3.4, 0.3, 0.09) # that small line: its type, its height, so much more between its letters and so much fatter: then its strokes and its gaps are one line of a nozzle wide
+ROUNDS_GAP = 3.2    # under the name
+# the pull front's (v12's card): the caliber, and beside it, on a tall one over it, a texture that says what is in the drawer
+PULL_CAP = {"small": 7.4, "tall": 9.0}   # one size for all cards of a bay, so that the longest fits
+MARGIN = {"small": (4.5, 2.2, 1.25), "tall": (5.0, 5.0, 5.0)}        # the label's from the left; the texture's from the right, and from below and above
+LABEL_GAP = 3.5     # between them
+TEXTURE_D = 1.4     # deep: 1 mm of card stays behind it
+CELL = {"small": (3.4, 4.2), "tall": (4.8, 6.0)}         # its hexagons, for a hole deck: across the flats, and from one to the next
+RIB = (1.7, 3.5, 0.5)        # its stripes, for foam: wide, from one to the next, their corners' radius
+
 # ---------------------------------------------------------------- the hooks, and the tray's front end
 # arms that stand out of the tray's front into the front, a barb on each arm's outer side: their middles, and their barbs' lower edges. Beside the
 # knob's bore and over its bolts
@@ -166,7 +183,7 @@ CORNER_X, CORNER_Y = 4.1, 20.6           # its corners are cut back so far for t
 CORNER_Z = 8.1      # up to here, then 45 degrees
 END = 36.0          # so far back the tray's front end goes here
 SIDE_TOP = 24.0     # its sides, as high as the rail; they rise to the front by
-SLOPE = 1.75        # this much for one back
+SLOPE = {"small": 6.0, "tall": 1.75}     # this much for one back: a small one's steeply, so that a finger gets at the silica cassette's ends over them
 # the click's finger, the left one: it stands on the bed, so it is low; the bolts pass over it
 CLICK = (1.7, 16.0, 1.9)     # thick, long from its bump to its root, high
 CLICK_X = -1.0      # its outer side
@@ -468,13 +485,67 @@ def card_blank(bay: str, front: str) -> Manifold:
     """A card without its letters, in its place. The knob front's is a plate in the front's opening, held by its rim behind the face."""
     s = seat(bay, front)
     if front == "pull":
-        return block(*s)
+        outline, e = rect(s.x0, s.z0, s.x1, s.z1), 0.6           # chamfered on the bed: the first layers spread
+        return loft((s.y0, outline), (s.y1 - e, outline), (s.y1, outline.offset(-e, JoinType.Miter)))
     _, _, z0, z1 = CARD_SHOWS[bay]
     outline = rounded(s.x0, s.z0, s.x1, s.z1, CARD_R - CARD_CLR[0])
     plate = loft(*[(s.y0 + y, outline.offset(-by, JoinType.Round)) for y, by in arc(0.4)], (s.y1, outline))
     aside, top = CARD_CLR[0], z1 + CARD_UP           # square above, for that leaves last, lower down, where the opening is as wide; below, its corners are the opening's, which they go in through
     rim = rounded(s.x0, z0 - CARD_DOWN, s.x1, top, CARD_R - aside) + rounded(s.x0, top - 9, s.x1, top, aside) - posts(bay, s.z0, s.z1, aside)
     return plate + along_y(rim, s.y1 - RIM_T, s.y1)
+
+
+def stripes(zone, wide, step, r):
+    """(x, z) Slanting up to the right, as far as the field reaches; what is left of one in a corner has to be worth it."""
+    x0, z0, x1, z1 = zone
+    long, xm, zm = x1 - x0 + z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2
+    n = int(long / step)
+    cs = union([rect(-long, i * step - wide / 2, long, i * step + wide / 2) for i in range(-n, n + 1)]).rotate(45).translate((xm, zm)) ^ rect(*zone)
+    cs = cs.offset(-r, JoinType.Round).offset(r, JoinType.Round, quality=24)
+    return union([c for c in cs.decompose() if c.area() > 2 * wide ** 2])
+
+
+def cells(zone, af, step):
+    """(x, z) As many whole hexagons as go into the field, points up, in the middle of it: rows of n, every other one half a step aside."""
+    x0, z0, x1, z1 = zone
+    rise, high = step * math.sqrt(3) / 2, 2 * af / math.sqrt(3)
+    n, rows = int((x1 - x0 - af) / step + 0.5), int((z1 - z0 - high) / rise) + 1
+    return union([G.hexagon(af, (x0 + x1) / 2 + (i - (n - 0.5) / 2 + r % 2 / 2) * step, (z0 + z1) / 2 + (r - (rows - 1) / 2) * rise, 30) for r in range(rows) for i in range(n)])
+
+
+def left_low(cs, x, z):
+    """An outline, its left and lower edge there."""
+    b = cs.bounds()
+    return cs.translate((x - b[0], z - b[1]))
+
+
+def says(cal):
+    """(x, z) What the knob front's card says: its lines from below, in the middle of the plate's height."""
+    font, cap, more, fat = ROUNDS
+    small = sorted(G.text2d(f"{len(cal.holes)} rounds", cap, font).decompose(), key=lambda c: c.bounds()[0])           # every letter is one piece
+    lines = [union([c.translate((i * more, 0)) for i, c in enumerate(small)]).offset(fat, JoinType.Miter)] + [G.text2d(word, LABEL_CAP, FONT) for word in reversed(cal.label.upper().split())]
+    gaps, s = [0.0, ROUNDS_GAP, LABEL_LINE], seat(cal.bay, "knob")
+    high, z, out = [c.bounds()[3] - c.bounds()[1] for c in lines], 0.0, []
+    for cs, h, gap in zip(lines, high, gaps):
+        out.append(left_low(cs, s.x0 + LABEL_X, z + gap))
+        z += gap + h
+    return union(out).translate((0, (s.z0 + s.z1 - z) / 2))
+
+
+@functools.cache
+def card(cal, front: str, foam: bool = False) -> Manifold:
+    """A caliber's card in its seat. front: "knob", one for both kinds of drawer, for that front has the pattern; or "pull", whose own says whether the drawer has a hole deck or foam. It prints
+    on its back, its letters last, in white."""
+    blank, s = card_blank(cal.bay, front), seat(cal.bay, front)
+    if front == "knob":
+        return blank + along_y(says(cal), s.y0 - LABEL_T, s.y0 + 0.01)
+    (aside, right, edge), top, words = MARGIN[cal.bay], LIP[cal.bay], G.text2d(cal.label.upper(), PULL_CAP[cal.bay], FONT)
+    wide, high = (words.bounds()[k + 2] - words.bounds()[k] for k in (0, 1))
+    tall = cal.bay == "tall"
+    low = s.z0 + aside if tall else (s.z0 + top - high) / 2
+    zone = (s.x0 + aside, low + high + LABEL_GAP, s.x1 - right, top - edge) if tall else (s.x0 + aside + wide + LABEL_GAP, s.z0 + edge, s.x1 - right, top - edge)
+    hollows = stripes(zone, *RIB) if foam else cells(zone, *CELL[cal.bay])
+    return blank - along_y(hollows, s.y0 - 1, s.y0 + TEXTURE_D) + along_y(left_low(words, s.x0 + aside, low), s.y0 - LABEL_T, s.y0 + 0.01)
 
 
 def posts(bay, z0, z1, clear=0.0):
@@ -499,13 +570,7 @@ def pattern_cut(bay, pattern):
     hexagons = union([G.hexagon(r * math.sqrt(3), XC + FIELD_X + (i + j % 2 / 2) * step, (low + high) / 2 + (j - (rows - 1) / 2) * rise, 30) for j in range(rows) for i in range(n)])
     if pattern == "hexagons":
         return hexagons
-    x0, z0, x1, z1 = hexagons.bounds()
-    wide, step, r = STRIPE                                       # slanting up to the right; what is left of one in a corner has to be worth it
-    long, xm, zm = x1 - x0 + z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2
-    n = int(long / step)
-    cs = union([rect(-long, i * step - wide / 2, long, i * step + wide / 2) for i in range(-n, n + 1)]).rotate(45).translate((xm, zm)) ^ rect(x0, z0, x1, z1)
-    cs = cs.offset(-r, JoinType.Round).offset(r, JoinType.Round, quality=24)
-    return union([c for c in cs.decompose() if c.area() > 2 * wide ** 2])
+    return stripes(hexagons.bounds(), *STRIPE)
 
 
 @functools.cache
@@ -652,7 +717,7 @@ def corner(bay):
 
 def side_top(bay, y):
     """How high the tray's sides are there: from the front's height down to SIDE_TOP."""
-    return max(SIDE_TOP, front_top(bay) - SLOPE * max(0.0, y - FRONT_Y - FRONT_T))
+    return max(SIDE_TOP, front_top(bay) - SLOPE[bay] * max(0.0, y - FRONT_Y - FRONT_T))
 
 
 def front_top(bay):
@@ -664,7 +729,7 @@ def tray_front(bay: str) -> Manifold:
     """The front end of every tray of a bay, as far as END: its front with the hooks, the front ends of its sides, its corners cut back for the bolts,
     and the click's fingers. Without a floor, and without its rails: those are the tray's."""
     top, y1, e = front_top(bay), FRONT_Y + FRONT_T, 0.6
-    down = y1 + (top - SIDE_TOP) / SLOPE
+    down = y1 + (top - SIDE_TOP) / SLOPE[bay]
     level = [(down, SIDE_TOP)] if down < END else []
     profile = poly([(FRONT_Y, 0), (END, 0), (END, side_top(bay, END)), *level, (y1, top), (FRONT_Y + e, top), (FRONT_Y, top - e)])
     solid = hull([block(e, FRONT_Y + e, TRAY_W - e, END, 0, 1), block(0, FRONT_Y, TRAY_W, END, e, top)]) ^ along_x(profile, 0, TRAY_W)

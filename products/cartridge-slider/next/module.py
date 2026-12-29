@@ -81,6 +81,9 @@ PRINTS = {"frame": ("PETG", "shell", 5.0),
           "corner": ("PETG", "shell", 5.0),
           "rail": ("PLA", "light", 5.0),                 # and of a tray: this piece is tall and narrow
           "tray": ("PLA", "light", 3.0),
+          "hole-deck": ("PLA", "light", 0.0), "deck-click": ("PLA", "light", 0.0),
+          "silica-cassette-lid": ("PETG", "full", 3.0),  # its tabs bend
+          "silica-cassette": ("PETG", "full", 5.0),      # it stands on a foot 9 mm wide
           "runner-stop": ("PETG", "solid", 3.0),
           "runner-spring": ("PETG", "solid", 0.0),       # a brim would hang in its slots
           "runner": ("PETG", "solid", 3.0),              # solid: its edges carry the bending, and infill there would do nothing
@@ -92,9 +95,10 @@ PRINTS = {"frame": ("PETG", "shell", 5.0),
           "clip": ("PETG", "full", 0.0),
           "card": ("PLA", "light", 0.0)}
 # What is up as a part prints, by the same names; z where it isn't here. What is of a frame stands on its back, and so do the pull front, the
-# knob, its roof, its cam and a card; the knob front and the knob's bar lie on their faces. A runner lies on the side that looks at the tray,
+# knob, its roof, its cam and a card; the knob front and the knob's bar lie on their faces, the silica cassette's lid on its top. A runner lies on the side that looks at the tray,
 # and so do its stop and its spring; what is of a tray prints as it is
-UP = {"frame": "-y", "channel": "-y", "mouth": "-y", "corner": "-y", "card": "-y", "front-pull": "-y", "front-knob": "y", "knob-bar": "y", "knob": "-y", "runner": "x"}
+UP = {"frame": "-y", "channel": "-y", "mouth": "-y", "corner": "-y", "card": "-y", "front-pull": "-y", "front-knob": "y", "knob-bar": "y", "knob": "-y", "runner": "x",
+      "silica-cassette-lid": "-z"}
 
 
 def by_name(table, name, otherwise=None):
@@ -113,7 +117,7 @@ def prints_up(name: str) -> int:
 
 def printed(name: str, m: Manifold) -> Manifold:
     """A part, by its file's name, turned and set down as it prints."""
-    m = m.rotate({"x": (0, 90, 0), "-y": (-90, 0, 0), "y": (90, 0, 0), "z": (0, 0, 0)}[by_name(UP, name, "z")])
+    m = m.rotate({"x": (0, 90, 0), "-y": (-90, 0, 0), "y": (90, 0, 0), "z": (0, 0, 0), "-z": (180, 0, 0)}[by_name(UP, name, "z")])
     b = m.bounding_box()
     return m.translate((-b[0], -b[1], -b[2]))
 

@@ -12,6 +12,7 @@ import math
 import numpy as np
 
 import checks_joints as C
+import checks_rail as CR
 import frame as B
 import front as F
 import joints as J
@@ -31,7 +32,6 @@ TORQUE = 400.0      # N mm: all that thumb and finger are asked for
 SPONGE_MPA = (0.014, 0.034)  # how hard the softest and the firmest soft sponge press, squeezed a quarter (ASTM D1056, 2C1; as v12's strip) ...
 FIRM = 0.062        # ... and the next grade's firmest (2C2): only told, for a cord sold as "medium" is that
 WEDGE_MU, SOME_LEFT = 0.4, 0.05          # a friction at which no bolt may wedge, dusty or dry plastic's (assumed); of 1 N, so much at least moves it then
-DRAWER_KG = {"small": 1.163, "tall": 1.383}              # the heaviest drawer (v12's, full of .45 and of .308): the front draws it along
 SPONGE_MU = 0.5     # its friction (assumed, as v12's)
 FELT = 20.0         # N mm: a knob's click that a hand can feel, from any printer: as a small rotary switch's (assumed), about 1.5 N at the end of the bar
 PULL, TWIST = 60.0, 1000.0   # N on the shut front, N mm on its knob: what they have to bear
@@ -61,7 +61,7 @@ def frame(bay, fat=0.0):
 @functools.cache
 def fixed(bay, fat=0.0):
     """What of the drawer stays as the knob turns."""
-    return {"front": printed_off(f"front-knob-{bay}", F.knob_front(bay, PATTERN), fat), "tray": printed_off("tray-front", F.tray_front(bay), fat),
+    return {"front": printed_off(f"front-knob-{bay}", F.knob_front(bay, PATTERN), fat), "tray": printed_off("tray", TP.tray_end(bay), fat),
             "roof": printed_off(f"knob-roof-{bay}", F.roof(bay), fat)}
 
 
@@ -116,7 +116,7 @@ def parts(bay):
     """What is printed for this bay's fronts, by their files' names."""
     return {**{f"front-knob-{bay}-{p}": F.knob_front(bay, p) for p in F.PATTERNS}, f"knob-{bay}": F.knob(bay, 0), f"knob-bar-{bay}": F.knob_bar(bay, 0),
             f"knob-roof-{bay}": F.roof(bay), **F.drive(bay), f"bolt-{bay}-left": F.bolts(bay, 0)[0], f"bolt-{bay}-right": F.bolts(bay, 0)[1],
-            f"front-pull-{bay}": F.pull_front(bay), "tray-front": F.tray_front(bay), f"card-knob-{bay}": F.card_blank(bay, "knob")}
+            f"front-pull-{bay}": F.pull_front(bay), f"card-knob-{bay}": F.card_blank(bay, "knob")}
 
 
 # ---------------------------------------------------------------- the knob front
@@ -430,7 +430,7 @@ def pushed(bay, s, mpa, opens=False, mu=MU):
     far the upper tip stays behind). It tips by its bar's play, and its riser bends, from the bar up. A front that is just drawn in has the drawer in tow."""
     rho = math.atan(mu) * (-1 if opens else 1)
     share, low = shares(bay, middle_of(bay)), stands(bay, 0, s)
-    tow = DRAWER_KG[bay] * 9.81 * mu if (low[1] > 0) != opens else 0.0
+    tow = CR.heaviest(bay)[0] * CR.G_N * mu if (low[1] > 0) != opens else 0.0
 
     def at(behind):
         spots = [low] + [stands(bay, k, s - behind) for k in range(1, len(share))]
@@ -731,7 +731,7 @@ def light_click(bay):
     out = {}
     for fat in (0.0, FAT, -FAT):
         still = frame(bay, fat)
-        left = printed_off("tray-front", F.click_finger(), fat)
+        left = printed_off("tray", F.click_finger(), fat)
         ways = np.arange(0, 6, 0.05)
         begins = last_free(0.0, 6.0, lambda y: ov(still, pulled(left, y)) > TOUCH)
         bends = max(last_free(1.6, 0.0, lambda d: ov(still, pulled(left.translate((d, 0, 0)), y)) > TOUCH) for y in ways)
@@ -739,10 +739,10 @@ def light_click(bay):
         aside = 3 * E_PLA * high * thick_ ** 3 / 12 * bends / long ** 3
         pull, strain = 2 * aside * (1 + MU) / (1 - MU), 100 * 1.5 * thick_ * bends / long ** 2         # both, up flanks of 45 degrees
         out[f"{fat:+.1f}"] = {"free_mm": begins, "bends_mm": bends, "pull_n": round(pull, 1), "strain_pct": round(strain, 2)}
-    drawn, tray = out["+0.0"], F.tray_front(bay)
+    drawn, tray = out["+0.0"], TP.tray_end(bay)
     before = block(-10, 0, 10, F.CLICK_Y + F.CLICK[1] - 2, -1, 9)                                 # all of it but its root
     room = max(ov(tray - F.click_fingers(), F.click_finger(d) ^ before) for d in (0.0, drawn["bends_mm"], drawn["bends_mm"] + 2 * FAT))
-    stays = ov(frame(bay), F.tray_front(bay))
+    stays = ov(frame(bay), tray)
     shuts = max(last_free(1.6, 0.0, lambda d: ov(frame(bay), pulled(F.click_finger().translate((d, 0, 0)), y)) > TOUCH) for y in np.arange(3, 9, 0.1))
     return need(CLICK[0] <= drawn["pull_n"] <= CLICK[1] and drawn["strain_pct"] <= BEND and drawn["free_mm"] >= F.SQUEEZE and room <= RUB and stays <= RUB
                 and shuts <= drawn["bends_mm"] + 0.05, **out, in_its_room_mm3=room)
@@ -883,7 +883,7 @@ def toward_release(bay, pull, lean):
 def goes_on(bay, front, at):
     """v12's head_goes_on, for either front: pushed onto the tray it bends the four hooks aside, with room in their slots, and they catch in its pockets,
     each; a pull at the height at, the drawer's hardest and three times that, only draws them in."""
-    hooks, tray = F.hooks(bay), F.tray_front(bay)
+    hooks, tray = F.hooks(bay), TP.tray_end(bay)
     body, ways = tray - add(hooks), [1 if h.bounding_box()[0] < XC else -1 for h in hooks]
     most = max(last_free(F.BARB + 0.3, 0.0, lambda d: ov(pulled(front, y), add([bent(h, d) for h in hooks])) > TOUCH) for y in np.arange(0, 9, 0.5))
     in_slots = block(-50, 0, 150, F.HOOK_ROOT, -1, 100)
@@ -908,7 +908,7 @@ def goes_on(bay, front, at):
 def hooks_strong(bay, hardest, at):
     """The hooks and the tray's front they root in, pulled so hard at the height at: v12's sums, but for how much of the sides counts."""
     (high, pull, row), thick_ = hook_pull(bay, hardest, at), F.HOOK_T[bay]
-    each, catch, light = pull / len(row), F.BARB - F.HOOK_CLR, M.prints_as("tray-front").profile
+    each, catch, light = pull / len(row), F.BARB - F.HOOK_CLR, M.prints_as("tray").profile
     out = {"pull_n": round(hardest, 1), "hook": bears("hook", each / (thick_ * F.HOOK_H) + each * hook_aside(bay) / (F.HOOK_H * thick_ ** 2 / 6), ALONG),
            "barb, pressed": bears("barb", each / (F.HOOK_H * catch), BEARING)}
     front, beam, (a, b) = F.tray_front(bay), [], (1.8, 2 * XC - 1.8)
@@ -932,7 +932,7 @@ def pull_front(bay):
         hood.append(hardest / area + hardest * abs(middle - F.LIP[bay]) * e / i)
     return {"seals": seals(bay), "goes_on": goes_on(bay, front, at), "strong": {"hood": bears("hood", max(hood), ACROSS)} | hooks_strong(bay, hardest, at),
             "click_n": light_click(bay)["+0.0"]["pull_n"], "strip_n": [round(strip_drag(bay, mpa), 1) for mpa in SPONGE_MPA], "in_the_frame_mm3": need(
-                (v := ov(frame(bay), front + F.tray_front(bay))) <= RUB, frame_mm3=v)["frame_mm3"]}
+                (v := ov(frame(bay), front + TP.tray_end(bay))) <= RUB, frame_mm3=v)["frame_mm3"]}
 
 
 def fronts_alike(bay):
@@ -1011,10 +1011,10 @@ def hand(bay):
     return need(most <= RUB and high >= 8, touches_mm3=most, hollow_mm=[w, h, deep], bar_mm=[round(2 * (r - F.GRIP_IN), 1), F.GRIP_W, round(high, 1)])
 
 
-def card_fits(bay, fat=0.0):
-    """A blank card goes into its place in the knob front as a sliding door does: its rim up behind the face, in, and down with its lower edge behind it. There it stands by its weight with
+def card_fits(bay, fat=0.0, card=None):
+    """A blank card, or that one, goes into its place in the knob front as a sliding door does: its rim up behind the face, in, and down with its lower edge behind it. There it stands by its weight with
     its rim behind the face, above and below, and can't come out until it is lifted by more than half a millimetre."""
-    front, blank, seat = fixed(bay, fat)["front"], printed_off(f"card-knob-{bay}", F.card_blank(bay, "knob"), fat), F.seat(bay, "knob")
+    front, blank, seat = fixed(bay, fat)["front"], printed_off("card-knob", card or F.card_blank(bay, "knob"), fat), F.seat(bay, "knob")
     y, z, lean = seat.y0, seat.z1, math.degrees(math.atan((seat.y1 + F.FRONT_OUT + 0.25) / (seat.z1 - seat.z0)))       # till its foot is out of the face
 
     def tipped(degrees, up, out=0.0):
@@ -1052,7 +1052,7 @@ def card(bay):
                 pull_mm=[round(v, 1) for v in (pull.bounding_box()[3] - pull.bounding_box()[0], pull.bounding_box()[5] - pull.bounding_box()[2])]) | card_fits(bay)
 
 
-# ---------------------------------------------------------------- printing, and the test
+# ---------------------------------------------------------------- printing, and the test (checks_fittings.py runs that)
 def any_printer(bay):
     """Turning, locking, pushed in with the bolts out, and the card, from a printer whose outlines are FAT off, either way."""
     return {f"{fat:+.1f}": {"turns_mm3": turns(bay, fat)["overlap_mm3"], "locks": locks(bay, fat), "bolts_out": bolts_out(bay, fat), "card": card_fits(bay, fat)} for fat in (FAT, -FAT)}
@@ -1079,5 +1079,4 @@ def front_checks(bay, tell=None) -> dict:
     checks |= {"walls": lambda b: thick(parts(b)), "prints": lambda b: printable(parts(b))}
     if bay == "small":
         checks["bar_ends"] = bar_ends
-        checks["test_is_real"] = lambda _: test_is_real()
     return run({name: functools.partial(check, bay) for name, check in checks.items()}, tell)

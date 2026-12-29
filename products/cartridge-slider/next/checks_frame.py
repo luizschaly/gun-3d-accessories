@@ -17,6 +17,7 @@ import front as F
 import joints as J
 import module as M
 import rail as R
+import tests as TP
 from module import DEPTH, DRAWER_STEP, LEAD, MOUTH, OUT, T, XC, ov, sweep
 from geometry import JoinType, Manifold, add, block, rect                          # after module, which says where it is
 from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, E_PLA, FAT, MU, RUB, TOUCH, across, bears, last_free, need, printable, printed_off, pulled,
@@ -310,7 +311,7 @@ def divider_apart():
                 most = max([most, *(ov(m, pulled(CR.on_level(side, k, hold), out)) for hold in (0.0, 1.0))] + [ov(m, r) for r in rides])
     shut = 0.0
     for turn in (0, 45, 90):
-        for front in (F.knob_front("small", "hexagons") + add(list(F.drive("small", turn).values())) + add(F.bolts("small", turn)) + F.tray_front("small"), F.pull_front("small")):
+        for front in (F.knob_front("small", "hexagons") + add(list(F.drive("small", turn).values())) + add(F.bolts("small", turn)) + TP.tray_end("small"), F.pull_front("small")):
             shut = max([shut] + [ov(m, pulled(front.translate((0, 0, k * DRAWER_STEP)), y)) for k in CR.LEVELS for y in (0.0, 2.0, 6.0, 15.0, 30.0)])
     hangs = {f"{fat:+.1f}": CR.over_floor(divider(0.0, fat).translate((0, 0, -DRAWER_STEP)), fat) for fat in (0.0, -FAT)}
     under = {f"{fat:+.1f}": runner_under(fat) for fat in (0.0, -FAT)}               # a thin printer's can be lifted against the bar: it only stops there

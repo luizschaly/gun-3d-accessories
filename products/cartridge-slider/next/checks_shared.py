@@ -21,6 +21,7 @@ BEARING = 40.0      # MPa: what printed PLA or PETG stands pressed (an assumptio
 ALONG, ACROSS = 50.0, 25.0   # MPa: what printed PLA or PETG stands along its layers, and across them (half: an assumption)
 E_PLA, E_PETG = 3500.0, 2000.0           # MPa: their stiffness (typical values, assumed)
 MU = 0.3            # their friction on each other (assumed)
+SLICER = 1.1        # what printed_g() gives may be so many times more in truth, for all of a drawer (PrusaSlicer's figures for v13's parts: 0.87 to 1.2 for each)
 PATCH = 0.6         # mm: a stress is taken as the mean over a square this wide: a sharp corner's own would grow with ever finer steps
 
 
@@ -81,6 +82,23 @@ def solids(parts):
         cm3 = m.volume() / 1000
         out[name] = round(cm3, 1 if cm3 >= 1 else 3)
     return out
+
+
+def printed_g(name, m, step=0.6):
+    """g: what a part weighs as it prints, by its file's name: its walls, its solid layers and the infill inside. PrusaSlicer's own sums come to a tenth more or less (SLICER)."""
+    how, m = M.prints_as(name), M.printed(name, m)
+    (over, under), top = how.profile.faces, m.bounding_box()[5]
+    n = max(1, round(top / step))
+    step, cuts = top / n, [m.slice((k + 0.5) * top / n) for k in range(n)]
+    (up, down), mm3 = (max(1, math.ceil(v / step - 0.01)) for v in (over, under)), 0.0
+    for k, cs in enumerate(cuts):
+        core = cs.offset(-how.profile.wall, JoinType.Miter)
+        if k < down or k + up >= n:
+            core = CrossSection()
+        for near in cuts[k - down if k > down else 0:k] + cuts[k + 1:k + up + 1]:
+            core ^= near
+        mm3 += (cs.area() - core.area() * (1 - how.profile.infill / 100)) * step
+    return mm3 / 1000 * how.rho
 
 
 def torn(cs, r):

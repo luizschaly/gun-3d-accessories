@@ -90,7 +90,7 @@ LUG_L = 6.0         # so long at its lower end, and longer above
 LUG_Z = 6.0         # its lower end, 0.5 over what of the fingers passes under it
 # the springs: a plate with slots from both sides in turn, so that beams are left which bend; each side of a drawer has to take half of what the
 # heaviest one brings along (checks_rail.py, cushions). A beam is thinnest in its middle, where nothing bends it, and a slot's end wide and round, for there it would tear first
-SPRING_X = (WALL - 2.6, WALL - 0.1)      # so thick, 0.1 behind the wall's face: the runner passes over it
+SPRING_X = (WALL - 2.7, WALL - 0.1)      # so thick, 13 layers, 0.1 behind the wall's face: the runner passes over it
 SPRING_Y = 31.0     # its front end in the frame: behind the room of the clip beside, which comes in from the wall's other side
 SPRING_H = (4.4, 8.8)       # from its middle to where a slot ends, and to its edge
 SLOTS, SLOT = 5, (3.3, 4.0, 1.0, 1.9)         # so many; and so wide: at its round end, in its middle, at its mouth, where two beams meet first, and at the spring's edge
@@ -98,7 +98,7 @@ BEAM = 1.9         # a beam between two slots' ends
 SPRING_END = (3.2, 3.1)      # what is before the first slot, and behind the last
 SPRING_L = sum(SPRING_END) + SLOTS * SLOT[0] + (SLOTS - 1) * BEAM
 CORNER = 3.2        # its front corners cut, and the pocket's: that prints as a ceiling, and 12 mm is the longest bridge
-POCKET, POCKET_CLR = WALL - 2.75, (0.5, 0.3)   # its pocket's floor: 1.85 mm of the frame's wall behind it; its play along and, on each side, up and down
+POCKET, POCKET_CLR = WALL - 2.85, (0.5, 0.3)   # its pocket's floor: 1.75 mm of the frame's wall behind it; its play along and, on each side, up and down
 # and what holds a runner in its outer place, by its stop: two arms behind the spring, part of it. A drawer that is pushed in slides over its runners first, until its first finger is behind the lug again
 ARM_L = 16.6        # to where they hold: so long that they bend little (checks_rail.py, click)
 ARM = (2.3, 1.0)    # so thick, at the spring and at that end

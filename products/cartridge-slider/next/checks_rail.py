@@ -12,14 +12,16 @@ import math
 
 import numpy as np
 
+import drawer as D
 import frame as B
+import front as F
 import module as M
 import rail as R
 import tests as TP
 from module import DRAWER_STEP, FIRST, FULL, XC, ov
 from geometry import JoinType, add, block, hull, rect                    # after module, which says where it is
-from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, E_PLA, FAT, LAYER, MU, OVER, PATCH, RUB, TOUCH, Bricks, Flat, across, bears, last_free, need, printable,
-                           printed_off, pulled, run, section, settle, solids, squeezed, thick)
+from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, E_PLA, FAT, LAYER, MU, OVER, PATCH, RUB, SLICER, TOUCH, Bricks, Flat, across, bears, last_free, need, printable,
+                           printed_g, printed_off, pulled, run, section, settle, solids, squeezed, thick)
 
 SIDES, LEVELS = ("left", "right"), (0, 1)
 STEP = 2.0          # mm: from one place of a moving part to the next
@@ -29,10 +31,8 @@ EDGE = 0.15         # mm2: what holds a joint sideways bites so much at least, m
 LEAST = 60.0        # mm: how far each joint overlaps, fully out
 FRONT = 11.0        # mm: a drawer's front stands this far in front of the frame: there it is seen to hang
 FRONT_EDGE = 0.4    # mm: and so far inside the frame's outside it ends; between two in one frame as far from their middle
-DRAWER, DRAWER_Y = 1383.0, 88.6          # g: v12's heaviest drawer, the .308's, full, and how far behind its front its weight is (v12's parts)
 HAND = 20.0         # N: a hand on the front of an open drawer
 SPEED, PULL = 0.3, 60.0      # m/s, N: a drawer that is pulled open without care, when it meets its stop; and a pull on it there
-EMPTY = 150.0       # g: the lightest: an empty tray with its front (estimated: v13's trays don't exist yet)
 SOFT = 1.5          # mm: so much a spring gives at least when that drawer meets a stop
 SNAP, ENDS = 2.0, 2.5        # %: what a part may bend that clicks in, once (as v12's hooks); and a spring's beams at SPEED: opened half as fast they bend half as far. At its slots' round
                     # ends, in a point, it is more
@@ -51,6 +51,48 @@ PROUD = 0.5         # mm: a spring that wasn't pushed all the way into its pocke
 TWEEZERS, SLANT = (2.0, 0.6, 85.0, 4.0, 8.0), 40.0        # mm, degrees: the tips of common ones, wide and thick; how long they are, and how far open and how wide at their end; and how they go in, to the wall
 GRIP = 10.0         # mm: a fingertip on a release, wide and high
 G_N = 9.81e-3       # N a gram weighs
+SLICE = 10.0        # mm: a part's weight is taken to be in pieces so long
+
+
+# ---------------------------------------------------------------- what a drawer weighs
+@functools.cache
+def spread(name, m):
+    """A part's weight along y, as it prints: ([g], [y])."""
+    _, y0, _, _, y1, _ = m.bounding_box()
+    n = max(1, round((y1 - y0) / SLICE))
+    ends = np.linspace(y0, y1, n + 1)
+    share = np.array([(m ^ block(-99, a, 199, b, -99, 199)).volume() for a, b in zip(ends, ends[1:])])
+    return share / share.sum() * printed_g(name, m), (ends[:-1] + ends[1:]) / 2
+
+
+@functools.cache
+def weights(cal, front, foam=False, full=True):
+    """What a drawer weighs, and where along y, shut: ([g], [y]). Full: with its rounds and its silica, and its plastic taken as SLICER more than reckoned; or empty, all that comes out by hand taken out too."""
+    parts = [spread(name, m) for name, m in D.parts(cal, front, foam).items() if full or not name.startswith(("hole-deck", "silica", "card"))]
+    g, y = (np.concatenate(v) for v in zip(*parts))
+    if not full:
+        return g, y
+    room = D.SILICA_ROOM[cal.bay]
+    return np.r_[g * SLICER, D.silica_g(cal.bay), [cal.round_g] * len(cal.holes)], np.r_[y, (room.y0 + room.y1) / 2, [y for _, y in cal.holes]]
+
+
+def load(cal, front, foam=False, full=True):
+    """The same in one: (g, how far behind the frame's edge its middle is, shut)."""
+    g, y = weights(cal, front, foam, full)
+    return float(g.sum()), float((g * y).sum() / g.sum())
+
+
+@functools.cache
+def heaviest(bay="tall"):
+    """The bay's heaviest drawer: the one whose rounds weigh most, with the heavier front."""
+    cal = max((c for c in map(M.caliber, M.CALIBERS) if c.bay == bay), key=lambda c: len(c.holes) * c.round_g)
+    return max(load(cal, front) for front in ("knob", "pull"))
+
+
+@functools.cache
+def lightest():
+    """The lightest of all: a small tray for foam with a pull front, and nothing in it."""
+    return min(load(c, "pull", True, False) for c in map(M.caliber, M.CALIBERS) if c.bay == "small")
 
 
 # ---------------------------------------------------------------- the parts, where they are
@@ -265,13 +307,13 @@ def arms_again():
     for fat in (0.0, FAT, -FAT):
         holds, (ways, push) = click(fat), shoves(fat)
         least = {}
-        for grams in (EMPTY, 400.0, 800.0, DRAWER):
+        for grams, middle in (lightest(), (400.0, heaviest()[1]), (800.0, heaviest()[1]), heaviest()):
             for ahead in (R.JOINT, 80.0, 65.0, *ways):
-                a, b, c, e = map(abs, hangs(R.JOINT + ahead, R.JOINT, grams=grams)["loads"])
+                a, b, c, e = map(abs, hangs(R.JOINT + ahead, R.JOINT, full=(grams, middle))["loads"])
                 for mu in MUS:
                     finger = float(push[mu][list(ways).index(ahead)]) if ahead in ways else 0.0
                     sure = (holds["home_n"][mu] + mu * (a + b)) / (mu * (c + e) + finger)
-                    least[grams] = min(least.get(grams, (math.inf,)), (round(sure, 2), mu, float(ahead)))
+                    least[round(grams)] = min(least.get(round(grams), (math.inf,)), (round(sure, 2), mu, float(ahead)))
         out[f"{fat:+.1f}"] = need(min(v[0] for v in least.values()) >= SURE and max(holds["home_n"].values()) <= HOMEWARD and holds["strain_pct"] <= BEND and holds["back_mm"] <= 1.5, fat=fat, **holds,
                                   finger_pushes_n={mu: round(float(max(n)), 1) for mu, n in push.items()}, times_at_least_friction_ahead=least)
     return out
@@ -436,7 +478,7 @@ def reach():
 def turns_free():
     """A finger has room behind it: from free to pressed all the way it touches nothing of its tray but at its root, also from a printer FAT
     off; and not in the first two layers either, which spread SPREAD more."""
-    body = TP.strip() - R.rail_room("left") + R.bar()
+    body = (D.body(M.caliber(TP.TRAYS["small"]), False) ^ block(-20, -20, D.SIDE, 200, -1, 100)) - F.click_fingers() + R.bar()
     away = add([block(-10, root - 1, 10, root + 1, -1, 40) for root, *_ in R.HINGE])         # their roots, where they are one with it
     out = {}
     for fat in (0.0, FAT):
@@ -484,9 +526,10 @@ RUNNER, RAIL = (M.prints_as(name).profile for name in ("runner", "rail"))
 
 @functools.cache
 def plays(fat=0.0):
-    """mm: how far a runner goes down and up in its channel, and a rail in its runner, from where they are drawn."""
+    """mm: how far a runner goes down and up in its channel, and a rail in its runner, from where they are drawn. In the middle of it they are free, or it would seem to be none, and a drawer to hang less."""
     out = []
     for still, m, lift in ((frame(fat), runner("left", fat), R.CHANNEL_MID - R.RUN_MID), (runner("left", fat), tray("left", 0.0, fat), R.RUN_MID - R.MID)):
+        need((rubs := ov(still, m)) <= 0.05, fat=fat, rubs_in_the_middle_of_its_play_mm3=rubs)
         out += [round(last_free(0.0, 1.0, lambda d: ov(still, m.translate((0, 0, s * d))) > 0.05, 3) + s * lift, 3) + 0.0 for s in (-1, 1)]
     return out
 
@@ -501,16 +544,17 @@ def runner_sections(fat=0.0):
     return np.array(out)
 
 
-def hangs(out, at, hand=0.0, fat=0.0, grams=DRAWER):
-    """A full drawer, or one so heavy, out so far, its runners at at: what one side's joints carry, N, at (the channel's front, its other end; the runner's
+def hangs(out, at, hand=0.0, fat=0.0, full=None):
+    """The heaviest drawer, or one with that load(), out so far, its runners at at: what one side's joints carry, N, at (the channel's front, its other end; the runner's
     front, the rail's other end), up being positive, on what is held; what bends the runner along it, N mm; and how far the
     drawer's front hangs down, mm; and how high the runner and the drawer are then, over where they are drawn, at any y. Each joint
     touches at its two ends, as it does once its play is taken up."""
+    grams, middle = full or heaviest()
     weight, force = grams * G_N / 2, hand / 2
     front, back = R.RUN_Y[0] - at, R.RUN_Y[1] - at               # the runner; the frame holds it from a to b, it holds the rail from c to e
     a, b = max(M.MOUTH, front), back
     c, e = max(front, R.RAIL_Y[0] - out), min(back, R.RAIL_Y[1] - out)
-    y_w, y_h = DRAWER_Y - out, -out                              # where the weight is, and the hand
+    y_w, y_h = middle - out, -out                              # where the weight is, and the hand
     on_c = (weight * (e - y_w) + force * (e - y_h)) / (e - c)
     on_e = weight + force - on_c
     on_a = (on_c * (b - c) + on_e * (b - e)) / (b - a)
@@ -640,7 +684,7 @@ def rests(which, fat=0.0):
     return max((runner("left", fat) ^ pulled(tray("left", 0, fat), at + 0.3 - 2 * fat)).decompose(), key=lambda m: m.volume()).bounding_box(), gaps
 
 
-@functools.cache
+@functools.lru_cache(maxsize=1)                                  # one takes three quarters of a GB
 def finger_bends(which, force, fat=0.0):
     """A finger as bricks, pushed so hard at its stop by the lug: the bricks, where something can push on it (the lug's back, its post, the lug's side), and where its corners go under each of these. The lug pushes higher than the post
     holds: so it twists, too."""
@@ -705,7 +749,7 @@ def cushions():
     """The heaviest drawer, pulled open at SPEED, meets a stop with its two springs: how far they give and how hard they push then, by the shape they really have; and what their plastic is stretched: along the
     beams' edges, and in the slots' round ends, where it is most. Each gives SOFT at least and bends no more than SNAP and ENDS. With one release held the other side's spring takes all of it alone, or all of
     PULL: then its beams meet, which is reckoned, and along them it stays under what the plastic stands (ALONG); in the ends of some slots it yields. Also from a printer FAT off. It bends in its layers. Friction is left out."""
-    whole, out = DRAWER * SPEED ** 2 / 2, {}                     # g (m/s)2 is N mm
+    whole, out = heaviest()[0] * SPEED ** 2 / 2, {}              # g (m/s)2 is N mm
     straight, beams = R.SPRING_H[0] - R.SLOT[0] / 2, R.SPRING_Y + R.SPRING_L
     for fat in (0.0, FAT, -FAT):
         flat, wide = coil(fat)
@@ -762,10 +806,10 @@ def yank():
     return out
 
 
-# ---------------------------------------------------------------- printing, and the test
+# ---------------------------------------------------------------- printing, and the test (checks_fittings.py runs that)
 def parts():
-    """By their files' names. The channel is a frame, whose walls checks_frame.py looks through; the rail is what stands in for a tray."""
-    return {"channel": B.frame(), "runner": R.runner(), "runner-stop": R.runner_stop(), "runner-spring": R.spring(), "rail": TP.tray_side("left")}
+    """By their files' names. The channel is a frame, whose walls checks_frame.py looks through; the rail is a tray's side, behind its front end."""
+    return {"channel": B.frame(), "runner": R.runner(), "runner-stop": R.runner_stop(), "runner-spring": R.spring(), "rail": TP.tray_side("left") ^ block(-20, F.END, 20, 200, -1, 100)}
 
 
 def any_printer():
@@ -795,4 +839,4 @@ def rail_checks(tell=None) -> dict:
                 "arms_again": arms_again, "one_hand": one_hand, "leaves": leaves, "small_parts_fit": small_parts_fit, "stop_comes_out": stop_comes_out, "nothing_soft": nothing_soft, "one_shape": one_shape,
                 "divider_room": divider_room, "bolts_can_catch": bolts_can_catch, "cushions": cushions, "yank": yank, "reach": reach, "turns_free": turns_free,
                 "held_sideways": held_sideways, "overlap": overlap, "strong": strong, "sag": sag, "off_the_floor": off_the_floor, "any_printer": any_printer,
-                "walls": lambda: thick({name: m for name, m in parts().items() if name != "channel"}), "prints": lambda: printable(parts()), "test_is_real": test_is_real}, tell)
+                "walls": lambda: thick({name: m for name, m in parts().items() if name != "channel"}), "prints": lambda: printable(parts())}, tell)

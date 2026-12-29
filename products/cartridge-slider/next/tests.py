@@ -3,24 +3,22 @@
     python3 products/cartridge-slider/next/tests.py <folder>
 
 writes their STL files into the folder, as they print.
-
-The tray doesn't exist yet: what stands in for it here has its real rails and front end.
 """
 import functools
 import sys
 from pathlib import Path
 
+import drawer as D
 import frame as B
 import front as F
 import joints as J
 import module as M
 import rail as R
 from module import DRAWER_STEP, FRAME_AT, OUT, T
-from geometry import Manifold, add, block, to_mesh              # after module, which says where it is
+from geometry import Manifold, block, to_mesh              # after module, which says where it is
 
 X0, _, Z0 = FRAME_AT
-SIDE = 3.6          # a tray's side, as v12's
-SIDE_TOP = 24.0     # and how high it is at least: as the rail
+TRAYS = {"small": "9mm-luger", "tall": "308-win"}        # whose trays are cut up: the front ends and the rails are the same on every tray of a bay
 # what the test has of each part, along y: both stops and what they need, no more
 CHANNEL_Y, RUNNER_Y, TEST_RAIL_Y = (0.0, 84.0), (43.0, R.RUN_Y[1]), (89.0, 170.0)
 MOUTH_L = 45.0      # and of the mouth: its ledges and its channels' front ends
@@ -30,8 +28,7 @@ CORNER = (38.0, 45.0, 33.0, 9.0)        # and of two frames' corners: to behind 
 @functools.cache
 def tray_end(bay: str) -> Manifold:
     """A tray's front end with the front ends of its rails."""
-    sides = [M.on_side(R.bar() ^ block(-20, 0, 20, F.END, -20, 60), side) for side in ("left", "right")]
-    return F.tray_front(bay) + add(sides)
+    return D.tray(M.caliber(TRAYS[bay]), False) ^ block(-20, -20, 120, F.END, -1, 100)
 
 
 @functools.cache
@@ -49,15 +46,11 @@ def test_bar() -> Manifold:
     return bar - B.lead_ins("small")
 
 
-def strip() -> Manifold:
-    """The left side of a tray, bare."""
-    return block(0, R.RAIL_Y[0], SIDE, R.RAIL_Y[1], 0, SIDE_TOP)
-
-
 @functools.cache
 def tray_side(side: str, press: float = 0) -> Manifold:
-    """One side of a tray with its rail."""
-    return M.on_side(strip(), side) - R.rail_room(side) + R.rail(side, press)
+    """One side of a tray with its rail, as thick as it is behind the front end, but for the click's finger."""
+    left = block(-20, -20, D.SIDE, 200, -1, 100)
+    return (D.tray(M.caliber(TRAYS["small"]), False, press) ^ M.on_side(left, side)) - F.click_fingers()
 
 
 def small_fronts() -> dict[str, Manifold]:

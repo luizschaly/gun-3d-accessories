@@ -641,7 +641,7 @@ def edges_bear():
     return need(all(min(v["clip_n"], v["t_n"], v["clip_aside_n"]) >= APART and min(v["thick_mm"]) >= FLAT_EDGE - 0.02 for v in out.values()), **out)
 
 
-# ---------------------------------------------------------------- printing, and the test
+# ---------------------------------------------------------------- printing, and the test (checks_fittings.py runs that)
 def any_printer():
     """All of it from a printer whose outlines are FAT off, either way."""
     return {f"{fat:+.1f}": {"hooks_in": hooks_in(fat), "held": held(fat), "clip_goes": clip_goes(fat), "pries": pried(fat)} for fat in (FAT, -FAT)}
@@ -678,5 +678,5 @@ def whole():
 def joint_checks(tell=None) -> dict:
     """What joins the frames: raises AssertionError with the check's name and its numbers."""
     checks = (whole, hooks_in, lines_up, held, clip_goes, tool, never_slips, clip_shallow, slides_out, any_printer, tabs_bear, clips_bear, post_bears, edges_bear, walls,
-              prints, test_is_real)
+              prints)
     return run({f.__name__: f for f in checks}, tell)
