@@ -79,6 +79,8 @@ const cross2 = (xs, ys, f) => ys.flatMap(y => xs.map(x => f(x, y)));
 const weigh = (c, name, kind = "part") => partGrams(c, { name, kind, part: {} }) || 0, total = o => Object.values(o).reduce((a, b) => a + b, 0);
 // Its rounds, each standing on its rim at its own place
 const standing = c => ({ spots: c.holes.map(h => [h[0], h[1]]), z: c.height - c.hole_depth, r: 0.36 * c.cartridge.rim_diameter, force: [0, 0, -N(c.holes.length * c.round_g)] });
+// The line a frame, or a column, tips forward over, mm in its own place: its front edge, or that of its feet
+const tipEdge = based => { const { feet } = set.accessories; return based ? Math.min(...feet.at.map(p => p[1])) - feet.r : set.calibers[0].parts.find(p => p.name === "Frame").at[1]; };
 // Where a full drawer's weight is while it is shut, or its frame's: [g, g × mm behind the frame's front]
 async function leanOf(c, drawer) {
   const parts = c.parts.filter(p => !!p.with_drawer === drawer).map(p => ({ part: p, name: p.name, kind: "part", off: p.at })), all = (drawer ? [{ part: { file: c.files.insert }, name: "Tray", kind: "tray", off: NOWHERE }] : []).concat(parts).filter(it => partGrams(c, it));

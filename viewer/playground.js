@@ -65,18 +65,19 @@ function playAABB(i, j, z) {                           // a frame, without its f
 const playFloor = () => -PL.dims.fl - (PL.acc ? set.accessories.base_t : 0) - 0.8;      // the grid, under the bases
 const beside = ({ i, j }, side) => `${i + (j ? -side : side)},${j}`;      // the column at a frame's own right (1) or left (-1)
 const playTied = () => PL.tie && !PL.boxes.some(b => b.j);      // is every column tied to a wall? Not back to back with another: then there is no wall behind it
-const playHandled = box => PL.handle && playCol(box.key).length <= set.accessories.handle_frames;
+const playHandled = (by, high) => by.handle && high <= set.accessories.handle_frames;
 // What goes with the frames, [{a: the accessory, box: with which frame, at, how: its pose}]: a base and its feet under a column, two clips in every seam (the lowest frame's to the base too) and one to the
-// neighbour on its own right, and on top a cover with the wall tie and its pin in it, or the handle's cover with the handle. The places are the config's, for the lowest frame
-function playJoins(boxes = PL.boxes) {
+// neighbour on its own right, and on top a cover with the wall tie and its pin in it, or the handle's cover with the handle. The places are the config's, for the lowest frame. by: which of them there are, {acc, tie, handle}: the
+// wall's own, or Try it's (try.js)
+function playJoins(boxes = PL.boxes, by = PL) {
   const A = Object.fromEntries(set.accessories.items.map(a => [a.id, a])), high = set.calibers[0].layer_pitch, out = [], put = (box, ...ids) => ids.forEach(id => out.push({ a: A[id], box, at: A[id].at, how: A[id] })), clip = (box, at, how = A.clip) => out.push({ a: A.clip, box, at, how });
   for (const box of boxes) {
-    if (!box.k && PL.acc) { put(box, "base", "foot-left", "foot-right"); for (const at of A.clip.over) clip(box, add(at, [0, 0, -high])); }
+    if (!box.k && by.acc) { put(box, "base", "foot-left", "foot-right"); for (const at of A.clip.over) clip(box, add(at, [0, 0, -high])); }
     for (const at of A.clip.over) clip(box, at);
     if (boxes.some(b => b.key === beside(box, 1) && b.k === box.k)) clip(box, A.clip.beside, { side: -1 });
-    if (box.k < playCol(box.key).length - 1) continue;
-    if (playHandled(box)) put(box, "cover-handle", "handle", "handle-lock"); else put(box, "cover-plain");
-    if (PL.tie && !boxes.some(b => b.j)) put(box, "tie", "pin");
+    const n = boxes.filter(b => b.key === box.key).length; if (box.k < n - 1) continue;
+    if (playHandled(by, n)) put(box, "cover-handle", "handle", "handle-lock"); else put(box, "cover-plain");
+    if (by.tie && !boxes.some(b => b.j)) put(box, "tie", "pin");
   }
   return out;
 }
@@ -324,25 +325,25 @@ function wallNotes() {                                 // what to know before bu
 
 // ------------------------------------------------------------------ whether it stands
 // The generator's sum for a column under a plain cover, drawn() in checks_wall.py, from the config's numbers alone (accessories.sums, a caliber's loads and rounds_z). The two must say the same: the site's test runs both.
-// mix: its frames from the bottom up, [{c: playCal()'s, n: 0 the lower drawer, out: mm, rows: how many rows of its rounds are there, from its front; all of them unless it says so}]
-// -> {spare_mm: free, its feet out: how far its middle is behind the line it tips over, a_pull_tips_it_n: the pull forward at an open drawer that is enough for that, at_the_tie_n, and_pulled_n: tied, its feet in: what
+// mix: its frames from the bottom up, [{c: playCal()'s, n: 0 the lower drawer, out: mm, rows: how many rows of its rounds are there, from its front, or rounds: how many, front row first; all of them unless it says so}]
+// -> {g, y: what it weighs, free, and where its middle is; spare_mm: free, its feet out: how far its middle is behind the line it tips over, a_pull_tips_it_n: the pull forward at an open drawer that is enough for that, at_the_tie_n, and_pulled_n: tied, its feet in: what
 // the tie holds, and with a pull at a drawer besides}. Both pulls are null while every drawer is shut
 const G_N = 9.81e-3;                                   // N a gram weighs
 function columnSum(mix) {
   const { loads: L, hand, ground, runners_go, free, tied } = set.accessories.sums, pitch = set.calibers[0].layer_pitch, top = (mix.length - 1) * pitch, parts = [[L.base, 0, 0], [L["cover-plain"], 0, top]], hands = [];      // parts: each one's load, [g, y, z of its middle], how far out, how far up
   mix.forEach((drawers, k) => {
     const small = drawers.some(({ c }) => drawersOf(c).length > 1); parts.push([L.frame, 0, k * pitch]); if (small) parts.push([L.divider, 0, k * pitch]);
-    for (const { c, n, out, rows = Infinity } of drawers) {
-      const up = k * pitch + drawersOf(c)[n][2], last = [...new Set(c.holes.map(h => h[1]))].sort((a, b) => a - b).slice(0, rows).at(-1) ?? -Infinity, ys = c.holes.map(h => h[1]).filter(y => y <= last);
+    for (const { c, n, out, rows = Infinity, rounds = Infinity } of drawers) {
+      const up = k * pitch + drawersOf(c)[n][2], last = [...new Set(c.holes.map(h => h[1]))].sort((a, b) => a - b).slice(0, rows).at(-1) ?? -Infinity, ys = c.holes.map(h => h[1]).filter(y => y <= last).slice(0, rounds);
       parts.push([c.loads[c.front], out, up], [[ys.length * c.round_g, ys.reduce((a, y) => a + y, 0) / Math.max(1, ys.length), c.rounds_z], out, up], [L.runners, Math.min(out, runners_go), up], [L.springs, 0, up]);
       if (out) hands.push(hand[small ? "small" : "tall"] + up - ground);
     }
   });
   const behind = (feet, line, leans) => {              // -> [its weight, g, how far its middle is behind that line while it leans so much]
-    const [g, y, z] = [...parts, [L[feet], 0, 0]].reduce((a, [[m, y, z], out, up]) => [a[0] + m, a[1] + m * (y - out), a[2] + m * (z + up)], [0, 0, 0]); return [g, (y - leans * (z - ground * g)) / g - line];
+    const [g, y, z] = [...parts, [L[feet], 0, 0]].reduce((a, [[m, y, z], out, up]) => [a[0] + m, a[1] + m * (y - out), a[2] + m * (z + up)], [0, 0, 0]); return [g, (y - leans * (z - ground * g)) / g - line, y / g];
   };
-  const [g, spare] = behind("feet-out", free.line, free.leans_a_metre / 1000), arm = tied.z - ground + top, [heavy, back] = behind("feet-in", tied.line, tied.gives / arm), holds = Math.max(0, -back * heavy * G_N / arm), high = hands.length ? Math.max(...hands) : null;
-  return { spare_mm: spare, a_pull_tips_it_n: high && Math.max(0, spare * g * G_N / high), at_the_tie_n: holds, and_pulled_n: high && holds + tied.pulled_n * high / arm };
+  const [g, spare, y] = behind("feet-out", free.line, free.leans_a_metre / 1000), arm = tied.z - ground + top, [heavy, back] = behind("feet-in", tied.line, tied.gives / arm), holds = Math.max(0, -back * heavy * G_N / arm), high = hands.length ? Math.max(...hands) : null;
+  return { g, y, spare_mm: spare, a_pull_tips_it_n: high && Math.max(0, spare * g * G_N / high), at_the_tie_n: holds, and_pulled_n: high && holds + tied.pulled_n * high / arm };
 }
 // The same column with the rounds in it that are worst for it, free: a row does it harm as far as its middle is in front of the line that the column tips over, and that is each row's own matter, so there are only the front ones that are
 function worstFill(mix) {
@@ -360,12 +361,14 @@ function playVerdict(key) {
 }
 // The wall's: the worst that any of its columns is, first the word that everything hangs on: {title, say, bad: it doesn't stand, care: it does, but for what is said}; null: there is no wall
 const WORST = ["tips", "bare", "high", "gives", "barely", "full", "stands"];
-function wallVerdict() {
-  const all = [...PL.cols.keys()].filter(k => playCol(k).length).map(playVerdict), how = WORST.find(w => all.some(v => v.how === w)), these = all.filter(v => v.how === how), A = set.accessories; if (!how) return null;
+const wallVerdict = () => columnsSay([...PL.cols.keys()].filter(k => playCol(k).length).map(playVerdict), playTied(), PL.tie);
+// all: playVerdict()'s, or Try it's own; tied: every column is; wants: ties are asked for, whether or not they can be had
+function columnsSay(all, tied, wants = tied) {
+  const how = WORST.find(w => all.some(v => v.how === w)), these = all.filter(v => v.how === how), A = set.accessories; if (!how) return null;
   const least = k => Math.min(...these.map(v => v[k])), most = Math.max(...these.map(v => Math.max(v.at_the_tie_n, v.and_pulled_n))), rows = new Set(all.map(v => v.key.split(",")[1])), newton = n => `${n.toFixed(n < 9.95 ? 1 : 0)} N`;
   const at = v => { const [i, j] = v.key.split(","); return { j, n: [...PL.cols.keys()].filter(k => playCol(k).length && k.endsWith("," + j)).map(parseFloat).sort((a, b) => a - b).indexOf(+i) + 1 }; };      // counted from the left, seen from the front
   const some = these.map(at), one = rows.size > 1 ? ` in the ${+some[0].j ? "back" : "front"} row` : "", who = all.length === 1 ? "It" : these.length === all.length ? "Every column" : these.length === 1 ? `Column ${some[0].n}${one}` : rows.size > 1 ? `${these.length} columns` : `Columns ${some.map(a => a.n).sort((a, b) => a - b).join(", ").replace(/, (\d+)$/, " and $1")}`;
-  const many = these.length > 1 && these.length < all.length, low = who[0].toLowerCase() + who.slice(1), less = `Shut ${these.some(v => /^all/.test(v.out)) ? "all but one" : "a drawer"}${these.length > 1 ? " in each" : ""}${rows.size > 1 || PL.tie ? "" : `, or tie ${these.length > 1 ? "them" : "it"}`}.`;
+  const many = these.length > 1 && these.length < all.length, low = who[0].toLowerCase() + who.slice(1), less = `Shut ${these.some(v => /^all/.test(v.out)) ? "all but one" : "a drawer"}${these.length > 1 ? " in each" : ""}${rows.size > 1 || wants ? "" : `, or tie ${these.length > 1 ? "them" : "it"}`}.`;
   const open = all.filter(v => v.out), more = open.length > 1 || open.some(v => /^all/.test(v.out)), far = open.some(v => /full$/.test(v.out)), few = these.some(v => v.least?.spare_mm < 0);      // more, far: what breaks the rule for a free wall, one drawer at a time, to its first stop: a second drawer, in the same column or another; one that is further out. The card has few words: with fewer rounds it says the half that is broken, the notes say both
   const loose = WORST.find(w => these.some(v => PL.acc && v.how === "stands" && standsHow(v) === w));      // how it stood if its ties weren't screwed on yet
   return { how, bad: how !== "stands", ...{
@@ -375,18 +378,19 @@ function wallVerdict() {
     gives: { title: "Too much for the tie", say: `${who} ${many ? "pull" : "pulls"} it with ${newton(most)}. It is meant to hold ${newton(A.sums.tied.holds_n)}. Shut a drawer.` },
     barely: { title: "It barely stands", say: `A light pull, ${newton(least("a_pull_tips_it_n"))}, tips ${low}. ${less}` },
     full: { title: "It stands, full", say: `With fewer rounds, ${few ? `${low} ${many ? "tip" : "tips"}` : `a light pull tips ${low}`}. ${[(more || !far) && "One drawer at a time.", far && "First stop only."].filter(Boolean).join(" ")}` },
-    stands: playTied() ? { title: "It stands, tied", care: loose !== "stands", say: loose === "stands" ? "Screwed to the wall, the tie holds it with any drawer out." : `Until the tie is screwed to the wall, ${loose === "tips" ? "it tips as it is" : "a light pull tips it"}.` }
-      : more || far ? { title: "It stands", care: true, say: "Free, only one drawer at a time, to its first stop." } : { title: "It stands", say: `${rows.size > 1 && PL.tie ? "Back to back, untied" : "Not tied"}: open one drawer at a time, to its first stop.` },
+    stands: tied ? { title: "It stands, tied", care: loose !== "stands", say: loose === "stands" ? "Screwed to the wall, the tie holds it with any drawer out." : `Until the tie is screwed to the wall, ${loose === "tips" ? "it tips as it is" : "a light pull tips it"}.` }
+      : more || far ? { title: "It stands", care: true, say: "Free, only one drawer at a time, to its first stop." } : { title: "It stands", say: `${rows.size > 1 && wants ? "Back to back, untied" : "Not tied"}: open one drawer at a time, to its first stop.` },
   }[how] };
 }
 // The main face from its top: whether it stands, and what of it, what Stress says, whether the shelf is too small (by how much is under Options); the figures, unless Stress or the shelf has the room: they are under Frames too. While another
 // face is shown, or the card is put away, what is wrong stands under the card's title. While a drawer is in the hand or on its way (inHand()), each line keeps the height it has: a longer one is whole once the drawer is at rest
 function wallSays() {
   const v = wallVerdict(), load = shelfVerdict(), sign = icon("alert"), line = load ? `${load.bad ? sign : ""}<span>${esc(load.text)}</span>` : v ? "" : "Pick a caliber, then a tile on the grid.", o = PL.shelf && playOutline(), big = !!o && sub(o[1], o[0]).some((v, k) => v > PL.shelf[k] + 0.005), put = (id, html) => { refresh(id, html); $(id).hidden = !html; };
-  for (const id of ["wname", "wtell", "wsay"]) { const e = $(id), high = e.getBoundingClientRect().height; if (!inHand()) e.style.height = ""; else if (high && !e.style.height) e.style.height = high + "px"; }
+  sameHigh(["wname", "wtell", "wsay"], inHand());
   refresh("wname", v ? `${v.bad ? sign : ""}<span>${v.title}</span>` : "No frames yet"); put("wtell", v ? `${v.care ? sign : ""}<span>${v.say}</span>` : ""); put("wsay", line); $("wtell").classList.toggle("bad", !!(v?.bad || v?.care)); $("wsay").classList.toggle("bad", !!load?.bad); $("wfigs").hidden = !v || big || !!load; refresh("wwarn", big ? `<p class="warn">${sign}<span>Too big for the shelf.</span></p>` : "");
   put("wover", (v?.bad || v?.care ? `<p>${sign}<span><b>${v.title}.</b> ${v.say}</span></p>` : "") + (load ? `<p>${line}</p>` : ""));
 }
+function sameHigh(ids, on) { for (const id of ids) { const e = $(id), high = on && !e.style.height && e.getBoundingClientRect().height; if (!on) e.style.height = ""; else if (high) e.style.height = high + "px"; } }      // on: each keeps the height that it has
 function wallTell() { const v = wallVerdict(), said = v ? `${v.title}. ${v.say}` : ""; if (said !== PL.told) $("bsaid").textContent = PL.told = said; }      // aloud, once a drawer is where it goes
 const playBack = () => { $("pundo").disabled = !PL.undo.length; $("pclear").disabled = !PL.cols.size; };
 const playBlank = title => { refresh("wname", title); for (const id of ["wtell", "wsay", "wover", "wrow"]) $(id).hidden = true; refresh("wwarn", ""); playBack(); };      // no wall there to say anything about

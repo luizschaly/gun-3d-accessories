@@ -37,7 +37,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
 <link rel="stylesheet" href="site/site.css?v=e5d6370b">
-<link rel="stylesheet" href="viewer/viewer.css?v=748fac3e">
+<link rel="stylesheet" href="viewer/viewer.css?v=17239adf">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
 </script>
@@ -152,7 +152,9 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     <div class="face" data-face="trywhat" data-title="What to try" data-for="try" role="region" aria-labelledby="ctitle">
       <div data-takes="cals"></div>
       <div class="lines"><div data-takes="variantl"></div><div data-takes="frontl"></div><div data-takes="layersl"></div><div data-takes="roundsl"></div>
-        <label class="check" id="tbasel" title="Stand it on its base, whose two toes reach out in front" hidden><input type="checkbox" id="tbase">On its base, with toes and rubber feet</label></div>
+        <label class="check" id="tbasel" title="Under it a base, with two feet that reach out in front" hidden><input type="checkbox" id="tbase">Base and feet</label>
+        <label class="check" id="ttiel" title="A tie in its cover, screwed to the wall behind it. It needs a base" hidden><input type="checkbox" id="ttie">Wall tie</label>
+        <label class="check" id="tfarl" title="Past the first stop, where a drawer ends otherwise" hidden><input type="checkbox" id="tfar">Drawers may come all the way out</label></div>
     </div>
     <div class="face stack" id="weights" data-face="weights" data-title="What it weighs" data-for="try" role="region" aria-labelledby="ctitle"></div>
     <div class="face" data-face="wall" data-main data-for="playground" role="region" aria-labelledby="wname">
@@ -301,13 +303,13 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/parts.js?v=7da11ffb"></script>
 <script src="viewer/anim.js?v=b51dc96e"></script>
 <script src="viewer/planner.js?v=99eba95e"></script>
-<script src="viewer/playground.js?v=b03c4c5b"></script>
+<script src="viewer/playground.js?v=e84a64b9"></script>
 <script src="viewer/simulate.js?v=6969c30d"></script>
 <script src="viewer/machine.js?v=73d02bdb"></script>
 <script src="viewer/live.js?v=dd4942a4"></script>
-<script src="viewer/try.js?v=341ed776"></script>
+<script src="viewer/try.js?v=0c6b847d"></script>
 <script src="viewer/strength.js?v=9811d9c4"></script>
-<script src="viewer/stress.js?v=63d1d808"></script>
+<script src="viewer/stress.js?v=9c5e2cfd"></script>
 <script src="viewer/shelf.js?v=7df6516c"></script>
 <script src="viewer/prints.js?v=245cd3be"></script>
 <script src="viewer/printing.js?v=01ec118b"></script>

@@ -4,10 +4,13 @@
 // drawer is pulled along its bay, by any part of it.
 // Weights: each part's filament (config.json print_parts, or mass_g and supports), its silica gel and its rounds; where the
 // weight sits and how hard a body is to turn come from the part's own mesh. Collisions use plain blocks, not the meshes.
-// Address: #<product>/try/<caliber>/<variant>/<layers>/<flags>, as the Editor's, with the flag "base".
-const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, pull: null, noise: null, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: false, feet: null, mu: null, over: 0, told: "", hash: "" };      // over: how far a slider's weight is behind the line it tips over, mm; told: the verdict said last
+// A slider's column is what the Playground draws and columnSum() reckons with: on its base with its feet drawn out, clipped, a plain cover on top, tied to the wall or not. MuJoCo says what happens; whether it stands is said by the
+// sum, before anything falls. The two must agree (tools/site_test.js, "try").
+// Address: #<product>/try/<caliber>/<variant>/<layers>/<flags>, as the Editor's, with the flags "base", "notie" (on its base, but not tied to the wall) and "far" (its drawers may come all the way out).
+// base: it is on its base, as it is until an address that names a caliber says otherwise; tie: tied, when it is on one; rope: what the tie holds it with; low: where its feet meet the table in front; untied: "Drop it" took the tie off; pulls: how hard that is pulled, N; told: the verdict said last
+const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, noise: null, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: true, tie: true, far: false, rope: null, low: null, untied: false, pulls: 0, feet: null, mu: null, told: "", hash: "" };
 const DT = 0.002;                                      // the step, s
-// Frictions, all assumed: plastic on plastic (a drawer in its bay too), plastic on a table, and a slider's rubber feet, from a poor to a good grip. Its config.json has the numbers its generator reckons with
+// Frictions, all assumed: plastic on plastic (a drawer on its runners too), plastic on a table, and a slider's rubber feet, from a poor to a good grip. Its config.json has the numbers its generator reckons with
 const ASSUMED = { plastic: 0.3, table: 0.35 }, assumed = () => ({ ...ASSUMED, ...(set.accessories || {}).assumed });
 const tryOK = () => !!(cfg && !cfg.simulation && set && set.calibers.some(c => c.layer_pitch && c.round_g && c.holes));
 const mjc = (...mm) => mm.map(v => (v / 1000).toFixed(6)).join(" ");      // millimetres to MuJoCo's metres
@@ -55,8 +58,6 @@ function inertial(pieces) {                            // all of a body's pieces
 function piecesOf(c, it) {
   const g = it.kind === "rounds" ? 0 : partGrams(c, it); return [...(g ? [meshPiece(it, g)] : []), ...(c.open && it.name === "Silica cassette" ? [boxPiece(boxOf(it), c.silica_g / drawersOf(c).length)] : [])];
 }
-// The line a frame, or a column, tips forward over, mm in its own place: its front edge, or that of its feet. Try it's "To spare" and the playground's Stress go by it
-const tipEdge = based => { const { feet } = set.accessories; return based ? Math.min(...feet.at.map(p => p[1])) - feet.r : set.calibers[0].parts.find(p => p.name === "Frame").at[1]; };
 
 // ------------------------------------------------------------------ the bodies
 // The scene's items sorted into bodies, with the weights and the collision boxes. body: {name, pieces, geoms, items, drawers}
@@ -66,27 +67,41 @@ function rounds(c, n, off) {                           // the rounds in their ho
   return c.holes.slice(0, n).map(([x, y]) => ({ g: c.round_g, at: add([x, y, z + L / 2], off), s }));
 }
 const roundsTop = c => c.height - c.hole_depth + c.cartridge.overall_length;
-async function sliderBodies(c, layers, list, n) {      // frames joined by their clips: one body, with the drawers sliding in it, from the bottom up
-  const A = set.accessories, col = { name: "Frame", pieces: [], geoms: "", items: [], drawers: [], edge: tipEdge(TR.base) }, places = drawersOf(c), own = (it, B) => { B.items.push(it); B.pieces.push(...piecesOf(c, it)); return boxOf(it); };
+// A slider's column: one body, for its clips hold its frames together, with the drawers sliding in it, from the bottom up. A drawer: {stops: stopsOf(), last: the one it ends at now, free: how far its knob is turned, 0 to 1, knob: it has
+// one, goal: {to: mm, t: s since} while it goes somewhere by itself, taken: a hand has it, runners: the items that go only a part of its way}. Half as far, half the weight: that much of a runner is in the drawer, the rest in the frame
+async function sliderBodies(c, layers, list, n) {
+  const A = set.accessories, high = c.layer_pitch, col = { name: "Frame", pieces: [], geoms: "", items: [], drawers: [] }, places = drawersOf(c), stops = stopsOf(c), own = (it, B) => { B.items.push(it); B.pieces.push(...piecesOf(c, it)); return boxOf(it); };
   for (let k = 0; k < layers; k++) {
-    const ds = places.map((at, nth) => { const m = roundsOf(c, n, nth), off = add(at, [0, 0, k * c.layer_pitch]); return { name: "Drawer", pieces: rounds(c, m, off), geoms: "", items: [], open: travel(c), top: m ? off[2] + roundsTop(c) : -Infinity }; });
+    const ds = places.map((at, nth) => { const m = roundsOf(c, n, nth), off = add(at, [0, 0, k * high]); return { name: "Drawer", k, nth, rounds: m, pieces: rounds(c, m, off), geoms: "", items: [], runners: [], stops, last: tryLast(stops), free: 0, goal: null, taken: false, top: m ? off[2] + roundsTop(c) : -Infinity }; });
     for (const it of list.filter(i => i.layer === k)) {
-      const d = it.slides && ds[it.drawer], b = own(it, d || col);
-      if (!d) { col.geoms += solid([b[0], [b[1][0], b[1][1], b[0][2] + c.layer_pitch]]); }      // a frame, closed as it is
+      const d = it.slides && ds[it.drawer];
+      if (d && it.slides < 1) { d.runners.push(it); for (const p of piecesOf(c, it)) { d.pieces.push({ ...p, g: p.g * it.slides }); col.pieces.push({ ...p, g: p.g * (1 - it.slides) }); } continue; }
+      const b = own(it, d || col);
+      if (it.name === "Frame") col.geoms += solid([b[0], [b[1][0], b[1][1], b[0][2] + high]]);      // closed as it is
       else if (it.kind === "tray") d.geoms += solid([b[0], [b[1][0], b[1][1], Math.max(b[1][2], d.top)]]);
-      else if (isFront(it)) d.geoms += solid(b);
+      else if (d && isFront(it)) d.geoms += solid(b);
+      if (d && it.part?.turns) d.knob = true;
     }
     col.drawers.push(...ds);
   }
-  const of = id => A.items.find(a => a.id === id), more = TR.base ? ["base", "foot-left", "foot-right"].map(of) : [], got = await Promise.all(more.map(a => mesh(a.file, a)));
-  more.forEach((a, i) => { col.geoms += solid(own({ m: got[i], off: a.at, col: hex(a.color), name: a.name, kind: "part", part: a, src: a }, col)); });
+  const boxes = Array.from({ length: layers }, (_, k) => ({ key: "0,0", k })), joins = playJoins(boxes, { acc: TR.base, tie: TR.base }), got = await Promise.all(joins.map(({ a, how }) => mesh(a.view || a.file, how))), z = A.sums.ground, front = Math.min(...A.feet.at.map(p => p[1]));
+  // A free column leans before it falls, by the play its feet have and what they bend, so many mm for each metre of its height (the sum's "leans_a_metre"): so the rubber that is out in front stands that much off the table until then
+  const lift = A.sums.free.leans_a_metre / 1000 * (A.sums.tied.line - A.sums.free.line);
+  joins.forEach(({ a, box, at }, i) => {
+    const it = { m: got[i], off: add(at, [0, 0, box.k * high]), col: hex(a.color), name: a.name, kind: "part", part: a, src: a }; it.base = it.off;
+    if (/^(tie|pin)$/.test(a.id)) { (col.tie ||= []).push(it); return; }      // the wall has them: they stay where they are
+    const b = own(it, col), out = /^foot/.test(a.id); it.gives = out && lift; if (a.id !== "clip") col.geoms += solid(out ? [[b[0][0], b[0][1], b[0][2] + lift], b[1]] : b);
+  });
   if (TR.base) {                                       // rubber feet under it
-    const { at, r, out } = A.feet, z = of("base").at[2] - out; TR.feet ||= lathe([[0, 0], [r, 0], [r, out], [0, out]], at.map(p => [...p, z]));
-    col.items.push({ m: TR.feet, off: NOWHERE, col: hex("#1E2328"), name: "Rubber foot", kind: "part", part: {} });
-    for (const p of at) col.geoms += `<geom type="cylinder" pos="${mjc(...p, z + out / 2)}" size="${mjc(r, out / 2)}" friction="${TR.mu.feet[1]} 0.005 0.0001"/>`;
+    const { at, r, out } = A.feet, ahead = p => p[1] === front; TR.feet ||= [false, true].map(o => lathe([[0, 0], [r, 0], [r, out], [0, out]], at.filter(p => ahead(p) === o).map(p => [...p, z])));
+    TR.feet.forEach((m, o) => col.items.push({ m, off: NOWHERE, base: NOWHERE, col: hex("#1E2328"), name: "Rubber foot", kind: "part", part: {}, gives: o && lift }));
+    for (const p of at) col.geoms += `<geom type="cylinder" pos="${mjc(...p, z + out / 2 + (ahead(p) && lift))}" size="${mjc(r, out / 2)}" friction="${TR.mu.feet[1]} 0.005 0.0001"/>`;
+    TR.low = [(col.items[0].m.min[0] + col.items[0].m.max[0]) / 2 + col.items[0].off[0], front - r, z];
+    const { z: up, gives } = A.sums.tied, b = boxOf(col.tie[0]), y = b[0][1]; TR.rope = { top: (layers - 1) * high + up, y, x: [b[0][0], b[1][0]], gives };
   }
   return [col];
 }
+const tryLast = stops => TR.far ? stops.at(-1) : stops[0], tied = () => TR.base && TR.tie;
 const ends = (it, h, wide) => {                        // the pins on top of a support, this wide: the middles of what is highest
   const { m, off } = it, s = shifts(m, off), { P } = m.geo, top = boxOf(it)[1][2] - 0.4, out = [];
   for (let i = 0; i < P.length; i += 3) {
@@ -123,32 +138,44 @@ function trayBodies(c, layers, list, n) {     // trays with their supports on to
   }
   return out;
 }
-function scene(bodies, floor) {                        // as MuJoCo's XML
-  let id = 0;
+// The tie, as ropes from its place in the cover, each to a point a metre off: what is held back is only what moves away from there, and only once the play is used up. Forward first (tryForces() reads how hard those two are pulled), then
+// back, to the sides and up: a tied column is neither pushed over nor lifted off. A rope at each side, so that it doesn't turn about the tie, and one down from the cover's front: the tie lies deep in the cover, and its front can't be
+// swung up about it either
+const ropes = () => {
+  const R = TR.rope; if (!R) return []; const [l, r] = R.x.map(x => [x, R.y, R.top]), up = 2 * R.gives;      // up: more, for the back rises as the column leans forward
+  return [[l, [0, 1e3, 0]], [r, [0, 1e3, 0]], [l, [0, -1e3, 0]], [r, [0, -1e3, 0]], [l, [1e3, 0, 0]], [l, [-1e3, 0, 0]], [l, [0, 0, -1e3], up], [r, [0, 0, -1e3], up], [[(l[0] + r[0]) / 2, 0, R.top], [0, 0, -1e3], up]];
+};
+function scene(bodies, floor) {                        // as MuJoCo's XML. noslip: or a column that leans on its tie creeps forward on its feet, a millimetre in four seconds, for MuJoCo's friction gives a little
+  let id = 0; const R = ropes(), site = (n, at) => `<site name="${n}" pos="${mjc(...at)}"/>`;
   const xml = bodies.map(b => {
     const root = Object.assign(b, { id: ++id, root: id, w: inertial(b.pieces) });
     const inner = b.drawers.map(d => {
       Object.assign(d, { id: ++id, root: root.id, w: inertial(d.pieces) });
-      return `<body>${d.w.xml}<joint type="slide" axis="0 -1 0" range="0 ${d.open / 1000}" frictionloss="${(TR.mu.plastic * d.w.g * 9.81e-3).toFixed(4)}" damping="0.4" solreflimit="0.006 0.6" solreffriction="0.004 1" solimpfriction="0.999 0.9999 0.001"/>${d.geoms}</body>`;
+      return `<body>${d.w.xml}<joint type="slide" axis="0 -1 0" range="0 ${d.last / 1000}" frictionloss="${(TR.mu.plastic * d.w.g * G_N).toFixed(4)}" damping="0.4" solreflimit="0.006 0.6" solreffriction="0.004 1" solimpfriction="0.999 0.9999 0.001"/>${d.geoms}</body>`;
     }).join("");
-    return `<body>${root.w.xml}<freejoint/>${b.geoms}${inner}</body>`;
+    return `<body>${root.w.xml}<freejoint/>${b.geoms}${b.drawers.length ? R.map(([at], i) => site("c" + i, at)).join("") : ""}${inner}</body>`;
   }).join("");
-  return `<mujoco><compiler balanceinertia="true"/><option timestep="${DT}" integrator="implicitfast" cone="elliptic" impratio="5"/><size memory="24M"/>
+  return `<mujoco><compiler balanceinertia="true"/><option timestep="${DT}" integrator="implicitfast" cone="elliptic" impratio="5"${bodies[0].drawers.length ? ' noslip_iterations="4"' : ""}/><size memory="24M"/>
     <default><geom mass="0" friction="${TR.mu.plastic} 0.005 0.0001" solref="0.006 0.9" solimp="0.9 0.98 0.0005"/></default>
-    <worldbody><geom type="plane" size="0 0 1" pos="${mjc(0, 0, floor)}" friction="${TR.mu.table} 0.005 0.0001" conaffinity="3"/>${xml}</worldbody></mujoco>`;
+    <worldbody><geom type="plane" size="0 0 1" pos="${mjc(0, 0, floor)}" friction="${TR.mu.table} 0.005 0.0001" conaffinity="3"/>${R.map(([at, to], i) => site("w" + i, add(at, to))).join("")}${xml}</worldbody>
+    ${R.length ? `<tendon>${R.map(([, , gives = TR.rope.gives], i) => `<spatial name="t${i}" limited="true" range="0 ${1 + gives / 1000}" solreflimit="0.006 1" solimplimit="0.95 0.99 0.0005"><site site="w${i}"/><site site="c${i}"/></spatial>`).join("")}</tendon><sensor><tendonlimitfrc tendon="t0"/><tendonlimitfrc tendon="t1"/></sensor>` : ""}</mujoco>`;
+}
+function tryTie() {                                    // on or off, as it is now; its parts are there while it is on
+  if (TR.rope) ropes().forEach(([, , gives = TR.rope.gives], i) => TR.sim.tendon_range[2 * i + 1] = tied() ? 1 + gives / 1000 : 1e3);
+  items = TR.all.flatMap(b => [...b.items, ...(b.runners || [])]).concat(tied() ? TR.bodies[0].tie : []); TR.pulls = 0;
 }
 
 // ------------------------------------------------------------------ entering, building, starting again
 async function tryEnter(hash) {
-  const h = hash || kept(TR.hash); if (h) TR.base = /(^|[/,])base(,|$)/.test(h);
+  const h = hash || kept(TR.hash), fl = h && h.split("/").length > 2 ? h.split("/").pop().split(",") : h || !TR.hash ? ["base"] : null; if (fl) Object.assign(TR, { base: fl.includes("base"), tie: !fl.includes("notie"), far: fl.includes("far") });
   if (h) applyCurrentHash("#" + splitHash(h).rest.replace(/^#?try\/?/, ""), true);
   else if (cal && !+$("nrounds").value) pendingRounds = 1e4;      // full: the weight is what this page is about
   await tryBuild(false);
 }
 async function tryBuild(keep = true) {
   const t = ++TR.token, c = cal, layers = layersOf(c), variant = c.files[$("variant").value] ? $("variant").value : "insert";
-  tryStop(); $("tbasel").hidden = !c.open; if (!c.open) TR.base = false; TR.mu = assumed();
-  tint(c.color); roundsSlider(c); $("tbase").checked = TR.base; sync(); tryHash();
+  tryStop(); for (const id of ["tbasel", "ttiel", "tfarl"]) $(id).hidden = !c.open; TR.mu = assumed(); TR.rope = null;
+  tint(c.color); roundsSlider(c); trySwitches(); sync(); tryHash();
   $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3";
   const n = roundsWanted(); status(TR.data ? "Loading " + c.name + "…" : "Loading the physics…"); tryFree(); tryBlank("Loading…"); whatButton("twhat", c);      // what still stands there is another one, and stands still
   let mj, list, bodies;
@@ -159,24 +186,24 @@ async function tryBuild(keep = true) {
   } catch (err) { if (t === TR.token) { items = []; TR.bodies = []; redraw(); tryBlank("Couldn’t load it", "The models or the physics didn’t come.", () => tryBuild(keep)); status(""); console.warn(err); if (Card.folded) Card.fold(false); } return; }      // the card says it, so it has to be there
   if (t !== TR.token || mode !== "try") return;
   status("");
-  items = bodies.flatMap(b => [b, ...b.drawers].flatMap(d => d.items.map(it => Object.assign(it, { of: d }))));
-  TR.floor = LOOK.floor = Math.min(...items.map(it => boxOf(it)[0][2]));
-  TR.bodies = bodies; TR.all = bodies.flatMap(b => [b, ...b.drawers]); TR.click = c.click_n ? c.click_n[FRONT.now] : 0;
+  TR.bodies = bodies; TR.all = bodies.flatMap(b => [b, ...b.drawers]); TR.click = c.click_n ? c.click_n[FRONT.now] : 0; for (const b of TR.all) for (const it of [...b.items, ...(b.runners || [])]) it.of = b;
+  TR.floor = LOOK.floor = Math.min(...TR.all.flatMap(b => b.items.map(it => boxOf(it)[0][2])));
   TR.sim = mj.MjModel.from_xml_string(scene(bodies, TR.floor)); TR.data = new mj.MjData(TR.sim); TR.lib = mj;
-  mj.mj_forward(TR.sim, TR.data); tryApply();
-  const b = bounds(items, true); TR.box = c.open ? [add(b[0], [0, -bodies[0].drawers[0].open, 0]), b[1]] : [b[0], add(b[1], [0, 0, 25])];
+  tryTie(); mj.mj_forward(TR.sim, TR.data); tryApply();
+  const b = bounds(items, true); TR.box = c.open ? [add(b[0], [0, -bodies[0].drawers[0].last, 0]), b[1]] : [b[0], add(b[1], [0, 0, 25])];
   frameAll(keep); tryPanel(); tryKick();
 }
-function tryStop() { stopClock(); TR.hand = TR.pull = null; TR.owed = TR.last = 0; }
+function tryStop() { stopClock(); TR.hand = null; TR.owed = TR.last = 0; }
 function tryFree() { if (TR.data) { TR.data.delete(); TR.sim.delete(); } TR.data = TR.sim = null; }
 function tryLeave() { TR.token++; clearTimeout(TR.wait); tryStop(); tryFree(); TR.bodies = []; LOOK.floor = null; tryBlank(); refresh("twhat", ""); }
 function tryHash() {
-  const c = cal, at = [c.id, $("variant").value, $("layers").value, [frontFlag(), roundsWanted() && "r" + roundsWanted(), TR.base && "base", ...editFlags(c.id)].filter(Boolean).join(",")];
+  const c = cal, at = [c.id, $("variant").value, $("layers").value, [frontFlag(), roundsWanted() && "r" + roundsWanted(), ...(c.open ? [TR.base && "base", TR.base && !TR.tie && "notie", TR.far && "far"] : []), ...editFlags(c.id)].filter(Boolean).join(",")];
   TR.hash = "try/" + at.join("/").replace(/\/+$/, ""); setAddress(withProduct(TR.hash));
 }
+function trySwitches() { $("tbase").checked = TR.base; $("ttie").disabled = !TR.base; $("ttie").checked = tied(); $("tfar").checked = TR.far; }
 function tryRestart() {
   if (!TR.data) return;
-  TR.hand = TR.pull = null; TR.lib.mj_resetData(TR.sim, TR.data); TR.lib.mj_forward(TR.sim, TR.data); tryKick();
+  TR.hand = null; TR.untied = false; for (const b of TR.bodies) for (const d of b.drawers) Object.assign(d, { free: 0, goal: null, taken: false }); TR.lib.mj_resetData(TR.sim, TR.data); TR.lib.mj_forward(TR.sim, TR.data); tryKick();
 }
 
 // ------------------------------------------------------------------ running
@@ -188,7 +215,7 @@ function tryFrame(ts) {
   while (TR.owed >= DT && performance.now() - t0 < 14) { tryForces(); TR.lib.mj_step(TR.sim, TR.data); TR.owed -= DT; }
   tryKnock(was); tryApply(); tryLive();
   const speed = TR.data.qvel.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
-  TR.still = speed < 0.004 && !TR.hand && !TR.pull ? TR.still + 1 : 0;
+  TR.still = speed < 0.004 && !TR.hand && !TR.all.some(d => d.goal || d.free % 1) ? TR.still + 1 : 0;
   if (TR.still < 30) tick(tryFrame);                   // at rest: nothing to work out until it is touched
   draw();
 }
@@ -197,27 +224,38 @@ function tryApply() {                                  // where MuJoCo has every
   for (const b of TR.all) {
     const p = 3 * b.id, m = 9 * b.id;
     b.body = { R: new Float32Array([0, 3, 6, 1, 4, 7, 2, 5, 8].map(i => xmat[m + i])), t: [0, 1, 2].map(a => xpos[p + a] * 1000) };
-    for (const it of b.items) it.body = b.body;
+    for (const it of b.items) {
+      it.body = b.body; if (it.gives) { const low = carry(b.body, TR.low)[2]; it.off = add(it.base, [0, 0, Math.max(0, Math.min(it.gives, TR.floor - low))]); }      // a foot's play, as the column leans on it
+      if (b.knob && it.part && (it.part.turns || it.part.locks)) { it.off = it.base; knobTurn(it, b.free, b.body); }
+    }
+    for (const it of b.runners || []) it.body = { R: b.body.R, t: carry({ R: b.body.R, t: b.body.t }, [0, (1 - it.slides) * slid(b), 0]) };
   }
 }
-const slideAt = d => 7 + d.id - 2;                     // a drawer's place in qpos (one frame or stack: its free joint is first)
+const slideAt = d => 7 + d.id - 2;                     // a drawer's place in qpos (one column: its free joint is first)
 const slid = d => TR.data.qpos[slideAt(d)] * 1000;
+// A drawer that is shut is held by its knob until that is turned: when a hand takes it, or when it goes somewhere by itself (tryGo()); shut again, it is turned back. And its last stop is the one that is chosen, once it is no further out
+const tryGo = (d, to) => { d.goal = { to, t: 0 }; };
+function tryHeld(d, at) {
+  const turn = Site.timeOf("--knob") / 1000, on = d.taken || d.goal?.to > 0 || at > SHUT, last = tryLast(d.stops), by = calmed.matches ? 1 : DT / turn;
+  d.free = !d.knob || at > SHUT ? 1 : Math.max(0, Math.min(1, d.free + (on ? by : -by))); if (last > d.last || at < last + 0.5) d.last = last; TR.sim.jnt_range[2 * (d.id - 1) + 1] = d.free < 1 ? 0 : d.last / 1000;
+}
+const SHUT = 0.8, CATCH = 2.4;                         // mm: so far out a drawer is still shut; and the click that holds it there has let go
 function tryForces() {
-  const D = TR.data, x = D.xfrc_applied, q = D.qfrc_applied; x.fill(0); q.fill(0);
+  const D = TR.data, x = D.xfrc_applied, q = D.qfrc_applied; x.fill(0); q.fill(0); if (TR.rope) TR.pulls += (D.sensordata[0] + D.sensordata[1] - TR.pulls) * 0.04;      // over some steps: a knock isn't what the tie is pulled with
   for (const b of TR.bodies) b.drawers.forEach(d => {
-    const at = slid(d), v = 6 + d.id - 2, u = D.qvel[v];
-    if (at < 2.4) q[v] -= TR.click * Math.min(1, Math.max(0, at) / 0.4) * (at < 1.2 ? 1 : (2.4 - at) / 1.2);      // the click that holds it shut lets go within 2.4 mm
-    if (TR.pull && TR.pull.d === d) {
-      const go = TR.pull.out ? 0.32 : -0.32, left = TR.pull.out ? d.open - at : at;
-      if (left < 0.5 || (TR.pull.t += DT) > 2) TR.pull = null; else q[v] += Math.max(-14, Math.min(14, (go - u) * d.w.g * 0.12 + Math.sign(go) * (TR.mu.plastic * d.w.g * 9.81e-3 + (at < 3 ? TR.click : 0))));
-    }
+    const at = slid(d), v = 6 + d.id - 2, u = D.qvel[v]; tryHeld(d, at);
+    if (at < CATCH) q[v] -= TR.click * Math.min(1, Math.max(0, at) / 0.4) * (at < CATCH / 2 ? 1 : (CATCH - at) / (CATCH / 2));
+    if (d.goal && d.free === 1) {
+      const left = d.goal.to - at, go = Math.sign(left) * Math.min(0.32, 0.02 + Math.abs(left) / 60);      // slower as it comes near
+      if (Math.abs(left) < 0.5 || (d.goal.t += DT) > 2) d.goal = null; else q[v] += Math.max(-14, Math.min(14, (go - u) * d.w.g * 0.12 + Math.sign(go) * (TR.mu.plastic * d.w.g * G_N + (at < 3 ? TR.click : 0))));
+    } else if (d.goal && !(d.goal.to > 0)) d.goal = null;      // it is shut
   });
   const H = TR.hand; if (!H) return;                   // a spring from the held point to the pointer, as strong as the thing is heavy
   const b = H.b, p = carry(bodyNow(b), H.at), root = 6 * b.id, m = TR.bodies.find(r => r.id === b.root), kg = [m, ...m.drawers].reduce((a, r) => a + r.w.g, 0) / 1000;
   const c = [0, 1, 2].map(a => D.xipos[3 * b.id + a] * 1000), r = sub(p, c), w = [0, 1, 2].map(a => D.cvel[root + a]), rc = [0, 1, 2].map(a => D.subtree_com[3 * b.root + a] * 1000);
   const v = add([0, 1, 2].map(a => D.cvel[root + 3 + a] * 1000), cross(w, sub(p, rc)));      // cvel is about the whole tree's centre
   let F = [0, 1, 2].map(a => kg * (320 * (H.to[a] - p[a]) - 26 * v[a]) / 1000); const f = Math.hypot(...F), top = Math.max(12, 40 * kg); if (f > top) F = F.map(k => k * top / f);
-  if (H.a) { const a = railOf(H), along = dot(F, a); F = a.map(v => v * along); }      // a drawer: only along its rails
+  if (H.a) { const a = railOf(H), along = dot(F, a); F = a.map(v => b.free < 1 ? 0 : v * along); }      // a drawer: only along its runners, once its knob is turned
   const T = cross(r, F).map((k, a) => k / 1000 - w[a] * kg * 0.004);
   F.forEach((k, a) => { x[root + a] = k; x[root + 3 + a] = T[a]; });
   H.n = H.n * 0.98 + Math.hypot(...F) * 0.02; H.now = p;
@@ -229,7 +267,7 @@ function tryGrab(e) {                                  // true: the pointer has 
   if (!TR.data || TR.hand || e.button || e.shiftKey) return false;
   const hit = pickPoint(e); if (!hit || !hit.it.of) return false;
   const { f } = matrices(), b = hit.it.of;
-  TR.hand = { id: e.pointerId, b, at: carryBack(b.body, hit.at), plane: dot(hit.at, f), to: hit.at, now: hit.at, n: 0, a: b.open ? [0, -1, 0] : null, from: hit.at, y: e.clientY }; TR.pull = null; soundOn();
+  TR.hand = { id: e.pointerId, b, at: carryBack(b.body, hit.at), plane: dot(hit.at, f), to: hit.at, now: hit.at, n: 0, a: b.stops ? [0, -1, 0] : null, from: hit.at, y: e.clientY }; if (b.stops) { b.taken = true; b.goal = null; } soundOn();
   canvas.style.cursor = "grabbing"; tryKick(); return true;
 }
 canvas.addEventListener("pointermove", e => {
@@ -238,7 +276,7 @@ canvas.addEventListener("pointermove", e => {
   const { o, d } = rayAt(e), { f } = matrices(), t = (H.plane - dot(o, f)) / dot(d, f);
   H.to = o.map((v, a) => v + d[a] * t); H.to[2] = Math.max(TR.floor + 1, H.to[2]); tryKick();
 });
-for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, e => { if (TR.hand && TR.hand.id === e.pointerId) { TR.hand = null; canvas.style.cursor = ""; tryKick(); } });
+for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, e => { if (TR.hand && TR.hand.id === e.pointerId) { TR.hand.b.taken = false; TR.hand = null; canvas.style.cursor = ""; tryKick(); } });
 const railOf = H => carry({ R: H.b.body.R, t: NOWHERE }, H.a);      // the way out of its frame, as that stands now
 function tryMarks() {                                  // the pull, drawn from the held point to the pointer
   const H = TR.hand; if (!H) return;
@@ -247,15 +285,22 @@ function tryMarks() {                                  // the pull, drawn from t
   $("msvg").innerHTML = `<line class="under" ${at}/><line class="pull" ${at}/><circle class="mark" cx="${a[0]}" cy="${a[1]}" r="5"/><text x="${b[0] + 14}" y="${b[1] - 14}">${H.n.toFixed(1)} N</text>`;
 }
 $("trestart").onclick = tryRestart;
-$("tdrop").onclick = () => {                           // everything 10 cm up, and let go
-  if (!TR.data) return; soundOn();
-  tryRestart(); TR.bodies.forEach((b, i) => TR.data.qpos[7 * i + 2] += 0.1); TR.lib.mj_forward(TR.sim, TR.data);
+$("tdrop").onclick = () => {                           // everything 10 cm up, and let go. Tied it can't go up: the tie is taken off first
+  if (!TR.data) return; soundOn(); const was = tied();
+  if (was) tryTied(false); tryRestart(); TR.bodies.forEach((b, i) => TR.data.qpos[7 * i + 2] += 0.1); TR.lib.mj_forward(TR.sim, TR.data); TR.untied = was; tryApply(); tryLive();
 };
-function tryDrawer() {                                 // the O key (parts.js): the top drawer out or in
+function tryDrawer() {                                 // the O key (parts.js): the top drawer out, to the last stop it may go to, or in
   const ds = TR.data ? TR.bodies[0].drawers : [], d = ds[ds.length - 1]; if (!d) return;
-  TR.pull = { d, out: slid(d) < d.open / 2, t: 0 }; tryKick();
+  tryGo(d, (d.goal ? d.goal.to : slid(d)) > d.stops[0] / 2 ? 0 : d.last); tryKick();
+}
+function tryTied(on) {                                 // screwed on where it stands; if it no longer stands there, all of it is put back first
+  TR.tie = on; TR.untied = false; if (!TR.data) return; const { R, t } = TR.bodies[0].body, p = [(TR.rope.x[0] + TR.rope.x[1]) / 2, TR.rope.y, TR.rope.top]; if (on && Math.hypot(...sub(carry({ R, t }, p), p)) > 2 * TR.rope.gives) tryRestart();
+  tryTie(); trySwitches(); tryHash(); tryTips(); tryKick();
 }
 $("tbase").onchange = () => { TR.base = $("tbase").checked; tryBuild(); };
+$("ttie").onchange = () => { tryTied($("ttie").checked); tryApply(); };
+$("tfar").onchange = () => { TR.far = $("tfar").checked; tryHash(); if (!TR.data) return; for (const d of TR.bodies[0].drawers) if (slid(d) > tryLast(d.stops) + 0.5) tryGo(d, tryLast(d.stops)); const b = TR.box; b[0] = add(b[0], [0, (TR.far ? -1 : 1) * (stopsOf(cal).at(-1) - stopsOf(cal)[0]), 0]); frameAll(true); tryKick(); };
+const tryTips = () => { $("tdrop").title = tied() ? "Take its tie off, lift it 10 cm and let go" : "Lift it 10 cm and let go"; };
 addEventListener("keydown", e => { if (mode === "try" && e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest("input, select")) tryRestart(); });
 
 // ------------------------------------------------------------------ sound
@@ -281,7 +326,7 @@ function tryKnock(was) {
     if (dv > 0.12 && !(TR.hand && TR.hand.b.root === b.id)) knock(Math.min(1, dv * 0.6), 210 / (1 + g / 700) + 70);
     b.drawers.forEach((d, k) => {
       const a = was[i].at[k], z = now[i].at[k];
-      if (a > 0.8 && z <= 0.8) knock(0.35, 620); else if (a < 1.6 && z >= 1.6 && TR.hand) knock(0.12, 900); else if (a < d.open - 1 && z >= d.open - 1) knock(0.3, 330);
+      if (a > 0.8 && z <= 0.8) knock(0.35, 620); else if (a < 1.6 && z >= 1.6 && TR.hand) knock(0.12, 900); else if (a < d.last - 1 && z >= d.last - 1) knock(0.3, 330);
     });
   });
 }
@@ -292,41 +337,53 @@ trySound();
 // ------------------------------------------------------------------ the card: how it stands ("try"), what is tried ("trywhat"), what it weighs and what the sums leave out ("weights")
 // A verdict is only for what stands on the stage. Until something does: this title and sentence, nothing to press but (again) a way to try once more
 function tryBlank(title = "", say = "", again) {
-  TR.told = TR.figs = $("bsaid").textContent = $("tfigs").innerHTML = ""; $("tname").textContent = title; $("trysay").textContent = say; refresh("tweight", ""); fill($("weights"), title && `<p class="soft">${title}</p>`); tryShut(true);
+  TR.told = $("bsaid").textContent = ""; sameHigh(["tname", "trysay", "tfigs"], false); refresh("tfigs", ""); refresh("tname", title); refresh("trysay", say); $("trysay").classList.remove("bad"); refresh("tweight", ""); fill($("weights"), title && `<p class="soft">${title}</p>`); tryShut(true);
   $("tdrop").hidden = !!again; $("tagain").hidden = !again; $("tagain").onclick = () => { status(""); again(); $("tname").focus({ preventScroll: true }); }; if (again) $("bsaid").textContent = `${title}. ${say}`;
 }
 const tryShut = shut => { for (const id of ["tdrop", "trestart"]) $(id).disabled = shut; $("tweight").hidden = $("tleft").hidden = shut; };
 function tryPanel() {
-  const c = cal, rows = partRows().filter(p => p.g).map(p => [p.kind === "rounds" ? plural(p.n, "round") : p.name + (p.n > 1 ? ` ×${p.n}` : ""), p.n * p.g]), total = TR.all.reduce((a, b) => a + b.w.g, 0);
+  const c = cal, rows = partRows(items.filter(it => it.of)).filter(p => p.g).map(p => [p.kind === "rounds" ? plural(p.n, "round") : p.name + (p.n > 1 ? ` ×${p.n}` : ""), p.n * p.g]), total = TR.all.reduce((a, b) => a + b.w.g, 0);
   rows.push(["Silica gel", layersOf(c) * (c.silica_g || c.supports.silica_g_per_layer)]);
   whatButton("twhat", c); refresh("tweight", grams(total) + icon("down"));
   fill($("weights"), `<table class="parts"><tbody>${rows.map(([k, g]) => `<tr><th scope="row">${esc(k)}</th><td>${grams(g)}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">In all</th><td>${grams(total)}</td></tr></tfoot></table>
     <div class="stack"><h3 id="tout">What it leaves out</h3>${tryNotes(c).map(t => `<p class="note">${t}</p>`).join("")}</div>`);
-  TR.told = ""; tryShut(false); tryLive();
+  TR.told = ""; tryShut(false); tryTips(); tryLive();
 }
 $("tleft").onclick = () => { Card.go("weights", { from: $("tleft") }); $("weights").scrollTop = $("tout").offsetTop - $("weights").offsetTop - 6; };
 function tryNotes(c) {                                 // what the page reckons with, and what it leaves out
-  const d = c.open && TR.bodies[0].drawers[TR.bodies[0].drawers.length - 1], opens = d && TR.click + TR.mu.plastic * d.w.g * 9.81e-3;
+  const d = c.open && TR.bodies[0].drawers.at(-1), opens = d && TR.click + TR.mu.plastic * d.w.g * G_N;
   return [
-    d && `The seal is left out. Without it, by our sums, a drawer opens at about ${opens.toFixed(0)} N, and a light frame slides or tips before that: hold it with the other hand.`,
-    `${d ? "The prints’ weights are the slicer’s, the rounds’ are typical. " : "The prints’ weights are from the models, the rounds’ are typical. "}${!d || /foam/.test($("variant").value) ? "Foam pads weigh next to nothing and are left out. " : ""}Friction is assumed, and nothing has been printed to check it against. Things bump into each other as plain blocks${d ? ", frames hold together by their clips" : ""}, and the rounds stay in their holes even upside down.`,
+    d && `${d.knob ? "The cord that seals a drawer is left out: its knob presses it, and lets go of it as it is turned." : "The seal strip is left out: it holds a drawer back a little too."} Without it, by our sums, a drawer opens at about ${opens.toFixed(0)} N. A light frame slides or tips before that: hold it with the other hand.`,
+    TR.rope && "The wall isn’t drawn. The tie holds as if its screws were in something firm.",
+    `${d ? "The prints’ weights are the slicer’s, the rounds’ are typical. " : "The prints’ weights are from the models, the rounds’ are typical. "}${!d || /foam/.test($("variant").value) ? "Foam pads weigh next to nothing and are left out. " : ""}Friction is assumed, and nothing has been printed to check it against. Things bump into each other as plain blocks${d ? ", clips hold the frames together whatever happens" : ""}, and the rounds stay in their holes even upside down.`,
   ].filter(Boolean);
 }
-// How it stands, in a title, a sentence and figures: the tilt; for frames, where the weight is over the edge they tip over, and how far the drawers are out. Told aloud once it is at rest
+// The column as columnSum() takes it, with the rounds that are really in it and each drawer where it is now
+const tryMix = () => { const mix = []; for (const d of TR.bodies[0].drawers) (mix[d.k] ||= []).push({ c: cal, n: d.nth, out: slid(d) > 1 ? slid(d) : 0, rounds: d.rounds }); return mix; };
+// How a column stands, in the Playground's words and by its sum, whatever is about to happen; tied, by what the tie is pulled with here
+function tryStands() {
+  const sum = TR.base ? columnSum(tryMix()) : {}, { sums } = set.accessories, outs = TR.bodies[0].drawers.map(slid).filter(mm => mm > 1), much = tied() && TR.pulls > sums.tied.holds_n, n = `${TR.pulls.toFixed(0)} N`;
+  const V = columnsSay([{ ...sum, key: "0,0", tied: tied(), how: !TR.base ? "bare" : much ? "gives" : tied() ? "stands" : standsHow(sum), out: outs.length ? `${outs.length > 1 ? "all" : "one"}-${Math.max(...outs) > stopsOf(cal)[0] + 0.5 ? "full" : "first"}` : "" }], tied());
+  if (much) V.say = `It is pulled with ${n}. It is meant to hold ${sums.tied.holds_n} N.`; else if (tied()) Object.assign(V, { care: false, say: "Screwed to the wall, the tie holds it with any drawer out." });      // here it is screwed on
+  return { ...V, spare: tied() ? undefined : sum.spare_mm };
+}
+// How it stands, in a title, a sentence and figures: the tilt; for a column, how far its weight is behind the line it tips over, or what the tie holds, and how far the drawers are out. Told aloud once it is at rest
+const FELL = 4;                                        // degrees: a free column leans 2.5 on its feet and still stands (the sum's "leans_a_metre")
 function tryLive() {
   if (mode !== "try" || !TR.data) return;
-  const b = TR.bodies[0], tilt = Math.max(...TR.bodies.map(k => Math.acos(Math.max(-1, Math.min(1, k.body.R[8]))) * 180 / Math.PI)), figs = [[`${tilt.toFixed(tilt < 9.95 ? 1 : 0)}°`, "tilt"]], up = b.body.t[2] > 1.5, moving = "It is moving", fell = [TR.still ? "It tipped over" : moving, "Restart puts it back."];
-  let says;
+  const b = TR.bodies[0], tilt = Math.max(...TR.bodies.map(k => Math.acos(Math.max(-1, Math.min(1, k.body.R[8]))) * 180 / Math.PI)), figs = [[`${tilt.toFixed(tilt < 9.95 ? 1 : 0)}°`, "tilt"]], up = b.body.t[2] > 1.5, moving = "It is moving", fell = [TR.still ? "It tipped over" : moving, "Restart puts it back."], sign = icon("alert");
+  let says, bad = false, care = false;
   if (b.drawers.length) {
-    const out = b.drawers.map(slid), open = out.filter(v => v > 1), most = Math.max(0, ...out).toFixed(0), over = carryBack(b.body, [0, 1, 2].map(a => TR.data.subtree_com[3 * b.id + a] * 1000))[1] - b.edge, edge = TR.base ? "its feet" : "its front edge", mm = `${Math.abs(over).toFixed(0)} mm`; TR.over = over;
-    if (tilt < 3) figs.push([(over < 0 ? "−" : "") + mm, "to spare"]); if (open.length) figs.push([`${most} mm`, out.length > 1 && open.length > 1 ? `out, ${open.length} of ${out.length}` : "out"]);
-    says = tilt > 3 ? fell : up ? [moving, "It goes where you take it."] : over < 0 ? ["It leans on its drawer", `Its weight is ${mm} past ${edge}.`] : ["It stands", open.length ? `Its weight is ${mm} behind ${edge}.` : "Pull a drawer by its front, or pick the frame up."];
+    const most = Math.max(0, ...b.drawers.map(slid)), V = tryStands();
+    if (tied()) figs.push([`${TR.pulls.toFixed(0)} N`, "at the tie"]); else if (tilt < FELL && !up && V.spare >= 0) figs.push([`${V.spare.toFixed(0)} mm`, "to spare"]);
+    if (most > 1) figs.push([`${most.toFixed(0)} mm`, "out"]);
+    if (!tied() && (tilt > FELL || up)) says = tilt > FELL ? fell : [moving, TR.untied ? "Its tie is off." : "It goes where you take it."]; else { says = [V.title, V.say]; ({ bad, care } = V); }
   } else {
     const apart = TR.bodies.some(k => { const d = carryBack(b.body, k.body.t); return Math.hypot(d[0], d[1]) > 5 || Math.abs(d[2]) > 5; });      // each starts at 0, where the others do
     says = tilt > 20 ? [fell[0], "Restart puts everything back."] : apart ? ["The stack came apart", "Restart puts everything back."] : up ? [moving, "Let go, and it falls."] : ["It stands", "Pick a tray up by any point and let go."];
   }
-  if (TR.hand) says[1] = `You are pulling with ${TR.hand.n.toFixed(0)} N, about ${grams(TR.hand.n / 9.81e-3)}.`;
-  const html = figs.map(([v, what]) => `<span><b>${v}</b> ${what}</span>`).join(""); if (TR.figs !== html) $("tfigs").innerHTML = TR.figs = html;
-  for (const [id, text] of [["tname", says[0]], ["trysay", says[1]]]) if ($(id).textContent !== text) $(id).textContent = text;
+  if (TR.hand && !bad && !care) says[1] = `You are pulling with ${TR.hand.n.toFixed(0)} N, about ${grams(TR.hand.n / G_N)}.`;      // a warning goes before that
+  sameHigh(["tname", "trysay", "tfigs"], !!TR.hand || b.drawers.some(d => d.goal));
+  refresh("tfigs", figs.map(([v, what]) => `<span><b>${v}</b> ${what}</span>`).join("")); refresh("tname", `${bad ? sign : ""}<span>${says[0]}</span>`); refresh("trysay", `${care ? sign : ""}<span>${says[1]}</span>`); $("trysay").classList.toggle("bad", bad || !!care);
   if (TR.still > 20 && TR.told !== says[0]) { TR.told = says[0]; $("bsaid").textContent = `${says[0]}. ${says[1]}`; }
 }
