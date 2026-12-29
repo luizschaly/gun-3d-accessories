@@ -101,7 +101,7 @@ canvas.addEventListener("pointerdown", e => {
   if (!ptrs.size && (mode === "try" ? tryGrab(e) : mode === "live" ? liveGrab(e) : ED.on && editGrab(e))) return;      // a hand on a part (try.js), on the crank (live.js) or on a handle (edit.js)
   ptrs.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; mid = null;
   tap = ptrs.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
-  held = tap && !e.button && !e.shiftKey ? drawerAt(e) : null;
+  handOff(); held = tap && !e.button && !e.shiftKey ? drawerAt(e) : null;      // a second finger: the first one's drawer is let go, and both have the view
 });
 function handOff() { const H = held; held = null; if (H?.on) drawerLet(H); }      // it lets go of the drawer
 canvas.addEventListener("pointerup", e => {
