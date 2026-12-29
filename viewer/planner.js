@@ -22,9 +22,9 @@ function planFor(c, rounds) {
   return { units: Math.ceil(drawers / n), drawers, each, last: rounds - (drawers - 1) * each };
 }
 // The wall that so many frames make: columns no higher than one is safe (config.json accessories "column"), as even as they get, the fuller first. {base, clip, …: how many, accessories by their ids; high: mm, with its base and cover; says: "2 columns, 3 high"}.
-// A column stands on a base with two feet, has a cover, and is tied to the wall. Two clips go into every seam over each other, under each frame and under the cover, and one between two frames side by side, and two bases
+// A column stands on a base with two feet, has a cover, and is tied to the wall. Two clips go into every seam over each other, under each frame and under the cover, and one between two frames side by side; bases have no room for one
 function wallFor(frames) {
-  const { column, base_t, cover_t } = set.accessories, n = Math.ceil(frames / column), high = Array.from({ length: n }, (_, i) => Math.floor(frames / n) + (i < frames % n ? 1 : 0)), beside = high.slice(1).reduce((a, h) => a + h + 1, 0);
+  const { column, base_t, cover_t } = set.accessories, n = Math.ceil(frames / column), high = Array.from({ length: n }, (_, i) => Math.floor(frames / n) + (i < frames % n ? 1 : 0)), beside = high.slice(1).reduce((a, h) => a + h, 0);
   return { ...Object.fromEntries(["base", "foot-left", "foot-right", "cover-plain", "tie", "pin"].map(id => [id, n])), clip: 2 * (frames + n) + beside, high: base_t + high[0] * set.calibers[0].layer_pitch + cover_t, says: `${plural(n, "column")}, ${[...new Set(high)].join(" and ")} high` };
 }
 const wallNeeds = need => `${plural(need.base, "base")}, ${plural(need["cover-plain"], "cover")}, ${plural(need.tie, "wall tie")} and ${plural(need.clip, "clip")}`;

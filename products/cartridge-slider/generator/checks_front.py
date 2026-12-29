@@ -1011,29 +1011,35 @@ def hand(bay):
     return need(most <= RUB and high >= 8, touches_mm3=most, hollow_mm=[w, h, deep], bar_mm=[round(2 * (r - F.GRIP_IN), 1), F.GRIP_W, round(high, 1)])
 
 
+def card_way(bay, up=F.CARD_LIFT):
+    """How a card comes out of the knob front, from its seat, as points on the way: [(forward, up, how far it leans, degrees)], all about the upper front edge of its place. Lifted; tipped till its foot is out of the face; down
+    along the face, leaning more as less of it is behind that, till its rim's corners are under the place's; and out. Build it draws it so (build.py)."""
+    seat, down = F.seat(bay, "knob"), 7.0
+    high, lean = seat.z1 - seat.z0, math.atan((seat.y1 + F.FRONT_OUT + 0.25) / (seat.z1 - seat.z0))
+    more = lambda d: math.degrees(math.atan(math.tan(lean) * high / (high - d)))
+    return [(0, up, float(a)) for a in np.linspace(0, math.degrees(lean), 9)] + [(0, up - float(d), more(d)) for d in np.arange(0, down, 0.25)] + [(float(out), up - down, more(down)) for out in np.arange(0, 4, 0.25)]
+
+
 def card_fits(bay, fat=0.0, card=None):
     """A blank card, or that one, goes into its place in the knob front as a sliding door does: its rim up behind the face, in, and down with its lower edge behind it. There it stands by its weight with
     its rim behind the face, above and below, and can't come out until it is lifted by more than half a millimetre."""
     front, blank, seat = fixed(bay, fat)["front"], printed_off("card-knob", card or F.card_blank(bay, "knob"), fat), F.seat(bay, "knob")
-    y, z, lean = seat.y0, seat.z1, math.degrees(math.atan((seat.y1 + F.FRONT_OUT + 0.25) / (seat.z1 - seat.z0)))       # till its foot is out of the face
+    y, z = seat.y0, seat.z1
 
     def tipped(degrees, up, out=0.0):
         return blank.translate((0, -y, -z)).rotate((-degrees, 0, 0)).translate((0, y - out, z + stands + up))
     stands = 0.0                                                  # as it is drawn, till it is known how high it stands
     stands = last_free(0.5, -0.5, lambda d: ov(front, tipped(0, d)) > RUB)
     lifts = last_free(0.02, 2.0, lambda d: ov(front, tipped(0, d)) > RUB)
-    up = min(F.CARD_LIFT, lifts - 0.05)
-    way = max(ov(front, tipped(a, up)) for a in np.linspace(0, lean, 9))
-    down, high = 7.0, seat.z1 - seat.z0                           # then down along the face, leaning more as less of it is behind that, till its rim's corners are under the place's; and out
-    leaves = max([ov(front, tipped(math.degrees(math.atan(math.tan(math.radians(lean)) * high / (high - d))), up - d)) for d in np.arange(0, down, 0.25)]
-                 + [ov(front, tipped(math.degrees(math.atan(math.tan(math.radians(lean)) * high / (high - down))), up - down, out)) for out in np.arange(0, 4, 0.25)])
+    way = max(ov(front, tipped(a, up, out)) for out, up, a in card_way(bay, min(F.CARD_LIFT, lifts - 0.05)))
+    lean = card_way(bay)[8][2]
     x, middle = (seat.x0 + seat.x1) / 2, (seat.z0 + seat.z1) / 2                              # straight out it meets the face, from here to there behind it
     behind = [(front ^ tipped(0, 0, 0.6) ^ block(x - 1, -40, x + 1, 0, a, b)).bounding_box() for a, b in ((middle, 99), (-9, middle))]
     behind = {name: round(b[5] - b[2], 2) for name, b in zip(("above", "below"), behind)}
     held = {"out": ov(front, tipped(0, 0, 0.8)), "out, lifted by 0.5": ov(front, tipped(0, 0.5, 0.8)),
             "tipped out": ov(front, tipped(lean / 2, 0.0)), "tipped out, lifted by 0.3": ov(front, tipped(lean / 2, 0.3))}
-    return need(way <= RUB and leaves <= RUB and min(held.values()) >= 1 and min(behind.values()) >= CARD_HOLDS - 0.01,
-                lifts_mm=lifts, on_the_way_mm3=way, out_and_down_mm3=leaves, held_mm3=held, behind_the_face_mm=behind)
+    return need(way <= RUB and min(held.values()) >= 1 and min(behind.values()) >= CARD_HOLDS - 0.01,
+                lifts_mm=lifts, on_the_way_mm3=way, held_mm3=held, behind_the_face_mm=behind)
 
 
 def card(bay):

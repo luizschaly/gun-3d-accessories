@@ -5,19 +5,19 @@
 // An animation plays the items of a scene through a list of steps, each with a caption: parts move (at, move), fade
 // (alpha: 0 hidden, about 0.2 see-through, 1 solid) and glow (hl: 1 pulses the part orange for that step). They
 // come from the product's config.json ("animations"), or are built here: the trays' assembly.
-// spec: { name, items: [{ id, group: [names], at, alpha, overlay, arrow, hinge, tilt }], steps: [{ caption, duration, hold, look, near,
-//         set: { <id or group>: { at, move, tilt, alpha, hl } } }] }, with one drawn item per spec item (see animSet).
-// set: or a list of them, one after the other, each in the step's duration. tilt: degrees about the x axis through hinge, a point of the part
-// where it starts. look: from where a step is seen, [round, up], until another says otherwise; near: the ids and groups that fill the view. A move in
-// the list can have both, for what comes from then on. glide: the moves run into one another.
+// spec: { name, items: [{ id, group: [names], at, from, alpha, overlay, arrow, hinge, tilt, turns, locks, free }], steps: [{ caption, duration, hold, look, near,
+//         set: { <id or group>: { at, move, tilt, free, alpha, hl } } }] }, with one drawn item per spec item (see animSet).
+// from: how far from at it starts; at is then its place in the finished thing, and hinge, turns and locks are told there. set: or a list of them, one after the other, each in the step's duration.
+// tilt: degrees about the x axis through hinge, a point of the part. free: how far a knob is turned, 0 to 1, for what turns with it or is drawn in (turns, locks: knobTurn(), stack.js). look: from where a step is seen, [round, up], until another says otherwise; near: the ids and groups that fill the view. A move in
+// the list can have either, for what comes from then on. glide: the moves run into one another.
 // overlay: a copy of part of another item (a latch, a hook, a rib) drawn over it, shown only while highlighted.
 // arrow: [dx, dy, dz], a pointer (a push, a pull, a press) from at; arrows show only in the steps that set them.
 // Highlights also last only their step, or their part of one.
 const A = { spec: null, list: [], states: [], ends: [], views: [], view: null, acts: [], t: 0, hand: false, look: null };      // hand: the camera was moved by hand; look: where a step has turned it, view: the one of A.views it follows
 const ARROW = "#E8542F";
 // An animation item's own fields
-const animItem = (i, n) => ({ id: i.id || "i" + n, group: [].concat(i.group || []), arrow: i.arrow || null, overlay: !!i.overlay, at: i.at || NOWHERE, alpha: i.alpha, tilt: i.tilt || 0, hinge: i.hinge && sub(i.hinge, i.at || NOWHERE) });
-const animMesh = async i => i.arrow ? arrowMesh(i.arrow) : mesh(i.file, i);
+const animItem = (i, n) => ({ id: i.id || "i" + n, group: [].concat(i.group || []), arrow: i.arrow || null, overlay: !!i.overlay, at: i.at || NOWHERE, alpha: i.alpha, tilt: i.tilt || 0, hinge: i.hinge && sub(i.hinge, i.at || NOWHERE), free: i.free || 0, ...((i.turns || i.locks) && { turns: i.turns, locks: i.locks }) });
+const animMesh = async i => i.arrow ? arrowMesh(i.arrow) : i.lathe ? lathe(i.lathe, i.spots || [NOWHERE], 24, i.dir) : i.box ? boxMesh(i.box) : mesh(i.file, i);
 const easeIO = x => x < 0.5 ? 2 * x * x : 1 - 2 * (1 - x) * (1 - x);
 const arrowMeshes = new Map();
 function arrowMesh(v) {
@@ -28,20 +28,30 @@ function arrowMesh(v) {
   }
   return arrowMeshes.get(key);
 }
+const boxMeshes = new Map();
+function boxMesh([W, D, H]) {                          // from its corner: a print bed, or the wall behind
+  const c = i => [i & 1 ? W : 0, i & 2 ? D : 0, i & 4 ? H : 0], v = [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]].flatMap(([p, q, r, s]) => [p, q, r, p, r, s]).flatMap(c);
+  const key = [W, D, H].join(); if (!boxMeshes.has(key)) boxMeshes.set(key, finish(new Float32Array(v))); return boxMeshes.get(key);
+}
 const movesOf = st => [].concat(st.set || {});
 function animStates(spec) {                          // for each step the state of every item before it, and after each of its moves
-  let now = spec.items.map(i => ({ at: i.at, alpha: i.arrow ? 0 : i.alpha ?? 1, tilt: i.tilt || 0, hl: 0 }));
+  let now = spec.items.map(i => ({ at: i.at, alpha: i.arrow ? 0 : i.alpha ?? 1, tilt: i.tilt || 0, free: i.free || 0, hl: 0 }));
   return spec.steps.map(st => [now, ...movesOf(st).map(set => now = now.map((old, n) => {
-    const i = spec.items[n], s = { at: old.at, alpha: i.arrow ? 0 : old.alpha, tilt: old.tilt, hl: 0 };
+    const i = spec.items[n], s = { at: old.at, alpha: i.arrow ? 0 : old.alpha, tilt: old.tilt, free: old.free, hl: 0 };
     for (const [k, ch] of Object.entries(set)) if (i.id === k || (i.group || []).includes(k)) {
       if (ch.at) s.at = ch.at;
       if (ch.move) s.at = add(s.at, ch.move);
-      s.tilt = ch.tilt ?? s.tilt;
+      s.tilt = ch.tilt ?? s.tilt; s.free = ch.free ?? s.free;
       s.alpha = ch.alpha ?? (i.arrow && i.id === k ? 1 : s.alpha);       // an arrow named in a step shows in it
       s.hl = ch.hl ?? s.hl;
     }
     return s;
   }))]);
+}
+// A drawn item where it is, at off: leaning by tilt, its knob turned so far. turns is told where the part is at home
+function animPut(it, i, off, { tilt, free }) {
+  it.off = off; let body; if (i.hinge) { const R = turned([1, 0, 0], tilt), c = add(i.hinge, off); body = { R, t: sub(c, carry({ R, t: NOWHERE }, c)) }; }
+  if (i.turns || i.locks) knobTurn(it, free, body); else it.body = body;
 }
 function animApply() {
   const { spec, states, ends } = A;
@@ -51,8 +61,7 @@ function animApply() {
   const s0 = states[k][i], s1 = states[k][i + 1], pulse = 0.62 + 0.38 * Math.sin(A.t * 6.5);
   A.list.forEach((it, n) => {
     const a = s0[n], b = s1[n], i = spec.items[n];
-    it.off = a.at.map((v, ax) => v + (b.at[ax] - v) * f);
-    if (i.hinge) { const R = turned([1, 0, 0], a.tilt + (b.tilt - a.tilt) * f), c = add(i.hinge, it.off); it.body = { R, t: sub(c, carry({ R, t: NOWHERE }, c)) }; }
+    const mid = (v, w) => v + (w - v) * f; animPut(it, i, a.at.map((v, ax) => mid(v, b.at[ax])), { tilt: mid(a.tilt, b.tilt), free: mid(a.free, b.free) });
     const hl = a.hl + (b.hl - a.hl) * f;
     if (i.overlay) { it.alpha = hl; it.glow = hl * pulse; }
     else { it.alpha = a.alpha + (b.alpha - a.alpha) * f; it.glow = hl * pulse * 0.75; }
@@ -76,29 +85,34 @@ function animLook(k, first) {
 }
 // The items (list: one per spec item) and steps to play; animApply() then puts them where they are at A.t, in seconds
 function animSet(spec, list) {
-  let t = 0; const states = animStates(spec), box = (st, near) => list.flatMap((it, n) => { const i = spec.items[n]; return i.overlay || i.arrow || st[n].alpha < 0.05 || near && !near.some(k => i.id === k || i.group.includes(k)) ? [] : [boxOf(it, st[n].at)]; });
+  let t = 0; const states = animStates(spec), where = (n, s) => { animPut(list[n], spec.items[n], s.at, s); return boxOf(list[n]); }, box = (st, near) => list.flatMap((it, n) => { const i = spec.items[n]; return i.overlay || i.arrow || st[n].alpha < 0.05 || near && !near.some(k => i.id === k || i.group.includes(k)) ? [] : [where(n, st[n])]; });
   const ends = spec.steps.map((s, k) => { const dur = s.duration ?? 1.2, e = { start: t, dur, end: t + dur * (states[k].length - 1) + (s.hold ?? 1.2) }; t = e.end; return e; });
   const acts = states.map(all => {                     // what a step is about: the parts it points out, or those that move or appear
     const a = all[0], b = all[all.length - 1], solid = list.map((_, n) => n).filter(n => !spec.items[n].arrow), lit = solid.filter(n => b[n].hl), moved = solid.filter(n => !spec.items[n].overlay && b[n].alpha > 0.05 && (b[n].alpha > a[n].alpha || b[n].at.some((v, i) => v !== a[n].at[i])));
-    return around((lit.length ? lit : moved).map(n => boxOf(list[n], b[n].at)));
+    return around((lit.length ? lit : moved).map(n => where(n, b[n])));
   });
   let look = null; const views = spec.steps.map((st, k) => {      // from where a step is seen, and what then fills the view: [{start, look, box, rest}], one more for each of its moves that says so
-    const sets = movesOf(st), at = [...sets.keys()].filter(m => !m || sets[m].look), near = m => sets[m]?.near || (m ? null : st.near);
+    const sets = movesOf(st), at = [...sets.keys()].filter(m => !m || sets[m].look || sets[m].near), near = m => sets[m]?.near || (m ? null : st.near);
     return (at.length ? at : [0]).map((m, i) => { look = m && sets[m].look || !m && st.look || look; const all = states[k].slice(m, (at[i + 1] ?? sets.length) + 1); return { start: ends[k].start + m * ends[k].dur, look, box: around(all.flatMap(s => box(s, near(m)))), rest: around(box(all[all.length - 1], near(m))) }; });
   });
   Object.assign(A, { spec, list, states, ends, acts, views, t: 0, hand: false, look: null, view: null });
 }
 
-// A product's own animation (config.json "animations": [{name, variants, items, steps}], the first for the chosen variant),
-// in the format above with files relative to the product; an item with "rounds": true is the stand-in rounds.
-const productAnim = c => (c.animations || []).find(a => !a.variants || a.variants.includes($("variant").value));
+// A product's own animation (config.json "animations": [{name, items, steps}], the first for the chosen variant), in the format above with files relative to the product. An item or a step with "variants" is only for
+// those, one with a "front" for that front (withFront(), stack.js, leaves the other's out). An item with "rounds": true is the stand-in rounds; with "places" it is there as often, so far from its place; "like": [ids and groups] stands for
+// a copy of each of those, whole and in its place, so far away. Without a file:
+// "lathe": [[radius, height], ...], round about "dir", at each of its "spots", or a "box": [wide, deep, high]
+const productAnim = c => { const v = $("variant").value, mine = r => !r.variants || r.variants.includes(v), a = (c.animations || []).find(mine); return a && { ...a, items: a.items.filter(mine), steps: a.steps.filter(mine) }; };
 async function ownAssembly(c, a) {                     // -> [spec, its items]
-  const got = await Promise.all(a.items.map(i => i.rounds ? null : animMesh(i))), specItems = [], list = [];
-  a.items.forEach((i, n) => {
-    const base = animItem(i, n);
-    const drawn = !i.rounds ? [{ m: got[n], off: base.at, col: hex(i.color || (i.arrow ? ARROW : c.color)), name: i.name || "", role: i.arrow ? "arrow" : "", overlay: base.overlay }]
-      : c.holes ? roundsAt(c, c.holes.length, base.at) : [];                     // cases and bullets move as one
-    for (const it of drawn) { specItems.push(base); list.push(it); }
+  const items = a.items.flatMap(i => i.like ? a.items.filter(j => !j.like && [j.id].concat(j.group).some(k => i.like.includes(k))).map(j => ({ ...j, ...i, from: null, hinge: null, tilt: 0 })) : i);
+  const got = await Promise.all(items.map(i => i.rounds ? null : animMesh(i))), specItems = [], list = [];
+  items.forEach((i, n) => {
+    for (const by of i.places || [NOWHERE]) {
+      const base = animItem(i, n), home = add(base.at, by), start = add(home, i.from || NOWHERE);
+      const drawn = !i.rounds ? [{ m: got[n], off: start, col: hex(i.color || (i.arrow ? ARROW : c.color)), name: i.name || "", role: i.arrow ? "arrow" : "", overlay: base.overlay, ...(base.turns || base.locks ? { part: { turns: base.turns, locks: base.locks, at: base.at } } : {}) }]
+        : c.holes ? roundsAt(c, c.holes.length, start) : [];                     // cases and bullets move as one
+      for (const it of drawn) { specItems.push({ ...base, home, at: start, file: i.file }); list.push(it); }
+    }
   });
   return [{ name: a.name, items: specItems, steps: a.steps }, list];
 }

@@ -88,13 +88,11 @@ Paths are relative to the product folder.
     - `profile`: how it is sliced, a name in [`../tools/profiles.py`](../tools/profiles.py) (walls, infill, solid layers); `brim`: mm, none without it. `tools/print_3mf.py` sets both in the
       3MF files; `variants`: only with those (the sorter).
   - `"print_files"`: the plates, in the order they are printed: `{name, file, material, parts, note}`, `parts` the STL files on it, one entry for each piece. Two entries, and two
-    rows of `print_parts`, may share a file: a small head is printed for each drawer and `once` more for the fit test. So count entries, not files.
-    - How often it is printed, in one of these ways: `"per": "drawer"`, once for each drawer; `"once": true`, a test, once for the whole order;
-      `"instead": "<file>"`, in place of that other plate and **never counted** (the narrow and the wide pegs, for the middle ones); or none of them: once for
-      each frame when its parts are a frame's own rows, and as often as the wall asks when they are the version's `accessories` (bases, covers, pegs). The
-      slider's build stops at a plate that is none of this.
-    - `"boxes": n`: one plate is enough for so many of what `per` says (eight bumpers: four drawers). `"test": n`: the tests take as much of the plate as `n` drawers do; **Build it** counts that and offers the plate with the tests too. `"pegs": n`: so many pegs are on it. How many pegs
-      a wall needs comes from its joints, not from its frames.
+    rows of `print_parts`, may share a file. So count entries, not files.
+    - How often it is printed, in one of these ways: `"per": "drawer"`, once for each drawer; `"once": true`, a test, once for the whole order; or neither: once for
+      each frame when its parts are a frame's own rows, and as often as the wall asks when they are the version's `accessories` (bases, covers, clips), once for one that no wall
+      needs (the handle, which **Build it** leaves out of its sums). The slider's build stops at a plate that is none of this.
+    - `"clips": n`: so many clips are on it. How many a wall needs comes from its seams, not from its frames. `"front"`: only with that front.
     - `"say"`: the plate's step in **Build it**, in a sentence (a test's: what to do with it), in place of the `note`, which stays on the Files page. Then the name's first
       part, up to a comma, is the step's title. An accessory's plate is a step when `animations` uses its first part.
     - `"short"`: what **Build it**'s card shows of the `say` or the `note`: one or two whole sentences, written for the card, which holds 40 words with its title, figures and buttons.
@@ -104,15 +102,16 @@ Paths are relative to the product folder.
     - `"change": z`: the filament changes at this height, mm (a label in a second colour).
     - `tools/print_3mf.py` adds `bed_mm`; `layout`, each part's `[x, y, degrees]` from the bed's middle, which **Build it** draws; and what the file sets in the slicer:
       `set`, `[walls, infill %, solid layers on top, below]` for most of its parts; `but`, `[[name, walls, infill, top, below], …]` for the others (the base's solid
-      toes); `brims`, `[[name, mm], …]`; `on`, `[[name, how many], …]` when there is more than one part.
-  - `"accessories": {items, base_t, toe, boss, cover_t, column, note}` in a version: what goes with a wall and not with one frame (base, toes, link, peg, covers). An item is a row as in
-    `print_parts`, with an `id` and its place (`at`, `stand` or `flip`); `view` is the model to show when it isn't the one that is printed; `beside`, the peg's
-    place between two frames side by side, at a frame's left (`side`: lying, a quarter turn about y). `base_t`: how thick the base is, `toe`: how
-    far the toes reach out, `boss`: how far a frame's bosses stand up over its top, `cover_t`: how thick a cover is, mm; `column`: how many frames may stand over each other, from which `wallFor()` in the viewer works out columns, bases and pegs. `feet`: the rubber feet under
-    a base and its toes, for **Try it**: where their middles are (`at`), their radius `r`, and how far they reach `out` below it. `assumed`: the frictions the generator's checks
-    reckon with, `plastic` on plastic and rubber `feet` on a table, `[poor, good]`.
+      feet); `brims`, `[[name, mm], …]`; `on`, `[[name, how many], …]` when there is more than one part.
+  - `"accessories": {items, base_t, cover_t, foot_out, column, handle_frames, tie_gap, feet, assumed, tipping, sums, note}` in a version: what goes with a wall and not with one frame (base, feet, covers, handle, wall tie, pin,
+    clips). An item is a row as in `print_parts`, with an `id` and its place (`at`, `stand` or `flip`); a clip's places are `over`, two in a seam over a frame, and `beside`, one at a frame's side (`side`: lying, a quarter turn
+    about y). `base_t` and `cover_t`: how thick the base and a cover are, `foot_out`: how far the feet slide out, mm; `column`: how many frames may stand over each other, from which `wallFor()` in the viewer works out columns,
+    bases and clips; `handle_frames`: how many the handle carries; `tie_gap`: the least and the most between a frame and its wall. `feet`: the rubber feet under a base and its feet, for **Try it**: where their middles are (`at`),
+    their radius `r`, and how far they reach `out` below it. `assumed`: the frictions the generator's checks reckon with, `plastic` on plastic and rubber `feet` on a table, `[poor, good]`. `tipping` and `sums`: what the
+    checks work out for a whole wall.
   - `"animations": [{name, variants, items, steps}]`: **Build it** plays the first one for the chosen variant instead
-    of building an assembly: `name`, `items` and `steps`, with files relative to the product folder:
+    of building an assembly: `name`, `items` and `steps`, with files relative to the product folder. An item or a step with `variants` or a `front` is only for those, so one list can serve
+    both kinds of drawer and both fronts:
     ```json
     {"name": "Opening and shutting", "items": [
       {"id": "frame", "file": "x_frame.stl", "stand": true, "color": "#7E8A94"},
@@ -127,10 +126,13 @@ Paths are relative to the product folder.
     `alpha` (0 hidden, 1 solid), and two extras: `overlay` (a copy of part of another item, drawn over it and shown only while
     highlighted) and `arrow` (a vector from `at`, drawn as an orange arrow). `{"id": "rounds", "rounds": true, "at": [...]}` is the
     stand-in rounds of `holes`. Each step changes items by id or group: `at` (absolute), `move` (relative), `alpha`, `hl`
-    (1: glow), over `duration` seconds, then holds for `hold` seconds; highlights and arrows last only the step that names them. The
+    (1: glow), over `duration` seconds, then holds for `hold` seconds; highlights and arrows last only the step that names them. Items without a `file`:
+    `lathe`, `[[radius, height], …]`, is round about `dir` (up without it) at each of its `spots`; `box`, `[wide, deep, high]`, is a slab from `at`; and `"like": [ids or groups]` is a copy of each of those, whole and in its
+    place, so far away as each of its `places` says, under this item's own `id` and `group`. `places` works with a `file` too. `from`: how far from `at` a part starts; `at` is then its place in the finished thing. `turns` and `locks`, as in `parts`, are for what
+    a knob moves, and `free`, 0 to 1 in an item or in `set`, is how far it is turned. A step with `"phase": "carry"` is in a part of its own, **Carrying**, after **Put it together**. The
     caption's first clause is the step's name in the list; `short`, `more` and `warn` are what the card shows of the rest, as in `print_files`. Where a part has to turn on its way: `hinge`, a point of it where it starts, and `tilt`, degrees about the x
     axis through that point, in the item and in `set`. `set` can be a list: moves one after the other, `duration` seconds each. `"look": [round, up]`, radians, is from
-    where a step is seen, and those after it until another says otherwise; `"near": [ids or groups]` is what then fills the view, instead of all there is. A move in a list can have both, for the rest of the step. `"glide": true`: a step's moves run into one another.
+    where a step is seen, and those after it until another says otherwise; `"near": [ids or groups]` is what then fills the view, instead of all there is. A move in a list can have either, for the rest of the step. `"glide": true`: a step's moves run into one another.
   - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see
     [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the version has `accessories` and the items have `drawers`, `size`, `row_pitch`, `layer_pitch` and `open`,
     **Try it** when they have `holes`, `layer_pitch` and `round_g` (a round's weight, which the playground's **Stress** loads the drawers with too; `click_n` and `stop` are the drawer's click, N, and travel, mm, `strip_n` the seal strip's drag, `[softest, firmest]`, N).

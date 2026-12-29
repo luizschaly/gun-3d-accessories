@@ -9,7 +9,7 @@
 // more: the step whose words are shown whole; main: what the big button does
 const BD = { steps: [], at: 0, on: null, t: 0, playing: false, run: false, last: 0, token: 0, go: 0, want: null, more: null, main: "", hash: "" };
 const buildOK = () => !!(cfg && set && set.calibers.some(c => c.print_files));
-const PHASES = { get: "Get", print: "Print", join: "Put it together" }, BED_T = 1.6;
+const PHASES = { get: "Get", print: "Print", join: "Put it together", carry: "Carrying" }, BED_T = 1.6;
 
 // ------------------------------------------------------------------ the steps
 const sentence = t => t && t[0].toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? "" : ".");
@@ -17,10 +17,10 @@ const sentence = t => t && t[0].toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ?
 // A part can have two rows, one of them a test's ("once")
 const extras = () => set.accessories ? set.accessories.items : [], extra = f => f.parts && extras().find(a => a.file === f.parts[0]);
 const rowsOf = (c, f) => f.parts.map(p => { const all = [...c.print_parts, ...extras()].filter(r => r.file === p); return all.find(r => !r.once === !f.once) || all[0]; });
-// How often a plate is printed for so many {units, drawers, and accessories by their ids} (planned(), planner.js): a test once, one in place of another plate never. "test": the tests take some of it, as for so many more
+// How often a plate is printed for so many {units, drawers, and accessories by their ids} (planned(), planner.js): a test once
 function timesOf(f, need) {
-  if (f.once || f.instead) return f.once ? 1 : 0;
-  const it = extra(f); return Math.ceil((it ? need[it.id] || 0 : f.per === "drawer" ? need.drawers + (f.test || 0) : need.units) / (f.boxes || f.clips || 1));
+  if (f.once) return 1;
+  const it = extra(f); return Math.ceil((it ? need[it.id] || 0 : f.per === "drawer" ? need.drawers : need.units) / (f.clips || 1));
 }
 // The trays' by their names after "print-": the parts on one, by their files' names, and the rows of the slicer's figures that are for it
 const PRINTS = {
@@ -41,19 +41,18 @@ function figuresOf(c, f) {
   const list = f.parts ? rowsOf(c, f).map(r => ({ qty: 1, g: atNozzle(r).g, t: minutes(atNozzle(r).time) })) : slicedOf(c, f);
   return list.length ? { g: list.reduce((a, r) => a + r.qty * (r.g || 0), 0), t: list.reduce((a, r) => a + r.qty * r.t, 0) } : {};
 }
-const TWICE = ["", "", "twice", "three times", "four times"], often = (n, test) => { const all = `Print it ${TWICE[n] || n + " times"}`; return n > 1 ? test ? [all + ", the one with the test pieces included. ", "One of them came with the test pieces. "] : [all + ". ", ""] : test ? ["Done already, if you printed it with the test pieces. ", "It’s done, if you printed the test pieces. "] : ["", ""]; };      // [all of it, what the card shows: its figures have the number]
+const TWICE = ["", "", "twice", "three times", "four times"], often = n => n > 1 ? `Print it ${TWICE[n] || n + " times"}. ` : "";
 const first = t => (/^.*?[.!?](?= [A-Z]|$)/.exec(t) || [t])[0];      // a text's first whole sentence
-// The printing steps of what names its parts: the tests in one step, then a plate each, as often as "times" says. A plate in place of another (the narrow and the wide pegs) is beside
-// that one, in "instead". What goes with a wall is a step when it is used in putting it together (the covers aren't)
+// The printing steps of what names its parts: the tests in one step, then a plate each, as often as "times" says. What goes with a wall is a step when putting it together or carrying it takes it. What no wall needs (the
+// handle) is printed once, and isn't in the sums; its words say so
 function plateSteps(c) {
-  const own = productAnim(c), used = new Set(own ? own.items.map(i => i.file) : []), tests = c.print_files.filter(f => f.once || f.test), out = [];
+  const own = productAnim(c), used = new Set(own ? own.items.map(i => i.file) : []), tests = c.print_files.filter(f => f.once), out = [];
   const step = (title, say, files, more) => { const rows = files.flatMap(f => rowsOf(c, f)), all = files.map(f => figuresOf(c, f)); return { title, say, files, parts: files.flatMap(f => f.parts), rows, pieces: files.flatMap(f => platePieces(c, f, f.parts, rowsOf(c, f))), g: all.reduce((a, r) => a + r.g, 0), t: all.reduce((a, r) => a + r.t, 0), ...more }; };
-  if (tests.length) out.push(step("Print the test pieces first", "No fit has been tried in print yet: try them all before the long prints. The fit test takes two of the stop bumpers, whose plate is the last one here, and some of the strip.", tests, { short: "No fit is tried yet. Add two stop bumpers and some sponge strip.", once: true, loose: true }));
+  if (tests.length) out.push(step("Print the test pieces first", "No fit has been tried in print yet: try them before the long prints. The list of its pieces says what to do with each.", tests, { once: true, loose: true }));
   for (const f of c.print_files) {
-    if (f.once || f.instead || extra(f) && !used.has(f.parts[0])) continue;
-    const times = timesOf(f, planned(c)), name = f.say ? f.name.replace(/, .*/, "") : f.name, instead = c.print_files.filter(o => o.instead === f.file);
-    const [count, shown] = f.say ? often(times, f.test) : ["", ""], body = sentence(f.say || f.note);
-    out.push(step("Print the " + name[0].toLowerCase() + name.slice(1), count + body, [f], { short: shown + (f.short || first(body)), warn: f.warn, more: f.more, count: shown ? "" : count, per: f.per, times, bed: f.bed_mm, ...(instead.length && { instead }) }));
+    if (f.once || extra(f) && !used.has(f.parts[0])) continue;
+    const times = timesOf(f, planned(c)) || 1, name = f.say ? f.name.replace(/, .*/, "") : f.name, count = f.say ? often(times) : "", body = sentence(f.say || f.note);
+    out.push(step("Print the " + name[0].toLowerCase() + name.slice(1), count + body, [f], { short: f.short || first(body), warn: f.warn, more: f.more, count, per: f.per, times, bed: f.bed_mm }));
     if (f.parts.includes(c.files.insert)) out.push(...foamStep(c, planned(c).drawers));      // a pad goes in the tray
   }
   return out;
@@ -74,10 +73,10 @@ function traySteps(c) {
 }
 // All the steps up to putting it together
 function headSteps(c) {
-  const { units, drawers, each, says } = planned(c), rounds = drawers * each, tests = c.print_files.some(f => f.once), strip = (c.print_parts || []).some(r => r.length_mm);
+  const { units, drawers, each, says } = planned(c), rounds = drawers * each, tests = c.print_files.some(f => f.once), seal = ((c.print_parts || []).find(r => r.length_mm && /^seal/i.test(r.name)) || { name: "" }).name.replace(/^seal | \(.*/gi, "");      // cord or strip
   const say = !c.capacity ? `For one ${cfg.unit.toLowerCase()}. Every print fits a bed of ${by(c.print_files[0].bed_mm)} mm. The list of all things names its parts.`
-    : `For ${plural(rounds, "round")}, in ${plural(units, (cfg.unit || "Tray").toLowerCase())}${says ? ` (${says})` : ""}${tests ? ", with the test pieces" : ""}. ` + (strip ? "Take the softest sponge strip you find: with a firm one a column can tip as you pull a drawer." : "For more, change the rounds in the list of all things.");
-  return [{ phase: "get", title: "Get the material", say, short: !c.capacity ? `Every print fits a bed of ${by(c.print_files[0].bed_mm)} mm.` : strip ? `This is for ${plural(rounds, "round")}. Take the softest sponge strip.` : `This is for ${plural(rounds, "round")}, in ${plural(units, (cfg.unit || "Tray").toLowerCase())}.` }, ...(c.print_files[0].parts ? plateSteps(c) : traySteps(c)).map(s => ({ phase: "print", c, ...s }))];      // c: whose they are, for the card can be drawn while another caliber's are on their way
+    : `For ${plural(rounds, "round")}, in ${plural(units, (cfg.unit || "Tray").toLowerCase())}${says ? ` (${says})` : ""}${tests ? ", with the test pieces" : ""}. ` + (seal ? `Take soft closed-cell ${seal} only: a firm one keeps the front from closing.` : "For more, change the rounds in the list of all things.");
+  return [{ phase: "get", title: "Get the material", say, short: !c.capacity ? `Every print fits a bed of ${by(c.print_files[0].bed_mm)} mm.` : seal ? `This is for ${plural(rounds, "round")}. Take soft closed-cell ${seal} only.` : `This is for ${plural(rounds, "round")}, in ${plural(units, (cfg.unit || "Tray").toLowerCase())}.` }, ...(c.print_files[0].parts ? plateSteps(c) : traySteps(c)).map(s => ({ phase: "print", c, ...s }))];      // c: whose they are, for the card can be drawn while another caliber's are on their way
 }
 function buildPlanned() { headSteps(cal).forEach((s, i) => { const S = BD.steps[i]; if (S && S.phase === s.phase) Object.assign(S, s); }); buildSays(); if (PIECE.p) pieceFill(); }      // other rounds or another nozzle: the same steps, other figures
 // A caption told as a title and the rest: "…and it drops into the sill's hole; the click arm's bump drops…" -> "It drops into the sill's hole", "The click arm's bump drops…"
@@ -113,14 +112,14 @@ function buildHash() {
 async function buildBuild(want) {
   const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c), was = BD.steps[BD.at], at = BD.at, first0 = was ? BD.steps.findIndex(s => s.phase === was.phase) : 0;
   pieceHide(); BD.go++; BD.playing = BD.run = false; want ??= BD.want;
-  const name = c.capacity ? c.name : PRODUCT.name, heads = headSteps(c), joins = list => list.map((s, j) => ({ phase: "join", ...told(s.caption), short: s.short, warn: s.warn, more: s.more, j }));
+  const name = c.capacity ? c.name : PRODUCT.name, heads = headSteps(c), joins = list => list.map((s, j) => ({ phase: s.phase || "join", ...told(s.caption), short: s.short, warn: s.warn, more: s.more, j }));
   const where = steps => {                              // the step to be at, among these
     if (want !== null) return Math.min(want, steps.length - 1); if (!was) return 0; const first = steps.findIndex(s => s.phase === was.phase), last = steps.reduce((a, s, i) => s.phase === was.phase ? i : a, 0);
-    const same = steps.findIndex((s, i) => s.phase === was.phase && s.title === was.title && (was.phase !== "join" || i === at)); return same >= 0 ? same : Math.min(first + at - first0, last);
+    const same = steps.findIndex((s, i) => s.phase === was.phase && s.title === was.title && (was.j === undefined || i === at)); return same >= 0 ? same : Math.min(first + at - first0, last);
   };
   tint(c.color); $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3"; sync(); status("Loading " + name + "…");
   // The card doesn't wait for the models. How a tray goes together is only known with them: until then a step of that stays as it was
-  const early = [...heads, ...(own ? joins(own.steps) : [])], soon = own || !was || (want ?? (was.phase === "join" ? Infinity : 0)) < heads.length; if (soon) { BD.steps = early; BD.at = where(early); }
+  const early = [...heads, ...(own ? joins(own.steps) : [])], soon = own || !was || (want ?? (was.j !== undefined ? Infinity : 0)) < heads.length; if (soon) { BD.steps = early; BD.at = where(early); }
   const asked = BD.want = want ?? BD.at; BD.more = null; buildSays();
   let made; try { made = await (own ? ownAssembly(c, own) : trayAssembly(c, variant, layers)); } catch (err) { if (t === BD.token) loadFailed(err, () => buildBuild()); return; }
   if (t !== BD.token || mode !== "build") return;
@@ -152,12 +151,7 @@ async function printScene(S) {                         // the parts of one print
   if (S.bed) items.push(bedItem(W, D));
   return { S, items, box: all, len: 2.6, high: box[1][2], floor: S.bed ? -BED_T : null };
 }
-const beds = new Map();
-function bedItem(W, D) {
-  const a = [-W / 2, -D / 2, -BED_T], b = [W / 2, D / 2, 0], c = i => [i & 1 ? b[0] : a[0], i & 2 ? b[1] : a[1], i & 4 ? b[2] : a[2]], v = [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]].flatMap(([p, q, r, s]) => [p, q, r, p, r, s]).flatMap(c);
-  const key = W + "x" + D; if (!beds.has(key)) beds.set(key, finish(new Float32Array(v)));
-  return { m: beds.get(key), off: NOWHERE, col: [0.2, 0.225, 0.22], name: "Print bed", tile: true };
-}
+const bedItem = (W, D) => ({ m: boxMesh([W, D, BED_T]), off: [-W / 2, -D / 2, -BED_T], col: [0.2, 0.225, 0.22], name: "Print bed", tile: true });
 
 // ------------------------------------------------------------------ playing them
 function stepOff(S) {                                  // to another step: what the card shows of the one before goes
@@ -235,15 +229,14 @@ function whatButton(id, c, layered = true) {            // a page's button that 
 function stepFace(S) {                                 // the main one: which step, its title, a sentence, its figures, and what to do
   const n = BD.steps.length, c = S.c || cal, last = BD.at === n - 1, waits = BD.want !== null, load = [], figs = [], links = [];
   whatButton("bwhat", c, !productAnim(c)); refresh("bnum", `${BD.at + 1} of ${n}${icon("down")}`);
-  if (S.phase === "get") { const KINDS = ["PLA", "PETG", "Foam sheet", "Seal cord", "Seal strip", "Motor"], all = shopping(c).filter(r => r[0] !== "For the wall"), rows = [...all].sort((a, b) => [a, b].map(r => (KINDS.indexOf(r[0]) + 9) % 9).reduce((x, y) => x - y)).slice(0, 4);      // what this one is made of, then the small things
+  if (S.phase === "get") { const KINDS = ["PLA", "PETG", "Foam sheet", "Seal strip", "Seal cord", "Silica gel", "Motor"], all = shopping(c).filter(r => r[0] !== "For the wall"), rows = [...all].sort((a, b) => [a, b].map(r => (KINDS.indexOf(r[0]) + 9) % 9).reduce((x, y) => x - y)).slice(0, 4);      // what this one is made of, then the small things
      figs.push(`<dl class="facts">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${String(v).split(/, |; /)[0]}</dd></div>`).join("")}</dl>`); links.push(`<button class="btn" id="ball" data-go="plan">All ${all.length} things</button>`); }
   else if (S.cut) { const foam = planParts(c, 1, S.times).find(r => r.area); figs.push(`<span><b>${plural(S.parts.length * (S.times || 1), "pad")}</b></span>`, foam ? `<span><b>${Math.ceil(foam.area * foam.qty)} cm²</b> of foam</span>` : ""); load.push(loadLink(S.cut, "Download the cut sheet", "bmain", "main")); }
   else if (S.phase === "print") {
     const mats = [...new Set(S.files.map(f => f.material))], own = kindsOf(S.pieces), stl = changedIn(S.pieces), k = stl.length && S.pieces.length === 1 ? grown(S.pieces[0].part) : 1, times = S.once ? 1 : S.times || 1;
     if (S.t) figs.push(`<span><b>${times > 1 ? times + "\u00a0×\u00a0" : ""}${hm(S.t)}</b> to print</span>`); if (S.g) figs.push(`<span><b>${stl.length ? "about " : ""}${gramsOf(S.g * k)}</b> ${mats.length > 1 ? "in all" : mats[0]}${times > 1 ? " each" : ""}</span>`);
-    for (const f of S.files) { const parts = changedIn(ofFile(S, f)); if (parts.length) load.push(...parts.map(x => loadPart(x, "bmain", "main"))); else load.push(loadLink(f.file, S.instead ? "Download " + sizeOf(f) : "Download 3MF", "bmain", "main")); }
+    for (const f of S.files) { const parts = changedIn(ofFile(S, f)); if (parts.length) load.push(...parts.map(x => loadPart(x, "bmain", "main"))); else load.push(loadLink(f.file, "Download 3MF", "bmain", "main")); }
     if (own.length === 1) links.push(pieceButton(S, own[0]).replace(/>.*<\/button>$/, ">How to print it</button>")); else if (S.files.length === 1 && own.map(p => p.name).join(" ").split(" ").length <= 6) links.push(...own.map(p => pieceButton(S, p))); else links.push(`<button class="btn" id="bpieces" data-go="plate">Its ${S.pieces.length} pieces</button>`);
-    if (S.instead) links.push('<button class="btn" id="bsizes" data-go="plate">Other sizes</button>');
   }
   const next = !load.length, big = !next ? load.length > 1 ? `<button class="btn main" id="bmain" data-do="all">${icon("download")}Download ${load.length} files</button>` : load[0] : `<button class="btn main" id="bmain" data-do="${last ? "first" : "next"}">${last ? icon("restart") + "From the start" : "Next step"}</button>`;
   const shown = S.short || first(S.say), open = BD.more === S, left = shown !== S.say && shown !== S.say.slice((S.count || "").length);
@@ -262,7 +255,7 @@ $("bdo").onclick = async e => {
   else if (what === "all") for (const f of S.files) { const parts = changedIn(ofFile(S, f)); if (parts.length) for (const x of parts) await saveSTL(x); else Object.assign(document.createElement("a"), { href: assetURL(f.file), download: f.file.split("/").pop() }).click(); await new Promise(later => setTimeout(later, 400)); }      // one after another: a browser drops those that come at once
 };
 
-// The progress: getting, printing and putting together, each bar as wide as its number of steps. f: how far the step on screen is
+// The progress: getting, printing, putting together and carrying, each bar as wide as its number of steps. f: how far the step on screen is
 const barsOf = () => Object.keys(PHASES).map(p => [BD.steps.findIndex(s => s.phase === p), BD.steps.filter(s => s.phase === p).length]);
 function wayFill(f) { barsOf().forEach(([first, n], i) => { const bar = $("way").children[i]; bar.style.flexGrow = n; bar.hidden = !n; bar.style.setProperty("--f", n ? Math.max(0, Math.min(1, (BD.at - first + f) / n)) : 0); }); }
 function wayAt(x) {                                    // the step at this place of the window
@@ -279,13 +272,13 @@ function wayAt(x) {                                    // the step at this place
   way.addEventListener("keydown", e => { const to = { ArrowRight: BD.at + 1, ArrowUp: BD.at + 1, ArrowLeft: BD.at - 1, ArrowDown: BD.at - 1, Home: 0, End: BD.steps.length - 1 }[e.key]; if (to === undefined || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); BD.run = false; buildGo(to); });
 }
 
-function stepList() {                                  // all of them, in their three parts
+function stepList() {                                  // all of them, in their parts
   const S = BD.steps[BD.at]; if (!S) return;
   fill($("steps"), `<div class="chips"><button class="btn" id="bplan" data-go="plan">${esc($("planner").dataset.title)}</button><button class="btn" id="bfiles" data-go="files">All files</button></div>` + Object.entries(PHASES).map(([p, name]) => { const list = BD.steps.map((s, i) => [s, i]).filter(([s]) => s.phase === p); return list.length ? `<section><h3>${name}</h3><ol>${list.map(([s, i]) =>
     `<li${s === S ? ' aria-current="step"' : ""}><button id="bs${i}" data-n="${i}">${i < BD.at ? icon("check") : "<i></i>"}<span>${esc(s.title)}</span>${s.t ? `<small class="num">${s.times > 1 ? s.times + "\u00a0×\u00a0" : ""}${hm(s.t)}</small>` : ""}</button></li>`).join("")}</ol></section>` : ""; }).join(""));
 }
 $("steps").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (!b) return; BD.run = false; Card.back(true); if (+b.dataset.n !== BD.at) buildGo(+b.dataset.n); });
 function chooseFace() {                                // what to build: the choices are in viewer.html; here, what they come to
-  const c = cal, need = planned(c), rounds = c.capacity && (plan.rounds[c.id] || c.capacity), over = (c.print_files || []).filter(f => extra(f) && !need[extra(f).id] && !BD.steps.some(s => (s.files || []).some(o => o.file === f.file))).map(f => f.name.toLowerCase() + "s");
-  fill($("bsum"), !rounds ? "" : `<p>For ${plural(rounds, "round")}: ${[plural(need.units, (cfg.unit || "Tray").toLowerCase()), need.says && plural(need.base, "base"), need.says && plural(need.clip, "clip")].filter(Boolean).join(", ")}${need.says ? ` (${need.says})` : ""}.</p>${over.length ? `<p class="note">${esc(over.join(" and ").replace(/^./, x => x.toUpperCase()))} are extra: their plates are under All files.</p>` : ""}<div class="chips"><button class="btn" id="bmoreof" data-go="plan">${esc($("planner").dataset.title)}</button><button class="btn" id="bfilesof" data-go="files">All files</button></div>`);
+  const c = cal, need = planned(c), rounds = c.capacity && (plan.rounds[c.id] || c.capacity);
+  fill($("bsum"), !rounds ? "" : `<p>For ${plural(rounds, "round")}: ${[plural(need.units, (cfg.unit || "Tray").toLowerCase()), need.says && plural(need.base, "base"), need.says && plural(need.clip, "clip")].filter(Boolean).join(", ")}${need.says ? ` (${need.says})` : ""}.</p><div class="chips"><button class="btn" id="bmoreof" data-go="plan">${esc($("planner").dataset.title)}</button><button class="btn" id="bfilesof" data-go="files">All files</button></div>`);
 }

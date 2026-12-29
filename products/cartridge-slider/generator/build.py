@@ -26,6 +26,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import module as M                                                   # noqa: E402  (first: it says where the others are)
 import checks_wall as W                                              # noqa: E402
@@ -38,8 +40,10 @@ import geometry as G                                                 # noqa: E40
 import joints as J                                                   # noqa: E402
 import rail as R                                                     # noqa: E402
 import tests as TP                                                   # noqa: E402
-from checks_frame import RUBBER                                      # noqa: E402
-from checks_front import SPONGE_MPA, light_click, strip_drag         # noqa: E402
+from checks_fittings import pull_way                                 # noqa: E402
+from checks_frame import RUBBER, SCREW                               # noqa: E402
+from checks_front import SPONGE_MPA, card_way, light_click, strip_drag    # noqa: E402
+from checks_rail import GRIP                                         # noqa: E402
 from checks_shared import MU                                         # noqa: E402
 from pool import pmap                                                # noqa: E402
 from profiles import WALLS_06                                        # noqa: E402
@@ -55,6 +59,8 @@ PARTS = {"frame": ("Frame", C_BLACK), "divider": ("Divider", C_BLACK), "runner-s
          "hole-deck": ("Hole deck", C_TRAY), "silica-cassette-lid": ("Silica cassette's lid", C_SILICA), "silica-cassette": ("Silica cassette", C_SILICA), "front-knob": ("Knob front", None), "front-pull": ("Pull front", None),
          "knob-bar": ("Knob's bar", C_LIGHT), "knob-roof": ("Knob's roof", C_BLACK), "knob-cam": ("Knob's cam", C_BLACK), "knob": ("Knob", C_BLACK), "bolt": ("Bolt", C_BLACK), "card": ("Card", C_BLACK)}
                                                        # what a frame and its drawers have, by how their files' names begin: what it is called, and its colour, or the caliber's
+WALL = {"base": ("Base", C_LIGHT), "foot": ("Foot", C_LIGHT), "cover-plain": ("Cover", C_BLACK), "cover-handle": ("Handle's cover", C_BLACK), "handle-lock": ("Handle's lock", C_LIGHT), "handle": ("Handle", C_LIGHT),
+        "tie": ("Wall tie", C_LIGHT), "pin": ("Pin", C_LIGHT), "clip": ("Clip", C_LIGHT)}      # and what goes with a wall
 TESTS = {"test-mouth": "Mouth test, front of a bay", "test-tray": "Mouth test, front of a tray", "test-card": "Mouth test, card without its letters", "test-channel": "Runner test, a frame's side",
          "test-runner": "Runner test, a runner", "test-rail": "Runner test, a tray's side", "runner-stop": "Runner test, a runner's stop", "runner-spring": "Runner test, a runner's spring",
          "test-corner-low": "Clip test, a frame's upper corner", "test-corner-high": "Clip test, a frame's lower corner", "clip": "Clip test, a clip", "deck-click-tray": "Deck-click test, strip of the tray",
@@ -336,18 +342,15 @@ def tips(w):
 
 def accessories(places, w):
     """The version's "accessories"."""
-    def item(id_, says, color, name=None, place=None, **kw):
-        r = row(None, name or id_, says, color)
+    def item(id_, name=None, place=None, **kw):
+        r = row(None, name or id_, *WALL[name or id_])
         return {"id": id_, **r, **places[place or name or id_], **kw}
-    feet = [(round(x, 2), round(y, 2)) for x, y in [*B.FEET, *((x, B.RUBBER_Y - B.TOE_OUT) for x in (B.X0 + B.FOOT_X, B.X1 - B.FOOT_X))]]
     column, _ = W.numbers(w)
     assert not {*places["clip"], *places["clip-2"]} - {"at"} and places["clip-beside"].get("side") == -1, "a clip lies as its file does in a seam over a frame, and is turned as \"side\": -1 beside one: the viewer knows no other"
-    return {"items": [item("base", "Base", C_LIGHT), item("foot-left", "Foot", C_LIGHT, "foot"), item("foot-right", "Foot", C_LIGHT, "foot", "foot-right"),
-                      item("cover-plain", "Cover", C_BLACK), item("cover-handle", "Handle's cover", C_BLACK), item("handle", "Handle", C_LIGHT), item("handle-lock", "Handle's lock", C_LIGHT),
-                      item("tie", "Wall tie", C_LIGHT), item("pin", "Pin", C_LIGHT),
-                      item("clip", "Clip", C_LIGHT, over=[places[name]["at"] for name in ("clip", "clip-2")], beside=places["clip-beside"]["at"])],
+    return {"items": [item("base"), item("foot-left", "foot"), item("foot-right", "foot", "foot-right"), *(item(name) for name in ("cover-plain", "cover-handle", "handle", "handle-lock", "tie", "pin")),
+                      item("clip", over=[places[name]["at"] for name in ("clip", "clip-2")], beside=places["clip-beside"]["at"])],
             "base_t": B.BASE_T, "cover_t": B.COVER_T, "foot_out": B.TOE_OUT, "column": W.COLUMN, "handle_frames": B.HANDLE_FRAMES, "tie_gap": list(B.TIE_GAP),
-            "feet": {"at": [list(p) for p in feet], "r": RUBBER[0], "out": RUBBER[1]},
+            "feet": {"at": [list(p) for some in rubber() for p in some], "r": RUBBER[0], "out": RUBBER[1]},
             "assumed": {"plastic": MU, "feet": list(FEET_MU)},      # frictions, for the viewer's Try it: the checks' own, and the feet's
             "tipping": tips(w), "sums": column,
             "note": f"One set of files for every caliber. Under each column a base, {B.BASE_T:g} mm thick, whose two feet slide {B.TOE_OUT:g} mm out in front, or in for carrying; two clips in every seam above each other and "
@@ -355,9 +358,218 @@ def accessories(places, w):
                     f"{B.HANDLE_FRAMES} frames. Not printed yet."}
 
 
+# ---------------------------------------------------------------- Build it's pictures
+def moved(a, b, k=1):
+    return [round(p + k * q, 3) + 0.0 for p, q in zip(a, b)]
+
+
+def rubber():
+    """The middles of a base's rubber feet, (x, y): its own four, and those under its two feet, which are out."""
+    return [[(round(x, 2), round(y, 2)) for x, y in some] for some in (B.FEET, [(x, B.RUBBER_Y - B.TOE_OUT) for x in (B.X0 + B.FOOT_X, B.X1 - B.FOOT_X)])]
+
+
+def in_steps(way, n=8):
+    """A way, [(back, up, degrees)], in so many moves as long as each other: 5 degrees count as a millimetre."""
+    way = np.array(way, float)
+    along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(way * (1, 1, 0.2), axis=0), axis=1))]
+    return [[round(float(np.interp(at, along, way[:, k])), 2) for k in range(3)] for at in np.linspace(0, along[-1], n + 1)]
+
+
+def card_moves(cal, front):
+    """How a card goes into its place, by the way its check takes it out: (where it starts, the point it turns about when it is in, how far it leans at the start, the moves)."""
+    if front == "knob":
+        seat = F.seat(cal.bay, front)
+        way, about = [(0, 0, 0)] + [(-out, up, -lean) for out, up, lean in card_way(cal.bay)], (seat.y0, seat.z1)
+    else:
+        way, about, _ = pull_way(cal)
+        way = [(y, z, -lean) for y, z, lean in way]
+    way = in_steps(way + [(way[-1][0] - 35, *way[-1][1:])])[::-1]
+    return [0, *way[0][:2]], [round(M.XC, 3), *(round(v, 3) for v in about)], way[0][2], [{"card": {"move": [0, *moved(b[:2], a[:2], -1)], "tilt": b[2], "alpha": 1, "hl": 1}} for a, b in zip(way, way[1:])]
+
+
+def animation(cid, places):
+    """How Build it puts it together (viewer/anim.js): a drawer from its parts, a wall from empty frames, the drawers into it and the first one filled; then, a part of its own ("phase": "carry"), how two frames are carried. One list for both
+    kinds of drawer and both fronts: an item or a step that isn't for all says for which. Every part goes the way its check moves it (goes_together, card_way, pull_way, hooks_in, divider_goes, feet, handle_goes, cover_swaps, tie_reaches; the runners'
+    stop_comes_out the other way round), and "at" is where it is in the end: the drawer is put together where it will be, the wall comes later.
+    The wall is two columns, for a column that is carried stands between others: two frames, whose lowest drawer is the one that is made, and one. A knob front lies over the clips at its bay, so there they come out with the drawers open, before the column
+    is untied or one at a time after it (checks_joints.py, tool())."""
+    cal, bay = M.caliber(cid), M.caliber(cid).bay
+    small, stands, (wide, deep, high) = bay == "small", M.places(bay), M.OUT
+    knob, pull, hidden, see = {"front": "knob"}, {"front": "pull"}, {"alpha": 0}, {"alpha": 1}
+    first, upper, beside = (0, 0, 0), (0, 0, high), (wide, 0, 0)     # where its three frames are
+    under = moved(first, upper, -1)                                  # from a seam over a frame to the one under it
+    items = []
+
+    def item(id_, name, *groups, at=(0, 0, 0), start=None, place=None, file=None, called=None, **kw):
+        """A part: its name as a file, how far its place is from the lowest frame's, and how far from there it starts."""
+        label, color = called or WALL.get(name) or M.by_name(PARTS, name)
+        where = places[place or name]
+        items.append({"id": id_, "file": file or own(cid, name), "name": label, **({"color": color} if color else {}), **where, "at": moved(where["at"], at), **({"from": moved(start, (0, 0, 0))} if start else {}),
+                      **({"group": list(groups)} if groups else {}), **hidden, **kw})
+
+    # the first drawer. Its front lies on its face, in front of the tray, until it goes on
+    away, turn = -75.0, {"hinge": [round(M.XC, 3), -F.FRONT_OUT, F.AXIS[bay]], "tilt": 90}
+    mine, on, off = ("drawer", "column"), (0, 0, 45), (0, away, 0)
+    lies = lambda *more: moved(off, more)                            # noqa: E731
+    items.append({"id": "tray", "file": own(cid, "tray"), "name": "Tray", "color": C_TRAY, "at": [0, 0, 0], "group": list(mine), "variants": ["insert"]})
+    items.append({**items[0], "file": own(cid, "tray-foam"), "variants": ["foam"]})
+    item("deck", "hole-deck", *mine, start=on, variants=["insert"], alpha=1)
+    item("deck", "foam-pad", *mine, start=on, called=("Foam pad", FOAM.C_FOAM), variants=["foam"], alpha=1)
+    patterns = [(f"front-knob-{bay}-{p}", {"variants": [v]}) for v, p in zip(("insert", "foam"), F.PATTERNS)]
+    for name, only in patterns:
+        item("front", name, *mine, "front", start=off, **turn, **knob, **only)
+    item("front", f"front-pull-{bay}", *mine, "front", start=off, **turn, **pull)
+    item("seal", f"cord-{bay}", *mine, "front", start=lies(0, 0, 45), file=view(f"cord-{bay}"), called=("Seal cord", C_SEAL), **turn, **knob)
+    item("seal", f"strip-{bay}", *mine, "front", start=lies(0, 0, 45), file=view(f"strip-{bay}"), called=("Seal strip", C_SEAL), **turn, **pull)
+    over, turns = 55, {"turns": {"about": [round(M.XC, 3), 0, F.AXIS[bay]], "axis": [0, -1, 0], "free": 90}}
+    item("knob", f"knob-{bay}", *mine, "front", "knobs", start=lies(0, 0, over), **turn, **turns, **knob)
+    item("bar", f"knob-bar-{bay}", *mine, "front", "knobs", start=lies(45, 0, over), **turn, **turns, **knob)
+    item("ring", f"knob-cord-{bay}", *mine, "front", "knobs", start=lies(0, 0, over + 25), file=view(f"knob-cord-{bay}"), called=("Knob's cord", C_SEAL), **turn, **knob)
+    item("roof", f"knob-roof-{bay}", *mine, "front", start=lies(0, 0, 40), **turn, **knob)
+    for side, s in (("left", 1), ("right", -1)):
+        item(f"bolt-{side}", f"bolt-{bay}-{side}", *mine, "front", start=lies(-60 * s, 0, 0), locks=[s * F.STROKE, 0, 0], **turn, **knob)
+    item("cam", f"knob-cam-{bay}", *mine, "front", start=lies(0, 0, 40), **turn, **turns, **knob)
+    cards = {}
+    for front, name, only in (("knob", "card-knob", {}), ("pull", "card-pull", {"variants": ["insert"]}), ("pull", "card-pull-foam", {"variants": ["foam"]})):
+        start, about, lean, cards[front] = card_moves(cal, front)
+        item("card", name, *mine, start=start, hinge=about, tilt=lean, front=front, **only)
+    item("cassette", f"silica-cassette-{bay}", *mine, "silica", start=(0, 0, 80))
+    item("lid", f"silica-cassette-lid-{bay}", *mine, "silica", start=(0, 0, 105))
+    items.append({"id": "rounds", "rounds": True, "name": "Rounds", "from": [0, 0, 90], "group": list(mine), **hidden})
+
+    # what stands under it and round it: k is the column
+    lower, foot_in, floor = 25, -60, round(places["base"]["at"][2] - RUBBER[1], 3)
+    for k, at, column in ((1, first, "column"), (2, beside, "side")):
+        item(f"base{k}", "base", column, at=at)
+        for name, place in (("left", "foot"), ("right", "foot-right")):
+            item(f"foot-{name}{k}", "foot", column, f"feet{k}", at=at, place=place, **({"start": (0, foot_in, 0)} if k == 1 else {}))
+        for spots, groups in zip(rubber(), ((), (f"feet{k}",))):
+            items.append({"id": "rubber", "lathe": [[0, 0], [RUBBER[0], 0], [RUBBER[0], RUBBER[1]], [0, RUBBER[1]]], "spots": [[*p, 0] for p in spots], "name": "Rubber foot", "color": C_SEAL, "at": moved(at, (0, 0, floor)),
+                          **({"from": [0, foot_in if groups else 0, -lower]} if k == 1 else {}), "group": [column, *groups, f"rubber{k}"], **hidden})
+    drop, out = (0, -J.HOOK_IN, 55), (0, -60, 0)                     # a frame or a cover, before it is set down, too far forward; and a clip, before it goes in
+    for k, at, column in ((1, first, "column"), (2, upper, "column"), (3, beside, "side")):
+        item(f"frame{k}", "frame", column, at=at, start=drop)
+        item(f"clips{k}", "clip", column, at=moved(at, under), start=out, places=[[0, 0, 0], moved(places["clip-2"]["at"], places["clip"]["at"], -1)])
+    item("beside", "clip-beside", start=out, file=own(cid, "clip"), called=WALL["clip"])
+    if small:
+        for id_, group, at in (("divider", ("column",), {}), ("dividers", ("column",), {"at": upper}), ("dividers", ("side",), {"at": beside})):
+            item(id_, "divider", *group, start=(0, -220, 0), **at)
+            item(id_.replace("divider", "cord-in-divider"), "divider-cords", *group, start=(0, -245 if id_ == "divider" else -220, 0), file=view("divider-cords"), called=("Divider's cords", C_SEAL), **at)
+    for k, at, column in ((1, upper, "column"), (2, beside, "side")):
+        item(f"cover{k}", "cover-plain", column, "covers", at=at, start=drop)
+        item(f"clips-cover{k}", "clip", column, "clips-covers", at=at, start=out, places=[[0, 0, 0], moved(places["clip-2"]["at"], places["clip"]["at"], -1)])
+        item(f"tie{k}", "tie", "ties", at=at, start=(0, 0, 45))
+        item(f"pin{k}", "pin", "pins", at=at, start=(0, 0, 40))
+    wall, (shaft, _, cone), long = deep + B.TIE_GAP[0], SCREW, 20.0
+    r, face = [shaft / 2, SCREW[1] / 2], long + B.TIE_T[1]
+    for k, (x, _, z) in ((1, upper), (2, beside)):
+        items.append({"id": f"screws{k}", "lathe": [[0, 0], [r[0], 0], [r[0], round(face - cone, 2)], [r[1], round(face, 2)], [0, round(face, 2)]], "dir": [0, -1, 0], "name": "Screw", "color": C_BLACK, "from": [0, -45, 0], "group": ["screws"], **hidden,
+                      "spots": [[round(M.XC + s * B.SCREW_AT[0] + x, 2), wall + long, round(B.Z1 + B.COVER_T + B.SCREW_AT[1] + z, 2)] for s in (-1, 1)]})
+    items.append({"id": "wall", "box": [round(3 * wide, 1), 6, round(3.5 * high, 1)], "at": [round(-0.6 * wide, 1), wall, floor], "name": "The wall", "color": "#30383A", **hidden})
+
+    # what the first drawer runs in, and copies of it all in the other bays: two open for the clips behind their fronts, of the rest only the front is ever seen
+    half, top = R.JOINT, moved(upper, stands[-1])
+    for side, s in (("left", 1), ("right", -1)):
+        of = "" if side == "left" else "-right"
+        item(f"spring-{side}", "runner-spring", "column", "springs", place="runner-spring" + of, start=(22 * s, 0, 0))
+        item(f"runner-{side}", "runner", "column", "runners", place="runner" + of, start=(0, -300, 0))
+        item(f"stop-{side}", "runner-stop", "column", "runners", "stops", place="runner-stop" + of, start=(16 * s, -half, 0))
+    rest = {column: [p for at in frames for up in stands if (p := moved(at, up)) not in ([*first], [*beside], top)] for column, frames in (("column", (first, upper)), ("side", (beside,)))}
+    for id_, column, all_, at in (("next", "side", True, [beside]), ("top", "column", True, [top]), *(("more", column, False, at) for column, at in rest.items() if at)):
+        items += [{"id": id_, "like": ["drawer"] if all_ else ["front", "card"], "places": at, "group": [column, "fronts"], **hidden}, {"id": f"{id_}-runners", "like": ["runners"], "places": at, "group": [column, "runners-more"], **hidden}]
+    drawn, air = 120, 110                                            # so far a column comes forward to be carried, and so high over it the handle goes into its cover
+    hand = moved((0, -drawn, air), (0, 0, 0))
+    item("cover-handle", "cover-handle", "carrier", at=upper, start=hand)
+    item("handle", "handle", "carrier", at=upper, start=moved(hand, (0, B.HANDLE_IN, 60)))
+    item("lock", "handle-lock", "carrier", at=upper, start=moved(hand, (0, 25 * B.LOCK_WAY, -25)))
+    grip = [round(v, 1) for v in (R.STOP_Y[0] + GRIP / 2 - M.FIRST, GRIP / 2)]   # where a fingertip presses, with the drawer at either stop: on both sides of the front
+    items += [{"id": f"press-{side}", "arrow": [s * 55, 0, 0], "at": [round(M.XC - s * (wide / 2 + 55), 1), *grip], "name": "Press"} for side, s in (("left", 1), ("right", -1))]
+
+    def step(caption, look, *moves, each=1.2, hold=1.6, near=None, **kw):
+        """short: what of the caption the card shows under the step's name, whole sentences; more: what the rest is about; warn: what it always shows with a sign, where something can fall or break. moves: one after the other;
+        look: from where, round and up in radians; near: what fills the view, else all there is. A move can have either, from then on."""
+        return {"caption": caption, "look": look, **({"near": near} if near else {}), "duration": each, "hold": hold, **kw, "set": moves[0] if len(moves) == 1 else list(moves)}
+
+    def go(y=0, z=0, x=0, **kw):
+        return {"move": [x, y, z], **kw}
+    lit, by_hand, bare = {"hl": 1}, {"phase": "carry"}, {"tray": hidden, "deck": hidden}
+
+    def set_down(name, clips, more={}):
+        """A frame or a cover: set down too far forward, pushed back, and its two clips."""
+        return [{name: see, **more}, {name: go(z=-drop[2])}, {name: go(J.HOOK_IN, **lit)}] + ([{clips: see, "look": [-1.15, 0.35], "near": [clips]}, {clips: go(60, **lit)}] if clips else [])
+
+    def clear(alpha):
+        """The first column, to look through."""
+        return dict.fromkeys(("frame1", "frame2", "cover1", "clips1", "clips2", "divider", "dividers", "base1", "feet1", "rubber1"), {"alpha": alpha})
+    close, whole = {"look": [-1.15, 0.5], "near": ["clips-cover1"]}, {"look": [-0.85, 0.45], "near": ["column", "carrier"]}
+    steps = [
+        step("Press the hole deck into the tray. It rests on the posts and clicks in under four bumps.", [-1.0, 0.6], {"deck": go(z=-on[2], **lit)}, variants=["insert"], warn="Don't lean on the deck."),
+        step("Lay the foam pad into the tray. It lies loose on the posts, so a worn one is soon changed.", [-1.0, 0.6], {"deck": go(z=-on[2], **lit)}, variants=["foam"]),
+        step("Press the cord into the front's groove. Cut it a little short rather than stretch it, and fix it with a drop of glue if need be.", [-0.7, 0.8], {**bare, "front": see, "knobs": hidden, "roof": hidden, "bolt-left": hidden, "bolt-right": hidden, "cam": hidden},
+             {"seal": go(z=-45, **lit)}, near=["front", "seal"], **knob),
+        step("Stick the seal strip round the front. It lies in the channel, its two ends close together.", [-0.7, 0.8], {**bare, "front": see}, {"seal": go(z=-45, **lit)}, near=["front", "seal"], **pull),
+        step("Put the bar and a ring of cord on the knob. The bar slides in from the side, and the ring goes on from behind.", [-0.7, 0.7], {"front": hidden, "seal": hidden, "knob": see, "bar": see}, {"bar": go(x=-45, **lit)}, {"ring": go(z=-25, **see, **lit)},
+             near=["knobs"], **knob),
+        step("Put the knob into the front. It goes in from behind, then the roof over it, the bolts from both sides, and the cam. The roof is loose until the bolts hold it.", [-0.7, 0.8], {"front": see, "seal": see, "roof": hidden, "bolt-left": hidden, "bolt-right": hidden, "cam": hidden}, {"knobs": go(z=-over, **lit)},
+             {"roof": go(z=-40, **see, **lit)}, {"bolt-left": go(x=60, **see, **lit), "bolt-right": go(x=-60, **see, **lit)}, {"cam": go(z=-40, **see, **lit)}, near=["front"], short="It goes in from behind, then roof, bolts and cam.", more="which way", warn="Keep the front on its face until the bolts are in.", **knob),
+        step("Press the front onto the tray for good. Its four hooks click in.", [-1.0, 0.4], {"front": {"tilt": 0}, "tray": see, "deck": see}, {"front": go(-away, **lit)}),
+        *(step(says, [-0.8, 0.2], *cards[front], each=0.45, near=["card", "front"], glide=True, front=front) for front, says in (
+            ("knob", "Set the card into the front. Its upper edge goes up behind the face, then the card drops into its place."), ("pull", "Set the card into the front. Its upper edge goes up under the hood, then its lower edge in over two bumps."))),
+        step(f"Fill the cassette with silica. About {D.silica_g(bay):g} g go in; press the lid on, and set it in right behind the front, its slots toward the rounds.", [-0.8, 0.6], {"silica": see}, {"lid": go(z=-25, **lit)}, {"silica": go(z=-80, **lit)}, near=["tray", "front", "silica"]),
+        step("Put the base on its feet. Stick four rubber feet under the base and one under each foot, and slide the feet in from the front until they click.", [-0.9, -0.5], {"drawer": hidden, "base1": see, "feet1": see, "rubber1": see}, {"rubber1": go(z=lower, **lit)}, {"feet1": go(-foot_in, **lit)}),
+        step("Set an empty frame on the base. Put it down a little too far forward, then push it back until it stops.", [-1.0, 0.5], *set_down("frame1", None, {"drawer": go(-300)})),
+        step("Push two clips into the seam. They go in from the front and keep the frame from sliding forward again.", [-1.15, 0.35], {"clips1": see}, {"clips1": go(60, **lit)}, near=["clips1"]),
+        step("Set the next frame on top. It goes on the same way, with two clips.", [-1.0, 0.45], *set_down("frame2", "clips2"), {"look": [-1.0, 0.45], "near": ["column"]}),
+        step("Set a frame beside it on a base of its own. One more clip from the front holds the two neighbours together.", [-0.6, 0.45], {"base2": see, "feet2": see, "rubber2": see}, *set_down("frame3", None), {"clips3": see, "beside": see, "look": [-1.2, 0.35], "near": ["clips3", "beside"]}, {"clips3": go(60, **lit)}, {"beside": go(60, **lit)}, {"look": [-0.8, 0.45], "near": ["column", "side"]})]
+    if small:
+        steps.append(step("Push a divider into each frame. A piece of cord goes into both its ends, then it slides in until it clicks.", [-0.6, 0.35], {"divider": see, "cord-in-divider": see}, {"cord-in-divider": go(25, **lit)}, {"divider": go(220, **lit), "cord-in-divider": go(220), "look": [-0.75, 0.5], "near": ["divider", "frame1"]},
+                          {"dividers": go(220, **see), "cord-in-dividers": go(220, **see), "look": [-1.0, 0.4], "near": ["column", "side"]}, near=["cord-in-divider"]))
+    steps += [
+        step("Put a cover on each column. It goes on as a frame does, with two clips.", [-0.85, 0.6], *set_down("covers", "clips-covers"), {"look": [-0.85, 0.5], "near": ["column", "side"]}),
+        step(f"Tie each column to the wall. Which screw and plug depends on your wall. Measure the gap behind the frame, {B.TIE_GAP[0]:g} to {B.TIE_GAP[1]:g} mm: the pin goes through the holes in the tie that fit it. "
+             "Leave about 1.5 mm, two bank cards, between the cover and the tie's tongue. Tighten the screws while the plain cover is on: the handle's is in their way.",
+             [-0.6, 0.55], {"wall": see, "ties": see}, {"ties": go(z=-45, **lit)}, {"screws": see}, {"screws": go(45, **lit)}, {"pins": see}, {"pins": go(z=-40, **lit)}, {"look": [-0.8, 0.45]}, near=["tie1", "screws1", "pin1"], short="Which screw and plug depends on your wall.", more="the gap", warn="Pull at the column before you fill it."),
+        step("Put in two runners for each drawer. On each side the spring goes in, then the runner, then its stop. The stop clicks in through the runner from the inside, with the runner about half out; its last push takes something thin, a screwdriver's end. "
+             "Then push the runner home.", [-2.1, 0.5], {"springs": see, **clear(0.12), "cord-in-divider": hidden, "cord-in-dividers": hidden}, {"springs": lit, "spring-left": go(x=-22, **lit), "spring-right": go(x=22, **lit)}, {"runner-left": see, "runner-right": see, "near": ["springs", "runners"]},
+             {"runner-left": go(300 - half, **lit), "runner-right": go(300 - half, **lit)}, {"stops": see, "near": ["stops"]}, {"stop-left": go(x=-16, **lit), "stop-right": go(x=16, **lit)}, {"runners": go(half), "near": ["springs", "runners"]},
+             {**clear(1), "cord-in-divider": see, "cord-in-dividers": see, "runners-more": see, "look": [-0.7, 0.45]}, near=["springs"], short="On each side the spring goes in, then the runner, then its stop.", more="the stop"),
+        *(step(f"{title}. A press on both sides lets it past its first stop. That one is {M.FIRST:g} mm out; at {M.FULL:g} mm even its last row is free, and there it stops again. To take it out, press a second time.", [-0.8, 0.45], {"drawer": {**see, **turned}, "rounds": hidden},
+               {"drawer": go(300)}, {"drawer": go(-M.FIRST), "runners": go(-M.FIRST / 2)}, {"press-left": {}, "press-right": {}, "near": ["drawer", "runners"]}, {"drawer": go(M.FIRST - M.FULL), "runners": go((M.FIRST - M.FULL) / 2), "press-left": {}, "press-right": {}},
+               {"drawer": go(M.FULL), "runners": go(M.FULL / 2), "near": ["drawer", "frame1"]}, near=["drawer", "frame1"], short="A press on both sides lets it past its first stop.", warn="Untied, open one drawer, to its first stop only.", front=front)
+          for front, title, turned in (("knob", "Slide the drawer in with its knob upright", {"free": 1}), ("pull", "Slide the drawer in", {}))),
+        *(step(f"{title}. {says} The rounds stand on their bases, bullets up.", [-0.8, 0.45], {"drawer": go(-M.FULL), "runners": go(-M.FULL / 2)}, {"rounds": go(z=-90, **see)}, {"drawer": go(M.FULL), "runners": go(M.FULL / 2)}, *shut, {"fronts": see, "near": ["column", "side"], "look": [-1.05, 0.28]},
+               near=["drawer", "frame1"], short=says, more="which way up", front=front)
+          for front, title, says, shut in (("knob", "Fill the drawer and lock it", "Press the front in as the knob starts to turn; with the others filled too, the wall is done.", [{"drawer": {"free": 0}, "knobs": lit, "near": ["front"]}]),
+                                           ("pull", "Fill the drawer and shut it", "Push it until it clicks; with the others filled too, the wall is done.", []))),
+        *(step(f"To carry a column: take out the clips at its side while it is still tied. {how} This is only for moving the wall, two frames together.", view, *before, {"beside": go(-60, **lit)}, {"beside": hidden, **{k: v for m in after[:1] for k, v in m.items()}, "look": [-0.95, 0.3], "near": ["column", "side"]},
+               *after[1:], near=["beside"], short=short, more="which ones", front=front, **by_hand)
+          for front, view, how, short, before, after in (
+              ("knob", [-1.35, 0.85], "A knob front covers them, so open the two drawers at each clip to their first stop, pry it out with a small screwdriver, and shut and lock the drawers again.", "Take out the clips at its side while it is still tied, with the two drawers there open.",
+               [{"drawer": {"free": 1}, "next": {"free": 1}, "look": [-1.2, 0.3], "near": ["drawer", "next"]}, {"drawer": go(-M.FIRST), "next": go(-M.FIRST), "runners": go(-M.FIRST / 2), "next-runners": go(-M.FIRST / 2)}, {"look": [-1.35, 0.85], "near": ["beside"]}],
+               [{"drawer": go(M.FIRST), "next": go(M.FIRST), "runners": go(M.FIRST / 2), "next-runners": go(M.FIRST / 2)}, {"drawer": {"free": 0}, "next": {"free": 0}}]),
+              ("pull", [-1.2, 0.3], "There is one in each seam between two frames side by side; a small screwdriver pries it out.", "Take out the clips at its side while it is still tied.", [], []))),
+        *(step("Pull its pin and draw it forward. If a light pull doesn't bring it, something still holds it. Two or three kilos are enough.", [-0.7, 0.5], {"pin1": go(z=45, **lit)}, {"pin1": hidden, "look": [-0.85, 0.35], "near": ["column", "side"]}, {"column": go(-drawn, **lit)},
+               near=["pin1", "tie1"], short="If a light pull doesn't bring it, something still holds it.", more="how light", warn=says, front=front, **by_hand)
+          for front, says in (("knob", "Shut every drawer and lock every knob first."), ("pull", "Shut every drawer first."))),
+        step("Put the handle into its cover. Do it in your hand: set the handle in, push it forward, and press the lock in from below.", [-0.8, 0.5], {"carrier": see, "lock": hidden}, {"handle": go(z=-60)}, {"handle": go(-B.HANDLE_IN, **lit)}, {"lock": see, "look": [-0.8, -0.5], "near": ["carrier"]},
+             {"lock": go(-25 * B.LOCK_WAY, 25, **lit)}, near=["carrier"], **by_hand),
+        *(step(f"Change the covers. {says}", [-0.85, 0.45], *before, {"clips-cover1": go(-60, **lit), **close}, {"clips-cover1": hidden, "cover1": go(-J.HOOK_IN), **whole}, {"cover1": go(z=60, **hidden), "carrier": go(-J.HOOK_IN)}, {"carrier": go(z=-air)}, {"carrier": go(J.HOOK_IN, **lit)},
+               {"clips-cover1": see, **close}, {"clips-cover1": go(60, **lit)}, {**whole, **{k: v for m in after[:1] for k, v in m.items()}}, *after[1:], each=1.0, near=["column", "carrier"], front=front, **more, **by_hand)
+          for front, says, before, after, more in (
+              ("knob", "The same two clips hold the handle's, with only the top drawer open.", [{"top": {"free": 1}}, {"top": go(-M.FIRST), "top-runners": go(-M.FIRST / 2)}], [{"top": go(M.FIRST), "top-runners": go(M.FIRST / 2)}, {"top": {"free": 0}}],
+               {"warn": "While it stands free, open one drawer, to its first stop only."}),
+              ("pull", "The handle's cover goes on as the plain one did, with the same two clips.", [], [], {}))),
+        step("Slide its feet in and lift. Grip the handle in its middle with your whole hand, and lift straight up.", [-0.85, 0.35], {"feet1": go(B.TOE_OUT, **lit)}, {"column": go(z=70), "carrier": go(z=70)}, near=["column", "carrier"],
+             warn=f"Carry {['no', 'one', 'two'][B.HANDLE_FRAMES]} frames at most, and don't swing them.", **by_hand),
+        step("Put it down and slide its feet out. Pull them until they click, then tie it again. As long as it stands free, open one drawer at a time, to its first stop only, and don't pull at it.", [-0.85, 0.4], {"column": go(z=-70, x=-60), "carrier": go(z=-70, x=-60)},
+             {"feet1": go(-B.TOE_OUT, **lit)}, near=["column", "carrier"], short="Pull them until they click, then tie it again.", more="until then", warn="Don't open a drawer before the feet are out.", **by_hand)]
+    return {"name": "A drawer, a wall, and how to carry it", "items": items, "steps": steps}
+
+
 # ---------------------------------------------------------------- the print files
+EXTRA = "It is only for carrying, so it isn't in the sums."
 NO_SETTING = "no slicer setting keeps it out of there"
-CUT_TRAY = "Cut the brim out of the rooms behind the three fingers on each side, or they can't move."
+CUT_TRAY = "Trim the brim off, also out of the rooms behind the three fingers on each side, or they can't move."
 
 
 def seal(bay, front):
@@ -395,18 +607,18 @@ def print_files(cid, foam):
             ("knob", f"on its face, and with it its knob, bar, roof, cam and bolts, the bar and the bolts with a {brim('bolt')} brim: trim it off clean, also beside the bolts' tips. Together, in this order: the bar into the knob; {knob_seal('small')} mm of cord round the knob; both into the "
              f"front from behind; the roof after them; the bolts from the sides, under it; the cam from behind; {seal('small', 'knob')} mm of cord into the front's groove; then all of it onto the test's piece of a tray, for good. "
              "In the bay, a quarter turn of the knob should draw it in all round",
-             "Trim the brims off, also beside the bolts' tips. Bar into the knob, cord round it, both in from behind; then roof, bolts from the sides, cam; cord into the groove. Press it onto the tray's end, for good. A quarter turn should draw it in."),
+             "Trim the brims off, also beside the bolts' tips. Bar into the knob, cord round it, both in from behind; then roof, bolts, cam, and cord into the groove. Press it onto the tray's end, for good. A quarter turn should draw it in."),
             ("pull", f"on its back, no brim. {seal('small', 'pull')} mm of the strip into the channel round it; then press it onto the test's piece of a tray, for good. In the bay it should squeeze the strip all round, and click",
              "Stick the strip into the channel round it and press it onto the tray's end, for good. In the bay it should squeeze the strip all round, and click.")):
         files += [
             plate(f"Mouth test, the front of a tray and a {front} front's card", "PLA", ["test-tray", f"test-card-{front}"],
-                  f"the tray's front end, with a {brim('test-tray')} brim, and a card without its letters, on its back. Cut the brim out of the room behind the finger on each side, or it can't move: {NO_SETTING}. The {front} front goes onto that "
+                  f"the tray's front end, with a {brim('test-tray')} brim, and a card without its letters, on its back. Trim the brim off, or the front doesn't go on, also out of the room behind the finger on each side, or it can't move: {NO_SETTING}. The {front} front goes onto that "
                   "end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again", file=f"test-tray-{front}", front=front, **once,
-                  say="Cut the brim out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too."),
+                  say="Trim the brim off, also out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too."),
             plate(f"Mouth test, a {front} front", "PETG", small_front(front), f"a small one, in any colour, {order}", file=f"test-front-{front}", front=front, **once, say=does)]
     files += [
-        plate("Runner test, a piece of a tray's side", "PLA", ["test-rail"], f"standing as a tray does, with a {brim('test-rail')} brim. Cut it out of the rooms behind the two fingers, or they can't move: {NO_SETTING}", **once,
-              say="Cut the brim out of the rooms behind the two fingers, or they can't move."),
+        plate("Runner test, a piece of a tray's side", "PLA", ["test-rail"], f"standing as a tray does, with a {brim('test-rail')} brim. Trim it off, also out of the rooms behind the two fingers, or they can't move: {NO_SETTING}", **once,
+              say="Trim the brim off, also out of the rooms behind the two fingers, or they can't move."),
         plate("Runner test, pieces of a frame and a runner", "PETG", RUNNER_TEST,
               f"a piece of a frame's side, standing, with a {brim('test-channel')} brim: cut it out of the channel too. And a piece of a runner, lying, with its stop, both with a {brim('test-runner')} brim: trim it off clean, for they slide, also out of the runner's long groove, where the tray's side runs, and out of the stop's split, or it can't click in. And a spring. "
               "The spring goes into its pocket, the runner into the channel over it, the stop through the runner until it clicks, then the tray's side into the runner. It does all that a drawer does: it runs, stops, goes on when the first finger is pressed, "
@@ -424,13 +636,13 @@ def print_files(cid, foam):
                        say="It stands on its closed back. Trim the brim off."))
     if bay == "small":
         files.append(plate("Divider", "PETG", ["divider"], f"one for each frame with small drawers; flat, with a {brim('divider')} brim: trim it off, also beside the two catches, or they can't bend, and out of the groove in each end of its front bar, for the cord",
-                           say="Trim the brim off, also beside the two catches, or they can't bend, and out of the cord's groove at each end."))
+                           say="Trim the brim off, also beside the two catches, or they can't bend, and out of the cord's groove at each end.", short="Trim the brim off, also beside the two catches and in the groove at each end."))
     files += [
         plate("Runners, two, with their stops and springs", "PETG", RUNS,
               f"solid, {SOLID.infill} % infill: the file sets it. Lying on their sides, the runners and stops with a {brim('runner')} brim: trim it off clean, for it lies where they slide, also out of the runners' long groove, or the tray can't go in, and out of the stops' split, or they can't click in", file="runners", **drawer_,
-              say="They print solid. Trim the brims off clean, also out of the runners' long groove, where the tray slides, and out of the stops' split, or they can't click in.", short="Cut the brims out of the runners' long groove and out of the stops' split too."),
-        plate("Tray", "PLA", ["tray" + kind], f"flat, with a {brim('tray')} brim: it holds the ends of the fingers down as they print. Cut it out of the rooms behind the three fingers on each side, two for the stops and one, at the front, for the click, or they can't move: {NO_SETTING}", **drawer_,
-              say=CUT_TRAY, short=CUT_TRAY)]
+              say="They print solid. Trim the brims off clean, also out of the runners' long groove, where the tray slides, and out of the stops' split, or they can't click in.", short="Trim the brims off clean, the long groove's and splits' too."),
+        plate("Tray", "PLA", ["tray" + kind], f"flat, with a {brim('tray')} brim: it holds the ends of the fingers down as they print. Trim it off, or the front doesn't go on, also out of the rooms behind the three fingers on each side, two for the stops and one, at the front, for the click, or they can't move: {NO_SETTING}", **drawer_,
+              say=CUT_TRAY, short="Trim the brim off, also behind the three fingers on each side, or they can't move.")]
     if not foam:
         files.append(plate("Hole deck", "PLA", ["hole-deck"], "flat, no brim; it clicks into the tray", **drawer_, say="It lies flat and needs no brim.", short="It lies flat and needs no brim."))
     pattern = F.PATTERNS[foam]
@@ -440,7 +652,7 @@ def print_files(cid, foam):
               f"{'foam' if foam else 'hole deck'}", front="knob", **drawer_, say="It lies on its face, in the caliber's colour, and needs no brim.", short="It lies on its face, in the caliber's colour, and needs no brim."),
         plate("Knob, with its roof, cam and bolts", "PETG", [f"knob-{bay}", f"knob-roof-{bay}", f"knob-cam-{bay}", f"bolt-{bay}-left", f"bolt-{bay}-right"],
               f"in the frame's black. On their backs, the bolts lying, with a {brim('bolt')} brim: trim it off clean, for they slide, also beside their tips, which hold on to the frame there", front="knob", **drawer_,
-              say="Print them in black. Trim the bolts' brims off clean, also beside their tips: they slide.", short="Print them in black. Trim the bolts' brims off clean, also beside their tips."),
+              say="Print them in black. Trim the bolts' brims off clean, also beside their tips: they slide.", short="Print them in black. Trim the bolts' brims off clean, their tips' too."),
         plate("Knob's bar", "PETG", [f"knob-bar-{bay}"], f"in the runners' light colour, on its face, with a {brim('knob-bar')} brim: trim it off", front="knob", **drawer_,
               say="It is light, as the runners are. Trim the brim off.", short="It is light, as the runners are. Trim the brim off."),
         plate("Pull front", "PETG", [f"front-pull-{bay}"], "in the caliber's colour, on its back, the hood up, no brim", front="pull", **drawer_,
@@ -456,10 +668,13 @@ def print_files(cid, foam):
               say="One for each column. Trim the brim off, also out of the channels under it, or the feet won't go in.", short="Trim the brim off, the channels' too, or no foot fits."),
         plate("Feet, two", "PLA", {"foot": 2}, f"one plate for each base. They print solid, {SOLID.infill} % infill, for a column stands on them as it is pulled: the file sets it. Flat, with a {brim('foot')} brim: trim it off clean, for they slide, also from between the two arms, or they can't be pressed in", file="feet",
               say="One plate for each base. They print solid. Trim the brims off clean, also from between the two arms, or they can't be pressed in.", short="Trim the brims off, also from between the two arms, or they can't be pressed in."),
-        plate("Cover", "PLA", ["cover-plain"], f"one for each column; flat, its face up, with a {brim('cover-plain')} brim: trim it off, also out of the slots for the tabs and the clips"),
-        plate("Handle's cover", "PETG", ["cover-handle"], f"only for a stack that is carried, in place of its other cover; flat, its face up, with a {brim('cover-handle')} brim: trim it off, also out of the slots for the tabs and the clips"),
-        plate("Handle with its lock", "PETG", ["handle", "handle-lock"], f"goes with the handle's cover, for at most {B.HANDLE_FRAMES} frames; on its side, no brim, {prints_as('handle').profile.infill} % infill: the file sets it"),
-        plate("Wall tie and pin", "PETG", ["tie", "pin"], f"one for each column at a wall; the tie on its back, with a {brim('tie')} brim, and the pin on its own: trim the brim off")]
+        plate("Cover", "PLA", ["cover-plain"], f"one for each column; flat, its face up, with a {brim('cover-plain')} brim: trim it off, also out of the slots for the tabs and the clips",
+              say="One for each column. Trim the brim off, also out of the slots for the tabs and the clips.", short="Trim the brim off, also out of the slots for the tabs and the clips."),
+        plate("Handle's cover", "PETG", ["cover-handle"], f"only for a stack that is carried, in place of its other cover; flat, its face up, with a {brim('cover-handle')} brim: trim it off, also out of the slots for the tabs and the clips",
+              say=f"{EXTRA} Trim the brim off, also out of the slots for the tabs and the clips.", short="It is only for carrying. Trim the brim off, its slots' too."),
+        plate("Handle with its lock", "PETG", ["handle", "handle-lock"], f"goes with the handle's cover, for at most {B.HANDLE_FRAMES} frames; on its side, no brim, {prints_as('handle').profile.infill} % infill: the file sets it",
+              say=f"{EXTRA} It lies on its side and needs no brim.", short=EXTRA),
+        plate("Wall tie and pin", "PETG", ["tie", "pin"], f"one for each column at a wall; the tie on its back, with a {brim('tie')} brim, and the pin on its own: trim the brim off", say="One for each column. Trim the brim off the tie.", short="Trim the brim off the tie.")]
     return files
 
 
@@ -618,7 +833,7 @@ def entry(cid, foam, places, dias, w):
         "open": [0, -M.FULL, 0], "stops": [M.FIRST, M.FULL], "click_n": dict.fromkeys(FRONTS, click), "loads": load["loads"]["foam" if foam else "insert"], "rounds_z": load["rounds_z"],
         "explode": {"drawer": [0, -round(D.BACK_Y + EXPLODE, 2), 0]},
         "files": files, "stl": CP.stl_zip(PROD.name, VERSION, cid), "parts": parts, "specs": specs, "spec_shorts": shorts, "print_parts": rows, "print_files": print_files(cid, foam),
-        "animations": [], "buy": [["Under each base", f"{len(B.FEET) + 2} stick-on rubber feet, 10 mm across and 3 mm thick"], ["For each wall tie", "2 countersunk 4 mm screws, with plugs for your wall"]],
+        "animations": [animation(cid, places)], "buy": [["Under each base", f"{len(B.FEET) + 2} stick-on rubber feet, 10 mm across and 3 mm thick"], ["For each wall tie", "2 countersunk 4 mm screws, with plugs for your wall"]],
         "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks and cards (PLA) "
                         f"{LIGHT.walls} perimeters, {LIGHT.infill} % gyroid; frames, dividers, knob fronts (PETG), bases and plain covers (PLA) {SHELL.walls} perimeters, {SHELL.infill} %; the other PETG parts {FULL_.walls} perimeters, "
                         f"{FULL_.infill} % (all {WALLS_06} perimeters with the 0.6 mm nozzle), the handle {prints_as('handle').profile.infill} %; runners, with their stops and springs, and feet solid. With the brims; not a timed print",

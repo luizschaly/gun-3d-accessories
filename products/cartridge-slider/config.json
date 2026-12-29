@@ -92,7 +92,6 @@
       "Print": null,
       "Tests": "print them first"
      },
-     "animations": [],
      "buy": [
       ["Under each base", "6 stick-on rubber feet, 10 mm across and 3 mm thick"],
       ["For each wall tie", "2 countersunk 4 mm screws, with plugs for your wall"]
@@ -885,10 +884,10 @@
        "file": "models/v13/shared/print-test-tray-knob.3mf",
        "material": "PLA",
        "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-card-knob.stl"],
-       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Cut the brim out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The knob front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
+       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Trim the brim off, or the front doesn't go on, also out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The knob front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
        "front": "knob",
        "once": true,
-       "say": "Cut the brim out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
+       "say": "Trim the brim off, also out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 18.45, 0], [0.0, -21.55, 0]],
        "set": [2, 10, 4, 3],
@@ -911,7 +910,7 @@
        "note": "a small one, in any colour, on its face, and with it its knob, bar, roof, cam and bolts, the bar and the bolts with a 3 mm brim: trim it off clean, also beside the bolts' tips. Together, in this order: the bar into the knob; 90 mm of cord round the knob; both into the front from behind; the roof after them; the bolts from the sides, under it; the cam from behind; 281 mm of cord into the front's groove; then all of it onto the test's piece of a tray, for good. In the bay, a quarter turn of the knob should draw it in all round",
        "front": "knob",
        "once": true,
-       "say": "Trim the brims off, also beside the bolts' tips. Bar into the knob, cord round it, both in from behind; then roof, bolts from the sides, cam; cord into the groove. Press it onto the tray's end, for good. A quarter turn should draw it in.",
+       "say": "Trim the brims off, also beside the bolts' tips. Bar into the knob, cord round it, both in from behind; then roof, bolts, cam, and cord into the groove. Press it onto the tray's end, for good. A quarter turn should draw it in.",
        "bed_mm": [180, 180],
        "layout": [
         [-2.26, 34.38, 0],
@@ -932,10 +931,10 @@
        "file": "models/v13/shared/print-test-tray-pull.3mf",
        "material": "PLA",
        "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-card-pull.stl"],
-       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Cut the brim out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The pull front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
+       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Trim the brim off, or the front doesn't go on, also out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The pull front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
        "front": "pull",
        "once": true,
-       "say": "Cut the brim out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
+       "say": "Trim the brim off, also out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 13.9, 0], [0.0, -22.1, 0]],
        "set": [2, 10, 4, 3],
@@ -960,9 +959,9 @@
        "file": "models/v13/shared/print-test-rail.3mf",
        "material": "PLA",
        "parts": ["models/v13/shared/test-rail.stl"],
-       "note": "standing as a tray does, with a 5 mm brim. Cut it out of the rooms behind the two fingers, or they can't move: no slicer setting keeps it out of there",
+       "note": "standing as a tray does, with a 5 mm brim. Trim it off, also out of the rooms behind the two fingers, or they can't move: no slicer setting keeps it out of there",
        "once": true,
-       "say": "Cut the brim out of the rooms behind the two fingers, or they can't move.",
+       "say": "Trim the brim off, also out of the rooms behind the two fingers, or they can't move.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
@@ -1045,6 +1044,7 @@
        "parts": ["models/v13/shared/divider.stl"],
        "note": "one for each frame with small drawers; flat, with a 2.5 mm brim: trim it off, also beside the two catches, or they can't bend, and out of the groove in each end of its front bar, for the cord",
        "say": "Trim the brim off, also beside the two catches, or they can't bend, and out of the cord's groove at each end.",
+       "short": "Trim the brim off, also beside the two catches and in the groove at each end.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 10, 4, 3],
@@ -1065,7 +1065,7 @@
        "note": "solid, 100 % infill: the file sets it. Lying on their sides, the runners and stops with a 3 mm brim: trim it off clean, for it lies where they slide, also out of the runners' long groove, or the tray can't go in, and out of the stops' split, or they can't click in",
        "per": "drawer",
        "say": "They print solid. Trim the brims off clean, also out of the runners' long groove, where the tray slides, and out of the stops' split, or they can't click in.",
-       "short": "Cut the brims out of the runners' long groove and out of the stops' split too.",
+       "short": "Trim the brims off clean, the long groove's and splits' too.",
        "bed_mm": [180, 180],
        "layout": [[8.22, 0.0, 0], [-27.78, 0.0, 180], [33.22, 41.0, 0], [33.22, 69.0, 0], [36.22, 0.0, 0], [36.22, -54.0, 0]],
        "set": [2, 100, 4, 3],
@@ -1077,10 +1077,10 @@
        "file": "models/v13/{id}/{id}_print-tray.3mf",
        "material": "PLA",
        "parts": ["models/v13/{id}/{id}_tray.stl"],
-       "note": "flat, with a 3 mm brim: it holds the ends of the fingers down as they print. Cut it out of the rooms behind the three fingers on each side, two for the stops and one, at the front, for the click, or they can't move: no slicer setting keeps it out of there",
+       "note": "flat, with a 3 mm brim: it holds the ends of the fingers down as they print. Trim it off, or the front doesn't go on, also out of the rooms behind the three fingers on each side, two for the stops and one, at the front, for the click, or they can't move: no slicer setting keeps it out of there",
        "per": "drawer",
-       "say": "Cut the brim out of the rooms behind the three fingers on each side, or they can't move.",
-       "short": "Cut the brim out of the rooms behind the three fingers on each side, or they can't move.",
+       "say": "Trim the brim off, also out of the rooms behind the three fingers on each side, or they can't move.",
+       "short": "Trim the brim off, also behind the three fingers on each side, or they can't move.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
@@ -1128,7 +1128,7 @@
        "front": "knob",
        "per": "drawer",
        "say": "Print them in black. Trim the bolts' brims off clean, also beside their tips: they slide.",
-       "short": "Print them in black. Trim the bolts' brims off clean, also beside their tips.",
+       "short": "Print them in black. Trim the bolts' brims off clean, their tips' too.",
        "bed_mm": [180, 180],
        "layout": [[10.7, 25.54, 0], [-21.3, 33.54, 180], [-14.3, -0.46, 0], [27.7, -2.46, 90], [-15.3, -28.46, 0]],
        "set": [3, 15, 5, 4],
@@ -1272,6 +1272,8 @@
        "material": "PLA",
        "parts": ["models/v13/shared/cover-plain.stl"],
        "note": "one for each column; flat, its face up, with a 2.5 mm brim: trim it off, also out of the slots for the tabs and the clips",
+       "say": "One for each column. Trim the brim off, also out of the slots for the tabs and the clips.",
+       "short": "Trim the brim off, also out of the slots for the tabs and the clips.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 10, 4, 3],
@@ -1283,6 +1285,8 @@
        "material": "PETG",
        "parts": ["models/v13/shared/cover-handle.stl"],
        "note": "only for a stack that is carried, in place of its other cover; flat, its face up, with a 2.5 mm brim: trim it off, also out of the slots for the tabs and the clips",
+       "say": "It is only for carrying, so it isn't in the sums. Trim the brim off, also out of the slots for the tabs and the clips.",
+       "short": "It is only for carrying. Trim the brim off, its slots' too.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 15, 5, 4],
@@ -1294,6 +1298,8 @@
        "material": "PETG",
        "parts": ["models/v13/shared/handle.stl", "models/v13/shared/handle-lock.stl"],
        "note": "goes with the handle's cover, for at most 2 frames; on its side, no brim, 30 % infill: the file sets it",
+       "say": "It is only for carrying, so it isn't in the sums. It lies on its side and needs no brim.",
+       "short": "It is only for carrying, so it isn't in the sums.",
        "bed_mm": [180, 180],
        "layout": [[9.55, 0.0, 0], [-28.45, 0.0, 270]],
        "set": [3, 30, 5, 4],
@@ -1306,11 +1312,1367 @@
        "material": "PETG",
        "parts": ["models/v13/shared/tie.stl", "models/v13/shared/pin.stl"],
        "note": "one for each column at a wall; the tie on its back, with a 3 mm brim, and the pin on its own: trim the brim off",
+       "say": "One for each column. Trim the brim off the tie.",
+       "short": "Trim the brim off the tie.",
        "bed_mm": [180, 180],
        "layout": [[-9.85, 18.25, 0], [18.15, -17.75, 90]],
        "set": [3, 15, 5, 4],
        "brims": [["Wall tie", 3]],
        "on": [["Wall tie", 1], ["Pin", 1]]
+      }
+     ],
+     "animations": [
+      {
+       "name": "A drawer, a wall, and how to carry it",
+       "items": [
+        {
+         "id": "tray",
+         "file": "models/v13/{id}/{id}_tray.stl",
+         "name": "Tray",
+         "color": "#4A4F54",
+         "at": [0, 0, 0],
+         "group": ["drawer", "column"],
+         "variants": ["insert"]
+        },
+        {
+         "id": "tray",
+         "file": "models/v13/{id}/{id}_tray-foam.stl",
+         "name": "Tray",
+         "color": "#4A4F54",
+         "at": [0, 0, 0],
+         "group": ["drawer", "column"],
+         "variants": ["foam"]
+        },
+        {
+         "id": "deck",
+         "file": "models/v13/{id}/{id}_hole-deck.stl",
+         "name": "Hole deck",
+         "color": "#4A4F54",
+         "at": [3.9, 25.8, 11.96],
+         "from": [0.0, 0.0, 45.0],
+         "group": ["drawer", "column"],
+         "alpha": 1,
+         "variants": ["insert"]
+        },
+        {
+         "id": "deck",
+         "file": "models/v13/{id}/{id}_foam-pad.stl",
+         "name": "Foam pad",
+         "color": "#3B4550",
+         "at": [3.85, 25.75, 8.51],
+         "from": [0.0, 0.0, 45.0],
+         "group": ["drawer", "column"],
+         "alpha": 1,
+         "variants": ["foam"]
+        },
+        {
+         "id": "front",
+         "file": "models/v13/shared/front-knob-small-hexagons.stl",
+         "name": "Knob front",
+         "at": [-9.95, -11.0, -4.9],
+         "flip": true,
+         "stand": true,
+         "from": [0.0, -75.0, 0.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 17.2],
+         "tilt": 90,
+         "front": "knob",
+         "variants": ["insert"]
+        },
+        {
+         "id": "front",
+         "file": "models/v13/shared/front-knob-small-stripes.stl",
+         "name": "Knob front",
+         "at": [-9.95, -11.0, -4.9],
+         "flip": true,
+         "stand": true,
+         "from": [0.0, -75.0, 0.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 17.2],
+         "tilt": 90,
+         "front": "knob",
+         "variants": ["foam"]
+        },
+        {
+         "id": "front",
+         "file": "models/v13/shared/front-pull-small.stl",
+         "name": "Pull front",
+         "at": [-5.3, -11.0, -0.25],
+         "stand": true,
+         "from": [0.0, -75.0, 0.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 17.2],
+         "tilt": 90,
+         "front": "pull"
+        },
+        {
+         "id": "seal",
+         "file": "models/v13/shared/_assembly/cord-small.stl",
+         "name": "Seal cord",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, 0.0],
+         "from": [0.0, -75.0, 45.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 17.2],
+         "tilt": 90,
+         "front": "knob"
+        },
+        {
+         "id": "seal",
+         "file": "models/v13/shared/_assembly/strip-small.stl",
+         "name": "Seal strip",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, 0.0],
+         "from": [0.0, -75.0, 45.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 17.2],
+         "tilt": 90,
+         "front": "pull"
+        },
+        {
+         "id": "knob",
+         "file": "models/v13/shared/knob-small.stl",
+         "name": "Knob",
+         "color": "#1B1D1F",
+         "at": [28.65, -15.5, 2.2],
+         "stand": true,
+         "from": [0.0, -75.0, 55.0],
+         "group": ["drawer", "column", "front", "knobs"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 17.2],
+         "tilt": 90,
+         "turns": {"about": [43.65, 0, 17.2], "axis": [0, -1, 0], "free": 90},
+         "front": "knob"
+        },
+        {
+         "id": "bar",
+         "file": "models/v13/shared/knob-bar-small.stl",
+         "name": "Knob's bar",
+         "color": "#C9CDD0",
+         "at": [32.65, -25.0, 11.2],
+         "flip": true,
+         "stand": true,
+         "from": [45.0, -75.0, 55.0],
+         "group": ["drawer", "column", "front", "knobs"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 17.2],
+         "tilt": 90,
+         "turns": {"about": [43.65, 0, 17.2], "axis": [0, -1, 0], "free": 90},
+         "front": "knob"
+        },
+        {
+         "id": "ring",
+         "file": "models/v13/shared/_assembly/knob-cord-small.stl",
+         "name": "Knob's cord",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, 0.0],
+         "from": [0.0, -75.0, 80.0],
+         "group": ["drawer", "column", "front", "knobs"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 17.2],
+         "tilt": 90,
+         "front": "knob"
+        },
+        {
+         "id": "roof",
+         "file": "models/v13/shared/knob-roof-small.stl",
+         "name": "Knob's roof",
+         "color": "#1B1D1F",
+         "at": [27.8, 1.2, 17.9],
+         "stand": true,
+         "from": [0.0, -75.0, 40.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 17.2],
+         "tilt": 90,
+         "front": "knob"
+        },
+        {
+         "id": "bolt-left",
+         "file": "models/v13/shared/bolt-small-left.stl",
+         "name": "Bolt",
+         "color": "#1B1D1F",
+         "at": [-5.4, 1.5, 2.6],
+         "from": [-60.0, -75.0, 0.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "locks": [2.6, 0, 0],
+         "hinge": [43.65, -11.0, 17.2],
+         "tilt": 90,
+         "front": "knob"
+        },
+        {
+         "id": "bolt-right",
+         "file": "models/v13/shared/bolt-small-right.stl",
+         "name": "Bolt",
+         "color": "#1B1D1F",
+         "at": [49.4, 1.5, 2.6],
+         "from": [60.0, -75.0, 0.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "locks": [-2.6, 0, 0],
+         "hinge": [43.65, -11.0, 17.2],
+         "tilt": 90,
+         "front": "knob"
+        },
+        {
+         "id": "cam",
+         "file": "models/v13/shared/knob-cam-small.stl",
+         "name": "Knob's cam",
+         "color": "#1B1D1F",
+         "at": [28.6, -5.1, 2.15],
+         "stand": true,
+         "from": [0.0, -75.0, 40.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 17.2],
+         "tilt": 90,
+         "turns": {"about": [43.65, 0, 17.2], "axis": [0, -1, 0], "free": 90},
+         "front": "knob"
+        },
+        {
+         "id": "card",
+         "file": "models/v13/{id}/{id}_card-knob.stl",
+         "name": "Card",
+         "color": "#1B1D1F",
+         "at": [-6.05, -12.2, 1.15],
+         "stand": true,
+         "from": [0.0, -38.75, -6.1],
+         "group": ["drawer", "column"],
+         "alpha": 0,
+         "hinge": [43.65, -11.6, 31.65],
+         "tilt": -5.14,
+         "front": "knob"
+        },
+        {
+         "id": "card",
+         "file": "models/v13/{id}/{id}_card-pull.stl",
+         "name": "Card",
+         "color": "#1B1D1F",
+         "at": [0.5, -1.4, 2.7],
+         "stand": true,
+         "from": [0.0, -51.4, -6.65],
+         "group": ["drawer", "column"],
+         "alpha": 0,
+         "hinge": [43.65, 1.6, 2.7],
+         "tilt": -9.89,
+         "front": "pull",
+         "variants": ["insert"]
+        },
+        {
+         "id": "card",
+         "file": "models/v13/{id}/{id}_card-pull-foam.stl",
+         "name": "Card",
+         "color": "#1B1D1F",
+         "at": [0.5, -1.4, 2.7],
+         "stand": true,
+         "from": [0.0, -51.4, -6.65],
+         "group": ["drawer", "column"],
+         "alpha": 0,
+         "hinge": [43.65, 1.6, 2.7],
+         "tilt": -9.89,
+         "front": "pull",
+         "variants": ["foam"]
+        },
+        {
+         "id": "cassette",
+         "file": "models/v13/shared/silica-cassette-small.stl",
+         "name": "Silica cassette",
+         "color": "#ECEBE6",
+         "at": [5.2, 15.0, 1.6],
+         "from": [0.0, 0.0, 80.0],
+         "group": ["drawer", "column", "silica"],
+         "alpha": 0
+        },
+        {
+         "id": "lid",
+         "file": "models/v13/shared/silica-cassette-lid-small.stl",
+         "name": "Silica cassette's lid",
+         "color": "#ECEBE6",
+         "at": [1.2, 15.0, 19.6],
+         "flip": true,
+         "from": [0.0, 0.0, 105.0],
+         "group": ["drawer", "column", "silica"],
+         "alpha": 0
+        },
+        {
+         "id": "rounds",
+         "rounds": true,
+         "name": "Rounds",
+         "from": [0, 0, 90],
+         "group": ["drawer", "column"],
+         "alpha": 0
+        },
+        {
+         "id": "base1",
+         "file": "models/v13/shared/base.stl",
+         "name": "Base",
+         "color": "#C9CDD0",
+         "at": [-10.35, 0.0, -17.3],
+         "group": ["column"],
+         "alpha": 0
+        },
+        {
+         "id": "foot-left1",
+         "file": "models/v13/shared/foot.stl",
+         "name": "Foot",
+         "color": "#C9CDD0",
+         "at": [-4.294, -46.0, -17.3],
+         "from": [0.0, -60.0, 0.0],
+         "group": ["column", "feet1"],
+         "alpha": 0
+        },
+        {
+         "id": "foot-right1",
+         "file": "models/v13/shared/foot.stl",
+         "name": "Foot",
+         "color": "#C9CDD0",
+         "at": [69.706, -46.0, -17.3],
+         "from": [0.0, -60.0, 0.0],
+         "group": ["column", "feet1"],
+         "alpha": 0
+        },
+        {
+         "id": "rubber",
+         "lathe": [[0, 0], [5.0, 0], [5.0, 2.2], [0, 2.2]],
+         "spots": [[1.65, 164.0, 0], [85.65, 164.0, 0], [25.65, 9.0, 0], [61.65, 9.0, 0]],
+         "name": "Rubber foot",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, -19.5],
+         "from": [0, 0, -25],
+         "group": ["column", "rubber1"],
+         "alpha": 0
+        },
+        {
+         "id": "rubber",
+         "lathe": [[0, 0], [5.0, 0], [5.0, 2.2], [0, 2.2]],
+         "spots": [[6.65, -39.0, 0], [80.65, -39.0, 0]],
+         "name": "Rubber foot",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, -19.5],
+         "from": [0, -60, -25],
+         "group": ["column", "feet1", "rubber1"],
+         "alpha": 0
+        },
+        {
+         "id": "base2",
+         "file": "models/v13/shared/base.stl",
+         "name": "Base",
+         "color": "#C9CDD0",
+         "at": [97.65, 0.0, -17.3],
+         "group": ["side"],
+         "alpha": 0
+        },
+        {
+         "id": "foot-left2",
+         "file": "models/v13/shared/foot.stl",
+         "name": "Foot",
+         "color": "#C9CDD0",
+         "at": [103.706, -46.0, -17.3],
+         "group": ["side", "feet2"],
+         "alpha": 0
+        },
+        {
+         "id": "foot-right2",
+         "file": "models/v13/shared/foot.stl",
+         "name": "Foot",
+         "color": "#C9CDD0",
+         "at": [177.706, -46.0, -17.3],
+         "group": ["side", "feet2"],
+         "alpha": 0
+        },
+        {
+         "id": "rubber",
+         "lathe": [[0, 0], [5.0, 0], [5.0, 2.2], [0, 2.2]],
+         "spots": [[1.65, 164.0, 0], [85.65, 164.0, 0], [25.65, 9.0, 0], [61.65, 9.0, 0]],
+         "name": "Rubber foot",
+         "color": "#1E2328",
+         "at": [108.0, 0.0, -19.5],
+         "group": ["side", "rubber2"],
+         "alpha": 0
+        },
+        {
+         "id": "rubber",
+         "lathe": [[0, 0], [5.0, 0], [5.0, 2.2], [0, 2.2]],
+         "spots": [[6.65, -39.0, 0], [80.65, -39.0, 0]],
+         "name": "Rubber foot",
+         "color": "#1E2328",
+         "at": [108.0, 0.0, -19.5],
+         "group": ["side", "feet2", "rubber2"],
+         "alpha": 0
+        },
+        {
+         "id": "frame1",
+         "file": "models/v13/shared/frame.stl",
+         "name": "Frame",
+         "color": "#1B1D1F",
+         "at": [-10.35, 0.0, -5.3],
+         "stand": true,
+         "from": [0.0, -16.0, 55.0],
+         "group": ["column"],
+         "alpha": 0
+        },
+        {
+         "id": "clips1",
+         "file": "models/v13/shared/clip.stl",
+         "name": "Clip",
+         "color": "#C9CDD0",
+         "at": [7.6, 0.5, -6.7],
+         "from": [0.0, -60.0, 0.0],
+         "group": ["column"],
+         "alpha": 0,
+         "places": [[0, 0, 0], [56.0, 0.0, 0.0]]
+        },
+        {
+         "id": "frame2",
+         "file": "models/v13/shared/frame.stl",
+         "name": "Frame",
+         "color": "#1B1D1F",
+         "at": [-10.35, 0.0, 84.7],
+         "stand": true,
+         "from": [0.0, -16.0, 55.0],
+         "group": ["column"],
+         "alpha": 0
+        },
+        {
+         "id": "clips2",
+         "file": "models/v13/shared/clip.stl",
+         "name": "Clip",
+         "color": "#C9CDD0",
+         "at": [7.6, 0.5, 83.3],
+         "from": [0.0, -60.0, 0.0],
+         "group": ["column"],
+         "alpha": 0,
+         "places": [[0, 0, 0], [56.0, 0.0, 0.0]]
+        },
+        {
+         "id": "frame3",
+         "file": "models/v13/shared/frame.stl",
+         "name": "Frame",
+         "color": "#1B1D1F",
+         "at": [97.65, 0.0, -5.3],
+         "stand": true,
+         "from": [0.0, -16.0, 55.0],
+         "group": ["side"],
+         "alpha": 0
+        },
+        {
+         "id": "clips3",
+         "file": "models/v13/shared/clip.stl",
+         "name": "Clip",
+         "color": "#C9CDD0",
+         "at": [115.6, 0.5, -6.7],
+         "from": [0.0, -60.0, 0.0],
+         "group": ["side"],
+         "alpha": 0,
+         "places": [[0, 0, 0], [56.0, 0.0, 0.0]]
+        },
+        {
+         "id": "beside",
+         "file": "models/v13/shared/clip.stl",
+         "name": "Clip",
+         "color": "#C9CDD0",
+         "at": [96.25, 0.5, 9.15],
+         "side": -1,
+         "from": [0.0, -60.0, 0.0],
+         "alpha": 0
+        },
+        {
+         "id": "divider",
+         "file": "models/v13/shared/divider.stl",
+         "name": "Divider",
+         "color": "#1B1D1F",
+         "at": [-7.1, 0.1, 35.1],
+         "from": [0.0, -220.0, 0.0],
+         "group": ["column"],
+         "alpha": 0
+        },
+        {
+         "id": "cord-in-divider",
+         "file": "models/v13/shared/_assembly/divider-cords.stl",
+         "name": "Divider's cords",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, 0.0],
+         "from": [0.0, -245.0, 0.0],
+         "group": ["column"],
+         "alpha": 0
+        },
+        {
+         "id": "dividers",
+         "file": "models/v13/shared/divider.stl",
+         "name": "Divider",
+         "color": "#1B1D1F",
+         "at": [-7.1, 0.1, 125.1],
+         "from": [0.0, -220.0, 0.0],
+         "group": ["column"],
+         "alpha": 0
+        },
+        {
+         "id": "cord-in-dividers",
+         "file": "models/v13/shared/_assembly/divider-cords.stl",
+         "name": "Divider's cords",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, 90.0],
+         "from": [0.0, -220.0, 0.0],
+         "group": ["column"],
+         "alpha": 0
+        },
+        {
+         "id": "dividers",
+         "file": "models/v13/shared/divider.stl",
+         "name": "Divider",
+         "color": "#1B1D1F",
+         "at": [100.9, 0.1, 35.1],
+         "from": [0.0, -220.0, 0.0],
+         "group": ["side"],
+         "alpha": 0
+        },
+        {
+         "id": "cord-in-dividers",
+         "file": "models/v13/shared/_assembly/divider-cords.stl",
+         "name": "Divider's cords",
+         "color": "#1E2328",
+         "at": [108.0, 0.0, 0.0],
+         "from": [0.0, -220.0, 0.0],
+         "group": ["side"],
+         "alpha": 0
+        },
+        {
+         "id": "cover1",
+         "file": "models/v13/shared/cover-plain.stl",
+         "name": "Cover",
+         "color": "#1B1D1F",
+         "at": [-10.35, 0.0, 174.7],
+         "from": [0.0, -16.0, 55.0],
+         "group": ["column", "covers"],
+         "alpha": 0
+        },
+        {
+         "id": "clips-cover1",
+         "file": "models/v13/shared/clip.stl",
+         "name": "Clip",
+         "color": "#C9CDD0",
+         "at": [7.6, 0.5, 173.3],
+         "from": [0.0, -60.0, 0.0],
+         "group": ["column", "clips-covers"],
+         "alpha": 0,
+         "places": [[0, 0, 0], [56.0, 0.0, 0.0]]
+        },
+        {
+         "id": "tie1",
+         "file": "models/v13/shared/tie.stl",
+         "name": "Wall tie",
+         "color": "#C9CDD0",
+         "at": [18.65, 137.0, 174.7],
+         "stand": true,
+         "from": [0.0, 0.0, 45.0],
+         "group": ["ties"],
+         "alpha": 0
+        },
+        {
+         "id": "pin1",
+         "file": "models/v13/shared/pin.stl",
+         "name": "Pin",
+         "color": "#C9CDD0",
+         "at": [21.65, 162.95, 175.9],
+         "stand": true,
+         "from": [0.0, 0.0, 40.0],
+         "group": ["pins"],
+         "alpha": 0
+        },
+        {
+         "id": "cover2",
+         "file": "models/v13/shared/cover-plain.stl",
+         "name": "Cover",
+         "color": "#1B1D1F",
+         "at": [97.65, 0.0, 84.7],
+         "from": [0.0, -16.0, 55.0],
+         "group": ["side", "covers"],
+         "alpha": 0
+        },
+        {
+         "id": "clips-cover2",
+         "file": "models/v13/shared/clip.stl",
+         "name": "Clip",
+         "color": "#C9CDD0",
+         "at": [115.6, 0.5, 83.3],
+         "from": [0.0, -60.0, 0.0],
+         "group": ["side", "clips-covers"],
+         "alpha": 0,
+         "places": [[0, 0, 0], [56.0, 0.0, 0.0]]
+        },
+        {
+         "id": "tie2",
+         "file": "models/v13/shared/tie.stl",
+         "name": "Wall tie",
+         "color": "#C9CDD0",
+         "at": [126.65, 137.0, 84.7],
+         "stand": true,
+         "from": [0.0, 0.0, 45.0],
+         "group": ["ties"],
+         "alpha": 0
+        },
+        {
+         "id": "pin2",
+         "file": "models/v13/shared/pin.stl",
+         "name": "Pin",
+         "color": "#C9CDD0",
+         "at": [129.65, 162.95, 85.9],
+         "stand": true,
+         "from": [0.0, 0.0, 40.0],
+         "group": ["pins"],
+         "alpha": 0
+        },
+        {
+         "id": "screws1",
+         "lathe": [[0, 0], [2.0, 0], [2.0, 24.2], [4.0, 26.4], [0, 26.4]],
+         "dir": [0, -1, 0],
+         "name": "Screw",
+         "color": "#1B1D1F",
+         "from": [0, -45, 0],
+         "group": ["screws"],
+         "alpha": 0,
+         "spots": [[30.65, 200.0, 195.9], [56.65, 200.0, 195.9]]
+        },
+        {
+         "id": "screws2",
+         "lathe": [[0, 0], [2.0, 0], [2.0, 24.2], [4.0, 26.4], [0, 26.4]],
+         "dir": [0, -1, 0],
+         "name": "Screw",
+         "color": "#1B1D1F",
+         "from": [0, -45, 0],
+         "group": ["screws"],
+         "alpha": 0,
+         "spots": [[138.65, 200.0, 105.9], [164.65, 200.0, 105.9]]
+        },
+        {
+         "id": "wall",
+         "box": [324.0, 6, 315.0],
+         "at": [-64.8, 180.0, -19.5],
+         "name": "The wall",
+         "color": "#30383A",
+         "alpha": 0
+        },
+        {
+         "id": "spring-left",
+         "file": "models/v13/shared/runner-spring.stl",
+         "name": "Runner's spring",
+         "color": "#C9CDD0",
+         "at": [-8.45, 31.0, 11.7],
+         "side": true,
+         "from": [22.0, 0.0, 0.0],
+         "group": ["column", "springs"],
+         "alpha": 0
+        },
+        {
+         "id": "runner-left",
+         "file": "models/v13/shared/runner.stl",
+         "name": "Runner",
+         "color": "#C9CDD0",
+         "at": [-5.63, 12.7, 6.0],
+         "side": true,
+         "from": [0.0, -300.0, 0.0],
+         "group": ["column", "runners"],
+         "alpha": 0
+        },
+        {
+         "id": "stop-left",
+         "file": "models/v13/shared/runner-stop.stl",
+         "name": "Runner's stop",
+         "color": "#C9CDD0",
+         "at": [-7.2, 153.4, 17.35],
+         "side": true,
+         "from": [16.0, -92.0, 0.0],
+         "group": ["column", "runners", "stops"],
+         "alpha": 0
+        },
+        {
+         "id": "spring-right",
+         "file": "models/v13/shared/runner-spring.stl",
+         "name": "Runner's spring",
+         "color": "#C9CDD0",
+         "at": [93.15, 31.0, 11.7],
+         "side": true,
+         "from": [-22.0, 0.0, 0.0],
+         "group": ["column", "springs"],
+         "alpha": 0
+        },
+        {
+         "id": "runner-right",
+         "file": "models/v13/shared/runner.stl",
+         "name": "Runner",
+         "color": "#C9CDD0",
+         "at": [87.75, 12.7, 6.0],
+         "side": -1,
+         "from": [0.0, -300.0, 0.0],
+         "group": ["column", "runners"],
+         "alpha": 0
+        },
+        {
+         "id": "stop-right",
+         "file": "models/v13/shared/runner-stop.stl",
+         "name": "Runner's stop",
+         "color": "#C9CDD0",
+         "at": [90.65, 153.4, 17.35],
+         "side": -1,
+         "from": [-16.0, -92.0, 0.0],
+         "group": ["column", "runners", "stops"],
+         "alpha": 0
+        },
+        {"id": "next", "like": ["drawer"], "places": [[108.0, 0, 0]], "group": ["side", "fronts"], "alpha": 0},
+        {
+         "id": "next-runners",
+         "like": ["runners"],
+         "places": [[108.0, 0, 0]],
+         "group": ["side", "runners-more"],
+         "alpha": 0
+        },
+        {"id": "top", "like": ["drawer"], "places": [[0.0, 0.0, 135.0]], "group": ["column", "fronts"], "alpha": 0},
+        {
+         "id": "top-runners",
+         "like": ["runners"],
+         "places": [[0.0, 0.0, 135.0]],
+         "group": ["column", "runners-more"],
+         "alpha": 0
+        },
+        {
+         "id": "more",
+         "like": ["front", "card"],
+         "places": [[0.0, 0.0, 45.0], [0.0, 0.0, 90.0]],
+         "group": ["column", "fronts"],
+         "alpha": 0
+        },
+        {
+         "id": "more-runners",
+         "like": ["runners"],
+         "places": [[0.0, 0.0, 45.0], [0.0, 0.0, 90.0]],
+         "group": ["column", "runners-more"],
+         "alpha": 0
+        },
+        {
+         "id": "more",
+         "like": ["front", "card"],
+         "places": [[108.0, 0.0, 45.0]],
+         "group": ["side", "fronts"],
+         "alpha": 0
+        },
+        {
+         "id": "more-runners",
+         "like": ["runners"],
+         "places": [[108.0, 0.0, 45.0]],
+         "group": ["side", "runners-more"],
+         "alpha": 0
+        },
+        {
+         "id": "cover-handle",
+         "file": "models/v13/shared/cover-handle.stl",
+         "name": "Handle's cover",
+         "color": "#1B1D1F",
+         "at": [-10.35, 0.0, 174.7],
+         "from": [0.0, -120.0, 110.0],
+         "group": ["carrier"],
+         "alpha": 0
+        },
+        {
+         "id": "handle",
+         "file": "models/v13/shared/handle.stl",
+         "name": "Handle",
+         "color": "#C9CDD0",
+         "at": [30.65, 27.0, 175.1],
+         "side": true,
+         "from": [0.0, -116.85, 170.0],
+         "group": ["carrier"],
+         "alpha": 0
+        },
+        {
+         "id": "lock",
+         "file": "models/v13/shared/handle-lock.stl",
+         "name": "Handle's lock",
+         "color": "#C9CDD0",
+         "at": [31.05, 73.88, 175.1],
+         "from": [0.0, -113.876, 85.0],
+         "group": ["carrier"],
+         "alpha": 0
+        },
+        {"id": "press-left", "arrow": [55, 0, 0], "at": [-65.3, -25.6, 5.0], "name": "Press"},
+        {"id": "press-right", "arrow": [-55, 0, 0], "at": [152.7, -25.6, 5.0], "name": "Press"}
+       ],
+       "steps": [
+        {
+         "caption": "Press the hole deck into the tray. It rests on the posts and clicks in under four bumps.",
+         "look": [-1.0, 0.6],
+         "duration": 1.2,
+         "hold": 1.6,
+         "variants": ["insert"],
+         "warn": "Don't lean on the deck.",
+         "set": {"deck": {"move": [0, 0, -45], "hl": 1}}
+        },
+        {
+         "caption": "Lay the foam pad into the tray. It lies loose on the posts, so a worn one is soon changed.",
+         "look": [-1.0, 0.6],
+         "duration": 1.2,
+         "hold": 1.6,
+         "variants": ["foam"],
+         "set": {"deck": {"move": [0, 0, -45], "hl": 1}}
+        },
+        {
+         "caption": "Press the cord into the front's groove. Cut it a little short rather than stretch it, and fix it with a drop of glue if need be.",
+         "look": [-0.7, 0.8],
+         "near": ["front", "seal"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "front": "knob",
+         "set": [
+          {
+           "tray": {"alpha": 0},
+           "deck": {"alpha": 0},
+           "front": {"alpha": 1},
+           "knobs": {"alpha": 0},
+           "roof": {"alpha": 0},
+           "bolt-left": {"alpha": 0},
+           "bolt-right": {"alpha": 0},
+           "cam": {"alpha": 0}
+          },
+          {"seal": {"move": [0, 0, -45], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Stick the seal strip round the front. It lies in the channel, its two ends close together.",
+         "look": [-0.7, 0.8],
+         "near": ["front", "seal"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "front": "pull",
+         "set": [
+          {"tray": {"alpha": 0}, "deck": {"alpha": 0}, "front": {"alpha": 1}},
+          {"seal": {"move": [0, 0, -45], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Put the bar and a ring of cord on the knob. The bar slides in from the side, and the ring goes on from behind.",
+         "look": [-0.7, 0.7],
+         "near": ["knobs"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "front": "knob",
+         "set": [
+          {"front": {"alpha": 0}, "seal": {"alpha": 0}, "knob": {"alpha": 1}, "bar": {"alpha": 1}},
+          {"bar": {"move": [-45, 0, 0], "hl": 1}},
+          {"ring": {"move": [0, 0, -25], "alpha": 1, "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Put the knob into the front. It goes in from behind, then the roof over it, the bolts from both sides, and the cam. The roof is loose until the bolts hold it.",
+         "look": [-0.7, 0.8],
+         "near": ["front"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "It goes in from behind, then roof, bolts and cam.",
+         "more": "which way",
+         "warn": "Keep the front on its face until the bolts are in.",
+         "front": "knob",
+         "set": [
+          {
+           "front": {"alpha": 1},
+           "seal": {"alpha": 1},
+           "roof": {"alpha": 0},
+           "bolt-left": {"alpha": 0},
+           "bolt-right": {"alpha": 0},
+           "cam": {"alpha": 0}
+          },
+          {"knobs": {"move": [0, 0, -55], "hl": 1}},
+          {"roof": {"move": [0, 0, -40], "alpha": 1, "hl": 1}},
+          {
+           "bolt-left": {"move": [60, 0, 0], "alpha": 1, "hl": 1},
+           "bolt-right": {"move": [-60, 0, 0], "alpha": 1, "hl": 1}
+          },
+          {"cam": {"move": [0, 0, -40], "alpha": 1, "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Press the front onto the tray for good. Its four hooks click in.",
+         "look": [-1.0, 0.4],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"front": {"tilt": 0}, "tray": {"alpha": 1}, "deck": {"alpha": 1}},
+          {"front": {"move": [0, 75.0, 0], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Set the card into the front. Its upper edge goes up behind the face, then the card drops into its place.",
+         "look": [-0.8, 0.2],
+         "near": ["card", "front"],
+         "duration": 0.45,
+         "hold": 1.6,
+         "glide": true,
+         "front": "knob",
+         "set": [
+          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 5.93, 0.0], "tilt": -5.14, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 3.17, 2.76], "tilt": -4.59, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 0.0, 3.34], "tilt": 0.0, "alpha": 1, "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Set the card into the front. Its upper edge goes up under the hood, then its lower edge in over two bumps.",
+         "look": [-0.8, 0.2],
+         "near": ["card", "front"],
+         "duration": 0.45,
+         "hold": 1.6,
+         "glide": true,
+         "front": "pull",
+         "set": [
+          {"card": {"move": [0, 6.85, 0.0], "tilt": -9.89, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 6.86, 0.0], "tilt": -9.89, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 6.85, 0.0], "tilt": -9.89, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 6.85, 0.0], "tilt": -9.89, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 6.85, 0.0], "tilt": -9.89, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 5.82, 2.54], "tilt": -16.02, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 5.87, 2.94], "tilt": -9.38, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 5.45, 1.17], "tilt": -0.0, "alpha": 1, "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Fill the cassette with silica. About 7.5 g go in; press the lid on, and set it in right behind the front, its slots toward the rounds.",
+         "look": [-0.8, 0.6],
+         "near": ["tray", "front", "silica"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"silica": {"alpha": 1}},
+          {"lid": {"move": [0, 0, -25], "hl": 1}},
+          {"silica": {"move": [0, 0, -80], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Put the base on its feet. Stick four rubber feet under the base and one under each foot, and slide the feet in from the front until they click.",
+         "look": [-0.9, -0.5],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"drawer": {"alpha": 0}, "base1": {"alpha": 1}, "feet1": {"alpha": 1}, "rubber1": {"alpha": 1}},
+          {"rubber1": {"move": [0, 0, 25], "hl": 1}},
+          {"feet1": {"move": [0, 60, 0], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Set an empty frame on the base. Put it down a little too far forward, then push it back until it stops.",
+         "look": [-1.0, 0.5],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"frame1": {"alpha": 1}, "drawer": {"move": [0, -300, 0]}},
+          {"frame1": {"move": [0, 0, -55]}},
+          {"frame1": {"move": [0, 16.0, 0], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Push two clips into the seam. They go in from the front and keep the frame from sliding forward again.",
+         "look": [-1.15, 0.35],
+         "near": ["clips1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [{"clips1": {"alpha": 1}}, {"clips1": {"move": [0, 60, 0], "hl": 1}}]
+        },
+        {
+         "caption": "Set the next frame on top. It goes on the same way, with two clips.",
+         "look": [-1.0, 0.45],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"frame2": {"alpha": 1}},
+          {"frame2": {"move": [0, 0, -55]}},
+          {"frame2": {"move": [0, 16.0, 0], "hl": 1}},
+          {"clips2": {"alpha": 1}, "look": [-1.15, 0.35], "near": ["clips2"]},
+          {"clips2": {"move": [0, 60, 0], "hl": 1}},
+          {"look": [-1.0, 0.45], "near": ["column"]}
+         ]
+        },
+        {
+         "caption": "Set a frame beside it on a base of its own. One more clip from the front holds the two neighbours together.",
+         "look": [-0.6, 0.45],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"base2": {"alpha": 1}, "feet2": {"alpha": 1}, "rubber2": {"alpha": 1}},
+          {"frame3": {"alpha": 1}},
+          {"frame3": {"move": [0, 0, -55]}},
+          {"frame3": {"move": [0, 16.0, 0], "hl": 1}},
+          {"clips3": {"alpha": 1}, "beside": {"alpha": 1}, "look": [-1.2, 0.35], "near": ["clips3", "beside"]},
+          {"clips3": {"move": [0, 60, 0], "hl": 1}},
+          {"beside": {"move": [0, 60, 0], "hl": 1}},
+          {"look": [-0.8, 0.45], "near": ["column", "side"]}
+         ]
+        },
+        {
+         "caption": "Push a divider into each frame. A piece of cord goes into both its ends, then it slides in until it clicks.",
+         "look": [-0.6, 0.35],
+         "near": ["cord-in-divider"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"divider": {"alpha": 1}, "cord-in-divider": {"alpha": 1}},
+          {"cord-in-divider": {"move": [0, 25, 0], "hl": 1}},
+          {
+           "divider": {"move": [0, 220, 0], "hl": 1},
+           "cord-in-divider": {"move": [0, 220, 0]},
+           "look": [-0.75, 0.5],
+           "near": ["divider", "frame1"]
+          },
+          {
+           "dividers": {"move": [0, 220, 0], "alpha": 1},
+           "cord-in-dividers": {"move": [0, 220, 0], "alpha": 1},
+           "look": [-1.0, 0.4],
+           "near": ["column", "side"]
+          }
+         ]
+        },
+        {
+         "caption": "Put a cover on each column. It goes on as a frame does, with two clips.",
+         "look": [-0.85, 0.6],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"covers": {"alpha": 1}},
+          {"covers": {"move": [0, 0, -55]}},
+          {"covers": {"move": [0, 16.0, 0], "hl": 1}},
+          {"clips-covers": {"alpha": 1}, "look": [-1.15, 0.35], "near": ["clips-covers"]},
+          {"clips-covers": {"move": [0, 60, 0], "hl": 1}},
+          {"look": [-0.85, 0.5], "near": ["column", "side"]}
+         ]
+        },
+        {
+         "caption": "Tie each column to the wall. Which screw and plug depends on your wall. Measure the gap behind the frame, 5 to 30 mm: the pin goes through the holes in the tie that fit it. Leave about 1.5 mm, two bank cards, between the cover and the tie's tongue. Tighten the screws while the plain cover is on: the handle's is in their way.",
+         "look": [-0.6, 0.55],
+         "near": ["tie1", "screws1", "pin1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Which screw and plug depends on your wall.",
+         "more": "the gap",
+         "warn": "Pull at the column before you fill it.",
+         "set": [
+          {"wall": {"alpha": 1}, "ties": {"alpha": 1}},
+          {"ties": {"move": [0, 0, -45], "hl": 1}},
+          {"screws": {"alpha": 1}},
+          {"screws": {"move": [0, 45, 0], "hl": 1}},
+          {"pins": {"alpha": 1}},
+          {"pins": {"move": [0, 0, -40], "hl": 1}},
+          {"look": [-0.8, 0.45]}
+         ]
+        },
+        {
+         "caption": "Put in two runners for each drawer. On each side the spring goes in, then the runner, then its stop. The stop clicks in through the runner from the inside, with the runner about half out; its last push takes something thin, a screwdriver's end. Then push the runner home.",
+         "look": [-2.1, 0.5],
+         "near": ["springs"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "On each side the spring goes in, then the runner, then its stop.",
+         "more": "the stop",
+         "set": [
+          {
+           "springs": {"alpha": 1},
+           "frame1": {"alpha": 0.12},
+           "frame2": {"alpha": 0.12},
+           "cover1": {"alpha": 0.12},
+           "clips1": {"alpha": 0.12},
+           "clips2": {"alpha": 0.12},
+           "divider": {"alpha": 0.12},
+           "dividers": {"alpha": 0.12},
+           "base1": {"alpha": 0.12},
+           "feet1": {"alpha": 0.12},
+           "rubber1": {"alpha": 0.12},
+           "cord-in-divider": {"alpha": 0},
+           "cord-in-dividers": {"alpha": 0}
+          },
+          {
+           "springs": {"hl": 1},
+           "spring-left": {"move": [-22, 0, 0], "hl": 1},
+           "spring-right": {"move": [22, 0, 0], "hl": 1}
+          },
+          {"runner-left": {"alpha": 1}, "runner-right": {"alpha": 1}, "near": ["springs", "runners"]},
+          {"runner-left": {"move": [0, 208.0, 0], "hl": 1}, "runner-right": {"move": [0, 208.0, 0], "hl": 1}},
+          {"stops": {"alpha": 1}, "near": ["stops"]},
+          {"stop-left": {"move": [-16, 0, 0], "hl": 1}, "stop-right": {"move": [16, 0, 0], "hl": 1}},
+          {"runners": {"move": [0, 92.0, 0]}, "near": ["springs", "runners"]},
+          {
+           "frame1": {"alpha": 1},
+           "frame2": {"alpha": 1},
+           "cover1": {"alpha": 1},
+           "clips1": {"alpha": 1},
+           "clips2": {"alpha": 1},
+           "divider": {"alpha": 1},
+           "dividers": {"alpha": 1},
+           "base1": {"alpha": 1},
+           "feet1": {"alpha": 1},
+           "rubber1": {"alpha": 1},
+           "cord-in-divider": {"alpha": 1},
+           "cord-in-dividers": {"alpha": 1},
+           "runners-more": {"alpha": 1},
+           "look": [-0.7, 0.45]
+          }
+         ]
+        },
+        {
+         "caption": "Slide the drawer in with its knob upright. A press on both sides lets it past its first stop. That one is 128 mm out; at 184 mm even its last row is free, and there it stops again. To take it out, press a second time.",
+         "look": [-0.8, 0.45],
+         "near": ["drawer", "frame1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "A press on both sides lets it past its first stop.",
+         "warn": "Untied, open one drawer, to its first stop only.",
+         "front": "knob",
+         "set": [
+          {"drawer": {"alpha": 1, "free": 1}, "rounds": {"alpha": 0}},
+          {"drawer": {"move": [0, 300, 0]}},
+          {"drawer": {"move": [0, -128.0, 0]}, "runners": {"move": [0, -64.0, 0]}},
+          {"press-left": {}, "press-right": {}, "near": ["drawer", "runners"]},
+          {"drawer": {"move": [0, -56.0, 0]}, "runners": {"move": [0, -28.0, 0]}, "press-left": {}, "press-right": {}},
+          {"drawer": {"move": [0, 184.0, 0]}, "runners": {"move": [0, 92.0, 0]}, "near": ["drawer", "frame1"]}
+         ]
+        },
+        {
+         "caption": "Slide the drawer in. A press on both sides lets it past its first stop. That one is 128 mm out; at 184 mm even its last row is free, and there it stops again. To take it out, press a second time.",
+         "look": [-0.8, 0.45],
+         "near": ["drawer", "frame1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "A press on both sides lets it past its first stop.",
+         "warn": "Untied, open one drawer, to its first stop only.",
+         "front": "pull",
+         "set": [
+          {"drawer": {"alpha": 1}, "rounds": {"alpha": 0}},
+          {"drawer": {"move": [0, 300, 0]}},
+          {"drawer": {"move": [0, -128.0, 0]}, "runners": {"move": [0, -64.0, 0]}},
+          {"press-left": {}, "press-right": {}, "near": ["drawer", "runners"]},
+          {"drawer": {"move": [0, -56.0, 0]}, "runners": {"move": [0, -28.0, 0]}, "press-left": {}, "press-right": {}},
+          {"drawer": {"move": [0, 184.0, 0]}, "runners": {"move": [0, 92.0, 0]}, "near": ["drawer", "frame1"]}
+         ]
+        },
+        {
+         "caption": "Fill the drawer and lock it. Press the front in as the knob starts to turn; with the others filled too, the wall is done. The rounds stand on their bases, bullets up.",
+         "look": [-0.8, 0.45],
+         "near": ["drawer", "frame1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Press the front in as the knob starts to turn; with the others filled too, the wall is done.",
+         "more": "which way up",
+         "front": "knob",
+         "set": [
+          {"drawer": {"move": [0, -184.0, 0]}, "runners": {"move": [0, -92.0, 0]}},
+          {"rounds": {"move": [0, 0, -90], "alpha": 1}},
+          {"drawer": {"move": [0, 184.0, 0]}, "runners": {"move": [0, 92.0, 0]}},
+          {"drawer": {"free": 0}, "knobs": {"hl": 1}, "near": ["front"]},
+          {"fronts": {"alpha": 1}, "near": ["column", "side"], "look": [-1.05, 0.28]}
+         ]
+        },
+        {
+         "caption": "Fill the drawer and shut it. Push it until it clicks; with the others filled too, the wall is done. The rounds stand on their bases, bullets up.",
+         "look": [-0.8, 0.45],
+         "near": ["drawer", "frame1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Push it until it clicks; with the others filled too, the wall is done.",
+         "more": "which way up",
+         "front": "pull",
+         "set": [
+          {"drawer": {"move": [0, -184.0, 0]}, "runners": {"move": [0, -92.0, 0]}},
+          {"rounds": {"move": [0, 0, -90], "alpha": 1}},
+          {"drawer": {"move": [0, 184.0, 0]}, "runners": {"move": [0, 92.0, 0]}},
+          {"fronts": {"alpha": 1}, "near": ["column", "side"], "look": [-1.05, 0.28]}
+         ]
+        },
+        {
+         "caption": "To carry a column: take out the clips at its side while it is still tied. A knob front covers them, so open the two drawers at each clip to their first stop, pry it out with a small screwdriver, and shut and lock the drawers again. This is only for moving the wall, two frames together.",
+         "look": [-1.35, 0.85],
+         "near": ["beside"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Take out the clips at its side while it is still tied, with the two drawers there open.",
+         "more": "which ones",
+         "front": "knob",
+         "phase": "carry",
+         "set": [
+          {"drawer": {"free": 1}, "next": {"free": 1}, "look": [-1.2, 0.3], "near": ["drawer", "next"]},
+          {
+           "drawer": {"move": [0, -128.0, 0]},
+           "next": {"move": [0, -128.0, 0]},
+           "runners": {"move": [0, -64.0, 0]},
+           "next-runners": {"move": [0, -64.0, 0]}
+          },
+          {"look": [-1.35, 0.85], "near": ["beside"]},
+          {"beside": {"move": [0, -60, 0], "hl": 1}},
+          {
+           "beside": {"alpha": 0},
+           "drawer": {"move": [0, 128.0, 0]},
+           "next": {"move": [0, 128.0, 0]},
+           "runners": {"move": [0, 64.0, 0]},
+           "next-runners": {"move": [0, 64.0, 0]},
+           "look": [-0.95, 0.3],
+           "near": ["column", "side"]
+          },
+          {"drawer": {"free": 0}, "next": {"free": 0}}
+         ]
+        },
+        {
+         "caption": "To carry a column: take out the clips at its side while it is still tied. There is one in each seam between two frames side by side; a small screwdriver pries it out. This is only for moving the wall, two frames together.",
+         "look": [-1.2, 0.3],
+         "near": ["beside"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Take out the clips at its side while it is still tied.",
+         "more": "which ones",
+         "front": "pull",
+         "phase": "carry",
+         "set": [
+          {"beside": {"move": [0, -60, 0], "hl": 1}},
+          {"beside": {"alpha": 0}, "look": [-0.95, 0.3], "near": ["column", "side"]}
+         ]
+        },
+        {
+         "caption": "Pull its pin and draw it forward. If a light pull doesn't bring it, something still holds it. Two or three kilos are enough.",
+         "look": [-0.7, 0.5],
+         "near": ["pin1", "tie1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "If a light pull doesn't bring it, something still holds it.",
+         "more": "how light",
+         "warn": "Shut every drawer and lock every knob first.",
+         "front": "knob",
+         "phase": "carry",
+         "set": [
+          {"pin1": {"move": [0, 0, 45], "hl": 1}},
+          {"pin1": {"alpha": 0}, "look": [-0.85, 0.35], "near": ["column", "side"]},
+          {"column": {"move": [0, -120, 0], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Pull its pin and draw it forward. If a light pull doesn't bring it, something still holds it. Two or three kilos are enough.",
+         "look": [-0.7, 0.5],
+         "near": ["pin1", "tie1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "If a light pull doesn't bring it, something still holds it.",
+         "more": "how light",
+         "warn": "Shut every drawer first.",
+         "front": "pull",
+         "phase": "carry",
+         "set": [
+          {"pin1": {"move": [0, 0, 45], "hl": 1}},
+          {"pin1": {"alpha": 0}, "look": [-0.85, 0.35], "near": ["column", "side"]},
+          {"column": {"move": [0, -120, 0], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Put the handle into its cover. Do it in your hand: set the handle in, push it forward, and press the lock in from below.",
+         "look": [-0.8, 0.5],
+         "near": ["carrier"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "phase": "carry",
+         "set": [
+          {"carrier": {"alpha": 1}, "lock": {"alpha": 0}},
+          {"handle": {"move": [0, 0, -60]}},
+          {"handle": {"move": [0, -3.15, 0], "hl": 1}},
+          {"lock": {"alpha": 1}, "look": [-0.8, -0.5], "near": ["carrier"]},
+          {"lock": {"move": [0, -6.123729810778068, 25], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Change the covers. The same two clips hold the handle's, with only the top drawer open.",
+         "look": [-0.85, 0.45],
+         "near": ["column", "carrier"],
+         "duration": 1.0,
+         "hold": 1.6,
+         "front": "knob",
+         "warn": "While it stands free, open one drawer, to its first stop only.",
+         "phase": "carry",
+         "set": [
+          {"top": {"free": 1}},
+          {"top": {"move": [0, -128.0, 0]}, "top-runners": {"move": [0, -64.0, 0]}},
+          {"clips-cover1": {"move": [0, -60, 0], "hl": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {
+           "clips-cover1": {"alpha": 0},
+           "cover1": {"move": [0, -16.0, 0]},
+           "look": [-0.85, 0.45],
+           "near": ["column", "carrier"]
+          },
+          {"cover1": {"move": [0, 0, 60], "alpha": 0}, "carrier": {"move": [0, -16.0, 0]}},
+          {"carrier": {"move": [0, 0, -110]}},
+          {"carrier": {"move": [0, 16.0, 0], "hl": 1}},
+          {"clips-cover1": {"alpha": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {"clips-cover1": {"move": [0, 60, 0], "hl": 1}},
+          {
+           "look": [-0.85, 0.45],
+           "near": ["column", "carrier"],
+           "top": {"move": [0, 128.0, 0]},
+           "top-runners": {"move": [0, 64.0, 0]}
+          },
+          {"top": {"free": 0}}
+         ]
+        },
+        {
+         "caption": "Change the covers. The handle's cover goes on as the plain one did, with the same two clips.",
+         "look": [-0.85, 0.45],
+         "near": ["column", "carrier"],
+         "duration": 1.0,
+         "hold": 1.6,
+         "front": "pull",
+         "phase": "carry",
+         "set": [
+          {"clips-cover1": {"move": [0, -60, 0], "hl": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {
+           "clips-cover1": {"alpha": 0},
+           "cover1": {"move": [0, -16.0, 0]},
+           "look": [-0.85, 0.45],
+           "near": ["column", "carrier"]
+          },
+          {"cover1": {"move": [0, 0, 60], "alpha": 0}, "carrier": {"move": [0, -16.0, 0]}},
+          {"carrier": {"move": [0, 0, -110]}},
+          {"carrier": {"move": [0, 16.0, 0], "hl": 1}},
+          {"clips-cover1": {"alpha": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {"clips-cover1": {"move": [0, 60, 0], "hl": 1}},
+          {"look": [-0.85, 0.45], "near": ["column", "carrier"]}
+         ]
+        },
+        {
+         "caption": "Slide its feet in and lift. Grip the handle in its middle with your whole hand, and lift straight up.",
+         "look": [-0.85, 0.35],
+         "near": ["column", "carrier"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "warn": "Carry two frames at most, and don't swing them.",
+         "phase": "carry",
+         "set": [
+          {"feet1": {"move": [0, 46.0, 0], "hl": 1}},
+          {"column": {"move": [0, 0, 70]}, "carrier": {"move": [0, 0, 70]}}
+         ]
+        },
+        {
+         "caption": "Put it down and slide its feet out. Pull them until they click, then tie it again. As long as it stands free, open one drawer at a time, to its first stop only, and don't pull at it.",
+         "look": [-0.85, 0.4],
+         "near": ["column", "carrier"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Pull them until they click, then tie it again.",
+         "more": "until then",
+         "warn": "Don't open a drawer before the feet are out.",
+         "phase": "carry",
+         "set": [
+          {"column": {"move": [-60, 0, -70]}, "carrier": {"move": [-60, 0, -70]}},
+          {"feet1": {"move": [0, -46.0, 0], "hl": 1}}
+         ]
+        }
+       ]
       }
      ]
     },
@@ -2065,10 +3427,10 @@
        "file": "models/v13/shared/print-test-tray-knob.3mf",
        "material": "PLA",
        "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-card-knob.stl"],
-       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Cut the brim out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The knob front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
+       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Trim the brim off, or the front doesn't go on, also out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The knob front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
        "front": "knob",
        "once": true,
-       "say": "Cut the brim out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
+       "say": "Trim the brim off, also out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 18.45, 0], [0.0, -21.55, 0]],
        "set": [2, 10, 4, 3],
@@ -2091,7 +3453,7 @@
        "note": "a small one, in any colour, on its face, and with it its knob, bar, roof, cam and bolts, the bar and the bolts with a 3 mm brim: trim it off clean, also beside the bolts' tips. Together, in this order: the bar into the knob; 90 mm of cord round the knob; both into the front from behind; the roof after them; the bolts from the sides, under it; the cam from behind; 281 mm of cord into the front's groove; then all of it onto the test's piece of a tray, for good. In the bay, a quarter turn of the knob should draw it in all round",
        "front": "knob",
        "once": true,
-       "say": "Trim the brims off, also beside the bolts' tips. Bar into the knob, cord round it, both in from behind; then roof, bolts from the sides, cam; cord into the groove. Press it onto the tray's end, for good. A quarter turn should draw it in.",
+       "say": "Trim the brims off, also beside the bolts' tips. Bar into the knob, cord round it, both in from behind; then roof, bolts, cam, and cord into the groove. Press it onto the tray's end, for good. A quarter turn should draw it in.",
        "bed_mm": [180, 180],
        "layout": [
         [-2.26, 34.38, 0],
@@ -2112,10 +3474,10 @@
        "file": "models/v13/shared/print-test-tray-pull.3mf",
        "material": "PLA",
        "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-card-pull.stl"],
-       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Cut the brim out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The pull front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
+       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Trim the brim off, or the front doesn't go on, also out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The pull front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
        "front": "pull",
        "once": true,
-       "say": "Cut the brim out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
+       "say": "Trim the brim off, also out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 13.9, 0], [0.0, -22.1, 0]],
        "set": [2, 10, 4, 3],
@@ -2140,9 +3502,9 @@
        "file": "models/v13/shared/print-test-rail.3mf",
        "material": "PLA",
        "parts": ["models/v13/shared/test-rail.stl"],
-       "note": "standing as a tray does, with a 5 mm brim. Cut it out of the rooms behind the two fingers, or they can't move: no slicer setting keeps it out of there",
+       "note": "standing as a tray does, with a 5 mm brim. Trim it off, also out of the rooms behind the two fingers, or they can't move: no slicer setting keeps it out of there",
        "once": true,
-       "say": "Cut the brim out of the rooms behind the two fingers, or they can't move.",
+       "say": "Trim the brim off, also out of the rooms behind the two fingers, or they can't move.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
@@ -2233,7 +3595,7 @@
        "note": "solid, 100 % infill: the file sets it. Lying on their sides, the runners and stops with a 3 mm brim: trim it off clean, for it lies where they slide, also out of the runners' long groove, or the tray can't go in, and out of the stops' split, or they can't click in",
        "per": "drawer",
        "say": "They print solid. Trim the brims off clean, also out of the runners' long groove, where the tray slides, and out of the stops' split, or they can't click in.",
-       "short": "Cut the brims out of the runners' long groove and out of the stops' split too.",
+       "short": "Trim the brims off clean, the long groove's and splits' too.",
        "bed_mm": [180, 180],
        "layout": [[8.22, 0.0, 0], [-27.78, 0.0, 180], [33.22, 41.0, 0], [33.22, 69.0, 0], [36.22, 0.0, 0], [36.22, -54.0, 0]],
        "set": [2, 100, 4, 3],
@@ -2245,10 +3607,10 @@
        "file": "models/v13/{id}/{id}_print-tray.3mf",
        "material": "PLA",
        "parts": ["models/v13/{id}/{id}_tray.stl"],
-       "note": "flat, with a 3 mm brim: it holds the ends of the fingers down as they print. Cut it out of the rooms behind the three fingers on each side, two for the stops and one, at the front, for the click, or they can't move: no slicer setting keeps it out of there",
+       "note": "flat, with a 3 mm brim: it holds the ends of the fingers down as they print. Trim it off, or the front doesn't go on, also out of the rooms behind the three fingers on each side, two for the stops and one, at the front, for the click, or they can't move: no slicer setting keeps it out of there",
        "per": "drawer",
-       "say": "Cut the brim out of the rooms behind the three fingers on each side, or they can't move.",
-       "short": "Cut the brim out of the rooms behind the three fingers on each side, or they can't move.",
+       "say": "Trim the brim off, also out of the rooms behind the three fingers on each side, or they can't move.",
+       "short": "Trim the brim off, also behind the three fingers on each side, or they can't move.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
@@ -2296,7 +3658,7 @@
        "front": "knob",
        "per": "drawer",
        "say": "Print them in black. Trim the bolts' brims off clean, also beside their tips: they slide.",
-       "short": "Print them in black. Trim the bolts' brims off clean, also beside their tips.",
+       "short": "Print them in black. Trim the bolts' brims off clean, their tips' too.",
        "bed_mm": [180, 180],
        "layout": [[11.65, 25.56, 0], [-23.35, 35.56, 180], [-16.35, -2.44, 0], [28.65, -6.44, 90], [-14.35, -30.44, 0]],
        "set": [3, 15, 5, 4],
@@ -2440,6 +3802,8 @@
        "material": "PLA",
        "parts": ["models/v13/shared/cover-plain.stl"],
        "note": "one for each column; flat, its face up, with a 2.5 mm brim: trim it off, also out of the slots for the tabs and the clips",
+       "say": "One for each column. Trim the brim off, also out of the slots for the tabs and the clips.",
+       "short": "Trim the brim off, also out of the slots for the tabs and the clips.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 10, 4, 3],
@@ -2451,6 +3815,8 @@
        "material": "PETG",
        "parts": ["models/v13/shared/cover-handle.stl"],
        "note": "only for a stack that is carried, in place of its other cover; flat, its face up, with a 2.5 mm brim: trim it off, also out of the slots for the tabs and the clips",
+       "say": "It is only for carrying, so it isn't in the sums. Trim the brim off, also out of the slots for the tabs and the clips.",
+       "short": "It is only for carrying. Trim the brim off, its slots' too.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 15, 5, 4],
@@ -2462,6 +3828,8 @@
        "material": "PETG",
        "parts": ["models/v13/shared/handle.stl", "models/v13/shared/handle-lock.stl"],
        "note": "goes with the handle's cover, for at most 2 frames; on its side, no brim, 30 % infill: the file sets it",
+       "say": "It is only for carrying, so it isn't in the sums. It lies on its side and needs no brim.",
+       "short": "It is only for carrying, so it isn't in the sums.",
        "bed_mm": [180, 180],
        "layout": [[9.55, 0.0, 0], [-28.45, 0.0, 270]],
        "set": [3, 30, 5, 4],
@@ -2474,11 +3842,1256 @@
        "material": "PETG",
        "parts": ["models/v13/shared/tie.stl", "models/v13/shared/pin.stl"],
        "note": "one for each column at a wall; the tie on its back, with a 3 mm brim, and the pin on its own: trim the brim off",
+       "say": "One for each column. Trim the brim off the tie.",
+       "short": "Trim the brim off the tie.",
        "bed_mm": [180, 180],
        "layout": [[-9.85, 18.25, 0], [18.15, -17.75, 90]],
        "set": [3, 15, 5, 4],
        "brims": [["Wall tie", 3]],
        "on": [["Wall tie", 1], ["Pin", 1]]
+      }
+     ],
+     "animations": [
+      {
+       "name": "A drawer, a wall, and how to carry it",
+       "items": [
+        {
+         "id": "tray",
+         "file": "models/v13/{id}/{id}_tray.stl",
+         "name": "Tray",
+         "color": "#4A4F54",
+         "at": [0, 0, 0],
+         "group": ["drawer", "column"],
+         "variants": ["insert"]
+        },
+        {
+         "id": "tray",
+         "file": "models/v13/{id}/{id}_tray-foam.stl",
+         "name": "Tray",
+         "color": "#4A4F54",
+         "at": [0, 0, 0],
+         "group": ["drawer", "column"],
+         "variants": ["foam"]
+        },
+        {
+         "id": "deck",
+         "file": "models/v13/{id}/{id}_hole-deck.stl",
+         "name": "Hole deck",
+         "color": "#4A4F54",
+         "at": [3.9, 25.8, 16.32],
+         "from": [0.0, 0.0, 45.0],
+         "group": ["drawer", "column"],
+         "alpha": 1,
+         "variants": ["insert"]
+        },
+        {
+         "id": "deck",
+         "file": "models/v13/{id}/{id}_foam-pad.stl",
+         "name": "Foam pad",
+         "color": "#3B4550",
+         "at": [3.85, 25.75, 12.87],
+         "from": [0.0, 0.0, 45.0],
+         "group": ["drawer", "column"],
+         "alpha": 1,
+         "variants": ["foam"]
+        },
+        {
+         "id": "front",
+         "file": "models/v13/shared/front-knob-tall-hexagons.stl",
+         "name": "Knob front",
+         "at": [-9.95, -11.0, -4.9],
+         "flip": true,
+         "stand": true,
+         "from": [0.0, -75.0, 0.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 18.2],
+         "tilt": 90,
+         "front": "knob",
+         "variants": ["insert"]
+        },
+        {
+         "id": "front",
+         "file": "models/v13/shared/front-knob-tall-stripes.stl",
+         "name": "Knob front",
+         "at": [-9.95, -11.0, -4.9],
+         "flip": true,
+         "stand": true,
+         "from": [0.0, -75.0, 0.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 18.2],
+         "tilt": 90,
+         "front": "knob",
+         "variants": ["foam"]
+        },
+        {
+         "id": "front",
+         "file": "models/v13/shared/front-pull-tall.stl",
+         "name": "Pull front",
+         "at": [-5.3, -11.0, -0.25],
+         "stand": true,
+         "from": [0.0, -75.0, 0.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 18.2],
+         "tilt": 90,
+         "front": "pull"
+        },
+        {
+         "id": "seal",
+         "file": "models/v13/shared/_assembly/cord-tall.stl",
+         "name": "Seal cord",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, 0.0],
+         "from": [0.0, -75.0, 45.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 18.2],
+         "tilt": 90,
+         "front": "knob"
+        },
+        {
+         "id": "seal",
+         "file": "models/v13/shared/_assembly/strip-tall.stl",
+         "name": "Seal strip",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, 0.0],
+         "from": [0.0, -75.0, 45.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 18.2],
+         "tilt": 90,
+         "front": "pull"
+        },
+        {
+         "id": "knob",
+         "file": "models/v13/shared/knob-tall.stl",
+         "name": "Knob",
+         "color": "#1B1D1F",
+         "at": [26.95, -15.5, 1.5],
+         "stand": true,
+         "from": [0.0, -75.0, 55.0],
+         "group": ["drawer", "column", "front", "knobs"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 18.2],
+         "tilt": 90,
+         "turns": {"about": [43.65, 0, 18.2], "axis": [0, -1, 0], "free": 90},
+         "front": "knob"
+        },
+        {
+         "id": "bar",
+         "file": "models/v13/shared/knob-bar-tall.stl",
+         "name": "Knob's bar",
+         "color": "#C9CDD0",
+         "at": [30.15, -25.0, 12.2],
+         "flip": true,
+         "stand": true,
+         "from": [45.0, -75.0, 55.0],
+         "group": ["drawer", "column", "front", "knobs"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 18.2],
+         "tilt": 90,
+         "turns": {"about": [43.65, 0, 18.2], "axis": [0, -1, 0], "free": 90},
+         "front": "knob"
+        },
+        {
+         "id": "ring",
+         "file": "models/v13/shared/_assembly/knob-cord-tall.stl",
+         "name": "Knob's cord",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, 0.0],
+         "from": [0.0, -75.0, 80.0],
+         "group": ["drawer", "column", "front", "knobs"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 18.2],
+         "tilt": 90,
+         "front": "knob"
+        },
+        {
+         "id": "roof",
+         "file": "models/v13/shared/knob-roof-tall.stl",
+         "name": "Knob's roof",
+         "color": "#1B1D1F",
+         "at": [26.1, 1.2, 20.7],
+         "stand": true,
+         "from": [0.0, -75.0, 40.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 18.2],
+         "tilt": 90,
+         "front": "knob"
+        },
+        {
+         "id": "bolt-left",
+         "file": "models/v13/shared/bolt-tall-left.stl",
+         "name": "Bolt",
+         "color": "#1B1D1F",
+         "at": [-5.4, 1.5, 2.6],
+         "from": [-60.0, -75.0, 0.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "locks": [2.6, 0, 0],
+         "hinge": [43.65, -11.0, 18.2],
+         "tilt": 90,
+         "front": "knob"
+        },
+        {
+         "id": "bolt-right",
+         "file": "models/v13/shared/bolt-tall-right.stl",
+         "name": "Bolt",
+         "color": "#1B1D1F",
+         "at": [49.4, 1.5, 2.6],
+         "from": [60.0, -75.0, 0.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "locks": [-2.6, 0, 0],
+         "hinge": [43.65, -11.0, 18.2],
+         "tilt": 90,
+         "front": "knob"
+        },
+        {
+         "id": "cam",
+         "file": "models/v13/shared/knob-cam-tall.stl",
+         "name": "Knob's cam",
+         "color": "#1B1D1F",
+         "at": [26.9, -5.1, 1.45],
+         "stand": true,
+         "from": [0.0, -75.0, 40.0],
+         "group": ["drawer", "column", "front"],
+         "alpha": 0,
+         "hinge": [43.65, -11.0, 18.2],
+         "tilt": 90,
+         "turns": {"about": [43.65, 0, 18.2], "axis": [0, -1, 0], "free": 90},
+         "front": "knob"
+        },
+        {
+         "id": "card",
+         "file": "models/v13/{id}/{id}_card-knob.stl",
+         "name": "Card",
+         "color": "#1B1D1F",
+         "at": [-6.05, -12.2, 31.2],
+         "stand": true,
+         "from": [0.0, -38.75, -6.1],
+         "group": ["drawer", "column"],
+         "alpha": 0,
+         "hinge": [43.65, -11.6, 78.0],
+         "tilt": -3.0,
+         "front": "knob"
+        },
+        {
+         "id": "card",
+         "file": "models/v13/{id}/{id}_card-pull.stl",
+         "name": "Card",
+         "color": "#1B1D1F",
+         "at": [0.5, -1.4, 2.7],
+         "stand": true,
+         "from": [0.0, -51.9, -6.85],
+         "group": ["drawer", "column"],
+         "alpha": 0,
+         "hinge": [43.65, 1.6, 2.7],
+         "tilt": -3.94,
+         "front": "pull",
+         "variants": ["insert"]
+        },
+        {
+         "id": "card",
+         "file": "models/v13/{id}/{id}_card-pull-foam.stl",
+         "name": "Card",
+         "color": "#1B1D1F",
+         "at": [0.5, -1.4, 2.7],
+         "stand": true,
+         "from": [0.0, -51.9, -6.85],
+         "group": ["drawer", "column"],
+         "alpha": 0,
+         "hinge": [43.65, 1.6, 2.7],
+         "tilt": -3.94,
+         "front": "pull",
+         "variants": ["foam"]
+        },
+        {
+         "id": "cassette",
+         "file": "models/v13/shared/silica-cassette-tall.stl",
+         "name": "Silica cassette",
+         "color": "#ECEBE6",
+         "at": [5.2, 15.0, 1.6],
+         "from": [0.0, 0.0, 80.0],
+         "group": ["drawer", "column", "silica"],
+         "alpha": 0
+        },
+        {
+         "id": "lid",
+         "file": "models/v13/shared/silica-cassette-lid-tall.stl",
+         "name": "Silica cassette's lid",
+         "color": "#ECEBE6",
+         "at": [1.2, 15.0, 64.6],
+         "flip": true,
+         "from": [0.0, 0.0, 105.0],
+         "group": ["drawer", "column", "silica"],
+         "alpha": 0
+        },
+        {
+         "id": "rounds",
+         "rounds": true,
+         "name": "Rounds",
+         "from": [0, 0, 90],
+         "group": ["drawer", "column"],
+         "alpha": 0
+        },
+        {
+         "id": "base1",
+         "file": "models/v13/shared/base.stl",
+         "name": "Base",
+         "color": "#C9CDD0",
+         "at": [-10.35, 0.0, -17.3],
+         "group": ["column"],
+         "alpha": 0
+        },
+        {
+         "id": "foot-left1",
+         "file": "models/v13/shared/foot.stl",
+         "name": "Foot",
+         "color": "#C9CDD0",
+         "at": [-4.294, -46.0, -17.3],
+         "from": [0.0, -60.0, 0.0],
+         "group": ["column", "feet1"],
+         "alpha": 0
+        },
+        {
+         "id": "foot-right1",
+         "file": "models/v13/shared/foot.stl",
+         "name": "Foot",
+         "color": "#C9CDD0",
+         "at": [69.706, -46.0, -17.3],
+         "from": [0.0, -60.0, 0.0],
+         "group": ["column", "feet1"],
+         "alpha": 0
+        },
+        {
+         "id": "rubber",
+         "lathe": [[0, 0], [5.0, 0], [5.0, 2.2], [0, 2.2]],
+         "spots": [[1.65, 164.0, 0], [85.65, 164.0, 0], [25.65, 9.0, 0], [61.65, 9.0, 0]],
+         "name": "Rubber foot",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, -19.5],
+         "from": [0, 0, -25],
+         "group": ["column", "rubber1"],
+         "alpha": 0
+        },
+        {
+         "id": "rubber",
+         "lathe": [[0, 0], [5.0, 0], [5.0, 2.2], [0, 2.2]],
+         "spots": [[6.65, -39.0, 0], [80.65, -39.0, 0]],
+         "name": "Rubber foot",
+         "color": "#1E2328",
+         "at": [0.0, 0.0, -19.5],
+         "from": [0, -60, -25],
+         "group": ["column", "feet1", "rubber1"],
+         "alpha": 0
+        },
+        {
+         "id": "base2",
+         "file": "models/v13/shared/base.stl",
+         "name": "Base",
+         "color": "#C9CDD0",
+         "at": [97.65, 0.0, -17.3],
+         "group": ["side"],
+         "alpha": 0
+        },
+        {
+         "id": "foot-left2",
+         "file": "models/v13/shared/foot.stl",
+         "name": "Foot",
+         "color": "#C9CDD0",
+         "at": [103.706, -46.0, -17.3],
+         "group": ["side", "feet2"],
+         "alpha": 0
+        },
+        {
+         "id": "foot-right2",
+         "file": "models/v13/shared/foot.stl",
+         "name": "Foot",
+         "color": "#C9CDD0",
+         "at": [177.706, -46.0, -17.3],
+         "group": ["side", "feet2"],
+         "alpha": 0
+        },
+        {
+         "id": "rubber",
+         "lathe": [[0, 0], [5.0, 0], [5.0, 2.2], [0, 2.2]],
+         "spots": [[1.65, 164.0, 0], [85.65, 164.0, 0], [25.65, 9.0, 0], [61.65, 9.0, 0]],
+         "name": "Rubber foot",
+         "color": "#1E2328",
+         "at": [108.0, 0.0, -19.5],
+         "group": ["side", "rubber2"],
+         "alpha": 0
+        },
+        {
+         "id": "rubber",
+         "lathe": [[0, 0], [5.0, 0], [5.0, 2.2], [0, 2.2]],
+         "spots": [[6.65, -39.0, 0], [80.65, -39.0, 0]],
+         "name": "Rubber foot",
+         "color": "#1E2328",
+         "at": [108.0, 0.0, -19.5],
+         "group": ["side", "feet2", "rubber2"],
+         "alpha": 0
+        },
+        {
+         "id": "frame1",
+         "file": "models/v13/shared/frame.stl",
+         "name": "Frame",
+         "color": "#1B1D1F",
+         "at": [-10.35, 0.0, -5.3],
+         "stand": true,
+         "from": [0.0, -16.0, 55.0],
+         "group": ["column"],
+         "alpha": 0
+        },
+        {
+         "id": "clips1",
+         "file": "models/v13/shared/clip.stl",
+         "name": "Clip",
+         "color": "#C9CDD0",
+         "at": [7.6, 0.5, -6.7],
+         "from": [0.0, -60.0, 0.0],
+         "group": ["column"],
+         "alpha": 0,
+         "places": [[0, 0, 0], [56.0, 0.0, 0.0]]
+        },
+        {
+         "id": "frame2",
+         "file": "models/v13/shared/frame.stl",
+         "name": "Frame",
+         "color": "#1B1D1F",
+         "at": [-10.35, 0.0, 84.7],
+         "stand": true,
+         "from": [0.0, -16.0, 55.0],
+         "group": ["column"],
+         "alpha": 0
+        },
+        {
+         "id": "clips2",
+         "file": "models/v13/shared/clip.stl",
+         "name": "Clip",
+         "color": "#C9CDD0",
+         "at": [7.6, 0.5, 83.3],
+         "from": [0.0, -60.0, 0.0],
+         "group": ["column"],
+         "alpha": 0,
+         "places": [[0, 0, 0], [56.0, 0.0, 0.0]]
+        },
+        {
+         "id": "frame3",
+         "file": "models/v13/shared/frame.stl",
+         "name": "Frame",
+         "color": "#1B1D1F",
+         "at": [97.65, 0.0, -5.3],
+         "stand": true,
+         "from": [0.0, -16.0, 55.0],
+         "group": ["side"],
+         "alpha": 0
+        },
+        {
+         "id": "clips3",
+         "file": "models/v13/shared/clip.stl",
+         "name": "Clip",
+         "color": "#C9CDD0",
+         "at": [115.6, 0.5, -6.7],
+         "from": [0.0, -60.0, 0.0],
+         "group": ["side"],
+         "alpha": 0,
+         "places": [[0, 0, 0], [56.0, 0.0, 0.0]]
+        },
+        {
+         "id": "beside",
+         "file": "models/v13/shared/clip.stl",
+         "name": "Clip",
+         "color": "#C9CDD0",
+         "at": [96.25, 0.5, 9.15],
+         "side": -1,
+         "from": [0.0, -60.0, 0.0],
+         "alpha": 0
+        },
+        {
+         "id": "cover1",
+         "file": "models/v13/shared/cover-plain.stl",
+         "name": "Cover",
+         "color": "#1B1D1F",
+         "at": [-10.35, 0.0, 174.7],
+         "from": [0.0, -16.0, 55.0],
+         "group": ["column", "covers"],
+         "alpha": 0
+        },
+        {
+         "id": "clips-cover1",
+         "file": "models/v13/shared/clip.stl",
+         "name": "Clip",
+         "color": "#C9CDD0",
+         "at": [7.6, 0.5, 173.3],
+         "from": [0.0, -60.0, 0.0],
+         "group": ["column", "clips-covers"],
+         "alpha": 0,
+         "places": [[0, 0, 0], [56.0, 0.0, 0.0]]
+        },
+        {
+         "id": "tie1",
+         "file": "models/v13/shared/tie.stl",
+         "name": "Wall tie",
+         "color": "#C9CDD0",
+         "at": [18.65, 137.0, 174.7],
+         "stand": true,
+         "from": [0.0, 0.0, 45.0],
+         "group": ["ties"],
+         "alpha": 0
+        },
+        {
+         "id": "pin1",
+         "file": "models/v13/shared/pin.stl",
+         "name": "Pin",
+         "color": "#C9CDD0",
+         "at": [21.65, 162.95, 175.9],
+         "stand": true,
+         "from": [0.0, 0.0, 40.0],
+         "group": ["pins"],
+         "alpha": 0
+        },
+        {
+         "id": "cover2",
+         "file": "models/v13/shared/cover-plain.stl",
+         "name": "Cover",
+         "color": "#1B1D1F",
+         "at": [97.65, 0.0, 84.7],
+         "from": [0.0, -16.0, 55.0],
+         "group": ["side", "covers"],
+         "alpha": 0
+        },
+        {
+         "id": "clips-cover2",
+         "file": "models/v13/shared/clip.stl",
+         "name": "Clip",
+         "color": "#C9CDD0",
+         "at": [115.6, 0.5, 83.3],
+         "from": [0.0, -60.0, 0.0],
+         "group": ["side", "clips-covers"],
+         "alpha": 0,
+         "places": [[0, 0, 0], [56.0, 0.0, 0.0]]
+        },
+        {
+         "id": "tie2",
+         "file": "models/v13/shared/tie.stl",
+         "name": "Wall tie",
+         "color": "#C9CDD0",
+         "at": [126.65, 137.0, 84.7],
+         "stand": true,
+         "from": [0.0, 0.0, 45.0],
+         "group": ["ties"],
+         "alpha": 0
+        },
+        {
+         "id": "pin2",
+         "file": "models/v13/shared/pin.stl",
+         "name": "Pin",
+         "color": "#C9CDD0",
+         "at": [129.65, 162.95, 85.9],
+         "stand": true,
+         "from": [0.0, 0.0, 40.0],
+         "group": ["pins"],
+         "alpha": 0
+        },
+        {
+         "id": "screws1",
+         "lathe": [[0, 0], [2.0, 0], [2.0, 24.2], [4.0, 26.4], [0, 26.4]],
+         "dir": [0, -1, 0],
+         "name": "Screw",
+         "color": "#1B1D1F",
+         "from": [0, -45, 0],
+         "group": ["screws"],
+         "alpha": 0,
+         "spots": [[30.65, 200.0, 195.9], [56.65, 200.0, 195.9]]
+        },
+        {
+         "id": "screws2",
+         "lathe": [[0, 0], [2.0, 0], [2.0, 24.2], [4.0, 26.4], [0, 26.4]],
+         "dir": [0, -1, 0],
+         "name": "Screw",
+         "color": "#1B1D1F",
+         "from": [0, -45, 0],
+         "group": ["screws"],
+         "alpha": 0,
+         "spots": [[138.65, 200.0, 105.9], [164.65, 200.0, 105.9]]
+        },
+        {
+         "id": "wall",
+         "box": [324.0, 6, 315.0],
+         "at": [-64.8, 180.0, -19.5],
+         "name": "The wall",
+         "color": "#30383A",
+         "alpha": 0
+        },
+        {
+         "id": "spring-left",
+         "file": "models/v13/shared/runner-spring.stl",
+         "name": "Runner's spring",
+         "color": "#C9CDD0",
+         "at": [-8.45, 31.0, 11.7],
+         "side": true,
+         "from": [22.0, 0.0, 0.0],
+         "group": ["column", "springs"],
+         "alpha": 0
+        },
+        {
+         "id": "runner-left",
+         "file": "models/v13/shared/runner.stl",
+         "name": "Runner",
+         "color": "#C9CDD0",
+         "at": [-5.63, 12.7, 6.0],
+         "side": true,
+         "from": [0.0, -300.0, 0.0],
+         "group": ["column", "runners"],
+         "alpha": 0
+        },
+        {
+         "id": "stop-left",
+         "file": "models/v13/shared/runner-stop.stl",
+         "name": "Runner's stop",
+         "color": "#C9CDD0",
+         "at": [-7.2, 153.4, 17.35],
+         "side": true,
+         "from": [16.0, -92.0, 0.0],
+         "group": ["column", "runners", "stops"],
+         "alpha": 0
+        },
+        {
+         "id": "spring-right",
+         "file": "models/v13/shared/runner-spring.stl",
+         "name": "Runner's spring",
+         "color": "#C9CDD0",
+         "at": [93.15, 31.0, 11.7],
+         "side": true,
+         "from": [-22.0, 0.0, 0.0],
+         "group": ["column", "springs"],
+         "alpha": 0
+        },
+        {
+         "id": "runner-right",
+         "file": "models/v13/shared/runner.stl",
+         "name": "Runner",
+         "color": "#C9CDD0",
+         "at": [87.75, 12.7, 6.0],
+         "side": -1,
+         "from": [0.0, -300.0, 0.0],
+         "group": ["column", "runners"],
+         "alpha": 0
+        },
+        {
+         "id": "stop-right",
+         "file": "models/v13/shared/runner-stop.stl",
+         "name": "Runner's stop",
+         "color": "#C9CDD0",
+         "at": [90.65, 153.4, 17.35],
+         "side": -1,
+         "from": [-16.0, -92.0, 0.0],
+         "group": ["column", "runners", "stops"],
+         "alpha": 0
+        },
+        {"id": "next", "like": ["drawer"], "places": [[108.0, 0, 0]], "group": ["side", "fronts"], "alpha": 0},
+        {
+         "id": "next-runners",
+         "like": ["runners"],
+         "places": [[108.0, 0, 0]],
+         "group": ["side", "runners-more"],
+         "alpha": 0
+        },
+        {"id": "top", "like": ["drawer"], "places": [[0.0, 0.0, 90.0]], "group": ["column", "fronts"], "alpha": 0},
+        {
+         "id": "top-runners",
+         "like": ["runners"],
+         "places": [[0.0, 0.0, 90.0]],
+         "group": ["column", "runners-more"],
+         "alpha": 0
+        },
+        {
+         "id": "cover-handle",
+         "file": "models/v13/shared/cover-handle.stl",
+         "name": "Handle's cover",
+         "color": "#1B1D1F",
+         "at": [-10.35, 0.0, 174.7],
+         "from": [0.0, -120.0, 110.0],
+         "group": ["carrier"],
+         "alpha": 0
+        },
+        {
+         "id": "handle",
+         "file": "models/v13/shared/handle.stl",
+         "name": "Handle",
+         "color": "#C9CDD0",
+         "at": [30.65, 27.0, 175.1],
+         "side": true,
+         "from": [0.0, -116.85, 170.0],
+         "group": ["carrier"],
+         "alpha": 0
+        },
+        {
+         "id": "lock",
+         "file": "models/v13/shared/handle-lock.stl",
+         "name": "Handle's lock",
+         "color": "#C9CDD0",
+         "at": [31.05, 73.88, 175.1],
+         "from": [0.0, -113.876, 85.0],
+         "group": ["carrier"],
+         "alpha": 0
+        },
+        {"id": "press-left", "arrow": [55, 0, 0], "at": [-65.3, -25.6, 5.0], "name": "Press"},
+        {"id": "press-right", "arrow": [-55, 0, 0], "at": [152.7, -25.6, 5.0], "name": "Press"}
+       ],
+       "steps": [
+        {
+         "caption": "Press the hole deck into the tray. It rests on the posts and clicks in under four bumps.",
+         "look": [-1.0, 0.6],
+         "duration": 1.2,
+         "hold": 1.6,
+         "variants": ["insert"],
+         "warn": "Don't lean on the deck.",
+         "set": {"deck": {"move": [0, 0, -45], "hl": 1}}
+        },
+        {
+         "caption": "Lay the foam pad into the tray. It lies loose on the posts, so a worn one is soon changed.",
+         "look": [-1.0, 0.6],
+         "duration": 1.2,
+         "hold": 1.6,
+         "variants": ["foam"],
+         "set": {"deck": {"move": [0, 0, -45], "hl": 1}}
+        },
+        {
+         "caption": "Press the cord into the front's groove. Cut it a little short rather than stretch it, and fix it with a drop of glue if need be.",
+         "look": [-0.7, 0.8],
+         "near": ["front", "seal"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "front": "knob",
+         "set": [
+          {
+           "tray": {"alpha": 0},
+           "deck": {"alpha": 0},
+           "front": {"alpha": 1},
+           "knobs": {"alpha": 0},
+           "roof": {"alpha": 0},
+           "bolt-left": {"alpha": 0},
+           "bolt-right": {"alpha": 0},
+           "cam": {"alpha": 0}
+          },
+          {"seal": {"move": [0, 0, -45], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Stick the seal strip round the front. It lies in the channel, its two ends close together.",
+         "look": [-0.7, 0.8],
+         "near": ["front", "seal"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "front": "pull",
+         "set": [
+          {"tray": {"alpha": 0}, "deck": {"alpha": 0}, "front": {"alpha": 1}},
+          {"seal": {"move": [0, 0, -45], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Put the bar and a ring of cord on the knob. The bar slides in from the side, and the ring goes on from behind.",
+         "look": [-0.7, 0.7],
+         "near": ["knobs"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "front": "knob",
+         "set": [
+          {"front": {"alpha": 0}, "seal": {"alpha": 0}, "knob": {"alpha": 1}, "bar": {"alpha": 1}},
+          {"bar": {"move": [-45, 0, 0], "hl": 1}},
+          {"ring": {"move": [0, 0, -25], "alpha": 1, "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Put the knob into the front. It goes in from behind, then the roof over it, the bolts from both sides, and the cam. The roof is loose until the bolts hold it.",
+         "look": [-0.7, 0.8],
+         "near": ["front"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "It goes in from behind, then roof, bolts and cam.",
+         "more": "which way",
+         "warn": "Keep the front on its face until the bolts are in.",
+         "front": "knob",
+         "set": [
+          {
+           "front": {"alpha": 1},
+           "seal": {"alpha": 1},
+           "roof": {"alpha": 0},
+           "bolt-left": {"alpha": 0},
+           "bolt-right": {"alpha": 0},
+           "cam": {"alpha": 0}
+          },
+          {"knobs": {"move": [0, 0, -55], "hl": 1}},
+          {"roof": {"move": [0, 0, -40], "alpha": 1, "hl": 1}},
+          {
+           "bolt-left": {"move": [60, 0, 0], "alpha": 1, "hl": 1},
+           "bolt-right": {"move": [-60, 0, 0], "alpha": 1, "hl": 1}
+          },
+          {"cam": {"move": [0, 0, -40], "alpha": 1, "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Press the front onto the tray for good. Its four hooks click in.",
+         "look": [-1.0, 0.4],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"front": {"tilt": 0}, "tray": {"alpha": 1}, "deck": {"alpha": 1}},
+          {"front": {"move": [0, 75.0, 0], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Set the card into the front. Its upper edge goes up behind the face, then the card drops into its place.",
+         "look": [-0.8, 0.2],
+         "near": ["card", "front"],
+         "duration": 0.45,
+         "hold": 1.6,
+         "glide": true,
+         "front": "knob",
+         "set": [
+          {"card": {"move": [0, 5.89, 0.0], "tilt": -3.0, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 5.9, 0.0], "tilt": -3.0, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 5.89, 0.0], "tilt": -3.0, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 5.9, 0.0], "tilt": -3.0, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 5.89, 0.0], "tilt": -3.0, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 5.9, 0.0], "tilt": -3.0, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 3.38, 2.51], "tilt": -2.82, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 0.0, 3.59], "tilt": 0.0, "alpha": 1, "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Set the card into the front. Its upper edge goes up under the hood, then its lower edge in over two bumps.",
+         "look": [-0.8, 0.2],
+         "near": ["card", "front"],
+         "duration": 0.45,
+         "hold": 1.6,
+         "glide": true,
+         "front": "pull",
+         "set": [
+          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 6.78, 0.0], "tilt": -3.94, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 6.13, 2.51], "tilt": -6.22, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 6.02, 3.02], "tilt": -3.57, "alpha": 1, "hl": 1}},
+          {"card": {"move": [0, 5.85, 1.32], "tilt": -0.0, "alpha": 1, "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Fill the cassette with silica. About 18.9 g go in; press the lid on, and set it in right behind the front, its slots toward the rounds.",
+         "look": [-0.8, 0.6],
+         "near": ["tray", "front", "silica"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"silica": {"alpha": 1}},
+          {"lid": {"move": [0, 0, -25], "hl": 1}},
+          {"silica": {"move": [0, 0, -80], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Put the base on its feet. Stick four rubber feet under the base and one under each foot, and slide the feet in from the front until they click.",
+         "look": [-0.9, -0.5],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"drawer": {"alpha": 0}, "base1": {"alpha": 1}, "feet1": {"alpha": 1}, "rubber1": {"alpha": 1}},
+          {"rubber1": {"move": [0, 0, 25], "hl": 1}},
+          {"feet1": {"move": [0, 60, 0], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Set an empty frame on the base. Put it down a little too far forward, then push it back until it stops.",
+         "look": [-1.0, 0.5],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"frame1": {"alpha": 1}, "drawer": {"move": [0, -300, 0]}},
+          {"frame1": {"move": [0, 0, -55]}},
+          {"frame1": {"move": [0, 16.0, 0], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Push two clips into the seam. They go in from the front and keep the frame from sliding forward again.",
+         "look": [-1.15, 0.35],
+         "near": ["clips1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [{"clips1": {"alpha": 1}}, {"clips1": {"move": [0, 60, 0], "hl": 1}}]
+        },
+        {
+         "caption": "Set the next frame on top. It goes on the same way, with two clips.",
+         "look": [-1.0, 0.45],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"frame2": {"alpha": 1}},
+          {"frame2": {"move": [0, 0, -55]}},
+          {"frame2": {"move": [0, 16.0, 0], "hl": 1}},
+          {"clips2": {"alpha": 1}, "look": [-1.15, 0.35], "near": ["clips2"]},
+          {"clips2": {"move": [0, 60, 0], "hl": 1}},
+          {"look": [-1.0, 0.45], "near": ["column"]}
+         ]
+        },
+        {
+         "caption": "Set a frame beside it on a base of its own. One more clip from the front holds the two neighbours together.",
+         "look": [-0.6, 0.45],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"base2": {"alpha": 1}, "feet2": {"alpha": 1}, "rubber2": {"alpha": 1}},
+          {"frame3": {"alpha": 1}},
+          {"frame3": {"move": [0, 0, -55]}},
+          {"frame3": {"move": [0, 16.0, 0], "hl": 1}},
+          {"clips3": {"alpha": 1}, "beside": {"alpha": 1}, "look": [-1.2, 0.35], "near": ["clips3", "beside"]},
+          {"clips3": {"move": [0, 60, 0], "hl": 1}},
+          {"beside": {"move": [0, 60, 0], "hl": 1}},
+          {"look": [-0.8, 0.45], "near": ["column", "side"]}
+         ]
+        },
+        {
+         "caption": "Put a cover on each column. It goes on as a frame does, with two clips.",
+         "look": [-0.85, 0.6],
+         "duration": 1.2,
+         "hold": 1.6,
+         "set": [
+          {"covers": {"alpha": 1}},
+          {"covers": {"move": [0, 0, -55]}},
+          {"covers": {"move": [0, 16.0, 0], "hl": 1}},
+          {"clips-covers": {"alpha": 1}, "look": [-1.15, 0.35], "near": ["clips-covers"]},
+          {"clips-covers": {"move": [0, 60, 0], "hl": 1}},
+          {"look": [-0.85, 0.5], "near": ["column", "side"]}
+         ]
+        },
+        {
+         "caption": "Tie each column to the wall. Which screw and plug depends on your wall. Measure the gap behind the frame, 5 to 30 mm: the pin goes through the holes in the tie that fit it. Leave about 1.5 mm, two bank cards, between the cover and the tie's tongue. Tighten the screws while the plain cover is on: the handle's is in their way.",
+         "look": [-0.6, 0.55],
+         "near": ["tie1", "screws1", "pin1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Which screw and plug depends on your wall.",
+         "more": "the gap",
+         "warn": "Pull at the column before you fill it.",
+         "set": [
+          {"wall": {"alpha": 1}, "ties": {"alpha": 1}},
+          {"ties": {"move": [0, 0, -45], "hl": 1}},
+          {"screws": {"alpha": 1}},
+          {"screws": {"move": [0, 45, 0], "hl": 1}},
+          {"pins": {"alpha": 1}},
+          {"pins": {"move": [0, 0, -40], "hl": 1}},
+          {"look": [-0.8, 0.45]}
+         ]
+        },
+        {
+         "caption": "Put in two runners for each drawer. On each side the spring goes in, then the runner, then its stop. The stop clicks in through the runner from the inside, with the runner about half out; its last push takes something thin, a screwdriver's end. Then push the runner home.",
+         "look": [-2.1, 0.5],
+         "near": ["springs"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "On each side the spring goes in, then the runner, then its stop.",
+         "more": "the stop",
+         "set": [
+          {
+           "springs": {"alpha": 1},
+           "frame1": {"alpha": 0.12},
+           "frame2": {"alpha": 0.12},
+           "cover1": {"alpha": 0.12},
+           "clips1": {"alpha": 0.12},
+           "clips2": {"alpha": 0.12},
+           "divider": {"alpha": 0.12},
+           "dividers": {"alpha": 0.12},
+           "base1": {"alpha": 0.12},
+           "feet1": {"alpha": 0.12},
+           "rubber1": {"alpha": 0.12},
+           "cord-in-divider": {"alpha": 0},
+           "cord-in-dividers": {"alpha": 0}
+          },
+          {
+           "springs": {"hl": 1},
+           "spring-left": {"move": [-22, 0, 0], "hl": 1},
+           "spring-right": {"move": [22, 0, 0], "hl": 1}
+          },
+          {"runner-left": {"alpha": 1}, "runner-right": {"alpha": 1}, "near": ["springs", "runners"]},
+          {"runner-left": {"move": [0, 208.0, 0], "hl": 1}, "runner-right": {"move": [0, 208.0, 0], "hl": 1}},
+          {"stops": {"alpha": 1}, "near": ["stops"]},
+          {"stop-left": {"move": [-16, 0, 0], "hl": 1}, "stop-right": {"move": [16, 0, 0], "hl": 1}},
+          {"runners": {"move": [0, 92.0, 0]}, "near": ["springs", "runners"]},
+          {
+           "frame1": {"alpha": 1},
+           "frame2": {"alpha": 1},
+           "cover1": {"alpha": 1},
+           "clips1": {"alpha": 1},
+           "clips2": {"alpha": 1},
+           "divider": {"alpha": 1},
+           "dividers": {"alpha": 1},
+           "base1": {"alpha": 1},
+           "feet1": {"alpha": 1},
+           "rubber1": {"alpha": 1},
+           "cord-in-divider": {"alpha": 1},
+           "cord-in-dividers": {"alpha": 1},
+           "runners-more": {"alpha": 1},
+           "look": [-0.7, 0.45]
+          }
+         ]
+        },
+        {
+         "caption": "Slide the drawer in with its knob upright. A press on both sides lets it past its first stop. That one is 128 mm out; at 184 mm even its last row is free, and there it stops again. To take it out, press a second time.",
+         "look": [-0.8, 0.45],
+         "near": ["drawer", "frame1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "A press on both sides lets it past its first stop.",
+         "warn": "Untied, open one drawer, to its first stop only.",
+         "front": "knob",
+         "set": [
+          {"drawer": {"alpha": 1, "free": 1}, "rounds": {"alpha": 0}},
+          {"drawer": {"move": [0, 300, 0]}},
+          {"drawer": {"move": [0, -128.0, 0]}, "runners": {"move": [0, -64.0, 0]}},
+          {"press-left": {}, "press-right": {}, "near": ["drawer", "runners"]},
+          {"drawer": {"move": [0, -56.0, 0]}, "runners": {"move": [0, -28.0, 0]}, "press-left": {}, "press-right": {}},
+          {"drawer": {"move": [0, 184.0, 0]}, "runners": {"move": [0, 92.0, 0]}, "near": ["drawer", "frame1"]}
+         ]
+        },
+        {
+         "caption": "Slide the drawer in. A press on both sides lets it past its first stop. That one is 128 mm out; at 184 mm even its last row is free, and there it stops again. To take it out, press a second time.",
+         "look": [-0.8, 0.45],
+         "near": ["drawer", "frame1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "A press on both sides lets it past its first stop.",
+         "warn": "Untied, open one drawer, to its first stop only.",
+         "front": "pull",
+         "set": [
+          {"drawer": {"alpha": 1}, "rounds": {"alpha": 0}},
+          {"drawer": {"move": [0, 300, 0]}},
+          {"drawer": {"move": [0, -128.0, 0]}, "runners": {"move": [0, -64.0, 0]}},
+          {"press-left": {}, "press-right": {}, "near": ["drawer", "runners"]},
+          {"drawer": {"move": [0, -56.0, 0]}, "runners": {"move": [0, -28.0, 0]}, "press-left": {}, "press-right": {}},
+          {"drawer": {"move": [0, 184.0, 0]}, "runners": {"move": [0, 92.0, 0]}, "near": ["drawer", "frame1"]}
+         ]
+        },
+        {
+         "caption": "Fill the drawer and lock it. Press the front in as the knob starts to turn; with the others filled too, the wall is done. The rounds stand on their bases, bullets up.",
+         "look": [-0.8, 0.45],
+         "near": ["drawer", "frame1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Press the front in as the knob starts to turn; with the others filled too, the wall is done.",
+         "more": "which way up",
+         "front": "knob",
+         "set": [
+          {"drawer": {"move": [0, -184.0, 0]}, "runners": {"move": [0, -92.0, 0]}},
+          {"rounds": {"move": [0, 0, -90], "alpha": 1}},
+          {"drawer": {"move": [0, 184.0, 0]}, "runners": {"move": [0, 92.0, 0]}},
+          {"drawer": {"free": 0}, "knobs": {"hl": 1}, "near": ["front"]},
+          {"fronts": {"alpha": 1}, "near": ["column", "side"], "look": [-1.05, 0.28]}
+         ]
+        },
+        {
+         "caption": "Fill the drawer and shut it. Push it until it clicks; with the others filled too, the wall is done. The rounds stand on their bases, bullets up.",
+         "look": [-0.8, 0.45],
+         "near": ["drawer", "frame1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Push it until it clicks; with the others filled too, the wall is done.",
+         "more": "which way up",
+         "front": "pull",
+         "set": [
+          {"drawer": {"move": [0, -184.0, 0]}, "runners": {"move": [0, -92.0, 0]}},
+          {"rounds": {"move": [0, 0, -90], "alpha": 1}},
+          {"drawer": {"move": [0, 184.0, 0]}, "runners": {"move": [0, 92.0, 0]}},
+          {"fronts": {"alpha": 1}, "near": ["column", "side"], "look": [-1.05, 0.28]}
+         ]
+        },
+        {
+         "caption": "To carry a column: take out the clips at its side while it is still tied. A knob front covers them, so open the two drawers at each clip to their first stop, pry it out with a small screwdriver, and shut and lock the drawers again. This is only for moving the wall, two frames together.",
+         "look": [-1.35, 0.85],
+         "near": ["beside"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Take out the clips at its side while it is still tied, with the two drawers there open.",
+         "more": "which ones",
+         "front": "knob",
+         "phase": "carry",
+         "set": [
+          {"drawer": {"free": 1}, "next": {"free": 1}, "look": [-1.2, 0.3], "near": ["drawer", "next"]},
+          {
+           "drawer": {"move": [0, -128.0, 0]},
+           "next": {"move": [0, -128.0, 0]},
+           "runners": {"move": [0, -64.0, 0]},
+           "next-runners": {"move": [0, -64.0, 0]}
+          },
+          {"look": [-1.35, 0.85], "near": ["beside"]},
+          {"beside": {"move": [0, -60, 0], "hl": 1}},
+          {
+           "beside": {"alpha": 0},
+           "drawer": {"move": [0, 128.0, 0]},
+           "next": {"move": [0, 128.0, 0]},
+           "runners": {"move": [0, 64.0, 0]},
+           "next-runners": {"move": [0, 64.0, 0]},
+           "look": [-0.95, 0.3],
+           "near": ["column", "side"]
+          },
+          {"drawer": {"free": 0}, "next": {"free": 0}}
+         ]
+        },
+        {
+         "caption": "To carry a column: take out the clips at its side while it is still tied. There is one in each seam between two frames side by side; a small screwdriver pries it out. This is only for moving the wall, two frames together.",
+         "look": [-1.2, 0.3],
+         "near": ["beside"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Take out the clips at its side while it is still tied.",
+         "more": "which ones",
+         "front": "pull",
+         "phase": "carry",
+         "set": [
+          {"beside": {"move": [0, -60, 0], "hl": 1}},
+          {"beside": {"alpha": 0}, "look": [-0.95, 0.3], "near": ["column", "side"]}
+         ]
+        },
+        {
+         "caption": "Pull its pin and draw it forward. If a light pull doesn't bring it, something still holds it. Two or three kilos are enough.",
+         "look": [-0.7, 0.5],
+         "near": ["pin1", "tie1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "If a light pull doesn't bring it, something still holds it.",
+         "more": "how light",
+         "warn": "Shut every drawer and lock every knob first.",
+         "front": "knob",
+         "phase": "carry",
+         "set": [
+          {"pin1": {"move": [0, 0, 45], "hl": 1}},
+          {"pin1": {"alpha": 0}, "look": [-0.85, 0.35], "near": ["column", "side"]},
+          {"column": {"move": [0, -120, 0], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Pull its pin and draw it forward. If a light pull doesn't bring it, something still holds it. Two or three kilos are enough.",
+         "look": [-0.7, 0.5],
+         "near": ["pin1", "tie1"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "If a light pull doesn't bring it, something still holds it.",
+         "more": "how light",
+         "warn": "Shut every drawer first.",
+         "front": "pull",
+         "phase": "carry",
+         "set": [
+          {"pin1": {"move": [0, 0, 45], "hl": 1}},
+          {"pin1": {"alpha": 0}, "look": [-0.85, 0.35], "near": ["column", "side"]},
+          {"column": {"move": [0, -120, 0], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Put the handle into its cover. Do it in your hand: set the handle in, push it forward, and press the lock in from below.",
+         "look": [-0.8, 0.5],
+         "near": ["carrier"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "phase": "carry",
+         "set": [
+          {"carrier": {"alpha": 1}, "lock": {"alpha": 0}},
+          {"handle": {"move": [0, 0, -60]}},
+          {"handle": {"move": [0, -3.15, 0], "hl": 1}},
+          {"lock": {"alpha": 1}, "look": [-0.8, -0.5], "near": ["carrier"]},
+          {"lock": {"move": [0, -6.123729810778068, 25], "hl": 1}}
+         ]
+        },
+        {
+         "caption": "Change the covers. The same two clips hold the handle's, with only the top drawer open.",
+         "look": [-0.85, 0.45],
+         "near": ["column", "carrier"],
+         "duration": 1.0,
+         "hold": 1.6,
+         "front": "knob",
+         "warn": "While it stands free, open one drawer, to its first stop only.",
+         "phase": "carry",
+         "set": [
+          {"top": {"free": 1}},
+          {"top": {"move": [0, -128.0, 0]}, "top-runners": {"move": [0, -64.0, 0]}},
+          {"clips-cover1": {"move": [0, -60, 0], "hl": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {
+           "clips-cover1": {"alpha": 0},
+           "cover1": {"move": [0, -16.0, 0]},
+           "look": [-0.85, 0.45],
+           "near": ["column", "carrier"]
+          },
+          {"cover1": {"move": [0, 0, 60], "alpha": 0}, "carrier": {"move": [0, -16.0, 0]}},
+          {"carrier": {"move": [0, 0, -110]}},
+          {"carrier": {"move": [0, 16.0, 0], "hl": 1}},
+          {"clips-cover1": {"alpha": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {"clips-cover1": {"move": [0, 60, 0], "hl": 1}},
+          {
+           "look": [-0.85, 0.45],
+           "near": ["column", "carrier"],
+           "top": {"move": [0, 128.0, 0]},
+           "top-runners": {"move": [0, 64.0, 0]}
+          },
+          {"top": {"free": 0}}
+         ]
+        },
+        {
+         "caption": "Change the covers. The handle's cover goes on as the plain one did, with the same two clips.",
+         "look": [-0.85, 0.45],
+         "near": ["column", "carrier"],
+         "duration": 1.0,
+         "hold": 1.6,
+         "front": "pull",
+         "phase": "carry",
+         "set": [
+          {"clips-cover1": {"move": [0, -60, 0], "hl": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {
+           "clips-cover1": {"alpha": 0},
+           "cover1": {"move": [0, -16.0, 0]},
+           "look": [-0.85, 0.45],
+           "near": ["column", "carrier"]
+          },
+          {"cover1": {"move": [0, 0, 60], "alpha": 0}, "carrier": {"move": [0, -16.0, 0]}},
+          {"carrier": {"move": [0, 0, -110]}},
+          {"carrier": {"move": [0, 16.0, 0], "hl": 1}},
+          {"clips-cover1": {"alpha": 1}, "look": [-1.15, 0.5], "near": ["clips-cover1"]},
+          {"clips-cover1": {"move": [0, 60, 0], "hl": 1}},
+          {"look": [-0.85, 0.45], "near": ["column", "carrier"]}
+         ]
+        },
+        {
+         "caption": "Slide its feet in and lift. Grip the handle in its middle with your whole hand, and lift straight up.",
+         "look": [-0.85, 0.35],
+         "near": ["column", "carrier"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "warn": "Carry two frames at most, and don't swing them.",
+         "phase": "carry",
+         "set": [
+          {"feet1": {"move": [0, 46.0, 0], "hl": 1}},
+          {"column": {"move": [0, 0, 70]}, "carrier": {"move": [0, 0, 70]}}
+         ]
+        },
+        {
+         "caption": "Put it down and slide its feet out. Pull them until they click, then tie it again. As long as it stands free, open one drawer at a time, to its first stop only, and don't pull at it.",
+         "look": [-0.85, 0.4],
+         "near": ["column", "carrier"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Pull them until they click, then tie it again.",
+         "more": "until then",
+         "warn": "Don't open a drawer before the feet are out.",
+         "phase": "carry",
+         "set": [
+          {"column": {"move": [-60, 0, -70]}, "carrier": {"move": [-60, 0, -70]}},
+          {"feet1": {"move": [0, -46.0, 0], "hl": 1}}
+         ]
+        }
+       ]
       }
      ]
     },
@@ -3234,10 +5847,10 @@
        "file": "models/v13/shared/print-test-tray-knob.3mf",
        "material": "PLA",
        "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-card-knob.stl"],
-       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Cut the brim out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The knob front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
+       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Trim the brim off, or the front doesn't go on, also out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The knob front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
        "front": "knob",
        "once": true,
-       "say": "Cut the brim out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
+       "say": "Trim the brim off, also out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 18.45, 0], [0.0, -21.55, 0]],
        "set": [2, 10, 4, 3],
@@ -3260,7 +5873,7 @@
        "note": "a small one, in any colour, on its face, and with it its knob, bar, roof, cam and bolts, the bar and the bolts with a 3 mm brim: trim it off clean, also beside the bolts' tips. Together, in this order: the bar into the knob; 90 mm of cord round the knob; both into the front from behind; the roof after them; the bolts from the sides, under it; the cam from behind; 281 mm of cord into the front's groove; then all of it onto the test's piece of a tray, for good. In the bay, a quarter turn of the knob should draw it in all round",
        "front": "knob",
        "once": true,
-       "say": "Trim the brims off, also beside the bolts' tips. Bar into the knob, cord round it, both in from behind; then roof, bolts from the sides, cam; cord into the groove. Press it onto the tray's end, for good. A quarter turn should draw it in.",
+       "say": "Trim the brims off, also beside the bolts' tips. Bar into the knob, cord round it, both in from behind; then roof, bolts, cam, and cord into the groove. Press it onto the tray's end, for good. A quarter turn should draw it in.",
        "bed_mm": [180, 180],
        "layout": [
         [-2.26, 34.38, 0],
@@ -3281,10 +5894,10 @@
        "file": "models/v13/shared/print-test-tray-pull.3mf",
        "material": "PLA",
        "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-card-pull.stl"],
-       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Cut the brim out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The pull front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
+       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Trim the brim off, or the front doesn't go on, also out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The pull front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
        "front": "pull",
        "once": true,
-       "say": "Cut the brim out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
+       "say": "Trim the brim off, also out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 13.9, 0], [0.0, -22.1, 0]],
        "set": [2, 10, 4, 3],
@@ -3309,9 +5922,9 @@
        "file": "models/v13/shared/print-test-rail.3mf",
        "material": "PLA",
        "parts": ["models/v13/shared/test-rail.stl"],
-       "note": "standing as a tray does, with a 5 mm brim. Cut it out of the rooms behind the two fingers, or they can't move: no slicer setting keeps it out of there",
+       "note": "standing as a tray does, with a 5 mm brim. Trim it off, also out of the rooms behind the two fingers, or they can't move: no slicer setting keeps it out of there",
        "once": true,
-       "say": "Cut the brim out of the rooms behind the two fingers, or they can't move.",
+       "say": "Trim the brim off, also out of the rooms behind the two fingers, or they can't move.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
@@ -3381,6 +5994,7 @@
        "parts": ["models/v13/shared/divider.stl"],
        "note": "one for each frame with small drawers; flat, with a 2.5 mm brim: trim it off, also beside the two catches, or they can't bend, and out of the groove in each end of its front bar, for the cord",
        "say": "Trim the brim off, also beside the two catches, or they can't bend, and out of the cord's groove at each end.",
+       "short": "Trim the brim off, also beside the two catches and in the groove at each end.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 10, 4, 3],
@@ -3401,7 +6015,7 @@
        "note": "solid, 100 % infill: the file sets it. Lying on their sides, the runners and stops with a 3 mm brim: trim it off clean, for it lies where they slide, also out of the runners' long groove, or the tray can't go in, and out of the stops' split, or they can't click in",
        "per": "drawer",
        "say": "They print solid. Trim the brims off clean, also out of the runners' long groove, where the tray slides, and out of the stops' split, or they can't click in.",
-       "short": "Cut the brims out of the runners' long groove and out of the stops' split too.",
+       "short": "Trim the brims off clean, the long groove's and splits' too.",
        "bed_mm": [180, 180],
        "layout": [[8.22, 0.0, 0], [-27.78, 0.0, 180], [33.22, 41.0, 0], [33.22, 69.0, 0], [36.22, 0.0, 0], [36.22, -54.0, 0]],
        "set": [2, 100, 4, 3],
@@ -3413,10 +6027,10 @@
        "file": "models/v13/{id}/{id}_print-tray-foam.3mf",
        "material": "PLA",
        "parts": ["models/v13/{id}/{id}_tray-foam.stl"],
-       "note": "flat, with a 3 mm brim: it holds the ends of the fingers down as they print. Cut it out of the rooms behind the three fingers on each side, two for the stops and one, at the front, for the click, or they can't move: no slicer setting keeps it out of there",
+       "note": "flat, with a 3 mm brim: it holds the ends of the fingers down as they print. Trim it off, or the front doesn't go on, also out of the rooms behind the three fingers on each side, two for the stops and one, at the front, for the click, or they can't move: no slicer setting keeps it out of there",
        "per": "drawer",
-       "say": "Cut the brim out of the rooms behind the three fingers on each side, or they can't move.",
-       "short": "Cut the brim out of the rooms behind the three fingers on each side, or they can't move.",
+       "say": "Trim the brim off, also out of the rooms behind the three fingers on each side, or they can't move.",
+       "short": "Trim the brim off, also behind the three fingers on each side, or they can't move.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
@@ -3451,7 +6065,7 @@
        "front": "knob",
        "per": "drawer",
        "say": "Print them in black. Trim the bolts' brims off clean, also beside their tips: they slide.",
-       "short": "Print them in black. Trim the bolts' brims off clean, also beside their tips.",
+       "short": "Print them in black. Trim the bolts' brims off clean, their tips' too.",
        "bed_mm": [180, 180],
        "layout": [[10.7, 25.54, 0], [-21.3, 33.54, 180], [-14.3, -0.46, 0], [27.7, -2.46, 90], [-15.3, -28.46, 0]],
        "set": [3, 15, 5, 4],
@@ -3595,6 +6209,8 @@
        "material": "PLA",
        "parts": ["models/v13/shared/cover-plain.stl"],
        "note": "one for each column; flat, its face up, with a 2.5 mm brim: trim it off, also out of the slots for the tabs and the clips",
+       "say": "One for each column. Trim the brim off, also out of the slots for the tabs and the clips.",
+       "short": "Trim the brim off, also out of the slots for the tabs and the clips.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 10, 4, 3],
@@ -3606,6 +6222,8 @@
        "material": "PETG",
        "parts": ["models/v13/shared/cover-handle.stl"],
        "note": "only for a stack that is carried, in place of its other cover; flat, its face up, with a 2.5 mm brim: trim it off, also out of the slots for the tabs and the clips",
+       "say": "It is only for carrying, so it isn't in the sums. Trim the brim off, also out of the slots for the tabs and the clips.",
+       "short": "It is only for carrying. Trim the brim off, its slots' too.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 15, 5, 4],
@@ -3617,6 +6235,8 @@
        "material": "PETG",
        "parts": ["models/v13/shared/handle.stl", "models/v13/shared/handle-lock.stl"],
        "note": "goes with the handle's cover, for at most 2 frames; on its side, no brim, 30 % infill: the file sets it",
+       "say": "It is only for carrying, so it isn't in the sums. It lies on its side and needs no brim.",
+       "short": "It is only for carrying, so it isn't in the sums.",
        "bed_mm": [180, 180],
        "layout": [[9.55, 0.0, 0], [-28.45, 0.0, 270]],
        "set": [3, 30, 5, 4],
@@ -3629,6 +6249,8 @@
        "material": "PETG",
        "parts": ["models/v13/shared/tie.stl", "models/v13/shared/pin.stl"],
        "note": "one for each column at a wall; the tie on its back, with a 3 mm brim, and the pin on its own: trim the brim off",
+       "say": "One for each column. Trim the brim off the tie.",
+       "short": "Trim the brim off the tie.",
        "bed_mm": [180, 180],
        "layout": [[-9.85, 18.25, 0], [18.15, -17.75, 90]],
        "set": [3, 15, 5, 4],
@@ -4346,10 +6968,10 @@
        "file": "models/v13/shared/print-test-tray-knob.3mf",
        "material": "PLA",
        "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-card-knob.stl"],
-       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Cut the brim out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The knob front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
+       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Trim the brim off, or the front doesn't go on, also out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The knob front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
        "front": "knob",
        "once": true,
-       "say": "Cut the brim out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
+       "say": "Trim the brim off, also out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 18.45, 0], [0.0, -21.55, 0]],
        "set": [2, 10, 4, 3],
@@ -4372,7 +6994,7 @@
        "note": "a small one, in any colour, on its face, and with it its knob, bar, roof, cam and bolts, the bar and the bolts with a 3 mm brim: trim it off clean, also beside the bolts' tips. Together, in this order: the bar into the knob; 90 mm of cord round the knob; both into the front from behind; the roof after them; the bolts from the sides, under it; the cam from behind; 281 mm of cord into the front's groove; then all of it onto the test's piece of a tray, for good. In the bay, a quarter turn of the knob should draw it in all round",
        "front": "knob",
        "once": true,
-       "say": "Trim the brims off, also beside the bolts' tips. Bar into the knob, cord round it, both in from behind; then roof, bolts from the sides, cam; cord into the groove. Press it onto the tray's end, for good. A quarter turn should draw it in.",
+       "say": "Trim the brims off, also beside the bolts' tips. Bar into the knob, cord round it, both in from behind; then roof, bolts, cam, and cord into the groove. Press it onto the tray's end, for good. A quarter turn should draw it in.",
        "bed_mm": [180, 180],
        "layout": [
         [-2.26, 34.38, 0],
@@ -4393,10 +7015,10 @@
        "file": "models/v13/shared/print-test-tray-pull.3mf",
        "material": "PLA",
        "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-card-pull.stl"],
-       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Cut the brim out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The pull front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
+       "note": "the tray's front end, with a 3 mm brim, and a card without its letters, on its back. Trim the brim off, or the front doesn't go on, also out of the room behind the finger on each side, or it can't move: no slicer setting keeps it out of there. The pull front goes onto that end for good: to try the other front too, print that one's two plates as well. The card goes into the front last: it should stay, and lift out again",
        "front": "pull",
        "once": true,
-       "say": "Cut the brim out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
+       "say": "Trim the brim off, also out of the room behind the finger on each side, or it can't move. The card goes into the front last: it should stay, and lift out. To try both fronts, print the other's two plates too.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 13.9, 0], [0.0, -22.1, 0]],
        "set": [2, 10, 4, 3],
@@ -4421,9 +7043,9 @@
        "file": "models/v13/shared/print-test-rail.3mf",
        "material": "PLA",
        "parts": ["models/v13/shared/test-rail.stl"],
-       "note": "standing as a tray does, with a 5 mm brim. Cut it out of the rooms behind the two fingers, or they can't move: no slicer setting keeps it out of there",
+       "note": "standing as a tray does, with a 5 mm brim. Trim it off, also out of the rooms behind the two fingers, or they can't move: no slicer setting keeps it out of there",
        "once": true,
-       "say": "Cut the brim out of the rooms behind the two fingers, or they can't move.",
+       "say": "Trim the brim off, also out of the rooms behind the two fingers, or they can't move.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
@@ -4501,7 +7123,7 @@
        "note": "solid, 100 % infill: the file sets it. Lying on their sides, the runners and stops with a 3 mm brim: trim it off clean, for it lies where they slide, also out of the runners' long groove, or the tray can't go in, and out of the stops' split, or they can't click in",
        "per": "drawer",
        "say": "They print solid. Trim the brims off clean, also out of the runners' long groove, where the tray slides, and out of the stops' split, or they can't click in.",
-       "short": "Cut the brims out of the runners' long groove and out of the stops' split too.",
+       "short": "Trim the brims off clean, the long groove's and splits' too.",
        "bed_mm": [180, 180],
        "layout": [[8.22, 0.0, 0], [-27.78, 0.0, 180], [33.22, 41.0, 0], [33.22, 69.0, 0], [36.22, 0.0, 0], [36.22, -54.0, 0]],
        "set": [2, 100, 4, 3],
@@ -4513,10 +7135,10 @@
        "file": "models/v13/{id}/{id}_print-tray-foam.3mf",
        "material": "PLA",
        "parts": ["models/v13/{id}/{id}_tray-foam.stl"],
-       "note": "flat, with a 3 mm brim: it holds the ends of the fingers down as they print. Cut it out of the rooms behind the three fingers on each side, two for the stops and one, at the front, for the click, or they can't move: no slicer setting keeps it out of there",
+       "note": "flat, with a 3 mm brim: it holds the ends of the fingers down as they print. Trim it off, or the front doesn't go on, also out of the rooms behind the three fingers on each side, two for the stops and one, at the front, for the click, or they can't move: no slicer setting keeps it out of there",
        "per": "drawer",
-       "say": "Cut the brim out of the rooms behind the three fingers on each side, or they can't move.",
-       "short": "Cut the brim out of the rooms behind the three fingers on each side, or they can't move.",
+       "say": "Trim the brim off, also out of the rooms behind the three fingers on each side, or they can't move.",
+       "short": "Trim the brim off, also behind the three fingers on each side, or they can't move.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [2, 10, 4, 3],
@@ -4551,7 +7173,7 @@
        "front": "knob",
        "per": "drawer",
        "say": "Print them in black. Trim the bolts' brims off clean, also beside their tips: they slide.",
-       "short": "Print them in black. Trim the bolts' brims off clean, also beside their tips.",
+       "short": "Print them in black. Trim the bolts' brims off clean, their tips' too.",
        "bed_mm": [180, 180],
        "layout": [[11.65, 25.56, 0], [-23.35, 35.56, 180], [-16.35, -2.44, 0], [28.65, -6.44, 90], [-14.35, -30.44, 0]],
        "set": [3, 15, 5, 4],
@@ -4695,6 +7317,8 @@
        "material": "PLA",
        "parts": ["models/v13/shared/cover-plain.stl"],
        "note": "one for each column; flat, its face up, with a 2.5 mm brim: trim it off, also out of the slots for the tabs and the clips",
+       "say": "One for each column. Trim the brim off, also out of the slots for the tabs and the clips.",
+       "short": "Trim the brim off, also out of the slots for the tabs and the clips.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 10, 4, 3],
@@ -4706,6 +7330,8 @@
        "material": "PETG",
        "parts": ["models/v13/shared/cover-handle.stl"],
        "note": "only for a stack that is carried, in place of its other cover; flat, its face up, with a 2.5 mm brim: trim it off, also out of the slots for the tabs and the clips",
+       "say": "It is only for carrying, so it isn't in the sums. Trim the brim off, also out of the slots for the tabs and the clips.",
+       "short": "It is only for carrying. Trim the brim off, its slots' too.",
        "bed_mm": [180, 180],
        "layout": [[0.0, 0.0, 0]],
        "set": [3, 15, 5, 4],
@@ -4717,6 +7343,8 @@
        "material": "PETG",
        "parts": ["models/v13/shared/handle.stl", "models/v13/shared/handle-lock.stl"],
        "note": "goes with the handle's cover, for at most 2 frames; on its side, no brim, 30 % infill: the file sets it",
+       "say": "It is only for carrying, so it isn't in the sums. It lies on its side and needs no brim.",
+       "short": "It is only for carrying, so it isn't in the sums.",
        "bed_mm": [180, 180],
        "layout": [[9.55, 0.0, 0], [-28.45, 0.0, 270]],
        "set": [3, 30, 5, 4],
@@ -4729,6 +7357,8 @@
        "material": "PETG",
        "parts": ["models/v13/shared/tie.stl", "models/v13/shared/pin.stl"],
        "note": "one for each column at a wall; the tie on its back, with a 3 mm brim, and the pin on its own: trim the brim off",
+       "say": "One for each column. Trim the brim off the tie.",
+       "short": "Trim the brim off the tie.",
        "bed_mm": [180, 180],
        "layout": [[-9.85, 18.25, 0], [18.15, -17.75, 90]],
        "set": [3, 15, 5, 4],
@@ -4927,7 +7557,9 @@
       "/print_parts/36/time": "0h14",
       "/print_parts/36/g": 2.3,
       "/print_parts/36/nozzle_0.6/time": "0h09",
-      "/print_parts/36/nozzle_0.6/g": 2.4
+      "/print_parts/36/nozzle_0.6/g": 2.4,
+      "/animations/0/items/2/at/2": 13.18,
+      "/animations/0/items/3/at/2": 9.73
      },
      "variant_fields": {
       "foam": {
@@ -5227,7 +7859,9 @@
       "/print_parts/4/nozzle_0.6/time": "4h07",
       "/print_parts/4/nozzle_0.6/g": 88.6,
       "/print_parts/15/g": 3.1,
-      "/print_parts/33/nozzle_0.6/g": 8.6
+      "/print_parts/33/nozzle_0.6/g": 8.6,
+      "/animations/0/items/2/at/2": 16.78,
+      "/animations/0/items/3/at/2": 13.33
      },
      "variant_fields": {
       "foam": {
@@ -5398,7 +8032,9 @@
       "/print_parts/36/time": "0h26",
       "/print_parts/36/g": 3.7,
       "/print_parts/36/nozzle_0.6/time": "0h16",
-      "/print_parts/36/nozzle_0.6/g": 3.9
+      "/print_parts/36/nozzle_0.6/g": 3.9,
+      "/animations/0/items/2/at/2": 10.03,
+      "/animations/0/items/3/at/2": 6.58
      },
      "variant_fields": {
       "foam": {
@@ -5521,7 +8157,9 @@
       "/print_parts/34/time": "0h19",
       "/print_parts/34/g": 3.3,
       "/print_parts/34/nozzle_0.6/time": "0h12",
-      "/print_parts/34/nozzle_0.6/g": 3.8
+      "/print_parts/34/nozzle_0.6/g": 3.8,
+      "/animations/0/items/2/at/2": 27.6,
+      "/animations/0/items/3/at/2": 25.15
      },
      "variant_fields": {
       "foam": {

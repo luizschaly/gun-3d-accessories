@@ -61,11 +61,9 @@ def nail_under(cal):
 CARD_STEPS = 0.1, 0.05       # mm: how the card's way is searched, along y and up; tilted, its far edge moves as far as along y
 
 
-def pull_goes(cal):
-    """The cards, label and all, go into their seat and come out by the same way, also when they and the front are FAT: lifted over
-    the bumps before them, the lower edge first, clear of the hood, of the front under it and of the base's feet, which are out. No part bends.
-    Searched from the side, everything of a card at once against the section through a bump; between its ends there is room for it
-    too. The front prints on its back and the card lying: neither grows along y."""
+def pull_way(cal):
+    """How a card comes out of the pull front: ([(back, up, how far its upper edge leans back, degrees)] from its seat until it is out, about its lower back edge, that edge's (y, z), what is left beside it). Searched from the side,
+    everything of a card at once against the section through a bump. The front prints on its back and the card lying: neither grows along y. Build it draws it so (build.py)."""
     bay, head, seat, cards = cal.bay, F.pull_front(cal.bay), F.seat(cal.bay, "pull"), add(card_parts(cal, "pull").values())
     if M.BAYS[bay].drawers > 1:
         head += head.translate((0, 0, -DRAWER_STEP))
@@ -99,11 +97,19 @@ def pull_goes(cal):
                 heapq.heappush(ways, (at(n).bounds()[2], n))
     else:
         out = math.inf
+    need(out < -F.HOOD, both_fat_mm=FAT, comes_out=False)
     trail = []
     while k:
-        trail, k = trail + [k], way.get(k)
-    return need(out < -F.HOOD and ends >= FAT, both_fat_mm=FAT, comes_out=out < -F.HOOD, lifted_mm=round(max(k[1] for k in trail) * dz, 2),
-                tilted_degrees=round(max(k[2] for k in trail) * da), left_beside_it_mm=round(ends, 2))
+        trail, k = [(k[0] * dy, k[1] * dz, k[2] * da)] + trail, way.get(k)
+    return trail, (back, seat.z0), ends
+
+
+def pull_goes(cal):
+    """The cards, label and all, go into their seat and come out by the same way, also when they and the front are FAT: lifted over
+    the bumps before them, the lower edge first, clear of the hood, of the front under it and of the base's feet, which are out. No part bends.
+    Between its ends there is room for it too."""
+    trail, _, ends = pull_way(cal)
+    return need(ends >= FAT, both_fat_mm=FAT, lifted_mm=round(max(up for _, up, _ in trail), 2), tilted_degrees=round(max(a for *_, a in trail)), left_beside_it_mm=round(ends, 2))
 
 
 def pull_stays(cal):

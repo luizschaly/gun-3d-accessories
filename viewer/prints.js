@@ -2,12 +2,12 @@
 // The playground's print list: every file the wall takes, how many times, what it takes to print, and all of them as one zip.
 // The files and their figures are Build it's (timesOf() and figuresOf(), build.js); here they are added up over the wall.
 //
-// Which plates a wall takes, and how often: [{c, f, n, need: for so many frames, drawers or clips}], the test pieces' share left out. drawers and frames: [[caliber, how many]], a caliber with its variant's files and a frame by any of its drawers'; joins: {base,
+// Which plates a wall takes, and how often: [{c, f, n, need: for so many frames, drawers or clips}], the test pieces left out. drawers and frames: [[caliber, how many]], a caliber with its variant's files and a frame by any of its drawers'; joins: {base,
 // "cover-plain", …: how many}. A plate that several calibers use is counted once for all of them
 function wallPlates(drawers, frames, joins = {}) {
-  const rows = new Map(), put = (list, takes, need) => { for (const [c, n] of list) for (const f of c.print_files) if (!f.once && !f.instead && takes(f)) { const r = rows.get(f.file) || { c, f, need: 0 }; r.need += need(n); rows.set(f.file, r); } };
+  const rows = new Map(), put = (list, takes, need) => { for (const [c, n] of list) for (const f of c.print_files) if (!f.once && takes(f)) { const r = rows.get(f.file) || { c, f, need: 0 }; r.need += need(n); rows.set(f.file, r); } };
   put(frames, f => !extra(f) && f.per !== "drawer", n => n); put(drawers, f => f.per === "drawer", n => n); put([...frames, ...drawers].slice(0, 1), extra, () => 0);
-  return [...rows.values()].map(({ c, f, need }) => ({ c, f, need: f.clips ? joins.clip || 0 : need, n: timesOf({ ...f, test: 0 }, { units: need, drawers: need, ...joins }) })).filter(r => r.n);
+  return [...rows.values()].map(({ c, f, need }) => ({ c, f, need: f.clips ? joins.clip || 0 : need, n: timesOf(f, { units: need, drawers: need, ...joins }) })).filter(r => r.n);
 }
 // What the wall takes: {groups: [{name, more, color, rows}], prints, files, sum: {t: minutes, PLA, PETG, TPU: grams}}.
 // A row is a file: {file, name, mat, n: how many times, t, g: of one, uses: how many of the small parts on its plates, say: in place of those, stl: its parts that were changed in the Editor, whole: they are all there is on it}
@@ -20,7 +20,7 @@ function wallPrints() {
     const name = f.name.replace(/, (two colours|\d.*)$/, ""), { v } = all.find(k => k.c === c) || {}, small = drawersOf(c).length > 1; if (own(f, c)) return name + (v ? ", " + (variantNames()[v] || v).toLowerCase() : "");
     return set.calibers.some(o => drawersOf(o).length > 1 !== small && o.print_files.some(x => !x.once && x.file === f.file)) ? name : f.per ? `${name}, ${small ? "small" : "tall"}` : `${name} for ${small ? "two small drawers" : "a tall drawer"}`;
   };
-  const row = ({ c, f, n, need }) => { const { g, t } = figuresOf(c, f), parts = [...new Set(f.parts)], stl = parts.filter(changesTo), many = f.boxes || f.clips; return { file: f.file, name: named(c, f), mat: f.material, n, g: g * (stl.length && f.parts.length === 1 ? grown(stl[0]) : 1), t, uses: many && `${need * f.parts.length / many} of the ${n * f.parts.length} on ${n > 1 ? "them" : "it"}`, stl, whole: stl.length === parts.length }; };
+  const row = ({ c, f, n, need }) => { const { g, t } = figuresOf(c, f), parts = [...new Set(f.parts)], stl = parts.filter(changesTo), many = f.clips; return { file: f.file, name: named(c, f), mat: f.material, n, g: g * (stl.length && f.parts.length === 1 ? grown(stl[0]) : 1), t, uses: many && `${need * f.parts.length / many} of the ${n * f.parts.length} on ${n > 1 ? "them" : "it"}`, stl, whole: stl.length === parts.length }; };
   for (const c of set.calibers) {
     const mine = all.filter(k => k.c.id === c.id), rows = plates.filter(p => own(p.f, c)).map(row); for (const k of mine) if (k.c.files.cut_sheet) rows.push({ file: k.c.files.cut_sheet, name: "Foam pad", n: k.n, stl: [], say: "its cut sheet, on paper at 100 %" });
     if (rows.length) groups.push({ name: c.name, color: c.color, more: plural(mine.reduce((a, k) => a + k.n, 0), "drawer"), rows });
@@ -39,7 +39,7 @@ function printList() {
     ${nozzleMenu("pr-noz")}
     <p class="note">The test pieces come first, before any of these: <a href="${esc(tests)}">Build it</a> has them, and what they tell.</p>
     ${L.groups.map(g => `<section><h3>${g.color ? swatch(g.color) : ""}${esc(g.name)}${g.more ? `<span class="soft">${g.more}</span>` : ""}</h3><ul class="prints">${g.rows.map(r => `<li data-file="${esc(r.file.split("/").pop())}" data-n="${r.n}"><b class="num">${r.n} ×</b><span>${esc(r.name)}<small>${esc(takes(r))}${r.stl.length ? ". " + esc(changedSay(r)) : ""}</small></span>${get(r)}</li>`).join("")}</ul></section>`).join("")}
-    <p class="note">3MF projects for PrusaSlicer, a plate each. The figures are the slicer’s, brims left out. The pegs are the middle size: the peg test says which you need.${stlZip(c) ? ` For another slicer, <a href="${esc(stlZip(c, "tag"))}">the parts as STL files</a>, a ZIP per caliber.` : ""}</p>`);
+    <p class="note">3MF projects for PrusaSlicer, a plate each. The figures are the slicer’s, brims left out.${stlZip(c) ? ` For another slicer, <a href="${esc(stlZip(c, "tag"))}">the parts as STL files</a>, a ZIP per caliber.` : ""}</p>`);
   if ($("pr-noz")) $("pr-noz").onchange = e => { plan.nozzle = e.target.value; playPanel(); };
 }
 $("prints").onclick = e => {

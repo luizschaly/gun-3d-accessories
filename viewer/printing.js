@@ -21,17 +21,16 @@ const gramsOf = g => g < 10 ? g.toFixed(1) + " g" : grams(g), changedIn = own =>
 // What a print file's plate takes: {g, t: minutes, times: how often it is printed for the rounds planned}
 const plateOf = (c, f) => ({ ...figuresOf(c, f), times: timesOf(f, planned(c)) });
 
-// Its files, each with what to know and the pieces on its plate; and those that can be printed in place of one
+// Its files, each with what to know and the pieces on its plate
 const loadLink = (f, label, id = "", cls = "") => { const name = esc(f.split("/").pop()); return `<a class="btn ${cls}"${id && ` id="${id}"`} href="${esc(assetURL(f))}" download="${name}" title="${name}" aria-label="${label}, ${name}">${icon("download")}${label}</a>`; };
 const loadPart = (f, id = "", cls = "") => { const name = esc(f.split("/").pop()); return `<button class="btn ${cls}"${id && ` id="${id}"`} data-stl="${esc(f)}" title="${name}, with your changes" aria-label="Download STL, ${name}, with your changes">${icon("download")}Download STL</button>`; };
-const ofFile = (S, f) => S.pieces.filter(p => p.f === f), kindsOf = list => list.filter((p, i) => list.findIndex(q => alike(p, q)) === i), sizeOf = f => (/, (the [^(]*[^( ])/.exec(f.name) || ["", ""])[1];      // plates in place of each other are told apart by the end of their names
+const ofFile = (S, f) => S.pieces.filter(p => p.f === f), kindsOf = list => list.filter((p, i) => list.findIndex(q => alike(p, q)) === i);
 const pieceButton = (S, p) => `<button class="btn" id="bp${S.pieces.indexOf(p)}" data-piece="${S.pieces.indexOf(p)}">${p.n > 1 ? `<span class="soft">${p.n} ×</span>` : ""}${esc(p.name)}</button>`;
 function plateFace() {
   const S = BD.steps[BD.at]; if (!S || !S.pieces) return;
   fill($("plate"), S.files.map(f => { const { g, t, times: all } = plateOf(S.c, f), own = ofFile(S, f), stl = changedIn(own), k = stl.length && own.length === 1 ? grown(own[0].part) : 1, times = S.once ? 1 : all;
     return `<section class="job"><h3>${esc(f.name)}</h3><p class="soft">${[f.material, t && (times > 1 ? times + " × " : "") + hm(t), g && (stl.length ? "about " : "") + gramsOf(g * k) + (times > 1 ? " each" : "")].filter(Boolean).join(", ")}</p>${f.say ? `<p>${esc(f.say)}</p>` : ""}
-      <div class="chips">${kindsOf(own).map(p => pieceButton(S, p)).join("")}</div><div class="chips">${stl.length ? stl.map(x => loadPart(x)).join("") : loadLink(f.file, "Download 3MF")}</div></section>`; }).join("")
-    + (S.instead || []).map(f => `<section class="job"><h3>Or ${esc(sizeOf(f))} instead</h3><div class="chips">${loadLink(f.file, "Download 3MF")}</div></section>`).join(""));
+      <div class="chips">${kindsOf(own).map(p => pieceButton(S, p)).join("")}</div><div class="chips">${stl.length ? stl.map(x => loadPart(x)).join("") : loadLink(f.file, "Download 3MF")}</div></section>`; }).join(""));
 }
 
 // ------------------------------------------------------------------ a piece
