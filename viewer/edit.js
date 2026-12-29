@@ -77,10 +77,10 @@ const modelsOf = (c, v) => [c.files[v], ...(c.parts || []).map(p => p.file), ...
 const everyOne = () => Object.keys(variantNames()).flatMap(v => Object.keys(cfg.versions[VERSION].fronts || { [FRONT.now]: "" }).flatMap(front => versionSet(v, front).calibers.map(c => [c.id, modelsOf(c, v)])));
 const isPartOf = (path, id) => path.includes(`/${id}/`) || everyOne().some(([own, files]) => own === id && files.includes(path));
 const editFlags = id => [...EDITS.values()].filter(E => E.product === PRODUCT.id && E.ops.length && (!id || isPartOf(E.path, id))).map(E => ["edit", baseName(E.path), ...E.ops.map(opText)].join("~"));
-function editRead(rest) {                              // a link says all that is changed, for its caliber (the playground's: for all of them)
+function editRead(rest) {                              // a link says all that is changed, for its caliber (the playground's: for all of them); one of another version, nothing: a hole in its tray would land in the wrong place of this one
   const h = plainHash(rest); if (!h || cfg.simulation) return;
   const files = new Map(), want = new Map(), ids = (cfg.versions[VERSION].calibers || cfg.versions[VERSION].items || []).map(c => c.id), id = ids.find(i => h.split("/").includes(i)), all = isPlayHash(h);
-  for (const f of h.split("/").pop().split(",")) if (f.startsWith("edit~")) {
+  if (!ofOther(rest)) for (const f of h.split("/").pop().split(",")) if (f.startsWith("edit~")) {
     if (!files.size) for (const p of everyOne().flatMap(([, own]) => own)) if (!files.has(baseName(p))) files.set(baseName(p), p);
     const [, name, ...ops] = f.split("~"), got = ops.slice(0, 80).map(opRead).filter(Boolean); if (files.has(name) && got.length) want.set(files.get(name), got);
   }

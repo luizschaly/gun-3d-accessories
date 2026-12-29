@@ -21,9 +21,9 @@ const HEAD = `#version 300 es
 // rot, off: the mesh's pose and place in its assembly; brot, boff: where physics has moved that assembly's body
 // felt: a loaded part's corner (stress.js): how far it moves, mm, and its stress as a part of the colours' scale (below 0: none)
 const PLACE = `in vec3 p; in vec3 n; in vec4 felt; uniform mat3 rot, brot; uniform vec3 off, boff; uniform mat4 vp; uniform float bend;`;
-const VS = HEAD + PLACE + `out vec3 vn, vw, vo; centroid out vec3 vl; out float heat; flat out vec3 up;
+const VS = HEAD + PLACE + `out vec3 vn, vw, vl, vo; centroid out vec3 vc; out float heat; flat out vec3 up;
   invariant gl_Position;
-  void main() { vo = p; heat = felt.w; vl = rot * p + off + felt.xyz * bend; vw = brot * vl + boff; vn = brot * (rot * n); up = brot * rot[2]; gl_Position = vp * vec4(vw, 1.0); }`;
+  void main() { vo = p; heat = felt.w; vc = vl = rot * p + off + felt.xyz * bend; vw = brot * vl + boff; vn = brot * (rot * n); up = brot * rot[2]; gl_Position = vp * vec4(vw, 1.0); }`;
 // The light. sun(): how much of the key light reaches a point (a depth map seen from the light). sky(): how much of the
 // sky above it is open (a height map seen from straight above): what darkens holes, gaps and the floor under a part.
 const LIGHT = `
@@ -54,8 +54,8 @@ const LIGHT = `
 // The stress colours: like metal warming up, lighter all the way; and one that is none of them, for plastic past breaking.
 const HEAT = ["#2F9E6C", "#86BD4C", "#EBC53E", "#F28C2F", "#E5512B", "#CF1B27"], BROKEN = "#9B45F0";
 document.documentElement.style.setProperty("--heat", `linear-gradient(90deg, ${HEAT.join()})`);
-const FS = HEAD + LIGHT + `in vec3 vn, vw, vo; centroid in vec3 vl; in float heat; flat in vec3 up; out vec4 color;
-  uniform vec3 col, col2, eye, hot, ramp[6], broken; uniform vec4 clip, tt, mat; uniform float sec, alpha, glow, ton, px, holo, card;
+const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; centroid in vec3 vc; in float heat; flat in vec3 up; out vec4 color;
+  uniform vec3 col, col2, eye, hot, ramp[6], broken; uniform vec4 clip, tt, mat; uniform float sec, alpha, glow, ton, px, holo, card, black; uniform mat3 brot;
   vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
   // a photo studio around the parts: a big soft light overhead, a tall one to the left, a dim room
   vec3 room(vec3 d, float r) {
@@ -83,8 +83,8 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vo; centroid in vec3 vl; in float hea
       float a = vo.z / 0.2, b = (vo.x + vo.y) / 0.62, wa = fwidth(a), wb = fwidth(b);
       N = normalize(N + mat.z * (up * side * 0.34 * sin(a * 6.2831853) * (1.0 - smoothstep(0.25, 0.7, wa)) + (1.0 - side) * vec3(0.7, 0.7, 0.0) * 0.12 * sin(b * 6.2831853) * (1.0 - smoothstep(0.25, 0.7, wb))));
     }
-    // two-colour labels: past the first 0.6 mm behind the labelled face (tt: its plane) the print is in the second colour; one that stands out (ton 2) has it in those 0.6 mm
-    vec3 own = ton > 0.5 && (tt.w - dot(vl, tt.xyz) > 0.55) == (ton < 1.5) ? col2 : col;
+    // two-colour labels: past the first 0.6 mm behind the labelled face (tt: its plane) the print is in the second colour; one that stands out (ton 2) has it in those 0.6 mm; a card's place (vc) is taken inside the triangle, or its edges get white flecks
+    vec3 own = ton > 0.5 && (tt.w - dot(card > 0.5 ? vc : vl, tt.xyz) > 0.55) == (ton < 1.5) ? col2 : col;
     if (heat > -0.5) { float h = clamp(heat, 0.0, 1.0) * 5.0; int i = min(int(h), 4); own = heat > 1.5 ? broken : mix(ramp[i], ramp[i + 1], h - float(i)); }
     vec3 base = lin(mix(own, hot, glow)) * (1.0 - 0.42 * (max(own.r, max(own.g, own.b)) - min(own.r, min(own.g, own.b)))) * (heat > -0.5 ? 1.45 : 1.0);      // glow: a highlight, in the colour hot; the last factor deepens colours and leaves whites and greys
     // on a wall the disc lies along it and slides that way by the pixel: turned about, it would meet the wall's own top now more, now less, and speckle it
@@ -98,8 +98,9 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vo; centroid in vec3 vl; in float hea
     float spec = a2 / (3.14159 * q * q) * 0.25 / ((nv * (1.0 - k) + k) * (lit * (1.0 - k) + k));
     vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(H, V), 0.0), 5.0), Fr = F0 + (max(vec3(1.0 - rough), F0) - F0) * pow(1.0 - nv, 5.0);
     vec3 around = mix(vec3(0.13, 0.13, 0.125), vec3(0.46, 0.49, 0.50), 0.5 + 0.5 * N.z) * open + (0.12 + 0.75 * under) * nv;      // the sky, the floor's bounce, a lamp by the camera (brighter from below)
-    float black = step(card, 0.5) * (1.0 - smoothstep(0.012, 0.045, dot(base, vec3(0.2126, 0.7152, 0.0722)))); around += black * (0.5 * nv + 8.0 * max(N.z, 0.0) * (1.0 - open));      // black plastic (a slider's frames): more of the lamp, and small ledges catch the sky, or the fine lines down its sides drown in the dark
     vec3 c = base * (1.0 - metal) * (around + 1.15 * lit) + mat.w * (F * spec * lit * 2.0 + Fr * room(reflect(-V, N), rough) * mix(0.35, 1.0, dim));
+    // black plastic (a slider's frames): its broad faces keep a third of the light, or the lamps make them grey; its rounded edges keep all of it
+    if (black > 0.0) { vec3 L = abs(G * brot); c *= 1.0 - 0.7 * black * (1.0 - smoothstep(0.004, 0.12, 1.0 - max(L.x, max(L.y, L.z)))); }
     c += base * glow * 0.5;
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c *= (1.0 + l / 6.0) / (1.0 + l * 0.55);
     color = vec4(pow(c, vec3(1.0 / 2.2)), alpha);
@@ -244,6 +245,8 @@ function matter(it) {
   if (n === "Frame") return [0.65, 0, it.m.printed ? 1 : 0, 0.7];      // the slider's, matt
   return [0.42, 0, it.m.printed ? 1 : 0, 1];
 }
+// Black plastic, by its colour (inserts' foam, the next lightest, is 0.032): FS keeps its faces dark, and its edges are drawn light, for a dark line on it can't be seen. Not a card, which is there to be read, nor what has its stress on it
+const isBlack = it => LOOK.style !== "parts" && !it.m.raised && !it.felt && dot(it.col.map(v => v ** 2.2), [0.2126, 0.7152, 0.0722]) < 0.022;
 // px: the screen's pixels to one of the page's. clip: the plane that cuts it. tones: a label's second colour shows. marked: the colour of what is picked. size: the picture's, in the canvas' lower left corner.
 // maps: the light's (MAPS); room: the box it falls on, when that isn't to change with the parts
 function paint(all, { eye, vp }, { px = 1, clip = LOOK.grow != null ? [0, 0, 1, LOOK.grow] : [0, 0, 0, 1], tones = true, marked = [1, 1, 1], size = [canvas.width, canvas.height], maps = MAPS, room } = {}) {
@@ -265,7 +268,8 @@ function paint(all, { eye, vp }, { px = 1, clip = LOOK.grow != null ? [0, 0, 1, 
   gl.polygonOffset(-1, -6); over.forEach(part); gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.enable(gl.BLEND); gl.disableVertexAttribArray(1);
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);     // the canvas is see-through: the page's gradient shows behind the model
-  if (LOOK.edges) for (const card of [false, true]) edges(solid.filter(it => !it.m.raised !== card), vp, clip, [0.02, 0.035, 0.04, card ? 0.2 : px > 1.5 ? 0.62 : 0.5]);      // fainter on a card: its letters and pattern are so small that the lines would darken it
+  const black = solid.filter(isBlack); edges(black, vp, clip, [0.34, 0.35, 0.36, LOOK.edges ? 0.5 : 0.3]);
+  if (LOOK.edges) for (const card of [false, true]) edges(solid.filter(it => !it.m.raised !== card && !black.includes(it)), vp, clip, [0.02, 0.035, 0.04, card ? 0.2 : px > 1.5 ? 0.62 : 0.5]);      // fainter on a card: its letters and pattern are so small that the lines would darken it
   const lit = all.filter(it => it.mark); if (lit.length) edges(lit, vp, clip, [...marked, 1]);
   if (eye[2] > z) {                                    // the floor, seen from above only
     const lod = Math.log10(mm * 9), step = 10 ** Math.max(0, Math.ceil(lod)), wide = Math.max(cam.fit * 1.5, cam.dist * 1.6);
@@ -301,7 +305,7 @@ function drawItem(it, tones, n, marked) {
   gl.uniform3fv(u.col, n !== null && casts(it) && it.name !== "Rounds" ? PART_COLORS[n % PART_COLORS.length] : it.col); gl.uniform3fv(u.hot, it.glow ? HOT : marked); gl.uniform4fv(u.mat, matter(it));
   gl.uniform1f(u.alpha, overlay ? 1 : alpha); gl.uniform1f(u.glow, overlay ? Math.max(0.55, glow) : glow);
   const f = tones && m.tone;
-  gl.uniform1f(u.card, m.raised ? 1 : 0); gl.uniform3fv(u.col2, m.raised ? WHITE : IVORY);
+  gl.uniform1f(u.black, isBlack(it) ? Math.max(0, 1 - glow / 0.3) : 0); gl.uniform1f(u.card, m.raised ? 1 : 0); gl.uniform3fv(u.col2, m.raised ? WHITE : IVORY);
   gl.uniform1f(u.ton, f ? m.raised ? 2 : 1 : 0);
   if (f) { const [a, s] = f, tt = [0, 0, 0, s * (m.home[s > 0 ? 1 : 0][a] + off[a])]; tt[a] = s; gl.uniform4fv(u.tt, tt); }
   faces(m);

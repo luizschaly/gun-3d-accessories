@@ -37,6 +37,8 @@ const Spin = (() => {
 
   // ---------------------------------------------------------------- what stands on the bed
   let list = null; const config = c => c.cfg ||= (async () => { list ||= readRoot("products.json").then(parseJSON); c.path = (await list).products.find(p => p.id === c.id).path; BASE = c.path; return readJSON("config.json"); })();
+  // What lies in a frame's walls isn't drawn: it stands still, and all of it is beside the drawers' trays (the runners' springs). Nobody can see it there, but at this size it would shine through the wall in single pixels
+  function hideInWalls(items) { const trays = around(items.filter(it => it.kind === "tray" && it.slides).map(it => boxOf(it))); if (trays) for (const it of items) { const [lo, hi] = boxOf(it); if (!it.slides && (hi[0] < trays[0][0] || lo[0] > trays[1][0])) it.alpha = 0; } }
   async function make(c, id) {                         // BASE is where the viewer's scripts read from: it is set each time before they are asked
     let cfg; try { cfg = await config(c); } catch (e) { list = c.cfg = null; throw e; }
     const variant = c.variant || cfg.default_variant || "insert", raw = Object.values(cfg.versions)[0], cals = c.cals ||= raw.calibers.map(k => withFront(expandCal(k, raw.templates, variant), Object.keys(raw.fronts || {})[0])), cal = cals.find(k => k.id === id) || cals[0]; BASE = c.path;
@@ -44,7 +46,7 @@ const Spin = (() => {
       const parts = partsOf(cals[0], variant), pour = cfg.simulation.pours.find(p => p.n === c.pose.pour) || cfg.simulation.pours[0], [run, ...models] = await Promise.all([read(pour.file).then(gunzip).then(parsePour), ...parts.map(p => mesh(p.file, p))]), shapes = caseShapes(cals);
       const machine = machineItems(parts, models), cases = run.cases.map(k => caseItem(shapes.get(k.id), k.length)); return fit(c, { id: "", run, machine, cases, items: [...machine, ...cases], still: machine });
     }
-    const items = await productItems(cal, cal.files[variant] ? variant : "insert", c.layers); BASE = c.path; const rounds = roundsIn(cal, c.layers, roomFor(cal)); for (const it of [...items, ...rounds]) it.pulled = it.slides && onTop(cal, c.layers, it);      // pulled: with the upper drawer, the one that opens
+    const items = await productItems(cal, cal.files[variant] ? variant : "insert", c.layers); BASE = c.path; hideInWalls(items); const rounds = roundsIn(cal, c.layers, roomFor(cal)); for (const it of [...items, ...rounds]) it.pulled = it.slides && onTop(cal, c.layers, it);      // pulled: with the upper drawer, the one that opens
     return fit(c, { id, cal, way: cal.open && cal.open.map(v => v * stopsOf(cal)[0] / travel(cal)), items: [...items, ...rounds], still: items, rounds, more: (Math.max(...cals.map(k => k.layer_pitch || 0)) - (cal.layer_pitch || 0)) * c.layers });
   }
   // Its middle, its box when shut, how far it reaches from there while it turns (shut, and opened), and how high its product's tallest caliber gets (more: than this one), here and in the pictures

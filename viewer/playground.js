@@ -227,7 +227,7 @@ function playDrawerAt(e) {                             // the drawer under the p
 }
 function playDrawerKey() {                             // the O key: the drawer the arrows or the pointer are at
   const tg = PL.mark ? playMarkAt() : PL.last && playTarget(PL.last); if (!tg || !tg.box) { status("Point at a drawer first", 1800); return; }
-  glideEnd(); const H = playPull(tg.box, tg.n); H.start(); drawerGo(H, H.mm > H.full / 2 ? 0 : H.full, 520);
+  glideEnd(); const H = playPull(tg.box, tg.n); H.start(); drawerSwing(H);
 }
 
 // ------------------------------------------------------------------ by keyboard

@@ -114,7 +114,7 @@ function movedRest(rest, variant) {
     p[2] = [p[2], "v:" + variant].filter(Boolean).join(",");
     return "#" + p.join("/");
   }
-  if (!/^v\d+(\.\d+)*$/.test(p[0] || "")) p.unshift("v0");   // its versions are gone: the current one
+  if (!isVersion(p[0])) p.unshift("v0");   // its versions are gone: the current one
   while (p.length < 3) p.push("");
   p[2] = variant;
   return "#" + p.join("/");
@@ -193,14 +193,17 @@ function start(config, hash = "#") {
   else if (page === "current") applyCurrentHash(h); else setMode(page, h === "#" + page && PAGES[page].again ? "" : h);
 }
 
+const isVersion = v => /^v\d+(\.\d+)*$/.test(v || "");
+// An address from a version of the slider before this one, which had other parts: what it hid by number or changed by name is something else now
+const ofOther = hash => { const v = splitHash(hash).rest.replace(/^#/, "").split("/")[0]; return isVersion(v) && v !== VERSION && versionSet("insert").calibers.some(c => c.drawers); };
 function applyCurrentHash(hash, quiet) {
   const parts = splitHash(hash).rest.replace(/^#/, "").split("/").filter((x, i) => x || i);
-  const old = /^v\d+(\.\d+)*$/.test(parts[0] || "") && parts.shift() !== VERSION;      // old: from a version before; the slider's had other parts, so what it hid by number is something else now
+  if (isVersion(parts[0])) parts.shift();
   const [id, variant, layers, flags = ""] = parts;
   const fl = flags.split(",");
   if (/^[123]$/.test(layers)) $("layers").value = layers;
   for (const [box, , flag] of SWITCHES) $(box).checked = fl.includes(flag);
-  partFlags(old && versionSet("insert").calibers.some(c => c.drawers) ? fl.filter(f => !/^hide/.test(f)) : fl);
+  partFlags(ofOther(hash) ? fl.filter(f => !/^hide/.test(f)) : fl);
   const r = fl.find(f => /^r\d+$/.test(f));
   FRONT.now = frontOf(fl);
   pendingRounds = r ? +r.slice(1) : id ? 0 : 1e4;      // a bare product opens full; an address that names a caliber says itself how many

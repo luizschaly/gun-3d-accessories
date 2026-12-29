@@ -11,7 +11,7 @@ small, .small, .note { font-size: 13.5px; color: var(--soft); }
 select[data-seg] { display: none; }
 
 /* ------------------------------------------------ choices: a label and its control */
-.lines { display: grid; gap: 6px; }
+.lines { display: grid; gap: 6px; } .lines > :has(> #frontl > [hidden]) { display: none; }      /* a product with one front: no gap where the choice would be */
 .line, .rounds { display: grid; grid-template-columns: 78px 1fr; align-items: center; min-height: 36px; }
 .line > span:first-child, .range label { color: var(--soft); } .line .seg { display: flex; } .line .seg > button { flex: 1 1 auto; padding: 0 8px; }
 .line:has(> select[hidden]) { display: none; }

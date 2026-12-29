@@ -18,13 +18,13 @@ function arrange() {
   for (const it of items) if (it.base) {
     let mm = it.slides ? outOf(c, nthDrawer(c, it.layer, it.drawer), layers) : 0;
     if (by && it.slides && c.explode && onTop(c, layers, it)) mm += (Math.hypot(...c.explode.drawer) - mm) * by;      // only the top drawer comes apart
-    putOut(it, c, mm, { aside: it.ex.map(v => v * by), ...(ED.on && { free: 0 }) });      // the tools work on a knob as it was drawn: locked
+    putOut(it, c, mm, { aside: it.ex.map(v => v * by), ...(ED.on && it.src && it.src.file === ED.on.path && { free: 0 }) });      // the tools work on a part of a knob, in every drawer, as it was drawn: locked
   }
   redraw();
 }
 function partFlags(fl) {                               // from the address
   const has = re => (fl.find(f => re.test(f)) || "").match(/\d+/g), out = has(/^out\d/), by = has(/^apart\d/), hide = has(/^hide\d/);
-  DRAWERS.out = fl.includes("shut") ? [] : out ? out.map(Number).reverse() : null;      // the address has them from the bottom up
+  DRAWERS.out = fl.includes("shut") ? [] : out ? out.map(mm => mm < CLICK ? 0 : +mm).reverse() : null;      // the address has them from the bottom up; one that is hardly open clicks shut, as by hand
   APART.by = fl.includes("exploded") ? 1 : by ? Math.min(1, by[0] / 100) : 0;
   HIDDEN.clear(); toHide = hide ? { flag: "hide" + hide.join("-"), is: (_, i) => hide.includes(String(i + 1)) } : fl.includes("nocas") ? { flag: "nocas", is: p => p.kind === "support" || p.kind === "lid" } : null;
 }
@@ -91,13 +91,14 @@ function drawerGo(H, to, ms = 260) {                   // to a place, easing out
   };
   step(start);
 }
+const drawerSwing = H => drawerGo(H, H.mm > H.stops[0] / 2 ? 0 : H.stops[0], 520);      // out to its first stop, or shut
 function drawerKey() {                                 // the O key: the top drawer out or in, for when there is no pointer
   if (ED.on) return; glideEnd();
   if (mode === "try") { tryDrawer(); return; }
   if (mode === "playground") { playDrawerKey(); return; }
   if (mode !== "current" || !shown || !shown.c.open || APART.by) return;
-  const { c, layers } = shown, [first] = stopsOf(c), mm = outOf(c, nthDrawer(c, layers, 0) - 1, layers);
-  drawerGo({ mm, knob: hasKnob(layers - 1, drawersOf(c).length - 1), set: mm => drawerSet(0, mm), done: drawerDone }, mm > first / 2 ? 0 : first, 520);
+  const { c, layers } = shown, mm = outOf(c, nthDrawer(c, layers, 0) - 1, layers);
+  drawerSwing({ mm, stops: stopsOf(c), knob: hasKnob(layers - 1, drawersOf(c).length - 1), set: mm => drawerSet(0, mm), done: drawerDone });
 }
 
 // ------------------------------------------------------------------ picking a part
