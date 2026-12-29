@@ -392,10 +392,10 @@ def print_files(cid, foam):
     files = [plate("Mouth test, the front of a bay", "PETG", ["test-mouth"], f"a small bay's, standing, with a {brim('test-mouth')} brim: trim it off. Print it once: either front is tried in it", **once,
                    say="Trim the brim off. Print it once: either front is tried in it.")]
     for front, order, does in (
-            ("knob", f"on its face, and with it its knob, bar, roof, cam and bolts, the bar and the bolts with a {brim('bolt')} brim: trim it off clean. Together, in this order: the bar into the knob; {knob_seal('small')} mm of cord round the knob; both into the "
+            ("knob", f"on its face, and with it its knob, bar, roof, cam and bolts, the bar and the bolts with a {brim('bolt')} brim: trim it off clean, also beside the bolts' tips. Together, in this order: the bar into the knob; {knob_seal('small')} mm of cord round the knob; both into the "
              f"front from behind; the roof after them; the bolts from the sides, under it; the cam from behind; {seal('small', 'knob')} mm of cord into the front's groove; then all of it onto the test's piece of a tray, for good. "
              "In the bay, a quarter turn of the knob should draw it in all round",
-             "Trim the brims off. Bar into the knob, cord round it, both in from behind; then roof, bolts from the sides, cam; cord into the groove. Press it onto the tray's end, for good. A quarter turn should draw it in."),
+             "Trim the brims off, also beside the bolts' tips. Bar into the knob, cord round it, both in from behind; then roof, bolts from the sides, cam; cord into the groove. Press it onto the tray's end, for good. A quarter turn should draw it in."),
             ("pull", f"on its back, no brim. {seal('small', 'pull')} mm of the strip into the channel round it; then press it onto the test's piece of a tray, for good. In the bay it should squeeze the strip all round, and click",
              "Stick the strip into the channel round it and press it onto the tray's end, for good. In the bay it should squeeze the strip all round, and click.")):
         files += [
@@ -408,14 +408,14 @@ def print_files(cid, foam):
         plate("Runner test, a piece of a tray's side", "PLA", ["test-rail"], f"standing as a tray does, with a {brim('test-rail')} brim. Cut it out of the rooms behind the two fingers, or they can't move: {NO_SETTING}", **once,
               say="Cut the brim out of the rooms behind the two fingers, or they can't move."),
         plate("Runner test, pieces of a frame and a runner", "PETG", RUNNER_TEST,
-              f"a piece of a frame's side, standing, with a {brim('test-channel')} brim: cut it out of the channel too. And a piece of a runner, lying, with its stop, both with a {brim('test-runner')} brim: trim it off clean, for they slide. And a spring. "
+              f"a piece of a frame's side, standing, with a {brim('test-channel')} brim: cut it out of the channel too. And a piece of a runner, lying, with its stop, both with a {brim('test-runner')} brim: trim it off clean, for they slide, also out of the runner's long groove, where the tray's side runs, and out of the stop's split, or it can't click in. And a spring. "
               "The spring goes into its pocket, the runner into the channel over it, the stop through the runner until it clicks, then the tray's side into the runner. It does all that a drawer does: it runs, stops, goes on when the first finger is pressed, "
               "stops again, and comes out when the second is", file="test-runner", **once,
-              say="Trim the brims off, out of the channel too. Spring into its pocket, runner over it, stop through the runner, then the tray's side. It should run, and stop twice: press a finger to go on."),
+              say="Trim the brims off, also out of the channel, the runner's long groove, and the stop's split, or it can't click in. Spring into its pocket, runner over it, stop through the runner, then the tray's side. It should run, and stop twice: press a finger to go on."),
         plate("Clip test, the corners of three frames", "PETG", CLIP_TEST,
-              f"standing, with a {brim('test-corner-low')} brim: cut it out of the slots. Set a high corner on the low one, too far forward, and push it back until it hooks in; the clip goes into the seam from the front. "
+              f"standing, with a {brim('test-corner-low')} brim: trim it off clean, or they don't meet. Set a high corner on the low one, too far forward, and push it back until it hooks in; the clip goes into the seam from the front. "
               "The other high one, turned over, stands beside the first, with the clip between them", file="test-clip", **once,
-              say="Cut the brim out of the slots. Set a high corner on the low one, too far forward, and push it back: it should hook in, and the clip click into the seam from the front.")]
+              say="Trim the brims off clean, or they don't meet. Set a high corner on the low one, too far forward, and push it back: it should hook in, and the clip click into the seam from the front.")]
     if not foam:
         files.append(plate("Deck-click test", "PLA", DECK_CLICK,
                            "flat. A strip of the tray and one of its hole deck: the deck's strip should click in under the two bumps and stay", file="deck-click", **once,
@@ -423,12 +423,12 @@ def print_files(cid, foam):
     files.append(plate("Frame", "PETG", ["frame"], f"the same for every caliber; standing on its closed back, with a {brim('frame')} brim: trim it off",
                        say="It stands on its closed back. Trim the brim off."))
     if bay == "small":
-        files.append(plate("Divider", "PETG", ["divider"], f"one for each frame with small drawers; flat, with a {brim('divider')} brim: trim it off, also beside the two catches, or they can't bend",
-                           say="Trim the brim off, also beside the two catches, or they can't bend."))
+        files.append(plate("Divider", "PETG", ["divider"], f"one for each frame with small drawers; flat, with a {brim('divider')} brim: trim it off, also beside the two catches, or they can't bend, and out of the groove in each end of its front bar, for the cord",
+                           say="Trim the brim off, also beside the two catches, or they can't bend, and out of the cord's groove at each end."))
     files += [
         plate("Runners, two, with their stops and springs", "PETG", RUNS,
-              f"solid, {SOLID.infill} % infill: the file sets it. Lying on their sides, the runners and stops with a {brim('runner')} brim: trim it off clean, for it lies where they slide", file="runners", **drawer_,
-              say="They print solid. Trim the brims off clean: the runners slide there.", short="They print solid. Trim the brims off clean: the runners slide there."),
+              f"solid, {SOLID.infill} % infill: the file sets it. Lying on their sides, the runners and stops with a {brim('runner')} brim: trim it off clean, for it lies where they slide, also out of the runners' long groove, or the tray can't go in, and out of the stops' split, or they can't click in", file="runners", **drawer_,
+              say="They print solid. Trim the brims off clean, also out of the runners' long groove, where the tray slides, and out of the stops' split, or they can't click in.", short="Cut the brims out of the runners' long groove and out of the stops' split too."),
         plate("Tray", "PLA", ["tray" + kind], f"flat, with a {brim('tray')} brim: it holds the ends of the fingers down as they print. Cut it out of the rooms behind the three fingers on each side, two for the stops and one, at the front, for the click, or they can't move: {NO_SETTING}", **drawer_,
               say=CUT_TRAY, short=CUT_TRAY)]
     if not foam:
@@ -439,8 +439,8 @@ def print_files(cid, foam):
         plate(f"Knob front, with {pattern}", "PETG", [f"front-knob-{bay}-{pattern}"], f"in the caliber's colour, on its face, no brim: a smooth bed makes it smooth. The {pattern} say "
               f"{'foam' if foam else 'hole deck'}", front="knob", **drawer_, say="It lies on its face, in the caliber's colour, and needs no brim.", short="It lies on its face, in the caliber's colour, and needs no brim."),
         plate("Knob, with its roof, cam and bolts", "PETG", [f"knob-{bay}", f"knob-roof-{bay}", f"knob-cam-{bay}", f"bolt-{bay}-left", f"bolt-{bay}-right"],
-              f"in the frame's black. On their backs, the bolts lying, with a {brim('bolt')} brim: trim it off clean, for they slide", front="knob", **drawer_,
-              say="Print them in black. Trim the bolts' brims off clean: they slide.", short="Print them in black. Trim the bolts' brims off clean: they slide."),
+              f"in the frame's black. On their backs, the bolts lying, with a {brim('bolt')} brim: trim it off clean, for they slide, also beside their tips, which hold on to the frame there", front="knob", **drawer_,
+              say="Print them in black. Trim the bolts' brims off clean, also beside their tips: they slide.", short="Print them in black. Trim the bolts' brims off clean, also beside their tips."),
         plate("Knob's bar", "PETG", [f"knob-bar-{bay}"], f"in the runners' light colour, on its face, with a {brim('knob-bar')} brim: trim it off", front="knob", **drawer_,
               say="It is light, as the runners are. Trim the brim off.", short="It is light, as the runners are. Trim the brim off."),
         plate("Pull front", "PETG", [f"front-pull-{bay}"], "in the caliber's colour, on its back, the hood up, no brim", front="pull", **drawer_,
@@ -454,10 +454,10 @@ def print_files(cid, foam):
               say="Two go into each seam above each other, and one between two neighbours.", short="Two go into each seam above each other, and one between two neighbours."),
         plate("Base", "PLA", ["base"], f"one for each column; flat, with a {brim('base')} brim, all that a 180 mm bed has room for: trim it off, also out of the channels under it, or the feet won't go in",
               say="One for each column. Trim the brim off, also out of the channels under it, or the feet won't go in.", short="Trim the brim off, the channels' too, or no foot fits."),
-        plate("Feet, two", "PLA", {"foot": 2}, f"one plate for each base. They print solid, {SOLID.infill} % infill, for a column stands on them as it is pulled: the file sets it. Flat, with a {brim('foot')} brim: trim it off clean, for they slide", file="feet",
-              say="One plate for each base. They print solid. Trim the brims off clean: they slide.", short="They print solid. Trim the brims off clean: they slide."),
-        plate("Cover", "PLA", ["cover-plain"], f"one for each column; flat, its face up, with a {brim('cover-plain')} brim: trim it off, also out of the slots"),
-        plate("Handle's cover", "PETG", ["cover-handle"], f"only for a stack that is carried, in place of its other cover; flat, its face up, with a {brim('cover-handle')} brim: trim it off, also out of the slots and the hooks' ways"),
+        plate("Feet, two", "PLA", {"foot": 2}, f"one plate for each base. They print solid, {SOLID.infill} % infill, for a column stands on them as it is pulled: the file sets it. Flat, with a {brim('foot')} brim: trim it off clean, for they slide, also from between the two arms, or they can't be pressed in", file="feet",
+              say="One plate for each base. They print solid. Trim the brims off clean, also from between the two arms, or they can't be pressed in.", short="Trim the brims off, also from between the two arms, or they can't be pressed in."),
+        plate("Cover", "PLA", ["cover-plain"], f"one for each column; flat, its face up, with a {brim('cover-plain')} brim: trim it off, also out of the slots for the tabs and the clips"),
+        plate("Handle's cover", "PETG", ["cover-handle"], f"only for a stack that is carried, in place of its other cover; flat, its face up, with a {brim('cover-handle')} brim: trim it off, also out of the slots for the tabs and the clips"),
         plate("Handle with its lock", "PETG", ["handle", "handle-lock"], f"goes with the handle's cover, for at most {B.HANDLE_FRAMES} frames; on its side, no brim, {prints_as('handle').profile.infill} % infill: the file sets it"),
         plate("Wall tie and pin", "PETG", ["tie", "pin"], f"one for each column at a wall; the tie on its back, with a {brim('tie')} brim, and the pin on its own: trim the brim off")]
     return files

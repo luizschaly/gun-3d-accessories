@@ -1,5 +1,5 @@
 """Check that every file a config.json (every caliber and variant) names exists (of an STL, which isn't in git, the viewer's
-small copy), that the website says what the configs and the docs say (tools/pages.py), that its pages ask for the scripts and styles as they are now (tools/stamp.py), that every product has a category, and that no
+small copy), that the print files the docs name do too, that the website says what the configs and the docs say (tools/pages.py), that its pages ask for the scripts and styles as they are now (tools/stamp.py), that every product has a category, and that no
 two of a page's scripts give the same name to something (that needs Node).
 
     python3 tools/check.py          (tools/build_all.py runs it last; exit 1 when something is wrong)
@@ -32,6 +32,14 @@ def missing():
             if not (f in small and (prod / "viewer-meshes" / (f[:-4] + ".mesh.gz")).exists() if f.endswith(".stl") else (prod / f).resolve().exists()):
                 out.append(f"{prod.name}: {f}")
     return out
+
+
+def unprinted():
+    """The print files (.3mf) that the docs and the configs' words name and that aren't there. "<caliber>" stands for any. Left out until it is rewritten for v13: the slider's README, which is still about v12."""
+    words = {p: p.read_text() for p in (ROOT / f for f in subprocess.run(["git", "ls-files", "*.md"], cwd=ROOT, capture_output=True, text=True).stdout.split())
+             if p.parent.name not in ("plans", "specs", "cartridge-slider")} | {p: json.dumps(CP.load(p)) for p in ROOT.glob("products/*/config.json")}
+    names = {(p, n) for p, text in words.items() for n in re.findall(r"[\w<>-]*print-[\w<>-]+\.3mf", text)}
+    return sorted(f"{p.relative_to(ROOT)}: {n}" for p, n in names if not any(ROOT.glob("products/*/models/**/*" + re.sub("<.*?>", "*", n))))
 
 
 def shelved():
@@ -71,6 +79,9 @@ def twice():
 def main():
     m = missing()
     print("\n".join(m) if m else "every referenced file exists")
+    gone = unprinted()
+    if gone:
+        print("print files that are named and aren't there:\n  " + "\n  ".join(gone))
     lost = shelved()
     if lost:
         print("products.json: a product needs the id of one of its categories:\n  " + "\n  ".join(lost))
@@ -86,7 +97,7 @@ def main():
     old = stamp.stale()
     if old:
         print("viewer/ or site/ changed: run python3 tools/stamp.py, or returning visitors get old scripts with the new page")
-    return 1 if m or behind or same or old else 0
+    return 1 if m or gone or behind or same or old else 0
 
 
 if __name__ == "__main__":

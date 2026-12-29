@@ -17,7 +17,7 @@ The picture still shows the plate with the slider's version 12, a drawer slide a
 gyroid, MK3S-class speeds: **8h15, 93.7 g** with a 0.4 mm nozzle (0.2 mm layers, 3 perimeters); 4h12, 96.5 g with a
 0.6 mm nozzle (0.3 mm layers, 2 perimeters). Not timed prints. PrusaSlicer warns about stability: put a 5 mm brim on the
 standing pieces (the channel, the rail and the three corners) and a 3 mm brim on the runner and its stop. Trim them off clean,
-also out of the corners' slots and out of the rooms behind the rail's two fingers, or the fingers can't move.
+also out of the channel, out of the runner's long groove, where the rail runs, out of the stop's split, or it can't click in, and out of the rooms behind the rail's two fingers, or the fingers can't move.
 
 The orange pieces (the support plug, the channel, the runner with its stop and spring, the corners and the clip) stand in for parts printed in PETG: print
 them in PETG for the real fit, or everything in PLA to check the printer first. To print them apart, split the plate to objects in the slicer.
@@ -33,7 +33,7 @@ them in PETG for the real fit, or everything in PLA to check the printer first. 
 After a change, rebuild (`python3 tools/build_all.py`) and print the plate again: the pieces come from the same code.
 The slider's own tests print the same runner (`print-test-runner.3mf`, `print-test-rail.3mf`) and corners (`print-test-clip.3mf`), with their brims set.
 
-**Not on the plate:** the slider's fronts, with their seals and the click that holds them shut (print its mouth test, `print-test-mouth-knob.3mf` or `print-test-mouth-pull.3mf`), the hexagonal holes (the rounds' fit depends on the caliber: print one tray, or a split half), the
+**Not on the plate:** the slider's fronts, with their seals and the click that holds them shut (print its mouth test, three plates: `print-test-mouth.3mf`, and for the knob front `print-test-tray-knob.3mf` and `print-test-front-knob.3mf`, or for the pull front `print-test-tray-pull.3mf` and `print-test-front-pull.3mf`), the hexagonal holes (the rounds' fit depends on the caliber: print one tray, or a split half), the
 slider's hole deck (print the caliber's `_deck-click-tray.stl` and `_deck-click-deck.stl`) and the foam fit strip, which is foam: cut it
 from the caliber's foam cut sheet (`<caliber>_foam-pads_6.35mm.svg` in the cartridge inserts, `_foam-pad_6.35mm.svg` in the slider).
 
