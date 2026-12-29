@@ -192,7 +192,7 @@ const Spin = (() => {
   const script = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.async = false; s.onload = ok; s.onerror = no; document.body.append(s); });
   async function begin() {
     if ((navigator.connection || {}).saveData || !cards.length) return; let there = null; try { there = glass.getContext("webgl2", { antialias: true, failIfMajorPerformanceCaveat: true }); } catch { /* no WebGL */ } if (!there) return;
-    await Promise.all([...document.getElementById("space").content.children].map(s => script(s.getAttribute("src")))); Object.assign(LOOK, { style: "realistic", edges: false, grid: false, floor: 0 }); dress();
+    await Promise.all([...document.getElementById("space").content.children].map(s => script(s.getAttribute("src")))); Object.assign(LOOK, { style: "realistic", edges: null, grid: false, floor: 0 }); dress();
     Object.assign(HOST, { redraw: all, rested() { if (!raf) { fine = true; all(); } }, lost(on) { for (const c of cards) if (on) leave(c); } });
     const see = new IntersectionObserver(es => { for (const e of es) { const c = cards.find(c => c.stage === e.target); c.seen = e.isIntersecting; if (c.seen) { c.last = 0; c.busy = true; wake(c); } } }), come = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { come.unobserve(e.target); load(cards.find(c => c.stage === e.target)); } }, { rootMargin: "400px" });
     const sizes = new ResizeObserver(es => { for (const e of es) if (e.contentRect.width) wake(cards.find(c => c.stage === e.target)); }); for (const c of cards) { see.observe(c.stage); come.observe(c.stage); sizes.observe(c.stage); }

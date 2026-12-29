@@ -882,7 +882,7 @@ def main():
         "status": VERSION, "calibers": {c["id"]: c["name"] for c in entries}, "variants": {"insert": "Standard drawer", "foam": "Foam drawer"},
         "default_variant": VARIANT, "unit": "Frame", "angle": [-1.0, 0.28], "print": {"profiles": PROFILES, "bed": [180, 180]},
         "pack": {"group_by": "bay"},                             # configpack: one template for each kind of frame
-        "playground": {"default": re.sub(r"[\w-]+(?=[+&;]|$)", rf"\g<0>~{VARIANT}", "0,0=308-win+9mm-luger&22-lr;1,0=45-acp&38-tpc+357-mag;2,0=38-spl+22-lr&9mm-luger")},   # the viewer's first wall, of the drawers it adds
+        "playground": {"default": re.sub(r"[\w-]+(?=[*+&;/])", rf"\g<0>~{VARIANT}", "0,0=9mm-luger&9mm-luger+308-win+22-lr&45-acp;1,0=357-mag+9mm-luger&45-acp*+38-spl;2,0=45-acp&22-lr+308-win/r")},   # the viewer's first wall, of the drawers it adds: with its rounds (r), one drawer at its first stop
         "versions": {VERSION: {"title": "Runners, two fronts, and a wall that comes apart from the front", "version": "13.0",
                                "description": "One frame with a divider that comes out; drawers on telescoping printed runners, with a knob front or a pull front; clips from the front; a wall tie, and a handle to carry two "
                                               "frames by. Every part prints on a 180 mm bed without supports.",

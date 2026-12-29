@@ -38,7 +38,7 @@
  },
  "pack": {"group_by": "bay"},
  "playground": {
-  "default": "0,0=308-win~foam+9mm-luger~foam&22-lr~foam;1,0=45-acp~foam&38-tpc~foam+357-mag~foam;2,0=38-spl~foam+22-lr~foam&9mm-luger~foam"
+  "default": "0,0=9mm-luger~foam&9mm-luger~foam+308-win~foam+22-lr~foam&45-acp~foam;1,0=357-mag~foam+9mm-luger~foam&45-acp~foam*+38-spl~foam;2,0=45-acp~foam&22-lr~foam+308-win~foam/r"
  },
  "versions": {
   "v13": {

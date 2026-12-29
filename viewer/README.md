@@ -32,7 +32,7 @@ picked by) and the typeface.
 | `parts.js` | The parts by hand: pulling drawers, taking apart, picking, hiding, seeing through (`solids()` says how solid each is drawn), and the Editor's faces `parts` and `part` |
 | `anim.js` | How a product goes together, as a list of steps: a config's own animation, or the tray assembly it builds. `build.js` plays them |
 | `planner.js` | The print planner, Build it's face **Rounds and nozzle**: the rounds, what to get, what to print, prices |
-| `playground.js` | The slider's playground: building walls of frames. `wallFacts()` and `wallNotes()` are what the card says of the wall, `playPanel()` fills its main face, and what is behind it is filled when it opens (`playFace()`) |
+| `playground.js` | The slider's playground: building walls of frames. `wallVerdict()` is whether it stands, the card's heading, from `columnSum()`, which is the generator's `drawn()` (`checks_wall.py`) over again: change both together. `wallFacts()` and `wallNotes()` are what else the card says of the wall, `playPanel()` fills its main face, and what is behind it is filled when it opens (`playFace()`) |
 | `simulate.js` | The sorter's Simulate page: plays recorded pours on the machine's models. `SIM.run` is empty while a pour is on its way: nothing of the one before is shown then |
 | `machine.js` | The sorter live: MuJoCo in a worker, dropping, turning, counting. It runs the product's `live.json`. [`tools/live_test.js`](../tools/live_test.js) runs it in node |
 | `live.js` | The sorter's **Try it** (`mode` and address `live`): starts that worker, draws what it says, the crank under the pointer, the counts |

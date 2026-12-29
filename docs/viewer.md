@@ -111,41 +111,49 @@ Build a wall of frames. The card says how many there are, their rounds and the t
 - **Swap:** click a drawer to put one of the picked caliber in its place. So a frame can hold two calibers. A tall drawer needs a frame of its own.
 - **Remove:** click a frame to take it away; the ones above it come down.
 
-Undo (Ctrl+Z) and **Take every frame away** are beside them. Pull a drawer by its head to open it.
+Undo (Ctrl+Z) and **Take every frame away** are beside them. Pull a drawer by its front to open it.
 
 **By keyboard:** Tab goes to the wall. The left and right arrows go from column to column, up and down from drawer to drawer, **B** to the row behind, Enter does what the
-tool does, and **O** opens or shuts the drawer.
+tool does, and **O** opens the drawer to its first stop, or shuts it.
 
-What can go wrong with this wall stands on the card, with a warning sign. **Before you build it** opens what to know first: what you have to hold or screw down.
+**Whether it stands** is the first thing on the card, and it changes as a drawer moves:
+
+- **It tips**: a column falls forward with its drawers where they are. The card says which one, and by how much.
+- **It barely stands**: it stands by itself, but a light pull at a drawer tips it. The card says how light.
+- **It stands**: open one drawer at a time, to its first stop.
+- **It stands, tied**: the wall tie holds it with any drawer out, once it is screwed to the wall. If the wall would tip or barely stand without it, a warning says so.
+- **It tips easily**: without a base there are no feet, and no figure.
+- **Too high for our sums**: they stop at four frames in a column, and so does our word on it.
+
+Each column is judged by itself, with every drawer full, whether you show the rounds or not: an empty drawer under an open one makes a column tip sooner. These are sums, and nothing has been printed
+to check them ([standing and tipping](../products/cartridge-slider/README.md#standing-and-tipping)). A warning stays in sight on every face of the card.
 
 The card's top line opens the rest, and **Back** or Esc returns:
 
-- **Frames** counts the rounds, frames, drawers, pegs and bases, the size, print time, filament, sponge strip, foam and silica gel, and says **what stands by our
-  sums and what you have to hold or screw down**: two full, equally high columns stand with the softest seal strip and a peg in every side slot;
-  an empty or half full wall, or a column by itself, needs a hand or screws. Read it before you build: the page also draws walls that would tip. The sums stop at four frames high
-  ([standing and tipping](../products/cartridge-slider/README.md#standing-and-tipping)).
+- **Frames** counts the rounds, frames, drawers and what goes with them, the size, print time, filament, seal cord, foam and silica gel, and ends with what to know **before you build it** (**Notes** on the card leads there).
 - **Print list** (also under **Files** in the top bar) names every file the wall takes, how often to print it, its material, time and
   filament. **Download all** packs the files into one ZIP, with `_x2` at the end of a name for a file you print twice, and the list as text; **Copy the list** copies that.
   A part you changed in the Editor is there as its STL. The test pieces aren't on this list: a line leads to them in Build it. Print those first.
-- **Options**: the kind of drawer that comes next (standard or foam), **Rounds in the drawers**, **Bases and toes** and **Covers** (shown and counted), Stress and what the wall stands on, and **Shelf inside** (W, D, H in mm),
+- **Options**: the drawer that comes next (standard or foam) and its front (knob or pull), **Rounds in the drawers**, **Bases and feet**, **Wall ties** (not for frames back to back: there is no wall behind them) and the **Handle** (it carries two frames at most, so a higher column keeps its plain cover), Stress and what the wall stands on, and **Shelf inside** (W, D, H in mm),
   which says whether the wall fits, makes the frames past it glow, and counts how many a shelf takes.
 
 The build is kept in the address, so a link shares it:
 [`#cartridge-slider/playground/0,0=308-win+9mm-luger&22-lr~foam;1,0=45-acp&45-acp`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/playground/0,0=308-win+9mm-luger&22-lr~foam;1,0=45-acp&45-acp).
 Each column is `x,y=` (`y` 0 front row, 1 the row behind) and its frames from the bottom up, joined by `+`. A frame is its drawers, the lower one first, joined by `&`; `~foam` marks a
-foam drawer, `*` an open drawer and `*40` one that is 40 mm out. After the next `/` come flags, comma separated:
+foam drawer, `~pull` a pull front, `*` a drawer at its first stop and `*40` one that is 40 mm out. After the next `/` come flags, comma separated:
 
 | Flag | What |
 |---|---|
 | `list` | the print list |
 | `r` | rounds shown |
-| `nobase`, `covers` | without bases and toes; with covers |
+| `nobase`, `notie` | without bases and feet; without wall ties |
+| `handle` | a handle on every column of one or two frames |
 | `s:<w>x<d>x<h>` | the shelf, mm |
 | `stress`, `on:<board><mm>` | Stress, on a table or on a board that thick |
 | `limit` | in Stress, red is what breaks it |
-| `c:<caliber>`, `v:foam` | the caliber and the drawer that come next |
+| `c:<caliber>`, `v:foam`, `f:pull` | the caliber, the drawer and the front that come next |
 
-Walls made with the old boxes (v11) still open: their drawers are put into frames. The first build, of foam drawers, is `playground.default` in the slider's `config.json`.
+Links to walls of the last two versions still open: v12's `covers` changes nothing, for every column has a cover now, and the drawers of v11's boxes are put into frames. The first build, of foam drawers, is `playground.default` in the slider's `config.json`.
 
 ### Stress
 

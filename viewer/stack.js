@@ -15,8 +15,8 @@ const onTop = (c, layers, it) => it.layer === layers - 1 && it.drawer === drawer
 // How far a part of layer k goes when a stack of trays comes apart: pads, rounds, supports and lids in the order they go in
 const LIFT = { tray: 0, part: 26, rounds: 46, support: 90, lid: 118 };
 const lifted = (c, kind, k) => c.layer_pitch && !c.open ? [0, 0, LIFT[kind] + 128 * k] : NOWHERE;
-// A caliber with only that front's rows, wherever it lists some; a product without fronts: the caliber itself
-const withFront = (c, front) => !(c.parts || []).some(p => p.front) ? c : { ...c, ...Object.fromEntries(["parts", "print_parts", "print_files"].map(k => [k, c[k].filter(r => !r.front || r.front === front)])), animations: c.animations.map(a => ({ ...a, front, ...Object.fromEntries(["items", "steps"].map(k => [k, a[k].filter(r => !r.front || r.front === front)])) })) };
+// A caliber with only that front's rows, wherever it lists some, and the front's name; a product without fronts: the caliber itself
+const withFront = (c, front) => !(c.parts || []).some(p => p.front) ? c : { ...c, front, ...Object.fromEntries(["parts", "print_parts", "print_files"].map(k => [k, c[k].filter(r => !r.front || r.front === front)])), animations: c.animations.map(a => ({ ...a, front, ...Object.fromEntries(["items", "steps"].map(k => [k, a[k].filter(r => !r.front || r.front === front)])) })) };
 const partsOf = (c, variant) => (c.parts || []).filter(p => !p.variants || p.variants.includes(variant));
 async function productItems(c, variant, layers, { split, row, route } = {}) {
   const sup = c.supports ? c.supports.items : [], parts = partsOf(c, variant), drawers = drawersOf(c), file = c.files[variant];

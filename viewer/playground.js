@@ -2,31 +2,34 @@
 // The playground: building a wall of frames.
 // Every frame is as wide, deep and high as the others; one takes two small drawers or a tall one (the calibers' "drawers"), of any calibers. They stand in columns on a grid, a frame
 // on top of a frame. Row 0 faces the front (-y); row 1 stands behind it turned round, back to back. A column is a list of frames from the bottom up: taking one away brings the ones above it down.
-// Address: #<product>/playground/<i>,<j>=<frame>+<frame>;…/<flags>; a frame is "<drawer>&<drawer>", the lower one first, or "<drawer>"; a drawer is "<caliber>", then "~<variant>", then "*" when it is
-// open ("*40": 40 mm out). flags: "r" rounds, "c:<caliber>", "v:<variant>" (the next drawer's), "nobase" no bases, "covers", "s:<W>x<D>x<H>" a shelf (mm), "stress" or "on:<board><mm>" the
-// stress, on a table or on a board this thick (shelf.js), "list" the card open at the print list (prints.js). A small caliber that stands alone there was a box of its own once (v11): playParse()
+// Address: #<product>/playground/<i>,<j>=<frame>+<frame>;…/<flags>; a frame is "<drawer>&<drawer>", the lower one first, or "<drawer>"; a drawer is "<caliber>", then "~<variant>" and "~<front>" when they
+// aren't the first ones, then "*" when it is at its first stop ("*40": 40 mm out). flags: "r" rounds, "c:<caliber>", "v:<variant>", "f:<front>" (the next drawer's), "nobase" no bases, "notie" no wall ties,
+// "handle", "s:<W>x<D>x<H>" a shelf (mm), "stress" or "on:<board><mm>" the stress, on a table or on a board this thick (shelf.js), "list" the card open at the print list (prints.js). "covers" was one of v12's:
+// every column has a cover now. A small caliber that stands alone there was a box of its own once (v11): playParse()
 //
-// cols: "<i>,<j>" -> its frames, {drawers: [{id: "<caliber>[~<variant>]", open: mm}]}. boxes: what is drawn of them, one for each frame: {frame, i, j, k, key, z, aabb, outline, drawers: [{d, c, n, front}]},
-// d the frame's own drawer, c its caliber, n 0 the lower one, front where its front is while shut. joins: what holds them together and covers them (playJoins). mark: where the keyboard is
-const PL = { cols: new Map(), tool: "add", cal: null, variant: "insert", rounds: false, acc: true, covers: false, shelf: null, over: new Set(), shelfItems: [], undo: [], items: [], tileItems: [], markItems: [], ghost: [], hover: null, mark: null, boxes: [], joins: [], bare: 0, cells: [], token: 0, built: 0, dims: null, last: null };
+// cols: "<i>,<j>" -> its frames, {drawers: [{id: "<caliber>[~<variant>][~<front>]", open: mm}]}. boxes: what is drawn of them, one for each frame: {frame, i, j, k, key, z, aabb, outline, drawers: [{d, c, n, front}]},
+// d the frame's own drawer, c its caliber, n 0 the lower one, front where its front is while shut. joins: what holds them together and covers them (playJoins). pulled: {e, box, n}, the drawer that O pulled with the pointer at e. told: what was last said aloud. mark: where the keyboard is
+const PL = { cols: new Map(), tool: "add", cal: null, variant: "insert", front: "knob", rounds: false, acc: true, tie: true, handle: false, shelf: null, over: new Set(), shelfItems: [], undo: [], items: [], tileItems: [], markItems: [], ghost: [], hover: null, mark: null, boxes: [], joins: [], cells: [], token: 0, built: 0, dims: null, last: null, pulled: null, told: "" };
 const playItems = () => PL.items.concat(SH.items.length ? SH.items : PL.tileItems.concat(PL.markItems), PL.shelfItems);
 const WDH = ["width", "depth", "height"];
 const PLAY_HIGH = 8, PLAY_WIDE = 40;                   // how many frames in a column, and columns to either side: more than anyone builds, and still drawn
-const playTravel = () => travel(set.calibers[0]);      // how far a drawer comes out: d.open is where it is, mm
+const playTravel = () => travel(set.calibers[0]), playFirst = () => stopsOf(set.calibers[0])[0];      // how far a drawer comes out, and its first stop: d.open is where it is, mm
 const playOK = () => !!(set && set.accessories && set.calibers.length && set.calibers.every(c => c.drawers && c.size && c.row_pitch && c.layer_pitch && c.open));
-// A drawer's caliber, expanded for its variant: tok is "<caliber>" or "<caliber>~<variant>" (one the product doesn't have: the standard one)
-const playCal = tok => { const [id, v = "insert"] = String(tok || "").split("~"); return set && versionSet(Object.hasOwn(variantNames(), v) ? v : "insert").calibers.find(c => c.id === id); };
-const playTok = () => PL.cal + (PL.variant && PL.variant !== "insert" ? "~" + PL.variant : "");   // the next drawer
+// What an id says, "<caliber>[~<variant>][~<front>]", in any order: {id, v, front}, the product's first ones for what isn't there or is none of its
+function playKind(tok) { const [id, ...more] = String(tok || "").split("~"), fronts = Object.keys(set.fronts || {}), one = (known, usual) => more.find(k => known.includes(k)) || usual; return { id, v: one(Object.keys(variantNames()), "insert"), front: one(fronts, fronts[0]) }; }
+const playId = ({ id, v, front }) => [id, v !== "insert" && v, front !== Object.keys(set.fronts || {})[0] && front].filter(Boolean).join("~");
+const playCal = tok => { if (!set) return; const { id, v, front } = playKind(tok); return versionSet(v, front).calibers.find(c => c.id === id); };      // a drawer's caliber, expanded for its variant and with its front
+const playTok = () => playId({ id: PL.cal, v: PL.variant, front: PL.front }), kindSay = ({ v, front }) => (variantNames()[v] || v) + (front ? `, ${set.fronts[front].toLowerCase()} front` : "");      // the next drawer; and a kind in words
 const calShort = c => c.label.replace(/WIN$/, "Win").replace(/MM$/, "mm"), drawersIn = tok => drawersOf(playCal(tok)).length;
 const playFrame = tok => ({ drawers: Array.from({ length: drawersIn(tok) }, () => ({ id: tok, open: 0 })) });
 const playCol = key => PL.cols.get(key) || [], playRoom = key => playCol(key).length < PLAY_HIGH;
-const playOut = mm => Math.round(mm) ? "*" + (mm < playTravel() - 0.5 ? Math.round(mm) : "") : "";      // hardly open is shut: "*" alone is all the way out
+const playOut = mm => Math.round(mm) ? "*" + (Math.abs(mm - playFirst()) > 0.5 ? Math.round(mm) : "") : "";      // hardly open is shut: "*" alone is at the first stop, which was v12's only one
 const playSerial = () => [...PL.cols].filter(([, st]) => st.length).map(([k, st]) => k + "=" + st.map(f => f.drawers.map(d => d.id + playOut(d.open)).join("&")).join("+")).join(";");
 // The wall an address has, {cols, old}. It keeps what it can read. old: it was made of v11's boxes, a small one for each drawer: such a one shares a frame with the next small one over it in its column, and
 // the last without a mate gets a second drawer of its own caliber, shut
 function playParse(str) {
   const cols = new Map(); let old = false;
-  const drawer = t => { const [, tok, , mm] = /^([^*]*)(\*(\d*))?/.exec(t.trim()), [id, v] = tok.split("~"), known = v && v !== "insert" && Object.hasOwn(variantNames(), v) ? id + "~" + v : id; return playCal(known) && { id: known, open: mm === "" ? playTravel() : Math.min(playTravel(), +(mm || 0)) }; };
+  const drawer = t => { const [, tok, , mm] = /^([^*]*)(\*(\d*))?/.exec(t.trim()); return playCal(tok) && { id: playId(playKind(tok)), open: mm === "" ? playFirst() : Math.min(playTravel(), +(mm || 0)) }; };
   for (const part of (str || "").split(";")) {
     const m = /^\s*(-?\d+),([01])=(.+)$/.exec(part); if (!m || Math.abs(+m[1]) > PLAY_WIDE) continue;
     const st = []; let alone = null;                   // alone: a frame that waits for its second drawer
@@ -42,15 +45,15 @@ function playParse(str) {
   return { cols, old };
 }
 function playHash() {
-  const fl = [Card.at === "prints" && "list", PL.rounds && "r", !PL.acc && "nobase", PL.covers && "covers", PL.shelf && "s:" + PL.shelf.join("x"), shelfFlag(), PL.cal && "c:" + PL.cal, PL.variant !== "insert" && "v:" + PL.variant, ...editFlags()].filter(Boolean).join(",");
+  const fl = [Card.at === "prints" && "list", PL.rounds && "r", !PL.acc && "nobase", !PL.tie && "notie", PL.handle && "handle", PL.shelf && "s:" + PL.shelf.join("x"), shelfFlag(), PL.cal && "c:" + PL.cal, PL.variant !== "insert" && "v:" + PL.variant, PL.front !== Object.keys(set.fronts || {})[0] && "f:" + PL.front, ...editFlags()].filter(Boolean).join(",");
   setAddress(withProduct(["playground", playSerial() || "-"].concat(fl ? [fl] : []).join("/")));
 }
 
 // ------------------------------------------------------------------ where everything is
-// A frame's size, drawers shut and fronts left out: its left side x0, front y0, back y1, how far its underside is below a drawer's zero (fl), how far the fronts stand out (lip). Row 1 turns round about (wx, wy)
+// A frame's size, drawers shut and fronts left out: its left side x0, front y0, back y1, how far its underside is below a drawer's zero (fl). Row 1 turns round about (wx, wy)
 function playDims() {
   const c = set.calibers[0], P = c.row_pitch, at = name => c.parts.find(p => p.name === name).at, [x0, y0, z0] = at("Frame"), y1 = y0 + c.size[1];
-  return { P, x0, y0, y1, fl: -z0, wx: x0 + P / 2, wy: y1, lip: y0 - c.parts.find(isFront).at[1] };
+  return { P, x0, y0, y1, fl: -z0, wx: x0 + P / 2, wy: y1 };
 }
 // Where a part at a (in a frame's own place) goes in column i, row j: its turn for mesh(), and its place when moved by dm
 const playAt = (i, j, a) => ({ turn: j ? [PL.dims.wx - a[0], PL.dims.wy - a[1]] : null,
@@ -61,31 +64,41 @@ function playAABB(i, j, z) {                           // a frame, without its f
 }
 const playFloor = () => -PL.dims.fl - (PL.acc ? set.accessories.base_t : 0) - 0.8;      // the grid, under the bases
 const beside = ({ i, j }, side) => `${i + (j ? -side : side)},${j}`;      // the column at a frame's own right (1) or left (-1)
-// What goes with the frames, [{a: the accessory, box: with which frame, at, how: its pose}]: the bases with their feet, and the covers. bare: covers left out, for want of room
-function playJoins(boxes) {
-  const A = Object.fromEntries(set.accessories.items.map(a => [a.id, a])), out = [], put = (a, box) => out.push({ a, box, at: a.at, how: a });
+const playTied = () => PL.tie && !PL.boxes.some(b => b.j);      // is every column tied to a wall? Not back to back with another: then there is no wall behind it
+const playHandled = box => PL.handle && playCol(box.key).length <= set.accessories.handle_frames;
+// What goes with the frames, [{a: the accessory, box: with which frame, at, how: its pose}]: a base and its feet under a column, two clips in every seam (the lowest frame's to the base too) and one to the
+// neighbour on its own right, and on top a cover with the wall tie and its pin in it, or the handle's cover with the handle. The places are the config's, for the lowest frame
+function playJoins(boxes = PL.boxes) {
+  const A = Object.fromEntries(set.accessories.items.map(a => [a.id, a])), high = set.calibers[0].layer_pitch, out = [], put = (box, ...ids) => ids.forEach(id => out.push({ a: A[id], box, at: A[id].at, how: A[id] })), clip = (box, at, how = A.clip) => out.push({ a: A.clip, box, at, how });
   for (const box of boxes) {
-    if (!box.k && PL.acc) for (const id of ["base", "foot-left", "foot-right"]) put(A[id], box);
-    if (PL.covers && box.k === playCol(box.key).length - 1) put(A["cover-plain"], box);
+    if (!box.k && PL.acc) { put(box, "base", "foot-left", "foot-right"); for (const at of A.clip.over) clip(box, add(at, [0, 0, -high])); }
+    for (const at of A.clip.over) clip(box, at);
+    if (boxes.some(b => b.key === beside(box, 1) && b.k === box.k)) clip(box, A.clip.beside, { side: -1 });
+    if (box.k < playCol(box.key).length - 1) continue;
+    if (playHandled(box)) put(box, "cover-handle", "handle", "handle-lock"); else put(box, "cover-plain");
+    if (PL.tie && !boxes.some(b => b.j)) put(box, "tie", "pin");
   }
-  return { joins: out, bare: 0 };
+  return out;
 }
 
 // ------------------------------------------------------------------ what is drawn
-const playPart = async (p, i, j, z, at, how = p) => { const to = playAt(i, j, at); return { m: await mesh(p.view || p.file, { flip: how.flip, stand: how.stand, side: how.side, turn: to.turn }), off: to.off(z), name: p.name, col: hex(p.color), place: dm => to.off(z, dm) }; };
+const playPart = async (p, i, j, z, at, how = p) => { const to = playAt(i, j, at), base = to.off(z); return { m: await mesh(p.view || p.file, { flip: how.flip, stand: how.stand, side: how.side, turn: to.turn }), off: base, base, name: p.name, col: hex(p.color) }; };
 const playJoinItem = async ({ a, box, at, how }) => ({ ...await playPart(a, box.i, box.j, box.z, at, how), box, acc: a });
+const knobSeen = p => isFront(p) || /^(Card|Knob|Knob's bar)$/.test(p.name);      // of a shut drawer: the rest of its knob is behind the front
+// What of a part turns or locks with the knob (knobTurn()), in the wall's own place: by: its drawer's place in the frame
+const playKnob = (p, i, j, z, by, base) => { const way = v => j ? [-v[0], -v[1], v[2]] : v; return { at: base, turns: p.turns && { ...p.turns, axis: way(p.turns.axis), about: playAt(i, j, add(by, p.turns.about)).off(z) }, locks: p.locks && way(p.locks) }; };
 // The items of one frame and its drawers, shut. ghost: the frame and the drawers' fronts, see-through, in the caliber's colour
 async function playBoxItems({ frame, i, j, z }, ghost) {
-  const jobs = [], first = playCal(frame.drawers[0].id), seen = p => ghost ? onFront(p) : !SH.on || !/deck|pad|strip|cord/i.test(p.name), look = it => Object.assign(it, ghost ? { alpha: 0.38, ghost, col: hex(first.color) } : SH.on ? { col: SLATE } : {});
+  const jobs = [], first = playCal(frame.drawers[0].id), seen = p => ghost ? knobSeen(p) : !SH.on || !/deck|pad|strip|cord/i.test(p.name), look = it => Object.assign(it, ghost ? { alpha: 0.38, ghost, col: hex(first.color) } : SH.on ? { col: SLATE } : {});
   for (const p of first.parts) if (!p.with_drawer) jobs.push(playPart(p, i, j, z, p.at).then(look));
   frame.drawers.forEach((d, n) => {
     const c = playCal(d.id), by = drawersOf(c)[n], own = { d, drawer: n, slides: 1 }, tray = { file: c.files.insert, name: "Tray", color: ((c.print_parts || []).find(r => r.file === c.files.insert) || c).color || c.color };
-    for (const p of [tray, ...c.parts.filter(p => p.with_drawer)]) if (seen(p)) jobs.push(playPart(p, i, j, z, add(by, p.at || NOWHERE)).then(it => Object.assign(look(it), own, { slides: p.slides ?? 1 })));
-    if ((PL.rounds || SH.on) && !ghost && c.holes && c.cartridge) { const at = playAt(i, j, by); jobs.push(...roundsAt(c, c.holes.length, at.off(z), { ...own, kind: "rounds", place: dm => at.off(z, dm) }, at.turn).map(it => SH.on ? veil(it, 0.5) : it)); }
+    for (const p of [tray, ...c.parts.filter(p => p.with_drawer)]) if (seen(p)) jobs.push(playPart(p, i, j, z, add(by, p.at || NOWHERE)).then(it => Object.assign(look(it), own, { slides: p.slides ?? 1 }, (p.turns || p.locks) && { part: playKnob(p, i, j, z, by, it.base) })));
+    if ((PL.rounds || SH.on) && !ghost && c.holes && c.cartridge) { const at = playAt(i, j, by), base = at.off(z); jobs.push(...roundsAt(c, c.holes.length, base, { ...own, kind: "rounds", base }, at.turn).map(it => SH.on ? veil(it, 0.5) : it)); }
   });
   return Promise.all(jobs);
 }
-const playPut = it => { if (it.d) it.off = it.place(set.calibers[0].open.map(v => v / playTravel() * outAt(it.d.open) * it.slides)); };      // a drawer's part, as far out as the drawer is
+const playPut = it => { if (it.d) putOut(it, { open: set.calibers[0].open.map(v => it.box.j ? -v : v) }, it.d.open); };      // a drawer's part, as far out as the drawer is, its knob turned before that
 // The grid tiles: under every column and one further out on each side, both rows.
 function playTiles() {
   const is = [...PL.cols.keys()].filter(k => playCol(k).length).map(parseFloat), lo = is.length ? Math.max(-PLAY_WIDE, Math.min(...is) - 1) : -1, hi = is.length ? Math.min(PLAY_WIDE, Math.max(...is) + 1) : 2;
@@ -105,7 +118,7 @@ function playSolid(old, v, col, name) {                // a drawn aid (the grid,
 async function playBuild(reframe, says) {      // says: a line about the wall, once it is there
   const t = ++PL.token; PL.dims ||= playDims();
   const boxes = [...PL.cols].flatMap(([key, st]) => { const [i, j] = key.split(",").map(Number); return st.map((frame, k) => { const z = k * set.calibers[0].layer_pitch; return { frame, i, j, k, key, z, aabb: playAABB(i, j, z), drawers: frame.drawers.map((d, n) => ({ d, c: playCal(d.id), n })) }; }); });
-  const { joins, bare } = playJoins(boxes), jobs = [...boxes.map(box => playBoxItems(box).then(list => { for (const it of list) it.box = box; return list; })), Promise.all(joins.map(playJoinItem))];
+  const joins = playJoins(boxes), jobs = [...boxes.map(box => playBoxItems(box).then(list => { for (const it of list) it.box = box; return list; })), Promise.all(joins.map(playJoinItem))];
   const slow = setTimeout(() => t === PL.token && mode === "playground" && status("Loading the frames…"), 250);
   let lists;
   try { lists = await Promise.all(jobs); } catch (err) { if (t === PL.token && mode === "playground") playBlank("Couldn’t load it"), loadFailed(err, () => playBuild(reframe, says)); return; } finally { clearTimeout(slow); }
@@ -113,7 +126,7 @@ async function playBuild(reframe, says) {      // says: a line about the wall, o
   status("");
   for (const it of PL.items) feltDrop(it);
   if (!SH.on) shelfDrop();
-  Object.assign(PL, { boxes, joins, bare, cut: editFlags().length > 0, items: lists.flat(), hover: null, ghost: [], ghostSig: null });
+  Object.assign(PL, { boxes, joins, cut: editFlags().length > 0, items: lists.flat(), hover: null, ghost: [], ghostSig: null });
   const reach = new Map(boxes.map(b => [b, []]));      // how far each frame goes with its drawers shut and what is on it, and its fronts
   for (const it of PL.items) if (it.kind !== "rounds") { const b = boxOf(it); reach.get(it.box).push(b); if (isFront(it)) it.box.drawers[it.drawer].front = b; }
   for (const box of boxes) box.outline = around(reach.get(box));
@@ -125,9 +138,10 @@ async function playBuild(reframe, says) {      // says: a line about the wall, o
   if (says) status(says, 8000);
   shelfSoon();
 }
-// What a shut drawer has in it can't be seen, unless the wall is see-through, cut open or under Stress, or a part was changed in the Editor (cut: it can have a hole): left out, a big wall turns as
+// What a shut drawer has in it can't be seen, nor what a frame has round it while all of its drawers are shut, unless the wall is see-through, cut open or under Stress, or a part was changed in the Editor (cut: it can have a hole): left out, a big wall turns as
 // smoothly as a small one (a tray has five times the triangles of its frame)
-const playShut = it => it.d && it.d.open < 0.01 && !onFront(it) && !SH.on && !LOOK.ghost && !PL.cut && !$("sec").value;
+const INNER = /^(Runner's spring|Divider's cords)$/;
+const playShut = it => (it.d ? it.d.open < 0.01 && !knobSeen(it) : INNER.test(it.name) && it.box?.drawers.every(({ d }) => d.open < 0.01)) && !SH.on && !LOOK.ghost && !PL.cut && !$("sec").value;
 function playScene() {
   const lit = it => PL.hover && it.box === PL.hover.box && (PL.hover.n === undefined || it.drawer === PL.hover.n);      // hover: {box, n: of its drawers, or none: all of it}
   for (const it of PL.items) it.glow = lit(it) ? 0.6 : PL.over.has(it.box) ? 0.5 : 0;
@@ -214,20 +228,20 @@ function playAct(tg) {                                 // the chosen tool, there
 const playClick = e => { if (PL.dims) playAct(playTarget(e)); };
 function playSlide(box, n, mm) {                       // its drawer n, so far out
   const { d } = box.drawers[n]; d.open = mm; for (const it of PL.items) if (it.d === d) playPut(it);
-  redraw();
+  wallSays(); redraw();
 }
 function playPull(box, n, more) {                      // for parts.js: a drawer that is pulled, undone in one go
-  const { d } = box.drawers[n]; let was;
-  return { stops: stopsOf(set.calibers[0]), knob: false, mm: d.open, ...more, start() { was = playSerial(); playKeep(was); PL.last = null; if (!PL.mark) playHover(null); }, set(mm) { playSlide(box, n, mm); shelfSoon(); },
-    done() { if (playSerial() === was && PL.undo[PL.undo.length - 1] === was) PL.undo.pop(); playHash(); if (PL.mark) playMarkShow(); } };
+  const { d, c } = box.drawers[n]; let was;
+  return { stops: stopsOf(c), knob: c.parts.some(p => p.turns), mm: d.open, ...more, start() { was = playSerial(); playKeep(was); PL.last = null; if (!PL.mark) playHover(null); }, set(mm) { playSlide(box, n, mm); shelfSoon(); },
+    done() { if (playSerial() === was && PL.undo[PL.undo.length - 1] === was) PL.undo.pop(); playHash(); wallTell(); if (PL.mark) playMarkShow(); } };
 }
 function playDrawerAt(e) {                             // the drawer under the pointer (drawerPull()); a finger pulls it by its front: beside that, it turns the view
   const tg = playTarget(e); if (!tg || !tg.drawer || e.pointerType !== "mouse" && !tg.front) return null;
   return playPull(tg.box, tg.n, { p: tg.p, a: [0, tg.box.j ? 1 : -1, 0], x: e.clientX, y: e.clientY });
 }
 function playDrawerKey() {                             // the O key: the drawer the arrows or the pointer are at
-  const tg = PL.mark ? playMarkAt() : PL.last && playTarget(PL.last); if (!tg || !tg.box) { status("Point at a drawer first", 1800); return; }
-  glideEnd(); const H = playPull(tg.box, tg.n); H.start(); drawerSwing(H);
+  const e = PL.last, was = PL.pulled, again = was && was.e === e && PL.boxes.includes(was.box), tg = PL.mark ? playMarkAt() : again ? was : e && playTarget(e); if (!tg || !tg.box) { status("Point at a drawer first", 1800); return; }      // again: the pointer hasn't moved since, but the drawer has gone from under it
+  glideEnd(); const H = playPull(tg.box, tg.n); H.start(); if (!PL.mark) Object.assign(PL, { last: e, pulled: { e, box: tg.box, n: tg.n } }); drawerSwing(H);
 }
 
 // ------------------------------------------------------------------ by keyboard
@@ -277,49 +291,99 @@ function playShelf() {
 }
 // How many frames a shelf takes: columns side by side, frames on each other as high as the sums go, one row (two back to back in a shelf open at the back: the back row's drawers open to the back)
 function playShelfFit(S) {
-  const D = PL.dims, A = set.accessories, high = set.calibers[0].layer_pitch, cover = PL.covers ? A.cover_t : 0, whole = v => Math.max(0, Math.floor(v + 1e-9));
-  const cols = whole((S[0] - 2 * cover) / D.P), room = whole((S[2] - (PL.acc ? A.base_t : 0) - cover) / high), levels = Math.min(A.column, room), depth = D.y1 - D.y0 + (PL.acc ? A.foot_out : D.lip), rows = Math.min(2, whole(S[1] / depth));      // the bases' toes, or else the heads, stand in front
+  const D = PL.dims, A = set.accessories, c = playCal(playTok()), high = c.layer_pitch, front = D.y0 - Math.min(...c.parts.filter(onFront).map(p => p.at[1])), whole = v => Math.max(0, Math.floor(v + 1e-9));
+  const cols = whole(S[0] / D.P), room = whole((S[2] - (PL.acc ? A.base_t : 0) - A.cover_t) / high), levels = Math.min(A.column, room), depth = D.y1 - D.y0 + (PL.acc ? A.foot_out : front), rows = Math.min(2, whole(S[1] / depth));      // the bases' feet, or else the fronts, stand out furthest
   return { cols, levels, more: room > levels, rows, n: cols * levels * rows, depth };
 }
 
 // ------------------------------------------------------------------ what the card has to say, and its faces
-// {frames, rounds, sum (wallPrints()), calibers: [{c, v: its variant, n: drawers}], size, kinds: how many frames for two, for one, joins: [[name, how many]], strip: mm, pad: cm², silica: g}
+// {frames, rounds, sum (wallPrints()), calibers: [{c, kind: in words, n: drawers, each: rounds in one}], size, kinds: how many frames for two, for one, joins: [[name, how many]], cord, strip: mm, pad: cm², silica: g}
 function wallFacts() {
-  const per = new Map(), joins = new Map(), out = { frames: PL.boxes.length, rounds: 0, sum: wallPrints().sum, kinds: [0, 0], strip: 0, pad: 0, silica: 0 }, o = playOutline();
+  const per = new Map(), joins = new Map(), out = { frames: PL.boxes.length, rounds: 0, sum: wallPrints().sum, kinds: [0, 0], cord: 0, strip: 0, pad: 0, silica: 0 }, o = playOutline();
   for (const { a } of PL.joins) joins.set(a.name, (joins.get(a.name) || 0) + 1);
+  const foam = (c, drawer) => { for (const r of c.print_parts) if (r.mat === "foam" && !r.once && (r.per === "drawer") === drawer) { if (r.length_mm) out[/strip/i.test(r.name) ? "strip" : "cord"] += r.length_mm; out.pad += r.area_cm2 || 0; } };
   for (const { drawers } of PL.boxes) {
-    out.kinds[drawers.length > 1 ? 0 : 1]++;
+    out.kinds[drawers.length > 1 ? 0 : 1]++; foam(drawers[0].c, false);
     for (const { d, c } of drawers) {
-      const n = drawersOf(c).length, row = per.get(d.id) || { c, v: d.id.split("~")[1], n: 0, each: c.capacity / n }; row.n++; per.set(d.id, row); out.rounds += row.each; out.silica += c.silica_g / n;
-      for (const r of c.print_parts) if (r.mat === "foam" && !r.once) { out.strip += r.length_mm || 0; out.pad += r.area_cm2 || 0; }
+      const n = drawersOf(c).length, row = per.get(d.id) || { c, kind: kindSay(playKind(d.id)), n: 0, each: c.capacity / n }; row.n++; per.set(d.id, row); out.rounds += row.each; out.silica += c.silica_g / n; foam(c, true);
     }
   }
   return { ...out, calibers: [...per.values()], joins: [...joins], size: o ? sub(o[1], o[0]) : NOWHERE };
 }
 function wallNotes() {                                 // what to know before building it, a sentence or two each
-  const most = set.accessories.column, high = Math.max(0, ...[...PL.cols.values()].map(st => st.length)), keys = [...PL.cols].filter(([, st]) => st.length).map(([k]) => k); if (!high) return [];
+  const A = set.accessories, high = Math.max(0, ...PL.boxes.map(b => b.k + 1)), back = PL.boxes.some(b => b.j), [near, far] = A.tie_gap; if (!high) return [];
   return [
-    `Pull one drawer at a time. By our sums two full, equally high columns stand with the softest seal strip and a peg in every side slot. Hold the frame, or screw the bases down, while the wall is empty or half full, and for a column by itself.`,
-    high > most && `The sums stop at ${most} frames in a column: they don’t cover one of ${high}.`,
-    !PL.acc && "The sums are for a wall on its bases: without one, a full open drawer can tip a single frame, so hold it for as long as a drawer is out.",
-    keys.some(k => k.endsWith(",1")) && "Two rows are two walls, back to back: their pegs go in from the back, so put them in before the two meet.",
-    PL.bare && `${plural(PL.bare, "side cover")} left out: just above a lower column there is no room for one beside that column’s top cover.`,
+    "Whether it stands is by our sums, each column by itself and every drawer full, whether you show the rounds or not. An empty drawer under an open one makes a column tip sooner.",
+    playTied() ? `A wall tie reaches a wall ${near} to ${far} mm behind its frame. Until it is screwed there, open one drawer at a time, to its first stop only.` : `A column that isn’t tied has both feet pulled out: open one drawer at a time, to its first stop only${back ? "" : ", or tie it to the wall"}.`,
+    back && "Two rows are two walls, back to back: nothing ties or clips one to the other.",
+    high > A.column && `The sums stop at ${A.column} frames in a column: they don’t cover one of ${high}.`,
+    !PL.acc && "The sums are for columns on their bases: without one, hold a column for as long as a drawer is out.",
   ].filter(Boolean);
 }
-// "" or what to do about a column with none beside it: the first note's rule (the slider's README, Standing and tipping). Only a base can be screwed down
-const wallAlone = () => PL.boxes.filter(({ i, j, k }) => !k && !PL.boxes.some(b => b.j === j && Math.abs(b.i - i) === 1)), wallLone = () => wallAlone().length ? `A column by itself can tip: hold it${PL.acc ? " or screw it down" : ""}.` : "";
-const wallHigh = () => Math.max(0, ...PL.boxes.map(b => b.k + 1)) > set.accessories.column;      // above what our sums cover
-// What would make this wall fall or not fit, a line each, for the main face. tips, high: the verdict of Stress says already that it would tip over, that it is too high
-function wallWarns(size, tips, high) {
-  const lone = wallLone(), over = PL.shelf && WDH.map((k, i) => [size[i] - PL.shelf[i], k]).filter(([v]) => v > 0.005);
-  return [lone, !high && wallHigh() && `Higher than our sums go: ${set.accessories.column} frames in a column.`, !PL.acc && !tips && wallAlone().length < PL.boxes.filter(b => !b.k).length && "Without bases, hold an open frame.", over && over.length && `Too big for the shelf by ${over.map(([v, k]) => `${v.toFixed(1)} mm in ${k}`).join(", ")}.`].filter(Boolean);
+
+// ------------------------------------------------------------------ whether it stands
+// The generator's sum for a column under a plain cover, drawn() in checks_wall.py, from the config's numbers alone (accessories.sums, a caliber's loads and rounds_z). The two must say the same: the site's test runs both.
+// mix: its frames from the bottom up, [{c: playCal()'s, n: 0 the lower drawer, out: mm, rows: how many rows of its rounds are there, from its front; all of them unless it says so}]
+// -> {spare_mm: free, its feet out: how far its middle is behind the line it tips over, a_pull_tips_it_n: the pull forward at an open drawer that is enough for that, at_the_tie_n, and_pulled_n: tied, its feet in: what
+// the tie holds, and with a pull at a drawer besides}. Both pulls are null while every drawer is shut
+const G_N = 9.81e-3;                                   // N a gram weighs
+function columnSum(mix) {
+  const { loads: L, hand, ground, runners_go, free, tied } = set.accessories.sums, pitch = set.calibers[0].layer_pitch, top = (mix.length - 1) * pitch, parts = [[L.base, 0, 0], [L["cover-plain"], 0, top]], hands = [];      // parts: each one's load, [g, y, z of its middle], how far out, how far up
+  mix.forEach((drawers, k) => {
+    const small = drawers.some(({ c }) => drawersOf(c).length > 1); parts.push([L.frame, 0, k * pitch]); if (small) parts.push([L.divider, 0, k * pitch]);
+    for (const { c, n, out, rows = Infinity } of drawers) {
+      const up = k * pitch + drawersOf(c)[n][2], last = [...new Set(c.holes.map(h => h[1]))].sort((a, b) => a - b).slice(0, rows).at(-1) ?? -Infinity, ys = c.holes.map(h => h[1]).filter(y => y <= last);
+      parts.push([c.loads[c.front], out, up], [[ys.length * c.round_g, ys.reduce((a, y) => a + y, 0) / Math.max(1, ys.length), c.rounds_z], out, up], [L.runners, Math.min(out, runners_go), up], [L.springs, 0, up]);
+      if (out) hands.push(hand[small ? "small" : "tall"] + up - ground);
+    }
+  });
+  const behind = (feet, line, leans) => {              // -> [its weight, g, how far its middle is behind that line while it leans so much]
+    const [g, y, z] = [...parts, [L[feet], 0, 0]].reduce((a, [[m, y, z], out, up]) => [a[0] + m, a[1] + m * (y - out), a[2] + m * (z + up)], [0, 0, 0]); return [g, (y - leans * (z - ground * g)) / g - line];
+  };
+  const [g, spare] = behind("feet-out", free.line, free.leans_a_metre / 1000), arm = tied.z - ground + top, [heavy, back] = behind("feet-in", tied.line, tied.gives / arm), holds = Math.max(0, -back * heavy * G_N / arm), high = hands.length ? Math.max(...hands) : null;
+  return { spare_mm: spare, a_pull_tips_it_n: high && Math.max(0, spare * g * G_N / high), at_the_tie_n: holds, and_pulled_n: high && holds + tied.pulled_n * high / arm };
 }
+const standsHow = s => s.spare_mm < 0 ? "tips" : s.a_pull_tips_it_n !== null && s.a_pull_tips_it_n < set.accessories.sums.barely_n ? "barely" : "stands";      // free, in a word
+// How the column stands as it is drawn, every drawer full, its handle's cover counted as the lighter plain one: {key, tied, how: "tips", "bare" (no base: tips easily, there is no sum), "high" (more than the sums cover),
+// "gives" (more than the tie holds), "barely" or "stands", stands, out: which of accessories.tipping it is like ("one-first", …; "": shut), ...columnSum()'s}
+function playVerdict(key) {
+  const st = playCol(key), A = set.accessories, tied = playTied(), open = st.flatMap(f => f.drawers).map(d => outAt(d.open)).filter(mm => mm > 0), out = open.length && `${open.length > 1 ? "all" : "one"}-${Math.max(...open) > playFirst() + 0.5 ? "full" : "first"}`;
+  const sum = PL.acc && st.length <= A.column ? columnSum(st.map(f => f.drawers.map((d, n) => ({ c: playCal(d.id), n, out: outAt(d.open) })))) : {};
+  const how = !PL.acc ? "bare" : st.length > A.column ? "high" : !tied ? standsHow(sum) : Math.max(sum.at_the_tie_n, sum.and_pulled_n) > A.sums.tied.holds_n ? "gives" : "stands";
+  return { key, tied, how, stands: how === "stands", out: out || "", ...sum };
+}
+// The wall's: the worst that any of its columns is, first the word that everything hangs on: {title, say, bad: it doesn't stand, care: it does, but for what is said}; null: there is no wall
+const WORST = ["tips", "bare", "high", "gives", "barely", "stands"];
+function wallVerdict() {
+  const all = [...PL.cols.keys()].filter(k => playCol(k).length).map(playVerdict), how = WORST.find(w => all.some(v => v.how === w)), these = all.filter(v => v.how === how), A = set.accessories; if (!how) return null;
+  const least = k => Math.min(...these.map(v => v[k])), most = Math.max(...these.map(v => Math.max(v.at_the_tie_n, v.and_pulled_n))), rows = new Set(all.map(v => v.key.split(",")[1])), newton = n => `${n.toFixed(n < 9.95 ? 1 : 0)} N`;
+  const at = v => { const [i, j] = v.key.split(","); return { j, n: [...PL.cols.keys()].filter(k => playCol(k).length && k.endsWith("," + j)).map(parseFloat).sort((a, b) => a - b).indexOf(+i) + 1 }; };      // counted from the left, seen from the front
+  const some = these.map(at), one = rows.size > 1 ? ` in the ${+some[0].j ? "back" : "front"} row` : "", who = all.length === 1 ? "It" : these.length === all.length ? "Every column" : these.length === 1 ? `Column ${some[0].n}${one}` : rows.size > 1 ? `${these.length} columns` : `Columns ${some.map(a => a.n).sort((a, b) => a - b).join(", ").replace(/, (\d+)$/, " and $1")}`;
+  const many = these.length > 1 && these.length < all.length, low = who[0].toLowerCase() + who.slice(1), less = `Shut ${these.some(v => /^all/.test(v.out)) ? "all but one" : "a drawer"}${rows.size > 1 || PL.tie ? "" : ", or tie it"}.`;
+  const loose = WORST.find(w => these.some(v => PL.acc && v.how === "stands" && standsHow(v) === w));      // how it stood if its ties weren't screwed on yet
+  return { how, bad: how !== "stands", ...{
+    tips: { title: "It tips", say: `${who} ${many ? "fall" : "falls"} forward, ${-least("spare_mm") < 1 ? "less than 1" : (-least("spare_mm")).toFixed(0)} mm past its feet. ${less}` },
+    bare: { title: "It tips easily", say: `Without ${all.length > 1 ? "bases" : "a base"} it has no feet. Hold it while a drawer is out.` },
+    high: { title: "Too high for our sums", say: `They stop at ${A.column} frames in a column. ${who} ${many ? "have" : "has"} more.` },
+    gives: { title: "Too much for the tie", say: `${who} ${many ? "pull" : "pulls"} it with ${newton(most)}. It is meant to hold ${newton(A.sums.tied.holds_n)}. Shut a drawer.` },
+    barely: { title: "It barely stands", say: `A light pull of ${newton(least("a_pull_tips_it_n"))} tips ${low}. ${less}` },
+    stands: playTied() ? { title: "It stands, tied", care: loose !== "stands", say: loose === "stands" ? "Screwed to the wall, the tie holds it with any drawer out." : `Until the tie is screwed to the wall, ${loose === "tips" ? "it tips as it is" : "a light pull tips it"}.` }
+      : { title: "It stands", say: `${rows.size > 1 && PL.tie ? "Back to back, untied" : "Not tied"}: open one drawer at a time, to its first stop.` },
+  }[how] };
+}
+// The main face from its top: whether it stands, and what of it, what Stress says, whether the shelf is too small (by how much is under Options); the figures only where nothing is wrong: they are under Frames too. While another face is shown, or the card is put away, what is wrong stands under the card's title
+function wallSays() {
+  const v = wallVerdict(), load = shelfVerdict(), sign = icon("alert"), line = load ? `${load.bad ? sign : ""}<span>${esc(load.text)}</span>` : v ? "" : "Pick a caliber, then a tile on the grid.", o = PL.shelf && playOutline(), big = !!o && sub(o[1], o[0]).some((v, k) => v > PL.shelf[k] + 0.005), put = (id, html) => { refresh(id, html); $(id).hidden = !html; };
+  refresh("wname", v ? `${v.bad ? sign : ""}<span>${v.title}</span>` : "No frames yet"); put("wtell", v ? `${v.care ? sign : ""}<span>${v.say}</span>` : ""); put("wsay", line); $("wtell").classList.toggle("bad", !!(v?.bad || v?.care)); $("wsay").classList.toggle("bad", !!load?.bad); $("wfigs").hidden = !v || v.bad || big || !!load; refresh("wwarn", big ? `<p class="warn">${sign}<span>Too big for the shelf.</span></p>` : "");
+  put("wover", (v?.bad || v?.care ? `<p>${sign}<span><b>${v.title}.</b> ${v.say}</span></p>` : "") + (load ? `<p>${line}</p>` : ""));
+}
+function wallTell() { const v = wallVerdict(), said = v ? `${v.title}. ${v.say}` : ""; if (said !== PL.told) $("bsaid").textContent = PL.told = said; }      // aloud, once a drawer is where it goes
 const playBack = () => { $("pundo").disabled = !PL.undo.length; $("pclear").disabled = !PL.cols.size; };
-const playBlank = title => { $("wname").textContent = title; for (const id of ["wsay", "wover", "wrow"]) $(id).hidden = true; refresh("wwarn", ""); playBack(); };      // no wall there to say anything about
+const playBlank = title => { refresh("wname", title); for (const id of ["wtell", "wsay", "wover", "wrow"]) $(id).hidden = true; refresh("wwarn", ""); playBack(); };      // no wall there to say anything about
 function playPanel() {                                 // the main face, and the one on screen: the others are filled when they open
   const W = wallFacts(), { frames: n, rounds, sum } = W;
-  $("wname").textContent = n ? plural(n, "frame") : "No frames yet"; refresh("wfigs", n ? `<span><b>${rounds}</b> rounds</span><span><b>${hm(sum.t)}</b> printing</span>` : ""); $("wfigs").hidden = SH.on; /* the verdict and its warnings need the room: they are under Frames then too */ $("wrow").hidden = !n; $("wstress").hidden = !SH.on;
-  playBack(); shelfSays(); playFace(W);
+  refresh("wfigs", n ? `<span><b>${n}</b> ${n > 1 ? "frames" : "frame"}</span><span><b>${rounds}</b> rounds</span><span><b>${hm(sum.t)}</b> printing</span>` : ""); $("wrow").hidden = !n; $("wstress").hidden = !SH.on;
+  playBack(); shelfSays(); wallTell(); playFace(W);
 }
 function playFace(W = wallFacts()) {
   if (Card.at === "frames") framesFace(W); else if (Card.at === "prints") printList(); else if (Card.at === "options") optionsFace(W);
@@ -329,26 +393,30 @@ function framesFace(W) {                               // the face "frames": whi
   const { frames: n, rounds, sum, size, kinds: [two, one] } = W, row = (name, more, ...td) => `<tr><th scope="row">${name}<small>${esc(more)}</small></th><td>${td.join("</td><td>")}</td></tr>`;
   fill($("play"), !n ? `<p class="soft">No frames yet. Pick a caliber, then a tile on the grid: a frame comes with its drawers, two small ones or a tall one. The next goes on top of a frame, beside it or behind it, wherever you pick it.</p>` : `<p class="lead">Holds ${plural(rounds, "round")}. Printing it takes ${hm(sum.t)} and ${g1(printed(sum))} g of filament.</p>
     <table class="parts"><thead><tr><th>Caliber</th><th>Drawers</th><th>Rounds</th></tr></thead><tbody>
-    ${W.calibers.map(p => row(swatch(p.c.color) + esc(p.c.name), variantNames()[p.v || "insert"] || p.v || "", p.n, p.n * p.each)).join("")}</tbody></table>
+    ${W.calibers.map(p => row(swatch(p.c.color) + esc(p.c.name), p.kind, p.n, p.n * p.each)).join("")}</tbody></table>
     <div>${facts([
       ["Size", `${size.map(v => v.toFixed(1)).join(" × ")} mm`],
       ["Frames", [two && `${two} for two small drawers`, one && `${one} for a tall one`].filter(Boolean).join("<br>")],
-      ["Filament", `${g1(sum.PLA)} g of PLA<br>${g1(sum.PETG)} g of PETG<br>${sum.TPU.toFixed(1)} g of TPU`],
+      ["Filament", `${g1(sum.PLA)} g of PLA<br>${g1(sum.PETG)} g of PETG`],
       ["Goes with them", W.joins.map(([name, k]) => `${k} × ${esc(name)}`).join("<br>")],
-      ["Sponge strip", W.strip && `${(W.strip / 1000).toFixed(2)} m`],
+      ["Seal cord", W.cord && `${(W.cord / 1000).toFixed(2)} m, 3 mm round`],
+      ["Seal strip", W.strip && `${(W.strip / 1000).toFixed(2)} m, 6 × 3 mm`],
       ["Foam pads", W.pad && `${W.pad.toFixed(0)} cm² of 6.35 mm sheet`],
       ["Silica gel", W.silica && `${g1(W.silica)} g, a cassette in every drawer`],
     ], false)}</div>
     <section class="stack" id="wnotes"><h3>Before you build it</h3>${wallNotes().map(t => `<p class="note">${t}</p>`).join("")}
     <p class="note">The times are the slicer’s for a ${plan.nozzle} mm nozzle, one print after another, without the test pieces. Nothing of it has been printed yet.</p></section>`);
 }
-function optionsFace({ frames: n, size }) {            // the face "options": below its switches, the shelf the wall is to go in
+function optionsFace({ frames: n, size }) {            // the face "options": what goes with its switches, and below them the shelf the wall is to go in
+  const most = set.accessories.handle_frames, back = PL.boxes.some(b => b.j), first = PL.boxes[0]?.drawers[0].d.id, kind = first ? playKind(first) : { id: PL.cal, v: PL.variant, front: PL.front };
+  $("ptie").disabled = back; $("ptie").checked = PL.tie && !back; fill($("ptiesay"), back ? "Back to back, nothing is tied: there is no wall behind it." : ""); $("ptiesay").hidden = !back;
+  fill($("phandlesay"), `The handle carries two frames at most${PL.boxes.some(b => b.k >= most) ? ": a higher column keeps its plain cover" : ""}. <a href="#${PRODUCT.id}/build/${kind.id}/${kind.v}/1/${kind.front !== Object.keys(set.fronts)[0] ? kind.front + "," : ""}carry">How to carry it</a>`); $("phandlesay").hidden = !PL.handle;
   const S = PL.shelf, cal = playCal(playTok()), fit = S && cal && playShelfFit(S), over = S && sub(size, S), verdict = (ok, html) => `<p class="verdict ${ok ? "ok" : "no"}">${icon(ok ? "check" : "alert")}<span>${html}</span></p>`;
   fill($("wshelf"), `<h3>Shelf inside, mm</h3>
     <div class="wdh">${WDH.map((k, i) => `<label class="input"><span>${k[0].toUpperCase()}</span><input type="number" min="0" step="1" id="pl-s${i}" inputmode="decimal" aria-label="Shelf ${k}, mm" value="${S ? S[i] : ""}"></label>`).join("")}</div>
     ${S && n ? (over.every(v => v <= 0.005) ? verdict(true, `<b>The wall fits.</b> <span class="soft">${over.map((v, k) => `${(-v).toFixed(1)} mm to spare in ${WDH[k]}`).join(", ")}. Leave room in front to pull the drawers out.</span>`)
       : verdict(false, `<b>Too big by ${over.map((v, k) => v > 0.005 ? `${v.toFixed(1)} mm in ${WDH[k]}` : "").filter(Boolean).join(", ")}.</b> <span class="soft">${plural(PL.over.size, "frame")} past it glow${PL.over.size === 1 ? "s" : ""}.</span>`)) : ""}
-    ${fit ? `<p class="soft">It takes <b class="num">${fit.n}</b> frames, ${fit.n * cal.capacity} rounds of ${esc(cal.name)}: ${fit.cols} across, ${fit.levels} high${fit.more ? ", as high as the sums go" : ""}${fit.rows === 2 ? ", 2 back to back in a shelf that opens at the back" : ""}${fit.rows ? "" : `; a frame needs ${fit.depth.toFixed(1)} mm of depth`}${PL.acc ? PL.covers ? ", with bases and covers" : ", with bases" : PL.covers ? ", with covers" : ""}.</p>` : ""}
+    ${fit ? `<p class="soft">It takes <b class="num">${fit.n}</b> frames, ${fit.n * cal.capacity} rounds of ${esc(cal.name)}: ${fit.cols} across, ${fit.levels} high${fit.more ? ", as high as the sums go" : ""}${fit.rows === 2 ? ", 2 back to back in a shelf that opens at the back" : ""}${fit.rows ? "" : `; a frame needs ${fit.depth.toFixed(1)} mm of depth`}${PL.acc ? ", on bases and under covers" : ", under covers"}.</p>` : ""}
     ${S ? `<button class="btn" id="pl-snone">Remove the shelf</button>` : ""}`);
   const setShelf = shelf => { PL.shelf = shelf; playShelf(); playScene(); playPanel(); playHash(); SH.big = 0; shelfSoon(); };
   const shelfIn = () => {
@@ -378,8 +446,8 @@ function playTool(t) {
   playAim();
 }
 for (const b of $("ptools").children) b.onclick = () => playTool(b.dataset.tool);
-$("pvariant").onchange = () => { PL.variant = $("pvariant").value; playHash(); playAim(); playFace(); };
-for (const [id, key] of [["prounds", "rounds"], ["pacc", "acc"], ["pcover", "covers"]]) $(id).onchange = () => { PL[key] = $(id).checked; playBuild(false); };
+for (const [id, key] of [["pvariant", "variant"], ["pfront", "front"]]) $(id).onchange = () => { PL[key] = $(id).value; playHash(); playAim(); playFace(); };
+for (const [id, key] of [["prounds", "rounds"], ["pacc", "acc"], ["ptie", "tie"], ["phandle", "handle"]]) $(id).onchange = () => { PL[key] = $(id).checked; playBuild(false); };
 $("pundo").onclick = () => { glideEnd(); if (PL.undo.length) { PL.cols = playParse(PL.undo.pop()).cols; playBuild(false); } };
 $("pclear").onclick = () => { if (PL.cols.size) playDo(() => PL.cols.clear()); };
 canvas.addEventListener("pointermove", e => { if (mode === "playground" && !MS.on && !ptrs.size && e.pointerType === "mouse") { playHover(e); if (SH.on) shelfHover(e); } });
@@ -392,22 +460,22 @@ function playEnter(hash, restored) {
   if (parts[0] === "playground" || !restored) {
     const was = PL.product === PRODUCT.id ? playSerial() : null;      // the wall this one takes the place of: Undo brings it back
     if (was === null) { Object.assign(PL, { dims: null, undo: [], items: [], boxes: [], joins: [], cells: [], product: PRODUCT.id, built: 0 }); }
-    const layout = parts[0] === "playground" ? parts[1] : undefined, fl = (parts[2] || "").split(",");
-    const { cols, old } = playParse(layout === undefined || layout === "" ? (cfg.playground || {}).default || "" : layout === "-" ? "" : layout);   // config.json "playground": {"default": layout}
+    const layout = parts[0] === "playground" ? parts[1] : undefined, [first, more] = layout ? [] : ((cfg.playground || {}).default || "").split("/"), fl = (parts[2] || more || "").split(",");      // config.json "playground": {"default": "<layout>/<flags>"}
+    const { cols, old } = playParse(layout === "-" ? "" : layout || first);
     PL.cols = cols; if (was !== null && was !== playSerial()) playKeep(was); if (old) says = "This wall was made with the old boxes. Its drawers are in frames now.";
     const flag = k => (fl.find(f => f.startsWith(k + ":")) || "").slice(k.length + 1), shelf = flag("s").split("x").map(Number), want = flag("c");
-    PL.rounds = fl.includes("r"); PL.acc = !fl.includes("nobase"); PL.covers = fl.includes("covers"); if (fl.includes("list")) Card.go("prints"); else if (Card.at === "prints") Card.back(true);
+    PL.rounds = fl.includes("r"); PL.acc = !fl.includes("nobase"); PL.tie = !fl.includes("notie"); PL.handle = fl.includes("handle"); if (fl.includes("list")) Card.go("prints"); else if (Card.at === "prints") Card.back(true);
     PL.shelf = shelf.length === 3 && shelf.every(x => x > 0 && x < 1e5) ? shelf : null;
     PL.cal = (playCal(want) || cal && playCal(cal.id) || playCal(PL.cal) || set.calibers[0]).id;      // the one chosen on the page before
-    PL.variant = flag("v") || (layout ? "insert" : currentVariant());      // a wall's address names any other than the standard drawer
+    ({ v: PL.variant, front: PL.front } = playKind(`${PL.cal}~${flag("v") || (layout ? "" : currentVariant())}~${flag("f") || (layout ? "" : FRONT.now)}`));      // a wall's address names any other than the standard drawer and the first front
     shelfRead(flag("on"), fl.includes("stress")); if (SH.on) ST.limit = fl.includes("limit");
   }
   // the drawers the next ones are: the product's variants (the main view's menu)
   $("pvariant").replaceChildren(...[...$("variant").options].map(o => o.cloneNode(true)));
-  if (![...$("pvariant").options].some(o => o.value === PL.variant)) PL.variant = "insert";
+  $("pfront").replaceChildren(...Object.entries(set.fronts || {}).map(([k, name]) => new Option(name, k))); $("pfront").value = PL.front;
   $("pvariant").value = PL.variant; $("pvariant").hidden = $("pvariant").options.length < 2; if (!PL.boxes.length) playBlank("Loading…");
-  $("prounds").checked = PL.rounds; $("pacc").checked = PL.acc; $("pcover").checked = PL.covers; canvas.tabIndex = 0; canvas.setAttribute("aria-label", "The wall: the arrow keys go along it, B to its other row, Enter does what the tool does, O pulls a drawer");
+  $("prounds").checked = PL.rounds; $("pacc").checked = PL.acc; $("ptie").checked = PL.tie; $("phandle").checked = PL.handle; canvas.tabIndex = 0; canvas.setAttribute("aria-label", "The wall: the arrow keys go along it, B to its other row, Enter does what the tool does, O pulls a drawer");
   playCals(); playTool(PL.tool); sync();
   playBuild(!restored, says);
 }
-function playLeave() { playMarkOff(); Object.assign(PL, { ghost: [], ghostSig: null, hover: null, last: null }); canvas.tabIndex = -1; canvas.removeAttribute("aria-label"); canvas.style.cursor = ""; shelfOff(); $("wover").hidden = true; items = playItems(); }
+function playLeave() { playMarkOff(); Object.assign(PL, { ghost: [], ghostSig: null, hover: null, last: null, pulled: null, told: "" }); canvas.tabIndex = -1; canvas.removeAttribute("aria-label"); canvas.style.cursor = ""; shelfOff(); $("wover").hidden = true; items = playItems(); }

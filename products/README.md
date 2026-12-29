@@ -133,7 +133,7 @@ Paths are relative to the product folder.
     caption's first clause is the step's name in the list; `short`, `more` and `warn` are what the card shows of the rest, as in `print_files`. Where a part has to turn on its way: `hinge`, a point of it where it starts, and `tilt`, degrees about the x
     axis through that point, in the item and in `set`; `lean` in `set`, `[degrees, y, z]`, tips all that is named about the line along x through there, back when the degrees are below 0. `set` can be a list: moves one after the other, `duration` seconds each. `"look": [round, up]`, radians, is from
     where a step is seen, and those after it until another says otherwise; `"near": [ids or groups]` is what then fills the view, instead of all there is. A move in a list can have either, for the rest of the step. `"glide": true`: a step's moves run into one another.
-  - `"playground": {"default": "<build>"}`: the playground's starting build (the sliders; see
+  - `"playground": {"default": "<build>/<flags>"}`: the playground's starting build, as its address has it (the sliders; see
     [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the version has `accessories` and the items have `drawers`, `size`, `row_pitch`, `layer_pitch` and `open`,
     **Try it** when they have `holes`, `layer_pitch` and `round_g` (a round's weight, which the playground's **Stress** loads the drawers with too; `click_n` and `stop` are the drawer's click, N, and travel, mm, `strip_n` the seal strip's drag, `[softest, firmest]`, N).
   - `"simulation": {pours, test, views}`: recorded runs of a machine; adds **Simulate**, which the product then opens on (the

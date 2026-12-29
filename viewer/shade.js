@@ -10,7 +10,7 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
 // ------------------------------------------------------------------ the display's choices (View options)
 // style: "standard" (edges drawn, even light), "realistic" (plastic with its printed layers, metal rounds), "parts" (each
-// part its own colour). edges: drawn or not. ghost: see-through. grid: the floor's lines. floor: its height, when a scene has its own.
+// part its own colour). edges: drawn (true), not (false), or only the black parts', faintly (null: Realistic, unless someone chose). ghost: see-through. grid: the floor's lines. floor: its height, when a scene has its own.
 // bend: how many times larger than life a loaded part's bending is drawn (stress.js). bed: how far a round print bed reaches: of the floor only the shadow is drawn, as far as that (the home page's cards)
 const LOOK = { style: "standard", edges: true, ghost: false, grid: true, floor: null, step: 0, taps: 16, scale: 1, bend: 0, grow: null, holo: false, bed: null };
 const PART_COLORS = ["#5B8DB8", "#D08C4A", "#6FA872", "#B5667A", "#8C7BB8", "#C9B458", "#5FA8A3", "#A98467"].map(hex);
@@ -268,7 +268,7 @@ function paint(all, { eye, vp }, { px = 1, clip = LOOK.grow != null ? [0, 0, 1, 
   gl.polygonOffset(-1, -6); over.forEach(part); gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.enable(gl.BLEND); gl.disableVertexAttribArray(1);
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);     // the canvas is see-through: the page's gradient shows behind the model
-  const black = solid.filter(isBlack); edges(black, vp, clip, [0.34, 0.35, 0.36, LOOK.edges ? 0.5 : 0.3]);
+  const black = solid.filter(isBlack); if (LOOK.edges !== false) edges(black, vp, clip, [0.34, 0.35, 0.36, LOOK.edges ? 0.5 : 0.3]);
   if (LOOK.edges) for (const card of [false, true]) edges(solid.filter(it => !it.m.raised !== card && !black.includes(it)), vp, clip, [0.02, 0.035, 0.04, card ? 0.2 : px > 1.5 ? 0.62 : 0.5]);      // fainter on a card: its letters and pattern are so small that the lines would darken it
   const lit = all.filter(it => it.mark); if (lit.length) edges(lit, vp, clip, [...marked, 1]);
   if (eye[2] > z) {                                    // the floor, seen from above only

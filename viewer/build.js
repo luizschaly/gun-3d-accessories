@@ -97,7 +97,7 @@ function shopping(c) {                                 // [what, how much], for 
 function buildEnter(hash) {
   const h = hash || kept(BD.hash); let want = 0, face;
   if (h) {
-    const rest = splitHash(h).rest.replace(/^#?build\/?/, ""), fl = (rest.split("/")[3] || "").split(","), s = fl.find(f => /^s\d+$/.test(f)); want = s ? Math.max(0, +s.slice(1) - 1) : 0; applyCurrentHash("#" + rest, true);
+    const rest = splitHash(h).rest.replace(/^#?build\/?/, ""), fl = (rest.split("/")[3] || "").split(","), s = fl.find(f => /^s\d+$/.test(f)); want = fl.includes("carry") ? "carry" : s ? Math.max(0, +s.slice(1) - 1) : 0; applyCurrentHash("#" + rest, true);
     face = ["plan", "files"].find(f => fl.includes(f));
   }
   const built = buildBuild(want); if (face) Card.go(face); else Card.back(true); return built;
@@ -108,7 +108,7 @@ function buildHash() {
   BD.hash = ["build", c.id, $("variant").value, $("layers").value].concat(flags || []).join("/");
   setAddress(withProduct(BD.hash));
 }
-// The steps for what is chosen. want: the step to open them at; without it, the one they were at: the same print, or as far into putting it together
+// The steps for what is chosen. want: the step to open them at, or "carry", the first one of carrying it; without it, the one they were at: the same print, or as far into putting it together
 async function buildBuild(want) {
   const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c), was = BD.steps[BD.at], old = was ? BD.steps.filter(s => s.phase === was.phase) : [], k = old.indexOf(was);
   pieceHide(); BD.go++; BD.playing = BD.run = false; want ??= BD.want;
@@ -121,7 +121,8 @@ async function buildBuild(want) {
   };
   tint(c.color); $("layers").options[1].text = "Stack of 2"; $("layers").options[2].text = "Stack of 3"; sync(); status("Loading " + name + "…");
   // The card doesn't wait for the models. How a tray goes together is only known with them: until then a step of that stays as it was
-  const early = [...heads, ...(own ? joins(own.steps) : [])], soon = own || !was || (want ?? (was.j !== undefined ? Infinity : 0)) < heads.length; if (soon) { BD.steps = early; BD.at = where(early); }
+  const early = [...heads, ...(own ? joins(own.steps) : [])]; if (want === "carry") want = Math.max(0, early.findIndex(s => s.phase === "carry"));
+  const soon = own || !was || (want ?? (was.j !== undefined ? Infinity : 0)) < heads.length; if (soon) { BD.steps = early; BD.at = where(early); }
   const asked = BD.want = want ?? BD.at; BD.more = null; buildSays();
   let made; try { made = await (own ? ownAssembly(c, own) : trayAssembly(c, variant, layers)); } catch (err) { if (t === BD.token) loadFailed(err, () => buildBuild()); return; }
   if (t !== BD.token || mode !== "build") return;
