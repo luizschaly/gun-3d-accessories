@@ -20,7 +20,8 @@
                 for how they print, and for what the handle needs in the middle of its own.
   the handle    a closed, round loop, which prints lying on its side: so each of its layers holds all of it, hooks and all, and a lift pulls them along themselves. Under it two hooks, nearly
                 as wide as it is, reach through the cover; their lips look forward and lie under the cover's. So a pull aside, whose line goes by the handle's middle there, still goes through them. A rib in the
-                cover parts each lip in two, for a room as wide would be too long a bridge. It goes down into the cover HANDLE_IN too far back and is pushed forward.
+                cover parts each lip in two, for a room as wide would be too long a bridge. A lift bends the cover, which the tabs hold at its sides: so it is thicker under the handle, and the hooks'
+                tops are a little round. It goes down into the cover HANDLE_IN too far back and is pushed forward.
   its lock      fills the way back, behind the front hook, from below: so the cover is in the hand, not on a frame. Two arms click it in. The hook's back leans, its lower end further back: what lifts the
                 handle or pushes it back drives the lock further in. And once the cover is on its frame, the frame's roof is under the lock. Nothing of it is seen: it is all under the loop.
   the tie       a plate on the wall, with two screws in upright slots, and a tongue: two prongs in the cover's channels, either side of the handle, whole between them only as far as the handle lets
@@ -34,6 +35,7 @@ import functools
 import math
 
 import numpy as np
+from manifold3d import Mesh, triangulate
 
 import front as F
 import joints as J
@@ -111,7 +113,7 @@ COVER_T = 7.0
 SPREAD = (0.2, 0.4) # the clips' pockets lie on the bed there: so much wider, so far up, against the first layers' spreading. The slots' own edges slope by more
 TIE_U, TIE_Y, TIE_DEEP = (13.2, 25.2), 134.5, 3.2    # the tie's two channels: from the cover's middle; from here to the back; deep
 PIN_AT = (19.2, 166.0)       # the pin's holes in their floors: from the middle; along
-PIN_HOLE = (7.3, 3.5)        # wide, along: a column may stand 0.8 beside its tie, and there the legs still find them
+PIN_HOLE = (7.3, 3.6)        # wide, along: a column may stand 0.8 beside its tie, and there the legs still find them
 
 # ---------------------------------------------------------------- the handle
 HANDLE_FRAMES, HANDLE_Y = 2, 91.0        # so many at most hang on it; its middle: from 83 to 92 is the middle of a full stack's weight, by its calibers (checks_wall.py, level)
@@ -119,39 +121,43 @@ HANDLE = (128.0, 51.0, 26.0) # long, high, wide: the picture's 122 x 46 x 24 rou
 HANDLE_R, HANDLE_SOFT = 15.0, 4.0        # its corners, and all its edges
 OPENING = (95.5, 32.5)       # long, high: a fat printer takes 0.2 of each
 OPENING_R, UNDER_IT = 12.0, 10.0         # its corners; the bar under it
-LIP_T = 3.0         # the cover's lips over the hooks
+SEAT_T = 9.0        # its cover is so thick where it stands, for there a lift bends it most (checks_wall.py, handle_lifted); at its edges it is as every cover
+SEAT = (14.1, 44.0, 138.0)   # half of that place, wide above: a wall is left of it beside the hooks' ways, and hides them; from here to here. Its sides slope: beside an upright one a lift would find a notch
+LIP_T = 4.8         # the cover's lips over the hooks: they and the hooks bear about as much
 HOOK_X = 12.6       # the hooks' left side, from the middle; their right one is the handle's, on the bed. Pulled aside, a handle hangs by the outer ends of its hooks: they go as far out as it hides them
 HOOK_RIB = 2.2      # the cover's, between a hook's two lips: each of their two rooms is a bridge of 12 at most
-HOOK_Y = (64.5, 121.5)       # the hooks' fronts, at the neck: as far before the loop's middle as behind it, so that both lift the same, and all of their room before the tie's channels
+HOOK_Y = (66.5, 119.5)       # the hooks' fronts, at the neck: as far before the loop's middle as behind it, so that both lift the same, and all of their room before the tie's channels
 HOOK = (3.0, 7.0)   # a lip reaches so far forward; the neck, along
 HOOK_CLR = (0.25, 0.35, 0.35, 0.5)       # beside a hook; before its neck; over its lip, for a cover's bridge sags a little; before its lip and, set down, behind it
+CROWN = 0.3         # a hook's lip is so much lower at its ends than in its middle: a cover that is lifted bulges, and would hang by the hooks' ends alone
+HOOK_CORNER = 2.25  # cut off a hook's corners and those of its way: a cover would be torn from a sharp one
 HOOK_LOW = 0.4      # its underside, over the frame's roof
-HOOK_FILLET = 1.0   # between neck and lip, and neck and foot, where a lift bends it most
+HOOK_FILLET = 0.8   # between neck and lip, and neck and foot, where a lift bends it most
 HANDLE_IN = HOOK[0] - HOOK_CLR[1] + HOOK_CLR[3]          # set down so far back
 LOCK_LEAN = math.tan(math.radians(15))   # of the front hook's back, mm a mm
-LOCK_WAY = LOCK_LEAN - 0.03  # and of the cover behind the lock, along which it goes up: a little steeper. So the lock is a wedge, wider above, and a handle that is pushed back or pulled up drives it in. To let it
+LOCK_WAY = LOCK_LEAN - 0.023 # and of the cover behind the lock, along which it goes up: a little steeper. So the lock is a wedge, wider above, and a handle that is pushed back or pulled up drives it in. To let it
                     # in, hold the handle forward, for it takes 0.2 of the handle's play; from a fat printer that is all of it
 LOCK_CLR = (0.3, 0.2)        # the lock's block: behind the hook, before the cover
 LOCK_T = 2.2        # its arms, high
 LOCK_X = 5.95       # half of its arms' room
-LOCK_ARM = (78.7, 15.0, 4.1, 5.6)        # from here, long; from the middle to an arm's inner and its outer side
+LOCK_ARM = (80.7, 15.0, 4.1, 5.6)        # from here, long; from the middle to an arm's inner and its outer side
 LOCK_BUMP = (0.8, 3.0)       # out of an arm at its end, by 45 degrees up and down; long
 LOCK_IN = 1.0       # an arm can be pressed in so far
-LOCK_END = 97.7     # its room's end: a nail's place behind the arms
+LOCK_END = 99.7     # its room's end: a nail's place behind the arms
 
 # ---------------------------------------------------------------- the wall tie
 TIE_GAP = (5.0, 30.0)        # what it bridges, from the frame to the wall: for a skirting board
 TIE_STEP = 5.0
 TIE_PLATE = (50.0, 37.0, 6.0)            # wide, high from the cover's underside up; its corners
 TIE_T = (4.6, 6.4)  # thick: behind the cover, where the least gap leaves no more, and over it, where it bends round its screws
-PRONG = (10.4, 5.0, 1.4)     # wide, thick, over its channel's floor: a column that tips turns about its front feet, and its cover's back rises, a lower one's more. The pin holds it before that is used up
+PRONG = (10.4, 5.0, 1.8)     # wide, thick, over its channel's floor: a column that tips turns about its front feet, and its cover's back rises, a lower one's more. The pin holds it before that is used up
 PRONG_END = 43.0    # so far from the wall
 TONGUE = 22.0       # and so far it is whole between the prongs: at the least gap that ends behind the handle
 TONGUE_UP = PRONG[2]         # there, over the cover
-PRONG_HOLE = (6.1, 3.4)      # wide, along
+PRONG_HOLE = (6.1, 3.5)      # wide, along
 SCREW_AT = (13.0, 14.2)      # the slots' middles: from the tie's middle; over the cover
 SCREW_SLOT, SCREW_UP = (4.6, 8.8), 6.6   # wide, behind and in front, where a countersunk head lies; what they give up and down
-PIN_LEG = (5.5, 3.0)         # wide, along
+PIN_LEG = (5.5, 3.1)         # wide, along
 PIN_BAR = (44.0, 4.5, 4.6)   # over the tongue: wide, high, along
 PIN_RING, PIN_RING_UP = (9.2, 5.0), 20.6 # outer and inner radius; its middle, over the bar's underside
 PIN_END = (1.2, 1.2)         # its legs' ends: over the frame's roof; and so long they get narrower
@@ -385,15 +391,36 @@ def cover(kind: str) -> Manifold:
     tie = [block(XC + s * (u0 + u1) / 2 - (u1 - u0) / 2, TIE_Y, XC + s * (u0 + u1) / 2 + (u1 - u0) / 2, DEPTH + 1, floor, floor + 10) for s in (-1, 1)]
     (wide, long), (u, y) = PIN_HOLE, PIN_AT
     pins = [block(XC + s * u - wide / 2, y - long / 2, XC + s * u + wide / 2, y + long / 2, Z1 - 1, floor + 1) for s in (-1, 1)]
-    return slab(Z1, Z1 + COVER_T) - add([under] + tie + pins + ([hook_rooms()] if kind == "handle" else []))
+    m = slab(Z1, Z1 + COVER_T) + (seat() if kind == "handle" else Manifold())
+    return m - add([under] + tie + pins + ([hook_rooms()] if kind == "handle" else []))
 
 
 # ---------------------------------------------------------------- the handle, on the lowest frame's cover
-def hook(front, toe):
-    """One, its neck's front at y = front: its outline from the side, (y, over the cover's top). toe: how far a mm its back leans back downward."""
-    (lip, neck), low, top, e = HOOK, HOOK_LOW - COVER_T, -LIP_T - HOOK_CLR[2], HOOK_FILLET
-    return poly([(front - e, 1.5), (front - e, 0), (front, -e), (front, top + e), (front - e, top), (front - lip + 0.4, top), (front - lip, top - 0.4), (front - lip, low),
-                 (front + neck - low * toe, low), (front + neck, 0), (front + neck, 1.5)])
+def seat():
+    """What the cover is thicker under the handle: seen, it is a black line round that one's foot."""
+    (half, y0, y1), up = SEAT, SEAT_T - COVER_T
+    return hull([block(XC - half - up + d, y0 + d, XC + half + up - d, y1 - d, Z1 + COVER_T - 1, Z1 + COVER_T + d) for d in (0.0, up)])
+
+
+def through(stations):
+    """The solid through outlines with as many corners each: [(x, corners as (y, z)), ...]."""
+    n, m = len(stations[0][1]), len(stations)
+    corners = np.array([(x, y, z) for x, line in stations for y, z in line], np.float32)
+    k = np.arange((m - 1) * n)
+    after = k - k % n + (k + 1) % n
+    cap = triangulate([np.array(stations[0][1], float)])
+    sides = np.r_[np.c_[k, after, after + n], np.c_[k, after + n, k + n]]
+    return Manifold(Mesh(corners, np.r_[cap[:, ::-1], cap + (m - 1) * n, sides].astype(np.uint32)))
+
+
+def hook(k, x):
+    """The front one or the rear one, 0 or 1, so far beside the middle: its outline from the side, (y, over the cover's top). At its ends its corners are cut off, but not behind the front one, where the lock's
+    block comes: there its back leans, further back below."""
+    (lip, neck), low, e, half = HOOK, HOOK_LOW - SEAT_T, HOOK_FILLET, HANDLE[2] / 2
+    cut, toe = max(0.0, HOOK_CORNER - (half if x > 0 else HOOK_X) + abs(x)), 0.0 if k else LOCK_LEAN
+    top, front, back = -LIP_T - HOOK_CLR[2] - CROWN * (x / half) ** 2, HOOK_Y[k] + cut, HOOK_Y[k] + neck - k * cut
+    return [(front - e, 1.5), (front - e, 0), (front, -e), (front, top + e), (front - e, top), (front - lip + 0.4, top), (front - lip, top - 0.4), (front - lip, low),
+            (back - low * toe, low), (back, 0), (back, 1.5)]
 
 
 def rib():
@@ -410,7 +437,7 @@ def lying(m):
 @functools.cache
 def handle() -> Manifold:
     """Home in cover("handle"). Its right side is on the bed: there its edges come down at 45 degrees, and its foot and its hooks go straight on to the bed."""
-    (long, high, wide), top, right = HANDLE, Z1 + COVER_T, XC + HANDLE[2] / 2
+    (long, high, wide), top, right = HANDLE, Z1 + SEAT_T, XC + HANDLE[2] / 2
     outline = F.rounded(HANDLE_Y - long / 2, top, HANDLE_Y + long / 2, top + high, HANDLE_R)
     hole = F.rounded(HANDLE_Y - OPENING[0] / 2, top + UNDER_IT, HANDLE_Y + OPENING[0] / 2, top + UNDER_IT + OPENING[1], OPENING_R)
     edges = [(XC - wide / 2 + x, by) for x, by in F.arc(HANDLE_SOFT)] + [(right - x, by) for x, by in F.arc(HANDLE_SOFT, on_bed=True)[::-1]]
@@ -423,9 +450,10 @@ def handle() -> Manifold:
     small = side.offset(-BED_IN, JoinType.Miter)
     foot = F.loft((XC - wide / 2, small), (XC - wide / 2 + BED_IN, side), (XC - wide / 2 + up, under), (right - up, under), (right - FOOT, side), (right, small))
     (a, b), hooks = (x + s * HOOK_CLR[0] for x, s in zip(rib(), (-1, 1))), []
-    for front, toe in zip(HOOK_Y, (LOCK_LEAN, 0.0)):
-        cs, reach = hook(front, toe), HOOK[0] + 1
-        one = along_x(cs, XC - HOOK_X, right - FOOT) + along_x(cs.offset(-BED_IN, JoinType.Miter), right - FOOT - 0.01, right)
+    for k, front in enumerate(HOOK_Y):
+        reach, end = HOOK[0] + 1, right - FOOT
+        one = through([(x, hook(k, x - XC)) for x in (XC - HOOK_X, *np.linspace(XC - HOOK_X + HOOK_CORNER, right - HOOK_CORNER, 16), end)])
+        one += along_x(poly(hook(k, end - XC)).offset(-BED_IN, JoinType.Miter), end - 0.01, right)
         # room for the rib; beyond it a lip can't begin in the air: it grows out of the neck at 45 degrees
         hooks.append(one.translate((0, 0, top)) - ext(poly([(b, front), (a, front), (a - reach, front - reach), (b, front - reach)]), Z1, top))
     return lying(loop + foot) + add(hooks)
@@ -433,14 +461,18 @@ def handle() -> Manifold:
 
 def hook_rooms():
     """In the cover: the ways down for the hooks, their lips' rooms before those, a rib in the middle of each, and the lock's room behind the front one."""
-    (lip, neck), (beside, front_, _, before), top, e = HOOK, HOOK_CLR, Z1 + COVER_T, HOOK_FILLET
+    (lip, neck), (beside, front_, _, before), top, e = HOOK, HOOK_CLR, Z1 + SEAT_T, HOOK_FILLET
     left, right = XC - HOOK_X - beside, XC + HANDLE[2] / 2 + beside
     out = []
-    for front, back, lean in zip(HOOK_Y, (lock_block()[1] + LOCK_CLR[1], HOOK_Y[1] + neck + HANDLE_IN + before), (LOCK_WAY, 0.0)):
-        edge = front - front_
-        way = poly([(edge - e, 1), (edge - e, 0), (edge, -e), (edge, e - LIP_T), (edge - e, -LIP_T), (edge - e, -COVER_T - 1), (back + (COVER_T + 1) * lean, -COVER_T - 1), (back - lean, 1)])
-        out.append(along_x(way, left, right).translate((0, 0, top)))
-        out += [block(a, front - lip - before, b, front, Z1 - 1, top - LIP_T) for a, b in ((left, rib()[0]), (rib()[1], right))]
+    for k, (front, back) in enumerate(zip(HOOK_Y, (lock_block()[1] + LOCK_CLR[1], HOOK_Y[1] + neck + HANDLE_IN + before))):
+        def way(cut):
+            edge, end, lean = front - front_ + cut, back - k * cut, 0.0 if k else LOCK_WAY
+            return [(edge - e, 1), (edge - e, 0), (edge, -e), (edge, e - LIP_T), (edge - e, -LIP_T), (edge - e, -SEAT_T - 1), (end + (SEAT_T + 1) * lean, -SEAT_T - 1), (end - lean, 1)]
+        out.append(through([(left, way(HOOK_CORNER)), (left + HOOK_CORNER, way(0.0)), (right - HOOK_CORNER, way(0.0)), (right, way(HOOK_CORNER))]).translate((0, 0, top)))
+        out += [block(a, front - lip - before, b, front + HOOK_CORNER, Z1 - 1, top - LIP_T) for a, b in ((left, rib()[0]), (rib()[1], right))]
+        for end, inward in ((left, 1), (right, -1)):                 # where a way's corner is filled, the lip would print over air: there it slopes up from the side
+            slope = poly([(end, top - LIP_T - 1), (end, top - LIP_T), (end + inward * HOOK_CORNER, top - LIP_T + HOOK_CORNER), (end + inward * HOOK_CORNER, top - LIP_T - 1)])
+            out.append(along_y(slope, front - front_ - e, front + HOOK_CORNER))
     back = lock_block()[1]
     out.append(block(XC - LOCK_X, back, XC + LOCK_X, LOCK_END, Z1 - 1, Z1 + LOCK_T + HOOK_LOW + 0.4))
     out += [lock_bump(0.15).translate((XC, 0, 0)), lock_bump(0.15).mirror((1, 0, 0)).translate((XC, 0, 0))]
@@ -451,7 +483,7 @@ def hook_rooms():
 def lock_block():
     """The lock's block along y at the cover's top: from here to here."""
     front = HOOK_Y[0] + HOOK[1]
-    return front + LOCK_CLR[0], front + HANDLE_IN + (COVER_T - HOOK_LOW) * LOCK_LEAN + HOOK_CLR[3] - LOCK_CLR[1]
+    return front + LOCK_CLR[0], front + HANDLE_IN + (SEAT_T - HOOK_LOW) * LOCK_LEAN + HOOK_CLR[3] - LOCK_CLR[1]
 
 
 def lock_bump(grow=0.0):
@@ -459,15 +491,15 @@ def lock_bump(grow=0.0):
     root, long, _, outer = LOCK_ARM
     (out, end), more, middle = LOCK_BUMP, grow * math.sqrt(2), Z1 + HOOK_LOW + LOCK_T / 2
     cs = poly([(outer - 1, middle - out - more - 1), (outer + out + more, middle), (outer - 1, middle + out + more + 1)])
-    return along_y(cs, root + long - end - 2 * grow, root + long + 2 * grow) ^ block((LOCK_X if grow else outer) - 0.1, 0, 20, DEPTH, Z1, Z1 + COVER_T)
+    return along_y(cs, root + long - end - 2 * grow, root + long + 2 * grow) ^ block((LOCK_X if grow else outer) - 0.1, 0, 20, DEPTH, Z1, Z1 + SEAT_T)
 
 
 @functools.cache
 def handle_lock(pressed: float = 0.0) -> Manifold:
     """Home behind the handle's front hook; its arms pressed in so far at their bumps. It prints as it stands."""
-    (a, b), (root, long, inner, outer), low = lock_block(), LOCK_ARM, HOOK_LOW - COVER_T
+    (a, b), (root, long, inner, outer), low = lock_block(), LOCK_ARM, HOOK_LOW - SEAT_T
     side = [(a - low * LOCK_LEAN, low), (b - low * LOCK_WAY, low), (b + 0.3 * LOCK_WAY, -0.3), (a + 0.3 * LOCK_LEAN, -0.3)]
-    m = along_x(poly(side), XC - HOOK_X, XC + HANDLE[2] / 2).translate((0, 0, Z1 + COVER_T))
+    m = along_x(poly(side), XC - HOOK_X, XC + HANDLE[2] / 2).translate((0, 0, Z1 + SEAT_T))
     arm = block(inner, b, outer, root + long, Z1 + HOOK_LOW, Z1 + HOOK_LOW + LOCK_T) + lock_bump()
     if pressed:
         lever = long - LOCK_BUMP[1] / 2

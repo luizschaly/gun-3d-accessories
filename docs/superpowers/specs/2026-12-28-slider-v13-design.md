@@ -58,9 +58,9 @@ Sizes are targets that may move by 2 mm; the ones in **bold** are limits.
 | Silica cassette, hole deck, foam pad | as v12 | as v12 | as v12 | Unchanged where the new tray lets them be |
 | Front clip | two per seam above each other, one per seam side by side | about 18 × 26, **at most 1.6 deep into each frame's edge** | PETG, light | Locks frames together from the front |
 | Base with two feet | one per column | 108 × 175 × about 12 | PLA, light; feet 100 % infill | The feet slide out 46 mm in front, or in under the base |
-| Top cover | plain, or for the handle | 108 × 175, about 7 | PLA, black; the handle's one PETG | Ends a column; takes the wall tie |
+| Top cover | plain, or for the handle | 108 × 175, about 7; about 9 under its handle | PLA, black; the handle's one PETG | Ends a column; takes the wall tie |
 | Handle | one per stack to carry | 128 × 51 × 26, opening **at least 95 × 32** | PETG, light, printed lying on its side | |
-| Wall tie: bracket and pin | one per column | about 46 × 40 | PETG, light | Holds the column's top to the wall |
+| Wall tie: bracket and pin | one per column | 50 × 37 | PETG, light | Holds the column's top to the wall |
 
 Side covers go: with no slots in the sides there is nothing to cover. The outside of a frame is black with five fine lines along each side.
 
@@ -117,7 +117,7 @@ Both fronts join the tray by the same hooks, for good, as today. Which one is ch
 
 - A bracket screwed to the wall with **two 4 mm screws**, in slots that allow 6 mm up and down. A tongue on it lies over the top cover, and a pin drops through both, by hand from above.
 - It bridges 5 to 30 mm between frame and wall, for a skirting board.
-- It must hold **100 N** forwards. First sums: four frames with every drawer fully out need 7 N there, and a firm pull on a stuck drawer about 40 N.
+- It must hold **100 N** forwards. By the sums, four frames with every drawer fully out need 21 N there by their weight, and 58 N with a firm pull of 40 N on a stuck drawer.
 - Which screw and plug the wall takes depends on the wall. The README says so, and says to pull at the column before filling it.
 
 ### Carrying

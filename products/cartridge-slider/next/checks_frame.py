@@ -48,6 +48,7 @@ FINGERS = (12.0, 11.0, 14.0) # mm: a fingertip beside the pin's ring: across, al
 GROUND = Z0 - B.BASE_T - RUBBER[1]       # the floor under the lowest frame of a column
 FEET_IN = B.FEET[2][1] - RUBBER[0]       # with its feet in, a column tips over the front edge of the base's own rubber feet
 FRAMES = 4          # over each other, at most
+SEEN = 1.2          # mm: what is thicker of the handle's cover shows beside the handle
 PIN_FIRST = 0.25    # mm: where the pin holds a tied column, so much further it could still come before it lifts the tongue: as far as a tie with its screws at the top of their slots bends under 100 N
 MUS = C.MUS
 
@@ -110,11 +111,16 @@ def along(m, x):
 
 # ---------------------------------------------------------------- the frame by itself
 def outside():
-    """The frame fills its box exactly, and only its four tabs stand out of it; base and covers are as wide and as deep."""
+    """The frame fills its box exactly, and only its four tabs stand out of it; base and covers are as wide and as deep, and the handle's cover is as high as the other but under its handle: there it is
+    SEEN wider than that at most, on either side."""
     over, body = B.frame().split_by_plane((0, 0, 1), Z1)
     off = max(abs(p - q) for p, q in zip(body.bounding_box(), (X0, 0, Z0, X1, DEPTH, Z1)))
     high = M.printed("frame", B.frame()).bounding_box()[5]
-    flat = {"base": (B.base(), Z0 - B.BASE_T, Z0 + J.TAB_H), "cover-plain": (B.cover("plain"), Z1, Z1 + B.COVER_T), "cover-handle": (B.cover("handle"), Z1, Z1 + B.COVER_T)}
+    flat = {"base": (B.base(), Z0 - B.BASE_T, Z0 + J.TAB_H), "cover-plain": (B.cover("plain"), Z1, Z1 + B.COVER_T)}
+    (half, y0, y1), more = B.SEAT, B.SEAT_T - B.COVER_T
+    under = block(XC - half - more, y0, XC + half + more, y1, Z1 + B.COVER_T, Z1 + B.SEAT_T)
+    need(half <= B.HANDLE[2] / 2 + SEEN and y1 <= B.HANDLE_Y + B.HANDLE[0] / 2 and (under ^ B.cover("handle")).volume() > 0, thicker_under_the_handle_mm=[2 * half, y0, y1])
+    flat["cover-handle"] = B.cover("handle") - under, Z1, Z1 + B.COVER_T
     offs = {name: round(max(abs(p - q) for p, q in zip(m.bounding_box(), (X0, 0, low, X1, DEPTH, top))), 4) for name, (m, low, top) in flat.items()}
     return need(off <= 0.001 and len(over.decompose()) == 4 and high <= TALL and max(offs.values()) <= 0.001, off_mm=round(off, 4), tabs=len(over.decompose()),
                 prints_high_mm=round(high, 2), others_off_mm=offs)
@@ -506,17 +512,17 @@ def foot_comes_out():
 # ---------------------------------------------------------------- the covers
 def covers_bear():
     """LIFT at the handle goes through the handle cover to the lowest frame's four tabs: C.OVER times over, and UNEVEN times where one tab takes half. Beside a tab its slot's lip is pulled across its
-    layers. Further in the cover bends, along them, from the tab to the handle's hooks, and as much between those: over the width that the load has spread to at 45 degrees, less what the hooks' rooms and the
-    tie's channels and holes take of it."""
+    layers. Further in the cover bends, along them, from the tab to its middle, as if the hooks pulled only there, which is harder than they do: over the width that the load has spread to at 45 degrees, less what the
+    hooks' rooms and the tie's channels and holes take of it. Close to the hooks: checks_wall.py, handle_lifted."""
     share, joint, m, how = C.tab_shares(), C.lifted("cover"), B.cover("handle"), M.prints_as("cover-handle").profile
-    long, tab, hook = C.bearing_faces()[0]["drawn"][2], X0 + J.TAB_X, XC - B.HOOK_X
+    long, tab = C.bearing_faces()[0]["drawn"][2], X0 + J.TAB_X
     out = {"outer_lip_takes": round(float(joint["outer"]), 2), "a_tab_n": round(share["back"], 1)}
     for case, n, over in (("shared", share["back"], C.OVER), ("one takes half", C.LIFT / 2, C.UNEVEN)):
         worst = (0.0, 0.0)
-        for x in (*np.arange(tab + 6.0, hook, 1.0), XC):
+        for x in (*np.arange(tab + 6.0, XC, 1.0), XC):
             spread = rect(J.TAB_Y[1] - (x - tab), Z1, J.TAB_Y[1] + J.TAB_L + (x - tab), Z1 + 10)
             _, i, e, _ = section(along(m, x) ^ spread, how, how.wall, how.face)
-            worst = max(worst, (n * (min(x, hook) - tab) * e / i, float(x - X0)))
+            worst = max(worst, (n * (x - tab) * e / i, float(x - X0)))
         out[case] = {"lip": bears("cover's slot, across its layers", joint["slot, up"] * n / long, ACROSS, over), "lip, along them": bears("cover's slot", joint["slot"] * n / long, ALONG, over),
                      "cover": bears("cover", worst[0], ALONG, over) | {"from_its_side_mm": round(worst[1], 1)}}
     return out
@@ -592,7 +598,7 @@ def handle_room():
         hole = max((seen.hull() - seen).decompose(), key=lambda c: c.area())
         a, b, c, d = hole.bounds()
         if not fat:
-            (y0, _, y1, z1), low = seen.bounds(), Z1 + B.COVER_T
+            (y0, _, y1, z1), low = seen.bounds(), Z1 + B.SEAT_T
             bars = {"under": b - low, "over": z1 - d, "ends": min(a - y0, y1 - c)}
             out["bars_mm"] = need(all(v >= least - 1e-6 for v, least in zip(bars.values(), BARS)), bars_mm={k: round(v, 2) for k, v in bars.items()})["bars_mm"]
         y, z = (a + c) / 2, (b + d) / 2
@@ -601,7 +607,7 @@ def handle_room():
         out[f"{fat:+.1f}"] = need(wide >= OPENING[0] and high >= OPENING[1] and (fingers - hole).area() < 0.01, fat=fat, opening_mm=[round(wide, 2), round(high, 2)],
                                   no_room_for_fingers_mm2=round((fingers - hole).area(), 2))
     b = B.handle().bounding_box()
-    return out | {"middle_y": need(abs((b[1] + b[4]) / 2 - B.HANDLE_Y) < 1e-6, middle_y=(b[1] + b[4]) / 2)["middle_y"], "handle_mm": [round(b[4] - b[1], 2), round(b[5] - Z1 - B.COVER_T, 2), round(b[3] - b[0], 2)]}
+    return out | {"middle_y": need(abs((b[1] + b[4]) / 2 - B.HANDLE_Y) < 1e-6, middle_y=(b[1] + b[4]) / 2)["middle_y"], "handle_mm": [round(b[4] - b[1], 2), round(b[5] - Z1 - B.SEAT_T, 2), round(b[3] - b[0], 2)]}
 
 
 def cover_swaps():
@@ -652,44 +658,50 @@ def pin_first(fat=0.0):
     """A tied column, one to FRAMES high, that tips forward turns about its front feet, which are in: so the cover's back rises toward the tie's prongs and tongue as its top comes forward. Before it lifts them, which would
     bend them up across their layers, the pin holds it, and PIN_FIRST is left for what gives under the pull; and the frame's roof, which rises too, doesn't push the pin out. Told for each height, in the worst of all gaps and
     both covers: how far forward the cover's hole has come until the pin bears, leaning as far as its holes let it, and until the tongue would be lifted; how much lower than drawn the tie could sit; and how much of the leg's
-    whole thickness is in the cover then."""
+    whole thickness is in the cover then. A column that somebody pushed back as far as its pin lets it has twice the way to go: there too the pin bears first."""
     near = block(XC, 150, XC + 40, DEPTH + 10, Z1 - 4, Z1 + 25)
-    (u, y), hole = B.PIN_AT, Z1 + (B.COVER_T - B.TIE_DEEP) / 2
+    y, hole = B.PIN_AT[1], Z1 + (B.COVER_T - B.TIE_DEEP) / 2
     pin = printed_off("pin", B.pin(), fat)
     leg = (pin ^ near) ^ block(XC, 0, XC + 40, 200, 0, Z1 + B.COVER_T - B.TIE_DEEP)
     thick_ = [z for z in np.arange(leg.bounding_box()[2] + 0.05, leg.bounding_box()[5], 0.1) if leg.slice(z).area() > 0.95 * B.PIN_LEG[0] * B.PIN_LEG[1] - 2 * abs(fat) * B.PIN_LEG[1]]
-    columns = {kind: (cover(kind, fat) + (handle(fat) + lock(0.0, fat) if kind == "handle" else Manifold()), cover(kind, fat) ^ near) for kind in ("plain", "handle")}
+    behind, before = (block(XC, a, XC + 40, b, Z1 - 4, Z1 + 25) for a, b in ((y, DEPTH + 10), (150, y)))      # what of a cover pulls the pin forward, and what pushes it back
+    columns = {kind: (cover(kind, fat) + (handle(fat) + lock(0.0, fat) if kind == "handle" else Manifold()),
+                      cover(kind, fat) ^ behind, cover(kind, fat) ^ before) for kind in ("plain", "handle")}
     out = {}
     for frames in range(1, FRAMES + 1):
-        foot_z, now = GROUND - (frames - 1) * OUT[2], []
+        foot_z, now, from_back = GROUND - (frames - 1) * OUT[2], [], []
 
         def turned(m, forward):
             return m.translate((0, -FEET_IN, -foot_z)).rotate((math.degrees(forward / (hole - foot_z)), 0, 0)).translate((0, FEET_IN, foot_z))
         for gap in np.arange(B.TIE_GAP[0], B.TIE_GAP[1] + 0.01, B.TIE_STEP):
             tie, places = printed_off("tie", B.tie(float(gap)), fat), leaning_pins(float(gap), fat)
-            for kind, (column, part) in columns.items():
-                lifted = last_free(0.0, 6.0, lambda d: ov(turned(column, d), tie) > TOUCH)
-                bears_ = last_free(0.0, 6.0, lambda d: all(ov(turned(part, d), m) > TOUCH for m in places))
+            for kind, (column, pulls, pushes) in columns.items():
+                def way(back):
+                    return [last_free(0.0, 6.0, lambda d: all(ov(turned(m, d).translate((0, back, 0)), other) > TOUCH for other in others)) for m, others in ((pulls, places), (column, [tie]))]
+                back = last_free(0.0, 3.0, lambda d: all(ov(pushes.translate((0, d, 0)), m) > TOUCH for m in leaning_pins(float(gap), fat, 1)))
+                (bears_, lifted), pushed = way(0.0), way(back)
                 now.append((lifted - bears_, bears_, lifted, float(gap), kind))
-        spare, bears_, lifted, gap, kind = min(now)
+                from_back.append((pushed[1] - pushed[0], *pushed, back))
+        (spare, bears_, lifted, gap, kind), pushed = min(now), min(from_back)
         rises = (y - FEET_IN) / (hole - foot_z)                      # mm up at the pin for a mm forward
         roof = leg.bounding_box()[2] - Z1 - bears_ * rises
-        out[f"{frames} frames"] = need(spare >= PIN_FIRST and roof >= 0, frames=frames, fat=fat, pin_bears_at_mm=bears_, tongue_lifted_at_mm=lifted, spare_mm=round(spare, 2), could_sit_lower_mm=round((spare - PIN_FIRST) * rises, 2),
-                                       leg_in_the_cover_mm=round(float(B.COVER_T - B.TIE_DEEP + bears_ * rises - (min(thick_) - Z1)), 2), pin_over_the_roof_mm=round(roof, 2), gap=gap, cover=kind)
+        out[f"{frames} frames"] = need(spare >= PIN_FIRST and pushed[0] >= 0 and roof >= 0, frames=frames, fat=fat, pin_bears_at_mm=bears_, tongue_lifted_at_mm=lifted, spare_mm=round(spare, 2),
+                                       could_sit_lower_mm=round((spare - PIN_FIRST) * rises, 2), leg_in_the_cover_mm=round(float(B.COVER_T - B.TIE_DEEP + bears_ * rises - (min(thick_) - Z1)), 2), pin_over_the_roof_mm=round(roof, 2),
+                                       gap=gap, cover=kind, pushed_back={"by_mm": round(pushed[3], 2), "pin_bears_at_mm": pushed[1], "tongue_lifted_at_mm": pushed[2]})
     return out
 
 
 @functools.cache
-def leaning_pins(gap, fat):
-    """The pin's one leg, as far forward in the tie's hole as it goes, upright and leaning forward below, as a pull leans it: all that has room."""
+def leaning_pins(gap, fat, way=-1):
+    """The pin's one leg, as far forward in the tie's hole as it goes, upright and leaning forward below, as a pull leans it: all that has room. way: 1 for back, as a push does."""
     near = block(XC, 150, XC + 40, DEPTH + 10, Z1 - 4, Z1 + 25)
     tie, pin, middle = printed_off("tie", B.tie(gap), fat) ^ near, printed_off("pin", B.pin(), fat) ^ near, Z1 + B.COVER_T - B.TIE_DEEP + B.PRONG[2] + B.PRONG[1] / 2
     out = []
     for lean in np.arange(0.0, 9.0, 0.5):
-        m = pin.translate((0, -B.PIN_AT[1], -middle)).rotate((-float(lean), 0, 0)).translate((0, B.PIN_AT[1], middle + 1.0))              # off the tongue, on which it sinks again
+        m = pin.translate((0, -B.PIN_AT[1], -middle)).rotate((way * float(lean), 0, 0)).translate((0, B.PIN_AT[1], middle + 1.0))              # off the tongue, on which it sinks again
         free = [y for y in np.arange(-0.4, 0.41, 0.05) if ov(tie, m.translate((0, float(y), 0))) <= TOUCH]
         if free:
-            m = m.translate((0, float(min(free)), 0))
+            m = m.translate((0, way * float(max(way * y for y in free)), 0))
             out.append(m.translate((0, 0, -last_free(0.0, 1.5, lambda d: ov(tie, m.translate((0, 0, -d))) > TOUCH))))
     return out
 

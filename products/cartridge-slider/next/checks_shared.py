@@ -365,6 +365,134 @@ class Bricks(Chained):
         return np.array(out)
 
 
+def planes(marks, much=1.0):
+    """Places from the first mark to the last: [(a mark, steps no longer than this up to the next), ...], all steps so much longer."""
+    out = [np.linspace(a, b, max(1, math.ceil((b - a) / (step * much) - 1e-6)), endpoint=False) for (a, step), (b, _) in zip(marks, marks[1:])]
+    return np.round(np.concatenate([*out, [marks[-1][0]]]), 4)
+
+
+class Printed:
+    """A printed part of any shape, by its file's name, as bricks between planes across x, y and z: walls and solid layers whole, the infill as stiff as its density squared, a brick that the part fills only in part
+    softer by that. Only corners that have plastic are kept, or it would take many times the room."""
+
+    def __init__(self, name, m, grid, e):
+        how, up, self.grid = M.prints_as(name).profile, M.prints_up(name), grid
+        self.up = up
+        a, b = ((1, 2), (2, 0), (0, 1))[up]
+        turned = m.transform([[float(i == k) for i in range(3)] + [0.0] for k in (a, b, up)])
+        faces, (low, high) = how.faces if up == 2 else how.faces[::-1], turned.bounding_box()[2::3]            # a handle's bed is where its x is largest
+        near = np.r_[np.arange(LAYER, faces[0] + 0.01, LAYER), -np.arange(LAYER, faces[1] + 0.01, LAYER)]
+        n, thirds = [len(g) - 1 for g in grid], [g[:-1, None] + np.diff(g)[:, None] * np.array([1, 3, 5]) / 6 for g in grid]
+        spots = np.stack(np.meshgrid(thirds[a].ravel(), thirds[b].ravel(), indexing="ij"), 2).reshape(-1, 2)
+
+        @functools.cache
+        def cut(h):
+            return turned.slice(h) if low < h < high else CrossSection()
+
+        def share(cs):
+            return inside(cs, spots).reshape(n[a], 3, n[b], 3) if not cs.is_empty() else np.zeros((n[a], 3, n[b], 3), bool)
+        full, fill = np.zeros((2, n[up], n[a], n[b]))
+        for k, h in ((k, h) for k, hs in enumerate(thirds[up]) for h in hs):
+            cs = cut(round(float(h), 2))
+            core = cs.offset(-how.wall, JoinType.Miter)
+            for d in near:
+                core ^= cut(round(float(h + d), 2))
+            there = share(cs)
+            full[k] += there.mean((1, 3)) / 3
+            fill[k] += (share(core) & there).mean((1, 3)) / 3
+        back, infill = np.argsort((up, a, b)), how.infill / 100
+        full, fill = full.transpose(back), fill.transpose(back)
+        self.at = np.argwhere(full > 0.05)
+        i = tuple(self.at.T)
+        self.full, self.stiff, self.takes = full[i], full[i] - fill[i] * (1 - infill ** 2), 1 - fill[i] / full[i] * (1 - infill)
+        size = np.stack([np.round(np.diff(g)[k], 4) for g, k in zip(grid, i)], 1)
+        kinds, self.kind = np.unique(size, axis=0, return_inverse=True)
+        self.kind, self.kinds, corner = self.kind.ravel(), [brick(tuple(map(float, k)), 0.0, e) for k in kinds], self.at[:, None] + (CORNERS + 1) // 2
+        self.front = np.repeat(CORNERS[:, 1] < 0, 3)
+        self.ways = ((corner[..., 0] * (n[2] + 1) + corner[..., 2])[..., None] * 3 + np.arange(3)).reshape(-1, 24)      # a brick's corners' three ways, in their layers
+        there = np.zeros((n[1] + 1, 3 * (n[0] + 1) * (n[2] + 1)), bool)
+        for layer, side in ((0, self.front), (1, ~self.front)):
+            there[self.at[:, 1, None] + layer, self.ways[:, side]] = True
+        self.there, self.held = there, []
+        self.rows = [np.flatnonzero(self.at[:, 1] == j) for j in range(n[1])]
+
+    def way(self, x, y, z, w):
+        """(Its layer, its place in that) of the corner at these planes' numbers, its way w: 0 to 2 for x to z."""
+        return y, (x * len(self.grid[2]) + z) * 3 + w
+
+    def near(self, axis, v):
+        return int(np.abs(self.grid[axis] - v).argmin())
+
+    def joins(self, j, one, other):
+        """What the bricks between the layers j and j + 1 are stiff between their corners of the one side and the other."""
+        rows, wide = self.rows[j], self.there.shape[1]
+        k = np.zeros((wide, wide))
+        for kind in np.unique(self.kind[rows]):
+            of = rows[self.kind[rows] == kind]
+            np.add.at(k, (self.ways[of][:, one][:, :, None], self.ways[of][:, other][:, None]), self.kinds[kind][0][np.ix_(one, other)] * self.stiff[of, None, None])
+        return k
+
+    def moved(self, loads):
+        """Where every corner goes under each of the loads: (layers, ways in a layer, loads). held: [(a corner's layer and way, N for each mm)]."""
+        front, back, n = self.front, ~self.front, len(self.there)
+        inverse, links, r, u = [], [], loads.copy(), np.zeros_like(loads)
+        there, column = [np.flatnonzero(t) for t in self.there], 3 * len(self.grid[2])
+
+        def beside(j):
+            """A column of corners in the layer j + 1, and what of the layer j is joined to it: the columns before it."""
+            return [(slice(*np.searchsorted(there[j], ((i - 1) * column, (i + 2) * column))), slice(*np.searchsorted(there[j + 1], (i * column, (i + 1) * column)))) for i in range(len(self.grid[0]))]
+        for j in range(n):
+            own = np.zeros((self.there.shape[1],) * 2)
+            if j < n - 1:
+                own += self.joins(j, front, front)
+            if j:
+                own += self.joins(j - 1, back, back)
+            for (layer, way), much in self.held:
+                own[way, way] += much * (layer == j)
+            own = own[np.ix_(there[j], there[j])]
+            if j:
+                pulls = np.empty(links[-1].shape)
+                for near, new in beside(j - 1):
+                    pulls[:, new] = inverse[-1][:, near] @ links[-1][near, new]
+                for near, new in beside(j - 1):
+                    own[new] -= links[-1][near, new].T @ pulls[near]
+                r[j, there[j]] -= links[-1].T @ (inverse[-1] @ r[j - 1, there[j - 1]])
+            inverse.append(np.linalg.inv(own))
+            if j < n - 1:
+                links.append(self.joins(j, front, back)[np.ix_(there[j], there[j + 1])])
+        for j in reversed(range(n)):
+            u[j, there[j]] = inverse[j] @ (r[j, there[j]] - (links[j] @ u[j + 1, there[j + 1]] if j < n - 1 else 0))
+        return u
+
+    def hardest(self, u, box, low, high):
+        """The most that the plastic is pulled or pressed, and pulled across its printed layers, as the mean over a box so wide along x, y and z, between two corners: ((MPa, its middle), the same)."""
+        v, pull = np.empty((len(self.at), 24)), np.empty((len(self.at), 3, 3))
+        v[:, self.front], v[:, ~self.front] = u[self.at[:, 1, None], self.ways[:, self.front]], u[self.at[:, 1, None] + 1, self.ways[:, ~self.front]]
+        for k, (_, _, makes) in enumerate(self.kinds):
+            of = self.kind == k
+            x, y, z, xy, yz, zx = (makes[0] + makes[1]) / 2 @ v[of].T * self.takes[of]
+            pull[of] = np.stack([x, xy, zx, xy, y, yz, zx, yz, z], 1).reshape(-1, 3, 3)
+        shape, out, middles, overlaps = [len(g) - 1 for g in self.grid], [], [], []
+        for g, wide, a, b in zip(self.grid, box, low, high):
+            at = np.unique(np.round(np.r_[g + wide / 2, g - wide / 2, (g[1:] + g[:-1]) / 2], 3))
+            at = at[(at - wide / 2 >= a) & (at + wide / 2 <= b)]
+            middles.append(at)
+            overlaps.append(np.clip(np.minimum(g[1:], at[:, None] + wide / 2) - np.maximum(g[:-1], at[:, None] - wide / 2), 0, None))
+
+        def summed(much):
+            whole = np.zeros(shape)
+            whole[tuple(self.at.T)] = much * self.full
+            for way in overlaps:
+                whole = np.tensordot(whole, way, (0, 1))
+            return whole
+        plastic = summed(np.ones(len(self.at)))
+        for much in (np.abs(np.linalg.eigvalsh(pull)).max(1), np.maximum(pull[:, self.up, self.up], 0)):
+            mean = np.where(plastic > 0.6 * np.prod(box), summed(much) / np.maximum(plastic, 1e-9), 0)
+            i = np.unravel_index(mean.argmax(), mean.shape)
+            out.append((float(mean[i]), [float(m[k]) for m, k in zip(middles, i)]))
+        return out
+
+
 def section(cs, profile, wall, face):
     """A printed section's area and bending stiffness about its first axis, as their solid equivalent (mm2, mm4), and how far its
     outermost edge is: solid as far in as wall says along the first axis and face along the second (mm: the profile's walls or its solid

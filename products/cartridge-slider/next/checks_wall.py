@@ -24,10 +24,11 @@ import module as M
 import rail as R
 from module import DEPTH, DRAWER_STEP, FIRST, FULL, MOUTH, OUT, T, XC, ov
 from geometry import add, block, inside, rect, to_mesh           # after module, which says where it is
-from checks_shared import (ACROSS, ALONG, BEARING, E_PLA, FAT, Flat, OVER, TOUCH, across, bears, last_free, need, printed_g, pulled, run, section, settle, SLICER)
+from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, E_PLA, FAT, Flat, OVER, Printed, TOUCH, across, bears, last_free, need, planes, printed_g, pulled, run, section, settle, SLICER)
 
 X0, Z0, X1, Z1 = J.X0, J.Z0, J.X1, J.Z1
 TOP = Z1 + B.COVER_T
+STANDS = Z1 + B.SEAT_T         # where the handle stands on its cover
 G_N = CR.G_N
 COLUMN, GROUND, FEET_IN = CF.FRAMES, CF.GROUND, CF.FEET_IN
 TIE_N, PULL_N = 100.0, 40.0  # N: what the tie has to hold; a firm pull at the top drawer
@@ -38,7 +39,11 @@ ASLANT = 2.0        # so many times over the handle and its cover bear C.LIFT TI
 LEVEL = 5.0         # degrees: so far a stack may hang aslant
 CARRIED_G = 7000.0  # g: the heaviest that hangs on a handle; C.LIFT is about three times that
 SOFTEST = 1.2       # so many times over the pull front's click and softest strip hold a full drawer whose front looks straight down
-PIXEL, STRIP = 0.3, 0.25     # mm: the handle's, seen from the side, and across
+THIN = 1.5          # and so many times aslant from a thin printer
+RISES = 1.0         # mm: the most that what hangs on a handle may lift its cover's middle
+PIXEL = 0.3         # mm: the handle's, seen from the side
+ASIDE = {"to the left": (-1, 0), "to the right": (1, 0), "forward": (0, -1), "back": (0, 1)}    # a lift TILT off straight up: which way
+BOX = (2.0, 1.0, 1.0)        # mm, across, along and up: the hooks and the cover's lips are pulled so hard as the mean over that: at a corner's very edge a finer brick would only find more
 HAND_WIDE = 80.0    # mm: the four fingers that lift it
 BARELY = 5.0        # N: what a lighter pull forward at an open drawer tips stands, but only just: a hand that is taking out a round, or a drawer that meets its stop, may well pull as hard
 HIGHER = 0.7        # mm: so much higher than drawn a tie may sit on its wall
@@ -266,7 +271,7 @@ def column_n(w):
 def level(w):
     """One or two full frames of any mix on the handle, their drawers shut, base and feet under them: they hang LEVEL aslant at most, from front to back. The hand is where it likes in the opening, so this is for one in
     its middle. And they weigh no more than CARRIED_G. Told: also with drawers that are empty."""
-    grip, out = TOP + B.UNDER_IT + B.OPENING[1], {}
+    grip, out = STANDS + B.UNDER_IT + B.OPENING[1], {}
     for name, fills in (("full", "full"), ("told: full or empty", "or empty")):
         says, rows = full_frames(w, fills)
         for frames in range(1, B.HANDLE_FRAMES + 1):
@@ -354,11 +359,11 @@ def handle_pulled(fat=0.0):
     {how: (hardest pull in the loop, in its hooks, where), MPa}. Four fingers push up under the bar, the cover's lips down on its hooks; what goes along y the necks hold, or the lock behind the front one."""
     m = CF.handle(fat).transform([[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 0]])                   # (y, z, x)
     wide = B.HANDLE[2]
-    flat = Flat(m.project(), PIXEL, share_of("handle", m, wide), TOP + B.HANDLE[1] / 2)
+    flat = Flat(m.project(), PIXEL, share_of("handle", m, wide), STANDS + B.HANDLE[1] / 2)
     cases = {"straight up": 0.0, "forward": 1.0, "back": -1.0}
     nx, nz = flat.full.shape
     loads = np.zeros((nx + 1, 2 * (nz + 1), len(cases)))
-    under, lip = TOP + B.UNDER_IT + B.OPENING[1] + fat, TOP - B.LIP_T - B.HOOK_CLR[2] + 2 * fat
+    under, lip = STANDS + B.UNDER_IT + B.OPENING[1] + fat, STANDS - B.LIP_T - B.HOOK_CLR[2] + 2 * fat
 
     def spread(k, way, y0, y1, z0, z1, n, below):
         """n on the plastic's edge between these places: on its lower side, its upper one, or, along y, on its front or its back."""
@@ -385,85 +390,126 @@ def handle_pulled(fat=0.0):
             spread(k, 0, B.HANDLE_Y - 1.5, B.HANDLE_Y + 1.5, under + 0.5, under + 3, -aside, True)
             y = B.HOOK_Y[0] + (0 if tilts > 0 else B.HOOK[1])
             for front in B.HOOK_Y if tilts > 0 else B.HOOK_Y[:1]:
-                spread(k, 0, front - 1, front + B.HOOK[1] + 2.5, TOP - B.LIP_T + 1, TOP - 0.3, aside / (2 if tilts > 0 else 1), tilts > 0)
+                spread(k, 0, front - 1, front + B.HOOK[1] + 2.5, STANDS - B.LIP_T + 1, STANDS - 0.3, aside / (2 if tilts > 0 else 1), tilts > 0)
     u, out = flat.moved(loads), {}
     zs = flat.at[1] + (np.arange(nz) + 0.5) * PIXEL
     for k, how in enumerate(cases):
         pulls = flat.pulls(u[..., k])
         i, j = np.unravel_index(np.nanargmax(pulls), pulls.shape)
-        out[how] = float(np.nanmax(pulls[:, zs > TOP + 1])), float(np.nanmax(pulls[:, zs < TOP])), (round(float(flat.at[0] + (i + 0.5) * PIXEL), 1), round(float(zs[j] - TOP), 1))
+        out[how] = float(np.nanmax(pulls[:, zs > STANDS + 1])), float(np.nanmax(pulls[:, zs < STANDS])), (round(float(flat.at[0] + (i + 0.5) * PIXEL), 1), round(float(zs[j] - STANDS), 1))
     return out
+
+
+def brick_planes(much):
+    """Where handle_lifted cuts its bricks, all of them so much longer: across, along and up in the cover, and the same in the handle, lifted until its hooks meet the cover's lips. Fine round the hooks."""
+    (lip, neck), beside, left, right, rib = B.HOOK, B.HOOK_CLR[0], XC - B.HOOK_X, XC + B.HANDLE[2] / 2, B.rib()
+    lips, up = STANDS - B.LIP_T, STANDS + B.HOOK_CLR[2]
+    hook = [(left, 0.8), (left + 3.2, 1.6), (rib[0] - beside, 1.2), (rib[1] + beside, 1.6), (right - 3.4, 0.8), (right, 1)]
+    wide = planes(hook, much)
+    xs = planes([(X0 + 1, 6), (X0 + J.TAB_X, 6), (XC - 20, 3.5), (left - 1.6, 1.35), (left - beside, 1), *hook[:-1], (right, 1), (right + beside, 1.35), (right + 1.6, 3.5), (XC + 20, 6), (X1 - J.TAB_X, 6), (X1 - 1, 1)], much)
+    near = [(-lip - 2.5, 1), (-lip - 0.5, 0.5), (-lip, 0.6), (-0.35, 0.35), (0, 1), (1.35, 2.2), (neck - 1.35, 1.35), (neck, 1.25), (neck + 3.65, 1), (neck + 5.65, 4)]
+    ys = planes([(4.0, 5), (27.0, 4), *((y + by, step) for y in B.HOOK_Y for by, step in near), (DEPTH - 20, 5), (DEPTH - 4, 1)], much)
+    zs = planes([(Z1, 0.8), (Z1 + 0.8, 1.2), (lips, 0.8), (lips + 0.8, 1.2)] + [(TOP, 1)] * (STANDS > TOP) + [(STANDS, 1)], much)
+    high = planes([(Z1 + B.HOOK_LOW + B.HOOK_CLR[2], 1.2), (lips - 1, 0.5), (lips, 1), (STANDS, 2), (up + 1.35, 3.5), (up + B.UNDER_IT, 8), (up + B.UNDER_IT + B.OPENING[1], 4.3), (up + B.HANDLE[1], 1)], much)
+    return (xs, ys, zs), (wide, ys[(ys >= 27.0) & (ys <= DEPTH - 20)], high)
+
+
+def hooks_meet_lips(plate, grip, xs, ys):
+    """The bricks' corners at which there is a hook with a lip over it: [(x, y, how high the hook is there, how high the lip's underside)]."""
+    out, low = [], grip.trim_by_plane((0, 0, -1), 0.5 - STANDS)
+    for y in (y for y in ys if any(f - B.HOOK[0] <= y + 1e-6 and y - 1e-6 <= f - B.HOOK_CLR[1] - B.HOOK_FILLET for f in B.HOOK_Y)):
+        for x in xs:
+            probe = block(max(x - 0.05, xs[0]), y - 0.05, min(x + 0.05, xs[-1]), y + 0.05, Z1 + 1, STANDS)
+            under, over = low ^ probe, plate ^ probe.trim_by_plane((0, 0, 1), STANDS - B.LIP_T - 0.3)
+            if under.volume() > 1e-3 and over.volume() > 1e-3:
+                out.append((x, y, under.bounding_box()[5], over.bounding_box()[2]))
+    return np.array(out).T
 
 
 @functools.cache
-def handle_lips(fat=0.0):
-    """What of the cover's lips the handle's hooks lie under, once it is lifted: {hook: (how far back they lie under it in each STRIP across, [(x from the middle, mm), ...]; how thick the lip is over that; how far
-    the middle of what they push on is from the lip's root)}."""
-    plate, m, out = CF.cover("handle", fat), CF.handle(fat), {}
-    up = last_free(0.0, 2.0, lambda d: ov(plate, m.translate((0, 0, d))) > TOUCH, 3)
-    met = plate ^ m.translate((0, 0, up + 0.05))
-    for name, y in zip(("front", "rear"), B.HOOK_Y):
-        flat = (met ^ block(X0, y - 8, X1, y + 1, Z1, TOP - 1)).project()
-        a, b, c, d = flat.bounds()
-        xs = np.arange(a + STRIP / 2, c, STRIP)
-        reach = [(flat ^ rect(x - STRIP / 2, b - 1, x + STRIP / 2, d + 1)).area() / STRIP for x in xs]
-        x, y = xs[int(np.argmax(reach))], (b + d) / 2
-        thick_ = (plate ^ block(x - 0.05, y - 0.05, x + 0.05, y + 0.05, Z1, TOP + 1)).volume() / 0.01
-        root = last_free(0.0, 9.0, lambda d: ov(plate, block(x - 0.05, y - d, x + 0.05, y, Z1 + 3, Z1 + 3.1)) > 1e-6)
-        out[name] = np.c_[xs - XC, reach], thick_, root
+def handle_lifted(fat=0.0, much=1.0):
+    """C.LIFT at the handle, straight up and TILT off that to every side, and CARRIED_G: the real cover and the real handle as bricks (Printed) that only push on each other, where a hook meets a lip. The hand pushes under the bar, the
+    tabs' middles hold the cover's sides down. So the cover bulges, as it does, and the hooks bear the more the nearer to their ends; that is why their tops are lower there (B.CROWN). Gives for each: how far the cover rises in its middle,
+    how hard a lip is pressed, and how hard cover and hooks are pulled or pressed inside, along their layers and across them: the mean over BOX, in MPa, and where, from the middle, from the front, and over the frame's roof.
+    Left out: that plastic gives for good, or slowly under a load that stays; friction; that the tabs give, and hold the cover's slope; that the necks push the cover aside or along; a hook that lies on its lip askew. The stiffness is a
+    typical one, the infill's share of it assumed. With bricks 0.8 times as long what is hardest along the layers stays within a tenth, with bricks 1.3 times as long within an eighth."""
+    grid, grid_h = brick_planes(much)
+    plate, grip, lips, (lip, neck), right = CF.cover("handle", fat), CF.handle(fat), STANDS - B.LIP_T, B.HOOK, B.HANDLE[2] / 2
+    x, y, under, over = hooks_meet_lips(plate, grip, grid_h[0], grid[1])
+    apart = over - under
+    cover_, handle_ = Printed("cover-handle", plate, grid, E_PETG), Printed("handle", grip.translate((0, 0, lips - under.max())), grid_h, E_PETG)
+    # the tabs hold the cover down along their middles; one side also aside, and one end along
+    for at_x in (X0 + J.TAB_X, X1 - J.TAB_X):
+        i = cover_.near(0, at_x)
+        for j in (j for j, v in enumerate(grid[1]) if any(t <= v <= t + J.TAB_L for t in J.TAB_Y)):
+            k = next(k for k in range(len(grid[2])) if cover_.there[cover_.way(i, j, k, 2)])
+            cover_.held += [(cover_.way(i, j, k, w), 1e8) for w in ((0, 2) if at_x < XC else (2,))]
+    cover_.held.append((cover_.way(i, j, k, 1), 1e8))
+    handle_.held = [((j, int(way)), 1e-3) for j in range(0, len(grid_h[1]), 6) for way in np.flatnonzero(handle_.there[j])[::29]]     # a hair's hold, or it could swing
+    places = [tuple(np.array([part.way(part.near(0, a), part.near(1, b), part.near(2, lips), 2) for a, b in zip(x, y)]).T) for part in (cover_, handle_)]
+    cases = {"straight up": (C.LIFT, 0, 0), "what may hang on it": (CARRIED_G * G_N, 0, 0)} | {how: (C.LIFT, *way) for how, way in ASIDE.items()}
+    n, loads = len(x), [np.zeros((*part.there.shape, len(x) + len(cases) * k)) for k, part in enumerate((cover_, handle_))]
+    for k in (0, 1):
+        loads[k][(*places[k], range(n))] = 1.0
+    bar, high = handle_.near(2, STANDS + B.HOOK_CLR[2] + B.UNDER_IT + B.OPENING[1]), [k for k, z in enumerate(grid_h[2]) if lips <= z <= STANDS]
+    corners = [(i, j) for i in range(len(grid_h[0])) for j in range(len(grid_h[1]))]
+    hand = [(i, j, bar) for i, j in corners if abs(grid_h[1][j] - B.HANDLE_Y) <= HAND_WIDE / 2 and abs(grid_h[0][i] - XC) <= right - B.HANDLE_SOFT]
+    necks = [(i, j, k) for i, j in corners for k in high if any(f + 0.5 <= grid_h[1][j] <= f + neck - 0.5 for f in B.HOOK_Y)]
+    for c, (much_n, *way) in enumerate(cases.values()):
+        tilt = math.radians(TILT) if any(way) else 0.0
+        for at_, sign in ((hand, 1), ([s for s in necks if way != [0, 1] or grid_h[1][s[1]] < B.HANDLE_Y], -1)):           # back, only the lock behind the front one holds it
+            at_ = [s for s in at_ if handle_.there[handle_.way(*s, 2)]]
+            for s in at_:
+                for w, much_ in enumerate((*(math.sin(tilt) * v for v in way), math.cos(tilt) * (sign > 0))):
+                    loads[1][(*handle_.way(*s, w), n + c)] += sign * much_n * much_ / len(at_)
+    moves = [cover_.moved(loads[0]), handle_.moved(loads[1])]
+    opens, away = moves[0][places[0]] + moves[1][places[1]][:, :n], moves[1][places[1]][:, n:]
+    out = {}
+    for c, how in enumerate(cases):
+        push, _ = settle(opens, apart - apart.min() - away[:, c], range(n))
+        gone = [moves[0] @ push, moves[1][..., n + c] - moves[1][..., :n] @ push]
+        most = 0.0
+        for front in (True, False):                                  # N on each mm of a lip, over BOX's width
+            on = (y < B.HANDLE_Y) == front
+            at_x = np.unique(x[on])
+            mm = np.array([push[on & (x == a)].sum() for a in at_x]) / np.gradient(at_x)
+            fine = np.arange(at_x[0], at_x[-1], 0.1)
+            most = max(most, float(np.convolve(np.interp(fine, at_x, mm), np.ones(round(BOX[0] / 0.1)) * 0.1 / BOX[0], "valid").max()))
+        now = {"rises_mm": round(float(gone[0][:, 2::3].max()), 2), "a_lip_n_a_mm": round(most, 1), "pressed": most / (lip - B.HOOK_CLR[1] - B.HOOK_FILLET)}
+        for name, part, u, below in (("cover", cover_, gone[0], STANDS), ("hooks", handle_, gone[1], STANDS + B.HOOK_CLR[2] + 1.4)):
+            for layers, (mpa, at_) in zip(("", ", across its layers"), part.hardest(u, BOX, (XC - 34, 27.0, Z1), (XC + 34, DEPTH - 20, below))):
+                now[name + layers] = mpa, [round(at_[0] - XC, 1), round(at_[1], 1), round(at_[2] - Z1, 1)]
+        out[how] = now
     return out
 
 
-def leaned(strips, aside):
-    """How the hooks' lips share a lift whose line crosses them so far beside the handle's middle, on the side where that is worse: they only push, and one that is moved further pushes harder, but they stay in one plane. So many
-    times as hard as if all of them had it alike the hardest strip has it. The line has to go well within the lips, or the handle would turn until its foot stood on the cover, and hang by their ends."""
-    x, much = strips.T
-    much, most = much / much.max(), 0.0
-    for line in (aside, -aside):
-        reach = float((x * math.copysign(1, line)).max())
-        need(abs(line) <= reach - 1.0, hooks_reach_mm=reach, the_lift_goes_by_at_mm=round(abs(line), 1))
-        on = np.ones(len(x), bool)
-        while True:                                                  # those that would have to pull let go
-            k = much * on
-            push = (np.c_[np.ones(len(x)), x] @ np.linalg.solve([[k.sum(), k @ x], [k @ x, k @ x ** 2]], [1.0, line])) * on
-            if (push >= 0).all():
-                break
-            on &= push > 0
-        most = max(most, float(push.max()))
-    return most * float(much.sum())
-
-
 def handle_bears():
-    """C.LIFT at the handle, straight up and TILT off it any way: OVER times over straight up, ASLANT times aslant, and ASLANT times from a printer FAT thin. Seen from the side the handle is bent (handle_pulled). Pulled
-    aside, the lift's line goes by the hooks' middle where it crosses their lips, and those on that side take the more of it, the outermost most (leaned)."""
-    out = {}
-    up, aside = (C.LIFT * f(math.radians(TILT)) for f in (math.cos, math.sin))
-    for name, fat, straight in (("as drawn", 0.0, OVER), ("from a thin printer", -FAT, ASLANT)):
-        now, pulls, lips = {}, handle_pulled(fat), handle_lips(fat)
-        for how, (loop, hooks, where) in pulls.items():
-            over = straight if how == "straight up" else ASLANT
-            now[how] = {"loop": bears("handle", loop, ALONG, over), "hooks": bears("handle's hooks", hooks, ALONG, over), "worst_at_y_and_over_the_cover": where}
-        off = aside / up * (B.UNDER_IT + B.OPENING[1] + B.LIP_T)
-        now["aside"] = {"goes_by_the_middle_at_mm": round(off, 1), "the_lips_reach_mm": [round(float(v), 1) for v in lips["front"][0][[0, -1], 0]]}
-        # the cover's lips, bent up from their root by a strip of the hook's, as if the strips beside it, the ends and the rib between didn't help
-        for (hook, (strips, thick_, root)), n in zip(lips.items(), lip_shares(C.LIFT)):
-            sharper = leaned(strips, off) * up / C.LIFT
-            mm = n / (strips[:, 1] / strips[:, 1].max()).sum() / STRIP                        # N on each mm across, straight up
-            now["aside"][f"{hook} hook"] = {"times_as_hard": round(sharper, 2)} | bears("handle's hooks, aside", pulls["straight up"][1] * sharper, ALONG, ASLANT)
-            for how, harder, over in (("straight up", 1.0, straight), ("aside", sharper, ASLANT)):
-                now[how][f"cover's lip, {hook}"] = {"n_a_mm": round(mm * harder, 1), "thick_mm": round(thick_, 2), "bent": bears("cover's lip", mm * harder * root * 6 / thick_ ** 2, ALONG, over),
-                                                    "pressed": bears("cover's lip, pressed", mm * harder / strips[:, 1].max(), BEARING, over), "shorn": bears("cover's lip, shorn", 1.5 * mm * harder / thick_, 0.6 * ALONG, over)}
-        out[name] = now
-    # the lock: all of what goes back along y
-    face = (CF.handle().translate((0, 0.8, 0)) ^ CF.lock()).rotate((90, 0, 0)).project().area()
-    out["lock"] = {"mm2": round(face, 1)} | bears("handle's lock", aside / face, BEARING)
+    """C.LIFT at the handle: as drawn OVER times over straight up and ASLANT times TILT off that, from a printer FAT thin ASLANT and THIN times. The loop is seen from its side (handle_pulled), the hooks and the cover as they
+    bend together (handle_lifted). What may hang on it lifts the cover's middle by RISES at most. The lock takes all of what goes back along y."""
+    out, aside = {}, C.LIFT * math.sin(math.radians(TILT))
+    for name, fat, straight, aslant in (("as drawn", 0.0, OVER, ASLANT), ("from a thin printer", -FAT, ASLANT, THIN)):
+        now = {}
+        for how, (loop, hooks, where) in handle_pulled(fat).items():
+            over = straight if how == "straight up" else aslant
+            now[f"from its side, {how}"] = {"loop": bears("handle", loop, ALONG, over), "hooks": bears("handle's hooks", hooks, ALONG, over), "worst_at_y_and_over_the_cover": where}
+        for how, found in handle_lifted(fat).items():
+            over = aslant if how in ASIDE else straight
+            now[how] = {k: found[k] for k in ("rises_mm", "a_lip_n_a_mm")} | {"lip, pressed": bears("cover's lip, pressed", found["pressed"], BEARING, over)}
+            for part in ("cover", "hooks"):
+                for layers, limit in (("", ALONG), (", across its layers", ACROSS)):
+                    mpa, at_ = found[part + layers]
+                    now[how][part + layers] = bears(f"{part}, {how}", mpa, limit, over) | {"at": at_}
+        now["what may hang on it"] = need(now["what may hang on it"]["rises_mm"] <= RISES, **now["what may hang on it"])
+        met = CF.handle(fat).translate((0, 0.8, 0)) ^ CF.lock(0.0, fat)
+        face = met.rotate((90, 0, 0)).project().area()
+        out[name] = now | {"lock": {"mm2": round(face, 1)} | bears("handle's lock", aside / face, BEARING, straight)}
     return out
 
 
 def carries_200(w):
     """From the hand down, C.LIFT, three times CARRIED_G: the handle, the cover's lips and the cover, its tabs and those of the frame under it, which hold everything below them; and the clips, on what goes along y. The lowest tabs, a
     base's, hold only base and feet as a stack is carried, and yet they don't break under all of it. Aslant to any side no tab comes to more than the half that C.tabs_bear() and CF.covers_bear() try on one."""
-    aside, high = C.LIFT * math.sin(math.radians(TILT)), B.COVER_T + B.UNDER_IT + B.OPENING[1]
+    aside, high = C.LIFT * math.sin(math.radians(TILT)), B.SEAT_T + B.UNDER_IT + B.OPENING[1]
     long = J.TAB_Y[1] - J.TAB_Y[0]
     most = {"aside": C.tab_shares()["back"] + aside * high / (X1 - X0 - 2 * J.TAB_X) * C.tab_shares()["back"] / (C.LIFT / 2), "along": C.tab_shares()["back"] + aside * high / long / 2}
     need(max(most.values()) <= C.LIFT / 2 and aside <= C.PUSH, a_tab_n=most, clips_n=aside)
@@ -475,8 +521,8 @@ def carries_200(w):
 
 # ---------------------------------------------------------------- the tie
 def tie_100(w):
-    """TIE_N forward on the column's top. The cover pushes the pin's legs forward low down, the prongs' holes hold them higher up, also where the tie, and the pin with it, sits HIGHER than drawn. From the prongs it goes into the plate, which
-    bends round its screws and leans on the wall with its upper edge. The screws are taken where the bracket makes it hardest for them: at the slots' upper ends. All OVER times over; one leg alone UNEVEN times. The cover's
+    """TIE_N forward on the column's top. The cover pushes the pin's legs forward low down, the prongs' holes hold them higher up, also where the tie, and the pin with it, sits HIGHER than drawn. From the prongs it goes into the plate,
+    which bends round its screws and leans on the wall with its upper edge. The screws are taken where the bracket makes it hardest for them: at the slots' upper ends. All OVER times over; one leg alone UNEVEN times. The cover's
     back rises as the column turns, but it doesn't lift the tongue (checks_frame.py, pin_first). What the screws and the wall hold is not in it: only what they are asked."""
     how, u = M.prints_as("tie").profile, B.PIN_AT[0]
     m, leg, cover_ = B.tie(), B.pin(), B.cover("plain")
