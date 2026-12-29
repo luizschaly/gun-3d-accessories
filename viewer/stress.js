@@ -129,15 +129,15 @@ async function drawerCase({ XR, runner, drawers }, n, out) {
 }
 // Every frame of a column, all drawers full, from the bottom up. frames: [{P: framePlan's, out: [mm, …]}], cover: the uppermost one's, [g, mm], base: [[g, mm], …] what is under the lowest one, tie: N it is pulled back with
 // -> {parts: [{frame, drawers: [part, …], runners: [[left, right], …]}, …], under: N on what is under it, and mid: how far behind the frame's front that is, mm}, a part: {mix: [[answer, times], …] for blend(), forces: all that acts on it, N upwards}.
-// at_y: the same forces, each with how far behind the frame's front it is, [N, mm]; hung: where the frame bears its runners, [{n: which drawer, up: N, spots, z}, …]
+// at_y: the same forces, each with how far behind the frame's front it is, [N, mm]; hung: how the frame bears its runners, and holds them upright, [{n: which drawer, force, spots, z}, …]
 async function boxColumn(frames, { cover = [0, 0], base = [], tie = 0 } = {}) {
   const asked = frames.map(({ P, out }) => Promise.all(P.drawers.map((_, n) => drawerCase(P, n, out[n])))); for (const { P } of frames) warm(P.frame);
   const cases = await Promise.all((await Promise.all(asked)).map(async (own, k) => {      // each frame's answers: to what each drawer does to it, to 1 N on each part of its roof, and to 1 N of the tie's
     const { P } = frames[k], { XR, feet } = P, { run, lip, tabs } = RIDE, both = x => [x, XR(x)], ask = (key, load) => solved(P.frame, key, load, { rest: [feet] });
-    const bears = own.map(({ held, twist, upright }, n) => { const up = drawersOf(P.drawers[n].c)[n][2], aside = (z, f) => both(run.x).map((x, i) => ({ ...strip([x], upright, z + up), force: [i ? -f : f, 0, 0] })); return [...held.map(h => ({ ...strip(both(run.x), h.on, lip[h.up < 0 ? 1 : 0] + up), force: [0, 0, -2 * h.up], n })), ...aside(lip[1], twist), ...aside(lip[0], -twist)]; });
+    const bears = own.map(({ held, twist, upright }, n) => { const up = drawersOf(P.drawers[n].c)[n][2], aside = (z, f) => both(run.x).map((x, i) => ({ ...strip([x], upright, z + up), force: [i ? -f : f, 0, 0], n })); return [...held.map(h => ({ ...strip(both(run.x), h.on, lip[h.up < 0 ? 1 : 0] + up), force: [0, 0, -2 * h.up], n })), ...aside(lip[1], twist), ...aside(lip[0], -twist)]; });
     const pulled = (z, f) => ({ spots: cross2(both(tabs.x), tabs.y, (x, y) => [x, y]), z, r: 1, force: [0, f, 0] });
     const [roof, ins, ties] = await Promise.all([Promise.all(SHARES.map((of, i) => ask("on/" + i, of.map(q => ({ region: P.roof[q], force: [0, 0, -1 / of.length] }))))), Promise.all(bears.map((load, n) => ask(["in", n, own[n].out.toFixed(1), ...own[n].held.map(h => h.up.toFixed(2))].join("/"), load))), tie ? ask("tie", [pulled(P.top, 1), pulled(P.z0, -1)]) : null]);
-    return { own, roof, ins, ties, hung: bears.flat().filter(b => b.force[2]) };
+    return { own, roof, ins, ties, hung: bears.flat() };
   }));
   const parts = [], { tied, ground } = set.accessories.sums; let above = [0, 0, 0], from = [0, 0, 0], under = 0, mid = 0;
   for (let k = frames.length; k--;) {                  // what a frame pushes down with, the next one bears at the same places
@@ -146,7 +146,7 @@ async function boxColumn(frames, { cover = [0, 0], base = [], tie = 0 } = {}) {
     const mix = [...roof.map((r, i) => [r, on[i]]), ...ins.map(r => [r, 1]), ...(tie ? [[ties, tie]] : [])], push = P.feet.map((_, q) => mix.reduce((s, [r, times]) => s + times * r.push[q], 0)), feet = push.map((v, q) => [v, roof[0].rests[q][1]]);
     const at_y = [...above.map((v, i) => [-v, from[i]]), [-N(g), m / g], ...own.flatMap(({ held }) => held.map(h => [-2 * h.up, midOf(h.on)])), ...feet];
     above = SHARES.map(of => of.reduce((s, q) => s + push[q], 0)); from = SHARES.map(of => of.reduce((s, q) => s + feet[q][1], 0) / of.length); under = feet.reduce((s, [n]) => s + n, 0); mid = feet.reduce((s, [n, y]) => s + n * y, 0) / under;
-    parts[k] = { frame: { mix, forces: at_y.map(f => f[0]), at_y, turned: tie * (P.top - P.z0) + lever, hung }, runners: own.map(({ runs, go, each }) => runs.map(r => ({ mix: [[r, 1]], go, forces: each.map(f => f[0]), at_y: each }))),
+    parts[k] = { frame: { mix, forces: at_y.map(f => f[0]), at_y, turned: tie * (P.top - P.z0) + lever, hung }, runners: own.map(({ runs, go, twist, each }) => runs.map(r => ({ mix: [[r, 1]], go, twist, forces: each.map(f => f[0]), at_y: each }))),
       drawers: own.map(({ r, out, sinks }, n) => ({ mix: [[r, 1]], sinks: y => sinks(y - out), forces: [-N(P.drawers[n].full), ...r.push], at_y: [[-N(P.drawers[n].full), P.drawers[n].lean], ...r.push.map((v, i) => [v, r.rests[i][1]])] })) };
   }
   const all = base.reduce((s, [g]) => s + N(g), under); return { parts, under: all, mid: (under * mid + base.reduce((s, [g, y]) => s + N(g) * y, 0) + tie * (frames[0].P.z0 - ground)) / all };
