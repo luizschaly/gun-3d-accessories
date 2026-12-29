@@ -1,0 +1,1104 @@
+{
+ "wall": {
+  "carries_200": {
+   "handle": {
+    "as drawn": {
+     "from its side, straight up": {
+      "loop": {
+       "mpa": 6.9,
+       "times_over": 7.2
+      },
+      "hooks": {
+       "mpa": 7.3,
+       "times_over": 6.8
+      },
+      "worst_at_y_and_over_the_cover": [
+       119.8,
+       -4.3
+      ]
+     },
+     "from its side, forward": {
+      "loop": {
+       "mpa": 9.0,
+       "times_over": 5.5
+      },
+      "hooks": {
+       "mpa": 9.9,
+       "times_over": 5.0
+      },
+      "worst_at_y_and_over_the_cover": [
+       66.8,
+       -0.4
+      ]
+     },
+     "from its side, back": {
+      "loop": {
+       "mpa": 9.0,
+       "times_over": 5.5
+      },
+      "hooks": {
+       "mpa": 9.5,
+       "times_over": 5.3
+      },
+      "worst_at_y_and_over_the_cover": [
+       119.8,
+       -4.3
+      ]
+     },
+     "straight up": {
+      "rises_mm": 1.86,
+      "a_lip_n_a_mm": 9.8,
+      "lip, pressed": {
+       "mpa": 5.3,
+       "times_over": 7.5
+      },
+      "cover": {
+       "mpa": 13.8,
+       "times_over": 3.6,
+       "at": [
+        11.3,
+        119.0,
+        8.5
+       ]
+      },
+      "cover, across its layers": {
+       "mpa": 3.6,
+       "times_over": 6.9,
+       "at": [
+        0.8,
+        117.6,
+        3.6
+       ]
+      },
+      "hooks": {
+       "mpa": 12.9,
+       "times_over": 3.9,
+       "at": [
+        -2.9,
+        118.1,
+        3.7
+       ]
+      },
+      "hooks, across its layers": {
+       "mpa": 2.9,
+       "times_over": 8.6,
+       "at": [
+        3.9,
+        66.0,
+        4.2
+       ]
+      }
+     },
+     "what may hang on it": {
+      "rises_mm": 0.65,
+      "a_lip_n_a_mm": 5.3,
+      "lip, pressed": {
+       "mpa": 2.9,
+       "times_over": 13.9
+      },
+      "cover": {
+       "mpa": 6.8,
+       "times_over": 7.4,
+       "at": [
+        2.6,
+        118.1,
+        4.5
+       ]
+      },
+      "cover, across its layers": {
+       "mpa": 1.9,
+       "times_over": 13.2,
+       "at": [
+        0.8,
+        64.1,
+        3.6
+       ]
+      },
+      "hooks": {
+       "mpa": 8.4,
+       "times_over": 5.9,
+       "at": [
+        -2.9,
+        118.1,
+        3.7
+       ]
+      },
+      "hooks, across its layers": {
+       "mpa": 1.4,
+       "times_over": 18.3,
+       "at": [
+        3.9,
+        66.0,
+        4.2
+       ]
+      }
+     },
+     "to the left": {
+      "rises_mm": 1.84,
+      "a_lip_n_a_mm": 17.9,
+      "lip, pressed": {
+       "mpa": 9.7,
+       "times_over": 4.1
+      },
+      "cover": {
+       "mpa": 22.5,
+       "times_over": 2.2,
+       "at": [
+        11.3,
+        118.1,
+        4.5
+       ]
+      },
+      "cover, across its layers": {
+       "mpa": 3.0,
+       "times_over": 8.2,
+       "at": [
+        12.2,
+        119.8,
+        5.5
+       ]
+      },
+      "hooks": {
+       "mpa": 20.4,
+       "times_over": 2.4,
+       "at": [
+        10.6,
+        118.4,
+        4.0
+       ]
+      },
+      "hooks, across its layers": {
+       "mpa": 4.5,
+       "times_over": 5.6,
+       "at": [
+        10.6,
+        119.7,
+        4.7
+       ]
+      }
+     },
+     "to the right": {
+      "rises_mm": 1.84,
+      "a_lip_n_a_mm": 18.3,
+      "lip, pressed": {
+       "mpa": 9.9,
+       "times_over": 4.0
+      },
+      "cover": {
+       "mpa": 22.2,
+       "times_over": 2.2,
+       "at": [
+        -10.8,
+        118.1,
+        4.5
+       ]
+      },
+      "cover, across its layers": {
+       "mpa": 3.2,
+       "times_over": 7.8,
+       "at": [
+        -6.3,
+        62.5,
+        3.6
+       ]
+      },
+      "hooks": {
+       "mpa": 20.0,
+       "times_over": 2.5,
+       "at": [
+        -10.0,
+        118.4,
+        4.0
+       ]
+      },
+      "hooks, across its layers": {
+       "mpa": 4.3,
+       "times_over": 5.8,
+       "at": [
+        -10.0,
+        66.7,
+        8.5
+       ]
+      }
+     },
+     "forward": {
+      "rises_mm": 1.87,
+      "a_lip_n_a_mm": 9.7,
+      "lip, pressed": {
+       "mpa": 5.3,
+       "times_over": 7.6
+      },
+      "cover": {
+       "mpa": 16.6,
+       "times_over": 3.0,
+       "at": [
+        -10.8,
+        119.0,
+        8.5
+       ]
+      },
+      "cover, across its layers": {
+       "mpa": 4.1,
+       "times_over": 6.1,
+       "at": [
+        0.8,
+        117.6,
+        3.6
+       ]
+      },
+      "hooks": {
+       "mpa": 14.0,
+       "times_over": 3.6,
+       "at": [
+        -2.9,
+        118.1,
+        3.7
+       ]
+      },
+      "hooks, across its layers": {
+       "mpa": 3.2,
+       "times_over": 7.9,
+       "at": [
+        10.6,
+        119.7,
+        8.5
+       ]
+      }
+     },
+     "back": {
+      "rises_mm": 2.01,
+      "a_lip_n_a_mm": 11.1,
+      "lip, pressed": {
+       "mpa": 6.0,
+       "times_over": 6.7
+      },
+      "cover": {
+       "mpa": 16.5,
+       "times_over": 3.0,
+       "at": [
+        14.0,
+        67.7,
+        8.5
+       ]
+      },
+      "cover, across its layers": {
+       "mpa": 3.5,
+       "times_over": 7.1,
+       "at": [
+        0.8,
+        64.1,
+        3.6
+       ]
+      },
+      "hooks": {
+       "mpa": 13.3,
+       "times_over": 3.8,
+       "at": [
+        1.9,
+        64.1,
+        3.7
+       ]
+      },
+      "hooks, across its layers": {
+       "mpa": 3.5,
+       "times_over": 7.2,
+       "at": [
+        3.9,
+        66.0,
+        4.2
+       ]
+      }
+     },
+     "lock": {
+      "mm2": 212.2,
+      "mpa": 0.2,
+      "times_over": 244.4
+     }
+    },
+    "from a thin printer": {
+     "from its side, straight up": {
+      "loop": {
+       "mpa": 7.3,
+       "times_over": 6.9
+      },
+      "hooks": {
+       "mpa": 7.9,
+       "times_over": 6.3
+      },
+      "worst_at_y_and_over_the_cover": [
+       119.7,
+       -4.9
+      ]
+     },
+     "from its side, forward": {
+      "loop": {
+       "mpa": 9.2,
+       "times_over": 5.4
+      },
+      "hooks": {
+       "mpa": 9.7,
+       "times_over": 5.2
+      },
+      "worst_at_y_and_over_the_cover": [
+       66.8,
+       -0.4
+      ]
+     },
+     "from its side, back": {
+      "loop": {
+       "mpa": 9.5,
+       "times_over": 5.3
+      },
+      "hooks": {
+       "mpa": 10.3,
+       "times_over": 4.9
+      },
+      "worst_at_y_and_over_the_cover": [
+       119.7,
+       -4.9
+      ]
+     },
+     "straight up": {
+      "rises_mm": 1.88,
+      "a_lip_n_a_mm": 9.2,
+      "lip, pressed": {
+       "mpa": 5.0,
+       "times_over": 8.0
+      },
+      "cover": {
+       "mpa": 14.1,
+       "times_over": 3.5,
+       "at": [
+        11.3,
+        118.9,
+        8.5
+       ]
+      },
+      "cover, across its layers": {
+       "mpa": 3.8,
+       "times_over": 6.6,
+       "at": [
+        0.8,
+        117.6,
+        3.6
+       ]
+      },
+      "hooks": {
+       "mpa": 13.3,
+       "times_over": 3.8,
+       "at": [
+        2.2,
+        118.1,
+        4.0
+       ]
+      },
+      "hooks, across its layers": {
+       "mpa": 3.4,
+       "times_over": 7.3,
+       "at": [
+        3.9,
+        66.0,
+        4.2
+       ]
+      }
+     },
+     "what may hang on it": {
+      "rises_mm": 0.65,
+      "a_lip_n_a_mm": 5.6,
+      "lip, pressed": {
+       "mpa": 3.0,
+       "times_over": 13.2
+      },
+      "cover": {
+       "mpa": 7.2,
+       "times_over": 6.9,
+       "at": [
+        2.6,
+        118.4,
+        4.5
+       ]
+      },
+      "cover, across its layers": {
+       "mpa": 2.0,
+       "times_over": 12.5,
+       "at": [
+        0.8,
+        117.5,
+        3.6
+       ]
+      },
+      "hooks": {
+       "mpa": 9.0,
+       "times_over": 5.5,
+       "at": [
+        1.9,
+        118.1,
+        3.7
+       ]
+      },
+      "hooks, across its layers": {
+       "mpa": 1.7,
+       "times_over": 14.8,
+       "at": [
+        3.9,
+        66.0,
+        4.2
+       ]
+      }
+     },
+     "to the left": {
+      "rises_mm": 1.86,
+      "a_lip_n_a_mm": 18.1,
+      "lip, pressed": {
+       "mpa": 9.8,
+       "times_over": 4.1
+      },
+      "cover": {
+       "mpa": 22.3,
+       "times_over": 2.2,
+       "at": [
+        11.3,
+        118.1,
+        4.5
+       ]
+      },
+      "cover, across its layers": {
+       "mpa": 3.2,
+       "times_over": 7.9,
+       "at": [
+        9.3,
+        62.5,
+        3.6
+       ]
+      },
+      "hooks": {
+       "mpa": 20.5,
+       "times_over": 2.4,
+       "at": [
+        10.6,
+        118.1,
+        3.7
+       ]
+      },
+      "hooks, across its layers": {
+       "mpa": 4.6,
+       "times_over": 5.4,
+       "at": [
+        10.6,
+        119.7,
+        4.7
+       ]
+      }
+     },
+     "to the right": {
+      "rises_mm": 1.86,
+      "a_lip_n_a_mm": 18.0,
+      "lip, pressed": {
+       "mpa": 9.7,
+       "times_over": 4.1
+      },
+      "cover": {
+       "mpa": 22.3,
+       "times_over": 2.2,
+       "at": [
+        -10.6,
+        118.1,
+        4.5
+       ]
+      },
+      "cover, across its layers": {
+       "mpa": 3.3,
+       "times_over": 7.6,
+       "at": [
+        -9.2,
+        62.5,
+        3.6
+       ]
+      },
+      "hooks": {
+       "mpa": 20.0,
+       "times_over": 2.5,
+       "at": [
+        -10.0,
+        118.4,
+        4.0
+       ]
+      },
+      "hooks, across its layers": {
+       "mpa": 4.4,
+       "times_over": 5.7,
+       "at": [
+        -10.0,
+        119.7,
+        4.7
+       ]
+      }
+     },
+     "forward": {
+      "rises_mm": 1.88,
+      "a_lip_n_a_mm": 10.0,
+      "lip, pressed": {
+       "mpa": 5.4,
+       "times_over": 7.4
+      },
+      "cover": {
+       "mpa": 16.9,
+       "times_over": 3.0,
+       "at": [
+        11.3,
+        118.9,
+        8.5
+       ]
+      },
+      "cover, across its layers": {
+       "mpa": 4.3,
+       "times_over": 5.8,
+       "at": [
+        0.8,
+        117.6,
+        3.6
+       ]
+      },
+      "hooks": {
+       "mpa": 14.7,
+       "times_over": 3.4,
+       "at": [
+        2.2,
+        118.1,
+        4.0
+       ]
+      },
+      "hooks, across its layers": {
+       "mpa": 3.6,
+       "times_over": 7.0,
+       "at": [
+        10.0,
+        119.7,
+        8.5
+       ]
+      }
+     },
+     "back": {
+      "rises_mm": 2.03,
+      "a_lip_n_a_mm": 9.8,
+      "lip, pressed": {
+       "mpa": 5.3,
+       "times_over": 7.5
+      },
+      "cover": {
+       "mpa": 16.8,
+       "times_over": 3.0,
+       "at": [
+        14.0,
+        67.7,
+        8.5
+       ]
+      },
+      "cover, across its layers": {
+       "mpa": 3.6,
+       "times_over": 7.0,
+       "at": [
+        0.8,
+        64.1,
+        3.6
+       ]
+      },
+      "hooks": {
+       "mpa": 14.8,
+       "times_over": 3.4,
+       "at": [
+        -4.3,
+        64.1,
+        3.7
+       ]
+      },
+      "hooks, across its layers": {
+       "mpa": 4.1,
+       "times_over": 6.0,
+       "at": [
+        3.9,
+        66.0,
+        4.2
+       ]
+      }
+     },
+     "lock": {
+      "mm2": 200.8,
+      "mpa": 0.2,
+      "times_over": 231.2
+     }
+    }
+   },
+   "cover": {
+    "outer_lip_takes": 0.32,
+    "a_tab_n": 58.1,
+    "shared": {
+     "lip": {
+      "mpa": 6.8,
+      "times_over": 3.7
+     },
+     "lip, along them": {
+      "mpa": 9.7,
+      "times_over": 5.2
+     },
+     "cover": {
+      "mpa": 11.6,
+      "times_over": 4.3,
+      "from_its_side_mm": 37.1
+     }
+    },
+    "one takes half": {
+     "lip": {
+      "mpa": 11.8,
+      "times_over": 2.1
+     },
+     "lip, along them": {
+      "mpa": 16.6,
+      "times_over": 3.0
+     },
+     "cover": {
+      "mpa": 20.1,
+      "times_over": 2.5,
+      "from_its_side_mm": 37.1
+     }
+    }
+   },
+   "tabs": {
+    "back": {
+     "edges": {
+      "mpa": 7.8,
+      "times_over": 5.1
+     },
+     "edges, aside": {
+      "mpa": 9.7,
+      "times_over": 4.1
+     },
+     "slot in a frame": {
+      "mpa": 10.1,
+      "times_over": 4.9
+     },
+     "tab on a frame": {
+      "mpa": 11.2,
+      "times_over": 4.5
+     },
+     "tab on a base": {
+      "mpa": 11.1,
+      "times_over": 2.2
+     }
+    },
+    "one takes half": {
+     "edges": {
+      "mpa": 13.5,
+      "times_over": 3.0
+     },
+     "edges, aside": {
+      "mpa": 16.8,
+      "times_over": 2.4
+     },
+     "slot in a frame": {
+      "mpa": 17.4,
+      "times_over": 2.9
+     },
+     "tab on a frame": {
+      "mpa": 19.2,
+      "times_over": 2.6
+     },
+     "tab on a base": {
+      "mpa": 19.2,
+      "times_over": 1.3
+     }
+    }
+   },
+   "a_tab_aslant_n": {
+    "aside": 68.9,
+    "along": 65.0
+   },
+   "along_y_n": 34.7,
+   "clips": {
+    "pressed": {
+     "mpa": 12.6,
+     "times_over": 3.2
+    },
+    "shorn": {
+     "mpa": 2.6,
+     "times_over": 5.9
+    }
+   },
+   "at_least_times": {
+    "handle": 2.2,
+    "cover": 2.1,
+    "tabs": 1.3,
+    "clips": 3.2
+   },
+   "a_base_hangs_n": 1.1
+  },
+  "level": {
+   "full, 1": {
+    "frames": 1,
+    "heaviest_g": 3026,
+    "aslant_deg": [
+     -4.2,
+     0.83
+    ],
+    "weighs_g": [
+     1470,
+     3026
+    ],
+    "worst": ".22 LR knob front, foam, full; over it .22 LR knob front, foam, full"
+   },
+   "full, 2": {
+    "frames": 2,
+    "heaviest_g": 5808,
+    "aslant_deg": [
+     -2.9,
+     0.69
+    ],
+    "weighs_g": [
+     2698,
+     5808
+    ],
+    "worst": [
+     ".22 LR knob front, foam, full; over it .22 LR knob front, foam, full",
+     ".22 LR knob front, foam, full; over it .22 LR knob front, foam, full"
+    ]
+   },
+   "told: full or empty, 1": {
+    "aslant_deg": [
+     -9.31,
+     0.83
+    ],
+    "weighs_g": [
+     670,
+     3026
+    ],
+    "worst": ".45 ACP knob front, foam, empty; over it .45 ACP knob front, foam, empty"
+   },
+   "told: full or empty, 2": {
+    "aslant_deg": [
+     -6.98,
+     0.69
+    ],
+    "weighs_g": [
+     1098,
+     5808
+    ],
+    "worst": [
+     ".38 SPL knob front, foam, empty",
+     ".45 ACP knob front, foam, empty; over it .45 ACP knob front, foam, empty"
+    ]
+   }
+  },
+  "knob_forgotten": {
+   "small": {
+    "bay": "small",
+    "drawer_g": 1198,
+    "it_pulls_n": 2.04,
+    "click_n": {
+     "+0.0": 4.4,
+     "+0.1": 8.3,
+     "-0.1": 2.0
+    },
+    "least_friction_n": 2.3,
+    "times": 2.2,
+    "thin_times": 2.1
+   },
+   "tall": {
+    "bay": "tall",
+    "drawer_g": 1433,
+    "it_pulls_n": 2.44,
+    "click_n": {
+     "+0.0": 4.4,
+     "+0.1": 8.3,
+     "-0.1": 2.0
+    },
+    "least_friction_n": 2.8,
+    "times": 1.8,
+    "thin_times": 2.0
+   }
+  },
+  "face_down": {
+   "knob front, small": {
+    "bay": "small",
+    "times": 15.3,
+    "hooks": 15.4,
+    "weighs_n": 11.8,
+    "bolts_bear_at_least_n": 180,
+    "hooks_times": 15.4
+   },
+   "pull front, small": {
+    "bay": "small",
+    "weighs_n": 11.5,
+    "softest_strip_n": 11.3,
+    "click_n": 4.4,
+    "times": 1.36,
+    "with_the_firmest": 2.77,
+    "softest_and_a_thin_click": 1.16
+   },
+   "knob front, tall": {
+    "bay": "tall",
+    "times": 12.8,
+    "hooks": 9.9,
+    "weighs_n": 14.1,
+    "bolts_bear_at_least_n": 180,
+    "hooks_times": 9.9
+   },
+   "pull front, tall": {
+    "bay": "tall",
+    "weighs_n": 13.8,
+    "softest_strip_n": 15.1,
+    "click_n": 4.4,
+    "times": 1.42,
+    "with_the_firmest": 2.98,
+    "softest_and_a_thin_click": 1.24
+   }
+  },
+  "tie_100": {
+   "leg, tie higher": {
+    "mpa": 16.1,
+    "times_over": 3.1
+   },
+   "leg": {
+    "mpa": 15.0,
+    "times_over": 3.3,
+    "shorn": {
+     "mpa": 4.4,
+     "times_over": 6.8
+    }
+   },
+   "one leg takes all": {
+    "mpa": 30.1,
+    "times_over": 1.7
+   },
+   "web": {
+    "mm": 1.5,
+    "mpa": 13.6,
+    "times_over": 3.7,
+    "shorn": {
+     "mpa": 5.0,
+     "times_over": 6.0
+    }
+   },
+   "pressed": {
+    "mpa": 1.8,
+    "times_over": 22.0
+   },
+   "prong, across its layers": {
+    "mm2": 21.5,
+    "mpa": 7.0,
+    "times_over": 3.6
+   },
+   "cover, pressed": {
+    "mpa": 2.4,
+    "times_over": 16.7
+   },
+   "cover, behind its hole": {
+    "mm": 7.2,
+    "mpa": 1.4,
+    "times_over": 36.0,
+    "shorn": {
+     "mpa": 1.4,
+     "times_over": 21.9
+    }
+   },
+   "tabs' noses": {
+    "mm2": 47.0,
+    "mpa": 4.3,
+    "times_over": 9.4
+   },
+   "plate, its screws in their slots": {
+    "in the middle": {
+     "each_screw_n": 94,
+     "mpa": 7.9,
+     "times_over": 6.3
+    },
+    "at the top": {
+     "each_screw_n": 170,
+     "mpa": 12.0,
+     "times_over": 4.2
+    }
+   },
+   "under a screw's head": {
+    "mm2": 15.6,
+    "mpa": 10.9,
+    "times_over": 3.7
+   }
+  },
+  "tied": {
+   "1 frames": {
+    "frames": 1,
+    "spare_mm": 202.9,
+    "stands": true,
+    "at_the_tie_n": 16.8,
+    "and_pulled_n": 47.7,
+    "column_g": 2952,
+    "mix": [
+     "frame 1: OUT: .45 ACP knob front, hole deck, full; OUT: .45 ACP knob front, hole deck, full"
+    ]
+   },
+   "2 frames": {
+    "frames": 2,
+    "spare_mm": 164.6,
+    "stands": true,
+    "at_the_tie_n": 19.3,
+    "and_pulled_n": 54.2,
+    "column_g": 5735,
+    "mix": [
+     "frame 1: OUT: .45 ACP knob front, hole deck, full; OUT: .45 ACP knob front, hole deck, full",
+     "frame 2: OUT: .45 ACP knob front, hole deck, full; OUT: .45 ACP knob front, hole deck, full"
+    ]
+   },
+   "3 frames": {
+    "frames": 3,
+    "spare_mm": 151.3,
+    "stands": true,
+    "at_the_tie_n": 20.3,
+    "and_pulled_n": 56.8,
+    "column_g": 8518,
+    "mix": [
+     "frame 1: OUT: .45 ACP knob front, hole deck, full; OUT: .45 ACP knob front, hole deck, full",
+     "frame 2: OUT: .45 ACP knob front, hole deck, full; OUT: .45 ACP knob front, hole deck, full",
+     "frame 3: OUT: .45 ACP knob front, hole deck, full; OUT: .45 ACP knob front, hole deck, full"
+    ]
+   },
+   "4 frames": {
+    "frames": 4,
+    "spare_mm": 144.5,
+    "stands": true,
+    "at_the_tie_n": 20.8,
+    "and_pulled_n": 58.1,
+    "column_g": 11300,
+    "mix": [
+     "frame 1: OUT: .45 ACP knob front, hole deck, full; OUT: .45 ACP knob front, hole deck, full",
+     "frame 2: OUT: .45 ACP knob front, hole deck, full; OUT: .45 ACP knob front, hole deck, full",
+     "frame 3: OUT: .45 ACP knob front, hole deck, full; OUT: .45 ACP knob front, hole deck, full",
+     "frame 4: OUT: .45 ACP knob front, hole deck, full; OUT: .45 ACP knob front, hole deck, full"
+    ]
+   }
+  },
+  "free": {
+   "1 frames": {
+    "one-first": "barely, 25 mm to spare, a pull of 3.9 N tips it",
+    "one-full": "TIPS, 13 mm over",
+    "all-first": "barely, 14 mm to spare, a pull of 2.9 N tips it",
+    "all-full": "TIPS, 27 mm over"
+   },
+   "worst mixes": {
+    "one-first": [
+     "frame 1: OUT: .308 WIN knob front, hole deck, 6 of 10 rows full"
+    ],
+    "one-full": [
+     "frame 1: OUT: .308 WIN knob front, hole deck, 7 of 10 rows full"
+    ],
+    "all-first": [
+     "frame 1: OUT: .45 ACP knob front, hole deck, 6 of 11 rows full; OUT: .45 ACP knob front, hole deck, 6 of 11 rows full"
+    ],
+    "all-full": [
+     "frame 1: OUT: .45 ACP knob front, hole deck, 7 of 11 rows full; OUT: .45 ACP knob front, hole deck, 7 of 11 rows full"
+    ]
+   },
+   "worst mixes for a pull": {
+    "one-first": [
+     "frame 1: nothing",
+     "frame 2: nothing",
+     "frame 3: nothing",
+     "frame 4: OUT: .308 WIN knob front, hole deck, 5 of 10 rows full"
+    ],
+    "one-full": [
+     "frame 1: nothing",
+     "frame 2: nothing",
+     "frame 3: nothing",
+     "frame 4: OUT: .308 WIN knob front, hole deck, 9 of 10 rows full"
+    ],
+    "all-first": [
+     "frame 1: OUT: .45 ACP knob front, foam, 5 of 11 rows full; OUT: .45 ACP knob front, foam, 5 of 11 rows full",
+     "frame 2: OUT: .45 ACP knob front, foam, 5 of 11 rows full; OUT: .45 ACP knob front, foam, 5 of 11 rows full",
+     "frame 3: OUT: .45 ACP knob front, foam, 5 of 11 rows full; OUT: .45 ACP knob front, foam, 5 of 11 rows full",
+     "frame 4: OUT: .45 ACP knob front, foam, 5 of 11 rows full; OUT: .45 ACP knob front, hole deck, 6 of 11 rows full"
+    ]
+   },
+   "2 frames": {
+    "one-first": "barely, 39 mm to spare, a pull of 3.7 N tips it",
+    "one-full": "barely, 5 mm to spare, a pull of 0.6 N tips it",
+    "all-first": "barely, 7 mm to spare, a pull of 1.4 N tips it",
+    "all-full": "TIPS, 34 mm over"
+   },
+   "3 frames": {
+    "one-first": "barely, 48 mm to spare, a pull of 3.7 N tips it",
+    "one-full": "barely, 17 mm to spare, a pull of 1.5 N tips it",
+    "all-first": "barely, 4 mm to spare, a pull of 0.7 N tips it",
+    "all-full": "TIPS, 39 mm over"
+   },
+   "4 frames": {
+    "one-first": "barely, 54 mm to spare, a pull of 3.6 N tips it",
+    "one-full": "barely, 26 mm to spare, a pull of 1.9 N tips it",
+    "all-first": "barely, 1 mm to spare, a pull of 0.2 N tips it",
+    "all-full": "TIPS, 42 mm over"
+   },
+   "it_leans_deg": 2.46
+  },
+  "drawn_too": {
+   "columns": 10,
+   "differ_at_most": 0.047
+  },
+  "feet_bear": {
+   "column": "4 frames, each with .45 ACP knob front, hole deck, full; over it .45 ACP knob front, hole deck, full",
+   "column_n": 111,
+   "on_a_foot_n": 55.4,
+   "weakest_at_y": -19.0,
+   "foot": {
+    "mpa": 14.3,
+    "times_over": 3.5
+   },
+   "one foot takes all": {
+    "mpa": 28.6,
+    "times_over": 1.7
+   },
+   "channel's edges": {
+    "mpa": 2.6,
+    "times_over": 5.8,
+    "n": 48.0
+   },
+   "base over a foot": {
+    "hardest_n_a_mm": 10.3,
+    "weakest_at_y": 3.0,
+    "mpa": 8.1,
+    "times_over": 6.2
+   },
+   "gate": {
+    "turned_out": 54.8,
+    "mpa": 4.1,
+    "times_over": 9.9
+   }
+  },
+  "channels_bear": {
+   "small, behind the mouth": {
+    "each_n": 15.1,
+    "weakest_at_z": 20.3,
+    "mpa": 3.1,
+    "times_over": 16.0
+   },
+   "small, at the runners' back ends": {
+    "each_n": 9.2,
+    "weakest_at_z": 63.3,
+    "mpa": 10.1,
+    "times_over": 4.9
+   },
+   "tall, behind the mouth": {
+    "each_n": 18.4,
+    "weakest_at_z": 20.3,
+    "mpa": 3.8,
+    "times_over": 13.1
+   },
+   "tall, at the runners' back ends": {
+    "each_n": 11.3,
+    "weakest_at_z": 19.3,
+    "mpa": 12.2,
+    "times_over": 4.1
+   },
+   "channel's lip, with a hand on the drawer": {
+    "mpa": 6.4,
+    "times_over": 7.8
+   }
+  }
+ }
+}

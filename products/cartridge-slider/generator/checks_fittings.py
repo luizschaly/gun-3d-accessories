@@ -1,26 +1,38 @@
-"""The checks of what is put into a drawer, its card and its silica cassette, and of the test pieces: drawer.py. Run them with
-checks.py."""
+"""The checks of what is put into a drawer, its cards and its silica cassette (front.py, drawer.py), and of the test pieces (tests.py). Run them with checks.py."""
 import functools
 import heapq
 import math
 
 import numpy as np
 
+import checks_drawer as CD
+import checks_front as CF
+import checks_joints as CJ
+import checks_rail as CR
 import drawer as D
-import frame as F
+import frame as B
+import front as F
 import module as M
-from module import OUT, ov, sweep
-from geometry import FILL, PETG, SILICA, JoinType, add, block, rect, text2d, union       # after module, which says where it is
-from checks_shared import (FAT, HELD, MU, OVER, PLAY, RUB, TOUCH, across, in_bays, last_free, need, printable, pulled, run, solids, thick)
+import rail as R
+from module import DRAWER_STEP, FIRST, OUT, TRAY_W, XC, ov, sweep
+import geometry as G                                             # after module, which says where it is
+from geometry import FILL, SILICA, JoinType, add, block, rect, union
+from checks_shared import E_PETG, FAT, MU, OVER, RUB, SLICER, TOUCH, across, last_free, need, printable, printed_g, pulled, run, solids, thick
 
-LINE = 0.8          # mm: a letter's strokes and the gaps in it are this wide at least: two lines of a 0.4 mm nozzle
-LABEL, TEXTURED = 7.0, 0.2   # mm: a label is this tall at least; so much of the card's face is texture at least
-CARD_PLAY = 0.3     # mm: the most a card may move in its seat, forward and to each side. Up it has to: that is its way out
+LINE = 0.8          # mm: a letter's strokes are this wide at least, and on a pull front's card the gaps in it: two lines of a 0.4 mm nozzle ...
+THIN = 0.44         # ... and one line: the small line's strokes, and what is between two letters of a knob front's card
+CAP, SMALL_CAP = {"small": 5.0, "tall": 4.0}, 3.0            # mm: a caliber's capitals on a knob front's card, and that line's, at least ...
+PULL_CAP, TEXTURED = 7.0, 0.2            # ... and on a pull front's; so much of that card's face is texture at least
+MARGIN = 2.4        # mm: round the letters to the card's edge, at least
+CARD_PLAY = 0.3     # mm: the most a pull front's card may move in its seat, forward and to each side. Up it has to: that is its way out
+NAIL = (0.6, 1.0, 8.0)       # mm: a fingernail: thick, so far under a card's edge at least, wide
+HELD = 1.0          # mm3: what stops a part overlaps it at least this much ...
+PLAY = 0.5          # mm: ... once it has moved so far
 SILICA_G = {"small": 7.4, "tall": 16.7}      # g in a drawer, at least: v11's
 VENT = 1.0          # mm: the widest gap round the beads, which are 2 to 5 mm
 OPEN_MM2 = 100.0    # mm2: what the silica breathes through at least, over the wall behind it
-BARE_MM2 = 100.0    # mm2: a fingertip on each end of the cassette
-E_PETG = 2100.0     # MPa: its stiffness (a typical value, assumed)
+FINGER = (12.0, 8.0, 3.0)    # mm: a fingertip: wide, thick at its end, and so far under each end of the cassette's lid at least, over HOOKED mm2
+HOOKED = 20.0
 BEND, LID_N = 0.6, 10.0      # %: the most a tab of the lid may bend, each time; N: the most two thumbs may need to open it
 
 
@@ -29,27 +41,37 @@ def side_view(m):
     return m.transform([[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 0]])
 
 
-# ---------------------------------------------------------------- the card
+# ---------------------------------------------------------------- the cards
 @functools.cache
-def card_parts(cal):
-    """Both cards, by their files' names without the caliber."""
-    return dict(zip(("card", "card-foam"), (D.card(cal, texture) for texture in D.TEXTURES)))
+def card_parts(cal, front):
+    """Its cards for that front, by their files' names without the caliber."""
+    return {"card-knob": F.card(cal, "knob")} if front == "knob" else {"card-pull": F.card(cal, "pull"), "card-pull-foam": F.card(cal, "pull", True)}
+
+
+def nail_under(cal):
+    """How a knob front's card is taken out: pushed up by its face, as far as it goes, its lower edge is far enough over its opening's for a nail to get under it; let go, it lies on the nail."""
+    front, card, s = F.knob_front(cal.bay, F.PATTERNS[0]), F.card(cal, "knob"), F.seat(cal.bay, "knob")
+    thick_, under, wide = NAIL
+    lifts, x, low = last_free(0.02, 2.0, lambda d: ov(front, card.translate((0, 0, d))) > RUB), (s.x0 + s.x1) / 2, F.CARD_SHOWS[cal.bay][2]
+    nail = block(x - wide / 2, s.y0 - 5, x + wide / 2, s.y0 + under, low + 0.05, low + 0.05 + thick_)
+    up = card.translate((0, 0, lifts))
+    return need(ov(nail, front + up) <= RUB and ov(nail, card) > HELD, lifts_mm=lifts, nail_mm=NAIL, touches_mm3=ov(nail, front + up), let_down_on_it_mm3=ov(nail, card))
 
 
 CARD_STEPS = 0.1, 0.05       # mm: how the card's way is searched, along y and up; tilted, its far edge moves as far as along y
 
 
-def card_goes(cal):
-    """The cards, label and all, go into their seat and come out by the same way, also when they and the head are FAT: lifted over
-    the bumps before them, the lower edge first, clear of the hood, of the head under it and of the base's toes. No part bends.
+def pull_goes(cal):
+    """The cards, label and all, go into their seat and come out by the same way, also when they and the front are FAT: lifted over
+    the bumps before them, the lower edge first, clear of the hood, of the front under it and of the base's feet, which are out. No part bends.
     Searched from the side, everything of a card at once against the section through a bump; between its ends there is room for it
-    too. The head prints on its back and the card lying: neither grows along y."""
-    bay, head, seat, cards = cal.bay, D.head(cal.bay), D.CARD_SEAT[cal.bay], add(card_parts(cal).values())
+    too. The front prints on its back and the card lying: neither grows along y."""
+    bay, head, seat, cards = cal.bay, F.pull_front(cal.bay), F.seat(cal.bay, "pull"), add(card_parts(cal, "pull").values())
     if M.BAYS[bay].drawers > 1:
-        head += head.translate((0, 0, -M.DRAWER_STEP))
-    cut = side_view(head).slice(F.XC - D.CARD_BUMP[1] / 4 - D.CARD_BUMP[2]) + rect(-F.TOE[0], -20, 0, F.Z0)
+        head += head.translate((0, 0, -DRAWER_STEP))
+    cut = side_view(head).slice(XC - F.CARD_BUMP[1] / 4 - F.CARD_BUMP[2]) + rect(-B.TOE_OUT, -20, 0, M.FRAME_AT[2])
     x0, _, _, x1, back, _ = cards.bounding_box()
-    beside = rect(0, seat.z0 + 5, 2 * F.XC, seat.z0 + 5.01) - across(head, seat.y1 - 1)
+    beside = rect(0, seat.z0 + 5, TRAY_W, seat.z0 + 5.01) - across(head, seat.y1 - 1)
     ends = max(c.bounds()[2] - c.bounds()[0] for c in beside.decompose()) - (x1 - x0) - 4 * FAT
     side = side_view(cards).project().translate((-back, -seat.z0))                # its lower edge at the back is what it turns about
     card, still = (union([cs.translate((0, FAT * k)) for k in ks]) for cs, ks in ((side, (0, 1, 2)), (cut, (-1, 0, 1))))
@@ -68,7 +90,7 @@ def card_goes(cal):
     steps = [(y, z, a) for y in (-1, 0, 1) for z in (-1, 0, 1) for a in (-1, 0, 1)]
     while way and ways and len(way) < 60000:
         _, k = heapq.heappop(ways)
-        if (out := at(k).bounds()[2]) < -D.HOOD:
+        if (out := at(k).bounds()[2]) < -F.HOOD:
             break
         for step in steps:
             n = tuple(a + b for a, b in zip(k, step))
@@ -80,65 +102,121 @@ def card_goes(cal):
     trail = []
     while k:
         trail, k = trail + [k], way.get(k)
-    return need(out < -D.HOOD and ends >= FAT, both_fat_mm=FAT, comes_out=out < -D.HOOD, lifted_mm=round(max(k[1] for k in trail) * dz, 2),
+    return need(out < -F.HOOD and ends >= FAT, both_fat_mm=FAT, comes_out=out < -F.HOOD, lifted_mm=round(max(k[1] for k in trail) * dz, 2),
                 tilted_degrees=round(max(k[2] for k in trail) * da), left_beside_it_mm=round(ends, 2))
 
 
-def card_stays(cal):
+def pull_stays(cal):
     """In its seat a card has no more than CARD_PLAY forward and to each side, none back; pulled forward it runs into the bumps."""
-    head, cards = D.head(cal.bay), card_parts(cal).values()
+    head, cards = F.pull_front(cal.bay), card_parts(cal, "pull").values()
     ways = {"forward": (0, -1, 0), "back": (0, 1, 0), "left": (-1, 0, 0), "right": (1, 0, 0), "up": (0, 0, 1)}
     play = {how: max(last_free(0.0, 2.0, lambda d: ov(head, m.translate(tuple(v * d for v in way))) > TOUCH) for m in cards)
             for how, way in ways.items()}
     held = min(ov(head, pulled(m, PLAY)) for m in cards)
-    return need(max(play[how] for how in ("forward", "left", "right")) <= CARD_PLAY and play["back"] < 0.02 and play["up"] > D.CARD_BUMP[0]
+    return need(max(play[how] for how in ("forward", "left", "right")) <= CARD_PLAY and play["back"] < 0.02 and play["up"] > F.CARD_BUMP[0]
                 and held >= HELD, play_mm=play, pulled_0_5_mm3=held)
 
 
-def prints_clearly(cs):
-    """Whether a flat shape keeps all its strokes and its gaps from a nozzle that prints LINE at least: thinner strokes would be
-    gone, or break it; narrower gaps would close, and join two pieces or fill a hole. A gap that narrows to a point only gets
-    a rounder end."""
+def prints_clearly(cs, line=LINE):
+    """Whether a flat shape keeps all its strokes and its gaps from a nozzle that prints lines so wide at least: thinner strokes would be gone, or break it; narrower gaps would close, and join two pieces or fill a
+    hole. A gap that narrows to a point only gets a rounder end."""
     def pieces(cs):
         return sorted(len(p.to_polygons()) for p in cs.decompose())
-    r = LINE / 2 - 0.005
+    r = line / 2 - 0.005
     gone = (cs - cs.offset(-r, JoinType.Miter).offset(r + 0.02, JoinType.Miter)).decompose()
     return pieces(cs.offset(-r, JoinType.Round)) == pieces(cs) == pieces(cs.offset(r, JoinType.Round)) and all(c.area() < 0.1 for c in gone)
 
 
+def differs(cs, text, cap):
+    """mm2: how far an outline is from that text in the pull front's type, laid on it by its lower left corner."""
+    want = G.text2d(text, cap, F.FONT)
+    want = want.translate(tuple(a - b for a, b in zip(cs.bounds()[:2], want.bounds()[:2])))
+    return round((cs + want).area() - (cs ^ want).area(), 3) + 0.0
+
+
+def reads(cs, text, how, line):
+    """A line of a knob front's card, letter by letter, as it is measured: every one is a piece of its own; it is the type's own, made fatter by no more than was meant; its strokes are so wide at least, THIN is
+    between it and the next, and no hole in it is narrower."""
+    font, cap, fat, high, _ = how
+    pieces, chars = sorted(cs.decompose(), key=lambda c: c.bounds()[0]), text.replace(" ", "")
+    need(len(pieces) == len(chars), text=text, pieces=len(pieces))
+    out, r = {"strokes_mm": 9.0, "other_than_the_type": 0.0, "holes_mm": 9.0}, 0.02
+    for c, char in zip(pieces, chars):
+        own = G.text2d(char, cap - 2 * (fat + high), font)
+        mid = [sum(c.bounds()[k::2]) / 2 - sum(own.bounds()[k::2]) / 2 for k in (0, 1)]
+        own = own.translate(tuple(mid))
+        most = own.offset(fat + high + r, JoinType.Miter)
+        out["other_than_the_type"] = max(out["other_than_the_type"], (own - c).area() + (c - most).area())
+        out["strokes_mm"] = min(out["strokes_mm"], last_free(0.2, 1.5, lambda w: not whole_at(c, w)))
+        for hole in holes_of(c):
+            out["holes_mm"] = min(out["holes_mm"], last_free(0.0, 3.0, lambda w: hole.offset(-w / 2, JoinType.Round).is_empty()))
+    out["apart_mm"] = last_free(0.0, 3.0, lambda w: len(cs.offset(w / 2, JoinType.Round).decompose()) < len(chars))
+    return need(out["strokes_mm"] >= line and min(out["apart_mm"], out["holes_mm"]) >= THIN and out["other_than_the_type"] < 0.2, text=text, **{k: round(v, 2) for k, v in out.items()})
+
+
+def holes_of(c):
+    """The holes in one piece."""
+    return [h for h in (rect(*c.offset(1, JoinType.Miter).bounds()) - c).decompose() if h.bounds()[0] > c.bounds()[0] and h.bounds()[2] < c.bounds()[2] and h.bounds()[1] > c.bounds()[1] and h.bounds()[3] < c.bounds()[3]]
+
+
+def whole_at(c, wide):
+    """Whether a letter is one piece from a nozzle that prints lines so wide at least, and lacks no more than its corners."""
+    thin = c.offset(-wide / 2, JoinType.Round)
+    return len(thin.decompose()) == 1 and all(g.area() < 0.1 for g in (c - thin.offset(wide / 2 + 0.02, JoinType.Miter)).decompose())
+
+
+def letters(name, m):
+    """What stands on a card's face, measured on the card as it prints, face up: (it as it prints, its letters' outline, the face's height); as high as the white is, straight up, and nothing over it."""
+    flat = M.printed(name, m)
+    top = flat.bounding_box()[5]
+    low, high = flat.slice(top - F.LABEL_T + 0.02), flat.slice(top - 0.01)
+    need((low + high).area() - (low ^ high).area() < 0.01 and flat.slice(top - F.LABEL_T - 0.02).area() > 3 * low.area(), card=name, letters_change_going_up=True)
+    return flat, low, top - F.LABEL_T
+
+
 def label(cal):
-    """On both cards: the label is the caliber's, in capitals, LABEL tall at least, the only thing over the card's face; TEXTURED of
-    what the head shows of the face is texture, clear of the label, with M.SKIN of card behind it; letters and ribs print. Measured
-    on the cards as they print, face up. The texture reaches from edge to edge of its hollows, the ribs between them with it."""
-    out, window = {}, D.LIP[cal.bay] - D.SILL
-    for name, m in card_parts(cal).items():
-        flat = F.printed(name, m)
-        long, _, top = flat.bounding_box()[3:]
-        face, low, high = top - D.LABEL_T, flat.slice(top - D.LABEL_T + 0.01), flat.slice(top - 0.01)
+    """The knob front's card, as in the picture: the caliber's name on one line, over the middle of the plate, in capitals of CAP at least, the same for all cards of the bay, its strokes LINE; under it, small, how many
+    rounds, in strokes of THIN; both from the same left edge, MARGIN from the plate's edges. Whether it can be read the slicer's paths say, too (the task's report)."""
+    (name, m), = card_parts(cal, "knob").items()
+    _, low, face = letters(name, m)
+    x0, z0, x1, z1 = low.bounds()
+    seen = M.printed(name, F.card_blank(cal.bay, "knob")).slice(face - 0.5).bounds()                        # the plate, but for its rim, as it prints
+    middle, says = (seen[1] + seen[3]) / 2, (cal.label.upper(), f"{len(cal.holes)} rounds")
+    split = middle - F.LABEL_Z - 0.5
+    small, big = low ^ rect(x0 - 1, z0 - 1, x1 + 1, split), low ^ rect(x0 - 1, split, x1 + 1, z1 + 1)
+    tall = [round(max(c.bounds()[3] - c.bounds()[1] for c in cs.decompose()), 2) for cs in (big, small)]
+    margins = [round(v, 1) for v in (x0 - seen[0], seen[2] - x1, z0 - seen[1], seen[3] - z1)]
+    lines = [reads(cs, text, how, line) for cs, text, how, line in ((big, says[0], F.LABEL[cal.bay], LINE), (small, says[1], F.ROUNDS, THIN))]
+    return need(F.LABEL[cal.bay][1] <= tall[0] + 0.02 and tall[0] >= CAP[cal.bay] and tall[1] >= SMALL_CAP and min(margins) >= MARGIN and abs(big.bounds()[0] - small.bounds()[0]) < 0.01
+                and big.bounds()[1] < middle < big.bounds()[3], lines=lines, tall_mm=tall, left_right_below_above_mm=margins)
+
+
+def pull_label(cal):
+    """On both of the pull front's cards: the caliber's name in capitals, PULL_CAP tall at least, the only thing over the card's face; TEXTURED of what the front shows of the face is texture, clear of the label, with
+    M.SKIN of card behind it; letters and ribs print. The texture reaches from edge to edge of its hollows, the ribs between them with it."""
+    out, window = {}, F.LIP[cal.bay] - F.seat(cal.bay, "pull").z0
+    for name, m in card_parts(cal, "pull").items():
+        flat, low, face = letters(name, m)
+        long, high = flat.bounding_box()[3:5]
         x0, z0, x1, z1 = low.bounds()
-        words = text2d(cal.label.upper(), D.LABEL_CAP[cal.bay], D.FONT)
-        words = words.translate((x0 - words.bounds()[0], z0 - words.bounds()[1]))
-        off = [round((p + q).area() - (p ^ q).area(), 3) + 0.0 for p, q in ((low, words), (high, low))]
-        hollows = [a for a in (block(1, 1, long - 1, flat.bounding_box()[4] - 1, 0, face) - flat).decompose()]
+        hollows = [a for a in (block(1, 1, long - 1, high - 1, 0, face) - flat).decompose()]
         flats = [h.project() for h in hollows]
         texture = union(flats).offset(1.0, JoinType.Round).offset(-1.0, JoinType.Round) ^ rect(0, 0, long, window)
         gap = last_free(0.0, 9.0, lambda d: (low.offset(d, JoinType.Round) ^ union(flats)).area() > TOUCH)
         margins = [round(v, 1) for v in (x0, long - x1, z0, window - z1)]
         behind = min(h.bounding_box()[2] for h in hollows)
         prints = {"label": prints_clearly(low), "ribs": prints_clearly(flat.slice((face + behind) / 2))}
-        out[name] = need(max(off) < 0.01 and z1 - z0 >= LABEL and all(prints.values()) and texture.area() >= TEXTURED * long * window
-                         and gap >= 2 * LINE and behind >= M.SKIN and min(margins) >= 2,
-                         says=cal.label.upper(), wrong_mm2=off, tall_mm=round(z1 - z0, 1), prints=prints,
-                         left_right_below_above_mm=margins, texture_share=round(texture.area() / (long * window), 2),
-                         hollows=len(hollows), hollow_share=round(union(flats).area() / (long * window), 2),
-                         deep_mm=round(face - behind, 2), behind_mm=round(behind, 2), label_to_texture_mm=gap)
+        out[name] = need(differs(low, cal.label.upper(), F.PULL_CAP[cal.bay]) < 0.01 and z1 - z0 >= PULL_CAP and all(prints.values()) and texture.area() >= TEXTURED * long * window and gap >= 2 * LINE
+                         and behind >= M.SKIN and min(margins) >= 2, says=cal.label.upper(), tall_mm=round(z1 - z0, 1), prints=prints, left_right_below_above_mm=margins,
+                         texture_share=round(texture.area() / (long * window), 2), hollows=len(hollows), deep_mm=round(face - behind, 2), behind_mm=round(behind, 2), label_to_texture_mm=gap)
     return out
 
 
-def card_checks(cal, tell=None) -> dict:
-    """A caliber's two cards: raises AssertionError with the check's name and its numbers."""
-    checks = {"goes": card_goes, "stays": card_stays, "label": label, "whole": lambda c: solids(card_parts(c)),
-              "prints": lambda c: printable(card_parts(c))}
+def card_checks(cal, front, tell=None) -> dict:
+    """A caliber's cards for one of the fronts: raises AssertionError with the check's name and its numbers."""
+    checks = {"goes": lambda c: {f"{fat:+.1f}": CF.card_fits(c.bay, fat, F.card(c, "knob")) for fat in (0.0, FAT, -FAT)}, "nail_under": nail_under, "label": label} if front == "knob" else {
+        "goes": pull_goes, "stays": pull_stays, "label": pull_label}
+    checks |= {"whole": lambda c: solids(card_parts(c, front)), "prints": lambda c: printable(card_parts(c, front))}
     return run({name: functools.partial(check, cal) for name, check in checks.items()}, tell)
 
 
@@ -157,6 +235,12 @@ def shut_cassette(bay):
 def trays(bay):
     """Every tray of the bay's calibers at once, of both kinds."""
     return add([D.tray(cal, foam) for cal in map(M.caliber, M.CALIBERS) if cal.bay == bay for foam in (False, True)])
+
+
+@functools.cache
+def fronts(bay):
+    """Each front, with all that is on it, locked."""
+    return [add([*F.on_tray(bay, front).values(), F.card_blank(bay, front)]) for front in ("knob", "pull")]
 
 
 def inside(bay):
@@ -179,26 +263,47 @@ def holds(bay):
 
 
 def fits(bay):
-    """It stands in its room behind the head, with a little play to all sides, and touches nothing while the drawer is shut."""
+    """It stands in its room behind the front, on a floor of LINE at least, with a little play to all sides, and touches nothing while the drawer is shut."""
     m, room, tray = shut_cassette(bay), D.SILICA_ROOM[bay], trays(bay)
-    x0, y0, z0, x1, y1, z1 = m.bounding_box()
+    x0, y0, z0, x1, y1, _ = D.cassette(bay).bounding_box()       # the lid's ears are over the tray's sides
+    z1 = m.bounding_box()[5]
     play = [round(v, 2) for v in (x0 - room.x0, room.x1 - x1, y0 - room.y0, room.y1 - y1, room.z1 - z1)]
-    hits = max(ov(m, tray), ov(m, D.head(bay)), ov(in_bays(m, bay), F.frame(bay)), ov(*silica_parts(bay).values()))
-    return need(hits < TOUCH and min(play) >= 0.2 and max(play) <= 1.0 and abs(z0 - room.z0) < 1e-6, hits_mm3=hits, play_mm=play)
+    hits = max(ov(m, tray), *(ov(m, front) for front in fronts(bay)), max(ov(m.translate(p), CF.frame(bay)) for p in M.places(bay)), ov(*silica_parts(bay).values()))
+    under = block(x0 + 5, y0 + 1, x1 - 5, y1 - 1, -1, z0)
+    floor = round(ov(tray, under) / ((x1 - x0 - 10) * (y1 - y0 - 2)), 2)
+    return need(hits < TOUCH and min(play) >= 0.2 and max(play) <= 1.0 and abs(z0 - room.z0) < 1e-6 and floor >= LINE, hits_mm3=hits, play_mm=play, floor_mm=floor)
 
 
 def lifts(bay):
-    """With the drawer open it goes straight up and out, in either bay, past the frame and the heads that are shut; and a fingertip
-    finds each of its ends bare over the tray's sides."""
-    m, head, tray = pulled(shut_cassette(bay), F.OPEN), D.head(bay), trays(bay)
-    shut = F.frame(bay) + F.frame(bay).translate((0, 0, OUT[2]))
+    """At the first stop it goes straight up and out, in either place of the frame, past the frame's edge, another frame over it and the fronts that are shut there, of either kind."""
+    m, tray = pulled(shut_cassette(bay), FIRST), trays(bay)
+    still = CF.frame(bay) + B.frame().translate((0, 0, OUT[2]))
     rubs = 0.0
     for p in M.places(bay):
-        heads = add([head.translate(q) for q in M.places(bay) if q != p] + [head.translate((0, 0, OUT[2]))])
-        rubs = max(rubs, sweep(shut + heads + pulled(tray + head, F.OPEN).translate(p), m.translate(p), (0, 0, 1), 90, 1.0))
-    x0, y0, z0, x1, y1, z1 = shut_cassette(bay).bounding_box()
-    bare = [(rect(y0, z0, y1, z1) - side_view(tray).slice(x)).area() for x in (1.0, 2 * F.XC - 1.0)]
-    return need(rubs == 0 and min(bare) >= BARE_MM2, rubs_mm3=rubs, bare_ends_mm2=[round(a) for a in bare])
+        shut = add([front.translate(q) for front in fronts(bay) for q in [*(q for q in M.places(bay) if q != p), (0, 0, OUT[2])]])
+        rubs = max(rubs, sweep(still + shut + pulled(add([tray, *fronts(bay)]), FIRST).translate(p), m.translate(p), (0, 0, 1), 90, 1.0))
+    return need(rubs == 0, rubs_mm3=rubs, in_front_of_the_frame_mm=round(FIRST - shut_cassette(bay).bounding_box()[4], 1))
+
+
+def grip(bay):
+    """How a hand takes it out of a full drawer that stays level: at the first stop a fingertip (FINGER) comes in from outside over the tray's side to each end of the cassette, under the lid's ear, and touches nothing on its
+    way: no tray of the bay, front, runner, round or frame; then it goes up, and has the ear on it. The bare end by itself, seen through all of the tray's side, is told: friction on it alone isn't counted on."""
+    m, body, (wide, thick_, deep) = shut_cassette(bay), D.cassette(bay), FINGER
+    around = [M.caliber(cid) for cid in M.CALIBERS if M.caliber(cid).bay == bay]
+    others = add([trays(bay), *fronts(bay), *(CD.rounds(cal) for cal in around)]).translate((0, 0, R.CHANNEL_MID - R.MID))
+    others = pulled(others, FIRST) + pulled(add([CR.runner(side) for side in CR.SIDES]), R.JOINT) + CF.frame(bay)
+    m, body = (pulled(v.translate((0, 0, R.CHANNEL_MID - R.MID)), FIRST) for v in (m, body))
+    x0, y0, z0, x1, y1, z1 = body.bounding_box()                 # the lid lies on z1
+    out = {}
+    for side, (inner, outer) in {"left": (x0 - 0.05, x0 - 25), "right": (x1 + 0.05, x1 + 25)}.items():
+        way = [block(min(inner, outer), y, max(inner, outer), y + wide, z1 - 0.1 - thick_, z1 - 0.1) for y in np.arange(y0 - wide, y1, 0.5)]
+        best = max((tip for tip in way if ov(tip, others + m) <= RUB), key=lambda tip: ov(tip.translate((0, 0, 0.5)), m), default=None)
+        on = best.translate((0, 0, 0.5)) ^ m if best else None
+        hooked, under = (on.volume() / 0.4, on.bounding_box()[3] - on.bounding_box()[0]) if best and on.volume() else (0.0, 0.0)
+        beside = block(min(inner, outer), y0 - 1, max(inner, outer), y1 + 1, z0, z1)
+        bare = (rect(y0, z0, y1, z1) - side_view(pulled(trays(bay).translate((0, 0, R.CHANNEL_MID - R.MID)), FIRST) ^ beside).project()).area()
+        out[side] = {"a_finger_gets_there": bool(best), "on_it_mm2": round(hooked, 1), "under_it_mm": round(under, 1), "bare_end_mm2": round(bare)}
+    return need(all(v["on_it_mm2"] >= HOOKED and v["under_it_mm"] >= deep for v in out.values()), **out)
 
 
 def vents(bay):
@@ -221,17 +326,17 @@ def vents(bay):
 
 def lid_holds(bay):
     """The lid clicks on by a tab at each end, whose bump lies free in its catch. To come off the tabs bend, from a printer FAT
-    either way too: hard enough to carry the full cassette OVER times, should someone lift it by the lid, and no harder than LID_N.
+    either way too: hard enough to carry the full cassette, which is lifted by the lid (grip), OVER times, and twice from a thin printer; and no harder than LID_N.
     The rest of the lid touches nothing on its way. Cut open lengthwise, neither has a wall under LINE, behind the catches either."""
     body, lid = silica_parts(bay).values()
-    x0, y0, z0, x1, y1, z1 = shut_cassette(bay).bounding_box()
-    under, reach = body.bounding_box()[5], D.TAB_T + D.TAB_BUMP + 0.3
+    x0, y0, z0, x1, y1, under = body.bounding_box()              # the lid's ears are outside of that, and over it
+    reach = D.TAB_T + D.TAB_BUMP + 0.3
     left, right = (lid ^ block(a, y0, b, y1, z0, under) for a, b in ((x0, x0 + reach), (x1 - reach, x1)))
     ups = np.arange(0, D.TAB_L + 2, 0.1)
     rubs = max(ov(body, (lid - left - right).translate((0, 0, up))) for up in ups)
     bends = [last_free(2.0, 0.0, lambda d: max(ov(body, tab.translate((s * d, 0, up))) for up in ups) > TOUCH) for s, tab in ((-1, left), (1, right))]
     prints = [prints_clearly(across(m, (y0 + y1) / 2)) for m in (body, lid)]
-    weight = ((body.volume() + lid.volume()) / 1000 * PETG + D.silica_g(bay)) * 9.81e-3
+    weight = (sum(printed_g(name, m) for name, m in silica_parts(bay).items()) * SLICER + D.silica_g(bay)) * CR.G_N
     out, arm = {}, D.TAB_L - D.TAB_BUMP
     for fat in (-FAT, 0.0, FAT):
         t, wide, by = D.TAB_T + 2 * fat, D.TAB_W + 2 * fat, max(bends) + 2 * fat
@@ -240,58 +345,18 @@ def lid_holds(bay):
                               "opens_at_n": round(2 * force * (1 + MU) / (1 - MU), 1)}
     opens = {off: numbers["opens_at_n"] for off, numbers in out.items()}
     return need(rubs <= RUB and all(prints) and abs(bends[0] - bends[1]) < 0.02 and out["+0.00"]["strain_pct"] <= BEND
-                and opens["-0.10"] >= weight and opens["+0.00"] >= OVER * weight and opens["+0.10"] <= LID_N,
+                and opens["-0.10"] >= 2 * weight and opens["+0.00"] >= OVER * weight and opens["+0.10"] <= LID_N,
                 rubs_mm3=rubs, walls_print=prints, full_n=round(weight, 2), printer_off_mm=out)
 
 
 def silica_checks(bay, tell=None) -> dict:
     """The silica cassette of a bay, in every tray that goes there: raises AssertionError with the check's name and its numbers."""
-    checks = {"holds": holds, "fits": fits, "lifts": lifts, "vents": vents, "lid": lid_holds, "whole": lambda b: solids(silica_parts(b)),
+    checks = {"holds": holds, "fits": fits, "silica_lifts": lifts, "grip": grip, "vents": vents, "lid": lid_holds, "whole": lambda b: solids(silica_parts(b)),
               "walls": lambda b: thick(silica_parts(b)), "prints": lambda b: printable(silica_parts(b))}
     return run({name: functools.partial(check, bay) for name, check in checks.items()}, tell)
 
 
 # ---------------------------------------------------------------- the test pieces
-@functools.cache
-def test_parts():
-    """The test pieces, by their files' names."""
-    return {f"test-{name}": m for name, m in D.tests().items()}
-
-
-def cut_from_the_parts():
-    """They are pieces of the real parts: each lies in its part with all its volume. How much plastic they take, cm3."""
-    frame, tray, out = F.frame("small"), D.tray(M.caliber(D.TEST_CID), True), {}
-    for name, m in test_parts().items():
-        part = tray if name in ("test-tray", "test-stop") else frame
-        need(abs(ov(m, part) - m.volume()) < 0.01, piece=name, mm3=round(m.volume(), 2), in_the_part_mm3=ov(m, part))
-        out[name] = round(m.volume() / 1000, 1)
-    return out | {"all": round(sum(m.volume() for m in test_parts().values()) / 1000, 1)}
-
-
-def do_their_work():
-    """Together they show what they are for. The bay piece is the whole mouth, so the seal, the slide and any small card can be
-    tried with the real head; the tray's front end has its four hooks. The back end is held by both fingers in the bay's piece,
-    where the open drawer stops, and in the click's behind its ridges. The middle peg gets tight in the two slots, as in a frame."""
-    p, cal = test_parts(), M.caliber(D.TEST_CID)
-    bay, click, tray, stop = (p[f"test-{k}"] for k in ("bay", "click", "tray", "stop"))
-    b, c, t, s = (m.bounding_box() for m in (bay, click, tray, stop))
-    frame, real, head = F.frame("small"), D.tray(cal, True), D.head("small")
-    left_out = {"bay": (frame ^ block(-50, 0, 150, b[4], F.Z0, b[5])) - bay, "tray": (real ^ block(-50, -50, 150, t[4], -1, 99)) - tray,
-                "stop": (real ^ block(-50, s[1], 150, 200, -1, 99)) - stop, "hooks": add(D.hooks("small")) - tray, "fingers": D.fingers(cal) - stop,
-                "ridges": (F.ridges("small") ^ block(-50, 0, 150, 200, F.Z0, M.BAYS["small"].h) ^ frame) - click}
-    missing = {k: round(m.volume(), 2) + 0.0 for k, m in left_out.items()}
-    shut = max(ov(bay, tray + head), ov(tray, head), ov(click, stop))
-    stops = {"open": ov(bay, pulled(stop, F.OPEN)), "past_it": ov(bay, pulled(stop, F.OPEN + F.SOFT + PLAY)), "clicks": ov(click, pulled(stop, 1.0))}
-    peg = F.peg(1)
-    tight = min(ov(p[f"test-slot-{k}"].translate((0, 0, up)), peg.translate((0, -0.1, 0))) for k, up in (("a", 0), ("b", OUT[2])))
-    loose = max(ov(p[f"test-slot-{k}"].translate((0, 0, up)), peg.translate((0, 0.05, 0))) for k, up in (("a", 0), ("b", OUT[2])))
-    return need(max(missing.values()) < 0.01 and b[4] >= 45 - 1e-6 and c[1] < F.BUMP_Y - 4 and shut < TOUCH and stops["open"] < TOUCH
-                and min(stops["past_it"], stops["clicks"]) >= HELD and tight > RUB and loose <= RUB, missing_mm3=missing,
-                bay_mm=round(b[4], 1), tray_mm=round(t[4] - t[1], 1), stop_mm=round(s[4] - s[1], 1), click_mm=round(c[4] - c[1], 1),
-                overlap_mm3=stops, peg_tight_mm3=tight, peg_before_mm3=loose)
-
-
 def test_checks(tell=None) -> dict:
-    """The test pieces, one set for every caliber: raises AssertionError with the check's name and its numbers."""
-    return run({"cut": cut_from_the_parts, "work": do_their_work, "whole": lambda: solids(test_parts()),
-                "prints": lambda: printable(test_parts())}, tell)
+    """The test pieces, one set for every caliber: cut from the real parts, whole, and doing what they are for: raises AssertionError with the check's name and its numbers."""
+    return run({"runner": CR.test_is_real, "mouth": CF.test_is_real, "clip": CJ.test_is_real}, tell)

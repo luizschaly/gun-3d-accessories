@@ -48,10 +48,10 @@ def total(rows):
 
 
 def box(c):
-    """A slider's frame full of foam drawers, without its base and pegs, and without the pieces one prints once to try the fit."""
+    """A slider's frame full of foam drawers, with knob fronts, which the viewer opens with, without its base and clips, and without the pieces one prints once to try the fit."""
     c = foam(c)
     each = lambda p: p.get("qty", 1) * (len(c["drawers"]) if p.get("per") == "drawer" else 1)      # noqa: E731
-    t, g = total([(each(p), minutes(p["time"]), p["g"]) for p in c["print_parts"] if p.get("mat") != "foam" and not p.get("once")])
+    t, g = total([(each(p), minutes(p["time"]), p["g"]) for p in c["print_parts"] if p.get("mat") != "foam" and not p.get("once") and p.get("front", "knob") == "knob"])
     return {"n": c["capacity"], "mm": c["size"], "t": t, "g": g, "full": g + c["silica_g"] + c["capacity"] * c["round_g"]}
 
 

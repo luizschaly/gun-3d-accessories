@@ -1,10 +1,10 @@
 """The numbers every part of the cartridge slider shares, what a caliber needs, and small shape helpers.
 
-One frame outside for everything, with one of two insides: two small drawers over each other or one tall one. So a wall is a
-plain grid, and any drawer can be next to any other.
+One frame for everything: with its divider it holds two small drawers over each other, without it a tall one. So a wall is a
+plain grid, and any drawer can be next to any other. A drawer hangs in the frame's sides on two runners (rail.py).
 
-Coordinates, in every file here: a drawer's own. x across, y along (the frame's front face at y = 0, its back at
-y = 175), z up; the lowest drawer's underside at z = 0 and its left side at x = 0. A second drawer in the frame is the
+Coordinates, in every file here: a drawer's own. x across, y along (the frame's front edge at y = 0, its back at
+y = 175), z up; the lowest tray's underside at z = 0 and its left side at x = 0. A second drawer in the frame is the
 first moved up by DRAWER_STEP.
 """
 import functools
@@ -30,17 +30,32 @@ class Bay(NamedTuple):
     drawers: int        # how many of them stand in a frame, over each other
 
 
+class Room(NamedTuple):
+    """An empty place, in the order block() takes it."""
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    z0: float
+    z1: float
+
+
 # ---------------------------------------------------------------- sizes (every fit is an assumption: not printed yet)
-T = 4.4             # the frame's walls; the pockets, slots and sockets outside take up to 2.6 of it
+T = 4.6             # the frame's walls
+BACK = 2.0          # its closed back, which it prints on: what is in a bay needs the rest
 SKIN = 0.8          # the least wall left anywhere: two lines of a 0.4 mm nozzle
-CLR = 0.35          # a drawer to its bay, per side
-SHELF = 2.4         # between the two small bays
-BACK = 2.0          # the frame's closed back, which it prints on
-BAYS = {"small": Bay(88.0, 35.8, 2), "tall": Bay(88.0, 74.0, 1)}
-DRAWER_STEP = round(BAYS["small"].h + SHELF, 3)
-OUT = (BAYS["tall"].w + 2 * T, 175.0, BAYS["tall"].h + 2 * T)       # 96.8 x 175 x 82.8: every frame's outside
+OUT = (108.0, 175.0, 90.0)               # every frame's outside
 DEPTH = OUT[1]
-FRAME_AT = (-T - CLR, 0.0, -T)                                       # the lowest frame's corner
+GAP = 0.7           # under a tray that hangs in its runners: it leans as it comes out (checks_rail.py, off_the_floor)
+FRAME_AT = (-10.35, 0.0, -(T + GAP))     # the lowest frame's corner: so a tray has 5.75 mm on each side for its runners
+BAR = 9.2           # between the two small bays: the divider's front, as thick as two walls
+DRAWER_STEP = 45.0
+BAYS = {"small": Bay(98.8, 35.8, 2), "tall": Bay(98.8, 80.8, 1)}
+MOUTH = 12.0        # behind the frame's front edge a bay is plain and flat this far ...
+LEAD = 0.8          # ... but for its lead-in, at most: the knob front's cord lies right beside it
+TRAY_W = 87.3       # a tray, without its rails
+XC = TRAY_W / 2     # the middle of a tray, and of the frame
+FIRST, FULL = 128.0, 184.0               # how far out a drawer stops by itself, and with its first releases pressed
 
 # ---------------------------------------------------------------- how the parts print
 class Print(NamedTuple):
@@ -56,22 +71,57 @@ class Print(NamedTuple):
 
 # By how a part's file is named, without its caliber: the first that fits. What build.py exports and what the checks reckon with
 PRINTS = {"frame": ("PETG", "shell", 5.0),
-          "head": ("PETG", "full", 0.0),
-          "silica-cassette-lid": ("PETG", "full", 3.0),
+          "divider": ("PETG", "shell", 2.5),             # as deep as a frame: more brim than this the bed has no room for
+          "base": ("PLA", "shell", 2.5),                 # its tabs' necks want the third wall
+          "foot": ("PLA", "solid", 3.0),                 # so solid for what a column about to tip puts on it
+          "cover-handle": ("PETG", "full", 2.5),         # it carries a stack
+          "cover": ("PLA", "shell", 2.5),
+          "handle-lock": ("PETG", "full", 0.0), "tie": ("PETG", "full", 3.0), "pin": ("PETG", "full", 0.0),
+          "handle": ("PETG", "dense", 0.0),
+          "channel": ("PETG", "shell", 5.0),             # pieces of a frame
+          "mouth": ("PETG", "shell", 5.0),
+          "corner": ("PETG", "shell", 5.0),
+          "rail": ("PLA", "light", 5.0),                 # and of a tray: this piece is tall and narrow
+          "tray": ("PLA", "light", 3.0),
+          "hole-deck": ("PLA", "light", 0.0), "deck-click": ("PLA", "light", 0.0),
+          "silica-cassette-lid": ("PETG", "full", 3.0),  # its tabs bend
           "silica-cassette": ("PETG", "full", 5.0),      # it stands on a foot 9 mm wide
-          "peg": ("PETG", "full", 0.0),                  # and the puller
-          "bumper": ("TPU", "full", 3.0),
-          "test-bay": ("PETG", "shell", 5.0), "test-click": ("PETG", "shell", 5.0), "test-slot": ("PETG", "shell", 5.0),      # pieces of a frame
-          "test": ("PLA", "light", 3.0),                 # and of a tray, whose brim holds the ends of its fingers down. It lies in the
-          "tray": ("PLA", "light", 3.0),                 # slots round them too, which are open to the outside: cut it out of there
-          "hole-deck": ("PLA", "light", 0.0), "card": ("PLA", "light", 0.0), "deck-click": ("PLA", "light", 0.0),
-          "toe": ("PLA", "solid", 2.5),                  # so solid for what a column about to tip puts on it: carries() in checks_wall.py
-          "base": ("PLA", "light", 2.5), "cover": ("PLA", "light", 2.5)}      # 175 mm long: all the brim that a bed of 180 has room for
+          "runner-stop": ("PETG", "solid", 3.0),
+          "runner-spring": ("PETG", "solid", 0.0),       # a brim would hang in its slots
+          "runner": ("PETG", "solid", 3.0),              # solid: its edges carry the bending, and infill there would do nothing
+          "front-pull": ("PETG", "full", 0.0),
+          "front-knob": ("PETG", "shell", 0.0),
+          "knob-bar": ("PETG", "full", 3.0),
+          "knob": ("PETG", "full", 0.0),                 # with its roof and its cam
+          "bolt": ("PETG", "full", 3.0),
+          "clip": ("PETG", "full", 0.0),
+          "card": ("PLA", "light", 0.0)}
+# What is up as a part prints, by the same names; z where it isn't here. What is of a frame stands on its back, and so do the pull front, the
+# knob, its roof, its cam and a card; the knob front and the knob's bar lie on their faces, the silica cassette's lid on its top. A runner lies on the side that looks at the tray,
+# and so do its stop and its spring, a handle on its right side, a tie on the plate's back; what is of a tray prints as it is
+UP = {"frame": "-y", "channel": "-y", "mouth": "-y", "corner": "-y", "card": "-y", "front-pull": "-y", "front-knob": "y", "knob-bar": "y", "knob": "-y", "runner": "x",
+      "handle-lock": "z", "handle": "x", "tie": "-y", "pin": "-y", "silica-cassette-lid": "-z"}
+
+
+def by_name(table, name, otherwise=None):
+    return next((how for start, how in table.items() if name.startswith(start)), otherwise)
 
 
 def prints_as(name) -> Print:
-    material, profile, brim = next(how for start, how in PRINTS.items() if name.startswith(start))
+    material, profile, brim = by_name(PRINTS, name)
     return Print(material, PROFILES[profile], brim)
+
+
+def prints_up(name: str) -> int:
+    """Which way a part's layers lie, by its file's name: the axis that is up as it prints, 0 to 2 for x to z."""
+    return "xyz".index(by_name(UP, name, "z")[-1])
+
+
+def printed(name: str, m: Manifold) -> Manifold:
+    """A part, by its file's name, turned and set down as it prints."""
+    m = m.rotate({"x": (0, 90, 0), "-y": (-90, 0, 0), "y": (90, 0, 0), "z": (0, 0, 0), "-z": (180, 0, 0)}[by_name(UP, name, "z")])
+    b = m.bounding_box()
+    return m.translate((-b[0], -b[1], -b[2]))
 
 
 # ---------------------------------------------------------------- the rounds
@@ -149,9 +199,9 @@ def caliber(cid: str) -> Caliber:
     if cid != REF_CID:                                 # the .308 keeps its own pitch, to the last digit
         px, py = (width - af) / (cols - 1 if alt else cols - 0.5), (length - ac) / (rows - 1)
     assert hex_wall(px, py, af) >= WALL_MIN - 1e-9, (cid, px, py, hex_wall(px, py, af))
-    x0, y0 = (BAYS["small"].w - 2 * CLR - width) / 2 + af / 2, BLOCK_Y + ac / 2
+    x0, y0 = (TRAY_W - width) / 2 + af / 2, BLOCK_Y + ac / 2
     holes = tuple((x0 + (i + (r % 2) / 2) * px, y0 + r * py) for r in range(rows) for i in range(cols - (alt and r % 2)))
-    bay = next(b for b, size in BAYS.items() if size.h - hole["floor"] - hole["oal"] >= ROOM)
+    bay = next(b for b, size in BAYS.items() if size.h - GAP - hole["floor"] - hole["oal"] >= ROOM)
     return Caliber(cid, entry["name"], entry["label"], entry["color"], hole["d"], af, ac, hole["depth"], hole["H"], hole["oal"],
                    hole["rim"], entry["cartridge"]["case_base_diameter"], hole["floor"], hole["opening"], px, py, rows, cols, alt,
                    holes, DECKS.get(cid, 2.0), entry["round_g"], bay)
@@ -163,6 +213,11 @@ def places(bay: str) -> list[tuple]:
 
 
 # ---------------------------------------------------------------- shapes
+def on_side(left, side: str):
+    """What is drawn on a drawer's left side, on its "left" or its "right" one."""
+    return left if side == "left" else left.mirror((1, 0, 0)).translate((TRAY_W, 0, 0))
+
+
 def along_y(cs, y0, y1):
     """A cross-section drawn in (x, z), extruded along y from y0 to y1."""
     return Manifold.extrude(cs, y1 - y0).rotate((90, 0, 0)).translate((0, y1, 0))

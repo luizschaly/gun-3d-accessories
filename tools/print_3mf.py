@@ -5,7 +5,7 @@
 One 3MF per print: the parts of one material laid out on the bed in their print pose, with per-object settings that
 PrusaSlicer keeps (the brims, the infill and, for parts with a print profile, the walls and solid layers) and, for a part in two
 colours, the filament change. The files hold no printer, filament or print profile: PrusaSlicer uses the ones selected when the
-project is opened (pick PETG for the PETG files, TPU for the bumpers). On another bed, press A (arrange) after opening. Other
+project is opened (pick PETG for the PETG files). On another bed, press A (arrange) after opening. Other
 slicers import the parts and the layout.
 
 Two kinds of plates:

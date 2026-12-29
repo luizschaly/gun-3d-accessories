@@ -1,8 +1,8 @@
 """How a part is sliced: the walls, infill and solid layers of each print profile. One table, so what the 3MF files set
 (print_3mf.py) is what the cartridge slider's checks reckon with (its generator/checks_*.py).
 
-    light    trays, decks, cards, a base, covers       shell    frames
-    full     small parts that bear something           solid    the base's toes, which hold up a column
+    light    trays, decks, cards                       shell    frames, dividers, knob fronts, bases, plain covers
+    full     small parts that bear something           solid    a base's feet, which hold up a column, and what a drawer runs on
     dense    a handle, whose hooks bend: their walls bear only with what fills them
 
 The walls and layers are a 0.4 mm nozzle's; with a 0.6 mm one shell and full are sliced with 2 walls, which are as thick.
