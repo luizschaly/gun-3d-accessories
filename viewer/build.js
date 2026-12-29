@@ -20,7 +20,7 @@ const rowsOf = (c, f) => f.parts.map(p => { const all = [...c.print_parts, ...ex
 // How often a plate is printed for so many {units, drawers, and accessories by their ids} (planned(), planner.js): a test once, one in place of another plate never. "test": the tests take some of it, as for so many more
 function timesOf(f, need) {
   if (f.once || f.instead) return f.once ? 1 : 0;
-  const it = extra(f); return Math.ceil((it ? need[it.id] || 0 : f.per === "drawer" ? need.drawers + (f.test || 0) : need.units) / (f.boxes || f.pegs || 1));
+  const it = extra(f); return Math.ceil((it ? need[it.id] || 0 : f.per === "drawer" ? need.drawers + (f.test || 0) : need.units) / (f.boxes || f.clips || 1));
 }
 // The trays' by their names after "print-": the parts on one, by their files' names, and the rows of the slicer's figures that are for it
 const PRINTS = {
@@ -87,10 +87,10 @@ function told(t) {
   return { title: up(head.trim()), say: rest && up(rest) + (/[.!?]$/.test(rest) ? "" : ".") };
 }
 function shopping(c) {                                 // [what, how much], for the rounds planned
-  const need = planned(c), { units, drawers } = need, rows = orderParts(c, need), of = mat => rows.filter(r => r.mat === mat).reduce((a, r) => a + r.qty * (r.g || 0), 0), strip = rows.filter(r => r.length), foam = rows.find(r => r.area);
-  const tpu = rows.find(r => r.mat === "tpu"), silica = c.silica_g ? drawers * c.silica_g / drawersOf(c).length : c.supports && units * c.supports.silica_g_per_layer;
-  return [["PLA", grams(of("tray"))], ["PETG", of("petg") && grams(of("petg"))], [tpu && (/TPU \w+/.exec(tpu.name) || ["TPU"])[0], tpu && `${of("tpu").toFixed(1)} g`], ["For the wall", need.says && `${need.says}: ${plural(need.base, "base")} and ${plural(need.peg, "peg")}, all of it in the sums`],
-    ...(c.buy || []), ["Sponge strip", strip.length && `${(strip.reduce((a, r) => a + r.qty * r.length, 0) / 1000).toFixed(2)} m, 6 × 3 mm, self-adhesive, closed-cell (EPDM or silicone)`], ["Foam sheet", foam && `${Math.ceil(foam.area * foam.qty)} cm², ${foam.thickness} mm, closed-cell`],
+  const need = planned(c), { units, drawers } = need, rows = orderParts(c, need), of = mat => rows.filter(r => r.mat === mat).reduce((a, r) => a + r.qty * (r.g || 0), 0), sponge = what => rows.filter(r => r.length && what.test(r.name)).reduce((a, r) => a + r.qty * r.length, 0), foam = rows.find(r => r.area);
+  const silica = c.silica_g ? drawers * c.silica_g / drawersOf(c).length : c.supports && units * c.supports.silica_g_per_layer;
+  return [["PLA", grams(of("tray"))], ["PETG", of("petg") && grams(of("petg"))], ["For the wall", need.says && `${need.says}: ${wallNeeds(need)}, all of it in the sums`],
+    ...(c.buy || []), ["Seal cord", sponge(/cord/i) && `${asMetres(sponge(/cord/i))}, 3 mm round, soft closed-cell silicone sponge`], ["Seal strip", sponge(/strip/i) && `${asMetres(sponge(/strip/i))}, 6 × 3 mm, self-adhesive closed-cell sponge`], ["Foam sheet", foam && `${Math.ceil(foam.area * foam.qty)} cm², ${foam.thickness} mm, closed-cell`],
     ["Silica gel", silica && `${g1(silica)} g of beads`]].filter(r => r[1]);
 }
 
@@ -105,7 +105,7 @@ function buildEnter(hash) {
 }
 function buildLeave() { BD.token++; BD.go++; BD.playing = BD.run = false; BD.steps = []; BD.on = BD.want = BD.more = BD.shows = null; A.spec = null; A.list = []; LOOK.grow = LOOK.floor = null; if (mode === "build") Card.back(true); pieceGone(false); }
 function buildHash() {
-  const c = cal, flags = [isOn("split", c) && "split", (BD.want ?? BD.at) && "s" + ((BD.want ?? BD.at) + 1), ["plan", "files"].includes(Card.at) && Card.at, ...editFlags(c.id)].filter(Boolean).join(",");
+  const c = cal, flags = [isOn("split", c) && "split", frontFlag(), (BD.want ?? BD.at) && "s" + ((BD.want ?? BD.at) + 1), ["plan", "files"].includes(Card.at) && Card.at, ...editFlags(c.id)].filter(Boolean).join(",");
   BD.hash = ["build", c.id, $("variant").value, $("layers").value].concat(flags || []).join("/");
   setAddress(withProduct(BD.hash));
 }
@@ -235,7 +235,7 @@ function whatButton(id, c, layered = true) {            // a page's button that 
 function stepFace(S) {                                 // the main one: which step, its title, a sentence, its figures, and what to do
   const n = BD.steps.length, c = S.c || cal, last = BD.at === n - 1, waits = BD.want !== null, load = [], figs = [], links = [];
   whatButton("bwhat", c, !productAnim(c)); refresh("bnum", `${BD.at + 1} of ${n}${icon("down")}`);
-  if (S.phase === "get") { const KINDS = ["PLA", "PETG", "Foam sheet", "Sponge strip", "Motor"], all = shopping(c).filter(r => r[0] !== "For the wall"), rows = [...all].sort((a, b) => [a, b].map(r => (KINDS.indexOf(r[0]) + 9) % 9).reduce((x, y) => x - y)).slice(0, 4);      // what this one is made of, then the small things
+  if (S.phase === "get") { const KINDS = ["PLA", "PETG", "Foam sheet", "Seal cord", "Seal strip", "Motor"], all = shopping(c).filter(r => r[0] !== "For the wall"), rows = [...all].sort((a, b) => [a, b].map(r => (KINDS.indexOf(r[0]) + 9) % 9).reduce((x, y) => x - y)).slice(0, 4);      // what this one is made of, then the small things
      figs.push(`<dl class="facts">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${String(v).split(/, |; /)[0]}</dd></div>`).join("")}</dl>`); links.push(`<button class="btn" id="ball" data-go="plan">All ${all.length} things</button>`); }
   else if (S.cut) { const foam = planParts(c, 1, S.times).find(r => r.area); figs.push(`<span><b>${plural(S.parts.length * (S.times || 1), "pad")}</b></span>`, foam ? `<span><b>${Math.ceil(foam.area * foam.qty)} cm²</b> of foam</span>` : ""); load.push(loadLink(S.cut, "Download the cut sheet", "bmain", "main")); }
   else if (S.phase === "print") {
@@ -286,6 +286,6 @@ function stepList() {                                  // all of them, in their 
 }
 $("steps").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (!b) return; BD.run = false; Card.back(true); if (+b.dataset.n !== BD.at) buildGo(+b.dataset.n); });
 function chooseFace() {                                // what to build: the choices are in viewer.html; here, what they come to
-  const c = cal, need = planned(c), rounds = c.capacity && (plan.rounds[c.id] || c.capacity), over = (c.print_files || []).filter(f => !f.instead && extra(f) && !BD.steps.some(s => (s.files || []).some(o => o.file === f.file))).map(f => f.name.toLowerCase() + "s");
-  fill($("bsum"), !rounds ? "" : `<p>For ${plural(rounds, "round")}: ${[plural(need.units, (cfg.unit || "Tray").toLowerCase()), need.says && plural(need.base, "base"), need.says && plural(need.peg, "peg")].filter(Boolean).join(", ")}${need.says ? ` (${need.says})` : ""}.</p>${over.length ? `<p class="note">${esc(over.join(" and ").replace(/^./, x => x.toUpperCase()))} are extra: their plates are under All files.</p>` : ""}<div class="chips"><button class="btn" id="bmoreof" data-go="plan">${esc($("planner").dataset.title)}</button><button class="btn" id="bfilesof" data-go="files">All files</button></div>`);
+  const c = cal, need = planned(c), rounds = c.capacity && (plan.rounds[c.id] || c.capacity), over = (c.print_files || []).filter(f => extra(f) && !need[extra(f).id] && !BD.steps.some(s => (s.files || []).some(o => o.file === f.file))).map(f => f.name.toLowerCase() + "s");
+  fill($("bsum"), !rounds ? "" : `<p>For ${plural(rounds, "round")}: ${[plural(need.units, (cfg.unit || "Tray").toLowerCase()), need.says && plural(need.base, "base"), need.says && plural(need.clip, "clip")].filter(Boolean).join(", ")}${need.says ? ` (${need.says})` : ""}.</p>${over.length ? `<p class="note">${esc(over.join(" and ").replace(/^./, x => x.toUpperCase()))} are extra: their plates are under All files.</p>` : ""}<div class="chips"><button class="btn" id="bmoreof" data-go="plan">${esc($("planner").dataset.title)}</button><button class="btn" id="bfilesof" data-go="files">All files</button></div>`);
 }

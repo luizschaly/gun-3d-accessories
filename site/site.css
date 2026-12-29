@@ -14,8 +14,8 @@
   --notch: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --gutter: max(20px, var(--notch));      /* beside a page's text; wider on a phone held sideways that has a notch */
   /* Movement: a page opens once, then it is still. Nothing appears by scrolling; the products are what moves. Every time and curve of the site is one of these (site.js and viewer/card.js read them too).
      --open, --lamp: a page opens, and its light comes up. --glide, --leave: the home page's cards go to other places; some leave. --swap, --grow, --in: the viewer's card: the old words go, it takes its new
-     height, the new ones come. --menu: menus, the search, the mark of what is chosen. --quick: the colour and the light of what is pointed at or pressed. --bar: the navbar's ground. --wait: before a load is said to be one; --round: its ring. */
-  --open: 1s ease-in-out; --lamp: .5s ease-in-out; --glide: .65s; --leave: .15s; --swap: .12s; --grow: .45s; --in: .25s; --menu: .16s; --quick: .15s; --bar: .2s; --wait: .25s; --round: .8s;
+     height, the new ones come. --menu: menus, the search, the mark of what is chosen. --quick: the colour and the light of what is pointed at or pressed. --knob: a drawer's knob, before it opens and after it shuts. --bar: the navbar's ground. --wait: before a load is said to be one; --round: its ring. */
+  --open: 1s ease-in-out; --lamp: .5s ease-in-out; --glide: .65s; --leave: .15s; --swap: .12s; --grow: .45s; --in: .25s; --menu: .16s; --quick: .15s; --knob: .18s; --bar: .2s; --wait: .25s; --round: .8s;
   --out: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.25, 1.15, .45, 1);
   transition: --cal var(--quick);
 }

@@ -21,7 +21,7 @@ const HEAD = `#version 300 es
 // rot, off: the mesh's pose and place in its assembly; brot, boff: where physics has moved that assembly's body
 // felt: a loaded part's corner (stress.js): how far it moves, mm, and its stress as a part of the colours' scale (below 0: none)
 const PLACE = `in vec3 p; in vec3 n; in vec4 felt; uniform mat3 rot, brot; uniform vec3 off, boff; uniform mat4 vp; uniform float bend;`;
-const VS = HEAD + PLACE + `out vec3 vn, vw, vl, vo; out float heat; flat out vec3 up;
+const VS = HEAD + PLACE + `out vec3 vn, vw, vo; centroid out vec3 vl; out float heat; flat out vec3 up;
   invariant gl_Position;
   void main() { vo = p; heat = felt.w; vl = rot * p + off + felt.xyz * bend; vw = brot * vl + boff; vn = brot * (rot * n); up = brot * rot[2]; gl_Position = vp * vec4(vw, 1.0); }`;
 // The light. sun(): how much of the key light reaches a point (a depth map seen from the light). sky(): how much of the
@@ -54,7 +54,7 @@ const LIGHT = `
 // The stress colours: like metal warming up, lighter all the way; and one that is none of them, for plastic past breaking.
 const HEAT = ["#2F9E6C", "#86BD4C", "#EBC53E", "#F28C2F", "#E5512B", "#CF1B27"], BROKEN = "#9B45F0";
 document.documentElement.style.setProperty("--heat", `linear-gradient(90deg, ${HEAT.join()})`);
-const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; in float heat; flat in vec3 up; out vec4 color;
+const FS = HEAD + LIGHT + `in vec3 vn, vw, vo; centroid in vec3 vl; in float heat; flat in vec3 up; out vec4 color;
   uniform vec3 col, col2, eye, hot, ramp[6], broken; uniform vec4 clip, tt, mat; uniform float sec, alpha, glow, ton, px, holo, card;
   vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
   // a photo studio around the parts: a big soft light overhead, a tall one to the left, a dim room
@@ -98,6 +98,7 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; in float heat; flat in vec3 u
     float spec = a2 / (3.14159 * q * q) * 0.25 / ((nv * (1.0 - k) + k) * (lit * (1.0 - k) + k));
     vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(H, V), 0.0), 5.0), Fr = F0 + (max(vec3(1.0 - rough), F0) - F0) * pow(1.0 - nv, 5.0);
     vec3 around = mix(vec3(0.13, 0.13, 0.125), vec3(0.46, 0.49, 0.50), 0.5 + 0.5 * N.z) * open + (0.12 + 0.75 * under) * nv;      // the sky, the floor's bounce, a lamp by the camera (brighter from below)
+    float black = step(card, 0.5) * (1.0 - smoothstep(0.012, 0.045, dot(base, vec3(0.2126, 0.7152, 0.0722)))); around += black * (0.5 * nv + 8.0 * max(N.z, 0.0) * (1.0 - open));      // black plastic (a slider's frames): more of the lamp, and small ledges catch the sky, or the fine lines down its sides drown in the dark
     vec3 c = base * (1.0 - metal) * (around + 1.15 * lit) + mat.w * (F * spec * lit * 2.0 + Fr * room(reflect(-V, N), rough) * mix(0.35, 1.0, dim));
     c += base * glow * 0.5;
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c *= (1.0 + l / 6.0) / (1.0 + l * 0.55);
@@ -239,8 +240,7 @@ function matter(it) {
   const n = it.name || "";
   if (n === "Rounds") return [0.4, 0.45, 0, 1];
   if (it.stretch) return [0.34, 0.6, 0, 1];             // the sorter's empty cases, in their caliber's colour
-  if (/foam|sponge|strip/i.test(n)) return [0.95, 0, 0, 0.25];
-  if (/bumper/i.test(n)) return [0.7, 0, 0, 0.6];
+  if (/foam|sponge|strip|cord/i.test(n)) return [0.95, 0, 0, 0.25];
   if (n === "Frame") return [0.65, 0, it.m.printed ? 1 : 0, 0.7];      // the slider's, matt
   return [0.42, 0, it.m.printed ? 1 : 0, 1];
 }

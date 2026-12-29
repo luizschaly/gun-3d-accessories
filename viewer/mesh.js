@@ -160,8 +160,8 @@ const shifts = (m, off) => m.pose.map(([, , t], a) => t + off[a]);              
 const shown3 = (pose, off, v, i) => pose.map(([k, s], a) => s * v[i + k] + off[a]);      // the file's point v[i..] as shown
 // how.flip: the file is stored in its print pose (from v8 the lids lie plate-down); turn it 180 degrees about X inside
 // its own bounding box to show it assembled. how.stand: the file is stored standing on its end, the way it prints
-// (a slider's frame, its closed back down; its head and card, on their backs); lay it down, its top end towards -y, at y = 0; the file's y is its height. how.side: a quarter turn about y stands up what prints on its side
-// (a bumper), its top at x = 0. how.turn: [x, y], turn
+// (a slider's frame, its closed back down; its card, on its back); lay it down, its top end towards -y, at y = 0; the file's y is its height. how.side: a quarter turn about y stands up what prints on its side
+// (a slider's left runner), its top at x = 0; -1: the other way (its right one), its top away from there. how.turn: [x, y], turn
 // it 180 degrees about the vertical line through that point (the second copy of a split tray's half). In that order.
 function posed(m, { flip, stand, side, turn }, path = "") {
   let { min, max, pose } = m, home = m.home || [min, max];      // home: the bounds before the part was changed (edit.js), so it stays where it sits
@@ -171,16 +171,16 @@ function posed(m, { flip, stand, side, turn }, path = "") {
   };
   if (flip) step([0, 1, 0], [1, -1, home[0][1] + home[1][1]], [2, -1, home[0][2] + home[1][2]]);
   if (stand) step([0, 1, 0], [2, -1, home[1][2]], [1, 1, 0]);
-  if (side) step([2, -1, home[1][2]], [1, 1, 0], [0, 1, 0]);
+  if (side) step(...side < 0 ? [[2, 1, 0], [1, 1, 0], [0, -1, home[1][0]]] : [[2, -1, home[1][2]], [1, 1, 0], [0, 1, 0]]);
   if (turn) step([0, -1, 2 * turn[0]], [1, -1, 2 * turn[1]], [2, 1, 0]);
   const rot = new Float32Array(9);                   // the pose's axes as the shader's matrix, by columns
   pose.forEach(([k, s], a) => rot[3 * k + a] = s);
   return { ...m, min, max, home, pose, rot, tone: labelFace(path, flip, turn, stand), raised: RAISED.test(path), printed: !!path && !/\/_assembly\/|_route\.stl$/.test(path) };      // printed: the file's z is the printer's
 }
-// The face a part's two-colour label is on, as [axis, sign] in the mesh as shown (after flip / stand / turn): the sliders' cards (standing in the drawer: the face towards -y; as
+// The face a part's two-colour label is on, as [axis, sign] in the mesh as shown (after flip / stand / turn): the sliders' cards (standing in a drawer's front: the face towards -y; as
 // printed: up) and the trays' cassette lids (plate down in the file, up when flipped). The generators make both 0.6 mm deep, where the 3MF files change filament: a lid's
 // is engraved, a card's stands out (RAISED), so there the second colour is in front.
-const RAISED = /_card(-foam)?\.stl$/i;
+const RAISED = /_card-(knob|pull)(-foam)?\.stl$/i;
 function labelFace(path, flip, turn, stand) {
   const f = RAISED.test(path) ? stand ? [1, -1] : [2, 1] : /cassette-lid\.stl$/i.test(path) ? [2, flip ? 1 : -1] : null;
   return f && turn && f[0] < 2 ? [f[0], -f[1]] : f;

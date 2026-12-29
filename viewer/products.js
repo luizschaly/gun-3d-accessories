@@ -20,8 +20,8 @@ const PAGES = {
   live: { ok: () => liveOK(), enter: h => liveEnter(h), leave: () => liveLeave(), again: true },
 };
 const saved = {};                                      // page -> {items, cam, hash}
-const HINTS = TOUCH ? { current: "Tap a part to pick it", playground: "Tap a tile or a frame to place the next one, pull a drawer by its head", simulate: "Tap a case to follow it", live: "Tap a case on the card to drop it in", try: "Drag a part to pick it up", build: "Tap a piece to see how to print it" }
-  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a frame to place the next one, pull a drawer by its head", simulate: "Click a case to follow it", live: "Click a case on the card to drop it in", try: "Drag a part to pick it up, drag beside it to turn the view", build: "Point at a piece to see how to print it" };
+const HINTS = TOUCH ? { current: "Tap a part to pick it", playground: "Tap a tile or a frame to place the next one, pull a drawer by its front", simulate: "Tap a case to follow it", live: "Tap a case on the card to drop it in", try: "Drag a part to pick it up", build: "Tap a piece to see how to print it" }
+  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a frame to place the next one, pull a drawer by its front", simulate: "Click a case to follow it", live: "Click a case on the card to drop it in", try: "Drag a part to pick it up, drag beside it to turn the view", build: "Point at a piece to see how to print it" };
 const tabName = () => $(Object.keys(MODES).find(b => MODES[b] === mode)).textContent;
 let tabAt = "current";                                 // the page whose tab was brought into view last
 function showMode() {                                  // what belongs to this category: elements marked data-for
@@ -38,7 +38,7 @@ function showMode() {                                  // what belongs to this c
   sync(); found();
 }
 // What a page was at (its rounds, its step) holds for the box it had then; with another one chosen since, it opens on that one
-const kept = h => h && cal && `${h}/`.includes(`/${cal.id}/${$("variant").value}/${$("layers").value}/`) ? h : "";
+const kept = h => h && cal && `${h}/`.includes(`/${cal.id}/${$("variant").value}/${$("layers").value}/`) && frontOf(h.split("/").pop().split(",")) === FRONT.now ? h : "";
 function setMode(m, hash) {
   if (!cfg || m === mode && !hash || PAGES[m] && !PAGES[m].ok()) return;
   glideEnd(); editOff(true); MS.pts = []; partPick(null);
@@ -70,7 +70,7 @@ $("mbuild").onclick = () => setMode("build"); $("mopen").onclick = () => { if (A
 
 // ------------------------------------------------------------------ the address
 // Every address starts with the product: #<product>/<version>/<caliber>/<variant>/<layers>/<flags>. flags, comma
-// separated: those of SWITCHES, "r<n>" (rounds shown) and those of parts.js. Only the
+// separated: those of SWITCHES, "pull" (the front, when it isn't the first), "r<n>" (rounds shown) and those of parts.js. Only the
 // current version is kept, the first in config.json: a link to an older one opens it. Links without a known product are
 // the first product's (from before products.json).
 let INDEX = null, PRODUCT = null;
@@ -78,18 +78,22 @@ const byCategory = () => !INDEX ? [] : [...(INDEX.categories || []), { name: "Pr
 // The view's switches: [checkbox (its label is <id>l), the caliber field it needs, its flag in the address]
 const SWITCHES = [["split", "split", "split"], ["row", "row_pitch", "row"]];
 const isOn = (id, c) => mode !== "try" && !!(c && c[SWITCHES.find(s => s[0] === id)[1]] && $(id).checked);
-// The version with its calibers expanded (viewer/config.js) for a variant: the chosen one unless named.
+// Which front a drawer has, where a product names some (its version's "fronts": {key: name}): the first, unless the address names the other
+const FRONT = { now: "knob" }, frontOf = flags => { const keys = Object.keys(cfg.versions[VERSION].fronts || {}); return keys.slice(1).find(k => flags.includes(k)) || keys[0] || "knob"; };
+const frontFlag = () => $("front").selectedIndex > 0 && FRONT.now;      // for an address
+// The version with its calibers expanded (viewer/config.js) for a variant and with one front: the chosen ones unless named.
 const expanded = new Map();
 const currentVariant = () => $("variant").value || (cfg && cfg.default_variant) || "insert";
-function versionSet(variant = currentVariant()) {
-  if (!expanded.has(variant)) {
+function versionSet(variant = currentVariant(), front = FRONT.now) {
+  const key = `${variant} ${front}`;
+  if (!expanded.has(key)) {
     const raw = cfg.versions[VERSION];
-    const s = { ...raw, calibers: (raw.calibers || raw.items || []).map(c => expandCal(c, raw.templates, variant)) };
+    const s = { ...raw, calibers: (raw.calibers || raw.items || []).map(c => withFront(expandCal(c, raw.templates, variant), front)) };
     delete s.templates;
     for (const c of s.calibers) { c.files = c.files || {}; if (!c.files.insert && c.files.main) c.files.insert = c.files.main; }
-    expanded.set(variant, s);
+    expanded.set(key, s);
   }
-  return expanded.get(variant);
+  return expanded.get(key);
 }
 const plainHash = h => (h || "").replace(/^#/, "").replace(/(%[0-9a-f]{2})+/gi, m => { try { return decodeURIComponent(m); } catch { return ""; } });      // an address as text; what is no text in it is left out
 function splitHash(h) {
@@ -198,6 +202,7 @@ function applyCurrentHash(hash, quiet) {
   for (const [box, , flag] of SWITCHES) $(box).checked = fl.includes(flag);
   partFlags(old && versionSet("insert").calibers.some(c => c.drawers) ? fl.filter(f => !/^hide/.test(f)) : fl);
   const r = fl.find(f => /^r\d+$/.test(f));
+  FRONT.now = frontOf(fl);
   pendingRounds = r ? +r.slice(1) : id ? 0 : 1e4;      // a bare product opens full; an address that names a caliber says itself how many
   useCalibers(id, variant, quiet);
 }
@@ -214,6 +219,7 @@ function useCalibers(id, variant, quiet) {
   $("variant").value = keys.includes(variant) ? variant : keys.includes(cfg.default_variant) ? cfg.default_variant : "insert";
   $("variant").hidden = keys.length < 2;
   set = versionSet();
+  $("front").replaceChildren(...Object.entries(set.fronts || {}).map(([k, name]) => new Option(name, k))); $("front").value = FRONT.now; $("front").hidden = !set.fronts;
   $("cals").replaceChildren(...set.calibers.map(c => calButton(c, c.name, () => select(c.id), simOK()))); $("cals").classList.remove("ready");
   for (const [box, field] of SWITCHES) $(box + "l").hidden = !set.calibers.some(c => c[field]);
   $("layers").hidden = !set.calibers.some(c => c.layer_pitch);         // stacking products only
@@ -223,7 +229,8 @@ function useCalibers(id, variant, quiet) {
   select(set.calibers.some(c => c.id === id) ? id : set.calibers[0].id, quiet);
 }
 for (const id of ["layers", ...SWITCHES.map(s => s[0])]) $(id).onchange = () => show(true);
-$("variant").onchange = () => {                       // the calibers again, expanded for the variant
+$("variant").onchange = $("front").onchange = () => {   // the calibers again, expanded for the variant and with the front
+  if ($("front").value) FRONT.now = $("front").value;
   set = versionSet(); cal = set.calibers.find(c => c.id === (cal && cal.id)) || set.calibers[0];
   show(true);
 };
@@ -236,7 +243,7 @@ function select(id, quiet) {
 
 const layersOf = c => c.layer_pitch ? +$("layers").value : 1, laid = c => ({ split: isOn("split", c), row: isOn("row", c), route: !!cfg.simulation });      // for productItems (stack.js)
 function saveCurrentHash() {
-  const c = cal, n = roundsWanted(), fl = SWITCHES.filter(([box, field]) => c[field] && $(box).checked).map(s => s[2]).concat(partFlagsNow(c));
+  const c = cal, n = roundsWanted(), fl = SWITCHES.filter(([box, field]) => c[field] && $(box).checked).map(s => s[2]).concat(frontFlag() || [], partFlagsNow(c));
   if (n) fl.push("r" + n);
   fl.push(...editFlags(c.id));
   const at = [VERSION, c.id, $("variant").value, $("layers").value]; if (fl.length) at.push(fl.join(","));

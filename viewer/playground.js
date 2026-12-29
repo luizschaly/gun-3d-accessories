@@ -6,8 +6,8 @@
 // open ("*40": 40 mm out). flags: "r" rounds, "c:<caliber>", "v:<variant>" (the next drawer's), "nobase" no bases, "covers", "s:<W>x<D>x<H>" a shelf (mm), "stress" or "on:<board><mm>" the
 // stress, on a table or on a board this thick (shelf.js), "list" the card open at the print list (prints.js). A small caliber that stands alone there was a box of its own once (v11): playParse()
 //
-// cols: "<i>,<j>" -> its frames, {drawers: [{id: "<caliber>[~<variant>]", open: mm}]}. boxes: what is drawn of them, one for each frame: {frame, i, j, k, key, z, aabb, outline, drawers: [{d, c, n, head}]},
-// d the frame's own drawer, c its caliber, n 0 the lower one, head where its head is while shut. joins: what holds them together and covers them (playJoins). mark: where the keyboard is
+// cols: "<i>,<j>" -> its frames, {drawers: [{id: "<caliber>[~<variant>]", open: mm}]}. boxes: what is drawn of them, one for each frame: {frame, i, j, k, key, z, aabb, outline, drawers: [{d, c, n, front}]},
+// d the frame's own drawer, c its caliber, n 0 the lower one, front where its front is while shut. joins: what holds them together and covers them (playJoins). mark: where the keyboard is
 const PL = { cols: new Map(), tool: "add", cal: null, variant: "insert", rounds: false, acc: true, covers: false, shelf: null, over: new Set(), shelfItems: [], undo: [], items: [], tileItems: [], markItems: [], ghost: [], hover: null, mark: null, boxes: [], joins: [], bare: 0, cells: [], token: 0, built: 0, dims: null, last: null };
 const playItems = () => PL.items.concat(SH.items.length ? SH.items : PL.tileItems.concat(PL.markItems), PL.shelfItems);
 const WDH = ["width", "depth", "height"];
@@ -47,55 +47,45 @@ function playHash() {
 }
 
 // ------------------------------------------------------------------ where everything is
-// A frame's size, drawers shut and heads left out: its left side x0, front y0, back y1, how far its underside is below a drawer's zero (fl), how far the heads stand out (lip). Row 1 turns round about (wx, wy)
+// A frame's size, drawers shut and fronts left out: its left side x0, front y0, back y1, how far its underside is below a drawer's zero (fl), how far the fronts stand out (lip). Row 1 turns round about (wx, wy)
 function playDims() {
   const c = set.calibers[0], P = c.row_pitch, at = name => c.parts.find(p => p.name === name).at, [x0, y0, z0] = at("Frame"), y1 = y0 + c.size[1];
-  return { P, x0, y0, y1, fl: -z0, wx: x0 + P / 2, wy: y1, lip: y0 - at("Head")[1] };
+  return { P, x0, y0, y1, fl: -z0, wx: x0 + P / 2, wy: y1, lip: y0 - c.parts.find(isFront).at[1] };
 }
 // Where a part at a (in a frame's own place) goes in column i, row j: its turn for mesh(), and its place when moved by dm
 const playAt = (i, j, a) => ({ turn: j ? [PL.dims.wx - a[0], PL.dims.wy - a[1]] : null,
   off: (z, dm = NOWHERE) => [i * PL.dims.P + a[0] + (j ? -dm[0] : dm[0]), a[1] + (j ? -dm[1] : dm[1]), z + a[2] + dm[2]] });
-function playAABB(i, j, z) {                           // a frame, without its heads: [lo, hi]
+function playAABB(i, j, z) {                           // a frame, without its fronts: [lo, hi]
   const D = PL.dims, x = i * D.P + D.x0, zb = z - D.fl, depth = D.y1 - D.y0;
   return [[x, j ? D.y1 : D.y0, zb], [x + D.P, j ? D.y1 + depth : D.y1, zb + set.calibers[0].layer_pitch]];
 }
 const playFloor = () => -PL.dims.fl - (PL.acc ? set.accessories.base_t : 0) - 0.8;      // the grid, under the bases
 const beside = ({ i, j }, side) => `${i + (j ? -side : side)},${j}`;      // the column at a frame's own right (1) or left (-1)
-// What goes with the frames, [{a: the accessory, box: with which frame, at, how: its pose, half: turned half round about the frame's middle}]: a peg under each one, to its base or to the frame below,
-// and one between every two side by side; the bases with their toes, linked; the covers, each with its peg. bare: the side covers left out, for there is no room beside a lower column's top cover
+// What goes with the frames, [{a: the accessory, box: with which frame, at, how: its pose}]: the bases with their feet, and the covers. bare: covers left out, for want of room
 function playJoins(boxes) {
-  const A = Object.fromEntries(set.accessories.items.map(a => [a.id, a])), { peg } = A, wide = PL.dims.P, high = set.calibers[0].layer_pitch, out = []; let bare = 0;
+  const A = Object.fromEntries(set.accessories.items.map(a => [a.id, a])), out = [], put = (a, box) => out.push({ a, box, at: a.at, how: a });
   for (const box of boxes) {
-    const { k, key } = box, put = (a, at = a.at, more) => out.push({ a, box, at, how: { flip: a.flip }, ...more }), side = (shift = 0) => put(peg, add(peg.beside.at, [shift, 0, 0]), { how: { side: true } }), next = s => playCol(beside(box, s)).length;
-    if (k || PL.acc) put(peg, sub(peg.at, [0, 0, high]));
-    if (!k && PL.acc) { for (const id of ["base", "toe-left", "toe-right"]) put(A[id]); if (next(1)) put(A["base-link"]); }
-    if (next(-1) > k) side();
-    if (!PL.covers) continue;
-    if (k === playCol(key).length - 1) { put(A["cover-top"]); put(peg); }
-    for (const s of [-1, 1]) { const n = next(s); if (n > k) continue; if (n && n === k) { bare++; continue; } put(A["cover-side"], undefined, s < 0 ? { half: true, how: { flip: true } } : {}); side(s < 0 ? 0 : wide); }
+    if (!box.k && PL.acc) for (const id of ["base", "foot-left", "foot-right"]) put(A[id], box);
+    if (PL.covers && box.k === playCol(box.key).length - 1) put(A["cover-plain"], box);
   }
-  return { joins: out, bare };
+  return { joins: out, bare: 0 };
 }
 
 // ------------------------------------------------------------------ what is drawn
 const playPart = async (p, i, j, z, at, how = p) => { const to = playAt(i, j, at); return { m: await mesh(p.view || p.file, { flip: how.flip, stand: how.stand, side: how.side, turn: to.turn }), off: to.off(z), name: p.name, col: hex(p.color), place: dm => to.off(z, dm) }; };
-async function playJoinItem({ a, box, at, how, half }) {
-  const { i, j, z } = box, D = PL.dims; if (!half) return { ...await playPart(a, i, j, z, at, how), box, acc: a };
-  const mid = [D.wx, (D.y0 + D.y1) / 2];               // turned about the middle; in the back row that and the row's own turn are a move
-  return { m: await mesh(a.view || a.file, { ...how, turn: j ? null : mid }), off: add(at, [i * D.P, j ? 2 * (D.wy - mid[1]) : 0, z]), name: a.name, col: hex(a.color), box, acc: a };
-}
+const playJoinItem = async ({ a, box, at, how }) => ({ ...await playPart(a, box.i, box.j, box.z, at, how), box, acc: a });
 // The items of one frame and its drawers, shut. ghost: the frame and the drawers' fronts, see-through, in the caliber's colour
 async function playBoxItems({ frame, i, j, z }, ghost) {
-  const jobs = [], first = playCal(frame.drawers[0].id), seen = p => ghost ? /^(Head|Card)$/.test(p.name) : !SH.on || !/deck|pad|strip/i.test(p.name), look = it => Object.assign(it, ghost ? { alpha: 0.38, ghost, col: hex(first.color) } : SH.on ? { col: SLATE } : {});
+  const jobs = [], first = playCal(frame.drawers[0].id), seen = p => ghost ? onFront(p) : !SH.on || !/deck|pad|strip|cord/i.test(p.name), look = it => Object.assign(it, ghost ? { alpha: 0.38, ghost, col: hex(first.color) } : SH.on ? { col: SLATE } : {});
   for (const p of first.parts) if (!p.with_drawer) jobs.push(playPart(p, i, j, z, p.at).then(look));
   frame.drawers.forEach((d, n) => {
-    const c = playCal(d.id), by = drawersOf(c)[n], own = { d, drawer: n, slides: true }, tray = { file: c.files.insert, name: "Tray", color: ((c.print_parts || []).find(r => r.file === c.files.insert) || c).color || c.color };
-    for (const p of [tray, ...c.parts.filter(p => p.with_drawer)]) if (seen(p)) jobs.push(playPart(p, i, j, z, add(by, p.at || NOWHERE)).then(it => Object.assign(look(it), own)));
+    const c = playCal(d.id), by = drawersOf(c)[n], own = { d, drawer: n, slides: 1 }, tray = { file: c.files.insert, name: "Tray", color: ((c.print_parts || []).find(r => r.file === c.files.insert) || c).color || c.color };
+    for (const p of [tray, ...c.parts.filter(p => p.with_drawer)]) if (seen(p)) jobs.push(playPart(p, i, j, z, add(by, p.at || NOWHERE)).then(it => Object.assign(look(it), own, { slides: p.slides ?? 1 })));
     if ((PL.rounds || SH.on) && !ghost && c.holes && c.cartridge) { const at = playAt(i, j, by); jobs.push(...roundsAt(c, c.holes.length, at.off(z), { ...own, kind: "rounds", place: dm => at.off(z, dm) }, at.turn).map(it => SH.on ? veil(it, 0.5) : it)); }
   });
   return Promise.all(jobs);
 }
-const playPut = it => { if (it.d) it.off = it.place(set.calibers[0].open.map(v => v / playTravel() * it.d.open)); };      // a drawer's part, as far out as the drawer is
+const playPut = it => { if (it.d) it.off = it.place(set.calibers[0].open.map(v => v / playTravel() * outAt(it.d.open) * it.slides)); };      // a drawer's part, as far out as the drawer is
 // The grid tiles: under every column and one further out on each side, both rows.
 function playTiles() {
   const is = [...PL.cols.keys()].filter(k => playCol(k).length).map(parseFloat), lo = is.length ? Math.max(-PLAY_WIDE, Math.min(...is) - 1) : -1, hi = is.length ? Math.min(PLAY_WIDE, Math.max(...is) + 1) : 2;
@@ -124,8 +114,8 @@ async function playBuild(reframe, says) {      // says: a line about the wall, o
   for (const it of PL.items) feltDrop(it);
   if (!SH.on) shelfDrop();
   Object.assign(PL, { boxes, joins, bare, cut: editFlags().length > 0, items: lists.flat(), hover: null, ghost: [], ghostSig: null });
-  const reach = new Map(boxes.map(b => [b, []]));      // how far each frame goes with its drawers shut and what is on it, and its heads
-  for (const it of PL.items) if (it.kind !== "rounds") { const b = boxOf(it); reach.get(it.box).push(b); if (it.name === "Head") it.box.drawers[it.drawer].head = b; }
+  const reach = new Map(boxes.map(b => [b, []]));      // how far each frame goes with its drawers shut and what is on it, and its fronts
+  for (const it of PL.items) if (it.kind !== "rounds") { const b = boxOf(it); reach.get(it.box).push(b); if (isFront(it)) it.box.drawers[it.drawer].front = b; }
   for (const box of boxes) box.outline = around(reach.get(box));
   PL.items.forEach(playPut); playTiles(); playShelf(); playMarkFit();
   playScene();
@@ -137,7 +127,7 @@ async function playBuild(reframe, says) {      // says: a line about the wall, o
 }
 // What a shut drawer has in it can't be seen, unless the wall is see-through, cut open or under Stress, or a part was changed in the Editor (cut: it can have a hole): left out, a big wall turns as
 // smoothly as a small one (a tray has five times the triangles of its frame)
-const playShut = it => it.d && it.d.open < 0.01 && !/^(Head|Card|Seal strip)$/.test(it.name) && !SH.on && !LOOK.ghost && !PL.cut && !$("sec").value;
+const playShut = it => it.d && it.d.open < 0.01 && !onFront(it) && !SH.on && !LOOK.ghost && !PL.cut && !$("sec").value;
 function playScene() {
   const lit = it => PL.hover && it.box === PL.hover.box && (PL.hover.n === undefined || it.drawer === PL.hover.n);      // hover: {box, n: of its drawers, or none: all of it}
   for (const it of PL.items) it.glow = lit(it) ? 0.6 : PL.over.has(it.box) ? 0.5 : 0;
@@ -159,26 +149,26 @@ function hitAABB(ray, lo, hi) {                        // slab test: the entry d
   }
   return tn <= tf && tf > 0 && n ? { t: tn, n } : null;
 }
-// A drawer's head and what is out behind it: [[lo, hi], …], the head first
-function playDrawerBoxes({ aabb: [a, b], j }, { d, head: [lo, hi] }) {
+// A drawer's front and what is out behind it: [[lo, hi], …], the front first
+function playDrawerBoxes({ aabb: [a, b], j }, { d, front: [lo, hi] }) {
   const s = j ? 1 : -1, y = s * d.open, at = [[lo[0], lo[1] + y, lo[2]], [hi[0], hi[1] + y, hi[2]]];
   return d.open ? [at, j ? [[lo[0], b[1], lo[2]], [hi[0], at[1][1], hi[2]]] : [[lo[0], at[0][1], lo[2]], [hi[0], a[1], hi[2]]]] : [at];
 }
-// What is under the pointer, for the tool that is chosen: {box, n: the drawer there, p: the point, drawer, head: it is on the drawer itself, on its head}, and for Add {key: the column the next frame goes on}
+// What is under the pointer, for the tool that is chosen: {box, n: the drawer there, p: the point, drawer, front: it is on the drawer itself, on its front}, and for Add {key: the column the next frame goes on}
 function playTarget(e) {
   if (!PL.dims || !cam.free) return null;              // the wall isn't there yet
   const ray = rayAt(e); let best = null; const look = (h, more) => { if (h && (!best || h.t < best.t)) best = { t: h.t, face: h.n, ...more }; };
   for (const box of PL.boxes) {
     look(hitAABB(ray, ...box.aabb), { box });
-    for (const own of box.drawers) playDrawerBoxes(box, own).forEach((b, i) => look(hitAABB(ray, ...b), { box, n: own.n, drawer: true, head: !i }));
+    for (const own of box.drawers) playDrawerBoxes(box, own).forEach((b, i) => look(hitAABB(ray, ...b), { box, n: own.n, drawer: true, front: !i }));
   }
   if (!best && ray.d[2] < -1e-6) {                     // the grid
     const z = playFloor(), t = (z - ray.o[2]) / ray.d[2], p = ray.o.map((o, a) => o + t * ray.d[a]), cell = PL.cells.find(c => p[0] >= c.lo[0] && p[0] <= c.hi[0] && p[1] >= c.lo[1] && p[1] <= c.hi[1]);
     return cell ? { key: `${cell.i},${cell.j}` } : null;
   }
   if (!best) return null;
-  const { box, face, drawer, head } = best, p = ray.o.map((v, a) => v + best.t * ray.d[a]), far = ({ head: [lo, hi] }) => Math.abs((lo[2] + hi[2]) / 2 - p[2]);
-  const n = best.n ?? box.drawers.reduce((a, b) => far(b) < far(a) ? b : a).n, tg = { box, n, p, drawer, head };      // on the frame: the drawer at that height
+  const { box, face, drawer, front } = best, p = ray.o.map((v, a) => v + best.t * ray.d[a]), far = ({ front: [lo, hi] }) => Math.abs((lo[2] + hi[2]) / 2 - p[2]);
+  const n = best.n ?? box.drawers.reduce((a, b) => far(b) < far(a) ? b : a).n, tg = { box, n, p, drawer, front };      // on the frame: the drawer at that height
   if (PL.tool !== "add") return tg;
   if (drawer || face[2] > 0.5 || (box.j ? face[1] > 0.5 : face[1] < -0.5)) tg.key = box.key;      // its top or its front, a drawer's too: on top of its column
   else if (Math.abs(face[0]) > 0.5) { if (Math.abs(box.i + face[0]) <= PLAY_WIDE) tg.key = `${box.i + face[0]},${box.j}`; }      // its side: the next column
@@ -228,11 +218,11 @@ function playSlide(box, n, mm) {                       // its drawer n, so far o
 }
 function playPull(box, n, more) {                      // for parts.js: a drawer that is pulled, undone in one go
   const { d } = box.drawers[n]; let was;
-  return { full: playTravel(), mm: d.open, ...more, start() { was = playSerial(); playKeep(was); PL.last = null; if (!PL.mark) playHover(null); }, set(mm) { playSlide(box, n, mm); shelfSoon(); },
+  return { stops: stopsOf(set.calibers[0]), knob: false, mm: d.open, ...more, start() { was = playSerial(); playKeep(was); PL.last = null; if (!PL.mark) playHover(null); }, set(mm) { playSlide(box, n, mm); shelfSoon(); },
     done() { if (playSerial() === was && PL.undo[PL.undo.length - 1] === was) PL.undo.pop(); playHash(); if (PL.mark) playMarkShow(); } };
 }
-function playDrawerAt(e) {                             // the drawer under the pointer (drawerPull()); a finger pulls it by its head: beside that, it turns the view
-  const tg = playTarget(e); if (!tg || !tg.drawer || e.pointerType !== "mouse" && !tg.head) return null;
+function playDrawerAt(e) {                             // the drawer under the pointer (drawerPull()); a finger pulls it by its front: beside that, it turns the view
+  const tg = playTarget(e); if (!tg || !tg.drawer || e.pointerType !== "mouse" && !tg.front) return null;
   return playPull(tg.box, tg.n, { p: tg.p, a: [0, tg.box.j ? 1 : -1, 0], x: e.clientX, y: e.clientY });
 }
 function playDrawerKey() {                             // the O key: the drawer the arrows or the pointer are at
@@ -288,7 +278,7 @@ function playShelf() {
 // How many frames a shelf takes: columns side by side, frames on each other as high as the sums go, one row (two back to back in a shelf open at the back: the back row's drawers open to the back)
 function playShelfFit(S) {
   const D = PL.dims, A = set.accessories, high = set.calibers[0].layer_pitch, cover = PL.covers ? A.cover_t : 0, whole = v => Math.max(0, Math.floor(v + 1e-9));
-  const cols = whole((S[0] - 2 * cover) / D.P), room = whole((S[2] - (PL.acc ? A.base_t : 0) - (cover || A.boss)) / high), levels = Math.min(A.column, room), depth = D.y1 - D.y0 + (PL.acc ? A.toe : D.lip), rows = Math.min(2, whole(S[1] / depth));      // the bases' toes, or else the heads, stand in front
+  const cols = whole((S[0] - 2 * cover) / D.P), room = whole((S[2] - (PL.acc ? A.base_t : 0) - cover) / high), levels = Math.min(A.column, room), depth = D.y1 - D.y0 + (PL.acc ? A.foot_out : D.lip), rows = Math.min(2, whole(S[1] / depth));      // the bases' toes, or else the heads, stand in front
   return { cols, levels, more: room > levels, rows, n: cols * levels * rows, depth };
 }
 

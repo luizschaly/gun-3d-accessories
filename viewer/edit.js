@@ -72,15 +72,16 @@ function opRead(t) {
   return op.p.length === 3 && op.d && (op.k === "pull" || op.d > 0 && op.a > 0 && (op.round || op.b > 0)) ? op : null;
 }
 const baseName = path => path.replace(/^.*\/|\.stl$/gi, "");
-// The models a caliber is shown with, in a variant; and whether a changed one is among a caliber's: some are every caliber's (a slider's frame)
+// The models a caliber is shown with, in a variant and with one front; everyOne: with any of each; and whether a changed one is among a caliber's: some are every caliber's (a slider's frame)
 const modelsOf = (c, v) => [c.files[v], ...(c.parts || []).map(p => p.file), ...(c.supports ? c.supports.items : []).map(p => p.file), ...Object.values(c.split ? c.split.files : {})].filter(Boolean);
-const isPartOf = (path, id) => path.includes(`/${id}/`) || Object.keys(variantNames()).some(v => versionSet(v).calibers.some(c => c.id === id && modelsOf(c, v).includes(path)));
+const everyOne = () => Object.keys(variantNames()).flatMap(v => Object.keys(cfg.versions[VERSION].fronts || { [FRONT.now]: "" }).flatMap(front => versionSet(v, front).calibers.map(c => [c.id, modelsOf(c, v)])));
+const isPartOf = (path, id) => path.includes(`/${id}/`) || everyOne().some(([own, files]) => own === id && files.includes(path));
 const editFlags = id => [...EDITS.values()].filter(E => E.product === PRODUCT.id && E.ops.length && (!id || isPartOf(E.path, id))).map(E => ["edit", baseName(E.path), ...E.ops.map(opText)].join("~"));
 function editRead(rest) {                              // a link says all that is changed, for its caliber (the playground's: for all of them)
   const h = plainHash(rest); if (!h || cfg.simulation) return;
   const files = new Map(), want = new Map(), ids = (cfg.versions[VERSION].calibers || cfg.versions[VERSION].items || []).map(c => c.id), id = ids.find(i => h.split("/").includes(i)), all = isPlayHash(h);
   for (const f of h.split("/").pop().split(",")) if (f.startsWith("edit~")) {
-    if (!files.size) for (const v of Object.keys(variantNames())) for (const c of versionSet(v).calibers) for (const p of modelsOf(c, v)) if (!files.has(baseName(p))) files.set(baseName(p), p);
+    if (!files.size) for (const p of everyOne().flatMap(([, own]) => own)) if (!files.has(baseName(p))) files.set(baseName(p), p);
     const [, name, ...ops] = f.split("~"), got = ops.slice(0, 80).map(opRead).filter(Boolean); if (files.has(name) && got.length) want.set(files.get(name), got);
   }
   const put = (E, ops) => { const last = JSON.stringify(ops); if (last !== E.last) Object.assign(E, { ops, last, undo: [], redo: [] }); };
@@ -94,7 +95,7 @@ function editRead(rest) {                              // a link says all that i
 const ED = { on: null, it: null, tool: "pull", sel: null, face: null, wall: 0, hand: null, busy: false, again: false, t: 0, sizes: { hole: { a: 5 }, pocket: { a: 12, b: 12 }, block: { a: 10, b: 10, d: 5 }, post: { a: 8, d: 8 } } };
 const KINDS = { pull: ["Pull a face", "Click a flat face, then drag its arrow or type how far it goes."], hole: ["Hole", "Click where a hole goes."], pocket: ["Pocket", "Click where a pocket goes."], block: ["Block", "Click where a block goes."], post: ["Post", "Click where a round post goes."] };
 const kindOf = op => op.k === "pull" ? "pull" : op.k === "cut" ? op.round ? "hole" : "pocket" : op.round ? "post" : "block";
-const editable = it => !!it.src && !cfg.simulation && it.kind !== "rounds" && !it.overlay && !/foam|strip|bumper/i.test(it.name);
+const editable = it => !!it.src && !cfg.simulation && it.kind !== "rounds" && !it.overlay && it.m.printed && !/foam/i.test(it.name);
 const toWorld = (it, p) => shown3(it.m.pose, shifts(it.m, it.off), p, 0), wayOut = (it, n) => it.m.pose.map(([k, s]) => s * n[k]);
 const toFile = (it, p) => { const o = [], off = shifts(it.m, it.off); it.m.pose.forEach(([k, s], a) => o[k] = s * (p[a] - off[a])); return o; };
 const mm = v => +(+v).toFixed(2);
@@ -103,14 +104,14 @@ function editOn(name, from) {                          // take a part under the 
   HIDDEN.delete(name); const it = items.filter(i => i.name === name && editable(i) && visible(i)).pop(); if (!it) return;
   if (MS.on) measureMode(false);
   const E = editOf(it.src.file); Object.assign(ED, { on: E, it, sel: null, face: null, hand: null });
-  Card.go("edit", { title: name, from }); solids(); markPick();
+  Card.go("edit", { title: name, from }); solids(); arrange(); markPick();
   status("Loading the part…"); partBase(E).then(() => { if (ED.on === E) { status(""); editSays(); } }, err => { if (ED.on === E) { editOff(); status(plainly("Couldn’t load the part", err), 5000); } });
   editSays(); frameAll(true, boxOf(it), 600);
 }
 function editOff(quiet) {                              // done; quiet: another scene comes
   if (!ED.on) return;
   editFace(null); if (ED.hand) editLet();
-  ED.on = ED.it = ED.sel = null; canvas.style.cursor = ""; Card.leave("edit"); solids();
+  ED.on = ED.it = ED.sel = null; canvas.style.cursor = ""; Card.leave("edit"); solids(); arrange();
   if (!quiet) { markPick(); about(); saveCurrentHash(); frameAll(true); }
 }
 function editRun() {                                   // the newest changes win: while one shape is worked out, only the last is remembered

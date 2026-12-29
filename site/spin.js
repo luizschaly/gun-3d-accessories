@@ -1,5 +1,5 @@
 "use strict";
-// The live 3D in the products' cards. Each stands on a print bed that turns by itself, slower while its good side is to the visitor, and does its job once a turn: the drawer slides, the trays come
+// The live 3D in the products' cards. Each stands on a print bed that turns by itself, slower while its good side is to the visitor, and does its job once a turn: the drawer's knob turns and it slides out to its first stop, the trays come
 // apart, the sorter sorts. Pointed at, it shows that side and stays; dragged, it is turned by hand; another caliber is printed.
 // The viewer draws it: files.js to stack.js of viewer/, listed in the page's #space and loaded when the page is there. Its one canvas (#view) is never shown; each card gets its picture on a canvas of
 // its own, over the bed. Parts, sizes and what slides are the config's. Without a graphics card, and whenever something doesn't come, the pictures (shots.js) stay or are back.
@@ -7,7 +7,7 @@ const Spin = (() => {
   // ---------------------------------------------------------------- how it moves: seconds, unless it says something else
   const T = {
     turn: 16, back: 2.5, face: 50 * Math.PI / 180,     // once round; how much faster its back goes by than its front; how far from there its job is on show
-    job: .95, apart: .2, seam: 1.4,                    // the drawer's way, the trays'; how far those come apart (1: as in the viewer); from the end of a pour to the next one
+    job: 1.2, apart: .2, seam: 1.4,                    // the drawer's way, its knob's turn before it included, and the trays'; how far those come apart (1: as in the viewer); from the end of a pour to the next one
     least: .4,                                         // a drawer already part of the way: at least so much of that time
     strip: .2, print: 1.4, rise: 1.4, drop: .35, high: 30,      // the old one is gone, the new one printed (rise: 1 would be evenly, more is slower at first), its rounds come down, from so many mm
     side: .7, wait: 3, start: .23, level: .67, glow: .2,      // pointed at: round to the best side; let go: until it turns on; then its pace and its height come back, each by two thirds in so long; and how long the page takes to colour the bed
@@ -39,13 +39,13 @@ const Spin = (() => {
   let list = null; const config = c => c.cfg ||= (async () => { list ||= readRoot("products.json").then(parseJSON); c.path = (await list).products.find(p => p.id === c.id).path; BASE = c.path; return readJSON("config.json"); })();
   async function make(c, id) {                         // BASE is where the viewer's scripts read from: it is set each time before they are asked
     let cfg; try { cfg = await config(c); } catch (e) { list = c.cfg = null; throw e; }
-    const variant = c.variant || cfg.default_variant || "insert", raw = Object.values(cfg.versions)[0], cals = c.cals ||= raw.calibers.map(k => expandCal(k, raw.templates, variant)), cal = cals.find(k => k.id === id) || cals[0]; BASE = c.path;
+    const variant = c.variant || cfg.default_variant || "insert", raw = Object.values(cfg.versions)[0], cals = c.cals ||= raw.calibers.map(k => withFront(expandCal(k, raw.templates, variant), Object.keys(raw.fronts || {})[0])), cal = cals.find(k => k.id === id) || cals[0]; BASE = c.path;
     if (cfg.simulation) {
       const parts = partsOf(cals[0], variant), pour = cfg.simulation.pours.find(p => p.n === c.pose.pour) || cfg.simulation.pours[0], [run, ...models] = await Promise.all([read(pour.file).then(gunzip).then(parsePour), ...parts.map(p => mesh(p.file, p))]), shapes = caseShapes(cals);
       const machine = machineItems(parts, models), cases = run.cases.map(k => caseItem(shapes.get(k.id), k.length)); return fit(c, { id: "", run, machine, cases, items: [...machine, ...cases], still: machine });
     }
     const items = await productItems(cal, cal.files[variant] ? variant : "insert", c.layers); BASE = c.path; const rounds = roundsIn(cal, c.layers, roomFor(cal)); for (const it of [...items, ...rounds]) it.pulled = it.slides && onTop(cal, c.layers, it);      // pulled: with the upper drawer, the one that opens
-    return fit(c, { id, way: cal.open, items: [...items, ...rounds], still: items, rounds, more: (Math.max(...cals.map(k => k.layer_pitch || 0)) - (cal.layer_pitch || 0)) * c.layers });
+    return fit(c, { id, cal, way: cal.open && cal.open.map(v => v * stopsOf(cal)[0] / travel(cal)), items: [...items, ...rounds], still: items, rounds, more: (Math.max(...cals.map(k => k.layer_pitch || 0)) - (cal.layer_pitch || 0)) * c.layers });
   }
   // Its middle, its box when shut, how far it reaches from there while it turns (shut, and opened), and how high its product's tallest caliber gets (more: than this one), here and in the pictures
   function fit(c, S) {
@@ -63,9 +63,9 @@ const Spin = (() => {
     const s = Math.min((W - 2 * ROOM.side) / wide, (H - ROOM.top - ROOM.foot) / (over + under)), up = Math.max(ROOM.foot + under * s, Math.min(ROOM.up, H - ROOM.top - over * s)), y = H - up + mid * s, h = 2 * LENS * D * s;
     Object.assign(cam, { theta, phi: c.phi, dist: D, fit: D, target, free: [W / 2 - h / 2, y - h / 2, h, h] }); return { bed, rim, up, k: wide * s, css: { over: over / wide, under: under / wide, bed: 2 * on[0] / wide, flat: (on[1] - on[2]) / 2 / on[0], rim: (on[2] - all[1][2]) / (on[1] - on[2]) } };
   }
-  function place(c) {                                  // every part where it is now. Opening, the frame goes back by half the drawer's way, so it stays in the middle
-    const S = c.scene, o = c.open, w = S.way || NOWHERE, a = c.pose.from[0] - c.theta, [x, y] = S.mid.map((v, i) => -v - w[i] * o / 2), R = [Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1], body = { R, t: [R[0] * x + R[3] * y, R[1] * x + R[4] * y, -S.mid[2]] }, fall = c.job && c.job.k === "drop" ? c.job.t / T.drop : 1;
-    for (const it of S.items) { it.body = body; if (it.base) it.off = it.base.map((v, i) => v + (it.pulled ? w[i] * o : 0) + (S.way ? 0 : it.ex[i] * T.apart * o)); }
+  function place(c) {                                  // every part where it is now. Opening, the frame goes back by half of what the drawer comes out, so it stays in the middle
+    const S = c.scene, stop = S.way && stopsOf(S.cal)[0], mm = stop && wayTo(stop, c.open), o = S.way ? outAt(mm) / stop : c.open, w = S.way || NOWHERE, a = c.pose.from[0] - c.theta, [x, y] = S.mid.map((v, i) => -v - w[i] * o / 2), R = [Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1], body = { R, t: [R[0] * x + R[3] * y, R[1] * x + R[4] * y, -S.mid[2]] }, fall = c.job && c.job.k === "drop" ? c.job.t / T.drop : 1;
+    for (const it of S.items) if (it.base) putOut(it, S.cal, it.pulled ? mm : 0, { aside: S.way ? NOWHERE : it.ex.map(v => v * T.apart * o), on: body }); else it.body = body;
     for (const it of S.rounds || []) { const top = it.layer === c.layers - 1; it.alpha = c.job && c.job.k === "print" || S.way && (o < .004 || !it.pulled) ? 0 : S.way ? 1 : Math.min(1, fall * (top ? 3 : 1)); if (top) it.off[2] += T.high * (1 - fall) ** 2; }      // those of the lower trays have no room to come down, and in a shut drawer nobody sees them
     if (S.run) pour(S, c.t);
   }

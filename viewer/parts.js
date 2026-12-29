@@ -5,24 +5,20 @@
 // parts of the list). Old links' "exploded" and "nocas" (no supports) still work.
 
 // ------------------------------------------------------------------ where every part is
-const DRAWERS = { out: null };                         // how far each drawer is out, mm, from the top one down, so that with more or fewer drawers each keeps its place from the top; null: the top one all the way, as the page opens
+const DRAWERS = { out: null };                         // how far each drawer is out, mm, from the top one down, so that with more or fewer drawers each keeps its place from the top; null: the top one at its first stop, as the page opens
 const APART = { by: 0 };                               // 0 together, 1 apart
-const travel = c => c.open ? Math.hypot(...c.open) : 0;
 const nthDrawer = (c, layer, drawer) => layer * drawersOf(c).length + drawer;      // a drawer's number: from the bottom up, one frame after the other
-const outOf = (c, k, layers) => { const down = nthDrawer(c, layers, 0) - 1 - k; return DRAWERS.out ? Math.min(DRAWERS.out[down] ?? 0, travel(c)) : down ? 0 : travel(c); };      // k: by nthDrawer()
+const outOf = (c, k, layers) => { const down = nthDrawer(c, layers, 0) - 1 - k; return DRAWERS.out ? Math.min(DRAWERS.out[down] ?? 0, travel(c)) : down ? 0 : stopsOf(c)[0]; };      // k: by nthDrawer()
 const allOut = (c, layers) => Array.from({ length: nthDrawer(c, layers, 0) }, (_, k) => outOf(c, k, layers));      // from the bottom up
 const drawersFit = () => { if (DRAWERS.out) DRAWERS.out = allOut(cal, layersOf(cal)).reverse(); };      // those of what is chosen now: new ones are shut, and what one was at that is gone is forgotten
-function drawerSet(down, mm) { if (!cal) return; DRAWERS.out ||= [travel(cal)]; DRAWERS.out[down] = mm; drawersFit(); arrange(); }      // down: which one, from the top
+function drawerSet(down, mm) { if (!cal) return; DRAWERS.out ||= [stopsOf(cal)[0]]; DRAWERS.out[down] = mm; drawersFit(); arrange(); }      // down: which one, from the top
 function arrange() {
   if (!shown) return;
-  const { c, layers } = shown, full = travel(c), by = c.layer_pitch && mode === "current" ? APART.by : 0;
+  const { c, layers } = shown, by = c.layer_pitch && mode === "current" ? APART.by : 0;
   for (const it of items) if (it.base) {
-    let out = NOWHERE;
-    if (it.slides) {
-      out = c.open.map(v => v / full * outOf(c, nthDrawer(c, it.layer, it.drawer), layers));
-      if (by && c.explode && onTop(c, layers, it)) out = out.map((v, a) => v + (c.explode.drawer[a] - v) * by);      // only the top drawer comes apart
-    }
-    it.off = it.base.map((v, a) => v + out[a] + it.ex[a] * by);
+    let mm = it.slides ? outOf(c, nthDrawer(c, it.layer, it.drawer), layers) : 0;
+    if (by && it.slides && c.explode && onTop(c, layers, it)) mm += (Math.hypot(...c.explode.drawer) - mm) * by;      // only the top drawer comes apart
+    putOut(it, c, mm, { aside: it.ex.map(v => v * by), ...(ED.on && { free: 0 }) });      // the tools work on a knob as it was drawn: locked
   }
   redraw();
 }
@@ -48,17 +44,20 @@ $("apart").oninput = () => { APART.by = $("apart").value / 100; apartSays(); arr
 $("apart").onchange = () => { saveCurrentHash(); frameAll(true); };
 
 // ------------------------------------------------------------------ a drawer under the pointer
-// It follows the pointer along its rails, glides on a little when let go, and clicks shut over the last few millimetres.
-// H: {p: the point held, a: the way out, mm, full, x, y: where the pointer took it, set(mm), start(), done()}
-const CLICK = 4;
+// It follows the pointer along its rails, to its first stop; taken from there, on to the last one. Let go, it glides on a little, or between two stops to the nearer one, and clicks shut over the last few millimetres.
+// Its knob turns first, as the hand begins to pull, and back when the drawer is shut.
+// H: {p: the point held, a: the way out, mm, stops: stopsOf() its caliber, knob: it has one, x, y: where the pointer took it, set(mm), start(), done()}
+const CLICK = 4, GRIP = 8;                             // GRIP: the hand's first few mm turn the knob, and as many more bring the drawer up to it
+const isFront = p => / front$/.test(p.name), onFront = p => isFront(p) || /^(Card$|Knob)/.test(p.name);      // a drawer's front, whichever it has; and what one sees or takes hold of there
+const hasKnob = (layer, drawer) => items.some(it => it.layer === layer && it.drawer === drawer && it.part && it.part.turns);
 function drawerAt(e) {
   if (MS.on || ED.on) return null;
   if (mode === "playground") return playDrawerAt(e);
   if (mode !== "current" || !shown || !shown.c.open || APART.by) return null;
-  const hit = pickPoint(e), { c, layers } = shown, full = travel(c);
-  if (!hit || !hit.it.slides || e.pointerType !== "mouse" && !/^(head|card)$/i.test(hit.it.name)) return null;      // a finger pulls the head: beside it, it turns the view
+  const hit = pickPoint(e), { c, layers } = shown;
+  if (!hit || !hit.it.slides || e.pointerType !== "mouse" && !onFront(hit.it)) return null;      // a finger pulls the front, by any part of it: beside that, it turns the view
   const k = nthDrawer(c, hit.it.layer, hit.it.drawer);
-  return { k, p: hit.at, a: c.open.map(v => v / full), full, x: e.clientX, y: e.clientY, mm: outOf(c, k, layers),
+  return { k, p: hit.at, a: c.open.map(v => v / travel(c)), stops: stopsOf(c), knob: hasKnob(hit.it.layer, hit.it.drawer), x: e.clientX, y: e.clientY, mm: outOf(c, k, layers),
     set: mm => drawerSet(nthDrawer(c, layers, 0) - 1 - k, mm), done: drawerDone };
 }
 function drawerDone() {                                // it went out of the picture: all of it in view again, unless someone zoomed in
@@ -66,30 +65,39 @@ function drawerDone() {                                // it went out of the pic
   const b = bounds(items.filter(visible)), [x, y, w, h] = cam.free; if (!b || cam.dist < cam.fit * 0.9) return;
   for (let i = 0; i < 8; i++) { const s = toScreen([0, 1, 2].map(a => b[i >> a & 1][a])); if (!s || s[0] < x || s[1] < y || s[0] > x + w || s[1] > y + h) { frameAll(true); return; } }
 }
+function handAt({ from, last, knob }, by) {            // where it is with the hand that far from where it took it
+  const mm = Math.max(0, Math.min(last, from + by)), shut = mm < CLICK / 2;
+  return !knob ? shut ? 0 : mm : from ? shut ? UNLOCK : mm : mm < GRIP ? mm / GRIP * UNLOCK : mm < 2 * GRIP ? UNLOCK + (mm - GRIP) * (2 * GRIP - UNLOCK) / GRIP : mm;      // pushed shut, its knob stays free until it is let go
+}
 function drawerPull(H, e) {                           // the one before it is there, and the view stays put under the hand
-  if (!H.on) { glideEnd(); move = null; H.on = true; H.from = H.mm; H.v = 0; H.t = performance.now(); if (H.start) H.start(); canvas.style.cursor = "grabbing"; }
-  const now = performance.now(), mm = Math.max(0, Math.min(H.full, H.from + along(e, H.p, H.a, H.y)));
-  H.v = 0.6 * H.v + 0.4 * (mm - H.mm) / Math.max(4, now - H.t); H.t = now; H.mm = mm; H.set(mm < CLICK / 2 ? 0 : mm);
+  if (!H.on) { glideEnd(); move = null; H.on = true; H.from = H.mm; H.last = H.stops.find(s => s > H.mm + 1) ?? H.stops.at(-1); H.v = 0; H.t = performance.now(); if (H.start) H.start(); canvas.style.cursor = "grabbing"; }
+  const now = performance.now(), mm = handAt(H, along(e, H.p, H.a, H.y));
+  H.v = 0.6 * H.v + 0.4 * (mm - H.mm) / Math.max(4, now - H.t); H.t = now; H.mm = mm; H.set(mm);
 }
 function drawerLet(H) {
-  const on = performance.now() - H.t < 60 && !calmed.matches ? H.v * 130 : 0, to = Math.max(0, Math.min(H.full, H.mm + on));
-  canvas.style.cursor = ""; drawerGo(H, to < CLICK ? 0 : H.full - to < CLICK ? H.full : to);
+  const on = performance.now() - H.t < 60 && !calmed.matches ? H.v * 130 : 0, to = Math.max(0, Math.min(H.last, H.mm + on)), stop = H.stops.reduce((a, b) => Math.abs(b - to) < Math.abs(a - to) ? b : a);
+  canvas.style.cursor = ""; drawerGo(H, to < CLICK ? 0 : to > H.stops[0] || stop - to < CLICK ? stop : to);
 }
 let gliding = null;                                    // {H, to, raf}: the drawer that glides
 function glideStop() { if (gliding) cancelAnimationFrame(gliding.raf); gliding = null; }      // the scene it is in is gone
 function glideEnd() { const g = gliding; glideStop(); if (g) { g.H.set(g.to); g.H.done(); } }      // something else comes: it is there at once
-function drawerGo(H, to, ms = 260) {                   // to a place, easing out
-  glideEnd(); const from = H.mm, t0 = performance.now(), me = gliding = { H, to, raf: 0 };
-  const step = now => { const f = calmed.matches || from === to ? 1 : Math.min(1, Math.max(0, now - t0) / ms); H.set(from + (to - from) * (1 - (1 - f) ** 3)); if (f < 1) me.raf = requestAnimationFrame(step); else { gliding = null; H.done(); } };
-  step(t0);
+function drawerGo(H, to, ms = 260) {                   // to a place, easing out. Its knob turns before it, or, when it shuts, after it
+  glideEnd(); const from = H.mm, me = gliding = { H, to, raf: 0 }, turn = H.knob ? Site.timeOf("--knob") : 0, go = Math.max(from, UNLOCK), end = Math.max(to, UNLOCK), before = from < UNLOCK ? turn : 0, slid = before + (go === end ? 0 : ms), all = slid + (to < UNLOCK ? turn : 0);
+  const at = t => t < before ? from + (go - from) * t / before : t < slid ? go + (end - go) * (1 - (1 - (t - before) / (slid - before)) ** 3) : end + (to - end) * (t - slid) / (all - slid);
+  let start = performance.now(), was = 0;
+  const step = now => {
+    let t = Math.max(0, now - start); const next = [before / 2, before, slid, (slid + all) / 2].find(v => was < v && t > v); if (next) { start = now - next; t = next; }      // however slow the device, it shows the knob turning and turned, the drawer shut
+    was = t; const there = calmed.matches || from === to || t >= all; H.set(there ? to : at(t)); if (there) { gliding = null; H.done(); } else me.raf = requestAnimationFrame(step);
+  };
+  step(start);
 }
 function drawerKey() {                                 // the O key: the top drawer out or in, for when there is no pointer
   if (ED.on) return; glideEnd();
   if (mode === "try") { tryDrawer(); return; }
   if (mode === "playground") { playDrawerKey(); return; }
   if (mode !== "current" || !shown || !shown.c.open || APART.by) return;
-  const { c, layers } = shown, full = travel(c), mm = outOf(c, nthDrawer(c, layers, 0) - 1, layers);
-  drawerGo({ mm, set: mm => drawerSet(0, mm), done: drawerDone }, mm > full / 2 ? 0 : full, 520);
+  const { c, layers } = shown, [first] = stopsOf(c), mm = outOf(c, nthDrawer(c, layers, 0) - 1, layers);
+  drawerGo({ mm, knob: hasKnob(layers - 1, drawersOf(c).length - 1), set: mm => drawerSet(0, mm), done: drawerDone }, mm > first / 2 ? 0 : first, 520);
 }
 
 // ------------------------------------------------------------------ picking a part
@@ -158,7 +166,7 @@ function partGrams(c, p) {
 }
 function gramsMade(c, { name, kind, part }) {
   if (kind === "part" && part.g) return part.g;
-  if (c.print_parts) { const of = p => p.name.replace(/ \(.*/, ""), row = as => c.print_parts.find(p => !p.once && as(p)), one = row(p => of(p) === name), pair = one ? null : row(p => p.qty && of(p) + "s" === name); return one ? one.g || null : pair ? pair.g * pair.qty : null; }      // "Stop bumpers": both of a drawer's, drawn as one part
+  if (c.print_parts) { const row = c.print_parts.find(p => !p.once && p.name.replace(/ \(.*/, "") === name); return row && row.g || null; }
   if (kind === "tray") { const m = c.split && c.split.mass_g; return name === "Tray half" ? m.half : name === "Front half" ? m.front : name === "Back half" ? m.back : c.mass_g ? c.mass_g[$("variant").value] ?? c.mass_g.insert : null; }
   const g = c.supports && c.supports.mass_g_petg;
   return g && kind !== "part" ? (kind === "lid" ? g["centre-cassette-lid"] : /cassette/i.test(name) ? g["centre-cassette"] : g["rail-columns"]) : null;

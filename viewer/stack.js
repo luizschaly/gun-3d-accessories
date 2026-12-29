@@ -4,8 +4,8 @@
 // ------------------------------------------------------------------ a stack of frames or trays
 // The parts of a product stack, shut and together: the tray of every layer (in a frame, one for each of its drawers: c.drawers says where they are), its supports (c.supports: the
 // parts between the layers, placed relative to the layer's deck at z = height) and c.parts, drawn on every layer:
-// "variants" limits a part to some variants, "stand" lays down a part stored in its print pose. A part "with_drawer" is there
-// once for each drawer and slides with it. split: the tray as its two halves (c.split): one file drawn twice, the second copy turned round, or
+// "variants" limits a part to some variants, "front" to one of the fronts a drawer can have (withFront() leaves the other's out), "stand" lays down a part stored in its print pose. A part "with_drawer"
+// is there once for each drawer and slides with it, or, with a "slides", only that much of its way (a runner: half). split: the tray as its two halves (c.split): one file drawn twice, the second copy turned round, or
 // front and back files. row: the frames stand beside each other. route: it is a caliber's way through a machine. The page then opens
 // the drawers and takes things apart (arrange() in parts.js): base is a part's place, ex how far it goes when apart; of what slides, layer is the frame it is in and drawer which of its drawers, 0 the lowest.
 const boxOff = (c, k, row) => row ? [k * c.row_pitch, 0, 0] : [0, 0, k * (c.layer_pitch || 0)];   // frame or tray k: beside or above the first
@@ -15,6 +15,8 @@ const onTop = (c, layers, it) => it.layer === layers - 1 && it.drawer === drawer
 // How far a part of layer k goes when a stack of trays comes apart: pads, rounds, supports and lids in the order they go in
 const LIFT = { tray: 0, part: 26, rounds: 46, support: 90, lid: 118 };
 const lifted = (c, kind, k) => c.layer_pitch && !c.open ? [0, 0, LIFT[kind] + 128 * k] : NOWHERE;
+// A caliber with only that front's rows, wherever it lists some; a product without fronts: the caliber itself
+const withFront = (c, front) => !(c.parts || []).some(p => p.front) ? c : { ...c, ...Object.fromEntries(["parts", "print_parts", "print_files"].map(k => [k, c[k].filter(r => !r.front || r.front === front)])) };
 const partsOf = (c, variant) => (c.parts || []).filter(p => !p.variants || p.variants.includes(variant));
 async function productItems(c, variant, layers, { split, row, route } = {}) {
   const sup = c.supports ? c.supports.items : [], parts = partsOf(c, variant), drawers = drawersOf(c), file = c.files[variant];
@@ -25,14 +27,31 @@ async function productItems(c, variant, layers, { split, row, route } = {}) {
   const [mTray, mSup, mParts] = await Promise.all([tray, sup, parts].map(load)), col = hex(((c.print_parts || []).find(p => p.file === file && p.color) || c).color), out = [];
   for (let k = 0; k < layers; k++) {
     const box = boxOff(c, k, row), put = (m, at, color, name, kind, src, more) => { const base = add(box, at); out.push({ m, src, off: base, base, col: color, name, kind, layer: k, ex: lifted(c, kind, k), ...more }); };
-    tray.forEach((i, n) => drawers.forEach((at, drawer) => put(mTray[n], at, n ? col.map(v => v * 0.72) : col, i.name, "tray", i, { drawer, slides: !!c.open, through: route })));
+    tray.forEach((i, n) => drawers.forEach((at, drawer) => put(mTray[n], at, n ? col.map(v => v * 0.72) : col, i.name, "tray", i, { drawer, slides: +!!c.open, through: route })));
     sup.forEach((i, n) => put(mSup[n], add(i.at, [0, 0, c.height]), hex(i.color), i.name.replace(/, (front|back)$/, ""), i.flip || /lid/i.test(i.name) ? "lid" : "support", i));
     parts.forEach((i, n) => (i.with_drawer ? drawers : [NOWHERE]).forEach((at, nth) => {
       const drawer = i.with_drawer ? nth : undefined, apart = i.explode && (!i.with_drawer ? k === layers - 1 : onTop(c, layers, { layer: k, drawer })) ? i.explode : NOWHERE;
-      put(mParts[n], add(at, i.at || NOWHERE), hex(i.color || c.color), (i.name || "Part").replace(/, (front|back)$/, ""), "part", i, { drawer, alpha: i.alpha, part: i, slides: !!i.with_drawer, ...(c.open && { ex: apart }) });
+      put(mParts[n], add(at, i.at || NOWHERE), hex(i.color || c.color), (i.name || "Part").replace(/, (front|back)$/, ""), "part", i, { drawer, alpha: i.alpha, part: i, slides: i.with_drawer ? i.slides ?? 1 : 0, ...(c.open && { ex: apart }) });
     }));
   }
   return out;
+}
+
+// ------------------------------------------------------------------ a drawer on its way
+// Where a drawer is, is one number, mm: over the first of them its knob turns a quarter and nothing else moves; from there on it is how far the drawer is out. One without a knob waits as long: nobody sees 1 mm
+const UNLOCK = 1, travel = c => c.open ? Math.hypot(...c.open) : 0, stopsOf = c => c.stops || [travel(c)];      // how far it comes out in all; and where it stops on the way, the last of them all the way out
+const freeAt = mm => Math.min(1, mm / UNLOCK), outAt = mm => Math.max(0, Math.min(mm, 2 * (mm - UNLOCK)));      // how far its knob is turned, 0 to 1, and how far it is out by then
+const wayTo = (to, f) => f < 0.2 ? f / 0.2 * UNLOCK : UNLOCK + (to - UNLOCK) * (f - 0.2) / 0.8;      // f, 0 to 1, of the way from shut to there: a fifth of it is the knob's
+// The knob's parts, k: 0 locked, 1 free. What "turns" does so about its axis, what "locks" is drawn in by it. on: the body that all of it is on, if there is one (an item's: where it is turned and moved to)
+function knobTurn(it, k, on) {
+  const { turns, locks, at } = it.part || {}; it.body = on;
+  if (locks) it.off = it.off.map((v, a) => v + locks[a] * k);
+  if (!turns || !k) return;
+  const R = turned(turns.axis, turns.free * k), c = add(turns.about, sub(it.off, at)), t = sub(c, carry({ R, t: NOWHERE }, c)); it.body = on ? { R: new Float32Array([0, 3, 6].flatMap(i => carry({ R: on.R, t: NOWHERE }, [...R.slice(i, i + 3)]))), t: carry(on, t) } : { R, t };
+}
+// An item where it is when its drawer is that many mm on its way; aside: how far it is pulled off its place besides; free: how far its knob is turned
+function putOut(it, c, mm, { aside = NOWHERE, free = freeAt(mm), on } = {}) {
+  const part = c.open ? outAt(mm) / travel(c) * it.slides : 0; it.off = it.base.map((v, a) => v + (part && c.open[a] * part) + aside[a]); knobTurn(it, free, on);
 }
 
 // ------------------------------------------------------------------ rounds
@@ -70,7 +89,7 @@ function roundsIn(c, layers, n, row) {                 // n rounds in each frame
   const out = [], drawers = drawersOf(c);
   for (let k = 0; k < layers; k++) drawers.forEach((at, drawer) => {
     const base = add(boxOff(c, k, row), at), here = roundsOf(c, n, drawer);
-    if (here) out.push(...roundsAt(c, here, base, { base, kind: "rounds", layer: k, drawer, slides: !!c.open, ex: lifted(c, "rounds", k) }));
+    if (here) out.push(...roundsAt(c, here, base, { base, kind: "rounds", layer: k, drawer, slides: +!!c.open, ex: lifted(c, "rounds", k) }));
   });
   return out;
 }

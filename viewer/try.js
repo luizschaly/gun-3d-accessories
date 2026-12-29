@@ -55,7 +55,7 @@ function inertial(pieces) {                            // all of a body's pieces
 function piecesOf(c, it) {
   const g = it.kind === "rounds" ? 0 : partGrams(c, it); return [...(g ? [meshPiece(it, g)] : []), ...(c.open && it.name === "Silica cassette" ? [boxPiece(boxOf(it), c.silica_g / drawersOf(c).length)] : [])];
 }
-// The line a frame, or a column, tips forward over, mm in its own place: its front edge, or that of its toes' feet. Try it's "To spare" and the playground's Stress go by it
+// The line a frame, or a column, tips forward over, mm in its own place: its front edge, or that of its feet. Try it's "To spare" and the playground's Stress go by it
 const tipEdge = based => { const { feet } = set.accessories; return based ? Math.min(...feet.at.map(p => p[1])) - feet.r : set.calibers[0].parts.find(p => p.name === "Frame").at[1]; };
 
 // ------------------------------------------------------------------ the bodies
@@ -66,22 +66,20 @@ function rounds(c, n, off) {                           // the rounds in their ho
   return c.holes.slice(0, n).map(([x, y]) => ({ g: c.round_g, at: add([x, y, z + L / 2], off), s }));
 }
 const roundsTop = c => c.height - c.hole_depth + c.cartridge.overall_length;
-async function sliderBodies(c, layers, list, n) {      // frames joined by their pegs and bosses: one body, with the drawers sliding in it, from the bottom up
+async function sliderBodies(c, layers, list, n) {      // frames joined by their clips: one body, with the drawers sliding in it, from the bottom up
   const A = set.accessories, col = { name: "Frame", pieces: [], geoms: "", items: [], drawers: [], edge: tipEdge(TR.base) }, places = drawersOf(c), own = (it, B) => { B.items.push(it); B.pieces.push(...piecesOf(c, it)); return boxOf(it); };
   for (let k = 0; k < layers; k++) {
-    const ds = places.map((at, nth) => { const m = roundsOf(c, n, nth), off = add(at, [0, 0, k * c.layer_pitch]); return { name: "Drawer", pieces: rounds(c, m, off), geoms: "", items: [], open: c.stop, top: m ? off[2] + roundsTop(c) : -Infinity }; });
+    const ds = places.map((at, nth) => { const m = roundsOf(c, n, nth), off = add(at, [0, 0, k * c.layer_pitch]); return { name: "Drawer", pieces: rounds(c, m, off), geoms: "", items: [], open: travel(c), top: m ? off[2] + roundsTop(c) : -Infinity }; });
     for (const it of list.filter(i => i.layer === k)) {
       const d = it.slides && ds[it.drawer], b = own(it, d || col);
-      if (!d) { col.geoms += solid([b[0], [b[1][0], b[1][1], b[0][2] + c.layer_pitch]]); }      // a frame, closed as it is; without its bosses, which stand in the next one
+      if (!d) { col.geoms += solid([b[0], [b[1][0], b[1][1], b[0][2] + c.layer_pitch]]); }      // a frame, closed as it is
       else if (it.kind === "tray") d.geoms += solid([b[0], [b[1][0], b[1][1], Math.max(b[1][2], d.top)]]);
-      else if (it.name === "Head") d.geoms += solid(b);
+      else if (isFront(it)) d.geoms += solid(b);
     }
     col.drawers.push(...ds);
   }
-  const of = id => A.items.find(a => a.id === id), peg = of("peg"), more = Array.from({ length: layers }, (_, k) => [peg, add(peg.at, [0, 0, (k - 1) * c.layer_pitch])]).slice(TR.base ? 0 : 1);      // a peg under every frame that stands on something it is joined to
-  if (TR.base) more.push(...["base", "toe-left", "toe-right"].map(id => [of(id), of(id).at]));
-  const got = await Promise.all(more.map(([a]) => mesh(a.view || a.file, a)));
-  more.forEach(([a, at], i) => { const b = own({ m: got[i], off: at, col: hex(a.color), name: a.name, kind: "part", part: a, src: a }, col); if (a !== peg) col.geoms += solid(b); });
+  const of = id => A.items.find(a => a.id === id), more = TR.base ? ["base", "foot-left", "foot-right"].map(of) : [], got = await Promise.all(more.map(a => mesh(a.file, a)));
+  more.forEach((a, i) => { col.geoms += solid(own({ m: got[i], off: a.at, col: hex(a.color), name: a.name, kind: "part", part: a, src: a }, col)); });
   if (TR.base) {                                       // rubber feet under it
     const { at, r, out } = A.feet, z = of("base").at[2] - out; TR.feet ||= lathe([[0, 0], [r, 0], [r, out], [0, out]], at.map(p => [...p, z]));
     col.items.push({ m: TR.feet, off: NOWHERE, col: hex("#1E2328"), name: "Rubber foot", kind: "part", part: {} });
@@ -163,7 +161,7 @@ async function tryBuild(keep = true) {
   status("");
   items = bodies.flatMap(b => [b, ...b.drawers].flatMap(d => d.items.map(it => Object.assign(it, { of: d }))));
   TR.floor = LOOK.floor = Math.min(...items.map(it => boxOf(it)[0][2]));
-  TR.bodies = bodies; TR.all = bodies.flatMap(b => [b, ...b.drawers]); TR.click = c.click_n || 0;
+  TR.bodies = bodies; TR.all = bodies.flatMap(b => [b, ...b.drawers]); TR.click = c.click_n ? c.click_n[FRONT.now] : 0;
   TR.sim = mj.MjModel.from_xml_string(scene(bodies, TR.floor)); TR.data = new mj.MjData(TR.sim); TR.lib = mj;
   mj.mj_forward(TR.sim, TR.data); tryApply();
   const b = bounds(items, true); TR.box = c.open ? [add(b[0], [0, -bodies[0].drawers[0].open, 0]), b[1]] : [b[0], add(b[1], [0, 0, 25])];
@@ -173,7 +171,7 @@ function tryStop() { stopClock(); TR.hand = TR.pull = null; TR.owed = TR.last = 
 function tryFree() { if (TR.data) { TR.data.delete(); TR.sim.delete(); } TR.data = TR.sim = null; }
 function tryLeave() { TR.token++; clearTimeout(TR.wait); tryStop(); tryFree(); TR.bodies = []; LOOK.floor = null; tryBlank(); refresh("twhat", ""); }
 function tryHash() {
-  const c = cal, at = [c.id, $("variant").value, $("layers").value, [roundsWanted() && "r" + roundsWanted(), TR.base && "base", ...editFlags(c.id)].filter(Boolean).join(",")];
+  const c = cal, at = [c.id, $("variant").value, $("layers").value, [frontFlag(), roundsWanted() && "r" + roundsWanted(), TR.base && "base", ...editFlags(c.id)].filter(Boolean).join(",")];
   TR.hash = "try/" + at.join("/").replace(/\/+$/, ""); setAddress(withProduct(TR.hash));
 }
 function tryRestart() {
@@ -308,10 +306,10 @@ function tryPanel() {
 }
 $("tleft").onclick = () => { Card.go("weights", { from: $("tleft") }); $("weights").scrollTop = $("tout").offsetTop - $("weights").offsetTop - 6; };
 function tryNotes(c) {                                 // what the page reckons with, and what it leaves out
-  const d = c.open && TR.bodies[0].drawers[TR.bodies[0].drawers.length - 1], opens = d && c.click_n + c.strip_n[0] + TR.mu.plastic * d.w.g * 9.81e-3;
+  const d = c.open && TR.bodies[0].drawers[TR.bodies[0].drawers.length - 1], opens = d && TR.click + TR.mu.plastic * d.w.g * 9.81e-3;
   return [
-    d && `The seal strip is left out: it holds a shut drawer with ${c.strip_n[0].toFixed(0)} N more, or up to ${c.strip_n[1].toFixed(0)} with a firm one (assumed). So by our sums a real one opens at about ${opens.toFixed(0)} N, and a light frame slides or tips before that: hold it with the other hand.`,
-    `${d ? "The prints’ weights are the slicer’s, the rounds’ are typical. " : "The prints’ weights are from the models, the rounds’ are typical. "}${!d || /foam/.test($("variant").value) ? "Foam pads weigh next to nothing and are left out. " : ""}Friction is assumed, and nothing has been printed to check it against. Things bump into each other as plain blocks${d ? ", frames hold together by their pegs and bosses" : ""}, and the rounds stay in their holes even upside down.`,
+    d && `The seal is left out. Without it, by our sums, a drawer opens at about ${opens.toFixed(0)} N, and a light frame slides or tips before that: hold it with the other hand.`,
+    `${d ? "The prints’ weights are the slicer’s, the rounds’ are typical. " : "The prints’ weights are from the models, the rounds’ are typical. "}${!d || /foam/.test($("variant").value) ? "Foam pads weigh next to nothing and are left out. " : ""}Friction is assumed, and nothing has been printed to check it against. Things bump into each other as plain blocks${d ? ", frames hold together by their clips" : ""}, and the rounds stay in their holes even upside down.`,
   ].filter(Boolean);
 }
 // How it stands, in a title, a sentence and figures: the tilt; for frames, where the weight is over the edge they tip over, and how far the drawers are out. Told aloud once it is at rest
@@ -320,9 +318,9 @@ function tryLive() {
   const b = TR.bodies[0], tilt = Math.max(...TR.bodies.map(k => Math.acos(Math.max(-1, Math.min(1, k.body.R[8]))) * 180 / Math.PI)), figs = [[`${tilt.toFixed(tilt < 9.95 ? 1 : 0)}°`, "tilt"]], up = b.body.t[2] > 1.5, moving = "It is moving", fell = [TR.still ? "It tipped over" : moving, "Restart puts it back."];
   let says;
   if (b.drawers.length) {
-    const out = b.drawers.map(slid), open = out.filter(v => v > 1), most = Math.max(0, ...out).toFixed(0), over = carryBack(b.body, [0, 1, 2].map(a => TR.data.subtree_com[3 * b.id + a] * 1000))[1] - b.edge, edge = TR.base ? "its toes’ feet" : "its front edge", mm = `${Math.abs(over).toFixed(0)} mm`; TR.over = over;
+    const out = b.drawers.map(slid), open = out.filter(v => v > 1), most = Math.max(0, ...out).toFixed(0), over = carryBack(b.body, [0, 1, 2].map(a => TR.data.subtree_com[3 * b.id + a] * 1000))[1] - b.edge, edge = TR.base ? "its feet" : "its front edge", mm = `${Math.abs(over).toFixed(0)} mm`; TR.over = over;
     if (tilt < 3) figs.push([(over < 0 ? "−" : "") + mm, "to spare"]); if (open.length) figs.push([`${most} mm`, out.length > 1 && open.length > 1 ? `out, ${open.length} of ${out.length}` : "out"]);
-    says = tilt > 3 ? fell : up ? [moving, "It goes where you take it."] : over < 0 ? ["It leans on its drawer", `Its weight is ${mm} past ${edge}.`] : ["It stands", open.length ? `Its weight is ${mm} behind ${edge}.` : "Pull a drawer by its head, or pick the frame up."];
+    says = tilt > 3 ? fell : up ? [moving, "It goes where you take it."] : over < 0 ? ["It leans on its drawer", `Its weight is ${mm} past ${edge}.`] : ["It stands", open.length ? `Its weight is ${mm} behind ${edge}.` : "Pull a drawer by its front, or pick the frame up."];
   } else {
     const apart = TR.bodies.some(k => { const d = carryBack(b.body, k.body.t); return Math.hypot(d[0], d[1]) > 5 || Math.abs(d[2]) > 5; });      // each starts at 0, where the others do
     says = tilt > 20 ? [fell[0], "Restart puts everything back."] : apart ? ["The stack came apart", "Restart puts everything back."] : up ? [moving, "Let go, and it falls."] : ["It stands", "Pick a tray up by any point and let go."];

@@ -36,7 +36,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 </script>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
-<link rel="stylesheet" href="site/site.css?v=4719a923">
+<link rel="stylesheet" href="site/site.css?v=e5d6370b">
 <link rel="stylesheet" href="viewer/viewer.css?v=5c0f5174">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
@@ -89,7 +89,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <h2 class="name" id="mname" tabindex="-1"></h2>
       <p class="say" id="msay"></p>
       <div data-takes="cals"></div>
-      <div class="lines"><div data-takes="variantl"></div><div data-takes="roundsl"></div></div>
+      <div class="lines"><div data-takes="variantl"></div><div data-takes="frontl"></div><div data-takes="roundsl"></div></div>
       <div class="acts"><button class="btn main" id="mbuild" title="What to buy, print and put together, step by step">Build it</button></div>
     </div>
     <div class="face" data-face="details" data-title="Details" data-for="current" role="region" aria-labelledby="ctitle">
@@ -137,7 +137,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     <div class="face stack" id="planner" data-face="plan" data-for="build" role="region" aria-labelledby="ctitle"></div>
     <div class="face" data-face="choose" data-title="What to build" data-for="build" role="region" aria-labelledby="ctitle">
       <div data-takes="cals"></div>
-      <div class="lines"><div data-takes="variantl"></div><div data-takes="layersl"></div><div data-takes="splitl"></div></div>
+      <div class="lines"><div data-takes="variantl"></div><div data-takes="frontl"></div><div data-takes="layersl"></div><div data-takes="splitl"></div></div>
       <div id="bsum"></div>
     </div>
     <div class="face" data-face="try" data-main data-for="try" role="region" aria-labelledby="tname">
@@ -151,7 +151,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     </div>
     <div class="face" data-face="trywhat" data-title="What to try" data-for="try" role="region" aria-labelledby="ctitle">
       <div data-takes="cals"></div>
-      <div class="lines"><div data-takes="variantl"></div><div data-takes="layersl"></div><div data-takes="roundsl"></div>
+      <div class="lines"><div data-takes="variantl"></div><div data-takes="frontl"></div><div data-takes="layersl"></div><div data-takes="roundsl"></div>
         <label class="check" id="tbasel" title="Stand it on its base, whose two toes reach out in front" hidden><input type="checkbox" id="tbase">On its base, with toes and rubber feet</label></div>
     </div>
     <div class="face stack" id="weights" data-face="weights" data-title="What it weighs" data-for="try" role="region" aria-labelledby="ctitle"></div>
@@ -261,6 +261,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <div class="ends num"><span>0</span><b id="broke" data-icon="alert" hidden>Past breaking</b><span id="rampt"></span></div>
     </div>
     <div class="line" id="variantl"><span>Drawer</span><select id="variant" data-seg aria-label="Variant"></select></div>
+    <div class="line" id="frontl"><span>Front</span><select id="front" data-seg aria-label="Front"></select></div>
     <label class="check" id="rowl" hidden title="The frames joined in a row instead of stacked"><input type="checkbox" id="row">Side by side</label>
     <label class="check" id="splitl" hidden title="The tray in two halves that fit a 180 mm print bed"><input type="checkbox" id="split">Split in half</label>
     <div class="range rounds" id="roundsl" hidden><label for="nrounds">Rounds</label><input type="range" id="nrounds" min="0" max="100" value="0"><output id="nroundsv" for="nrounds"></output></div>
@@ -284,28 +285,28 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/ui.js?v=2b153ae0"></script>
 <script src="viewer/card.js?v=7f4c0a48"></script>
 <script src="viewer/space.js?v=bf7f78de"></script>
-<script src="viewer/shade.js?v=9ddc000a"></script>
-<script src="viewer/mesh.js?v=daff9767"></script>
-<script src="viewer/stack.js?v=1919330f"></script>
+<script src="viewer/shade.js?v=9324f214"></script>
+<script src="viewer/mesh.js?v=1beb0810"></script>
+<script src="viewer/stack.js?v=63cd46d9"></script>
 <script src="viewer/render.js?v=6952887d"></script>
 <script src="viewer/view.js?v=a232eccd"></script>
-<script src="viewer/products.js?v=ade02f9c"></script>
+<script src="viewer/products.js?v=0bcdf3c7"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
-<script src="viewer/edit.js?v=083f6669"></script>
-<script src="viewer/parts.js?v=404208d8"></script>
+<script src="viewer/edit.js?v=d3a2d5dc"></script>
+<script src="viewer/parts.js?v=9c717cbc"></script>
 <script src="viewer/anim.js?v=868b632c"></script>
-<script src="viewer/planner.js?v=b1071dbf"></script>
-<script src="viewer/playground.js?v=e1a40c55"></script>
+<script src="viewer/planner.js?v=972d1fb6"></script>
+<script src="viewer/playground.js?v=2920cf6e"></script>
 <script src="viewer/simulate.js?v=6969c30d"></script>
 <script src="viewer/machine.js?v=73d02bdb"></script>
 <script src="viewer/live.js?v=dd4942a4"></script>
-<script src="viewer/try.js?v=e986639c"></script>
+<script src="viewer/try.js?v=341ed776"></script>
 <script src="viewer/strength.js?v=9811d9c4"></script>
-<script src="viewer/stress.js?v=e5299386"></script>
-<script src="viewer/shelf.js?v=50e8cef6"></script>
-<script src="viewer/prints.js?v=b4ed0b2c"></script>
+<script src="viewer/stress.js?v=7a85a55e"></script>
+<script src="viewer/shelf.js?v=e36097f0"></script>
+<script src="viewer/prints.js?v=6d553a9e"></script>
 <script src="viewer/printing.js?v=143e5556"></script>
-<script src="viewer/build.js?v=4af8fab9"></script>
+<script src="viewer/build.js?v=d5df4348"></script>
 <script src="viewer/commands.js?v=2cc49e46"></script>
 <script src="viewer/start.js?v=bd5b5631"></script>
 </body>

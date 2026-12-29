@@ -57,7 +57,7 @@ async function shelfRun() {
     const boxes = PL.boxes, acc = PL.items.filter(it => it.acc), cols = new Map(); for (const b of boxes) cols.set(b.key, [...(cols.get(b.key) || []), b]);
     const plans = new Map(await Promise.all(boxes.map(async b => [b, await framePlan(b.frame)]))), felt = new Map(), loads = [], mids = new Map();
     const parts = new Set([...plans.values()].flatMap(P => [P.frame, ...P.drawers.map(D => D.model)])), say = () => { const n = [...parts].filter(M => !M.m).length; if (t === SH.token) status(n ? `Working out the stress, ${parts.size - n} of ${parts.size} parts…` : ""); };
-    const at = boxes.length ? shelfPlace() : null; CREW.made = say; say(); const low = /^base|^toe/, pegged = (box, base) => joinsLean(acc.filter(it => it.box === box && low.test(it.acc.id) === base));      // pegs and covers weigh on the frame they are at, a base with its toes and link on what is under the column
+    const at = boxes.length ? shelfPlace() : null; CREW.made = say; say(); const low = /^base|^foot/, pegged = (box, base) => joinsLean(acc.filter(it => it.box === box && low.test(it.acc.id) === base));      // pegs and covers weigh on the frame they are at, a base with its toes and link on what is under the column
     const [bodies] = await Promise.all([at ? wallBodies(boxes, acc, SH.flat ? null : at) : [], ...[...cols.values()].map(async col => {
       const res = await boxColumn(col.map(b => ({ P: plans.get(b), out: b.drawers.map(({ d }) => d.open), more: pegged(b, false) }))), [a, b] = col[0].aabb, judged = (box, part, M, { mix, ...sums }, own) => { const at = blend(M, mix); return { part, box, M, at, ...sums, ...own, ...judge(M, at) }; };
       col.forEach((box, k) => { const P = plans.get(box), { frame, drawers } = res.parts[k]; felt.set(box, [judged(box, "frame", P.frame, frame), ...drawers.map((r, n) => judged(box, "drawer", P.drawers[n].model, r, { n, c: P.drawers[n].c }))]); });
@@ -105,7 +105,7 @@ function tipsSay() {
   const name = b => { const at = b.cols.map(i => row(b.j).indexOf(i) + 1), n = at.length, two = row(1 - b.j).length > 0; return row(b.j).length === 1 ? two ? `the ${b.j ? "back" : "front"} row` : "it" : `${n > 1 ? "columns" : "column"} ${at[0]}${n > 1 ? `${n > 2 ? " to" : " and"} ${at[n - 1]}, pegged together` : ""}${two ? `, in the ${b.j ? "back" : "front"} row` : ""}`; };
   return `${over.length > 1 ? `Too far ${over.some(b => b.back) ? "out" : "forward"}: ${over.map(b => `${name(b)}, ${mm(b)}`).join("; ")}` : `It is ${name(over[0])}`}.${over.some(b => row(b.j).length > 1) ? " Columns are counted from the left." : ""}`;
 }
-// How far the frames that stand on the board stand out over its edges, mm; their heads and toes may
+// How far the frames that stand on the board stand out over its edges, mm; their fronts and feet may
 const shelfOut = ({ x, y, W, D }) => { const [lo, hi] = around(PL.boxes.filter(b => !b.k).map(b => b.aabb)); return Math.max(x - lo[0], hi[0] - x - W, y - lo[1], hi[1] - y - D); };
 // The verdict in one line, {text, bad: something falls or breaks}, for the main face; and under the card's title while another face is shown, or the card is put away. It is never one of a wall that has changed since, and it is only about the wall as it stands: a pull at a drawer is wallLone's and the notes'
 function shelfVerdict() {
