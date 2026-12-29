@@ -22,7 +22,7 @@ STEP = 2.0          # mm: from one place of a sliding drawer to the next
 HELD = 1.0          # mm3: what stops a part overlaps it at least this much
 BEHIND = 14.0       # mm: so far in front of the frame the last row's holes are at least, fully out
 CATCH = 0.6         # mm2: a front's pocket behind each hook, at least
-DECK_PUSH, DECK_MPA = 20.0, 32.0         # N: a hand on the hole deck; MPa: v11's limit for it
+DECK_PUSH, DECK_MPA = 20.0, 32.0         # N: a hand on the hole deck; MPa: what it may do to it (assumed)
 FINGERTIP = 12.0    # mm: so wide it lies on the deck
 FRONTS = ("knob", "pull")
 TRAY = M.prints_as("tray").profile
@@ -121,7 +121,7 @@ def room(cal):
 
 def holes(cal):
     """The hole deck: as many holes as rounds, with M.WALL_MIN between them, each over an opening in the tray's floor; held under the tray's bumps, carried by its posts; and it guides a round 1 mm less deep than the
-    cartridge inserts, as v11's."""
+    cartridge inserts."""
     deck, tray, n = D.deck(cal), D.tray(cal, False), 100 if cal.id == "22-lr" else 50
     x0, y0, z0, x1, y1, z1 = deck.bounding_box()
     plate = rect(x0, y0, x1, y1)

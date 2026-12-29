@@ -28,7 +28,7 @@ CARD_PLAY = 0.3     # mm: the most a pull front's card may move in its seat, for
 NAIL = (0.6, 1.0, 8.0)       # mm: a fingernail: thick, so far under a card's edge at least, wide
 HELD = 1.0          # mm3: what stops a part overlaps it at least this much ...
 PLAY = 0.5          # mm: ... once it has moved so far
-SILICA_G = {"small": 7.4, "tall": 16.7}      # g in a drawer, at least: v11's
+SILICA_G = {"small": 7.4, "tall": 16.7}      # g in a drawer, at least
 VENT = 1.0          # mm: the widest gap round the beads, which are 2 to 5 mm
 OPEN_MM2 = 100.0    # mm2: what the silica breathes through at least, over the wall behind it
 FINGER = (12.0, 8.0, 3.0)    # mm: a fingertip: wide, thick at its end, and so far under each end of the cassette's lid at least, over HOOKED mm2
@@ -253,7 +253,7 @@ def inside(bay):
 
 
 def holds(bay):
-    """At least SILICA_G of beads, at v11's density and fill: as silica_g() says, which is a little less than the room in the parts
+    """At least SILICA_G of beads: as silica_g() says, which is a little less than the room in the parts
     would take."""
     rooms = inside(bay)
     need(len(rooms) == 1, closed_rooms=len(rooms))

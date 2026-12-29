@@ -874,7 +874,7 @@ def hook_aside(bay):
 
 
 def toward_release(bay, pull, lean):
-    """How far such a pull on a hook moves its barb toward letting go, mm (v11's sum, without friction): it pulls beside the arm's middle, which bends
+    """How far such a pull on a hook moves its barb toward letting go, mm (without friction): it pulls beside the arm's middle, which bends
     the arm in, and the barb's back leans (mm a mm), which pushes it out. Below 0 it only goes in deeper."""
     k = math.sqrt(pull / (E_PLA * F.HOOK_H * F.HOOK_T[bay] ** 3 / 12))
     return hook_aside(bay) * (1 - 1 / math.cosh(k * F.HOOK_L)) - lean * (F.HOOK_L - math.tanh(k * F.HOOK_L) / k)
