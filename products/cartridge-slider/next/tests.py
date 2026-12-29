@@ -22,9 +22,9 @@ X0, _, Z0 = FRAME_AT
 SIDE = 3.6          # a tray's side, as v12's
 SIDE_TOP = 24.0     # and how high it is at least: as the rail
 # what the test has of each part, along y: both stops and what they need, no more
-CHANNEL_Y, RUNNER_Y, TEST_RAIL_Y = (0.0, 60.0), (43.0, 159.0), (90.5, 170.0)
+CHANNEL_Y, RUNNER_Y, TEST_RAIL_Y = (0.0, 84.0), (43.0, R.RUN_Y[1]), (90.5, 170.0)
 MOUTH_L = 45.0      # and of the mouth: its ledges and its channels' front ends
-CORNER = (38.0, 45.0, 33.0, 12.5)        # and of two frames' corners: to behind the clip and to behind the tab's slot; their side walls, over the seam and under it, as far as the spring's pocket
+CORNER = (38.0, 45.0, 33.0, 9.0)        # and of two frames' corners: to behind the clip and to behind the tab's slot; their side walls, over the seam and under it, as far as the spring's pocket
 
 
 @functools.cache
@@ -71,9 +71,9 @@ def small_fronts() -> dict[str, Manifold]:
 @functools.cache
 def runner_test() -> dict[str, Manifold]:
     """Short pieces of the left side's channel, runner and rail, where they are in the parts, shut. The channel's is open at its back, so
-    the other two go through it. With a runner stop and a spring they do all that a drawer does: run, stop twice, let go twice.
-    channel: the frame's side and a strip of its floor, from the front edge to behind the groove's front end.
-    runner: from its lugs to its stop's hole.     rail: the tray's side with both fingers."""
+    the other two go through it. With a runner stop and a spring they do all that a drawer does: run, stop twice, let go twice, and go home in order.
+    channel: the frame's side and a strip of its floor, from the front edge to behind the spring's arms.
+    runner: from its lugs to its inner end.     rail: the tray's side with both fingers."""
     z1 = R.CHANNEL_MID + R.CHANNEL_H + 2
     return {"channel": B.frame() ^ block(X0, CHANNEL_Y[0], 2, CHANNEL_Y[1], Z0, z1),
             "runner": R.runner() ^ block(-20, RUNNER_Y[0], 20, RUNNER_Y[1], -20, 60),

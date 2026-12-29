@@ -17,8 +17,8 @@ import module as M
 import rail as R
 import tests as TP
 from module import DRAWER_STEP, FIRST, FULL, XC, ov
-from geometry import JoinType, add, block, rect, to_mesh                    # after module, which says where it is
-from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, E_PLA, FAT, LAYER, RUB, TOUCH, across, bears, last_free, need, printable,
+from geometry import JoinType, add, block, circle, ext, rect, to_mesh                    # after module, which says where it is
+from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, E_PLA, FAT, LAYER, MU, OVER, RUB, TOUCH, Flat, across, bears, last_free, need, printable,
                            printed_off, pulled, run, section, solids, squeezed, thick)
 
 SIDES, LEVELS = ("left", "right"), (0, 1)
@@ -32,13 +32,22 @@ FRONT_EDGE = 0.4    # mm: and so far inside the frame's outside it ends; between
 DRAWER, DRAWER_Y = 1383.0, 88.6          # g: v12's heaviest drawer, the .308's, full, and how far behind its front its weight is (v12's parts)
 HAND = 20.0         # N: a hand on the front of an open drawer
 SPEED, PULL = 0.3, 60.0      # m/s, N: a drawer that is pulled open without care, when it meets its stop; and a pull on it there
+EMPTY = 150.0       # g: the lightest: an empty tray with its front (estimated: v13's trays don't exist yet)
 SOFT = 1.5          # mm: so much a spring gives at least when that drawer meets a stop
-SNAP = 2.0          # %: what a part may bend that clicks in, once (as v12's hooks); and a spring at SPEED, or closed: opened half as fast it bends half as far
+SNAP, ENDS = 2.0, 2.5        # %: what a part may bend that clicks in, once (as v12's hooks); and a spring's beams at SPEED: opened half as fast they bend half as far. At its slots' round
+                    # ends, in a point, it is more
+FINER = 1.05        # what a spring is stretched is taken as so much more than its pixels of 0.1 mm show: ones of 0.07 mm show up to so much more
+SELDOM = 2.0        # so many times over a side stands that knock alone: with the other side's release held. That is rare, and if it did break nothing falls: the other side's stops still hold
+BEND = 0.6          # %: what bends each time a drawer is used (v12), as the arms that hold a runner
+MUS = (0.2, MU, 0.4)         # frictions between which a drawer has to go home rail first; ...
+SURE, HOMEWARD = 1.5, 8.0    # ... what holds its runner is so many times what pushes it, at least; and N: what the arms hold, on each side, at most: a hand pushes both
 PINCH = (0.6, 1.0)  # %: what the hinge of a release may bend: the first each time (v11's limit), the second only to take a drawer out
 CONTACT = 10.0      # mm: so much of a rail's length bears where it is pressed hardest, at a joint's end (assumed)
 SAG = {FIRST: 2.0, FULL: 4.0}            # mm: how far the front of a full drawer may hang down
 SPREAD = 0.2        # mm: a printer's first two layers may be this much fatter still
 PASSES = 16.0       # mm: so much further out than its stop a finger's bump is in front of the lug
+PROUD = 0.5         # mm: a spring that wasn't pushed all the way into its pocket
+SMALL, SMALL_IN = (2.5, 0.5, 8.0, 1.5, 100.0), 2.3       # mm: a small flat screwdriver's blade, wide, thick and long, its shaft's radius and length; and how far its tip goes in
 GRIP = 10.0         # mm: a fingertip on a release, wide and high
 G_N = 9.81e-3       # N a gram weighs
 
@@ -52,8 +61,9 @@ def spring(side, fat=0.0):
 
 @functools.cache
 def frame(fat=0.0):
-    """With its four springs."""
-    return add([printed_off("frame", B.frame(), fat)] + [spring(s, fat).translate((0, 0, k * DRAWER_STEP)) for s in SIDES for k in LEVELS])
+    """With its four springs, but for the ends of their arms: those give way to a runner's stop (click)."""
+    ends = block(-50, R.SPRING_Y + R.SPRING_L + R.ARM_L - 2, 150, 200, 0, 60)
+    return add([printed_off("frame", B.frame(), fat)] + [(spring(s, fat) - ends).translate((0, 0, k * DRAWER_STEP)) for s in SIDES for k in LEVELS])
 
 
 @functools.cache
@@ -164,18 +174,23 @@ def first_stop(fat=0.0):
     return need(max(abs(a - FIRST) for a in at["first"]) <= 1 and min(faces) >= FACE and back <= RUB, at_mm=at["first"], faces_mm2=faces, back_mm3=back)
 
 
-def gives_way(which, side, fat=0.0):
-    """Pushed in with nothing held, a release gets out of the way of the lug by slopes, as a button does: the first one on the way home from fully out, both as a
-    drawer is put into its runners. How far it bends for that, as a part of what a press bends it; and how steep that is: mm aside for a mm in."""
+@functools.cache
+def aside(which, side, fat=0.0):
+    """Pushed in with nothing held, how far the lug bends a release, as a part of what a press bends it, for each place of the rail on its runner; and whether it could get by at all."""
     stop, still = (R.AHEAD, R.JOINT)[which], runner(side, fat)
     ways = np.arange(stop + PASSES, stop + 1, -0.25)
 
     def rubs(ahead, press):
         return ov(still, pulled(tray(side, round(which + press, 3), fat), ahead)) > RUB
-    bent = [last_free(1.0, 0.0, lambda p: rubs(ahead, p)) if rubs(ahead, 0.0) else 0.0 for ahead in ways]
-    rise = max(b - a for a, b in zip(bent, bent[1:])) * R.PRESS / 0.25
-    return need(not any(rubs(ahead, 1.0) for ahead in ways) and bent[0] == 0 and 0.1 < max(bent) < 1 and rise <= 1.4, release=which + 1, fat=fat,
-                bends_of_a_press=max(bent), steepest_mm_a_mm=round(rise, 2))
+    return ways, np.array([last_free(1.0, 0.0, lambda p: rubs(ahead, p), 3) if rubs(ahead, 0.0) else 0.0 for ahead in ways]), not any(rubs(ahead, 1.0) for ahead in ways)
+
+
+def gives_way(which, side, fat=0.0):
+    """Pushed in with nothing held, a release gets out of the way of the lug by slopes, as a button does: the first one on the way home from fully out, both as a
+    drawer is put into its runners. How far it bends for that, as a part of what a press bends it; and how steep that is: mm aside for a mm in."""
+    _, bent, by = aside(which, side, fat)
+    rise = max(np.diff(bent)) * R.PRESS / 0.25
+    return need(by and bent[0] == 0 and 0.1 < max(bent) < 1 and rise <= 1.4, release=which + 1, fat=fat, bends_of_a_press=float(max(bent)), steepest_mm_a_mm=round(rise, 2))
 
 
 def full_stop(fat=0.0):
@@ -189,14 +204,72 @@ def full_stop(fat=0.0):
                 past_the_first_stop=home[0])
 
 
+def along(steep, mu):
+    """What a slope takes along the way for each N across it."""
+    return (steep + mu) / (1 - mu * steep)
+
+
+@functools.cache
+def shoves(fat=0.0):
+    """How hard a drawer's first finger pushes its runner home, on one side, for each place of the rail on it: {friction: N}, and those places. It is bent aside by the lug there."""
+    ways, bent, _ = aside(0, "left", fat)
+    root, end, thick, _ = R.HINGE[0]
+    thick += 2 * fat                                             # it stands on the bed
+    middle = (root + end) / 2
+    turn = bent * R.PRESS / (middle - R.STOP_Y[0])
+    arm = middle - (ways + R.LUG_Y - R.LUG_L - (R.RUN_MID - R.RUN_H + R.UNDER - R.LUG_Z))      # to where the lug's front is, up at the bump's height
+    push = E_PLA * R.FINGER_TOP * thick ** 3 / 12 / (root - end) * turn / arm
+    steep = np.clip(np.diff(turn * arm, prepend=0) / 0.25, 0, None)
+    return ways, {mu: push * along(steep, mu) for mu in MUS}
+
+
+@functools.cache
+def click(fat=0.0):
+    """What holds a runner in its outer place: its spring's two arms, behind the ridges of its stop. For each friction N to push it in past them, and out; how much they bend, in %, and how
+    far a runner can go back before they hold it. The spring is free in its pocket, up and down, so far that both arms bend alike; what of the runner's play is more than that is added to one."""
+    flat, wide = coil(fat)
+    stop = flat_on(runner("left", fat) ^ block(-20, 0, R.WALL - 0.2, 200, 0, 60)).project() ^ rect(0, 0, 200, 20)
+    y, (nx, nz) = R.SPRING_Y + R.SPRING_L + R.ARM_L + fat, flat.full.shape
+    arm = flat.cs ^ rect(R.SPRING_Y + R.SPRING_L + 1, 0, 200, 20)
+    ways = np.arange(0.0, 8.0, 0.1)                              # inward of its outer place
+    bent = np.array([last_free(3.0, 0.0, lambda d: (stop.translate((way - R.JOINT, 0)) ^ arm.translate((0, d))).area() > TOUCH, 3) if (stop.translate((way - R.JOINT, 0)) ^ arm).area() > TOUCH
+                     else 0.0 for way in ways])
+    i, loads = round((y - flat.at[0]) / flat.h), np.zeros((nx + 1, 2 * (nz + 1), 1))
+    there = np.flatnonzero(flat.full[i])
+    low, high = (min(there[there * flat.h + flat.at[1] > 0]), max(there[there * flat.h + flat.at[1] < 0]) + 1)
+    loads[i, 2 * low + 1], loads[i, 2 * high + 1] = 1, -1        # apart
+    u = flat.moved(loads)[..., 0]
+    opens = (u[i, 2 * low + 1] - u[i, 2 * high + 1]) / 2
+    at, much = flat.edge(u)
+    much = max(much[(at[:, 0] > R.SPRING_Y + R.SPRING_L - R.SPRING_END[1]) & (at[:, 0] < y - 1.5)]) / opens    # % a mm; not at the pixel that is pushed
+    down, up, *_ = plays(fat)
+    off = max(0.0, (up + down) / 2 - (R.POCKET_CLR[1] - 2 * fat))
+    steep = np.diff(bent) / 0.1
+    n = 2 * E_PETG * wide / opens * bent[1:]
+    back = np.flatnonzero(bent > 0.01)[0]
+    return {"home_n": {mu: round(float(max(n * along(np.clip(steep, 0, None), mu))), 1) for mu in MUS}, "out_n": {mu: round(float(max(n * along(np.clip(-steep, 0, None), mu))), 1) for mu in MUS},
+            "apart_mm": round(float(max(bent)), 2), "strain_pct": round(float(much * (max(bent) + off)), 2), "back_mm": round(float(ways[back]), 1)}
+
+
 def arms_again():
-    """A drawer that was fully out and is pushed in slides over its runners first, until its first finger is behind the lug again: for more presses on a runner in the
-    frame than on a rail in its runner, and the friction is taken to be the same. So many times more, at least, on the way there."""
-    ratio = {}
-    for ahead in np.linspace(R.JOINT, R.AHEAD, 15):
-        a, b, c, e = map(abs, hangs(R.JOINT + ahead, R.JOINT)["loads"])
-        ratio[round(float(ahead), 1)] = round((a + b) / (c + e), 2)
-    return need(min(ratio.values()) >= 1.5, times_at_least=min(ratio.values()), ahead_mm=min(ratio, key=ratio.get))
+    """Every drawer, empty or full, that was fully out and is pushed in slides over its runners first, until its first finger is behind the lug again, so wherever it is pulled again from then on it stops
+    at FIRST: what holds a runner in its outer place, the arms' click and what weighs on it in the frame, is SURE times what pushes it home, which is the rail's friction and the first finger, at
+    least; for every friction, and from a printer FAT off. One hand still pushes it home past the click, and that bends no more than what may bend every time. (Should a runner not be at its click, for somebody pushed it in by itself, it
+    goes home first; then the drawer runs on to FULL, where it always stops, until it was shut once.)"""
+    out = {}
+    for fat in (0.0, FAT, -FAT):
+        holds, (ways, push) = click(fat), shoves(fat)
+        least = {}
+        for grams in (EMPTY, 400.0, 800.0, DRAWER):
+            for ahead in (R.JOINT, 80.0, 65.0, *ways):
+                a, b, c, e = map(abs, hangs(R.JOINT + ahead, R.JOINT, grams=grams)["loads"])
+                for mu in MUS:
+                    finger = float(push[mu][list(ways).index(ahead)]) if ahead in ways else 0.0
+                    sure = (holds["home_n"][mu] + mu * (a + b)) / (mu * (c + e) + finger)
+                    least[grams] = min(least.get(grams, (math.inf,)), (round(sure, 2), mu, float(ahead)))
+        out[f"{fat:+.1f}"] = need(min(v[0] for v in least.values()) >= SURE and max(holds["home_n"].values()) <= HOMEWARD and holds["strain_pct"] <= BEND and holds["back_mm"] <= 1.5, fat=fat, **holds,
+                                  finger_pushes_n={mu: round(float(max(n)), 1) for mu, n in push.items()}, times_at_least_friction_ahead=least)
+    return out
 
 
 def one_hand():
@@ -217,20 +290,53 @@ def leaves():
 
 
 def small_parts_fit():
-    """A runner's stop and its spring in their places: they lie free there, the spring also from a printer FAT off, and can't come out by themselves. To click in, the stop's halves bend over the
-    edges of the runner's hole. The spring can't slide a millimetre back in its pocket, and wherever a runner may be it is in the way out."""
-    body, stop, case, coil = R.runner(), R.runner_stop(), B.frame(), R.spring()
+    """A runner's stop and its spring in their places: they lie free there, the spring also from a printer FAT off, whose first layers spread SPREAD more, and can't come out by themselves. To click in, the stop's
+    halves bend over the edges of the runner's hole. The spring can't slide a millimetre back in its pocket, and wherever a runner may be it is in the way out. Put in so that it stands PROUD of the wall, it is
+    pushed in by the runner's end, which slopes there. Its arms never touch the pocket, not even as far apart as the stop bends them."""
+    body, stop, case, coil_ = R.runner(), R.runner_stop(), B.frame(), R.spring()
     seats = {"runner stop": ov(body, stop)} | {f"spring, {fat:+.1f}": ov(printed_off("frame", case, fat), spring("left", fat)) for fat in (0.0, FAT, -FAT)}
+    x0, x1 = R.SPRING_X
+    for x in (x0 + LAYER / 2, x0 + 1.5 * LAYER, x1 - 1.5 * LAYER, x1 - LAYER / 2):             # either face may be its first layer
+        seats[f"spring, spread, x {x:.1f}"] = (flat_on(printed_off("frame", case, FAT) ^ block(-20, 20, 0, 90, 5, 36)).slice(x) ^ flat_on(spring("left", FAT)).slice(x).offset(SPREAD, JoinType.Miter)
+                                               .translate((SPREAD, 0))).area()
     ways = np.linspace(0, R.JOINT, 24)
-    held = {"runner stop": ov(body, stop.translate((0.5, 0, 0))), "spring, back": ov(case, coil.translate((0, 1.0, 0))),
-            "spring, out": min(ov(pulled(body, at), coil.translate((0.5, 0, 0))) for at in ways)}
-    passes = max(ov(coil, pulled(body, at)) for at in ways)
-    lower = stop.split_by_plane((0, 0, -1), -R.RUN_MID)[0].translate((0.4, 0, 0))              # its ridge in the hole
-    aside = last_free(1.0, 0.0, lambda d: ov(body, lower.translate((0, 0, d))) > TOUCH)
-    long, wide = R.STOP_IN[1] - 2.5 - R.STOP_IN[0] - R.SPLIT[0], R.STOP_H - R.SPLIT[1]          # to the ridge's front end
-    strain = 100 * 3 * wide * aside / (2 * long ** 2)
-    return need(max(*seats.values(), passes) <= RUB and min(held.values()) >= 0.2 and aside < R.SPLIT[1] and strain <= SNAP, in_place_mm3=seats,
-                moved_out_mm3=held, halves_bend_mm=aside, strain_pct=round(strain, 2))
+    held = {"runner stop": ov(body, stop.translate((0.5, 0, 0))), "spring, back": ov(case, coil_.translate((0, 1.0, 0))),
+            "spring, out": min(ov(pulled(body, at), coil_.translate((0.5, 0, 0))) for at in ways)}
+    passes = max(ov(coil_, pulled(body, at)) for at in ways)
+    end = body ^ block(-20, R.RUN_Y[1] - 0.02, 20, R.RUN_Y[1] + 1, 0, 60)
+    slides_in = max(ov(coil_.translate((PROUD, 0, 0)), pulled(end, at)) for at in np.arange(R.RUN_Y[1] - R.SPRING_Y - R.SPRING_L - R.ARM_L - 2, R.RUN_Y[1] - R.SPRING_Y + 1, 0.5))
+    lower = stop.split_by_plane((0, 0, -1), -R.RUN_MID)[0].translate((R.RIDGE - R.STOP_H - R.STOP_CLR + 0.05, 0, 0))            # its ridge in the hole
+    aside_ = last_free(1.5, 0.0, lambda d: ov(body, lower.translate((0, 0, d))) > TOUCH)
+    ridge = lower.translate((-0.5, 0, 0)) ^ block(-20, 0, R.RUN_X[0], 200, 0, R.RUN_MID - R.STOP_H - 0.3)
+    long, wide = ridge.bounding_box()[1] - R.STOP_IN[1] + R.SPLIT[0], R.STOP_H - R.SPLIT[1]     # to the ridge's front end
+    strain = 100 * 3 * wide * aside_ / (2 * long ** 2)
+    apart = click(FAT)["apart_mm"]                               # an arm turned out so far at its end is as good as moved there by it
+    tip = spring("left", FAT) ^ block(-20, R.SPRING_Y + R.SPRING_L + R.ARM_L - 2, 0, 200, R.CHANNEL_MID, 60)
+    seats["arm, apart"] = ov(printed_off("frame", case, FAT), tip.translate((0, 0, apart)))
+    return need(max(*seats.values(), passes, slides_in) <= RUB and min(held.values()) >= 0.2 and aside_ < R.SPLIT[1] and strain <= SNAP, in_place_mm3=seats, runner_passes_mm3=passes,
+                proud_mm3=slides_in, moved_out_mm3=held, halves_bend_mm=aside_, strain_pct=round(strain, 2))
+
+
+def stop_comes_out():
+    """A small flat screwdriver, or a nail filed flat, lifts a runner's stop out again, to change a spring: with the drawer and the divider out and the runner pulled out to its spring, its tip goes in slanting from in front, under
+    the lip at the stop's front end, and its handle is pushed toward the wall: it turns on the edge of the runner's hole, and lifts. Until the stop's ridges are in the hole, by the slopes they leave its edges with; then
+    nothing holds the stop any more. How far it is lifted, for each slant of the screwdriver to the wall, and how hard the ridges hold."""
+    (wide, thick_, tip, r, long), at = SMALL, R.CHANNEL_MID - R.RUN_MID
+    still, stop = (m.translate((0, -R.JOINT, at)) for m in (R.runner(), R.runner_stop()))
+    still += frame()
+    tool = block(0, SMALL_IN - tip, thick_, SMALL_IN, -wide / 2, wide / 2) + ext(circle(r), tip - SMALL_IN, tip - SMALL_IN + long).rotate((90, 0, 0)).translate((thick_ / 2, 0, 0))
+    lift, out = 0.0, {}
+    for slant in range(45, 14, -3):
+        now = tool.rotate((0, 0, slant)).translate((R.WEB_X + 0.02, R.STOP_IN[0] - 2 * R.STOP_CLR - R.JOINT, R.CHANNEL_MID))
+        while ov(now, stop.translate((lift, 0, 0))) > RUB and lift < 3:
+            lift = round(lift + 0.02, 2)
+        out[slant] = lift
+        need(ov(now, still) <= RUB, slant=slant, screwdriver_rubs_mm3=ov(now, still))
+    high, half = R.RIDGE - R.STOP_H - R.STOP_CLR, R.STOP_H - R.SPLIT[1]
+    x0, x1 = R.STOP_X
+    stiff = 3 * E_PETG * (x1 - x0) * half ** 3 / 12 / (R.SPLIT[0] - 1.5) ** 3              # of a half, bent at its ridge's middle
+    hold = {mu: round(2 * stiff * high * along(1.0, mu), 1) for mu in MUS}
+    return need(out[45] == 0 and lift >= high + 0.2 and max(hold.values()) <= 30, lifted_mm=out, ridges_free_at_mm=round(high, 2), ridges_hold_n=hold)
 
 
 def nothing_soft():
@@ -240,16 +346,16 @@ def nothing_soft():
 
 
 def one_shape():
-    """A runner turned upside down is the one of the other side: so is its stop. A spring turned end for end is, and upside down it goes in as well: it can't be put in wrong."""
+    """A runner turned upside down is the one of the other side: so is its stop. A spring is the same on both sides, and upside down it goes in as well. Its arms can only point back: end for end it doesn't."""
     def turned(m, x, y, z, about):
         return m.translate((-x, -y, -z)).rotate(about).translate((x, y, z))
-    coil, y = R.spring(), R.SPRING_Y + R.SPRING_L / 2
+    coil_, y = R.spring(), R.SPRING_Y + (R.SPRING_L + R.ARM_L) / 2
     pairs = {"runner": (turned(R.runner(), XC, 0, R.RUN_MID, (0, 180, 0)), R.runner_at("right", 0)),
              "runner-stop": (turned(R.runner_stop(), XC, 0, R.RUN_MID, (0, 180, 0)), R.runner_stop_at("right", 0)),
-             "runner-spring": (turned(coil, XC, y, 0, (0, 0, 180)), M.on_side(coil, "right"))}
+             "runner-spring": (coil_.translate((2 * XC - sum(R.SPRING_X), 0, 0)), M.on_side(coil_, "right"))}
     out = {name: round((a - b).volume() + (b - a).volume(), 3) + 0.0 for name, (a, b) in pairs.items()}
-    upside = ov(B.frame(), turned(coil, sum(R.SPRING_X) / 2, 0, R.CHANNEL_MID, (0, 180, 0)))
-    return need(max(out.values()) < 0.1 and upside <= RUB, differ_mm3=out, spring_upside_down_mm3=upside)
+    upside, end_for_end = (ov(B.frame(), turned(coil_, sum(R.SPRING_X) / 2, y, R.CHANNEL_MID, about)) for about in ((0, 180, 0), (0, 0, 180)))
+    return need(max(out.values()) < 0.1 and upside <= RUB and end_for_end > 20, differ_mm3=out, spring_upside_down_mm3=upside, spring_end_for_end_mm3=end_for_end)
 
 
 def divider_room():
@@ -301,7 +407,7 @@ def reach():
         hit = max(ov(others, M.on_side(tip(far), s)) for s in SIDES)
         window = block(-30, y0, 0, y0 + GRIP, 0, GRIP)
         shows = (R.fingers(which) ^ window).rotate((0, 90, 0)).project().area() / GRIP ** 2
-        root, end, thick = R.HINGE[which]
+        root, end, thick, _ = R.HINGE[which]
         long, middle = root - end, (root + end) / 2
         turn = R.PRESS / (middle - R.STOP_Y[which])
         force = E_PLA * R.FINGER_TOP * thick ** 3 / 12 * turn / long / (middle - y0 - GRIP / 2)
@@ -380,12 +486,12 @@ def runner_sections(fat=0.0):
     return np.array(out)
 
 
-def hangs(out, at, hand=0.0, fat=0.0):
-    """A full drawer, out so far, its runners at at: what one side's joints carry, N, at (the channel's front, its other end; the runner's
+def hangs(out, at, hand=0.0, fat=0.0, grams=DRAWER):
+    """A full drawer, or one so heavy, out so far, its runners at at: what one side's joints carry, N, at (the channel's front, its other end; the runner's
     front, the rail's other end), up being positive, on what is held; what bends the runner along it, N mm; and how far the
     drawer's front hangs down, mm; and how high the runner and the drawer are then, over where they are drawn, at any y. Each joint
     touches at its two ends, as it does once its play is taken up."""
-    weight, force = DRAWER * G_N / 2, hand / 2
+    weight, force = grams * G_N / 2, hand / 2
     front, back = R.RUN_Y[0] - at, R.RUN_Y[1] - at               # the runner; the frame holds it from a to b, it holds the rail from c to e
     a, b = max(M.MOUTH, front), back
     c, e = max(front, R.RAIL_Y[0] - out), min(back, R.RAIL_Y[1] - out)
@@ -445,6 +551,8 @@ def strong():
     out["channel's lip"] = bears("channel's lip", most * ((R.EDGE_X + R.RUN_X[0]) / 2 - R.WALL) / (CONTACT * lip ** 2 / 6), ALONG)
     lip, reach_ = R.RUN_H - R.UNDER - (R.LIP + R.UNDER), -1.0 - R.WEB_X                  # in the runner, from its web
     out["runner's lip"] = bears("runner's lip", most * reach_ / (CONTACT * lip ** 2 / 6), ACROSS)
+    push, aside_ = max(abs(v) for v in now["loads"][2:]), -1.2 - (R.EDGE_X + R.RUN_X[0]) / 2   # the rail pushes the opening's steps down, the channel's lip holds the runner further out
+    out["runner's web"] = bears("runner's web", push * aside_ / ((CONTACT + 2 * lip) * web ** 2 / 6), ALONG)             # bent by that over a length that widens at 45 degrees through the lip
     neck = 2 * (R.LIP - R.RAIL_Z)
     out["rail"] = bears("rail", most * 1.25 / (CONTACT * neck ** 2 / 6), ALONG)
     return out
@@ -498,8 +606,8 @@ def off_the_floor():
 
 def hinge(which):
     """Its middle, (y, x): there a finger turns."""
-    root, end, thick = R.HINGE[which]
-    return (root + end) / 2, R.BLADE_X[0] + thick / 2 + R.SLOPE * (root - end) / 2
+    root, end, thick, slope = R.HINGE[which]
+    return (root + end) / 2, R.BLADE_X[0] + thick / 2 + slope * (root - end) / 2
 
 
 def leans(which, still, moving, at):
@@ -518,7 +626,7 @@ def leans(which, still, moving, at):
 def finger_bears(which, force, x0, slope):
     """MPa in a finger that is pushed so hard at its stop, in every slice of it from there to its hinge's root. Its hinge bends until the
     finger's free end rests outward on its post."""
-    (middle, x_hinge), (root, end, thick), stop = hinge(which), R.HINGE[which], R.STOP_Y[which]
+    (middle, x_hinge), (root, end, thick, _), stop = hinge(which), R.HINGE[which], R.STOP_Y[which]
     rests = (R.END[which] + stop - 0.4) / 2
     stiff = E_PLA * R.FINGER_TOP * thick ** 3 / 12 / (root - end)
     solid = R.fingers(0)
@@ -536,33 +644,61 @@ def finger_bears(which, force, x0, slope):
     return worst, rest
 
 
+def flat_on(m):
+    """Seen from the runner: (y, up from the channel's middle)."""
+    return m.transform([[0, 1, 0, 0], [0, 0, 1, -R.CHANNEL_MID], [1, 0, 0, 0]])
+
+
+@functools.cache
+def coil(fat=0.0):
+    """A spring as pixels, as it lies in its pocket and seen from there; and how thick it is."""
+    x0, *_, x1, _, _ = spring("left", fat).bounding_box()
+    return Flat(flat_on(spring("left", fat)).slice((x0 + x1) / 2), 0.1), x1 - x0
+
+
 @functools.cache
 def cushions():
-    """The heaviest drawer, pulled open at SPEED, meets a stop with its two springs: how far they give and how hard they push then, by the shape they really have. Each gives SOFT
-    at least and takes its half of the knock before two of its beams meet, and bends no more than SNAP, not even closed: past that it is a block, and can't
-    break from bending. Also from a printer FAT off. It bends in its layers."""
-    half, out = DRAWER * SPEED ** 2 / 4, {}                      # g (m/s)2 is N mm
+    """The heaviest drawer, pulled open at SPEED, meets a stop with its two springs: how far they give and how hard they push then, by the shape they really have; and what their plastic is stretched: along the
+    beams' edges, and in the slots' round ends, where it is most. Each gives SOFT at least and bends no more than SNAP and ENDS. With one release held the other side's spring takes all of it alone, or all of
+    PULL: then its beams meet, which is reckoned, and along them it stays under what the plastic stands (ALONG); in the ends of some slots it yields. Also from a printer FAT off. It bends in its layers. Friction is left out."""
+    whole, out = DRAWER * SPEED ** 2 / 2, {}                     # g (m/s)2 is N mm
+    straight, beams = R.SPRING_H[0] - R.SLOT[0] / 2, R.SPRING_Y + R.SPRING_L
     for fat in (0.0, FAT, -FAT):
-        m = spring("left", fat)
-        x0, *_, x1, _, _ = m.bounding_box()
-        plan = m.transform([[0, 1, 0, 0], [0, 0, 1, -R.CHANNEL_MID], [1, 0, 0, 0]]).slice((x0 + x1) / 2)
-        force, bends, closes, _ = squeezed(plan, E_PETG, R.STOP_H + fat)
-        force *= x1 - x0
-        gives = math.sqrt(2 * half / force)
-        out[f"{fat:+.1f}"] = need(SOFT <= gives <= closes and bends * closes <= SNAP, fat=fat, n_a_mm=round(force, 1), gives_mm=round(gives, 2), pushes_n=round(force * gives, 1),
-                                  strain_pct=round(bends * gives, 2), closed_after_mm=round(closes, 2), closed_strain_pct=round(bends * closes, 2))
-    return {"a_side_nmm": round(half, 1)} | out
+        flat, wide = coil(fat)
+        n = E_PETG * wide
+        steps = squeezed(flat, R.STOP_H - R.STOP_NOSE + fat, whole / n, PULL / n)
+
+        def when(what, much):
+            """So far, so hard, and stretched: as it takes up so much, or pushes so hard."""
+            k = next(k for k, step in enumerate(steps) if step[what] >= much / n)
+            a, b = steps[k - 1], steps[k]
+            f = (much / n - a[what]) / (b[what] - a[what])
+            at, most = flat.edge(a[3] + f * (b[3] - a[3]))
+            on = at[:, 0] < beams
+            beam = on & (abs(at[:, 1]) <= straight)
+            return {"gives_mm": round(a[0] + f * (b[0] - a[0]), 2), "pushes_n": round(float(a[1] + f * (b[1] - a[1])) * n, 1), "beams_pct": round(float(max(most[beam])) * FINER, 2), "slots_ends_pct": round(float(max(most[on])) * FINER, 2)}
+        both, one, pull = when(2, whole / 2), when(2, whole), when(1, PULL)
+        need(both["gives_mm"] >= SOFT and both["beams_pct"] <= SNAP and both["slots_ends_pct"] <= ENDS, fat=fat, both_sides=both, one_side=one, pull=pull)
+        for case, now in (("one side", one), ("pull", pull)):
+            now |= bears(f"spring, {case}, {fat:+.1f}", E_PETG * now["beams_pct"] / 100, ALONG, 1.0)
+        out[f"{fat:+.1f}"] = {"both sides": both, "one side": one, "pulled by one side": pull, "beams_meet_after_mm": next((round(s[0], 1) for s in steps if s[4]), None)}
+    return out
 
 
 def yank():
-    """The same drawer at either stop, or somebody pulls at it there with PULL, which closes the springs. What is before them and behind them has to stand the harder of the two,
-    half of it each side, and a finger only gets pressed further in by it."""
-    force = max(PULL / 2, *(v["pushes_n"] for v in cushions().values() if isinstance(v, dict)))
-    out = {"a_side_n": force}
+    """The same drawer at either stop, or somebody pulls at it there with PULL. If one side's release is held the other side takes all of that: it stands PULL as often as anything has to, and the knock, as hard
+    as the hardest of its springs passes it on, SELDOM times. A finger only gets pressed further in by it, until its end rests on its post, which then takes what more there is of the turn."""
+    knock, out = max(v["one side"]["pushes_n"] for v in cushions().values()), {}
+    force = max(PULL, knock * SELDOM / OVER)                     # so what stands this OVER times stands both
+    out |= {"pull_n": PULL, "knock_on_one_side_n": knock, "reckoned_with_n": round(force, 1)}
     for which, (name, at) in enumerate((("first", R.AHEAD), ("full", R.JOINT))):
         turns, x0, slope = leans(which, runner("left"), tray("left"), at)
-        (mpa, y), rest = finger_bears(which, force, x0, slope)
-        out[name] = need(min(turns) > 0, stop=name, turns_in_by_mm=turns, rests_n=round(rest, 1)) | {"finger": {"at_y": y} | bears(f"{name} finger", mpa, ALONG)}
+        need(min(turns) > 0, stop=name, turns_in_by_mm=turns)
+        out[name] = {"turns_in_by_mm": turns}
+        for case, n, over in (("pull", PULL, OVER), ("knock", knock, SELDOM)):
+            (mpa, y), rest = finger_bears(which, n, x0, slope)
+            post = rest * ((R.END[which] + R.STOP_Y[which] - 0.4) / 2 - R.ROOMS[which][0]) / (R.LOW * R.POST ** 2 / 6)
+            out[name][case] = {"at_y": y, "rests_n": round(float(rest), 1), "finger": bears(f"{name} finger, {case}", mpa, ALONG, over), "post": bears(f"{name} finger's post, {case}", post, ALONG, over)}
     # the same force, on through the runner into the frame
     foot = R.RUN_MID - R.RUN_H + R.UNDER                         # where the lug begins
     lug_y, arm = R.LUG_L + foot - R.LUG_Z, foot - R.LUG_Z        # as if all of it pressed at the lug's end
@@ -573,6 +709,7 @@ def yank():
     out["runner stop, pressed"] = bears("runner stop, pressed", force / face(frame(), stop, R.JOINT), BEARING)
     half = R.STOP_H - R.SPLIT[1]
     out["runner stop's halves"] = bears("runner stop's halves", force / (2 * half * (R.STOP_X[1] - R.STOP_X[0])), ALONG)
+    out["runner stop in its hole"] = bears("runner stop in its hole", force / face(R.runner_stop(), R.runner(), 0.0), BEARING)
     out["spring on frame"] = bears("spring on frame", force / face(B.frame(), R.spring(), 0.0), BEARING)
     return out
 
@@ -599,14 +736,15 @@ def test_is_real():
     at = {"runner": meets(still, rides, R.JOINT), "first": meets(rides, moves, R.AHEAD), "full": meets(rides, moves, R.JOINT)}
     faces = [face(still, rides, at["runner"]), face(rides, moves, at["first"]), face(rides, moves, at["full"])]
     long = {name: round(m.bounding_box()[4] - m.bounding_box()[1], 1) for name, m in test.items()}
-    return need(min(faces) >= FACE and abs(at["runner"] + at["first"] - FIRST) <= 1 and abs(at["runner"] + at["full"] - FULL) <= 1, stops_at_mm=at, faces_mm2=faces) | {
+    behind = test["channel"].bounding_box()[4] - R.spring().bounding_box()[4]                   # its arms have to be in it too
+    return need(min(faces) >= FACE and behind >= 1 and abs(at["runner"] + at["first"] - FIRST) <= 1 and abs(at["runner"] + at["full"] - FULL) <= 1, stops_at_mm=at, faces_mm2=faces, channel_behind_the_arms_mm=round(behind, 2)) | {
         "not_in_the_real_part_mm3": extra, "long_mm": long, "cm3": solids(test), "prints": printable(test)}
 
 
 def rail_checks(tell=None) -> dict:
     """What a drawer runs in: raises AssertionError with the check's name and its numbers."""
     return run({"whole": lambda: solids(parts()), "sides_apart": sides_apart, "slides": slides, "first_stop": first_stop, "full_stop": full_stop,
-                "arms_again": arms_again, "one_hand": one_hand, "leaves": leaves, "small_parts_fit": small_parts_fit, "nothing_soft": nothing_soft, "one_shape": one_shape,
+                "arms_again": arms_again, "one_hand": one_hand, "leaves": leaves, "small_parts_fit": small_parts_fit, "stop_comes_out": stop_comes_out, "nothing_soft": nothing_soft, "one_shape": one_shape,
                 "divider_room": divider_room, "bolts_can_catch": bolts_can_catch, "cushions": cushions, "yank": yank, "reach": reach, "turns_free": turns_free,
                 "held_sideways": held_sideways, "overlap": overlap, "strong": strong, "sag": sag, "off_the_floor": off_the_floor, "any_printer": any_printer,
                 "walls": lambda: thick({name: m for name, m in parts().items() if name != "channel"}), "prints": lambda: printable(parts()), "test_is_real": test_is_real}, tell)

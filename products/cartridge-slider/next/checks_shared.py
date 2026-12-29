@@ -137,69 +137,119 @@ def strain(a, b):
     return out
 
 
-def squeezed(cs, e, half, h=0.2):
-    """A flat spring, 1 mm thick, as pixels h wide, squeezed along its first axis between a flat face and a pusher half so high about its middle; both only push.
-    Per millimetre: (N, the strain in %, the most of it, by the stress it makes), then how far it goes until two of its beams meet, and where its corners go then."""
-    x0, z0, x1, z1 = cs.bounds()
-    nx, nz = int((x1 - x0) / h + 1e-6), int((z1 - z0) / h + 1e-6)
-    zs = z0 + np.arange(nz + 1) * h
-    full = inside(cs, np.stack(np.meshgrid(x0 + (np.arange(nx) + 0.5) * h, zs[:-1] + h / 2, indexing="ij"), 2).reshape(-1, 2)).reshape(nx, nz)
-    (stiff, elastic), n = pixel_stiffness(1.0), 2 * (nz + 1)         # unknowns in a column of corners: along, up
-    own, link, hard = np.zeros((nx + 1, n, n)), np.zeros((nx, n, n)), 1e4
-    left, right = [0, 1, 6, 7], [2, 3, 4, 5]
-    for i in range(nx):
-        j = np.flatnonzero(full[i])
-        to = np.stack([2 * j, 2 * j + 1, 2 * j + 2, 2 * j + 3], 1)
-        for p in range(4):
-            for q in range(4):
-                np.add.at(own[i], (to[:, p], to[:, q]), stiff[left[p], left[q]])
-                np.add.at(own[i + 1], (to[:, p], to[:, q]), stiff[right[p], right[q]])
-                np.add.at(link[i], (to[:, p], to[:, q]), stiff[left[p], right[q]])
-    ends = [np.flatnonzero(np.diag(own[i])[::2] > 1e-9) for i in (0, nx)]
-    may = [set(ends[0].tolist()), {k for k in ends[1].tolist() if abs(zs[k]) <= half + 1e-6}]
-    for i in range(nx + 1):
-        empty = np.flatnonzero(np.abs(np.diag(own[i])) < 1e-9)
-        own[i][empty, empty] = 1.0
-    for i, face in zip((0, nx), may):                                # an end's middle doesn't slide up or down
-        k = min(face, key=lambda k: abs(zs[k]))
-        own[i][2 * k + 1, 2 * k + 1] += hard
-    meet = may
-    for _ in range(30):                                              # which corners of the two ends are pressed: until that stays as it is
-        a, r, back = own.copy(), np.zeros((nx + 1, n)), []
-        for i, to in ((0, 0.0), (nx, -1.0)):
-            for k in meet[i > 0]:
-                a[i][2 * k, 2 * k] += hard
-                r[i][2 * k] += hard * to
-        for i in range(nx):                                          # column by column, and back
-            w = np.linalg.solve(a[i], np.c_[link[i], r[i]])
-            back.append(w)
-            a[i + 1] -= link[i].T @ w[:, :-1]
-            r[i + 1] -= link[i].T @ w[:, -1]
-        u = [np.linalg.solve(a[nx], r[nx])]
-        for w in reversed(back):
-            u.append(w[:, -1] - w[:, :-1] @ u[-1])
-        u = np.array(u[::-1])
-        into = {k: -u[0][2 * k] for k in may[0]}, {k: 1 + u[nx][2 * k] for k in may[1]}               # so far each corner is in the face: a ten-thousandth is rounding
-        now = [{k for k, far in one.items() if far > (0 if k in had else 1e-4)} for one, had in zip(into, meet)]
-        if now == meet:
-            break
-        meet = now
-    else:
-        need(False, spring="which corners of its ends are pressed doesn't settle")
-    force = sum(hard * (1 + u[nx][2 * k]) for k in meet[1])
-    i, j = np.nonzero(full)
-    s = np.stack([u[i + p, 2 * (j + q) + way] for p, q in ((0, 0), (1, 0), (1, 1), (0, 1)) for way in (0, 1)], 1) / h @ strain(0, 0).T @ elastic.T
-    middle, off = (s[:, 0] + s[:, 1]) / 2, np.hypot((s[:, 0] - s[:, 1]) / 2, s[:, 2])
-    most, k = np.full(full.shape, np.nan), round(PATCH / h)
-    most[i, j] = np.maximum(abs(middle + off), abs(middle - off))
-    most = float(np.nanmax(np.lib.stride_tricks.sliding_window_view(most, (k, k)).mean((2, 3))))
-    along, shut = (u[:, :-2:2] + u[:, 2::2]) / 2, math.inf
-    for row in range(nz):
-        has = np.flatnonzero(full[:, row])
-        for k in np.flatnonzero(np.diff(has) > 1):
-            a, b = has[k] + 1, has[k + 1]
-            shut = min(shut, (b - a) * h / max(along[a, row] - along[b, row], 1e-9))
-    return force * e, 100 * most, shut, u.reshape(nx + 1, nz + 1, 2)
+class Flat:
+    """A flat part, 1 mm thick, bent in its own plane: as square pixels h wide of a plastic whose stiffness is 1, those on its edge as soft as they are empty. Its bends are taken as small. It hangs on
+    springs as soft as a hair, so whatever pushes on it has to be pushed back elsewhere on it."""
+
+    def __init__(self, cs, h):
+        x0, z0, x1, z1 = cs.bounds()
+        self.cs, self.h, self.at, fine = cs, h, np.array([x0, z0]), 5
+        nx, nz = (math.ceil((b - a) / h - 1e-6) for a, b in ((x0, x1), (z0, z1)))
+        xs, zs = (a + (np.arange(n * fine) + 0.5) * h / fine for a, n in ((x0, nx), (z0, nz)))
+        full = inside(cs, np.stack(np.meshgrid(xs, zs, indexing="ij"), 2).reshape(-1, 2)).reshape(nx, fine, nz, fine).mean((1, 3))
+        self.full = np.where(full < 0.15, 0.0, full)
+        (stiff, self.elastic), n = pixel_stiffness(1.0), 2 * (nz + 1)                          # unknowns in a column of corners: along, up
+        own, link, left, right = np.zeros((nx + 1, n, n)), np.zeros((nx, n, n)), [0, 1, 6, 7], [2, 3, 4, 5]
+        for i in range(nx):
+            j = np.flatnonzero(self.full[i])
+            to, much = np.stack([2 * j, 2 * j + 1, 2 * j + 2, 2 * j + 3], 1), self.full[i][j]
+            for p in range(4):
+                for q in range(4):
+                    np.add.at(own[i], (to[:, p], to[:, q]), stiff[left[p], left[q]] * much)
+                    np.add.at(own[i + 1], (to[:, p], to[:, q]), stiff[right[p], right[q]] * much)
+                    np.add.at(link[i], (to[:, p], to[:, q]), stiff[left[p], right[q]] * much)
+        for one in own:
+            empty = np.flatnonzero(np.abs(np.diag(one)) < 1e-9)
+            one[empty, empty] = 1.0
+        middle = 2 * self.row(0.0)
+        for i, way in ((0, middle), (0, middle + 1), (nx, middle + 1)):
+            own[i][way, way] += 1e-3
+        self.link, self.back = link, [np.linalg.inv(own[0])]         # column by column
+        for i in range(nx):
+            self.back.append(np.linalg.inv(own[i + 1] - link[i].T @ self.back[i] @ link[i]))
+
+    def row(self, z):
+        return round((z - self.at[1]) / self.h)
+
+    def moved(self, loads):
+        """Where every corner goes under each of the loads: (columns, along and up, loads)."""
+        r, u = loads.copy(), np.empty_like(loads)
+        for i in range(len(self.link)):
+            r[i + 1] -= self.link[i].T @ (self.back[i] @ r[i])
+        u[-1] = self.back[-1] @ r[-1]
+        for i in reversed(range(len(self.link))):
+            u[i] = self.back[i] @ (r[i] - self.link[i] @ u[i + 1])
+        return u
+
+    def edge(self, u):
+        """What the plastic is stretched along its edge, in %, every quarter of a millimetre of it: (where, how much). The pixels at the edge are stairs, so it is taken from a curve through what is
+        1.5 to 4 pixels further in, or up to 2 more where a corner is in the way."""
+        nx, nz = self.full.shape
+        v, out = u.reshape(nx + 1, nz + 1, 2), []
+        stress = np.concatenate([v[:-1, :-1], v[1:, :-1], v[1:, 1:], v[:-1, 1:]], 2) / self.h @ strain(0, 0).T @ self.elastic.T
+        for a, b in ((a, b) for p in map(np.asarray, self.cs.to_polygons()) for a, b in zip(p, np.roll(p, -1, 0))):
+            n = max(1, round(math.dist(a, b) / 0.25))
+            out += [(*(a + (b - a) * q), *(b - a) / (math.dist(a, b) or 1)) for q in (np.arange(n) + 0.5) / n]
+        at, along = np.hsplit(np.array(out), 2)
+        inward, much = np.c_[-along[:, 1], along[:, 0]], np.full(len(at), np.nan)
+        for more in (0, 0.5, 1, 1.5, 2):
+            deep = np.array([1.5, 2.25, 3, 4]) + more
+            spot = (at[:, None] + inward[:, None] * deep[None, :, None] * self.h - self.at) / self.h - 0.5
+            low = np.floor(spot).astype(int)
+            whole, s = np.ones(spot.shape[:2], bool), 0.0
+            for one in ((0, 0), (0, 1), (1, 0), (1, 1)):             # between the four pixels round it
+                share = np.where(one, spot - low, 1 - spot + low).prod(2)
+                i, j = np.clip(low[..., 0] + one[0], 0, nx - 1), np.clip(low[..., 1] + one[1], 0, nz - 1)
+                whole &= (self.full[i, j] > 0.999) | (share < 1e-6)
+                s = s + stress[i, j] * share[..., None]
+            x, z = along[:, None, 0], along[:, None, 1]
+            pulls = s[..., 0] * x ** 2 + s[..., 1] * z ** 2 + 2 * s[..., 2] * x * z
+            new = whole.all(1) & np.isnan(much)
+            much[new] = (pulls @ np.linalg.pinv(np.stack([np.ones(4), deep, deep ** 2], 1))[0])[new]
+        need(np.isnan(much).mean() < 0.1, spring="too thin for its pixels", missed=float(np.isnan(much).mean()))
+        return at[~np.isnan(much)], 100 * np.abs(much[~np.isnan(much)])
+
+
+def squeezed(flat, half, energy, force, far=0.25):
+    """A flat spring squeezed along its first axis, between a flat face and a pusher that is half so high to either side of its middle, `far` at a time: both only push, and so do its beams on each other where they meet. Until it
+    has taken up so much, and pushes so hard, of a plastic whose stiffness is 1: [(how far, how hard, what it has taken up, where its corners are then, beams met)]."""
+    full, h, n = flat.full > 0, flat.h, 2 * (flat.full.shape[1] + 1)
+    back = np.flatnonzero(full[:, flat.row(0.0)])[-1]                # where the pusher meets it, maybe between two arms
+    corners = [np.flatnonzero(np.r_[full[i], False] | np.r_[False, full[i]]) for i in (0, back)]
+    pairs = [(((0, 2 * k, 1.0),), 0.0, 0.0) for k in corners[0]]     # what meets what: (which corners, and which way that opens it), how far apart, and the pusher's
+    pairs += [(((back + 1, 2 * k, -1.0),), 0.0, 1.0) for k in corners[1] if abs(flat.at[1] + k * h) <= half + 1e-6]
+    ends = len(pairs)
+    for k in range(1, n // 2 - 1, 2):
+        much = np.maximum(flat.full[:, k - 1], flat.full[:, k])
+        there = np.flatnonzero(much)
+        pairs += [(((a + 1, 2 * k, -1.0), (b, 2 * k, 1.0)), (b - a + 1 - much[a] - much[b]) * h, 0.0) for a, b in zip(there, there[1:]) if b > a + 1]
+    loads = np.zeros((len(full) + 1, n, len(pairs)))
+    for k, (corner, *_) in enumerate(pairs):
+        for i, j, way in corner:
+            loads[i, j, k] += way
+    u = flat.moved(loads)
+    opens = np.array([sum(way * u[i, j] for i, j, way in corner) for corner, *_ in pairs])
+    apart, pusher = np.array([p[1] for p in pairs]), np.array([p[2] for p in pairs])
+    out, meet = [(0.0, 0.0, 0.0, 0 * u[..., 0], 0)], set(range(ends))
+    while out[-1][2] < energy or out[-1][1] < force:
+        way = out[-1][0] + far
+        for go in range(400):                                         # which of them press: until that stays as it is
+            on, push = np.array(sorted(meet)), np.zeros(len(pairs))
+            push[on] = np.linalg.solve(opens[np.ix_(on, on)] + 1e-9 * np.eye(len(on)), pusher[on] * way - apart[on])
+            left = apart - pusher * way + opens @ push
+            loose, new = [k for k in on if push[k] < -1e-12], [k for k in np.flatnonzero(left < -1e-6) if k not in meet]
+            if not loose and not new:
+                break
+            if go < 20:
+                meet = meet - set(loose) | set(new)
+            else:                                                    # one by one
+                meet = meet - {min(loose, key=push.__getitem__)} if loose else meet | {min(new, key=left.__getitem__)}
+        else:
+            need(False, spring="which corners press doesn't settle", at_mm=way)
+        hard = float(push @ pusher)
+        out.append((way, hard, out[-1][2] + (hard + out[-1][1]) / 2 * far, u @ push, sum(k >= ends for k in meet)))
+        need(way < 20, spring="takes too little")
+    return out
 
 
 def section(cs, profile, wall, face):
