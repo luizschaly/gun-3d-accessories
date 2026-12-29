@@ -269,7 +269,8 @@ def numbers(w):
 
 def drawn(column, drawers_, mix, by):
     """The sum for a column under a plain cover, from numbers() alone and what else a caliber has in config.json: mix as worst() tells it, its open drawers out by so much. {"spare_mm", "a_pull_tips_it_n": free,
-    its feet out; "at_the_tie_n", "and_pulled_n": tied, its feet in}. The Playground does the same sum (viewer/)."""
+    its feet out; "at_the_tie_n", "and_pulled_n": tied, its feet in}. A drawer without rounds has its deck or pad, its card and its silica in it all the same. With every drawer shut no hand pulls at an open one: both pulls are None, and it
+    stands if it has any to spare. The Playground does the same sum (viewer/)."""
     loads, top = column["loads"], (len(mix) - 1) * OUT[2]
     parts, hands = [(loads["base"], 0.0, 0.0), (loads["cover-plain"], 0.0, top)], []                  # each: its load, how far out, how far up
     for k, inside_ in enumerate(mix):
@@ -278,8 +279,8 @@ def drawn(column, drawers_, mix, by):
         parts += [(loads["divider"], 0.0, k * OUT[2])] if bay == "small" else []
         for n, opened, fill in inside_:
             cal, up, out = M.caliber(fill.cid), k * OUT[2] + n * DRAWER_STEP, by if opened else 0.0
-            ys = [y for _, y in cal.holes if y <= sorted({y for _, y in cal.holes})[fill.rows - 1]]
-            rounds = [len(ys) * cal.round_g, sum(ys) / len(ys), drawers_[fill.cid]["rounds_z"]]
+            ys = [y for _, y in cal.holes if y in sorted({y for _, y in cal.holes})[:fill.rows]]
+            rounds = [len(ys) * cal.round_g, sum(ys) / max(1, len(ys)), drawers_[fill.cid]["rounds_z"]]
             parts += [(drawers_[fill.cid]["loads"]["foam" if fill.foam else "insert"][fill.front], out, up), (rounds, out, up), (loads["runners"], min(out, column["runners_go"]), up), (loads["springs"], 0.0, up)]
             hands += [column["hand"][bay] + up - column["ground"]] if opened else []
 
@@ -292,26 +293,33 @@ def drawn(column, drawers_, mix, by):
     arm = tie["z"] - column["ground"] + top
     heavy, back = behind("feet-in", tie["line"], tie["gives"] / arm)
     holds = max(0.0, -back * heavy * G_N / arm)
-    return {"spare_mm": spare, "a_pull_tips_it_n": max(0.0, spare * g * G_N / max(hands)), "at_the_tie_n": holds, "and_pulled_n": holds + tie["pulled_n"] * max(hands) / arm}
+    hand = max(hands, default=None)
+    return {"spare_mm": spare, "a_pull_tips_it_n": hand and max(0.0, spare * g * G_N / hand), "at_the_tie_n": holds, "and_pulled_n": hand and holds + tie["pulled_n"] * hand / arm}
 
 
 DRAWN = ((1, "one-first"), (1, "all-full"), (2, "one-full"), (4, "all-first"), (4, "all-full"))      # the columns that drawn_too() tries
 
 
 def drawn_too(w):
-    """numbers(), rounded as config.json has them, give tipping()'s own answers to 0.1 mm and 0.1 N: in the worst mixes of all drawers, and of those with a pull front and foam alone, which no worst mix has."""
-    most = 0.0
-    for name, of in {"all": w, "pull fronts, foam": Weights(w | {"drawers": {cid: {("pull", True): kinds["pull", True]} for cid, kinds in w["drawers"].items()}})}.items():
+    """numbers(), rounded as config.json has them, give tipping()'s own answers to 0.1 mm and 0.1 N: in the worst mixes of all drawers; of those with a pull front and foam alone, which no worst mix has; and
+    of drawers without rounds. And the same columns with every drawer shut have as much to spare as with all their open ones 0 mm out, and no pull."""
+    most, some = 0.0, {"all": w["drawers"], "pull fronts, foam": {cid: {("pull", True): kinds["pull", True]} for cid, kinds in w["drawers"].items()},
+                       "no rounds": {cid: {kind: (plastic, plastic + beads, beads, 0 * rounds) for kind, (plastic, _, beads, rounds) in kinds.items()} for cid, kinds in w["drawers"].items()}}
+    for name, of in ((name, Weights(w | {"drawers": drawers_})) for name, drawers_ in some.items()):
         column, drawers_ = numbers(of)
         for frames, how in DRAWN:
             by, free_, held = {"first": FIRST, "full": FULL}[how.split("-")[1]], tipping(of, frames, how, False), tipping(of, frames, how, True)
             asked = {"spare_mm": (free_, "middle"), "a_pull_tips_it_n": (free_, "pull"), "at_the_tie_n": (held, "moment")}
             for what, (says, worst_of) in asked.items():
                 line, lean = (FEET_IN, TIE_PLAY / (TIE_Z - GROUND + (frames - 1) * OUT[2])) if worst_of == "moment" else (B.TIP_Y, leans(of))
-                now = drawn(column, drawers_, worst(of, frames, how, line, lean, worst_of)[-1], by)[what]
+                mix = [[(n, opened, fill._replace(rows=0) if name == "no rounds" else fill) for n, opened, fill in inside_] for inside_ in worst(of, frames, how, line, lean, worst_of)[-1]]
+                now = drawn(column, drawers_, mix, by)[what]
                 most = max(most, abs(now - says[what]))
                 need(abs(now - says[what]) <= 0.1, drawers=name, frames=frames, out=how, what=what, drawn=now, tipping=says[what])
-    return {"columns": 2 * len(DRAWN), "differ_at_most": round(float(most), 3)}
+                shut = drawn(column, drawers_, [[(n, False, fill) for n, _, fill in inside_] for inside_ in mix], by)
+                as_shut = drawn(column, drawers_, mix, 0.0)
+                need(shut["a_pull_tips_it_n"] is None and shut["and_pulled_n"] is None and all(abs(shut[k] - as_shut[k]) < 1e-6 for k in ("spare_mm", "at_the_tie_n")), drawers=name, frames=frames, shut=shut, out_by_nothing=as_shut)
+    return {"columns": len(some) * len(DRAWN), "differ_at_most": round(float(most), 3)}
 
 
 # ---------------------------------------------------------------- a stack that is carried
@@ -658,7 +666,7 @@ def tie_100(w):
 # ---------------------------------------------------------------- the feet, and a frame under two drawers that are out
 def over_tail(n):
     """The base over a foot that carries n: the foot turns in its channel, up at the front, hardest at the very edge, where it pushes the channel's two slopes apart. The base there, seen from the front, lies under the frame's
-    floor, which is taken as stiff: it can lift off that, but not go through. Seen so, slice by slice of the first 30 mm, where a clip's pocket thins the base, with v12's sum for how hard."""
+    floor, which is taken as stiff: it can lift off that, but not go through. Seen so, slice by slice of the first 30 mm, where a clip's pocket thins the base. How hard: a straight line along the foot in its channel, n in all, that holds n at the tip."""
     long, arm, h = B.DOVE_L - B.TOE_OUT, -B.TIP_Y, 0.2
     m, how, most = B.base(), M.prints_as("base").profile, (0.0, 0.0)
     (x_low, z_low), (x_high, _) = B.CHANNEL[2:]

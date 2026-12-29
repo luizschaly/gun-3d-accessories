@@ -11,18 +11,19 @@ rail.py what a drawer runs in, front.py its two fronts, drawer.py the rest of it
   models/v13/checks.json     what wall_checks() found with the slicer's grams
   config.json
 
-It stops when a part has no slicer figure, or is on no print file of its front, or has no place in the viewer, or isn't the same with both fronts and doesn't say so. Of the design's checks it runs only
+It stops when a part has no slicer figure, or is on more or fewer print files of its front than are asked for, or has no place in the viewer, or isn't the same with both fronts and doesn't say so. Of the design's checks it runs only
 those that want the slicer's grams, the wall's. The others take ten minutes and 9 GB: run checks.py after a change to a part.
 
 In config.json "at" is where the lowest corner of a part is, turned as "stand", "flip" or "side" say (viewer/mesh.js; "side": -1 is a quarter turn the other way), in the lowest drawer's coordinates, shut.
 What has a "front" goes with that front only. Rows and print files with "per": "drawer" are for one drawer, those with "once" are tests; what is neither is for a frame, or, if its parts are among the
-version's "accessories", as many as a wall needs of them. "clips" is how many a plate has; how many a wall needs comes from its seams: at "over" a clip lies as its file does, at "beside" it is turned as "side": -1. on_plates() stops the build at a print file that says none of this.
+version's "accessories", as many as a wall needs of them. "clips" is how many a plate has; how many a wall needs comes from its seams: at "over" a clip lies as its file does, at "beside" it is turned as "side": -1. on_plates() counts it all.
 """
 import json
 import math
 import re
 import shutil
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -50,7 +51,14 @@ EXPLODE = 30.0                                         # exploded view: between 
 CARD_CHANGE = 2.4                                      # a card's filament change: what stands higher is its white label
 FRONTS = {"knob": "Knob", "pull": "Pull"}              # the first is what the viewer opens with
 VARIANT = "foam"                                       # and with this drawer; its first wall is made of them too
-LABELS = {"front-knob": "Knob front", "front-pull": "Pull front", "knob-bar": "Knob's bar", "knob-roof": "Knob's roof", "knob-cam": "Knob's cam", "knob": "Knob", "bolt": "Bolt", "card": "Card"}       # a front's parts, by their files' names
+PARTS = {"frame": ("Frame", C_BLACK), "divider": ("Divider", C_BLACK), "runner-stop": ("Runner's stop", C_LIGHT), "runner-spring": ("Runner's spring", C_LIGHT), "runner": ("Runner", C_LIGHT), "tray": ("Tray", C_TRAY),
+         "hole-deck": ("Hole deck", C_TRAY), "silica-cassette-lid": ("Silica cassette's lid", C_SILICA), "silica-cassette": ("Silica cassette", C_SILICA), "front-knob": ("Knob front", None), "front-pull": ("Pull front", None),
+         "knob-bar": ("Knob's bar", C_LIGHT), "knob-roof": ("Knob's roof", C_BLACK), "knob-cam": ("Knob's cam", C_BLACK), "knob": ("Knob", C_BLACK), "bolt": ("Bolt", C_BLACK), "card": ("Card", C_BLACK)}
+                                                       # what a frame and its drawers have, by how their files' names begin: what it is called, and its colour, or the caliber's
+TESTS = {"test-mouth": "Mouth test, front of a bay", "test-tray": "Mouth test, front of a tray", "test-card": "Mouth test, card without its letters", "test-channel": "Runner test, a frame's side",
+         "test-runner": "Runner test, a runner", "test-rail": "Runner test, a tray's side", "runner-stop": "Runner test, a runner's stop", "runner-spring": "Runner test, a runner's spring",
+         "test-corner-low": "Clip test, a frame's upper corner", "test-corner-high": "Clip test, a frame's lower corner", "clip": "Clip test, a clip", "deck-click-tray": "Deck-click test, strip of the tray",
+         "deck-click-deck": "Deck-click test, strip of the deck"}      # and the tests' pieces; what isn't here is of a small front, for the mouth test
 FEET_MU = 0.5, 0.8                                     # friction: rubber feet on a table, or whatever they stand on, a poor one and a good one (assumed)
 CORD = f"{F.CORD:g} mm round, soft closed-cell silicone sponge, ASTM 2C1"
 STRIP = f"{F.STRIP[0]:g} × {F.STRIP[1]:g} mm"
@@ -74,7 +82,7 @@ SLICED = {
     "handle-lock": ("0h06", 1.2, "0h03", 1.2), "tie": ("0h58", 11.2, "0h33", 12.8), "pin": ("0h12", 2.3, "0h06", 2.6), "clip": ("0h04", 0.51, "0h02", 0.51),
     "test-mouth": ("4h18", 50.3, "2h12", 51.7), "test-tray": ("1h54", 19.7, "1h04", 23.0), "test-channel": ("2h01", 20.4, "0h58", 19.8),
     "test-runner": ("0h51", 12.5, "0h27", 12.6), "test-rail": ("0h41", 7.2, "0h24", 8.3), "test-corner-low": ("0h43", 8.7, "0h21", 7.9),
-    "test-corner-high": ("1h12", 13.7, "0h37", 14.1),
+    "test-corner-high": ("1h12", 13.7, "0h37", 14.1), "test-card-knob": ("0h09", 2.2, "0h06", 3.0), "test-card-pull": ("0h15", 4.0, "0h10", 5.5),
     "tray": {
         "9mm-luger": ("6h26", 69.2, "3h29", 75.9), "45-acp": ("6h37", 67.9, "3h41", 75.0), "38-tpc": ("6h26", 69.2, "3h29", 75.9), "38-spl": ("7h32", 78.2, "4h06", 88.4),
         "357-mag": ("7h34", 78.3, "4h07", 88.6), "22-lr": ("7h10", 71.4, "4h02", 79.1), "308-win": ("8h43", 88.2, "4h47", 99.1),
@@ -111,7 +119,7 @@ SLICED = {
 LIGHT, SHELL, FULL_, SOLID = (M.PROFILES[name] for name in ("light", "shell", "full", "solid"))
 PROFILES = {"0.4": {"nozzle": 0.4, "layer_height": 0.2, "extrusion_width": 0.45, "perimeters": LIGHT.walls, "infill": f"{LIGHT.infill} % gyroid",
                     "note": f"top / bottom layers {LIGHT.top} / {LIGHT.bottom}; frames, dividers, knob fronts, bases and plain covers {SHELL.walls} perimeters; the smaller parts {FULL_.walls} perimeters, "
-                            f"{FULL_.infill} %, {FULL_.top} / {FULL_.bottom}; runners and feet {SOLID.infill} %"},
+                            f"{FULL_.infill} %, {FULL_.top} / {FULL_.bottom}, the handle {M.PROFILES['dense'].infill} %; runners and feet {SOLID.infill} %"},
             "0.6": {"nozzle": 0.6, "layer_height": 0.3, "extrusion_width": 0.65, "perimeters": min(LIGHT.walls, WALLS_06), "infill": f"{LIGHT.infill} % gyroid",
                     "note": "about half the print time and a little more plastic; the springs, the knob's cam and the hexagonal holes are coarser: print the tests with it too"}}
 
@@ -146,7 +154,8 @@ def shared_parts():
         parts |= {f"silica-cassette-{bay}": D.cassette(bay), f"silica-cassette-lid-{bay}": D.cassette_lid(bay)} | F.on_tray(bay, "pull")
         for pattern in F.PATTERNS:
             parts |= F.on_tray(bay, "knob", pattern)
-    return parts | {f"test-{name}": m for name, m in (TP.mouth_test() | TP.runner_test() | TP.clip_test()).items()}
+    cards = {f"card-{front}": F.card_blank("small", front) for front in FRONTS}
+    return parts | {f"test-{name}": m for name, m in (TP.mouth_test() | cards | TP.runner_test() | TP.clip_test()).items()}
 
 
 def caliber_parts(cal):
@@ -236,11 +245,11 @@ def build_caliber(cid):
 
 
 # ---------------------------------------------------------------- what goes with which front
-def of_front(cal, foam):
-    """{front: the names of the files that a drawer has with that front only}."""
-    names = {front: list(D.parts(cal, front, foam)) for front in FRONTS}
-    both = set.intersection(*map(set, names.values()))
-    return {front: [n for n in of if n not in both] for front, of in names.items()}
+def by_front(of):
+    """[(name, how many, {} or {"front": that front})] of {front: {name: how many}}: first what every front has."""
+    first = next(iter(of.values()))
+    both = {name: n for name, n in first.items() if all(names.get(name) == n for names in of.values())}
+    return [(name, n, {}) for name, n in both.items()] + [(name, n, {"front": front}) for front, names in of.items() for name, n in names.items() if name not in both]
 
 
 def same_with_both(cal, parts=D.parts):
@@ -277,11 +286,35 @@ def sum_of(rows, nozzle=0):
     return f"{minutes // 60}h{minutes % 60:02d}", round(sum(n * f[2 * nozzle + 1] for n, f in rows), 1)
 
 
+RUNS = {"runner": 2, "runner-stop": 2, "runner-spring": 2}        # what a drawer runs on
+CLIP_TEST, RUNNER_TEST, TRAY_TEST = {"test-corner-low": 1, "test-corner-high": 2, "clip": 1}, {"test-channel": 1, "test-runner": 1, "runner-stop": 1, "runner-spring": 1}, {"test-tray": 1, "test-rail": 1}
+DECK_CLICK = {"deck-click-tray": 1, "deck-click-deck": 1}
+
+
+def in_a_frame(cal):
+    """What is printed for a frame itself: {name: how many}."""
+    return {"frame": 1, **({"divider": 1} if cal.bay == "small" else {})}
+
+
+def in_a_drawer(cal, front, foam):
+    """And for each of its drawers."""
+    return RUNS | dict.fromkeys(D.parts(cal, front, foam), 1)
+
+
 def full_frame(cid, front, foam):
     """All that is printed for a frame with its drawers: [(how many, a part's name)]."""
     cal = M.caliber(cid)
-    many = M.BAYS[cal.bay].drawers
-    return [(1, "frame"), *([(1, "divider")] if cal.bay == "small" else []), *((2 * many, name) for name in ("runner", "runner-stop", "runner-spring")), *((many, name) for name in D.parts(cal, front, foam))]
+    return [(n, name) for name, n in in_a_frame(cal).items()] + [(M.BAYS[cal.bay].drawers * n, name) for name, n in in_a_drawer(cal, front, foam).items()]
+
+
+def small_front(front):
+    """The names of a small front's parts, but its card, for the mouth test."""
+    return list(F.on_tray("small", front))
+
+
+def tests(front):
+    """All that the tests print with that front, but the deck-click test: {name: how many}."""
+    return {"test-mouth": 1, **dict.fromkeys(small_front(front), 1), **TRAY_TEST, f"test-card-{front}": 1, **RUNNER_TEST, **CLIP_TEST}
 
 
 def row(cid, name, says, color, **kw):
@@ -308,7 +341,7 @@ def accessories(places, w):
     feet = [(round(x, 2), round(y, 2)) for x, y in [*B.FEET, *((x, B.RUBBER_Y - B.TOE_OUT) for x in (B.X0 + B.FOOT_X, B.X1 - B.FOOT_X))]]
     column, _ = W.numbers(w)
     assert not {*places["clip"], *places["clip-2"]} - {"at"} and places["clip-beside"].get("side") == -1, "a clip lies as its file does in a seam over a frame, and is turned as \"side\": -1 beside one: the viewer knows no other"
-    return {"items": [item("base", "Base", C_LIGHT), item("foot-left", "Left foot", C_LIGHT, "foot"), item("foot-right", "Right foot", C_LIGHT, "foot", "foot-right"),
+    return {"items": [item("base", "Base", C_LIGHT), item("foot-left", "Foot", C_LIGHT, "foot"), item("foot-right", "Foot", C_LIGHT, "foot", "foot-right"),
                       item("cover-plain", "Cover", C_BLACK), item("cover-handle", "Handle's cover", C_BLACK), item("handle", "Handle", C_LIGHT), item("handle-lock", "Handle's lock", C_LIGHT),
                       item("tie", "Wall tie", C_LIGHT), item("pin", "Pin", C_LIGHT),
                       item("clip", "Clip", C_LIGHT, over=[places[name]["at"] for name in ("clip", "clip-2")], beside=places["clip-beside"]["at"])],
@@ -340,19 +373,6 @@ def brim(name):
     return f"{prints_as(name).brim:g} mm"
 
 
-def small_front(front):
-    """The names of a small front's parts, but its card, for the mouth test."""
-    return list(F.on_tray("small", front))
-
-
-CLIP_TEST, RUNNER_TEST, TRAY_TEST = {"test-corner-low": 1, "test-corner-high": 2, "clip": 1}, {"test-channel": 1, "test-runner": 1, "runner-stop": 1, "runner-spring": 1}, {"test-tray": 1, "test-rail": 1}
-
-
-def tests(front):
-    """All that the tests print with that front, but the deck-click test: {name: how many}."""
-    return {"test-mouth": 1, **dict.fromkeys(small_front(front), 1), **TRAY_TEST, **RUNNER_TEST, **CLIP_TEST}
-
-
 def print_files(cid, foam):
     """What to print, in order. "front": with that front only. "per": "drawer": so many for each drawer; "once": a test; "clips": how many are on it;
     "say": its step in Build it, in a sentence (a test's: what to do with it), in place of the note; "short": what of that Build it's card shows, whole sentences."""
@@ -367,29 +387,30 @@ def print_files(cid, foam):
         assert {prints_as(p).material for p in parts} == {material}, (name, "one plate, one material")
         return {"name": name, "file": f"{folder}/{lead}print-{file or first}.3mf", "material": material, "parts": [own(cid, p) for p, n in parts.items() for _ in range(n)], "note": note, **kw}
     once, drawer_ = {"once": True}, {"per": "drawer"}
-    mouth = f"the front of a small bay, standing, with a {brim('test-mouth')} brim, and a small front for it, in any colour"
+    mouth, last = f"the front of a small bay, standing, with a {brim('test-mouth')} brim, and a small front for it, in any colour", "Its card, printed with the test's tray, should go in, stay and lift out"
     files = [
         plate("Mouth test, the front of a bay and a knob front", "PETG", ["test-mouth", *small_front("knob")],
               f"{mouth}: the knob front on its face, and its knob, bar, roof, cam and bolts. Put it together and press it onto the test's piece of a tray, for good. It should go into the bay, shut with a quarter turn, and "
-              f"press its cord on the frame's edge all round. It takes {seal('small', 'knob')} mm of the cord, and {knob_seal('small')} mm round the knob: have it first", file="test-mouth-knob", front="knob", **once,
+              f"press its cord on the frame's edge all round. It takes {seal('small', 'knob')} mm of the cord, and {knob_seal('small')} mm round the knob: have it first. {last}", file="test-mouth-knob", front="knob", **once,
               say="Put the front together, press it onto the piece of a tray, for good, and shut the bay with it: a quarter turn should draw it in all round."),
         plate("Mouth test, the front of a bay and a pull front", "PETG", ["test-mouth", *small_front("pull")],
               f"{mouth}, on its back. Stick the strip round it and press it onto the test's piece of a tray, for good. It should go into the bay all round, squeeze the strip and click. It takes {seal('small', 'pull')} mm of the "
-              "strip: have it first", file="test-mouth-pull", front="pull", **once,
+              f"strip: have it first. {last}", file="test-mouth-pull", front="pull", **once,
               say="Stick the strip round the front, press it onto the piece of a tray, for good, and shut the bay with it: it should squeeze the strip all round, and click."),
         plate("Runner test, pieces of a frame and a runner", "PETG", RUNNER_TEST,
               f"a piece of a frame's side, standing, with a {brim('test-channel')} brim, and of a runner, lying, with its stop and its spring. Press the spring into its pocket, put the runner in and its stop through it. With "
               "the piece of a tray's side it does all that a drawer does: it runs, stops twice, lets go twice, and goes home", file="test-runner", **once,
               say="Press the spring into its pocket, slide the runner in, put its stop through it, then the tray's side: it should run, stop twice, and go home."),
-        plate("Mouth and runner test, two pieces of a tray", "PLA", TRAY_TEST,
-              f"the front end of a tray, with a {brim('test-tray')} brim, and a piece of its side, with a {brim('test-rail')} one; " + CUT_TRAY, file="test-tray", **once,
-              say="Cut the brim out of the rooms behind the fingers, or they can't move."),
+        *(plate(f"Mouth and runner test, two pieces of a tray and a {name.lower()} front's card", "PLA", {**TRAY_TEST, f"test-card-{front}": 1},
+                f"the front end of a tray, with a {brim('test-tray')} brim, a piece of its side, with a {brim('test-rail')} one, and a card without its letters, on its back. The front goes onto that end for good, so each front needs one of its own: "
+                f"to try both, print both fronts' plates. And {CUT_TRAY}", file=f"test-tray-{front}", front=front, **once,
+                say="Cut the brim out of the rooms behind the fingers, or they can't move. The front goes on for good: to try both fronts, print this once for each.") for front, name in FRONTS.items()),
         plate("Clip test, the corners of three frames", "PETG", CLIP_TEST,
               f"standing, with a {brim('test-corner-low')} brim: cut it out of the slots. Set a high corner on the low one, too far forward, and push it back until it hooks in; the clip goes into the seam from the front. "
               "The other high one, turned over, stands beside the first, with the clip between them", file="test-clip", **once,
               say="Set one corner on the other, too far forward, and push it back: it should hook in, and the clip should click into the seam from the front.")]
     if not foam:
-        files.append(plate("Deck-click test", "PLA", ["deck-click-tray", "deck-click-deck"],
+        files.append(plate("Deck-click test", "PLA", DECK_CLICK,
                            "flat. A strip of the tray and one of its hole deck: the deck's strip should click in under the two bumps and stay", file="deck-click", **once,
                            say="The deck's strip should click in under the two bumps and stay."))
     files.append(plate("Frame", "PETG", ["frame"], f"the same for every caliber; standing on its closed back, with a {brim('frame')} brim: trim it off",
@@ -398,7 +419,7 @@ def print_files(cid, foam):
         files.append(plate("Divider", "PETG", ["divider"], f"one for each frame with small drawers; flat, with a {brim('divider')} brim: trim it off, also beside the two catches, or they can't bend",
                            say="Trim the brim off, also beside the two catches, or they can't bend."))
     files += [
-        plate("Runners, two, with their stops and springs", "PETG", {"runner": 2, "runner-stop": 2, "runner-spring": 2},
+        plate("Runners, two, with their stops and springs", "PETG", RUNS,
               f"solid, {SOLID.infill} % infill: the file sets it. Lying on their sides, the runners and stops with a {brim('runner')} brim: trim it off clean, for it lies where they slide", file="runners", **drawer_,
               say="They print solid. Trim the brims off clean: the runners slide there.", short="They print solid. Trim the brims off clean: the runners slide there."),
         plate("Tray", "PLA", ["tray" + kind], f"flat, with a {brim('tray')} brim: it holds the ends of the fingers down as they print. Then " + CUT_TRAY, **drawer_,
@@ -436,35 +457,38 @@ def print_files(cid, foam):
 
 
 def on_plates(files, rows, items):
-    """Stops the build when a print file doesn't say how often it is printed: "per" or "once", unless its parts are a frame's own (rows of "print_parts" with neither) or the accessories (items), which their own count goes for;
-    and when a part that is to be printed with a front is on no print file of that front."""
-    frames, extras = {r["file"] for r in rows if "file" in r and not {"per", "once"} & set(r)}, {i["file"] for i in items}
+    """Stops the build unless the print files print what is asked for, no more and no fewer: with each front, for a frame, for a drawer ("per") and as a test ("once") every file as often as the "qty" of the rows (of "print_parts") says;
+    of the accessories (items) each plate one set, of clips "clips". And only a card's plate, and every one, has a change of colour; the tests' cards have no letters."""
+    extras = Counter(i["file"] for i in items)
+
+    def goes_for(x, file):
+        return "a test" if x.get("once") else f"a {x['per']}" if "per" in x else "a wall" if file in extras else "a frame"
     for f in files:
-        assert {"per", "once"} & set(f) or set(f["parts"]) <= frames or set(f["parts"]) <= extras, f"{f['file']}: neither per nor once, and it isn't a frame's own: how many are to be printed?"
+        letters = any(re.match(r"[\w-]+_card-", Path(p).name) for p in f["parts"])
+        assert f.get("change") == (CARD_CHANGE if letters else None), f"{f['file']}: its colour changes at {f.get('change')}, but it has {'a' if letters else 'no'} card with letters"
+        assert "clips" not in f or f["parts"] == [f"{SHARED}clip.stl"] * f["clips"], f"{f['file']}: it says {f['clips']} clips and has {len(f['parts'])} parts"
     for front in FRONTS:
-        def goes(x):
-            return x.get("front", front) == front
-        on = {(p, "once" in f) for f in files if goes(f) for p in f["parts"]}
-        to_print = {(r["file"], "once" in r) for r in [*rows, *items] if "file" in r and goes(r)}
-        assert not to_print - on, f"on no print file of the {front} front's: {', '.join(sorted(p for p, _ in to_print - on))}"
-        assert not on - to_print, f"on a print file of the {front} front's, but no row: {', '.join(sorted(p for p, _ in on - to_print))}"
+        on, asked = Counter(), Counter({(file, "a wall"): n for file, n in extras.items()})
+        for f in (f for f in files if f.get("front", front) == front):
+            on.update((p, goes_for(f, p)) for p in (f["parts"][:1] if "clips" in f else f["parts"]))
+        for r in (r for r in rows if "file" in r and r.get("front", front) == front):
+            asked[r["file"], goes_for(r, r["file"])] += r.get("qty", 1)
+        wrong = [f"{Path(file).name} for {what}: {on[file, what]} printed, {asked[file, what]} asked for" for file, what in sorted(on.keys() | asked.keys()) if on[file, what] != asked[file, what]]
+        assert not wrong, f"the {front} front's print files: {'; '.join(wrong)}"
 
 
 # ---------------------------------------------------------------- a caliber's entry
-def turns_so(cal, foam, parts, places):
-    """Stops the build when what "turns" and "locks" say of a knob's parts doesn't free them as front.py does."""
+def turns_so(cal, foam, parts):
+    """Stops the build when "turns" and "locks" of a knob front's parts, or neither, don't free them as front.py does."""
     solids, free = D.parts(cal, "knob", foam), F.on_tray(cal.bay, "knob", F.PATTERNS[foam], 90)
-    for p in parts:
+    for p in (p for p in parts if Path(p["file"]).stem in free):
         name = Path(p["file"]).stem
+        now = solids[name].translate(p.get("locks", (0, 0, 0)))
         if "turns" in p:
             (x, y, z), way = p["turns"]["about"], p["turns"]["axis"][1] * p["turns"]["free"]
-            now = solids[name].translate((-x, -y, -z)).rotate((0, way, 0)).translate((x, y, z))
-        elif "locks" in p:
-            now = solids[name].translate(p["locks"])
-        else:
-            continue
+            now = now.translate((-x, -y, -z)).rotate((0, way, 0)).translate((x, y, z))
         off = (now - free[name]).volume() + (free[name] - now).volume()
-        assert off < 0.5, f"{name}: turned as the config says, it is {off:.1f} mm3 off where it is free"
+        assert off < 0.5, f"{name}: moved as the config says, it is {off:.1f} mm3 off where it is free"
 
 
 def entry(cid, foam, places, dias, w):
@@ -472,7 +496,8 @@ def entry(cid, foam, places, dias, w):
     cal, bay = M.caliber(cid), M.caliber(cid).bay
     kind, drawers, n = "-foam" if foam else "", M.places(bay), len(cal.holes)
     tray, pad, many, sheet, pattern = "tray" + kind, D.pad(cal), len(drawers), f"models/{VERSION}/{cid}/{cid}_foam-pad_6.35mm.svg", F.PATTERNS[foam]
-    small, fronts, cards = bay == "small", of_front(cal, foam), {"knob": "card-knob", "pull": f"card-pull{kind}"}
+    small, cards = bay == "small", {"knob": "card-knob", "pull": f"card-pull{kind}"}
+    drawer = by_front({front: in_a_drawer(cal, front, foam) for front in FRONTS})
     files = {"insert": own(cid, tray), "frame": own(cid, "frame"), **({"divider": own(cid, "divider")} if small else {}), "runner": own(cid, "runner"), "front_knob": own(cid, f"front-knob-{bay}-{pattern}"),
              "front_pull": own(cid, f"front-pull-{bay}"), "card_knob": own(cid, cards["knob"]), "card_pull": own(cid, cards["pull"]), "silica_cassette": own(cid, f"silica-cassette-{bay}"),
              "silica_cassette_lid": own(cid, f"silica-cassette-lid-{bay}")}
@@ -481,41 +506,41 @@ def entry(cid, foam, places, dias, w):
 
     # as assembled, in the lowest drawer
     def says(name):
-        """A front's part: what it is called, and its colour."""
-        return M.by_name(LABELS, name), cal.color if name.startswith("front") else C_LIGHT if name.startswith("knob-bar") else C_BLACK
+        """What a part is called, and its colour."""
+        label, color = M.by_name(PARTS, name)
+        return label, color or cal.color
     turns = {"turns": {"about": [round(M.XC, 3), 0, F.AXIS[bay]], "axis": [0, -1, 0], "free": 90}}
     moves = {f"knob-{bay}": turns, f"knob-bar-{bay}": turns, f"knob-cam-{bay}": turns, f"bolt-{bay}-left": {"locks": [F.STROKE, 0, 0]}, f"bolt-{bay}-right": {"locks": [-F.STROKE, 0, 0]}}
     apart = {f"front-knob-{bay}-{pattern}": 1, f"front-pull-{bay}": 1, f"knob-{bay}": 1.5, f"knob-bar-{bay}": 2.5, f"knob-roof-{bay}": 0.6, f"knob-cam-{bay}": 0.4, f"bolt-{bay}-left": 0.7, f"bolt-{bay}-right": 0.7,
              **dict.fromkeys(cards.values(), 2)}                    # exploded: so many times EXPLODE to the front
 
-    def part(name, label, color, file=None, place=None, **kw):
+    def part(name, file=None, place=None, called=None, **kw):
+        label, color = called or says(name)
         return {"file": file or own(cid, name), "name": label, "color": color, **places[place or name], **kw}
 
-    def rides(name, label, color, explode, **kw):
-        return part(name, label, color, with_drawer=True, explode=explode, **kw)
+    def rides(name, explode, **kw):
+        return part(name, with_drawer=True, explode=explode, **kw)
     ahead, up = (lambda k: [0, round(-k * EXPLODE, 1), 0]), [0, 0, EXPLODE]
-    parts = [part("frame", "Frame", C_BLACK)]
+    parts = [part("frame")]
     if small:
-        parts += [part("divider", "Divider", C_BLACK), part("divider-cords", "Divider's cords", C_SEAL, view("divider-cords"))]
+        parts += [part("divider"), part("divider-cords", view("divider-cords"), called=("Divider's cords", C_SEAL))]
     for level in range(many):                                        # they stay in the frame, by every drawer
         for side in ("", "-right"):
-            spring = part("runner-spring", "Runner's spring", C_LIGHT, place="runner-spring" + side)
+            spring = part("runner-spring", place="runner-spring" + side)
             parts.append({**spring, "at": [*spring["at"][:2], round(spring["at"][2] + level * M.DRAWER_STEP, 3)]})
-    for side in ("", "-right"):
-        parts += [part(name, label, C_LIGHT, place=name + side, with_drawer=True, slides=0.5) for name, label in (("runner", "Runner"), ("runner-stop", "Runner's stop"))]
-    parts += [rides("foam-pad", "Foam pad", FOAM.C_FOAM, up) if foam else rides("hole-deck", "Hole deck", C_TRAY, up),
-              rides(f"silica-cassette-{bay}", "Silica cassette", C_SILICA, up), rides(f"silica-cassette-lid-{bay}", "Silica cassette's lid", C_SILICA, [0, 0, 2 * EXPLODE])]
-    for front in FRONTS:
-        parts += [rides(name, *says(name), ahead(apart[name]), **moves.get(name, {}), front=front) for name in fronts[front]]
-    parts += [rides(f"cord-{bay}", "Seal cord", C_SEAL, ahead(0.5), file=view(f"cord-{bay}"), front="knob"), rides(f"knob-cord-{bay}", "Knob's cord", C_SEAL, ahead(1.25), file=view(f"knob-cord-{bay}"), front="knob"),
-              rides(f"strip-{bay}", "Seal strip", C_SEAL, ahead(0.5), file=view(f"strip-{bay}"), front="pull")]
-    turns_so(cal, foam, parts, places)
+    parts += [part(name, place=name + side, with_drawer=True, slides=0.5) for side in ("", "-right") for name in ("runner", "runner-stop")]
+    parts += [rides("foam-pad", up, called=("Foam pad", FOAM.C_FOAM)) if foam else rides("hole-deck", up), rides(f"silica-cassette-{bay}", up), rides(f"silica-cassette-lid-{bay}", [0, 0, 2 * EXPLODE])]
+    parts += [rides(name, ahead(apart[name]), **moves.get(name, {}), **front) for name, _, front in drawer if front]
+    parts += [rides(name, ahead(k), file=view(name), called=(label, C_SEAL), front=front) for name, k, label, front in (
+        (f"cord-{bay}", 0.5, "Seal cord", "knob"), (f"knob-cord-{bay}", 1.25, "Knob's cord", "knob"), (f"strip-{bay}", 0.5, "Seal strip", "pull"))]
+    turns_so(cal, foam, parts)
 
     per = {"per": "drawer"}
-    rows = [row(cid, "frame", "Frame", C_BLACK), *([row(cid, "divider", "Divider", C_BLACK)] if small else []), *(row(cid, name, label, C_LIGHT, qty=2, **per) for name, label in (
-        ("runner", "Runner"), ("runner-stop", "Runner's stop"), ("runner-spring", "Runner's spring"))), row(cid, tray, "Tray", C_TRAY, **per), *([] if foam else [row(cid, "hole-deck", "Hole deck", C_TRAY, **per)]),
-        *(row(cid, name, *says(name), **per, front=front) for front in FRONTS for name in fronts[front]),
-        row(cid, f"silica-cassette-{bay}", "Silica cassette", C_SILICA, **per), row(cid, f"silica-cassette-lid-{bay}", "Silica cassette's lid", C_SILICA, **per)]
+
+    def asked(what, called=says, **kw):
+        """A row for every part that is printed, of by_front()."""
+        return [row(cid, name, *called(name), **({"qty": n} if n > 1 else {}), **kw, **front) for name, n, front in what]
+    rows = asked([(name, n, {}) for name, n in in_a_frame(cal).items()]) + asked(drawer, **per)
     if foam:
         rows.append({"name": f"Foam pad (cut, {FOAM.SHEET_PAD} mm sheet)", "mat": "foam", "area_cm2": round(pad["cs"].area() / 100, 1), "thickness": FOAM.SHEET_PAD, **per})
 
@@ -525,11 +550,10 @@ def entry(cid, foam, places, dias, w):
     rows += [cord(f"Seal cord ({CORD})", seal(bay, "knob"), **per, **knob), cord("Cord round the knob", knob_seal(bay), **per, **knob), cord(f"Seal strip ({STRIP}, self-adhesive)", seal(bay, "pull"), **per, **pull)]
     rows += [cord("Cord in the divider's ends", round(2 * M.BAR, 1))] if small else []
     rows += [cord("Cord for the mouth test", seal("small", "knob") + knob_seal("small"), once=True, **knob), cord("Seal strip for the mouth test", seal("small", "pull"), once=True, **pull)]
-    pieces = {"test-mouth": "front of a bay", "test-tray": "front of a tray", "test-channel": "a frame's side", "test-runner": "a runner", "test-rail": "a tray's side", "test-corner-low": "a frame's upper corner",
-              "test-corner-high": "a frame's lower corner", "runner-stop": "a runner's stop", "runner-spring": "a runner's spring", "clip": "a clip"}
-    rows += [row(cid, name, f"Mouth test, {M.by_name(LABELS, name).lower()}", C_LIGHT, once=True, front=front) for front in FRONTS for name in small_front(front)]
-    rows += [row(cid, name, f"Test, {what}", C_LIGHT, once=True, **({"qty": q} if (q := (TRAY_TEST | RUNNER_TEST | CLIP_TEST).get(name, 1)) > 1 else {})) for name, what in pieces.items()]
-    rows += [] if foam else [row(cid, "deck-click-tray", "Deck-click test, strip of the tray", C_TRAY, once=True), row(cid, "deck-click-deck", "Deck-click test, strip of the deck", C_TRAY, once=True)]
+
+    def test_says(name):
+        return M.by_name(TESTS, name) or f"Mouth test, {says(name)[0].lower()}", C_TRAY if prints_as(name).material == "PLA" else C_LIGHT
+    rows += asked(by_front({front: tests(front) | ({} if foam else DECK_CLICK) for front in FRONTS}), test_says, once=True)
 
     whole = {front: [(k, figures(name, cid)) for k, name in full_frame(cid, front, foam)] for front in FRONTS}
     (t, g), (t6, g6), (tp, gp) = sum_of(whole["knob"]), sum_of(whole["knob"], 1), sum_of(whole["pull"])

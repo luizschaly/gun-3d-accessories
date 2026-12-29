@@ -31,7 +31,7 @@ them in PETG for the real fit, or everything in PLA to check the printer first. 
 | **Corners** (PETG), one low and two high ones 38 × 33 × 45 mm, standing, and a clip | What joins the slider's frames: a tab in its slot, and a clip in the seam between two frames above each other or beside each other | Set a high corner on the low one, too far forward, and push it back: it should hook in and hardly move sideways. Push the clip into the seam from the front until it clicks; a small screwdriver takes it out. The other high corner, turned over, stands beside the first, with the clip between them | In `products/cartridge-slider/generator/joints.py`: the tab sideways, `SIDE`, and up, `HANG`; the clip's width, `CLIP_U`, and its click, `SNUG` |
 
 After a change, rebuild (`python3 tools/build_all.py`) and print the plate again: the pieces come from the same code.
-The slider's own tests print the same runner (`print-test-runner.3mf`, `print-test-tray.3mf`) and corners (`print-test-clip.3mf`), with their brims set.
+The slider's own tests print the same runner (`print-test-runner.3mf`, `print-test-tray-knob.3mf`) and corners (`print-test-clip.3mf`), with their brims set.
 
 **Not on the plate:** the slider's fronts, with their seals and the click that holds them shut (print its mouth test, `print-test-mouth-knob.3mf` or `print-test-mouth-pull.3mf`), the hexagonal holes (the rounds' fit depends on the caliber: print one tray, or a split half), the
 slider's hole deck (print the caliber's `_deck-click-tray.stl` and `_deck-click-deck.stl`) and the foam fit strip, which is foam: cut it

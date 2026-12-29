@@ -34,11 +34,11 @@ FRONT_EDGE = 0.4    # mm: and so far inside the frame's outside it ends; between
 HAND = 20.0         # N: a hand on the front of an open drawer
 SPEED, PULL = 0.3, 60.0      # m/s, N: a drawer that is pulled open without care, when it meets its stop; and a pull on it there
 SOFT = 1.5          # mm: so much a spring gives at least when that drawer meets a stop
-SNAP, ENDS = 2.0, 2.5        # %: what a part may bend that clicks in, once (as v12's hooks); and a spring's beams at SPEED: opened half as fast they bend half as far. At its slots' round
+SNAP, ENDS = 2.0, 2.5        # %: what a part may bend that clicks in, once (as the fronts' hooks); and a spring's beams at SPEED: opened half as fast they bend half as far. At its slots' round
                     # ends, in a point, it is more
 FINER = 1.05        # what a spring is stretched is taken as so much more than its pixels of 0.1 mm show: ones of 0.07 mm show up to so much more
 SELDOM = 2.0        # so many times over a side stands that knock alone: with the other side's release held. That is rare, and if it did break nothing falls: the other side's stops still hold
-BEND = 0.6          # %: what bends each time a drawer is used (v12), as the arms that hold a runner
+BEND = 0.6          # %: what bends each time a drawer is used, as the arms that hold a runner
 MUS = (0.2, MU, 0.4)         # frictions between which a drawer has to go home rail first; ...
 SURE, HOMEWARD = 1.5, 8.0    # ... what holds its runner is so many times what pushes it, at least; and N: what the arms hold, on each side, at most: a hand pushes both
 PUSH = (3.3, 9.5)   # N: and how hard they may be to press: a fifth more than what they began with, 2.8 and 7.9

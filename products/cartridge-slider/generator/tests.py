@@ -25,8 +25,8 @@ def tray_end(bay: str) -> Manifold:
 
 @functools.cache
 def mouth_test() -> dict[str, Manifold]:
-    """The front of the lower small bay, and the front end of a tray, which takes either front, for good: print it once for each front. With the front's own
-    parts, seal and card this is all that a front does: it goes on, shuts, seals, locks and clicks.
+    """The front of the lower small bay, and the front end of a tray, which takes either front, for good: so each front's print files have one. With the front's own
+    parts, its seal and a card without letters (build.py) this is all that a front does: it goes on, shuts, seals, locks and clicks.
     mouth: up to the middle of the divider's bar, open at its back.     tray: the front and the ends of its sides."""
     return {"mouth": (B.frame() + test_bar()) ^ block(X0, 0, X0 + OUT[0], MOUTH_L, Z0, Z0 + DRAWER_STEP), "tray": tray_end("small")}
 

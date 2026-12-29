@@ -23,7 +23,7 @@
     "extrusion_width": 0.45,
     "perimeters": 2,
     "infill": "10 % gyroid",
-    "note": "top / bottom layers 4 / 3; frames, dividers, knob fronts, bases and plain covers 3 perimeters; the smaller parts 3 perimeters, 15 %, 5 / 4; runners and feet 100 %"
+    "note": "top / bottom layers 4 / 3; frames, dividers, knob fronts, bases and plain covers 3 perimeters; the smaller parts 3 perimeters, 15 %, 5 / 4, the handle 30 %; runners and feet 100 %"
    },
    "0.6": {
     "nozzle": 0.6,
@@ -72,7 +72,7 @@
       "Silica": null,
       "Fit": null,
       "Print": null,
-      "Tests": "print them first, one set for every caliber: short pieces of the real parts that try the mouth with a front, a runner and a clip (17h05, 199.1 g with a knob front); then the deck-click test, for this caliber's hole deck"
+      "Tests": "print them first, one set for every caliber: short pieces of the real parts that try the mouth with a front, a runner and a clip (17h14, 201.3 g with a knob front); then the deck-click test, for this caliber's hole deck"
      },
      "spec_shorts": {
       "Holds": null,
@@ -445,6 +445,30 @@
        "per": "drawer"
       },
       {
+       "file": "models/v13/shared/silica-cassette-small.stl",
+       "name": "Silica cassette",
+       "mat": "petg",
+       "color": "#ECEBE6",
+       "time": "1h06",
+       "g": 7.7,
+       "nozzle_0.6": {"time": "0h37", "g": 7.7},
+       "brim": 5,
+       "profile": "full",
+       "per": "drawer"
+      },
+      {
+       "file": "models/v13/shared/silica-cassette-lid-small.stl",
+       "name": "Silica cassette's lid",
+       "mat": "petg",
+       "color": "#ECEBE6",
+       "time": "0h12",
+       "g": 1.8,
+       "nozzle_0.6": {"time": "0h07", "g": 1.8},
+       "brim": 3,
+       "profile": "full",
+       "per": "drawer"
+      },
+      {
        "file": "models/v13/shared/front-knob-small-hexagons.stl",
        "name": "Knob front",
        "mat": "petg",
@@ -566,30 +590,6 @@
        "front": "pull"
       },
       {
-       "file": "models/v13/shared/silica-cassette-small.stl",
-       "name": "Silica cassette",
-       "mat": "petg",
-       "color": "#ECEBE6",
-       "time": "1h06",
-       "g": 7.7,
-       "nozzle_0.6": {"time": "0h37", "g": 7.7},
-       "brim": 5,
-       "profile": "full",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v13/shared/silica-cassette-lid-small.stl",
-       "name": "Silica cassette's lid",
-       "mat": "petg",
-       "color": "#ECEBE6",
-       "time": "0h12",
-       "g": 1.8,
-       "nozzle_0.6": {"time": "0h07", "g": 1.8},
-       "brim": 3,
-       "profile": "full",
-       "per": "drawer"
-      },
-      {
        "name": "Seal cord (3 mm round, soft closed-cell silicone sponge, ASTM 2C1)",
        "mat": "foam",
        "length_mm": 281,
@@ -607,6 +607,143 @@
       {"name": "Cord in the divider's ends", "mat": "foam", "length_mm": 18.4},
       {"name": "Cord for the mouth test", "mat": "foam", "length_mm": 371, "once": true, "front": "knob"},
       {"name": "Seal strip for the mouth test", "mat": "foam", "length_mm": 263, "once": true, "front": "pull"},
+      {
+       "file": "models/v13/shared/test-mouth.stl",
+       "name": "Mouth test, front of a bay",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "4h18",
+       "g": 50.3,
+       "nozzle_0.6": {"time": "2h12", "g": 51.7},
+       "brim": 5,
+       "profile": "shell",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-tray.stl",
+       "name": "Mouth test, front of a tray",
+       "color": "#4A4F54",
+       "time": "1h54",
+       "g": 19.7,
+       "nozzle_0.6": {"time": "1h04", "g": 23.0},
+       "brim": 3,
+       "profile": "light",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-rail.stl",
+       "name": "Runner test, a tray's side",
+       "color": "#4A4F54",
+       "time": "0h41",
+       "g": 7.2,
+       "nozzle_0.6": {"time": "0h24", "g": 8.3},
+       "brim": 5,
+       "profile": "light",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-channel.stl",
+       "name": "Runner test, a frame's side",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "2h01",
+       "g": 20.4,
+       "nozzle_0.6": {"time": "0h58", "g": 19.8},
+       "brim": 5,
+       "profile": "shell",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-runner.stl",
+       "name": "Runner test, a runner",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h51",
+       "g": 12.5,
+       "nozzle_0.6": {"time": "0h27", "g": 12.6},
+       "brim": 3,
+       "profile": "solid",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/runner-stop.stl",
+       "name": "Runner test, a runner's stop",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h02",
+       "g": 0.3,
+       "nozzle_0.6": {"time": "0h02", "g": 0.33},
+       "brim": 3,
+       "profile": "solid",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/runner-spring.stl",
+       "name": "Runner test, a runner's spring",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h10",
+       "g": 1.5,
+       "nozzle_0.6": {"time": "0h05", "g": 1.5},
+       "profile": "solid",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-corner-low.stl",
+       "name": "Clip test, a frame's upper corner",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h43",
+       "g": 8.7,
+       "nozzle_0.6": {"time": "0h21", "g": 7.9},
+       "brim": 5,
+       "profile": "shell",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-corner-high.stl",
+       "name": "Clip test, a frame's lower corner",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "1h12",
+       "g": 13.7,
+       "nozzle_0.6": {"time": "0h37", "g": 14.1},
+       "brim": 5,
+       "profile": "shell",
+       "qty": 2,
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/clip.stl",
+       "name": "Clip test, a clip",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h04",
+       "g": 0.51,
+       "nozzle_0.6": {"time": "0h02", "g": 0.51},
+       "profile": "full",
+       "once": true
+      },
+      {
+       "file": "models/v13/{id}/{id}_deck-click-tray.stl",
+       "name": "Deck-click test, strip of the tray",
+       "color": "#4A4F54",
+       "time": "0h51",
+       "g": 8.3,
+       "nozzle_0.6": {"time": "0h26", "g": 8.2},
+       "profile": "light",
+       "once": true
+      },
+      {
+       "file": "models/v13/{id}/{id}_deck-click-deck.stl",
+       "name": "Deck-click test, strip of the deck",
+       "color": "#4A4F54",
+       "time": "0h19",
+       "g": 3.4,
+       "nozzle_0.6": {"time": "0h12", "g": 4.0},
+       "profile": "light",
+       "once": true
+      },
       {
        "file": "models/v13/shared/front-knob-small-hexagons.stl",
        "name": "Mouth test, knob front",
@@ -695,6 +832,17 @@
        "front": "knob"
       },
       {
+       "file": "models/v13/shared/test-card-knob.stl",
+       "name": "Mouth test, card without its letters",
+       "color": "#4A4F54",
+       "time": "0h09",
+       "g": 2.2,
+       "nozzle_0.6": {"time": "0h06", "g": 3.0},
+       "profile": "light",
+       "once": true,
+       "front": "knob"
+      },
+      {
        "file": "models/v13/shared/front-pull-small.stl",
        "name": "Mouth test, pull front",
        "mat": "petg",
@@ -707,141 +855,15 @@
        "front": "pull"
       },
       {
-       "file": "models/v13/shared/test-mouth.stl",
-       "name": "Test, front of a bay",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "4h18",
-       "g": 50.3,
-       "nozzle_0.6": {"time": "2h12", "g": 51.7},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-tray.stl",
-       "name": "Test, front of a tray",
-       "color": "#C9CDD0",
-       "time": "1h54",
-       "g": 19.7,
-       "nozzle_0.6": {"time": "1h04", "g": 23.0},
-       "brim": 3,
+       "file": "models/v13/shared/test-card-pull.stl",
+       "name": "Mouth test, card without its letters",
+       "color": "#4A4F54",
+       "time": "0h15",
+       "g": 4.0,
+       "nozzle_0.6": {"time": "0h10", "g": 5.5},
        "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-channel.stl",
-       "name": "Test, a frame's side",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "2h01",
-       "g": 20.4,
-       "nozzle_0.6": {"time": "0h58", "g": 19.8},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-runner.stl",
-       "name": "Test, a runner",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h51",
-       "g": 12.5,
-       "nozzle_0.6": {"time": "0h27", "g": 12.6},
-       "brim": 3,
-       "profile": "solid",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-rail.stl",
-       "name": "Test, a tray's side",
-       "color": "#C9CDD0",
-       "time": "0h41",
-       "g": 7.2,
-       "nozzle_0.6": {"time": "0h24", "g": 8.3},
-       "brim": 5,
-       "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-corner-low.stl",
-       "name": "Test, a frame's upper corner",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h43",
-       "g": 8.7,
-       "nozzle_0.6": {"time": "0h21", "g": 7.9},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-corner-high.stl",
-       "name": "Test, a frame's lower corner",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "1h12",
-       "g": 13.7,
-       "nozzle_0.6": {"time": "0h37", "g": 14.1},
-       "brim": 5,
-       "profile": "shell",
        "once": true,
-       "qty": 2
-      },
-      {
-       "file": "models/v13/shared/runner-stop.stl",
-       "name": "Test, a runner's stop",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h02",
-       "g": 0.3,
-       "nozzle_0.6": {"time": "0h02", "g": 0.33},
-       "brim": 3,
-       "profile": "solid",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/runner-spring.stl",
-       "name": "Test, a runner's spring",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h10",
-       "g": 1.5,
-       "nozzle_0.6": {"time": "0h05", "g": 1.5},
-       "profile": "solid",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/clip.stl",
-       "name": "Test, a clip",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h04",
-       "g": 0.51,
-       "nozzle_0.6": {"time": "0h02", "g": 0.51},
-       "profile": "full",
-       "once": true
-      },
-      {
-       "file": "models/v13/{id}/{id}_deck-click-tray.stl",
-       "name": "Deck-click test, strip of the tray",
-       "color": "#4A4F54",
-       "time": "0h51",
-       "g": 8.3,
-       "nozzle_0.6": {"time": "0h26", "g": 8.2},
-       "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v13/{id}/{id}_deck-click-deck.stl",
-       "name": "Deck-click test, strip of the deck",
-       "color": "#4A4F54",
-       "time": "0h19",
-       "g": 3.4,
-       "nozzle_0.6": {"time": "0h12", "g": 4.0},
-       "profile": "light",
-       "once": true
+       "front": "pull"
       }
      ],
      "print_files": [
@@ -859,7 +881,7 @@
         "models/v13/shared/bolt-small-left.stl",
         "models/v13/shared/bolt-small-right.stl"
        ],
-       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour: the knob front on its face, and its knob, bar, roof, cam and bolts. Put it together and press it onto the test's piece of a tray, for good. It should go into the bay, shut with a quarter turn, and press its cord on the frame's edge all round. It takes 281 mm of the cord, and 90 mm round the knob: have it first",
+       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour: the knob front on its face, and its knob, bar, roof, cam and bolts. Put it together and press it onto the test's piece of a tray, for good. It should go into the bay, shut with a quarter turn, and press its cord on the frame's edge all round. It takes 281 mm of the cord, and 90 mm round the knob: have it first. Its card, printed with the test's tray, should go in, stay and lift out",
        "front": "knob",
        "once": true,
        "say": "Put the front together, press it onto the piece of a tray, for good, and shut the bay with it: a quarter turn should draw it in all round.",
@@ -875,10 +897,10 @@
         [63.88, -27.23, 90]
        ],
        "set": [3, 15, 5, 4],
-       "but": [["Test, front of a bay", 3, 10, 4, 3], ["Knob front", 3, 10, 4, 3]],
-       "brims": [["Test, front of a bay", 5], ["Knob's bar", 3], ["Bolt", 3]],
+       "but": [["Mouth test, front of a bay", 3, 10, 4, 3], ["Knob front", 3, 10, 4, 3]],
+       "brims": [["Mouth test, front of a bay", 5], ["Knob's bar", 3], ["Bolt", 3]],
        "on": [
-        ["Test, front of a bay", 1],
+        ["Mouth test, front of a bay", 1],
         ["Knob front", 1],
         ["Knob", 1],
         ["Knob's bar", 1],
@@ -892,7 +914,7 @@
        "file": "models/v13/shared/print-test-mouth-pull.3mf",
        "material": "PETG",
        "parts": ["models/v13/shared/test-mouth.stl", "models/v13/shared/front-pull-small.stl"],
-       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour, on its back. Stick the strip round it and press it onto the test's piece of a tray, for good. It should go into the bay all round, squeeze the strip and click. It takes 263 mm of the strip: have it first",
+       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour, on its back. Stick the strip round it and press it onto the test's piece of a tray, for good. It should go into the bay all round, squeeze the strip and click. It takes 263 mm of the strip: have it first. Its card, printed with the test's tray, should go in, stay and lift out",
        "front": "pull",
        "once": true,
        "say": "Stick the strip round the front, press it onto the piece of a tray, for good, and shut the bay with it: it should squeeze the strip all round, and click.",
@@ -900,8 +922,8 @@
        "layout": [[0.0, 19.98, 0], [0.0, -30.02, 0]],
        "set": [3, 10, 4, 3],
        "but": [["Pull front", 3, 15, 5, 4]],
-       "brims": [["Test, front of a bay", 5]],
-       "on": [["Test, front of a bay", 1], ["Pull front", 1]]
+       "brims": [["Mouth test, front of a bay", 5]],
+       "on": [["Mouth test, front of a bay", 1], ["Pull front", 1]]
       },
       {
        "name": "Runner test, pieces of a frame and a runner",
@@ -919,23 +941,52 @@
        "bed_mm": [180, 180],
        "layout": [[-27.81, 0.0, 0], [2.19, 0.0, 0], [-27.81, -36.0, 90], [30.19, 0.0, 0]],
        "set": [2, 100, 4, 3],
-       "but": [["Test, a frame's side", 3, 10, 4, 3]],
-       "brims": [["Test, a frame's side", 5], ["Test, a runner", 3], ["Runner's stop", 3]],
-       "on": [["Test, a frame's side", 1], ["Test, a runner", 1], ["Runner's stop", 1], ["Runner's spring", 1]]
+       "but": [["Runner test, a frame's side", 3, 10, 4, 3]],
+       "brims": [["Runner test, a frame's side", 5], ["Runner test, a runner", 3], ["Runner's stop", 3]],
+       "on": [
+        ["Runner test, a frame's side", 1],
+        ["Runner test, a runner", 1],
+        ["Runner's stop", 1],
+        ["Runner's spring", 1]
+       ]
       },
       {
-       "name": "Mouth and runner test, two pieces of a tray",
-       "file": "models/v13/shared/print-test-tray.3mf",
+       "name": "Mouth and runner test, two pieces of a tray and a knob front's card",
+       "file": "models/v13/shared/print-test-tray-knob.3mf",
        "material": "PLA",
-       "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-rail.stl"],
-       "note": "the front end of a tray, with a 3 mm brim, and a piece of its side, with a 5 mm one; cut the brim out of the rooms behind the two fingers on each side, or they can't move: no slicer setting keeps it out of there",
+       "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-rail.stl", "models/v13/shared/test-card-knob.stl"],
+       "note": "the front end of a tray, with a 3 mm brim, a piece of its side, with a 5 mm one, and a card without its letters, on its back. The front goes onto that end for good, so each front needs one of its own: to try both, print both fronts' plates. And cut the brim out of the rooms behind the two fingers on each side, or they can't move: no slicer setting keeps it out of there",
+       "front": "knob",
        "once": true,
-       "say": "Cut the brim out of the rooms behind the fingers, or they can't move.",
+       "say": "Cut the brim out of the rooms behind the fingers, or they can't move. The front goes on for good: to try both fronts, print this once for each.",
        "bed_mm": [180, 180],
-       "layout": [[0.0, 10.95, 0], [0.0, -22.05, 90]],
+       "layout": [[0.0, -8.0, 0], [0.0, -41.0, 90], [0.0, 33.0, 0]],
        "set": [2, 10, 4, 3],
-       "brims": [["Test, front of a tray", 3], ["Test, a tray's side", 5]],
-       "on": [["Test, front of a tray", 1], ["Test, a tray's side", 1]]
+       "brims": [["Mouth test, front of a tray", 3], ["Runner test, a tray's side", 5]],
+       "on": [
+        ["Mouth test, front of a tray", 1],
+        ["Runner test, a tray's side", 1],
+        ["Mouth test, card without its letters", 1]
+       ]
+      },
+      {
+       "name": "Mouth and runner test, two pieces of a tray and a pull front's card",
+       "file": "models/v13/shared/print-test-tray-pull.3mf",
+       "material": "PLA",
+       "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-rail.stl", "models/v13/shared/test-card-pull.stl"],
+       "note": "the front end of a tray, with a 3 mm brim, a piece of its side, with a 5 mm one, and a card without its letters, on its back. The front goes onto that end for good, so each front needs one of its own: to try both, print both fronts' plates. And cut the brim out of the rooms behind the two fingers on each side, or they can't move: no slicer setting keeps it out of there",
+       "front": "pull",
+       "once": true,
+       "say": "Cut the brim out of the rooms behind the fingers, or they can't move. The front goes on for good: to try both fronts, print this once for each.",
+       "bed_mm": [180, 180],
+       "layout": [[0.0, 2.95, 0], [0.0, 35.95, 90], [0.0, -33.05, 0]],
+       "set": [2, 10, 4, 3],
+       "brims": [["Mouth test, front of a tray", 3], ["Runner test, a tray's side", 5]],
+       "on": [
+        ["Mouth test, front of a tray", 1],
+        ["Runner test, a tray's side", 1],
+        ["Mouth test, card without its letters", 1]
+       ]
       },
       {
        "name": "Clip test, the corners of three frames",
@@ -954,8 +1005,8 @@
        "layout": [[-30.75, -14.03, 90], [6.25, -3.03, 0], [18.25, 14.97, 180], [-27.75, 29.97, 90]],
        "set": [3, 10, 4, 3],
        "but": [["Clip", 3, 15, 5, 4]],
-       "brims": [["Test, a frame's upper corner", 5], ["Test, a frame's lower corner", 5]],
-       "on": [["Test, a frame's upper corner", 1], ["Test, a frame's lower corner", 2], ["Clip", 1]]
+       "brims": [["Clip test, a frame's upper corner", 5], ["Clip test, a frame's lower corner", 5]],
+       "on": [["Clip test, a frame's upper corner", 1], ["Clip test, a frame's lower corner", 2], ["Clip", 1]]
       },
       {
        "name": "Deck-click test",
@@ -1207,8 +1258,8 @@
        "bed_mm": [180, 180],
        "layout": [[17.0, 0.0, 0], [-17.0, 0.0, 0]],
        "set": [2, 100, 4, 3],
-       "brims": [["Left foot", 3]],
-       "on": [["Left foot", 2]]
+       "brims": [["Foot", 3]],
+       "on": [["Foot", 2]]
       },
       {
        "name": "Cover",
@@ -1570,6 +1621,30 @@
        "per": "drawer"
       },
       {
+       "file": "models/v13/shared/silica-cassette-tall.stl",
+       "name": "Silica cassette",
+       "mat": "petg",
+       "color": "#ECEBE6",
+       "time": "2h38",
+       "g": 17.8,
+       "nozzle_0.6": {"time": "1h32", "g": 17.7},
+       "brim": 5,
+       "profile": "full",
+       "per": "drawer"
+      },
+      {
+       "file": "models/v13/shared/silica-cassette-lid-tall.stl",
+       "name": "Silica cassette's lid",
+       "mat": "petg",
+       "color": "#ECEBE6",
+       "time": "0h12",
+       "g": 1.8,
+       "nozzle_0.6": {"time": "0h07", "g": 1.8},
+       "brim": 3,
+       "profile": "full",
+       "per": "drawer"
+      },
+      {
        "file": "models/v13/shared/front-knob-tall-hexagons.stl",
        "name": "Knob front",
        "mat": "petg",
@@ -1691,30 +1766,6 @@
        "front": "pull"
       },
       {
-       "file": "models/v13/shared/silica-cassette-tall.stl",
-       "name": "Silica cassette",
-       "mat": "petg",
-       "color": "#ECEBE6",
-       "time": "2h38",
-       "g": 17.8,
-       "nozzle_0.6": {"time": "1h32", "g": 17.7},
-       "brim": 5,
-       "profile": "full",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v13/shared/silica-cassette-lid-tall.stl",
-       "name": "Silica cassette's lid",
-       "mat": "petg",
-       "color": "#ECEBE6",
-       "time": "0h12",
-       "g": 1.8,
-       "nozzle_0.6": {"time": "0h07", "g": 1.8},
-       "brim": 3,
-       "profile": "full",
-       "per": "drawer"
-      },
-      {
        "name": "Seal cord (3 mm round, soft closed-cell silicone sponge, ASTM 2C1)",
        "mat": "foam",
        "length_mm": 371,
@@ -1731,6 +1782,143 @@
       },
       {"name": "Cord for the mouth test", "mat": "foam", "length_mm": 371, "once": true, "front": "knob"},
       {"name": "Seal strip for the mouth test", "mat": "foam", "length_mm": 263, "once": true, "front": "pull"},
+      {
+       "file": "models/v13/shared/test-mouth.stl",
+       "name": "Mouth test, front of a bay",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "4h18",
+       "g": 50.3,
+       "nozzle_0.6": {"time": "2h12", "g": 51.7},
+       "brim": 5,
+       "profile": "shell",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-tray.stl",
+       "name": "Mouth test, front of a tray",
+       "color": "#4A4F54",
+       "time": "1h54",
+       "g": 19.7,
+       "nozzle_0.6": {"time": "1h04", "g": 23.0},
+       "brim": 3,
+       "profile": "light",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-rail.stl",
+       "name": "Runner test, a tray's side",
+       "color": "#4A4F54",
+       "time": "0h41",
+       "g": 7.2,
+       "nozzle_0.6": {"time": "0h24", "g": 8.3},
+       "brim": 5,
+       "profile": "light",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-channel.stl",
+       "name": "Runner test, a frame's side",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "2h01",
+       "g": 20.4,
+       "nozzle_0.6": {"time": "0h58", "g": 19.8},
+       "brim": 5,
+       "profile": "shell",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-runner.stl",
+       "name": "Runner test, a runner",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h51",
+       "g": 12.5,
+       "nozzle_0.6": {"time": "0h27", "g": 12.6},
+       "brim": 3,
+       "profile": "solid",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/runner-stop.stl",
+       "name": "Runner test, a runner's stop",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h02",
+       "g": 0.3,
+       "nozzle_0.6": {"time": "0h02", "g": 0.33},
+       "brim": 3,
+       "profile": "solid",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/runner-spring.stl",
+       "name": "Runner test, a runner's spring",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h10",
+       "g": 1.5,
+       "nozzle_0.6": {"time": "0h05", "g": 1.5},
+       "profile": "solid",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-corner-low.stl",
+       "name": "Clip test, a frame's upper corner",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h43",
+       "g": 8.7,
+       "nozzle_0.6": {"time": "0h21", "g": 7.9},
+       "brim": 5,
+       "profile": "shell",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-corner-high.stl",
+       "name": "Clip test, a frame's lower corner",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "1h12",
+       "g": 13.7,
+       "nozzle_0.6": {"time": "0h37", "g": 14.1},
+       "brim": 5,
+       "profile": "shell",
+       "qty": 2,
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/clip.stl",
+       "name": "Clip test, a clip",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h04",
+       "g": 0.51,
+       "nozzle_0.6": {"time": "0h02", "g": 0.51},
+       "profile": "full",
+       "once": true
+      },
+      {
+       "file": "models/v13/{id}/{id}_deck-click-tray.stl",
+       "name": "Deck-click test, strip of the tray",
+       "color": "#4A4F54",
+       "time": "0h56",
+       "g": 8.7,
+       "nozzle_0.6": {"time": "0h28", "g": 8.5},
+       "profile": "light",
+       "once": true
+      },
+      {
+       "file": "models/v13/{id}/{id}_deck-click-deck.stl",
+       "name": "Deck-click test, strip of the deck",
+       "color": "#4A4F54",
+       "time": "0h16",
+       "g": 2.7,
+       "nozzle_0.6": {"time": "0h09", "g": 3.2},
+       "profile": "light",
+       "once": true
+      },
       {
        "file": "models/v13/shared/front-knob-small-hexagons.stl",
        "name": "Mouth test, knob front",
@@ -1819,6 +2007,17 @@
        "front": "knob"
       },
       {
+       "file": "models/v13/shared/test-card-knob.stl",
+       "name": "Mouth test, card without its letters",
+       "color": "#4A4F54",
+       "time": "0h09",
+       "g": 2.2,
+       "nozzle_0.6": {"time": "0h06", "g": 3.0},
+       "profile": "light",
+       "once": true,
+       "front": "knob"
+      },
+      {
        "file": "models/v13/shared/front-pull-small.stl",
        "name": "Mouth test, pull front",
        "mat": "petg",
@@ -1831,141 +2030,15 @@
        "front": "pull"
       },
       {
-       "file": "models/v13/shared/test-mouth.stl",
-       "name": "Test, front of a bay",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "4h18",
-       "g": 50.3,
-       "nozzle_0.6": {"time": "2h12", "g": 51.7},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-tray.stl",
-       "name": "Test, front of a tray",
-       "color": "#C9CDD0",
-       "time": "1h54",
-       "g": 19.7,
-       "nozzle_0.6": {"time": "1h04", "g": 23.0},
-       "brim": 3,
+       "file": "models/v13/shared/test-card-pull.stl",
+       "name": "Mouth test, card without its letters",
+       "color": "#4A4F54",
+       "time": "0h15",
+       "g": 4.0,
+       "nozzle_0.6": {"time": "0h10", "g": 5.5},
        "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-channel.stl",
-       "name": "Test, a frame's side",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "2h01",
-       "g": 20.4,
-       "nozzle_0.6": {"time": "0h58", "g": 19.8},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-runner.stl",
-       "name": "Test, a runner",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h51",
-       "g": 12.5,
-       "nozzle_0.6": {"time": "0h27", "g": 12.6},
-       "brim": 3,
-       "profile": "solid",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-rail.stl",
-       "name": "Test, a tray's side",
-       "color": "#C9CDD0",
-       "time": "0h41",
-       "g": 7.2,
-       "nozzle_0.6": {"time": "0h24", "g": 8.3},
-       "brim": 5,
-       "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-corner-low.stl",
-       "name": "Test, a frame's upper corner",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h43",
-       "g": 8.7,
-       "nozzle_0.6": {"time": "0h21", "g": 7.9},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-corner-high.stl",
-       "name": "Test, a frame's lower corner",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "1h12",
-       "g": 13.7,
-       "nozzle_0.6": {"time": "0h37", "g": 14.1},
-       "brim": 5,
-       "profile": "shell",
        "once": true,
-       "qty": 2
-      },
-      {
-       "file": "models/v13/shared/runner-stop.stl",
-       "name": "Test, a runner's stop",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h02",
-       "g": 0.3,
-       "nozzle_0.6": {"time": "0h02", "g": 0.33},
-       "brim": 3,
-       "profile": "solid",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/runner-spring.stl",
-       "name": "Test, a runner's spring",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h10",
-       "g": 1.5,
-       "nozzle_0.6": {"time": "0h05", "g": 1.5},
-       "profile": "solid",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/clip.stl",
-       "name": "Test, a clip",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h04",
-       "g": 0.51,
-       "nozzle_0.6": {"time": "0h02", "g": 0.51},
-       "profile": "full",
-       "once": true
-      },
-      {
-       "file": "models/v13/{id}/{id}_deck-click-tray.stl",
-       "name": "Deck-click test, strip of the tray",
-       "color": "#4A4F54",
-       "time": "0h56",
-       "g": 8.7,
-       "nozzle_0.6": {"time": "0h28", "g": 8.5},
-       "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v13/{id}/{id}_deck-click-deck.stl",
-       "name": "Deck-click test, strip of the deck",
-       "color": "#4A4F54",
-       "time": "0h16",
-       "g": 2.7,
-       "nozzle_0.6": {"time": "0h09", "g": 3.2},
-       "profile": "light",
-       "once": true
+       "front": "pull"
       }
      ],
      "print_files": [
@@ -1983,7 +2056,7 @@
         "models/v13/shared/bolt-small-left.stl",
         "models/v13/shared/bolt-small-right.stl"
        ],
-       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour: the knob front on its face, and its knob, bar, roof, cam and bolts. Put it together and press it onto the test's piece of a tray, for good. It should go into the bay, shut with a quarter turn, and press its cord on the frame's edge all round. It takes 281 mm of the cord, and 90 mm round the knob: have it first",
+       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour: the knob front on its face, and its knob, bar, roof, cam and bolts. Put it together and press it onto the test's piece of a tray, for good. It should go into the bay, shut with a quarter turn, and press its cord on the frame's edge all round. It takes 281 mm of the cord, and 90 mm round the knob: have it first. Its card, printed with the test's tray, should go in, stay and lift out",
        "front": "knob",
        "once": true,
        "say": "Put the front together, press it onto the piece of a tray, for good, and shut the bay with it: a quarter turn should draw it in all round.",
@@ -1999,10 +2072,10 @@
         [63.88, -27.23, 90]
        ],
        "set": [3, 15, 5, 4],
-       "but": [["Test, front of a bay", 3, 10, 4, 3], ["Knob front", 3, 10, 4, 3]],
-       "brims": [["Test, front of a bay", 5], ["Knob's bar", 3], ["Bolt", 3]],
+       "but": [["Mouth test, front of a bay", 3, 10, 4, 3], ["Knob front", 3, 10, 4, 3]],
+       "brims": [["Mouth test, front of a bay", 5], ["Knob's bar", 3], ["Bolt", 3]],
        "on": [
-        ["Test, front of a bay", 1],
+        ["Mouth test, front of a bay", 1],
         ["Knob front", 1],
         ["Knob", 1],
         ["Knob's bar", 1],
@@ -2016,7 +2089,7 @@
        "file": "models/v13/shared/print-test-mouth-pull.3mf",
        "material": "PETG",
        "parts": ["models/v13/shared/test-mouth.stl", "models/v13/shared/front-pull-small.stl"],
-       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour, on its back. Stick the strip round it and press it onto the test's piece of a tray, for good. It should go into the bay all round, squeeze the strip and click. It takes 263 mm of the strip: have it first",
+       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour, on its back. Stick the strip round it and press it onto the test's piece of a tray, for good. It should go into the bay all round, squeeze the strip and click. It takes 263 mm of the strip: have it first. Its card, printed with the test's tray, should go in, stay and lift out",
        "front": "pull",
        "once": true,
        "say": "Stick the strip round the front, press it onto the piece of a tray, for good, and shut the bay with it: it should squeeze the strip all round, and click.",
@@ -2024,8 +2097,8 @@
        "layout": [[0.0, 19.98, 0], [0.0, -30.02, 0]],
        "set": [3, 10, 4, 3],
        "but": [["Pull front", 3, 15, 5, 4]],
-       "brims": [["Test, front of a bay", 5]],
-       "on": [["Test, front of a bay", 1], ["Pull front", 1]]
+       "brims": [["Mouth test, front of a bay", 5]],
+       "on": [["Mouth test, front of a bay", 1], ["Pull front", 1]]
       },
       {
        "name": "Runner test, pieces of a frame and a runner",
@@ -2043,23 +2116,52 @@
        "bed_mm": [180, 180],
        "layout": [[-27.81, 0.0, 0], [2.19, 0.0, 0], [-27.81, -36.0, 90], [30.19, 0.0, 0]],
        "set": [2, 100, 4, 3],
-       "but": [["Test, a frame's side", 3, 10, 4, 3]],
-       "brims": [["Test, a frame's side", 5], ["Test, a runner", 3], ["Runner's stop", 3]],
-       "on": [["Test, a frame's side", 1], ["Test, a runner", 1], ["Runner's stop", 1], ["Runner's spring", 1]]
+       "but": [["Runner test, a frame's side", 3, 10, 4, 3]],
+       "brims": [["Runner test, a frame's side", 5], ["Runner test, a runner", 3], ["Runner's stop", 3]],
+       "on": [
+        ["Runner test, a frame's side", 1],
+        ["Runner test, a runner", 1],
+        ["Runner's stop", 1],
+        ["Runner's spring", 1]
+       ]
       },
       {
-       "name": "Mouth and runner test, two pieces of a tray",
-       "file": "models/v13/shared/print-test-tray.3mf",
+       "name": "Mouth and runner test, two pieces of a tray and a knob front's card",
+       "file": "models/v13/shared/print-test-tray-knob.3mf",
        "material": "PLA",
-       "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-rail.stl"],
-       "note": "the front end of a tray, with a 3 mm brim, and a piece of its side, with a 5 mm one; cut the brim out of the rooms behind the two fingers on each side, or they can't move: no slicer setting keeps it out of there",
+       "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-rail.stl", "models/v13/shared/test-card-knob.stl"],
+       "note": "the front end of a tray, with a 3 mm brim, a piece of its side, with a 5 mm one, and a card without its letters, on its back. The front goes onto that end for good, so each front needs one of its own: to try both, print both fronts' plates. And cut the brim out of the rooms behind the two fingers on each side, or they can't move: no slicer setting keeps it out of there",
+       "front": "knob",
        "once": true,
-       "say": "Cut the brim out of the rooms behind the fingers, or they can't move.",
+       "say": "Cut the brim out of the rooms behind the fingers, or they can't move. The front goes on for good: to try both fronts, print this once for each.",
        "bed_mm": [180, 180],
-       "layout": [[0.0, 10.95, 0], [0.0, -22.05, 90]],
+       "layout": [[0.0, -8.0, 0], [0.0, -41.0, 90], [0.0, 33.0, 0]],
        "set": [2, 10, 4, 3],
-       "brims": [["Test, front of a tray", 3], ["Test, a tray's side", 5]],
-       "on": [["Test, front of a tray", 1], ["Test, a tray's side", 1]]
+       "brims": [["Mouth test, front of a tray", 3], ["Runner test, a tray's side", 5]],
+       "on": [
+        ["Mouth test, front of a tray", 1],
+        ["Runner test, a tray's side", 1],
+        ["Mouth test, card without its letters", 1]
+       ]
+      },
+      {
+       "name": "Mouth and runner test, two pieces of a tray and a pull front's card",
+       "file": "models/v13/shared/print-test-tray-pull.3mf",
+       "material": "PLA",
+       "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-rail.stl", "models/v13/shared/test-card-pull.stl"],
+       "note": "the front end of a tray, with a 3 mm brim, a piece of its side, with a 5 mm one, and a card without its letters, on its back. The front goes onto that end for good, so each front needs one of its own: to try both, print both fronts' plates. And cut the brim out of the rooms behind the two fingers on each side, or they can't move: no slicer setting keeps it out of there",
+       "front": "pull",
+       "once": true,
+       "say": "Cut the brim out of the rooms behind the fingers, or they can't move. The front goes on for good: to try both fronts, print this once for each.",
+       "bed_mm": [180, 180],
+       "layout": [[0.0, 2.95, 0], [0.0, 35.95, 90], [0.0, -33.05, 0]],
+       "set": [2, 10, 4, 3],
+       "brims": [["Mouth test, front of a tray", 3], ["Runner test, a tray's side", 5]],
+       "on": [
+        ["Mouth test, front of a tray", 1],
+        ["Runner test, a tray's side", 1],
+        ["Mouth test, card without its letters", 1]
+       ]
       },
       {
        "name": "Clip test, the corners of three frames",
@@ -2078,8 +2180,8 @@
        "layout": [[-30.75, -14.03, 90], [6.25, -3.03, 0], [18.25, 14.97, 180], [-27.75, 29.97, 90]],
        "set": [3, 10, 4, 3],
        "but": [["Clip", 3, 15, 5, 4]],
-       "brims": [["Test, a frame's upper corner", 5], ["Test, a frame's lower corner", 5]],
-       "on": [["Test, a frame's upper corner", 1], ["Test, a frame's lower corner", 2], ["Clip", 1]]
+       "brims": [["Clip test, a frame's upper corner", 5], ["Clip test, a frame's lower corner", 5]],
+       "on": [["Clip test, a frame's upper corner", 1], ["Clip test, a frame's lower corner", 2], ["Clip", 1]]
       },
       {
        "name": "Deck-click test",
@@ -2319,8 +2421,8 @@
        "bed_mm": [180, 180],
        "layout": [[17.0, 0.0, 0], [-17.0, 0.0, 0]],
        "set": [2, 100, 4, 3],
-       "brims": [["Left foot", 3]],
-       "on": [["Left foot", 2]]
+       "brims": [["Foot", 3]],
+       "on": [["Foot", 2]]
       },
       {
        "name": "Cover",
@@ -2375,7 +2477,7 @@
       "Holds": null,
       "Drawer": null,
       "Print": null,
-      "Tests": "print them first, one set for every caliber: short pieces of the real parts that try the mouth with a front, a runner and a clip (17h05, 199.1 g with a knob front); cut the foam's fit strip before a pad"
+      "Tests": "print them first, one set for every caliber: short pieces of the real parts that try the mouth with a front, a runner and a clip (17h14, 201.3 g with a knob front); cut the foam's fit strip before a pad"
      },
      "spec_shorts": {"Drawer": "a light tray with a 6.35 mm foam pad", "Print": null},
      "note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Whether the foam alone keeps the rounds upright is untested: cut the fit strip first. How much silica a drawer needs is an assumption, not a measured humidity."
@@ -2701,6 +2803,30 @@
        "per": "drawer"
       },
       {
+       "file": "models/v13/shared/silica-cassette-small.stl",
+       "name": "Silica cassette",
+       "mat": "petg",
+       "color": "#ECEBE6",
+       "time": "1h06",
+       "g": 7.7,
+       "nozzle_0.6": {"time": "0h37", "g": 7.7},
+       "brim": 5,
+       "profile": "full",
+       "per": "drawer"
+      },
+      {
+       "file": "models/v13/shared/silica-cassette-lid-small.stl",
+       "name": "Silica cassette's lid",
+       "mat": "petg",
+       "color": "#ECEBE6",
+       "time": "0h12",
+       "g": 1.8,
+       "nozzle_0.6": {"time": "0h07", "g": 1.8},
+       "brim": 3,
+       "profile": "full",
+       "per": "drawer"
+      },
+      {
        "file": "models/v13/shared/front-knob-small-stripes.stl",
        "name": "Knob front",
        "mat": "petg",
@@ -2821,30 +2947,6 @@
        "per": "drawer",
        "front": "pull"
       },
-      {
-       "file": "models/v13/shared/silica-cassette-small.stl",
-       "name": "Silica cassette",
-       "mat": "petg",
-       "color": "#ECEBE6",
-       "time": "1h06",
-       "g": 7.7,
-       "nozzle_0.6": {"time": "0h37", "g": 7.7},
-       "brim": 5,
-       "profile": "full",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v13/shared/silica-cassette-lid-small.stl",
-       "name": "Silica cassette's lid",
-       "mat": "petg",
-       "color": "#ECEBE6",
-       "time": "0h12",
-       "g": 1.8,
-       "nozzle_0.6": {"time": "0h07", "g": 1.8},
-       "brim": 3,
-       "profile": "full",
-       "per": "drawer"
-      },
       {"name": "Foam pad (cut, 6.35 mm sheet)", "mat": "foam", "area_cm2": 84.0, "thickness": 6.35, "per": "drawer"},
       {
        "name": "Seal cord (3 mm round, soft closed-cell silicone sponge, ASTM 2C1)",
@@ -2864,6 +2966,123 @@
       {"name": "Cord in the divider's ends", "mat": "foam", "length_mm": 18.4},
       {"name": "Cord for the mouth test", "mat": "foam", "length_mm": 371, "once": true, "front": "knob"},
       {"name": "Seal strip for the mouth test", "mat": "foam", "length_mm": 263, "once": true, "front": "pull"},
+      {
+       "file": "models/v13/shared/test-mouth.stl",
+       "name": "Mouth test, front of a bay",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "4h18",
+       "g": 50.3,
+       "nozzle_0.6": {"time": "2h12", "g": 51.7},
+       "brim": 5,
+       "profile": "shell",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-tray.stl",
+       "name": "Mouth test, front of a tray",
+       "color": "#4A4F54",
+       "time": "1h54",
+       "g": 19.7,
+       "nozzle_0.6": {"time": "1h04", "g": 23.0},
+       "brim": 3,
+       "profile": "light",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-rail.stl",
+       "name": "Runner test, a tray's side",
+       "color": "#4A4F54",
+       "time": "0h41",
+       "g": 7.2,
+       "nozzle_0.6": {"time": "0h24", "g": 8.3},
+       "brim": 5,
+       "profile": "light",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-channel.stl",
+       "name": "Runner test, a frame's side",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "2h01",
+       "g": 20.4,
+       "nozzle_0.6": {"time": "0h58", "g": 19.8},
+       "brim": 5,
+       "profile": "shell",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-runner.stl",
+       "name": "Runner test, a runner",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h51",
+       "g": 12.5,
+       "nozzle_0.6": {"time": "0h27", "g": 12.6},
+       "brim": 3,
+       "profile": "solid",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/runner-stop.stl",
+       "name": "Runner test, a runner's stop",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h02",
+       "g": 0.3,
+       "nozzle_0.6": {"time": "0h02", "g": 0.33},
+       "brim": 3,
+       "profile": "solid",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/runner-spring.stl",
+       "name": "Runner test, a runner's spring",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h10",
+       "g": 1.5,
+       "nozzle_0.6": {"time": "0h05", "g": 1.5},
+       "profile": "solid",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-corner-low.stl",
+       "name": "Clip test, a frame's upper corner",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h43",
+       "g": 8.7,
+       "nozzle_0.6": {"time": "0h21", "g": 7.9},
+       "brim": 5,
+       "profile": "shell",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-corner-high.stl",
+       "name": "Clip test, a frame's lower corner",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "1h12",
+       "g": 13.7,
+       "nozzle_0.6": {"time": "0h37", "g": 14.1},
+       "brim": 5,
+       "profile": "shell",
+       "qty": 2,
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/clip.stl",
+       "name": "Clip test, a clip",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h04",
+       "g": 0.51,
+       "nozzle_0.6": {"time": "0h02", "g": 0.51},
+       "profile": "full",
+       "once": true
+      },
       {
        "file": "models/v13/shared/front-knob-small-hexagons.stl",
        "name": "Mouth test, knob front",
@@ -2952,6 +3171,17 @@
        "front": "knob"
       },
       {
+       "file": "models/v13/shared/test-card-knob.stl",
+       "name": "Mouth test, card without its letters",
+       "color": "#4A4F54",
+       "time": "0h09",
+       "g": 2.2,
+       "nozzle_0.6": {"time": "0h06", "g": 3.0},
+       "profile": "light",
+       "once": true,
+       "front": "knob"
+      },
+      {
        "file": "models/v13/shared/front-pull-small.stl",
        "name": "Mouth test, pull front",
        "mat": "petg",
@@ -2964,121 +3194,15 @@
        "front": "pull"
       },
       {
-       "file": "models/v13/shared/test-mouth.stl",
-       "name": "Test, front of a bay",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "4h18",
-       "g": 50.3,
-       "nozzle_0.6": {"time": "2h12", "g": 51.7},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-tray.stl",
-       "name": "Test, front of a tray",
-       "color": "#C9CDD0",
-       "time": "1h54",
-       "g": 19.7,
-       "nozzle_0.6": {"time": "1h04", "g": 23.0},
-       "brim": 3,
+       "file": "models/v13/shared/test-card-pull.stl",
+       "name": "Mouth test, card without its letters",
+       "color": "#4A4F54",
+       "time": "0h15",
+       "g": 4.0,
+       "nozzle_0.6": {"time": "0h10", "g": 5.5},
        "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-channel.stl",
-       "name": "Test, a frame's side",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "2h01",
-       "g": 20.4,
-       "nozzle_0.6": {"time": "0h58", "g": 19.8},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-runner.stl",
-       "name": "Test, a runner",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h51",
-       "g": 12.5,
-       "nozzle_0.6": {"time": "0h27", "g": 12.6},
-       "brim": 3,
-       "profile": "solid",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-rail.stl",
-       "name": "Test, a tray's side",
-       "color": "#C9CDD0",
-       "time": "0h41",
-       "g": 7.2,
-       "nozzle_0.6": {"time": "0h24", "g": 8.3},
-       "brim": 5,
-       "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-corner-low.stl",
-       "name": "Test, a frame's upper corner",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h43",
-       "g": 8.7,
-       "nozzle_0.6": {"time": "0h21", "g": 7.9},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-corner-high.stl",
-       "name": "Test, a frame's lower corner",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "1h12",
-       "g": 13.7,
-       "nozzle_0.6": {"time": "0h37", "g": 14.1},
-       "brim": 5,
-       "profile": "shell",
        "once": true,
-       "qty": 2
-      },
-      {
-       "file": "models/v13/shared/runner-stop.stl",
-       "name": "Test, a runner's stop",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h02",
-       "g": 0.3,
-       "nozzle_0.6": {"time": "0h02", "g": 0.33},
-       "brim": 3,
-       "profile": "solid",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/runner-spring.stl",
-       "name": "Test, a runner's spring",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h10",
-       "g": 1.5,
-       "nozzle_0.6": {"time": "0h05", "g": 1.5},
-       "profile": "solid",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/clip.stl",
-       "name": "Test, a clip",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h04",
-       "g": 0.51,
-       "nozzle_0.6": {"time": "0h02", "g": 0.51},
-       "profile": "full",
-       "once": true
+       "front": "pull"
       }
      ],
      "print_files": [
@@ -3096,7 +3220,7 @@
         "models/v13/shared/bolt-small-left.stl",
         "models/v13/shared/bolt-small-right.stl"
        ],
-       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour: the knob front on its face, and its knob, bar, roof, cam and bolts. Put it together and press it onto the test's piece of a tray, for good. It should go into the bay, shut with a quarter turn, and press its cord on the frame's edge all round. It takes 281 mm of the cord, and 90 mm round the knob: have it first",
+       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour: the knob front on its face, and its knob, bar, roof, cam and bolts. Put it together and press it onto the test's piece of a tray, for good. It should go into the bay, shut with a quarter turn, and press its cord on the frame's edge all round. It takes 281 mm of the cord, and 90 mm round the knob: have it first. Its card, printed with the test's tray, should go in, stay and lift out",
        "front": "knob",
        "once": true,
        "say": "Put the front together, press it onto the piece of a tray, for good, and shut the bay with it: a quarter turn should draw it in all round.",
@@ -3112,10 +3236,10 @@
         [63.88, -27.23, 90]
        ],
        "set": [3, 15, 5, 4],
-       "but": [["Test, front of a bay", 3, 10, 4, 3], ["Knob front", 3, 10, 4, 3]],
-       "brims": [["Test, front of a bay", 5], ["Knob's bar", 3], ["Bolt", 3]],
+       "but": [["Mouth test, front of a bay", 3, 10, 4, 3], ["Knob front", 3, 10, 4, 3]],
+       "brims": [["Mouth test, front of a bay", 5], ["Knob's bar", 3], ["Bolt", 3]],
        "on": [
-        ["Test, front of a bay", 1],
+        ["Mouth test, front of a bay", 1],
         ["Knob front", 1],
         ["Knob", 1],
         ["Knob's bar", 1],
@@ -3129,7 +3253,7 @@
        "file": "models/v13/shared/print-test-mouth-pull.3mf",
        "material": "PETG",
        "parts": ["models/v13/shared/test-mouth.stl", "models/v13/shared/front-pull-small.stl"],
-       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour, on its back. Stick the strip round it and press it onto the test's piece of a tray, for good. It should go into the bay all round, squeeze the strip and click. It takes 263 mm of the strip: have it first",
+       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour, on its back. Stick the strip round it and press it onto the test's piece of a tray, for good. It should go into the bay all round, squeeze the strip and click. It takes 263 mm of the strip: have it first. Its card, printed with the test's tray, should go in, stay and lift out",
        "front": "pull",
        "once": true,
        "say": "Stick the strip round the front, press it onto the piece of a tray, for good, and shut the bay with it: it should squeeze the strip all round, and click.",
@@ -3137,8 +3261,8 @@
        "layout": [[0.0, 19.98, 0], [0.0, -30.02, 0]],
        "set": [3, 10, 4, 3],
        "but": [["Pull front", 3, 15, 5, 4]],
-       "brims": [["Test, front of a bay", 5]],
-       "on": [["Test, front of a bay", 1], ["Pull front", 1]]
+       "brims": [["Mouth test, front of a bay", 5]],
+       "on": [["Mouth test, front of a bay", 1], ["Pull front", 1]]
       },
       {
        "name": "Runner test, pieces of a frame and a runner",
@@ -3156,23 +3280,52 @@
        "bed_mm": [180, 180],
        "layout": [[-27.81, 0.0, 0], [2.19, 0.0, 0], [-27.81, -36.0, 90], [30.19, 0.0, 0]],
        "set": [2, 100, 4, 3],
-       "but": [["Test, a frame's side", 3, 10, 4, 3]],
-       "brims": [["Test, a frame's side", 5], ["Test, a runner", 3], ["Runner's stop", 3]],
-       "on": [["Test, a frame's side", 1], ["Test, a runner", 1], ["Runner's stop", 1], ["Runner's spring", 1]]
+       "but": [["Runner test, a frame's side", 3, 10, 4, 3]],
+       "brims": [["Runner test, a frame's side", 5], ["Runner test, a runner", 3], ["Runner's stop", 3]],
+       "on": [
+        ["Runner test, a frame's side", 1],
+        ["Runner test, a runner", 1],
+        ["Runner's stop", 1],
+        ["Runner's spring", 1]
+       ]
       },
       {
-       "name": "Mouth and runner test, two pieces of a tray",
-       "file": "models/v13/shared/print-test-tray.3mf",
+       "name": "Mouth and runner test, two pieces of a tray and a knob front's card",
+       "file": "models/v13/shared/print-test-tray-knob.3mf",
        "material": "PLA",
-       "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-rail.stl"],
-       "note": "the front end of a tray, with a 3 mm brim, and a piece of its side, with a 5 mm one; cut the brim out of the rooms behind the two fingers on each side, or they can't move: no slicer setting keeps it out of there",
+       "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-rail.stl", "models/v13/shared/test-card-knob.stl"],
+       "note": "the front end of a tray, with a 3 mm brim, a piece of its side, with a 5 mm one, and a card without its letters, on its back. The front goes onto that end for good, so each front needs one of its own: to try both, print both fronts' plates. And cut the brim out of the rooms behind the two fingers on each side, or they can't move: no slicer setting keeps it out of there",
+       "front": "knob",
        "once": true,
-       "say": "Cut the brim out of the rooms behind the fingers, or they can't move.",
+       "say": "Cut the brim out of the rooms behind the fingers, or they can't move. The front goes on for good: to try both fronts, print this once for each.",
        "bed_mm": [180, 180],
-       "layout": [[0.0, 10.95, 0], [0.0, -22.05, 90]],
+       "layout": [[0.0, -8.0, 0], [0.0, -41.0, 90], [0.0, 33.0, 0]],
        "set": [2, 10, 4, 3],
-       "brims": [["Test, front of a tray", 3], ["Test, a tray's side", 5]],
-       "on": [["Test, front of a tray", 1], ["Test, a tray's side", 1]]
+       "brims": [["Mouth test, front of a tray", 3], ["Runner test, a tray's side", 5]],
+       "on": [
+        ["Mouth test, front of a tray", 1],
+        ["Runner test, a tray's side", 1],
+        ["Mouth test, card without its letters", 1]
+       ]
+      },
+      {
+       "name": "Mouth and runner test, two pieces of a tray and a pull front's card",
+       "file": "models/v13/shared/print-test-tray-pull.3mf",
+       "material": "PLA",
+       "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-rail.stl", "models/v13/shared/test-card-pull.stl"],
+       "note": "the front end of a tray, with a 3 mm brim, a piece of its side, with a 5 mm one, and a card without its letters, on its back. The front goes onto that end for good, so each front needs one of its own: to try both, print both fronts' plates. And cut the brim out of the rooms behind the two fingers on each side, or they can't move: no slicer setting keeps it out of there",
+       "front": "pull",
+       "once": true,
+       "say": "Cut the brim out of the rooms behind the fingers, or they can't move. The front goes on for good: to try both fronts, print this once for each.",
+       "bed_mm": [180, 180],
+       "layout": [[0.0, 2.95, 0], [0.0, 35.95, 90], [0.0, -33.05, 0]],
+       "set": [2, 10, 4, 3],
+       "brims": [["Mouth test, front of a tray", 3], ["Runner test, a tray's side", 5]],
+       "on": [
+        ["Mouth test, front of a tray", 1],
+        ["Runner test, a tray's side", 1],
+        ["Mouth test, card without its letters", 1]
+       ]
       },
       {
        "name": "Clip test, the corners of three frames",
@@ -3191,8 +3344,8 @@
        "layout": [[-30.75, -14.03, 90], [6.25, -3.03, 0], [18.25, 14.97, 180], [-27.75, 29.97, 90]],
        "set": [3, 10, 4, 3],
        "but": [["Clip", 3, 15, 5, 4]],
-       "brims": [["Test, a frame's upper corner", 5], ["Test, a frame's lower corner", 5]],
-       "on": [["Test, a frame's upper corner", 1], ["Test, a frame's lower corner", 2], ["Clip", 1]]
+       "brims": [["Clip test, a frame's upper corner", 5], ["Clip test, a frame's lower corner", 5]],
+       "on": [["Clip test, a frame's upper corner", 1], ["Clip test, a frame's lower corner", 2], ["Clip", 1]]
       },
       {
        "name": "Frame",
@@ -3418,8 +3571,8 @@
        "bed_mm": [180, 180],
        "layout": [[17.0, 0.0, 0], [-17.0, 0.0, 0]],
        "set": [2, 100, 4, 3],
-       "brims": [["Left foot", 3]],
-       "on": [["Left foot", 2]]
+       "brims": [["Foot", 3]],
+       "on": [["Foot", 2]]
       },
       {
        "name": "Cover",
@@ -3758,6 +3911,30 @@
        "per": "drawer"
       },
       {
+       "file": "models/v13/shared/silica-cassette-tall.stl",
+       "name": "Silica cassette",
+       "mat": "petg",
+       "color": "#ECEBE6",
+       "time": "2h38",
+       "g": 17.8,
+       "nozzle_0.6": {"time": "1h32", "g": 17.7},
+       "brim": 5,
+       "profile": "full",
+       "per": "drawer"
+      },
+      {
+       "file": "models/v13/shared/silica-cassette-lid-tall.stl",
+       "name": "Silica cassette's lid",
+       "mat": "petg",
+       "color": "#ECEBE6",
+       "time": "0h12",
+       "g": 1.8,
+       "nozzle_0.6": {"time": "0h07", "g": 1.8},
+       "brim": 3,
+       "profile": "full",
+       "per": "drawer"
+      },
+      {
        "file": "models/v13/shared/front-knob-tall-stripes.stl",
        "name": "Knob front",
        "mat": "petg",
@@ -3878,30 +4055,6 @@
        "per": "drawer",
        "front": "pull"
       },
-      {
-       "file": "models/v13/shared/silica-cassette-tall.stl",
-       "name": "Silica cassette",
-       "mat": "petg",
-       "color": "#ECEBE6",
-       "time": "2h38",
-       "g": 17.8,
-       "nozzle_0.6": {"time": "1h32", "g": 17.7},
-       "brim": 5,
-       "profile": "full",
-       "per": "drawer"
-      },
-      {
-       "file": "models/v13/shared/silica-cassette-lid-tall.stl",
-       "name": "Silica cassette's lid",
-       "mat": "petg",
-       "color": "#ECEBE6",
-       "time": "0h12",
-       "g": 1.8,
-       "nozzle_0.6": {"time": "0h07", "g": 1.8},
-       "brim": 3,
-       "profile": "full",
-       "per": "drawer"
-      },
       {"name": "Foam pad (cut, 6.35 mm sheet)", "mat": "foam", "area_cm2": 85.9, "thickness": 6.35, "per": "drawer"},
       {
        "name": "Seal cord (3 mm round, soft closed-cell silicone sponge, ASTM 2C1)",
@@ -3920,6 +4073,123 @@
       },
       {"name": "Cord for the mouth test", "mat": "foam", "length_mm": 371, "once": true, "front": "knob"},
       {"name": "Seal strip for the mouth test", "mat": "foam", "length_mm": 263, "once": true, "front": "pull"},
+      {
+       "file": "models/v13/shared/test-mouth.stl",
+       "name": "Mouth test, front of a bay",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "4h18",
+       "g": 50.3,
+       "nozzle_0.6": {"time": "2h12", "g": 51.7},
+       "brim": 5,
+       "profile": "shell",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-tray.stl",
+       "name": "Mouth test, front of a tray",
+       "color": "#4A4F54",
+       "time": "1h54",
+       "g": 19.7,
+       "nozzle_0.6": {"time": "1h04", "g": 23.0},
+       "brim": 3,
+       "profile": "light",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-rail.stl",
+       "name": "Runner test, a tray's side",
+       "color": "#4A4F54",
+       "time": "0h41",
+       "g": 7.2,
+       "nozzle_0.6": {"time": "0h24", "g": 8.3},
+       "brim": 5,
+       "profile": "light",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-channel.stl",
+       "name": "Runner test, a frame's side",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "2h01",
+       "g": 20.4,
+       "nozzle_0.6": {"time": "0h58", "g": 19.8},
+       "brim": 5,
+       "profile": "shell",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-runner.stl",
+       "name": "Runner test, a runner",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h51",
+       "g": 12.5,
+       "nozzle_0.6": {"time": "0h27", "g": 12.6},
+       "brim": 3,
+       "profile": "solid",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/runner-stop.stl",
+       "name": "Runner test, a runner's stop",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h02",
+       "g": 0.3,
+       "nozzle_0.6": {"time": "0h02", "g": 0.33},
+       "brim": 3,
+       "profile": "solid",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/runner-spring.stl",
+       "name": "Runner test, a runner's spring",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h10",
+       "g": 1.5,
+       "nozzle_0.6": {"time": "0h05", "g": 1.5},
+       "profile": "solid",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-corner-low.stl",
+       "name": "Clip test, a frame's upper corner",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h43",
+       "g": 8.7,
+       "nozzle_0.6": {"time": "0h21", "g": 7.9},
+       "brim": 5,
+       "profile": "shell",
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/test-corner-high.stl",
+       "name": "Clip test, a frame's lower corner",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "1h12",
+       "g": 13.7,
+       "nozzle_0.6": {"time": "0h37", "g": 14.1},
+       "brim": 5,
+       "profile": "shell",
+       "qty": 2,
+       "once": true
+      },
+      {
+       "file": "models/v13/shared/clip.stl",
+       "name": "Clip test, a clip",
+       "mat": "petg",
+       "color": "#C9CDD0",
+       "time": "0h04",
+       "g": 0.51,
+       "nozzle_0.6": {"time": "0h02", "g": 0.51},
+       "profile": "full",
+       "once": true
+      },
       {
        "file": "models/v13/shared/front-knob-small-hexagons.stl",
        "name": "Mouth test, knob front",
@@ -4008,6 +4278,17 @@
        "front": "knob"
       },
       {
+       "file": "models/v13/shared/test-card-knob.stl",
+       "name": "Mouth test, card without its letters",
+       "color": "#4A4F54",
+       "time": "0h09",
+       "g": 2.2,
+       "nozzle_0.6": {"time": "0h06", "g": 3.0},
+       "profile": "light",
+       "once": true,
+       "front": "knob"
+      },
+      {
        "file": "models/v13/shared/front-pull-small.stl",
        "name": "Mouth test, pull front",
        "mat": "petg",
@@ -4020,121 +4301,15 @@
        "front": "pull"
       },
       {
-       "file": "models/v13/shared/test-mouth.stl",
-       "name": "Test, front of a bay",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "4h18",
-       "g": 50.3,
-       "nozzle_0.6": {"time": "2h12", "g": 51.7},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-tray.stl",
-       "name": "Test, front of a tray",
-       "color": "#C9CDD0",
-       "time": "1h54",
-       "g": 19.7,
-       "nozzle_0.6": {"time": "1h04", "g": 23.0},
-       "brim": 3,
+       "file": "models/v13/shared/test-card-pull.stl",
+       "name": "Mouth test, card without its letters",
+       "color": "#4A4F54",
+       "time": "0h15",
+       "g": 4.0,
+       "nozzle_0.6": {"time": "0h10", "g": 5.5},
        "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-channel.stl",
-       "name": "Test, a frame's side",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "2h01",
-       "g": 20.4,
-       "nozzle_0.6": {"time": "0h58", "g": 19.8},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-runner.stl",
-       "name": "Test, a runner",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h51",
-       "g": 12.5,
-       "nozzle_0.6": {"time": "0h27", "g": 12.6},
-       "brim": 3,
-       "profile": "solid",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-rail.stl",
-       "name": "Test, a tray's side",
-       "color": "#C9CDD0",
-       "time": "0h41",
-       "g": 7.2,
-       "nozzle_0.6": {"time": "0h24", "g": 8.3},
-       "brim": 5,
-       "profile": "light",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-corner-low.stl",
-       "name": "Test, a frame's upper corner",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h43",
-       "g": 8.7,
-       "nozzle_0.6": {"time": "0h21", "g": 7.9},
-       "brim": 5,
-       "profile": "shell",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/test-corner-high.stl",
-       "name": "Test, a frame's lower corner",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "1h12",
-       "g": 13.7,
-       "nozzle_0.6": {"time": "0h37", "g": 14.1},
-       "brim": 5,
-       "profile": "shell",
        "once": true,
-       "qty": 2
-      },
-      {
-       "file": "models/v13/shared/runner-stop.stl",
-       "name": "Test, a runner's stop",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h02",
-       "g": 0.3,
-       "nozzle_0.6": {"time": "0h02", "g": 0.33},
-       "brim": 3,
-       "profile": "solid",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/runner-spring.stl",
-       "name": "Test, a runner's spring",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h10",
-       "g": 1.5,
-       "nozzle_0.6": {"time": "0h05", "g": 1.5},
-       "profile": "solid",
-       "once": true
-      },
-      {
-       "file": "models/v13/shared/clip.stl",
-       "name": "Test, a clip",
-       "mat": "petg",
-       "color": "#C9CDD0",
-       "time": "0h04",
-       "g": 0.51,
-       "nozzle_0.6": {"time": "0h02", "g": 0.51},
-       "profile": "full",
-       "once": true
+       "front": "pull"
       }
      ],
      "print_files": [
@@ -4152,7 +4327,7 @@
         "models/v13/shared/bolt-small-left.stl",
         "models/v13/shared/bolt-small-right.stl"
        ],
-       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour: the knob front on its face, and its knob, bar, roof, cam and bolts. Put it together and press it onto the test's piece of a tray, for good. It should go into the bay, shut with a quarter turn, and press its cord on the frame's edge all round. It takes 281 mm of the cord, and 90 mm round the knob: have it first",
+       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour: the knob front on its face, and its knob, bar, roof, cam and bolts. Put it together and press it onto the test's piece of a tray, for good. It should go into the bay, shut with a quarter turn, and press its cord on the frame's edge all round. It takes 281 mm of the cord, and 90 mm round the knob: have it first. Its card, printed with the test's tray, should go in, stay and lift out",
        "front": "knob",
        "once": true,
        "say": "Put the front together, press it onto the piece of a tray, for good, and shut the bay with it: a quarter turn should draw it in all round.",
@@ -4168,10 +4343,10 @@
         [63.88, -27.23, 90]
        ],
        "set": [3, 15, 5, 4],
-       "but": [["Test, front of a bay", 3, 10, 4, 3], ["Knob front", 3, 10, 4, 3]],
-       "brims": [["Test, front of a bay", 5], ["Knob's bar", 3], ["Bolt", 3]],
+       "but": [["Mouth test, front of a bay", 3, 10, 4, 3], ["Knob front", 3, 10, 4, 3]],
+       "brims": [["Mouth test, front of a bay", 5], ["Knob's bar", 3], ["Bolt", 3]],
        "on": [
-        ["Test, front of a bay", 1],
+        ["Mouth test, front of a bay", 1],
         ["Knob front", 1],
         ["Knob", 1],
         ["Knob's bar", 1],
@@ -4185,7 +4360,7 @@
        "file": "models/v13/shared/print-test-mouth-pull.3mf",
        "material": "PETG",
        "parts": ["models/v13/shared/test-mouth.stl", "models/v13/shared/front-pull-small.stl"],
-       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour, on its back. Stick the strip round it and press it onto the test's piece of a tray, for good. It should go into the bay all round, squeeze the strip and click. It takes 263 mm of the strip: have it first",
+       "note": "the front of a small bay, standing, with a 5 mm brim, and a small front for it, in any colour, on its back. Stick the strip round it and press it onto the test's piece of a tray, for good. It should go into the bay all round, squeeze the strip and click. It takes 263 mm of the strip: have it first. Its card, printed with the test's tray, should go in, stay and lift out",
        "front": "pull",
        "once": true,
        "say": "Stick the strip round the front, press it onto the piece of a tray, for good, and shut the bay with it: it should squeeze the strip all round, and click.",
@@ -4193,8 +4368,8 @@
        "layout": [[0.0, 19.98, 0], [0.0, -30.02, 0]],
        "set": [3, 10, 4, 3],
        "but": [["Pull front", 3, 15, 5, 4]],
-       "brims": [["Test, front of a bay", 5]],
-       "on": [["Test, front of a bay", 1], ["Pull front", 1]]
+       "brims": [["Mouth test, front of a bay", 5]],
+       "on": [["Mouth test, front of a bay", 1], ["Pull front", 1]]
       },
       {
        "name": "Runner test, pieces of a frame and a runner",
@@ -4212,23 +4387,52 @@
        "bed_mm": [180, 180],
        "layout": [[-27.81, 0.0, 0], [2.19, 0.0, 0], [-27.81, -36.0, 90], [30.19, 0.0, 0]],
        "set": [2, 100, 4, 3],
-       "but": [["Test, a frame's side", 3, 10, 4, 3]],
-       "brims": [["Test, a frame's side", 5], ["Test, a runner", 3], ["Runner's stop", 3]],
-       "on": [["Test, a frame's side", 1], ["Test, a runner", 1], ["Runner's stop", 1], ["Runner's spring", 1]]
+       "but": [["Runner test, a frame's side", 3, 10, 4, 3]],
+       "brims": [["Runner test, a frame's side", 5], ["Runner test, a runner", 3], ["Runner's stop", 3]],
+       "on": [
+        ["Runner test, a frame's side", 1],
+        ["Runner test, a runner", 1],
+        ["Runner's stop", 1],
+        ["Runner's spring", 1]
+       ]
       },
       {
-       "name": "Mouth and runner test, two pieces of a tray",
-       "file": "models/v13/shared/print-test-tray.3mf",
+       "name": "Mouth and runner test, two pieces of a tray and a knob front's card",
+       "file": "models/v13/shared/print-test-tray-knob.3mf",
        "material": "PLA",
-       "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-rail.stl"],
-       "note": "the front end of a tray, with a 3 mm brim, and a piece of its side, with a 5 mm one; cut the brim out of the rooms behind the two fingers on each side, or they can't move: no slicer setting keeps it out of there",
+       "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-rail.stl", "models/v13/shared/test-card-knob.stl"],
+       "note": "the front end of a tray, with a 3 mm brim, a piece of its side, with a 5 mm one, and a card without its letters, on its back. The front goes onto that end for good, so each front needs one of its own: to try both, print both fronts' plates. And cut the brim out of the rooms behind the two fingers on each side, or they can't move: no slicer setting keeps it out of there",
+       "front": "knob",
        "once": true,
-       "say": "Cut the brim out of the rooms behind the fingers, or they can't move.",
+       "say": "Cut the brim out of the rooms behind the fingers, or they can't move. The front goes on for good: to try both fronts, print this once for each.",
        "bed_mm": [180, 180],
-       "layout": [[0.0, 10.95, 0], [0.0, -22.05, 90]],
+       "layout": [[0.0, -8.0, 0], [0.0, -41.0, 90], [0.0, 33.0, 0]],
        "set": [2, 10, 4, 3],
-       "brims": [["Test, front of a tray", 3], ["Test, a tray's side", 5]],
-       "on": [["Test, front of a tray", 1], ["Test, a tray's side", 1]]
+       "brims": [["Mouth test, front of a tray", 3], ["Runner test, a tray's side", 5]],
+       "on": [
+        ["Mouth test, front of a tray", 1],
+        ["Runner test, a tray's side", 1],
+        ["Mouth test, card without its letters", 1]
+       ]
+      },
+      {
+       "name": "Mouth and runner test, two pieces of a tray and a pull front's card",
+       "file": "models/v13/shared/print-test-tray-pull.3mf",
+       "material": "PLA",
+       "parts": ["models/v13/shared/test-tray.stl", "models/v13/shared/test-rail.stl", "models/v13/shared/test-card-pull.stl"],
+       "note": "the front end of a tray, with a 3 mm brim, a piece of its side, with a 5 mm one, and a card without its letters, on its back. The front goes onto that end for good, so each front needs one of its own: to try both, print both fronts' plates. And cut the brim out of the rooms behind the two fingers on each side, or they can't move: no slicer setting keeps it out of there",
+       "front": "pull",
+       "once": true,
+       "say": "Cut the brim out of the rooms behind the fingers, or they can't move. The front goes on for good: to try both fronts, print this once for each.",
+       "bed_mm": [180, 180],
+       "layout": [[0.0, 2.95, 0], [0.0, 35.95, 90], [0.0, -33.05, 0]],
+       "set": [2, 10, 4, 3],
+       "brims": [["Mouth test, front of a tray", 3], ["Runner test, a tray's side", 5]],
+       "on": [
+        ["Mouth test, front of a tray", 1],
+        ["Runner test, a tray's side", 1],
+        ["Mouth test, card without its letters", 1]
+       ]
       },
       {
        "name": "Clip test, the corners of three frames",
@@ -4247,8 +4451,8 @@
        "layout": [[-30.75, -14.03, 90], [6.25, -3.03, 0], [18.25, 14.97, 180], [-27.75, 29.97, 90]],
        "set": [3, 10, 4, 3],
        "but": [["Clip", 3, 15, 5, 4]],
-       "brims": [["Test, a frame's upper corner", 5], ["Test, a frame's lower corner", 5]],
-       "on": [["Test, a frame's upper corner", 1], ["Test, a frame's lower corner", 2], ["Clip", 1]]
+       "brims": [["Clip test, a frame's upper corner", 5], ["Clip test, a frame's lower corner", 5]],
+       "on": [["Clip test, a frame's upper corner", 1], ["Clip test, a frame's lower corner", 2], ["Clip", 1]]
       },
       {
        "name": "Frame",
@@ -4462,8 +4666,8 @@
        "bed_mm": [180, 180],
        "layout": [[17.0, 0.0, 0], [-17.0, 0.0, 0]],
        "set": [2, 100, 4, 3],
-       "brims": [["Left foot", 3]],
-       "on": [["Left foot", 2]]
+       "brims": [["Foot", 3]],
+       "on": [["Foot", 2]]
       },
       {
        "name": "Cover",
@@ -4693,17 +4897,17 @@
       "/print_parts/6/g": 9.3,
       "/print_parts/6/nozzle_0.6/time": "0h35",
       "/print_parts/6/nozzle_0.6/g": 10.0,
-      "/print_parts/14/nozzle_0.6/g": 3.1,
-      "/print_parts/16/time": "0h20",
-      "/print_parts/16/nozzle_0.6/g": 5.2,
-      "/print_parts/43/time": "0h52",
-      "/print_parts/43/g": 7.9,
-      "/print_parts/43/nozzle_0.6/time": "0h29",
-      "/print_parts/43/nozzle_0.6/g": 7.9,
-      "/print_parts/44/time": "0h14",
-      "/print_parts/44/g": 2.3,
-      "/print_parts/44/nozzle_0.6/time": "0h09",
-      "/print_parts/44/nozzle_0.6/g": 2.4
+      "/print_parts/16/nozzle_0.6/g": 3.1,
+      "/print_parts/18/time": "0h20",
+      "/print_parts/18/nozzle_0.6/g": 5.2,
+      "/print_parts/35/time": "0h52",
+      "/print_parts/35/g": 7.9,
+      "/print_parts/35/nozzle_0.6/time": "0h29",
+      "/print_parts/35/nozzle_0.6/g": 7.9,
+      "/print_parts/36/time": "0h14",
+      "/print_parts/36/g": 2.3,
+      "/print_parts/36/nozzle_0.6/time": "0h09",
+      "/print_parts/36/nozzle_0.6/g": 2.4
      },
      "variant_fields": {
       "foam": {
@@ -4722,10 +4926,10 @@
         "/print_parts/5/g": 60.3,
         "/print_parts/5/nozzle_0.6/time": "3h07",
         "/print_parts/5/nozzle_0.6/g": 66.8,
-        "/print_parts/13/nozzle_0.6/g": 3.1,
-        "/print_parts/15/time": "0h19",
-        "/print_parts/15/g": 4.2,
-        "/print_parts/15/nozzle_0.6/g": 5.3,
+        "/print_parts/15/nozzle_0.6/g": 3.1,
+        "/print_parts/17/time": "0h19",
+        "/print_parts/17/g": 4.2,
+        "/print_parts/17/nozzle_0.6/g": 5.3,
         "/print_parts/18/area_cm2": 69.0
        }
       }
@@ -4808,7 +5012,7 @@
      "hole_depth": 13.36,
      "loads": {"knob": [152.5, 46.04, 13.66], "pull": [127.2, 56.51, 13.3]},
      "rounds_z": 16.45,
-     "patch": {"/print_parts/14/nozzle_0.6/g": 3.1, "/print_parts/16/time": "0h20", "/print_parts/16/nozzle_0.6/g": 5.2},
+     "patch": {"/print_parts/16/nozzle_0.6/g": 3.1, "/print_parts/18/time": "0h20", "/print_parts/18/nozzle_0.6/g": 5.2},
      "variant_fields": {
       "foam": {
        "template": ["foam", "foam, bay small"],
@@ -4821,10 +5025,10 @@
        "loads": {"knob": [132.9, 38.39, 14.15], "pull": [107.5, 49.01, 13.83]},
        "patch": {
         "/print_parts/5/time": "5h37",
-        "/print_parts/13/nozzle_0.6/g": 3.1,
-        "/print_parts/15/time": "0h20",
-        "/print_parts/15/g": 4.2,
-        "/print_parts/15/nozzle_0.6/g": 5.3
+        "/print_parts/15/nozzle_0.6/g": 3.1,
+        "/print_parts/17/time": "0h20",
+        "/print_parts/17/g": 4.2,
+        "/print_parts/17/nozzle_0.6/g": 5.3
        }
       }
      }
@@ -5002,8 +5206,8 @@
       "/print_parts/4/g": 78.3,
       "/print_parts/4/nozzle_0.6/time": "4h07",
       "/print_parts/4/nozzle_0.6/g": 88.6,
-      "/print_parts/13/g": 3.1,
-      "/print_parts/41/nozzle_0.6/g": 8.6
+      "/print_parts/15/g": 3.1,
+      "/print_parts/33/nozzle_0.6/g": 8.6
      },
      "variant_fields": {
       "foam": {
@@ -5020,9 +5224,9 @@
         "/print_parts/4/time": "6h43",
         "/print_parts/4/g": 71.6,
         "/print_parts/4/nozzle_0.6/g": 81.7,
-        "/print_parts/12/g": 3.1,
-        "/print_parts/14/g": 11.7,
-        "/print_parts/14/nozzle_0.6/g": 13.7
+        "/print_parts/14/g": 3.1,
+        "/print_parts/16/g": 11.7,
+        "/print_parts/16/nozzle_0.6/g": 13.7
        }
       }
      }
@@ -5164,17 +5368,17 @@
       "/print_parts/6/g": 14.5,
       "/print_parts/6/nozzle_0.6/time": "1h02",
       "/print_parts/6/nozzle_0.6/g": 15.5,
-      "/print_parts/14/time": "0h09",
-      "/print_parts/16/time": "0h20",
-      "/print_parts/16/nozzle_0.6/g": 5.1,
-      "/print_parts/43/time": "1h03",
-      "/print_parts/43/g": 9.1,
-      "/print_parts/43/nozzle_0.6/time": "0h34",
-      "/print_parts/43/nozzle_0.6/g": 9.0,
-      "/print_parts/44/time": "0h26",
-      "/print_parts/44/g": 3.7,
-      "/print_parts/44/nozzle_0.6/time": "0h16",
-      "/print_parts/44/nozzle_0.6/g": 3.9
+      "/print_parts/16/time": "0h09",
+      "/print_parts/18/time": "0h20",
+      "/print_parts/18/nozzle_0.6/g": 5.1,
+      "/print_parts/35/time": "1h03",
+      "/print_parts/35/g": 9.1,
+      "/print_parts/35/nozzle_0.6/time": "0h34",
+      "/print_parts/35/nozzle_0.6/g": 9.0,
+      "/print_parts/36/time": "0h26",
+      "/print_parts/36/g": 3.7,
+      "/print_parts/36/nozzle_0.6/time": "0h16",
+      "/print_parts/36/nozzle_0.6/g": 3.9
      },
      "variant_fields": {
       "foam": {
@@ -5192,10 +5396,10 @@
         "/print_parts/5/g": 62.6,
         "/print_parts/5/nozzle_0.6/time": "3h15",
         "/print_parts/5/nozzle_0.6/g": 69.2,
-        "/print_parts/13/time": "0h09",
-        "/print_parts/15/time": "0h20",
-        "/print_parts/15/g": 4.2,
-        "/print_parts/15/nozzle_0.6/g": 5.2,
+        "/print_parts/15/time": "0h09",
+        "/print_parts/17/time": "0h20",
+        "/print_parts/17/g": 4.2,
+        "/print_parts/17/nozzle_0.6/g": 5.2,
         "/print_parts/18/area_cm2": 94.4
        }
       }
@@ -5288,16 +5492,16 @@
       "/print_parts/5/g": 12.8,
       "/print_parts/5/nozzle_0.6/time": "0h45",
       "/print_parts/5/nozzle_0.6/g": 15.0,
-      "/print_parts/13/g": 3.1,
-      "/print_parts/15/g": 11.1,
-      "/print_parts/41/time": "1h10",
-      "/print_parts/41/g": 10.1,
-      "/print_parts/41/nozzle_0.6/time": "0h37",
-      "/print_parts/41/nozzle_0.6/g": 10.0,
-      "/print_parts/42/time": "0h19",
-      "/print_parts/42/g": 3.3,
-      "/print_parts/42/nozzle_0.6/time": "0h12",
-      "/print_parts/42/nozzle_0.6/g": 3.8
+      "/print_parts/15/g": 3.1,
+      "/print_parts/17/g": 11.1,
+      "/print_parts/33/time": "1h10",
+      "/print_parts/33/g": 10.1,
+      "/print_parts/33/nozzle_0.6/time": "0h37",
+      "/print_parts/33/nozzle_0.6/g": 10.0,
+      "/print_parts/34/time": "0h19",
+      "/print_parts/34/g": 3.3,
+      "/print_parts/34/nozzle_0.6/time": "0h12",
+      "/print_parts/34/nozzle_0.6/g": 3.8
      },
      "variant_fields": {
       "foam": {
@@ -5315,9 +5519,9 @@
         "/print_parts/4/g": 81.3,
         "/print_parts/4/nozzle_0.6/time": "4h21",
         "/print_parts/4/nozzle_0.6/g": 91.7,
-        "/print_parts/12/g": 3.1,
-        "/print_parts/14/g": 11.7,
-        "/print_parts/14/nozzle_0.6/g": 13.7,
+        "/print_parts/14/g": 3.1,
+        "/print_parts/16/g": 11.7,
+        "/print_parts/16/nozzle_0.6/g": 13.7,
         "/print_parts/17/area_cm2": 70.0
        }
       }
@@ -5341,7 +5545,7 @@
      {
       "id": "foot-left",
       "file": "models/v13/shared/foot.stl",
-      "name": "Left foot",
+      "name": "Foot",
       "color": "#C9CDD0",
       "time": "1h19",
       "g": 21.8,
@@ -5353,7 +5557,7 @@
      {
       "id": "foot-right",
       "file": "models/v13/shared/foot.stl",
-      "name": "Right foot",
+      "name": "Foot",
       "color": "#C9CDD0",
       "time": "1h19",
       "g": 21.8,

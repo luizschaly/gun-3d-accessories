@@ -29,18 +29,18 @@ TURNS = tuple(range(90, -1, -3))
 FACE = 5.0          # mm2: what holds on a ledge, a side, at least
 DRAWN_IN = (0.8, 1.2)        # mm: how far the last of the turn pulls the front in
 TORQUE = 400.0      # N mm: all that thumb and finger are asked for
-SPONGE_MPA = (0.014, 0.034)  # how hard the softest and the firmest soft sponge press, squeezed a quarter (ASTM D1056, 2C1; as v12's strip) ...
+SPONGE_MPA = (0.014, 0.034)  # how hard the softest and the firmest soft sponge press, squeezed a quarter (ASTM D1056, 2C1) ...
 FIRM = 0.062        # ... and the next grade's firmest (2C2): only told, for a cord sold as "medium" is that
 WEDGE_MU, SOME_LEFT = 0.4, 0.05          # a friction at which no bolt may wedge, dusty or dry plastic's (assumed); of 1 N, so much at least moves it then
-SPONGE_MU = 0.5     # its friction (assumed, as v12's)
+SPONGE_MU = 0.5     # its friction (assumed)
 FELT = 20.0         # N mm: a knob's click that a hand can feel, from any printer: as a small rotary switch's (assumed), about 1.5 N at the end of the bar
 PULL, TWIST = 60.0, 1000.0   # N on the shut front, N mm on its knob: what they have to bear
 SHOVE = 30.0        # N along the knob's bar, on its end: a thumb that slips along it (assumed)
 CLICK = (3.0, 6.0)  # N: what opens a drawer that nothing else holds
-SPONGE = (0.5, 1.0)          # mm: the least and the most the pull front's strip may be squeezed (v12)
+SPONGE = (0.5, 1.0)          # mm: the least and the most the pull front's strip may be squeezed (assumed)
 TILTED = 0.3        # mm: so much at least the cord is still squeezed where the front leans away from it ...
 TILTED_OFF = 0.25   # ... and so much where a printer FAT off puts the divider's bar higher or deeper than the frame's edge
-SNAP, BEND = 2.0, 0.6        # %: what bends once, and what bends each time (v12)
+SNAP, BEND = 2.0, 0.6        # %: what PETG may bend once, and each time (assumed)
 SLIP, PUSH = 0.02, 80.0      # mm, N: for the hooks
 CARD_HOLDS = 0.5    # mm: so much of a card's rim at least is behind the front's face, above and below, from any printer
 CARD_BESIDE = 3.5   # mm: of the front's face at least between a card and the knob
@@ -912,7 +912,7 @@ def hooks_strong(bay, hardest, at):
     out = {"pull_n": round(hardest, 1), "hook": bears("hook", each / (thick_ * F.HOOK_H) + each * hook_aside(bay) / (F.HOOK_H * thick_ ** 2 / 6), ALONG),
            "barb, pressed": bears("barb", each / (F.HOOK_H * catch), BEARING)}
     front, beam, (a, b) = F.tray_front(bay), [], (1.8, 2 * XC - 1.8)
-    # the sides help it: 8 mm of them (v12), and further down more, a third as far as the pull is up from there (assumed)
+    # the sides help it: 8 mm of them, and further down more, a third as far as the pull is up from there (both assumed)
     up = [(section(front.slice(z) ^ rect(-1, 0, 90, F.FRONT_Y + F.FRONT_T + max(8, (high - z) / 3)), light, light.wall, light.wall), z)
           for z in np.arange(2.0, high - F.HOOK_H / 2, 1.0)]
     out["front, across its layers"] = bears("front, across", max(pull * (high - z) * e / i for (_, i, e, _), z in up), ACROSS)
