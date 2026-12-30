@@ -114,6 +114,22 @@ const Parts = (() => {
     return list;
   }
   const pieces = (cfg, path, choice) => piecesOf(chosen(cfg, path, choice));
+  // What each of these pieces is called among the others: [title], in their order; its name, and where several have one name, what tells them apart. of: {product, caliber, variant, front: [the names of those that ask for it]}, or nothing.
+  // The first of these that is enough for all of one name: the product, the caliber, the variant, the front, some of them together; what is different in their files' names ("small", "left"), with those if need be; a number
+  const ABOUT = ["product", "caliber", "variant", "front"], WAYS = Array.from({ length: 15 }, (_, i) => ABOUT.filter((_, k) => i + 1 >> k & 1)).sort((a, b) => a.length - b.length || ABOUT.indexOf(a[0]) - ABOUT.indexOf(b[0]));
+  const asWords = (k, [name]) => k === "caliber" ? name : k === "front" ? `for the ${name.toLowerCase()} front` : name[0].toLowerCase() + name.slice(1);
+  function titles(list) {
+    const out = list.map(p => p.name), all = new Map(); list.forEach((p, i) => all.set(p.name, [...all.get(p.name) || [], i]));
+    for (const at of all.values()) {
+      if (at.length < 2) continue;
+      const of = i => list[i].of || {}, apart = way => at.every(i => at.every(j => i === j || way.some(k => !of(i)[k].some(n => of(j)[k].includes(n)))));      // no two of them are wanted for the same
+      const clear = k => at.every(i => (of(i)[k] || []).length === 1), usable = ABOUT.filter(clear), way = WAYS.find(w => w.every(k => usable.includes(k)) && apart(w)), say = (i, w) => w.map(k => asWords(k, of(i)[k]));      // what is for two calibers can't be called by one
+      const bits = at.map(i => baseName(list[i].file || "").split(/[-_]/)), own = bits.map(b => b.filter(w => !bits.every(o => o.includes(w))).join(" ")), unlike = l => new Set(l).size === l.length && l.every(Boolean);
+      const differs = usable.filter(k => new Set(at.map(i => of(i)[k][0])).size > 1), more = at.map((i, n) => [...say(i, differs), own[n]].filter(Boolean).join(", "));
+      const tells = way ? at.map(i => say(i, way).join(", ")) : unlike(own) ? own : unlike(more) ? more : at.map((_, n) => String(n + 1)); at.forEach((i, n) => { out[i] += ", " + tells[n]; });
+    }
+    return out;
+  }
   // What goes with a frame apart from what goes with each of its drawers, without the tests: {drawers: how many the frame takes, frame: [Piece], drawer: [Piece], qty for one drawer}. For a wall built drawer by drawer
   function parted(cfg, path, choice) {
     const x = chosen(cfg, path, choice), one = per => piecesOf({ ...x, drawers: 1, rows: x.rows.filter(r => !r.once && (r.per === "drawer") === per) });
@@ -224,6 +240,6 @@ const Parts = (() => {
   }
   function buy(cfg, choice) { const x = chosen(cfg, folder(choice.product), choice), groups = categories(x).map(g => g.group); return bill(purchases(x).filter(b => !groups.includes(b.group))); }      // what is in no category
 
-  return { pieces, parted, rekey, wall, joints, folder, steps, buy, choices, layerTold, told };
+  return { pieces, titles, parted, rekey, wall, joints, folder, steps, buy, choices, layerTold, told };
 })();
 if (typeof module !== "undefined") module.exports = Parts;

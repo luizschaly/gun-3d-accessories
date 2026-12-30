@@ -19,6 +19,7 @@ const ThreeMF = (() => {
   const TABLE = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n; });
   const crcOf = data => { let c = ~0; for (let i = 0; i < data.length; i++) c = TABLE[(c ^ data[i]) & 255] ^ c >>> 8; return ~c >>> 0; };
   const through = async (data, stream) => new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer());
+  const able = Kind => { if (typeof globalThis[Kind] === "undefined") fail("this browser is too old to open and make 3MF files: a newer one can"); };
   const enc = new TextEncoder(), dec = new TextDecoder(), HEAD = 30, ROW = 46, END = 22, DATE = 2026 - 1980 << 9 | 1 << 5 | 1;      // the entries' headers, and one date for all, as in the site's own files: the same plates give the same file
   // entries: [{name, data, packed: data deflated, or none to store it as it is}]
   function archive(entries) {
@@ -30,7 +31,7 @@ const ThreeMF = (() => {
   }
   // A ZIP of files as they are, not packed: a 3MF is one that is already. files: [{name, data: Uint8Array}]. size: how long it is going to be, in bytes, without making it
   const zip = files => archive(files.map(({ name, data }) => ({ name, data }))), size = files => files.reduce((a, { name, data }) => a + HEAD + ROW + 2 * enc.encode(name).length + data.length, END);
-  const deflated = async files => archive(await Promise.all(Object.entries(files).map(async ([name, text]) => { const data = enc.encode(text); return { name, data, packed: await through(data, new CompressionStream("deflate-raw")) }; })));
+  const deflated = async files => archive(await Promise.all(Object.entries(files).map(async ([name, text]) => { able("CompressionStream"); const data = enc.encode(text); return { name, data, packed: await through(data, new CompressionStream("deflate-raw")) }; })));
 
   // {name: () => its bytes, unpacked}, by the list at the archive's end, as everything reads one
   function entriesOf(data) {
@@ -60,7 +61,7 @@ const ThreeMF = (() => {
   const placesOf = (xml, tag) => [...xml.matchAll(new RegExp(`<${tag}\\s[^>]*>`, "g"))].map(([t]) => ({ id: attr(t, "objectid"), at: (attr(t, "transform") || STAYS.join(" ")).split(" ").map(Number) }));
   // A 3MF's bytes -> its meshes, in the order the file has them, each with at: where it places it, [12 numbers, …], through objects made of others too. What isn't whole, or holds what the site's files don't, is an error in words
   async function read(buffer) {
-    const files = entriesOf(buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer)), text = async name => files[name] ? dec.decode(await files[name]()) : "";
+    able("DecompressionStream"); const files = entriesOf(buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer)), text = async name => files[name] ? dec.decode(await files[name]()) : "";
     const xml = await text("3D/3dmodel.model"), config = await text("Metadata/Slic3r_PE_model.config"); if (!xml) fail("there is no model in this file"); if (attr((/<model\s[^>]*>/.exec(xml) || [""])[0], "unit") !== "millimeter") fail("this 3MF file isn't in millimetres");
     const names = Object.fromEntries(config.split("<object ").slice(1).map(o => [attr(" " + o, "id"), attr((/<metadata type="object" key="name"[^>]*>/.exec(o) || [""])[0], "value")]));
     const objects = [], made = {}; for (const o of xml.slice(0, xml.indexOf("</resources>")).split("<object ").slice(1)) {
@@ -88,16 +89,16 @@ const ThreeMF = (() => {
     return hue < 48 && hue >= 14 && hi < 170 ? "brown" : hue < 14 || hue >= 335 ? "red" : hue < 40 ? "orange" : hue < 68 ? "yellow" : hue < 165 ? "green" : hue < 255 ? "blue" : hue < 300 ? "purple" : "pink";
   }
   // What a slicer is told of a piece, under its own names; walls and solid layers only where the piece's own print file sets them. Gyroid can't fill a part whole.
-  // Many of OrcaSlicer's profiles want the upper solid layers at least 0.8 or 1 mm thick, whatever their number, some the lower ones too, and most give a brim where they think one is needed: both are set, so that the figures hold
+  // Many of OrcaSlicer's profiles want the upper solid layers at least 0.8 or 1 mm thick, whatever their number, some the lower ones too, and most give a brim where they think one is needed; a profile in PrusaSlicer may have a brim too, which would eat into the 5 mm between two pieces: all are set, so that the figures hold
   const TOLD = {
-    prusa: ({ infill, pattern, walls, top, bottom, brim }) => ({ fill_density: infill, fill_pattern: pattern, perimeters: walls, top_solid_layers: top, bottom_solid_layers: bottom, brim_width: brim || undefined }),
+    prusa: ({ infill, pattern, walls, top, bottom, brim }) => ({ fill_density: infill, fill_pattern: pattern, perimeters: walls, top_solid_layers: top, bottom_solid_layers: bottom, brim_width: brim || 0 }),
     orca: ({ infill, pattern, walls, top, bottom, brim }) => ({ sparse_infill_density: infill, sparse_infill_pattern: pattern, wall_loops: walls, top_shell_layers: top, top_shell_thickness: top && 0, bottom_shell_layers: bottom, bottom_shell_thickness: bottom && 0, brim_type: brim ? "outer_only" : "no_brim", brim_width: brim || undefined }),
   };
   const settingsOf = ({ profile: p, yours, brim }, form, nozzle) => Object.entries(TOLD[form]({ brim, ...(p && { infill: p.infill + "%", pattern: p.infill < 100 ? "gyroid" : "rectilinear" }), ...(p && !yours && { walls: nozzle === "0.6" ? Math.min(WALLS_06, p.walls) : p.walls, top: p.top, bottom: p.bottom }) })).filter(([, v]) => v !== undefined);
-  // The plate's objects: one for each distinct piece, with its places: [{piece, name, on: [{x, y, turn}]}]. Two pieces of one name, as two calibers' cards, are told apart by the folder they come from
+  // The plate's objects: one for each distinct piece, with its places: [{piece, name, on: [{x, y, turn}]}]. name: its title, what it is called among all of the order (PrintList.order()), or its own name
   function objectsOf(plate) {
     const all = new Map(); for (const q of plate.pieces) { if (!all.has(q.piece.key)) all.set(q.piece.key, { piece: q.piece, on: [] }); all.get(q.piece.key).on.push(q); }
-    const list = [...all.values()], folder = p => (p.file || "").split("/").slice(-2, -1)[0]; return list.map(o => ({ ...o, name: list.some(q => q !== o && q.piece.name === o.piece.name) && folder(o.piece) ? `${o.piece.name}, ${folder(o.piece)}` : o.piece.name }));
+    return [...all.values()].map(o => ({ ...o, name: o.piece.title || o.piece.name }));
   }
   const TYPES = '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n</Types>\n';
   const RELS = '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n <Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n</Relationships>\n';
@@ -109,7 +110,7 @@ const ThreeMF = (() => {
     let next = objects.length + 2; const copies = own ? [] : objects.flatMap(o => o.on.map(() => ({ ...o, copy: next++ }))), ids = own ? objects.flatMap(o => o.on.map(() => o.id)) : copies.map(c => c.copy);
     const place = v => v.toFixed(4), items = objects.flatMap(o => o.on).map(({ x, y, turn }, i) => `<item objectid="${ids[i]}" transform="${TURN[turn]} 0 0 1 ${place(x + ox)} ${place(y + oy)} 0"${own ? ' printable="1"' : ""}/>`);
     const model = `${HEAD_XML}<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"${own ? ' xmlns:slic3rpe="http://schemas.slic3r.org/3mf/2017/06"' : ""}>\n${own ? '<metadata name="slic3rpe:Version3mf">1</metadata>\n' : ""}<metadata name="Title">${esc(title)}</metadata>\n<metadata name="Application">gun-3d-accessories print/threemf.js</metadata>\n`
-      + `<resources>\n${own ? "" : `<basematerials id="1"><base name="${esc(plate.material)}" displaycolor="${esc(plate.color).toUpperCase()}FF"/></basematerials>\n`}${[...objects.map(o => `<object id="${o.id}" type="model"${own ? "" : ' pid="1" pindex="0"'}>${xmlOf(o.piece)}</object>`), ...copies.map(c => `<object id="${c.copy}" type="model" name="${esc(c.name)}"><components><component objectid="${c.id}"/></components></object>`)].join("\n")}\n</resources>\n<build>\n${items.join("\n")}\n</build>\n</model>\n`;
+      + `<resources>\n${own ? "" : `<basematerials id="1"><base name="${esc(plate.material)}" displaycolor="${esc(plate.color.toUpperCase())}FF"/></basematerials>\n`}${[...objects.map(o => `<object id="${o.id}" type="model"${own ? "" : ' pid="1" pindex="0"'}>${xmlOf(o.piece)}</object>`), ...copies.map(c => `<object id="${c.copy}" type="model" name="${esc(c.name)}"><components><component objectid="${c.id}"/></components></object>`)].join("\n")}\n</resources>\n<build>\n${items.join("\n")}\n</build>\n</model>\n`;
     const files = { "[Content_Types].xml": TYPES, "_rels/.rels": RELS, "3D/3dmodel.model": model }, tell = (kind, key, value) => `<metadata ${kind && `type="${kind}" `}key="${key}" value="${esc(value)}"/>`, config = rows => `${HEAD_XML}<config>\n${rows.join("\n")}\n</config>\n`;
     const said = (kind, { name, piece }) => [["name", name], ...settingsOf(piece, form, nozzle)].map(([k, v]) => tell(kind, k, v)).join("");
     if (form === "orca") files["Metadata/model_settings.config"] = config(copies.map(c => ` <object id="${c.copy}">${said("", c)}<part id="${c.id}" subtype="normal_part">${tell("", "name", c.name)}${tell("", "matrix", SAME)}</part></object>`));

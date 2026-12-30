@@ -5,6 +5,7 @@
 // A row: {product, caliber, variant, front, n, extra: {pieceKey: ±n}}, or a Playground's wall: {product, wall: {frames, drawers: [[caliber, variant, front, how many drawers]], joints: {accessory id: n}}, n, extra}
 // Stored, under "print.list": {v: 1, rows, wall: {product: false | {pieceKey: ±n}}, settings, done: [plateKey]}. "wall" is what the reader said of a product's "For the wall" row: taken away, or with pieces of their own; nothing: it is on as it comes
 // Every change fires "printlist" on the document, another tab's too; its detail: {ticksDropped}, true when the change threw away a tick
+// A piece that row(), wall() and order() give has title, what it is called among the others there (Parts.titles()), and in a row need, how many the row takes by itself; order()'s has of, what asks for it: {product, caliber, variant, front: [names]}
 // A piece's key, here and in "extra" and "settings.petg", is the product's own (Parts); order() gives the pieces the keys they have after the settings
 const PrintList = (() => {
   const KEY = "print.list", ROWS = 100, SLICERS = ["prusa", "bambu", "orca", "other"], NOZZLES = ["0.4", "0.6"];
@@ -107,17 +108,26 @@ const PrintList = (() => {
   }
   // Words for the joints of a Playground's wall that the config hasn't any more: the rest of the wall is still printed
   const lostJoints = (row, read) => Object.entries(row.wall ? row.wall.joints : {}).filter(([id, n]) => n && !read.joints(row.product).includes(id)).map(([id]) => `${row.product}: the joint ${id}`);
-  // {pieces: Map key -> {piece, qty: for the row's n}, tests: [piece]}, or null for a row that names what there isn't
+  // What asks for a piece, in a reader's words
+  const nameOf = id => id[0].toUpperCase() + id.slice(1).replace(/-/g, " ");      // a product's
+  function askedBy(p, [caliber, variant, front] = [], read) {
+    const { calibers, variants, fronts } = read.choices(p), named = (list, k) => list[k] || Object.values(list)[0], some = x => x ? [x] : [];
+    return { product: [nameOf(p)], caliber: some(caliber && calibers.find(c => c.id === caliber).name), variant: some(caliber && named(variants, variant)), front: some(caliber && named(fronts, front)) };
+  }
+  const both = (a, b) => Object.fromEntries(Object.keys(a).map(k => [k, [...new Set([...a[k], ...b[k]])]]));
+  // With their titles; a half is called as its whole is
+  const titled = list => { const t = Parts.titles(list); return list.map((p, i) => ({ ...p, title: t[i], ...(p.halves && { halves: p.halves.map(h => ({ ...h, title: h.name + t[i].slice(p.name.length) })) }) })); };
+  // {pieces: Map key -> {piece, qty: for the row's n, of}, tests: [piece, with its of]}, or null for a row that names what there isn't
   function needs(row, read) {
     if (missingOf(row, read).length) return null;
-    const p = row.product, pieces = new Map(), put = (piece, qty) => { const had = pieces.get(piece.key); if (had) had.qty += qty; else pieces.set(piece.key, { piece, qty }); };
-    const tests = kindsOf(row).flatMap(k => read.pieces(p, k).filter(x => x.once));
-    if (!row.wall) for (const piece of read.pieces(p, kindsOf(row)[0])) { if (!piece.once) put(piece, piece.qty); }
+    const p = row.product, pieces = new Map(), put = (piece, qty, k) => { const had = pieces.get(piece.key), of = askedBy(p, k, read); if (had) { had.qty += qty; had.of = both(had.of, of); } else pieces.set(piece.key, { piece, qty, of }); };
+    const tests = kindsOf(row).flatMap(k => read.pieces(p, k).filter(x => x.once).map(x => ({ ...x, of: askedBy(p, k, read) })));
+    if (!row.wall) for (const piece of read.pieces(p, kindsOf(row)[0])) { if (!piece.once) put(piece, piece.qty, kindsOf(row)[0]); }
     else {                                             // a drawer's pieces for each drawer, a frame's by its share of a frame: a frame for two takes two, of any calibers
       for (const [caliber, variant, front, n] of row.wall.drawers) {
         const { drawers, frame, drawer } = read.parted(p, [caliber, variant, front]);
-        for (const piece of frame) put(piece, piece.qty * n / drawers);
-        for (const piece of drawer) put(piece, piece.qty * n);
+        for (const piece of frame) put(piece, piece.qty * n / drawers, [caliber, variant, front]);
+        for (const piece of drawer) put(piece, piece.qty * n, [caliber, variant, front]);
       }
       for (const x of pieces.values()) x.qty = Math.ceil(x.qty - 1e-9);      // a wall's frames are full; of one that isn't, a whole frame
       for (const piece of read.wall(p, row.wall.joints)) put(piece, piece.qty);
@@ -126,7 +136,7 @@ const PrintList = (() => {
     return { pieces, tests };
   }
   const changed = (qty, extra, key) => Math.max(0, qty + (Object.hasOwn(extra, key) ? extra[key] : 0));
-  const own = (row, got) => [...got.pieces].map(([key, { piece, qty }]) => ({ ...piece, qty: changed(qty, row.extra, key) }));
+  const own = (row, got) => titled([...got.pieces].map(([key, { piece, qty, of }]) => ({ ...piece, qty: changed(qty, row.extra, key), need: qty, of })));
   // A row's pieces, qty for all of the row, those at 0 too; the tests are the order's, not a row's. null: no such row, or it names what there isn't
   function row(i, configs) { const r = at(i), got = r && needs(r, reader(configs)); return got ? own(r, got) : null; }
 
@@ -140,7 +150,7 @@ const PrintList = (() => {
   // {frames, on, pieces}: on false: the reader took it away. null: the product has no frames in the list, or nothing goes with them
   function wall(product, configs) {
     const w = wallRow(product, reader(configs)); if (!w) return null;
-    return { frames: w.frames, on: w.on, pieces: w.on ? w.list.map(p => ({ ...p, qty: changed(p.qty, w.extra, p.key) })) : [] };
+    return { frames: w.frames, on: w.on, pieces: w.on ? titled(w.list.map(p => ({ ...p, qty: changed(p.qty, w.extra, p.key), need: p.qty }))) : [] };
   }
   const setWall = (product, on) => change(() => {
     if (!is(PRODUCT, product)) return;
@@ -164,25 +174,25 @@ const PrintList = (() => {
 
   // ------------------------------------------------------------------ the order
   // A piece as the settings have it printed. Only PLA parts change to PETG; its brim stays, for no product names another in figures
-  function printed(p) {
-    const { petg, same } = state.settings, material = p.material === "PLA" && petg.includes(p.key) ? "PETG" : p.material, color = same[p.color] || p.color;
+  function printed(p, { petg, same } = state.settings) {
+    const material = p.material === "PLA" && petg.includes(p.key) ? "PETG" : p.material, color = same[p.color] || p.color;
     return material === p.material && color === p.color ? p : Parts.rekey(p, { material, color });
   }
-  // All that the list takes, one of each piece with how many of it; and words for what is in the list and no longer in the configs
-  function order(configs) {
-    const read = reader(configs), pieces = new Map(), tests = new Map(), missing = new Set();
-    const put = (p, qty) => { const q = printed(p), had = pieces.get(q.key); if (had) had.qty += qty; else pieces.set(q.key, { ...q, qty }); };
+  // All that the list takes, one of each piece with how many of it; and words for what is in the list and no longer in the configs. as: settings to use in place of the stored ones, as {petg: [], same: {}}: the products' own materials and colours, and keys
+  function order(configs, as) {
+    const read = reader(configs), pieces = new Map(), tests = new Map(), missing = new Set(), now = { ...state.settings, ...as };
+    const put = ({ need, title, ...p }, qty) => { const q = printed(p, now), had = pieces.get(q.key); if (had) { had.qty += qty; had.of = both(had.of, q.of); } else pieces.set(q.key, { ...q, qty }); };
     for (const r of state.rows) {
       const got = needs(r, read); if (!got) { for (const w of missingOf(r, read)) missing.add(w); continue; }
       for (const w of lostJoints(r, read)) missing.add(w);
       for (const p of own(r, got)) put(p, p.qty);
-      if (!state.settings.tests || !r.n) continue;
+      if (!now.tests || !r.n) continue;
       for (const p of got.tests) {                     // once for the order: one test is the same in any colour
-        const q = printed(p), k = Parts.rekey(q, { color: "" }).key, had = tests.get(k); if (had) had.qty = Math.max(had.qty, q.qty); else tests.set(k, { ...q });
+        const q = printed(p, now), k = Parts.rekey(q, { color: "" }).key, had = tests.get(k); if (had) { had.qty = Math.max(had.qty, q.qty); had.of = both(had.of, q.of); } else tests.set(k, { ...q });
       }
     }
-    for (const product of new Set(state.rows.map(r => r.product))) { const w = wallRow(product, read); if (w && w.on) for (const p of w.list) put(p, changed(p.qty, w.extra, p.key)); }
-    return { pieces: [...tests.values(), ...pieces.values()].filter(p => p.qty > 0), missing: [...missing] };
+    for (const product of new Set(state.rows.map(r => r.product))) { const w = wallRow(product, read); if (w && w.on) for (const p of w.list) put({ ...p, of: askedBy(product, [], read) }, changed(p.qty, w.extra, p.key)); }
+    return { pieces: titled([...tests.values(), ...pieces.values()].filter(p => p.qty > 0)), missing: [...missing] };
   }
 
   // ------------------------------------------------------------------ the share link: "1." and the list as JSON in base64 that an address takes. It has no ticks
@@ -225,6 +235,6 @@ const PrintList = (() => {
     return state.done.includes(plate);
   }
 
-  return { all, add, set, setPiece, remove, count, settings, row, wall, setWall, order, link, fromLink, replace, done };
+  return { all, add, set, setPiece, remove, count, settings, row, wall, setWall, printed, order, link, fromLink, replace, done };
 })();
 if (typeof module !== "undefined") module.exports = PrintList;

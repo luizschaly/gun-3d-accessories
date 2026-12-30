@@ -32,8 +32,9 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-PRUSA = ["/usr/bin/prusa-slicer", "/nix/store/lqvnd58r5jgwf9ljyzvnfw16v4j1c1jl-prusa-slicer-2.9.8/bin/prusa-slicer", "prusa-slicer", "PrusaSlicer", "/Applications/PrusaSlicer.app/Contents/MacOS/PrusaSlicer"]
-ORCA = ["/nix/store/d9nyid5677bhpwcnyfr17z8dwc6iqhvi-orca-slicer-2.5.3/bin/orca-slicer", "orca-slicer", "OrcaSlicer", "/Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer"]
+NIX = lambda name: sorted(map(str, Path("/nix/store").glob(f"*-{name}-*/bin/{name}")))      # noqa: E731  (whatever versions of it are there)
+PRUSA = ["/usr/bin/prusa-slicer", *NIX("prusa-slicer"), "prusa-slicer", "PrusaSlicer", "/Applications/PrusaSlicer.app/Contents/MacOS/PrusaSlicer"]
+ORCA = [*NIX("orca-slicer"), "orca-slicer", "OrcaSlicer", "/Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer"]
 NEAR, ALIKE, LAYER, FIRST = 0.6, 0.02, 0.28, 0.2      # mm: a wall's middle is half a line inside the part, and thin tips are rounded; how much less or more may be extruded, as a share; the layers' height, coarse to be quick
 ODD = {"walls": 1, "infill": 42, "top": 2, "bottom": 1, "brim": 0}      # no part has these; few walls and layers, so that there is infill to see in the smallest
 NAMES = {"walls": "perimeters", "infill": "fill_density", "top": "top_solid_layers", "bottom": "bottom_solid_layers", "brim": "brim_width"}      # PrusaSlicer's
