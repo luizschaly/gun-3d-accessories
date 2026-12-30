@@ -37,7 +37,7 @@ are tried again. "Stop turning" is remembered (`spin` in the browser's storage),
 "Start turning" is remembered only then.
 
 **The docs** are the repository's own Markdown files. `../_layouts/default.html` is the page around them and `../_data/docs.json`
-the list of pages, in reading order: add a new page there. A product's page has more in it: `frames`, `open` and `print` (its picture and its buttons), and for its card on the
+the list of pages, in reading order: add a new page there. A product's page has more in it: `frames`, `open` and `say` (its picture and its button), and for its card on the
 home page `show` (the address in the viewer of what the picture shows), `text` (its sentence) and `words` (other names people look for it by).
 
 **A fold** in a doc holds what explains or tells the history, never what to print, a warning or what is untested. Its heading is in its summary, so it is seen while the fold is closed.
