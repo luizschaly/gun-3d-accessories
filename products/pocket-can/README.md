@@ -110,6 +110,7 @@ Nothing of it is. What matters most:
 - **The stack:** how a can sits on another, and whether the rim finds its groove by feel.
 - **The grips:** whether 0.9 mm is enough to turn a stiff lid by.
 - **The click:** how hard it is, whether you hear it, and how it is after some hundred turns.
+- **Friction:** 0.3 for plastic on plastic is assumed, in the sums above and in the viewer's Friction.
 - **The lid's fit** on the neck: 0.3 mm of room all round.
 - **The ring's fit:** it snaps over a ridge of 0.2 mm, and then sits loose until the lid is on. It is 1.8 mm high and thin, so it may bend as you press it on.
 - **The rounds in a pocket:** how far they lean, and how much they rattle, with the foam disc and without.

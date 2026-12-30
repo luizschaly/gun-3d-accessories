@@ -227,6 +227,7 @@ All of it. Look at these first:
 - **A printer 0.1 mm fat or thin.** Everything should still move and hold, but a fat one leaves the frames 0.02 mm of play, and from a thin one they lift 0.8 mm before they hold.
 - **The knob's turn.** It should be light for two fingers, but only with the soft cord.
 - **Changing a spring** and **taking out a card** have never been tried by hand.
+- **How hard a drawer pulls.** The viewer's Friction is an estimate: 0.3 for plastic on plastic and 0.5 for the sponge are assumed. How hard the sponge strip, the knob's cord and the foam press isn't known: from one sponge to the next it differs more than twofold.
 - **The seal.** How well it keeps damp out, and for how long, nobody has measured.
 - **Fronts are on for good.** Their hooks can't be undone: check the cord or strip, and that the knob turns, before you press one on.
 - **Two columns side by side** are joined by clips that only keep their fronts in line. Don't pull them apart with more than two or three kilos.

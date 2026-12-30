@@ -218,7 +218,7 @@ would. It did so three times in the first 32 pours, three times in the new ones.
 It can't tell:
 
 - **Nesting.** Its cases are solid. A real .22 or 9mm can slide into the mouth of a larger empty case and travel with it.
-- Dented, dirty or bulged cases, and plastic that flexes. Friction is assumed.
+- Dented, dirty or bulged cases, and plastic that flexes. Friction is assumed: 0.3 everywhere, also in the viewer's Friction, which reckons a bearing's drag from the weight that rests in it. What the hand or the motor presses aside at the crank's shaft isn't known.
 - How long fired .38 TPC cases really are.
 - How well the gears run, how stiff the door is, and how long either lasts.
 - How strong the motor you buy is.

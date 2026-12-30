@@ -33,6 +33,7 @@
   "v1": {
    "title": "Twist-lock can",
    "version": "1.0",
+   "friction_max_n": 2.5,
    "templates": {
     "common": {
      "nose": "down",
@@ -481,6 +482,81 @@
      "size": [57.06, 57.06, 38.85],
      "layer_pitch": 38.15,
      "explode": {"rounds": [0, 0, 29], "next": [0, 0, 119]},
+     "rubs": [
+      {
+       "id": "seat",
+       "name": "The lid's rim on the ring",
+       "a": "lid",
+       "b": "ring",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["lid", "inlay"],
+       "zones": [
+        {"on": "a", "at": [[-27.18, -27.18, -0.1], [27.18, 27.18, 0.1]], "ring": [26.48, 27.18]},
+        {"on": "b", "at": [[-27.18, -25.88, 3.5], [27.18, 28.48, 3.7]], "ring": [26.48, 27.18]}
+       ]
+      },
+      {
+       "id": "lugs",
+       "name": "The lid's lugs under the base's",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "loose",
+       "play": [0, 0, 0.25],
+       "zones": [
+        {"on": "a", "at": [[-25.88, -25.88, 1.55], [25.88, 25.88, 2.6]], "ring": [24.88, 25.88]},
+        {"on": "b", "at": [[-25.88, -25.88, 15.27], [25.88, 25.88, 16.37]], "ring": [24.83, 25.88]}
+       ]
+      },
+      {
+       "id": "click",
+       "name": "The lid's lugs over the clicks",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "click",
+       "n": 4.8,
+       "turned": [0.93, 58.1],
+       "squeezed": 0.39999999999999997,
+       "zones": [
+        {"on": "a", "at": [[-24.88, -24.88, 0.65], [24.88, 24.88, 1.5]], "ring": [24.78, 24.88]},
+        {"on": "b", "at": [[-0.35, -25.53, 14.12], [0.35, -24.83, 14.72]]},
+        {"on": "b", "at": [[21.457, 12.24, 14.12], [22.157, 12.94, 14.72]]},
+        {"on": "b", "at": [[-22.157, 12.24, 14.12], [-21.457, 12.94, 14.72]]}
+       ]
+      },
+      {
+       "id": "top",
+       "name": "A can on the lid below",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "any_way": true,
+       "zones": [
+        {"on": "a", "at": [[-26.7, -26.7, 24.53], [26.7, 26.7, 24.73]], "ring": [14.5, 26.7]},
+        {"on": "a", "at": [[-2.7, -11.25, 24.53], [2.7, 11.25, 24.73]]},
+        {"on": "b", "at": [[-26.7, -26.7, -0.1], [26.7, 26.7, 0.1]], "ring": [14.5, 26.7]},
+        {"on": "b", "at": [[-2.7, -11.25, -0.1], [2.7, 11.25, 0.1]]}
+       ]
+      },
+      {
+       "id": "rim",
+       "name": "The inlay's rim in the next can's groove",
+       "a": "inlay",
+       "b": "base",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "any_way": true,
+       "zones": [
+        {"on": "a", "at": [[-13.8, -13.8, 1.35], [13.8, 13.8, 1.95]], "ring": [11.7, 13.8]},
+        {"on": "b", "at": [[-14.1, -14.1, 0.02], [14.1, 14.1, 0.65]], "ring": [11.4, 14.1]}
+       ]
+      }
+     ],
      "specs": {
       "Holds": "12 rounds of 9mm Luger, bullets down: three in the middle and nine around them",
       "Size": "57.1 mm across, 38.9 mm high",
@@ -572,6 +648,81 @@
          "once": true
         }
        ],
+       "rubs": [
+        {
+         "id": "seat",
+         "name": "The lid's rim on the base",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["lid", "inlay"],
+         "zones": [
+          {"on": "a", "at": [[-27.18, -27.18, -0.1], [27.18, 27.18, 0.1]], "ring": [26.48, 27.18]},
+          {"on": "b", "at": [[-27.18, -27.18, 13.42], [27.18, 27.18, 13.62]], "ring": [26.48, 27.18]}
+         ]
+        },
+        {
+         "id": "lugs",
+         "name": "The lid's lugs under the base's",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "loose",
+         "play": [0, 0, 0.25],
+         "zones": [
+          {"on": "a", "at": [[-25.88, -25.88, 1.55], [25.88, 25.88, 2.6]], "ring": [24.88, 25.88]},
+          {"on": "b", "at": [[-25.88, -25.88, 15.27], [25.88, 25.88, 16.37]], "ring": [24.83, 25.88]}
+         ]
+        },
+        {
+         "id": "click",
+         "name": "The lid's lugs over the clicks",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "click",
+         "n": 4.8,
+         "turned": [0.93, 58.1],
+         "squeezed": 0.39999999999999997,
+         "zones": [
+          {"on": "a", "at": [[-24.88, -24.88, 0.65], [24.88, 24.88, 1.5]], "ring": [24.78, 24.88]},
+          {"on": "b", "at": [[-0.35, -25.53, 14.12], [0.35, -24.83, 14.72]]},
+          {"on": "b", "at": [[21.457, 12.24, 14.12], [22.157, 12.94, 14.72]]},
+          {"on": "b", "at": [[-22.157, 12.24, 14.12], [-21.457, 12.94, 14.72]]}
+         ]
+        },
+        {
+         "id": "top",
+         "name": "A can on the lid below",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "any_way": true,
+         "zones": [
+          {"on": "a", "at": [[-26.7, -26.7, 24.53], [26.7, 26.7, 24.73]], "ring": [14.5, 26.7]},
+          {"on": "a", "at": [[-2.7, -11.25, 24.53], [2.7, 11.25, 24.73]]},
+          {"on": "b", "at": [[-26.7, -26.7, -0.1], [26.7, 26.7, 0.1]], "ring": [14.5, 26.7]},
+          {"on": "b", "at": [[-2.7, -11.25, -0.1], [2.7, 11.25, 0.1]]}
+         ]
+        },
+        {
+         "id": "rim",
+         "name": "The inlay's rim in the next can's groove",
+         "a": "inlay",
+         "b": "base",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "any_way": true,
+         "zones": [
+          {"on": "a", "at": [[-13.8, -13.8, 1.35], [13.8, 13.8, 1.95]], "ring": [11.7, 13.8]},
+          {"on": "b", "at": [[-14.1, -14.1, 0.02], [14.1, 14.1, 0.65]], "ring": [11.4, 14.1]}
+         ]
+        }
+       ],
        "specs": {
         "Lock": "three lugs and a turn of 59°, clockwise to shut. A click at both ends, about 23 N at the rim, 5 to 65 N from a printer that is 0.1 mm off (Estimated). Shut, the line on the lid meets a pill on the base; open, it is over a small circle",
         "Print": "about 4h16 and 48.2 g of PETG, without supports: the base upright, the lid on its top"
@@ -638,6 +789,81 @@
      "size": [65.8, 65.8, 41.25],
      "layer_pitch": 40.55,
      "explode": {"rounds": [0, 0, 30], "next": [0, 0, 124]},
+     "rubs": [
+      {
+       "id": "seat",
+       "name": "The lid's rim on the ring",
+       "a": "lid",
+       "b": "ring",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["lid", "inlay"],
+       "zones": [
+        {"on": "a", "at": [[-31.55, -31.55, -0.1], [31.55, 31.55, 0.1]], "ring": [30.85, 31.55]},
+        {"on": "b", "at": [[-31.55, -30.25, 3.5], [31.55, 32.85, 3.7]], "ring": [30.85, 31.55]}
+       ]
+      },
+      {
+       "id": "lugs",
+       "name": "The lid's lugs under the base's",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "loose",
+       "play": [0, 0, 0.25],
+       "zones": [
+        {"on": "a", "at": [[-30.25, -30.25, 1.55], [30.25, 30.25, 2.6]], "ring": [29.25, 30.25]},
+        {"on": "b", "at": [[-30.25, -30.25, 16.13], [30.25, 30.25, 17.23]], "ring": [29.2, 30.25]}
+       ]
+      },
+      {
+       "id": "click",
+       "name": "The lid's lugs over the clicks",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "click",
+       "n": 4.8,
+       "turned": [0.79, 57.78],
+       "squeezed": 0.39999999999999997,
+       "zones": [
+        {"on": "a", "at": [[-29.25, -29.25, 0.65], [29.25, 29.25, 1.5]], "ring": [29.15, 29.25]},
+        {"on": "b", "at": [[-0.35, -29.9, 14.98], [0.35, -29.2, 15.58]]},
+        {"on": "b", "at": [[25.241, 14.425, 14.98], [25.941, 15.125, 15.58]]},
+        {"on": "b", "at": [[-25.941, 14.425, 14.98], [-25.241, 15.125, 15.58]]}
+       ]
+      },
+      {
+       "id": "top",
+       "name": "A can on the lid below",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "any_way": true,
+       "zones": [
+        {"on": "a", "at": [[-31.07, -31.07, 26.07], [31.07, 31.07, 26.27]], "ring": [14.5, 31.07]},
+        {"on": "a", "at": [[-2.7, -11.25, 26.07], [2.7, 11.25, 26.27]]},
+        {"on": "b", "at": [[-31.07, -31.07, -0.1], [31.07, 31.07, 0.1]], "ring": [14.5, 31.07]},
+        {"on": "b", "at": [[-2.7, -11.25, -0.1], [2.7, 11.25, 0.1]]}
+       ]
+      },
+      {
+       "id": "rim",
+       "name": "The inlay's rim in the next can's groove",
+       "a": "inlay",
+       "b": "base",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "any_way": true,
+       "zones": [
+        {"on": "a", "at": [[-13.8, -13.8, 1.35], [13.8, 13.8, 1.95]], "ring": [11.7, 13.8]},
+        {"on": "b", "at": [[-14.1, -14.1, 0.02], [14.1, 14.1, 0.65]], "ring": [11.4, 14.1]}
+       ]
+      }
+     ],
      "specs": {
       "Holds": "12 rounds of .45 ACP, bullets down: three in the middle and nine around them",
       "Size": "65.8 mm across, 41.2 mm high",
@@ -774,6 +1000,81 @@
          "once": true
         }
        ],
+       "rubs": [
+        {
+         "id": "seat",
+         "name": "The lid's rim on the base",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["lid", "inlay"],
+         "zones": [
+          {"on": "a", "at": [[-31.55, -31.55, -0.1], [31.55, 31.55, 0.1]], "ring": [30.85, 31.55]},
+          {"on": "b", "at": [[-31.55, -31.55, 14.28], [31.55, 31.55, 14.48]], "ring": [30.85, 31.55]}
+         ]
+        },
+        {
+         "id": "lugs",
+         "name": "The lid's lugs under the base's",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "loose",
+         "play": [0, 0, 0.25],
+         "zones": [
+          {"on": "a", "at": [[-30.25, -30.25, 1.55], [30.25, 30.25, 2.6]], "ring": [29.25, 30.25]},
+          {"on": "b", "at": [[-30.25, -30.25, 16.13], [30.25, 30.25, 17.23]], "ring": [29.2, 30.25]}
+         ]
+        },
+        {
+         "id": "click",
+         "name": "The lid's lugs over the clicks",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "click",
+         "n": 4.8,
+         "turned": [0.79, 57.78],
+         "squeezed": 0.39999999999999997,
+         "zones": [
+          {"on": "a", "at": [[-29.25, -29.25, 0.65], [29.25, 29.25, 1.5]], "ring": [29.15, 29.25]},
+          {"on": "b", "at": [[-0.35, -29.9, 14.98], [0.35, -29.2, 15.58]]},
+          {"on": "b", "at": [[25.241, 14.425, 14.98], [25.941, 15.125, 15.58]]},
+          {"on": "b", "at": [[-25.941, 14.425, 14.98], [-25.241, 15.125, 15.58]]}
+         ]
+        },
+        {
+         "id": "top",
+         "name": "A can on the lid below",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "any_way": true,
+         "zones": [
+          {"on": "a", "at": [[-31.07, -31.07, 26.07], [31.07, 31.07, 26.27]], "ring": [14.5, 31.07]},
+          {"on": "a", "at": [[-2.7, -11.25, 26.07], [2.7, 11.25, 26.27]]},
+          {"on": "b", "at": [[-31.07, -31.07, -0.1], [31.07, 31.07, 0.1]], "ring": [14.5, 31.07]},
+          {"on": "b", "at": [[-2.7, -11.25, -0.1], [2.7, 11.25, 0.1]]}
+         ]
+        },
+        {
+         "id": "rim",
+         "name": "The inlay's rim in the next can's groove",
+         "a": "inlay",
+         "b": "base",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "any_way": true,
+         "zones": [
+          {"on": "a", "at": [[-13.8, -13.8, 1.35], [13.8, 13.8, 1.95]], "ring": [11.7, 13.8]},
+          {"on": "b", "at": [[-14.1, -14.1, 0.02], [14.1, 14.1, 0.65]], "ring": [11.4, 14.1]}
+         ]
+        }
+       ],
        "specs": {
         "Lock": "three lugs and a turn of 59°, clockwise to shut. A click at both ends, about 23 N at the rim, 5 to 67 N from a printer that is 0.1 mm off (Estimated). Shut, the line on the lid meets a pill on the base; open, it is over a small circle",
         "Print": "about 5h14 and 62.3 g of PETG, without supports: the base upright, the lid on its top"
@@ -866,6 +1167,81 @@
      "size": [57.06, 57.06, 38.89],
      "layer_pitch": 38.19,
      "explode": {"rounds": [0, 0, 29], "next": [0, 0, 119]},
+     "rubs": [
+      {
+       "id": "seat",
+       "name": "The lid's rim on the ring",
+       "a": "lid",
+       "b": "ring",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["lid", "inlay"],
+       "zones": [
+        {"on": "a", "at": [[-27.18, -27.18, -0.1], [27.18, 27.18, 0.1]], "ring": [26.48, 27.18]},
+        {"on": "b", "at": [[-27.18, -25.88, 3.5], [27.18, 28.48, 3.7]], "ring": [26.48, 27.18]}
+       ]
+      },
+      {
+       "id": "lugs",
+       "name": "The lid's lugs under the base's",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "loose",
+       "play": [0, 0, 0.25],
+       "zones": [
+        {"on": "a", "at": [[-25.88, -25.88, 1.55], [25.88, 25.88, 2.6]], "ring": [24.88, 25.88]},
+        {"on": "b", "at": [[-25.88, -25.88, 15.28], [25.88, 25.88, 16.38]], "ring": [24.83, 25.88]}
+       ]
+      },
+      {
+       "id": "click",
+       "name": "The lid's lugs over the clicks",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "click",
+       "n": 4.8,
+       "turned": [0.93, 58.1],
+       "squeezed": 0.39999999999999997,
+       "zones": [
+        {"on": "a", "at": [[-24.88, -24.88, 0.65], [24.88, 24.88, 1.5]], "ring": [24.78, 24.88]},
+        {"on": "b", "at": [[-0.35, -25.53, 14.13], [0.35, -24.83, 14.73]]},
+        {"on": "b", "at": [[21.457, 12.24, 14.13], [22.157, 12.94, 14.73]]},
+        {"on": "b", "at": [[-22.157, 12.24, 14.13], [-21.457, 12.94, 14.73]]}
+       ]
+      },
+      {
+       "id": "top",
+       "name": "A can on the lid below",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "any_way": true,
+       "zones": [
+        {"on": "a", "at": [[-26.7, -26.7, 24.56], [26.7, 26.7, 24.76]], "ring": [14.5, 26.7]},
+        {"on": "a", "at": [[-2.7, -11.25, 24.56], [2.7, 11.25, 24.76]]},
+        {"on": "b", "at": [[-26.7, -26.7, -0.1], [26.7, 26.7, 0.1]], "ring": [14.5, 26.7]},
+        {"on": "b", "at": [[-2.7, -11.25, -0.1], [2.7, 11.25, 0.1]]}
+       ]
+      },
+      {
+       "id": "rim",
+       "name": "The inlay's rim in the next can's groove",
+       "a": "inlay",
+       "b": "base",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "any_way": true,
+       "zones": [
+        {"on": "a", "at": [[-13.8, -13.8, 1.35], [13.8, 13.8, 1.95]], "ring": [11.7, 13.8]},
+        {"on": "b", "at": [[-14.1, -14.1, 0.02], [14.1, 14.1, 0.65]], "ring": [11.4, 14.1]}
+       ]
+      }
+     ],
      "specs": {
       "Holds": "12 rounds of .38 TPC (Taurus), bullets down: three in the middle and nine around them",
       "Size": "57.1 mm across, 38.9 mm high",
@@ -972,6 +1348,81 @@
          "once": true
         }
        ],
+       "rubs": [
+        {
+         "id": "seat",
+         "name": "The lid's rim on the base",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["lid", "inlay"],
+         "zones": [
+          {"on": "a", "at": [[-27.18, -27.18, -0.1], [27.18, 27.18, 0.1]], "ring": [26.48, 27.18]},
+          {"on": "b", "at": [[-27.18, -27.18, 13.43], [27.18, 27.18, 13.63]], "ring": [26.48, 27.18]}
+         ]
+        },
+        {
+         "id": "lugs",
+         "name": "The lid's lugs under the base's",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "loose",
+         "play": [0, 0, 0.25],
+         "zones": [
+          {"on": "a", "at": [[-25.88, -25.88, 1.55], [25.88, 25.88, 2.6]], "ring": [24.88, 25.88]},
+          {"on": "b", "at": [[-25.88, -25.88, 15.28], [25.88, 25.88, 16.38]], "ring": [24.83, 25.88]}
+         ]
+        },
+        {
+         "id": "click",
+         "name": "The lid's lugs over the clicks",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "click",
+         "n": 4.8,
+         "turned": [0.93, 58.1],
+         "squeezed": 0.39999999999999997,
+         "zones": [
+          {"on": "a", "at": [[-24.88, -24.88, 0.65], [24.88, 24.88, 1.5]], "ring": [24.78, 24.88]},
+          {"on": "b", "at": [[-0.35, -25.53, 14.13], [0.35, -24.83, 14.73]]},
+          {"on": "b", "at": [[21.457, 12.24, 14.13], [22.157, 12.94, 14.73]]},
+          {"on": "b", "at": [[-22.157, 12.24, 14.13], [-21.457, 12.94, 14.73]]}
+         ]
+        },
+        {
+         "id": "top",
+         "name": "A can on the lid below",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "any_way": true,
+         "zones": [
+          {"on": "a", "at": [[-26.7, -26.7, 24.56], [26.7, 26.7, 24.76]], "ring": [14.5, 26.7]},
+          {"on": "a", "at": [[-2.7, -11.25, 24.56], [2.7, 11.25, 24.76]]},
+          {"on": "b", "at": [[-26.7, -26.7, -0.1], [26.7, 26.7, 0.1]], "ring": [14.5, 26.7]},
+          {"on": "b", "at": [[-2.7, -11.25, -0.1], [2.7, 11.25, 0.1]]}
+         ]
+        },
+        {
+         "id": "rim",
+         "name": "The inlay's rim in the next can's groove",
+         "a": "inlay",
+         "b": "base",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "any_way": true,
+         "zones": [
+          {"on": "a", "at": [[-13.8, -13.8, 1.35], [13.8, 13.8, 1.95]], "ring": [11.7, 13.8]},
+          {"on": "b", "at": [[-14.1, -14.1, 0.02], [14.1, 14.1, 0.65]], "ring": [11.4, 14.1]}
+         ]
+        }
+       ],
        "specs": {
         "Lock": "three lugs and a turn of 59°, clockwise to shut. A click at both ends, about 23 N at the rim, 5 to 65 N from a printer that is 0.1 mm off (Estimated). Shut, the line on the lid meets a pill on the base; open, it is over a small circle",
         "Print": "about 4h17 and 48.2 g of PETG, without supports: the base upright, the lid on its top"
@@ -1047,6 +1498,81 @@
      "size": [56.92, 56.92, 48.47],
      "layer_pitch": 47.77,
      "explode": {"rounds": [0, 0, 33], "next": [0, 0, 139]},
+     "rubs": [
+      {
+       "id": "seat",
+       "name": "The lid's rim on the ring",
+       "a": "lid",
+       "b": "ring",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["lid", "inlay"],
+       "zones": [
+        {"on": "a", "at": [[-27.11, -27.11, -0.1], [27.11, 27.11, 0.1]], "ring": [26.41, 27.11]},
+        {"on": "b", "at": [[-27.11, -25.81, 3.5], [27.11, 28.41, 3.7]], "ring": [26.41, 27.11]}
+       ]
+      },
+      {
+       "id": "lugs",
+       "name": "The lid's lugs under the base's",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "loose",
+       "play": [0, 0, 0.25],
+       "zones": [
+        {"on": "a", "at": [[-25.81, -25.81, 1.55], [25.81, 25.81, 2.6]], "ring": [24.81, 25.81]},
+        {"on": "b", "at": [[-25.81, -25.81, 18.73], [25.81, 25.81, 19.83]], "ring": [24.76, 25.81]}
+       ]
+      },
+      {
+       "id": "click",
+       "name": "The lid's lugs over the clicks",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "click",
+       "n": 4.8,
+       "turned": [0.94, 58.11],
+       "squeezed": 0.39999999999999997,
+       "zones": [
+        {"on": "a", "at": [[-24.81, -24.81, 0.65], [24.81, 24.81, 1.5]], "ring": [24.71, 24.81]},
+        {"on": "b", "at": [[-0.35, -25.46, 17.58], [0.35, -24.76, 18.18]]},
+        {"on": "b", "at": [[21.396, 12.205, 17.58], [22.096, 12.905, 18.18]]},
+        {"on": "b", "at": [[-22.096, 12.205, 17.58], [-21.396, 12.905, 18.18]]}
+       ]
+      },
+      {
+       "id": "top",
+       "name": "A can on the lid below",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "any_way": true,
+       "zones": [
+        {"on": "a", "at": [[-26.63, -26.63, 30.69], [26.63, 26.63, 30.89]], "ring": [14.5, 26.63]},
+        {"on": "a", "at": [[-2.7, -11.25, 30.69], [2.7, 11.25, 30.89]]},
+        {"on": "b", "at": [[-26.63, -26.63, -0.1], [26.63, 26.63, 0.1]], "ring": [14.5, 26.63]},
+        {"on": "b", "at": [[-2.7, -11.25, -0.1], [2.7, 11.25, 0.1]]}
+       ]
+      },
+      {
+       "id": "rim",
+       "name": "The inlay's rim in the next can's groove",
+       "a": "inlay",
+       "b": "base",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "any_way": true,
+       "zones": [
+        {"on": "a", "at": [[-13.8, -13.8, 1.35], [13.8, 13.8, 1.95]], "ring": [11.7, 13.8]},
+        {"on": "b", "at": [[-14.1, -14.1, 0.02], [14.1, 14.1, 0.65]], "ring": [11.4, 14.1]}
+       ]
+      }
+     ],
      "specs": {
       "Holds": "12 rounds of .38 Special, bullets down: three in the middle and nine around them",
       "Size": "56.9 mm across, 48.5 mm high",
@@ -1177,6 +1703,81 @@
          "once": true
         }
        ],
+       "rubs": [
+        {
+         "id": "seat",
+         "name": "The lid's rim on the base",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["lid", "inlay"],
+         "zones": [
+          {"on": "a", "at": [[-27.11, -27.11, -0.1], [27.11, 27.11, 0.1]], "ring": [26.41, 27.11]},
+          {"on": "b", "at": [[-27.11, -27.11, 16.88], [27.11, 27.11, 17.08]], "ring": [26.41, 27.11]}
+         ]
+        },
+        {
+         "id": "lugs",
+         "name": "The lid's lugs under the base's",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "loose",
+         "play": [0, 0, 0.25],
+         "zones": [
+          {"on": "a", "at": [[-25.81, -25.81, 1.55], [25.81, 25.81, 2.6]], "ring": [24.81, 25.81]},
+          {"on": "b", "at": [[-25.81, -25.81, 18.73], [25.81, 25.81, 19.83]], "ring": [24.76, 25.81]}
+         ]
+        },
+        {
+         "id": "click",
+         "name": "The lid's lugs over the clicks",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "click",
+         "n": 4.8,
+         "turned": [0.94, 58.11],
+         "squeezed": 0.39999999999999997,
+         "zones": [
+          {"on": "a", "at": [[-24.81, -24.81, 0.65], [24.81, 24.81, 1.5]], "ring": [24.71, 24.81]},
+          {"on": "b", "at": [[-0.35, -25.46, 17.58], [0.35, -24.76, 18.18]]},
+          {"on": "b", "at": [[21.396, 12.205, 17.58], [22.096, 12.905, 18.18]]},
+          {"on": "b", "at": [[-22.096, 12.205, 17.58], [-21.396, 12.905, 18.18]]}
+         ]
+        },
+        {
+         "id": "top",
+         "name": "A can on the lid below",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "any_way": true,
+         "zones": [
+          {"on": "a", "at": [[-26.63, -26.63, 30.69], [26.63, 26.63, 30.89]], "ring": [14.5, 26.63]},
+          {"on": "a", "at": [[-2.7, -11.25, 30.69], [2.7, 11.25, 30.89]]},
+          {"on": "b", "at": [[-26.63, -26.63, -0.1], [26.63, 26.63, 0.1]], "ring": [14.5, 26.63]},
+          {"on": "b", "at": [[-2.7, -11.25, -0.1], [2.7, 11.25, 0.1]]}
+         ]
+        },
+        {
+         "id": "rim",
+         "name": "The inlay's rim in the next can's groove",
+         "a": "inlay",
+         "b": "base",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "any_way": true,
+         "zones": [
+          {"on": "a", "at": [[-13.8, -13.8, 1.35], [13.8, 13.8, 1.95]], "ring": [11.7, 13.8]},
+          {"on": "b", "at": [[-14.1, -14.1, 0.02], [14.1, 14.1, 0.65]], "ring": [11.4, 14.1]}
+         ]
+        }
+       ],
        "specs": {
         "Lock": "three lugs and a turn of 59°, clockwise to shut. A click at both ends, about 23 N at the rim, 5 to 65 N from a printer that is 0.1 mm off (Estimated). Shut, the line on the lid meets a pill on the base; open, it is over a small circle",
         "Print": "about 4h54 and 53.8 g of PETG, without supports: the base upright, the lid on its top"
@@ -1264,6 +1865,81 @@
      "size": [56.92, 56.92, 49.08],
      "layer_pitch": 48.38,
      "explode": {"rounds": [0, 0, 33], "next": [0, 0, 139]},
+     "rubs": [
+      {
+       "id": "seat",
+       "name": "The lid's rim on the ring",
+       "a": "lid",
+       "b": "ring",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["lid", "inlay"],
+       "zones": [
+        {"on": "a", "at": [[-27.11, -27.11, -0.1], [27.11, 27.11, 0.1]], "ring": [26.41, 27.11]},
+        {"on": "b", "at": [[-27.11, -25.81, 3.5], [27.11, 28.41, 3.7]], "ring": [26.41, 27.11]}
+       ]
+      },
+      {
+       "id": "lugs",
+       "name": "The lid's lugs under the base's",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "loose",
+       "play": [0, 0, 0.25],
+       "zones": [
+        {"on": "a", "at": [[-25.81, -25.81, 1.55], [25.81, 25.81, 2.6]], "ring": [24.81, 25.81]},
+        {"on": "b", "at": [[-25.81, -25.81, 18.95], [25.81, 25.81, 20.05]], "ring": [24.76, 25.81]}
+       ]
+      },
+      {
+       "id": "click",
+       "name": "The lid's lugs over the clicks",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "click",
+       "n": 4.8,
+       "turned": [0.94, 58.11],
+       "squeezed": 0.39999999999999997,
+       "zones": [
+        {"on": "a", "at": [[-24.81, -24.81, 0.65], [24.81, 24.81, 1.5]], "ring": [24.71, 24.81]},
+        {"on": "b", "at": [[-0.35, -25.46, 17.8], [0.35, -24.76, 18.4]]},
+        {"on": "b", "at": [[21.396, 12.205, 17.8], [22.096, 12.905, 18.4]]},
+        {"on": "b", "at": [[-22.096, 12.205, 17.8], [-21.396, 12.905, 18.4]]}
+       ]
+      },
+      {
+       "id": "top",
+       "name": "A can on the lid below",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "any_way": true,
+       "zones": [
+        {"on": "a", "at": [[-26.63, -26.63, 31.08], [26.63, 26.63, 31.28]], "ring": [14.5, 26.63]},
+        {"on": "a", "at": [[-2.7, -11.25, 31.08], [2.7, 11.25, 31.28]]},
+        {"on": "b", "at": [[-26.63, -26.63, -0.1], [26.63, 26.63, 0.1]], "ring": [14.5, 26.63]},
+        {"on": "b", "at": [[-2.7, -11.25, -0.1], [2.7, 11.25, 0.1]]}
+       ]
+      },
+      {
+       "id": "rim",
+       "name": "The inlay's rim in the next can's groove",
+       "a": "inlay",
+       "b": "base",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "any_way": true,
+       "zones": [
+        {"on": "a", "at": [[-13.8, -13.8, 1.35], [13.8, 13.8, 1.95]], "ring": [11.7, 13.8]},
+        {"on": "b", "at": [[-14.1, -14.1, 0.02], [14.1, 14.1, 0.65]], "ring": [11.4, 14.1]}
+       ]
+      }
+     ],
      "specs": {
       "Holds": "12 rounds of .357 Magnum, bullets down: three in the middle and nine around them",
       "Size": "56.9 mm across, 49.1 mm high",
@@ -1394,6 +2070,81 @@
          "once": true
         }
        ],
+       "rubs": [
+        {
+         "id": "seat",
+         "name": "The lid's rim on the base",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["lid", "inlay"],
+         "zones": [
+          {"on": "a", "at": [[-27.11, -27.11, -0.1], [27.11, 27.11, 0.1]], "ring": [26.41, 27.11]},
+          {"on": "b", "at": [[-27.11, -27.11, 17.1], [27.11, 27.11, 17.3]], "ring": [26.41, 27.11]}
+         ]
+        },
+        {
+         "id": "lugs",
+         "name": "The lid's lugs under the base's",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "loose",
+         "play": [0, 0, 0.25],
+         "zones": [
+          {"on": "a", "at": [[-25.81, -25.81, 1.55], [25.81, 25.81, 2.6]], "ring": [24.81, 25.81]},
+          {"on": "b", "at": [[-25.81, -25.81, 18.95], [25.81, 25.81, 20.05]], "ring": [24.76, 25.81]}
+         ]
+        },
+        {
+         "id": "click",
+         "name": "The lid's lugs over the clicks",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "click",
+         "n": 4.8,
+         "turned": [0.94, 58.11],
+         "squeezed": 0.39999999999999997,
+         "zones": [
+          {"on": "a", "at": [[-24.81, -24.81, 0.65], [24.81, 24.81, 1.5]], "ring": [24.71, 24.81]},
+          {"on": "b", "at": [[-0.35, -25.46, 17.8], [0.35, -24.76, 18.4]]},
+          {"on": "b", "at": [[21.396, 12.205, 17.8], [22.096, 12.905, 18.4]]},
+          {"on": "b", "at": [[-22.096, 12.205, 17.8], [-21.396, 12.905, 18.4]]}
+         ]
+        },
+        {
+         "id": "top",
+         "name": "A can on the lid below",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "any_way": true,
+         "zones": [
+          {"on": "a", "at": [[-26.63, -26.63, 31.08], [26.63, 26.63, 31.28]], "ring": [14.5, 26.63]},
+          {"on": "a", "at": [[-2.7, -11.25, 31.08], [2.7, 11.25, 31.28]]},
+          {"on": "b", "at": [[-26.63, -26.63, -0.1], [26.63, 26.63, 0.1]], "ring": [14.5, 26.63]},
+          {"on": "b", "at": [[-2.7, -11.25, -0.1], [2.7, 11.25, 0.1]]}
+         ]
+        },
+        {
+         "id": "rim",
+         "name": "The inlay's rim in the next can's groove",
+         "a": "inlay",
+         "b": "base",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "any_way": true,
+         "zones": [
+          {"on": "a", "at": [[-13.8, -13.8, 1.35], [13.8, 13.8, 1.95]], "ring": [11.7, 13.8]},
+          {"on": "b", "at": [[-14.1, -14.1, 0.02], [14.1, 14.1, 0.65]], "ring": [11.4, 14.1]}
+         ]
+        }
+       ],
        "specs": {
         "Lock": "three lugs and a turn of 59°, clockwise to shut. A click at both ends, about 23 N at the rim, 5 to 65 N from a printer that is 0.1 mm off (Estimated). Shut, the line on the lid meets a pill on the base; open, it is over a small circle",
         "Print": "about 4h57 and 53.7 g of PETG, without supports: the base upright, the lid on its top"
@@ -1488,6 +2239,81 @@
      "size": [47.88, 47.88, 34.12],
      "layer_pitch": 33.42,
      "explode": {"rounds": [0, 0, 28], "next": [0, 0, 110]},
+     "rubs": [
+      {
+       "id": "seat",
+       "name": "The lid's rim on the ring",
+       "a": "lid",
+       "b": "ring",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["lid", "inlay"],
+       "zones": [
+        {"on": "a", "at": [[-22.59, -22.59, -0.1], [22.59, 22.59, 0.1]], "ring": [21.89, 22.59]},
+        {"on": "b", "at": [[-22.59, -21.29, 3.5], [22.59, 23.89, 3.7]], "ring": [21.89, 22.59]}
+       ]
+      },
+      {
+       "id": "lugs",
+       "name": "The lid's lugs under the base's",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "loose",
+       "play": [0, 0, 0.25],
+       "zones": [
+        {"on": "a", "at": [[-21.29, -21.29, 1.55], [21.29, 21.29, 2.6]], "ring": [20.29, 21.29]},
+        {"on": "b", "at": [[-21.29, -21.29, 13.39], [21.29, 21.29, 14.49]], "ring": [20.24, 21.29]}
+       ]
+      },
+      {
+       "id": "click",
+       "name": "The lid's lugs over the clicks",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "click",
+       "n": 4.8,
+       "turned": [1.15, 58.59],
+       "squeezed": 0.39999999999999997,
+       "zones": [
+        {"on": "a", "at": [[-20.29, -20.29, 0.65], [20.29, 20.29, 1.5]], "ring": [20.19, 20.29]},
+        {"on": "b", "at": [[-0.35, -20.94, 12.24], [0.35, -20.24, 12.84]]},
+        {"on": "b", "at": [[17.481, 9.945, 12.24], [18.181, 10.645, 12.84]]},
+        {"on": "b", "at": [[-18.181, 9.945, 12.24], [-17.481, 10.645, 12.84]]}
+       ]
+      },
+      {
+       "id": "top",
+       "name": "A can on the lid below",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "any_way": true,
+       "zones": [
+        {"on": "a", "at": [[-22.11, -22.11, 21.68], [22.11, 22.11, 21.88]], "ring": [14.5, 22.11]},
+        {"on": "a", "at": [[-2.7, -11.25, 21.68], [2.7, 11.25, 21.88]]},
+        {"on": "b", "at": [[-22.11, -22.11, -0.1], [22.11, 22.11, 0.1]], "ring": [14.5, 22.11]},
+        {"on": "b", "at": [[-2.7, -11.25, -0.1], [2.7, 11.25, 0.1]]}
+       ]
+      },
+      {
+       "id": "rim",
+       "name": "The inlay's rim in the next can's groove",
+       "a": "inlay",
+       "b": "base",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "any_way": true,
+       "zones": [
+        {"on": "a", "at": [[-13.8, -13.8, 1.35], [13.8, 13.8, 1.95]], "ring": [11.7, 13.8]},
+        {"on": "b", "at": [[-14.1, -14.1, 0.02], [14.1, 14.1, 0.65]], "ring": [11.4, 14.1]}
+       ]
+      }
+     ],
      "specs": {
       "Holds": "19 rounds of .22 Long Rifle, bullets down: one in the middle, six and twelve around it",
       "Size": "47.9 mm across, 34.1 mm high",
@@ -1628,6 +2454,81 @@
          "once": true
         }
        ],
+       "rubs": [
+        {
+         "id": "seat",
+         "name": "The lid's rim on the base",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["lid", "inlay"],
+         "zones": [
+          {"on": "a", "at": [[-22.59, -22.59, -0.1], [22.59, 22.59, 0.1]], "ring": [21.89, 22.59]},
+          {"on": "b", "at": [[-22.59, -22.59, 11.54], [22.59, 22.59, 11.74]], "ring": [21.89, 22.59]}
+         ]
+        },
+        {
+         "id": "lugs",
+         "name": "The lid's lugs under the base's",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "loose",
+         "play": [0, 0, 0.25],
+         "zones": [
+          {"on": "a", "at": [[-21.29, -21.29, 1.55], [21.29, 21.29, 2.6]], "ring": [20.29, 21.29]},
+          {"on": "b", "at": [[-21.29, -21.29, 13.39], [21.29, 21.29, 14.49]], "ring": [20.24, 21.29]}
+         ]
+        },
+        {
+         "id": "click",
+         "name": "The lid's lugs over the clicks",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "click",
+         "n": 4.8,
+         "turned": [1.15, 58.59],
+         "squeezed": 0.39999999999999997,
+         "zones": [
+          {"on": "a", "at": [[-20.29, -20.29, 0.65], [20.29, 20.29, 1.5]], "ring": [20.19, 20.29]},
+          {"on": "b", "at": [[-0.35, -20.94, 12.24], [0.35, -20.24, 12.84]]},
+          {"on": "b", "at": [[17.481, 9.945, 12.24], [18.181, 10.645, 12.84]]},
+          {"on": "b", "at": [[-18.181, 9.945, 12.24], [-17.481, 10.645, 12.84]]}
+         ]
+        },
+        {
+         "id": "top",
+         "name": "A can on the lid below",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "any_way": true,
+         "zones": [
+          {"on": "a", "at": [[-22.11, -22.11, 21.68], [22.11, 22.11, 21.88]], "ring": [14.5, 22.11]},
+          {"on": "a", "at": [[-2.7, -11.25, 21.68], [2.7, 11.25, 21.88]]},
+          {"on": "b", "at": [[-22.11, -22.11, -0.1], [22.11, 22.11, 0.1]], "ring": [14.5, 22.11]},
+          {"on": "b", "at": [[-2.7, -11.25, -0.1], [2.7, 11.25, 0.1]]}
+         ]
+        },
+        {
+         "id": "rim",
+         "name": "The inlay's rim in the next can's groove",
+         "a": "inlay",
+         "b": "base",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "any_way": true,
+         "zones": [
+          {"on": "a", "at": [[-13.8, -13.8, 1.35], [13.8, 13.8, 1.95]], "ring": [11.7, 13.8]},
+          {"on": "b", "at": [[-14.1, -14.1, 0.02], [14.1, 14.1, 0.65]], "ring": [11.4, 14.1]}
+         ]
+        }
+       ],
        "specs": {
         "Lock": "three lugs and a turn of 60°, clockwise to shut. A click at both ends, about 22 N at the rim, 4 to 63 N from a printer that is 0.1 mm off (Estimated). Shut, the line on the lid meets a pill on the base; open, it is over a small circle",
         "Print": "about 3h14 and 32.3 g of PETG, without supports: the base upright, the lid on its top"
@@ -1725,6 +2626,81 @@
      "size": [65.88, 65.88, 79.02],
      "layer_pitch": 78.32,
      "explode": {"rounds": [0, 0, 48], "next": [0, 0, 200]},
+     "rubs": [
+      {
+       "id": "seat",
+       "name": "The lid's rim on the ring",
+       "a": "lid",
+       "b": "ring",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["lid", "inlay"],
+       "zones": [
+        {"on": "a", "at": [[-31.59, -31.59, -0.1], [31.59, 31.59, 0.1]], "ring": [30.89, 31.59]},
+        {"on": "b", "at": [[-31.59, -30.29, 3.5], [31.59, 32.89, 3.7]], "ring": [30.89, 31.59]}
+       ]
+      },
+      {
+       "id": "lugs",
+       "name": "The lid's lugs under the base's",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "loose",
+       "play": [0, 0, 0.25],
+       "zones": [
+        {"on": "a", "at": [[-30.29, -30.29, 1.55], [30.29, 30.29, 2.6]], "ring": [29.29, 30.29]},
+        {"on": "b", "at": [[-30.29, -30.29, 33.32], [30.29, 30.29, 34.42]], "ring": [29.24, 30.29]}
+       ]
+      },
+      {
+       "id": "click",
+       "name": "The lid's lugs over the clicks",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "click",
+       "n": 4.8,
+       "turned": [0.79, 57.78],
+       "squeezed": 0.39999999999999997,
+       "zones": [
+        {"on": "a", "at": [[-29.29, -29.29, 0.65], [29.29, 29.29, 1.5]], "ring": [29.19, 29.29]},
+        {"on": "b", "at": [[-0.35, -29.94, 32.17], [0.35, -29.24, 32.77]]},
+        {"on": "b", "at": [[25.276, 14.445, 32.17], [25.976, 15.145, 32.77]]},
+        {"on": "b", "at": [[-25.976, 14.445, 32.17], [-25.276, 15.145, 32.77]]}
+       ]
+      },
+      {
+       "id": "top",
+       "name": "A can on the lid below",
+       "a": "lid",
+       "b": "base",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "any_way": true,
+       "zones": [
+        {"on": "a", "at": [[-31.11, -31.11, 46.65], [31.11, 31.11, 46.85]], "ring": [14.5, 31.11]},
+        {"on": "a", "at": [[-2.7, -11.25, 46.65], [2.7, 11.25, 46.85]]},
+        {"on": "b", "at": [[-31.11, -31.11, -0.1], [31.11, 31.11, 0.1]], "ring": [14.5, 31.11]},
+        {"on": "b", "at": [[-2.7, -11.25, -0.1], [2.7, 11.25, 0.1]]}
+       ]
+      },
+      {
+       "id": "rim",
+       "name": "The inlay's rim in the next can's groove",
+       "a": "inlay",
+       "b": "base",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "any_way": true,
+       "zones": [
+        {"on": "a", "at": [[-13.8, -13.8, 1.35], [13.8, 13.8, 1.95]], "ring": [11.7, 13.8]},
+        {"on": "b", "at": [[-14.1, -14.1, 0.02], [14.1, 14.1, 0.65]], "ring": [11.4, 14.1]}
+       ]
+      }
+     ],
      "specs": {
       "Holds": "12 rounds of .308 Winchester, bullets down: three in the middle and nine around them",
       "Size": "65.9 mm across, 79.0 mm high",
@@ -1858,6 +2834,81 @@
          "mat": "petg",
          "profile": "full",
          "once": true
+        }
+       ],
+       "rubs": [
+        {
+         "id": "seat",
+         "name": "The lid's rim on the base",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["lid", "inlay"],
+         "zones": [
+          {"on": "a", "at": [[-31.59, -31.59, -0.1], [31.59, 31.59, 0.1]], "ring": [30.89, 31.59]},
+          {"on": "b", "at": [[-31.59, -31.59, 31.47], [31.59, 31.59, 31.67]], "ring": [30.89, 31.59]}
+         ]
+        },
+        {
+         "id": "lugs",
+         "name": "The lid's lugs under the base's",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "loose",
+         "play": [0, 0, 0.25],
+         "zones": [
+          {"on": "a", "at": [[-30.29, -30.29, 1.55], [30.29, 30.29, 2.6]], "ring": [29.29, 30.29]},
+          {"on": "b", "at": [[-30.29, -30.29, 33.32], [30.29, 30.29, 34.42]], "ring": [29.24, 30.29]}
+         ]
+        },
+        {
+         "id": "click",
+         "name": "The lid's lugs over the clicks",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "click",
+         "n": 4.8,
+         "turned": [0.79, 57.78],
+         "squeezed": 0.39999999999999997,
+         "zones": [
+          {"on": "a", "at": [[-29.29, -29.29, 0.65], [29.29, 29.29, 1.5]], "ring": [29.19, 29.29]},
+          {"on": "b", "at": [[-0.35, -29.94, 32.17], [0.35, -29.24, 32.77]]},
+          {"on": "b", "at": [[25.276, 14.445, 32.17], [25.976, 15.145, 32.77]]},
+          {"on": "b", "at": [[-25.976, 14.445, 32.17], [-25.276, 15.145, 32.77]]}
+         ]
+        },
+        {
+         "id": "top",
+         "name": "A can on the lid below",
+         "a": "lid",
+         "b": "base",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "any_way": true,
+         "zones": [
+          {"on": "a", "at": [[-31.11, -31.11, 46.65], [31.11, 31.11, 46.85]], "ring": [14.5, 31.11]},
+          {"on": "a", "at": [[-2.7, -11.25, 46.65], [2.7, 11.25, 46.85]]},
+          {"on": "b", "at": [[-31.11, -31.11, -0.1], [31.11, 31.11, 0.1]], "ring": [14.5, 31.11]},
+          {"on": "b", "at": [[-2.7, -11.25, -0.1], [2.7, 11.25, 0.1]]}
+         ]
+        },
+        {
+         "id": "rim",
+         "name": "The inlay's rim in the next can's groove",
+         "a": "inlay",
+         "b": "base",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "any_way": true,
+         "zones": [
+          {"on": "a", "at": [[-13.8, -13.8, 1.35], [13.8, 13.8, 1.95]], "ring": [11.7, 13.8]},
+          {"on": "b", "at": [[-14.1, -14.1, 0.02], [14.1, 14.1, 0.65]], "ring": [11.4, 14.1]}
+         ]
         }
        ],
        "specs": {

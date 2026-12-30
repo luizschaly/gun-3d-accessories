@@ -56,6 +56,7 @@
    "version": "13.0",
    "description": "One frame with a divider that comes out; drawers on telescoping printed runners, with a knob front or a pull front; clips from the front; a wall tie, and a handle to carry two frames by. Every part prints on a 180 mm bed without supports.",
    "fronts": {"knob": "Knob", "pull": "Pull"},
+   "friction_max_n": 7,
    "templates": {
     "common": {
      "nose": "down",
@@ -430,6 +431,97 @@
        "with_drawer": true,
        "explode": [0, -15.0, 0],
        "front": "pull"
+      }
+     ],
+     "rubs": [
+      {
+       "id": "rail",
+       "name": "The tray's rail on its runner",
+       "a": "tray",
+       "b": "runner",
+       "mu": 0.3,
+       "press": "rail",
+       "zones": [
+        {"on": "a", "at": [[-1.7, 10.8, 16.65], [-0.45, 170.0, 17.85]]},
+        {"on": "a", "at": [[87.75, 10.8, 16.65], [89.0, 170.0, 17.85]]},
+        {"on": "b", "at": [[3.93, 0.0, 10.65], [5.18, 158.3, 11.85]], "nth": 0},
+        {"on": "b", "at": [[0.0, 0.0, 10.65], [1.25, 158.3, 11.85]], "nth": 1}
+       ]
+      },
+      {
+       "id": "rail-over",
+       "name": "The tray's rail, held down by its runner",
+       "a": "tray",
+       "b": "runner",
+       "mu": 0.3,
+       "press": "rail-over",
+       "play": [0, 0, 0.4],
+       "zones": [
+        {"on": "a", "at": [[-1.7, 10.8, 22.25], [-1.2, 170.0, 22.45]]},
+        {"on": "a", "at": [[88.5, 10.8, 22.25], [89.0, 170.0, 22.45]]},
+        {"on": "b", "at": [[3.93, 0.0, 16.65], [4.43, 158.3, 16.85]], "nth": 0},
+        {"on": "b", "at": [[0.75, 0.0, 16.65], [1.25, 158.3, 16.85]], "nth": 1}
+       ]
+      },
+      {
+       "id": "channel",
+       "name": "The runner on the frame's rail",
+       "a": "runner",
+       "b": "frame",
+       "mu": 0.3,
+       "press": "channel",
+       "zones": [
+        {"on": "a", "at": [[0.0, 0.0, 4.15], [1.63, 158.3, 4.35]], "nth": 0},
+        {"on": "a", "at": [[3.55, 0.0, 4.15], [5.18, 158.3, 4.35]], "nth": 1},
+        {"on": "b", "at": [[4.72, 12.0, 15.45], [6.35, 171.0, 15.65]], "drawer": 0},
+        {"on": "b", "at": [[101.65, 12.0, 15.45], [103.28, 171.0, 15.65]], "drawer": 0},
+        {"on": "b", "at": [[4.72, 12.0, 60.45], [6.35, 171.0, 60.65]], "drawer": 1},
+        {"on": "b", "at": [[101.65, 12.0, 60.45], [103.28, 171.0, 60.65]], "drawer": 1}
+       ]
+      },
+      {
+       "id": "channel-over",
+       "name": "The runner, held down by the frame's rail",
+       "a": "runner",
+       "b": "frame",
+       "mu": 0.3,
+       "press": "channel-over",
+       "play": [0, 0, 0.5],
+       "zones": [
+        {"on": "a", "at": [[0.0, 0.0, 24.15], [1.63, 158.3, 24.35]], "nth": 0},
+        {"on": "a", "at": [[3.55, 0.0, 24.15], [5.18, 158.3, 24.35]], "nth": 1},
+        {"on": "b", "at": [[4.72, 12.0, 35.95], [6.35, 171.0, 36.15]], "drawer": 0},
+        {"on": "b", "at": [[101.65, 12.0, 35.95], [103.28, 171.0, 36.15]], "drawer": 0},
+        {"on": "b", "at": [[4.72, 12.0, 80.95], [6.35, 171.0, 81.15]], "drawer": 1},
+        {"on": "b", "at": [[101.65, 12.0, 80.95], [103.28, 171.0, 81.15]], "drawer": 1}
+       ]
+      },
+      {
+       "id": "strip",
+       "name": "The seal strip in the frame's mouth",
+       "a": "strip",
+       "b": "frame",
+       "mu": 0.5,
+       "press": null,
+       "front": "pull",
+       "within": 6.0,
+       "or": "divider",
+       "zones": [
+        {"on": "a", "at": [[-5.85, 2.9, -0.8], [-5.65, 8.9, 35.2]]},
+        {"on": "a", "at": [[92.95, 2.9, -0.8], [93.15, 8.9, 35.2]]},
+        {"on": "a", "at": [[-5.85, 2.9, -0.8], [93.15, 8.9, -0.6]]},
+        {"on": "a", "at": [[-5.85, 2.9, 35.0], [93.15, 8.9, 35.2]]}
+       ]
+      },
+      {
+       "id": "knob-cord",
+       "name": "The knob's cord in the front",
+       "a": "knob-cord",
+       "b": "front-knob",
+       "mu": 0.5,
+       "press": null,
+       "front": "knob",
+       "zones": [{"on": "a", "at": [[28.25, -2.5, 1.8], [59.05, -0.5, 32.6]], "ring": [15.1, 15.4], "axis": 1}]
       }
      ],
      "print_parts": [
@@ -3310,6 +3402,92 @@
        "front": "pull"
       }
      ],
+     "rubs": [
+      {
+       "id": "rail",
+       "name": "The tray's rail on its runner",
+       "a": "tray",
+       "b": "runner",
+       "mu": 0.3,
+       "press": "rail",
+       "zones": [
+        {"on": "a", "at": [[-1.7, 10.8, 16.65], [-0.45, 170.0, 17.85]]},
+        {"on": "a", "at": [[87.75, 10.8, 16.65], [89.0, 170.0, 17.85]]},
+        {"on": "b", "at": [[3.93, 0.0, 10.65], [5.18, 158.3, 11.85]], "nth": 0},
+        {"on": "b", "at": [[0.0, 0.0, 10.65], [1.25, 158.3, 11.85]], "nth": 1}
+       ]
+      },
+      {
+       "id": "rail-over",
+       "name": "The tray's rail, held down by its runner",
+       "a": "tray",
+       "b": "runner",
+       "mu": 0.3,
+       "press": "rail-over",
+       "play": [0, 0, 0.4],
+       "zones": [
+        {"on": "a", "at": [[-1.7, 10.8, 22.25], [-1.2, 170.0, 22.45]]},
+        {"on": "a", "at": [[88.5, 10.8, 22.25], [89.0, 170.0, 22.45]]},
+        {"on": "b", "at": [[3.93, 0.0, 16.65], [4.43, 158.3, 16.85]], "nth": 0},
+        {"on": "b", "at": [[0.75, 0.0, 16.65], [1.25, 158.3, 16.85]], "nth": 1}
+       ]
+      },
+      {
+       "id": "channel",
+       "name": "The runner on the frame's rail",
+       "a": "runner",
+       "b": "frame",
+       "mu": 0.3,
+       "press": "channel",
+       "zones": [
+        {"on": "a", "at": [[0.0, 0.0, 4.15], [1.63, 158.3, 4.35]], "nth": 0},
+        {"on": "a", "at": [[3.55, 0.0, 4.15], [5.18, 158.3, 4.35]], "nth": 1},
+        {"on": "b", "at": [[4.72, 12.0, 15.45], [6.35, 171.0, 15.65]], "drawer": 0},
+        {"on": "b", "at": [[101.65, 12.0, 15.45], [103.28, 171.0, 15.65]], "drawer": 0}
+       ]
+      },
+      {
+       "id": "channel-over",
+       "name": "The runner, held down by the frame's rail",
+       "a": "runner",
+       "b": "frame",
+       "mu": 0.3,
+       "press": "channel-over",
+       "play": [0, 0, 0.5],
+       "zones": [
+        {"on": "a", "at": [[0.0, 0.0, 24.15], [1.63, 158.3, 24.35]], "nth": 0},
+        {"on": "a", "at": [[3.55, 0.0, 24.15], [5.18, 158.3, 24.35]], "nth": 1},
+        {"on": "b", "at": [[4.72, 12.0, 35.95], [6.35, 171.0, 36.15]], "drawer": 0},
+        {"on": "b", "at": [[101.65, 12.0, 35.95], [103.28, 171.0, 36.15]], "drawer": 0}
+       ]
+      },
+      {
+       "id": "strip",
+       "name": "The seal strip in the frame's mouth",
+       "a": "strip",
+       "b": "frame",
+       "mu": 0.5,
+       "press": null,
+       "front": "pull",
+       "within": 6.0,
+       "zones": [
+        {"on": "a", "at": [[-5.85, 2.9, -0.8], [-5.65, 8.9, 80.2]]},
+        {"on": "a", "at": [[92.95, 2.9, -0.8], [93.15, 8.9, 80.2]]},
+        {"on": "a", "at": [[-5.85, 2.9, -0.8], [93.15, 8.9, -0.6]]},
+        {"on": "a", "at": [[-5.85, 2.9, 80.0], [93.15, 8.9, 80.2]]}
+       ]
+      },
+      {
+       "id": "knob-cord",
+       "name": "The knob's cord in the front",
+       "a": "knob-cord",
+       "b": "front-knob",
+       "mu": 0.5,
+       "press": null,
+       "front": "knob",
+       "zones": [{"on": "a", "at": [[26.55, -2.5, 1.1], [60.75, -0.5, 35.3]], "ring": [16.8, 17.1], "axis": 1}]
+      }
+     ],
      "print_parts": [
       {
        "id": "frame",
@@ -5761,7 +5939,108 @@
       "Tests": "print them first, one set for every caliber: short pieces of the real parts that try the mouth with a front, a runner and a clip (17h14, 201.3 g with a knob front); cut the foam's fit strip before a pad"
      },
      "spec_shorts": {"Drawer": "a light tray with a 6.35 mm foam pad", "Print": null},
-     "note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Whether the foam alone keeps the rounds upright is untested: cut the fit strip first. How much silica a drawer needs is an assumption, not a measured humidity."
+     "note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Whether the foam alone keeps the rounds upright is untested: cut the fit strip first. How much silica a drawer needs is an assumption, not a measured humidity.",
+     "rubs": [
+      {
+       "id": "rail",
+       "name": "The tray's rail on its runner",
+       "a": "tray",
+       "b": "runner",
+       "mu": 0.3,
+       "press": "rail",
+       "zones": [
+        {"on": "a", "at": [[-1.7, 10.8, 16.65], [-0.45, 170.0, 17.85]]},
+        {"on": "a", "at": [[87.75, 10.8, 16.65], [89.0, 170.0, 17.85]]},
+        {"on": "b", "at": [[3.93, 0.0, 10.65], [5.18, 158.3, 11.85]], "nth": 0},
+        {"on": "b", "at": [[0.0, 0.0, 10.65], [1.25, 158.3, 11.85]], "nth": 1}
+       ]
+      },
+      {
+       "id": "rail-over",
+       "name": "The tray's rail, held down by its runner",
+       "a": "tray",
+       "b": "runner",
+       "mu": 0.3,
+       "press": "rail-over",
+       "play": [0, 0, 0.4],
+       "zones": [
+        {"on": "a", "at": [[-1.7, 10.8, 22.25], [-1.2, 170.0, 22.45]]},
+        {"on": "a", "at": [[88.5, 10.8, 22.25], [89.0, 170.0, 22.45]]},
+        {"on": "b", "at": [[3.93, 0.0, 16.65], [4.43, 158.3, 16.85]], "nth": 0},
+        {"on": "b", "at": [[0.75, 0.0, 16.65], [1.25, 158.3, 16.85]], "nth": 1}
+       ]
+      },
+      {
+       "id": "channel",
+       "name": "The runner on the frame's rail",
+       "a": "runner",
+       "b": "frame",
+       "mu": 0.3,
+       "press": "channel",
+       "zones": [
+        {"on": "a", "at": [[0.0, 0.0, 4.15], [1.63, 158.3, 4.35]], "nth": 0},
+        {"on": "a", "at": [[3.55, 0.0, 4.15], [5.18, 158.3, 4.35]], "nth": 1},
+        {"on": "b", "at": [[4.72, 12.0, 15.45], [6.35, 171.0, 15.65]], "drawer": 0},
+        {"on": "b", "at": [[101.65, 12.0, 15.45], [103.28, 171.0, 15.65]], "drawer": 0},
+        {"on": "b", "at": [[4.72, 12.0, 60.45], [6.35, 171.0, 60.65]], "drawer": 1},
+        {"on": "b", "at": [[101.65, 12.0, 60.45], [103.28, 171.0, 60.65]], "drawer": 1}
+       ]
+      },
+      {
+       "id": "channel-over",
+       "name": "The runner, held down by the frame's rail",
+       "a": "runner",
+       "b": "frame",
+       "mu": 0.3,
+       "press": "channel-over",
+       "play": [0, 0, 0.5],
+       "zones": [
+        {"on": "a", "at": [[0.0, 0.0, 24.15], [1.63, 158.3, 24.35]], "nth": 0},
+        {"on": "a", "at": [[3.55, 0.0, 24.15], [5.18, 158.3, 24.35]], "nth": 1},
+        {"on": "b", "at": [[4.72, 12.0, 35.95], [6.35, 171.0, 36.15]], "drawer": 0},
+        {"on": "b", "at": [[101.65, 12.0, 35.95], [103.28, 171.0, 36.15]], "drawer": 0},
+        {"on": "b", "at": [[4.72, 12.0, 80.95], [6.35, 171.0, 81.15]], "drawer": 1},
+        {"on": "b", "at": [[101.65, 12.0, 80.95], [103.28, 171.0, 81.15]], "drawer": 1}
+       ]
+      },
+      {
+       "id": "strip",
+       "name": "The seal strip in the frame's mouth",
+       "a": "strip",
+       "b": "frame",
+       "mu": 0.5,
+       "press": null,
+       "front": "pull",
+       "within": 6.0,
+       "or": "divider",
+       "zones": [
+        {"on": "a", "at": [[-5.85, 2.9, -0.8], [-5.65, 8.9, 35.2]]},
+        {"on": "a", "at": [[92.95, 2.9, -0.8], [93.15, 8.9, 35.2]]},
+        {"on": "a", "at": [[-5.85, 2.9, -0.8], [93.15, 8.9, -0.6]]},
+        {"on": "a", "at": [[-5.85, 2.9, 35.0], [93.15, 8.9, 35.2]]}
+       ]
+      },
+      {
+       "id": "knob-cord",
+       "name": "The knob's cord in the front",
+       "a": "knob-cord",
+       "b": "front-knob",
+       "mu": 0.5,
+       "press": null,
+       "front": "knob",
+       "zones": [{"on": "a", "at": [[28.25, -2.5, 1.8], [59.05, -0.5, 32.6]], "ring": [15.1, 15.4], "axis": 1}]
+      },
+      {
+       "id": "foam",
+       "name": "The rounds in the foam",
+       "a": "rounds",
+       "b": "foam-pad",
+       "mu": null,
+       "press": null,
+       "squeezed": 0.55,
+       "zones": [{"on": "a", "at": [[4.1, 26.963, 10.48], [83.2, 169.474, 16.63]]}]
+      }
+     ]
     },
     "foam, bay small": {
      "files": {
@@ -8715,6 +8994,11 @@
        "patch": {
         "/note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Only 1.1 mm are left over the longest round with a blunt nose. Whether the foam alone keeps the rounds upright is untested: cut the fit strip first. How much silica a drawer needs is an assumption, not a measured humidity.",
         "/parts/11/at/2": 11.96,
+        "/rubs/6/squeezed": 0.65,
+        "/rubs/6/zones/0/at/0/1": 27.17,
+        "/rubs/6/zones/0/at/0/2": 12.06,
+        "/rubs/6/zones/0/at/1/1": 169.266,
+        "/rubs/6/zones/0/at/1/2": 18.21,
         "/print_parts/5/time": "5h35",
         "/print_parts/5/g": 60.3,
         "/print_parts/5/nozzle_0.6/time": "3h07",
@@ -8849,6 +9133,10 @@
        "loads": {"knob": [132.9, 39.59, 13.64], "pull": [107.5, 50.49, 13.2]},
        "patch": {
         "/parts/11/at/2": 10.65,
+        "/rubs/6/zones/0/at/0/1": 26.957,
+        "/rubs/6/zones/0/at/0/2": 10.75,
+        "/rubs/6/zones/0/at/1/1": 169.48,
+        "/rubs/6/zones/0/at/1/2": 16.9,
         "/print_parts/5/time": "5h37",
         "/print_parts/15/nozzle_0.6/g": 3.1,
         "/print_parts/17/time": "0h20",
@@ -8967,7 +9255,48 @@
         "Print": "about 41h57 and 491.5 g for a frame with its drawers and knob fronts, or 22h02 and 526.2 g with a 0.6 mm nozzle; 39h11 and 458.5 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
        "spec_shorts": {"Print": "about 41h57 and 491.5 g"},
-       "loads": {"knob": [197.2, 28.52, 29.51], "pull": [164.2, 35.81, 30.04]}
+       "loads": {"knob": [197.2, 28.52, 29.51], "pull": [164.2, 35.81, 30.04]},
+       "patch": {
+        "/rubs/2/zones": [
+         {"on": "a", "at": [[0.0, 0.0, 4.15], [1.63, 158.3, 4.35]], "nth": 0},
+         {"on": "a", "at": [[3.55, 0.0, 4.15], [5.18, 158.3, 4.35]], "nth": 1},
+         {"on": "b", "at": [[4.72, 12.0, 15.45], [6.35, 171.0, 15.65]], "drawer": 0},
+         {"on": "b", "at": [[101.65, 12.0, 15.45], [103.28, 171.0, 15.65]], "drawer": 0}
+        ],
+        "/rubs/3/zones": [
+         {"on": "a", "at": [[0.0, 0.0, 24.15], [1.63, 158.3, 24.35]], "nth": 0},
+         {"on": "a", "at": [[3.55, 0.0, 24.15], [5.18, 158.3, 24.35]], "nth": 1},
+         {"on": "b", "at": [[4.72, 12.0, 35.95], [6.35, 171.0, 36.15]], "drawer": 0},
+         {"on": "b", "at": [[101.65, 12.0, 35.95], [103.28, 171.0, 36.15]], "drawer": 0}
+        ],
+        "/rubs/4": {
+         "id": "strip",
+         "name": "The seal strip in the frame's mouth",
+         "a": "strip",
+         "b": "frame",
+         "mu": 0.5,
+         "press": null,
+         "front": "pull",
+         "within": 6.0,
+         "zones": [
+          {"on": "a", "at": [[-5.85, 2.9, -0.8], [-5.65, 8.9, 80.2]]},
+          {"on": "a", "at": [[92.95, 2.9, -0.8], [93.15, 8.9, 80.2]]},
+          {"on": "a", "at": [[-5.85, 2.9, -0.8], [93.15, 8.9, -0.6]]},
+          {"on": "a", "at": [[-5.85, 2.9, 80.0], [93.15, 8.9, 80.2]]}
+         ]
+        },
+        "/rubs/5/zones/0/at/0/0": 26.55,
+        "/rubs/5/zones/0/at/0/2": 1.1,
+        "/rubs/5/zones/0/at/1/0": 60.75,
+        "/rubs/5/zones/0/at/1/2": 35.3,
+        "/rubs/5/zones/0/ring/0": 16.8,
+        "/rubs/5/zones/0/ring/1": 17.1,
+        "/rubs/6/squeezed": 0.53,
+        "/rubs/6/zones/0/at/0/1": 27.817,
+        "/rubs/6/zones/0/at/0/2": 12.97,
+        "/rubs/6/zones/0/at/1/1": 168.62,
+        "/rubs/6/zones/0/at/1/2": 19.12
+       }
       }
      }
     },
@@ -9094,6 +9423,45 @@
        "loads": {"knob": [197.5, 28.43, 29.56], "pull": [164.5, 35.68, 30.08]},
        "patch": {
         "/parts/7/at/2": 13.33,
+        "/rubs/2/zones": [
+         {"on": "a", "at": [[0.0, 0.0, 4.15], [1.63, 158.3, 4.35]], "nth": 0},
+         {"on": "a", "at": [[3.55, 0.0, 4.15], [5.18, 158.3, 4.35]], "nth": 1},
+         {"on": "b", "at": [[4.72, 12.0, 15.45], [6.35, 171.0, 15.65]], "drawer": 0},
+         {"on": "b", "at": [[101.65, 12.0, 15.45], [103.28, 171.0, 15.65]], "drawer": 0}
+        ],
+        "/rubs/3/zones": [
+         {"on": "a", "at": [[0.0, 0.0, 24.15], [1.63, 158.3, 24.35]], "nth": 0},
+         {"on": "a", "at": [[3.55, 0.0, 24.15], [5.18, 158.3, 24.35]], "nth": 1},
+         {"on": "b", "at": [[4.72, 12.0, 35.95], [6.35, 171.0, 36.15]], "drawer": 0},
+         {"on": "b", "at": [[101.65, 12.0, 35.95], [103.28, 171.0, 36.15]], "drawer": 0}
+        ],
+        "/rubs/4": {
+         "id": "strip",
+         "name": "The seal strip in the frame's mouth",
+         "a": "strip",
+         "b": "frame",
+         "mu": 0.5,
+         "press": null,
+         "front": "pull",
+         "within": 6.0,
+         "zones": [
+          {"on": "a", "at": [[-5.85, 2.9, -0.8], [-5.65, 8.9, 80.2]]},
+          {"on": "a", "at": [[92.95, 2.9, -0.8], [93.15, 8.9, 80.2]]},
+          {"on": "a", "at": [[-5.85, 2.9, -0.8], [93.15, 8.9, -0.6]]},
+          {"on": "a", "at": [[-5.85, 2.9, 80.0], [93.15, 8.9, 80.2]]}
+         ]
+        },
+        "/rubs/5/zones/0/at/0/0": 26.55,
+        "/rubs/5/zones/0/at/0/2": 1.1,
+        "/rubs/5/zones/0/at/1/0": 60.75,
+        "/rubs/5/zones/0/at/1/2": 35.3,
+        "/rubs/5/zones/0/ring/0": 16.8,
+        "/rubs/5/zones/0/ring/1": 17.1,
+        "/rubs/6/squeezed": 0.53,
+        "/rubs/6/zones/0/at/0/1": 27.817,
+        "/rubs/6/zones/0/at/0/2": 13.43,
+        "/rubs/6/zones/0/at/1/1": 168.62,
+        "/rubs/6/zones/0/at/1/2": 19.58,
         "/print_parts/4/time": "6h43",
         "/print_parts/4/g": 71.6,
         "/print_parts/4/nozzle_0.6/g": 81.7,
@@ -9290,6 +9658,11 @@
        "loads": {"knob": [132.7, 39.45, 13.67], "pull": [107.3, 50.34, 13.23]},
        "patch": {
         "/parts/11/at/2": 7.98,
+        "/rubs/6/squeezed": 0.34,
+        "/rubs/6/zones/0/at/0/1": 27.383,
+        "/rubs/6/zones/0/at/0/2": 8.08,
+        "/rubs/6/zones/0/at/1/1": 169.053,
+        "/rubs/6/zones/0/at/1/2": 14.23,
         "/print_parts/5/time": "5h42",
         "/print_parts/5/g": 62.6,
         "/print_parts/5/nozzle_0.6/time": "3h15",
@@ -9441,6 +9814,45 @@
        "loads": {"knob": [207.2, 32.53, 29.77], "pull": [174.2, 40.15, 30.29]},
        "patch": {
         "/parts/7/at/2": 29.67,
+        "/rubs/2/zones": [
+         {"on": "a", "at": [[0.0, 0.0, 4.15], [1.63, 158.3, 4.35]], "nth": 0},
+         {"on": "a", "at": [[3.55, 0.0, 4.15], [5.18, 158.3, 4.35]], "nth": 1},
+         {"on": "b", "at": [[4.72, 12.0, 15.45], [6.35, 171.0, 15.65]], "drawer": 0},
+         {"on": "b", "at": [[101.65, 12.0, 15.45], [103.28, 171.0, 15.65]], "drawer": 0}
+        ],
+        "/rubs/3/zones": [
+         {"on": "a", "at": [[0.0, 0.0, 24.15], [1.63, 158.3, 24.35]], "nth": 0},
+         {"on": "a", "at": [[3.55, 0.0, 24.15], [5.18, 158.3, 24.35]], "nth": 1},
+         {"on": "b", "at": [[4.72, 12.0, 35.95], [6.35, 171.0, 36.15]], "drawer": 0},
+         {"on": "b", "at": [[101.65, 12.0, 35.95], [103.28, 171.0, 36.15]], "drawer": 0}
+        ],
+        "/rubs/4": {
+         "id": "strip",
+         "name": "The seal strip in the frame's mouth",
+         "a": "strip",
+         "b": "frame",
+         "mu": 0.5,
+         "press": null,
+         "front": "pull",
+         "within": 6.0,
+         "zones": [
+          {"on": "a", "at": [[-5.85, 2.9, -0.8], [-5.65, 8.9, 80.2]]},
+          {"on": "a", "at": [[92.95, 2.9, -0.8], [93.15, 8.9, 80.2]]},
+          {"on": "a", "at": [[-5.85, 2.9, -0.8], [93.15, 8.9, -0.6]]},
+          {"on": "a", "at": [[-5.85, 2.9, 80.0], [93.15, 8.9, 80.2]]}
+         ]
+        },
+        "/rubs/5/zones/0/at/0/0": 26.55,
+        "/rubs/5/zones/0/at/0/2": 1.1,
+        "/rubs/5/zones/0/at/1/0": 60.75,
+        "/rubs/5/zones/0/at/1/2": 35.3,
+        "/rubs/5/zones/0/ring/0": 16.8,
+        "/rubs/5/zones/0/ring/1": 17.1,
+        "/rubs/6/squeezed": 0.65,
+        "/rubs/6/zones/0/at/0/1": 27.131,
+        "/rubs/6/zones/0/at/0/2": 29.77,
+        "/rubs/6/zones/0/at/1/1": 169.305,
+        "/rubs/6/zones/0/at/1/2": 35.92,
         "/print_parts/4/time": "7h49",
         "/print_parts/4/g": 81.3,
         "/print_parts/4/nozzle_0.6/time": "4h21",

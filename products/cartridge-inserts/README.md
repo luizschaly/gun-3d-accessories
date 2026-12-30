@@ -284,4 +284,5 @@ Besides what every product has (see [the viewer's manual](../../docs/viewer.md))
   with the slider.
 - **.38 TPC** is sized from the Taurus/CBC drawing (rim 9.76–9.95 mm, overall length 25.40–29.69 mm; the maximum
   values are used).
+- **Friction**, in the viewer, is an estimate: the friction of plastic on plastic, 0.3, is assumed, and the weights are the slicer's and the rounds' usual ones. How hard the foam grips a round nobody has measured.
 - Print one tray of a caliber and check the fit before printing a set.

@@ -35,11 +35,13 @@ import configpack as CP                                              # noqa: E40
 import drawer as D                                                   # noqa: E402
 import foam as FOAM                                                  # noqa: E402  (the cartridge inserts')
 import frame as B                                                    # noqa: E402
+import friction as FR                                                # noqa: E402
 import front as F                                                    # noqa: E402
 import geometry as G                                                 # noqa: E402
 import joints as J                                                   # noqa: E402
 import nose as N                                                     # noqa: E402  (the cartridge inserts', too)
 import rail as R                                                     # noqa: E402
+import rubs as RB                                                    # noqa: E402
 import tests as TP                                                   # noqa: E402
 from checks_fittings import pull_way                                 # noqa: E402
 from checks_frame import GROUND, RUBBER, SCREW, tilt_for_a_finger                               # noqa: E402
@@ -887,7 +889,7 @@ def entry(cid, foam, places, dias, w):
         "layer_pitch": M.OUT[2], "row_pitch": M.OUT[0], "size": list(M.OUT),
         "open": [0, -M.FULL, 0], "stops": [M.FIRST, M.FULL], "click_n": dict.fromkeys(FRONTS, click), "loads": load["loads"]["foam" if foam else "insert"], "rounds_z": load["rounds_z"],
         "explode": {"drawer": [0, -round(D.BACK_Y + EXPLODE, 2), 0]},
-        "files": files, "stl": CP.stl_zip(PROD.name, VERSION, cid), "parts": parts, "specs": specs, "spec_shorts": shorts, "print_parts": rows, "print_files": print_files(cid, foam),
+        "files": files, "stl": CP.stl_zip(PROD.name, VERSION, cid), "parts": parts, "rubs": FR.rubs(cal, places, pad if foam else None), "specs": specs, "spec_shorts": shorts, "print_parts": rows, "print_files": print_files(cid, foam),
         "animations": [animation(cid, places, w)], "buy": [[{"base": "Under each base", "tie": "For each wall tie"}[id_], f"{n} {what}"] for id_, n, what in BOUGHT],
         "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks and cards (PLA) "
                         f"{LIGHT.walls} perimeters, {LIGHT.infill} % gyroid; frames, dividers, knob fronts (PETG), bases and plain covers (PLA) {SHELL.walls} perimeters, {SHELL.infill} %; the other PETG parts {FULL_.walls} perimeters, "
@@ -927,7 +929,7 @@ def main():
         "versions": {VERSION: {"title": "Runners, two fronts, and a wall that comes apart from the front", "version": "13.0",
                                "description": "One frame with a divider that comes out; drawers on telescoping printed runners, with a knob front or a pull front; clips from the front; a wall tie, and a handle to carry two "
                                               "frames by. Every part prints on a 180 mm bed without supports.",
-                               "fronts": FRONTS, "calibers": entries, "accessories": extra}}})
+                               "fronts": FRONTS, "friction_max_n": RB.legend_end(FR.most([k for e in entries for _, k in CP.variants(e)], extra["sums"])), "calibers": entries, "accessories": extra}}})
     print(f"{len(shared_parts())} shared files, {len(cals)} calibers; a frame full of {VARIANT} drawers with knob fronts, g: " + ", ".join(f"{e['id']} {sum_of([(k, figures(n, e['id'])) for k, n in full_frame(e['id'], 'knob', VARIANT == 'foam')])[1]:g}" for e in entries))
     G.refresh_viewer()
 

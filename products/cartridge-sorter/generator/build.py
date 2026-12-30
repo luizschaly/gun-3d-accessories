@@ -27,6 +27,7 @@ import parts as P                                                    # noqa: E40
 import record as R                                                   # noqa: E402
 import sorter as D                                                   # noqa: E402
 import sorter_sim as S                                               # noqa: E402
+import rubs as RB                                                    # noqa: E402
 from geometry import refresh_viewer, save                            # noqa: E402
 
 OUT = "models/v7"
@@ -152,6 +153,48 @@ def standing(known):
                             **({"variants": [VARIANT[p.drive]]} if p.drive else {}), **more)
     assert set(D.BOXES) == {k[4:] for k in out if k.startswith("box-")}
     return out
+
+
+def rubs(place):
+    """Where the machine rubs, for the viewer (products/README.md, "Rubs"): what turns, on what holds it. Standing still, each lies there by its weight: the cup and the drive lean with the deck, so by a part of it. What presses the drive gear's
+    upper end and the crank's shaft aside depends on the hand or the motor, and nobody has worked it out. The gears' teeth don't press on each other while nothing turns: they aren't drawn. place: standing()'s."""
+    t, plates, sin, cos = RB.THICK, [f"wheel-{k + 1}" for k in range(5)], D._S, D._C
+    (dx, dy), (x, y, _), (r, up, top), kx = P.drive_xy(), P.drive_at()[1], P.JOURNAL, P.crank_out()
+    leans, mu = {"tilt": D.TILT}, S.PARAMS["mu"]
+    base = np.array([0, D.MIDDLE[1] * cos + D.MIDDLE[2] * sin, D.MIDDLE[2] * cos - D.MIDDLE[1] * sin])      # from a standing part's "at" to the cup's axes, along these
+    here = lambda q, a=(0, 0): (q[0] + a[0] + base[0], q[1] + a[1] + base[1])      # noqa: E731
+    high = lambda *z: [v + base[2] for v in z]                       # noqa: E731
+    disc = lambda w, r0, r1, z: RB.ring(w, (0, 0), r0, r1, z - t, z + t)      # noqa: E731
+    out = [
+        RB.rub("cup", "The cup on the deck", "cup", "deck", mu, "rests", [disc("a", *P.RUNNER, D.GLIDE), RB.ring("b", here((0, 0)), *P.RUNNER, *high(D.GLIDE - 0.05 - t, D.GLIDE - 0.05 + t))], of=["cup"], share=round(cos, 3), **leans),
+        RB.rub("collar", "The cup's collar on the deck's wall", "cup", "deck", mu, "rests",      # it leans on the lower side
+               [RB.on("a", (-9, -P.COLLAR[0] - t, P.FACE[1] + 0.2), (9, -P.COLLAR[0] + 0.7, P.COLLAR[1] - 0.2)), RB.on("b", (base[0] - 9, base[1] - P.WALL[0] - t, base[2] + P.FACE[1] + 0.2), (base[0] + 9, base[1] - P.WALL[0] + 0.7, base[2] + P.COLLAR[1] - 0.2))],
+               of=["cup"], share=round(sin, 3), play=[0, round(P.COLLAR[0] - P.WALL[0], 3), 0], **leans),
+        RB.rub("wheel", "The wheel on the base", "wheel-1", "base", mu, "rests", [disc("a", P.AXLE + 0.4, 19.8, -D.FLOOR_T), disc("b", P.AXLE + 0.4, 19.8, -D.FLOOR_T)], of=plates),
+    ]
+    for k, (part, (z0, z1, *_)) in enumerate(zip(plates, D.BANDS)):
+        z1 = P.CROWN_Z[1] if k == 4 else z1
+        out.append(RB.rub(f"axle-{k + 1}", f"The wheel's plate {k + 1} on its axle", part, "axle", mu, "loose", [RB.ring(w, (0, 0), P.AXLE - 0.05, P.AXLE + P.PLAY + 0.05, z0 + 0.3, z1 - 0.3) for w in "ab"]))
+    out += [
+        RB.rub("transfer", "The transfer gear on its arm", "transfer-gear", "gear-arm", mu, "rests", [disc("a", 4.6, 6.5, P.CROWN_Z[0]), RB.ring("b", (x, y), 4.6, 6.5, P.CROWN_Z[0] - 0.2 - t, P.CROWN_Z[0] - 0.2 + t)], of=["transfer-gear"]),
+        RB.rub("transfer-pin", "The transfer gear on its pin", "transfer-gear", "gear-arm", mu, "loose", [RB.ring(w, q, 3.9, 4 + P.PLAY + 0.05, P.CROWN_Z[0] + 0.3, P.transfer_gear()[1] - 0.3) for w, q in (("a", (0, 0)), ("b", (x, y)))]),
+        # a cone at 45 degrees: it presses the square root of 2 times as hard as it is pushed in; what leans over that, the upper end takes
+        RB.rub("drive", "The drive gear in the deck", "drive-gear", "deck", mu, "rests", [RB.ring("a", (0, 0), r + 0.05, r + D.DECK_T, 0.1 - D.DECK_T, -0.1), RB.ring("b", here((dx, dy)), r + 0.05, r + D.DECK_T + 0.15, *high(0.1 - D.DECK_T, -0.1))],
+               of=["drive-gear", "crank-shaft", "crank-arm", "knob", "crank-cap", "coupling"], share=round(cos * 2 ** 0.5, 3), **leans),
+        *(RB.rub(f"drive-top{'' if of == 'tower' else '-motor'}", f"The drive gear in the {name}", "drive-gear", of, mu, None, [RB.ring("a", (0, 0), up - 0.05, up + 0.05, 15.2, top - 0.2), RB.ring("b", here((dx, dy)), up + 0.15, up + 0.25, *high(15.2, top - 0.2))], variants=[v], **leans)
+          for of, name, v in (("tower", "crank's tower", "insert"), ("motor-head", "motor's head", "motor"))),
+        RB.rub("shaft", "The crank's shaft in its tower", "crank-shaft", "tower", mu, None, [RB.ring("a", (0, 0), P.SHAFT - 0.05, P.SHAFT + 0.05, top + 2.6, P.ARM_Z[0] - 2.2), RB.ring("b", here((dx, dy)), P.SHAFT + 0.2, P.SHAFT + 0.3, *high(top + 2.6, P.ARM_Z[0] - 1.4))], variants=["insert"], **leans),
+        RB.rub("knob", "The knob on the crank's arm", "knob", "crank-arm", mu, "rests", [RB.ring(w, kx, 4.6, 7.8, z - t, z + t) for w, z in (("a", P.ARM_Z[1] + 0.2), ("b", P.ARM_Z[1]))], of=["knob"], share=round(cos, 3), variants=["insert"], turning=True, **leans),
+        RB.rub("knob-peg", "The knob round its peg", "knob", "crank-arm", mu, "rests", [RB.ring(w, kx, 3.95, 4.35, P.ARM_Z[1] + 0.5, P.ARM_Z[1] + 25) for w in "ab"], of=["knob"], share=round(sin, 3), variants=["insert"], turning=True, **leans),
+    ]
+    assert all(r[k] in {v["id"] for v in place.values()} for r in out for k in "ab")
+    return out
+
+
+def most_drag(place, found):
+    """The most of these when nothing turns, N (viewer/friction.js, frictionMost())."""
+    g = lambda r, drive: sum(v["g"] for v in place.values() if v["id"] in r["of"] and drive in v.get("variants", [drive]))      # noqa: E731
+    return max(r["mu"] * 9.81e-3 * g(r, drive) * r.get("share", 1) for r in found if r["press"] == "rests" for drive in r.get("variants", VARIANT.values()))
 
 
 # ---------------------------------------------------------------- putting it together
@@ -291,7 +334,8 @@ def main():
     plates = lambda drive: [dict(name=name, file=f"{OUT}/print-{key}.3mf", material=mat, parts=[files[k] for k in ks], note=note, **({"short": SHORT[key]} if key in SHORT else {})) for key, name, mat, ks, note, of in PRINTS if of in ("", drive)]       # noqa: E731
     for drive in VARIANT: assert sorted(f for r in plates(drive) for f in r["parts"]) == sorted(files[p.key] for p in P.parts() if p.drive in ("", drive) for _ in range(1 + len(p.more))), "PRINTS doesn't have every part"
     items, tall = [], sorted(S.CASES, key=lambda c: S.CASES[c][2])   # from the shortest case to the longest
-    shared = dict(parts=list(place.values()), print_parts=prints, print_source=SOURCE, animations=[assembly(place, drive) for drive in VARIANT], note=NOTE)
+    rub = rubs(place)
+    shared = dict(parts=list(place.values()), rubs=rub, print_parts=prints, print_source=SOURCE, animations=[assembly(place, drive) for drive in VARIANT], note=NOTE)
     for cid in tall:
         rim, body, length, _, neck = S.CASES[cid]
         c = dict(id=cid, name=known[cid]["name"], label=known[cid]["label"], color=known[cid]["color"], cartridge=known[cid]["cartridge"], files={"insert": way[cid], "motor": way[cid]}, stl=CP.stl_zip(HERE.name, "v7"),
@@ -305,7 +349,7 @@ def main():
     CP.save(HERE / "config.json", {
         "about": "Written by generator/build.py: don't edit by hand.", "angle": [-2.35, .38], "unit": "Machine", "variants": {"insert": "Crank", "motor": "Motor"}, "print": {"profiles": PROFILES, "settings": SETTINGS},
         "groups": [{"id": i, "name": n} for i, (n, _) in GROUPS.items()],
-        "versions": {"v7": {"title": "nearly twice as fast: a pour in 24 seconds", "version": "7", "calibers": items}},
+        "versions": {"v7": {"title": "nearly twice as fast: a pour in 24 seconds", "version": "7", "friction_max_n": RB.legend_end(most_drag(place, rub)), "calibers": items}},
         "simulation": {"pours": [dict(n=p["seed"] - R.SEEDS[0] + 1, **{k: v for k, v in p.items() if k != "seed"}) for p in index["pours"]], "test": index["test"], "live": "live.json",
                        "views": {"All": view((-118, 122), (-135, 130), (0, 302), [-2.4, .3]), "Cup": view((-85, 85), (-75, 88), (150, 290), [-1.75, .75]),
                                  "Chute": view((-80, 30), (-20, 85), (62, 256), [2.2, .3]), "Wheel": view((-118, 118), (-118, 118), (20, 140), [-1.9, .6], above),

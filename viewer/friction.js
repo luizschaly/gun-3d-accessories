@@ -21,27 +21,179 @@ function drawerPress(c, out, g, y, accel = 0) {
   const held = borne([...hangs.map(h => [-h.up, midOf(h.on)]), [-N(R[0]), R[1] - go]], Math.max(mouth, run.y[0] - go), run.y[1] - go), P = { rail: all(hangs), channel: all(held) };
   return { ...P, drag: mu * [...P.rail, ...P.channel].reduce((a, b) => a + b, 0) / 2, at: { rail: hangs, channel: held } };
 }
-// The rules a config's "press" names, each for one place: a side of a drawer, a tray, a bearing. What they need of the state: {c, out: mm, rounds: in this drawer} for a drawer's; {above, own}: grams on it, and what bears that itself; {grams: {part: g}, rub}
+// The rules a config's "press" names, each for one place: a side of a drawer, a tray, a bearing. What they need of the state: {c, out: mm, rounds: in this drawer} for a drawer's; for the rest {grams: {part: g}, those of one layer (rubGrams()), above: g,
+// what stands on it, turned: degrees from shut, rub}
 const onSide = (which, over) => s => { const { g, y } = loadOf(s.c, s.rounds); return drawerPress(s.c, s.out, g, y, s.accel).at[which].map((h, i) => ({ at: h.on, n: (over ? h.up < 0 : h.up > 0) ? Math.abs(h.up) / 2 : 0, end: i ? "rear" : "front" })); };
 const RUBS = {
   rail: onSide("rail"), "rail-over": onSide("rail", true), channel: onSide("channel"), "channel-over": onSide("channel", true),      // its lower face bears it, its upper one holds it down: [{at: [from, to], along the frame, n: N, end}, …]
-  above: s => N(s.above), under: s => N(s.above + s.own),        // a stack: what stands on it; and with what stands between
-  rests: ({ grams, rub }) => N(rub.of.reduce((a, id) => a + (grams[id] || 0), 0)) * (rub.share ?? 1),      // a bearing: these parts' weight, or so much of it as leans that way
+  above: s => N(s.above), under: s => N(s.above + weighs(s)),    // a stack: what stands on it; and with what stands between
+  rests: s => N(weighs(s)) * (s.rub.share ?? 1),                 // a bearing: these parts' weight, or so much of it as leans that way
+  click: ({ turned = 0, rub: { n, turned: [from, to] } }) => turned >= from && turned <= to ? n : 0,      // a latch that is bent aside, while it is
   loose: () => 0,                                                // with play all round, nothing presses it while it stands still
 };
+const weighs = ({ grams, rub }) => (rub.of || []).reduce((a, id) => a + (grams[id] || 0), 0);
 function pressOf(rule, state) {                        // N; null: nobody knows
   if (rule == null) return null; if (!RUBS[rule]) throw new Error(`no rule for "${rule}"`); const p = RUBS[rule](state); return Array.isArray(p) ? p.reduce((a, q) => a + q.n, 0) : p;
 }
-// A layer of a stack, g: its tray, with what is in it, and what stands on that: the cassette with its silica and the columns
-const layerGrams = (c, n) => ({ tray: c.mass_g.insert + n * c.round_g, on: c.mass_g.supports_per_layer + c.supports.silica_g_per_layer });
+// What one layer's parts weigh, g, by their ids: a stackable tray's supports with their silica, a can's parts, a machine's of the chosen drive
+function rubGrams(c, variant = "insert") {
+  const own = {}, put = (id, g) => { own[id] = (own[id] || 0) + (g || 0); }, S = c.supports;
+  if (c.mass_g) { const { "rail-columns": pair, ...one } = S.mass_g_petg; put("tray", c.mass_g.insert); put("rail-columns", 2 * pair); for (const id in one) put(id, one[id]); put("centre-cassette", S.silica_g_per_layer); }
+  else if (c.layer_pitch) { for (const p of c.print_parts) if (!p.once) put(p.id, p.g); }
+  else for (const p of c.parts || []) if (!p.variants || p.variants.includes(variant)) put(p.id, p.g);
+  return own;
+}
+const layerGrams = (own, c, rounds) => Object.values(own).reduce((a, g) => a + g, 0) + rounds * (c.round_g || 0);
 const STACK = 3;                                       // so many layers the pages show at most
-const gramsOf = parts => parts.reduce((o, p) => { o[p.id] = (o[p.id] || 0) + (p.g || 0); return o; }, {});
 // The most drag a caliber can have by these rubs, in one place: its legend's end is at least that. In the generators the same sum stands once more: tools/friction_test.js holds the two together
-function frictionMost(c, rubs) {
-  let most = 0; const add = (r, p) => { most = Math.max(most, r.mu * p); };
+function frictionMost(c, rubs, variant) {
+  let most = 0; const add = (r, p) => { most = Math.max(most, r.mu * p); }, sliding = /^(rail|channel)/, grams = rubs.some(r => r.press && !sliding.test(r.press)) ? rubGrams(c, variant) : {};
   for (const r of rubs) {
-    if (/^(rail|channel)/.test(r.press || "")) for (const rounds of [0, c.holes.length]) for (const out of [0, ...c.stops]) for (const p of RUBS[r.press]({ c, out, rounds })) add(r, p.n);
-    else if (r.press) { const L = c.mass_g && layerGrams(c, c.holes.length); add(r, pressOf(r.press, { above: L ? (STACK - 1) * (L.tray + L.on) : 0, own: L ? L.on : 0, grams: gramsOf(c.parts || []), rub: r })); }
+    if (sliding.test(r.press || "")) for (const rounds of [0, c.holes.length]) for (const out of [0, ...c.stops]) for (const p of RUBS[r.press]({ c, out, rounds })) add(r, p.n);
+    else if (r.press) add(r, pressOf(r.press, { above: c.layer_pitch ? (STACK - 1) * layerGrams(grams, c, (c.holes || []).length) : 0, grams, turned: r.turned?.[0], rub: r }));
   }
   return most;
 }
+
+// ------------------------------------------------------------------ on the model
+// Which of an item's faces rub now, and how hard: worked out for every picture from what stands there (scene()), so that it follows whatever is moved. A piece that is hidden shows none; the other of the two still does.
+//   Friction.set(on, from)  the button's; from: it, for the focus. Off by itself when Stress comes: the two are never on together
+//   Friction.look()         asked by draw() (render.js) before each picture
+//   Friction.marks()        and after it
+//   Friction.tap(e)         a finger, or in the Editor a click, on a coloured face reads it: true, and then it picks and places nothing
+//   Friction.places         what the last picture had: [{it, rub, on, n: N of drag (null: not known), key, lo, hi, …}, …]
+const Friction = (() => {
+  let on = false, page = "", scene_ = "", places = [], hardest = null, read = null;      // page: where the card was opened for it last; scene_: what stands there, in short; read: {key, pin: a finger chose it, e}: the place one reads
+  const most = new Map(), memo = new Map(), sorted = new WeakMap(), LOW = matchMedia("(max-height: 520px) and (min-width: 600px)");      // most: the highest so far, by place; LOW: a low window, where the card has the legend too
+  const can = () => !!gl && !!cfg && !!set && !!mode && mode !== "build" && set.friction_max_n > 0, live = () => on && can() && !ED.on, onCard = () => phone() || LOW.matches;
+  const rubsOf = (c, variant) => { if (!sorted.has(c)) sorted.set(c, new Map()); const by = sorted.get(c); if (!by.has(variant)) by.set(variant, (c.rubs || []).filter(r => (!r.front || r.front === c.front) && (!r.variants || r.variants.includes(variant)))); return by.get(variant); };
+
+  // ---- what stands there: of the frame, the tray or the can an item is in, {key, drawers: n -> {c, out: mm, rounds}, over, under: something stands on it, it stands on something, above, below: g on it, and on the one under it, grams, turn}
+  function unitOf(it) {
+    const variant = $("variant").value;
+    if (mode === "simulate" || mode === "live") return { key: "m", c: set.calibers[0], variant, drawers: () => ({ c: set.calibers[0] }) };
+    if (mode === "playground") {
+      const b = it.box; if (!b || it.acc || it.ghost) return null;
+      return { key: `${b.i},${b.j},${b.k}`, c: b.drawers[0].c, variant, turn: b.j, count: b.drawers.length, drawers: n => { const { c, d } = b.drawers[n]; return { c, out: outAt(d.open), rounds: PL.rounds ? c.holes.length : 0 }; } };
+    }
+    const c = mode === "try" ? cal : shown && shown.c, layers = mode === "try" ? layersOf(cal) : shown && shown.layers, k = it.layer ?? 0; if (!c) return null;
+    const n = roundsWanted(), U = { key: "" + k, c, variant, count: drawersOf(c).length };
+    if (c.open) return { ...U, drawers: nth => { const d = mode === "try" && TR.data && TR.bodies[0]?.drawers[nthDrawer(c, k, nth)]; return mode === "try" ? { c, out: d ? slid(d) : 0, rounds: d ? d.rounds : 0 } : { c, out: outAt(outOf(c, nthDrawer(c, k, nth), layers)), rounds: roundsOf(c, n, nth) }; } };
+    if (!c.layer_pitch) return { ...U, drawers: () => ({ c }) };
+    const grams = keep("g" + variant, () => rubGrams(c, variant)), each = layerGrams(grams, c, n), beside = isOn("row", c); let over = 0; while (!beside && k + over + 1 < layers && stacked(k + over, c)) over++;
+    const under = !beside && k > 0 && stacked(k - 1, c);
+    return { ...U, grams, over: over > 0, under, above: over * each, below: (over + 1) * each, turned: twists(c) ? lidTurned(it.layer) : 0, drawers: () => ({ c, rounds: n }) };
+  }
+  // In Try it a stack can fall: does the one above k still stand on it, upright and in its place?
+  function stacked(k, c) {
+    if (mode !== "try") return true; const [a, b] = [TR.bodies[k]?.body, TR.bodies[k + 1]?.body]; if (!a || !b) return true;
+    const d = carryBack(a, carry(b, [0, 0, 0])); return Math.hypot(...d) < 3 && [6, 7, 8].reduce((s, i) => s + a.R[i] * b.R[i], 0) > .999;
+  }
+  const lidTurned = k => { const lid = mode === "current" && items.find(it => it.layer === k && it.part?.turns); return lid && APART.by ? Math.abs(lid.part.turns.free) * Math.min(1, APART.by / TURNED) : 0; };
+  const keep = (key, make) => { if (!memo.has(key)) memo.set(key, make()); return memo.get(key); };      // for one picture
+
+  // ---- the zones of an item, for shade.js, and what one reads there
+  function zonesOf(it) {
+    const U = keep(it.box || it.layer || 0, () => unitOf(it)), out = []; if (!U) return out; const nth = (it.part?.side ?? it.side) < 0 ? 1 : 0;
+    for (const n of it.drawer !== undefined ? [it.drawer] : U.count > 1 ? [...Array(U.count).keys()] : [0]) {
+      const s = keep(U.key + "|" + n, () => U.drawers(n));
+      for (const r of rubsOf(s.c, U.variant)) for (const side of ["a", "b"]) if (r[side] === it.id && !(r.next && !(side === "a" ? U.over : U.under)) && !(r.within && s.out >= r.within)) {
+        const from = r.next && side === "b" ? "under " + U.key : U.key, name = [from, n, r.id].join("|"), slides = /^(rail|channel)/.test(r.press || ""), part = slides && r[side] !== "tray" && s.c.parts.find(p => p.id === r[side]), by = slides ? s.out * (part ? part.with_drawer ? part.slides ?? 1 : 0 : 1) - (part ? part.at[1] : 0) : 0;
+        const bears = keep(name + side, () => slides ? RUBS[r.press](s).filter(p => p.n > 0) : [{ n: pressOf(r.press, { grams: U.grams || keep("machine", () => rubGrams(s.c, U.variant)), above: side === "b" && r.next ? U.below : U.above, turned: U.turned, rub: r }) }]);
+        for (const z of r.zones) if (z.on === side && (z.nth === undefined || z.nth === nth) && (z.drawer === undefined || z.drawer === n)) for (const p of bears) {
+          let [lo, hi] = z.at; if (p.at) { lo = [lo[0], Math.max(lo[1], p.at[0] + by), lo[2]]; hi = [hi[0], Math.min(hi[1], p.at[1] + by), hi[2]]; if (lo[1] >= hi[1]) continue; }
+          if (U.turn) { const { turn } = playAt(it.box.i, 1, partAt(it, s.c, n)); [lo, hi] = [[2 * turn[0] - hi[0], 2 * turn[1] - hi[1], lo[2]], [2 * turn[0] - lo[0], 2 * turn[1] - lo[1], hi[2]]]; }
+          const drag = p.n === null || r.mu === null ? null : r.mu * p.n; out.push({ it, rub: r, on: side, n: drag, end: p.end, lo, hi, r0: z.ring?.[0], r1: z.ring?.[1], axis: z.axis ?? 2, heat: drag === null ? -1 : Math.min(1, drag / set.friction_max_n), key: (r.next && side === "b" ? `${+U.key - 1}` : U.key) + `|${n}|${r.id}|${p.end || ""}` });
+        }
+        const M = r.tilt && turned([1, 0, 0], r.tilt), R = r.turning && it.m.rot; if (M) it.zrot = back(R ? times(R, M) : M);
+      }
+    }
+    return out.sort((a, b) => b.heat - a.heat).slice(0, 8);      // more than that are not drawn; the hardest are
+  }
+  const partAt = (it, c, n) => add(it.d ? drawersOf(c)[n] : NOWHERE, it.id === "tray" || it.kind === "rounds" ? NOWHERE : (c.parts.find(p => p.id === it.id && (!p.side || p.side < 0 === it.side < 0)) || {}).at || NOWHERE);
+  const back = M => new Float32Array([0, 3, 6, 1, 4, 7, 2, 5, 8].map(i => M[i])), times = (A, B) => [0, 3, 6].flatMap(c => [0, 1, 2].map(r => A[r] * B[c] + A[3 + r] * B[c + 1] + A[6 + r] * B[c + 2]));      // a turn the other way, and one after the other; both by columns
+
+  function look() {
+    if (on && (PS.name || SH.on)) set_(false);
+    const now = live(); LOOK.rub = now; $("trub").hidden = !can(); press($("trub"), on && can()); $("flegend").hidden = !now || onCard(); if (!now) { places = []; readout(); return; }
+    const is = [PRODUCT.id, mode, cal && cal.id, $("variant").value, FRONT.now, $("layers").value, mode === "playground" && PL.built, isOn("row", cal)].join("|"); if (is !== scene_) { scene_ = is; most.clear(); read = null; }
+    if (page !== PRODUCT.id + mode) { page = PRODUCT.id + mode; if (onCard()) Card.go("friction"); }      // another page, or an address: its legend is there
+    memo.clear(); places = [];
+    for (const it of items) { it.zones = null; if (it.id && it.id !== "cases" && visible(it) && !it.overlay && !it.ghost && (it.alpha ?? 1) > .01) { it.zones = zonesOf(it); places.push(...it.zones); } }
+    hardest = places.reduce((a, z) => z.n !== null && (!a || z.n > a.n) ? z : a, null); for (const z of places) if (z.n !== null && z.n > (most.get(z.key) ?? -1)) most.set(z.key, z.n);
+    says(); readout();
+  }
+
+  // A ring round the hardest place, so that not only the colour says where it is
+  function marks() {
+    const old = $("msvg").querySelector(".fmark"); if (old) old.remove(); if (!live() || MS.on || !hardest) return;
+    const { it, lo, hi, r0, r1, axis } = hardest, p = lo.map((v, a) => (v + hi[a]) / 2), M = it.zrot; if (r1) { if (axis === 2) p[1] -= (r0 + r1) / 2; else p[2] += (r0 + r1) / 2; }
+    const q = add(M ? [0, 1, 2].map(a => dot(M.slice(3 * a, 3 * a + 3), p)) : p, it.off), at = toScreen(it.body ? carry(it.body, q) : q); if (at) $("msvg").insertAdjacentHTML("beforeend", `<circle class="ring fmark" cx="${at[0]}" cy="${at[1]}" r="9"/>`);
+  }
+
+  // ---- the pointer: the coloured face under it, seen or behind something. A ray against the zones themselves: they are few, and thin
+  const rayIn = (it, v, far) => { const p = it.body ? carryBack(far ? it.body : { R: it.body.R, t: NOWHERE }, v) : v, q = far ? sub(p, it.off) : p, M = it.zrot; return !M ? q : [0, 1, 2].map(r => M[r] * q[0] + M[3 + r] * q[1] + M[6 + r] * q[2]); };
+  function zoneAt(e) {
+    if (!cam.free || !places.length) return null; const ray = rayAt(e), clip = clipPlane(), hit = pickPoint(e, true), px = cam.dist * 2 * LENS / cam.free[3]; let best = null;
+    for (const near of [.05, 4 * px]) {                // on it; else within a few pixels, for an edge is hard to meet
+      for (const z of places) {
+        const o = rayIn(z.it, ray.o, true), d = rayIn(z.it, ray.d), lo = z.lo.map(v => v - near), hi = z.hi.map(v => v + near); let t0 = 0, t1 = Infinity;
+        for (let a = 0; a < 3; a++) { if (Math.abs(d[a]) < 1e-9) { if (o[a] < lo[a] || o[a] > hi[a]) t1 = -1; continue; } const [p, q] = [(lo[a] - o[a]) / d[a], (hi[a] - o[a]) / d[a]].sort((x, y) => x - y); t0 = Math.max(t0, p); t1 = Math.min(t1, q); }
+        if (t0 > t1) continue; let t = t0;
+        if (z.r1) { const mid = z.lo.map((v, a) => (v + z.hi[a]) / 2), n = 40, wide = near + (t1 - t0) / n; let i = 0; for (; i <= n; i++) { t = t0 + (t1 - t0) * i / n; const q = o.map((v, a) => a === z.axis ? 0 : v + t * d[a] - mid[a]), r = Math.hypot(...q); if (r >= z.r0 - wide && r <= z.r1 + wide) break; } if (i > n) continue; }
+        if (dot(ray.o.map((v, a) => v + t * ray.d[a]), clip) > clip[3]) continue;
+        const open = !hit || t < Math.hypot(...sub(hit.at, ray.o)) + near + .3; if (!best || open > best.open || open === best.open && t < best.t) best = { z, t, open };      // what is in sight goes before what shows through
+      }
+      if (best) return best.z;
+    }
+    return null;
+  }
+  const newton = v => `${v === 0 ? 0 : v < .005 ? "under 0.01" : v.toFixed(set.friction_max_n < 2 ? 2 : 1)} N`;
+  function note({ rub: r, n, end }) {                  // what of the two the figure is for
+    if (r.press === null) return "How hard they press on each other isn’t known"; if (end) return `At its ${end === "front" ? "front" : "rear"} end, on one side`;
+    return { above: "All that stands between the two, together", under: "All that stands between the two, together", click: n ? "The lid is on its way over them" : `Up to ${newton(r.mu * (r.n || 0))} while the lid turns over them`, loose: "They have play: standing still, nothing presses here" }[r.press] || "By the weight that rests there";
+  }
+  const words = z => `<p class="fnow">${z.n === null ? "<b>Not known</b>" : `<b class="num">${newton(z.n)}</b><span class="num">now, ${newton(most.get(z.key) ?? z.n)} at most so far</span>`}</p><p>${esc(named(z.rub))}</p><p class="soft">${note(z)}</p><p class="soft">${z.rub.mu === null ? "Friction coefficient not known" : `Friction coefficient ${z.rub.mu}, assumed`}</p>`;
+  const named = r => { const n = r.name.replace(/^The /, ""); return n[0].toUpperCase() + n.slice(1); }, lower = n => n[0].toLowerCase() + n.slice(1);
+  const chosen = () => read && places.find(z => z.key === read.key && z.it === read.it) || read && places.find(z => z.key === read.key);
+  function readout() {                                 // on the card, or beside the pointer
+    const out = $("readout"), z = live() && !MS.on ? chosen() : null, card = onCard() && Card.at === "friction";
+    if (card && live()) { const w = z || hardest; refresh("fread", w ? `${z ? "" : '<p class="soft"><i class="fring" aria-hidden="true"></i>The hardest now. Tap a coloured face to read it</p>'}${words(w)}` : '<p class="soft">Nothing that rubs is in sight</p>'); }
+    const by = !!z && !card && (read.view === viewNow() || !read.pin); if (!by) { if (out.classList.contains("rubs")) { out.classList.remove("rubs"); out.hidden = true; } return; }
+    const w = words(z); if (out.made !== w || !out.classList.contains("rubs")) { out.innerHTML = Site.units(w); out.made = w; } out.classList.add("rubs"); out.hidden = false; beside(out, read.at);
+  }
+  // Beside the pointer where it covers neither the legend nor a bar, a plate or the card
+  function beside(out, [x, y]) {
+    const c = canvas.getBoundingClientRect(), w = out.offsetWidth, h = out.offsetHeight, taken = ["flegend", "tools", "pbar", "card", "cube", "status"].map(id => $(id)).filter(el => el.offsetWidth && !el.hidden).map(el => el.getBoundingClientRect()), top = $("top").getBoundingClientRect().bottom - c.top + 6;
+    const at = [[x + 18, y - h - 14], [x - w - 18, y - h - 14], [x + 18, y + 18], [x - w - 18, y + 18], [c.width - w - 8, top], [8, top]].map(([l, t]) => [Math.max(8, Math.min(c.width - w - 8, l)), Math.max(top, Math.min(c.height - h - 8, t))]);
+    const free = ([l, t]) => !taken.some(r => l + c.left < r.right + 6 && l + c.left + w > r.left - 6 && t + c.top < r.bottom + 6 && t + c.top + h > r.top - 6), off = ([l, t]) => x < l - 6 || x > l + w + 6 || y < t - 6 || y > t + h + 6, [l, t] = at.find(p => free(p) && off(p)) || at.find(free) || at[0]; out.style.transform = `translate(${l}px, ${t}px)`;
+  }
+  function reads(e, pin) {
+    const z = zoneAt(e), c = canvas.getBoundingClientRect(), was = read; read = z && { key: z.key, it: z.it, pin, at: [e.clientX - c.left, e.clientY - c.top], view: viewNow() }; if (read || was) readout(); return !!z;
+  }
+
+  // ---- the legend. On a desktop a plate over the tools, on a phone the card's face "friction"
+  function says() {
+    if ($("fscale").parentElement !== (onCard() ? $("fplace") : $("flegend"))) (onCard() ? $("fplace") : $("flegend")).append($("fscale"));
+    refresh("fends", `<span>0 N<i>, slides freely</i></span><span class="soft fest">Estimated</span><span>${+set.friction_max_n} N<i>, hardest</i></span>`);
+    refresh("fhard", hardest ? `<i class="fring" aria-hidden="true"></i>Hardest now: <b class="num">${newton(hardest.n)}</b>, ${esc(lower(named(hardest.rub)))}` : "Nothing that rubs is in sight"); $("fnone").hidden = !set.calibers.some(c => rubsOf(c, $("variant").value).some(r => r.press === null || r.mu === null));      // by the product and its variant, not by what is in sight: nothing in the legend moves
+  }
+
+  // ---- on and off
+  function set_(to, from) {
+    if (to === on) return; if (to) { if (!can()) return; if (ED.on || PS.name || MS.on) { Card.back(true); measureMode(false); } if (PS.name) stressOff(); if (SH.on) { $("pload").checked = false; $("pload").dispatchEvent(new Event("change", { bubbles: true })); } }
+    on = to; page = PRODUCT.id + mode; most.clear(); read = null; if (on) { if (onCard()) Card.go("friction", { from }); } else Card.leave("friction"); if (cfg && mode && mode !== "build") Pieces.save(); redraw(); awakes();
+  }
+  const awakes = () => { if (mode === "try") tryKick(); else if (mode === "simulate") simKick(); else if (mode === "live") tick(liveFrame); };      // a page whose own clock rests draws once more
+  $("trub").onclick = () => { if (on && onCard() && (Card.at !== "friction" || Card.folded)) { if (ED.on) Card.back(true); Card.go("friction", { from: $("trub") }); redraw(); awakes(); } else set_(!on, $("trub")); };
+  const fits = () => { if (!live()) return; if (onCard()) Card.go("friction"); else Card.leave("friction"); redraw(); awakes(); }; matchMedia(PHONE).addEventListener("change", fits); LOW.addEventListener("change", fits);
+  canvas.addEventListener("pointermove", e => { if (live() && !MS.on && e.pointerType === "mouse" && !e.buttons && !Pieces.choosing) reads(e, false); });
+  canvas.addEventListener("pointerleave", () => { if (read && !read.pin) { read = null; readout(); } });
+  let down = null; canvas.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
+  canvas.addEventListener("pointerup", e => { if (mode === "try" && down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8) tap(e); });      // there a hand takes the parts: the tap comes here by itself
+  function tap(e) { if (!live() || MS.on || Pieces.choosing || e.pointerType === "mouse" && mode !== "current" && mode !== "try") return false; return reads(e, e.pointerType !== "mouse"); }
+  document.addEventListener("face", () => { if (live()) readout(); });
+
+  return { set: set_, look, marks, tap, zoneAt, rubsOf, get on() { return on; }, get live() { return live(); }, get places() { return places; }, get hardest() { return hardest; }, get most() { return most; },
+    flags: () => on && can() ? ["friction"] : [], read(fl) { const to = fl.includes("friction"); if (to !== on) { on = to; page = ""; most.clear(); read = null; } } };
+})();

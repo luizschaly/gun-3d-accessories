@@ -17,6 +17,7 @@ from manifold3d import CrossSection, JoinType, Manifold, Mesh, Mesh64, OpType
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "products/cartridge-inserts/generator"), str(ROOT / "tools")]
+import rubs as RB                                                    # noqa: E402
 import nose as N                                                     # noqa: E402  how a round stands nose down: its seat and its hole
 from geometry import add, circle, ext, rect, text2d                  # noqa: E402
 
@@ -466,6 +467,36 @@ def inside(k) -> float:
     """The lid's inside over the lock: beside the heads, also of rounds that lean."""
     lean = k.long * math.sin(math.radians(3.0))
     return round(min(k.r_skirt, k.r_out + k.rim / 2 + lean + 0.3), 2)
+
+
+def rubs(k, with_ring, places, press, mu) -> list:
+    """Where it rubs, for the viewer (products/README.md, "Rubs"): the lid's rim on what is under it, its three lugs under the base's and over their clicks, and a can on the one below: on that one's flat lid, with the inlay's rim in
+    its groove. The inlay itself is glued in. places: the "at" of each part; press: how hard a lug presses on a click as it goes over it, N, and mu, the friction: the checks'."""
+    t, tip, low, free_ = RB.THICK, k.r_neck + CLEAR, k.z_slope + CLEAR - UP, k.r_lug - 0.05      # low: where the slope of a lid's lug begins
+    lid_, inlay_, axis = places["lid"][2], places["inlay"][2], (0, 0)
+    under, (x, y, z) = ("ring", places["ring"]) if with_ring else ("base", (0, 0, 0))
+    seat, top = (k.r_lug + RING_FIT + 0.35, k.r - SEAM - 0.05), (k.r_inlay + MOUTH + 0.1, k.r_top - 0.05)      # what of the lid's rim lies on that; and of its top, on the next can's foot: outside the inlay, ...
+    bar = lambda which, z: RB.flat(which, 0, 0, z, (k.bar / 2 - 0.3, k.r_ridge - 1.5))      # noqa: E731  ... and the bar between its halves
+    over, bump = k.r_neck + PRESS + CLEAR, 0.25                       # a bump's flat top: where, and half as wide
+    at = [(over * math.cos(a), over * math.sin(a)) for a in (math.radians(-90 + 120 * i) for i in range(3))]
+    edge = degrees_free(k)
+    side = RIDGE_TOP / 2 + RIDGE + 0.05
+    return [
+        RB.rub("seat", f"The lid's rim on the {'ring' if with_ring else 'base'}", "lid", under, mu, "under", [RB.ring("a", axis, *seat, k.z_rim - lid_ - t, k.z_rim - lid_ + t), RB.ring("b", (-x, -y), *seat, k.z_rim - z - t, k.z_rim - z + t)], of=["lid", "inlay"]),
+        RB.rub("lugs", "The lid's lugs under the base's", "lid", "base", mu, "loose",      # shut, the lid can still be lifted a little: they only bear when it is pulled
+               [RB.ring("a", axis, tip + 0.05, free_, low + 0.05 - lid_, low + LUG - CLEAR - lid_), RB.ring("b", axis, tip, free_, k.z_slope + CLEAR, k.z_slope + LUG)], play=[0, 0, UP]),
+        RB.rub("click", "The lid's lugs over the clicks", "lid", "base", mu, "click",
+               [RB.ring("a", axis, tip - 0.05, tip + 0.05, low - LID_LAND + 0.35 - lid_, low - lid_)] + [RB.on("b", (x - 0.35, y - 0.35, k.z_bump - bump - 0.05), (x + 0.35, y + 0.35, k.z_bump + bump + 0.05)) for x, y in at],
+               n=press, turned=[round(edge, 2), round(k.turn - edge, 2)], squeezed=PRESS + 0.05),
+        RB.rub("top", "A can on the lid below", "lid", "base", mu, "above", [RB.ring("a", axis, *top, k.z_top - lid_ - t, k.z_top - lid_ + t), bar("a", k.z_top - lid_), RB.ring("b", axis, *top, -t, t), bar("b", 0)], next=True, any_way=True),
+        RB.rub("rim", "The inlay's rim in the next can's groove", "inlay", "base", mu, "loose",
+               [RB.ring("a", axis, k.r_ridge - side, k.r_ridge + side, k.z_top + 0.05 - inlay_, k.high - 0.05 - inlay_), RB.ring("b", axis, k.r_ridge - side - PLAY, k.r_ridge + side + PLAY, 0.02, RIDGE - 0.05)], next=True, any_way=True),
+    ]
+
+
+def degrees_free(k) -> float:
+    """How far the lid turns from either end before its lugs are on the clicks."""
+    return math.degrees(SLACK / k.r_neck)
 
 
 def lock_test(k) -> dict:

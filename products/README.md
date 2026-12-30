@@ -212,6 +212,33 @@ is one. Rounds and cases aren't parts: the viewer makes their group.
 `tools/check.py` stops at a field that is missing, an id that is there twice, a group that isn't known, a print file that isn't there, or a piece without
 its row. After a change to either reader: `node tools/parts_test.js` (the two read the same).
 
+## Rubs
+
+Where a product's parts slide on each other, for the viewer's **Friction** ([`../viewer/friction.js`](../viewer/friction.js)): `"rubs"` in an item, and `"friction_max_n"` in its version, the most newtons of drag any one face of the product can have, where the
+legend ends. The generators write both, from their own sizes ([`../tools/rubs.py`](../tools/rubs.py) has the helpers); a product without `rubs` has no Friction. `drag = mu × press`, and no figure of it is measured.
+
+```json
+{"id": "rail", "name": "The tray's rail on its runner", "a": "tray", "b": "runner", "mu": 0.3, "press": "rail", "zones": [{"on": "a", "at": [[-1.7, 10.8, 16.65], [-0.45, 170, 17.85]]}]}
+```
+
+| Field | What it is |
+|---|---|
+| `a`, `b` | The two parts, by their ids; `rounds` for the cartridges. |
+| `name` | The two in words, for the readout. |
+| `mu` | The coefficient, an assumed one; `null` when nobody has one, and then `press` is `null` too. |
+| `press` | How the force between them is found, a rule of `friction.js`: `rail`, `rail-over`, `channel` and `channel-over` (a drawer's lever arms), `above` (what stands on it), `under` (that, and what stands between: `of`), `rests` (the weight of the parts `of`, times `share` where it leans), `click` (`n` newtons, while it is `turned` from so many degrees to so many), `loose` (play all round: 0 while it stands still). `null`: not known, and hatched. Never a guess. |
+| `zones` | The faces: `on` (`a` or `b`), and `at`, a box round the face, `[from, to]` in mm, as the part stands in the product, from the piece's own `at`. |
+| in a zone | `ring: [from, to]`: of the box only what is so far from its middle, about `axis` (0, 1 or 2; 2, upright, without it). `nth`: of the pieces with that id this one, from 0. `drawer`: which drawer's joint it is, on a part that carries several. |
+| `front`, `variants` | Only with this front, or in these variants. |
+| `next` | `b` is a part of the unit that stands on top; `any_way`: that one may stand turned. |
+| `tilt`, `turning` | The boxes stand in axes leaned so many degrees about x, as the sorter's cup does; and they turn with the part. |
+| `within` | Only while the drawer is less than so many mm out. |
+| `play`, `squeezed`, `or` | For the check alone: how far `a` moves from where it is drawn until it meets `b`; how far the two may be drawn into each other; another part that `b` is made up with. |
+
+A piece shows eight zones at most, so give it no more (those of `rail` and `channel` apart: of them only what bears is shown). `tools/check.py` puts points on every zone and stops at one that isn't on its part, or doesn't come within 0.3 mm of the other somewhere
+on its way; `python3 tools/rubs.py cartridge-slider` says it for one product, zone by zone.
+After a change: `node tools/friction_test.js`.
+
 ## Variants and the packed form
 
 A product with variants (the inserts' foam deck, the slider's foam drawer) keeps them in one config: each item holds the

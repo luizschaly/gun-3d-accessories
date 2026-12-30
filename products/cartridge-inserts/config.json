@@ -525,6 +525,104 @@
      ],
      "note": "Per layer: the centre silica cassette (6.7 g of silica) and a rail column pair at each end, 12.3 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested.",
      "round_g": 12,
+     "rubs": [
+      {
+       "id": "columns",
+       "name": "The rail columns under the next tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[14.072, 3.4, 18.23], [19.672, 9.0, 18.43]], "ring": [1.6, 2.8]},
+        {"on": "a", "at": [[65.328, 3.4, 18.23], [70.928, 9.0, 18.43]], "ring": [1.6, 2.8]},
+        {"on": "b", "at": [[14.072, 3.4, -0.1], [19.672, 9.0, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[65.328, 3.4, -0.1], [70.928, 9.0, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[14.072, 241.0, -0.1], [19.672, 246.6, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[65.328, 241.0, -0.1], [70.928, 246.6, 0.1]], "ring": [1.9, 2.8]}
+       ]
+      },
+      {
+       "id": "cassette",
+       "name": "The centre cassette under the next tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[12.1, 122.1, 19.03], [17.9, 127.9, 19.23]], "ring": [1.6, 2.9]},
+        {"on": "a", "at": [[67.1, 122.1, 19.03], [72.9, 127.9, 19.23]], "ring": [1.6, 2.9]}
+       ]
+      },
+      {
+       "id": "columns-foot",
+       "name": "The rail columns on their tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["rail-columns"],
+       "zones": [
+        {"on": "a", "at": [[14.072, 3.4, -0.1], [19.672, 9.0, 0.1]], "ring": [1.85, 2.8]},
+        {"on": "a", "at": [[65.328, 3.4, -0.1], [70.928, 9.0, 0.1]], "ring": [1.85, 2.8]}
+       ]
+      },
+      {
+       "id": "cassette-foot",
+       "name": "The centre cassette in its tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["centre-cassette", "centre-cassette-lid"],
+       "zones": [
+        {"on": "a", "at": [[12.5, 117.1, -0.1], [17.5, 132.9, 0.1]]},
+        {"on": "a", "at": [[67.5, 117.1, -0.1], [72.5, 132.9, 0.1]]}
+       ]
+      },
+      {
+       "id": "pins",
+       "name": "The tray's pins in the rail columns",
+       "a": "tray",
+       "b": "rail-columns",
+       "mu": 0.3,
+       "press": "loose",
+       "zones": [
+        {"on": "a", "at": [[15.272, 4.6, 15.06], [18.472, 7.8, 16.66]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 4.6, 15.06], [69.728, 7.8, 16.66]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[15.272, 242.2, 15.06], [18.472, 245.4, 16.66]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 242.2, 15.06], [69.728, 245.4, 16.66]], "ring": [0.0, 1.6]}
+       ]
+      },
+      {
+       "id": "columns-pins",
+       "name": "The rail columns' pins in the next tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[15.272, 4.6, 18.43], [18.472, 7.8, 20.13]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 4.6, 18.43], [69.728, 7.8, 20.13]], "ring": [0.0, 1.6]}
+       ]
+      },
+      {
+       "id": "cassette-pins",
+       "name": "The cassette's pins in the next tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[13.4, 123.4, 19.23], [16.6, 126.6, 20.93]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[68.4, 123.4, 19.23], [71.6, 126.6, 20.93]], "ring": [0.0, 1.6]}
+       ]
+      }
+     ],
      "variant_fields": {
       "foam": {
        "template": ["foam"],
@@ -559,6 +657,114 @@
        },
        "mass_g": {"insert": 72.5},
        "note": "Light deck: under the pads only the 1.6 mm floor with its round openings and 24 posts (Ø3.7 and up) that carry the pads are left, 28.2 g less than a full deck. The rounds stand on the floor and the foam alone holds them upright: untested. The cartridge inserts' 9mm Luger tray with a 6.45 mm recess over each hole block and two drop-in pads of 6.35 mm closed-cell foam (cut sheet: 9mm-luger_foam-pads_6.35mm.svg). Pad holes Ø8.94, 0.90 × the 9.93 mm case base: a starting point, not a tested fit; cut the fit strip first (8.34–9.53). Per layer: the centre silica cassette (6.7 g of silica) and a rail column pair at each end, 12.3 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested.",
+       "rubs": [
+        {
+         "id": "columns",
+         "name": "The rail columns under the next tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[14.072, 3.4, 18.23], [19.672, 9.0, 18.43]], "ring": [1.6, 2.8]},
+          {"on": "a", "at": [[65.328, 3.4, 18.23], [70.928, 9.0, 18.43]], "ring": [1.6, 2.8]},
+          {"on": "b", "at": [[14.072, 3.4, -0.1], [19.672, 9.0, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[65.328, 3.4, -0.1], [70.928, 9.0, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[14.072, 241.0, -0.1], [19.672, 246.6, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[65.328, 241.0, -0.1], [70.928, 246.6, 0.1]], "ring": [1.9, 2.8]}
+         ]
+        },
+        {
+         "id": "cassette",
+         "name": "The centre cassette under the next tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[12.1, 122.1, 19.03], [17.9, 127.9, 19.23]], "ring": [1.6, 2.9]},
+          {"on": "a", "at": [[67.1, 122.1, 19.03], [72.9, 127.9, 19.23]], "ring": [1.6, 2.9]}
+         ]
+        },
+        {
+         "id": "columns-foot",
+         "name": "The rail columns on their tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["rail-columns"],
+         "zones": [
+          {"on": "a", "at": [[14.072, 3.4, -0.1], [19.672, 9.0, 0.1]], "ring": [1.85, 2.8]},
+          {"on": "a", "at": [[65.328, 3.4, -0.1], [70.928, 9.0, 0.1]], "ring": [1.85, 2.8]}
+         ]
+        },
+        {
+         "id": "cassette-foot",
+         "name": "The centre cassette in its tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["centre-cassette", "centre-cassette-lid"],
+         "zones": [
+          {"on": "a", "at": [[12.5, 117.1, -0.1], [17.5, 132.9, 0.1]]},
+          {"on": "a", "at": [[67.5, 117.1, -0.1], [72.5, 132.9, 0.1]]}
+         ]
+        },
+        {
+         "id": "pins",
+         "name": "The tray's pins in the rail columns",
+         "a": "tray",
+         "b": "rail-columns",
+         "mu": 0.3,
+         "press": "loose",
+         "zones": [
+          {"on": "a", "at": [[15.272, 4.6, 15.06], [18.472, 7.8, 16.66]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 4.6, 15.06], [69.728, 7.8, 16.66]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[15.272, 242.2, 15.06], [18.472, 245.4, 16.66]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 242.2, 15.06], [69.728, 245.4, 16.66]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "columns-pins",
+         "name": "The rail columns' pins in the next tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[15.272, 4.6, 18.43], [18.472, 7.8, 20.13]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 4.6, 18.43], [69.728, 7.8, 20.13]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "cassette-pins",
+         "name": "The cassette's pins in the next tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[13.4, 123.4, 19.23], [16.6, 126.6, 20.93]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[68.4, 123.4, 19.23], [71.6, 126.6, 20.93]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "foam",
+         "name": "The rounds in the foam",
+         "a": "rounds",
+         "b": "foam-pad",
+         "mu": null,
+         "press": null,
+         "squeezed": 0.55,
+         "zones": [{"on": "a", "at": [[0.827, 10.768, 8.61], [84.173, 239.232, 14.76]]}]
+        }
+       ],
        "pad": {"hole_diameter": 8.94, "area_cm2": 102.5, "thinnest_foam": 2.1, "fit_strip": [8.34, 8.64, 8.94, 9.23, 9.53]},
        "light_deck": {"posts": 24, "post_diameter_min": 3.7, "saves_g": 28.2},
        "hole_label": "Foam pad Ø8.94; no hex holes under it"
@@ -732,6 +938,104 @@
      ],
      "note": "Per layer: the centre silica cassette (7.3 g of silica) and a rail column pair at each end, 13.0 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested.",
      "round_g": 21,
+     "rubs": [
+      {
+       "id": "columns",
+       "name": "The rail columns under the next tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[14.072, 3.4, 19.71], [19.672, 9.0, 19.91]], "ring": [1.6, 2.8]},
+        {"on": "a", "at": [[65.328, 3.4, 19.71], [70.928, 9.0, 19.91]], "ring": [1.6, 2.8]},
+        {"on": "b", "at": [[14.072, 3.4, -0.1], [19.672, 9.0, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[65.328, 3.4, -0.1], [70.928, 9.0, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[14.072, 241.0, -0.1], [19.672, 246.6, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[65.328, 241.0, -0.1], [70.928, 246.6, 0.1]], "ring": [1.9, 2.8]}
+       ]
+      },
+      {
+       "id": "cassette",
+       "name": "The centre cassette under the next tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[12.1, 122.1, 20.51], [17.9, 127.9, 20.71]], "ring": [1.6, 2.9]},
+        {"on": "a", "at": [[67.1, 122.1, 20.51], [72.9, 127.9, 20.71]], "ring": [1.6, 2.9]}
+       ]
+      },
+      {
+       "id": "columns-foot",
+       "name": "The rail columns on their tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["rail-columns"],
+       "zones": [
+        {"on": "a", "at": [[14.072, 3.4, -0.1], [19.672, 9.0, 0.1]], "ring": [1.85, 2.8]},
+        {"on": "a", "at": [[65.328, 3.4, -0.1], [70.928, 9.0, 0.1]], "ring": [1.85, 2.8]}
+       ]
+      },
+      {
+       "id": "cassette-foot",
+       "name": "The centre cassette in its tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["centre-cassette", "centre-cassette-lid"],
+       "zones": [
+        {"on": "a", "at": [[12.5, 117.1, -0.1], [17.5, 132.9, 0.1]]},
+        {"on": "a", "at": [[67.5, 117.1, -0.1], [72.5, 132.9, 0.1]]}
+       ]
+      },
+      {
+       "id": "pins",
+       "name": "The tray's pins in the rail columns",
+       "a": "tray",
+       "b": "rail-columns",
+       "mu": 0.3,
+       "press": "loose",
+       "zones": [
+        {"on": "a", "at": [[15.272, 4.6, 16.28], [18.472, 7.8, 17.88]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 4.6, 16.28], [69.728, 7.8, 17.88]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[15.272, 242.2, 16.28], [18.472, 245.4, 17.88]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 242.2, 16.28], [69.728, 245.4, 17.88]], "ring": [0.0, 1.6]}
+       ]
+      },
+      {
+       "id": "columns-pins",
+       "name": "The rail columns' pins in the next tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[15.272, 4.6, 19.91], [18.472, 7.8, 21.61]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 4.6, 19.91], [69.728, 7.8, 21.61]], "ring": [0.0, 1.6]}
+       ]
+      },
+      {
+       "id": "cassette-pins",
+       "name": "The cassette's pins in the next tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[13.4, 123.4, 20.71], [16.6, 126.6, 22.41]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[68.4, 123.4, 20.71], [71.6, 126.6, 22.41]], "ring": [0.0, 1.6]}
+       ]
+      }
+     ],
      "variant_fields": {
       "foam": {
        "template": ["foam"],
@@ -766,6 +1070,114 @@
        },
        "mass_g": {"insert": 76.8},
        "note": "Light deck: under the pads only the 1.6 mm floor with its round openings and 14 posts (Ø4.0 and up) that carry the pads are left, 20.7 g less than a full deck. The rounds stand on the floor and the foam alone holds them upright: untested. The cartridge inserts' .45 ACP tray with a 6.45 mm recess over each hole block and two drop-in pads of 6.35 mm closed-cell foam (cut sheet: 45-acp_foam-pads_6.35mm.svg). Pad holes Ø10.88, 0.90 × the 12.09 mm case base: a starting point, not a tested fit; cut the fit strip first (10.16–11.61). Per layer: the centre silica cassette (7.3 g of silica) and a rail column pair at each end, 13.0 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested.",
+       "rubs": [
+        {
+         "id": "columns",
+         "name": "The rail columns under the next tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[14.072, 3.4, 19.71], [19.672, 9.0, 19.91]], "ring": [1.6, 2.8]},
+          {"on": "a", "at": [[65.328, 3.4, 19.71], [70.928, 9.0, 19.91]], "ring": [1.6, 2.8]},
+          {"on": "b", "at": [[14.072, 3.4, -0.1], [19.672, 9.0, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[65.328, 3.4, -0.1], [70.928, 9.0, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[14.072, 241.0, -0.1], [19.672, 246.6, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[65.328, 241.0, -0.1], [70.928, 246.6, 0.1]], "ring": [1.9, 2.8]}
+         ]
+        },
+        {
+         "id": "cassette",
+         "name": "The centre cassette under the next tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[12.1, 122.1, 20.51], [17.9, 127.9, 20.71]], "ring": [1.6, 2.9]},
+          {"on": "a", "at": [[67.1, 122.1, 20.51], [72.9, 127.9, 20.71]], "ring": [1.6, 2.9]}
+         ]
+        },
+        {
+         "id": "columns-foot",
+         "name": "The rail columns on their tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["rail-columns"],
+         "zones": [
+          {"on": "a", "at": [[14.072, 3.4, -0.1], [19.672, 9.0, 0.1]], "ring": [1.85, 2.8]},
+          {"on": "a", "at": [[65.328, 3.4, -0.1], [70.928, 9.0, 0.1]], "ring": [1.85, 2.8]}
+         ]
+        },
+        {
+         "id": "cassette-foot",
+         "name": "The centre cassette in its tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["centre-cassette", "centre-cassette-lid"],
+         "zones": [
+          {"on": "a", "at": [[12.5, 117.1, -0.1], [17.5, 132.9, 0.1]]},
+          {"on": "a", "at": [[67.5, 117.1, -0.1], [72.5, 132.9, 0.1]]}
+         ]
+        },
+        {
+         "id": "pins",
+         "name": "The tray's pins in the rail columns",
+         "a": "tray",
+         "b": "rail-columns",
+         "mu": 0.3,
+         "press": "loose",
+         "zones": [
+          {"on": "a", "at": [[15.272, 4.6, 16.28], [18.472, 7.8, 17.88]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 4.6, 16.28], [69.728, 7.8, 17.88]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[15.272, 242.2, 16.28], [18.472, 245.4, 17.88]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 242.2, 16.28], [69.728, 245.4, 17.88]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "columns-pins",
+         "name": "The rail columns' pins in the next tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[15.272, 4.6, 19.91], [18.472, 7.8, 21.61]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 4.6, 19.91], [69.728, 7.8, 21.61]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "cassette-pins",
+         "name": "The cassette's pins in the next tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[13.4, 123.4, 20.71], [16.6, 126.6, 22.41]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[68.4, 123.4, 20.71], [71.6, 126.6, 22.41]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "foam",
+         "name": "The rounds in the foam",
+         "a": "rounds",
+         "b": "foam-pad",
+         "mu": null,
+         "press": null,
+         "squeezed": 0.65,
+         "zones": [{"on": "a", "at": [[6.925, 7.425, 9.83], [78.075, 242.575, 15.98]]}]
+        }
+       ],
        "pad": {
         "hole_diameter": 10.88,
         "area_cm2": 118.8,
@@ -990,6 +1402,104 @@
       [74.22, 229.28]
      ],
      "round_g": 15,
+     "rubs": [
+      {
+       "id": "columns",
+       "name": "The rail columns under the next tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[14.072, 3.4, 18.23], [19.672, 9.0, 18.43]], "ring": [1.6, 2.8]},
+        {"on": "a", "at": [[65.328, 3.4, 18.23], [70.928, 9.0, 18.43]], "ring": [1.6, 2.8]},
+        {"on": "b", "at": [[14.072, 3.4, -0.1], [19.672, 9.0, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[65.328, 3.4, -0.1], [70.928, 9.0, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[14.072, 241.0, -0.1], [19.672, 246.6, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[65.328, 241.0, -0.1], [70.928, 246.6, 0.1]], "ring": [1.9, 2.8]}
+       ]
+      },
+      {
+       "id": "cassette",
+       "name": "The centre cassette under the next tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[12.1, 122.1, 19.03], [17.9, 127.9, 19.23]], "ring": [1.6, 2.9]},
+        {"on": "a", "at": [[67.1, 122.1, 19.03], [72.9, 127.9, 19.23]], "ring": [1.6, 2.9]}
+       ]
+      },
+      {
+       "id": "columns-foot",
+       "name": "The rail columns on their tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["rail-columns"],
+       "zones": [
+        {"on": "a", "at": [[14.072, 3.4, -0.1], [19.672, 9.0, 0.1]], "ring": [1.85, 2.8]},
+        {"on": "a", "at": [[65.328, 3.4, -0.1], [70.928, 9.0, 0.1]], "ring": [1.85, 2.8]}
+       ]
+      },
+      {
+       "id": "cassette-foot",
+       "name": "The centre cassette in its tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["centre-cassette", "centre-cassette-lid"],
+       "zones": [
+        {"on": "a", "at": [[12.5, 117.1, -0.1], [17.5, 132.9, 0.1]]},
+        {"on": "a", "at": [[67.5, 117.1, -0.1], [72.5, 132.9, 0.1]]}
+       ]
+      },
+      {
+       "id": "pins",
+       "name": "The tray's pins in the rail columns",
+       "a": "tray",
+       "b": "rail-columns",
+       "mu": 0.3,
+       "press": "loose",
+       "zones": [
+        {"on": "a", "at": [[15.272, 4.6, 15.06], [18.472, 7.8, 16.66]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 4.6, 15.06], [69.728, 7.8, 16.66]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[15.272, 242.2, 15.06], [18.472, 245.4, 16.66]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 242.2, 15.06], [69.728, 245.4, 16.66]], "ring": [0.0, 1.6]}
+       ]
+      },
+      {
+       "id": "columns-pins",
+       "name": "The rail columns' pins in the next tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[15.272, 4.6, 18.43], [18.472, 7.8, 20.13]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 4.6, 18.43], [69.728, 7.8, 20.13]], "ring": [0.0, 1.6]}
+       ]
+      },
+      {
+       "id": "cassette-pins",
+       "name": "The cassette's pins in the next tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[13.4, 123.4, 19.23], [16.6, 126.6, 20.93]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[68.4, 123.4, 19.23], [71.6, 126.6, 20.93]], "ring": [0.0, 1.6]}
+       ]
+      }
+     ],
      "variant_fields": {
       "foam": {
        "template": ["foam"],
@@ -1024,6 +1534,114 @@
        },
        "mass_g": {"insert": 72.5},
        "note": "Light deck: under the pads only the 1.6 mm floor with its round openings and 24 posts (Ø3.7 and up) that carry the pads are left, 28.4 g less than a full deck. The rounds stand on the floor and the foam alone holds them upright: untested. The cartridge inserts' .38 TPC (Taurus) tray with a 6.45 mm recess over each hole block and two drop-in pads of 6.35 mm closed-cell foam (cut sheet: 38-tpc_foam-pads_6.35mm.svg). Pad holes Ø8.94, 0.90 × the 9.93 mm case base: a starting point, not a tested fit; cut the fit strip first (8.34–9.53). .38 TPC: case size taken from its 9mm Luger parent, like the rim (provisional). Per layer: the centre silica cassette (6.7 g of silica) and a rail column pair at each end, 12.3 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested. Sized from the Taurus/CBC drawing: rim 9.76-9.95 mm, overall length 25.40-29.69 mm (max values used).",
+       "rubs": [
+        {
+         "id": "columns",
+         "name": "The rail columns under the next tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[14.072, 3.4, 18.23], [19.672, 9.0, 18.43]], "ring": [1.6, 2.8]},
+          {"on": "a", "at": [[65.328, 3.4, 18.23], [70.928, 9.0, 18.43]], "ring": [1.6, 2.8]},
+          {"on": "b", "at": [[14.072, 3.4, -0.1], [19.672, 9.0, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[65.328, 3.4, -0.1], [70.928, 9.0, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[14.072, 241.0, -0.1], [19.672, 246.6, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[65.328, 241.0, -0.1], [70.928, 246.6, 0.1]], "ring": [1.9, 2.8]}
+         ]
+        },
+        {
+         "id": "cassette",
+         "name": "The centre cassette under the next tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[12.1, 122.1, 19.03], [17.9, 127.9, 19.23]], "ring": [1.6, 2.9]},
+          {"on": "a", "at": [[67.1, 122.1, 19.03], [72.9, 127.9, 19.23]], "ring": [1.6, 2.9]}
+         ]
+        },
+        {
+         "id": "columns-foot",
+         "name": "The rail columns on their tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["rail-columns"],
+         "zones": [
+          {"on": "a", "at": [[14.072, 3.4, -0.1], [19.672, 9.0, 0.1]], "ring": [1.85, 2.8]},
+          {"on": "a", "at": [[65.328, 3.4, -0.1], [70.928, 9.0, 0.1]], "ring": [1.85, 2.8]}
+         ]
+        },
+        {
+         "id": "cassette-foot",
+         "name": "The centre cassette in its tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["centre-cassette", "centre-cassette-lid"],
+         "zones": [
+          {"on": "a", "at": [[12.5, 117.1, -0.1], [17.5, 132.9, 0.1]]},
+          {"on": "a", "at": [[67.5, 117.1, -0.1], [72.5, 132.9, 0.1]]}
+         ]
+        },
+        {
+         "id": "pins",
+         "name": "The tray's pins in the rail columns",
+         "a": "tray",
+         "b": "rail-columns",
+         "mu": 0.3,
+         "press": "loose",
+         "zones": [
+          {"on": "a", "at": [[15.272, 4.6, 15.06], [18.472, 7.8, 16.66]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 4.6, 15.06], [69.728, 7.8, 16.66]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[15.272, 242.2, 15.06], [18.472, 245.4, 16.66]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 242.2, 15.06], [69.728, 245.4, 16.66]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "columns-pins",
+         "name": "The rail columns' pins in the next tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[15.272, 4.6, 18.43], [18.472, 7.8, 20.13]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 4.6, 18.43], [69.728, 7.8, 20.13]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "cassette-pins",
+         "name": "The cassette's pins in the next tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[13.4, 123.4, 19.23], [16.6, 126.6, 20.93]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[68.4, 123.4, 19.23], [71.6, 126.6, 20.93]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "foam",
+         "name": "The rounds in the foam",
+         "a": "rounds",
+         "b": "foam-pad",
+         "mu": null,
+         "press": null,
+         "squeezed": 0.55,
+         "zones": [{"on": "a", "at": [[0.83, 10.772, 8.61], [84.17, 239.228, 14.76]]}]
+        }
+       ],
        "pad": {"hole_diameter": 8.94, "area_cm2": 102.5, "thinnest_foam": 2.1, "fit_strip": [8.34, 8.64, 8.94, 9.23, 9.53]},
        "light_deck": {"posts": 24, "post_diameter_min": 3.7, "saves_g": 28.4},
        "hole_label": "Foam pad Ø8.94; no hex holes under it"
@@ -1225,6 +1843,104 @@
       [74.9, 228.47]
      ],
      "round_g": 15,
+     "rubs": [
+      {
+       "id": "columns",
+       "name": "The rail columns under the next tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[14.072, 4.65, 23.55], [19.672, 10.25, 23.75]], "ring": [1.6, 2.8]},
+        {"on": "a", "at": [[65.328, 4.65, 23.55], [70.928, 10.25, 23.75]], "ring": [1.6, 2.8]},
+        {"on": "b", "at": [[14.072, 4.65, -0.1], [19.672, 10.25, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[65.328, 4.65, -0.1], [70.928, 10.25, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[14.072, 239.75, -0.1], [19.672, 245.35, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[65.328, 239.75, -0.1], [70.928, 245.35, 0.1]], "ring": [1.9, 2.8]}
+       ]
+      },
+      {
+       "id": "cassette",
+       "name": "The centre cassette under the next tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[12.1, 122.1, 24.35], [17.9, 127.9, 24.55]], "ring": [1.6, 2.9]},
+        {"on": "a", "at": [[67.1, 122.1, 24.35], [72.9, 127.9, 24.55]], "ring": [1.6, 2.9]}
+       ]
+      },
+      {
+       "id": "columns-foot",
+       "name": "The rail columns on their tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["rail-columns"],
+       "zones": [
+        {"on": "a", "at": [[14.072, 4.65, -0.1], [19.672, 10.25, 0.1]], "ring": [1.85, 2.8]},
+        {"on": "a", "at": [[65.328, 4.65, -0.1], [70.928, 10.25, 0.1]], "ring": [1.85, 2.8]}
+       ]
+      },
+      {
+       "id": "cassette-foot",
+       "name": "The centre cassette in its tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["centre-cassette", "centre-cassette-lid"],
+       "zones": [
+        {"on": "a", "at": [[12.5, 117.1, -0.1], [17.5, 132.9, 0.1]]},
+        {"on": "a", "at": [[67.5, 117.1, -0.1], [72.5, 132.9, 0.1]]}
+       ]
+      },
+      {
+       "id": "pins",
+       "name": "The tray's pins in the rail columns",
+       "a": "tray",
+       "b": "rail-columns",
+       "mu": 0.3,
+       "press": "loose",
+       "zones": [
+        {"on": "a", "at": [[15.272, 5.85, 19.42], [18.472, 9.05, 21.02]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 5.85, 19.42], [69.728, 9.05, 21.02]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[15.272, 240.95, 19.42], [18.472, 244.15, 21.02]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 240.95, 19.42], [69.728, 244.15, 21.02]], "ring": [0.0, 1.6]}
+       ]
+      },
+      {
+       "id": "columns-pins",
+       "name": "The rail columns' pins in the next tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[15.272, 5.85, 23.75], [18.472, 9.05, 25.45]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 5.85, 23.75], [69.728, 9.05, 25.45]], "ring": [0.0, 1.6]}
+       ]
+      },
+      {
+       "id": "cassette-pins",
+       "name": "The cassette's pins in the next tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[13.4, 123.4, 24.55], [16.6, 126.6, 26.25]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[68.4, 123.4, 24.55], [71.6, 126.6, 26.25]], "ring": [0.0, 1.6]}
+       ]
+      }
+     ],
      "patch": {
       "/print_files/1/note": "both halves of one tray",
       "/print_files/1/on": [["Tray front half", 1], ["Tray back half", 1]]
@@ -1266,6 +1982,114 @@
        },
        "mass_g": {"insert": 83.6},
        "note": "Light deck: under the pads only the 1.6 mm floor with its round openings and 20 posts (Ø4.0 and up) that carry the pads are left, 40.7 g less than a full deck. The rounds stand on the floor and the foam alone holds them upright: untested. The cartridge inserts' .38 Special tray with a 6.45 mm recess over each hole block and two drop-in pads of 6.35 mm closed-cell foam (cut sheet: 38-spl_foam-pads_6.35mm.svg). Pad holes Ø8.67, 0.90 × the 9.63 mm case base: a starting point, not a tested fit; cut the fit strip first (8.09–9.24). Rimmed case: the 11.18 mm rim has to squeeze through the pad hole on the way in. Per layer: the centre silica cassette (8.8 g of silica) and a rail column pair at each end, 14.9 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested. 75 rounds in two blocks (40 + 35) with standard 1.0 mm clearance over the rim and 2.06 mm walls. 75 is odd, so the back block has one row fewer, spaced a little wider.",
+       "rubs": [
+        {
+         "id": "columns",
+         "name": "The rail columns under the next tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[14.072, 4.65, 23.55], [19.672, 10.25, 23.75]], "ring": [1.6, 2.8]},
+          {"on": "a", "at": [[65.328, 4.65, 23.55], [70.928, 10.25, 23.75]], "ring": [1.6, 2.8]},
+          {"on": "b", "at": [[14.072, 4.65, -0.1], [19.672, 10.25, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[65.328, 4.65, -0.1], [70.928, 10.25, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[14.072, 239.75, -0.1], [19.672, 245.35, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[65.328, 239.75, -0.1], [70.928, 245.35, 0.1]], "ring": [1.9, 2.8]}
+         ]
+        },
+        {
+         "id": "cassette",
+         "name": "The centre cassette under the next tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[12.1, 122.1, 24.35], [17.9, 127.9, 24.55]], "ring": [1.6, 2.9]},
+          {"on": "a", "at": [[67.1, 122.1, 24.35], [72.9, 127.9, 24.55]], "ring": [1.6, 2.9]}
+         ]
+        },
+        {
+         "id": "columns-foot",
+         "name": "The rail columns on their tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["rail-columns"],
+         "zones": [
+          {"on": "a", "at": [[14.072, 4.65, -0.1], [19.672, 10.25, 0.1]], "ring": [1.85, 2.8]},
+          {"on": "a", "at": [[65.328, 4.65, -0.1], [70.928, 10.25, 0.1]], "ring": [1.85, 2.8]}
+         ]
+        },
+        {
+         "id": "cassette-foot",
+         "name": "The centre cassette in its tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["centre-cassette", "centre-cassette-lid"],
+         "zones": [
+          {"on": "a", "at": [[12.5, 117.1, -0.1], [17.5, 132.9, 0.1]]},
+          {"on": "a", "at": [[67.5, 117.1, -0.1], [72.5, 132.9, 0.1]]}
+         ]
+        },
+        {
+         "id": "pins",
+         "name": "The tray's pins in the rail columns",
+         "a": "tray",
+         "b": "rail-columns",
+         "mu": 0.3,
+         "press": "loose",
+         "zones": [
+          {"on": "a", "at": [[15.272, 5.85, 19.42], [18.472, 9.05, 21.02]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 5.85, 19.42], [69.728, 9.05, 21.02]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[15.272, 240.95, 19.42], [18.472, 244.15, 21.02]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 240.95, 19.42], [69.728, 244.15, 21.02]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "columns-pins",
+         "name": "The rail columns' pins in the next tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[15.272, 5.85, 23.75], [18.472, 9.05, 25.45]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 5.85, 23.75], [69.728, 9.05, 25.45]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "cassette-pins",
+         "name": "The cassette's pins in the next tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[13.4, 123.4, 24.55], [16.6, 126.6, 26.25]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[68.4, 123.4, 24.55], [71.6, 126.6, 26.25]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "foam",
+         "name": "The rounds in the foam",
+         "a": "rounds",
+         "b": "foam-pad",
+         "mu": null,
+         "press": null,
+         "squeezed": 0.53,
+         "zones": [{"on": "a", "at": [[-1.08, 10.352, 12.97], [86.08, 239.648, 19.12]]}]
+        }
+       ],
        "pad": {"hole_diameter": 8.67, "area_cm2": 117.0, "thinnest_foam": 2.8, "fit_strip": [8.09, 8.38, 8.67, 8.96, 9.24]},
        "light_deck": {"posts": 20, "post_diameter_min": 4.0, "saves_g": 40.7},
        "hole_label": "Foam pad Ø8.67; no hex holes under it",
@@ -1473,6 +2297,104 @@
       [74.9, 228.47]
      ],
      "round_g": 16,
+     "rubs": [
+      {
+       "id": "columns",
+       "name": "The rail columns under the next tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[14.072, 4.65, 24.11], [19.672, 10.25, 24.31]], "ring": [1.6, 2.8]},
+        {"on": "a", "at": [[65.328, 4.65, 24.11], [70.928, 10.25, 24.31]], "ring": [1.6, 2.8]},
+        {"on": "b", "at": [[14.072, 4.65, -0.1], [19.672, 10.25, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[65.328, 4.65, -0.1], [70.928, 10.25, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[14.072, 239.75, -0.1], [19.672, 245.35, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[65.328, 239.75, -0.1], [70.928, 245.35, 0.1]], "ring": [1.9, 2.8]}
+       ]
+      },
+      {
+       "id": "cassette",
+       "name": "The centre cassette under the next tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[12.1, 122.1, 24.91], [17.9, 127.9, 25.11]], "ring": [1.6, 2.9]},
+        {"on": "a", "at": [[67.1, 122.1, 24.91], [72.9, 127.9, 25.11]], "ring": [1.6, 2.9]}
+       ]
+      },
+      {
+       "id": "columns-foot",
+       "name": "The rail columns on their tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["rail-columns"],
+       "zones": [
+        {"on": "a", "at": [[14.072, 4.65, -0.1], [19.672, 10.25, 0.1]], "ring": [1.85, 2.8]},
+        {"on": "a", "at": [[65.328, 4.65, -0.1], [70.928, 10.25, 0.1]], "ring": [1.85, 2.8]}
+       ]
+      },
+      {
+       "id": "cassette-foot",
+       "name": "The centre cassette in its tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["centre-cassette", "centre-cassette-lid"],
+       "zones": [
+        {"on": "a", "at": [[12.5, 117.1, -0.1], [17.5, 132.9, 0.1]]},
+        {"on": "a", "at": [[67.5, 117.1, -0.1], [72.5, 132.9, 0.1]]}
+       ]
+      },
+      {
+       "id": "pins",
+       "name": "The tray's pins in the rail columns",
+       "a": "tray",
+       "b": "rail-columns",
+       "mu": 0.3,
+       "press": "loose",
+       "zones": [
+        {"on": "a", "at": [[15.272, 5.85, 19.88], [18.472, 9.05, 21.48]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 5.85, 19.88], [69.728, 9.05, 21.48]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[15.272, 240.95, 19.88], [18.472, 244.15, 21.48]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 240.95, 19.88], [69.728, 244.15, 21.48]], "ring": [0.0, 1.6]}
+       ]
+      },
+      {
+       "id": "columns-pins",
+       "name": "The rail columns' pins in the next tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[15.272, 5.85, 24.31], [18.472, 9.05, 26.01]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 5.85, 24.31], [69.728, 9.05, 26.01]], "ring": [0.0, 1.6]}
+       ]
+      },
+      {
+       "id": "cassette-pins",
+       "name": "The cassette's pins in the next tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[13.4, 123.4, 25.11], [16.6, 126.6, 26.81]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[68.4, 123.4, 25.11], [71.6, 126.6, 26.81]], "ring": [0.0, 1.6]}
+       ]
+      }
+     ],
      "patch": {
       "/print_files/1/note": "both halves of one tray",
       "/print_files/1/on": [["Tray front half", 1], ["Tray back half", 1]]
@@ -1514,6 +2436,114 @@
        },
        "mass_g": {"insert": 84.8},
        "note": "Light deck: under the pads only the 1.6 mm floor with its round openings and 20 posts (Ø4.0 and up) that carry the pads are left, 42.3 g less than a full deck. The rounds stand on the floor and the foam alone holds them upright: untested. The cartridge inserts' .357 Magnum tray with a 6.45 mm recess over each hole block and two drop-in pads of 6.35 mm closed-cell foam (cut sheet: 357-mag_foam-pads_6.35mm.svg). Pad holes Ø8.67, 0.90 × the 9.63 mm case base: a starting point, not a tested fit; cut the fit strip first (8.09–9.24). Rimmed case: the 11.18 mm rim has to squeeze through the pad hole on the way in. Per layer: the centre silica cassette (9.1 g of silica) and a rail column pair at each end, 15.4 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested. 75 rounds in two blocks (40 + 35) with standard 1.0 mm clearance over the rim and 2.06 mm walls. 75 is odd, so the back block has one row fewer, spaced a little wider.",
+       "rubs": [
+        {
+         "id": "columns",
+         "name": "The rail columns under the next tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[14.072, 4.65, 24.11], [19.672, 10.25, 24.31]], "ring": [1.6, 2.8]},
+          {"on": "a", "at": [[65.328, 4.65, 24.11], [70.928, 10.25, 24.31]], "ring": [1.6, 2.8]},
+          {"on": "b", "at": [[14.072, 4.65, -0.1], [19.672, 10.25, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[65.328, 4.65, -0.1], [70.928, 10.25, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[14.072, 239.75, -0.1], [19.672, 245.35, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[65.328, 239.75, -0.1], [70.928, 245.35, 0.1]], "ring": [1.9, 2.8]}
+         ]
+        },
+        {
+         "id": "cassette",
+         "name": "The centre cassette under the next tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[12.1, 122.1, 24.91], [17.9, 127.9, 25.11]], "ring": [1.6, 2.9]},
+          {"on": "a", "at": [[67.1, 122.1, 24.91], [72.9, 127.9, 25.11]], "ring": [1.6, 2.9]}
+         ]
+        },
+        {
+         "id": "columns-foot",
+         "name": "The rail columns on their tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["rail-columns"],
+         "zones": [
+          {"on": "a", "at": [[14.072, 4.65, -0.1], [19.672, 10.25, 0.1]], "ring": [1.85, 2.8]},
+          {"on": "a", "at": [[65.328, 4.65, -0.1], [70.928, 10.25, 0.1]], "ring": [1.85, 2.8]}
+         ]
+        },
+        {
+         "id": "cassette-foot",
+         "name": "The centre cassette in its tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["centre-cassette", "centre-cassette-lid"],
+         "zones": [
+          {"on": "a", "at": [[12.5, 117.1, -0.1], [17.5, 132.9, 0.1]]},
+          {"on": "a", "at": [[67.5, 117.1, -0.1], [72.5, 132.9, 0.1]]}
+         ]
+        },
+        {
+         "id": "pins",
+         "name": "The tray's pins in the rail columns",
+         "a": "tray",
+         "b": "rail-columns",
+         "mu": 0.3,
+         "press": "loose",
+         "zones": [
+          {"on": "a", "at": [[15.272, 5.85, 19.88], [18.472, 9.05, 21.48]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 5.85, 19.88], [69.728, 9.05, 21.48]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[15.272, 240.95, 19.88], [18.472, 244.15, 21.48]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 240.95, 19.88], [69.728, 244.15, 21.48]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "columns-pins",
+         "name": "The rail columns' pins in the next tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[15.272, 5.85, 24.31], [18.472, 9.05, 26.01]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 5.85, 24.31], [69.728, 9.05, 26.01]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "cassette-pins",
+         "name": "The cassette's pins in the next tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[13.4, 123.4, 25.11], [16.6, 126.6, 26.81]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[68.4, 123.4, 25.11], [71.6, 126.6, 26.81]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "foam",
+         "name": "The rounds in the foam",
+         "a": "rounds",
+         "b": "foam-pad",
+         "mu": null,
+         "press": null,
+         "squeezed": 0.53,
+         "zones": [{"on": "a", "at": [[-1.08, 10.352, 13.43], [86.08, 239.648, 19.58]]}]
+        }
+       ],
        "pad": {"hole_diameter": 8.67, "area_cm2": 117.0, "thinnest_foam": 2.8, "fit_strip": [8.09, 8.38, 8.67, 8.96, 9.24]},
        "light_deck": {"posts": 20, "post_diameter_min": 4.0, "saves_g": 42.3},
        "hole_label": "Foam pad Ø8.67; no hex holes under it",
@@ -1788,6 +2818,104 @@
      ],
      "note": "Per layer: the centre silica cassette (5.7 g of silica) and a rail column pair at each end, 11.1 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested.",
      "round_g": 3.4,
+     "rubs": [
+      {
+       "id": "columns",
+       "name": "The rail columns under the next tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[14.072, 5.2, 15.87], [19.672, 10.8, 16.07]], "ring": [1.6, 2.8]},
+        {"on": "a", "at": [[65.328, 5.2, 15.87], [70.928, 10.8, 16.07]], "ring": [1.6, 2.8]},
+        {"on": "b", "at": [[14.072, 5.2, -0.1], [19.672, 10.8, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[65.328, 5.2, -0.1], [70.928, 10.8, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[14.072, 239.2, -0.1], [19.672, 244.8, 0.1]], "ring": [1.9, 2.8]},
+        {"on": "b", "at": [[65.328, 239.2, -0.1], [70.928, 244.8, 0.1]], "ring": [1.9, 2.8]}
+       ]
+      },
+      {
+       "id": "cassette",
+       "name": "The centre cassette under the next tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[12.1, 122.1, 16.67], [17.9, 127.9, 16.87]], "ring": [1.6, 2.9]},
+        {"on": "a", "at": [[67.1, 122.1, 16.67], [72.9, 127.9, 16.87]], "ring": [1.6, 2.9]}
+       ]
+      },
+      {
+       "id": "columns-foot",
+       "name": "The rail columns on their tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["rail-columns"],
+       "zones": [
+        {"on": "a", "at": [[14.072, 5.2, -0.1], [19.672, 10.8, 0.1]], "ring": [1.85, 2.8]},
+        {"on": "a", "at": [[65.328, 5.2, -0.1], [70.928, 10.8, 0.1]], "ring": [1.85, 2.8]}
+       ]
+      },
+      {
+       "id": "cassette-foot",
+       "name": "The centre cassette in its tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["centre-cassette", "centre-cassette-lid"],
+       "zones": [
+        {"on": "a", "at": [[12.5, 117.1, -0.1], [17.5, 132.9, 0.1]]},
+        {"on": "a", "at": [[67.5, 117.1, -0.1], [72.5, 132.9, 0.1]]}
+       ]
+      },
+      {
+       "id": "pins",
+       "name": "The tray's pins in the rail columns",
+       "a": "tray",
+       "b": "rail-columns",
+       "mu": 0.3,
+       "press": "loose",
+       "zones": [
+        {"on": "a", "at": [[15.272, 6.4, 13.13], [18.472, 9.6, 14.73]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 6.4, 13.13], [69.728, 9.6, 14.73]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[15.272, 240.4, 13.13], [18.472, 243.6, 14.73]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 240.4, 13.13], [69.728, 243.6, 14.73]], "ring": [0.0, 1.6]}
+       ]
+      },
+      {
+       "id": "columns-pins",
+       "name": "The rail columns' pins in the next tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[15.272, 6.4, 16.07], [18.472, 9.6, 17.77]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[66.528, 6.4, 16.07], [69.728, 9.6, 17.77]], "ring": [0.0, 1.6]}
+       ]
+      },
+      {
+       "id": "cassette-pins",
+       "name": "The cassette's pins in the next tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[13.4, 123.4, 16.87], [16.6, 126.6, 18.57]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[68.4, 123.4, 16.87], [71.6, 126.6, 18.57]], "ring": [0.0, 1.6]}
+       ]
+      }
+     ],
      "variant_fields": {
       "foam": {
        "template": ["foam"],
@@ -1822,6 +2950,114 @@
        },
        "mass_g": {"insert": 70.6},
        "note": "Light deck: under the pads only the 1.6 mm floor with its round openings and 26 posts (Ø4.0 and up) that carry the pads are left, 36.5 g less than a full deck. The rounds stand on the floor and the foam alone holds them upright: untested. The cartridge inserts' .22 Long Rifle tray with a 6.45 mm recess over each hole block and two drop-in pads of 6.35 mm closed-cell foam (cut sheet: 22-lr_foam-pads_6.35mm.svg). Pad holes Ø5.17, 0.90 × the 5.74 mm case base: a starting point, not a tested fit; cut the fit strip first (4.82–5.51). Rimmed case: the 7.06 mm rim has to squeeze through the pad hole on the way in. Per layer: the centre silica cassette (5.7 g of silica) and a rail column pair at each end, 11.1 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested.",
+       "rubs": [
+        {
+         "id": "columns",
+         "name": "The rail columns under the next tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[14.072, 5.2, 15.87], [19.672, 10.8, 16.07]], "ring": [1.6, 2.8]},
+          {"on": "a", "at": [[65.328, 5.2, 15.87], [70.928, 10.8, 16.07]], "ring": [1.6, 2.8]},
+          {"on": "b", "at": [[14.072, 5.2, -0.1], [19.672, 10.8, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[65.328, 5.2, -0.1], [70.928, 10.8, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[14.072, 239.2, -0.1], [19.672, 244.8, 0.1]], "ring": [1.9, 2.8]},
+          {"on": "b", "at": [[65.328, 239.2, -0.1], [70.928, 244.8, 0.1]], "ring": [1.9, 2.8]}
+         ]
+        },
+        {
+         "id": "cassette",
+         "name": "The centre cassette under the next tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[12.1, 122.1, 16.67], [17.9, 127.9, 16.87]], "ring": [1.6, 2.9]},
+          {"on": "a", "at": [[67.1, 122.1, 16.67], [72.9, 127.9, 16.87]], "ring": [1.6, 2.9]}
+         ]
+        },
+        {
+         "id": "columns-foot",
+         "name": "The rail columns on their tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["rail-columns"],
+         "zones": [
+          {"on": "a", "at": [[14.072, 5.2, -0.1], [19.672, 10.8, 0.1]], "ring": [1.85, 2.8]},
+          {"on": "a", "at": [[65.328, 5.2, -0.1], [70.928, 10.8, 0.1]], "ring": [1.85, 2.8]}
+         ]
+        },
+        {
+         "id": "cassette-foot",
+         "name": "The centre cassette in its tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["centre-cassette", "centre-cassette-lid"],
+         "zones": [
+          {"on": "a", "at": [[12.5, 117.1, -0.1], [17.5, 132.9, 0.1]]},
+          {"on": "a", "at": [[67.5, 117.1, -0.1], [72.5, 132.9, 0.1]]}
+         ]
+        },
+        {
+         "id": "pins",
+         "name": "The tray's pins in the rail columns",
+         "a": "tray",
+         "b": "rail-columns",
+         "mu": 0.3,
+         "press": "loose",
+         "zones": [
+          {"on": "a", "at": [[15.272, 6.4, 13.13], [18.472, 9.6, 14.73]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 6.4, 13.13], [69.728, 9.6, 14.73]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[15.272, 240.4, 13.13], [18.472, 243.6, 14.73]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 240.4, 13.13], [69.728, 243.6, 14.73]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "columns-pins",
+         "name": "The rail columns' pins in the next tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[15.272, 6.4, 16.07], [18.472, 9.6, 17.77]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[66.528, 6.4, 16.07], [69.728, 9.6, 17.77]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "cassette-pins",
+         "name": "The cassette's pins in the next tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[13.4, 123.4, 16.87], [16.6, 126.6, 18.57]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[68.4, 123.4, 16.87], [71.6, 126.6, 18.57]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "foam",
+         "name": "The rounds in the foam",
+         "a": "rounds",
+         "b": "foam-pad",
+         "mu": null,
+         "press": null,
+         "squeezed": 0.34,
+         "zones": [{"on": "a", "at": [[-0.579, 13.193, 6.68], [85.579, 236.807, 12.83]]}]
+        }
+       ],
        "pad": {"hole_diameter": 5.17, "area_cm2": 128.0, "thinnest_foam": 1.8, "fit_strip": [4.82, 4.99, 5.17, 5.34, 5.51]},
        "light_deck": {"posts": 26, "post_diameter_min": 4.0, "saves_g": 36.5},
        "hole_label": "Foam pad Ø5.17; no hex holes under it",
@@ -1999,6 +3235,104 @@
      ],
      "note": "Per layer: the centre silica cassette (16.7 g of silica) and a rail column pair at each end, 27.3 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested.",
      "round_g": 24,
+     "rubs": [
+      {
+       "id": "columns",
+       "name": "The rail columns under the next tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[18.804, 4.8, 43.02], [25.204, 11.2, 43.22]], "ring": [1.6, 3.2]},
+        {"on": "a", "at": [[59.796, 4.8, 43.02], [66.196, 11.2, 43.22]], "ring": [1.6, 3.2]},
+        {"on": "b", "at": [[18.804, 4.8, -0.1], [25.204, 11.2, 0.1]], "ring": [1.9, 3.2]},
+        {"on": "b", "at": [[59.796, 4.8, -0.1], [66.196, 11.2, 0.1]], "ring": [1.9, 3.2]},
+        {"on": "b", "at": [[18.804, 238.8, -0.1], [25.204, 245.2, 0.1]], "ring": [1.9, 3.2]},
+        {"on": "b", "at": [[59.796, 238.8, -0.1], [66.196, 245.2, 0.1]], "ring": [1.9, 3.2]}
+       ]
+      },
+      {
+       "id": "cassette",
+       "name": "The centre cassette under the next tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "above",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[12.1, 122.1, 43.82], [17.9, 127.9, 44.02]], "ring": [1.6, 2.9]},
+        {"on": "a", "at": [[67.1, 122.1, 43.82], [72.9, 127.9, 44.02]], "ring": [1.6, 2.9]}
+       ]
+      },
+      {
+       "id": "columns-foot",
+       "name": "The rail columns on their tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["rail-columns"],
+       "zones": [
+        {"on": "a", "at": [[18.804, 4.8, -0.1], [25.204, 11.2, 0.1]], "ring": [1.85, 3.2]},
+        {"on": "a", "at": [[59.796, 4.8, -0.1], [66.196, 11.2, 0.1]], "ring": [1.85, 3.2]}
+       ]
+      },
+      {
+       "id": "cassette-foot",
+       "name": "The centre cassette in its tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "under",
+       "of": ["centre-cassette", "centre-cassette-lid"],
+       "zones": [
+        {"on": "a", "at": [[12.5, 117.1, -0.1], [17.5, 132.9, 0.1]]},
+        {"on": "a", "at": [[67.5, 117.1, -0.1], [72.5, 132.9, 0.1]]}
+       ]
+      },
+      {
+       "id": "pins",
+       "name": "The tray's pins in the rail columns",
+       "a": "tray",
+       "b": "rail-columns",
+       "mu": 0.3,
+       "press": "loose",
+       "zones": [
+        {"on": "a", "at": [[20.404, 6.4, 31.7], [23.604, 9.6, 33.3]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[61.396, 6.4, 31.7], [64.596, 9.6, 33.3]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[20.404, 240.4, 31.7], [23.604, 243.6, 33.3]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[61.396, 240.4, 31.7], [64.596, 243.6, 33.3]], "ring": [0.0, 1.6]}
+       ]
+      },
+      {
+       "id": "columns-pins",
+       "name": "The rail columns' pins in the next tray",
+       "a": "rail-columns",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[20.404, 6.4, 43.22], [23.604, 9.6, 44.92]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[61.396, 6.4, 43.22], [64.596, 9.6, 44.92]], "ring": [0.0, 1.6]}
+       ]
+      },
+      {
+       "id": "cassette-pins",
+       "name": "The cassette's pins in the next tray",
+       "a": "centre-cassette",
+       "b": "tray",
+       "mu": 0.3,
+       "press": "loose",
+       "next": true,
+       "zones": [
+        {"on": "a", "at": [[13.4, 123.4, 44.02], [16.6, 126.6, 45.72]], "ring": [0.0, 1.6]},
+        {"on": "a", "at": [[68.4, 123.4, 44.02], [71.6, 126.6, 45.72]], "ring": [0.0, 1.6]}
+       ]
+      }
+     ],
      "patch": {
       "/print_files/1/note": "both halves of one tray",
       "/print_files/1/on": [["Tray front half", 1], ["Tray back half", 1]],
@@ -2043,6 +3377,114 @@
        },
        "mass_g": {"insert": 116.8},
        "note": "Light deck: under the pads only the 1.6 mm floor with its round openings and 14 posts (Ø4.0 and up) that carry the pads are left, 85.1 g less than a full deck. The rounds stand on the floor and the foam alone holds them upright: untested. The cartridge inserts' .308 Winchester tray with a 6.45 mm recess over each hole block and two drop-in pads of 6.35 mm closed-cell foam (cut sheet: 308-win_foam-pads_6.35mm.svg). Pad holes Ø10.76, 0.90 × the 11.96 mm case base: a starting point, not a tested fit; cut the fit strip first (10.05–11.48). Per layer: the centre silica cassette (16.7 g of silica) and a rail column pair at each end, 27.3 g of PETG. Not printed yet: the rail columns' load in a tall stack is untested.",
+       "rubs": [
+        {
+         "id": "columns",
+         "name": "The rail columns under the next tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[18.804, 4.8, 43.02], [25.204, 11.2, 43.22]], "ring": [1.6, 3.2]},
+          {"on": "a", "at": [[59.796, 4.8, 43.02], [66.196, 11.2, 43.22]], "ring": [1.6, 3.2]},
+          {"on": "b", "at": [[18.804, 4.8, -0.1], [25.204, 11.2, 0.1]], "ring": [1.9, 3.2]},
+          {"on": "b", "at": [[59.796, 4.8, -0.1], [66.196, 11.2, 0.1]], "ring": [1.9, 3.2]},
+          {"on": "b", "at": [[18.804, 238.8, -0.1], [25.204, 245.2, 0.1]], "ring": [1.9, 3.2]},
+          {"on": "b", "at": [[59.796, 238.8, -0.1], [66.196, 245.2, 0.1]], "ring": [1.9, 3.2]}
+         ]
+        },
+        {
+         "id": "cassette",
+         "name": "The centre cassette under the next tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "above",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[12.1, 122.1, 43.82], [17.9, 127.9, 44.02]], "ring": [1.6, 2.9]},
+          {"on": "a", "at": [[67.1, 122.1, 43.82], [72.9, 127.9, 44.02]], "ring": [1.6, 2.9]}
+         ]
+        },
+        {
+         "id": "columns-foot",
+         "name": "The rail columns on their tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["rail-columns"],
+         "zones": [
+          {"on": "a", "at": [[18.804, 4.8, -0.1], [25.204, 11.2, 0.1]], "ring": [1.85, 3.2]},
+          {"on": "a", "at": [[59.796, 4.8, -0.1], [66.196, 11.2, 0.1]], "ring": [1.85, 3.2]}
+         ]
+        },
+        {
+         "id": "cassette-foot",
+         "name": "The centre cassette in its tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "under",
+         "of": ["centre-cassette", "centre-cassette-lid"],
+         "zones": [
+          {"on": "a", "at": [[12.5, 117.1, -0.1], [17.5, 132.9, 0.1]]},
+          {"on": "a", "at": [[67.5, 117.1, -0.1], [72.5, 132.9, 0.1]]}
+         ]
+        },
+        {
+         "id": "pins",
+         "name": "The tray's pins in the rail columns",
+         "a": "tray",
+         "b": "rail-columns",
+         "mu": 0.3,
+         "press": "loose",
+         "zones": [
+          {"on": "a", "at": [[20.404, 6.4, 31.7], [23.604, 9.6, 33.3]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[61.396, 6.4, 31.7], [64.596, 9.6, 33.3]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[20.404, 240.4, 31.7], [23.604, 243.6, 33.3]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[61.396, 240.4, 31.7], [64.596, 243.6, 33.3]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "columns-pins",
+         "name": "The rail columns' pins in the next tray",
+         "a": "rail-columns",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[20.404, 6.4, 43.22], [23.604, 9.6, 44.92]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[61.396, 6.4, 43.22], [64.596, 9.6, 44.92]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "cassette-pins",
+         "name": "The cassette's pins in the next tray",
+         "a": "centre-cassette",
+         "b": "tray",
+         "mu": 0.3,
+         "press": "loose",
+         "next": true,
+         "zones": [
+          {"on": "a", "at": [[13.4, 123.4, 44.02], [16.6, 126.6, 45.72]], "ring": [0.0, 1.6]},
+          {"on": "a", "at": [[68.4, 123.4, 44.02], [71.6, 126.6, 45.72]], "ring": [0.0, 1.6]}
+         ]
+        },
+        {
+         "id": "foam",
+         "name": "The rounds in the foam",
+         "a": "rounds",
+         "b": "foam-pad",
+         "mu": null,
+         "press": null,
+         "squeezed": 0.65,
+         "zones": [{"on": "a", "at": [[8.275, 11.101, 25.25], [76.725, 238.899, 31.4]]}]
+        }
+       ],
        "pad": {
         "hole_diameter": 10.76,
         "area_cm2": 114.0,
@@ -2063,7 +3505,8 @@
       }
      }
     }
-   ]
+   ],
+   "friction_max_n": 10
   }
  },
  "variants": {"insert": "Standard", "foam": "Foam deck"},

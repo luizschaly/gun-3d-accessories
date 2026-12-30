@@ -37,6 +37,7 @@ REPO = Path(__file__).resolve().parent.parent          # the product folder, pro
 ROOT = REPO.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import configpack as CP                                # noqa: E402  (reads and writes config.json)
+import rubs as RB                                      # noqa: E402
 from pool import pmap                                  # noqa: E402
 CALIBERS = {c["id"]: c for c in json.loads((ROOT / "calibers.json").read_text())["calibers"]}
 VERSION = "v10"
@@ -50,6 +51,7 @@ END_Y1 = {"9mm-luger": 11.4, "38-tpc": 11.4}            # end band depth kept fr
 C_CAS, C_LID = "#E3A33B", "#C98A2A"
 PIN_R, SOCKET_R = 1.55, 1.8  # rail columns: pins as the cassette's (Ø3.1); sockets over the tray's end-band pins
 RAIL_T, RAIL_H = 1.2, 2.0    # the rail: 1.2 mm wide (three lines of a 0.4 mm nozzle), 2 mm tall
+MU = 0.3                     # friction of plastic on plastic (assumed, as in the sliders' checks: nothing has been measured)
 GROUPS = {"tray": "Tray", "foam": "Foam", "silica": "Silica cassette", "columns": "Rail columns"}      # the viewer's groups of pieces, in menu order
 GROUP = {"tray": "tray", "foam-pad": "foam", "centre-cassette": "silica", "centre-cassette-lid": "silica", "rail-columns": "columns"}      # a piece's id: its group
 NOTES = dict.fromkeys(("357-mag", "38-spl"),     # caliber notes kept in config.json (and each caliber's "source" in calibers.json)
@@ -145,6 +147,32 @@ def tray_part(id_, name, file, mat, color, qty=1):
     return dict(id=id_, groups=[GROUP[id_]], name=name, **({"file": file} if file else {}), mat=mat, color=color, qty=qty)
 
 
+def rubs(p, items):
+    """Where a stack rubs, for the viewer (products/README.md, "Rubs"): the ends of what carries the next tray, and the pins, which have play. The columns' feet and the cassette's underside, which stand on this tray, are
+    drawn on themselves only: a part shows eight zones, and a tray has its pins and what stands under it. items: the supports as config.json has them."""
+    G, H, high = p["G"], p["cal"]["H"], PIN_H - 0.6                  # high: a pin, without its chamfered end
+    (cx0, cx1, cy0, cy1), low, half = p["bd"]["centre"], next(i["at"][2] for i in items if i["id"] == "centre-cassette"), col_af(G) / 2
+    pair, ends = p["tray_pins"][:2], ((cx0, cx0 + BL), (cx1 - BL, cx1))         # the front pair of columns: the back one is the same part
+    foot = [RB.on("a", (x0 + 0.5, cy0 + 0.5, -POCKET_D - low - RB.THICK), (x1 - 0.5, cy1 - 0.5, -POCKET_D - low + RB.THICK)) for x0, x1 in ends]      # the cassette's end blocks, of its own height
+    return [
+        RB.rub("columns", "The rail columns under the next tray", "rail-columns", "tray", MU, "above",
+               [RB.ring("a", q, PIN_R + 0.05, half, G - RB.THICK, G + RB.THICK) for q in pair] + [RB.ring("b", q, 1.9, half, -RB.THICK, RB.THICK) for q in p["tray_pins"]], next=True),
+        RB.rub("cassette", "The centre cassette under the next tray", "centre-cassette", "tray", MU, "above", [RB.ring("a", q, PIN_R + 0.05, BL / 2 - 0.1, G - low - RB.THICK, G - low + RB.THICK) for q in p["pins_cen"]], next=True),      # its end blocks, where the tray over them is solid for sure: round the pins'
+        RB.rub("columns-foot", "The rail columns on their tray", "rail-columns", "tray", MU, "under", [RB.ring("a", q, SOCKET_R + 0.05, half, -RB.THICK, RB.THICK) for q in pair], of=["rail-columns"]),
+        RB.rub("cassette-foot", "The centre cassette in its tray", "centre-cassette", "tray", MU, "under", foot, of=["centre-cassette", "centre-cassette-lid"]),
+        RB.rub("pins", "The tray's pins in the rail columns", "tray", "rail-columns", MU, "loose", [RB.ring("a", q, 0, 1.6, H + RB.THICK, H + 2.2 - 0.5) for q in p["tray_pins"]]),
+        RB.rub("columns-pins", "The rail columns' pins in the next tray", "rail-columns", "tray", MU, "loose", [RB.ring("a", q, 0, PIN_R + 0.05, G + RB.THICK, G + high) for q in pair], next=True),
+        RB.rub("cassette-pins", "The cassette's pins in the next tray", "centre-cassette", "tray", MU, "loose", [RB.ring("a", q, 0, PIN_R + 0.05, G - low + RB.THICK, G - low + high) for q in p["pins_cen"]], next=True),
+    ]
+
+
+def most_drag(cals):
+    """The most drag a joint of the highest stack that the viewer shows has, three layers, N: what stands on the lowest one, on its way through the cassette or the columns (viewer/friction.js, frictionMost())."""
+    each = [e["mass_g"]["insert"] + e["capacity"] * e["round_g"] + e["mass_g"]["supports_per_layer"] + e["supports"]["silica_g_per_layer"] for c in cals for _, e in CP.variants(c)]
+    own = [max(e["supports"]["mass_g_petg"]["centre-cassette"] + e["supports"]["mass_g_petg"]["centre-cassette-lid"] + e["supports"]["silica_g_per_layer"], 2 * e["supports"]["mass_g_petg"]["rail-columns"]) for c in cals for _, e in CP.variants(c)]
+    return max(MU * 9.81e-3 * (2 * g + o) for g, o in zip(each, own))
+
+
 def export(c, p, bearing):
     cid, cal, d = c["id"], p["cal"], p["d"]
     cb, cl, cs = p["centre"]
@@ -177,6 +205,7 @@ def export(c, p, bearing):
               "they are used (pins up), rail on the bed. No supports. PrusaSlicer warns about stability on the tall, slender "
               "rail columns: use a brim.",
         touches_tray_above_mm2=bearing)
+    c["rubs"] = rubs(p, items)
     c["files"] = {k.replace("-", "_"): f for k, f in files.items()}
     c["tray_parts"] = [tray_part("tray", "Tray", files["insert"], "pla", c["color"]),
                        tray_part("centre-cassette", "Centre cassette", files["centre-cassette"], "petg", C_CAS),
@@ -202,6 +231,8 @@ def load_config():
 
 def write_config(cfg):
     cfg["groups"] = [{"id": i, "name": n} for i, n in GROUPS.items()]
+    v = cfg["versions"][VERSION]
+    v["friction_max_n"] = RB.legend_end(most_drag(v["calibers"]))
     CP.save(REPO / "config.json", cfg)
 
 

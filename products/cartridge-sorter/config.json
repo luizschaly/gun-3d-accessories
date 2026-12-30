@@ -39,6 +39,7 @@
   "v7": {
    "title": "nearly twice as fast: a pour in 24 seconds",
    "version": "7",
+   "friction_max_n": 0.7,
    "templates": {
     "common": {
      "files": {"insert": "models/v7/{id}_route.stl", "motor": "models/v7/{id}_route.stl"},
@@ -609,6 +610,228 @@
        "color": "#C2C9C5",
        "g": 45.6,
        "variants": ["motor"]
+      }
+     ],
+     "rubs": [
+      {
+       "id": "cup",
+       "name": "The cup on the deck",
+       "a": "cup",
+       "b": "deck",
+       "mu": 0.3,
+       "press": "rests",
+       "of": ["cup"],
+       "share": 0.663,
+       "tilt": 48.5,
+       "zones": [
+        {"on": "a", "at": [[-75.5, -75.5, 0.3], [75.5, 75.5, 0.5]], "ring": [72.0, 75.5]},
+        {"on": "b", "at": [[-75.5, 55.344, 74.205], [75.5, 206.344, 74.405]], "ring": [72.0, 75.5]}
+       ]
+      },
+      {
+       "id": "collar",
+       "name": "The cup's collar on the deck's wall",
+       "a": "cup",
+       "b": "deck",
+       "mu": 0.3,
+       "press": "rests",
+       "of": ["cup"],
+       "share": 0.749,
+       "play": [0, -0.4, 0],
+       "tilt": 48.5,
+       "zones": [
+        {"on": "a", "at": [[-9.0, -82.4, 8.6], [9.0, -81.6, 10.4]]},
+        {"on": "b", "at": [[-9.0, 48.044, 82.555], [9.0, 48.844, 84.355]]}
+       ]
+      },
+      {
+       "id": "wheel",
+       "name": "The wheel on the base",
+       "a": "wheel-1",
+       "b": "base",
+       "mu": 0.3,
+       "press": "rests",
+       "of": ["wheel-1", "wheel-2", "wheel-3", "wheel-4", "wheel-5"],
+       "zones": [
+        {"on": "a", "at": [[-19.8, -19.8, -4.1], [19.8, 19.8, -3.9]], "ring": [8.4, 19.8]},
+        {"on": "b", "at": [[-19.8, -19.8, -4.1], [19.8, 19.8, -3.9]], "ring": [8.4, 19.8]}
+       ]
+      },
+      {
+       "id": "axle-1",
+       "name": "The wheel's plate 1 on its axle",
+       "a": "wheel-1",
+       "b": "axle",
+       "mu": 0.3,
+       "press": "loose",
+       "zones": [
+        {"on": "a", "at": [[-8.25, -8.25, 0.3], [8.25, 8.25, 1.5]], "ring": [7.95, 8.25]},
+        {"on": "b", "at": [[-8.25, -8.25, 0.3], [8.25, 8.25, 1.5]], "ring": [7.95, 8.25]}
+       ]
+      },
+      {
+       "id": "axle-2",
+       "name": "The wheel's plate 2 on its axle",
+       "a": "wheel-2",
+       "b": "axle",
+       "mu": 0.3,
+       "press": "loose",
+       "zones": [
+        {"on": "a", "at": [[-8.25, -8.25, 5.3], [8.25, 8.25, 15.7]], "ring": [7.95, 8.25]},
+        {"on": "b", "at": [[-8.25, -8.25, 5.3], [8.25, 8.25, 15.7]], "ring": [7.95, 8.25]}
+       ]
+      },
+      {
+       "id": "axle-3",
+       "name": "The wheel's plate 3 on its axle",
+       "a": "wheel-3",
+       "b": "axle",
+       "mu": 0.3,
+       "press": "loose",
+       "zones": [
+        {"on": "a", "at": [[-8.25, -8.25, 24.3], [8.25, 8.25, 26.5]], "ring": [7.95, 8.25]},
+        {"on": "b", "at": [[-8.25, -8.25, 24.3], [8.25, 8.25, 26.5]], "ring": [7.95, 8.25]}
+       ]
+      },
+      {
+       "id": "axle-4",
+       "name": "The wheel's plate 4 on its axle",
+       "a": "wheel-4",
+       "b": "axle",
+       "mu": 0.3,
+       "press": "loose",
+       "zones": [
+        {"on": "a", "at": [[-8.25, -8.25, 37.2], [8.25, 8.25, 46.1]], "ring": [7.95, 8.25]},
+        {"on": "b", "at": [[-8.25, -8.25, 37.2], [8.25, 8.25, 46.1]], "ring": [7.95, 8.25]}
+       ]
+      },
+      {
+       "id": "axle-5",
+       "name": "The wheel's plate 5 on its axle",
+       "a": "wheel-5",
+       "b": "axle",
+       "mu": 0.3,
+       "press": "loose",
+       "zones": [
+        {"on": "a", "at": [[-8.25, -8.25, 50.4], [8.25, 8.25, 66.1]], "ring": [7.95, 8.25]},
+        {"on": "b", "at": [[-8.25, -8.25, 50.4], [8.25, 8.25, 66.1]], "ring": [7.95, 8.25]}
+       ]
+      },
+      {
+       "id": "transfer",
+       "name": "The transfer gear on its arm",
+       "a": "transfer-gear",
+       "b": "gear-arm",
+       "mu": 0.3,
+       "press": "rests",
+       "of": ["transfer-gear"],
+       "zones": [
+        {"on": "a", "at": [[-6.5, -6.5, 58.3], [6.5, 6.5, 58.5]], "ring": [4.6, 6.5]},
+        {"on": "b", "at": [[48.463, 4.226, 58.1], [61.463, 17.226, 58.3]], "ring": [4.6, 6.5]}
+       ]
+      },
+      {
+       "id": "transfer-pin",
+       "name": "The transfer gear on its pin",
+       "a": "transfer-gear",
+       "b": "gear-arm",
+       "mu": 0.3,
+       "press": "loose",
+       "zones": [
+        {"on": "a", "at": [[-4.25, -4.25, 58.7], [4.25, 4.25, 90.867]], "ring": [3.9, 4.25]},
+        {"on": "b", "at": [[50.713, 6.476, 58.7], [59.213, 14.976, 90.867]], "ring": [3.9, 4.25]}
+       ]
+      },
+      {
+       "id": "drive",
+       "name": "The drive gear in the deck",
+       "a": "drive-gear",
+       "b": "deck",
+       "mu": 0.3,
+       "press": "rests",
+       "of": ["drive-gear", "crank-shaft", "crank-arm", "knob", "crank-cap", "coupling"],
+       "share": 0.937,
+       "tilt": 48.5,
+       "zones": [
+        {"on": "a", "at": [[-18.2, -18.2, -4.9], [18.2, 18.2, -0.1]], "ring": [13.25, 18.2]},
+        {"on": "b", "at": [[36.613, 33.785, 69.055], [73.313, 70.485, 73.855]], "ring": [13.25, 18.35]}
+       ]
+      },
+      {
+       "id": "drive-top",
+       "name": "The drive gear in the crank's tower",
+       "a": "drive-gear",
+       "b": "tower",
+       "mu": 0.3,
+       "press": null,
+       "variants": ["insert"],
+       "tilt": 48.5,
+       "zones": [
+        {"on": "a", "at": [[-8.05, -8.05, 15.2], [8.05, 8.05, 16.8]], "ring": [7.95, 8.05]},
+        {"on": "b", "at": [[46.713, 43.885, 89.155], [63.213, 60.385, 90.755]], "ring": [8.15, 8.25]}
+       ]
+      },
+      {
+       "id": "drive-top-motor",
+       "name": "The drive gear in the motor's head",
+       "a": "drive-gear",
+       "b": "motor-head",
+       "mu": 0.3,
+       "press": null,
+       "variants": ["motor"],
+       "tilt": 48.5,
+       "zones": [
+        {"on": "a", "at": [[-8.05, -8.05, 15.2], [8.05, 8.05, 16.8]], "ring": [7.95, 8.05]},
+        {"on": "b", "at": [[46.713, 43.885, 89.155], [63.213, 60.385, 90.755]], "ring": [8.15, 8.25]}
+       ]
+      },
+      {
+       "id": "shaft",
+       "name": "The crank's shaft in its tower",
+       "a": "crank-shaft",
+       "b": "tower",
+       "mu": 0.3,
+       "press": null,
+       "variants": ["insert"],
+       "tilt": 48.5,
+       "zones": [
+        {"on": "a", "at": [[-6.05, -6.05, 19.6], [6.05, 6.05, 76.8]], "ring": [5.95, 6.05]},
+        {"on": "b", "at": [[48.663, 45.835, 93.555], [61.263, 58.435, 151.555]], "ring": [6.2, 6.3]}
+       ]
+      },
+      {
+       "id": "knob",
+       "name": "The knob on the crank's arm",
+       "a": "knob",
+       "b": "crank-arm",
+       "mu": 0.3,
+       "press": "rests",
+       "of": ["knob"],
+       "share": 0.663,
+       "variants": ["insert"],
+       "turning": true,
+       "tilt": 48.5,
+       "zones": [
+        {"on": "a", "at": [[17.964, -44.695, 86.1], [33.564, -29.095, 86.3]], "ring": [4.6, 7.8]},
+        {"on": "b", "at": [[17.964, -44.695, 85.9], [33.564, -29.095, 86.1]], "ring": [4.6, 7.8]}
+       ]
+      },
+      {
+       "id": "knob-peg",
+       "name": "The knob round its peg",
+       "a": "knob",
+       "b": "crank-arm",
+       "mu": 0.3,
+       "press": "rests",
+       "of": ["knob"],
+       "share": 0.749,
+       "variants": ["insert"],
+       "turning": true,
+       "tilt": 48.5,
+       "zones": [
+        {"on": "a", "at": [[21.414, -41.245, 86.5], [30.114, -32.545, 111.0]], "ring": [3.95, 4.35]},
+        {"on": "b", "at": [[21.414, -41.245, 86.5], [30.114, -32.545, 111.0]], "ring": [3.95, 4.35]}
+       ]
       }
      ],
      "print_parts": [

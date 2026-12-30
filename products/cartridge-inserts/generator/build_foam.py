@@ -35,6 +35,12 @@ STRIP = (0.84, 0.87, 0.90, 0.93, 0.96)
 C_FOAM = "#2E3742"
 
 
+def foam_rub(holes, rim, z, base, hole):
+    """The rounds in the foam, for config.json's "rubs": nobody knows how hard it grips. z: the pads' underside; base, hole: how wide the case and the pads' holes are."""
+    lo, hi = (([f(v) + s * rim for v in zip(*holes)]) for f, s in ((min, -1), (max, 1)))
+    return [B.RB.rub("foam", "The rounds in the foam", "rounds", "foam-pad", None, None, [B.RB.on("a", (*lo, z + B.RB.THICK), (*hi, z + PAD_T - B.RB.THICK))], squeezed=round((base - hole) / 2 + 0.05, 2))]
+
+
 def build_caliber(c):
     """One caliber from the cartridge inserts' entry c: writes models/<ver>/<id>/ and returns c with the foam variant."""
     cid, ver, old = c["id"], B.VERSION, (c.get("variant_fields") or {}).get(VARIANT, {})
@@ -123,6 +129,7 @@ def build_caliber(c):
     entry["tray_parts"] = [B.tray_part("tray", "Tray", files["insert"], "pla", c["color"]), *c["tray_parts"][1:],
                            B.tray_part("foam-pad", "Foam pad", None, "foam", C_FOAM, 2)]
     entry["supports"] = c["supports"]
+    entry["rubs"] = c["rubs"] + foam_rub(holes, cal["rim"], zpad, base, dp)
     rmin = min(r for _, _, r in posts)
     entry["light_deck"] = {"posts": len(posts), "post_diameter_min": round(2 * rmin, 1), "floor": round(H - cal["depth"], 2),
                            "saves_g": round(full_g - tray_g, 1)}

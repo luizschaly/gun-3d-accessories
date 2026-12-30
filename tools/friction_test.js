@@ -5,10 +5,10 @@
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, "viewer", f), "utf8"), any = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : any, set: () => true, apply: () => any, construct: () => any });
 // The scripts as the page has them, one scope for all: what they ask of the page while they load is answered by a thing that is anything
-const { drawerPress, pressOf, loadOf, frictionMost, expandCal, partsData, use } = new Function("$", "document", "addEventListener", "Card", "Pieces", "ResizeObserver", "Site", "gl", "icon", "esc", "press", `
+const { drawerPress, pressOf, loadOf, frictionMost, rubGrams, layerGrams, expandCal, partsData, use } = new Function("$", "document", "addEventListener", "Card", "Pieces", "ResizeObserver", "Site", "gl", "icon", "esc", "press", "matchMedia", "canvas", "PHONE", `
   const LOOK = {}, HEAT = ["#2F9E6C"], hex = () => [0, 0, 0], drawersOf = c => c.drawers || [[0, 0, 0]], stopsOf = c => c.stops; let set;
   ${["config.js", "stress.js", "friction.js"].map(read).join("\n").replace(/"use strict";/g, "")}
-  return { drawerPress, pressOf, loadOf, frictionMost, expandCal, partsData, use: s => set = s };`)(() => any, any, () => {}, any, any, any, any, null, () => "", s => s, () => {});
+  return { drawerPress, pressOf, loadOf, frictionMost, rubGrams, layerGrams, expandCal, partsData, use: s => set = s };`)(() => any, any, () => {}, any, any, any, any, null, () => "", s => s, () => {}, () => any, any, "");
 let bad = 0;
 const ok = (what, good, more = "") => { if (!good) bad++; if (!good || !more.quiet) console.log(`${good ? "ok  " : "FAIL"} ${what}${more && !more.quiet ? ": " + more : ""}`); };
 const near = (what, got, want, by = 0.005) => ok(what, Math.abs(got - want) <= by, `${(+got).toFixed(3)}, by hand ${want.toFixed(3)}`), sum = list => list.reduce((a, b) => a + b, 0);
@@ -58,8 +58,11 @@ ok("no rounds, one round and all of them, anywhere on its way: every figure is f
 { const at = out => rule => pressOf(rule, { c, out, rounds: 4, rub: {} }), P = out => { const { g, y } = loadOf(c, 4); return drawerPress(c, out, g, y, 0); };
   near("a rail on one side, shut: half of what both press, N", at(0)("rail"), sum(P(0).rail) / 2, 1e-6); near("  its upper side isn't pressed", at(0)("rail-over"), 0); near("184 mm out the lower side takes the front", at(184)("rail"), P(184).rail[0] / 2, 1e-6); near("  and the upper one the rear", at(184)("rail-over"), P(184).rail[1] / 2, 1e-6);
   near("so do the channel's lips, below", at(184)("channel"), P(184).channel[0] / 2, 1e-6); near("  and above", at(184)("channel-over"), P(184).channel[1] / 2, 1e-6); }
-near("what stands on it, 1500 g, N", pressOf("above", { above: 1500 }), 14.715); near("  and with 100 g of its own", pressOf("under", { above: 1500, own: 100 }), 15.696);
+near("what stands on it, 1500 g, N", pressOf("above", { above: 1500 }), 14.715); near("  and with 80 and 20 g between", pressOf("under", { above: 1500, grams: { a: 80, b: 20, c: 7 }, rub: { of: ["a", "b"] } }), 15.696);
 near("what rests in a bearing: 200 and 50 g, leaning, 0.66 of it, N", pressOf("rests", { grams: { a: 200, b: 50, other: 9 }, rub: { of: ["a", "b", "gone"], share: 0.66 } }), 1.619); near("loose, standing still, N", pressOf("loose", {}), 0);
+{ const rub = { n: 4.8, turned: [0.9, 58] }; near("a lid's lug on its click, 10 degrees from shut, N", pressOf("click", { turned: 10, rub }), 4.8); near("  shut: it is past it", pressOf("click", { rub }), 0); near("  and far open", pressOf("click", { turned: 70, rub }), 0); }
+// A stackable tray of 100 g with two pairs of columns of 1.4 g, a cassette of 8 g with its lid, 1.5 g, and 6.7 g of silica: 119 g; with 2 rounds of 12 g, 143 g
+{ const t = { mass_g: { insert: 100 }, round_g: 12, supports: { silica_g_per_layer: 6.7, mass_g_petg: { "centre-cassette": 8, "centre-cassette-lid": 1.5, "rail-columns": 1.4 } } }, own = rubGrams(t); near("a layer of a stack, g", layerGrams(own, t, 0), 119); near("  with 2 rounds", layerGrams(own, t, 2), 143); near("  its cassette with the silica", own["centre-cassette"], 14.7); }
 ok("a force that nobody knows stays one", pressOf(null, {}) === null && pressOf(undefined, {}) === null);
 
 // ------------------------------------------------------------------ the products' rubs
@@ -69,13 +72,13 @@ for (const p of JSON.parse(fs.readFileSync(path.join(root, "products.json"))).pr
     const e = expandCal(packed, raw.templates, variant), at = [p.id, e.id, variant, front].filter(Boolean).join(" "), rubs = (e.rubs || []).filter(r => (!r.front || r.front === front) && (!r.variants || r.variants.includes(variant))), ids = new Set([...partsData(cfg, { ...raw }, e, variant, front || undefined).map(r => r.id), "rounds"]);
     const zones = new Map(), q = v => ok(v[0], v[1], { quiet: true });
     for (const r of rubs) {
-      many++; q([`${at}: ${r.id} has a name, two pieces, a coefficient`, r.name && r.a && r.b && r.mu > 0 && r.mu < 1.5]); q([`${at}: ${r.id}: ${r.a} and ${r.b} are there`, ids.has(r.a) && ids.has(r.b)]);
-      let rule = true; try { pressOf(r.press, { c: { ...e, front }, out: 0, rounds: 0, above: 0, own: 0, grams: {}, rub: r }); } catch { rule = false; } q([`${at}: ${r.id}: there is a rule "${r.press}"`, rule && (r.press === null || typeof r.press === "string")]);
-      for (const z of r.zones) { q([`${at}: ${r.id}: a zone is a box on one of the two`, /^[ab]$/.test(z.on) && z.at.length === 2 && z.at.flat().every(Number.isFinite) && z.at[0].every((v, i) => v < z.at[1][i])]); const k = r[z.on] + (z.side ? " " + z.side : ""), n = /^(rail|channel)/.test(r.press || "") ? 0 : 1; zones.set(k, (zones.get(k) || 0) + n); }
+      many++; q([`${at}: ${r.id} has a name, two pieces, a coefficient, or no force either`, r.name && r.a && r.b && r.mu === null ? r.press === null : r.mu > 0 && r.mu < 1.5]); q([`${at}: ${r.id}: ${r.a} and ${r.b} are there`, ids.has(r.a) && ids.has(r.b)]);
+      let rule = true; try { pressOf(r.press, { c: { ...e, front }, out: 0, rounds: 0, above: 0, grams: {}, rub: r }); } catch { rule = false; } q([`${at}: ${r.id}: there is a rule "${r.press}"`, rule && (r.press === null || typeof r.press === "string")]);
+      for (const z of r.zones) { q([`${at}: ${r.id}: a zone is a box on one of the two`, /^[ab]$/.test(z.on) && z.at.length === 2 && z.at.flat().every(Number.isFinite) && z.at[0].every((v, i) => v < z.at[1][i])]); const k = [r[z.on], z.nth, z.drawer].join(" "), n = /^(rail|channel)/.test(r.press || "") ? 0 : 1; zones.set(k, (zones.get(k) || 0) + n); }
       q([`${at}: ${r.id} has a zone`, r.zones.length > 0]);
     }
     for (const [k, n] of zones) q([`${at}: ${k} has ${n} zones of one place, and 8 are drawn, 4 of them for its runners`, n <= (/^cartridge-slider/.test(at) ? 4 : 8)]);
-    if (rubs.length) most = Math.max(most, frictionMost({ ...e, front }, rubs));
+    if (rubs.length) most = Math.max(most, frictionMost({ ...e, front }, rubs, variant));
   }
   if (!many) { ok(`${p.id}: no rubs, no legend`, !raw.friction_max_n); continue; }
   ok(`${p.id}: the legend ends where the most drag there can be does`, raw.friction_max_n >= most && raw.friction_max_n <= Math.max(1.25 * most, most + 1), `${raw.friction_max_n} N, the most is ${most.toFixed(2)}`);

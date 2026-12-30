@@ -18,6 +18,7 @@ from geometry import refresh_viewer, save
 from pool import pmap
 import configpack as CP
 import nose as N
+import rubs as RB
 
 HERE = Path(__file__).resolve().parent.parent
 VERSION = "v1"
@@ -166,9 +167,18 @@ def entry(cid, found, ring=True):
         "holes": [[round(x, 2), round(y, 2)] for x, y in k.holes], "height": k.z_deck, "hole_depth": round(k.z_deck - k.z_floor, 2), "size": [round(2 * k.r, 2), round(2 * k.r, 2), k.high], "layer_pitch": k.pitch,
         "foot": {"top_r": round(k.r_top, 2), "edge": round(C.reach(C.BEDDED)[1], 2), "ridge": round(k.r_ridge + (C.RIDGE_TOP + C.RIDGE) / 2, 2), "tall": C.RIDGE, "play": C.PLAY},      # how one can stands on another, for Try it (products/README.md)
         "explode": {"rounds": [0, 0, rounds_up], "next": [0, 0, round(k.z_top + lid_up + 24)]},
-        "files": {"insert": file("base"), "plain": file("base-plain")}, "stl": CP.stl_zip(HERE.name, VERSION, cid), "parts": parts, "specs": specs, "spec_shorts": shorts, "print_parts": rows, "print_files": plates,
+        "files": {"insert": file("base"), "plain": file("base-plain")}, "stl": CP.stl_zip(HERE.name, VERSION, cid), "parts": parts, "rubs": C.rubs(k, ring, {p["id"]: p["at"] for p in parts}, click["as drawn"]["n_each"], K.MU), "specs": specs, "spec_shorts": shorts, "print_parts": rows, "print_files": plates,
         "animations": [steps(k, file, ring)], "buy": [["Glue", GLUE], ["Foam, if you like", FOAM_DISC.format(disc)]], "print_source": SOURCE,
         "note": f"Not printed yet: every fit, the click and the lean (up to {lean:g}°) are calculated, so print the lock's test first."}
+
+
+def most_drag(entries):
+    """The most drag there can be in a stack of three, as many as the viewer shows, N: what stands on the lowest can's lid and rim (viewer/friction.js, frictionMost()); or on a click."""
+    most = 0.0
+    for e in (v for c in entries for _, v in CP.variants(c)):
+        g = {r["id"]: r["g"] for r in e["print_parts"] if not r.get("once")}
+        most = max(most, K.MU * 9.81e-3 * (2 * (sum(g.values()) + e["capacity"] * e["round_g"]) + g["lid"] + g["inlay"]), *(K.MU * r["n"] for r in e["rubs"] if "n" in r))
+    return most
 
 
 def all_sliced():
@@ -190,7 +200,7 @@ def main():
         "title": "Pocket can", "description": "A small round can with a lid that turns shut, for 12 cartridges (19 of .22 LR) in a pocket. The rounds stand bullets down in the same seats as in the slider's drawers. Cans stack on each other. In PETG, without supports.",
         "about": "Written by generator/build.py: don't edit by hand.", "angle": [-1.9, 0.42], "unit": "Can", "variants": {"insert": "Accent ring", "plain": "Plain"}, "default_variant": "insert", "print": {"profiles": PROFILES, "settings": SETTINGS, "bed": [180, 180]},
         "groups": [{"id": i, "name": n} for i, (n, _) in GROUPS.items()],
-        "versions": {VERSION: {"title": "Twist-lock can", "version": "1.0", "calibers": items}}})
+        "versions": {VERSION: {"title": "Twist-lock can", "version": "1.0", "friction_max_n": RB.legend_end(most_drag(items)), "calibers": items}}})
     print(f"{len(items)} calibers; " + ", ".join(f"{c['id']} {c['size'][0]:g} x {c['size'][2]:g} mm" for c in items))
     refresh_viewer()
 
