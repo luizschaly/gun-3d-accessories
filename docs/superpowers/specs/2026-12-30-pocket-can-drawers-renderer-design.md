@@ -27,7 +27,7 @@ Concept 1 (twist can); friction means drag force in newtons; extras a–h; subag
 ## Approaches
 
 **Rounds nose down**
-- *A seat for the nose and the deck higher up (picked).* A cone in the floor centres the nose, the deck holds the case. Works for all seven.
+- *A seat for the nose, and the deck at the case's body (picked).* A cone in the floor centres the nose, the deck holds the case. Works for all seven.
 - *Hang the round by its rim.* Only the rimmed calibers have a rim wide enough.
 - *One deep, solid hole block.* Simple, but far more plastic and hours.
 
@@ -53,7 +53,7 @@ Existing fields keep their names: `name`, `file`, `color`, `mat`, `qty`, `varian
 - The trays have no `print_parts` today: they get rows, with the masses and times they already have elsewhere. The viewer must show the same
   weights as before.
 - Each product's config gets `"groups": [{"id", "name"}]`, in menu order. A group holds the piece and all it depends on:
-  - **Slider:** Drawer, Front (knob or pull: front, knob, bar, bolts, cam, roof, cord or strip, card), Runners (runner, stop, spring, the tray's rails), Silica,
+  - **Slider:** Drawer, Front (knob or pull: front, knob, bar, bolts, cam, roof, cord or strip, card), Runners (runner, stop, spring; the rails they carry are one piece with the tray, so they are in Drawer), Silica,
     Frame and divider, Base and feet, Joining (clips, tie, pin), Carrying (handle, lock, its cover).
   - **Trays:** Tray, Foam, Silica cassette, Rail columns.
   - **Sorter:** Cup and feed, Chute, Chute's door, Wheel, Blades, Boxes, Crank, Motor, Stand. By what works together, from its README.
@@ -83,13 +83,16 @@ Existing fields keep their names: `name`, `file`, `color`, `mat`, `qty`, `varian
 ## 3. Drawers (slider, stays v13)
 
 - `calibers.json` gets `bullet_diameter` and `case_length`, each with its source. The .38 TPC's are provisional if nothing is published, and marked so.
-- **Seat:** the floor is closed under each round. A low cone ring centres the nose; the tip stands on the floor, so the room over a round stays what it is today.
-- **Deck:** a round hole at the case's body, `case_base` + 0.7 mm, with a lead-in. It holds at least 2 mm above the case's mouth, and for the .308 above its shoulder. The case's head stands at least 10 mm over it. Posts,
-  bumps and the tray's walls rise with it. Hexagons stay on the fronts and cards.
+- **Seat:** the floor is closed under each round, and a low cone ring centres the nose. It takes round, pointed, flat and hollow noses, and the .38 Special's flush wadcutter. The caliber's
+  longest round stands on the floor, so the room over it stays what it is today. A shorter, blunter one may stand on the ring a little higher, but its head never comes above the longest round's.
+  The generator tries a stand-in of each shape, for the seat is one design and the shapes aren't.
+- **Deck:** a round hole at the case's body, `case_base` + 0.7 mm, with a lead-in. It holds at least 2 mm above the case's mouth, and for the .308 above its shoulder. The case's head stands at least 10 mm over it. The top of the deck has to be at least at 14.1 mm (9mm, .38 TPC),
+  13.4 (.22 LR) and 35.1 (.308), against 14.0, 12.0 and 30.6 today; the other three keep today's height, which is already above their least. Posts and
+  bumps follow; only the .308's tray walls have to rise, inside its tall bay. Hexagons stay on the fronts and cards.
 - **Foam:** the pad goes to the same height; its holes stay 0.90 × the case base.
 - **Drawer height:** outside sizes stay, so frames, runners and fronts are unchanged and old drawers still fit. If a check shows a drawer must be
   taller, stop and tell the user: a new frame is a new version.
-- **Checks:** each round goes in straight, stands within 3° of upright, clears the bay's roof as the drawer moves and is lifted by its play, and comes out by its head. All existing checks still pass,
+- **Checks:** each round goes in straight, stands within 3° of upright (5° for noses other than the usual one), clears the bay's roof as the drawer moves and is lifted by its play, and comes out by its head. All existing checks still pass,
   and those about the old floor openings and hexagon holes are rewritten to say what is now true.
 - Stress, the calibration plate and the deck-click test follow the new shape. The config says `"nose": "down"`; the viewer draws rounds by it. Trays stay as they are.
 - **It stays v13** because it is unprinted and everything outside the drawer is the same. README and card are updated, and the README links to the commit before.
@@ -117,11 +120,12 @@ Existing fields keep their names: `name`, `file`, `color`, `mat`, `qty`, `varian
 - **Force** = friction coefficient × the force that presses the two faces together. At rest it is what it would take to start them sliding.
 - **Zones:** each product's config lists `rubs`: two part ids, what each zone is (a box in the part's own coordinates, on the rubbing face), the coefficient, and how the pressing force is found.
   A check fails if a zone isn't on the surface of both parts.
-- **Press, standing still:** from weights and lever arms, with what is chosen: rounds, how far a drawer is out, layers. For the slider it uses the sums Stress already uses.
-- **Press, Try it:** the same, with the acceleration and the hand's pull from the simulation, smoothed over 0.1 s. Stack contacts and the floor come from the simulation's contacts.
+- **Press, standing still:** from weights and lever arms, with what is chosen: rounds, how far a drawer is out, layers. For the slider it is a lever-arm sum of its own, quick enough for every frame, checked against the forces Stress finds.
+- **Press, Try it:** the same, with the acceleration and the hand's pull from the simulation, smoothed over 0.1 s. Today Try it brakes a drawer with a constant 0.3 × its weight, however
+  far it is out; it gets this sum instead, so the page never shows two different drags. A drawer far out is then harder to move than today. The tests that compare Try it with the tipping sums must still pass. Stack contacts and the floor come from the simulation's contacts.
 - **Sorter, Try it:** the worker reports contact points with their forces; they are drawn as spots on case and machine. Axles and bearings are zones.
-- **Sorter, Simulate:** recorded pours hold no forces. They are recorded beside the pours, by running the same seeds again. If a rerun doesn't give the same pour to the byte, the contacts are worked
-  out from the recorded movement instead. The pours and their scores don't change.
+- **Sorter, Simulate:** recorded pours hold no forces. They are recorded beside the pours, by running the same seeds again. If a rerun doesn't give the same pour to the byte, Simulate shows where
+  cases touch as **rubs, force not known**, and only Try it has their forces. The rerun is tried before anything else of this is planned. The pours and their scores don't change.
 - **Pocket can:** the lid's lugs and click. **Trays:** pins and column ends.
 - Where two parts rub but no force can be reckoned (the grip of foam, seals not in our sums), the face is hatched grey and the legend says **rubs, force not known**. Never a guessed number.
 - **Readout:** hover or tap a coloured face: the two parts, the force now, its highest so far, the coefficient.
@@ -158,7 +162,11 @@ The generators' shared seat and hole are written with the drawers and used by th
 - While a selection is hidden, a simulation with the same start gives the same movement.
 - Screenshots of every product looked at by eye.
 
-## 8. Left to the user
+## 8. Calls made after a builder's check
+
+The drawer's drag in Try it follows the new sum; the seat takes every common nose; no forces guessed for recorded pours; the tray isn't in the Runners group.
+
+## 9. Left to the user
 
 - **GitHub releases:** the site's STL links need a new release for the can and an updated one for the slider. We prepare them and publish only when told to.
 - Merging to `main`. Only the feature branch is pushed.
