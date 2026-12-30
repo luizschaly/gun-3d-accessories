@@ -203,7 +203,7 @@ is 1.3 times if one tab takes half.
 
 All of it. Look at these first:
 
-- **Warmth isn't in our sums.** The base and the plain cover are PLA, which softens from about 55 °C and gives slowly under load before that: think of a hot garage, or the sun on a wall.
+- **Warmth isn't in our sums.** The base, its feet, which keep a free column up, and the plain cover are PLA, which softens from about 55 °C and gives slowly under load before that: think of a hot garage, or the sun on a wall.
 - **A printer 0.1 mm fat or thin.** Everything should still move and hold, but a fat one leaves the frames 0.02 mm of play, and from a thin one they lift 0.8 mm before they hold.
 - **The knob's turn.** It should be light for two fingers, but only with the soft cord.
 - **Changing a spring** and **taking out a card** have never been tried by hand.
