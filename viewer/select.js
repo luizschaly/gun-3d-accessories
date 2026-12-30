@@ -6,11 +6,11 @@
 // A piece is a key, keyOf(): "<part>.<frame>.<drawer>.<which of the same>", the same on every page: runner.0.1.2. The part is its id in the config (products/README.md, "Parts"), the frame its number from
 // below, in a wall with its column and row when that isn't the first, "-" stands for no drawer. What is isolated or hidden is kept as marks, not as the pieces there are now: a key, the beginning of one ("runner":
 // every runner) or a group ("@runners"), so it holds for the next caliber, a higher stack and another page. A row of the list is every piece of its name, also those to come: row(); a piece clicked on the model is its key.
-// only(), hide(), bring() and through() take marks; keys are marks too. In the address: "only~<mark>~<mark>…" and "faded"; "hide<n>-<n>…" are lines of the Editor's list.
+// only(), hide(), bring() and through() take marks; keys are marks too. In the address: "only~<mark>~<mark>…" is what is isolated, "off~<mark>~…" what is hidden, out of that or of everything, and "faded"; an old link's "hide<n>-<n>…" are lines of the Editor's list.
 const Pieces = (() => {
   const picked = new Set(), hidden = new Set(), faded = new Set();      // keys: selected just now, out of sight, only faintly there
   const DEEP = 20, FAR = 5, BARE = { only: null, off: [], clear: [], fade: false, title: "" };      // how many steps back; px a pointer goes before it draws a box
-  // only: the marks that are left in sight (null: nothing is isolated), off: those hidden, clear: those one looks through (Fade, on a part), fade: what is out of sight is there faintly, title: what was isolated, in words
+  // only: the marks that are left in sight (null: nothing is isolated), off: those hidden, out of only or of everything, clear: those one looks through (Fade, on a part), fade: what is out of sight is there faintly, title: what was isolated, in words
   let S = BARE, back = [], lines = null;               // lines: what the address hides by its line of the list, until the list is there
   let holding = false, tapping = false, touched = false, box = null, asked = new Set();      // the key is down; Select is pressed; the selection was changed; {id, x, y, to, on}: the pointer that takes, and once on, its box; the marks by which some of them were taken: rows and groups of the list
   const able = () => !!gl && !!cfg && !!mode && mode !== "build", busy = () => MS.on || ED.on || !!PS.name;      // busy: a click is for something else (measuring, changing a part, its stress)
@@ -49,8 +49,9 @@ const Pieces = (() => {
 
   // ---- what is out of sight: worked out again when the pieces or the marks are others. What is isolated but isn't there (another front, another page) leaves no empty stage: then everything is shown
   const away = new Set(); let madeOf = null, madeBy = null;      // away: hidden, or with fade faintly there
+  const lone = (by = S) => by.only && [...index()].some(([k, p]) => some(by.only, k, p) && !some(by.off, k, p)) ? by.only : null;      // what is isolated, if any of it is here and not hidden: else the stage would be empty. Ask this, not S.only
   function made(by) {                                  // [away, faintly there] by these marks: keys
-    const now = index(), only = by.only && [...now].some(([k, p]) => some(by.only, k, p)) ? by.only : null, out = [], faint = [];
+    const now = index(), only = lone(by), out = [], faint = [];
     for (const [k, p] of now) { if (only && !some(only, k, p) || some(by.off, k, p)) { out.push(k); if (by.fade) faint.push(k); } else if (some(by.clear, k, p)) faint.push(k); }
     return [out, faint];
   }
@@ -71,8 +72,12 @@ const Pieces = (() => {
   }
 
   // ---- changing it
+  function here(by) {                                  // these marks, what is isolated without what isn't here any more
+    if (!by.only || !index().size) return by; if (!lone(by)) return { ...by, only: null, title: "" };
+    const only = by.only.filter(m => keysOf([m]).length); return only.length === by.only.length ? by : { ...by, only };
+  }
   const save = () => ({ current: saveCurrentHash, try: tryHash, playground: playHash, simulate: simHash, live: liveHash })[mode]();
-  function put(next, frame = true) { lines = null; back.push(S); if (back.length > DEEP) back.shift(); S = next; after(frame); }
+  function put(next, frame = true) { lines = null; back.push(S); if (back.length > DEEP) back.shift(); S = here(next); after(frame); }
   function after(frame) {
     sets(); if (mode === "current") { markPick(); about(); } says(); save(); redraw(); if (frame) closer();
   }
@@ -86,46 +91,44 @@ const Pieces = (() => {
     put({ ...S, only: tidy(marks), off: [], title });
   }
   function show() { if (S.only || S.off.length || S.clear.length) put(BARE); }
-  function hide(marks) {                               // the last one in sight: then everything is back
-    sets(); const keys = keysOf(marks); if (keys.every(k => away.has(k))) return;
-    if (!S.only) return put({ ...S, off: tidy([...S.off, ...marks], { grouped: false }) }, false);
-    if (inSight().every(k => keys.includes(k))) show(); else put({ ...S, only: less(S.only, keys), title: "" });
+  function hide(marks) {                               // the last one in sight of those isolated: then everything is back
+    sets(); const keys = keysOf(marks), alone = !!lone(); if (keys.every(k => away.has(k))) return; if (alone && inSight().every(k => keys.includes(k))) return show();
+    put({ ...S, off: tidy([...S.off, ...marks], { grouped: false }), title: "" }, alone);
   }
-  function bring(marks) {                              // some that were hidden are back
-    sets(); const keys = keysOf(marks); if (!keys.some(k => away.has(k))) return; if (S.only) return only([...S.only, ...marks]);
-    put({ ...S, off: less(S.off, keys), fade: S.fade && [...away].some(k => !keys.includes(k)) }, false);
+  function bring(marks) {                              // some that were hidden are back: no longer hidden, and among what is isolated
+    sets(); const keys = keysOf(marks), only = lone(), rest = [...away].some(k => !keys.includes(k)); if (!keys.some(k => away.has(k))) return;
+    put({ ...S, only: only && rest ? tidy([...only, ...marks.filter(m => !keysOf([m]).every(k => some(only, k, all.get(k))))]) : null, off: less(S.off, keys), fade: S.fade && rest, title: "" }, !!only);
   }
   function through(marks) { const keys = keysOf(marks); put({ ...S, clear: keys.every(k => some(S.clear, k, all.get(k))) ? less(S.clear, keys) : tidy([...S.clear, ...marks], { grouped: false }) }, false); }
   const fade = on => { if (apart() && on !== S.fade) put({ ...S, fade: on }); };
   const sight = by => made(by).join("|"), step = () => { const now = sight(S); let i = back.length - 1; while (i >= 0 && sight(back[i]) === now) i--; return i; };      // the last step back that one would see: what was isolated can be gone since
-  function undo() { if (holding || tapping) return false; const i = step(); if (i < 0) return false; S = back[i]; back.length = i; after(true); return true; }
+  function undo() { if (holding || tapping) return false; const i = step(); if (i < 0) return false; S = here(back[i]); back.length = i; after(true); return true; }
   function clear() { if (back.length) { back = []; says(); } }      // nothing to go back to: another product, or caliber
   function reset() { quit(); S = BARE; back = []; lines = null; says(); }
 
   // ---- the address
   function flags() {
-    if (lines) return [lines.flag]; sets(); const out = [];
-    if (S.only) { if (!all.size || away.size) out.push("only~" + S.only.join("~")); }
-    else if (away.size) { const n = mode === "current" ? partRows().flatMap((r, i) => named(r.name).every(k => away.has(k)) ? [[i + 1, named(r.name)]] : []) : []; out.push(n.flatMap(r => r[1]).length === away.size ? "hide" + n.map(r => r[0]).join("-") : "only~" + marksOf(inSight(), { wide: true }).join("~")); }
+    if (lines) return S.fade ? [lines.flag, "faded"] : [lines.flag];
+    const only = index().size ? lone() : S.only, out = [only && "only~" + only.join("~"), S.off.length && "off~" + S.off.join("~")].filter(Boolean);
     return out.length && S.fade ? [...out, "faded"] : out;
   }
   function read(fl) {                                  // what a link says of it; nothing: all is shown
-    reset(); const marks = (fl.find(f => f.startsWith("only~")) || "").split("~").slice(1).filter(m => /^@?[\w-]+(\.[\w-]+)*$/.test(m)), n = (fl.find(f => /^hide\d/.test(f)) || "").match(/\d+/g);
-    if (marks.length) S = { ...BARE, only: marks, fade: fl.includes("faded") }; else if (n) S = { ...BARE, fade: fl.includes("faded") };
-    if (!marks.length) lines = n ? { flag: "hide" + n.join("-"), is: (_, i) => n.includes(String(i + 1)) } : fl.includes("nocas") ? { flag: "nocas", is: r => r.kind === "support" || r.kind === "lid" } : null;
+    reset(); const said = flag => (fl.find(f => f.startsWith(flag)) || "").split("~").slice(1).filter(m => /^@?[\w-]+(\.[\w-]+)*$/.test(m)), only = said("only~"), off = said("off~"), n = (fl.find(f => /^hide\d/.test(f)) || "").match(/\d+/g);
+    if (only.length || off.length || n) S = { ...BARE, only: only.length ? only : null, off, fade: fl.includes("faded") };
+    if (!only.length && !off.length) lines = n ? { flag: "hide" + n.join("-"), is: (_, i) => n.includes(String(i + 1)) } : fl.includes("nocas") ? { flag: "nocas", is: r => r.kind === "support" || r.kind === "lid" } : null;
   }
-  const said = () => (plainHash(ADDRESS.next ?? location.hash)).split(/[/,]/).filter(f => /^(only~|hide\d|faded|nocas$)/.test(f)).join();      // what the address says of it now
-  const apartFrom = hash => plainHash(hash).split("/").filter(s => !/^(only~|hide\d|faded)/.test(s));      // an address of the sorter's pages, its places in order: what is isolated is one of its own
+  const said = () => (plainHash(ADDRESS.next ?? location.hash)).split(/[/,]/).filter(f => /^(only~|off~|hide\d|faded|nocas$)/.test(f)).join();      // what the address says of it now
+  const apartFrom = hash => plainHash(hash).split("/").filter(s => !/^(only~|off~|hide\d|faded)/.test(s));      // an address of the sorter's pages, its places in order: what is isolated is one of its own
   function settle() {                                  // a page has all of its pieces, or others than before: what isn't there any more is forgotten, and the address says what is
     index();
     if (lines && mode === "current") { const off = partRows().filter(lines.is).flatMap(r => row(r.name)); S = off.length ? { ...S, off } : BARE; lines = null; }
-    if (S.only) { const left = S.only.filter(m => [...all].some(([k, p]) => fits(m, k, p))); if (!left.length) S = BARE; else if (left.length < S.only.length) S = { ...S, only: left }; }
+    S = here(S);
     for (const k of picked) if (!all.has(k)) picked.delete(k);
     sets(); says(); if (mode !== "current" && flags().join() !== said()) save();      // the Editor does so itself, once all of it is there
   }
 
   // ---- selecting. It starts from what is isolated: a click on one of those takes it out, on a faint one adds it
-  function start() { sets(); picked.clear(); asked.clear(); touched = false; if (S.only && away.size) { for (const k of inSight()) picked.add(k); for (const m of S.only) asked.add(m); } if (mode === "playground") playHover(null); canvas.style.cursor = "crosshair"; redraw(); }
+  function start() { sets(); picked.clear(); asked.clear(); touched = false; if (lone() && away.size) { for (const k of inSight()) picked.add(k); for (const m of S.only) asked.add(m); } if (mode === "playground") playHover(null); canvas.style.cursor = "crosshair"; redraw(); }
   const handOn = () => LV.grab || ED.hand || TR.hand;      // the crank, a part's arrow, a part in Try it: the hand keeps it till it lets go
   function hold() { if (holding || tapping || !able() || busy() || handOn()) return; holding = true; start(); says(); }
   function choose(on) {                                // the button Select
@@ -189,8 +192,8 @@ const Pieces = (() => {
 
   // ---- the bar, the plate and the card
   function titled() {                                  // what is left in sight, in words
-    if (!S.only) { const names = [...new Set([...(away.size ? away : faded)].map(k => all.get(k).name))]; return `${names.length === 1 ? names[0] : plural(tally([...away]), "piece")} ${away.size && !S.fade ? "hidden" : "faded"}`; }
-    if (S.title) return S.title; const keys = inSight(), its = groups(); if (S.only.every(m => m[0] === "@") && S.only.length < 3) return S.only.map(m => its.find(g => "@" + g.id === m)?.name).filter(Boolean).join(", ");
+    if (!lone()) { const names = [...new Set([...(away.size ? away : faded)].map(k => all.get(k).name))]; return `${names.length === 1 ? names[0] : plural(tally([...away]), "piece")} ${away.size && !S.fade ? "hidden" : "faded"}`; }
+    if (S.title) return S.title; const keys = inSight(), its = groups(); if (S.only.every(m => m[0] === "@") && S.only.length < 3 && keysOf(S.only).length === keys.length) return S.only.map(m => its.find(g => "@" + g.id === m)?.name).filter(Boolean).join(", ");
     const names = [...new Set(keys.map(k => all.get(k).name))]; return names.length === 1 ? names[0] : "Your selection";
   }
   function says() {                                    // the bar, the plate and the two faces, as it is now
@@ -230,7 +233,7 @@ const Pieces = (() => {
   }
   // How a row stands: off (none of its pieces is in sight), part (so many of them are), on (it is selected, or what is isolated)
   function stateOf(keys) {
-    const out = keys.filter(k => away.has(k)).length, alone = S.only && away.size && !out && keys.length === all.size - away.size;
+    const out = keys.filter(k => away.has(k)).length, alone = lone() && away.size && !out && keys.length === all.size - away.size;
     return { off: out === keys.length, part: out < keys.length && out ? keys.length - out : 0, on: holding || tapping ? keys.every(k => picked.has(k)) : !!alone };
   }
   const rowOf = (s, inside) => `<li class="${s.off ? "away" : ""}${s.on ? " only" : ""}">${inside}</li>`, partly = (s, n) => s.part ? `${s.part} of ${n}` : "";

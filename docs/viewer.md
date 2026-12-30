@@ -283,9 +283,9 @@ and so is the next one without `v:foam`. Flags, comma separated:
 | `row` | the slider's frames side by side |
 | `out<mm>-<mm>…`, `shut` | how far each drawer is out, the lowest first |
 | `apart<n>` | taken apart, percent |
-| `hide<n>-<n>…` | parts hidden in the Editor, by their place in the Pieces list |
 | `only~<piece>~…` | only these pieces are to see, on every page but Build it: `@runners` is a group, `runner` every runner, `runner.0.1.0` one of them: the part, the frame from below, the drawer, and which of the same |
-| `faded` | with `only~` or `hide`: the others are faintly there |
+| `off~<piece>~…` | these pieces are hidden, written the same way; with `only~`, hidden out of what is isolated. What comes later, a base or another frame, is there unless it is named |
+| `faded` | with `only~` or `off~`: what is out of sight is faintly there |
 | `edit~<file>~<change>~…` | a part changed in the Editor; on every page |
 
 Old links keep working:
@@ -294,7 +294,8 @@ Old links keep working:
 - `#foam-cartridge-inserts/…` and `#foam-cartridge-slider/…` (the foam products before they became variants): the
   same view with the foam variant (`moved` in `products.json`);
 - a version that is gone: the current one;
-- the flag `plan`: Build it, with **Rounds and nozzle** open.
+- the flag `plan`: Build it, with **Rounds and nozzle** open;
+- `hide<n>-<n>…`: the parts at those places in the Editor's Pieces list are hidden; the address then says `off~…`.
 
 ## Phones and tablets
 
