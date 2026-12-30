@@ -193,8 +193,8 @@ const Site = (() => {
   addEventListener("hashchange", () => { if (P.box && P.box.open) P.box.close(); });      // Back, with the search open: its entries were for the view that was here
   for (const b of document.querySelectorAll(".search")) { b.addEventListener("click", palette); const s = b.querySelector("span"); if (s) s.innerHTML = caps("Ctrl+K"); }
 
-  // ---------------------------------------------------------------- the printing list's number, in the navbar of every page: how many products are in it (print/list.js, which every page loads after this)
-  const counted = () => { if (typeof PrintList !== "object") return; const n = PrintList.count(); for (const c of document.querySelectorAll(".nav .count")) { c.hidden = false; c.textContent = n; c.closest("a").setAttribute("aria-label", `Printing list, ${n} product${n === 1 ? "" : "s"}`); } };
+  // ---------------------------------------------------------------- the printing list's number, in the navbar of every page: how many items are in it (print/list.js, which every page loads after this)
+  const counted = () => { if (typeof PrintList !== "object") return; const n = PrintList.count(); for (const c of document.querySelectorAll(".nav .count")) { c.hidden = false; c.textContent = n; c.closest("a").setAttribute("aria-label", `Printing list, ${n} item${n === 1 ? "" : "s"}`); } };
   document.addEventListener("printlist", counted); addEventListener("DOMContentLoaded", counted);
 
   return { root, units, goTo, partOf, unfold, esc, icon, icons, keep, tint, slide, palette, commands, caps, calm, still, opened, timeOf, move, stop, flow, typing };
