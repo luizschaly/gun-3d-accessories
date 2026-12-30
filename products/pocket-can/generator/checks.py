@@ -24,6 +24,7 @@ TOUCH, RUB = 0.001, 0.02            # mm3: less is rounding; the most that two p
 FAT = 0.1
 GRIP = 10.0                         # mm: a head stands so far over the deck, for two fingers
 LEAN, LEAN_OTHERS = 3.0, 5.0        # degrees: a usual round, and one with another nose
+LAYER, JOINED = 0.2, 3.0             # mm: a layer; ceilings no further apart than this a slicer lays as one, seen in PrusaSlicer 2.7
 SKIN, GAP, BRIDGE, BED = 0.8, 0.4, 12.0, 180.0      # mm: the thinnest wall, the narrowest gap that stays open, the longest bridge, the bed
 E_PETG, MU = 2000.0, 0.3            # MPa; their friction on each other (both assumed)
 ALONG, ACROSS = 50.0, 25.0          # MPa: what printed PETG stands along its layers, and across them (assumed)
@@ -41,7 +42,7 @@ class Built:
     """A caliber's parts, made once."""
     def __init__(self, cid):
         k = self.k = C.can(cid)
-        self.base, self.plain, self.lid, self.ring = C.base(k), C.base(k, False), C.lid(k), C.ring(k)
+        self.base, self.plain, self.lid, self.inlay, self.ring = C.base(k), C.base(k, False), C.lid(k), C.inlay(k), C.ring(k)
         self.test = C.lock_test(k)
         self.shapes = {nose: N.round_shape(k.cal, nose) for nose in N.noses(k.cal)}
         # one round's seat and hole, its middle at 0, 0; and how high each nose stands there, on the built part
@@ -74,18 +75,18 @@ class Built:
 
 
 def whole(b):
-    """Every part is one watertight solid."""
+    """Every part is one watertight solid, and the inlay two."""
     out = {}
-    for name, m in {"base": b.base, "base-plain": b.plain, "lid": b.lid, "ring": b.ring, **b.test}.items():
+    for name, m in {"base": b.base, "base-plain": b.plain, "lid": b.lid, "inlay": b.inlay, "ring": b.ring, **b.test}.items():
         out[name] = round(m.volume() / 1000, 1)
-        need(len(m.decompose()) == 1 and to_mesh(m).is_watertight and m.volume() > 0, part=name, pieces=len(m.decompose()))
+        need(len(m.decompose()) == (2 if name == "inlay" else 1) and to_mesh(m).is_watertight and m.volume() > 0, part=name, pieces=len(m.decompose()))
     return {"cm3": out}
 
 
 def holds(b):
     """As many rounds as told, and a size that is about what was told. Between two rims there is room as the rounds stand upright."""
     k = b.k
-    across, _, high = size(b.base + b.lid + b.ring)
+    across, _, high = size(b.base + b.lid + b.inlay + b.ring)
     told = TOLD.get(k.id)
     gap = min(math.dist(p, q) for i, p in enumerate(k.holes) for q in k.holes[:i]) - k.rim
     return need(len(k.holes) == (19 if k.id == "22-lr" else 12) and gap >= 0.5 and (not told or max(abs(across - told[0]), abs(high - told[1])) <= NEAR), rounds=len(k.holes), across_mm=across, high_mm=high, told_mm=told, between_rims_mm=round(gap, 2))
@@ -183,14 +184,30 @@ def pulls(b):
 
 
 def stacks(b):
-    """A can stands on another's lid, its ribs in the grooves: it touches it, shares nothing with it, lifts straight off, and can't move aside by more than the play. Turned out of step it stands on top, and nothing locks."""
+    """A can stands on another's lid, flat on flat, the rim of the inlay in its groove: it touches it, shares nothing with it, lifts straight off, and can't move aside by more than the play. So it does whichever way it is turned, and nothing locks."""
     k = b.k
-    upper = b.base.translate((0, 0, k.pitch))
-    aside = {way: max(d for d in np.arange(0, 1.5, 0.05) if ov(b.lid, upper.translate((d * math.cos(a), d * math.sin(a), 0))) <= TOUCH) for way, a in (("x", 0.0), ("y", math.pi / 2), ("back", math.pi))}
-    lifts = max(ov(b.lid, upper.translate((0, 0, up))) for up in np.arange(0, 3, 0.2))
+    under, upper = b.lid + b.inlay, b.base.translate((0, 0, k.pitch))
+    far = lambda a: max(d for d in np.arange(0, 1.5, 0.05) if ov(under, upper.translate((d * math.cos(a), d * math.sin(a), 0))) <= TOUCH)      # noqa: E731
+    aside = {way: far(a) for way, a in (("x", 0.0), ("y", math.pi / 2), ("back", math.pi))}
+    lifts = max(ov(under, upper.translate((0, 0, up))) for up in np.arange(0, 3, 0.2))
     rests = ov(b.lid, upper.translate((0, 0, -0.05)))
-    turned = ov(b.lid, b.base.rotate((0, 0, 17)).translate((0, 0, k.z_top)))
-    return need(ov(b.lid, upper) <= TOUCH and lifts <= TOUCH and rests > 1.0 and max(aside.values()) <= 0.8 and turned <= TOUCH, pitch_mm=k.pitch, deep_mm=round(k.z_top - k.pitch, 2), aside_mm={n: round(float(v), 2) for n, v in aside.items()}, rests_on_mm2=round(rests / 0.05))
+    on_it = ov(b.inlay, upper.translate((0, 0, -C.DEEP + C.RIDGE + 0.02)))      # the inlay carries nothing: over its rim there is room
+    turned = max(ov(under, b.base.rotate((0, 0, a)).translate((0, 0, k.pitch))) for a in (17, 45, 90, 133))
+    return need(ov(under, upper) <= TOUCH and lifts <= TOUCH and rests > 5.0 and on_it <= TOUCH and max(aside.values()) <= 0.8 and turned <= TOUCH, pitch_mm=k.pitch, deep_mm=C.RIDGE, over_the_rim_mm=round(C.DEEP - C.RIDGE, 2), aside_mm={n: round(float(v), 2) for n, v in aside.items()}, rests_on_mm2=round(rests / 0.05))
+
+
+def inlay_holds(b):
+    """The inlay lies loose in the lid's top, and its edge under the lid's keeps it there, also turned over. Each half goes in with its straight edge first, under the bar, and pushed that way: what is still in the way of its round edge has to give."""
+    k, half = b.k, b.inlay.decompose()
+    half = max(half, key=lambda m: m.bounding_box()[3])
+    lies = ov(b.lid, b.inlay)
+    drops = next((up for up in np.arange(0.0, 2.0, 0.02) if ov(b.lid, half.translate((0, 0, up))) > TOUCH), math.inf)
+    pushed = max(d for d in np.arange(0, 0.6, 0.01) if ov(b.lid, half.translate((-d, 0, 0))) <= TOUCH)      # to the bar
+    edge = k.r_inlay + C.CATCH                                       # how far its round edge reaches; the lid's opening is k.r_inlay
+    ends = math.acos((k.r_inlay - C.ROUND_IT) * C.SNAPS / k.r_inlay)
+    give = max(edge - pushed * math.cos(a) - k.r_inlay for a in np.linspace(0, ends, 20))
+    least = min(z for z in np.arange(0.2, 3.0, 0.05) if (b.lid ^ ext(circle(k.r_foam - 0.5), k.z_ceiling + C.FOAM + z, k.z_ceiling + C.FOAM + z + 0.01)).volume() < 0.0099 * math.pi * (k.r_foam - 0.5) ** 2)      # the lid over the foam is whole up to there
+    return need(lies <= TOUCH and drops <= 0.3 and 0.05 <= give <= 0.2 and least >= C.ROOF - 0.051, moves_up_mm=round(float(drops), 2), gives_mm=round(give, 2), under_the_edge_mm=C.CATCH, roof_over_the_foam_mm=round(float(least), 2))
 
 
 def ring_fits(b):
@@ -202,8 +219,8 @@ def ring_fits(b):
 
 
 def longest_bridge(cs, below):
-    """How far a flat ceiling has to reach at most: from every place in it the shortest way across, of twelve directions, that rests on something at both ends; endless where none does. The slider's own looks along x and y only, and takes a ceiling whole:
-    the lid's grooves here are one net of rings and lines that runs out over its edge. A slicer lays all lines of one ceiling the same way, so in a part of a ring some are longer than this says."""
+    """How far a flat ceiling has to reach at most: from every place in it the shortest way across, of twelve directions, that rests on something at both ends; endless where none does. The slider's own looks along x and y only, and takes a ceiling whole.
+    A slicer lays all lines of one ceiling the same way, so some are longer than this says: that is what laid() measures."""
     inside_, held = cs.offset(-0.15, JoinType.Miter), below.offset(0.12, JoinType.Miter)      # below is a slice a little lower: a side at 45 degrees has come out by so much here
     x0, y0, x1, y1 = cs.bounds()
     spots = [(x, y) for x in np.arange(x0 + 0.05, x1, 0.8) for y in np.arange(y0 + 0.05, y1, 0.8)]
@@ -225,16 +242,44 @@ def longest_bridge(cs, below):
     return max(grid.values(), default=0.0)
 
 
+def laid(m) -> list:
+    """The bridges as a slicer lays them, [(how high, how long at most), ...]: layer by layer, what has nothing under it, and all lines of what is joined or nearly so one way: over the side on which it is narrowest.
+    What is about as wide on every side may be laid any way, so there the longest counts. It leaves out what is narrower than two lines. PrusaSlicer 2.7 laid 11.2 mm over the inlay's place, as this says, and 27 and 32 under the can before this one, where this says 36 and 44."""
+    out, below = [], m.slice(LAYER / 2)
+    for n in range(1, math.ceil(m.bounding_box()[5] / LAYER - 0.5)):
+        layer = m.slice((n + 0.5) * LAYER)
+        new = CrossSection.batch_boolean([c for c in (layer - below.offset(LAYER, JoinType.Miter)).decompose() if not c.offset(-0.3, JoinType.Round).is_empty()] or [CrossSection()], OpType.Add)
+        for group in new.offset(JOINED / 2, JoinType.Round).decompose() if not new.is_empty() else ():
+            free = new ^ group
+            x0, y0, x1, y1 = free.bounds()
+            dots = CrossSection.batch_boolean([rect(x, y, x + 0.02, y + 0.02) for x in np.arange(x0, x1, 0.7) for y in np.arange(y0, y1, 0.7)] or [free], OpType.Add) ^ free
+            at = np.array([p.to_polygons()[0].mean(axis=0) for p in dots.decompose()])
+            ways = range(0, 180, 15)
+            if len(at) > 3:
+                spread, axes = np.linalg.eigh(np.cov(at.T))
+                if spread[0] < 0.85 * spread[1]:
+                    ways = [math.degrees(math.atan2(axes[1, 0], axes[0, 0]))]
+            longest = 0.0
+            for deg in ways:
+                flat = free.rotate(-deg)
+                _, y0, _, y1 = flat.bounds()
+                rows = CrossSection.batch_boolean([rect(-200, y, 200, y + 0.01) for y in np.arange(y0 + 0.1, y1, 0.45)] or [CrossSection()], OpType.Add)
+                longest = max([longest] + [c.bounds()[2] - c.bounds()[0] for c in (flat ^ rows).decompose()])
+            out.append((round(n * LAYER, 2), round(longest + 2 * LAYER, 2)))      # both ends were cut back so much
+        below = layer
+    return out
+
+
 def poses(b):
-    """The parts as they print: the base upright, the lid on its top, the ring flat."""
-    return {"base": b.base, "base-plain": b.plain, "lid": C.printed("lid", b.lid), "ring": C.printed("ring", b.ring), **{n: C.printed(n, m) for n, m in b.test.items()}}
+    """The parts as they print: the base upright, the lid on its top, the inlay and the ring flat."""
+    return {"base": b.base, "base-plain": b.plain, "lid": C.printed("lid", b.lid), "inlay": C.printed("inlay", b.inlay), "ring": C.printed("ring", b.ring), **{n: C.printed(n, m) for n, m in b.test.items()}}
 
 
 def prints(b):
     """Each part as it prints stands on the bed, and has nothing steeper than 45 degrees over air but short bridges."""
     out = {}
     for name, m in poses(b).items():
-        hang = overhangs(m, longest_bridge)
+        hang = overhangs(m, longest_bridge) + laid(m)
         out[name] = need(abs(m.bounding_box()[2]) < 1e-6 and max(size(m)) <= BED and all(w <= BRIDGE for _, w in hang), part=name, size_mm=size(m), bridges_mm=sorted({w for _, w in hang}), at=sorted({(z, w) for z, w in hang if w > BRIDGE})[:5])
         out[name].pop("part"), out[name].pop("at")
     return out
@@ -249,7 +294,7 @@ def behind(cs, r) -> list:
         far = np.hypot(p[:, 0], p[:, 1])
         if piece.area() < 0.005 * (far.max() - far.min()):            # not the whole ray: the side of a mark runs along it
             continue
-        if far.max() > r - C.GRIP - C.CUT - 0.05 and far.max() - far.min() < SKIN - 0.01:
+        if far.max() > r - max(C.GRIP + C.CUT, C.SEAM) - 0.05 and far.max() - far.min() < SKIN - 0.01:
             x, y = p.mean(axis=0)
             out.append((round(math.degrees(math.atan2(y, x))), round(float(far.max() - far.min()), 2)))
     return out
@@ -260,7 +305,7 @@ def thick(b):
     k, out = b.k, {}
     for name, m in poses(b).items():
         full = m
-        if name != "ring":
+        if name not in ("ring", "inlay"):
             m = m ^ ext(circle(b.k.r - C.GRIP), -1, 200)
         top = m.bounding_box()[5]
         zs = np.linspace(0.45, top - 0.55, max(3, round(2 * top)))
@@ -273,14 +318,18 @@ def thick(b):
         thin, tight = lost(-r, r + 0.02, lambda moved, cs: cs - moved), lost(q, -q - 0.02, lambda moved, cs: moved - cs)
         points = [torn(cs, r) for cs in cuts]
         at = [round(float(z), 1) for z, a, c, d in zip(zs, points, points[1:], points[2:]) if a and c and d]
-        shell = [(round(float(z), 1), *hit) for z in zs for hit in behind(full.slice(z), k.r)] if name != "ring" else []
+        shell = []
+        for z in zs if name not in ("ring", "inlay") else ():
+            hits = behind(full.slice(z), k.r)
+            near = {deg for up in (-0.03, 0.03) for deg, _ in behind(full.slice(z + up), k.r)} if hits else ()      # a slice that grazes the level edge of a mark finds a film there, and just over and under it none
+            shell += [(round(float(z), 1), *hit) for hit in hits if hit[0] in near]
         lip = [tuple(round(v, 1) for v in c.bounds()) for cs in ([full.slice(top - 0.02)] if name in ("base", "base-plain") else []) for c in (cs - cs.offset(-r, JoinType.Miter).offset(r + 0.02, JoinType.Miter)).decompose() if c.area() > 0.15]
         need(not thin and not tight and not at and not shell and not lip, part=name, outside_at_z_deg_mm=shell[:4], deck_top_at_x_y=lip[:4], thin_at_z_x_y=thin[:4], tight_at_z_x_y=tight[:4], thin_at_a_point_at_z=at[:4])
         out[name] = len(cuts)
     return {"walls_from_mm": SKIN, "gaps_from_mm": GAP, "slices": out}
 
 
-CHECKS = {f.__name__: f for f in (whole, holds, stands, lid_room, turns, clicks, pulls, stacks, ring_fits, prints, thick)}
+CHECKS = {f.__name__: f for f in (whole, holds, stands, lid_room, turns, clicks, pulls, stacks, inlay_holds, ring_fits, prints, thick)}
 
 
 def all_checks(cid, tell=None) -> dict:

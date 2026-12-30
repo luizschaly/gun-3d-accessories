@@ -2,7 +2,7 @@
 
     python3 products/pocket-can/generator/build.py        (tools/build_all.py runs it, then tools/print_3mf.py)
 
-models/v1/<caliber>_<part>.stl is a part as it prints: base and base-plain (without the coloured ring), lid, ring, and the two pieces of the lock's test. can.py makes them, and checks.py looks at every one before it is written. The can comes
+models/v1/<caliber>_<part>.stl is a part as it prints: base and base-plain (without the coloured ring), lid, inlay (both halves), ring, and the two pieces of the lock's test. can.py makes them, and checks.py looks at every one before it is written. The can comes
 with a ring in the caliber's colour or without: config.json's variant "insert" is the one with it, "plain" the other.
 
 In config.json: mm, z up from what the can stands on, the can's axis at x, y = 0. The lid is drawn shut; "turns" is what opens it.
@@ -39,10 +39,10 @@ PROFILES = {"0.4": {"nozzle": 0.4, "layer_height": 0.2, "extrusion_width": 0.45,
             "0.6": {"nozzle": 0.6, "layer_height": 0.3, "extrusion_width": 0.65, "perimeters": 2, "infill": "15 % gyroid", "note": "quicker; the clicks are drawn for the 0.4 mm nozzle"}}
 SOURCE = "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, 3 perimeters, or 0.6 mm nozzle, 0.3 mm layers, 2 perimeters; 15 % gyroid. A faster printer needs less; not a timed print"
 
-BODY, LID = "#2B3231", "#4E5653"                                     # graphite, the lid a little lighter
+BODY, LID, INLAY = "#C9CDD0", "#C9CDD0", "#1B1D1F"                  # the slider's light grey, and its black
 # The viewer's groups of pieces, in menu order: {id: (name, the ids of its pieces)}. A piece's id is its row's
-GROUPS = {"body": ("Body", ["base", "test-lock-base"]), "lid": ("Lid and lock", ["lid", "test-lock-lid"]), "ring": ("Accent ring", ["ring"])}
-NAMES = {"base": "Base", "lid": "Lid", "ring": "Accent ring", "test-lock-base": "Lock test, base's half", "test-lock-lid": "Lock test, lid's half"}
+GROUPS = {"body": ("Body", ["base", "test-lock-base"]), "lid": ("Lid and lock", ["lid", "inlay", "test-lock-lid"]), "ring": ("Accent ring", ["ring"])}
+NAMES = {"base": "Base", "lid": "Lid", "inlay": "Lid's inlay, two halves", "ring": "Accent ring", "test-lock-base": "Lock test, base's half", "test-lock-lid": "Lock test, lid's half"}
 FOAM_DISC = "a 2 mm closed-cell foam disc, {} mm across, for the hollow in the lid: it takes some of the rattle"
 
 
@@ -56,7 +56,7 @@ def made(cid):
     """Checks a caliber's can, writes its models, and gives what the checks found."""
     found = K.all_checks(cid)
     k = C.can(cid)
-    for name, m in {"base": C.base(k), "base-plain": C.base(k, False), "lid": C.lid(k), "ring": C.ring(k), **C.lock_test(k)}.items():
+    for name, m in {"base": C.base(k), "base-plain": C.base(k, False), "lid": C.lid(k), "inlay": C.inlay(k), "ring": C.ring(k), **C.lock_test(k)}.items():
         save(C.printed(name, m), HERE / OUT / f"{cid}_{name}.stl")
     return found
 
@@ -68,27 +68,35 @@ def steps(k, file, ring):
     if ring:
         items.append({"id": "ring", "file": file("ring"), "name": "Accent ring", "color": k.cal["color"], "flip": True, "at": ring_at(k, 40), "alpha": 0})
     items += [{"id": "rounds", "rounds": True, "at": [0, 0, up], "alpha": 0},
-              {"id": "lid", "file": file("lid"), "flip": True, "name": "Lid", "color": LID, "at": [0, 0, round(k.z_rim + 2 * up, 2)], "alpha": 0, "turns": opens(k), "free": 1}]
+              {"id": "lid", "file": file("lid"), "flip": True, "name": "Lid", "color": LID, "at": [0, 0, round(k.z_rim + 2 * up, 2)], "alpha": 0, "turns": opens(k), "free": 1},
+              {"id": "inlay", "file": file("inlay"), "name": NAMES["inlay"], "color": INLAY, "at": inlay_at(k, 2 * up + 25), "alpha": 0, "turns": opens(k), "free": 1}]
     shut = [0, 0, k.z_rim]
     out = []
     if ring:
-        out.append({"caption": "Press the ring over the base's three lugs, its three tabs down into the notches: it snaps over a small ridge, and the lid keeps it there.", "short": "Press it over the three lugs, its tabs down into the notches.",
+        out.append({"caption": "Press the ring over the base's three lugs, its three pills into the notches: it snaps over a small ridge, and the lid keeps it there.", "short": "Press it over the three lugs, its pills into the notches.",
                     "set": {"ring": {"at": ring_at(k), "alpha": 1}}, "duration": 1.4, "hold": 1.8})
     out += [{"caption": f"Put the rounds in, bullets down: {len(k.holes)} of them. Each nose finds its seat in the floor, and the head stays up to grip.", "short": f"Put in {len(k.holes)}, bullets down. Each head stays up to grip.",
              "set": {"rounds": {"at": [0, 0, 0], "alpha": 1}}, "duration": 1.6, "hold": 1.6},
-            {"caption": "Set the lid on, its lines over the small circles on the base: it goes down between the lugs.", "short": "Hold its lines over the small circles. It goes down between the lugs.", "set": {"lid": {"at": shut, "alpha": 1}}, "duration": 1.8, "hold": 1.4},
-            {"caption": f"Turn it clockwise until it clicks, {round(k.turn)} degrees: each line then meets {meets(ring)}. To open it, turn it back past the same click. The lid is over the rounds and presses on none.",
-             "short": f"Turn it clockwise until it clicks and each line meets {meets(ring)}.", "more": "how it opens", "set": {"lid": {"free": 0}}, "duration": 1.4, "hold": 3}]
+            {"caption": "Press the two halves of the inlay into the lid's top, one either side of the bar: the straight edge goes in first, under the bar's, and then the round one snaps. No glue.", "short": "Put each half's straight edge in first, then press the round one until it snaps.",
+             "set": [{"lid": {"alpha": 1}, "inlay": {"alpha": 1}}, {"inlay": {"at": inlay_at(k, 2 * up)}}], "duration": 1.2, "hold": 1.6},
+            {"caption": "Set the lid on, its line over a small circle on the base: it goes down between the lugs.", "short": "Hold its line over a small circle. It goes down between the lugs.", "set": {"lid": {"at": shut}, "inlay": {"at": inlay_at(k)}}, "duration": 1.8, "hold": 1.4},
+            {"caption": f"Turn it clockwise until it clicks, {round(k.turn)} degrees: the line then meets a {pill_(ring)}. To open it, turn it back past the same click. The lid is over the rounds and presses on none.",
+             "short": f"Turn it clockwise until it clicks and the line meets a {pill_(ring)}.", "more": "how it opens", "set": {"lid": {"free": 0}, "inlay": {"free": 0}}, "duration": 1.4, "hold": 3}]
     return {"name": "Filling and shutting it", "variants": ["insert" if ring else "plain"], "items": items, "steps": out}
 
 
-def meets(ring) -> str:
-    """What a line on the lid meets when it is shut."""
-    return "a tab of the ring" if ring else "one on the base"
+def pill_(ring) -> str:
+    """What the line on the lid meets when it is shut."""
+    return "coloured pill" if ring else "pill on the base"
+
+
+def inlay_at(k, up=0.0):
+    x, y, z, *_ = C.inlay(k).bounding_box()
+    return [0, 0, round(z + up, 2)]
 
 
 def ring_at(k, up=0.0):
-    """The viewer turns a part over about the middle of its box, and the ring's isn't on the can's axis: it has a tab at the front and none at the back."""
+    """The viewer turns a part over about the middle of its box, and the ring's isn't on the can's axis: it has a pill at the front and none at the back."""
     x0, y0, z0, x1, y1, _ = C.ring(k).bounding_box()
     return [round(x0 + x1, 2) + 0.0, round(y0 + y1, 2), round(z0 + up, 2)]
 
@@ -108,7 +116,7 @@ def entry(cid, found, ring=True):
     def row(ident, name, col, **more):
         time, g, time6, g6 = sliced(name)
         return {"id": ident, "groups": groups_of(ident), "name": NAMES[ident], "file": file(name), "time": time, "g": g, "nozzle_0.6": {"time": time6, "g": g6}, "color": col, "qty": 1, "mat": "petg", "profile": "full", **more}
-    rows = [row("base", "base" if ring else "base-plain", BODY), row("lid", "lid", LID)] + ([row("ring", "ring", color)] if ring else []) + [row(t, t, c, once=True) for t, c in (("test-lock-base", BODY), ("test-lock-lid", LID))]
+    rows = [row("base", "base" if ring else "base-plain", BODY), row("lid", "lid", LID), row("inlay", "inlay", INLAY)] + ([row("ring", "ring", color)] if ring else []) + [row(t, t, c, once=True) for t, c in (("test-lock-base", BODY), ("test-lock-lid", LID))]
     whole = [r for r in rows if not r.get("once")]
     minutes = lambda t: int(t[:-3]) * 60 + int(t[-2:])               # noqa: E731
     of = lambda what: (lambda m, g: (f"{m // 60}h{m % 60:02d}", round(g, 1)))(sum(minutes(r["time"]) for r in what), sum(r["g"] for r in what))      # noqa: E731
@@ -118,7 +126,8 @@ def entry(cid, found, ring=True):
     ring_up = round(k.z_deck - k.z_rim + C.RING_H + 5)
     rounds_up = round(k.z_deck - k.z_floor + 14)
     lid_up = round(k.z_head + rounds_up + 8 - k.z_rim)
-    parts = [{"id": "lid", "groups": groups_of("lid"), "file": file("lid"), "name": NAMES["lid"], "color": LID, "flip": True, "at": [0, 0, k.z_rim], "explode": [0, 0, lid_up], "turns": opens(k)}]
+    parts = [{"id": "lid", "groups": groups_of("lid"), "file": file("lid"), "name": NAMES["lid"], "color": LID, "flip": True, "at": [0, 0, k.z_rim], "explode": [0, 0, lid_up], "turns": opens(k)},
+             {"id": "inlay", "groups": groups_of("inlay"), "file": file("inlay"), "name": NAMES["inlay"], "color": INLAY, "at": inlay_at(k), "explode": [0, 0, lid_up + 12], "turns": opens(k)}]
     if ring:
         parts.append({"id": "ring", "groups": groups_of("ring"), "file": file("ring"), "name": NAMES["ring"], "color": color, "flip": True, "at": ring_at(k), "explode": [0, 0, ring_up]})
 
@@ -127,9 +136,10 @@ def entry(cid, found, ring=True):
                "say": "Print the lock alone first, once for the whole order. Set the lid's half on the base's, turn it clockwise and back: it should click at both ends, and hold when you pull. If it is too stiff or doesn't click, change PRESS in can.py before you print a can.",
                "short": "Put the halves together and turn: it should click at both ends, and hold when you pull.", "more": "what to change if not"},
               {"name": "Base and lid", "file": f"{OUT}/{cid}_print-can{'' if ring else '-plain'}.3mf", "material": "PETG", "parts": [file("base" if ring else "base-plain"), file("lid")],
-               "note": "the base upright, the lid on its top; no supports", "short": "The base stands upright and the lid lies on its top. They need no supports."}]
+               "note": "the base upright, the lid on its top; no supports", "short": "The base stands upright and the lid lies on its top. They need no supports."},
+              {"name": "Lid's inlay", "file": f"{OUT}/{cid}_print-inlay.3mf", "material": "PETG", "parts": [file("inlay")], "note": "both halves, flat, the rim up; in black, or in any dark colour", "short": "Both halves lie flat, the rim up. Print them in black, or in any dark colour."}]
     if ring:
-        plates.append({"name": "Accent ring", "file": f"{OUT}/{cid}_print-ring.3mf", "material": "PETG", "parts": [file("ring")], "note": "flat, its tabs up, in the caliber's colour, or in any you like", "short": "It lies flat, its tabs up. Print it in the caliber's colour, or in any you like."})
+        plates.append({"name": "Accent ring", "file": f"{OUT}/{cid}_print-ring.3mf", "material": "PETG", "parts": [file("ring")], "note": "flat, its pills up, in the caliber's colour, or in any you like", "short": "It lies flat, its pills up. Print it in the caliber's colour, or in any you like."})
 
     usual, others = found["stands"]["usual"], [v for n, v in found["stands"].items() if n != "usual"]
     click, room = found["clicks"], found["lid_room"]["over_mm"]
@@ -139,12 +149,12 @@ def entry(cid, found, ring=True):
     n = len(k.holes)
     specs = {
         "Holds": f"{n} rounds of {cal['name']}, bullets down: {'one in the middle, six and twelve around it' if n == 19 else 'three in the middle and nine around them'}",
-        "Size": f"{2 * k.r:.1f} mm across, {k.z_top:.1f} mm high",
+        "Size": f"{2 * k.r:.1f} mm across, {k.high:.1f} mm high",
         "Rounds": f"each stands with its nose in a seat and its case in a round hole, {k.hole:.2f} mm wide. At least {min(v['over_the_deck_mm'] for v in found['stands'].values()):.1f} mm of it stands out, to grip. Estimated: by itself it leans up to {usual['leans_deg']:g}°"
                   + (f", with another nose up to {max(v['leans_deg'] for v in others):g}°" if others else "") + ", so two that lean toward each other can touch with their rims",
         "Lid": f"flat inside, {C.OVER_HEAD:g} mm over the round that stands highest, whatever its nose, and {room['usual']:g} mm over a usual one. Estimated: the edge of a head that leans still has {near:g} mm, so it presses on none. A hollow in its middle takes a 2 mm foam disc, {disc} mm across, flush with the rest, if you want less rattle",
-        "Lock": f"three lugs and a turn of {k.turn:.0f}°, clockwise to shut. A click at both ends, about {click['as drawn']['at_the_rim_n']:.0f} N at the rim, {click['thin']['at_the_rim_n']:.0f} to {click['fat']['at_the_rim_n']:.0f} N from a printer that is 0.1 mm off (Estimated). Shut, each line on the lid meets {meets(ring)}; open, it is over a small circle",
-        "Stacking": f"the ribs under one can stand in the grooves on the lid of another, {C.SINK:g} mm deep, with their fronts in line. It keeps a stack in line and doesn't lock: hold the lowest can to lift a stack. Each can adds {k.pitch:.1f} mm",
+        "Lock": f"three lugs and a turn of {k.turn:.0f}°, clockwise to shut. A click at both ends, about {click['as drawn']['at_the_rim_n']:.0f} N at the rim, {click['thin']['at_the_rim_n']:.0f} to {click['fat']['at_the_rim_n']:.0f} N from a printer that is 0.1 mm off (Estimated). Shut, the line on the lid meets a {pill_(ring)}; open, it is over a small circle",
+        "Stacking": f"the rim of the lid's inlay stands out {C.RIDGE:g} mm and goes into a groove under the next can, whichever way that is turned. It keeps a stack in line and doesn't lock: hold the lowest can to lift a stack. Each can adds {k.pitch:.1f} mm",
         "Print": f"about {time} and {grams:g} g of PETG, without supports: the base upright, the lid on its top",
         "Test": f"print the lock's test first ({t_time}, {t_grams:g} g)",
     }
@@ -153,9 +163,9 @@ def entry(cid, found, ring=True):
     return {
         "id": cid, "name": cal["name"], "label": cal["label"], "color": color, "capacity": n, "cartridge": {**cal["cartridge"], "case_length": cal["case_length"], "bullet_diameter": cal["bullet_diameter"]}, "round_g": cal["round_g"],
         "nose": "down", "seat_r": round(N.foot(cal), 2), "round": [*map(list, dict.fromkeys((round(r, 2), round(z, 2)) for r, z in N.profile(cal, steps=8)))],      # a round's outline, from its nose up (viewer/stack.js)
-        "holes": [[round(x, 2), round(y, 2)] for x, y in k.holes], "height": k.z_deck, "hole_depth": round(k.z_deck - k.z_floor, 2), "size": [round(2 * k.r, 2), round(2 * k.r, 2), k.z_top], "layer_pitch": k.pitch,
-        "foot": {"r": round(k.r_foot, 2), "top_r": round(k.r_top, 2), "deep": C.SINK, "bevel": round(k.r - k.r_top, 2)},      # how one can stands on another, for Try it
-        "explode": {"rounds": [0, 0, rounds_up], "next": [0, 0, round(k.z_top + lid_up + 12)]},
+        "holes": [[round(x, 2), round(y, 2)] for x, y in k.holes], "height": k.z_deck, "hole_depth": round(k.z_deck - k.z_floor, 2), "size": [round(2 * k.r, 2), round(2 * k.r, 2), k.high], "layer_pitch": k.pitch,
+        "foot": {"r": round(k.r - 1.6, 2), "top_r": round(k.r - 2.6, 2), "deep": C.RIDGE, "bevel": round(k.r - k.r_top, 2)},      # how one can stands on another, for Try it: it has no groove there, so what keeps two in line stands at the edge instead, with the same play
+        "explode": {"rounds": [0, 0, rounds_up], "next": [0, 0, round(k.z_top + lid_up + 24)]},
         "files": {"insert": file("base"), "plain": file("base-plain")}, "stl": CP.stl_zip(HERE.name, VERSION, cid), "parts": parts, "specs": specs, "spec_shorts": shorts, "print_parts": rows, "print_files": plates,
         "animations": [steps(k, file, ring)], "buy": [["Foam, if you like", FOAM_DISC.format(disc)]], "print_source": SOURCE,
         "note": f"Not printed yet: every fit, the click and the lean (up to {lean:g}°) are calculated, so print the lock's test first."}
@@ -163,7 +173,7 @@ def entry(cid, found, ring=True):
 
 def all_sliced():
     """Every part has its slicer's figures, and no figure is of a part that isn't there."""
-    want = {"base", "base-plain", "lid", "ring", "test-lock-base", "test-lock-lid"}
+    want = {"base", "base-plain", "lid", "inlay", "ring", "test-lock-base", "test-lock-lid"}
     wrong = {cid: sorted(want ^ set(SLICED.get(cid, {}))) for cid in C.CALIBERS if set(SLICED.get(cid, {})) != want}
     if wrong:
         raise SystemExit(f"SLICED doesn't have exactly the parts: {wrong}")
