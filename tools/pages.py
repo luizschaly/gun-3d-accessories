@@ -5,6 +5,7 @@
 - index.html: the products' cards and the navbar's product menu, by category (products.json; a product's words are in _data/docs.json), and
   what site/home.js works with (#facts): each card's figures for every caliber, from the configs, and what the search bar looks through.
 - docs/README.md: the tables of calibers.
+- _data/docs.json: each product's "print", the address of the Print files button on its doc page.
 - _layouts/default.html (the docs), 404.html and print.html (the printing list): the navbar and the foot, copied from index.html.
 - search.json: the docs' sections, for the search in the navbar (site/site.js), from the Markdown files _data/docs.json lists.
 """
@@ -98,8 +99,9 @@ class Site:
         test = self.configs["sorter"]["simulation"]["test"]
         for g in self.goods.values():
             g["text"] = g["text"].format(right=test["right"], cases=test["cases"])
-        for k, g in self.goods.items():      # its own page of the printing guide, for its first caliber and usual variant; site/home.js puts the chosen caliber there
-            g["see"] = f'print.html#see/{g["id"]}/{next(iter(of[k]))}/{self.configs[k].get("default_variant", "insert")}'
+        for k, g in self.goods.items():      # the files on its own page of the printing guide, for its first caliber, usual variant and usual front; site/home.js puts the chosen caliber there
+            front = next(iter(list(self.configs[k]["versions"].values())[0].get("fronts") or {}), None)
+            g["see"] = "/".join(x for x in ("print.html#see", g["id"], next(iter(of[k])), self.configs[k].get("default_variant", "insert"), front, "files") if x)
 
     def facts(self):
         """#facts, what site/home.js works with."""
@@ -142,6 +144,15 @@ def home(page, site):
     for name, block, end in (("cards", cards, "  "), ("goods", menu, "        ")):
         page = re.sub(rf"(<!-- {name} -->).*?(<!-- /{name} -->)", lambda m: f"{m[1]}\n{block}\n{end}{m[2]}", page, flags=re.S)
     return re.sub(r'(<script type="application/json" id="facts">).*?(</script>)', lambda m: m[1] + json.dumps(site.facts(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + m[2], page, flags=re.S)
+
+
+# ---------------------------------------------------------------- the doc pages' Print files button
+def buttons(text, goods):
+    """_data/docs.json with "print" for each product, after its "open": where its doc page's button (_layouts/default.html) leads, the same as its card's."""
+    text = re.sub(r',\s*"print": "[^"]*"', "", text)
+    for g in goods:
+        text = text.replace(f'"open": "{g["id"]}",', f'"open": "{g["id"]}", "print": "{g["see"]}",')
+    return text
 
 
 # ---------------------------------------------------------------- the navbar and the foot, on every page
@@ -206,7 +217,8 @@ def pages():
     """{file: its text as it should be}"""
     site = Site()
     source, guide = home((ROOT / "index.html").read_text(), site), ROOT / "docs/README.md"
-    out = {ROOT / "index.html": source, guide: re.sub(r"(<!-- calibers -->).*?(<!-- /calibers -->)", lambda m: f"{m[1]}\n\n{site.tables()}\n\n{m[2]}", guide.read_text(), flags=re.S)}
+    listed = ROOT / "_data/docs.json"
+    out = {ROOT / "index.html": source, listed: buttons(listed.read_text(), site.goods.values()), guide: re.sub(r"(<!-- calibers -->).*?(<!-- /calibers -->)", lambda m: f"{m[1]}\n\n{site.tables()}\n\n{m[2]}", guide.read_text(), flags=re.S)}
     for name, here, plain_ in (("_layouts/default.html", "docs/", False), ("404.html", "", False), ("print.html", "print.html", True)):
         out[ROOT / name] = shared((ROOT / name).read_text(), source, here, plain_)
     return out | {ROOT / "search.json": search(site.docs, out)}

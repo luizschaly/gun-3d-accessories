@@ -71,7 +71,7 @@
   <main class="text" id="text">
     {%- if here.frames %}
     <div class="stand"><a class="shot" data-frames="{{ here.frames }}" href="{{ site.baseurl }}/viewer.html#{{ here.open }}" aria-label="{{ here.title }} in the viewer"></a>
-      <div class="acts"><a class="btn main" href="{{ site.baseurl }}/viewer.html#{{ here.open }}">{{ here.say }}</a></div></div>
+      <div class="acts"><a class="btn main" href="{{ site.baseurl }}/viewer.html#{{ here.open }}">{{ here.say }}</a>{% if here.print %}<a class="btn" href="{{ site.baseurl }}/{{ here.print }}">Print files</a>{% endif %}</div></div>
     {%- endif %}
     <article>
 {{ content }}

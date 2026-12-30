@@ -6,15 +6,15 @@
   ]},
   {"title": "Design notes", "pages": [
     {"title": "Cartridge slider", "url": "products/cartridge-slider/", "file": "products/cartridge-slider/README.md", "about": "Frames with drawers, clipped into a wall",
-     "frames": "slider", "open": "cartridge-slider", "say": "Open it in 3D",
+     "frames": "slider", "open": "cartridge-slider", "print": "print.html#see/cartridge-slider/9mm-luger/foam/knob/files", "say": "Open it in 3D",
      "show": "cartridge-slider/9mm-luger/foam/1/r999", "text": "Frames with drawers on runners. They clip together from the front, and tie to your wall.",
      "words": "3D printed boxes drawers frames modular case wall stack sealed rounds bullets ammunition cabinet organizer organiser container"},
     {"title": "Cartridge inserts", "url": "products/cartridge-inserts/", "file": "products/cartridge-inserts/README.md", "about": "Trays that stack in a box",
-     "frames": "inserts", "open": "cartridge-inserts", "say": "Open them in 3D",
+     "frames": "inserts", "open": "cartridge-inserts", "print": "print.html#see/cartridge-inserts/9mm-luger/foam/files", "say": "Open them in 3D",
      "show": "cartridge-inserts/9mm-luger/foam/2/r999", "text": "Trays that stack in a 90 × 255 mm box, each on the silica gel cassette of the one below.",
      "words": "3D printed tray insert layers stackable rack holder rounds bullets ammunition organizer organiser"},
     {"title": "Cartridge sorter", "url": "products/cartridge-sorter/", "file": "products/cartridge-sorter/README.md", "about": "Sorts fired, empty cases by their height",
-     "frames": "sorter", "open": "cartridge-sorter", "say": "Watch it sort",
+     "frames": "sorter", "open": "cartridge-sorter", "print": "print.html#see/cartridge-sorter/22-lr/insert/files", "say": "Watch it sort",
      "show": "cartridge-sorter", "text": "Sorts fired, empty cases by their height, with a crank or a motor: {right} of {cases} right in simulation.",
      "words": "3D printed brass casings shells spent empties sorting separator machine"}
   ]},
