@@ -45,7 +45,7 @@ function playParse(str) {
   return { cols, old };
 }
 function playHash() {
-  const fl = [Card.at === "prints" && "list", PL.rounds && "r", !PL.acc && "nobase", !PL.tie && "notie", PL.handle && "handle", PL.shelf && "s:" + PL.shelf.join("x"), shelfFlag(), PL.cal && "c:" + PL.cal, PL.variant !== "insert" && "v:" + PL.variant, PL.front !== Object.keys(set.fronts || {})[0] && "f:" + PL.front, ...editFlags()].filter(Boolean).join(",");
+  const fl = [Card.at === "prints" && "list", PL.rounds && "r", !PL.acc && "nobase", !PL.tie && "notie", PL.handle && "handle", PL.shelf && "s:" + PL.shelf.join("x"), shelfFlag(), PL.cal && "c:" + PL.cal, PL.variant !== "insert" && "v:" + PL.variant, PL.front !== Object.keys(set.fronts || {})[0] && "f:" + PL.front, ...Pieces.flags(), ...editFlags()].filter(Boolean).join(",");
   setAddress(withProduct(["playground", playSerial() || "-"].concat(fl ? [fl] : []).join("/")));
 }
 
@@ -88,7 +88,7 @@ function playCounts() {
 }
 
 // ------------------------------------------------------------------ what is drawn
-const playPart = async (p, i, j, z, at, how = p) => { const to = playAt(i, j, at), base = to.off(z); return { m: await mesh(p.view || p.file, { flip: how.flip, stand: how.stand, side: how.side, turn: to.turn }), off: base, base, name: p.name, col: hex(p.color) }; };
+const playPart = async (p, i, j, z, at, how = p) => { const to = playAt(i, j, at), base = to.off(z); return { m: await mesh(p.view || p.file, { flip: how.flip, stand: how.stand, side: how.side, turn: to.turn }), off: base, base, id: p.id, groups: p.groups, name: p.name, col: hex(p.color) }; };
 const playJoinItem = async ({ a, box, at, how }) => ({ ...await playPart(a, box.i, box.j, box.z, at, how), box, acc: a });
 const knobSeen = p => isFront(p) || /^(Card|Knob|Knob's bar)$/.test(p.name);      // of a shut drawer: the rest of its knob is behind the front
 // What of a part turns or locks with the knob (knobTurn()), in the wall's own place: by: its drawer's place in the frame
@@ -98,7 +98,7 @@ async function playBoxItems({ frame, i, j, z }, ghost) {
   const jobs = [], first = playCal(frame.drawers[0].id), seen = p => ghost ? knobSeen(p) : !SH.on || !/deck|pad|strip|cord/i.test(p.name), look = it => Object.assign(it, ghost ? { alpha: 0.38, ghost, col: hex(first.color) } : SH.on ? { col: SLATE } : {});
   for (const p of first.parts) if (!p.with_drawer) jobs.push(playPart(p, i, j, z, p.at).then(look));
   frame.drawers.forEach((d, n) => {
-    const c = playCal(d.id), by = drawersOf(c)[n], own = { d, drawer: n, slides: 1 }, tray = { file: c.files.insert, name: "Tray", color: ((c.print_parts || []).find(r => r.file === c.files.insert) || c).color || c.color };
+    const c = playCal(d.id), by = drawersOf(c)[n], own = { d, drawer: n, slides: 1 }, row = (c.print_parts || []).find(r => r.file === c.files.insert) || c, tray = { file: c.files.insert, id: "tray", groups: row.groups, name: "Tray", color: row.color || c.color };
     for (const p of [tray, ...c.parts.filter(p => p.with_drawer)]) if (seen(p)) jobs.push(playPart(p, i, j, z, add(by, p.at || NOWHERE)).then(it => Object.assign(look(it), own, { slides: p.slides ?? 1, side: p.side < 0 ? -1 : 1 }, (p.turns || p.locks) && { part: playKnob(p, i, j, z, by, it.base) })));
     if ((PL.rounds || SH.on) && !ghost && c.holes && c.cartridge) { const at = playAt(i, j, by), base = at.off(z); jobs.push(...roundsAt(c, c.holes.length, base, { ...own, kind: "rounds", base }, at.turn).map(it => SH.on ? veil(it, 0.5) : it)); }
   });
@@ -137,7 +137,7 @@ async function playBuild(reframe, says) {      // says: a line about the wall, o
   for (const it of PL.items) if (it.kind !== "rounds") { const b = boxOf(it); reach.get(it.box).push(b); if (isFront(it)) it.box.drawers[it.drawer].front = b; }
   for (const box of boxes) box.outline = around(reach.get(box));
   PL.items.forEach(playPut); playTiles(); playShelf(); playMarkFit();
-  playScene();
+  playScene(); Pieces.settle();
   playPanel(); playHash(); PL.built = t;
   if (reframe) frameAll(false); else relayout();
   if (PL.mark) playMarkShow(); else if (PL.last) playHover(PL.last);
@@ -483,7 +483,7 @@ for (const [id, key] of [["pvariant", "variant"], ["pfront", "front"]]) $(id).on
 for (const [id, key] of [["prounds", "rounds"], ["pacc", "acc"], ["ptie", "tie"], ["phandle", "handle"]]) $(id).onchange = () => { PL[key] = $(id).checked; playBuild(false); };
 $("pundo").onclick = () => { glideEnd(); if (PL.undo.length) { PL.cols = playParse(PL.undo.pop()).cols; playBuild(false); } };
 $("pclear").onclick = () => { if (PL.cols.size) playDo(() => PL.cols.clear()); };
-canvas.addEventListener("pointermove", e => { if (mode === "playground" && !MS.on && !ptrs.size && e.pointerType === "mouse") { playHover(e); if (SH.on) shelfHover(e); } });
+canvas.addEventListener("pointermove", e => { if (mode === "playground" && !MS.on && !ptrs.size && !Pieces.choosing && e.pointerType === "mouse") { playHover(e); if (SH.on) shelfHover(e); } });
 canvas.addEventListener("pointerleave", () => { if (mode === "playground") playHover(null); });
 addEventListener("keydown", e => {
   if (mode === "playground" && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); $("pundo").click(); }

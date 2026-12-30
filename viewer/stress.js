@@ -213,7 +213,7 @@ const viewNow = () => [cam.theta, cam.phi, cam.dist, ...cam.target].join();
 const PS = { name: "", token: 0, busy: false, felt: [], was: new Map(), worst: null, big: 1, verdict: null, moved: false, failed: false, said: "" };
 const bears = name => !!cal.open && /^(Frame|Tray|Runner)$/.test(name);      // what the sums know: a frame, a drawer's tray and its runners
 function stressOn(name, from) {
-  if (MS.on) measureMode(false); HIDDEN.delete(name); PS.name = name; Card.go("stress", { title: `Stress in the ${name.toLowerCase()}`, from }); solids(); markPick(); stressRun(); frameAll(true, bounds(items.filter(it => it.name === name)), 600);
+  if (MS.on) measureMode(false); Pieces.quit(); Pieces.bring(Pieces.named(name)); PS.name = name; Card.go("stress", { title: `Stress in the ${name.toLowerCase()}`, from }); solids(); markPick(); stressRun(); frameAll(true, bounds(items.filter(it => it.name === name)), 600);
 }
 function stressOff() {
   PS.token++; if (PS.busy) newEra(); stressPlain(); cancelAnimationFrame(bending); LOOK.bend = 0;

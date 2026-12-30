@@ -3,8 +3,7 @@
 // ------------------------------------------------------------------ scene + drawing
 // An item: {m, off, col, name, ...}. The parts of a product also have kind, layer and what moves them (parts.js).
 let items = [];
-const HIDDEN = new Set();                              // the names of the parts put out of sight in the Editor (parts.js)
-const visible = it => mode === "current" ? !HIDDEN.has(it.name) : mode !== "playground" || !playShut(it);
+const visible = it => Pieces.seen(it) && (mode !== "playground" || Pieces.apart() || !playShut(it));      // what is isolated or hidden is out of sight (select.js); then a shut drawer's inside may be what one wants to see
 // One picture for each frame of the screen: redraw() asks for it, unless a page's own clock runs (tick(): Build it, Simulate, Try it), which draws anyway.
 let frame = 0, ticking = 0, blank = true;              // blank: nothing drawn yet. An empty stage isn't worth the wait for the shaders: the first picture is the first with something on it
 function draw(rested) {
@@ -15,7 +14,7 @@ function draw(rested) {
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   moveCam(); blank = false;
   gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  paint(items.filter(it => (it.alpha ?? 1) > 0.01 && visible(it)), matrices(), { px: dpr, clip: clipPlane(), tones: $("tone").checked, marked: tintRGB() });
+  paint(items.filter(it => (it.alpha ?? 1) > 0.01 && (visible(it) || Pieces.ghostly(it))).map(Pieces.look), matrices(), { px: dpr, clip: clipPlane(), tones: $("tone").checked, marked: tintRGB() });
   measureDraw(); cubeTurn(); if (mode === "try") tryMarks(); else if (SH.res && mode === "playground") shelfMarks(); else if (ED.on && !MS.on) editMarks(); else if (PS.name && !MS.on) stressMarks();
 }
 const redraw = () => { if (gl && !frame && !ticking) frame = requestAnimationFrame(draw); };
@@ -98,21 +97,24 @@ const ptrs = new Map(); let pinch = 0, mid = null, tap = null, lastTap = 0, held
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 canvas.addEventListener("pointerdown", e => {
   arrive(); cancelAnimationFrame(glideBy.raf); glideBy.v = [0, 0]; canvas.setPointerCapture(e.pointerId);
-  if (!ptrs.size && (mode === "try" ? tryGrab(e) : mode === "live" ? liveGrab(e) : ED.on && editGrab(e))) return;      // a hand on a part (try.js), on the crank (live.js) or on a handle (edit.js)
+  if (!ptrs.size && Pieces.grab(e)) return;            // with Ctrl it selects (select.js)
+  if (!ptrs.size && !Pieces.choosing && (mode === "try" ? tryGrab(e) : mode === "live" ? liveGrab(e) : ED.on && editGrab(e))) return;      // a hand on a part (try.js), on the crank (live.js) or on a handle (edit.js)
   ptrs.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; mid = null;
   tap = ptrs.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
-  handOff(); held = tap && !e.button && !e.shiftKey ? drawerAt(e) : null;      // a second finger: the first one's drawer is let go, and both have the view
+  handOff(); held = tap && !e.button && !e.shiftKey && !Pieces.choosing ? drawerAt(e) : null;      // a second finger: the first one's drawer is let go, and both have the view
 });
 function handOff() { const H = held; held = null; if (H?.on) drawerLet(H); }      // it lets go of the drawer
 canvas.addEventListener("pointerup", e => {
+  if (Pieces.drop(e)) return;
   if (ED.hand && ED.hand.id === e.pointerId) { editLet(); return; }
   if (LV.grab && LV.grab.id === e.pointerId) { liveLet(); return; }
   const ms = performance.now() - (tap ? tap.t : 0), moved = tap ? Math.hypot(e.clientX - tap.x, e.clientY - tap.y) : Infinity;
-  const click = ptrs.size === 1 && e.button === 0 && ms < 700 && moved < 6 && !(held && held.on);      // held.on: it pulled a drawer
+  const click = ptrs.size === 1 && e.button === 0 && ms < 700 && moved < (Pieces.choosing && e.pointerType !== "mouse" ? 12 : 6) && !(held && held.on);      // held.on: it pulled a drawer
   if (held) handOff();
   else if (ptrs.size === 1 && moved > 6 && performance.now() - glideBy.t < 1000 * HAND.throw && !calmed.matches) coast();
   ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null;
-  if (MS.on) { if (click) measureClick(e); }
+  if (Pieces.choosing) { if (click) Pieces.tap(e); lastTap = 0; }      // Select is pressed: a click or a tap takes a piece
+  else if (MS.on) { if (click) measureClick(e); }
   else if (mode === "playground") { if (click) playClick(e); }   // a click (or tap) that didn't move places, removes or opens a box
   else if (mode === "simulate" && click && simClick(e)) lastTap = 0;      // on a case: follow it
   else if (mode === "live" && click && liveClick(e)) lastTap = 0;          // on a case: take it out
@@ -123,7 +125,7 @@ canvas.addEventListener("pointerup", e => {
     if (performance.now() - lastTap < 350) { look2(e); lastTap = 0; } else { lastTap = performance.now(); if (mode === "current") partClick(e); else if (mode === "build") pieceClick(e); }
   }
 });
-canvas.addEventListener("pointercancel", e => { if (ED.hand && ED.hand.id === e.pointerId) editLet(); if (LV.grab && LV.grab.id === e.pointerId) liveLet(); ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null; handOff(); });
+canvas.addEventListener("pointercancel", e => { if (Pieces.drop(e, true)) return; if (ED.hand && ED.hand.id === e.pointerId) editLet(); if (LV.grab && LV.grab.id === e.pointerId) liveLet(); ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null; handOff(); });
 function turnBy(a, b) { cam.theta += a; cam.phi = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cam.phi + b)); }
 const glideBy = { v: [0, 0], t: 0, raf: 0 };           // let go while turning: the view coasts to a stop
 function coast() {
@@ -140,6 +142,7 @@ function pan(dx, dy) {
   cam.target = cam.target.map((t, a) => t - (r[a] * dx - u[a] * dy) * s);
 }
 canvas.addEventListener("pointermove", e => {
+  if (Pieces.drag(e)) return;
   if (ED.hand && ED.hand.id === e.pointerId) { editDrag(e); return; }
   if (LV.grab && LV.grab.id === e.pointerId) { liveDrag(e); return; }
   if (!ptrs.has(e.pointerId)) { if (e.pointerType === "mouse") { if (mode === "current") partHover(e); else if (mode === "live") liveHover(e); else if (mode === "build") pieceOver(e); } return; }
@@ -167,7 +170,7 @@ function zoom(f, e) {                                  // e: towards what is und
   cam.dist = d; redraw();
 }
 canvas.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012), e); }, { passive: false });
-canvas.addEventListener("dblclick", e => { if (mode !== "playground" && mode !== "try" && !MS.on && !ED.on) look2(e); });
+canvas.addEventListener("dblclick", e => { if (mode !== "playground" && mode !== "try" && !MS.on && !ED.on && !Pieces.choosing) look2(e); });
 const look2 = e => { if (mode !== "current" || !partZoom(e)) frameAll(false); };      // twice on a part: closer to it; beside the model: the first view
 
 // ------------------------------------------------------------------ measuring
@@ -194,14 +197,21 @@ function toScreen(p) {                                 // a world point -> [x, y
   const c = [0, 1, 2, 3].map(i => vp[i] * p[0] + vp[4 + i] * p[1] + vp[8 + i] * p[2] + vp[12 + i]);
   return c[3] > 1e-6 ? [(c[0] / c[3] + 1) / 2 * w, (1 - c[1] / c[3]) / 2 * h] : null;
 }
-function pickPoint(e) {
+// Where a point of an item's file is in the world, with what turns it (a machine's wheel, a loose case); and the item's box there, where boxOf() has the one it has at rest
+function stands(it, p) { const R = it.m.rot, v = add([0, 1, 2].map(a => R[a] * p[0] + R[3 + a] * p[1] + R[6 + a] * p[2]), shifts(it.m, it.off)); return it.body ? carry(it.body, v) : v; }
+const boxSeen = it => { if (!it.stretch && !(it.part && it.part.spin)) return boxOf(it); const { min, max } = it.m; return around(Array.from({ length: 8 }, (_, i) => { const q = stands(it, min.map((v, a) => i >> a & 1 ? max[a] : v)); return [q, q]; })); };
+// The nearest piece under the pointer. all: for selecting: rounds and cases too, and where nothing solid is, what is only faintly there
+function pickPoint(e, all) {
   if (!cam.free) return null;                          // nothing is on screen yet
+  const solid = it => visible(it) && !Pieces.faint(it) && (it.alpha ?? 1) >= 0.3, piece = it => !it.overlay && !it.tile && !it.ghost;
+  return pickAmong(e, items.filter(it => piece(it) && solid(it) && (all ? keyOf(it) : !it.m.geo.through))) || all && pickAmong(e, items.filter(it => piece(it) && keyOf(it) && !solid(it) && (it.alpha ?? 1) > 0.01 && (visible(it) || Pieces.ghostly(it)))) || null;
+}
+function pickAmong(e, list) {
   const ray = rayAt(e), clip = clipPlane(); let best = null;
-  for (const it of items) {
-    if (!visible(it) || it.overlay || it.tile || it.ghost || (it.alpha ?? 1) < 0.3 || it.m.geo.through) continue;
-    const box = hitAABB(ray, ...boxOf(it)); if (!box || best && box.t > best.t) continue;
-    const { geo, pose } = it.m, off = shifts(it.m, it.off), o = [], d = [], B = it.body, ro = B ? carryBack(B, ray.o) : ray.o, rd = B ? carryBack({ R: B.R, t: NOWHERE }, ray.d) : ray.d;
-    pose.forEach(([k, s], a) => { o[k] = s * (ro[a] - off[a]); d[k] = s * rd[a]; });      // the ray in the file's coordinates
+  for (const it of list) {
+    const box = hitAABB(ray, ...boxSeen(it)); if (!box || best && box.t > best.t) continue;
+    const { geo, pose, rot } = it.m, off = shifts(it.m, it.off), B = it.body, ro = sub(B ? carryBack(B, ray.o) : ray.o, off), rd = B ? carryBack({ R: B.R, t: NOWHERE }, ray.d) : ray.d;
+    const back = v => [0, 3, 6].map(k => { const c = [rot[k], rot[k + 1], rot[k + 2]]; return dot(c, v) / dot(c, c); }), o = back(ro), d = back(rd);      // the ray in the file's coordinates; a case is drawn out along its axis, so its columns aren't all one long
     const reach = t => ray.o.map((x, a) => x + t * ray.d[a]), hit = meet(geo, o, d, best ? best.t : Infinity, t => dot(reach(t), clip) <= clip[3]); if (!hit) continue;      // not what the section cut away
     best = { ...hit, p: reach(hit.t), it, corners: cornersOf(geo, hit.n).map(c => shown3(pose, off, c, 0)).map(q => B ? carry(B, q) : q) };
   }
@@ -237,7 +247,7 @@ function measureDraw() {
   svg.innerHTML = h;
 }
 function measureMode(on) {
-  MS.on = on; MS.pts = []; $("readout").hidden = true;
+  if (on) Pieces.quit(); MS.on = on; MS.pts = []; $("readout").hidden = true;
   press($("measure"), on); viewLit();
   canvas.style.cursor = on ? "crosshair" : "";
   if (on) { status("Pick a point on the model, then another", 2500); if (mode === "playground") playHover(null); }

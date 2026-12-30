@@ -38,7 +38,7 @@ function cubeTurn() {                                  // as the camera sees it
 }
 
 // ------------------------------------------------------------------ keys
-$("keys").querySelector("dl").innerHTML = [["O", "Drawer out or in"], ["Tab", "To the wall (Playground), then"], ["← →", "along it, from column to column"], ["↑ ↓", "from drawer to drawer"], ["B", "to its other row"], ["Enter", "add, swap or remove there"], ["C", "Change the picked part"], ["E", "Take it apart"], ["X", "Cut it open"], ["M", "Measure"], ["T", "The sorter as a hologram"], ["H, I, Z", "Hide the picked part, show only it, go closer"], ["Shift H", "Show every part"], ["1 to 7", "Look from a side"], ["0, F", "First view, fit"], ["G", "Floor grid"], ["V", "How it is drawn"], ["P", "The card away, or back"], ["/", "Search and commands"], ["R", "Restart (Try it)"], ["Space", "Play or pause"], ["← →", "Step by step (Build it)"], ["Esc", "Let go, close"]]
+$("keys").querySelector("dl").innerHTML = [["O", "Drawer out or in"], ["Tab", "To the wall (Playground), then"], ["← →", "along it, from column to column"], ["↑ ↓", "from drawer to drawer"], ["B", "to its other row"], ["Enter", "add, swap or remove there"], ["C", "Change the picked part"], ["E", "Take it apart"], ["X", "Cut it open"], ["M", "Measure"], ["T", "The sorter as a hologram"], ["H, I, Z", "Hide the picked part, show only it, go closer"], [Site.mac ? "Cmd" : "Ctrl", "held: click pieces, or draw a box; let go to see only those"], ["U", "One step back in what is hidden"], ["Shift H", "Show every piece"], ["1 to 7", "Look from a side"], ["0, F", "First view, fit"], ["G", "Floor grid"], ["V", "How it is drawn"], ["P", "The card away, or back"], ["/", "Search and commands"], ["R", "Restart (Try it)"], ["Space", "Play or pause"], ["← →", "Step by step (Build it)"], ["Esc", "Let go, close"]]
   .map(([k, what]) => `<dt>${k.split(/, | to | (?=\S)/).map(c => `<kbd>${c}</kbd>`).join("")}</dt><dd>${what}</dd>`).join("");
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || Site.typing(e) || !$("open").hidden || $("app").inert || !cfg) return;
@@ -52,6 +52,8 @@ addEventListener("keydown", e => {
   else if (k === "t") click("holotool");
   else if (k === "o") drawerKey();
   else if (mode === "current" && partKey(k, e.shiftKey)) ;
+  else if (k === "h" && e.shiftKey && Pieces.able()) Pieces.show();
+  else if (k === "u" && Pieces.able() && !ED.on) Pieces.undo();
   else if (k === "g") $("grid").click();
   else if (k === "v") tool("view");
   else if (k === "p") Card.fold();

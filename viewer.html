@@ -37,7 +37,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
 <link rel="stylesheet" href="site/site.css?v=e5d6370b">
-<link rel="stylesheet" href="viewer/viewer.css?v=9d319246">
+<link rel="stylesheet" href="viewer/viewer.css?v=2e2e85de">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
 </script>
@@ -98,7 +98,6 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
         <button class="btn" id="mopen" data-icon="pull" title="The top drawer out or in (O)">Open or shut the drawer</button></div>
       <div id="mfacts"></div>
     </div>
-    <div class="face stack" id="partlist" data-face="parts" data-title="Parts" data-for="current" role="region" aria-labelledby="ctitle"></div>
     <div class="face" id="part" data-face="part" data-view data-for="current" role="region" aria-labelledby="ctitle"></div>
     <div class="face" data-face="edit" data-view data-for="current" role="region" aria-labelledby="ctitle">
       <div class="tiles" id="etools" role="group" aria-label="Tool">
@@ -221,6 +220,10 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <div class="acts"><button class="btn main" id="lmix" title="Two of each caliber">Mixed handful</button><button class="btn" id="lempty" title="Take every case out">Empty it</button></div>
     </div>
     <div class="face stack" id="live" data-face="results" data-title="Results" data-for="live" role="region" aria-labelledby="ctitle"></div>
+    <div class="face" data-face="selected" data-title="Selected" data-for="current try playground simulate live" role="region" aria-labelledby="ctitle">
+      <div id="psel"></div><div class="acts pickacts"><button class="btn main" id="psdo">Isolate</button><button class="btn" id="psquit">Cancel</button></div></div>
+    <div class="face stack" id="partlist" data-face="parts" data-title="Pieces" data-for="current try playground simulate live" role="region" aria-labelledby="ctitle">
+      <label class="input" data-icon="search"><input type="search" id="pfind" placeholder="Find a piece or a group" aria-label="Find a piece or a group" autocomplete="off"></label><div id="prows" class="stack"></div></div>
     <div class="face" data-face="view" data-title="View" data-for="current build try playground simulate live" role="region" aria-labelledby="ctitle">
       <div class="range" id="apartl" data-for="current"><label for="apart">Taken apart</label><output id="apartv" for="apart"></output><input type="range" id="apart" min="0" max="100" value="0"></div>
       <div id="cutting">
@@ -274,7 +277,13 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     <div class="range rounds" id="roundsl" hidden><label for="nrounds">Rounds</label><input type="range" id="nrounds" min="0" max="100" value="0"><output id="nroundsv" for="nrounds"></output></div>
   </div>
 
-  <div class="toasts"><div class="toast plate busy" id="status" role="status"><span class="spin"></span><span>Loading…</span></div><p class="toast plate" id="hint" hidden></p></div>
+  <!-- selecting and isolating (viewer/select.js): the plate at the bottom left, the box one draws, and over the model the bar that says what is in sight; its faces of the card are "selected" and "parts" -->
+  <div id="tools" class="plate" role="group" aria-label="Look closer" data-for="current try playground simulate live">
+    <button class="btn bare" id="tselect" data-icon="select" aria-pressed="false" title="Pick several pieces, then see only those">Select</button><button class="btn bare" id="tpieces" data-icon="pieces" aria-pressed="false" title="Every group and part: find, hide or see it alone">Pieces</button></div>
+  <div id="pbox" hidden></div>
+  <div class="toasts"><div id="pbar" class="plate" role="group" aria-label="What is in sight" hidden><p id="ptold" role="status"></p>
+      <button class="btn main" id="pdo">Isolate</button><button class="btn" id="pquit">Cancel</button><button class="btn main" id="pshow" title="Shift+H">Show all</button><button class="btn" id="pback" data-icon="undo" title="One step back (U)">Undo</button><button class="btn" id="pfade" data-icon="faint" aria-pressed="false" title="The other pieces faintly there, not gone">Fade the others</button></div>
+    <div class="toast plate busy" id="status" role="status"><span class="spin"></span><span>Loading…</span></div><p class="toast plate" id="hint" hidden></p></div>
   <div id="open" data-icon="folder" hidden>
     <h2 class="name">Open the project folder</h2>
     <p class="soft">Your browser can’t read the files beside this page. Pick the folder with <code>products.json</code>, or drop it here. Nothing is uploaded.</p>
@@ -284,37 +293,38 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
   <input type="file" id="folder" webkitdirectory multiple hidden>
 </main>
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
-<script src="site/site.js?v=6a0411c4"></script>
+<script src="site/site.js?v=c9b9b3c0"></script>
 <script src="site/lineup.js?v=3572f0e5"></script>
 <script src="viewer/files.js?v=fabc7fcf"></script>
 <script src="viewer/folder.js?v=96774a92"></script>
 <script src="viewer/config.js?v=c4a1652d"></script>
-<script src="viewer/ui.js?v=2b153ae0"></script>
+<script src="viewer/ui.js?v=51d9a2f0"></script>
 <script src="viewer/card.js?v=7f4c0a48"></script>
 <script src="viewer/space.js?v=bf7f78de"></script>
 <script src="viewer/shade.js?v=ba5cf745"></script>
 <script src="viewer/mesh.js?v=1d090f62"></script>
-<script src="viewer/stack.js?v=3dca8a2b"></script>
-<script src="viewer/render.js?v=7be9192e"></script>
-<script src="viewer/view.js?v=00d562f8"></script>
-<script src="viewer/products.js?v=5d77f4aa"></script>
+<script src="viewer/stack.js?v=ef58e1f4"></script>
+<script src="viewer/render.js?v=b9923eed"></script>
+<script src="viewer/view.js?v=20a43815"></script>
+<script src="viewer/products.js?v=53971ad2"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
-<script src="viewer/edit.js?v=910f6bab"></script>
-<script src="viewer/parts.js?v=04a49c97"></script>
+<script src="viewer/edit.js?v=c80a720d"></script>
+<script src="viewer/parts.js?v=2f17687d"></script>
+<script src="viewer/select.js?v=f980d11d"></script>
 <script src="viewer/anim.js?v=b51dc96e"></script>
 <script src="viewer/planner.js?v=15e9f8b1"></script>
-<script src="viewer/playground.js?v=796e114f"></script>
-<script src="viewer/simulate.js?v=6969c30d"></script>
+<script src="viewer/playground.js?v=76344a7e"></script>
+<script src="viewer/simulate.js?v=7e5f2835"></script>
 <script src="viewer/machine.js?v=73d02bdb"></script>
-<script src="viewer/live.js?v=dd4942a4"></script>
-<script src="viewer/try.js?v=8ae15d4e"></script>
+<script src="viewer/live.js?v=4cbfdd88"></script>
+<script src="viewer/try.js?v=4efa44e1"></script>
 <script src="viewer/strength.js?v=b967daa8"></script>
-<script src="viewer/stress.js?v=26ba165a"></script>
+<script src="viewer/stress.js?v=af00cf81"></script>
 <script src="viewer/shelf.js?v=ad898dce"></script>
 <script src="viewer/prints.js?v=80a85fb6"></script>
 <script src="viewer/printing.js?v=01ec118b"></script>
 <script src="viewer/build.js?v=2e7be522"></script>
-<script src="viewer/commands.js?v=2cc49e46"></script>
-<script src="viewer/start.js?v=bd5b5631"></script>
+<script src="viewer/commands.js?v=2a3330d6"></script>
+<script src="viewer/start.js?v=5b10a30d"></script>
 </body>
 </html>
