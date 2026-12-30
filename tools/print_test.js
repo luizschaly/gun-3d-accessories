@@ -191,21 +191,26 @@ const PARTS = {
     L.settings({ tests: false }); same(t, "and not at all when they are off", [onTest().length, total(order(L))], [0, 3 * total(one.filter(p => !p.once))]);
     L = fresh(); L.add(frame()); L.add(insert); L.setWall(SLIDER, false);
     none(t, "no two pieces of an order have one key", order(L).filter((p, i, all) => all.findIndex(q => q.key === p.key) !== i).map(p => p.name));
-    ok(t, "pieces that differ in material, colour, profile or brim stay apart", new Set(order(L).map(p => [p.file, p.material, p.color, JSON.stringify(p.profile), p.brim, p.once])).size === order(L).length);
-    for (const [what, f] of [["material", r => r.material = "ASA"], ["colour", r => r.color = "#123456"], ["brim", r => r.brim = 7]]) {
-      const cfg = whole(SLIDER), v = first(cfg.versions), k = v.calibers.find(c => c.id === "45-acp"); f(k.print_parts.find(r => r.name === "Frame"));
+    ok(t, "pieces that differ in material, colour, profile or brim stay apart", new Set(order(L).map(p => JSON.stringify([p.file, p.material, p.color, p.profile, p.brim, p.once]))).size === order(L).length);
+    for (const [what, f] of [["material", r => r.material = "ASA"], ["colour", r => r.color = "#123456"], ["brim", r => r.brim = 7], ["profile", (r, k) => k.print_files.find(x => x.name === "Frame").set = [4, 10, 4, 3]]]) {
+      const cfg = whole(SLIDER), v = first(cfg.versions), k = v.calibers.find(c => c.id === "45-acp"); f(k.print_parts.find(r => r.name === "Frame"), k);
       const M = fresh(); M.add(frame()); M.add(big); same(t, `frames of another ${what} are two pieces`, named(M.order({ ...configs, [SLIDER]: cfg }).pieces, "Frame").map(p => p.qty), [1, 1]);
     }
 
     // ---- pieces by hand
     L = fresh(); L.add(frame({ n: 2 })); L.setWall(SLIDER, false);
     const knob = named(L.row(0, configs), "Knob")[0];
-    L.setPiece(0, knob.key, knob.qty + 2); same(t, "two knobs more", [qty(order(L), "Knob"), qty(L.row(0, configs), "Knob")], [knob.qty + 2, knob.qty + 2]);
+    L.setPiece(0, knob.key, knob.qty + 2, configs); same(t, "two knobs more", [qty(order(L), "Knob"), qty(L.row(0, configs), "Knob")], [knob.qty + 2, knob.qty + 2]);
     L.set(0, 3); same(t, "stay two more when the row's quantity changes", qty(order(L), "Knob"), knob.qty / 2 * 3 + 2);
-    L.setPiece(0, knob.key, 0); same(t, "a piece set to 0 is left out", [named(order(L), "Knob"), qty(L.row(0, configs), "Knob")], [[], 0]);
+    L.setPiece(0, knob.key, 0, configs); same(t, "a piece set to 0 is left out", [named(order(L), "Knob"), qty(L.row(0, configs), "Knob")], [[], 0]);
     L.set(0, 1); same(t, "and is never less than 0", [named(order(L), "Knob"), qty(L.row(0, configs), "Knob")], [[], 0]);
-    L.setPiece(0, "no such piece", 4); same(t, "a key that the row hasn't is not kept", Object.keys(L.all()[0].extra), [knob.key]);
-    L.setPiece(0, knob.key, knob.qty / 2); same(t, "back to what the row needs, nothing is kept", L.all()[0].extra, {});
+    L.setPiece(0, "no such piece", 4, configs); same(t, "a key that the row hasn't is not kept", Object.keys(L.all()[0].extra), [knob.key]);
+    L.setPiece(0, knob.key, knob.qty / 2, configs); same(t, "back to what the row needs, nothing is kept", L.all()[0].extra, {});
+    const fresh_ = load(); fresh_.list.add(frame()); same(t, "a piece can be set before anything was read, and it says whether it could be",
+      [fresh_.list.setPiece(0, knob.key, 9, configs), fresh_.list.setPiece(0, "no such piece", 9, configs), fresh_.list.setPiece(5, knob.key, 9, configs), qty(order(fresh_.list), "Knob")], [true, false, false, 9]);
+    const big_ = fresh(); big_.add(frame({ n: 500 })); const thousand = named(big_.row(0, configs), "Knob")[0];
+    const asked = [1001, 5000, "", 3].map(n => { big_.setPiece(0, thousand.key, n, configs); return qty(big_.row(0, configs), "Knob"); });
+    same(t, "a row that needs 1000 can be given more, up to 999 over that", [thousand.qty, asked], [1000, [1001, 1999, 0, 3]]);
     ok(t, "a row's pieces are without the tests", L.row(0, configs).every(p => !p.once) && L.row(9, configs) === null);
 
     // ---- for the wall
@@ -213,9 +218,9 @@ const PARTS = {
     L = fresh(); L.add(frame({ n: 2 })); L.add(big); L.add(big); L.add(insert); L.set(1, 3);
     same(t, "the wall is for all frames of the product", [L.wall(SLIDER, configs).frames, qty(order(L), "Clip"), qty(order(L), "Base")], [5, wallQty(5, "Clip"), 2]);
     same(t, "no wall for a product without its parts, or that isn't in the list", [L.wall("cartridge-inserts", configs), L.wall("cartridge-sorter", configs)], [null, null]);
-    const clip = named(L.wall(SLIDER, configs).pieces, "Clip")[0]; L.setPiece("wall:" + SLIDER, clip.key, clip.qty + 3); L.set(1, 4);
+    const clip = named(L.wall(SLIDER, configs).pieces, "Clip")[0]; L.setPiece("wall:" + SLIDER, clip.key, clip.qty + 3, configs); L.set(1, 4);
     same(t, "clips added to it stay added", qty(order(L), "Clip"), wallQty(6, "Clip") + 3);
-    const handle = named(L.wall(SLIDER, configs).pieces, "Handle")[0]; L.setPiece("wall:" + SLIDER, handle.key, 1); same(t, "and a handle, which no wall needs, by hand", qty(order(L), "Handle"), 1);
+    const handle = named(L.wall(SLIDER, configs).pieces, "Handle")[0]; L.setPiece("wall:" + SLIDER, handle.key, 1, configs); same(t, "and a handle, which no wall needs, by hand", qty(order(L), "Handle"), 1);
     L.setWall(SLIDER, false); same(t, "the wall removed", [L.wall(SLIDER, configs), named(order(L), "Clip"), named(order(L), "Base")], [{ frames: 6, on: false, pieces: [] }, [], []]);
     L.setWall(SLIDER, true); same(t, "and back", [L.wall(SLIDER, configs).on, qty(order(L), "Clip")], [true, wallQty(6, "Clip")]);
     L.setWall(SLIDER, false); L.remove(0); L.remove(0); L.add(frame()); same(t, "with its last frames gone, what was said of the wall is forgotten", L.wall(SLIDER, configs).on, true);
@@ -231,17 +236,31 @@ const PARTS = {
     const got = after.find(p => p.file === tray.file);
     same(t, "a PLA part switched to PETG, its halves with it", [got.material, got.key === tray.key, got.halves.map(h => h.material), got.halves.some((h, i) => h.key === tray.halves[i].key), total(after)], ["PETG", false, ["PETG"], false, total(before)]);
     L.settings({ petg: [] });
-    const colours = [...new Set(before.map(p => p.color))]; L.settings({ same: Object.fromEntries(colours.map(c => [c, "#000000"])) }); after = order(L);
-    ok(t, "all colours as one", after.every(p => p.color === "#000000") && total(after) === total(before) && after.length < before.length + 1);
+    L = fresh(); L.add(frame()); L.add(big); L.add(insert); L.settings({ tests: false }); const apart = order(L);
+    const black = list => Object.fromEntries(list.map(p => [p.color, "#000000"])), shapes = new Set(apart.map(p => JSON.stringify([p.file, p.material, p.profile, p.brim]))).size;
+    L.settings({ same: black(apart) }); after = order(L);
+    same(t, "all colours as one: what differed only by colour merges", [after.every(p => p.color === "#000000"), total(after), after.length, shapes < apart.length], [true, total(apart), shapes, true]);
     none(t, "and what became equal is one piece", after.filter((p, i) => after.findIndex(q => q.key === p.key) !== i).map(p => p.name));
-    const two = structuredClone(configs[SLIDER]), alike = whole(SLIDER); for (const k of first(alike.versions).calibers) for (const r of k.print_parts) if (r.name === "Frame") r.color = k.id === "45-acp" ? "#111111" : "#222222";
+    const alike = whole(SLIDER); for (const k of first(alike.versions).calibers) for (const r of k.print_parts) if (r.name === "Frame") r.color = k.id === "45-acp" ? "#111111" : "#222222";
     L = fresh(); L.add(frame({ n: 2 })); L.add(big); L.setWall(SLIDER, false); L.settings({ same: { "#111111": "#222222" } });
     same(t, "two colours mapped to one: the frames are one piece again", named(L.order({ ...configs, [SLIDER]: alike }).pieces, "Frame").map(p => [p.qty, p.color]), [[3, "#222222"]]);
+
+    L = fresh(); L.add(frame()); L.add(big); L.add(insert); L.setWall(SLIDER, false); L.settings({ tests: false });
+    const front = list => list.filter(p => /front-knob/.test(p.file)), mine_ = front(L.row(1, configs))[0], theirs_ = front(L.row(0, configs))[0];
+    L.setPiece(1, mine_.key, mine_.qty + 2, configs); L.settings({ same: { [mine_.color]: theirs_.color } });
+    same(t, "a piece added by hand stays added when its colour is mapped to another", front(order(L)).map(p => [p.qty, p.color]), [[mine_.qty + theirs_.qty + 2, theirs_.color]]);
+    const pla = L.row(2, configs).find(p => p.name === "Tray"); L.setPiece(2, pla.key, 4, configs); L.settings({ petg: [pla.key] });
+    same(t, "and when it is switched to PETG", order(L).filter(p => p.file === pla.file).map(p => [p.material, p.qty]), [["PETG", 4]]);
 
     // ---- missing
     L = fresh(); for (const more of [{ product: "gone" }, { caliber: "gone" }, { variant: "gone" }, { front: "gone" }, { product: "constructor" }]) L.add(frame(more));
     const lost = L.order(configs);
     same(t, "what the configs haven't is named, and left out", [lost.pieces, lost.missing.length, lost.missing.every(w => /gone|constructor/.test(w)), L.row(2, configs)], [[], 5, true, null]);
+
+    const gone = { product: SLIDER, wall: { frames: 1, drawers: [["38-spl", "insert", "knob", 1]], joints: { base: 1, shelf: 2, hook: 0 } }, n: 1 };
+    L = fresh(); L.add(gone); const short_ = L.order(configs);
+    same(t, "a wall's joint that the config no longer has is named, the rest of the wall is kept", [short_.missing, qty(short_.pieces, "Base"), qty(short_.pieces, "Frame")], [[`${SLIDER}: the joint shelf`], 1, 1]);
+    const linked = L.fromLink(L.link(), configs); same(t, "in a link too", [linked.lost, linked.list.rows.length], [[`${SLIDER}: the joint shelf`], 1]);
 
     // ---- a Playground's wall, against what viewer/prints.js counts for it
     const drawers = [["9mm-luger", "insert", "knob", 3], ["45-acp", "foam", "pull", 1], ["38-spl", "foam", "knob", 1], ["357-mag", "insert", "pull", 1]];      // 4 frames: 9 mm with .45, two 9 mm, .38, .357
@@ -254,12 +273,14 @@ const PARTS = {
     same(t, "it needs no wall beside its own", [L.wall(SLIDER, configs), L.count()], [null, 1]);
     L.add(frame({ n: 2 })); same(t, "and its frames don't count for the one of the other rows", [L.wall(SLIDER, configs).frames, qty(order(L), "Frame"), qty(order(L), "Base")], [2, 6, 3]);
     L.add(built); same(t, "the same wall again is twice that wall", [L.all().length, L.all()[0].n, qty(order(L), "Frame")], [2, 2, 10]);
-    const clips = named(L.row(0, configs), "Clip")[0]; L.setPiece(0, clips.key, clips.qty + 1); same(t, "its pieces can be changed too", qty(order(L), "Clip"), 22 + 1 + wallQty(2, "Clip"));
-    L.settings({ tests: true }); ok(t, "its tests are those of its drawers, once", order(L).filter(p => p.once).length >= tests.length && order(L).filter(p => p.once).every(p => p.qty <= 2));
+    const clips = named(L.row(0, configs), "Clip")[0]; L.setPiece(0, clips.key, clips.qty + 1, configs); same(t, "its pieces can be changed too", qty(order(L), "Clip"), 22 + 1 + wallQty(2, "Clip"));
+    L.settings({ tests: true }); const due = new Map();
+    for (const [caliber, variant, front] of [...drawers, ["9mm-luger", "insert", "knob"]]) for (const p of Parts.pieces(good(SLIDER).cfg, good(SLIDER).path, { caliber, variant, front })) if (p.once) due.set(p.file, Math.max(p.qty, due.get(p.file) || 0));      // the last: the other rows'
+    same(t, "its tests are those of its drawers, once: each file and how often", order(L).filter(p => p.once).map(p => [p.file, p.qty]).sort(), [...due].sort());
 
     // ---- the link
     L = fresh(); L.add(frame({ n: 2 })); L.add(insert); L.add(built); L.add({ product: "cartridge-sorter", caliber: "9mm-luger", variant: "motor" });
-    const k = named(L.row(0, configs), "Knob")[0]; L.setPiece(0, k.key, 5); L.setPiece("wall:" + SLIDER, named(L.wall(SLIDER, configs).pieces, "Clip")[0].key, 9); L.settings({ bed, printer: "x", colours: 2, petg: [tray.key], same: { "#111111": "#222222" }, tests: false }); L.done("plate", true);
+    const k = named(L.row(0, configs), "Knob")[0]; L.setPiece(0, k.key, 5, configs); L.setPiece("wall:" + SLIDER, named(L.wall(SLIDER, configs).pieces, "Clip")[0].key, 9, configs); L.settings({ bed, printer: "x", colours: 2, petg: [tray.key], same: { "#111111": "#222222" }, tests: false }); L.done("plate", true);
     const link = L.link(), want = L.order(configs), M = load(), read_ = M.list.fromLink(link, configs);
     ok(t, "the link is short and safe in an address", /^1\.[\w-]+$/.test(link) && link.length < 1500, link.length + " characters");
     same(t, "reading it changes nothing", [M.list.all(), M.list.settings().tests, M.box.map.size, read_.lost], [[], true, 0, []]);
@@ -272,7 +293,9 @@ const PARTS = {
     const packed = o => "1." + Buffer.from(JSON.stringify(o)).toString("base64url");
     const odd = L.fromLink(packed({ r: [["gone", "9mm-luger", 0, 0, 1], [SLIDER, "9mm-luger", "insert", "knob", 5000, { __proto__x: "y", a: 1.5 }], ["../x", "a", 0, 0, 1], [SLIDER, "gone", 0, 0, 1], null, 7, [SLIDER, [1, "x", {}], 1]], w: { "cartridge-slider": "yes", "../y": false }, s: { bed: { w: "big" }, nozzle: "9", colours: 3, evil: 1 } }), configs);
     same(t, "a link with an unknown product and fields that can't be: what is good is offered, the rest named", [odd.list, odd.lost.length, odd.lost.some(w => /gone/.test(w)), odd.settings],
-      [{ rows: [{ product: SLIDER, caliber: "9mm-luger", variant: "insert", front: "knob", n: 999, extra: {} }], wall: {} }, 6, true, { ...fresh().settings(), colours: 3 }]);
+      [{ rows: [{ product: SLIDER, caliber: "9mm-luger", variant: "insert", front: "knob", n: 999, extra: {} }], wall: {} }, 3, true, { ...fresh().settings(), colours: 3 }]);
+    same(t, "each thing lost is said once", odd.lost, ["the product gone", "a row that can't be read", `${SLIDER}: the caliber gone`]);
+    same(t, "a link is read with its # or #share/ too", ["#", "#share/"].map(x => L.fromLink(x + link, configs)), [read_, read_]);
     same(t, "and the reader's own list is as it was", [L.all(), L.done("plate")], [mineNow, true]);
     none(t, "no link makes it throw", ["", "1.", "2.abc", "1.!!!", null, undefined, 5, packed(null), packed([1]), packed({ r: 5, w: [], s: "x" }), "1." + "A".repeat(2000000)].filter(x => { try { return !L.fromLink(x, configs).lost.length && x !== packed({ r: 5, w: [], s: "x" }); } catch { return true; } }).map(String));
     const many = L.fromLink(packed({ r: Array.from({ length: 150 }, (_, i) => [SLIDER, "c" + i, 0, 0, 1]) }));
@@ -282,8 +305,20 @@ const PARTS = {
     const ticked = f => { const M = fresh(); M.add(frame()); M.done("a", true); M.done("b", true); M.done("b", false); f(M); return [M.done("a"), M.done("b")]; };
     same(t, "ticks are kept, and after the link is made", ticked(M => M.link()), [true, false]);
     same(t, "after what leaves the plates as they are", ticked(M => { M.settings({ slicer: "prusa", colours: 3, printer: "y", tests: true }); M.set(0, 1); }), [true, false]);
-    for (const [what, f] of [["rows", M => M.set(0, 2)], ["a new row", M => M.add(big)], ["pieces", M => { M.row(0, configs); M.setPiece(0, knob.key, 9); }], ["the wall", M => M.setWall(SLIDER, false)], ["the bed", M => M.settings({ bed })], ["the nozzle", M => M.settings({ nozzle: "0.6" })], ["PETG", M => M.settings({ petg: ["k"] })], ["the colours' map", M => M.settings({ same: { "#111111": "#222222" } })], ["the tests", M => M.settings({ tests: false })]])
+    for (const [what, f] of [["rows", M => M.set(0, 2)], ["a new row", M => M.add(big)], ["pieces", M => M.setPiece(0, knob.key, 9, configs)], ["the wall", M => M.setWall(SLIDER, false)], ["the bed", M => M.settings({ bed })], ["the nozzle", M => M.settings({ nozzle: "0.6" })], ["PETG", M => M.settings({ petg: ["k"] })], ["the colours' map", M => M.settings({ same: { "#111111": "#222222" } })], ["the tests", M => M.settings({ tests: false })]])
       same(t, `ticks are gone after a change of ${what}`, ticked(f), [false, false]);
+
+    const D = load(); D.list.add(frame()); D.list.set(0, 2); D.list.done("a", true); D.list.done("a", false); D.list.set(0, 3); D.list.done("a", true); D.list.settings({ slicer: "prusa" }); D.list.set(0, 1); D.list.set(0, 2);
+    same(t, "the event says when a change threw ticks away", D.dropped, [false, false, false, false, false, false, false, true, false]);
+    D.list.done("b", true); const G = load(D.box); D.list.set(0, 5); G.win.dispatchEvent(Object.assign(new Event("storage"), { key: "print.list" }));
+    same(t, "also when another tab made it", G.dropped, [true]);
+
+    // ---- the cache
+    let reads = 0; const reading = ["choices", "joints", "pieces", "parted", "wall"], counting = Object.fromEntries(Object.entries(Parts).map(([k, f]) => [k, (...a) => { if (reading.includes(k)) reads++; return f(...a); }])), H = load(undefined, counting).list, own_ = structuredClone(configs);
+    H.add(frame({ n: 2 })); H.add(built); const was = H.order(own_), after1 = reads; H.order(own_); H.set(0, 2); H.order(own_);
+    same(t, "a config is read once, however often the order is made", reads - after1, 0);
+    for (const list of [H.order(own_).pieces, H.row(0, own_), H.wall(SLIDER, own_).pieces]) for (const p of list) for (const f of [() => p.profile.walls = 99, () => p.figures["0.4"].g = 99, () => p.mesh.index = 99, () => p.halves.push(1), () => p.qty = 99]) try { f(); } catch { /* frozen */ }
+    same(t, "what a caller does with the pieces doesn't change the next order", H.order(own_), was);
 
     // ---- what is stored
     const A = load(); A.list.add(frame({ n: 2 })); A.list.done("a", true);
@@ -301,11 +336,11 @@ const PARTS = {
 };
 // print/list.js as a page has it, with a document and a storage of the test's own. box: the storage; null: the page has none
 function fakeStore() { const map = new Map(); return { map, getItem: k => map.has(k) ? map.get(k) : null, setItem: (k, v) => { map.set(k, String(v)); } }; }
-function load(box = fakeStore()) {
-  const doc = new EventTarget(), win = new EventTarget(); let told = 0; doc.addEventListener("printlist", () => told++);
-  const page = { module: { exports: {} }, Parts, document: doc, addEventListener: win.addEventListener.bind(win), Event, TextEncoder, TextDecoder, btoa, atob, ...(box && { localStorage: box }) };
+function load(box = fakeStore(), parts = Parts) {
+  const doc = new EventTarget(), win = new EventTarget(), dropped = []; let told = 0; doc.addEventListener("printlist", e => { told++; dropped.push(e.detail && e.detail.ticksDropped); });
+  const page = { module: { exports: {} }, Parts: parts, document: doc, addEventListener: win.addEventListener.bind(win), Event, CustomEvent, TextEncoder, TextDecoder, btoa, atob, ...(box && { localStorage: box }) };
   vm.runInNewContext(read("print/list.js"), page, { filename: "list.js" });
-  return { list: page.module.exports, box, win, events: () => told };
+  return { list: page.module.exports, box, win, dropped, events: () => told };
 }
 // What the viewer's own counting gives for a Playground wall, [STL file, how often]: wallPlates() of viewer/prints.js with timesOf() of viewer/build.js, taken out of those files as they are
 function counted(drawers, joins) {

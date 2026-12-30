@@ -136,6 +136,8 @@ const Parts = (() => {
     const sums = wallNeeds(x.v.accessories, isObj(frames) ? 1 : frames), known = Object.keys(sums); return wallOf(x, isObj(frames) ? frames : frames > 0 ? sums : Object.fromEntries(x.wall.map(r => [r.id, 0])), known);
   }
 
+  const joints = cfg => ((versionOf(cfg).accessories || {}).items || []).map(i => i.id);      // the ids that a Playground's wall counts by
+
   // ------------------------------------------------------------------ putting it together
   // One layer of the trays' assembly, which no config tells: its steps' kinds in their order, each with its caption and, where it isn't the caption's first sentence, what the viewer's card shows of it: [{kind, told: [caption, short]}].
   // viewer/anim.js plays them and leaves out a kind of which there is nothing. k: the layer; parts: the names of what goes into the tray, one for each; split: the tray comes as halves (c.split); stacking: the version's
@@ -213,15 +215,15 @@ const Parts = (() => {
     const silica = x.c.silica_g || x.c.supports && x.c.supports.silica_g_per_layer, box = silica && piecesOf(x).find(p => /silica|cassette/i.test(p.name)); if (silica) out.push({ what: "Silica gel", much: `${silica} g of beads`, n: silica, unit: "g", once: false, group: box ? box.group : null });      // with what it goes into
     return out;
   }
-  const folder = choice => `products/${choice.product}/`;      // where every product is (products/README.md)
+  const folder = product => `products/${product}/`;      // where every product is (products/README.md)
   const bill = list => list.map(({ group, ...b }) => b);
   // split: the tray is printed in its halves, and joined first. "pieces" has the whole one's key all the same: its halves are in its Piece
   function steps(cfg, choice, { split = false } = {}) {
-    const x = chosen(cfg, folder(choice), choice), list = categories(x, split), all = purchases(x);
+    const x = chosen(cfg, folder(choice.product), choice), list = categories(x, split), all = purchases(x);
     return list.map(({ group, category, pieces, steps }) => ({ category, buy: bill(all.filter(b => b.group === group && list.find(g => g.group === group).category === category)), pieces, steps }));
   }
-  function buy(cfg, choice) { const x = chosen(cfg, folder(choice), choice), groups = categories(x).map(g => g.group); return bill(purchases(x).filter(b => !groups.includes(b.group))); }      // what is in no category
+  function buy(cfg, choice) { const x = chosen(cfg, folder(choice.product), choice), groups = categories(x).map(g => g.group); return bill(purchases(x).filter(b => !groups.includes(b.group))); }      // what is in no category
 
-  return { pieces, parted, rekey, wall, steps, buy, choices, layerTold, told };
+  return { pieces, parted, rekey, wall, joints, folder, steps, buy, choices, layerTold, told };
 })();
 if (typeof module !== "undefined") module.exports = Parts;

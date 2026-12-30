@@ -1,10 +1,10 @@
 "use strict";
 // The printing list: what the reader wants printed and for what printer, kept in this browser. Every page of the site loads it for count(), so it needs nothing to load; what reads a product (row(), wall(), order()) needs print/parts.js and the configs,
-// {product: config, as it is in the file}. Without a document it tells nobody, and where there is no storage, or it throws, the list lasts as long as the page.
+// {product: config, as it is in the file}: a config is read once, and is not to be changed after. The pieces that come of it are frozen but for their own fields. Without a document it tells nobody, and where there is no storage, or it throws, the list lasts as long as the page.
 //
 // A row: {product, caliber, variant, front, n, extra: {pieceKey: ±n}}, or a Playground's wall: {product, wall: {frames, drawers: [[caliber, variant, front, how many drawers]], joints: {accessory id: n}}, n, extra}
 // Stored, under "print.list": {v: 1, rows, wall: {product: false | {pieceKey: ±n}}, settings, done: [plateKey]}. "wall" is what the reader said of a product's "For the wall" row: taken away, or with pieces of their own; nothing: it is on as it comes
-// Every change fires "printlist" on the document, another tab's too
+// Every change fires "printlist" on the document, another tab's too; its detail: {ticksDropped}, true when the change threw away a tick
 // A piece's key, here and in "extra" and "settings.petg", is the product's own (Parts); order() gives the pieces the keys they have after the settings
 const PrintList = (() => {
   const KEY = "print.list", ROWS = 100, SLICERS = ["prusa", "bambu", "orca", "other"], NOZZLES = ["0.4", "0.6"];
@@ -15,7 +15,7 @@ const PrintList = (() => {
   const whole = (n, most = 999) => Math.min(most, Math.max(0, Math.trunc(+n) || 0));      // nothing, letters and what is below 0 are 0
   const int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi, num = (n, lo, hi) => typeof n === "number" && n >= lo && n <= hi;
   const entries = (o, good, most = 200) => Object.fromEntries((plain(o) ? Object.entries(o) : []).filter(([k, v]) => k !== "__proto__" && good(k, v)).slice(0, most));
-  const extraOf = o => entries(o, (k, v) => k.length <= 300 && int(v, -1e5, 1e5) && v !== 0);
+  const extraOf = o => entries(o, (k, v) => k.length <= 300 && int(v, -1e7, 1e7) && v !== 0);
   function wallOf(w) {
     if (!plain(w) || !Array.isArray(w.drawers) || w.drawers.length > ROWS) return null;
     const drawers = w.drawers.map(d => Array.isArray(d) && is(ID, d[0]) && [d[1], d[2]].every(x => x === undefined || x === null || is(ID, x)) && int(d[3], 1, 9999) ? [d[0], d[1] || null, d[2] || null, d[3]] : null);
@@ -53,17 +53,20 @@ const PrintList = (() => {
     try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 1) return stateOf(o); } catch { /* none, broken, or no storage: an empty list */ }
     return stateOf({});
   }
-  const tell = () => { if (typeof document !== "undefined") document.dispatchEvent(new Event("printlist")); };
-  let state = load(), seen = {};                       // seen: the configs that were last given: setPiece() needs them
-  if (typeof addEventListener === "function") addEventListener("storage", e => { if (e.key === KEY || e.key === null) { state = load(); tell(); } });
+  const tell = ticksDropped => { if (typeof document !== "undefined") document.dispatchEvent(new CustomEvent("printlist", { detail: { ticksDropped } })); };
+  let state = load();
+  if (typeof addEventListener === "function") addEventListener("storage", e => {
+    if (e.key !== KEY && e.key !== null) return;
+    const had = state.done, of = plates(); state = load(); tell(plates() !== of && had.some(k => !state.done.includes(k)));
+  });
   // What the plates come of: when it changes, the ticks are of another list's plates
   const plates = () => { const { bed, nozzle, petg, same, tests } = state.settings; return JSON.stringify([state.rows, state.wall, bed, nozzle, petg, same, tests]); };
   function change(f) {
     const was = JSON.stringify(state), of = plates(); f();
-    if (plates() !== of) state.done = [];
+    let dropped = false; if (plates() !== of) { dropped = state.done.length > 0; state.done = []; }
     const now = JSON.stringify(state); if (now === was) return;
     try { localStorage.setItem(KEY, now); } catch { /* it stays in memory */ }
-    tell();
+    tell(dropped);
   }
   // With a product's last frames gone, what was said of its wall goes too
   const tidy = () => { for (const p of Object.keys(state.wall)) if (!state.rows.some(r => r.product === p && !r.wall)) delete state.wall[p]; };
@@ -86,12 +89,14 @@ const PrintList = (() => {
   const settings = patch => { if (patch) change(() => { state.settings = settingsOf(patch, state.settings); }); return copy(state.settings); };
 
   // ------------------------------------------------------------------ what a row takes
-  const pathOf = product => `products/${product}/`;
-  function reader(configs) {                           // the configs, each product and choice read once
-    Object.assign(seen, configs);
-    const memo = new Map(), once = (k, f) => memo.has(k) ? memo.get(k) : memo.set(k, f()).get(k), cfg = p => Object.hasOwn(configs, p) ? configs[p] : null;
-    return { cfg, choices: p => once("c " + p, () => Parts.choices(cfg(p))), pieces: (p, k) => once("p " + [p, ...k], () => Parts.pieces(cfg(p), pathOf(p), { caliber: k[0], variant: k[1], front: k[2] })),
-      parted: (p, k) => once("d " + [p, ...k], () => Parts.parted(cfg(p), pathOf(p), { caliber: k[0], variant: k[1], front: k[2] })) };
+  const READ = new WeakMap();                          // by config: what was read of it, so that an edit doesn't read all of them again
+  const frozen = o => { if (o && typeof o === "object" && !Object.isFrozen(o)) Object.values(Object.freeze(o)).forEach(frozen); return o; };      // it is kept: no caller may change it
+  function reader(configs) {
+    const cfg = p => Object.hasOwn(configs, p) ? configs[p] : null;
+    const once = (p, k, f) => { let memo = READ.get(cfg(p)); if (!memo) READ.set(cfg(p), memo = new Map()); const key = JSON.stringify([p, ...k]); return memo.has(key) ? memo.get(key) : memo.set(key, frozen(f(cfg(p), Parts.folder(p)))).get(key); };
+    const chosen = ([caliber, variant, front]) => ({ caliber, variant, front });
+    return { cfg, choices: p => once(p, ["choices"], c => Parts.choices(c)), joints: p => once(p, ["joints"], c => Parts.joints(c)), wall: (p, frames) => once(p, ["wall", frames], (c, path) => Parts.wall(c, path, frames)),
+      pieces: (p, k) => once(p, ["pieces", ...k], (c, path) => Parts.pieces(c, path, chosen(k))), parted: (p, k) => once(p, ["parted", ...k], (c, path) => Parts.parted(c, path, chosen(k))) };
   }
   const kindsOf = r => r.wall ? r.wall.drawers : [[r.caliber, r.variant, r.front]];
   // Words for what the row names and the configs haven't, any more
@@ -100,6 +105,8 @@ const PrintList = (() => {
     const { calibers, variants, fronts } = read.choices(p), known = (list, x) => !x || Object.hasOwn(list, x);
     return kindsOf(row).flatMap(([caliber, variant, front]) => [!calibers.some(c => c.id === caliber) && `${p}: the caliber ${caliber}`, !known(variants, variant) && `${p}: the variant ${variant}`, !known(fronts, front) && `${p}: the front ${front}`].filter(Boolean));
   }
+  // Words for the joints of a Playground's wall that the config hasn't any more: the rest of the wall is still printed
+  const lostJoints = (row, read) => Object.entries(row.wall ? row.wall.joints : {}).filter(([id, n]) => n && !read.joints(row.product).includes(id)).map(([id]) => `${row.product}: the joint ${id}`);
   // {pieces: Map key -> {piece, qty: for the row's n}, tests: [piece]}, or null for a row that names what there isn't
   function needs(row, read) {
     if (missingOf(row, read).length) return null;
@@ -113,7 +120,7 @@ const PrintList = (() => {
         for (const piece of drawer) put(piece, piece.qty * n);
       }
       for (const x of pieces.values()) x.qty = Math.ceil(x.qty - 1e-9);      // a wall's frames are full; of one that isn't, a whole frame
-      for (const piece of Parts.wall(read.cfg(p), pathOf(p), row.wall.joints)) put(piece, piece.qty);
+      for (const piece of read.wall(p, row.wall.joints)) put(piece, piece.qty);
     }
     for (const x of pieces.values()) x.qty *= row.n;
     return { pieces, tests };
@@ -126,7 +133,7 @@ const PrintList = (() => {
   // ------------------------------------------------------------------ for the wall: one row for all frames of a product in the list, but those of a Playground's wall, which brings its own
   function wallRow(product, read) {
     const frames = state.rows.reduce((a, r) => a + (r.product === product && !r.wall && !missingOf(r, read).length ? r.n : 0), 0);
-    const list = frames ? Parts.wall(read.cfg(product), pathOf(product), frames) : []; if (!list.length) return null;
+    const list = frames ? read.wall(product, frames) : []; if (!list.length) return null;
     const said = Object.hasOwn(state.wall, product) ? state.wall[product] : {};
     return { frames, on: said !== false, list, extra: said || {} };
   }
@@ -140,18 +147,19 @@ const PrintList = (() => {
     if (!on) state.wall[product] = false; else if (state.wall[product] === false) delete state.wall[product];
   });
 
-  // n: how many the reader wants to see; kept as the difference to what the row needs, so that it follows the row's quantity. i: a row's place, or "wall:<product>"
-  function setPiece(i, key, n) {
-    const read = reader(seen), product = typeof i === "string" && i.startsWith("wall:") ? i.slice(5) : null;
+  // n: how many the reader wants to see, up to 999 more than the row needs; kept as the difference to that, so that it follows the row's quantity. i: a row's place, or "wall:<product>". false: there is no such piece there
+  function setPiece(i, key, n, configs) {
+    const read = reader(configs), product = typeof i === "string" && i.startsWith("wall:") ? i.slice(5) : null;
     let need, extra;
     if (product !== null) {
-      const w = wallRow(product, read), piece = w && w.on && w.list.find(p => p.key === key); if (!piece) return;
+      const w = wallRow(product, read), piece = w && w.on && w.list.find(p => p.key === key); if (!piece) return false;
       need = piece.qty; extra = () => state.wall[product] ||= {};
     } else {
-      const got = at(i) && needs(at(i), read), piece = got && got.pieces.get(key); if (!piece) return;
+      const got = at(i) && needs(at(i), read), piece = got && got.pieces.get(key); if (!piece) return false;
       need = piece.qty; extra = () => at(i).extra;
     }
-    change(() => { const x = extra(), more = whole(n) - need; if (more) x[key] = more; else delete x[key]; if (product !== null && !Object.keys(x).length) delete state.wall[product]; });
+    change(() => { const x = extra(), more = whole(n, need + 999) - need; if (more) x[key] = more; else delete x[key]; if (product !== null && !Object.keys(x).length) delete state.wall[product]; });
+    return true;
   }
 
   // ------------------------------------------------------------------ the order
@@ -166,6 +174,7 @@ const PrintList = (() => {
     const put = (p, qty) => { const q = printed(p), had = pieces.get(q.key); if (had) had.qty += qty; else pieces.set(q.key, { ...q, qty }); };
     for (const r of state.rows) {
       const got = needs(r, read); if (!got) { for (const w of missingOf(r, read)) missing.add(w); continue; }
+      for (const w of lostJoints(r, read)) missing.add(w);
       for (const p of own(r, got)) put(p, p.qty);
       if (!state.settings.tests || !r.n) continue;
       for (const p of got.tests) {                     // once for the order: one test is the same in any colour
@@ -193,7 +202,8 @@ const PrintList = (() => {
   function fromLink(text, configs) {
     const out = { list: { rows: [], wall: {} }, settings: copy(DEFAULTS), lost: [] }, damaged = () => { out.lost.push("the link is cut off or damaged"); return out; };
     try {
-      if (typeof text !== "string" || text.length > 1e6 || !text.startsWith("1.")) return damaged();
+      if (typeof text !== "string" || text.length > 1e6) return damaged();
+      text = text.replace(/^#(share\/)?/, ""); if (!text.startsWith("1.")) return damaged();
       const bytes = Uint8Array.from(atob(text.slice(2).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)), o = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
       if (!plain(o) || !Array.isArray(o.r)) return damaged();
       out.settings = settingsOf(o.s); out.list.wall = wallsOf(o.w);
@@ -202,9 +212,9 @@ const PrintList = (() => {
       for (const packed of o.r.slice(0, ROWS)) {
         let r = null, missing = [];
         try { r = unpackRow(packed); if (r && read) missing = missingOf(r, read); } catch { r = null; }
-        if (!r) out.lost.push("a row that can't be read"); else if (missing.length) out.lost.push(...missing); else out.list.rows.push(r);
+        if (!r) out.lost.push("a row that can't be read"); else if (missing.length) out.lost.push(...missing); else { out.list.rows.push(r); if (read) out.lost.push(...lostJoints(r, read)); }
       }
-      return out;
+      out.lost = [...new Set(out.lost)]; return out;
     } catch { return damaged(); }
   }
   const replace = (list, s) => change(() => { state.rows = rowsOf(list && list.rows); state.wall = wallsOf(list && list.wall); state.settings = settingsOf(s); tidy(); });
