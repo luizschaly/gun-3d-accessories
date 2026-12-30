@@ -1,7 +1,8 @@
 # Gun 3D accessories
 
 3D-printable cartridge storage: Python generators (manifold3d, trimesh) write STL/3MF files and each product's
-`config.json`, and a WebGL viewer without a build step (`viewer.html` + `viewer/`; its libraries are MuJoCo, for Try it, and Manifold, for the Editor) shows them. GitHub Pages serves `main`:
+`config.json`, and a WebGL viewer without a build step (`viewer.html` + `viewer/`; its libraries are MuJoCo, for Try it, and Manifold, for the Editor) shows them.
+The printing list (`print.html` + `print/`) takes pieces of any product, lays them out for the reader's printer and guides them through printing and assembly. GitHub Pages serves `main`:
 the home page (`index.html`, a product browser), the viewer, and the README.md files and `docs/` as web pages (Jekyll).
 
 ## Map
@@ -24,14 +25,18 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
 - `calibration/`: one plate that tests the fits of the trays and sliders (not the sorter's). Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`, `profiles.py` (the print profiles),
   `viewer_meshes.py`, `strips.py` (the order those two write meshes in; test: `python3 tools/strips_test.py`), `estimates.py`, `pages.py` (the home page's cards, the docs' tables, navbars and search), `stamp.py`, `check.py`, `releases.py` (the STL files, in GitHub releases), `build_wasm.sh` (Stress's C++),
-  `pictures.js` (takes the website's pictures from the viewer, and prints their place in the cards for `site/home.css`), `site_test.js` (the website in a browser), and three node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor), `live_test.js` (the sorter's Try it).
+  `pictures.js` (takes the website's pictures from the viewer, and prints their place in the cards for `site/home.css`), `site_test.js` (the website in a browser), three node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor), `live_test.js` (the sorter's Try it),
+  and for `print/`: `print_test.js` (node) and `slicer_check.py` (its files sliced).
 - `index.html` + `site/`: the home page, and the look and behaviour every page shares, the viewer included (`site.css`, `site.js`, `fonts/`); see `site/README.md`.
   The home page's cards are written by `tools/pages.py` from `products.json`, the configs and a product's words in `_data/docs.json`. Their live 3D is `site/spin.js`, drawn by six of
   the viewer's scripts (`<template id="space">` in `index.html`), which must not use anything else of the viewer's. The view of a product stands in `site/spin.js` (`POSES`) and `tools/pictures.js` (`TURNS`): change both.
 - `_layouts/default.html`, `_data/docs.json`, `site/docs.*`: the page around the docs, and their list (a new README.md page goes in it). `404.html`.
+- `print.html` + `print/`: the printing list and its guide, plain classic scripts that Node can load (`print/README.md`: files, data, storage, slicers, tests).
+  `parts.js` alone reads a config (the viewer loads it and `list.js` too); no product is named in `print/` but in `STAND_IN` there.
+  It writes a slicer only the settings that slicer was seen to keep (`ThreeMF.PROVEN`); the rest it says in words.
 - `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html`, its styles, and `mujoco/` and `manifold/`, the published libraries (don't read or edit them) (see `viewer/README.md`);
   every page of it shows one card, one face at a time (`card.js`; the faces are in `viewer.html`, `data-face`);
-  manual in `docs/viewer.md`.
+  manual in `docs/viewer.md`. Its page `assemble` (how a product goes together, in 3D) has no tab: the guide leads there.
 - Each product's `README.md` is the design record: what was decided, what is untested.
 
 ## Generated: don't hand-edit, don't read whole
@@ -66,16 +71,19 @@ git status                        # with no design change, nothing may differ
   commit pushed). Publish a new version's release before its commit gets to `main`, whose site links to it; a changed one's after.
 - When `tools/estimates.py` reports a changed file, its slicer estimate needs re-slicing by hand; say so, don't invent
   numbers.
-- After any change in `viewer/` or `site/`, run `python3 tools/stamp.py`: the pages link each file with its fingerprint
+- After any change in `viewer/`, `site/` or `print/`, run `python3 tools/stamp.py`: the pages link each file with its fingerprint
   (`?v=…`), so browsers don't mix a new page with cached old scripts (a blank screen). After one to `index.html`, a
   README.md or `docs/`, run `python3 tools/pages.py`. `check.py` fails without them
   (it needs Node to see that no two scripts of a page use one name).
 - `viewer/config.js` mirrors `tools/configpack.py`'s expansion rules; change both together.
+- After a change in `print/` or `viewer/config.js`, or to what a config says of parts, plates or steps: `node tools/print_test.js` (a part:
+  `… list`), and `node tools/site_test.js print guide adding assemble back`. After one to `threemf.js`, `pack.js` or `printers.js`, also the
+  slicers: `PRINT_OUT=/tmp/plates node tools/print_test.js files && python3 tools/slicer_check.py /tmp/plates`.
 - After a change to `strength.js` or `carve.js`: `node tools/strength_test.js`, `node tools/carve_test.js`. After one to
   `strength.cpp`: `sh tools/build_wasm.sh` first (it needs `pip install ziglang`), and both `node tools/strength_test.js` and `… plain`.
 - After a change to `machine.js` or to the sorter: `node tools/live_test.js`.
-- After any change in `viewer/` or `site/`: `node tools/site_test.js` (Playwright; over ten minutes without a graphics card, so run it
-  in the background). It works every product, both variants, every page and step of the viewer, a phone size, windows of every width, the styles,
+- After any change in `viewer/`, `site/` or `print/`: `node tools/site_test.js` (Playwright; over ten minutes without a graphics card, so run it
+  in the background). It works every product, both variants, every page and step of the viewer, the printing list and its guide, a phone size, windows of every width, the styles,
   old links and the home page; `node tools/site_test.js build` runs one part:
   `cards` after a change to `site/spin.js` or its six viewer scripts, `docs` after one to a README's folds or headings. Then look at what you changed: `python3 -m http.server`.
 

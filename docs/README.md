@@ -13,7 +13,7 @@ site. These pages are the notes behind them: what was decided, why, and what nob
 | Know why a part is the way it is | The design notes: [cartridge slider](../products/cartridge-slider/README.md), [cartridge inserts](../products/cartridge-inserts/README.md), [cartridge sorter](../products/cartridge-sorter/README.md) |
 | Change a size, or add a caliber | [The repository](repository.md): edit `calibers.json` or a generator, then rebuild everything with one command |
 | Add a product | [Products and configs](../products/README.md) |
-| Work on the website | [The viewer's code](../viewer/README.md) and [the website's code](../site/README.md) |
+| Work on the website | [The viewer's code](../viewer/README.md), [the printing list's](../print/README.md) and [the website's](../site/README.md) |
 
 ### From file to shelf
 

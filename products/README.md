@@ -53,6 +53,8 @@ Paths are relative to the product folder.
 - Everything else is optional. The cartridge inserts' config uses more fields (calibers, layers, supports, hole
   positions, print estimates) that switch on the viewer's stacking, rounds and nozzle controls; a product
   without them simply doesn't show those controls.
+- **Categories in the printing guide:** `"groups": [{"id", "name"}]` at the top and `"groups": ["<id>"]` on each row (or drawn part) of an item sort its pieces and
+  steps; without them a product is one category, named by its `unit`. How: [the Print section's code](../print/README.md#how-a-new-product-gets-its-categories).
 - `split` (optional, per item) adds the **Split in half** switch: the tray drawn as two halves instead of the whole.
   `files.half` is one half printed twice (the viewer turns the second copy 180° about `turn_about`, `[x, y]`), or
   `files.front` and `files.back` are two different halves. `mass_g` (`half`, or `front` and `back`), `size_mm`,
@@ -141,10 +143,10 @@ Paths are relative to the product folder.
     runs that aren't recorded included. A view has a `box` (mm) to frame, a `look` (as `angle` below) and `faint`, the names of the
     parts to look through. Moving `parts` have `"spin": [axis]`, the `track` of the recording that turns them, and `times`, how far
     they turn with it; `clear` is how solid a part is drawn there (0 to 1).
-  - `"print": {"settings": text}` at the top: what the 3MF files set, in words, for people with another slicer than PrusaSlicer; the **Files** page
-    says it.
-  - `"print": {"profiles": {"0.4": {nozzle, layer_height, extrusion_width, perimeters, infill, note}, "0.6": {…}}}`: the nozzles to choose from in **Rounds and
-    nozzle**; the drawing on **How to print it** goes by the chosen one's layers, line width and walls. The 3MF files are for the 0.4 mm one.
+  - `"print": {"settings": text}` at the top: what the 3MF files set, in words, for people with another slicer than PrusaSlicer; the printing guide says
+    it under **Files**.
+  - `"print": {"profiles": {"0.4": {nozzle, layer_height, extrusion_width, perimeters, infill, note}, "0.6": {…}}}`: the nozzles there are figures for. The Playground's **Print list** offers them and names their
+    layers and walls; the printing guide takes the layer height from them for a filament change. The 3MF files are for the 0.4 mm one.
   - `"print": {"bed": [180, 180]}`: the square bed that the 3MF files are laid out on, mm; without it 256 × 256. `tools/print_3mf.py` stops at a plate that doesn't fit.
   - `"light": true` in a `print_parts` row (the sorter's): the part is sliced with few walls and little infill, the profile `light` in
     [`../tools/profiles.py`](../tools/profiles.py); without it, `full`. A row's `"profile"` names any of them.

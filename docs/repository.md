@@ -12,6 +12,7 @@ What is in the folders of [the source](https://github.com/luizschaly/gun-3d-acce
 | `calibration/` | One print that checks the fits of the trays and the slider (pins, pocket, split joint, runner, frame corners, clip) before a set |
 | `index.html`, `site/` | The home page with its live 3D, and what every page of the website shares (site/README.md) |
 | `viewer.html`, `viewer/` | The 3D viewer (manual: docs/viewer.md; code: viewer/README.md) |
+| `print.html`, `print/` | The printing list over all products, its plates for the reader's printer and the guide to print them (print/README.md) |
 | `docs/` | These pages; _layouts/ and _data/docs.json are the page around them and their list |
 | `404.html`, `search.json` | The page for a wrong address, and the docs' text for the search |
 | `assets/` | Pictures, icons, the link preview |
@@ -28,6 +29,8 @@ What is in the folders of [the source](https://github.com/luizschaly/gun-3d-acce
 | `tools/stamp.py` | Puts the site's files' fingerprints in the pages, so browsers don't mix old and new ones |
 | `tools/check.py` | Checks that every file a config.json names exists, and every print file that a README, these pages or a config.json's words name, that every product has a category, that the two above are up to date, and that no two scripts of one page use one name |
 | `tools/site_test.js` | Works the website in a browser: every page of the viewer, every step of how a product goes together, the printing list and its guide, a phone, windows of every width, the home page and its live 3D (node, Playwright) |
+| `tools/print_test.js` | Checks the printing list's scripts: what each choice takes, the packing and the files written (node) |
+| `tools/slicer_check.py` | Slices those files with PrusaSlicer and OrcaSlicer and compares what comes out with what should (python, the slicers) |
 | `tools/strength_test.js` | Checks the viewer's stress sums against exact answers (node) |
 | `tools/carve_test.js` | Checks the viewer's Editor against volumes worked out by hand (node) |
 | `tools/build_wasm.sh` | Builds the C++ part of Stress |

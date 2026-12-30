@@ -10,7 +10,8 @@ data is here, `#app` has the class `fresh`, which keeps the card and the pages' 
 (see [`../site/README.md`](../site/README.md)): these use nothing of the viewer's page or of its other files. Before the scripts comes
 [`../site/`](../site/), which every page of the website shares: `site.css` (colours, type, buttons, choices, the navbar),
 `site.js` (icons, tooltips, the command palette; all of it in one name, `Site`), `lineup.js` (the cartridges the calibers are
-picked by) and the typeface; and two of [`../print/`](../print/), `parts.js` (`Parts`: the pieces and steps of a product, the only reader of their categories) and `list.js` (`PrintList`).
+picked by) and the typeface; and two of [`../print/`](../print/), `parts.js` (`Parts`: the pieces and steps of a product, the only reader of their categories) and `list.js` (`PrintList`);
+[the Print section's own notes](../print/README.md) say what they read and keep.
 
 | File | What it does |
 |---|---|

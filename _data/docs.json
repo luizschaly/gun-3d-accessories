@@ -23,6 +23,7 @@
     {"title": "Products and configs", "url": "products/", "file": "products/README.md", "about": "The config format, and adding a product"},
     {"title": "The trays’ generator", "url": "products/cartridge-inserts/generator/", "file": "products/cartridge-inserts/generator/README.md", "about": "How the trays are built and checked"},
     {"title": "The viewer’s code", "url": "viewer/", "file": "viewer/README.md", "about": "Its files, in the order they load"},
+    {"title": "The printing list’s code", "url": "print/", "file": "print/README.md", "about": "Its files, what they read and keep, and what is untested"},
     {"title": "The website’s code", "url": "site/", "file": "site/README.md", "about": "The home page, these docs, and what every page shares"}
   ]}
 ]
