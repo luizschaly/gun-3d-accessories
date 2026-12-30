@@ -9,14 +9,14 @@
 //   And the product's tile in the navbar's menu (<product>.webp). It then prints where such a picture has to stand in the product's card: a rule for site/home.css.
 // - empty: a frame with nothing in its open drawer, for the 404 page.
 // - preview: a wall of frames with its words, for chat apps and social sites.
-// - wall: four frames with a drawer open, for the slider's design notes.
+// - wall: the same wall, closer, for the slider's design notes.
 // - plate: the calibration plate with its pieces' names, for its page (the plate has to be built: calibration/build.py).
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
 const [site = "http://localhost:8000/", ...only] = process.argv.slice(2), root = path.join(__dirname, ".."), CALIBERS = JSON.parse(fs.readFileSync(path.join(root, "calibers.json"))).calibers.map(c => c.id);
-const WALL = "#cartridge-slider/playground/0,0=9mm-luger~foam&9mm-luger~foam+308-win~foam+22-lr~foam&38-tpc~foam;1,0=357-mag~foam+22-lr~foam&9mm-luger~foam+38-spl~foam;2,0=38-tpc~foam&22-lr~foam+308-win~foam+357-mag~foam;3,0=22-lr~foam&45-acp~foam+308-win~foam/r,v:foam", VIEW = [-1.12, .2];      // the link preview's wall, and the side it is seen from
+const WALL = "#cartridge-slider/playground/0,0=45-acp&22-lr+308-win;1,0=357-mag+9mm-luger&45-acp*+38-spl;2,0=9mm-luger&9mm-luger+308-win+22-lr&45-acp/r,handle", VIEW = [-2.02, .2];      // the design's own wall: tied, with a handle on its low column and one drawer at its first stop; and the side it is seen from
 // A product's address for a caliber, the side it is seen from, and the navbar's tile: seen from, and how it stands there (what T.slider() and its like are given)
 const TURNS = {
-  slider: { at: c => `#cartridge-slider/${c}/foam/1/r999,shut`, from: [-.92, .22], tile: [[-.92, .22], .8] },
+  slider: { at: c => `#cartridge-slider/${c}/foam/1/r999,shut`, from: [-2.22, .22], tile: [[-2.22, .22], .8] },
   inserts: { at: c => `#cartridge-inserts/${c}/foam/2/r999`, from: [-.65, .32], tile: [[-1, .34], .12, .72] },
   sorter: { at: () => "#cartridge-sorter/simulate/2/3", from: [-2.2, .34], tile: [[-2.2, .34], .45, 19.5] },
 };
@@ -30,7 +30,6 @@ const inPage = {                                         // what runs in the vie
     if (mode === "playground") { PL.tileItems = []; playScene(); } else if (mode === "simulate") { simPlay(false); stopClock(); }      // no places for more frames; and the pour stands still
   },
   look([theta, phi], box, near = 1) { cam.box = box; cam.space = T.room; const fit = fitDist(box, T.room, theta, phi); moveTo({ theta, phi, fit, dist: fit * near, target: box[0].map((v, a) => (v + box[1][a]) / 2), free: T.room }, true); },      // near: 1 just fits the room, less is closer
-  drawers(id) { for (const b of PL.boxes) for (const { c, n } of b.drawers) playSlide(b, n, c.id === id ? playFirst() : 0); for (const it of PL.items) if (it.name === "Rounds") it.alpha = it.d.open > 1 ? 1 : 0; },      // of a wall: this caliber's are at their first stop. Rounds in a shut one can't be seen, so they aren't drawn
   // Nothing of the page takes room from the model; and the look: realistic, without lines, and with no floor unless asked for
   clean(floor) { freeArea = () => T.room; Object.assign(LOOK, { style: "realistic", edges: null, grid: true }); if (!floor) { const f = gl.drawArrays.bind(gl); gl.drawArrays = (kind, ...a) => { if (kind !== gl.TRIANGLE_STRIP) f(kind, ...a); }; } },
   shot() { move = null; Object.assign(LOOK, { scale: 1, taps: 16 }); draw(true); const c = document.createElement("canvas"); c.width = canvas.width; c.height = canvas.height; c.getContext("2d").drawImage(canvas, 0, 0); return c; },
@@ -75,15 +74,15 @@ const inPage = {                                         // what runs in the vie
     }), places)); await page.close();
   }
   const jobs = {
-    async preview() { const page = await stage(1200, 630, 1, true); await page.evaluate(async ([wall, view]) => { await T.open(wall); T.room = [560, 0, 620, 584]; T.look(view, bounds(PL.items), .93); T.drawers("45-acp"); T.shot(); }, [WALL, VIEW]);
+    async preview() { const page = await stage(1200, 630, 1, true); await page.evaluate(async ([wall, view]) => { await T.open(wall); T.room = [560, 0, 620, 584]; T.look(view, bounds(PL.items), .93); T.shot(); }, [WALL, VIEW]);
       await page.evaluate(() => document.body.insertAdjacentHTML("beforeend", '<div style="position:fixed;z-index:99;inset:0;background:linear-gradient(90deg,#000 30%,#0000 46%)"><h1 style="position:absolute;left:60px;top:176px;width:470px;margin:0;font:640 62px/1 Archivo;font-stretch:125%;letter-spacing:-.045em;color:#F3F6F4">Cartridge storage you print yourself</h1><p style="position:absolute;left:62px;top:396px;margin:0;font:460 24px/1.3 Archivo;color:#A2AAA6">Drawers and trays for seven calibers</p></div>'));
       await page.waitForTimeout(700); await page.screenshot({ path: path.join(root, "assets/preview.jpg"), quality: 88 }); console.log("preview.jpg"); await page.close(); },
-    async empty() { const page = await stage(560, 280, 2); save("empty.webp", await page.evaluate(async () => { await T.open("#cartridge-slider/9mm-luger/insert/1/r0,shut"); DRAWERS.out = [stopsOf(cal)[0], 0, 0]; arrange(); T.look([-.92, .24], bounds(items), .8); const c = T.shot(), [x0, y0, x1, y1] = T.edges(c), s = document.createElement("canvas"); s.width = c.width; s.height = c.height; s.getContext("2d").drawImage(c, (c.width - x0 - x1) / 2, (c.height - y0 - y1) / 2); return s.toDataURL("image/webp", .84); })); await page.close(); },
-    async wall() { const page = await stage(1200, 700, 1, true); await page.evaluate(async wall => { await T.open(wall); T.look([-.95, .27], bounds(PL.items), .77); T.shot(); }, "#cartridge-slider/playground/0,0=308-win+45-acp&9mm-luger*;1,0=22-lr&38-tpc~foam+357-mag~foam/r"); await page.waitForTimeout(500);
+    async empty() { const page = await stage(560, 280, 2); save("empty.webp", await page.evaluate(async () => { await T.open("#cartridge-slider/9mm-luger/insert/1/r0,shut"); DRAWERS.out = [stopsOf(cal)[0], 0, 0]; arrange(); T.look([-2.22, .24], bounds(items), .8); const c = T.shot(), [x0, y0, x1, y1] = T.edges(c), s = document.createElement("canvas"); s.width = c.width; s.height = c.height; s.getContext("2d").drawImage(c, (c.width - x0 - x1) / 2, (c.height - y0 - y1) / 2); return s.toDataURL("image/webp", .84); })); await page.close(); },
+    async wall() { const page = await stage(1200, 700, 1, true); await page.evaluate(async ([wall, view]) => { await T.open(wall); T.look(view, bounds(PL.items), .8); T.shot(); }, [WALL, VIEW]); await page.waitForTimeout(500);
       const url = await page.evaluate(() => { const c = document.createElement("canvas"); c.width = canvas.width; c.height = canvas.height; const g = c.getContext("2d"); g.fillStyle = "#050606"; g.fillRect(0, 0, c.width, c.height); g.drawImage(T.shot(), 0, 0); return c.toDataURL("image/webp", .84); }); save("wall.webp", url); await page.close(); },
     // The plate is one mesh: its triangles are sorted by the piece they stand in (calibration/checks.json), so that what is printed in PETG has a colour of its own
     async plate() { const page = await stage(1000, 760, 1, true), { pieces } = JSON.parse(fs.readFileSync(path.join(root, "calibration/checks.json")));
-      const NAMES = { "tray plate": ["Tray plate", 1], "support plug": ["Support plug", 1], "joint front": ["Split joint", 2], "slide tray": ["Drawer slide", 2], "peg 1": ["Pegs", 3], puller: ["Puller", 1], "slot a": ["Peg slot", 1], "slot b": ["Peg slot", 1] };      // a name, and how many pieces in a row it is for
+      const NAMES = { "tray plate": ["Tray plate", 1], "support plug": ["Support plug", 1], "joint front": ["Split joint", 2], channel: ["Channel", 1], runner: ["Runner", 1], rail: ["Rail", 1], "runner stop": ["Stop", 1], spring: ["Spring", 1], "corner low": ["Low corner", 1], "corner high": ["High corner", 1], "corner high 2": ["High corner", 1], clip: ["Clip", 1] };      // a name, and how many pieces in a row it is for
       await page.evaluate(async ([pieces, names]) => {
         await T.open("#cartridge-slider/9mm-luger/foam/1/shut"); BASE = ""; const { geo: { P, I } } = await mesh("calibration/calibration-plate.stl"), all = Object.entries(pieces), loose = new Map(all.map(([n]) => [n, []]));
         for (let i = 0; i < I.length; i += 3) { const [x, y] = [0, 1].map(a => (P[3 * I[i] + a] + P[3 * I[i + 1] + a] + P[3 * I[i + 2] + a]) / 3); loose.get(all.find(([, { at_mm: [u, v], size_mm: [w, d] }]) => x > u - .5 && x < u + w + .5 && y > v - .5 && y < v + d + .5)[0]).push(...[0, 1, 2].flatMap(k => [0, 1, 2].map(a => P[3 * I[i + k] + a]))); }

@@ -9,7 +9,7 @@ What is in the folders of [the source](https://github.com/luizschaly/gun-3d-acce
 | `products.json` | The products and their categories (the home page, the menus and the search list them by it), and where retired product links go ("moved") |
 | `calibers.json` | The seven calibers: id, name, label, colour, other names of the same cartridge (for the search), cartridge dimensions, a round's typical weight |
 | `products/<product>/` | One folder per product: README.md, config.json, generator/, models/, viewer-meshes/ |
-| `calibration/` | One print that checks the fits of the trays and the slider (pins, pocket, split joint, drawer, pegs) before a set |
+| `calibration/` | One print that checks the fits of the trays and the slider (pins, pocket, split joint, runner, frame corners, clip) before a set |
 | `index.html`, `site/` | The home page with its live 3D, and what every page of the website shares (site/README.md) |
 | `viewer.html`, `viewer/` | The 3D viewer (manual: docs/viewer.md; code: viewer/README.md) |
 | `docs/` | These pages; _layouts/ and _data/docs.json are the page around them and their list |
@@ -26,7 +26,7 @@ What is in the folders of [the source](https://github.com/luizschaly/gun-3d-acce
 | `tools/estimates.py` | Warns when a slicer estimate's file changed (fingerprints in tools/estimates.json) |
 | `tools/pages.py` | Writes the home page's cards, the tables of what each caliber takes, the navbar on every page, and search.json |
 | `tools/stamp.py` | Puts the site's files' fingerprints in the pages, so browsers don't mix old and new ones |
-| `tools/check.py` | Checks that every file a config.json names exists, that every product has a category, that the two above are up to date, and that no two scripts of one page use one name |
+| `tools/check.py` | Checks that every file a config.json names exists, and every print file that a README, these pages or a config.json's words name, that every product has a category, that the two above are up to date, and that no two scripts of one page use one name |
 | `tools/site_test.js` | Works the website in a browser: every page of the viewer, every step of Build it, a phone, windows of every width, the home page and its live 3D (node, Playwright) |
 | `tools/strength_test.js` | Checks the viewer's stress sums against exact answers (node) |
 | `tools/carve_test.js` | Checks the viewer's Editor against volumes worked out by hand (node) |
@@ -58,7 +58,7 @@ python3 tools/build_all.py
 
 It runs every generator in the order they depend on each other (cartridge inserts, their split halves and the foam deck; the
 cartridge slider with both drawers; the cartridge sorter's parts, but not its recorded pours: those take minutes; the calibration plate), then the steps listed above, from
-`print_3mf.py` to `check.py`. It takes 1 to 2 minutes on four cores, and with nothing changed it leaves `git status` clean.
+`print_3mf.py` to `check.py`. It takes about 4.5 minutes on four cores, and with nothing changed it leaves `git status` clean.
 The generators need manifold3d, trimesh, numpy, matplotlib and mujoco, and `print_3mf.py` needs deflate.
 
 ## Publish the STL files

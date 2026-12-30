@@ -12,9 +12,9 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
 - `products/cartridge-inserts/`: stackable trays, v10. Variants `insert` (standard) and `foam` (foam deck, the default).
   Generators in `generator/`: `build.py` (tray, supports), `split.py` (halves), `build_foam.py` (foam deck), shared
   geometry in `geometry.py`, `layout.py`, `foam.py`.
-- `products/cartridge-slider/`: frames with drawers that peg together into a wall, v12. Variants `insert` (a tray with a click-in hole deck) and `foam` (the default).
-  In `generator/`: `module.py` holds the sizes and how each part prints (`PRINTS`), `frame.py` the frame, pegs, base and covers, `drawer.py` what is in a bay, `checks*.py` the
-  checks and the sums for a whole wall, `build.py` the export and the config, with the hand-entered slicer estimates in `SLICED`. Parts for every caliber are in `models/v12/shared/`.
+- `products/cartridge-slider/`: frames with drawers on runners that clip together into a wall, v13. Two fronts, `knob` (the default) and `pull`. Variants `insert` (a tray with a click-in hole deck) and `foam` (the default).
+  In `generator/`: `module.py` holds the sizes and how each part prints (`PRINTS`), `frame.py` the frame, divider, base, feet, covers, handle and wall tie, `joints.py` tabs and clips, `rail.py` the runners, `front.py` both fronts, `drawer.py` the rest of a drawer, `tests.py` the test pieces, `checks*.py` the
+  checks and the sums for a whole wall, `build.py` the export and the config, with the hand-entered slicer estimates in `SLICED`. Parts for every caliber are in `models/v13/shared/`.
 - `products/cartridge-sorter/`: a machine that sorts fired, empty cases by their height, v7. Variants `insert` (crank) and `motor`.
   `generator/sorter.py` is the design: the shapes a case touches, and their numbers. `generator/parts.py` makes the printed parts from them,
   `generator/build.py` writes the models and the config, with the hand-entered slicer estimates in `SLICED`; run `tools/print_3mf.py` after it (it adds each plate's layout to the config).
@@ -56,7 +56,7 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
 
 ```
 pip install -r products/cartridge-inserts/generator/requirements.txt
-python3 tools/build_all.py        # about 1 min on 4 cores; ends with estimates.py and check.py
+python3 tools/build_all.py        # about 4.5 min on 4 cores; ends with estimates.py and check.py
 git status                        # with no design change, nothing may differ
 ```
 

@@ -7,8 +7,6 @@ products' value and one step tighter and one looser, so the print says what to c
 
 ![The calibration plate, each piece with its name](calibration.jpg)
 
-The picture still shows the plate with the slider's version 12, a drawer slide and pegs in place of the runner and the corners.
-
 **Not printed yet.** Every clearance here is an assumption for a 0.4 mm nozzle; this plate is how to find out.
 
 ## Print

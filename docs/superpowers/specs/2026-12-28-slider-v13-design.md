@@ -213,3 +213,24 @@ sagging; the bolts move 2.5 mm instead of 4 and hold behind the channels, so the
 
 The exact profile of channel, runner and rail; how the stops and releases are made (v12's side fingers may stay, above the rail); the knob's drive; the tabs' taper; ribs, chamfers and the knob's shape, drawn from scratch in the mock-ups'
 spirit; whether the bumpers stay; the label's size on the narrow card (all calibers alike, two lines allowed); how the code is divided; the wording of steps; how the address says the front.
+
+## As it was built
+
+Written on 2026-12-30, when v13 was drawn, checked and sliced. Nothing of it is printed. Where this part differs from what is above, this part is what was built; the figures are in the
+[design notes](../../../products/cartridge-slider/README.md) and in `checks.json`.
+
+- **Frame:** the back is 2.0 mm thick, for the drawers need the length; the other walls are as above. The gap under a tray is 0.7 mm. Five fine lines run along each side in place of ribs.
+- **Runners:** each has a flat zigzag spring behind it, printed in the runner's own plastic, that softens both stops. So no rubbery filament and no bumpers. The first stop is on the runner: a light click holds that out until the drawer is home, so a drawer pulled from shut
+  always stops at 128 mm. A release pressed too early skips that stop until the drawer has been shut once.
+- **Sag:** 1.5 to 1.7 mm at the first stop and 2.9 to 3.9 mm fully out by the generator's sum, within the limits above. Stress in the viewer finds the bending part 32 to 36 % larger, so the design notes say up to 4.5 mm. From a printer 0.1 mm thin it is about 2 mm more.
+- **Knob front:** the bolts have tracks in a cam behind them. The names on the cards stand on one line, in the site's own typeface. A thumb's hollow in the bar shows which way it stands.
+- **Divider:** a piece of the fronts' cord stands in each end of its bar. By the sums about 1 g of water a year gets past it.
+- **Clips** are 29 mm long, and there is none between two bases: the lowest frames are clipped, and they stand on the bases' tabs. Two columns shouldn't be pulled apart with more than 2 to 3 kg.
+- **Feet** print on a plate of their own.
+- **Handle:** its middle is 91 mm behind the front. Its cover is thicker right under it, 9 mm. A lock from below holds the two together.
+- **Wall tie:** it bridges 5 to 30 mm in steps of 5, with one pin through two prongs.
+- **Carrying** goes in another order. The clips at the side come out first, while the column is still tied, for a shut knob front covers them and two drawers have to be open for it. Then the drawers are shut and locked, the pin is pulled and the
+  column drawn forward, the covers are changed, and the feet go in last, before the lift. The feet come out again before anything else.
+- **Weights** for two full frames: 2.7 to 5.8 kg.
+- **Standing and tipping:** reckoned again with the slicer's grams. The figures in the table above move by about 1 mm and 0.1 N, and no verdict changes.
+- **Filament:** 678 g for two 9mm drawers and 521 g for a .308, with knob fronts and brims: 40 and 35 % more than v12. Small foam frames take 43 to 44 % more, and all frames with pull fronts 27 to 33 % more.

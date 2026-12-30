@@ -142,7 +142,7 @@ const Site = (() => {
     page("Try it", "Pick it up, open a drawer, drop it", "viewer.html#cartridge-slider/try", "try", "physics"), page("Build it", "What to buy, print and put together", "viewer.html#cartridge-slider/build", "build", "assembly steps print files download"), page("Playground", "Plan a wall of frames", "viewer.html#cartridge-slider/playground", "wall", "shelf layout"), page("Stress", "What a wall of full drawers carries, in the Playground", "viewer.html#cartridge-slider/playground//stress", "stress", "strength load shelf board"),
   ]);
   commands("Site", () => [
-    page("Home", "", "", "home"), page("Docs", "Where everything is explained", "docs/", "book"), page("How to use the viewer", "Its pages, tools and keys", "docs/viewer.html", "book", "manual help keyboard"), page("Print the calibration plate", "One plate that tests how trays, drawers and pegs fit", "calibration/", "book", "fit test"),
+    page("Home", "", "", "home"), page("Docs", "Where everything is explained", "docs/", "book"), page("How to use the viewer", "Its pages, tools and keys", "docs/viewer.html", "book", "manual help keyboard"), page("Print the calibration plate", "One plate that tests how trays, runners and clips fit", "calibration/", "book", "fit test"),
     page("Cartridge slider, design notes", "", "products/cartridge-slider/", "book"), page("Cartridge inserts, design notes", "", "products/cartridge-inserts/", "book"), page("Cartridge sorter, design notes", "", "products/cartridge-sorter/", "book"), { title: "Source on GitHub", sub: "Generators, models and this site", href: "https://github.com/luizschaly/gun-3d-accessories", icon: "github", words: "code repository" },
   ]);
   const P = { box: null, list: [], at: 0, texts: null };

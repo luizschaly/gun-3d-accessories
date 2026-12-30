@@ -35,9 +35,9 @@ def missing():
 
 
 def unprinted():
-    """The print files (.3mf) that the docs and the configs' words name and that aren't there. "<caliber>" stands for any. Left out until it is rewritten for v13: the slider's README, which is still about v12."""
+    """The print files (.3mf) that the docs and the configs' words name and that aren't there. "<caliber>" stands for any. Plans and specs are left out: they tell of what was meant."""
     words = {p: p.read_text() for p in (ROOT / f for f in subprocess.run(["git", "ls-files", "*.md"], cwd=ROOT, capture_output=True, text=True).stdout.split())
-             if p.parent.name not in ("plans", "specs", "cartridge-slider")} | {p: json.dumps(CP.load(p)) for p in ROOT.glob("products/*/config.json")}
+             if p.parent.name not in ("plans", "specs")} | {p: json.dumps(CP.load(p)) for p in ROOT.glob("products/*/config.json")}
     names = {(p, n) for p, text in words.items() for n in re.findall(r"[\w<>-]*print-[\w<>-]+\.3mf", text)}
     return sorted(f"{p.relative_to(ROOT)}: {n}" for p, n in names if not any(ROOT.glob("products/*/models/**/*" + re.sub("<.*?>", "*", n))))
 

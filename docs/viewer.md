@@ -15,7 +15,7 @@ The model fills the window. Drag to turn it, Shift-drag (or the right button) to
 towards the pointer. It stands on a floor whose grid says how big its squares are (1, 10 or 100 mm, by the zoom). The **cube** in the
 corner shows which way you look: click a side to look from there.
 
-- **Drawers** move by hand: drag a slider's drawer by its head out and in, on the Editor and Try it pages and in the
+- **Drawers** move by hand: drag a slider's drawer by its front out and in, on the Editor and Try it pages and in the
   playground. **O** moves the top one all the way.
 - **Click a part** in the Editor to pick it: the card says its size and weight and what can be done with it. A click beside it goes back.
 - **The bar at the top.** The logo leads to the home page. The name beside it is the menu: the **products**, by category, and opening a folder. Then
@@ -41,7 +41,7 @@ What you choose, the caliber, the drawer or deck and how many, stays the same fr
 
 ## Editor
 
-The first page. Its card says what you see and what it holds, and has the choices: the caliber, from cartridges drawn to one scale, the drawer (standard or foam) or deck, and **Rounds**, which fills the holes.
+The first page. Its card says what you see and what it holds, and has the choices: the caliber, from cartridges drawn to one scale, the drawer (standard or foam) with its front (knob or pull), or the deck, and **Rounds**, which fills the holes.
 **Build it** leads to that page. The card's top line opens the rest:
 
 - **Details**: what it takes to print, how many frames or trays, **Side by side** (frames in a row instead of a stack), **Split in half** (the trays), the top drawer open or shut, and the facts. The first seven are there,
@@ -62,13 +62,14 @@ The shapes are worked out exactly, by [Manifold](https://github.com/elalish/mani
 every page: Try it weighs it, Build it prints it and the playground builds with it and loads it. The changes last as long as the
 page is open, and a link carries them.
 
-**Stress**, for a slider's frame and its drawers' trays, draws what the part carries on it, from green to red, with the most loaded spot ringed, and says first whether it would all tip over (without a base, as in the playground; a frame or a stack by itself is to be held in any case), then how many times that load the plastic could take. Every drawer counts as full, and
-each frame of a stack or a row is worked out, the frames pegged together as the build says; the pointer reads a spot, and a drawer you pull is worked out again. Whether it tips is the same sum as [the Playground's](#stress), and the plastic the same estimate, worth as much: solid plastic, and nothing printed to check it.
-On a phone the Playground's grid is coarser, so that a whole wall doesn't take too long, and its figures come out lower there (for one frame 6.0 MPa against 6.9 here).
+**Stress**, for a slider's frame, its drawers' trays and their runners, draws what the part carries on it, from green to red, with the most loaded spot ringed. It says first how such a column stands, on its base with its feet out and not tied to a wall,
+in [the Playground's](#playground-the-sliders) words and by the same sum; then how many times that load the plastic could take. Every drawer counts as full, and
+each frame of a stack or a row is worked out, a stack clipped together as the build says; the pointer reads a spot. A drawer you pull is worked out again: until then the last estimate is dimmed, but how the column stands is said at once. The plastic is the same estimate as
+[the Playground's](#stress), worth as much: solid plastic, and nothing printed to check it. On a phone the Playground's grid is coarser than this one, so that a whole wall doesn't take too long, and its figures come out lower there.
 
 What it doesn't do: rounded edges and chamfers; moving a caliber's holes or resizing a frame (those are the generators' parameters, and
 the parts would no longer fit each other); parts that aren't printed (foam, sponge) and the rounds. A whole tray and its two halves
-are separate models, so a change to one isn't in the other. The 3MF files and the slicer's times never have your changes: slice the STL. Pegs, clicks, pins and lids only fit where you leave them as they are; the
+are separate models, so a change to one isn't in the other. The 3MF files and the slicer's times never have your changes: slice the STL. Clips, tabs, runners, clicks, pins and lids only fit where you leave them as they are; the
 page tells you when a part has come loose in pieces, not whether it still fits.
 
 ## Build it
@@ -76,7 +77,7 @@ page tells you when a part has come loose in pieces, not whether it still fits.
 From the shopping list to the finished trays or frames, a step at a time. The card shows a step: its title, what to mind, the figures and one big button. **More** shows all of a step's words. What can hurt, fall or be
 ruined always stands on the card, with a warning sign.
 
-1. **Get the material**: filament by kind, sponge strip or foam, silica gel. **All … things** opens the whole list, for the rounds set there; **Copy the list** puts it on the clipboard.
+1. **Get the material**: filament by kind, sponge cord or strip, foam, silica gel, rubber feet, screws. **All … things** opens the whole list, for the rounds set there; **Copy the list** puts it on the clipboard.
 2. **Print** each file: the part in the pose it prints in, growing from the bed (the smallest bed the 3MF is laid out for). The card has how long, how much and of what, and the **3MF** to download; a step of several files downloads them one after another.
    Point at a piece on the bed and the card shows how that piece is printed: its own time and filament, a drawing of the walls, solid layers, infill and brim to set for your nozzle, the layers, the heat and the bed; **All settings** has the rest.
    The step comes back when you leave the piece. A click on the piece, or a tap, keeps it, and so does its button on the card (**How to print it**, the pieces' names, or a list of them), until you go **Back**, press Esc, click beside the pieces or go to another step.
@@ -84,22 +85,23 @@ ruined always stands on the card, with a warning sign.
    For the sliders the test pieces come first. A part changed in the Editor offers its STL instead. With the foam variant,
    cutting the foam comes after the prints, with its cut sheet. The sorter's plates show every part where the 3MF has it on the bed.
 3. **Put it together**: the trays layer by layer (split halves joined, foam pads, rounds, the cassette, lids and columns dropping in, the
-   next layer on top); the slider's drawer (deck or foam, bumpers, seal strip, head, card, silica), then its base, on feet or screwed down, the empty frames pegged from the back, the drawers, and the rounds last; the sorter from its base up. Moving parts glow
+   next layer on top); the slider's drawer (deck or foam, cord or strip, the front, card, silica), then its base with its feet, the empty frames clipped from the front, their dividers and covers, the wall tie, and only then the runners, the drawers and the rounds; the sorter from its base up. Moving parts glow
    orange, arrows show where to push, pull or press, and parts in the way turn see-through.
+4. **Carrying** (the sliders): how a column of one or two frames comes off its wall, is carried by its handle, and is tied again.
 
-The arrow keys (or the buttons) go from step to step and space plays on from one to the next. The three bars at the top of the card are getting, printing and putting together: click them, or drag along them, to go to a step.
+The arrow keys (or the buttons) go from step to step and space plays on from one to the next. The bars at the top of the card are getting, printing, putting together and, for the sliders, carrying: click them, or drag along them, to go to a step.
 The view follows the steps. Turn it or go closer and it stays that way, as long as what a step is about is in view.
 
 The card's top line opens the rest, and **Back** or Esc returns to the step:
 
-- the caliber: **What to build**, with the caliber, the drawer or deck, the layers, the split trays, and what they come to;
-- **3 of 26**: **All steps**. From there, or from **Files** in the top bar, **All files**: every 3MF project of the caliber, also those no step needs (the other two sizes of peg, the covers).
+- the caliber: **What to build**, with the caliber, the drawer or deck, the slider's front, the layers, the split trays, and what they come to;
+- **3 of 26**: **All steps**. From there, or from **Files** in the top bar, **All files**: every 3MF project of the caliber, also those no step needs.
   And **Rounds and nozzle** (**Parts and nozzle** for the sorter): the parts, filament, time, foam and silica for a number of rounds and a nozzle, with optional prices;
 - the sliders at its right: [**View**](#controls).
 
 Without WebGL there is no model, but the card works.
 
-Its address is `#<product>/build/<caliber>/<variant>/<layers>/<flags>`, with the flags `s<n>` (the step), `files` and `plan`:
+Its address is `#<product>/build/<caliber>/<variant>/<layers>/<flags>`, with the flags `s<n>` (the step), `carry` (the first step of carrying), `pull` (the pull front), `files` and `plan`:
 [`#cartridge-slider/build/9mm-luger/foam/1/s4`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build/9mm-luger/foam/1/s4).
 
 ## Playground (the sliders)
@@ -160,15 +162,16 @@ Links to walls of the last two versions still open: v12's `covers` changes nothi
 
 What the wall's frames and drawers carry, drawn on them from **green** (they hardly work) through yellow and orange to **red** (the most), with the most
 loaded spot ringed. Anything past breaking turns violet. The bend is drawn larger than it is. Its switch is under **Options**;
-**Stress**, on the card, then opens what it found. While it is on, the card always says whether anything breaks or tips over as the wall stands, whatever else is open on it.
-That is not "safe to leave alone": a **column by itself** has its own warning, for a pull at a drawer can tip it: hold it, or screw it down. Above the four frames that our sums cover there is **no verdict**,
-nor on a shelf that a frame stands out over: one whose weight is past the board's front or rear edge would tip.
+**Stress**, on the card, then opens what it found. While it is on, the card always says whether anything breaks, whatever else is open on it. Whether the wall tips is said by the heading alone, by its own sum, and that comes first.
+There is **no estimate** above four frames in a column, nor for a wall that stands out over its board. Whether a column would tip over its board's front or rear edge is said in any case, tied or not.
 
 - **Every drawer counts as full.** Each round stands on its own place with a typical round's weight (`calibers.json`); the plastic weighs what the slicer
-  says. A drawer presses on the floor or the shelf of its bay, and a frame stands on the sides and the back of the one under it. Bases, pegs and covers only add their weight.
-- **Pull a drawer** and it is worked out as it moves: the further out, the more it presses on the edge under it and on the roof over it.
-- **It is about strength.** "Nothing breaks or tips as it stands" means the loads and the open drawers' weight, and nobody pulling. When that weight alone would tip a column, it says that first; what a pull at
-  a drawer does is under **Frames** and in the slider's [design notes](../products/cartridge-slider/README.md#standing-and-tipping).
+  says. A drawer hangs on its two runners, and those in the channels of the frame's sides; the divider and the bay's floor bear nothing of it. A frame stands on the sides and the back of the one under it. The wall tie's pull goes into the
+  top frame and down through the others. Bases, clips and covers only add their weight.
+- **Pull a drawer** and it is worked out as it moves: the further out, the more its runners bend. With one far out the most loaded spot is mostly on a runner, and the frames stay green. How far a runner bends comes out about a third
+  larger here than by the generator's simpler sum.
+- **It is about strength.** "Nothing breaks" means the loads and the open drawers' weight, and nobody pulling. What a pull at a drawer does is in the heading, under **Frames** and in the slider's
+  [design notes](../products/cartridge-slider/README.md#standing-and-tipping).
 - **Red is** either the most loaded spot of what you see, so that the weak places show, or what breaks the plastic, so that the colours say how
   near to it everything is. Move the pointer over a part to read a spot: its stress, and how much of what breaks it that is.
 - The wall stands **on a table**, or **on a shelf**: a board held at both ends, which bends under it. Pick the board (chipboard, MDF, plywood or pine)
@@ -188,19 +191,21 @@ physics engine the sorter was tested with.
 
 - **Drag a part** to pick it up: it hangs from the point you took, and flies on if you let go while moving. The line shows the pull in
   newtons (10 N lift 1 kg). Drag a slider's drawer to open it. Drag beside the model to turn the view.
-- **The card says how it stands**, as it happens: that it stands, leans on its open drawer, moves, tipped over or came apart, and why. Under it, the tilt, how far the drawers are out, and what is **to spare**: how far the
-  weight is behind the edge it would tip over. Below zero it leans or falls forward.
-- **Drop it** (from 10 cm), **Restart** (R) and the sound of things landing are at its foot.
-- **The caliber**, in its top line, opens **What to try**: the caliber, the drawer or deck, the frames or trays, the rounds, and **On its base** (the frames on a base with its toes and rubber feet).
+- **The card says how it stands**, as it happens. A slider's column is told in [the Playground's](#playground-the-sliders) words and by its sum, with the rounds that are really in it, before anything falls. A column that a drawer tips keeps its warning, and
+  the reason, while it goes over and as it lies there, also when you had just dropped it or let it go. Under it stand the tilt, how far the drawers are out, and what is **spare**: how far the weight is behind the line it would tip over.
+- **Tied**, the card says instead how hard the tie is pulled, in newtons. The wall itself isn't drawn, and the tie holds as if its screws were in something firm.
+- **Drop it** (from 10 cm; a tie is taken off first), **Restart** (R) and the sound of things landing are at its foot.
+- **The caliber**, in its top line, opens **What to try**: the caliber, the drawer or deck and the front, the frames or trays, the rounds, and three switches for the frames: **Base and feet**, **Wall tie** (it needs the base), and **Drawers may come all the way out**: without it they end
+  at the first stop. R and O work here too.
 - **The weight** beside it opens **What it weighs**, part by part, and under that **what it leaves out**, which has a button of its own too.
 
 What it is made of: the sliders' weights are the slicer's grams, the trays' come from their models' volume; the silica gel is the
 amount the cassette takes, and a round weighs a typical figure (`round_g` in `calibers.json`). Each part's centre of weight comes from its own mesh.
 
-What it leaves out: **the seal strip's drag**, so a real drawer is harder to open than this one, and a light frame slides or tips before its drawer opens: hold it. **What it leaves out** has the numbers. Things
-bump into each other as plain blocks; plastic doesn't bend; rounds stay in their holes; stacked frames are one piece, held by their pegs. The click is the design's estimate and all friction is assumed. A slow device plays it in slow motion.
+What it leaves out: **the seal**, so a real drawer with a pull front is harder to open than this one, and a light frame slides or tips before its drawer opens: hold it. **What it leaves out** has the numbers. Things
+bump into each other as plain blocks; plastic doesn't bend; rounds stay in their holes; frames on each other are one piece, whatever happens to their clips. The click is the design's estimate and all friction is assumed. A slow device plays it in slow motion.
 
-Its address is `#<product>/try/<caliber>/<variant>/<layers>/<flags>`, with the flags `r<n>` (rounds) and `base`:
+Its address is `#<product>/try/<caliber>/<variant>/<layers>/<flags>`, with the flags `r<n>` (rounds), `pull` (the pull front), `base`, `notie` (on its base, but not tied) and `far` (drawers may come all the way out):
 [`#cartridge-slider/try/308-win/insert/2/r50,base`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/try/308-win/insert/2/r50,base).
 
 ## Simulate (the sorter)
@@ -253,6 +258,7 @@ and so is the next one without `v:foam`. Flags, comma separated:
 | Flag | What |
 |---|---|
 | `r<n>` | rounds shown |
+| `pull` | the slider with its pull front; without it, the knob front |
 | `split` | the trays in halves |
 | `row` | the slider's frames side by side |
 | `out<mm>-<mm>…`, `shut` | how far each drawer is out, the lowest first |

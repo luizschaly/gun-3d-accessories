@@ -1,6 +1,6 @@
 """Rebuild every product from its generator, in the order the generators depend on each other, then tidy up.
 
-    python3 tools/build_all.py
+    python3 tools/build_all.py          (about 4.5 min on 4 cores)
 
 Order: the cartridge inserts first (trays, centre cassettes and rail columns, then their split halves, then the foam
 deck variant, which reuses their geometry and supports); then the cartridge slider (both drawers), which sizes its holes

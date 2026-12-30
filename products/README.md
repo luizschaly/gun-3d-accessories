@@ -84,7 +84,7 @@ Paths are relative to the product folder.
       (`"per": "drawer"`: how many `drawers`) × `g`, without the `once` and the foam;
     - `"once": true`: one for the whole order, like a test, never a part of an item;
     - `mat`: `"petg"` or `"tpu"`, totalled apart from the PLA (no `mat`); `"foam"` for what is bought and cut, without a `file`: a pad's `area_cm2` and
-      `thickness`, a seal strip's `length_mm`;
+      `thickness`, a cord's or a seal strip's `length_mm`;
     - `profile`: how it is sliced, a name in [`../tools/profiles.py`](../tools/profiles.py) (walls, infill, solid layers); `brim`: mm, none without it. `tools/print_3mf.py` sets both in the
       3MF files; `variants`: only with those (the sorter).
   - `"print_files"`: the plates, in the order they are printed: `{name, file, material, parts, note}`, `parts` the STL files on it, one entry for each piece. Two entries, and two
@@ -135,7 +135,7 @@ Paths are relative to the product folder.
     where a step is seen, and those after it until another says otherwise; `"near": [ids or groups]` is what then fills the view, instead of all there is. A move in a list can have either, for the rest of the step. `"glide": true`: a step's moves run into one another.
   - `"playground": {"default": "<build>/<flags>"}`: the playground's starting build, as its address has it (the sliders; see
     [`../docs/viewer.md`](../docs/viewer.md)). The playground shows up when the version has `accessories` and the items have `drawers`, `size`, `row_pitch`, `layer_pitch` and `open`,
-    **Try it** when they have `holes`, `layer_pitch` and `round_g` (a round's weight, which the playground's **Stress** loads the drawers with too; `click_n` and `stop` are the drawer's click, N, and travel, mm, `strip_n` the seal strip's drag, `[softest, firmest]`, N).
+    **Try it** when they have `holes`, `layer_pitch` and `round_g` (a round's weight, which the playground's **Stress** loads the drawers with too; `click_n` is the drawer's click with each front, N, and `stops` how far out it stops, mm).
   - `"simulation": {pours, test, views}`: recorded runs of a machine; adds **Simulate**, which the product then opens on (the
     sorter, whose generator writes it; the recordings' format is in
     [`cartridge-sorter/simulation/record.py`](cartridge-sorter/simulation/record.py)). `test` has the score of the whole test, the
@@ -176,7 +176,7 @@ To see an item whole, load it in Python:
 ```python
 import sys; sys.path.insert(0, "tools"); import configpack as CP
 cfg = CP.load("products/cartridge-slider/config.json")          # every item whole, variants under variant_fields
-dict(CP.variants(cfg["versions"]["v12"]["calibers"][0]))["foam"]  # one caliber's foam drawer, whole
+dict(CP.variants(cfg["versions"]["v13"]["calibers"][0]))["foam"]  # one caliber's foam drawer, whole
 ```
 
 `viewer/config.js` expands the same way; the two must stay in step. `CP.save` checks that what it writes expands back

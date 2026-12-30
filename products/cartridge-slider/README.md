@@ -2,154 +2,207 @@
 
 **[Open it in the 3D viewer](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider)** ([how to use it](../../docs/viewer.md)) ·
 **[Build it, step by step](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build)** ·
-[print files](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-slider-v12)
+[print files](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-slider-v13)
 
-A wall of frames with drawers for **9mm Luger, .45 ACP, .38 TPC, .38 Special, .357 Magnum, .22 LR and .308 Winchester**. A frame is
-the same size outside for every caliber, so any frame stands on or beside any other. One kind takes two small drawers, the other a tall one. Flat pegs,
-pushed in from the back, join the frames, and a base with two toes carries each column.
+A wall of frames with drawers for **9mm Luger, .45 ACP, .38 TPC, .38 Special, .357 Magnum, .22 LR and .308 Winchester**. A frame is the
+same for every caliber: with its divider in it takes two small drawers, without it a tall one. The drawers run on printed runners and shut
+with a knob or a pull. Everything goes together from the front, and a tie holds each column to the wall.
 
-![A wall of two columns of two frames, their drawers with cards in the calibers' colours; one drawer is open](../../assets/site/wall.webp)
+![A wall of three columns, two and three frames high, each tied at its top: black frames, drawer fronts in the calibers' colours with hexagons and black knobs, one drawer open, and a handle on the low column](../../assets/site/wall.webp)
 
-This is v12. **Nothing of it is printed yet**: every fit, force and clearance below is calculated or assumed. Print the tests first.
-Parts of v11 don't fit v12's.
+This is v13. **Nothing of it is printed yet.** Every fit and force below is calculated, with assumed values for the plastic, for friction and
+for what a hand does. Print the three tests first. v12's parts don't fit v13's.
+
+**It has to be tied to a wall.** By itself a column tips easily: read [Standing and tipping](#standing-and-tipping) before you fill a drawer.
 
 ## What fits where
 
-| Caliber | Drawer | Rounds in a drawer | Rounds in a frame | Room over the round | Can be lifted out at the stop |
+| Caliber | Drawer | Rounds in a drawer | Rounds in a frame | Room over the round | Free at the first stop |
 |---|---|---|---|---|---|
-| 9mm Luger | small | 50 | 100 | 4.5 mm | 35 of 50 |
-| .45 ACP | small | 50 | 100 | 1.8 mm | 32 of 50 |
-| .38 TPC (Taurus) | small | 50 | 100 | 4.5 mm | 35 of 50 |
-| .22 Long Rifle | small | 100 | 200 | 8.8 mm | 70 of 100 |
-| .38 Special | tall | 50 | 50 | 33.0 mm | 35 of 50 |
-| .357 Magnum | tall | 50 | 50 | 32.0 mm | 35 of 50 |
-| .308 Winchester | tall | 50 | 50 | 1.3 mm | 35 of 50 |
+| 9mm Luger | small | 50 | 100 | 3.8 mm | 35 of 50 |
+| .45 ACP | small | 50 | 100 | 1.1 mm | 32 of 50 |
+| .38 TPC (Taurus) | small | 50 | 100 | 3.8 mm | 35 of 50 |
+| .22 Long Rifle | small | 100 | 200 | 8.1 mm | 70 of 100 |
+| .38 Special | tall | 50 | 50 | 39.1 mm | 35 of 50 |
+| .357 Magnum | tall | 50 | 50 | 38.1 mm | 35 of 50 |
+| .308 Winchester | tall | 50 | 50 | 7.4 mm | 35 of 50 |
 
-- **A frame** is 96.8 mm wide, 82.8 mm high and 175 mm deep. The two small drawers of a frame can hold different calibers.
-- **An open drawer** stops 128 mm out. The back rows are then still in the frame: for those, take the drawer out.
+- **A frame** is 108 mm wide, 90 mm high and 175 mm deep. Its two small drawers can hold different calibers. The base adds 12 mm below, the
+  cover 7 mm on top, and the feet stand 46 mm out in front.
+- **A drawer** stops softly 128 mm out. A press on both sides lets it go on to 184 mm, where even the last row is free.
+- **Two fronts.** The **knob front** presses a round cord on the frame, and a quarter turn locks it. The **pull front** has a hood to pull and a seal strip:
+  nothing to turn, but it takes a firmer pull to open.
 - **Two kinds of drawer** fit the same bay: the standard one has a printed deck with hexagonal holes, the other [foam](#foam-drawer).
+
+## Print the three tests first
+
+They are pieces of the real parts, the same for every caliber. With a knob front they take 17h14 and 201 g. The viewer's
+[Build it](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build) shows how each goes together. Cut every brim off clean first, also out of the grooves and from behind the springy fingers. Try the runner
+before you print the mouth: if it has to change, some of the mouth's pieces change with it.
+
+| Test | Files, `print-test-….3mf` | Prints in | It should |
+|---|---|---|---|
+| **Clip** | `clip` | 3h11, 37 g PETG | The upper corner goes on 16 mm too far forward, slides back and stops. The clip clicks in, and then the corner can't come forward. One easy push of a screwdriver takes the clip out |
+| **Runner** | `runner`, `rail` | 3h45, 35 g PETG, 7 g PLA | It slides without scraping, stops at 128 mm every time, goes on to 184 mm after a press and stops again. On the way in, the tray's piece goes home before the runner |
+| **Mouth**, knob front | `mouth`, `tray-knob`, `front-knob` | 10h18, 101 g PETG, 22 g PLA | This is the front of a frame. Two fingers turn the knob, at least twenty times without sticking, and it draws the front in. With a lamp behind it in the dark, no light shows round it |
+| **Mouth**, pull front | `mouth`, `tray-pull`, `front-pull` | 8h07, 74 g PETG, 24 g PLA | It clicks, squeezes its strip all round, and opens with a pull |
+
+If one doesn't, change a number in `generator/`, build again, and print that test again before anything big:
+
+| What you see | Change |
+|---|---|
+| The corners don't go together, or rattle | `HANG` and `SIDE` in `joints.py`: 0.1 more or less |
+| The clip jams; it goes in but doesn't click; the corner still slides with it in | in `joints.py` `CLIP_U` 0.05 less; `SNUG` 0.05 more; `SNUG` 0.03 less |
+| The runner sticks or rattles in the frame | `PLAY_Z` in `rail.py`: 0.03 more, or 0.05 less |
+| The tray's piece sticks or rattles in the runner | `RAIL_Z` in `rail.py`: 0.05 more or less |
+| The first stop is skipped, or the last bit in is hard | `CATCH` in `rail.py`: 0.1 more, or less |
+| The knob is hard to turn | Is the cord the soft grade? Then `SQUEEZE` in `front.py`: 0.1 less |
+| The pull front clicks too hard, or hardly | the first number of `CLICK` in `front.py`: 0.1 less, or more |
+
+For a standard drawer print the caliber's deck-click test too (about 1h10, 12 g PLA). For a [foam drawer](#foam-drawer) cut the fit strip before the pad.
+The [calibration plate](../../calibration/README.md) tries the runner and the clip on one plate, for the trays too.
 
 ## Print it and build it
 
-The viewer's [Build it](../../docs/viewer.md#build-it) page has the shopping list, the plates and the steps for your caliber. In short:
+Build it has the shopping list, the plates and every step for your caliber. In short:
 
-1. **Print the fit test**: `print-fit-test-frame.3mf` in PETG and `print-fit-test-tray.3mf` in PLA. It also takes a small head, which
-   stays on the test piece for good, two bumpers of the drawers' plate, and 242 mm of the seal strip. It shows whether the head closes the
-   bay all round, whether the drawer stops, whether both fingers let it out and how it clicks. **Test the stop with a firm
-   pull**: a light one only gets to the soft bumpers.
-2. **Print the peg test**, and keep the peg that gets tight with its end just inside the back: one dot is the narrow size, three the wide
-   one. For the standard drawer, print the caliber's deck-click test too.
-   For a [foam drawer](#foam-drawer), **cut the fit strip first**, on the same sheet as the pad: its holes go from 0.84 to 0.96 times the case base,
-   and the one that grips best is yours.
-3. **Print the frames, drawers and a base for each column.** Everything stands or lies on a 180 mm bed without supports.
-4. **Cut the brims away** from the slots beside the two side fingers, from the slot mouths at a frame's back and from the channels under
-   the base. A finger with brim left beside it can't move, and a peg or toe won't go in.
-5. **Put a drawer together**: deck or foam, two bumpers, the strip round the head, the head on the tray, card, silica.
-6. **Read [Standing and tipping](#standing-and-tipping), then decide**: the wall stands on rubber feet with toes, or is screwed down without either.
-   - **With feet:** stick four under each base and one under each toe, slide the toes in, lay a link between two bases.
-   - **With screws:** no feet, no toes. Lay the links in and screw the bases down at the wall's own place, before a frame covers the holes. Leave room
-     for a hand behind it: the pegs go in from there.
-7. **Set the empty frames** on the bases and on each other, a peg in every seam, the side seams too. Put covers on now, if you want them.
-8. **Push the wall into place** while it is empty (a wall on feet: build it where you can reach its back).
-9. **Push the drawers in, then fill them**, the lowest ones first and one at a time. Hold the frame with the
-   other hand meanwhile. Don't lift or push a wall with rounds in it.
+1. **Print** a frame with its drawers, and for each column a base, feet, a plain cover and a wall tie. All of it fits a 180 mm bed without supports. The files set
+   layers of 0.2 mm on a 0.4 mm nozzle, the walls, the infill and the brims.
+2. **Cut every brim off clean,** above all where parts slide: the channels under the base, the grooves of the runners, and the rooms behind the three fingers on each side of a
+   tray. A finger with brim left behind it can't move, and then the drawer doesn't stop where it should.
+3. **Build the empty wall** from the bases up. A frame goes on 16 mm too far forward and is pushed back until it stops. Then two clips go into that seam from the front, and one more
+   between two neighbours. Dividers next, then the covers.
+4. **[Tie each column to the wall](#at-a-wall-tie-every-column)** and pull at it.
+5. **Only then** the runners, the drawers and the rounds.
 
-| Part | Plastic | Walls, infill |
-|---|---|---|
-| Frame | PETG | 3 perimeters, 10 % gyroid |
-| Head, silica cassette, pegs | PETG | 3 perimeters, 15 % |
-| Tray, hole deck, card, base, covers | PLA | 2 perimeters, 10 % |
-| Toes | PLA | **100 % infill**: a column that is pulled stands on them alone |
-| Stop bumpers | TPU 95A | 3 perimeters, 15 % |
+| Plastic | Parts |
+|---|---|
+| PLA | tray, hole deck, card, base, feet, plain cover |
+| PETG | everything else |
+| 100 % infill, set by the files | runners with their stops and springs, and feet: these carry the load |
 
-The print files set all this and the brims, with layers of 0.2 mm on a 0.4 mm nozzle.
+**To buy**, beside filament:
 
-**To buy**, beside filament: self-adhesive closed-cell sponge strip 6 × 3 mm (EPDM or silicone), **the softest you can find**: about 242 mm for a small drawer
-and 318 mm for a tall one; six stick-on rubber feet 10 mm across for each base; silica gel, about 8 g for a small drawer and 17 g for a tall
-one; for foam drawers, closed-cell foam sheet 6.35 mm (1/4 in) thick.
+- **For a knob front:** round cord, 3 mm, of closed-cell silicone sponge, **the soft grade only** (sold as ASTM 2C1): 281 mm and a ring of 90 mm for a small front, 371 and
+  100 mm for a tall one. A medium cord makes the knob too stiff. Cut it a little short rather than stretch it; a drop of glue keeps it in its groove.
+- **For a pull front:** self-adhesive sponge strip, 6 × 3 mm, closed-cell (EPDM or silicone), the softest you can find: 263 mm for a small front, 353 mm for a tall one.
+- **For each divider,** with either front: two bits of the cord, 9 mm each.
+- **For each base:** six stick-on rubber feet, 10 mm across and 3 mm thick. **For each wall tie:** two countersunk 4 mm screws, and plugs that suit your wall.
+- **Silica gel:** 7.5 g for a small drawer, 19 g for a tall one. By our sums about 1 g of water a year gets in at the divider, and a small box takes up 1.5 to 2 g: dry it once or twice a year.
+- **For foam drawers:** closed-cell foam sheet, 6.35 mm (1/4 in) thick.
 
 ### Time and filament
 
-| A frame with its drawers | Standard | Foam | Standard, 0.6 mm nozzle |
+| A frame with standard drawers | Knob fronts | Pull fronts | v12 |
 |---|---|---|---|
-| 9mm Luger | 46h21, 485 g | 42h15, 445 g | 25h01, 511 g |
-| .45 ACP | 46h09, 476 g | 42h17, 442 g | 24h57, 498 g |
-| .38 TPC (Taurus) | 46h19, 486 g | 42h13, 445 g | 24h59, 512 g |
-| .22 Long Rifle | 48h35, 490 g | 42h09, 443 g | 26h23, 512 g |
-| .38 Special | 36h13, 373 g | 34h19, 355 g | 19h30, 396 g |
-| .357 Magnum | 36h19, 373 g | 34h24, 356 g | 19h33, 397 g |
-| .308 Winchester | 37h43, 385 g | 35h42, 366 g | 20h25, 411 g |
+| 9mm Luger | 57h11, 678 g | 53h01, 628 g | 46h21, 485 g |
+| .45 ACP | 56h57, 668 g | 52h43, 617 g | 46h09, 476 g |
+| .38 TPC (Taurus) | 57h11, 678 g | 52h57, 628 g | 46h19, 486 g |
+| .22 Long Rifle | 59h33, 685 g | 55h21, 634 g | 48h35, 490 g |
+| .38 Special | 43h59, 509 g | 41h05, 476 g | 36h13, 373 g |
+| .357 Magnum | 44h01, 510 g | 41h07, 476 g | 36h19, 373 g |
+| .308 Winchester | 45h18, 521 g | 42h24, 488 g | 37h43, 385 g |
 
-PrusaSlicer 2.7.2 estimates, not timed prints. The longest single print is the frame for two small drawers: 25h01 and 257 g, or 13h11
-with a 0.6 mm nozzle. Besides: 6h29 and 119 g for each base with its toes and link, 0h18 and 4.4 g for a peg, 2h57 and 46 g for a top
-cover, 2h36 and 41 g for a side cover, and once 10h08 and 110 g for the fit test, 3h05 and 36 g for the peg test.
+| With foam drawers | Knob fronts | Pull fronts | v12 |
+|---|---|---|---|
+| 9mm Luger | 53h01, 639 g | 48h53, 589 g | 42h15, 445 g |
+| .45 ACP | 52h59, 634 g | 48h47, 583 g | 42h17, 442 g |
+| .38 TPC (Taurus) | 53h03, 639 g | 48h53, 588 g | 42h13, 445 g |
+| .22 Long Rifle | 53h11, 639 g | 49h03, 588 g | 42h09, 443 g |
+| .38 Special | 41h57, 492 g | 39h11, 459 g | 34h19, 355 g |
+| .357 Magnum | 41h58, 492 g | 39h12, 459 g | 34h24, 356 g |
+| .308 Winchester | 43h04, 502 g | 40h18, 469 g | 35h42, 366 g |
 
-**That is more filament than we wanted.** Against the same rounds in [v11](https://github.com/luizschaly/gun-3d-accessories/tree/c33e203/products/cartridge-slider),
-whose boxes locked into each other, a frame with small drawers takes 9 to 10 % more (the goal was 5 % at most) and one with a tall drawer 17 to 19 % more (the goal
-was 10 %). Printing takes as long as before for small drawers, and 11 to 13 % longer for tall ones.
+**v13 takes a good deal more than v12:** with knob fronts 35 to 44 % more filament and 20 to 26 % more time, with pull fronts 27 to 33 % and 12 to 16 %. The runners alone are about 69 g in a frame with two small drawers; the frame
+with its divider is 62 g heavier than v12's, for it has channels for them and is wider; and a front with bolts weighs more than one without. (The brims, about 5 g, are in v13's figures and weren't in v12's.)
+With a 0.6 mm nozzle a frame with standard drawers and knob fronts takes 30h26 to 32h02 and 722 to 741 g with small drawers, 22h59 to 23h49 and 546 to 559 g with a tall one.
+
+Besides, for each column: base 4h27 and 72 g, feet 2h38 and 44 g, plain cover 3h16 and 54 g, tie with its pin 1h10 and 14 g, and eight clips 0h32 and 4 g. To carry it: the handle
+with its cover, 8h44 and 127 g. PrusaSlicer 2.7.2 estimates, not timed prints. The longest single print is the frame: 23h31 and 279 g, or 11h50 with a 0.6 mm nozzle.
 
 ## Standing and tipping
 
-An open drawer moves weight to the front, and a pull on a tight drawer pulls the whole column with it. So:
+An open drawer moves weight to the front. These rules are what keeps a column from falling on you.
 
-- **Open one drawer at a time.**
-- **Hold the frame with your other hand, or screw the base down,** whenever a column stands by itself. It must be so for a column of one or two
-  frames, which slides before its drawer opens, and for any column with a tall drawer on top, which can tip from two frames up.
-- **Better: two full, equally high columns side by side, with a peg in every side slot.** By our sums they stand while a drawer is opened, up to
-  four frames high, *with the softest strip*. With the firmest strip sold, a tall drawer on top can still tip them. A lower
-  neighbour helps less: beside a column of one frame, four frames with a .38 Special drawer on top tip at 23 N, and the drawer opens at 21 N.
-- **An empty wall tips more easily.** Hold it each time you open a drawer until it is full. Two pegged columns too: empty, they tip at 11 N, and a drawer opens at 15 to 19 N.
-- **Always use the base with its toes,** unless you screw it down. A frame without them can tip forwards from the weight of its open drawers alone. A single
-  frame needs its base too: without one, hold it for as long as a drawer is out, not only while you pull.
-- **Above four frames our sums stop.** The viewer lets you plan eight; it can't tell you that they stand.
+### At a wall: tie every column
 
-To screw a base down, leave its toes out and use its two holes for 4 mm countersunk screws.
+It stands on its base, on the floor or on a board, feet out; the tie keeps its top at the wall. Tied, a column of up to four frames stands with any drawer fully out, by our sums. Above four the sums stop, and so
+does our word on it. Four full frames weigh up to 11.3 kg.
 
-What is behind it, from the build's checks (`checks.json`, the worst drawer in the top frame; 10 N is what lifting 1 kg takes):
+The tie is a plate for the wall with a tongue that lies over the cover; a pin goes down through both.
 
-| Full, with the softest strip | A drawer opens at | It tips at | It slides at |
-|---|---|---|---|
-| One column, small drawer on top, 1 / 2 / 3 / 4 frames | 16 N | 20 / 19 / 18 / 18 N | from 6 / 12 / 17 / 23 N |
-| One column, tall drawer on top, 1 / 2 / 3 / 4 frames | 21 N | 22 / **19 / 19 / 18 N** | from 6 / 12 / 17 / 23 N |
-| Two columns of four, pegged, small drawer on top | 16 to 18 N | 36 to 39 N | |
-| Two columns of four, pegged, tall drawer on top | 21 to 22 N | 36 to 38 N | |
+1. **Measure the gap** between the frame's back and the wall, 5 to 30 mm; a skirting board often makes it. The tie has holes in steps of 5 mm: the pin goes through those that fit your gap.
+2. **Set the tie on the cover** and leave about 1.5 mm between the two, two bank cards: the cover's back rises when the column leans, and only the pin is to hold it.
+3. **Screw it to the wall** with the plain cover on; the handle would be in the way of the screwdriver. Use two countersunk 4 mm screws. **We don't know your wall:** choose a screw and a plug that hold in it.
+   The slots leave 6 mm up and down.
+4. **Push the pin down** through the tongue into the cover, and **pull at the column before you fill it.**
 
-- With the **firmest** strip a drawer opens only at 31 to 33 N (small) or 40 to 42 N (tall). Then a single column always tips first, and so do two
-  pegged ones with a tall drawer on top: they reach 0.90 to 0.92 of the pull it takes.
-- With **another drawer already open**, a full column tips at 12 to 17 N; an **empty** one at 6 N, long before its drawer opens.
-- **Nobody pulling**, a full column of four with every drawer open has its weight 23.6 mm behind the line it would tip over, 17.7 mm as
-  the toes give a little. One frame without base and toes has 36 to 39 mm to spare with one drawer open and the other full of the
-  same caliber (12.4 mm at worst: .45 ACP open over a light .22 LR foam drawer), but is 6.8 mm over the line when the
-  other is empty, and 10 to 21 mm over it with every drawer open.
-- We asked that a full column of four stands 1.3 times the strip's own drag. The .38 Special does it 1.33 times and the .357 Magnum 1.34 times:
-  hardly more. The click and the drawer's weight come on top of that drag, which is why such a column tips before its drawer opens.
-- **Suction** is not in these sums. A drawer that seals well pulls a vacuum over its first 8 mm: 23 to 52 N if no air came in at all. How much
-  comes in, only a print can tell. Open a drawer slowly.
+The tie is drawn for 100 N, a pull of 10 kg. A column of four with every drawer fully out pulls with 21 N, and with 58 N when somebody also pulls hard (40 N) at the top drawer. At 100 N each screw has to hold up to 170 N.
+The plastic is about three times as strong as that, or 1.7 times if one leg of the pin has to take it all, with assumed values.
+
+### Free, without a tie
+
+Only while you carry it, or for as long as you must:
+
+- **Feet out,** before any drawer opens.
+- **Open one drawer at a time, to its first stop only,** however many frames there are.
+- **Hold the frame with your other hand** as you open a drawer or take a round out. A pull front needs 16 to 41 N to open, far more than tips an open column.
+- **With a handle on it, two frames at most.**
+
+By weight alone, in the worst mix of full, half-empty and missing drawers. What a pull under 5 N tips, half a kilo, we call *barely*:
+
+| Free, feet out | One drawer, first stop | One drawer, fully out | Every drawer, first stop | Every drawer, fully out |
+|---|---|---|---|---|
+| One frame | barely: 25 mm to spare, 3.9 N tips it | **tips** | barely: 14 mm, 2.9 N | **tips** |
+| Two frames | barely: 39 mm, 3.7 N | barely: 5 mm, 0.6 N | barely: 7 mm, 1.4 N | **tips** |
+| Three frames | barely: 48 mm, 3.7 N | barely: 17 mm, 1.5 N | barely: 4 mm, 0.7 N | **tips** |
+| Four frames | barely: 54 mm, 3.6 N | barely: 26 mm, 1.9 N | barely: 1 mm, 0.2 N | **tips** |
+
+So no free column is safe to pull at. **A half-empty one tips sooner than a full one:** the rounds left at the front of an open drawer weigh forward, and empty frames under it hold nothing down.
+
+## Carrying a column
+
+At most **two frames**, full or empty, by the handle on its own cover. A higher column stays tied, or is emptied and taken down frame by frame. This is the order, and
+[Build it shows it](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build/9mm-luger/insert/1/carry):
+
+1. **Still tied, take out the clips at its side.** A shut knob front covers them: open the two drawers at each clip to their first stop, pry it out, shut them. That is why it comes first: two open drawers need the tie.
+2. **Shut every drawer and lock every knob.** The light click alone may let a drawer go when the column leans.
+3. **Pull the pin and draw the column forward,** with two or three kilos of pull at most. If it doesn't come, something still holds it.
+4. **Put the handle into its cover** in your hand: set it in, push it forward, press the lock in from below.
+5. **Change the covers,** the feet still out. With knob fronts open only the top drawer for it, to its first stop, then shut and lock it.
+6. **Push the feet in** until they click, holding the lowest frame from behind.
+7. **Lift straight up by the handle's middle,** with your whole hand. Don't swing it, and don't carry it with the fronts down: a pull front holds its full drawer only 1.4 times then. Two full frames weigh up to 5.8 kg.
+   It hangs level within 5°, with empty drawers within 10°.
+8. **Set it down a hand's breadth off the wall** and keep hold of the handle. Tip it back about 5°, and draw each foot out until it clicks, your thumb against the base: that may take 30 to 60 N (calculated, never tried).
+   Two frames fall over backwards from 33°, 30° with empty drawers; one from 49° or 47°.
+9. **Feet out before any drawer opens.** Then change the covers back, again with only the top drawer open, push the column to the wall, **tie it**, and put the side clips in last.
+
+The handle, its cover, the tabs and the clips are drawn for 200 N, over three times two full frames. There the handle and its cover are more than twice as strong as needed. The weakest place, a base's tab,
+is 1.3 times if one tab takes half.
+
+## Good to know
+
+- **A clip comes out** with a small screwdriver, slanting in behind its post, the handle pushed back toward the frame. The screwdriver's handle may be 20 mm thick at most (or push the runner back 8 mm). A cover's right clip comes the same way.
+- **A drawer comes all the way out** with two presses on both sides, one at each stop. Press the first only once the drawer has stopped: too early, and it skips that stop until it has been shut once.
+- **Lock a knob front** with a light press as the knob starts to turn; the bolts do the rest.
+- **The card** comes out when you push it up by its face and put a nail under its lower edge. **The silica box** comes out by a fingertip under each end of its lid.
+- **A runner's stop** goes in with something thin at the end, a 4 mm screwdriver: it sits 2.9 mm deep.
+- **After a hard yank on one side** look at the springs behind the runners. A bent one is changed with thin tweezers, at least 11 cm long, tips 0.8 mm at most: take the drawer and the stop out, then the runner.
+- **A broken foot** comes out with the base turned over: press its two arms together with long-nosed pliers and pull.
+- **An open drawer hangs down** a little at its front, by the viewer's Stress, which says more than our simpler sum: up to about 2 mm at the first stop and 3 to 4.5 mm fully out, full. From a printer 0.1 mm thin it is about 2 mm more.
 
 ## What isn't printed yet, and where it is tight
 
-Everything is untested. These are the points to look at first, each with what to do about it.
+All of it. Look at these first:
 
-- **A printer that prints fat (0.1 mm too much).** The narrow peg still goes in, its end 0.4 mm inside the back; the cones between
-  two frames keep about 0.05 mm of play. If no peg fits, change `PEG_STEP` in `generator/frame.py`. On a printer more than
-  about 0.12 mm fat, pinching the fingers no longer frees the drawer.
-- **A frame in the middle that sticks.** Frames stand side by side with no gap. Loosen the pegs of its neighbours, set it in,
-  then push them tight again.
-- **The click** should take 4.4 N. On a printer 0.1 mm thin it is 1 N, on one 0.1 mm fat 12 N, for the fingers' hinges get thicker too. Then a drawer
-  is that much harder to open: hold the frame.
-- **The head is on for good.** Its hooks can't be undone, so check the strip first. A small head goes on all at once, with about
-  73 N. A tall one goes on **one long edge first**, then the other: 63 N each instead of 126 N together.
-- **The bumpers** are pressed in; give a loose one a drop of glue. Use TPU 95A: it takes the whole knock of a full drawer pulled open at
-  0.3 m/s, while 85A takes about a third and the hard stop gets the rest.
-- **Side covers** are held forwards by friction alone, and none fits on a frame right above the top cover of a lower column.
-- **The seal**: the strip is squeezed by 0.75 mm all round. How well it keeps damp out, and for how long, nobody has measured.
-- **The foam** alone holds the rounds upright in a foam drawer. Whether it does, its fit strip has to show.
-  The .38 TPC's case base (9.93 mm), which its pad's holes follow, is not a published figure: it is the 9mm Luger's, its parent case.
-- **Don't lean on the hole deck.** Under a hand that presses with 20 N (2 kg) it is only 1.7 times as strong as needed for .38 Special and .357 Magnum,
-  2.0 for .45 ACP, 2.4 for .308, 2.6 for 9mm and .38 TPC, 4.7 for .22 LR.
-- **The other weak spots in the sums**: the wall behind a roof slot, with the base screwed down and the firmest strip, is 1.4 times as strong as needed,
-  and 1.9 times with only the lowest side peg in; a toe with the firmest strip, 2.3 times. So peg every side slot. Every other place in the checks
-  bears 3 times its load or more.
+- **A printer 0.1 mm fat or thin.** Everything should still move and hold, but a fat one leaves the frames 0.02 mm of play, and from a thin one they lift 0.8 mm before they hold.
+- **The knob's turn.** It should be light for two fingers, but only with the soft cord.
+- **Changing a spring** and **taking out a card** have never been tried by hand.
+- **The seal.** How well it keeps damp out, and for how long, nobody has measured.
+- **Fronts are on for good.** Their hooks can't be undone: check the cord or strip, and that the knob turns, before you press one on.
+- **Two columns side by side** are joined by clips that only keep their fronts in line. Don't pull them apart with more than two or three kilos.
+- **Don't lean on the hole deck.** Under a hand that presses with 2 kg it is only 1.7 times as strong as needed for .38 Special and .357 Magnum, 2.0 for .45 ACP, and 2.4 to 4.7 for the others.
+- **The foam** alone holds the rounds upright in a foam drawer. Its fit strip has to show whether it does. The .38 TPC's case base (9.93 mm), which its holes follow, isn't a published figure: it is the 9mm Luger's, its parent case.
 
 <details markdown="1">
 <summary markdown="1">
@@ -158,43 +211,28 @@ Everything is untested. These are the points to look at first, each with what to
 
 </summary>
 
-**The frame.** One outside for all calibers makes any mix of drawers a flat wall on a plain grid. Two small bays with a shelf between them take the
-height of one tall bay. Pockets round an X, 2.4 mm deep, save plastic on the outside; at least 0.8 mm of wall stays, and no hole goes
-through one. It prints standing on its closed back, so the bays need no supports. A caliber that is too low for its bay leaves air over
-the round (33 mm over a .38 Special): the price of one size.
+**The frame** is one box for all calibers, so any mix of drawers makes a flat wall and there is one long print to get right. It stands on its closed back as it prints, so the bays need no supports. A divider makes two small bays of it and
+comes out again by two fingers. A caliber too low for its bay leaves air over the round (39 mm over a .38 Special): the price of one size.
 
-**The joints.** Four low cones on the roof set the next frame in place, so it can't slide forwards. A peg, 65 mm long and 1 in 10
-narrower on each side toward the front, pulls the two frames together as it goes in. Three widths make up for the printer. From the back no slot
-shows in front, but the back has to be in reach to build a wall or to change it: the puller hooks into a peg's notches and
-draws it out.
+**All from the front.** v12's frames were joined from behind, so a wall had to be built where its back could be reached. Now tabs on every roof go into slots under the next frame, which can't lift off, and a clip in the seam keeps it from coming forward.
+A tab bears on flat faces and hangs from the side walls, which are strong along their layers. The clip's barbs are pressed straight between the two parts, so what pulls the frames apart can't squeeze it out.
 
-**The base.** It is 10 mm thick so that the channels for the toes fit in. The toes reach 46 mm out in front; their feet's front edge, the line
-a column tips over, is 44 mm out. Links between bases go in before the frames: one fewer than there are columns.
+**The runners.** v12's drawers rubbed on the bay's floor, and stopped with their back rows still inside. Now each side has a runner between the tray and the frame. Fully out, at least 60 mm of each joint still overlap. The stops are fingers in the tray's sides; behind them a flat zigzag spring,
+printed in the runner's own plastic, takes the knock. So there is no rubbery filament to buy.
 
-**The drawer** is a light tray on the bay's floor, with 0.35 mm of play on each side. Its two side fingers carry everything that moves: a click when it is shut,
-the bumpers and the hard stop when it is open, 1.5 mm after them. Pinch both fingers, which then stand 10 mm out of the frame, and the drawer comes out;
-43 mm of it are still in the bay at the stop, so it doesn't drop. Pushing it back in needs no pinch.
+**The knob front** seals without drag: the cord is only pressed at the end of the way, and lets go before the drawer moves. That takes away most of the pull that tipped a column in v12. The bolts' tips slope, so the last of the turn draws the front in.
+A leaf clicks at both ends of the turn, and a hollow at one end of the knob's bar tells your thumb which way it stands. **The pull front** is simpler and lighter, but its strip rubs all the way round.
 
-**The head** closes the bay with a strip of sponge in a channel all round, which you can buy and change. You pull at its hood; the card
-stands under that, where it can be read from the front and from a little above.
+**The base** has feet that slide: out in front so the column stands, in under it so nothing sticks out when it is carried. **The handle** is on a cover of its own, for the middle of the weight is right under it, and the plain cover looks better on a wall.
 
-**The card** says the caliber in raised letters, and its pattern says the kind: hexagons for a hole deck, stripes for foam. It lifts out over two
-bumps, so it can be changed for one in other colours. The print changes filament at 2.4 mm. **A light filament for the letters reads best, with a dark one for the
-drawer** round it. On the .38 Special's yellow, white letters are hard to read (contrast 2.1 to 1): use dark ones there.
+**The tie** holds the top, where a small force keeps a column up. Its pin comes out by a ring, so a column can leave the wall without a screwdriver.
 
-**The silica cassette** stands behind the head, between it and the rounds, with slots toward them. With the drawer open it lifts out by its ends, and is filled
-under its lid.
-
-**The hole deck** has the cartridge inserts' hexagonal holes, 1 mm over the rim. The rounds stand on the tray's floor, each in a low ring; the deck, 2 mm thick (3 mm
-for the .308), rests on the posts and clicks in under
-four bumps.
+**The card** says the caliber in raised letters: black, with the filament changed to white at 2.4 mm. Hexagons mean a hole deck and stripes foam.
 
 ### Foam drawer
 
-The same drawer, with a pad of closed-cell foam (polyethylene, XLPE, or EVA) 6.35 mm thick instead of the hole deck, and
-5 to 10 % less filament for a frame. The rounds stand on the tray's floor; the pad lies loose on the posts and holds them upright.
-
-Cut it along the sheet in real size, `<caliber>_foam-pad_6.35mm.svg`. Its holes are 0.90 times the case base.
+The same drawer with a pad of closed-cell foam (polyethylene, XLPE, or EVA), 6.35 mm thick, in place of the hole deck. It takes 3 to 7 % less filament for a frame. The rounds stand on the tray's floor; the pad lies loose on the posts and holds them upright.
+Cut it along the sheet in real size, `<caliber>_foam-pad_6.35mm.svg`. Its holes are 0.90 times the case base. The fit strip on the same sheet has holes from 0.84 to 0.96 times: the one that grips best is yours.
 
 </details>
 
@@ -205,13 +243,12 @@ Cut it along the sheet in real size, `<caliber>_foam-pad_6.35mm.svg`. Its holes 
 
 </summary>
 
-The look, a wall of drawers in open frames with an X on their sides, was inspired by
-[NODESTACK](https://thangs.com/designer/Smackmax/3d-model/NODESTACK%20-%20BASE%20PACK-1399749). This is a system of its own: none of that pack's files, renders or
-dimensions are in this repository.
+Two systems of other makers gave ideas. None of their files, pictures or sizes are in this repository; everything here is drawn from scratch.
 
-Up to v11 the slider was one box for each drawer, and the boxes locked into each other. Its
-[design record, models and generators](https://github.com/luizschaly/gun-3d-accessories/tree/c33e203/products/cartridge-slider) are in the
-repository's history.
+- [VAULT](https://www.ussadesign.com) by USSA: runners that telescope and go in from the front, printed zigzag springs that soften a stop, tabs on the roof with the frame set down a little forward and pushed back, a thumb's hollow on the knob's bar, and a rounded, closed handle on a cover of its own.
+- [NODESTACK](https://thangs.com/designer/Smackmax/3d-model/NODESTACK%20-%20BASE%20PACK-1399749): the look of a wall of drawers in open frames, which v12 began with.
+
+Before this, [v12](https://github.com/luizschaly/gun-3d-accessories/tree/4209655/products/cartridge-slider) had frames of two kinds, joined from the back, with drawers that slid on the bay's floor. Its design record, models and generators are in the repository's history.
 
 </details>
 
@@ -224,16 +261,17 @@ repository's history.
 
 | File | What it is |
 |---|---|
-| `generator/module.py` | the sizes everything else follows: walls, bays, the frame's outside, each part's plastic and print settings (`PRINTS`) |
-| `generator/frame.py` | frames, pegs and puller, base, toes, link, covers, the peg test |
-| `generator/drawer.py` | tray, hole deck, foam pad, head, card, silica cassette, bumpers, the fit test |
-| `generator/checks*.py` | the checks: that everything fits and moves, how strong it is, when a wall tips |
-| `generator/build.py` | writes `models/v12/` and `config.json`, with the assembly steps and the hand-entered slicer estimates (`SLICED`) |
-| `models/v12/shared/` | the parts and plates that are the same for every caliber |
-| `models/v12/<caliber>/` | trays, decks, cards, the foam's sheet and the deck-click test |
-| `models/v12/checks.json` | what the checks found: the forces and margins above |
+| `generator/module.py` | the sizes everything else follows, and each part's plastic and print settings (`PRINTS`) |
+| `generator/frame.py` | frame, divider, base, feet, covers, handle, wall tie and pin |
+| `generator/rail.py`, `front.py`, `joints.py` | the runners with their stops; the two fronts and their cards; tabs, slots and clips |
+| `generator/drawer.py`, `tests.py` | tray, hole deck, foam pad and silica box; the test pieces, cut from the real parts |
+| `generator/checks*.py` | the checks: that everything fits and moves, how strong it is, when a column tips |
+| `generator/build.py` | writes `models/v13/` and `config.json`, with the assembly steps and the hand-entered slicer estimates (`SLICED`) |
+| `models/v13/shared/` | the parts and plates that are the same for every caliber |
+| `models/v13/<caliber>/` | trays, decks, cards, the foam's sheet and the deck-click test |
+| `models/v13/checks.json` | what the checks found for a whole wall: the forces and margins above |
 
-The STL files are not in git: they are in the [release of v12](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-slider-v12), or the generator
+The STL files are not in git: they are in the [release of v13](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-slider-v13), or the generator
 makes them. After a change, `python3 tools/build_all.py` builds and checks everything.
 
 </details>
