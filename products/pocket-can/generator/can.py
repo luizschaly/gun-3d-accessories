@@ -44,8 +44,14 @@ LIP = 1.0                               # the two edges at the seam: rounded so 
 # So the base lies flat on the bed and needs no bridge but the groove's narrow roof; and the bar leaves the lid none longer than half a disc is deep
 INLAY, BAR = 14.2, 6.0                  # its radius, and how wide the bar is: so the lid's roof over a half is a bridge of 11 mm
 RECESS, UNDER_IT, LOW = 1.4, 0.1, 0.3   # how deep it lies in the lid; the room under it, for a bridge that sags; and how far the dark face is under the lid's
-ROUND_IT, CATCH, SNAPS = 0.15, 0.2, 0.57 # the room round a half; how far its edge goes under the lid's to hold it: the straight one goes in first, then the round one snaps; and that one has it only from so far out, of the radius
-RIDGE, RIDGE_TOP = 0.7, 0.6             # how high the rim stands over the lid, and how wide it is there; its sides are at 45 degrees
+MOUTH = 0.3                             # the edge of its place begins so wide on the bed, at 45 degrees: a first layer that is squashed doesn't narrow it
+LEDGE, UNDER_EDGE = 0.85, (0.5, 0.4)     # the lid's edge holds it from so high over its underside; and how far its place goes under that edge, at the bar and all round
+# A half's straight edge goes under the bar's; in its round one are two arms that spring in, each with a nose that snaps out under the lid's edge and presses the half to the bar. With outlines 0.1 mm off, what is between the bar and the round edge is 0.4 mm more or less,
+# so only something that springs goes in and holds from every printer. To tune the fit change the next line alone, and print the inlay again: the lid stays as it is
+ROUND_IT, HOOK, NOSE = 0.25, 0.45, 0.7  # the room round a half; how far its straight edge reaches under the bar; and how far the two noses stand out of their arms: less goes in more easily, more holds a loose one
+ARM, OUT, ARM_AT, NOSE_TO = 0.85, 0.12, (2.0, 44.0), 8.5      # an arm: two lines wide; how much larger its outer side is than the lid's opening, for it has yet to be pressed in; degrees from the half's middle to its tip and to where it is held; and so far goes its nose
+ROOM = (0.5, 1.4)                       # behind an arm, where it is held and at its tip
+RIDGE, RIDGE_TOP = 0.7, 0.6             # how high the rim stands over the lid, and how wide it is there; its sides are at 45 degrees, and the outer one leans out, over the room the arms spring into
 DEEP, PLAY = 1.0, 0.3                   # how deep the groove under the base is, and the room beside the rim in it
 
 
@@ -109,7 +115,7 @@ def can(cid) -> SimpleNamespace:
     k.z_bump = k.z_rim + UNDER + LID_LAND / 2
     k.r_top = round(k.r - reach(BEDDED)[0], 2)                        # the lid's flat top, and the base's flat foot
     k.r_inlay, k.bar = INLAY, BAR                                     # the hollow for it
-    k.r_ridge = round(k.r_inlay - ROUND_IT - LOW - RIDGE - RIDGE_TOP / 2, 2)      # the middle of its rim
+    k.r_ridge = round(k.r_inlay - 0.15 - LOW - RIDGE - RIDGE_TOP / 2, 2)      # the middle of its rim, and of the groove under the next can
     k.nose = round(k.r_inlay + k.bar / 2, 2)                          # how far the bar's nose reaches, to the front
     k.pitch = k.z_top                                                 # from one can to the next on it
     bump = PRESS + CLEAR + 0.25                                       # half as wide as it is, at the neck: its sides are 45 degrees
@@ -349,27 +355,52 @@ def groove(k) -> Manifold:
 
 
 def hollow(k) -> Manifold:
-    """What the inlay lies in: two halves, with the bar between them. Under its edge a groove holds each half, all round."""
-    z, mid = k.z_top - RECESS, k.z_top - LOW - (RECESS - LOW - UNDER_IT) / 2
-    half = lambda more: circle(k.r_inlay + more) - rect(-k.bar / 2 + more, -99, k.bar / 2 - more, 99)      # noqa: E731
-    m, d = ext(half(0.0), z, k.z_top + 1), CATCH + 0.1
-    m += turned([(k.r_inlay - 0.5, mid - d - 0.5), (k.r_inlay + d, mid), (k.r_inlay - 0.5, mid + d + 0.5)]) - ext(rect(-k.bar / 2 - 1, -99, k.bar / 2 + 1, 99), 0, 200)
-    for side in (-1, 1):
-        x = side * k.bar / 2
-        m += Manifold.hull_points([(x + side * (0.5 if u else -d), y * (math.sqrt(k.r_inlay ** 2 - k.bar ** 2 / 4) - 1), mid + u * (d + 0.5)) for y in (-1, 1) for u in (-1, 0, 1)])
-    return m.trim_by_plane((0, 0, 1), z)                              # nothing goes into the roof: a slicer lays its bridge over the short way only if it is flat
+    """What the inlay lies in: two halves, with the bar between them. Its edge is cut back on the bed, and under that edge it is wider, level above as a print can be, and back at 45 degrees to the roof: so the roof is a bridge no longer than the opening."""
+    roof, low, r, b = k.z_top - RECESS, k.z_top - RECESS + UNDER_IT, k.r_inlay, k.bar / 2
+    at_bar, round_it = UNDER_EDGE
+    half = lambda more: circle(r + more) ^ rect(b - more, -99, 99, 99)      # noqa: E731
+    m = ext(half(0.0), roof, k.z_top + 1)
+    m += Manifold.hull_points([(x, y, z) for more, z in ((0.0, k.z_top - MOUTH), (MOUTH, k.z_top), (MOUTH, k.z_top + 1)) for x, y in half(more).to_polygons()[0]])
+    m += turned([(r - 0.5, roof), (r, roof), (r + round_it, roof + round_it), (r + round_it, low + LEDGE), (r - 0.5, low + LEDGE)]) ^ ext(rect(b + 1, -99, 99, 99), 0, 200)
+    long = math.sqrt(r ** 2 - b ** 2) - 1
+    m += Manifold.hull_points([(x, y * long, z) for y in (-1, 1) for x, z in ((b + 0.5, roof), (b, roof), (b - at_bar, roof + at_bar), (b - at_bar, low + LEDGE), (b + 0.5, low + LEDGE))])
+    return (m + m.rotate((0, 0, 180))).trim_by_plane((0, 0, 1), roof)      # nothing goes into the roof: a slicer lays its bridge over the short way only if it is flat
+
+
+def arc(first, last) -> CrossSection:
+    """All that is between two directions, in degrees from the middle of the inlay's right half."""
+    return CrossSection([[(0.0, 0.0), *[(40 * math.cos(math.radians(a)), 40 * math.sin(math.radians(a))) for a in np.linspace(first, last, 13)]]])
+
+
+def arm_line(k, a) -> float:
+    """The outer side of an arm at an angle, how far from the inlay's middle: from where it is held it goes out to its tip, as it bends."""
+    tip, root = ARM_AT
+    return k.r_inlay - ROUND_IT + (OUT + ROUND_IT) * max(0.0, (root - a) / (root - tip)) ** 2
+
+
+def arms_room(k) -> CrossSection:
+    """Where the two arms of the inlay's right half are, and what they spring into, seen from above: more of it at a tip, which goes the furthest. What shows there from above is the light lid under it, so it is no wider than it has to be."""
+    tip, root = ARM_AT
+    wall = [(max(arm_line(k, a) - ARM - ROOM[0] - (ROOM[1] - ROOM[0]) * max(0.0, 1 - a / (0.8 * root)), k.r_ridge + RIDGE_TOP / 2 - 0.95), math.radians(a)) for a in np.linspace(0, root, 23)]
+    half = CrossSection([[(q * math.cos(a), q * math.sin(a)) for q, a in [*((k.r_inlay + 9, math.radians(a)) for a in np.linspace(0, root, 12)), *wall[::-1]]]])
+    return half + half.mirror((0, 1))
 
 
 def inlay(k) -> Manifold:
-    """Its two halves, as they lie in the lid. They are alike."""
-    z0, z1, edge = k.z_top - RECESS + UNDER_IT, k.z_top - LOW, k.bar / 2 + ROUND_IT
-    mid, r, up = (z0 + z1) / 2, k.r_inlay - ROUND_IT, RIDGE_TOP / 2 + LOW + RIDGE
-    m = ext(circle(r), z0, z1) + turned([(k.r_ridge - up, z1), (k.r_ridge + up, z1), (k.r_ridge + RIDGE_TOP / 2, k.high), (k.r_ridge - RIDGE_TOP / 2, k.high)])
+    """Its two halves, as they lie in the lid, and as they print: the arms are drawn as they are before they go in, so their noses reach into the lid here. The halves are alike."""
+    z0, z1, edge, r = k.z_top - RECESS + UNDER_IT, k.z_top - LOW, k.bar / 2 + ROUND_IT, k.r_inlay
+    held, up, over = z0 + LEDGE - 0.1, RIDGE_TOP / 2 + LOW + RIDGE, k.r_ridge + RIDGE_TOP / 2
+    m = ext(circle(r - ROUND_IT) - arms_room(k), z0, z1) + turned([(k.r_ridge - up, z1), (k.r_ridge - up, z1 - 0.1), (over - 0.95, z1 - 0.1), (over - 0.95, k.high - 0.95), (over, k.high), (k.r_ridge - RIDGE_TOP / 2, k.high)])
     m = m.trim_by_plane((1, 0, 0), edge).trim_by_plane((1, 0, -1), (edge - z1) / math.sqrt(2))      # the rim's ends lean back like its sides
-    out = ROUND_IT + CATCH
-    m += turned([(r - 0.5, mid - out - 0.1), (r, mid - out), (r + out, mid), (r, mid + out), (r - 0.5, mid + out + 0.1)]).trim_by_plane((1, 0, 0), r * SNAPS)      # only where the half can shift from it, under the bar, as it goes in
-    long = math.sqrt(r ** 2 - edge ** 2) - 2.0
-    m += Manifold.hull_points([(edge + a, y * long, mid + z) for y in (-1, 1) for a, z in ((-out, 0), (0, -out), (0, out), (0.5, -out), (0.5, out))])
+    tip, root = ARM_AT
+    line = [(arm_line(k, a), math.radians(a)) for a in np.linspace(tip, root + 2, 25)]
+    arm = CrossSection([[(q * math.cos(a), q * math.sin(a)) for q, a in [*line, *((q - ARM, a) for q, a in line[::-1])]]])
+    m += ext(arm + arm.mirror((0, 1)), z0, z1)
+    r += OUT
+    noses = turned([(r - 0.4, z0), (r, z0), (r + NOSE, z0 + NOSE), (r + NOSE, held), (r - 0.4, held)])
+    m += noses ^ ext(arc(ARM_AT[0], NOSE_TO) + arc(-NOSE_TO, -ARM_AT[0]), 0, 200)
+    long = math.sqrt((k.r_inlay - ROUND_IT) ** 2 - edge ** 2) - 2.0
+    m += Manifold.hull_points([(edge + x, y * long, z) for y in (-1, 1) for x, z in ((0.5, z0), (0, z0), (-HOOK, z0 + HOOK), (-HOOK, held), (0.5, held))])
     return m + m.rotate((0, 0, 180))
 
 

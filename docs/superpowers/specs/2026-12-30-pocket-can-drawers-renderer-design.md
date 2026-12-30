@@ -66,7 +66,7 @@ Existing fields keep their names: `name`, `file`, `color`, `mat`, `qty`, `varian
 ## 2. Pocket can (`products/pocket-can/`, v1, category Ammo storage)
 
 - **Shape:** a round can with straight walls, a flat top and round edges, three sunk grips, the caliber's name on the lid, and one thin line from the top to the seam that shows when it is shut. Base and lid light grey, a black inlay in
-  two halves in the lid's top, accent ring in the caliber's colour. The user asked for it on 2026-12-30, after USSA Design's Vault; only the mood is taken, no file or part. (It was a faceted lid with hexagons, in graphite, before.)
+  two halves in the lid's top, accent ring in the caliber's colour. The user asked for it on 2026-12-30, after USSA Design's Vault, and it follows that: dark disc, light bar with a small circle, label tab with one round end, line that ends in a circle, lying pills. No logo, lettering, part or file is copied. (It was a faceted lid with hexagons, in graphite, before.)
 - **Capacity:** 12 rounds, .22 LR 19. About 55 mm across and 35 mm high for 9mm, 63 × 76 mm for .308. The sizes come out of the generator; if one is over 5 mm
   larger than told to the user, tell them.
 - **Rounds:** nose down in the same seats and body holes as the drawers. At least 10 mm of each stands over the deck, to grip.
@@ -78,7 +78,7 @@ Existing fields keep their names: `name`, `file`, `color`, `mat`, `qty`, `varian
 - **Print:** PETG, base upright, lid on its top, inlay and ring flat, one colour each, 0.2 mm layers, 0.4 mm nozzle, no supports. A lock test piece comes first. Everything is unprinted, and the README says so.
 - **On the site:** card, live 3D, docs page, menus, search, Editor, the steps Build it reads, and Try it: closed cans as loose bodies with their weights, stacked or knocked over. Taken apart
   (E) lifts the lid off. The lid turns and lifts in the Editor.
-- **Checks** in the generator: rounds go in and out, lid turns and clicks, room over the round, thinnest wall, nothing overlaps shut or open, the inlay holds, cans stack at any angle, no bridge over 12 mm.
+- **Checks** in the generator: rounds go in and out, lid turns and clicks, room over the round, thinnest wall, nothing overlaps shut or open, the inlay goes in and holds with outlines 0.1 mm off, cans stack at any angle, no bridge over 12 mm.
 
 ## 3. Drawers (slider, stays v13)
 

@@ -28,6 +28,8 @@ LAYER, JOINED = 0.2, 3.0             # mm: a layer; ceilings no further apart th
 SKIN, GAP, BRIDGE, BED = 0.8, 0.4, 12.0, 180.0      # mm: the thinnest wall, the narrowest gap that stays open, the longest bridge, the bed
 E_PETG, MU = 2000.0, 0.3            # MPa; their friction on each other (both assumed)
 ALONG, ACROSS = 50.0, 25.0          # MPa: what printed PETG stands along its layers, and across them (assumed)
+ASIDE = 0.35                        # mm: a can on another moves aside no further, as the README says
+HELD, SOLID = 0.15, 1.0             # mm: each edge of the inlay is at least so far under the lid's; five layers over a bridge, over the foam and over the groove in the base
 CLEAR_OF = 0.1                      # mm: whatever a round doesn't stand on stays so far from it, also when it leans
 OVER = 3.0                          # so many times over a lug has to stand a pull
 STRAIN = 2.5                        # %: a tongue of PETG that bends along its layers springs back from this (assumed)
@@ -185,31 +187,87 @@ def pulls(b):
     return need(times >= OVER, pull_n=PULL, lugs_bear_deg=round(3 * bears), shear_mpa={n: round(v, 2) for n, v in shear.items()}, hoop_mpa=round(hoop, 2), times_over=round(times, 1))
 
 
+def as_printed(m, off, z0, z1, step=0.05) -> Manifold:
+    """A part between two heights, as a printer lays it whose outlines are `off` mm too wide: in slices, each so much larger all round."""
+    return Manifold.batch_boolean([ext(cs.offset(off, JoinType.Miter), z, z + step) for z in np.arange(z0, z1 - step / 2, step) if not (cs := m.slice(z + step / 2)).is_empty()], OpType.Add)
+
+
+def first(good, steps):
+    """The first of some steps at which it is good, or None."""
+    return next((round(float(x), 3) for x in steps if good(x)), None)
+
+
+def solid_over(m, where, z) -> float:
+    """How thick a part is over a hollow under it, mm: from height z up it is whole, all over that place."""
+    return first(lambda up: (m.slice(z + up) ^ where).area() < 0.999 * where.area(), np.arange(0.05, 3.0, 0.05)) or 3.0
+
+
 def stacks(b):
     """A can stands on another's lid, flat on flat, the rim of the inlay in its groove: it touches it, shares nothing with it, lifts straight off, and can't move aside by more than the play. So it does whichever way it is turned, and nothing locks."""
     k = b.k
     under, upper = b.lid + b.inlay, b.base.translate((0, 0, k.pitch))
-    far = lambda a: max(d for d in np.arange(0, 1.5, 0.05) if ov(under, upper.translate((d * math.cos(a), d * math.sin(a), 0))) <= TOUCH)      # noqa: E731
+    far = lambda a: max((d for d in np.arange(0, 1.5, 0.02) if ov(under, upper.translate((d * math.cos(a), d * math.sin(a), 0))) <= TOUCH), default=0.0)      # noqa: E731
     aside = {way: far(a) for way, a in (("x", 0.0), ("y", math.pi / 2), ("back", math.pi))}
     lifts = max(ov(under, upper.translate((0, 0, up))) for up in np.arange(0, 3, 0.2))
     rests = ov(b.lid, upper.translate((0, 0, -0.05)))
     on_it = ov(b.inlay, upper.translate((0, 0, -C.DEEP + C.RIDGE + 0.02)))      # the inlay carries nothing: over its rim there is room
     turned = max(ov(under, b.base.rotate((0, 0, a)).translate((0, 0, k.pitch))) for a in (17, 45, 90, 133))
-    return need(ov(under, upper) <= TOUCH and lifts <= TOUCH and rests > 5.0 and on_it <= TOUCH and max(aside.values()) <= 0.8 and turned <= TOUCH, pitch_mm=k.pitch, deep_mm=C.RIDGE, over_the_rim_mm=round(C.DEEP - C.RIDGE, 2), aside_mm={n: round(float(v), 2) for n, v in aside.items()}, rests_on_mm2=round(rests / 0.05))
+    floor = solid_over(b.base, circle(k.r_ridge + C.RIDGE_TOP / 2) - circle(k.r_ridge - C.RIDGE_TOP / 2), C.DEEP)
+    return need(ov(under, upper) <= TOUCH and floor >= SOLID and lifts <= TOUCH and rests > 5.0 and on_it <= TOUCH and min(aside.values()) >= 0.2 and max(aside.values()) <= ASIDE and turned <= TOUCH, pitch_mm=k.pitch, rim_mm=C.RIDGE, over_the_rim_mm=round(C.DEEP - C.RIDGE, 2), floor_over_the_groove_mm=floor, aside_mm={n: round(float(v), 2) for n, v in aside.items()}, rests_on_mm2=round(rests / 0.05))
 
 
 def inlay_holds(b):
-    """The inlay lies loose in the lid's top, and its edge under the lid's keeps it there, also turned over. Each half goes in with its straight edge first, under the bar, and pushed that way: what is still in the way of its round edge has to give."""
-    k, half = b.k, b.inlay.decompose()
-    half = max(half, key=lambda m: m.bounding_box()[3])
-    lies = ov(b.lid, b.inlay)
-    drops = next((up for up in np.arange(0.0, 2.0, 0.02) if ov(b.lid, half.translate((0, 0, up))) > TOUCH), math.inf)
-    pushed = max(d for d in np.arange(0, 0.6, 0.01) if ov(b.lid, half.translate((-d, 0, 0))) <= TOUCH)      # to the bar
-    edge = k.r_inlay + C.CATCH                                       # how far its round edge reaches; the lid's opening is k.r_inlay
-    ends = math.acos((k.r_inlay - C.ROUND_IT) * C.SNAPS / k.r_inlay)
-    give = max(edge - pushed * math.cos(a) - k.r_inlay for a in np.linspace(0, ends, 20))
-    least = min(z for z in np.arange(0.2, 3.0, 0.05) if (b.lid ^ ext(circle(k.r_foam - 0.5), k.z_ceiling + C.FOAM + z, k.z_ceiling + C.FOAM + z + 0.01)).volume() < 0.0099 * math.pi * (k.r_foam - 0.5) ** 2)      # the lid over the foam is whole up to there
-    return need(lies <= TOUCH and drops <= 0.3 and 0.05 <= give <= 0.2 and least >= C.ROOF - 0.051, moves_up_mm=round(float(drops), 2), gives_mm=round(give, 2), under_the_edge_mm=C.CATCH, roof_over_the_foam_mm=round(float(least), 2))
+    """A half of the inlay in the lid's top, both cut out of the built parts, from a printer that is thin, right or fat. It goes in as a hand would do it: tilted, the straight edge first, under the bar, then the round one, whose two arms have to spring in past the
+    lid's edge. In there it lies free but for its arms, and both its edges are under the lid's: measured at each by lifting it, wherever it may lie loose. What an arm needs is a beam's sum: Estimated, not measured."""
+    k, out = b.k, {}
+    low, top = k.z_top - C.RECESS + C.UNDER_IT, k.z_top + 0.05
+    whole_half = max(b.inlay.decompose(), key=lambda m: m.bounding_box()[3])
+    cut = (whole_half.trim_by_plane((0, 0, 1), low + 0.001), b.lid ^ ext(rect(-6, -18, 18, 18), low - 0.3, top))
+    root, nose = C.ARM_AT[1], sum((C.ARM_AT[0], C.NOSE_TO)) / 2
+    mid = k.r_inlay + C.OUT - C.ARM / 2
+    long = math.radians(root - nose) * mid                           # from where an arm is held to the middle of its nose; pressed there it swings as if about a point a third of the way
+    at = math.radians(root - (root - nose) / 3)
+    pivot = np.array([mid * math.cos(at), mid * math.sin(at)])
+    room = lambda more: ext(C.arms_room(k), 0, k.z_top - C.LOW + more)      # noqa: E731
+    near_bar, near_edge = (ext(rect(x0, -8, x1, 8), 0, 200) for x0, x1 in ((-9, k.bar / 2 + 2), (k.bar / 2 + 2, 30)))
+    for name, off in (("thin", -FAT), ("", 0.0), ("fat", FAT)):
+        half, lid = as_printed(cut[0], off, low, k.high), as_printed(cut[1], off, low - 0.3, top)
+        body, arm = half - room(0.001), max((half ^ ext(C.arc(0, math.degrees(at)), 0, 200) ^ room(-0.001)).decompose(), key=Manifold.volume, default=Manifold())      # not a film of the rim beside it
+        numbers = {"printer": name or "as drawn"}
+        need(arm.volume() > 1 and body.volume() > 100, wrong="the half has no arm where one should be", **numbers)
+
+        def bent(by, x=0.0, up=0.0):                                 # an arm whose nose is pressed in so far
+            a = -by / (2 * long / 3)
+            return arm.translate((-pivot[0], -pivot[1], 0)).rotate((0, 0, math.degrees(a))).translate((pivot[0] + x, pivot[1], up))
+        clear = lambda m: ov(lid, m) <= TOUCH                        # noqa: E731
+        springs = lambda x, up=0.0: first(lambda by: clear(bent(by, x, up)), np.arange(0, 2.0, 0.02))      # noqa: E731
+        # how far the stiff part of it may lie from one side to the other
+        free = [x for x in np.arange(-1.2, 1.2, 0.02) if clear(body.translate((x, 0, 0)))]
+        numbers["play_mm"] = round(float(max(free) - min(free)), 2) if free else None
+        need(free and numbers["play_mm"] >= 0.04, wrong="a half is wider than its place", **numbers)
+        x = min(free) + 0.01                                         # at the bar, where the arms press it
+        rest, way = springs(x), [springs(x, up) for up in np.arange(0.0, k.z_top - low + 0.1, 0.05)]
+        need(rest is not None and None not in way, wrong="an arm finds no way in", **numbers)
+        most = max(way)
+        numbers |= {"arms_pressed_mm": rest, "arms_give_mm": most}
+        need(ov(bent(most + 0.05, x), body.translate((x, 0, 0))) <= TOUCH, wrong="an arm has no room to give so much", **numbers)
+        tilts = [first(lambda n: clear(body.translate((-k.bar / 2, 0, -low - 0.4)).rotate((0, -deg, 0)).translate((k.bar / 2 + x + n % 8 * 0.05 - 0.1, 0, low + 0.4 + n // 8 * 0.05 - 0.1))), range(96)) for deg in (1, 2, 4, 6, 8)]
+        need(None not in tilts, wrong="it can't come in tilted, its straight edge first", **numbers)
+        thick_, inertia = C.ARM + 2 * off, (C.ARM + 2 * off) ** 3 * (k.z_top - C.LOW - low) / 12
+        numbers |= {"arm_n": round(3 * E_PETG * inertia * most / long ** 3, 2), "strain_pct": round(150 * thick_ * most / long ** 2, 2)}
+        # loose as far as no arm is pressed more than at the bar: at both ends of that, how far under the lid's edge is each of its own?
+        loose = [x, max(v for v in free if v >= x - 0.02 and (by := springs(v)) is not None and by <= rest + 0.001)]
+        up = first(lambda u: not clear((body + bent(rest)).translate((x, 0, u))), np.arange(0.0, 1.0, 0.02))
+        numbers["lifts_mm"] = up
+        need(up is not None, wrong="nothing holds it", **numbers)
+        lifted, under = up + 0.04, lambda m, way: min((first(lambda d: clear(m(v).translate((way * d, 0, 0))), np.arange(0, 1.5, 0.02)) or 0.0) for v in loose)      # noqa: E731
+        numbers |= {"under_the_bar_mm": under(lambda v: (body ^ near_bar).translate((v, 0, lifted)), 1), "under_the_edge_mm": under(lambda v: bent(rest if v == x else springs(v), v, lifted) ^ near_edge, -1)}
+        need(up <= 0.3 and min(numbers["under_the_bar_mm"], numbers["under_the_edge_mm"]) >= HELD, wrong="an edge of it isn't under the lid's", **numbers)
+        need(numbers["strain_pct"] <= STRAIN, wrong="an arm is bent too far", **numbers)
+        out[numbers.pop("printer")] = numbers
+    roof = solid_over(b.lid, circle(k.r_foam - 0.5), k.z_ceiling + C.FOAM)
+    need(roof >= SOLID, roof_over_the_foam_mm=roof)
+    return {**out, "roof_over_the_foam_mm": roof}
 
 
 def ring_fits(b):
