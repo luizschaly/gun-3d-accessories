@@ -378,6 +378,8 @@ const PARTS = {
     same(t, "a link with an unknown product and fields that can't be: what is good is offered, the rest named", [odd.list, odd.lost.length, odd.lost.some(w => /gone/.test(w)), odd.settings],
       [{ rows: [{ product: SLIDER, caliber: "9mm-luger", variant: "insert", front: "knob", n: 999, extra: {} }], wall: {} }, 3, true, { ...fresh().settings(), colours: 3 }]);
     same(t, "each thing lost is said once", odd.lost, ["the product gone", "a row that can't be read", `${SLIDER}: the caliber gone`]);
+    const below = L.fromLink(packed({ r: [[SLIDER, "9mm-luger", "insert", "knob", -1], [SLIDER, [1, [["9mm-luger", "insert", "knob", 2]], {}], -2], [SLIDER, "45-acp", "insert", "knob", 0]] }), configs);
+    same(t, "a link's row with fewer than none is one that can't be read, and is named; one at 0 stays", [below.list.rows.map(r => [r.caliber, r.n]), below.lost], [[["45-acp", 0]], ["a row that can't be read"]]);
     same(t, "a link is read with its # or #share/ too", ["#", "#share/"].map(x => L.fromLink(x + link, configs)), [read_, read_]);
     same(t, "and the reader's own list is as it was", [L.all(), L.done("plate")], [mineNow, true]);
     none(t, "no link makes it throw", ["", "1.", "2.abc", "1.!!!", null, undefined, 5, packed(null), packed([1]), packed({ r: 5, w: [], s: "x" }), "1." + "A".repeat(2000000)].filter(x => { try { return !L.fromLink(x, configs).lost.length && x !== packed({ r: 5, w: [], s: "x" }); } catch { return true; } }).map(String));

@@ -211,8 +211,8 @@ const PrintList = (() => {
   const packRow = r => [r.product, ...(r.wall ? [[r.wall.frames, r.wall.drawers, r.wall.joints]] : [r.caliber, r.variant || 0, r.front || 0]), r.n, ...(Object.keys(r.extra).length ? [r.extra] : [])];
   function unpackRow(a) {
     if (!Array.isArray(a)) return null;
-    if (Array.isArray(a[1])) { const [product, [frames, drawers, joints], n, extra] = a; return typeof n === "number" ? rowOf({ product, wall: { frames, drawers, joints }, n, extra }) : null; }
-    const [product, caliber, variant, front, n, extra] = a; return typeof n === "number" ? rowOf({ product, caliber, variant: variant || undefined, front: front || undefined, n, extra }) : null;
+    if (Array.isArray(a[1])) { const [product, [frames, drawers, joints], n, extra] = a; return typeof n === "number" && n >= 0 ? rowOf({ product, wall: { frames, drawers, joints }, n, extra }) : null; }
+    const [product, caliber, variant, front, n, extra] = a; return typeof n === "number" && n >= 0 ? rowOf({ product, caliber, variant: variant || undefined, front: front || undefined, n, extra }) : null;
   }
   function link() {
     const s = Object.fromEntries(Object.entries(state.settings).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(DEFAULTS[k])));
