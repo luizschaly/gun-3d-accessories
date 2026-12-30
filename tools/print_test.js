@@ -3,6 +3,7 @@
 // - adapter: print/parts.js reads every product, caliber, variant and front: the counts and sums against the configs' plates and against sums done by hand, what a product without the
 //   newer fields falls back to, and the assembly steps in their categories
 // - list: print/list.js, the stored printing list, with a made-up document and storage: the rows, what a whole order of them takes (the wall's too, a Playground's against what viewer/prints.js counts), the share link and the ticks
+// - pack: print/pack.js and print/printers.js with made-up pieces: the outlines, what comes on which plate, every distance and edge measured in mm without the packer's own dots, lists at random, the time it takes, and it as a worker
 const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
 vm.runInThisContext(read("viewer/config.js"), "config.js");      // as a page has it: its names are everybody's
 const Parts = require("../print/parts.js");
@@ -333,6 +334,110 @@ const PARTS = {
     }
     const bare_ = require("../print/list.js"); same(t, "without a document or storage it loads and counts", [bare_.count(), bare_.add(frame()), bare_.count()], [0, 0, 1]);
   },
+
+  // ------------------------------------------------------------------ the packing: made-up pieces of upright boxes, and what lies on the plates measured in mm, from the pieces' own corners
+  pack() {
+    const t = "pack", Pack = require("../print/pack.js"), Printers = require("../print/printers.js"), bed = (w, d = w, h = 200, off = []) => ({ w, d, h, off });
+    const goods = defs => { const pieces = [], outlines = {}, forms = {}; for (const { key, boxes, tall = 10, brim = 0, ...more } of defs) { forms[key] = { boxes: middled(boxes), tall, brim }; outlines[key] = outlineOf(Pack, forms[key]); pieces.push({ key, name: key, qty: 1, material: "PLA", color: "#111111", brim, change: null, once: false, order: 0, halves: null, ...more }); } return { pieces, outlines, forms }; };
+    const packed = (defs, b, settings = { tests: true }) => { const g = goods(defs); return { ...g, ...Pack.plates(g.pieces, g.outlines, b, settings) }; }, square = (key, w, d = w, more) => ({ key, boxes: [[0, 0, w, d]], ...more });
+    const has = r => r.plates.map(p => p.pieces.map(q => q.piece.key).sort().join(" ")), good = (what, r, b) => none(t, `${what}: measured in mm`, faults(r, r.forms, b));
+
+    // ---- outlines
+    const dots = o => { const n = Math.ceil(o.w), words = n + 31 >> 5; return Array.from({ length: Math.ceil(o.d) }, (_, y) => Array.from({ length: n }, (_, x) => o.bits[y * words + (x >> 5)] >>> (x & 31) & 1).join("")); }, count = o => dots(o).join("").replace(/0/g, "").length;
+    const slab = Pack.outline([-20, -15, 0, 20, -15, 0, 20, 15, 7, -20, 15, 7], [0, 1, 2, 0, 2, 3], 0);
+    same(t, "an outline is filled between its corners, to the dot", [slab.w, slab.d, slab.h, count(slab)], [40, 30, 7, 1200]);
+    const L = { boxes: middled([[0, 0, 6, 2], [0, 0, 2, 4]]), tall: 3, brim: 0 };
+    same(t, "its first row is the front, its first dot the left", dots(outlineOf(Pack, L)), ["111111", "111111", "110000", "110000"]);
+    same(t, "a ring keeps its hole", count(outlineOf(Pack, { boxes: ringOf(50, 40, 5), tall: 3, brim: 0 })), 50 * 40 - 40 * 30);
+    const odd = Pack.outline([-10.2, -5.05, 0, 10.2, -5.05, 0, 10.2, 5.05, 4, -10.2, 5.05, 4], [0, 1, 2, 0, 2, 3], 0); same(t, "a broken size is kept, and its dots are rounded outwards", [odd.w, odd.d, dots(odd).length, dots(odd)[0].length, count(odd)], [20.4, 10.1, 11, 21, 231]);
+    {
+      const next = dice(7), lost = [], wide = []; let far = 0;
+      for (const brim of [0, 3, 5]) {                  // slanted triangles, and points in and around them
+        const v = [], f = []; for (let i = 0; i < 36; i++) v.push(next() * 90 - 45, next() * 60 - 30, next() * 9); for (let i = 0; i < 36; i += 3) f.push(i, i + 1, i + 2);
+        const o = Pack.outline(v, f, brim), rows = dots(o), W = rows[0].length, D = rows.length, on = (x, y) => (rows[Math.floor(y + D / 2)] || "")[Math.floor(x + W / 2)] === "1", at = i => [v[i * 3], v[i * 3 + 1]];
+        for (let n = 0; n < 40000; n++) {
+          const i = 3 * Math.floor(next() * 12), [a, b, c] = [at(i), at(i + 1), at(i + 2)]; let p = next(), q = next(); if (p + q > 1) { p = 1 - p; q = 1 - q; }
+          const turn = next() * 7, r = brim * .999 * Math.sqrt(next()), x = a[0] + p * (b[0] - a[0]) + q * (c[0] - a[0]) + r * Math.cos(turn), y = a[1] + p * (b[1] - a[1]) + q * (c[1] - a[1]) + r * Math.sin(turn); if (!on(x, y)) lost.push(`${brim}: ${x.toFixed(2)}, ${y.toFixed(2)}`);
+        }
+        rows.forEach((row, y) => [...row].forEach((bit, x) => { if (bit !== "1") return; const p = [x + .5 - W / 2, y + .5 - D / 2]; let near = 1e9; for (let i = 0; i < 36; i += 3) near = Math.min(near, toTriangle(p, at(i), at(i + 1), at(i + 2))); far = Math.max(far, near - brim); if (near > brim + 2.2) wide.push(`${brim}: ${p}`); }));
+      }
+      none(t, "no point of slanted parts, or of their brim, is outside of the dots", lost); none(t, `and the dots go no farther than their rounding (${far.toFixed(2)} mm to a dot's middle)`, wide);
+      const v = new Float32Array(300000 * 3), f = new Uint32Array(200000 * 3); for (let i = 0; i < 300000; i++) { v[i * 3] = next() * 200 - 100; v[i * 3 + 1] = next() * 200 - 100; v[i * 3 + 2] = next() * 50; }
+      for (let i = 0; i < 200000; i++) { const a = i, near = 1 + Math.floor(next() * 3); f.set([a, a, a], i * 3); v.set([v[a * 3] + near, v[a * 3 + 1], 0], 3 * (200000 + i % 100000)); f[i * 3 + 1] = 200000 + i % 100000; f[i * 3 + 2] = (i * 7919) % 200000; }      // many are long: the worst there is
+      const from = Date.now(), o = Pack.outline(v, f, 5), ms = Date.now() - from; ok(t, "200,000 triangles, most as long as the part", ms < 1500 && o.w > 200, `${ms} ms`);
+      const fine = new Float32Array(100489 * 3), small = new Uint32Array(200000 * 3); let k = 0; for (let y = 0; y < 317; y++) for (let x = 0; x < 317; x++) fine.set([x * .7 - 110.6, y * .7 - 110.6, 1], (y * 317 + x) * 3); for (let y = 0; y < 316 && k < 600000; y++) for (let x = 0; x < 316 && k < 600000; x++) { const a = y * 317 + x; small.set([a, a + 1, a + 318, a, a + 318, a + 317].slice(0, 600000 - k), k); k += 6; }
+      const since = Date.now(); Pack.outline(fine, small, 5); const took = Date.now() - since; ok(t, "200,000 small ones, as a real part has", took < 500, `${took} ms`);
+    }
+    for (const [what, v, f] of [["nothing", [], []], ["a corner that is no number", [0, 0, 0, 1, NaN, 0, 1, 1, 0], [0, 1, 2]]]) ok(t, `a mesh of ${what} is an error`, throws(() => Pack.outline(v, f, 0)));
+
+    // ---- one plate
+    const six = packed([square("a", 40, 40, { qty: 6 })], bed(140, 100)); same(t, "six of one square on one plate", has(six), ["a a a a a a"]); good("six squares", six, bed(140, 100));
+    same(t, "with not a millimetre to spare: 40 + 5 + 40 + 5 + 40", [130, 129].map(w => packed([square("a", 40, 40, { qty: 6 })], bed(w, 85)).plates.length), [1, 2]);
+    const corner = [{ key: "L", boxes: [[0, 0, 100, 40], [0, 0, 40, 100]] }, square("s", 55)], inL = packed(corner, bed(100)); same(t, "an L takes a square into its corner", has(inL), ["L s"]); good("the L and its square", inL, bed(100));
+    same(t, "but not one that would come nearer than 5 mm", has(packed([corner[0], square("s", 55.5)], bed(100))), ["L", "s"]);
+    const holed = packed([{ key: "ring", boxes: ringOf(100, 100, 10) }, square("s", 60)], bed(100)); same(t, "and a ring one into its hole", has(holed), ["ring s"]); good("the ring", holed, bed(100));
+    const brims = [square("a", 40, 40, { brim: 3, qty: 2 })]; same(t, "5 mm is between the brims, and a brim may reach the bed's edge", [[97, 46], [96, 46], [97, 45]].map(([w, d]) => { const r = packed(brims, bed(w, d)); return [r.plates.length, r.unfit.length]; }), [[1, 0], [2, 0], [0, 1]]); good("two with brims", packed(brims, bed(97, 46)), bed(97, 46));
+    const plate = packed([square("a", 100, 20, { tall: 12 }), square("b", 30, 30, { tall: 31 })], bed(100, 100)).plates[0]; same(t, "a plate says how tall its tallest piece is", plate.h, 31);
+
+    // ---- turns, corners, height
+    const long = packed([square("a", 100, 20)], bed(30, 110)); ok(t, "a piece is turned where only that fits", [90, 270].includes(long.plates[0].pieces[0].turn)); good("the turned piece", long, bed(30, 110));
+    const notched = [{ key: "n", boxes: [[0, 0, 100, 60], [0, 0, 70, 100]] }], corners = { "0": [82, 72, 100, 100], "90": [0, 82, 28, 100], "180": [0, 0, 18, 28], "270": [72, 0, 100, 18] };       // the notch is at its back right corner; turned against the clock it comes to the others
+    for (const [turn, off] of Object.entries(corners)) { const b = bed(100, 100, 50, [off]), r = packed(notched, b); same(t, `a notch over a corner that can't be reached: turned by ${turn}`, r.plates.map(p => p.pieces.map(q => [q.x, q.y, q.turn])), [[[50, 50, +turn]]]); good(`turned by ${turn}`, r, b); }
+    const off = bed(100, 100, 50, [[0, 0, 18, 28]]); same(t, "5 mm to such a corner", [77, 78].map(w => packed([square("a", w, 100)], off).unfit.length), [0, 1]); good("beside the corner", packed([square("a", 30, 30, { qty: 4 })], off), off);
+    same(t, "as high as the printer, and not higher", [50, 50.2].map(tall => packed([square("a", 20, 20, { tall })], bed(100, 100, 50)).unfit.map(u => u.needs)), [[], [[20, 20, 50.2]]]);
+
+    // ---- what goes together
+    const pair = (a, b) => packed([square("a", 20, 20, a), square("b", 20, 20, b)], bed(100)).plates.length;
+    same(t, "two materials, colours or change heights are two plates, two of the same one", [pair({}, { material: "PETG" }), pair({}, { color: "#222222" }), pair({ change: .6 }, {}), pair({ change: .6 }, { change: .8 }), pair({ change: .6 }, { change: .6 }), pair({}, {})], [2, 2, 2, 2, 1, 1]);
+    const said = packed([square("a", 20, 20, { material: "PETG", color: "#abcdef", change: .6 })], bed(100)).plates[0]; same(t, "a plate says what it is of", [said.material, said.color, said.change, said.tests], ["PETG", "#abcdef", .6, false]);
+    const tested = [square("big", 90), square("try", 20, 20, { once: true, order: 9 }), square("try2", 20, 20, { once: true, order: 9, color: "#222222" }), square("small", 20)], firsts = packed(tested, bed(100)); same(t, "test pieces are on the first plates, alone", firsts.plates.map(p => [p.tests, p.pieces.map(q => q.piece.key)]), [[true, ["try"]], [true, ["try2"]], [false, ["big"]], [false, ["small"]]]);
+    same(t, "unless they are not asked for", packed([square("a", 20), square("try", 20, 20, { once: true })], bed(100), { tests: false }).plates.map(p => [p.tests, p.pieces.length]), [[false, 2]]);
+    const ordered = [square("c", 90, 90, { order: 2 }), square("b", 80, 80, { order: 1 }), square("d", 90, 90, { order: 2, color: "#222222" }), square("a", 90, 90, { order: 0, color: "#222222" })]; same(t, "the other plates follow the products' order, and what comes first in the list", has(packed(ordered, bed(100))), ["a", "b", "c", "d"]);
+    same(t, "a plate goes by its earliest piece", has(packed([square("one", 95, 95, { order: 1 }), square("late", 95, 60, { order: 5 }), square("early", 20, 20)], bed(100))), ["early late", "one"]);
+    same(t, "of one order, by the piece that is first in the list", has(packed([square("first", 20), square("big", 95), square("late", 95, 60)], bed(100))), ["first late", "big"]);
+
+    // ---- too large
+    const halved = (n, w) => { const g = goods([square("whole", 60, 150, { qty: 2, brim: 2 }), square("front", 60, 80, { qty: n }), square("back", w, 80, { color: "#222222" }), square("small", 20)]), half = key => g.pieces.find(p => p.key === key); half("whole").halves = [half("front"), half("back")]; const pieces = [half("whole"), half("small")]; return { ...g, pieces, ...Pack.plates(pieces, g.outlines, bed(100), {}) }; };
+    const both = halved(1, 60), tally = r => { const n = {}; for (const p of r.plates) for (const q of p.pieces) n[q.piece.key] = (n[q.piece.key] || 0) + 1; return Object.fromEntries(Object.entries(n).sort()); };
+    same(t, "a piece too large is printed in its halves", [tally(both), both.unfit], [{ back: 2, front: 2, small: 1 }, []]); same(t, "each as often as one whole takes it", tally(halved(2, 60)), { back: 2, front: 4, small: 1 }); good("the halves", { ...both, asked: { front: 2, back: 2, small: 1 } }, bed(100));
+    const no = halved(1, 120); same(t, "if one of them doesn't fit, the whole is named once, with its number and its size with the brim", [tally(no), no.unfit.map(u => [u.piece.key, u.piece.qty, u.needs])], [{ small: 1 }, [["whole", 2, [64, 154, 10]]]]);
+    const whole_ = goods([square("whole", 60, 90), square("half", 60, 45)]); whole_.pieces[0].halves = [whole_.pieces[1]]; same(t, "one that fits stays whole", has(Pack.plates([whole_.pieces[0]], whole_.outlines, bed(100), {})), ["whole"]);
+    const tiny = packed([square("a", 20), square("b", 30)], bed(5)); same(t, "a bed smaller than every piece: all are named", [tiny.plates, tiny.unfit.map(u => u.piece.key)], [[], ["a", "b"]]);
+    same(t, "a bed of 100.9 mm counts as 100", [100, 100.5].map(w => packed([square("a", w)], bed(100.9)).unfit.length), [0, 1]); same(t, "nothing to print is no plate", packed([square("a", 20, 20, { qty: 0 })], bed(100)).plates, []);
+    ok(t, "a piece without an outline is an error with its name", /gadget/.test(errorOf(() => Pack.plates([{ ...goods([square("a", 20)]).pieces[0], key: "x", name: "gadget" }], {}, bed(100), {}))));
+
+    // ---- a plate that is saved: laid the largest first these take two, however it is done; then the pieces of one of them find room on the other
+    const saved = packed([{ key: "a", boxes: [[0, 0, 20, 40]], qty: 2 }, { key: "b", boxes: [[0, 0, 55, 20], [0, 0, 20, 65]] }, { key: "c", boxes: [[0, 0, 20, 70]] }, { key: "d", boxes: [[0, 0, 75, 20], [0, 0, 20, 50]] }], bed(100)); same(t, "a plate whose pieces find room on another is taken away", has(saved), ["a a b c d"]); good("what is left", saved, bed(100));
+
+    // ---- at random, always the same
+    const wrong = [], left = []; let plates = 0, laid = 0;
+    for (let seed = 1; seed <= 150; seed++) {
+      const { defs, b } = atRandom(seed), r = packed(defs, b); plates += r.plates.length; laid += sum(r.plates, p => p.pieces.length); wrong.push(...faults(r, r.forms, b).map(f => `${seed}: ${f}`)); left.push(...emptied(r, r.forms, b).map(i => `${seed}: plate ${i}`));
+      for (const u of r.unfit) if (fitsAlone(r.forms[u.piece.key], b)) wrong.push(`${seed}: ${u.piece.key} would have fitted`);
+    }
+    none(t, `${laid} boxes, Ls and rings on ${plates} plates, 150 lists at random: measured in mm`, wrong); none(t, "no plate's pieces all fit on the others", left);
+    const again = atRandom(5), once = packed(again.defs, again.b), twice = packed(again.defs, again.b); same(t, "the same list gives the same plates", twice.plates, once.plates);
+    const kept = JSON.stringify(goods(again.defs)), g = goods(again.defs); Pack.plates(g.pieces, g.outlines, again.b, {}); same(t, "and what it was given stays as it was", JSON.stringify(g), kept);
+
+    // ---- many
+    for (const [n, limit] of [[110, 5], [500, 20]]) {
+      const b = bed(256, 256, 256, [[0, 0, 18, 28]]), defs = Array.from({ length: 25 }, (_, i) => ({ ...atRandom(100 + i, 10 + i * 6).defs[0], key: "p" + i, qty: Math.floor(n / 25) + (i < n % 25 ? 1 : 0), brim: i % 5 ? 0 : 5, color: i % 3 ? "#111111" : "#222222" })), g_ = goods(defs), from = Date.now(), r = { ...g_, ...Pack.plates(g_.pieces, g_.outlines, b, {}) }, s = (Date.now() - from) / 1000;
+      ok(t, `${n} pieces on 256 mm in less than ${limit} s`, s < limit && sum(r.plates, p => p.pieces.length) === n, `${s.toFixed(1)} s, ${r.plates.length} plates`); good(`${n} pieces`, r, b);
+    }
+
+    // ---- the worker
+    const answers = [], self = { postMessage: a => answers.push(a) }; vm.runInNewContext(read("print/pack.js"), { self }, { filename: "pack.js" });
+    const asked = goods([square("a", 40, 40, { qty: 3 }), square("b", 300)]); self.onmessage({ data: { id: 7, pieces: asked.pieces, outlines: asked.outlines, bed: bed(100), settings: {} } }); self.onmessage({ data: { id: 8, pieces: asked.pieces, outlines: {}, bed: bed(100), settings: {} } }); self.onmessage({ data: null });
+    same(t, "as a worker it gives the same answer", [answers[0].id, answers[0].plates, answers[0].unfit], [7, ...Object.values(Pack.plates(asked.pieces, asked.outlines, bed(100), {}))]);
+    same(t, "and an error is told, with the number of the question", [answers[1].id, Object.keys(answers[1]), typeof answers[1].error, typeof answers[2].error], [8, ["id", "error"], "string", "string"]);
+    const page = { self: {}, document: {} }; vm.runInNewContext(read("print/pack.js"), page); ok(t, "on a page it listens to nothing", !("onmessage" in page.self));
+
+    // ---- printers
+    const slicers = ["prusa", "bambu", "orca", "other"]; none(t, `the ${Printers.LIST.length} printers have a size, a slicer and a name of their own`, Printers.LIST.filter((p, i) => !/^[a-z0-9-]+$/.test(p.id) || !p.name || !slicers.includes(p.slicer) || ![p.bed.w, p.bed.d, p.bed.h].every(x => Number.isInteger(x) && x >= 150 && x <= 500) || Printers.LIST.findIndex(q => q.id === p.id || q.name === p.name) !== i || !p.bed.off.every(([a, c, d, e]) => a < d && c < e && d <= p.bed.w && e <= p.bed.d)).map(p => p.id));
+    same(t, "the corner that some can't reach is print_3mf.py's", [...new Set(Printers.LIST.flatMap(p => p.bed.off.map(o => o.join())))], [["0,0", /CORNER, APART = \d+, \((\d+), (\d+)\)/.exec(read("tools/print_3mf.py")).slice(1).join()].join()]);
+    same(t, "a bed of one's own", Printers.free(220, 210.7, 250.5), { w: 220, d: 210, h: 250.5, off: [] }); same(t, "up to 1000 mm", Printers.free(1000, 1, 1000), { w: 1000, d: 1, h: 1000, off: [] });
+    none(t, "0, less, letters, nothing and more than 1000 are refused", [0, -5, "x", "", "220", null, undefined, NaN, Infinity, 1000.5, 5000, [200], .4].filter(x => Printers.free(x, 200, 200) !== null || Printers.free(200, x, 200) !== null || x !== .4 && Printers.free(200, 200, x) !== null).map(String));
+  },
 };
 // print/list.js as a page has it, with a document and a storage of the test's own. box: the storage; null: the page has none
 function fakeStore() { const map = new Map(); return { map, getItem: k => map.has(k) ? map.get(k) : null, setItem: (k, v) => { map.set(k, String(v)); } }; }
@@ -352,6 +457,69 @@ function counted(drawers, joins) {
   return out;
 }
 // A product's config with its calibers written out, the standard variant's: to change something in it
+
+// ---- for the packing; nothing here knows of dots, or of print/pack.js
+const throws = f => { try { f(); return false; } catch { return true; } }, errorOf = f => { try { f(); return ""; } catch (e) { return e.message; } };
+function dice(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 2 ** 32; }; }      // mulberry32: the same numbers every time
+const middled = boxes => { const [a, b, c, d] = [0, 1, 2, 3].map(i => Math[i < 2 ? "min" : "max"](...boxes.map(r => r[i]))); return boxes.map(r => r.map((x, i) => x - (i % 2 ? b + d : a + c) / 2)); };
+const ringOf = (w, d, wall) => middled([[0, 0, w, wall], [0, d - wall, w, d], [0, 0, wall, d], [w - wall, 0, w, d]]);
+function outlineOf(Pack, { boxes, tall, brim }) {      // the boxes as a mesh, with their upright walls
+  const v = [], f = []; for (const [a, b, c, d] of boxes) { const n = v.length / 3; for (const z of [0, tall]) v.push(a, b, z, c, b, z, c, d, z, a, d, z); for (const q of [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]) f.push(n + q[0], n + q[1], n + q[2], n + q[0], n + q[2], n + q[3]); }
+  return Pack.outline(new Float32Array(v), new Uint32Array(f), brim);
+}
+function toTriangle([x, y], ...c) {                    // how far a point is from a triangle; 0 in it
+  let near = Infinity, signs = 0; for (let i = 0; i < 3; i++) { const [a, b] = c[i], [p, q] = c[(i + 1) % 3], k = Math.min(1, Math.max(0, ((x - a) * (p - a) + (y - b) * (q - b)) / ((p - a) ** 2 + (q - b) ** 2))); near = Math.min(near, Math.hypot(a + k * (p - a) - x, b + k * (q - b) - y)); signs += Math.sign((p - a) * (y - b) - (q - b) * (x - a)); }
+  return Math.abs(signs) === 3 ? 0 : near;
+}
+const HAIR = 2e-3, apart = (A, B) => { let near = Infinity; for (const a of A) for (const b of B) near = Math.min(near, Math.hypot(Math.max(0, a[0] - b[2], b[0] - a[2]), Math.max(0, a[1] - b[3], b[1] - a[3]))); return near; };
+// A piece's boxes where the plate has them: every corner turned against the clock about its middle, then moved
+function lying({ boxes }, { x, y, turn }) {
+  const a = turn * Math.PI / 180, at = (p, q) => [x + p * Math.cos(a) - q * Math.sin(a), y + p * Math.sin(a) + q * Math.cos(a)];
+  return boxes.map(([p, q, r, s]) => { const [[a1, b1], [a2, b2]] = [at(p, q), at(r, s)]; return [Math.min(a1, a2), Math.min(b1, b2), Math.max(a1, a2), Math.max(b1, b2)]; });
+}
+const inBed = (boxes, { brim, tall }, bed) => tall <= bed.h + HAIR && boxes.every(b => b[0] - brim >= -HAIR && b[1] - brim >= -HAIR && b[2] + brim <= bed.w + HAIR && b[3] + brim <= bed.d + HAIR) && bed.off.every(o => apart(boxes, [o]) - brim >= 5 - HAIR);
+// What is wrong with the plates, in words: of the bed, the distances, what lies together and how many there are
+function faults({ plates, pieces, unfit, asked }, forms, bed) {
+  const out = [], n = {};
+  plates.forEach((p, k) => {
+    const lies = p.pieces.map(q => [q.piece.key, lying(forms[q.piece.key], q), forms[q.piece.key], q]); if (!lies.length) out.push(`plate ${k} is empty`);
+    lies.forEach(([key, boxes, form, q], i) => {
+      n[key] = (n[key] || 0) + 1; if (![0, 90, 180, 270].includes(q.turn)) out.push(`${key} is turned by ${q.turn}`); if (!inBed(boxes, form, bed)) out.push(`${key} on plate ${k} passes the bed, at ${q.x}, ${q.y}, ${q.turn}`);
+      if (["material", "color", "change"].some(f => q.piece[f] !== p[f]) || p.tests && !q.piece.once) out.push(`${key} doesn't belong on plate ${k}`);
+      for (const [other, theirs, their] of lies.slice(0, i)) { const gap = apart(boxes, theirs) - form.brim - their.brim; if (gap < 5 - HAIR) out.push(`${key} and ${other} on plate ${k}: ${gap.toFixed(2)} mm`); }
+    });
+    if (p.h !== Math.max(...lies.map(l => l[2].tall))) out.push(`plate ${k} isn't ${p.h} high`);
+  });
+  asked ||= Object.fromEntries(pieces.filter(p => p.qty && !unfit.some(u => u.piece.key === p.key)).map(p => [p.key, p.qty]));
+  for (const key of new Set([...Object.keys(asked), ...Object.keys(n)])) if (asked[key] !== n[key]) out.push(`${n[key] || 0} of ${key}, not ${asked[key] || 0}`);
+  return out;
+}
+// The first place on a bed where a piece can lie beside others, millimetre by millimetre; null: none
+function place(form, others, bed) {
+  for (const turn of [0, 90, 180, 270]) {
+    const base = lying(form, { x: 0, y: 0, turn }), x0 = Math.min(...base.map(b => b[0])) - form.brim, y0 = Math.min(...base.map(b => b[1])) - form.brim;
+    for (let y = 0; y < bed.d; y++) for (let x = 0; x < bed.w; x++) { const boxes = base.map(b => b.map((c, i) => c + (i % 2 ? y - y0 : x - x0))); if (boxes.some(b => b[2] + form.brim > bed.w + HAIR || b[3] + form.brim > bed.d + HAIR)) { if (x === 0) y = bed.d; break; } if (inBed(boxes, form, bed) && others.every(([o, theirs]) => apart(boxes, theirs) - form.brim - o.brim >= 5)) return boxes; }
+  }
+  return null;
+}
+const fitsAlone = (form, bed) => !!place(form, [], bed);
+// The plates whose pieces, the largest first, all find a place on the others
+function emptied({ plates }, forms, bed) {
+  const on = p => p.pieces.map(q => [forms[q.piece.key], lying(forms[q.piece.key], q)]), alike = (p, q) => ["material", "color", "change", "tests"].every(f => p[f] === q[f]), size = f => sum(f.boxes, b => (b[2] - b[0]) * (b[3] - b[1]));
+  return plates.map((p, i) => i).filter(i => {
+    const others = plates.filter((q, k) => k !== i && alike(q, plates[i])).map(on);
+    return on(plates[i]).sort((a, b) => size(b[0]) - size(a[0])).every(([form]) => others.some(o => { const boxes = place(form, o, bed); if (boxes) o.push([form, boxes]); return boxes; }));
+  });
+}
+// A list at random: boxes, Ls and rings, some with brims, in sizes that aren't whole, for a bed of about 120 mm, every third with a corner that can't be reached
+function atRandom(seed, size) {
+  const next = dice(seed), some = (a, b) => Math.round((a + next() * (b - a)) * 100) / 100, defs = [];
+  for (let i = 0; i < 7; i++) {
+    const w = size || some(8, 75), d = size ? size * .6 : some(8, 75), kind = Math.floor(next() * 3), a = some(.3, .7), c = some(.3, .7);
+    defs.push({ key: "p" + i, boxes: kind === 0 ? [[0, 0, w, d]] : kind === 1 ? [[0, 0, w, d * a], [0, 0, w * c, d]] : ringOf(w, d, Math.min(w, d) * .15), qty: 1 + Math.floor(next() * 4), brim: next() < .25 ? some(1, 5) : 0, tall: some(2, 60), color: next() < .2 ? "#222222" : "#111111", once: next() < .1, order: Math.floor(next() * 4) });
+  }
+  return { defs, b: { w: 120 + Math.floor(next() * 20), d: 110 + Math.floor(next() * 20), h: 60, off: seed % 3 ? [] : [[0, 0, 18, 28]] } };
+}
 function whole(id) { const cfg = structuredClone(good(id).cfg), v = first(cfg.versions); v.calibers = v.calibers.map(c => expandCal(c, v.templates)); return cfg; }
 
 (async () => {
