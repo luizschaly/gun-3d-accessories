@@ -831,7 +831,8 @@ def entry(cid, foam, places, dias, w):
     whole = {front: [(k, figures(name, cid)) for k, name in full_frame(cid, front, foam)] for front in FRONTS}
     (t, g), (t6, g6), (tp, gp) = sum_of(whole["knob"]), sum_of(whole["knob"], 1), sum_of(whole["pull"])
     tt, tg = sum_of([(k, figures(name)) for name, k in tests("knob").items()])
-    room = round(M.BAYS[bay].h - M.GAP - cal.floor - cal.oal, 1)
+    room = M.BAYS[bay].h - M.GAP - cal.stands - cal.oal
+    blunt = room - N.rise(known, "blunt", cal.beside) if "blunt" in N.noses(known) else room      # under a round nose as blunt as half a ball
     click, (soft, firm) = light_click(bay)["+0.0"]["pull_n"], (strip_drag(bay, mpa) for mpa in SPONGE_MPA)
     tipping = W.tipping(w, 1, "one-full", False)
     layout = f"{cal.rows} rows of {cal.cols}" + (f" and {cal.cols - 1} in turn" if cal.alt else "") + ", staggered"
@@ -858,7 +859,7 @@ def entry(cid, foam, places, dias, w):
                    f"{round(pad['cs'].area() / 100, 1)} cm² of polyethylene (XLPE) or EVA foam, holes Ø{pad['dia']:.2f} (0.90 of the case base; fit strip {dias[0]} to {dias[-1]}): {Path(sheet).name}") if foam else
                   (f"a light tray and a {cal.deck_t:g} mm hole deck that clicks in on its posts: round holes, {cal.hole:.2f} mm, for the cases, {N.PLAY:g} mm wider than a case's base, and under each a seat on the floor for the nose"),
         "Silica": f"about {D.silica_g(bay):g} g of silica gel in each drawer, in a cassette right behind the front, with slots toward the rounds. With the drawer open it lifts out by its ends, and refills under its lid",
-        "Fit": f"{room:g} mm are left over the longest round ({cal.oal:g} mm)",
+        "Fit": f"{room:.1f} mm are left over the longest round ({cal.oal:g} mm)" + (f", {blunt:.1f} mm if its nose is as blunt as half a ball" if blunt < room else ""),
         "Print": f"about {t} and {g:g} g for a frame with its drawers and knob fronts, or {t6} and {g6:g} g with a 0.6 mm nozzle; {tp} and {gp:g} g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, "
                  "deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims",
         "Tests": f"print them first, one set for every caliber: short pieces of the real parts that try the mouth with a front, a runner and a clip ({tt}, {tg:g} g with a knob front)"
@@ -869,20 +870,20 @@ def entry(cid, foam, places, dias, w):
         "Joints": "tabs, and clips from the front", "Base": f"one under each column, {B.BASE_T:g} mm thick", "Standing": "tie each column to the wall", "Wall tie": "two 4 mm screws and a pin",
         "Carrying": f"at most {B.HANDLE_FRAMES} frames", "Runners": f"{M.FIRST:g} mm out, or {M.FULL:g} fully", "Fronts": "a knob to turn, or a hood to pull", "Seal": f"a {F.CORD:g} mm cord, or a strip, {STRIP}",
         "Card": "says the caliber, and lifts out", "Drawer": f"a light tray with a {FOAM.SHEET_PAD} mm foam pad" if foam else f"a light tray with a {cal.deck_t:g} mm hole deck",
-        "Silica": f"about {D.silica_g(bay):g} g in each drawer", "Fit": f"{room:g} mm over the longest round", "Print": f"about {t} and {g:g} g", "Tests": "print them first",
+        "Silica": f"about {D.silica_g(bay):g} g in each drawer", "Fit": f"{room:.1f} mm over the longest round", "Print": f"about {t} and {g:g} g", "Tests": "print them first",
     }
     assert set(shorts) == set(specs)
     note = "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. "
-    note += f"Only {room:g} mm are left over a round at its longest. " if room < 2 else ""
+    note += f"Only {blunt:.1f} mm are left over the longest round with a blunt nose. " if blunt < 2 else ""
     note += "Whether the foam alone keeps the rounds upright is untested: cut the fit strip first. " if foam else ""
     note += "How much silica a drawer needs is an assumption, not a measured humidity."
     load = W.numbers(w)[1][cid]
     return {
         "id": cid, "name": cal.name, "label": cal.label, "color": cal.color, "capacity": many * n,
         "cartridge": {"rim_diameter": cal.rim, "overall_length": cal.oal, "case_base_diameter": cal.case_base, "case_length": known["case_length"], "bullet_diameter": known["bullet_diameter"]}, "round_g": cal.round_g,
-        "nose": "down", "seat_r": round(N.foot(known), 2), "round": [*map(list, dict.fromkeys((round(r, 2), round(z, 2)) for r, z in N.profile(known, steps=8)))],      # a round's outline, from its nose up (viewer/stack.js)
+        "nose": "down", "seat_r": round(N.foot(known, cal.beside), 2), "round": [*map(list, dict.fromkeys((round(r, 2), round(z, 2)) for r, z in N.profile(known, steps=8)))],      # a round's outline, from its nose up (viewer/stack.js)
         "bay": bay, "drawers": [list(p) for p in drawers], "holes": [[round(x, 2), round(y, 2)] for x, y in cal.holes],
-        "height": round(cal.H, 2), "hole_depth": round(cal.H - cal.floor, 2), "silica_g": round(many * D.silica_g(bay), 1),
+        "height": round(cal.H, 2), "hole_depth": round(cal.H - cal.stands, 2), "silica_g": round(many * D.silica_g(bay), 1),      # hole_depth: from the hole block's top down to where a round stands, not how deep a hole is: the viewer takes a round's place from it
         "layer_pitch": M.OUT[2], "row_pitch": M.OUT[0], "size": list(M.OUT),
         "open": [0, -M.FULL, 0], "stops": [M.FIRST, M.FULL], "click_n": dict.fromkeys(FRONTS, click), "loads": load["loads"]["foam" if foam else "insert"], "rounds_z": load["rounds_z"],
         "explode": {"drawer": [0, -round(D.BACK_Y + EXPLODE, 2), 0]},
@@ -890,7 +891,7 @@ def entry(cid, foam, places, dias, w):
         "animations": [animation(cid, places, w)], "buy": [[{"base": "Under each base", "tie": "For each wall tie"}[id_], f"{n} {what}"] for id_, n, what in BOUGHT],
         "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks and cards (PLA) "
                         f"{LIGHT.walls} perimeters, {LIGHT.infill} % gyroid; frames, dividers, knob fronts (PETG), bases and plain covers (PLA) {SHELL.walls} perimeters, {SHELL.infill} %; the other PETG parts {FULL_.walls} perimeters, "
-                        f"{FULL_.infill} % (all {WALLS_06} perimeters with the 0.6 mm nozzle), the handle {prints_as('handle').profile.infill} %; runners, with their stops and springs, and feet solid. With the brims; not a timed print",
+                        f"{FULL_.infill} % (all {WALLS_06} perimeters with the 0.6 mm nozzle), the handle {prints_as('handle').profile.infill} %; runners, with their stops and springs, and feet solid. With the brims; not a timed print. The trays, hole decks and their tests have changed since they were sliced",
         "note": note}
 
 

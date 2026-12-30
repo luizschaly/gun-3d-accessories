@@ -84,7 +84,12 @@ def body(cal, foam: bool) -> Manifold:
     """The tray without its rails."""
     z, cav = rest_z(cal, foam), well()
     posts = pad_posts(cav, cal.holes, cal.rim, POST_SPACING, near_f=1.6 if cal.rows > 10 else 1.25)
-    parts = [F.tray_front(cal.bay), shell(cal), ext(cav, 0, cal.floor), *(N.seat(M.entry_of(cal)).translate((x, y, cal.floor)) for x, y in cal.holes)]
+    seat = N.seat(M.entry_of(cal), cal.beside)
+    r, low = seat.bounding_box()[3] - N.RIM_T / 2, cal.floor - cal.stands          # a seat that is sunk into the floor stands in a pit, up to the middle of its wall
+    floor = ext(cav, 0, cal.floor)
+    if low:
+        floor -= add([Manifold.cylinder(low + 1, r, r, N.SEG).translate((x, y, cal.stands)) for x, y in cal.holes])
+    parts = [F.tray_front(cal.bay), shell(cal), floor, *(seat.translate((x, y, cal.stands)) for x, y in cal.holes)]
     parts += [Manifold.cylinder(z - cal.floor + 0.01, r, r, 32).translate((x, y, cal.floor - 0.01)) for x, y, r in posts]
     if not foam:
         parts.append(deck_clicks(cal, z + cal.deck_t))

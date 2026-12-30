@@ -12,15 +12,19 @@ from manifold3d import CrossSection, Manifold, OpType
 SEG = 64
 
 # ---------------------------------------------------------------- the rounds
-NOSES = {"usual": 1.0, "flat": 0.8, "hollow": 0.75}      # {nose: how far its bullet stands out of the case, of the longest round's}: blunt bullets are loaded shorter
+NOSES = {"usual": 1.0, "blunt": 1.0, "flat": 0.8, "hollow": 0.75}      # {nose: how far its bullet stands out of the case, of the longest round's}: flat and hollow bullets are loaded shorter
 BLUNT = {"flat": 0.6, "hollow": 0.5}                     # how wide their flat front is, of the bullet
 WADCUTTER = ("38-spl",)                                  # what is also loaded with a flat bullet that is flush with the case's mouth
 HEAD = 5.0          # mm: over its head a case is as thick as at its base
 
 
 def noses(cal) -> list[str]:
-    """The shapes this caliber is tried with, the usual one first: the longest round, with a round nose or, where the bullet stands far out, a pointed one."""
-    return [*NOSES, *(["wadcutter"] if cal["id"] in WADCUTTER else [])]
+    """The shapes this caliber is tried with, the usual one first: the longest round, with a round nose or, where the bullet stands far out, a pointed one. A round nose may be as blunt as half a ball, on a round as long."""
+    return [nose for nose in NOSES if nose != "blunt" or not pointed(cal)] + ["wadcutter"] * (cal["id"] in WADCUTTER)
+
+
+def pointed(cal) -> bool:
+    return cal["cartridge"]["overall_length"] - cal["case_length"] > 2 * cal["bullet_diameter"]
 
 
 def profile(cal, nose="usual", steps=16) -> list[tuple[float, float]]:
@@ -32,12 +36,12 @@ def profile(cal, nose="usual", steps=16) -> list[tuple[float, float]]:
         line = []
     elif nose in BLUNT:
         line = [(BLUNT[nose] * r, 0.0), (r, 0.85 * out), (r, out)]
-    elif out > 4 * r:                                                      # pointed: an arc that runs into the bullet's side, its tip a little blunt
+    elif pointed(cal):                                                    # pointed: an arc that runs into the bullet's side, its tip a little blunt
         long = min(out, 4.8 * r)
         arc = (long ** 2 + r ** 2) / (2 * r)
         line = [(max(0.25, math.sqrt(arc ** 2 - (long - z) ** 2) - arc + r), float(z)) for z in np.linspace(0, long, steps + 1)] + [(r, out)]
-    else:                                                                  # round: half an ellipse
-        long = min(out, 2.4 * r)
+    else:                                                                  # round: half an ellipse, or half a ball
+        long = r if nose == "blunt" else min(out, 2.4 * r)
         line = [(r * math.sin(t), long * (1 - math.cos(t))) for t in np.linspace(0, math.pi / 2, steps + 1)] + [(r, out)]
     top, base = out + case, c["case_base_diameter"] / 2
     if "shoulder_length" in cal:
@@ -85,22 +89,24 @@ def body_hole(cal) -> float:
     return round(cal["cartridge"]["case_base_diameter"] + PLAY, 2)
 
 
-def least_deck_top(cal, floor: float, thick: float) -> float:
-    """How high over 0 the top of a deck with these holes has to be at least, over a floor so high: it holds the longest round by its case, and nearly upright. A deck thinner than HOLD is all on the case."""
+def least_deck_top(cal, floor: float, thick: float, beside=BESIDE) -> float:
+    """How high over 0 the top of a deck with these holes has to be at least, over a floor so high: it holds the longest round by its case, and nearly upright."""
+    assert thick >= HOLD, thick
     mouth = cal["cartridge"]["overall_length"] - cal.get("shoulder_length", cal["case_length"])
-    upright = PIVOT * cal["bullet_diameter"] + UPRIGHT * (body_hole(cal) - cal.get("shoulder_diameter", cal["neck_diameter"])) / 2
-    return round(floor + max(mouth + min(HOLD, thick), upright), 2)
+    upright = PIVOT * cal["bullet_diameter"] + UPRIGHT * (body_hole(cal) - cal.get("shoulder_diameter", cal["neck_diameter"])) / 2 + UPRIGHT * (beside - BESIDE)
+    return round(floor + max(mouth + HOLD, upright), 2)
 
 
-def foot(cal) -> float:
+def foot(cal, beside=BESIDE) -> float:
     """The radius of the floor inside a seat."""
     wide = cal["bullet_diameter"]
-    return max(FOOT * wide, max(r - z / CONE for r, z in profile(cal) if z < wide / 2) + BESIDE)
+    return max(FOOT * wide, max(r - z / CONE for r, z in profile(cal) if z < wide / 2) + beside)
 
 
-def seat(cal) -> Manifold:
-    """What a nose stands in, on a floor at 0: a low ring, a cone inside. The longest round's nose reaches the floor and just doesn't touch the cone; a blunter one of a shorter round stands on it by its edge, a wadcutter on top of the ring."""
-    low, top = foot(cal), BLUNT["flat"] * cal["bullet_diameter"] / 2 + SIDEWAYS
+def seat(cal, beside=BESIDE) -> Manifold:
+    """What a nose stands in, on a floor at 0: a low ring, a cone inside. The longest round's nose reaches the floor and stays beside the cone; a blunter one stands on the cone and so a little higher, a wadcutter on top of the ring. The more beside, the
+    less high a blunt nose stands, and the further a round leans."""
+    low, top = foot(cal, beside), BLUNT["flat"] * cal["bullet_diameter"] / 2 + SIDEWAYS
     return Manifold.revolve(CrossSection([[(low, 0.0), (top + RIM_T, 0.0), (top + RIM_T, CONE * (top - low)), (top, CONE * (top - low))]]), SEG)
 
 
@@ -123,19 +129,38 @@ def lands(still, m, low=-2.0, high=6.0) -> float:
     return high
 
 
-def leans(under, over, m, middle: float, most=20.0) -> float:
+def rise(cal, nose, beside=BESIDE) -> float:
+    """How much higher than the usual one's a round's nose stands in its seat."""
+    under = seat(cal, beside) + Manifold.cylinder(1.0, 10.0, 10.0, SEG).translate((0, 0, -1.0))
+    return max(0.0, lands(under, round_shape(cal, nose)))
+
+
+def leans(under, over, m, middle: float, most=20.0) -> float | None:
     """How far a round leans by itself, degrees: m, with its nose at 0, 0, 0 over its seat (under), in its hole (over). It leans on as long as its middle, so high over its nose, sinks, its nose slides to where it gets lowest, but for FRICTION, and the
-    hole lets it."""
-    nose, best, low, near = m.trim_by_plane((0, 0, -1), -8.0), 0.0, None, range(-30, 31)
+    hole lets it. None: it doesn't go into its hole at all."""
+    nose, best, low, near = m.trim_by_plane((0, 0, -1), -8.0), None, None, range(-30, 31)
     for k in range(int(most / STEP) + 1):
         turn = (0, k * STEP, 0)
         tip, whole = nose.rotate(turn), m.rotate(turn)
-        z = {i: lands(under, tip.translate((i * SLIDE, 0, 0))) for i in range(min(near) - 3, max(near) + 4)}
-        free = [i for i in z if min(near) - 2 <= i <= max(near) + 2 and (over ^ whole.translate((i * SLIDE, 0, z[i]))).volume() <= 1e-3]
+
+        def height(i):
+            return lands(under, tip.translate((i * SLIDE, 0, 0)))
+
+        def fits(i, z):
+            return (over ^ whole.translate((i * SLIDE, 0, z))).volume() <= 1e-3
+        z = {i: height(i) for i in range(min(near) - 3, max(near) + 4)}
+        free = [i for i in z if min(near) - 2 <= i <= max(near) + 2 and fits(i, z[i])]
         if not free:
             break
-        down = min(z[i] for i in free)
-        near = [i for i in free if z[i] <= down + 0.005 or k and abs(z[i + 1] - z[i - 1]) <= 2 * SLIDE * FRICTION]
+        at = min(free, key=z.get)
+        a, b = at - 1.0, at + 1.0                                          # a nose that a cone holds all round is lowest between two of the places
+        while b - a > 0.1:
+            c, d = a + (b - a) / 3, b - (b - a) / 3
+            a, b = (a, d) if height(c) < height(d) else (c, b)
+        between = (a + b) / 2
+        down = height(between)
+        down = min(z[at], down) if fits(between, down) else z[at]
+        near = [i for i in free if i == at or z[i] <= down + 0.005 or k and abs(z[i + 1] - z[i - 1]) <= 2 * SLIDE * FRICTION]
         now = down + middle * math.cos(math.radians(k * STEP))
         if low is not None and now > low + 0.01:
             break

@@ -135,6 +135,7 @@ LAYOUTS = {"22-lr": (20, 5, False),                    # 100 rounds: twice as ma
 WALL_MIN = 1.72     # thinnest wall between holes: the 9mm's in the cartridge inserts
 DECKS = {"308-win": 3.0}   # the hole deck's thickness where it isn't 2 mm
 DECK_LOW = 1.0             # the hole deck's top is so far under the hole block's
+NOSE_LOW = {"45-acp": (0.8, 0.2)}      # where a round nose as blunt as half a ball would come too near the bay's roof: its seats are sunk so far into the floor, and their cone stays so far beside the usual nose (nose.py)
 HOLE_X = 4.75       # from the tray's outside to a case's hole: its side, the deck's play, and SKIN for the deck's edge (drawer.py)
 ROOM = 1.0          # least room over the longest round
 # what stands behind each other in a bay, from its front to the first hole's front corner
@@ -158,7 +159,9 @@ class Caliber:
     oal: float          # the round's longest length
     rim: float
     case_base: float
-    floor: float        # the tray's floor, closed: the round's nose stands on it
+    floor: float        # the tray's floor, closed ...
+    stands: float       # ... and where a round's nose stands: on it, or in a seat that is sunk into it
+    beside: float       # its seat's cone stays so far beside the usual nose
     px: float           # pitch in a row, and from row to row
     py: float
     rows: int
@@ -198,9 +201,12 @@ def caliber(cid: str) -> Caliber:
     holes = tuple((x0 + (i + (r % 2) / 2) * px, y0 + r * py) for r in range(rows) for i in range(cols - (alt and r % 2)))
     bay = next(b for b, size in BAYS.items() if size.h - GAP - hole["floor"] - hole["oal"] >= ROOM)
     deck_t = DECKS.get(cid, 2.0)
-    high = max(hole["H"], round(N.least_deck_top(entry, hole["floor"], deck_t) + DECK_LOW, 2))       # as high as in the inserts, or as the deck has to be
+    low, beside = NOSE_LOW.get(cid, (0.0, N.BESIDE))
+    stands = round(hole["floor"] - low, 2)
+    assert stands >= SKIN, (cid, stands)
+    high = max(hole["H"], round(N.least_deck_top(entry, stands, deck_t, beside) + DECK_LOW, 2))       # as high as in the inserts, or as the deck has to be
     return Caliber(cid, entry["name"], entry["label"], entry["color"], af, ac, N.body_hole(entry), high, hole["oal"],
-                   hole["rim"], entry["cartridge"]["case_base_diameter"], hole["floor"], px, py, rows, cols, alt,
+                   hole["rim"], entry["cartridge"]["case_base_diameter"], hole["floor"], stands, beside, px, py, rows, cols, alt,
                    holes, deck_t, entry["round_g"], bay)
 
 

@@ -20,12 +20,14 @@ for what a hand does. Print the three tests first. v12's parts don't fit v13's.
 | Caliber | Drawer | Rounds in a drawer | Rounds in a frame | Room over the round | Free at the first stop |
 |---|---|---|---|---|---|
 | 9mm Luger | small | 50 | 100 | 3.8 mm | 35 of 50 |
-| .45 ACP | small | 50 | 100 | 1.1 mm | 32 of 50 |
+| .45 ACP | small | 50 | 100 | 1.9 mm | 32 of 50 |
 | .38 TPC (Taurus) | small | 50 | 100 | 3.8 mm | 35 of 50 |
 | .22 Long Rifle | small | 100 | 200 | 8.1 mm | 70 of 100 |
 | .38 Special | tall | 50 | 50 | 39.1 mm | 35 of 50 |
 | .357 Magnum | tall | 50 | 50 | 38.1 mm | 35 of 50 |
 | .308 Winchester | tall | 50 | 50 | 7.4 mm | 35 of 50 |
+
+The room is over the longest round with a usual nose. A round nose as blunt as half a ball stands higher in its seat: 0.8 mm for .45 ACP, .357 Magnum and .22 LR, 1.2 to 1.3 mm for the others with round noses. **A .45 ACP then has 1.1 mm, and 0.2 mm when the drawer is lifted as far as its runners let it.**
 
 - **A frame** is 108 mm wide, 90 mm high and 175 mm deep. Its two small drawers can hold different calibers. The base adds 12 mm below, the
   cover 7 mm on top, and the feet stand 46 mm out in front.
@@ -42,10 +44,11 @@ A round hole holds the case, 0.7 mm wider than its base. The rim stays above.
 | | 9mm | .45 ACP | .38 TPC | .38 Special | .357 Mag | .22 LR | .308 |
 |---|---|---|---|---|---|---|---|
 | Hole | 10.63 mm | 12.79 mm | 10.63 mm | 10.33 mm | 10.33 mm | 6.44 mm | 12.66 mm |
-| Top of the deck, over the tray's underside | 15.8 mm | 15.5 mm | 16.1 mm | 18.3 mm | 18.8 mm | 13.4 mm | 35.1 mm |
+| Top of the deck, over the tray's underside | 15.8 mm | 17.4 mm | 16.1 mm | 18.3 mm | 18.8 mm | 13.4 mm | 35.1 mm |
 | It was | 14.0 mm | 15.2 mm | 14.0 mm | 18.3 mm | 18.8 mm | 12.0 mm | 30.6 mm |
 
 The deck is at least 2 mm above the case's mouth, or a .308's shoulder, for under that a round is thinner; and high enough for the longest round to lean 3° at most, by our sums. A foam pad stands 0.9 mm higher.
+The .45 ACP's seats are sunk 0.8 mm into the floor, which is 0.8 mm thick there, and a little wider inside: without that a blunt round nose could touch what is over it.
 Only the .308's tray has higher walls for it, by 4.5 mm, inside its bay. The outer holes moved in by up to 0.8 mm. Outside, every drawer is as it was, and so are frame, runners and fronts.
 
 [How it was before](https://github.com/luizschaly/gun-3d-accessories/tree/4369fdc/products/cartridge-slider): bullets up, in hexagonal holes over openings in the floor.
@@ -229,8 +232,10 @@ All of it. Look at these first:
 - **Two columns side by side** are joined by clips that only keep their fronts in line. Don't pull them apart with more than two or three kilos.
 - **Don't lean on the hole deck.** Under a hand that presses with 2 kg it is only 2.1 times as strong as needed for .45 ACP, 2.4 for .308, 2.6 for 9mm and .38 TPC, 2.8 for .38 Special and .357 Magnum, and 5.6 for .22 LR.
 - **The seats for the noses.** They are drawn after shapes we assumed for a round, a pointed, a flat and a hollow nose, and for the .38 Special's flush wadcutter. The longest round stands on the floor; a flat or hollow nose stands up to 2 mm higher on its seat, a wadcutter
-  2.7 mm, but those rounds are shorter. A round nose much blunter than the drawn one would stand up to half a millimetre higher too, and a .45 ACP has only 1.1 mm over it: try yours in the deck-click test.
-- **How far a round leans.** By our sums at most 3° in the hole deck. It has 0.7 mm of play at its base, more at a tapered case's mouth.
+  2.7 mm, but those rounds are shorter. A round nose as blunt as half a ball, on the longest round, stands 0.8 mm (.45 ACP, .357 Magnum, .22 LR) to 1.3 mm (9mm, .38 TPC) higher. **For .45 ACP that is the tightest place:** 1.1 mm over the round, and 0.2 mm with the drawer
+  lifted. Try yours in the deck-click test, and measure how high they stand.
+- **How far a round leans.** By our sums at most 3° in the hole deck with the usual nose, 3.3° with a blunt round one. It has 0.7 mm of play at its base, more at a tapered case's mouth.
+- **Rounds side by side.** .308 rims are 2.5 mm apart, and at 2° each head moves about 2.5 mm: two that lean toward each other can touch. So can two .45 ACP, just: 3.0 mm apart, and 1.6 mm each at 2.75°.
 - **The foam** alone holds the rounds upright in a foam drawer. Its fit strip has to show whether it does. The .38 TPC's case base (9.93 mm), which its holes follow, isn't a published figure: it is the 9mm Luger's, its parent case.
 
 <details markdown="1">

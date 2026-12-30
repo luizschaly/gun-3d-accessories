@@ -267,7 +267,7 @@ def tool():
 def open_drawer(bay, out, runner):
     """All of a full drawer with a knob front, its knob free, pulled out so far, and its runners so far: with the bay's rounds that stand highest."""
     cal = max((c for c in map(M.caliber, M.CALIBERS) if c.bay == bay), key=lambda c: c.floor + c.oal)
-    rides = [D.tray(cal, False), D.deck(cal), D.cassette(bay), D.cassette_lid(bay), F.card(cal, "knob"), N.stand_ins(M.entry_of(cal), cal.holes, cal.floor), *F.on_tray(bay, "knob", turn=90).values()]
+    rides = [D.tray(cal, False), D.deck(cal), D.cassette(bay), D.cassette_lid(bay), F.card(cal, "knob"), N.stand_ins(M.entry_of(cal), cal.holes, cal.stands), *F.on_tray(bay, "knob", turn=90).values()]
     return forward(add(rides), out) + add([m for s in ("left", "right") for m in (R.runner_at(s, runner), R.runner_stop_at(s, runner))])
 
 
