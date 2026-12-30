@@ -96,7 +96,7 @@ def main():
         print("left out: whether two scripts of a page use one name. It needs Node, which isn't installed")
     old = stamp.stale()
     if old:
-        print("viewer/ or site/ changed: run python3 tools/stamp.py, or returning visitors get old scripts with the new page")
+        print("viewer/, site/ or print/ changed: run python3 tools/stamp.py, or returning visitors get old scripts with the new page")
     return 1 if m or gone or behind or same or old else 0
 
 

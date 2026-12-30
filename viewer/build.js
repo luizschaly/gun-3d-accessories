@@ -79,12 +79,6 @@ function headSteps(c) {
   return [{ phase: "get", title: "Get the material", say, short: !c.capacity ? `Every print fits a bed of ${by(c.print_files[0].bed_mm)} mm.` : seal ? `This is for ${plural(rounds, "round")}. Take soft closed-cell ${seal} only.` : `This is for ${plural(rounds, "round")}, in ${plural(units, (cfg.unit || "Tray").toLowerCase())}.` }, ...(c.print_files[0].parts ? plateSteps(c) : traySteps(c)).map(s => ({ phase: "print", c, ...s }))];      // c: whose they are, for the card can be drawn while another caliber's are on their way
 }
 function buildPlanned() { headSteps(cal).forEach((s, i) => { const S = BD.steps[i]; if (S && S.phase === s.phase) Object.assign(S, s); }); buildSays(); if (PIECE.p) pieceFill(); }      // other rounds or another nozzle: the same steps, other figures
-// A caption told as a title and the rest: "…and it drops into the sill's hole; the click arm's bump drops…" -> "It drops into the sill's hole", "The click arm's bump drops…"
-function told(t) {
-  const s = t.replace(/^…\s*(and )?|^(first, )?once: /i, ""), head = (/^.{12,}?(?=[:;,(…]|\.(\s|$)|$)/.exec(s) || [s.replace(/\.$/, "")])[0], up = x => x && x[0].toUpperCase() + x.slice(1);
-  const rest = s.slice(head.length).replace(/^[\s.:;,…]+|…$/g, "").replace(/^\(([^)]*)\)\.?$/, "$1").replace(/^\(([^)]*)\) /, "$1, ");
-  return { title: up(head.trim()), say: rest && up(rest) + (/[.!?]$/.test(rest) ? "" : ".") };
-}
 function shopping(c) {                                 // [what, how much], for the rounds planned
   const need = planned(c), { units, drawers } = need, rows = orderParts(c, need), of = mat => rows.filter(r => r.mat === mat).reduce((a, r) => a + r.qty * (r.g || 0), 0), sponge = what => rows.filter(r => r.length && what.test(r.name)).reduce((a, r) => a + r.qty * r.length, 0), foam = rows.find(r => r.area);
   const silica = c.silica_g ? drawers * c.silica_g / drawersOf(c).length : c.supports && units * c.supports.silica_g_per_layer;
@@ -112,7 +106,7 @@ function buildHash() {
 async function buildBuild(want) {
   const t = ++BD.token, c = cal, variant = c.files[$("variant").value] ? $("variant").value : "insert", own = productAnim(c), layers = layersOf(c), was = BD.steps[BD.at], old = was ? BD.steps.filter(s => s.phase === was.phase) : [], k = old.indexOf(was);
   pieceHide(); BD.go++; BD.playing = BD.run = false; want ??= BD.want;
-  const name = c.capacity ? c.name : PRODUCT.name, heads = headSteps(c), joins = list => list.map((s, j) => ({ phase: s.phase || "join", ...told(s.caption), short: s.short, warn: s.warn, more: s.more, j }));
+  const name = c.capacity ? c.name : PRODUCT.name, heads = headSteps(c), joins = list => list.map((s, j) => ({ phase: s.phase || "join", ...Parts.told(s.caption), short: s.short, warn: s.warn, more: s.more, j }));
   const once = (all, { title }) => all.filter(s => s.title === title).length === 1;
   const where = steps => {                              // the step to be at, among these: the one of the same name; without it as far on from the last one before it that is here too, but never past the next such one
     if (want !== null) return Math.min(want, steps.length - 1); if (!was) return 0; const here = steps.filter(s => s.phase === was.phase), nth = s => here.findIndex(h => h.title === s.title), both = s => once(old, s) && once(here, s);

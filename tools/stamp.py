@@ -1,6 +1,6 @@
 """Put each script's and style sheet's fingerprint in the pages' links to it (viewer/ui.js?v=<hash>).
 
-    python3 tools/stamp.py          (after changing anything in viewer/ or site/; tools/build_all.py runs it, tools/check.py checks it)
+    python3 tools/stamp.py          (after changing anything in viewer/, site/ or print/; tools/build_all.py runs it, tools/check.py checks it)
 
 Browsers keep the site's files for a while. Without the fingerprint, someone who was here before an update gets the new
 page with their old scripts and styles: a blank screen.
@@ -17,7 +17,7 @@ def stamped(page):
     """A page as it should be."""
     def link(m):
         return f'{m[1]}?v={hashlib.sha256((ROOT / m[1]).read_bytes()).hexdigest()[:8]}"'
-    return re.sub(r'(?<=["/])((?:viewer|site)/[\w./-]+\.(?:js|css|wasm))(?:\?v=\w+)?"', link, page.read_text())
+    return re.sub(r'(?<=["/])((?:viewer|site|print)/[\w./-]+\.(?:js|css|wasm))(?:\?v=\w+)?"', link, page.read_text())
 
 
 def stale():
