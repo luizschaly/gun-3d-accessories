@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = [p for p in (ROOT / n for n in ("index.html", "viewer.html", "404.html", "_layouts/default.html")) if p.exists()]
+PAGES = [p for p in (ROOT / n for n in ("index.html", "viewer.html", "print.html", "404.html", "_layouts/default.html")) if p.exists()]
 
 
 def stamped(page):

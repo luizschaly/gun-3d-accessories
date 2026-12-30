@@ -21,7 +21,7 @@
 <!-- The site's front page: the products, by category, for the caliber one picks. The markup is here, the rest in site/ (site.css and site.js are every page's, home.css and
      home.js this one's). tools/pages.py writes the cards, the navbar's products and #facts, and copies the navbar and the foot from here to the docs and the 404 page. -->
 <link rel="preload" href="site/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site/site.css?v=e5d6370b">
+<link rel="stylesheet" href="site/site.css?v=919d558f">
 <link rel="stylesheet" href="site/home.css?v=0b3ec3a3">
 <script>{ const to = document.documentElement; to.classList.add("js", "top"); if ((performance.getEntriesByType("navigation")[0] || {}).type === "back_forward") to.classList.add("back"); } try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}</script>
 </head>
@@ -53,6 +53,7 @@
   </nav>
   <span class="push"></span>
   <button class="btn bare search" data-icon="search" aria-label="Search"><b>Search</b><span aria-hidden="true"></span></button>
+  <a class="btn prints" href="print.html">Printing list<b class="count" hidden></b></a>
   <a class="btn icon bare" href="https://github.com/luizschaly/gun-3d-accessories" data-icon="github" title="Source on GitHub" aria-label="Source on GitHub"></a>
   <a class="btn main cta" href="viewer.html#cartridge-slider">Open the viewer</a>
   <button class="btn icon bare menubtn" data-icon="menu" aria-label="Menu" aria-expanded="false"></button>

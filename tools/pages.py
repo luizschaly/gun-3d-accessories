@@ -5,7 +5,7 @@
 - index.html: the products' cards and the navbar's product menu, by category (products.json; a product's words are in _data/docs.json), and
   what site/home.js works with (#facts): each card's figures for every caliber, from the configs, and what the search bar looks through.
 - docs/README.md: the tables of calibers.
-- _layouts/default.html (the docs) and 404.html: the navbar and the foot, copied from index.html.
+- _layouts/default.html (the docs), 404.html and print.html (the printing list): the navbar and the foot, copied from index.html.
 - search.json: the docs' sections, for the search in the navbar (site/site.js), from the Markdown files _data/docs.json lists.
 """
 import html
@@ -146,15 +146,16 @@ def home(page, site):
 PARTS = ("navbar", "foot")
 
 
-def shared(page, source, here=""):
-    """The page with the home page's navbar and foot in it, their links made absolute (Jekyll's baseurl); here: the link that is lit."""
+def shared(page, source, here="", plain=False):
+    """The page with the home page's navbar and foot in it, their links made absolute (Jekyll's baseurl), or plain, as they are, for a page beside it that Jekyll leaves alone; here: the link that is lit."""
     for part in PARTS:
         pattern = rf"<!-- {part} -->.*?<!-- /{part} -->"
         block = re.search(pattern, source, re.S)[0]
-        block = block.replace('href="./"', 'href="{{ site.baseurl }}/"')
-        block = re.sub(r'(href|src)="(?![a-z]+:|\{|#)', r'\1="{{ site.baseurl }}/', block)
+        if not plain:
+            block = block.replace('href="./"', 'href="{{ site.baseurl }}/"')
+            block = re.sub(r'(href|src)="(?![a-z]+:|\{|#)', r'\1="{{ site.baseurl }}/', block)
         if here:
-            block = block.replace(f'/{here}">', f'/{here}" aria-current="true">') if part == "navbar" else block
+            block = re.sub(rf'(?<=["/]){here}">', f'{here}" aria-current="true">', block) if part == "navbar" else block
         page = re.sub(pattern, lambda _: block, page, flags=re.S)
     return page
 
@@ -204,8 +205,8 @@ def pages():
     site = Site()
     source, guide = home((ROOT / "index.html").read_text(), site), ROOT / "docs/README.md"
     out = {ROOT / "index.html": source, guide: re.sub(r"(<!-- calibers -->).*?(<!-- /calibers -->)", lambda m: f"{m[1]}\n\n{site.tables()}\n\n{m[2]}", guide.read_text(), flags=re.S)}
-    for name, here in (("_layouts/default.html", "docs/"), ("404.html", "")):
-        out[ROOT / name] = shared((ROOT / name).read_text(), source, here)
+    for name, here, plain_ in (("_layouts/default.html", "docs/", False), ("404.html", "", False), ("print.html", "print.html", True)):
+        out[ROOT / name] = shared((ROOT / name).read_text(), source, here, plain_)
     return out | {ROOT / "search.json": search(site.docs, out)}
 
 

@@ -55,7 +55,7 @@ def twice():
     if not shutil.which("node"):
         return None
     out = []
-    for page in ("viewer.html", "index.html"):
+    for page in ("viewer.html", "index.html", "print.html"):
         files = re.findall(r'<script src="([\w./-]+?\.js)', (ROOT / page).read_text())
         if not files:
             out.append(f"{page}: none of its scripts found")

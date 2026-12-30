@@ -10,7 +10,7 @@ title: Page not found
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="{{ site.baseurl }}/assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{{ site.baseurl }}/site/site.css?v=e5d6370b">
+<link rel="stylesheet" href="{{ site.baseurl }}/site/site.css?v=919d558f">
 <style>
   .lost { display: grid; justify-items: center; align-content: center; gap: 16px; min-height: 100svh; padding: calc(var(--nav) + 20px) var(--gutter) 70px; text-align: center; } :root:not(.back) .lost > * { animation: rise var(--open) backwards; }      /* once, as the page opens */
   .lost img { width: min(560px, 88vw); height: auto; margin-bottom: 6px; } .lost h1 { font-size: clamp(32px, 4.6vw, 58px); font-weight: 600; font-stretch: 122%; letter-spacing: -.038em; line-height: 1.02; }
@@ -45,6 +45,7 @@ title: Page not found
   </nav>
   <span class="push"></span>
   <button class="btn bare search" data-icon="search" aria-label="Search"><b>Search</b><span aria-hidden="true"></span></button>
+  <a class="btn prints" href="{{ site.baseurl }}/print.html">Printing list<b class="count" hidden></b></a>
   <a class="btn icon bare" href="https://github.com/luizschaly/gun-3d-accessories" data-icon="github" title="Source on GitHub" aria-label="Source on GitHub"></a>
   <a class="btn main cta" href="{{ site.baseurl }}/viewer.html#cartridge-slider">Open the viewer</a>
   <button class="btn icon bare menubtn" data-icon="menu" aria-label="Menu" aria-expanded="false"></button>

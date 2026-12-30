@@ -81,7 +81,7 @@ const ThreeMF = (() => {
     out.push("</vertices><triangles>"); for (let i = 0; i < f.length; i += 3) out.push(`<triangle v1="${f[i]}" v2="${f[i + 1]}" v3="${f[i + 2]}"/>`); out.push("</triangles></mesh>"); return out.join("");
   }
   const TURN = { 0: "1 0 0 0 1 0", 90: "0 1 0 -1 0 0", 180: "-1 0 0 0 -1 0", 270: "0 -1 0 1 0 0" };
-  // A colour by a word, for a file's name
+  // A colour by a word, for a file's name: "light-grey". The page names its colours by it too
   function colourName(hex) {
     const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), hi = Math.max(r, g, b), lo = Math.min(r, g, b), span = hi - lo; if (!(hi >= 0)) return "colour";
     if (span < 28 || hi < 48) return hi < 48 ? "black" : hi < 104 ? "dark-grey" : hi < 176 ? "grey" : hi < 228 ? "light-grey" : "white";
@@ -133,6 +133,6 @@ const ThreeMF = (() => {
     return out;
   }
 
-  return { PROVEN, read, write, zip, size };
+  return { PROVEN, colourName, read, write, zip, size };
 })();
 if (typeof module !== "undefined") module.exports = ThreeMF;
