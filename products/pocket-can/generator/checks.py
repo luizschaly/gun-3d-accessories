@@ -55,16 +55,17 @@ class Built:
         self.head = {nose: self.head_room(nose) for nose in self.shapes}
         self.heads = {nose: Manifold.batch_boolean([m.translate((x, y, 0)) for x, y in k.holes], OpType.Add) for nose, m in self.head.items()}
         self.tongues = C.around(C.tongue(k))
-        # without the outer millimetre, which the hexagons, the label and the marks are cut into and nothing touches: far fewer faces
-        smooth = ext(circle(k.r - C.SUNK - C.DEEP), -1, 200)
+        # without the outermost, which the grips, the label and the lines are cut into and nothing touches: far fewer faces
+        smooth = ext(circle(k.r - C.GRIP), -1, 200)
         self.core, self.inner = self.base ^ smooth, self.lid ^ smooth
         out = self.tongues - ext(circle(k.r_neck), 0, 99)
         self.stiff = {name: m - C.around(C.pocket(k)) - out for name, m in (("ring", self.base), ("plain", self.plain))}      # without what springs
 
     def head_room(self, nose):
         poses, top = self.leaning[nose], []
-        for deg, x, z, far in {poses[0], poses[len(poses) // 2], poses[-1]} if poses else ():
-            leant = [self.shapes[nose].rotate((0, deg, 0)).translate((at, 0, z + 0.002)).trim_by_plane((0, 0, 1), self.k.z_deck + 0.5) for at in (x, far)]
+        for deg, x, _, far in {poses[0], poses[len(poses) // 2], poses[-1]} if poses else ():
+            turned = [self.shapes[nose].rotate((0, deg, 0)).translate((at, 0, 0)) for at in (x, far)]      # each stands as high as its nose does there: further aside is higher
+            leant = [m.translate((0, 0, N.lands(self.seat, m.trim_by_plane((0, 0, -1), -8.0)) + 0.002)).trim_by_plane((0, 0, 1), self.k.z_deck + 0.5) for m in turned]
             top += [m.rotate((0, 0, a)) for m in leant for a in range(0, 360, 10)]
         return Manifold.batch_hull(top)
 
@@ -176,7 +177,7 @@ def pulls(b):
     bears = 120 - C.POST - max(C.free(k), 120 - C.POST - k.lug)      # shut, so much of a lid's lug is under one of the base's
     arc = 3 * math.radians(bears)
     shear = {"base": PULL / (arc * k.r_neck * (C.LAND + C.LUG)), "lid": PULL / (arc * k.r_skirt * (C.LID_LAND + C.LUG))}
-    hoop = PULL / (2 * math.pi) / ((C.SKIRT - C.SUNK - C.DEEP) * 4.0)
+    hoop = PULL / (2 * math.pi) / ((C.SKIRT - C.GRIP) * 4.0)
     times = min(0.6 * ACROSS / max(shear.values()), ALONG / hoop)
     return need(times >= OVER, pull_n=PULL, lugs_bear_deg=round(3 * bears), shear_mpa={n: round(v, 2) for n, v in shear.items()}, hoop_mpa=round(hoop, 2), times_over=round(times, 1))
 
@@ -202,7 +203,7 @@ def ring_fits(b):
 
 def longest_bridge(cs, below):
     """How far a flat ceiling has to reach at most: from every place in it the shortest way across, of twelve directions, that rests on something at both ends; endless where none does. The slider's own looks along x and y only, and takes a ceiling whole:
-    the honeycomb's here is one net of narrow grooves that runs in three directions and out over the lid's edge."""
+    the lid's grooves here are one net of rings and lines that runs out over its edge. A slicer lays all lines of one ceiling the same way, so in a part of a ring some are longer than this says."""
     inside_, held = cs.offset(-0.15, JoinType.Miter), below.offset(0.12, JoinType.Miter)      # below is a slice a little lower: a side at 45 degrees has come out by so much here
     x0, y0, x1, y1 = cs.bounds()
     spots = [(x, y) for x in np.arange(x0 + 0.05, x1, 0.8) for y in np.arange(y0 + 0.05, y1, 0.8)]
@@ -240,7 +241,7 @@ def prints(b):
 
 
 def behind(cs, r) -> list:
-    """Where an outside wall is thinner than SKIN, [(degrees, mm)]: along a ray every two degrees, all that is left of it, where that ends in the millimetre thick() leaves out, r from the axis."""
+    """Where an outside wall is thinner than SKIN, [(degrees, mm)]: along a ray every two degrees, all that is left of it, where that ends in what thick() leaves out, r from the axis."""
     rays = CrossSection([[(1.0, -0.005), (99.0, -0.005), (99.0, 0.005), (1.0, 0.005)]])
     star, out = CrossSection.batch_boolean([rays.rotate(a) for a in range(0, 360, 2)], OpType.Add), []
     for piece in (cs ^ star).decompose():
@@ -248,19 +249,19 @@ def behind(cs, r) -> list:
         far = np.hypot(p[:, 0], p[:, 1])
         if piece.area() < 0.005 * (far.max() - far.min()):            # not the whole ray: the side of a mark runs along it
             continue
-        if far.max() > r - C.SUNK - C.DEEP and far.max() - far.min() < SKIN - 0.01:
+        if far.max() > r - C.GRIP - C.CUT - 0.05 and far.max() - far.min() < SKIN - 0.01:
             x, y = p.mean(axis=0)
             out.append((round(math.degrees(math.atan2(y, x))), round(float(far.max() - far.min()), 2)))
     return out
 
 
 def thick(b):
-    """No wall thinner than SKIN, nor a gap narrower than GAP. The outside wall is measured along rays, with all that is cut into it. The rest without the outer millimetre that the hexagons, the label and the marks are cut into (their grooves narrow to a point there): so what is left behind them is what counts. In slices about every half millimetre as it prints. A slope that runs out is thin in one slice, but not in the next at the same place; the deck's very top, where the holes and its edge are cut back, is looked at by itself."""
+    """No wall thinner than SKIN, nor a gap narrower than GAP. The outside wall is measured along rays, with all that is cut into it. The rest without the outermost, as deep as the grips, that the label and the lines are cut into: so what is left behind them is what counts. In slices about every half millimetre as it prints. A slope that runs out is thin in one slice, but not in the next at the same place; the deck's very top, where the holes and its edge are cut back, is looked at by itself."""
     k, out = b.k, {}
     for name, m in poses(b).items():
         full = m
         if name != "ring":
-            m = m ^ ext(circle(b.k.r - C.SUNK - C.DEEP), -1, 200)
+            m = m ^ ext(circle(b.k.r - C.GRIP), -1, 200)
         top = m.bounding_box()[5]
         zs = np.linspace(0.45, top - 0.55, max(3, round(2 * top)))
         cuts = [m.slice(z) for z in zs]

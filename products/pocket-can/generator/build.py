@@ -39,7 +39,7 @@ PROFILES = {"0.4": {"nozzle": 0.4, "layer_height": 0.2, "extrusion_width": 0.45,
             "0.6": {"nozzle": 0.6, "layer_height": 0.3, "extrusion_width": 0.65, "perimeters": 2, "infill": "15 % gyroid", "note": "quicker; the clicks are drawn for the 0.4 mm nozzle"}}
 SOURCE = "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, 3 perimeters, or 0.6 mm nozzle, 0.3 mm layers, 2 perimeters; 15 % gyroid. A faster printer needs less; not a timed print"
 
-BODY, LID = "#343C3A", "#414A48"                                     # graphite, the lid a little lighter
+BODY, LID = "#2B3231", "#4E5653"                                     # graphite, the lid a little lighter
 # The viewer's groups of pieces, in menu order: {id: (name, the ids of its pieces)}. A piece's id is its row's
 GROUPS = {"body": ("Body", ["base", "test-lock-base"]), "lid": ("Lid and lock", ["lid", "test-lock-lid"]), "ring": ("Accent ring", ["ring"])}
 NAMES = {"base": "Base", "lid": "Lid", "ring": "Accent ring", "test-lock-base": "Lock test, base's half", "test-lock-lid": "Lock test, lid's half"}
@@ -66,20 +66,31 @@ def steps(k, file, ring):
     up = round(k.long + 25)
     items = [{"id": "base", "file": file("base" if ring else "base-plain"), "name": "Base", "color": BODY}]
     if ring:
-        items.append({"id": "ring", "file": file("ring"), "name": "Accent ring", "color": k.cal["color"], "at": [0, 0, round(k.z_rim - C.RING_H + 40, 2)], "alpha": 0})
+        items.append({"id": "ring", "file": file("ring"), "name": "Accent ring", "color": k.cal["color"], "flip": True, "at": ring_at(k, 40), "alpha": 0})
     items += [{"id": "rounds", "rounds": True, "at": [0, 0, up], "alpha": 0},
               {"id": "lid", "file": file("lid"), "flip": True, "name": "Lid", "color": LID, "at": [0, 0, round(k.z_rim + 2 * up, 2)], "alpha": 0, "turns": opens(k), "free": 1}]
     shut = [0, 0, k.z_rim]
     out = []
     if ring:
-        out.append({"caption": "Press the ring over the base's three lugs, down to the step: it snaps over a small ridge, and the lid keeps it there. It fits either way up.", "short": "Press it over the three lugs, down to the step. It fits either way up.",
-                    "set": {"ring": {"at": [0, 0, round(k.z_rim - C.RING_H, 2)], "alpha": 1}}, "duration": 1.4, "hold": 1.8})
+        out.append({"caption": "Press the ring over the base's three lugs, its three tabs down into the notches: it snaps over a small ridge, and the lid keeps it there.", "short": "Press it over the three lugs, its tabs down into the notches.",
+                    "set": {"ring": {"at": ring_at(k), "alpha": 1}}, "duration": 1.4, "hold": 1.8})
     out += [{"caption": f"Put the rounds in, bullets down: {len(k.holes)} of them. Each nose finds its seat in the floor, and the head stays up to grip.", "short": f"Put in {len(k.holes)}, bullets down. Each head stays up to grip.",
              "set": {"rounds": {"at": [0, 0, 0], "alpha": 1}}, "duration": 1.6, "hold": 1.6},
-            {"caption": "Set the lid on, its triangles halfway between the base's: it goes down between the lugs.", "short": "Hold its triangles halfway between the base's. It goes down between the lugs.", "set": {"lid": {"at": shut, "alpha": 1}}, "duration": 1.8, "hold": 1.4},
-            {"caption": f"Turn it clockwise until it clicks, {round(k.turn)} degrees: the triangles then point at each other. To open it, turn it back past the same click. The lid is over the rounds and presses on none.",
-             "short": "Turn it clockwise until it clicks and the triangles point at each other.", "more": "how it opens", "set": {"lid": {"free": 0}}, "duration": 1.4, "hold": 3}]
+            {"caption": "Set the lid on, its lines over the small circles on the base: it goes down between the lugs.", "short": "Hold its lines over the small circles. It goes down between the lugs.", "set": {"lid": {"at": shut, "alpha": 1}}, "duration": 1.8, "hold": 1.4},
+            {"caption": f"Turn it clockwise until it clicks, {round(k.turn)} degrees: each line then meets {meets(ring)}. To open it, turn it back past the same click. The lid is over the rounds and presses on none.",
+             "short": f"Turn it clockwise until it clicks and each line meets {meets(ring)}.", "more": "how it opens", "set": {"lid": {"free": 0}}, "duration": 1.4, "hold": 3}]
     return {"name": "Filling and shutting it", "variants": ["insert" if ring else "plain"], "items": items, "steps": out}
+
+
+def meets(ring) -> str:
+    """What a line on the lid meets when it is shut."""
+    return "a tab of the ring" if ring else "one on the base"
+
+
+def ring_at(k, up=0.0):
+    """The viewer turns a part over about the middle of its box, and the ring's isn't on the can's axis: it has a tab at the front and none at the back."""
+    x0, y0, z0, x1, y1, _ = C.ring(k).bounding_box()
+    return [round(x0 + x1, 2) + 0.0, round(y0 + y1, 2), round(z0 + up, 2)]
 
 
 def opens(k):
@@ -109,7 +120,7 @@ def entry(cid, found, ring=True):
     lid_up = round(k.z_head + rounds_up + 8 - k.z_rim)
     parts = [{"id": "lid", "groups": groups_of("lid"), "file": file("lid"), "name": NAMES["lid"], "color": LID, "flip": True, "at": [0, 0, k.z_rim], "explode": [0, 0, lid_up], "turns": opens(k)}]
     if ring:
-        parts.append({"id": "ring", "groups": groups_of("ring"), "file": file("ring"), "name": NAMES["ring"], "color": color, "at": [0, 0, round(k.z_rim - C.RING_H, 2)], "explode": [0, 0, ring_up]})
+        parts.append({"id": "ring", "groups": groups_of("ring"), "file": file("ring"), "name": NAMES["ring"], "color": color, "flip": True, "at": ring_at(k), "explode": [0, 0, ring_up]})
 
     plates = [{"name": "Lock test", "file": f"{OUT}/{cid}_print-test.3mf", "material": "PETG", "parts": [file("test-lock-base"), file("test-lock-lid")], "once": True,
                "note": "the lock alone, one for the whole order: it should go on between the lugs, turn with a click at both ends, and not come off when it is shut",
@@ -118,7 +129,7 @@ def entry(cid, found, ring=True):
               {"name": "Base and lid", "file": f"{OUT}/{cid}_print-can{'' if ring else '-plain'}.3mf", "material": "PETG", "parts": [file("base" if ring else "base-plain"), file("lid")],
                "note": "the base upright, the lid on its top; no supports", "short": "The base stands upright and the lid lies on its top. They need no supports."}]
     if ring:
-        plates.append({"name": "Accent ring", "file": f"{OUT}/{cid}_print-ring.3mf", "material": "PETG", "parts": [file("ring")], "note": "flat, in the caliber's colour, or in any you like", "short": "It lies flat. Print it in the caliber's colour, or in any you like."})
+        plates.append({"name": "Accent ring", "file": f"{OUT}/{cid}_print-ring.3mf", "material": "PETG", "parts": [file("ring")], "note": "flat, its tabs up, in the caliber's colour, or in any you like", "short": "It lies flat, its tabs up. Print it in the caliber's colour, or in any you like."})
 
     usual, others = found["stands"]["usual"], [v for n, v in found["stands"].items() if n != "usual"]
     click, room = found["clicks"], found["lid_room"]["over_mm"]
@@ -132,8 +143,8 @@ def entry(cid, found, ring=True):
         "Rounds": f"each stands with its nose in a seat and its case in a round hole, {k.hole:.2f} mm wide. At least {min(v['over_the_deck_mm'] for v in found['stands'].values()):.1f} mm of it stands out, to grip. Estimated: by itself it leans up to {usual['leans_deg']:g}°"
                   + (f", with another nose up to {max(v['leans_deg'] for v in others):g}°" if others else "") + ", so two that lean toward each other can touch with their rims",
         "Lid": f"flat inside, {C.OVER_HEAD:g} mm over the round that stands highest, whatever its nose, and {room['usual']:g} mm over a usual one. Estimated: the edge of a head that leans still has {near:g} mm, so it presses on none. A hollow in its middle takes a 2 mm foam disc, {disc} mm across, flush with the rest, if you want less rattle",
-        "Lock": f"three lugs and a turn of {k.turn:.0f}°, clockwise to shut. A click at both ends, about {click['as drawn']['at_the_rim_n']:.0f} N at the rim, {click['thin']['at_the_rim_n']:.0f} to {click['fat']['at_the_rim_n']:.0f} N from a printer that is 0.1 mm off (Estimated). Shut, the triangles on lid and base point at each other",
-        "Stacking": f"the ribs under one can stand in the grooves on the lid of another, {C.SINK:g} mm deep, in six directions. It keeps a stack in line and doesn't lock: hold the lowest can to lift a stack. Each can adds {k.pitch:.1f} mm",
+        "Lock": f"three lugs and a turn of {k.turn:.0f}°, clockwise to shut. A click at both ends, about {click['as drawn']['at_the_rim_n']:.0f} N at the rim, {click['thin']['at_the_rim_n']:.0f} to {click['fat']['at_the_rim_n']:.0f} N from a printer that is 0.1 mm off (Estimated). Shut, each line on the lid meets {meets(ring)}; open, it is over a small circle",
+        "Stacking": f"the ribs under one can stand in the grooves on the lid of another, {C.SINK:g} mm deep, with their fronts in line. It keeps a stack in line and doesn't lock: hold the lowest can to lift a stack. Each can adds {k.pitch:.1f} mm",
         "Print": f"about {time} and {grams:g} g of PETG, without supports: the base upright, the lid on its top",
         "Test": f"print the lock's test first ({t_time}, {t_grams:g} g)",
     }
@@ -143,7 +154,7 @@ def entry(cid, found, ring=True):
         "id": cid, "name": cal["name"], "label": cal["label"], "color": color, "capacity": n, "cartridge": {**cal["cartridge"], "case_length": cal["case_length"], "bullet_diameter": cal["bullet_diameter"]}, "round_g": cal["round_g"],
         "nose": "down", "seat_r": round(N.foot(cal), 2), "round": [*map(list, dict.fromkeys((round(r, 2), round(z, 2)) for r, z in N.profile(cal, steps=8)))],      # a round's outline, from its nose up (viewer/stack.js)
         "holes": [[round(x, 2), round(y, 2)] for x, y in k.holes], "height": k.z_deck, "hole_depth": round(k.z_deck - k.z_floor, 2), "size": [round(2 * k.r, 2), round(2 * k.r, 2), k.z_top], "layer_pitch": k.pitch,
-        "foot": {"r": round(k.r_top + C.SINK + C.ROOM, 2), "top_r": round(k.r_top, 2), "deep": C.SINK, "bevel": C.BEVEL},      # how one can stands on another, for Try it
+        "foot": {"r": round(k.r_foot, 2), "top_r": round(k.r_top, 2), "deep": C.SINK, "bevel": round(k.r - k.r_top, 2)},      # how one can stands on another, for Try it
         "explode": {"rounds": [0, 0, rounds_up], "next": [0, 0, round(k.z_top + lid_up + 12)]},
         "files": {"insert": file("base"), "plain": file("base-plain")}, "stl": CP.stl_zip(HERE.name, VERSION, cid), "parts": parts, "specs": specs, "spec_shorts": shorts, "print_parts": rows, "print_files": plates,
         "animations": [steps(k, file, ring)], "buy": [["Foam, if you like", FOAM_DISC.format(disc)]], "print_source": SOURCE,
