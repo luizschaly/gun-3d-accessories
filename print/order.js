@@ -4,9 +4,9 @@
 const Order = (() => {
   // ------------------------------------------------------------------ words
   const low = s => /^.[A-Z0-9]/.test(s) ? s : s[0].toLowerCase() + s.slice(1), up = s => s[0].toUpperCase() + s.slice(1), many = (n, one, more = one + "s") => `${n} ${n === 1 ? one : more}`, list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
-  // More of one name, or null for one whose plural can't be known: with a comma, a number or an "of" in it ("Box, MISSED", "Post 1", "Front of a bay"), or that is one already ("Rail columns")
+  // More of one name, or null for one whose plural can't be known: with a comma, a number, an "of" or an 's in it ("Box, MISSED", "Post 1", "Front of a bay", "Knob's cam"), or that is one already ("Rail columns")
   function plural(name) {
-    if (/[^a-z' ’-]|\b(of|for|with|in|and)\b|(s|f|fe|man)$/i.test(name)) return null;
+    if (/[^a-z -]|\b(of|for|with|in|and)\b|(s|f|fe|man)$/i.test(name)) return null;
     return /foot$/i.test(name) ? name.replace(/oot$/, "eet") : /(x|z|ch|sh)$/i.test(name) ? name + "es" : /[^aeiou]y$/i.test(name) ? name.replace(/y$/, "ies") : name + "s";
   }
   // "2 frames", "1 frame", "2 × Rail columns". title: what the piece is called among all of the order, "Tray, 9mm Luger": "2 trays (9mm Luger)"
@@ -33,14 +33,24 @@ const Order = (() => {
 
   // ------------------------------------------------------------------ a plate
   const on = plate => { const all = new Map(); for (const { piece } of plate.pieces) { const had = all.get(piece.key); if (had) had.n++; else all.set(piece.key, { piece, n: 1 }); } return [...all.values()]; };      // [{piece, n}]
-  const holds = plate => on(plate).map(({ piece: p, n }) => count(n, p.name, p.title)).join(", ");
   // The sums of the slicer's figures: {g, t: minutes, none: the titles of those without one}
   function figures(pieces, nozzle) { let g = 0, t = 0; const none = new Set(); for (const p of pieces) { const f = p.figures[nozzle]; if (!f || f.g === null || f.t === null) none.add(p.title || p.name); if (f) { g += f.g || 0; t += f.t || 0; } } return { g, t, none: [...none] }; }
   const figuresOf = (plate, nozzle) => figures(plate.pieces.map(q => q.piece), nozzle);
   function digest(s) { let a = 0x811C9DC5, b = 0x1000193; for (let i = 0; i < s.length; i++) { a = Math.imul(a ^ s.charCodeAt(i), 0x1000193); b = Math.imul(b + s.charCodeAt(i), 0x5BD1E995) ^ b >>> 13; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
   // What a plate's tick is kept under: what is on it, however it lies there; the second one of two alike has a 2. It stays with other hours, another slicer and another place in the order
   function keys(plates) { const n = {}; return plates.map(p => { const k = digest(JSON.stringify([p.material, p.color, p.change, !!p.tests, on(p).map(o => [o.piece.key, o.n]).sort((a, b) => a[0] < b[0] ? -1 : 1)])); n[k] = (n[k] || 0) + 1; return n[k] > 1 ? `${k}.${n[k]}` : k; }); }
-  const notes = pieces => { const all = new Map(); for (const p of pieces) if (p.note) all.set(p.note, [...new Set([...all.get(p.note) || [], p.title || p.name])]); const n = new Set(pieces.map(p => p.title || p.name)).size; return [...all].map(([note, names]) => ({ note, names, all: names.length === n })); };      // the products' own words: how it lies, what to trim, what a test has to show. all: it goes for all of these pieces
+  // The products' own words: how it lies, what to trim, what a test has to show: [{note, names, all: whether it goes for all of these pieces}]. They are the words of the site's own plate, which may have held more:
+  // what they say of a part that isn't here, and of none that is, is left out; it stands on the plate that has the part. A word of the brims stays with every piece that has one, and a test's words stay whole: they are how its pieces are tried together, wherever each was printed
+  const PLAIN = new Set(["the", "and", "its", "for", "with", "without", "test"]), stem = w => w.toLowerCase().replace(/['’]s?$/, "").replace(/s$/, ""), wordsOf = t => t.split(/[^\w'’]+/).map(stem).filter(w => /^[a-z]{3,}$/.test(w) && !PLAIN.has(w));
+  function told(p, here) {
+    const absent = (p.beside || []).filter(n => !here.has(n)); if (p.once || !absent.length || !p.note) return p.note;
+    const near = new Set([...here].flatMap(wordsOf)), mine = new Set([...here].flatMap(n => wordsOf(n.replace(/^.*['’]s /, "")))), theirs = new Set(absent.flatMap(wordsOf).filter(w => !near.has(w)));      // mine: the parts' own words, not whose they are: a crank's cap is no crank
+    return p.note.split(/(?<=[^.\s][.;]) +/).filter(s => { const all = wordsOf(s); return !all.some(w => theirs.has(w)) || all.some(w => mine.has(w)) || p.brim && /\bbrims?\b/.test(s); }).join(" ").replace(/;$/, ".");
+  }
+  function notes(pieces) {
+    const all = new Map(), here = new Set(pieces.flatMap(p => (p.beside || []).length === 1 ? [p.name, ...p.beside] : [p.name])), n = new Set(pieces.map(p => p.title || p.name)).size;
+    for (const p of pieces) { const note = told(p, here); if (note) all.set(note, [...new Set([...all.get(note) || [], p.title || p.name])]); } return [...all].map(([note, names]) => ({ note, names, all: names.length === n }));
+  }
   const proven = slicer => ThreeMF.PROVEN[slicer] || ThreeMF.PROVEN.other;
   // What the reader has to set by hand for a plate's pieces: [{names, walls, infill, top, bottom, brim}], those with the same settings together; null: the file has it. Without a proof for the slicer that is all of it, else only the walls and solid layers that a product's own file leaves to the slicer
   function byHand(plate, { slicer, nozzle }) {
@@ -131,11 +141,11 @@ const Order = (() => {
   function text({ rows, printer, plates, unfit, settings, bill, layer, source, says }, shown) {
     const out = ["PRINTING LIST", "", ...rows, "", `Printer: ${printer}`, ...says, "", "TO BUY", "", ...buyText(bill, shown), "", "THE PLATES", ""];
     plates.forEach((p, i) => { const { g, t, none } = figuresOf(p, settings.nozzle);
-      out.push(`${i + 1}. ${ThreeMF.nameOf(p, i, plates.length)}${p.tests ? " (test pieces)" : ""}`, `   ${holds(p)}`, `   ${p.material}, ${low(shown(p.color))}, about ${hm(t)}, ${gramsSay(g)}${none.length ? `, without ${names(none)}: no estimate` : ""}`, ...[changeSays(p, settings, layer)].filter(Boolean).map(s => "   " + s), ...byHand(p, settings).map(r => `   Set by hand: ${handSays(r)}: ${names(r.names)}`), ...notes(p.pieces.map(q => q.piece)).map(n => `   ${n.all ? "" : names(n.names) + ": "}${n.note}`), ""); });
-    if (unfit.length) out.push(`Left out, too large for the bed: ${unfit.map(u => `${u.piece.qty} × ${u.piece.title}`).join(", ")}`, "");
+      out.push(`${i + 1}. ${ThreeMF.nameOf(p, i, plates.length)}${p.tests ? " (test pieces)" : ""}`, ...on(p).map(o => `   ${o.n} × ${o.piece.title || o.piece.name}`), `   ${p.material}, ${low(shown(p.color))}, about ${hm(t)}, ${gramsSay(g)}${none.length ? `, without ${names(none)}: no estimate` : ""}`, ...[changeSays(p, settings, layer)].filter(Boolean).map(s => "   " + s), ...byHand(p, settings).map(r => `   Set by hand: ${handSays(r)}: ${names(r.names)}`), ...notes(p.pieces.map(q => q.piece)).map(n => `   ${n.all ? "" : names(n.names) + ": "}${n.note}`), ""); });
+    if (unfit.length) out.push("Left out, too large for the bed:", ...unfit.map(u => `   ${u.piece.qty} × ${u.piece.title}`), "");
     out.push(source ? `Hours and grams: ${source}, not timed prints.` : "", `No fit has been printed yet.${plates.some(p => p.tests) ? " Print the test pieces first." : ""}`); return out.join("\r\n") + "\r\n";
   }
 
-  return { TITLE, ZIP, low, up, many, list, names, count, range, platesSay, hm, gramsSay, colourNames, plainName, choiceSays, wallNames, on, holds, figures, figuresOf, keys, notes, byHand, handSays, layerOf, changeSays, filament, second, priceOf, cost, kinds, shopping, sections, buyText, text };
+  return { TITLE, ZIP, low, up, many, list, names, count, range, platesSay, hm, gramsSay, colourNames, plainName, choiceSays, wallNames, on, figures, figuresOf, keys, notes, byHand, handSays, layerOf, changeSays, filament, second, priceOf, cost, kinds, shopping, sections, buyText, text };
 })();
 if (typeof module !== "undefined") module.exports = Order;

@@ -1,10 +1,10 @@
 "use strict";
 // The Print page, print.html: the printing list with the reader's printer beside it (#list), a list that somebody shared (#share/<link>), the guide (#guide) and one product's assembly (#see/<product>/<caliber>/<variant>/<front>).
 // It says what there is and asks: the list and the settings are PrintList's, the counts and names Parts' and PrintList's, the plates Plates'. Every change of the list fires "printlist", and the view is drawn anew from what is stored: into() changes only what is different, so the focus stays.
-// What only this page knows, and forgets when it closes: which rows are unfolded, what "Undo" brings back, and what stands in the fields of a bed of one's own
+// What only this page knows, and forgets when it closes: which rows are unfolded, what "Undo" brings back, and what stands in the fields of a bed of one's own. The configs have nothing but products: an address can ask for "constructor"
 const PrintPage = (() => {
   const view = name => $("view-" + name), OWN = { petg: [], same: {} };      // OWN: an order as the products have it
-  const configs = {}, failed = new Set(), open = new Set(); let index = null, plates = null, before = null, agreed = Site.keep.get("print.agreed") || "", undo = null, draft = null, shared = "", copied = null, hand = null;      // plates: Plates' result; before: the one before it for the same bed, shown pale until the new one is there; agreed: which pieces, on which bed, the reader leaves out: kept, for the guide is used for days; undo: a link of the list that was emptied; copied: what is said after Share by link; hand: the field that was just typed in
+  const configs = Object.create(null), failed = new Set(), open = new Set(); let index = null, plates = null, before = null, agreed = Site.keep.get("print.agreed") || "", undo = null, draft = null, shared = "", copied = null, hand = null;      // plates: Plates' result; before: the one before it for the same bed, shown pale until the new one is there; agreed: which pieces, on which bed, the reader leaves out: kept, for the guide is used for days; undo: a link of the list that was emptied; copied: what is said after Share by link; hand: the field that was just typed in
 
   // ------------------------------------------------------------------ words
   const { low, up, many, list, count, plainName, colourNames, wallNames } = Order;      // the guide has the same words
@@ -168,7 +168,7 @@ const PrintPage = (() => {
     Guide.draw(view("guide"), kit, { order: now.order, result: plates, says, ready, retry: retry || !!lost().length });
   }
   async function drawSee([product, ...choice]) {
-    const el = view("see"), here = () => { const [name, more] = place(); return name === "see" && more.join("/") === [product, ...choice].join("/"); };
+    const el = view("see"), here = () => { const [name, more] = place(); return name === "see" && more.join("/") === [product, ...choice].join("/"); }; if (!product) { leave(); return; }
     if (!configs[product]) { into(el, `<h1 tabindex="-1">${esc(of(product))}</h1><p class="lead">Its parts are on their way.</p>`); try { await load([product]); } catch { /* said below */ } if (!here()) return; if (index && !index.products.some(p => p.id === product)) { leave(); return; } }
     if (!configs[product]) { into(el, `<h1 tabindex="-1">${esc(of(product))}</h1><p class="lead">Its parts didn’t come.</p><p class="acts">${again}<a class="btn" href="#list">Go to the printing list</a></p>`); return; }
     const { calibers, variants, fronts } = Parts.choices(configs[product]), [caliber, variant, front] = choice, known = (l, k) => k && Object.hasOwn(l, k) ? k : Object.keys(l)[0];      // what the product hasn't is its first

@@ -81,8 +81,10 @@ const Parts = (() => {
     const profile = set ? { walls: set[0], infill: set[1], top: set[2], bottom: set[3] } : null, file = r.file ? fromRoot(x.path, r.file) : archive, solid = r.file ? file : `${archive}#${r.name}`;
     const material = r.material || MATS[r.mat] || looks.material || MATS[looks.mat] || f.material || "PLA", color = r.color || looks.color || x.c.color, brim = r.brim ?? (brims ? brims[1] : 0);
     return { key: keyOf(solid, material, color, (set ? set.join("/") : "") + (f.yours ? "/yours" : ""), brim, r.once), id: r.id || looks.id || solid, name: r.name, group: groupOf(x, { ...r, group: r.group || looks.group }), qty: n, file, material, color, profile, brim,
-      yours: !!f.yours, change: f.change || null, once: !!r.once, order: f.order ?? x.plates.length, figures: { "0.4": figure(r), "0.6": figure(r["nozzle_0.6"]) }, mesh: archive ? { archive, index } : null, halves: null, note: noteOf(f) };
+      yours: !!f.yours, change: f.change || null, once: !!r.once, order: f.order ?? x.plates.length, figures: { "0.4": figure(r), "0.6": figure(r["nozzle_0.6"]) }, mesh: archive ? { archive, index } : null, halves: null, note: noteOf(f), beside: besideOf(x, f, objects) };
   }
+  // What else is on that plate, by name: the plate's words may be of any of it
+  const besideOf = (x, f, objects) => [...new Set(objects.map(o => (o.file && x.rows.find(r => r.file === o.file) || {}).name || o.name).filter(Boolean))];
   // The plate's own words, the shortest that are whole, and its warning
   const noteOf = f => [f.short || sentence(f.say) || firstOf(sentence(f.note) || ""), f.warn].filter(Boolean).join(" ");
   function together(list) {                            // a left and a right one of the same file are one piece, twice
@@ -115,7 +117,7 @@ const Parts = (() => {
   }
   const pieces = (cfg, path, choice) => piecesOf(chosen(cfg, path, choice));
   // What each of these pieces is called among the others: [title], in their order; its name, and where several have one name, what tells them apart. of: {product, caliber, variant, front: [the names of those that ask for it]}, or nothing.
-  // The first of these that is enough for all of one name: the product, the caliber, the variant, the front, some of them together; what is different in their files' names ("small", "left"), with those if need be; a number
+  // The first of these that is enough for all of one name (a test's is the front first: that is what its shape is of): the product, the caliber, the variant, the front, some of them together; what is different in their files' names ("small", "left"), with those if need be; a number
   const ABOUT = ["product", "caliber", "variant", "front"], WAYS = Array.from({ length: 15 }, (_, i) => ABOUT.filter((_, k) => i + 1 >> k & 1)).sort((a, b) => a.length - b.length || ABOUT.indexOf(a[0]) - ABOUT.indexOf(b[0]));
   const asWords = (k, [name]) => k === "caliber" ? name : k === "front" ? `for the ${name.toLowerCase()} front` : name[0].toLowerCase() + name.slice(1);
   function titles(list) {
@@ -123,7 +125,7 @@ const Parts = (() => {
     for (const at of all.values()) {
       if (at.length < 2) continue;
       const of = i => list[i].of || {}, apart = way => at.every(i => at.every(j => i === j || way.some(k => !of(i)[k].some(n => of(j)[k].includes(n)))));      // no two of them are wanted for the same
-      const clear = k => at.every(i => (of(i)[k] || []).length === 1), usable = ABOUT.filter(clear), way = WAYS.find(w => w.every(k => usable.includes(k)) && apart(w)), say = (i, w) => w.map(k => asWords(k, of(i)[k]));      // what is for two calibers can't be called by one
+      const clear = k => at.every(i => (of(i)[k] || []).length === 1), usable = ABOUT.filter(clear), way = (at.every(i => list[i].once) ? [["front"], ...WAYS] : WAYS).find(w => w.every(k => usable.includes(k)) && apart(w)), say = (i, w) => w.map(k => asWords(k, of(i)[k]));      // what is for two calibers can't be called by one
       const bits = at.map(i => baseName(list[i].file || "").split(/[-_]/)), own = bits.map(b => b.filter(w => !bits.every(o => o.includes(w))).join(" ")), unlike = l => new Set(l).size === l.length && l.every(Boolean);
       const differs = usable.filter(k => new Set(at.map(i => of(i)[k][0])).size > 1), more = at.map((i, n) => [...say(i, differs), own[n]].filter(Boolean).join(", "));
       const tells = way ? at.map(i => say(i, way).join(", ")) : unlike(own) ? own : unlike(more) ? more : at.map((_, n) => String(n + 1)); at.forEach((i, n) => { out[i] += ", " + tells[n]; });
@@ -238,10 +240,13 @@ const Parts = (() => {
   }
   // What is bought for a wall, from the pieces of it that are printed ({id, key, qty}): [{what, n, unit, once, item, key: the piece it goes with}]
   const wallBuy = (cfg, pieces) => ((versionOf(cfg).accessories || {}).buy || []).flatMap(b => pieces.filter(p => p.id === b.for && p.qty > 0).map(p => ({ what: sentence(b.what).replace(/\.$/, ""), much: String(b.n * p.qty), n: b.n * p.qty, unit: "pc", once: false, item: sentence(b.what).replace(/\.$/, ""), key: p.key })));
-  // What a product says of itself as it was chosen: {unit, note, source: whose estimates its figures are, brims: whether they have the brims in, stl: its ZIP among the releases, layers: {nozzle: a layer's height, mm}}
+  // Of a design's words the sentences that say what is untested, assumed or to be careful of; what only describes it is in its README
+  const CAREFUL = /untested|\bnot\b[^.]*\b(printed|tested|measured)\b|printed yet|simulation|assumption|calculat|provisional|\bcheck\b|\bnever\b|^only\b/i;
+  const careful = note => note.split(/(?<=[^.\s][.!?]) +(?=[A-Z\d.])/).filter(s => CAREFUL.test(s)).join(" ");
+  // What a product says of itself as it was chosen: {unit, note: what is untested or to be careful of, source: whose estimates its figures are, brims: whether they have the brims in, stl: its ZIP among the releases, layers: {nozzle: a layer's height, mm}}
   function about(cfg, choice) {
     const { c, unit } = chosen(cfg, folder(choice.product), choice), source = c.print_source || (c.print_estimate || {}).source || "";
-    return { unit, note: c.note || "", source: source.split(/[:;]/)[0].replace(/estimate\b/, "estimates"), brims: /with the brims/i.test(source), stl: c.stl || null, layers: Object.fromEntries(Object.entries((cfg.print || {}).profiles || {}).map(([k, p]) => [k, p.layer_height])) };
+    return { unit, note: careful(c.note || ""), source: source.split(/[:;]/)[0].replace(/estimate\b/, "estimates"), brims: /with the brims/i.test(source), stl: c.stl || null, layers: Object.fromEntries(Object.entries((cfg.print || {}).profiles || {}).map(([k, p]) => [k, p.layer_height])) };
   }
   const folder = product => `products/${product}/`;      // where every product is (products/README.md)
   const bill = list => list.map(({ group, ...b }) => b);

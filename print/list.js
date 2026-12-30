@@ -3,7 +3,7 @@
 // {product: config, as it is in the file}: a config is read once, and is not to be changed after. The pieces that come of it are frozen but for their own fields. Without a document it tells nobody, and where there is no storage, or it throws, the list lasts as long as the page.
 //
 // A row: {product, caliber, variant, front, n, extra: {pieceKey: ±n}}, or a Playground's wall: {product, wall: {frames, drawers: [[caliber, variant, front, how many drawers]], joints: {accessory id: n}}, n, extra}
-// Stored, under "print.list": {v: 1, rows, wall: {product: false | {pieceKey: ±n}}, settings, done: [plateKey]}. "wall" is what the reader said of a product's "For the wall" row: taken away, or with pieces of their own; nothing: it is on as it comes
+// Stored, under "print.list": {v: 1, rows, wall: {product: false | {pieceKey: ±n}}, settings, done: [plateKey], dropped: whether ticks were thrown away and nobody has seen to it yet}. "wall" is what the reader said of a product's "For the wall" row: taken away, or with pieces of their own; nothing: it is on as it comes
 // Every change fires "printlist" on the document, another tab's too; its detail: {ticksDropped}, true when the change threw away a tick
 // A piece that row(), wall() and order() give has title, what it is called among the others there (Parts.titles()), and in a row need, how many the row takes by itself; order()'s has of, what asks for it: {product, caliber, variant, front: [names]}
 // A piece's key, here and in "extra" and "settings.petg", is the product's own (Parts); order() gives the pieces the keys they have after the settings
@@ -49,7 +49,7 @@ const PrintList = (() => {
   }
 
   // ------------------------------------------------------------------ what is kept
-  const stateOf = o => ({ v: 1, rows: rowsOf(o.rows), wall: wallsOf(o.wall), settings: settingsOf(o.settings), done: Array.isArray(o.done) ? o.done.filter(k => typeof k === "string") : [] });
+  const stateOf = o => ({ v: 1, rows: rowsOf(o.rows), wall: wallsOf(o.wall), settings: settingsOf(o.settings), done: Array.isArray(o.done) ? o.done.filter(k => typeof k === "string") : [], dropped: o.dropped === true });
   function load() {
     try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 1) return stateOf(o); } catch { /* none, broken, or no storage: an empty list */ }
     return stateOf({});
@@ -64,7 +64,7 @@ const PrintList = (() => {
   const plates = () => { const { bed, nozzle, petg, same, tests } = state.settings; return JSON.stringify([state.rows, state.wall, bed, nozzle, petg, same, tests]); };
   function change(f) {
     const was = JSON.stringify(state), of = plates(); f();
-    let dropped = false; if (plates() !== of) { dropped = state.done.length > 0; state.done = []; }
+    let dropped = false; if (plates() !== of) { dropped = state.done.length > 0; state.done = []; state.dropped ||= dropped; }
     const now = JSON.stringify(state); if (now === was) return;
     try { localStorage.setItem(KEY, now); } catch { /* it stays in memory */ }
     tell(dropped);
@@ -231,10 +231,12 @@ const PrintList = (() => {
 
   // A plate's tick: done(key) says whether it has one; done(key, true or false) sets it
   function done(plate, on) {
-    if (on !== undefined) change(() => { state.done = state.done.filter(k => k !== plate).concat(on ? [plate] : []); });
+    if (on !== undefined) change(() => { if (on) state.dropped = false; state.done = state.done.filter(k => k !== plate).concat(on ? [plate] : []); });
     return state.done.includes(plate);
   }
+  // Whether a change threw ticks away, also before a reload; dropped(false) puts it away, and so does the next tick
+  function dropped(is) { if (is === false) change(() => { state.dropped = false; }); return state.dropped; }
 
-  return { all, add, set, setPiece, remove, count, settings, row, wall, setWall, printed, order, link, fromLink, replace, done };
+  return { all, add, set, setPiece, remove, count, settings, row, wall, setWall, printed, order, link, fromLink, replace, done, dropped };
 })();
 if (typeof module !== "undefined") module.exports = PrintList;
