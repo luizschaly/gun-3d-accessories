@@ -555,20 +555,20 @@ def longest_bridge(cs, below):
     return min(way(cs, below), way(cs.rotate(90), below.rotate(90)))
 
 
-def sloping_bridge(m, cs, z0, z1):
+def sloping_bridge(m, cs, z0, z1, bridge=longest_bridge):
     """The same of a ceiling that isn't level: in every layer from z0 to z1 what is new of it has to be a bridge by itself."""
     longest, near = 0.0, cs.offset(0.05, JoinType.Miter)
     for low in np.arange(z0 - 0.05, z1, LAYER):
         below = m.slice(low)
         new = [c for c in ((m.slice(low + LAYER) - below) ^ near).decompose() if c.area() > 0.05]
-        longest = max([longest] + [longest_bridge(c, below) for c in new])
+        longest = max([longest] + [bridge(c, below) for c in new])
     return longest
 
 
-def overhangs(m):
+def overhangs(m, bridge=longest_bridge):
     """What prints over air: every patch of faces that lean out more than 45 degrees (half a degree for rounding) and are wider
     than 0.6 mm; and every piece of a layer that has nothing of the layer below under it, however its edge leans. Gives (how
-    high, how long a bridge), endless if it is no bridge."""
+    high, how long a bridge), endless if it is no bridge; bridge(ceiling, what is under it) measures one."""
     mesh = to_mesh(m)
     down = (mesh.face_normals[:, 2] < -math.sin(math.radians(45.5))) & (mesh.triangles_center[:, 2] > 0.05)
     joined = mesh.face_adjacency[down[mesh.face_adjacency].all(axis=1)]
@@ -586,7 +586,7 @@ def overhangs(m):
         if cs.offset(-0.3, JoinType.Round).is_empty():
             continue
         z0, z1 = tris[:, :, 2].min(), tris[:, :, 2].max()
-        out.append((round(float(z0), 2), round(longest_bridge(cs, m.slice(z0 - 0.05)) if z1 - z0 < 0.01 else sloping_bridge(m, cs, z0, z1), 2)))
+        out.append((round(float(z0), 2), round(bridge(cs, m.slice(z0 - 0.05)) if z1 - z0 < 0.01 else sloping_bridge(m, cs, z0, z1, bridge), 2)))
     below = m.slice(LAYER / 2)
     for k in range(1, math.ceil(m.bounding_box()[5] / LAYER - 0.5)):      # each layer's middle
         layer = m.slice((k + 0.5) * LAYER)

@@ -27,10 +27,11 @@ SEG = 144
 MANY = {"22-lr": 19}                    # 12 otherwise: three in the middle, nine around them; 19 is one, six and twelve
 ASIDE = 5.5                             # degrees: the twelve are turned so far, for each tongue to stand in the middle between two outer holes
 WALL, HEADS = 1.2, 0.7                  # at least between two holes, and beside the outer ones; and between two rounds' heads
-LEAD = 0.4                              # a hole is wider by this at its top, 45 degrees: a bullet finds its way in by itself
+LEAD = 0.2                              # a hole is wider by this at its top, and the deck cut back so far at its edge, 45 degrees: more would leave a lip thinner than two lines between them. A nose finds its way in by its own shape
+BESIDE = {"308-win": 0.3}               # mm: more round the outer holes, where the head of a long round that leans would meet the lid's lugs
 PART_AT, GRIPS = 0.36, 10.2             # the lid begins about so far up the can: the deck is raised for it, as far as every head still stands so far over it, for two fingers
 OVER_HEAD = 0.4                         # from the round that stands highest, whatever its nose, to the lid
-FOAM, FOAM_OUT = 2.0, 0.3               # a disc that may lie in the lid, over the rounds in the middle: its thickness, and how far it stands out of its place: less than the lid is over a head, so it presses on none
+FOAM = 2.0                              # a disc that may lie in the lid, over the rounds in the middle, flush: its thickness. The edge of a head that leans is up to 0.22 mm higher than upright, so nothing in the lid may stand out
 
 # ---------------------------------------------------------------- the walls
 FLOOR, ROOF = 1.2, 1.2                  # under the noses, and over the foam's place, where they are thinnest
@@ -77,7 +78,7 @@ def can(cid) -> SimpleNamespace:
     cal, (at, apart) = CALIBERS[cid], holes(cid)
     k = SimpleNamespace(id=cid, cal=cal, holes=at, apart=apart, hole=N.body_hole(cal), rim=cal["cartridge"]["rim_diameter"], long=cal["cartridge"]["overall_length"])
     k.r_out = max(math.hypot(*p) for p in at)                         # the outer rounds' middles
-    k.r_neck = round(k.r_out + k.hole / 2 + WALL, 2)
+    k.r_neck = round(k.r_out + k.hole / 2 + WALL + BESIDE.get(cid, 0.0), 2)
     k.r_lug = round(k.r_neck + LUG, 2)
     k.r_skirt = round(k.r_lug + CLEAR, 2)                             # the lid's inside where it goes over the neck
     k.r = round(k.r_skirt + SKIRT, 2)
@@ -85,7 +86,7 @@ def can(cid) -> SimpleNamespace:
     heads = [k.z_floor + stands(cal, nose)[1] for nose in N.noses(cal)]
     k.z_head = round(max(heads), 2)
     k.z_ceiling = round(k.z_head + OVER_HEAD, 2)
-    k.z_top = round(k.z_ceiling + FOAM - FOAM_OUT + ROOF + SINK + 0.1, 2)
+    k.z_top = round(k.z_ceiling + FOAM + ROOF + SINK + 0.1, 2)
     k.z_deck = round(max(k.z_floor + N.least_deck_top(cal, 0.0, 10.0), min(PART_AT * k.z_top + LOCK_H, min(heads) - GRIPS)), 2)
     k.r_foam = round(min(math.hypot(*p) for p in at[-12 if len(at) == 19 else -9:]) - 0.5, 1)
     k.z_lug = k.z_deck - 0.3                                          # the top of the base's lugs
@@ -210,7 +211,7 @@ def base(k, ring=True) -> Manifold:
         step = k.r_lug
         body += turned([(0, z_step - 1), (step, z_step - 1), (step, k.z_rim - 0.4), (step - 0.3, k.z_rim - 0.1), (0, k.z_rim - 0.1)])
         body += around(part_of(snap(k, step), 70.0, 100.0))
-    neck = turned([(0, z_step - 1), (k.r_neck, z_step - 1), (k.r_neck, k.z_deck - 0.5), (k.r_neck - 0.5, k.z_deck), (0, k.z_deck)])
+    neck = turned([(0, z_step - 1), (k.r_neck, z_step - 1), (k.r_neck, k.z_deck - LEAD), (k.r_neck - LEAD, k.z_deck), (0, k.z_deck)])
     lug = [(k.r_neck - 1, k.z_lug), (k.r_lug - 0.3, k.z_lug), (k.r_lug, k.z_lug - 0.3), (k.r_lug, k.z_lug - LAND), (k.r_neck, k.z_slope), (k.r_neck - 1, k.z_slope)]
     post = [(k.r_neck - 1, k.z_lug - 0.5), (k.r_lug, k.z_lug - 0.5), (k.r_lug, k.z_rim - 0.5), (k.r_neck - 1, k.z_rim - 0.5)]
     m = body + neck + around(part_of(lug, free(k), 120.0)) + around(part_of(post, 120.0 - POST, 120.0))
@@ -275,8 +276,8 @@ def lid(k) -> Manifold:
     r, top = k.r, k.z_top
     outside = turned([(0, k.z_rim), (r - 0.4, k.z_rim), (r, k.z_rim + 0.4), (r, top), (0, top)]) ^ gem(k.r_top, top, k.r_top + top, 0.0)
     wide = inside(k)
-    room = turned([(0, k.z_rim - 1), (k.r_skirt, k.z_rim - 1), (k.r_skirt, k.z_deck + 0.8), (wide, k.z_deck + 0.8 + k.r_skirt - wide), (wide, k.z_ceiling - 0.8), (wide - 0.8, k.z_ceiling), (k.r_foam, k.z_ceiling), (k.r_foam, k.z_ceiling + FOAM - FOAM_OUT),
-                   (0, k.z_ceiling + FOAM - FOAM_OUT)])
+    room = turned([(0, k.z_rim - 1), (k.r_skirt, k.z_rim - 1), (k.r_skirt, k.z_deck + 0.8), (wide, k.z_deck + 0.8 + k.r_skirt - wide), (wide, k.z_ceiling - 0.8), (wide - 0.8, k.z_ceiling), (k.r_foam, k.z_ceiling), (k.r_foam, k.z_ceiling + FOAM),
+                   (0, k.z_ceiling + FOAM)])
     m = outside - room
     tip, z = k.r_neck + CLEAR, k.z_slope + CLEAR - UP
     lug = [(tip + 0.3, z - LID_LAND), (k.r_skirt + 0.5, z - LID_LAND), (k.r_skirt + 0.5, z + LUG + 0.5), (tip, z), (tip, z - LID_LAND + 0.3)]

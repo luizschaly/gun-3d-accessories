@@ -9,12 +9,11 @@ import math
 import sys
 
 import numpy as np
-from manifold3d import CrossSection, JoinType, Manifold
+from manifold3d import CrossSection, JoinType, Manifold, OpType
 
 import can as C
 from geometry import circle, ext, rect, size, to_mesh
 sys.path.append(str(C.ROOT / "products/cartridge-slider/generator"))
-import checks_shared as S                                            # noqa: E402
 from checks_shared import need, overhangs, run, torn                 # noqa: E402  what the slider's checks measure a print with
 from pool import pmap                                                # noqa: E402
 import nose as N                                                     # noqa: E402
@@ -28,6 +27,7 @@ LEAN, LEAN_OTHERS = 3.0, 5.0        # degrees: a usual round, and one with anoth
 SKIN, GAP, BRIDGE, BED = 0.8, 0.4, 12.0, 180.0      # mm: the thinnest wall, the narrowest gap that stays open, the longest bridge, the bed
 E_PETG, MU = 2000.0, 0.3            # MPa; their friction on each other (both assumed)
 ALONG, ACROSS = 50.0, 25.0          # MPa: what printed PETG stands along its layers, and across them (assumed)
+CLEAR_OF = 0.1                      # mm: whatever a round doesn't stand on stays so far from it, also when it leans
 OVER = 3.0                          # so many times over a lug has to stand a pull
 STRAIN = 2.5                        # %: a tongue of PETG that bends along its layers springs back from this (assumed)
 PULL = 100.0                        # N: two hands that pull at a shut lid
@@ -50,12 +50,23 @@ class Built:
         self.hole = (self.base ^ ext(circle(k.hole / 2 + 1.0, x, y), k.z_floor - 1, k.z_deck + 1)).translate((-x, -y, 0))
         self.z = {nose: N.lands(self.seat, m, high=12.0) for nose, m in self.shapes.items()}
         self.rounds = {nose: N.stand_ins(k.cal, k.holes, z + 0.002, nose) for nose, z in self.z.items()}
+        # leaning: how each nose stands from upright to as far as it goes by itself; and all the room its head takes over the deck then, to whatever side it leans, there or half way, at one hole and at all of them
+        self.leaning = {nose: N.leaning(self.seat, self.hole, m, m.bounding_box()[5] / 2) for nose, m in self.shapes.items()}
+        self.head = {nose: self.head_room(nose) for nose in self.shapes}
+        self.heads = {nose: Manifold.batch_boolean([m.translate((x, y, 0)) for x, y in k.holes], OpType.Add) for nose, m in self.head.items()}
         self.tongues = C.around(C.tongue(k))
         # without the outer millimetre, which the hexagons, the label and the marks are cut into and nothing touches: far fewer faces
         smooth = ext(circle(k.r - C.SUNK - C.DEEP), -1, 200)
         self.core, self.inner = self.base ^ smooth, self.lid ^ smooth
         out = self.tongues - ext(circle(k.r_neck), 0, 99)
         self.stiff = {name: m - C.around(C.pocket(k)) - out for name, m in (("ring", self.base), ("plain", self.plain))}      # without what springs
+
+    def head_room(self, nose):
+        poses, top = self.leaning[nose], []
+        for deg, x, z, far in {poses[0], poses[len(poses) // 2], poses[-1]} if poses else ():
+            leant = [self.shapes[nose].rotate((0, deg, 0)).translate((at, 0, z + 0.002)).trim_by_plane((0, 0, 1), self.k.z_deck + 0.5) for at in (x, far)]
+            top += [m.rotate((0, 0, a)) for m in leant for a in range(0, 360, 10)]
+        return Manifold.batch_hull(top)
 
     def lid_at(self, turn=0.0, up=0.0):
         return self.lid.rotate((0, 0, turn)).translate((0, 0, up))
@@ -88,7 +99,7 @@ def stands(b):
         z, tall = b.z[nose], m.bounding_box()[5]
         on = sum(ov(b.core, m.translate((x, y, z - 0.1))) > TOUCH for x, y in k.holes)
         way = max(ov(b.core, b.rounds[nose].translate((0, 0, up))) for up in np.arange(0.0, k.z_deck, 1.0))
-        lean = N.leans(b.seat, b.hole, m, tall / 2)
+        lean = b.leaning[nose][-1][0] if b.leaning[nose] else None
         now = {"stands_higher_mm": round(z - k.z_floor, 2), "head_mm": round(z + tall, 2), "over_the_deck_mm": round(z + tall - k.z_deck, 2), "on_its_way_mm3": round(way, 3), "leans_deg": lean}
         if lean is not None:
             now["heads_touch"] = 2 * math.sin(math.radians(lean)) * tall > gap
@@ -97,33 +108,38 @@ def stands(b):
 
 
 def lid_room(b):
-    """Shut, the lid is 0.4 mm over the round that stands highest, whatever its nose; there it is flat; and it presses on none, with the foam disc in it or without. Nothing in it is lower over any round, also one that leans."""
+    """Shut, the lid is 0.4 mm over the round that stands highest, whatever its nose, upright; there it is flat, and nothing in it is lower over any round. A round that leans has the edge of its head higher and further out: lid and foam disc stay at
+    least CLEAR_OF from it too, to whatever side it leans, and so do the lid's lugs as they go past."""
     k = b.k
     heads = {nose: b.z[nose] + m.bounding_box()[5] for nose, m in b.shapes.items()}
     free = {nose: round(k.z_ceiling - h, 2) for nose, h in heads.items()}
     highest = max(heads, key=heads.get)
-    foam = Manifold.cylinder(C.FOAM, k.r_foam - 0.5, k.r_foam - 0.5, 64).translate((0, 0, k.z_ceiling - C.FOAM_OUT))
+    foam = Manifold.cylinder(C.FOAM, k.r_foam - 0.5, k.r_foam - 0.5, 64).translate((0, 0, k.z_ceiling))
     met = {nose: ov(b.lid + foam, r) for nose, r in b.rounds.items()}
     outer = [p for p in k.holes if math.hypot(*p) > k.r_foam]
     over = min(ov(b.lid, b.shapes[highest].translate((x, y, b.z[highest] + C.OVER_HEAD + 0.05))) for x, y in outer)        # every outer round meets the flat first
+    met_leaning = {name: max(ov(m, r) for r in b.heads.values()) for name, m in (("lid", b.lid), ("disc", foam))}
+    peak = max(m.bounding_box()[5] for m in b.head.values())
+    leaning = {"lid": k.z_ceiling - peak, "disc": k.z_ceiling - peak, "lugs": k.r_neck + C.CLEAR - k.r_out - max(m.bounding_box()[3] for m in b.head.values())}
     under = b.lid ^ ext(circle(k.r_out + k.rim / 2 + 0.2), k.z_deck + 1.5, k.z_ceiling - 0.01)
-    return need(abs(free[highest] - C.OVER_HEAD) <= 0.02 and min(free.values()) >= C.OVER_HEAD - 0.02 and max(met.values()) <= TOUCH and over > TOUCH and under.volume() <= TOUCH,
-                over_mm=free, highest=highest, most_met_mm3=round(max(met.values()), 3), lower_mm3=round(under.volume(), 3), middle_ones_mm=round(C.FOAM - C.FOAM_OUT + C.OVER_HEAD, 2), foam_disc_mm=[round(2 * k.r_foam - 1, 1), C.FOAM])
+    return need(abs(free[highest] - C.OVER_HEAD) <= 0.02 and min(free.values()) >= C.OVER_HEAD - 0.02 and max(met.values()) <= TOUCH and over > TOUCH and under.volume() <= TOUCH and max(met_leaning.values()) <= TOUCH and min(leaning.values()) >= CLEAR_OF - 0.005,
+                over_mm=free, highest=highest, most_met_mm3=round(max(met.values()), 3), lower_mm3=round(under.volume(), 3), middle_ones_mm=round(C.FOAM + C.OVER_HEAD, 2), foam_disc_mm=[round(2 * k.r_foam - 1, 1), C.FOAM],
+                leaning_mm={n: round(v, 2) for n, v in leaning.items()}, leaning_met_mm3={n: round(v, 3) for n, v in met_leaning.items()})
 
 
 def turns(b):
-    """The lid comes straight down between the lugs, turns shut and is stopped at both ends; on its way it touches nothing but the tongues' bumps, and at either end not those. Shut it is held by its three lugs. The same without the coloured ring."""
+    """The lid comes straight down between the lugs, turns shut and is stopped at both ends; on its way it touches nothing but the tongues' bumps, and at either end not those; and no round, also not one that leans to whatever side, turning or lifted. Shut it is held by its three lugs. The same without the coloured ring."""
     k, out = b.k, {}
     need(k.turn <= 90, turn=k.turn)
     for name, stiff, whole_, ring in (("ring", b.stiff["ring"], b.base, b.ring), ("plain", b.stiff["plain"], b.plain, Manifold())):
         still, low = (stiff + ring).trim_by_plane((0, 0, 1), k.z_rim - C.RING_H - 1), b.lid.trim_by_plane((0, 0, -1), -(k.z_deck + 2))      # where the two are near each other
-        way = max(max(ov(still, low.rotate((0, 0, t))), *(ov(r, b.inner.rotate((0, 0, t))) for r in b.rounds.values())) for t in np.append(np.arange(0, k.turn, 2.0), k.turn))
+        way = max(max(ov(still, low.rotate((0, 0, t))), *(ov(r, b.inner.rotate((0, 0, t))) for r in b.heads.values())) for t in np.append(np.arange(0, k.turn, 2.0), k.turn))
         ends = [ov(whole_ + ring, b.lid_at(t)) for t in (0.0, k.turn)]
         bump = max(ov(b.tongues, low.rotate((0, 0, t))) for t in np.arange(0, k.turn, 2.0))
-        lifts = max(max(ov(whole_ + ring, m), *(ov(r, m) for r in b.rounds.values())) for up in np.arange(0.0, k.z_deck - k.z_rim + 2, 0.5) for m in [b.inner.rotate((0, 0, k.turn)).translate((0, 0, up))])
-        lifts = max([lifts] + [ov(r, b.inner.rotate((0, 0, k.turn)).translate((0, 0, up))) for r in b.rounds.values() for up in np.arange(k.z_deck - k.z_rim + 2, k.z_top, 3.0)])
+        lifts = max(max(ov(whole_ + ring, m), *(ov(r, m) for r in b.heads.values())) for up in np.arange(0.0, k.z_deck - k.z_rim + 2, 0.5) for m in [b.inner.rotate((0, 0, k.turn)).translate((0, 0, up))])
+        lifts = max([lifts] + [ov(r, b.inner.rotate((0, 0, k.turn)).translate((0, 0, up))) for r in b.heads.values() for up in np.arange(k.z_deck - k.z_rim + 2, k.z_top, 1.0)])
         stops = [ov(stiff, b.lid_at(t)) for t in (-1.0, k.turn + 1.0)]
-        rises = next(up for up in np.arange(0.0, 2.0, 0.01) if ov(stiff, b.lid_at(0.0, up)) > TOUCH)
+        rises = next((up for up in np.arange(0.0, 2.0, 0.01) if ov(stiff, b.lid_at(0.0, up)) > TOUCH), math.inf)      # without its lugs, for ever
         held = (stiff ^ b.lid_at(0.0, 0.8)).decompose()
         out[name] = need(way <= RUB and max(ends) <= TOUCH and bump > 0.05 and lifts <= RUB and min(stops) > TOUCH and len(held) == 3 and rises <= 0.4, turn_deg=round(k.turn, 1), turning_mm3=round(way, 3), shut_and_open_mm3=[round(v, 3) for v in ends],
                          lifting_mm3=round(lifts, 3), lugs=len(held), can_be_lifted_mm=round(float(rises), 2))
@@ -208,9 +224,6 @@ def longest_bridge(cs, below):
     return max(grid.values(), default=0.0)
 
 
-S.longest_bridge = longest_bridge
-
-
 def poses(b):
     """The parts as they print: the base upright, the lid on its top, the ring flat."""
     return {"base": b.base, "base-plain": b.plain, "lid": C.printed("lid", b.lid), "ring": C.printed("ring", b.ring), **{n: C.printed(n, m) for n, m in b.test.items()}}
@@ -220,16 +233,32 @@ def prints(b):
     """Each part as it prints stands on the bed, and has nothing steeper than 45 degrees over air but short bridges."""
     out = {}
     for name, m in poses(b).items():
-        hang = overhangs(m)
+        hang = overhangs(m, longest_bridge)
         out[name] = need(abs(m.bounding_box()[2]) < 1e-6 and max(size(m)) <= BED and all(w <= BRIDGE for _, w in hang), part=name, size_mm=size(m), bridges_mm=sorted({w for _, w in hang}), at=sorted({(z, w) for z, w in hang if w > BRIDGE})[:5])
         out[name].pop("part"), out[name].pop("at")
     return out
 
 
+def behind(cs, r) -> list:
+    """Where an outside wall is thinner than SKIN, [(degrees, mm)]: along a ray every two degrees, all that is left of it, where that ends in the millimetre thick() leaves out, r from the axis."""
+    rays = CrossSection([[(1.0, -0.005), (99.0, -0.005), (99.0, 0.005), (1.0, 0.005)]])
+    star, out = CrossSection.batch_boolean([rays.rotate(a) for a in range(0, 360, 2)], OpType.Add), []
+    for piece in (cs ^ star).decompose():
+        p = piece.to_polygons()[0]
+        far = np.hypot(p[:, 0], p[:, 1])
+        if piece.area() < 0.005 * (far.max() - far.min()):            # not the whole ray: the side of a mark runs along it
+            continue
+        if far.max() > r - C.SUNK - C.DEEP and far.max() - far.min() < SKIN - 0.01:
+            x, y = p.mean(axis=0)
+            out.append((round(math.degrees(math.atan2(y, x))), round(float(far.max() - far.min()), 2)))
+    return out
+
+
 def thick(b):
-    """No wall thinner than SKIN, nor a gap narrower than GAP, without the outer millimetre that the hexagons, the label and the marks are cut into (their grooves narrow to a point there): so what is left behind them is what counts. In slices about every half millimetre as it prints. A slope that runs out is thin in one slice, but not in the next at the same place."""
-    out = {}
+    """No wall thinner than SKIN, nor a gap narrower than GAP. The outside wall is measured along rays, with all that is cut into it. The rest without the outer millimetre that the hexagons, the label and the marks are cut into (their grooves narrow to a point there): so what is left behind them is what counts. In slices about every half millimetre as it prints. A slope that runs out is thin in one slice, but not in the next at the same place; the deck's very top, where the holes and its edge are cut back, is looked at by itself."""
+    k, out = b.k, {}
     for name, m in poses(b).items():
+        full = m
         if name != "ring":
             m = m ^ ext(circle(b.k.r - C.SUNK - C.DEEP), -1, 200)
         top = m.bounding_box()[5]
@@ -243,7 +272,9 @@ def thick(b):
         thin, tight = lost(-r, r + 0.02, lambda moved, cs: cs - moved), lost(q, -q - 0.02, lambda moved, cs: moved - cs)
         points = [torn(cs, r) for cs in cuts]
         at = [round(float(z), 1) for z, a, c, d in zip(zs, points, points[1:], points[2:]) if a and c and d]
-        need(not thin and not tight and not at, part=name, thin_at_z_x_y=thin[:4], tight_at_z_x_y=tight[:4], thin_at_a_point_at_z=at[:4])
+        shell = [(round(float(z), 1), *hit) for z in zs for hit in behind(full.slice(z), k.r)] if name != "ring" else []
+        lip = [tuple(round(v, 1) for v in c.bounds()) for cs in ([full.slice(top - 0.02)] if name in ("base", "base-plain") else []) for c in (cs - cs.offset(-r, JoinType.Miter).offset(r + 0.02, JoinType.Miter)).decompose() if c.area() > 0.15]
+        need(not thin and not tight and not at and not shell and not lip, part=name, outside_at_z_deg_mm=shell[:4], deck_top_at_x_y=lip[:4], thin_at_z_x_y=thin[:4], tight_at_z_x_y=tight[:4], thin_at_a_point_at_z=at[:4])
         out[name] = len(cuts)
     return {"walls_from_mm": SKIN, "gaps_from_mm": GAP, "slices": out}
 

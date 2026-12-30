@@ -26,13 +26,13 @@ OUT = f"models/{VERSION}"
 # PrusaSlicer 2.7.2 estimates per part, as printed: time and grams with a 0.4 mm nozzle (0.2 mm layers, 0.45 mm lines), then with a 0.6 mm one (0.3 mm layers, 0.65 mm lines, 2 perimeters). 3 perimeters, 15 % gyroid, 5 top and 4 bottom layers,
 # PETG at 1.27 g/cm3. Speeds, mm/s (MK3S class): perimeters 45, outer and small ones 25, infill 80, top 40, bridges 40, first layer 20, travel 180. No brims, no supports. Refreshed by hand after a change (tools/estimates.py tells which).
 SLICED = {
-    "9mm-luger": {"base": ("2h43", 26.1, "1h22", 26.9), "base-plain": ("2h43", 26.3, "1h22", 27.3), "lid": ("1h35", 17.7, "0h46", 18.5), "ring": ("0h05", 1.0, "0h02", 1.0), "test-lock-base": ("0h55", 9.0, "0h28", 9.6), "test-lock-lid": ("0h23", 3.3, "0h11", 3.3)},
-    "45-acp": {"base": ("3h15", 34.5, "1h42", 35.4), "base-plain": ("3h14", 34.6, "1h41", 35.6), "lid": ("2h14", 22.3, "0h57", 23.5), "ring": ("0h06", 1.1, "0h03", 1.1), "test-lock-base": ("1h06", 11.4, "0h34", 12.1), "test-lock-lid": ("0h29", 3.7, "0h13", 3.7)},
-    "38-tpc": {"base": ("2h44", 26.1, "1h22", 26.9), "base-plain": ("2h43", 26.4, "1h22", 27.4), "lid": ("1h36", 18.0, "0h46", 18.6), "ring": ("0h05", 1.0, "0h02", 1.0), "test-lock-base": ("0h55", 9.0, "0h28", 9.6), "test-lock-lid": ("0h24", 3.3, "0h11", 3.3)},
-    "38-spl": {"base": ("3h13", 31.5, "1h37", 32.4), "base-plain": ("3h13", 31.5, "1h37", 32.7), "lid": ("1h48", 16.2, "0h44", 16.6), "ring": ("0h05", 1.0, "0h02", 1.0), "test-lock-base": ("1h02", 10.4, "0h31", 11.1), "test-lock-lid": ("0h22", 2.8, "0h10", 2.8)},
-    "357-mag": {"base": ("3h13", 31.4, "1h37", 32.5), "base-plain": ("3h13", 31.5, "1h37", 32.8), "lid": ("1h49", 16.1, "0h45", 16.6), "ring": ("0h05", 1.0, "0h02", 1.0), "test-lock-base": ("1h02", 10.4, "0h31", 11.2), "test-lock-lid": ("0h22", 2.8, "0h10", 2.8)},
-    "22-lr": {"base": ("2h08", 17.2, "0h59", 17.8), "base-plain": ("2h08", 17.3, "0h59", 18.1), "lid": ("1h12", 11.8, "0h37", 12.4), "ring": ("0h04", 0.8, "0h02", 0.8), "test-lock-base": ("0h40", 6.6, "0h20", 6.9), "test-lock-lid": ("0h21", 2.6, "0h10", 2.6)},
-    "308-win": {"base": ("5h36", 59.5, "2h55", 60.5), "base-plain": ("5h37", 59.5, "2h54", 60.8), "lid": ("3h00", 25.6, "1h15", 26.5), "ring": ("0h06", 1.1, "0h03", 1.1), "test-lock-base": ("1h11", 12.2, "0h36", 13.0), "test-lock-lid": ("0h25", 3.3, "0h11", 3.3)},
+    "9mm-luger": {"base": ("2h44", 26.3, "1h23", 27.3), "base-plain": ("2h43", 26.4, "1h23", 27.7), "lid": ("1h36", 18.0, "0h46", 18.9), "ring": ("0h05", 1.0, "0h02", 1.0), "test-lock-base": ("0h55", 9.1, "0h28", 9.7), "test-lock-lid": ("0h23", 3.3, "0h11", 3.3)},
+    "45-acp": {"base": ("3h18", 34.8, "1h43", 35.9), "base-plain": ("3h17", 35.0, "1h42", 36.1), "lid": ("2h17", 23.0, "0h58", 23.8), "ring": ("0h06", 1.1, "0h03", 1.1), "test-lock-base": ("1h07", 11.6, "0h34", 12.1), "test-lock-lid": ("0h29", 3.7, "0h13", 3.7)},
+    "38-tpc": {"base": ("2h44", 26.3, "1h23", 27.3), "base-plain": ("2h44", 26.5, "1h23", 27.7), "lid": ("1h36", 18.0, "0h46", 18.9), "ring": ("0h05", 1.0, "0h02", 1.0), "test-lock-base": ("0h55", 9.1, "0h28", 9.7), "test-lock-lid": ("0h23", 3.4, "0h11", 3.3)},
+    "38-spl": {"base": ("3h14", 31.7, "1h37", 32.4), "base-plain": ("3h15", 31.8, "1h37", 32.8), "lid": ("1h48", 16.2, "0h44", 16.9), "ring": ("0h05", 1.0, "0h02", 1.0), "test-lock-base": ("1h02", 10.5, "0h31", 11.2), "test-lock-lid": ("0h23", 2.8, "0h10", 2.8)},
+    "357-mag": {"base": ("3h15", 31.7, "1h37", 32.6), "base-plain": ("3h14", 31.8, "1h38", 32.9), "lid": ("1h50", 16.4, "0h45", 16.9), "ring": ("0h05", 1.0, "0h02", 1.0), "test-lock-base": ("1h02", 10.5, "0h31", 11.2), "test-lock-lid": ("0h22", 2.8, "0h10", 2.8)},
+    "22-lr": {"base": ("2h09", 17.3, "0h59", 17.8), "base-plain": ("2h08", 17.4, "0h59", 18.2), "lid": ("1h13", 12.0, "0h38", 12.7), "ring": ("0h04", 0.8, "0h02", 0.8), "test-lock-base": ("0h41", 6.6, "0h20", 6.9), "test-lock-lid": ("0h21", 2.6, "0h10", 2.6)},
+    "308-win": {"base": ("5h38", 60.1, "2h55", 61.3), "base-plain": ("5h41", 60.5, "2h57", 61.9), "lid": ("3h06", 26.0, "1h17", 27.0), "ring": ("0h06", 1.1, "0h03", 1.1), "test-lock-base": ("1h10", 12.6, "0h37", 13.5), "test-lock-lid": ("0h25", 3.3, "0h11", 3.3)},
 }
 SETTINGS = "PETG, 0.2 mm layers, 3 perimeters, 15 % gyroid infill, 5 solid layers on top and 4 below; no supports and no brim"      # as in the 3MF files, for other slicers
 PROFILES = {"0.4": {"nozzle": 0.4, "layer_height": 0.2, "extrusion_width": 0.45, "perimeters": 3, "infill": "15 % gyroid", "note": "top / bottom layers 5 / 4"},
@@ -41,7 +41,7 @@ SOURCE = "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm 
 
 BODY, LID = "#343C3A", "#414A48"                                     # graphite, the lid a little lighter
 # The viewer's groups of pieces, in menu order: {id: (name, the ids of its pieces)}. A piece's id is its row's
-GROUPS = {"body": ("Body", ["base", "test-lock-base"]), "lid": ("Lid", ["lid", "test-lock-lid"]), "ring": ("Accent ring", ["ring"])}
+GROUPS = {"body": ("Body", ["base", "test-lock-base"]), "lid": ("Lid and lock", ["lid", "test-lock-lid"]), "ring": ("Accent ring", ["ring"])}
 NAMES = {"base": "Base", "lid": "Lid", "ring": "Accent ring", "test-lock-base": "Lock test, base's half", "test-lock-lid": "Lock test, lid's half"}
 FOAM_DISC = "a 2 mm closed-cell foam disc, {} mm across, for the hollow in the lid: it takes some of the rattle"
 
@@ -124,13 +124,14 @@ def entry(cid, found, ring=True):
     click, room = found["clicks"], found["lid_room"]["over_mm"]
     lean = max(v["leans_deg"] for v in found["stands"].values())
     disc = f"{found['lid_room']['foam_disc_mm'][0]:g}"
+    near = min(found["lid_room"]["leaning_mm"][n] for n in ("lid", "disc"))
     n = len(k.holes)
     specs = {
         "Holds": f"{n} rounds of {cal['name']}, bullets down: {'one in the middle, six and twelve around it' if n == 19 else 'three in the middle and nine around them'}",
         "Size": f"{2 * k.r:.1f} mm across, {k.z_top:.1f} mm high",
         "Rounds": f"each stands with its nose in a seat and its case in a round hole, {k.hole:.2f} mm wide. At least {min(v['over_the_deck_mm'] for v in found['stands'].values()):.1f} mm of it stands out, to grip. Estimated: by itself it leans up to {usual['leans_deg']:g}°"
                   + (f", with another nose up to {max(v['leans_deg'] for v in others):g}°" if others else "") + ", so two that lean toward each other can touch with their rims",
-        "Lid": f"flat inside, {C.OVER_HEAD:g} mm over the round that stands highest, whatever its nose, and {room['usual']:g} mm over a usual one. It presses on none. A hollow in its middle takes a 2 mm foam disc, {disc} mm across, if you want less rattle",
+        "Lid": f"flat inside, {C.OVER_HEAD:g} mm over the round that stands highest, whatever its nose, and {room['usual']:g} mm over a usual one. Estimated: the edge of a head that leans still has {near:g} mm, so it presses on none. A hollow in its middle takes a 2 mm foam disc, {disc} mm across, flush with the rest, if you want less rattle",
         "Lock": f"three lugs and a turn of {k.turn:.0f}°, clockwise to shut. A click at both ends, about {click['as drawn']['at_the_rim_n']:.0f} N at the rim, {click['thin']['at_the_rim_n']:.0f} to {click['fat']['at_the_rim_n']:.0f} N from a printer that is 0.1 mm off (Estimated). Shut, the triangles on lid and base point at each other",
         "Stacking": f"the ribs under one can stand in the grooves on the lid of another, {C.SINK:g} mm deep, in six directions. It keeps a stack in line and doesn't lock: hold the lowest can to lift a stack. Each can adds {k.pitch:.1f} mm",
         "Print": f"about {time} and {grams:g} g of PETG, without supports: the base upright, the lid on its top",

@@ -31,7 +31,7 @@ search { display: grid; grid-column: 1; align-content: end; justify-items: start
 .stage { --w: 100cqw; --tall: 276px; --k: min(var(--w) - 16px, (var(--tall) - 11px) / (var(--over) + var(--under))); --up: clamp(3px + var(--k) * var(--under), 73px, var(--tall) - 8px - var(--k) * var(--over)); display: grid; grid-template: 100% / 100%; height: var(--tall); color: rgb(255 255 255 / .34); transition: color var(--quick); text-decoration: none; }
 #cartridge-slider .stage { --over: .310; --under: .183; --bed: .668; --flat: .318; --rim: .113; --high: .448; --foot: .315; --aside: .060; }
 #cartridge-inserts .stage { --over: .795; --under: .281; --bed: .989; --flat: .506; --rim: .062; --high: 1.077; --foot: .147; --aside: -.034; }
-#pocket-can .stage { --over: 1.477; --under: .264; --bed: .965; --flat: .488; --rim: .061; --high: 1.686; --foot: .119; --aside: .000; }
+#pocket-can .stage { --over: 1.479; --under: .264; --bed: .965; --flat: .488; --rim: .061; --high: 1.687; --foot: .119; --aside: .000; }
 #cartridge-sorter .stage { --over: .938; --under: .272; --bed: .970; --flat: .499; --rim: .061; --high: 1.065; --foot: .138; --aside: .050; }
 .stage > *, .stage::before { grid-area: 1 / 1; place-self: end center; } .stage::before { content: ""; place-self: stretch; background: radial-gradient(50% 48% at 50% 52%, color-mix(in oklab, var(--tint) 16%, transparent), transparent); }      /* the lamp's light behind it */
 /* as the page opens its light comes up and the product grows on its bed: both from the bed's middle. A card that was filtered away doesn't open again (.still) */

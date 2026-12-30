@@ -139,11 +139,11 @@ function trayBodies(c, layers, list, n) {     // trays with their supports on to
   return out;
 }
 // Cans with their lids shut, each a round body with a bevel on top. Under it is a rim, a ring of blocks, that goes round the lid of the can below: it keeps the upper one in line, and nothing else holds it. What two cans stand on each other with is
-// a block in each, flat on flat: the physics finds more points to rest on there than between two round ends
+// a plate in each, flat on flat, of three square blocks whose twelve corners lie on the edge of the lid's top: as far out as the real ones touch, and the physics finds more points to rest on there than between two round ends
 function canBodies(c, layers, list, n) {
-  const [wide, , high] = c.size, R = wide / 2, { r, top_r, deep, bevel } = c.foot, side = (top_r - 1) * Math.SQRT1_2, N = 12, half = r * Math.tan(Math.PI / N);
+  const [wide, , high] = c.size, R = wide / 2, { r, top_r, deep, bevel } = c.foot, side = top_r * Math.SQRT1_2, N = 12, half = r * Math.tan(Math.PI / N);
   return Array.from({ length: layers }, (_, k) => {
-    const up = k * c.layer_pitch, own = list.filter(i => i.layer === k), round = (rad, lo, hi) => `<geom type="cylinder" pos="${mjc(0, 0, up + (lo + hi) / 2)}" size="${mjc(rad, (hi - lo) / 2)}"/>`, plate = (lo, hi) => solid([[-side, -side, up + lo], [side, side, up + hi]]);
+    const up = k * c.layer_pitch, own = list.filter(i => i.layer === k), round = (rad, lo, hi) => `<geom type="cylinder" pos="${mjc(0, 0, up + (lo + hi) / 2)}" size="${mjc(rad, (hi - lo) / 2)}"/>`, plate = (lo, hi) => [0, 30, 60].map(a => solid([[-side, -side, up + lo], [side, side, up + hi]], `euler="0 0 ${a}"`)).join("");
     const rim = Array.from({ length: N }, (_, i) => { const a = (i + .5) * 2 * Math.PI / N, m = (r + R - 1) / 2; return `<geom type="box" pos="${mjc(m * Math.cos(a), m * Math.sin(a), up + deep)}" size="${mjc((R - 1 - r) / 2, half, deep)}" euler="0 0 ${(a * 180 / Math.PI).toFixed(3)}"/>`; }).join("");
     return { name: layers > 1 ? `Can ${k + 1}` : "Can", pieces: [...rounds(c, n, [0, 0, up]), ...own.flatMap(it => piecesOf(c, it))], items: own, drawers: [],
       geoms: rim + plate(deep, 2 * deep) + round(R, deep + .3, high - bevel) + round(R - bevel / 2, high - bevel, high - bevel / 2) + round(top_r + deep, high - bevel / 2, high - .3) + plate(high - bevel, high) };

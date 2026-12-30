@@ -138,7 +138,13 @@ def rise(cal, nose, beside=BESIDE) -> float:
 def leans(under, over, m, middle: float, most=20.0) -> float | None:
     """How far a round leans by itself, degrees: m, with its nose at 0, 0, 0 over its seat (under), in its hole (over). It leans on as long as its middle, so high over its nose, sinks, its nose slides to where it gets lowest, but for FRICTION, and the
     hole lets it. None: it doesn't go into its hole at all."""
-    nose, best, low, near = m.trim_by_plane((0, 0, -1), -8.0), None, None, range(-30, 31)
+    found = leaning(under, over, m, middle, most)
+    return found[-1][0] if found else None
+
+
+def leaning(under, over, m, middle: float, most=20.0) -> list[tuple[float, float, float, float]]:
+    """How it stands on its way there, from upright to as far as leans() says: [(degrees, how far its nose then is aside, its nose's height, and how far aside its nose stays at most, for friction holds it), ...]. It leans to +x."""
+    nose, found, low, near = m.trim_by_plane((0, 0, -1), -8.0), [], None, range(-30, 31)
     for k in range(int(most / STEP) + 1):
         turn = (0, k * STEP, 0)
         tip, whole = nose.rotate(turn), m.rotate(turn)
@@ -168,5 +174,6 @@ def leans(under, over, m, middle: float, most=20.0) -> float | None:
         now = down + middle * math.cos(math.radians(k * STEP))
         if low is not None and now > low + 0.01:
             break
-        best, low = k * STEP, now if low is None else min(low, now)
-    return best
+        low = now if low is None else min(low, now)
+        found.append((k * STEP, sits * SLIDE, down, max(near) * SLIDE))
+    return found
