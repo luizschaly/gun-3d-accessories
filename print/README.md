@@ -22,7 +22,7 @@ here. Like the [viewer's](../viewer/README.md) it is plain classic scripts, no b
 
 `print.html`'s navbar and foot are copied from `index.html` by `../tools/pages.py`. After a change here run `python3 ../tools/stamp.py`.
 
-**Addresses:** `#list` (without one too), `#guide`, `#share/<link>`, `#see/<product>/<caliber>/<variant>/<front>`, with `/files` at its end to land on the files.
+**Addresses:** `#list` (without one too), `#guide`, `#share/<link>`, `#see/<product>/<caliber>/<variant>/<front>`, with `/files` at its end to land on the files. The **Print files** of the home page's cards and of the doc pages lead there: `../tools/pages.py` writes both, the doc pages' into `_data/docs.json`.
 
 ## How the data flows
 
@@ -78,7 +78,7 @@ Today's configs have no `groups`. `STAND_IN` in `parts.js` gives the three produ
 | `localStorage` | `print.price.<material>` | A price per kg |
 | `sessionStorage` | `print.watch` | Where to come back to after **Watch it in 3D** |
 
-With storage blocked the list lasts as long as the page. Ticks are thrown away when the plates change, and the guide says so.
+With storage blocked or full the list lasts as long as the page: `PrintList.kept()` says so, and the viewer's button then leads to the product's own page of the guide, where adding and the list are one page. Ticks are thrown away when the plates change, and the guide says so.
 
 **Share by link** is `print.html#share/1.` and the list as JSON in base64: the rows, what was said of the walls, and the settings that differ from the
 usual ones. It has no ticks and no prices. A link is read field by field; what can't be read, or is gone from the site, is named, and the reader's own list stays as
@@ -122,9 +122,9 @@ python3 tools/slicer_check.py /tmp/plates
 
 ## The merge with `feat/pocket-ammo-renderer`
 
-That branch adds the pocket can and the fields above. A trial merge was made against `d1809c3`: the site's generators, `check.py`, `print_test.js`, the slicer
-check and the parts `print`, `guide`, `assemble`, `pages`, `adding`, `back`, `docs` and `home` of the site test passed there; its other parts and the strength,
-carve and live tests were not run on it. This branch has moved since, so run everything again.
+That branch adds the pocket can and the fields above. A trial merge was made against `d1809c3`, resolved as below: `build_all.py` changed no tracked file, and
+`print_test.js`, all of the site test, the strength, carve, live, strips and parts tests and the slicer check passed there. `tools/estimates.py` ends with 1 there:
+37 files of the slider changed since they were sliced (below). If either branch moves, run everything again.
 
 | File | Resolve as |
 |---|---|
@@ -137,8 +137,8 @@ carve and live tests were not run on it. This branch has moved since, so run eve
 | `tools/check.py` | our words ("viewer/, site/ or print/"), their `or odd` in the result |
 | `tools/site_test.js` | our `assemble` for their `build`; their pocket can in `PAGES`, their `VARIANTS()` where we have insert and foam; the two cans in the list of cards as `assemble`; their exception for the picture of "Print the accent ring" goes, that step is gone |
 
-Without a conflict, but wrong after it: in `_data/docs.json` remove the can's `"print": "pocket-can/build/…"`; in `products/pocket-can/README.md` point its
-"Build it" link to `print.html#see/pocket-can`; `pages.py` adds the can to `print.html`'s product menu.
+Without a conflict, but wrong after it: in `products/pocket-can/README.md` point its "Build it" link to `print.html#see/pocket-can`. `pages.py` does the rest: it
+rewrites the can's `"print": "pocket-can/build/…"` in `_data/docs.json` to the guide's address, and adds the can to `print.html`'s product menu.
 
 Then `python3 tools/build_all.py` (nothing may differ), `node tools/print_test.js`, all of `node tools/site_test.js`, and `python3 tools/releases.py`: the
 can's STL release has to be there before `main` links to it.
