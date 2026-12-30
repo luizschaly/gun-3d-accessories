@@ -29,7 +29,7 @@ SKIN, GAP, BRIDGE, BED = 0.8, 0.4, 12.0, 180.0      # mm: the thinnest wall, the
 E_PETG, MU = 2000.0, 0.3            # MPa; their friction on each other (both assumed)
 ALONG, ACROSS = 50.0, 25.0          # MPa: what printed PETG stands along its layers, and across them (assumed)
 ASIDE = 0.35                        # mm: a can on another moves aside no further, as the README says
-HELD, SOLID = 0.15, 1.0             # mm: each edge of the inlay is at least so far under the lid's; five layers over a bridge, over the foam and over the groove in the base
+HELD, LOOSE, SOLID = 0.1, 0.95, 1.0   # mm: a half of the inlay is at least so far under the bar; it moves aside no further before it is glued; five layers over a bridge, over the foam and over the groove in the base
 CLEAR_OF = 0.1                      # mm: whatever a round doesn't stand on stays so far from it, also when it leans
 OVER = 3.0                          # so many times over a lug has to stand a pull
 STRAIN = 2.5                        # %: a tongue of PETG that bends along its layers springs back from this (assumed)
@@ -217,54 +217,31 @@ def stacks(b):
 
 
 def inlay_holds(b):
-    """A half of the inlay in the lid's top, both cut out of the built parts, from a printer that is thin, right or fat. It goes in as a hand would do it: tilted, the straight edge first, under the bar, then the round one, whose two arms have to spring in past the
-    lid's edge. In there it lies free but for its arms, and both its edges are under the lid's: measured at each by lifting it, wherever it may lie loose. What an arm needs is a beam's sum: Estimated, not measured."""
+    """A half of the inlay in the lid's top, both cut out of the built parts, from a printer that is thin, right or fat. It goes in as a hand would do it, tilted, the straight edge first; then it lies on the lid's whole roof, moves aside no further than the README says,
+    and its straight edge is under the bar's, also if it lies in the middle of its room. What keeps it there is glue, which nothing here checks."""
     k, out = b.k, {}
     low, top = k.z_top - C.RECESS + C.UNDER_IT, k.z_top + 0.05
     whole_half = max(b.inlay.decompose(), key=lambda m: m.bounding_box()[3])
     cut = (whole_half.trim_by_plane((0, 0, 1), low + 0.001), b.lid ^ ext(rect(-6, -18, 18, 18), low - 0.3, top))
-    root, nose = C.ARM_AT[1], sum((C.ARM_AT[0], C.NOSE_TO)) / 2
-    mid = k.r_inlay + C.OUT - C.ARM / 2
-    long = math.radians(root - nose) * mid                           # from where an arm is held to the middle of its nose; pressed there it swings as if about a point a third of the way
-    at = math.radians(root - (root - nose) / 3)
-    pivot = np.array([mid * math.cos(at), mid * math.sin(at)])
-    room = lambda more: ext(C.arms_room(k), 0, k.z_top - C.LOW + more)      # noqa: E731
-    near_bar, near_edge = (ext(rect(x0, -8, x1, 8), 0, 200) for x0, x1 in ((-9, k.bar / 2 + 2), (k.bar / 2 + 2, 30)))
-    for name, off in (("thin", -FAT), ("", 0.0), ("fat", FAT)):
+    for name, off in (("thin", -FAT), ("as drawn", 0.0), ("fat", FAT)):
         half, lid = as_printed(cut[0], off, low, k.high), as_printed(cut[1], off, low - 0.3, top)
-        body, arm = half - room(0.001), max((half ^ ext(C.arc(0, math.degrees(at)), 0, 200) ^ room(-0.001)).decompose(), key=Manifold.volume, default=Manifold())      # not a film of the rim beside it
-        numbers = {"printer": name or "as drawn"}
-        need(arm.volume() > 1 and body.volume() > 100, wrong="the half has no arm where one should be", **numbers)
-
-        def bent(by, x=0.0, up=0.0):                                 # an arm whose nose is pressed in so far
-            a = -by / (2 * long / 3)
-            return arm.translate((-pivot[0], -pivot[1], 0)).rotate((0, 0, math.degrees(a))).translate((pivot[0] + x, pivot[1], up))
-        clear = lambda m: ov(lid, m) <= TOUCH                        # noqa: E731
-        springs = lambda x, up=0.0: first(lambda by: clear(bent(by, x, up)), np.arange(0, 2.0, 0.02))      # noqa: E731
-        # how far the stiff part of it may lie from one side to the other
-        free = [x for x in np.arange(-1.2, 1.2, 0.02) if clear(body.translate((x, 0, 0)))]
-        numbers["play_mm"] = round(float(max(free) - min(free)), 2) if free else None
-        need(free and numbers["play_mm"] >= 0.04, wrong="a half is wider than its place", **numbers)
-        x = min(free) + 0.01                                         # at the bar, where the arms press it
-        rest, way = springs(x), [springs(x, up) for up in np.arange(0.0, k.z_top - low + 0.1, 0.05)]
-        need(rest is not None and None not in way, wrong="an arm finds no way in", **numbers)
-        most = max(way)
-        numbers |= {"arms_pressed_mm": rest, "arms_give_mm": most}
-        need(ov(bent(most + 0.05, x), body.translate((x, 0, 0))) <= TOUCH, wrong="an arm has no room to give so much", **numbers)
-        tilts = [first(lambda n: clear(body.translate((-k.bar / 2, 0, -low - 0.4)).rotate((0, -deg, 0)).translate((k.bar / 2 + x + n % 8 * 0.05 - 0.1, 0, low + 0.4 + n // 8 * 0.05 - 0.1))), range(96)) for deg in (1, 2, 4, 6, 8)]
-        need(None not in tilts, wrong="it can't come in tilted, its straight edge first", **numbers)
-        thick_, inertia = C.ARM + 2 * off, (C.ARM + 2 * off) ** 3 * (k.z_top - C.LOW - low) / 12
-        numbers |= {"arm_n": round(3 * E_PETG * inertia * most / long ** 3, 2), "strain_pct": round(150 * thick_ * most / long ** 2, 2)}
-        # loose as far as no arm is pressed more than at the bar: at both ends of that, how far under the lid's edge is each of its own?
-        loose = [x, max(v for v in free if v >= x - 0.02 and (by := springs(v)) is not None and by <= rest + 0.001)]
-        up = first(lambda u: not clear((body + bent(rest)).translate((x, 0, u))), np.arange(0.0, 1.0, 0.02))
-        numbers["lifts_mm"] = up
-        need(up is not None, wrong="nothing holds it", **numbers)
-        lifted, under = up + 0.04, lambda m, way: min((first(lambda d: clear(m(v).translate((way * d, 0, 0))), np.arange(0, 1.5, 0.02)) or 0.0) for v in loose)      # noqa: E731
-        numbers |= {"under_the_bar_mm": under(lambda v: (body ^ near_bar).translate((v, 0, lifted)), 1), "under_the_edge_mm": under(lambda v: bent(rest if v == x else springs(v), v, lifted) ^ near_edge, -1)}
-        need(up <= 0.3 and min(numbers["under_the_bar_mm"], numbers["under_the_edge_mm"]) >= HELD, wrong="an edge of it isn't under the lid's", **numbers)
-        need(numbers["strain_pct"] <= STRAIN, wrong="an arm is bent too far", **numbers)
-        out[numbers.pop("printer")] = numbers
+        clear = lambda x=0.0, y=0.0, up=0.0: ov(lid, half.translate((x, y, up))) <= TOUCH      # noqa: E731
+        free = [x for x in np.arange(-1.2, 1.2, 0.02) if clear(x)]
+        need(free, wrong="a half is wider than its place", printer=name)
+        bar, mid = min(free), (min(free) + max(free)) / 2
+        ways = [y for y in np.arange(-1.2, 1.2, 0.02) if clear(mid, y)]
+        numbers = {"play_mm": round(float(max(free) - bar), 2), "along_the_bar_mm": round(float(max(ways) - min(ways)), 2) if ways else 0.0}
+        need(numbers["play_mm"] >= 0.04 and ways, wrong="a half is wider than its place", printer=name, **numbers)
+        need(max(numbers.values()) <= LOOSE, wrong="a half lies too loose", printer=name, **numbers)
+        tilted = lambda deg, n: half.translate((-k.bar / 2, 0, -low - 0.4)).rotate((0, -deg, 0)).translate((k.bar / 2 + bar + n % 8 * 0.05 - 0.1, 0, low + 0.4 + n // 8 * 0.05 - 0.1))      # noqa: E731
+        need(all(any(ov(lid, tilted(deg, n)) <= TOUCH for n in range(96)) for deg in (1, 2, 4, 6, 8)), wrong="it can't come in tilted, its straight edge first", printer=name, **numbers)
+        up = first(lambda u: not clear(bar, 0.0, u), np.arange(0.0, 1.0, 0.02))
+        need(up is not None and up <= 0.3, wrong="its straight edge isn't under the bar's", printer=name, lifts_mm=up, **numbers)
+        edge = half ^ ext(rect(-9, -8, k.bar / 2 + 2, 8), 0, 200)      # only what is near the bar: the round edge would be in the way of the rest
+        under = {n: first(lambda d: ov(lid, edge.translate((x + d, 0, up + 0.04))) <= TOUCH, np.arange(0, 1.5, 0.02)) or 0.0 for n, x in (("at_the_bar", bar), ("in_the_middle", mid))}
+        numbers |= {"lifts_mm": up, "under_the_bar_mm": under}
+        need(min(under.values()) >= HELD, wrong="its straight edge isn't under the bar's", printer=name, **numbers)
+        out[name] = numbers
     roof = solid_over(b.lid, circle(k.r_foam - 0.5), k.z_ceiling + C.FOAM)
     need(roof >= SOLID, roof_over_the_foam_mm=roof)
     return {**out, "roof_over_the_foam_mm": roof}

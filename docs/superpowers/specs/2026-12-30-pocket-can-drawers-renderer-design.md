@@ -78,7 +78,7 @@ Existing fields keep their names: `name`, `file`, `color`, `mat`, `qty`, `varian
 - **Print:** PETG, base upright, lid on its top, inlay and ring flat, one colour each, 0.2 mm layers, 0.4 mm nozzle, no supports. A lock test piece comes first. Everything is unprinted, and the README says so.
 - **On the site:** card, live 3D, docs page, menus, search, Editor, the steps Build it reads, and Try it: closed cans as loose bodies with their weights, stacked or knocked over. Taken apart
   (E) lifts the lid off. The lid turns and lifts in the Editor.
-- **Checks** in the generator: rounds go in and out, lid turns and clicks, room over the round, thinnest wall, nothing overlaps shut or open, the inlay goes in and holds with outlines 0.1 mm off, cans stack at any angle, no bridge over 12 mm.
+- **Checks** in the generator: rounds go in and out, lid turns and clicks, room over the round, thinnest wall, nothing overlaps shut or open, the inlay goes in with outlines 0.1 mm off (a drop of glue holds it), cans stack at any angle, no bridge over 12 mm.
 
 ## 3. Drawers (slider, stays v13)
 

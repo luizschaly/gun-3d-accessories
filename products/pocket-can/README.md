@@ -16,13 +16,13 @@ The caliber stands on the lid three times, and three sunk grips go across lid an
 
 | Caliber | Rounds | Across × high, mm | Deck, mm | Print time | PETG | Full |
 |---|---|---|---|---|---|---|
-| **9mm Luger** | 12 | 57.1 × 38.9 | 17.7 | 4h19 | 48.6 g | 193 g |
-| **.45 ACP** | 12 | 65.8 × 41.2 | 18.5 | 5h20 | 62.8 g | 315 g |
-| **.38 TPC (Taurus)** | 12 | 57.1 × 38.9 | 17.7 | 4h21 | 48.6 g | 229 g |
-| **.38 Special** | 12 | 56.9 × 48.5 | 21.1 | 4h59 | 54.3 g | 234 g |
-| **.357 Magnum** | 12 | 56.9 × 49.1 | 21.4 | 5h00 | 54.2 g | 246 g |
-| **.22 Long Rifle** | 19 | 47.9 × 34.1 | 15.8 | 3h18 | 32.7 g | 97 g |
-| **.308 Winchester** | 12 | 65.9 × 79.0 | 35.7 | 8h31 | 96.2 g | 384 g |
+| **9mm Luger** | 12 | 57.1 × 38.9 | 17.7 | 4h20 | 48.7 g | 193 g |
+| **.45 ACP** | 12 | 65.8 × 41.2 | 18.5 | 5h21 | 62.9 g | 315 g |
+| **.38 TPC (Taurus)** | 12 | 57.1 × 38.9 | 17.7 | 4h22 | 48.7 g | 229 g |
+| **.38 Special** | 12 | 56.9 × 48.5 | 21.1 | 4h59 | 54.4 g | 234 g |
+| **.357 Magnum** | 12 | 56.9 × 49.1 | 21.4 | 5h01 | 54.3 g | 246 g |
+| **.22 Long Rifle** | 19 | 47.9 × 34.1 | 15.8 | 3h18 | 32.8 g | 97 g |
+| **.308 Winchester** | 12 | 65.9 × 79.0 | 35.7 | 8h30 | 96.4 g | 384 g |
 
 With the coloured ring and the inlay, whose rim, 0.7 mm, is in the height. **Deck** is how high the base's top stands, over which the heads come out. Times and weights are PrusaSlicer 2.7.2 estimates at the speeds of a Prusa MK3S, with a 0.4 mm nozzle; not a timed print. Plain, it takes a few minutes and half a gram less. **Full** is the can with its rounds, at a typical round's weight.
 The STL files of a caliber are one ZIP in the [releases](https://github.com/luizschaly/gun-3d-accessories/releases), as for the other products.
@@ -32,25 +32,23 @@ The STL files of a caliber are one ZIP in the [releases](https://github.com/luiz
 1. **The lock's test first**, for your caliber: the ring of the base that has the lugs and the tongues, and the lower end of the lid. Set the lid's half on, turn it clockwise and back. It should click at both ends, and not come off when you pull.
    If it is too stiff or you feel no click, change `PRESS` in `generator/can.py`: it is how far a lug presses a tongue in, 0.35 mm.
 2. **Base and lid**, on one plate: the base upright, the lid on its top, as they lie in the file. Light grey in the pictures; any colour will do. **PETG**, because the tongues have to spring. 0.2 mm layers, 3 perimeters, 15 % gyroid, 5 solid layers on top and 4 below. No supports, no brim.
-3. **The lid's inlay**, in black or any dark colour: both halves are in one file, flat, the rim up. About 3 minutes and 0.6 g for the two, the same for every caliber.
+3. **The lid's inlay**, in black or any dark colour: both halves are in one file, flat, the rim up. About 4 minutes and 0.7 g for the two, the same for every caliber. It is glued in: have a drop of superglue at hand.
 4. **The ring**, flat, its three pills up, in the caliber's colour or any you like. The plain can has none.
 
 Each is a plate of one colour, so no print needs a colour change. Print the inlay for the plain can too: its rim keeps a stack in line.
 
-Everything fits a 180 mm bed. No wall leans out by more than 45°; the flat ceilings are bridges, sliced for every caliber: 6.7 mm at most over the groove under the base, and 11.4 mm over the inlay's place in the lid.
+Everything fits a 180 mm bed. No wall leans out by more than 45°; the flat ceilings are bridges, sliced for every caliber: 6.7 mm at most over the groove under the base, and 11.3 mm over the inlay's place in the lid.
 
 ## Put it together
 
-- **The inlay:** press the two halves into the lid's top, one on each side of the bar. The straight edge goes in first, under the bar's edge; then press the round one down until its two noses snap in. They are alike, so either goes on either side. No glue.
-  If a half doesn't go in, or doesn't stay in, change the inlay and never the lid: see [below](#if-the-inlay-is-too-tight-or-too-loose).
+- **The inlay is glued:** nothing else keeps it in the lid. First lay both halves in dry, one on each side of the bar: the straight edge goes in first, under the bar's edge, and then the round one down. They are alike, so either goes on either side.
+  Then take them out, put a small drop of superglue in the middle of each half's place, lay them in again, and push them until the gap round them looks even. A small drop is enough; more lifts the half or comes out at its edge.
+  If a half doesn't go in, change the inlay and never the lid: see [below](#if-the-inlay-is-too-tight-or-too-loose).
 - **The ring:** press it over the base's three lugs with its pills hanging down, into the three notches in the base's edge. It goes on only that way up, and snaps over a small ridge.
 
 ### If the inlay is too tight or too loose
 
-Print the inlay again, not the lid: it is 3 minutes and 0.6 g, the same for every caliber. There is no test piece for it, because it is its own. In `generator/can.py`:
-
-- **`ROUND_IT`**, 0.25 mm, is the room round a half. Too tight: 0.35. Too loose: 0.15.
-- **`NOSE`**, 0.7 mm, is how far the two noses stand out. If it goes in but the snap is too hard: 0.6.
+Print the inlay again, not the lid: it is 4 minutes and 0.7 g, the same for every caliber. There is no test piece for it, because it is its own. One number in `generator/can.py` sets the fit: **`ROUND_IT`**, 0.25 mm, is the room round a half. Too tight: 0.35. A gap that looks too wide: 0.15.
 
 This writes `inlay.stl` alone. `build.py` stops at such a value, because its check wants a fit for every printer and not for yours:
 
@@ -93,9 +91,9 @@ The edge of a head that leans is up to 0.2 mm higher, and further out. The lid s
 | The click is a springy tongue in the base's neck, three of them | One bump clicks at both ends: the lid's lug is before it when open and behind it when shut. At rest the tongue isn't bent, so it doesn't tire. It is held at its side, not at its foot: it bends along its layers, where a print is strong |
 | A post at the end of each lug | It stops the lid both ways, so it can't be turned past the click |
 | Lid and base part about a third of the way up | At least 10 mm of every round stands out. For .308 the deck is higher, or its rounds would lean too far |
-| An inlay in the lid's top, in two halves | A dark face in a light lid without a colour change. The bar between the halves is the lid itself: it holds their straight edges, and cuts the ceiling over them, which would need supports, into two bridges of 11.4 mm |
+| An inlay in the lid's top, in two halves | A dark face in a light lid without a colour change. The bar between the halves is the lid itself: it holds their straight edges, and cuts the ceiling over them, which would need supports, into two bridges of 11.3 mm |
 | The stacking rim on the inlay, a groove under the base | The lid prints on its top, so nothing can stand out of it there; the inlay prints with its rim up. A round groove fits any way round, and is so narrow that it bridges |
-| Two springy arms in a half's round edge, under its rim | A printer that lays its outlines 0.1 mm too wide or too narrow changes the room between the bar and the round edge by 0.4 mm. A stiff half would jam in one and fall out of the other; an arm gives, up to 1.1 mm, and then has its nose under the lid's edge. The rim leans out over the room they need |
+| The inlay is glued, not snapped in | A printer that lays its outlines 0.1 mm too wide or too narrow changes the room between the bar and the round edge by 0.4 mm. A stiff half that goes in with the one is loose with the other, and springs that suit both need slits, through which the light lid shows in the dark disc |
 | A can stands on the lid's flat top, not on the rim | There is 0.3 mm of room over the rim, so the weight of a stack goes from can to can and not through the inlay |
 | The ring's three pills | They keep it from turning, and show where the line stands when the can is shut. They hang lower than the ring, so it goes on one way up only |
 | Three sunk grips across lid and base | For turning it, with 45° sides, 0.9 mm deep. They are in one line when the can is shut |
@@ -107,8 +105,8 @@ at most 1.8 %; we assume that printed PETG springs back from 2.5 %.
 
 Nothing of it is. What matters most:
 
-- **The inlay:** by our sum it goes in and holds from a printer that is 0.1 mm off either way: an arm gives 0.2 to 1.1 mm, takes at most about 1 N, and stretches by at most 2 %, and both edges are then at least 0.2 mm under the lid's. From a printer that is too narrow it lies loose, and may rattle. Whether it snaps and holds is a guess until one is printed.
-  So is how much the ceiling over it, the longest bridge of the can, sags: there is 0.1 mm of room for that.
+- **The inlay:** by our sum it goes in from a printer that is 0.1 mm off either way, and before it is glued it can move by 0.1 to 0.9 mm, 0.5 mm as drawn. How well a drop of glue holds it on PETG is untested.
+  So is how much the ceiling under it, the longest bridge of the can, sags: there is 0.1 mm of room for that.
 - **The stack:** how a can sits on another, and whether the rim finds its groove by feel.
 - **The grips:** whether 0.9 mm is enough to turn a stiff lid by.
 - **The click:** how hard it is, whether you hear it, and how it is after some hundred turns.
@@ -118,7 +116,7 @@ Nothing of it is. What matters most:
 - **It isn't sealed.** The lid keeps dust out, not water.
 
 The generator checks every caliber's parts before it writes them ([`generator/checks.py`](generator/checks.py); the numbers are in `models/v1/checks.json`): rounds with every nose go straight in and out; the lid comes down, turns and lifts and touches only the tongues, and no round, however it leans in its hole;
-lid and foam disc stay at least 0.1 mm from every head; the inlay's halves go in and are held at both edges, also with outlines 0.1 mm off; a can stands on another whichever way it is turned, and moves aside by 0.35 mm at most; the floor over the groove and the roof under the inlay are at least 1 mm thick; no wall is thinner than 0.8 mm, also between two holes at the deck's top; and nothing needs supports or a bridge over 12 mm.
+lid and foam disc stay at least 0.1 mm from every head; the inlay's halves go in, lie on a whole ceiling, move aside by 0.95 mm at most and have their straight edge under the bar's, also with outlines 0.1 mm off (that the glue holds them, no check can say); a can stands on another whichever way it is turned, and moves aside by 0.35 mm at most; the floor over the groove and the roof under the inlay are at least 1 mm thick; no wall is thinner than 0.8 mm, also between two holes at the deck's top; and nothing needs supports or a bridge over 12 mm.
 
 ```
 python3 products/pocket-can/generator/build.py          # the models and config.json; then tools/print_3mf.py and what follows it in tools/build_all.py
