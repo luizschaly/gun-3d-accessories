@@ -4,13 +4,13 @@
 // A mesh: {name, vertices: x, y, z after one another (Float64Array, mm), triangles: three corners' numbers after one another (Uint32Array)}: as the file has the object, not where it places it: the site's pieces have their middle at x = y = 0 and their foot at z = 0
 // Plates: Pack.plates()'s. meshes: {archive: [mesh]}, as read() gives an archive's; a piece's is meshes[piece.mesh.archive][piece.mesh.index]. settings: {slicer, nozzle, printer}: of the list's settings only these say anything here
 //
-// Two forms. PrusaSlicer's is tools/print_3mf.py's: walls, infill, solid layers and brim for each object, and the filament change. The plain one is a 3MF that any slicer opens: meshes, places, names and the colour, no settings: what to set has to be said in words.
-// Neither names a printer, a filament or a print profile: the slicer uses those that are selected in it
+// Three forms. PrusaSlicer's is tools/print_3mf.py's: walls, infill, solid layers and brim for each object, and the filament change. OrcaSlicer's has the same under Orca's names, but no change. The plain one is a 3MF that any slicer opens: meshes, places, names and
+// the colour, no settings: what to set has to be said in words. None names a printer, a filament or a print profile: the slicer uses those that are selected in it
 const ThreeMF = (() => {
-  // Which slicers were seen to keep the settings, the brims and the filament change (tools/slicer_check.py). Only these get them; the others get the plain form.
-  // prusa: PrusaSlicer 2.7.2 and 2.9.8, in their G-code. orca: no. OrcaSlicer 2.5.3's window keeps each object's settings of a file in its own form, but such a file without a printer in it loses its plates and the filament change, and one with a printer puts that in place of the reader's own;
-  // its command line keeps them all, which says nothing of the window. bambu: no. Bambu Studio could not be had, and OrcaSlicer's proof isn't its
-  const PROVEN = { prusa: true, bambu: false, orca: false };
+  // What each slicer was seen to keep of what these files say (tools/slicer_check.py): settings: walls, infill, solid layers and brims; change: the filament change. It gets only that; the rest a page has to say in words.
+  // prusa: PrusaSlicer 2.7.2 and 2.9.8, in their G-code. orca: OrcaSlicer 2.5.3, in its G-code and in its window, whose project was saved and read back. There a file without a printer loses the change, and one with a printer puts that in place of the reader's own; and the
+  // window moves all pieces of a plate together to the middle of the bed, so they may come nearer to a corner that can't be reached. bambu: Bambu Studio could not be had, and OrcaSlicer's proof isn't its
+  const PROVEN = { prusa: { settings: true, change: true }, orca: { settings: true, change: false }, bambu: { settings: false, change: false }, other: { settings: false, change: false } };
   const WALLS_06 = 2;                                  // with a 0.6 mm nozzle no part has more walls than this (tools/profiles.py)
   const NEXT = "#FFFFFF";                              // the second filament's colour in PrusaSlicer's preview, as in the site's own files; what it is, nobody asks
   const fail = say => { throw new Error(say); };
@@ -87,10 +87,13 @@ const ThreeMF = (() => {
     const hue = 60 * (hi === r ? ((g - b) / span + 6) % 6 : hi === g ? (b - r) / span + 2 : (r - g) / span + 4);
     return hue < 48 && hue >= 14 && hi < 170 ? "brown" : hue < 14 || hue >= 335 ? "red" : hue < 40 ? "orange" : hue < 68 ? "yellow" : hue < 165 ? "green" : hue < 255 ? "blue" : hue < 300 ? "purple" : "pink";
   }
-  // What PrusaSlicer is told of a piece, under its own names; walls and solid layers only where the piece's own print file sets them. Gyroid can't fill a part whole
-  function settingsOf({ profile: p, yours, brim }, nozzle) {
-    return { ...(p && { fill_density: p.infill + "%", fill_pattern: p.infill < 100 ? "gyroid" : "rectilinear" }), ...(p && !yours && { perimeters: nozzle === "0.6" ? Math.min(WALLS_06, p.walls) : p.walls, top_solid_layers: p.top, bottom_solid_layers: p.bottom }), ...(brim && { brim_width: brim }) };
-  }
+  // What a slicer is told of a piece, under its own names; walls and solid layers only where the piece's own print file sets them. Gyroid can't fill a part whole.
+  // Many of OrcaSlicer's profiles want the upper solid layers at least 0.8 or 1 mm thick, whatever their number, some the lower ones too, and most give a brim where they think one is needed: both are set, so that the figures hold
+  const TOLD = {
+    prusa: ({ infill, pattern, walls, top, bottom, brim }) => ({ fill_density: infill, fill_pattern: pattern, perimeters: walls, top_solid_layers: top, bottom_solid_layers: bottom, brim_width: brim || undefined }),
+    orca: ({ infill, pattern, walls, top, bottom, brim }) => ({ sparse_infill_density: infill, sparse_infill_pattern: pattern, wall_loops: walls, top_shell_layers: top, top_shell_thickness: top && 0, bottom_shell_layers: bottom, bottom_shell_thickness: bottom && 0, brim_type: brim ? "outer_only" : "no_brim", brim_width: brim || undefined }),
+  };
+  const settingsOf = ({ profile: p, yours, brim }, form, nozzle) => Object.entries(TOLD[form]({ brim, ...(p && { infill: p.infill + "%", pattern: p.infill < 100 ? "gyroid" : "rectilinear" }), ...(p && !yours && { walls: nozzle === "0.6" ? Math.min(WALLS_06, p.walls) : p.walls, top: p.top, bottom: p.bottom }) })).filter(([, v]) => v !== undefined);
   // The plate's objects: one for each distinct piece, with its places: [{piece, name, on: [{x, y, turn}]}]. Two pieces of one name, as two calibers' cards, are told apart by the folder they come from
   function objectsOf(plate) {
     const all = new Map(); for (const q of plate.pieces) { if (!all.has(q.piece.key)) all.set(q.piece.key, { piece: q.piece, on: [] }); all.get(q.piece.key).on.push(q); }
@@ -98,29 +101,33 @@ const ThreeMF = (() => {
   }
   const TYPES = '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n</Types>\n';
   const RELS = '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n <Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n</Relationships>\n';
-  // One plate's files, {name: text}. xmlOf: a piece's mesh; [ox, oy]: where the printer counts the bed's front left corner; own: with PrusaSlicer's settings
-  function plateFiles(plate, title, xmlOf, [ox, oy], own, nozzle) {
-    const objects = objectsOf(plate).map((o, i) => ({ ...o, id: i + (own ? 1 : 2) }));      // the plain form's 1 is its material
-    // In the plain form each copy is an object of its own, made of the one mesh: OrcaSlicer gives only the first a name otherwise, and whoever sets the walls by hand has to know which is which
+  const HEAD_XML = '<?xml version="1.0" encoding="UTF-8"?>\n', SAME = "1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1";
+  // One plate's files, {name: text}. xmlOf: a piece's mesh; [ox, oy]: where the printer counts the bed's front left corner; form: "prusa", "orca" or "plain"; change: whether the filament change is written
+  function plateFiles(plate, title, xmlOf, [ox, oy], form, change, nozzle) {
+    const own = form === "prusa", objects = objectsOf(plate).map((o, i) => ({ ...o, id: i + (own ? 1 : 2) }));      // the others' 1 is the material
+    // But for PrusaSlicer each copy is an object of its own, made of the one mesh: OrcaSlicer gives only the first a name and its settings otherwise, and whoever sets the walls by hand has to know which is which
     let next = objects.length + 2; const copies = own ? [] : objects.flatMap(o => o.on.map(() => ({ ...o, copy: next++ }))), ids = own ? objects.flatMap(o => o.on.map(() => o.id)) : copies.map(c => c.copy);
     const place = v => v.toFixed(4), items = objects.flatMap(o => o.on).map(({ x, y, turn }, i) => `<item objectid="${ids[i]}" transform="${TURN[turn]} 0 0 1 ${place(x + ox)} ${place(y + oy)} 0"${own ? ' printable="1"' : ""}/>`);
-    const model = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"${own ? ' xmlns:slic3rpe="http://schemas.slic3r.org/3mf/2017/06"' : ""}>\n${own ? '<metadata name="slic3rpe:Version3mf">1</metadata>\n' : ""}<metadata name="Title">${esc(title)}</metadata>\n<metadata name="Application">gun-3d-accessories print/threemf.js</metadata>\n`
+    const model = `${HEAD_XML}<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"${own ? ' xmlns:slic3rpe="http://schemas.slic3r.org/3mf/2017/06"' : ""}>\n${own ? '<metadata name="slic3rpe:Version3mf">1</metadata>\n' : ""}<metadata name="Title">${esc(title)}</metadata>\n<metadata name="Application">gun-3d-accessories print/threemf.js</metadata>\n`
       + `<resources>\n${own ? "" : `<basematerials id="1"><base name="${esc(plate.material)}" displaycolor="${esc(plate.color).toUpperCase()}FF"/></basematerials>\n`}${[...objects.map(o => `<object id="${o.id}" type="model"${own ? "" : ' pid="1" pindex="0"'}>${xmlOf(o.piece)}</object>`), ...copies.map(c => `<object id="${c.copy}" type="model" name="${esc(c.name)}"><components><component objectid="${c.id}"/></components></object>`)].join("\n")}\n</resources>\n<build>\n${items.join("\n")}\n</build>\n</model>\n`;
-    const files = { "[Content_Types].xml": TYPES, "_rels/.rels": RELS, "3D/3dmodel.model": model }; if (!own) return files;
-    const last = p => xmlOf(p).split("<triangle ").length - 2, tell = (type, key, value) => `<metadata type="${type}" key="${key}" value="${esc(value)}"/>`;
-    files["Metadata/Slic3r_PE_model.config"] = `<?xml version="1.0" encoding="UTF-8"?>\n<config>\n${objects.map(({ id, name, piece, on }) => ` <object id="${id}" instances_count="${on.length}">${Object.entries({ name, ...settingsOf(piece, nozzle) }).map(([k, v]) => tell("object", k, v)).join("")}<volume firstid="0" lastid="${last(piece)}">${tell("volume", "name", name)}${tell("volume", "volume_type", "ModelPart")}${tell("volume", "matrix", "1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1")}</volume></object>`).join("\n")}\n</config>\n`;
+    const files = { "[Content_Types].xml": TYPES, "_rels/.rels": RELS, "3D/3dmodel.model": model }, tell = (kind, key, value) => `<metadata ${kind && `type="${kind}" `}key="${key}" value="${esc(value)}"/>`, config = rows => `${HEAD_XML}<config>\n${rows.join("\n")}\n</config>\n`;
+    const said = (kind, { name, piece }) => [["name", name], ...settingsOf(piece, form, nozzle)].map(([k, v]) => tell(kind, k, v)).join("");
+    if (form === "orca") files["Metadata/model_settings.config"] = config(copies.map(c => ` <object id="${c.copy}">${said("", c)}<part id="${c.id}" subtype="normal_part">${tell("", "name", c.name)}${tell("", "matrix", SAME)}</part></object>`));
+    if (!own) return files;
+    const last = p => xmlOf(p).split("<triangle ").length - 2;
+    files["Metadata/Slic3r_PE_model.config"] = config(objects.map(o => ` <object id="${o.id}" instances_count="${o.on.length}">${said("object", o)}<volume firstid="0" lastid="${last(o.piece)}">${tell("volume", "name", o.name)}${tell("volume", "volume_type", "ModelPart")}${tell("volume", "matrix", SAME)}</volume></object>`));
     // How high the filament changes: before the first layer that ends 0.1 mm above it (print_3mf.py says why)
-    if (plate.change) files["Metadata/Prusa_Slicer_custom_gcode_per_print_z.xml"] = `<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_print_z>\n<code print_z="${number(plate.change + .1)}" type="0" extruder="1" color="${NEXT}" extra="" gcode="M600"/>\n<mode value="SingleExtruder"/>\n</custom_gcodes_per_print_z>\n`;
+    if (plate.change && change) files["Metadata/Prusa_Slicer_custom_gcode_per_print_z.xml"] = `<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_print_z>\n<code print_z="${number(plate.change + .1)}" type="0" extruder="1" color="${NEXT}" extra="" gcode="M600"/>\n<mode value="SingleExtruder"/>\n</custom_gcodes_per_print_z>\n`;
     return files;
   }
   const printerOf = id => id ? (typeof Printers === "undefined" ? require("./printers.js") : Printers).LIST.find(p => p.id === id) : null;
   // [{name: "plate-01_petg_black.3mf", data}]: one for each plate, in their order. A piece that is there six times is one mesh, placed six times. An error, in words, for a piece without a mesh
   async function write(plates, meshes, { slicer, nozzle, printer } = {}) {
-    const own = PROVEN[slicer] === true, origin = (printerOf(printer) || {}).origin || [0, 0], done = new Map(), out = [], digits = Math.max(2, String(plates.length).length);
+    const { settings, change } = PROVEN[slicer] || PROVEN.other, form = settings ? slicer : "plain", origin = (printerOf(printer) || {}).origin || [0, 0], done = new Map(), out = [], digits = Math.max(2, String(plates.length).length);
     const xmlOf = p => { const m = p.mesh && (meshes[p.mesh.archive] || [])[p.mesh.index]; if (!m) fail(`the shape of ${p.name} isn't there`); if (!done.has(m)) done.set(m, meshXML(m)); return done.get(m); };
     for (const [i, plate] of plates.entries()) {
       const colour = colourName(plate.color), no = String(i + 1).padStart(digits, "0"), safe = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-");
-      out.push({ name: `plate-${no}_${safe(plate.material)}_${colour}.3mf`, data: await deflated(plateFiles(plate, `Plate ${i + 1}, ${plate.material}, ${colour.replace("-", " ")}`, xmlOf, origin, own, nozzle)) });
+      out.push({ name: `plate-${no}_${safe(plate.material)}_${colour}.3mf`, data: await deflated(plateFiles(plate, `Plate ${i + 1}, ${plate.material}, ${colour.replace("-", " ")}`, xmlOf, origin, form, change, nozzle)) });
     }
     return out;
   }

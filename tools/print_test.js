@@ -452,7 +452,10 @@ const PARTS = {
 
     // ---- printers
     const slicers = ["prusa", "bambu", "orca", "other"]; none(t, `the ${Printers.LIST.length} printers have a size, a slicer and a name of their own`, Printers.LIST.filter((p, i) => !/^[a-z0-9-]+$/.test(p.id) || !p.name || !slicers.includes(p.slicer) || ![p.bed.w, p.bed.d, p.bed.h].every(x => Number.isInteger(x) && x >= 150 && x <= 500) || Printers.LIST.findIndex(q => q.id === p.id || q.name === p.name) !== i || !p.bed.off.every(([a, c, d, e]) => a < d && c < e && d <= p.bed.w && e <= p.bed.d)).map(p => p.id));
-    same(t, "the corner that some can't reach is print_3mf.py's", [...new Set(Printers.LIST.flatMap(p => p.bed.off.map(o => o.join())))], [["0,0", /CORNER, APART = \d+, \((\d+), (\d+)\)/.exec(read("tools/print_3mf.py")).slice(1).join()].join()]);
+    same(t, "the corner that Bambu's can't reach is print_3mf.py's", [...new Set(Printers.LIST.filter(p => p.slicer === "bambu").flatMap(p => p.bed.off.map(o => o.join())))], [["0,0", /CORNER, APART = \d+, \((\d+), (\d+)\)/.exec(read("tools/print_3mf.py")).slice(1).join()].join()]);
+    const bedOf = id => Printers.LIST.find(p => p.id === id).bed, room = (id, w, d) => { const r = packed([square("a", w, d, { tall: 5 })], bedOf(id)); good(`${id}: ${w} x ${d}`, r, bedOf(id)); return r.unfit.length === 0; };      // blocked areas as OrcaSlicer's profiles have them: 5 mm to each, and where it lies at the bed's edge nothing more
+    same(t, "what other makers' printers can't reach", Printers.LIST.filter(p => p.slicer !== "bambu" && p.bed.off.length).map(p => [p.id, p.bed.off]), [["elegoo-centauri-carbon", [[246, 0, 256, 20]]], ["qidi-q1-pro", [[25, 240, 115, 245], [208, 240, 245, 245]]], ["qidi-plus4", [[0, 302, 35, 305], [293, 0, 305, 20]]]]);
+    same(t, "it costs the 5 mm to it, and no more", [["elegoo-centauri-carbon", 241, 256], ["elegoo-centauri-carbon", 242, 256], ["qidi-q1-pro", 245, 235], ["qidi-q1-pro", 245, 236], ["qidi-plus4", 288, 297], ["qidi-plus4", 289, 297], ["qidi-plus4", 288, 298], ["qidi-plus4", 305, 272], ["qidi-plus4", 305, 273], ["anycubic-kobra-3", 250, 250]].map(a => room(...a)), [true, false, true, false, true, false, false, true, false, true]);
     same(t, "a bed of one's own", Printers.free(220, 210.7, 250.5), { w: 220, d: 210, h: 250.5, off: [] }); same(t, "up to 1000 mm", Printers.free(1000, 1, 1000), { w: 1000, d: 1, h: 1000, off: [] });
     none(t, "0, less, letters, nothing and more than 1000 are refused", [0, -5, "x", "", "220", null, undefined, NaN, Infinity, 1000.5, 5000, [200], .4].filter(x => Printers.free(x, 200, 200) !== null || Printers.free(200, x, 200) !== null || x !== .4 && Printers.free(200, 200, x) !== null).map(String));
   },
@@ -501,13 +504,20 @@ const PARTS = {
     const two = { ...wide, key: "two", change: .6, color: "#ECEBE6", material: "PLA" };
     const plates = [plate([at(wide, 40, 40), at(cube, 80, 40), at(bar, 120.5, 40), at(wide, 40.5, 80, 90), at(wide, 80, 80, 180), at(wide, 120, 80.5, 270), at(his, 60, 120), at(cube, 100, 120), at(wide, 30, 160), at(wide, 80, 160)]), plate([at(two, 90, 60), at(two, 90, 100, 90)], { change: .6, color: "#ECEBE6", material: "PLA" })];
     const set = (more = {}) => ({ slicer: "prusa", nozzle: "0.4", bed: { w: 180, d: 180, h: 180, off: [] }, printer: null, colours: 1, ...more });
-    const forms = { prusa: "with settings", bambu: "plain", orca: "plain", other: "plain" }; same(t, "what is proven", ThreeMF.PROVEN, { prusa: true, bambu: false, orca: false });
-    for (const slicer of Object.keys(forms)) for (const nozzle of ["0.4", "0.6"]) {
+    same(t, "what is proven", ThreeMF.PROVEN, { prusa: { settings: true, change: true }, orca: { settings: true, change: false }, bambu: { settings: false, change: false }, other: { settings: false, change: false } });
+    for (const slicer of Object.keys(ThreeMF.PROVEN)) for (const nozzle of ["0.4", "0.6"]) {
       const s = set({ slicer, nozzle }), files = await ThreeMF.write(plates, toy, s), is = `${slicer}, ${nozzle} mm`; await checked(t, is, ThreeMF, files, plates, toy, s); await kept(out, `blocks-${slicer}-${nozzle}`, files, plates, toy, s, ThreeMF);
       if (nozzle === "0.4") same(t, `${is}: a file for each plate`, files.map(f => f.name), ["plate-01_petg_black.3mf", "plate-02_pla_white.3mf"]);
       const [one, other] = files.map(f => unzipped(f.data)), config = one["Metadata/Slic3r_PE_model.config"], xml = one["3D/3dmodel.model"];
       same(t, `${is}: six of one piece are one mesh, placed six times`, [xml.split("<mesh>").length - 1, xml.split("<item ").length - 1, xml.split(`<${slicer === "prusa" ? "item" : "component"} objectid="${/<object id="(\d+)"/.exec(xml)[1]}"`).length - 1], [4, 10, 6]);
-      if (slicer !== "prusa") { none(t, `${is}: no settings, no change`, [one, other].flatMap(o => Object.keys(o)).filter(n => n.startsWith("Metadata"))); same(t, `${is}: its colour, and a name for every copy`, [/displaycolor="([^"]*)"/.exec(xml)[1], [...xml.matchAll(/<item objectid="(\d+)"/g)].map(m => new RegExp(`<object id="${m[1]}"[^>]* name="([^"]*)"`).exec(xml)[1])], ["#1B1D1FFF", [...Array(6).fill("Wide &amp; &lt;flat&gt; &quot;one&quot;"), "Cube", "Cube", "Bar", "Slicer's own"]]); continue; }
+      if (slicer === "orca") {
+        const thin = nozzle === "0.6" ? "2" : "3", solid = (top, bottom) => ({ top_shell_layers: top, top_shell_thickness: "0", bottom_shell_layers: bottom, bottom_shell_thickness: "0" }), bare = { brim_type: "no_brim" }, brim = w => ({ brim_type: "outer_only", brim_width: w }), fill = (d, p = "gyroid") => ({ sparse_infill_density: d, sparse_infill_pattern: p }), wide_ = { name: "Wide &amp; &lt;flat&gt; &quot;one&quot;", ...fill("10%"), wall_loops: thin, ...solid("4", "3"), ...bare }, cube_ = { name: "Cube", ...fill("30%"), wall_loops: thin, ...solid("5", "4"), ...brim("4") };
+        const conf = one["Metadata/model_settings.config"] || "", objects = conf.split("<object ").slice(1), ids = [...xml.matchAll(/<item objectid="(\d+)"/g)].map(m => m[1]);
+        same(t, `${is}: every copy's settings, by Orca's names for them, in the order of the plate's objects`, objects.map(o => Object.fromEntries([...o.split("<part ")[0].matchAll(/key="(\w+)" value="([^"]*)"/g)].map(m => [m[1], m[2]]))), [...Array(6).fill(wide_), cube_, cube_, { name: "Bar", ...fill("100%", "rectilinear"), wall_loops: "2", ...solid("4", "3"), ...bare }, { name: "Slicer's own", ...fill("15%"), ...brim("3") }]);
+        same(t, `${is}: each says it of an object that is placed, and of its mesh`, objects.map(o => [/^id="(\d+)"/.exec(o)[1], /<part id="(\d+)"/.exec(o)[1]]), ids.map(i => [i, new RegExp(`<object id="${i}"[^>]*><components><component objectid="(\\d+)"`).exec(xml)[1]]));
+        none(t, `${is}: no printer, no plates, no change: with a printer in it Orca puts that in place of the reader's`, [one, other].flatMap(o => Object.keys(o)).filter(n => n.startsWith("Metadata") && n !== "Metadata/model_settings.config"));
+      }
+      if (slicer !== "prusa") { if (slicer !== "orca") none(t, `${is}: no settings, no change`, [one, other].flatMap(o => Object.keys(o)).filter(n => n.startsWith("Metadata"))); same(t, `${is}: its colour, and a name for every copy`, [/displaycolor="([^"]*)"/.exec(xml)[1], [...xml.matchAll(/<item objectid="(\d+)"/g)].map(m => new RegExp(`<object id="${m[1]}"[^>]* name="([^"]*)"`).exec(xml)[1])], ["#1B1D1FFF", [...Array(6).fill("Wide &amp; &lt;flat&gt; &quot;one&quot;"), "Cube", "Cube", "Bar", "Slicer's own"]]); continue; }
       const sets = config.split("<object ").slice(1).map(o => Object.fromEntries([...o.matchAll(/type="object" key="(\w+)" value="([^"]*)"/g)].map(m => [m[1], m[2]]))), thin = nozzle === "0.6";
       same(t, `${is}: each object's settings, print_3mf.py's names for them`, sets, [
         { name: "Wide &amp; &lt;flat&gt; &quot;one&quot;", fill_density: "10%", fill_pattern: "gyroid", perimeters: thin ? "2" : "3", top_solid_layers: "4", bottom_solid_layers: "3" }, { name: "Cube", fill_density: "30%", fill_pattern: "gyroid", perimeters: thin ? "2" : "3", top_solid_layers: "5", bottom_solid_layers: "4", brim_width: "4" },
@@ -526,7 +536,7 @@ const PARTS = {
     same(t, "a piece whose mesh isn't there is named", [await refused(() => ThreeMF.write(plates, {}, set())), await refused(() => ThreeMF.write(plates, { ...toy, "toys/b.3mf": [toy["toys/b.3mf"][0]] }, set()))], ["", ""]);
     same(t, "no plates, no files", await ThreeMF.write([], toy, set()), []);
     // ---- a printer whose 0, 0 is the middle of its bed
-    const five = Printers.LIST.find(p => p.id === "flashforge-5m"), f5 = set({ printer: five.id, bed: five.bed }), f5files = await ThreeMF.write(plates, toy, f5); same(t, "the 5M's 0, 0 is its bed's middle, the others' its corner", Printers.LIST.filter(p => p.origin).map(p => [p.id, p.origin]), [["flashforge-5m", [-110, -110]]]);
+    const five = Printers.LIST.find(p => p.id === "flashforge-5m"), f5 = set({ printer: five.id, bed: five.bed }), f5files = await ThreeMF.write(plates, toy, f5); same(t, "the 5M's 0, 0 is its bed's middle, the Kobra 3's is 2 mm outside what it can reach, the others' its corner", Printers.LIST.filter(p => p.origin).map(p => [p.id, p.origin]), [["anycubic-kobra-3", [2, 2]], ["flashforge-5m", [-110, -110]]]);
     await checked(t, "for the 5M", ThreeMF, f5files, plates, toy, f5, [-110, -110]); await kept(out, "blocks-5m", f5files, plates, toy, f5, ThreeMF);
 
     // ---- the real pieces: a slider with a wall, a tray and the sorter, 9 mm, on 256 mm
@@ -537,7 +547,7 @@ const PARTS = {
     ok(t, `${order.length} kinds of piece, ${sum(order, p => p.qty)} in all, outlined and packed in under 5 s`, outlined + packing < 5000 && packed.plates.length > 5, `${outlined.toFixed(0)} and ${packing.toFixed(0)} ms, ${packed.plates.length} plates`); same(t, "all of them on the bed", packed.unfit, []);
     const s = set({ slicer: "prusa", bed, printer: "bambu-p1" }); from = performance.now(); const files = await ThreeMF.write(packed.plates, meshes, s), writing = performance.now() - from, bytes = sum(files, f => f.data.length); ok(t, "written in under 15 s, in less than 30 MB", writing < 15000 && bytes < 3e7, `${writing.toFixed(0)} ms, ${(bytes / 1e6).toFixed(1)} MB`);
     await checked(t, "the order", ThreeMF, files, packed.plates, meshes, s); await kept(out, "order", files, packed.plates, meshes, s, ThreeMF);
-    const simple = { ...s, slicer: "other" }, plainly = await ThreeMF.write(packed.plates, meshes, simple); await checked(t, "the order in the plain form", ThreeMF, plainly, packed.plates, meshes, simple); await kept(out, "order-plain", plainly, packed.plates, meshes, simple, ThreeMF);
+    for (const [slicer, form] of [["other", "plain"], ["orca", "orca"]]) { const as = { ...s, slicer }, made = await ThreeMF.write(packed.plates, meshes, as); await checked(t, `the order in the ${form} form`, ThreeMF, made, packed.plates, meshes, as); await kept(out, `order-${form}`, made, packed.plates, meshes, as, ThreeMF); }
     const n = {}; for (const p of packed.plates) for (const q of p.pieces) n[q.piece.key] = (n[q.piece.key] || 0) + 1; same(t, "every piece as often as it was ordered", order.filter(p => p.qty && n[p.key] !== p.qty).map(p => p.name), []);
     from = performance.now(); const shapes = new Map(), near = []; let least = Infinity;
     for (const [k, p] of packed.plates.entries()) {
@@ -656,8 +666,8 @@ async function checked(t, is, ThreeMF, files, plates, meshes, settings, origin =
 async function kept(out, set, files, plates, meshes, { bed, nozzle, printer, slicer }, ThreeMF) {
   if (!out) return; const to = path.join(out, "expect.json"), all = fs.existsSync(to) ? JSON.parse(fs.readFileSync(to)) : {}, origin = ((require("../print/printers.js").LIST.find(p => p.id === printer) || {}).origin || [0, 0]); fs.mkdirSync(out, { recursive: true });
   files.forEach((f, i) => {
-    const name = `${set}_${f.name}`, p = plates[i], own = ThreeMF.PROVEN[slicer]; fs.writeFileSync(path.join(out, name), f.data);
-    all[name] = { bed: [bed.w, bed.d], origin, nozzle, change: own ? p.change || null : null, pieces: p.pieces.map(({ piece: q, x, y, turn }) => {
+    const name = `${set}_${f.name}`, p = plates[i], own = ThreeMF.PROVEN[slicer].settings; fs.writeFileSync(path.join(out, name), f.data);
+    all[name] = { bed: [bed.w, bed.d], origin, nozzle, change: ThreeMF.PROVEN[slicer].change && p.change || null, pieces: p.pieces.map(({ piece: q, x, y, turn }) => {
       const { box, h } = flatOf(meshes[q.mesh.archive][q.mesh.index], turn), s = own && q.profile; return { name: q.name, box: box.map((c, k) => +(c + (k % 2 ? y : x)).toFixed(4)), h: +h.toFixed(4), ...(s && { infill: s.infill, ...(!q.yours && { walls: nozzle === "0.6" ? Math.min(2, s.walls) : s.walls, top: s.top, bottom: s.bottom }) }), ...(own && { brim: q.brim || 0 }) }; }) };
   });
   fs.writeFileSync(to, JSON.stringify(all, null, 1));
