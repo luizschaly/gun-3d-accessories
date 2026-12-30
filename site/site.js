@@ -185,13 +185,13 @@ const Site = (() => {
     const e = P.list[n]; if (!e) return; P.box.close();
     if (e.run) e.run(); else if (apart || /^https:\/\/github/.test(e.href)) open(e.href, "_blank", "noopener"); else { nearTo(new URL(e.href, location).href); location.href = e.href; }
   }
+  const typing = e => !!e.target.closest?.("input:not([type=range]):not([type=checkbox]), textarea, select");      // the key is for what has the focus: it takes letters. A switch or a slider doesn't
   addEventListener("keydown", e => {
-    const typing = e.target.closest && e.target.closest("input:not([type=range]):not([type=checkbox]), textarea, select");
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k" || e.key === "/" && !typing && !e.ctrlKey && !e.metaKey) { e.preventDefault(); const own = e.key === "/" && !(P.box && P.box.open) && document.getElementById("find"); if (own) { own.focus(); own.select(); } else palette(); }      // the home page has a search bar for the products: "/" goes there
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k" || e.key === "/" && !typing(e) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); const own = e.key === "/" && !(P.box && P.box.open) && document.getElementById("find"); if (own) { own.focus(); own.select(); } else palette(); }      // the home page has a search bar for the products: "/" goes there
   });
   for (const t of ["pageswap", "pagereveal"]) addEventListener(t, e => { const v = e.viewTransition; if (v) for (const k of ["ready", "finished"]) v[k].catch(() => {}); });      // the fade between two pages may be cut short
   addEventListener("hashchange", () => { if (P.box && P.box.open) P.box.close(); });      // Back, with the search open: its entries were for the view that was here
   for (const b of document.querySelectorAll(".search")) { b.addEventListener("click", palette); const s = b.querySelector("span"); if (s) s.innerHTML = caps("Ctrl+K"); }
 
-  return { root, units, goTo, partOf, unfold, esc, icon, icons, keep, tint, slide, palette, commands, caps, calm, still, opened, timeOf, move, stop, flow };
+  return { root, units, goTo, partOf, unfold, esc, icon, icons, keep, tint, slide, palette, commands, caps, calm, still, opened, timeOf, move, stop, flow, typing };
 })();

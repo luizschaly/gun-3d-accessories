@@ -209,7 +209,7 @@ const viewNow = () => [cam.theta, cam.phi, cam.dist, ...cam.target].join();
 // ------------------------------------------------------------------ one part in the Editor: the face "stress"
 // The frames as they are shown, every drawer full; of the chosen part, each one there is, in its colours, and the rest faint. A drawer pulled meanwhile is worked out again.
 // How they stand is said by the Playground's verdict: its words, by its sum, for such a column on its base and not tied (columnHow(), columnsSay()). It comes first, and before the finite elements are done.
-// PS: {name: the part ("": none), token, busy, felt: [{layer, drawer, side, M, at, mpa, shares, …, it}], was: what the items were before, worst, verdict, moved: a drawer is no longer where it was worked out, failed, said: what was told last}
+// PS: {name: the part ("": none), token, busy, felt: [{layer, drawer, side, M, at, mpa, shares, …, it}], was: what the items were before, worst, verdict, moved: a drawer is no longer where it was worked out, or is being pulled, failed, said: what was told last}
 const PS = { name: "", token: 0, busy: false, felt: [], was: new Map(), worst: null, big: 1, verdict: null, moved: false, failed: false, said: "" };
 const bears = name => !!cal.open && /^(Frame|Tray|Runner)$/.test(name);      // what the sums know: a frame, a drawer's tray and its runners
 function stressOn(name, from) {
@@ -225,13 +225,14 @@ function stressStands() {                              // that needs no finite e
   const c = playCal(stressId()); PS.moved = true; PS.verdict = columnsSay(stressCols().map((col, i) => columnHow(col.map(outs => outs.map((out, n) => ({ c, n, out }))), { key: i + ",0", tied: false, based: true })), false); stressSays();
 }
 async function stressRun() {
-  const t = ++PS.token, each = drawersOf(shown.c).length, id = stressId(), cols = stressCols(), { name } = PS; PS.busy = true; PS.failed = false; stressStands();
+  const t = ++PS.token, each = drawersOf(shown.c).length, id = stressId(), cols = stressCols(), { name } = PS, at = JSON.stringify(cols), ends = () => { PS.busy = false; PS.moved = JSON.stringify(stressCols()) !== at; };      // moved: a drawer is held somewhere else by now; let go, it is worked out there
+  PS.busy = true; PS.failed = false; stressStands();
   try {
     CREW.made = () => {}; const P = await framePlan({ drawers: Array(each).fill({ id }) }, 5), /* the fine grid on a phone too: 6 to 10 s on one four times slower than this was tried on, and the coarse one flatters */ done = (await Promise.all(cols.map(col => boxColumn(col.map(out => ({ P, out })), columnEnds(true, false, false))))).flatMap(r => r.parts);      // side by side, each stands on its own
     if (t !== PS.token) return;
     PS.felt = done.flatMap(({ frame, drawers, runners }, layer) => name === "Frame" ? [judged({ layer }, P.frame, frame)] : name === "Tray" ? drawers.map((r, drawer) => judged({ layer, drawer }, P.drawers[drawer].model, r)) : runners.flatMap((two, drawer) => two.map((r, i) => judged({ layer, drawer, side: i ? -1 : 1 }, P.runner, r))));
-    PS.busy = PS.moved = false; stressShow(); stressTell();
-  } catch (e) { if (t === PS.token && e !== STALE) { stressPlain(); Object.assign(PS, { busy: false, moved: false, failed: true, felt: [], worst: null }); LOOK.bend = 0; arrange(); console.warn(e); stressSays(); stressTell(); } }
+    ends(); stressShow(); if (!PS.moved) stressTell();
+  } catch (e) { if (t === PS.token && e !== STALE) { stressPlain(); ends(); Object.assign(PS, { failed: true, felt: [], worst: null }); LOOK.bend = 0; arrange(); console.warn(e); stressSays(); if (!PS.moved) stressTell(); } }
 }
 function stressShow() {                                // each one's own mesh, bent and coloured, in place of the plain one
   stressPlain(); const w = PS.worst = PS.felt.reduce((a, b) => b.share > a.share ? b : a);

@@ -7,8 +7,8 @@
 // A slider's column is what the Playground draws and columnSum() reckons with: on its base with its feet drawn out, clipped, a plain cover on top, tied to the wall or not. MuJoCo says what happens; whether it stands is said by the
 // sum, before anything falls. The two must agree (tools/site_test.js, "try").
 // Address: #<product>/try/<caliber>/<variant>/<layers>/<flags>, as the Editor's, with the flags "base", "notie" (on its base, but not tied to the wall) and "far" (its drawers may come all the way out).
-// base: it is on its base, as it is until an address that names a caliber says otherwise; tie: tied, when it is on one; rope: what the tie holds it with; low: where its feet meet the table in front; untied: "Drop it" took the tie off; by: what moved it last, "hand" (the frame itself was taken), "drop" (the button) or "" (a drawer, or nothing); fell: how it went over (tryFell()); word: how it stands (trySteady()); pulls: how hard the tie is pulled, N; told: the verdict said last
-const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, noise: null, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: true, tie: true, far: false, rope: null, low: null, untied: false, by: "", fell: null, word: null, pulls: 0, feet: null, mu: null, told: "", hash: "" };
+// base: it is on its base, as it is until an address that names a caliber says otherwise; tie: tied, when it is on one; rope: what the tie holds it with; low: where its feet meet the table in front; untied: "Drop it" took the tie off; by: what moved it last, "hand" (the frame itself was taken), "drop" (the button) or "" (a drawer, or nothing); sent: O was pressed since, so a column that its drawer tips went over by that; fell: how it went over (tryFell()); word: how it stands (trySteady()); pulls: how hard the tie is pulled, N; told: the verdict said last
+const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, noise: null, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: true, tie: true, far: false, rope: null, low: null, untied: false, by: "", sent: false, fell: null, word: null, pulls: 0, feet: null, mu: null, told: "", hash: "" };
 const DT = 0.002;                                      // the step, s
 // Frictions, all assumed: plastic on plastic (a drawer on its runners too), plastic on a table, and a slider's rubber feet, from a poor to a good grip. Its config.json has the numbers its generator reckons with
 const ASSUMED = { plastic: 0.3, table: 0.35 }, assumed = () => ({ ...ASSUMED, ...(set.accessories || {}).assumed });
@@ -203,7 +203,7 @@ function tryHash() {
 function trySwitches() { $("tbase").checked = TR.base; $("ttie").disabled = !TR.base; $("ttie").checked = tied(); $("tfar").checked = TR.far; }
 function tryRestart() {
   if (!TR.data) return;
-  Object.assign(TR, { hand: null, untied: false, by: "", fell: null, word: null }); for (const b of TR.bodies) for (const d of b.drawers) Object.assign(d, { free: 0, goal: null, taken: false }); TR.lib.mj_resetData(TR.sim, TR.data); TR.lib.mj_forward(TR.sim, TR.data); tryKick();
+  Object.assign(TR, { hand: null, untied: false, by: "", sent: false, fell: null, word: null }); for (const b of TR.bodies) for (const d of b.drawers) Object.assign(d, { free: 0, goal: null, taken: false }); TR.lib.mj_resetData(TR.sim, TR.data); TR.lib.mj_forward(TR.sim, TR.data); tryKick();
 }
 
 // ------------------------------------------------------------------ running
@@ -292,7 +292,7 @@ $("tdrop").onclick = () => {                           // everything 10 cm up, a
 };
 function tryDrawer() {                                 // the O key (parts.js): the top drawer out, to the last stop it may go to, or in
   const ds = TR.data ? TR.bodies[0].drawers : [], d = ds[ds.length - 1]; if (!d) return;
-  tryGo(d, (d.goal ? d.goal.to : slid(d)) > d.stops[0] / 2 ? 0 : d.last); tryKick();
+  TR.sent = true; tryGo(d, (d.goal ? d.goal.to : slid(d)) > d.stops[0] / 2 ? 0 : d.last); tryKick();
 }
 function tryTied(on) {                                 // screwed on where it stands; if it no longer stands there, all of it is put back first
   TR.tie = on; Object.assign(TR, { untied: false, word: null }); if (!TR.data) return; const { R, t } = TR.bodies[0].body, p = [(TR.rope.x[0] + TR.rope.x[1]) / 2, TR.rope.y, TR.rope.top]; if (on && Math.hypot(...sub(carry({ R, t }, p), p)) > 2 * TR.rope.gives) tryRestart();
@@ -302,7 +302,7 @@ $("tbase").onchange = () => { TR.base = $("tbase").checked; tryBuild(); };
 $("ttie").onchange = () => { tryTied($("ttie").checked); tryApply(); };
 $("tfar").onchange = () => { TR.far = $("tfar").checked; tryHash(); if (!TR.data) return; for (const d of TR.bodies[0].drawers) if (slid(d) > tryLast(d.stops) + 0.5) tryGo(d, tryLast(d.stops)); const b = TR.box; b[0] = add(b[0], [0, (TR.far ? -1 : 1) * (stopsOf(cal).at(-1) - stopsOf(cal)[0]), 0]); frameAll(true); tryKick(); };
 const tryTips = () => { $("tdrop").title = tied() ? "Take its tie off, lift it 10 cm and let go" : "Lift it 10 cm and let go"; };
-addEventListener("keydown", e => { if (mode === "try" && e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest("input, select")) tryRestart(); });
+addEventListener("keydown", e => { if (mode === "try" && e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey && !e.altKey && !Site.typing(e)) tryRestart(); });
 
 // ------------------------------------------------------------------ sound
 // Knocks, from what the physics says: a body that suddenly changes speed has hit something, a drawer that stops at either
@@ -375,12 +375,12 @@ function trySteady(V) {
 // A column that goes over keeps its warning until it stands again: why it fell, as the sum had it when it left its feet, and what to do; or, when the sum says that it stands, that it was pulled over. TR.fell: {V: tryStands()'s then, pulled: it was a hand, t: when it last moved, rest: it lies there}
 const FELL = 4;                                        // degrees: a free column leans 2.5 on its feet and still stands (the sum's "leans_a_metre")
 function tryFell(V, tilt, up) {
-  const F = TR.fell, { time } = TR.data; if (F && tilt < FELL - 1 && !up) TR.fell = null;
-  else if (!F && tilt > FELL) TR.fell = { V, pulled: TR.by === "hand" || !V.bad, t: time, rest: false };
-  else if (F && !F.rest && !TR.by && V.how === "tips" && (F.pulled || F.V.how !== "tips")) Object.assign(F, { V, pulled: false });      // the drawer that was pulled at came out further as it went
-  const now = TR.fell; if (!now) { if (TR.still > 4) TR.by = ""; return null; }
+  const F = TR.fell, { time } = TR.data, by = TR.sent && (F || { V }).V.bad ? "" : TR.by; if (F && tilt < FELL - 1 && !up) TR.fell = null;
+  else if (!F && tilt > FELL) TR.fell = { V, pulled: by === "hand" || !V.bad, t: time, rest: false };
+  else if (F && !F.rest && (!TR.by || TR.sent) && V.how === "tips" && (F.pulled || F.V.how !== "tips")) Object.assign(F, { V, pulled: false });      // the drawer that was pulled at came out further as it went
+  const now = TR.fell; if (!now) { if (TR.still > 4) Object.assign(TR, { by: "", sent: false }); return null; }
   now.rest ||= TR.still > 4 || time - now.t > 0.25; const title = now.rest ? "It tipped over" : "It tips over", back = "Restart puts it back.";
-  if (TR.by === "drop") return { title: now.rest ? title : "It is moving", say: back };      // that was asked for
+  if (by === "drop") return { title: now.rest ? title : "It is moving", say: back };      // that was asked for
   if (now.pulled) return { title, bad: true, say: `It was pulled over${now.V.how === "stands" ? ", though by our sum it stands" : ""}. ${back}` };
   return { title, bad: true, say: now.rest ? `${now.V.say.split(/(?<=\.) /)[0].replace("It falls", "It fell")} ${back}` : now.V.say };
 }
@@ -390,7 +390,7 @@ function tryLive() {
   const b = TR.bodies[0], tilt = Math.max(...TR.bodies.map(k => Math.acos(Math.max(-1, Math.min(1, k.body.R[8]))) * 180 / Math.PI)), figs = [[`${tilt.toFixed(tilt < 9.95 ? 1 : 0)}°`, "tilt"]], up = (b.drawers.length && TR.base ? carry(b.body, TR.low)[2] - TR.floor : b.body.t[2]) > 1.5, moving = "It is moving", sign = icon("alert");
   let says, bad = false, care = false;
   if (b.drawers.length) {
-    const most = Math.max(0, ...b.drawers.map(slid)), stands = tryStands(), fell = tied() ? null : tryFell(stands, tilt, up), V = fell || (up && TR.by ? { title: moving, say: TR.untied ? "Its tie is off." : TR.by === "drop" ? "It was let go 10 cm up." : "It goes where you take it." } : stands);
+    const most = Math.max(0, ...b.drawers.map(slid)), stands = tryStands(), fell = tied() ? null : tryFell(stands, tilt, up), V = fell || (up && TR.by && !(TR.sent && stands.bad) ? { title: moving, say: TR.untied ? "Its tie is off." : TR.by === "drop" ? "It was let go 10 cm up." : "It goes where you take it." } : stands);
     if (tied()) figs.push([`${TR.pulls.toFixed(0)} N`, "at the tie"]); else if (V.spare >= 0) figs.push([`${V.spare.toFixed(0)} mm`, "spare"]);
     if (most > 1) figs.push([`${most.toFixed(0)} mm`, "out"]);
     says = [V.title, V.say]; bad = !!V.bad; care = !!V.care;
