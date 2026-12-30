@@ -2,6 +2,8 @@
 // node tools/print_test.js [part …]: the Print section's scripts (print/), without a browser; all the parts without a name.
 // - adapter: print/parts.js reads every product, caliber, variant and front: the counts and sums against the configs' plates and against sums done by hand, what a product without the
 //   newer fields falls back to, and the assembly steps in their categories
+// - real: the same two again, adapter and list, on the configs in which every part says its groups (products/README.md, "Parts"), and what print/parts.js reads of those against partsData(), for every product, caliber, variant and front.
+//   They are this tree's own once it has them; until then a branch's, read from git: PRINT_PARTS=<ref>, else origin/feat/pocket-ammo-renderer. Without that ref it is skipped, and says so
 // - list: print/list.js, the stored printing list, with a made-up document and storage: the rows, what a whole order of them takes (the wall's too, a Playground's against what viewer/prints.js counts), the share link and the ticks
 // - pack: print/pack.js and print/printers.js with made-up pieces: the outlines, what comes on which plate, every distance and edge measured in mm without the packer's own dots, lists at random, the time it takes, and it as a worker
 // - files: print/threemf.js on every 3MF of the site, and what it writes, read back and opened by Python's zipfile (python3 has to be there); then the real pieces' outlines and packing, measured in mm between the meshes' own edges.
@@ -16,17 +18,27 @@ const same = (part, what, got, want) => { const good = JSON.stringify(got) === J
 const none = (part, what, wrong) => ok(part, what, !wrong.length, wrong.length ? `${wrong.length} not: ${wrong.slice(0, 3).join("; ")}` : "");      // wrong: those it isn't true of
 
 // ------------------------------------------------------------------ the products, and every way to choose one
-const GOODS = JSON.parse(read("products.json")).products.map(p => ({ ...p, cfg: JSON.parse(read(p.path + "config.json")) })), good = id => GOODS.find(p => p.id === id);
+// A tree: {is, read: a file's text, exists}. Another one than this comes from git, without touching a file here
+const HERE = { is: "", read, exists: f => fs.existsSync(path.join(root, f)) };
+function treeOf(ref) {                                 // null: git has no such ref
+  const git = (...a) => require("child_process").execFileSync("git", a, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }); let at; try { at = git("rev-parse", "--verify", "--quiet", ref + "^{commit}").trim(); } catch { return null; }
+  const files = new Set(git("ls-tree", "-r", "--name-only", at).split("\n")); return { is: at.slice(0, 7), read: f => git("show", `${at}:${f}`), exists: f => files.has(f) };
+}
+const goodsOf = tree => JSON.parse(tree.read("products.json")).products.map(p => ({ ...p, cfg: JSON.parse(tree.read(p.path + "config.json")) })), saysGroups = goods => goods.every(p => (p.cfg.groups || []).length);
 const first = o => Object.values(o)[0], sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
-const all = GOODS.flatMap(p => { const { calibers, variants, fronts } = Parts.choices(p.cfg);
+const every = goods => goods.flatMap(p => { const { calibers, variants, fronts } = Parts.choices(p.cfg);
   return calibers.flatMap(k => Object.keys(variants).flatMap(variant => (Object.keys(fronts).length ? Object.keys(fronts) : [undefined]).map(front => ({ p, choice: { product: p.id, caliber: k.id, variant, front } })))); });
+let TREE, GOODS, all, REAL;                            // REAL: these products' configs say their groups
+function use(tree, goods = goodsOf(tree)) { TREE = tree; GOODS = goods; all = every(goods); REAL = saysGroups(goods); }
+use(HERE);
+const good = id => GOODS.find(p => p.id === id);
 const pick = (product, more) => ({ product, caliber: "9mm-luger", variant: "insert", front: "knob", ...more }), pieces = (id, more) => Parts.pieces(good(id).cfg, good(id).path, pick(id, more));
 const caliberOf = ({ p, choice }) => { const v = first(p.cfg.versions); return expandCal(v.calibers.find(k => k.id === choice.caliber), v.templates, choice.variant); };
 const says = ({ choice: k }) => [k.product, k.caliber, k.variant, k.front].filter(Boolean).join(" ");
 
 const PARTS = {
   adapter() {
-    const t = "adapter", unit = list => list.filter(p => !p.once), count = list => sum(list, p => p.qty);
+    const t = TREE === HERE ? "adapter" : "adapter, " + TREE.is, unit = list => list.filter(p => !p.once), count = list => sum(list, p => p.qty);
     // ---- counts, by hand
     const frame = unit(pieces("cartridge-slider")), grams = sum(frame, p => p.qty * p.figures["0.4"].g), mins = sum(frame, p => p.qty * p.figures["0.4"].t);
     same(t, "a slider's frame: pieces, grams, minutes", [count(frame), +grams.toFixed(1), mins], [38, 678.4, 57 * 60 + 11]);
@@ -37,11 +49,13 @@ const PARTS = {
     same(t, "how 1, 2, 4, 5, 6 and 9 frames stand, by hand", [1, 2, 4, 5, 6, 9].map(n => stands(n)), [["1 column, 1", 108, 109], ["1 column, 2", 108, 199], ["1 column, 4", 108, 379], ["2 columns, 3 and 2", 216, 289], ["2 columns, 3", 216, 289], ["3 columns, 3", 324, 289]].map(([says, w, h]) => `${says} high: ${w}.0 mm wide and ${h}.0 mm high, with base and cover`));
     same(t, "clips for 2 and 6 frames", [2, 6].map(n => wall(n).Clip), [6, 19]); same(t, "nothing of that for what has no wall, or for no frame", [stands(3, "cartridge-inserts"), stands(3, "cartridge-sorter"), stands(0)], ["", "", ""]);
     same(t, "how high a tray stands, and the box it needs", ["cartridge-inserts", "cartridge-slider", "cartridge-sorter"].map(product => Parts.stackSays(good(product).cfg, { product, caliber: "9mm-luger", variant: "insert" })), ["One tray is 35.7 mm high with the pins on top, and each one on it adds 33.3 mm. A box needs 35.9 mm inside for one.", "", ""]);
+    const sized = made_ => Parts.stackSays({ unit: "Tin", versions: { v: { items: [{ id: "a", name: "A", files: {}, layer_pitch: 36, ...made_ }] } } }, { product: "tin", caliber: "a" }); same(t, "what sinks into the one under it is as high as it says, not as the next one adds", [sized({}), sized({ size: [50, 50, 37.4] })], ["One tin is 36.0 mm high, and each one on it adds 36.0 mm. A box needs 36.2 mm inside for one.", "One tin is 37.4 mm high, and each one on it adds 36.0 mm. A box needs 37.6 mm inside for one."]);
     same(t, "no wall for a product without its parts", Parts.wall(good("cartridge-inserts").cfg, good("cartridge-inserts").path, 3), []);
     const tray = pieces("cartridge-inserts");
-    same(t, "a tray with its supports", tray.map(p => [p.name, p.qty]), [["Tray", 1], ["Centre cassette", 1], ["Rail columns", 2], ["Centre cassette lid", 1]]);
+    const IN = REAL ? [0, 1, 3, 2] : [0, 1, 2, 3], trayOf = name => tray.find(p => p.name === name);      // the order of the config's rows, or of its plates
+    same(t, "a tray with its supports", tray.map(p => [p.name, p.qty]), IN.map(i => [["Tray", 1], ["Centre cassette", 1], ["Rail columns", 2], ["Centre cassette lid", 1]][i]));
     same(t, "its halves: one file twice, or a front and a back", ["9mm-luger", "38-spl"].map(caliber => pieces("cartridge-inserts", { caliber })[0].halves.map(h => [h.name, h.qty, h.mesh.index])), [[["Tray half", 2, 0]], [["Tray front half", 1, 0], ["Tray back half", 1, 1]]]);
-    same(t, "their figures, and a support's", [tray[0].halves[0].figures["0.4"], tray[2].figures["0.6"]], [{ g: 64.27, t: 470 }, { g: 1.42, t: 7 }]);
+    same(t, "their figures, and a support's", [tray[0].halves[0].figures["0.4"], trayOf("Rail columns").figures["0.6"]], [{ g: 64.27, t: 470 }, { g: 1.42, t: 7 }]);
     for (const variant of ["insert", "motor"]) {
       const rows = first(good("cartridge-sorter").cfg.versions), c = expandCal(rows.calibers[0], rows.templates, variant).print_parts.filter(r => !r.variants || r.variants.includes(variant));
       same(t, `the sorter's pieces, ${variant}`, pieces("cartridge-sorter", { variant }).map(p => [p.file, p.name, p.qty]), c.map(r => [good("cartridge-sorter").path + r.file, r.name, r.qty || 1]));
@@ -50,8 +64,8 @@ const PARTS = {
     // ---- every product, caliber, variant and front
     const got = all.map(a => ({ ...a, is: says(a), c: caliberOf(a), list: Parts.pieces(a.p.cfg, a.p.path, a.choice) })), walls = GOODS.map(p => ({ p, is: p.id + "'s wall", list: Parts.wall(p.cfg, p.path, 3) }));
     const each = f => [...got, ...walls].flatMap(a => a.list.flatMap(p => [p, ...(p.halves || [])]).filter(p => !f(p, a)).map(p => `${a.is}: ${p.name}`));
-    ok(t, "every choice has pieces", got.length === 7 * (2 + 4 + 2) && got.every(a => a.list.length), got.length + " choices");
-    none(t, "every piece has an id, name, group, material, colour, archive and place in it", each(p => p.key && p.id && p.name && p.group && /^P(LA|ETG)$/.test(p.material) && /^#[0-9a-f]{6}$/i.test(p.color) && p.mesh.index >= 0 && fs.existsSync(path.join(root, p.mesh.archive))));
+    ok(t, "every choice has pieces", got.length === 7 * sum(GOODS, p => ({ "cartridge-slider": 4 })[p.id] || 2) && got.every(a => a.list.length), got.length + " choices");
+    none(t, "every piece has an id, name, group, material, colour, archive and place in it", each(p => p.key && p.id && p.name && p.group && /^P(LA|ETG)$/.test(p.material) && /^#[0-9a-f]{6}$/i.test(p.color) && p.mesh.index >= 0 && TREE.exists(p.mesh.archive)));
     none(t, "and walls, infill, solid layers, figures for both nozzles, a place in the order and words", each(p => ["walls", "infill", "top", "bottom"].every(k => p.profile[k] > 0) && ["0.4", "0.6"].every(k => p.figures[k].g > 0 && p.figures[k].t > 0) && p.order >= 0 && p.note));
     none(t, "no two pieces of a choice have one key", got.filter(a => new Set(a.list.map(p => p.key)).size < a.list.length).map(a => a.is));
     // the other way to count: what is on the plates, each as often as it is printed
@@ -79,7 +93,7 @@ const PARTS = {
     ok(t, "a front in another colour is another piece", pieces("cartridge-slider").filter(p => /front-knob/.test(p.file)).length === 2 && key(frame, "Knob front") !== key(pieces("cartridge-slider", { caliber: "45-acp" }), "Knob front"));
     const slim = whole("cartridge-slider"), stop = list => list.filter(p => /runner-stop/.test(p.file)); same(t, "a test's piece is not a drawer's, though it is the same", stop(pieces("cartridge-slider")).map(p => [p.once, p.qty]), [[false, 4], [true, 1]]);
     const changed = (what, f) => { const cfg = structuredClone(slim); f(first(cfg.versions).calibers[0]); ok(t, `another ${what} is another piece`, key(Parts.pieces(cfg, good("cartridge-slider").path, pick("cartridge-slider")), "Frame") !== key(frame, "Frame")); };
-    changed("brim", c => { c.print_parts[0].brim = 3; }); changed("profile", c => { c.print_files.find(f => f.name === "Frame").set = [4, 10, 4, 3]; }); changed("material", c => { c.print_parts[0].material = "ASA"; });
+    changed("brim", c => { c.print_parts[0].brim = 3; }); changed("profile", c => { c.print_files.find(f => f.name === "Frame").set = [4, 10, 4, 3]; }); changed("material", c => { c.print_parts[0].mat = "asa"; });
 
     // ---- a frame's pieces apart from its drawers', and a piece under another material
     const parted = Parts.parted(good("cartridge-slider").cfg, good("cartridge-slider").path, pick("cartridge-slider")), back = new Map();
@@ -105,34 +119,48 @@ const PARTS = {
     same(t, "one that lists only its plates", Parts.pieces(less, "products/rack/", mine).map(p => [p.file, p.name, p.qty, p.material, p.figures["0.4"], p.mesh.index]), [["products/rack/m/rack.stl", "Rack", 1, "PLA", null, 0], ["products/other/m/peg.stl", "Pegs", 4, "PETG", null, 0]]);
     same(t, "a variant or a front that isn't there is the usual one", Parts.pieces(good("cartridge-slider").cfg, good("cartridge-slider").path, pick("cartridge-slider", { variant: "constructor", front: "gone" })), pieces("cartridge-slider", { variant: "foam" }));
     let refused = ""; try { Parts.pieces(bare, "products/rack/", { ...mine, caliber: "gone" }); } catch (e) { refused = e.message; } same(t, "a caliber that isn't there is an error", refused, "products/rack/ has no gone");
-    const full = made([{ id: "rack", file: "m/rack.stl", name: "The rack", group: "Body", qty: 1, material: "ASA", mat: "petg", color: "#aabbcc" }, { id: "peg", file: "m/peg.stl", name: "The peg", group: "Pegs", quantity: 3, material: "TPU", color: "#ddeeff" }],
+    const full = made([{ id: "rack", file: "m/rack.stl", name: "The rack", groups: ["body"], qty: 1, mat: "asa", color: "#aabbcc" }, { id: "peg", file: "m/peg.stl", name: "The peg", groups: ["gone", "pegs", "body"], qty: 3, mat: "tpu", color: "#ddeeff" }],
       [plate({ name: "Rack", file: "m/all.3mf", parts: ["m/rack.stl", "m/peg.stl"] })], { parts: [{ file: "m/peg.stl", name: "Peg", color: "#000000" }],
-        animations: [{ items: [{ id: "a", file: "m/rack.stl" }, { id: "b", file: "m/peg.stl", alpha: 0 }], steps: [{ caption: "Set the rack down. It stands on its feet.", set: { a: { hl: 1 } } }, { caption: "Put in the pegs.", warn: "They are sharp.", set: { b: { alpha: 1 } } }] }] });
+        animations: [{ items: [{ id: "a", file: "m/rack.stl" }, { id: "b", file: "m/peg.stl", alpha: 0 }], steps: [{ caption: "Set the rack down. It stands on its feet.", set: { a: { hl: 1 } } }, { caption: "Put in the pegs.", warn: "They are sharp.", set: { b: { alpha: 1 } } }] }] }, { groups: [{ id: "body", name: "Body" }, { id: "pegs", name: "Pegs" }] });
     const rich = Parts.pieces(full, "products/rack/", mine);
-    same(t, "a part's own id, name, group, quantity, material and colour win", rich.map(p => [p.id, p.name, p.group, p.qty, p.material, p.color, p.mesh.index]), [["rack", "The rack", "Body", 1, "ASA", "#aabbcc", 0], ["peg", "The peg", "Pegs", 3, "TPU", "#ddeeff", 1]]);
+    same(t, "a part's own id, name, quantity, material and colour, and the first of its groups that there is", rich.map(p => [p.id, p.name, p.group, p.qty, p.material, p.color, p.mesh.index]), [["rack", "The rack", "Body", 1, "ASA", "#aabbcc", 0], ["peg", "The peg", "Pegs", 3, "TPU", "#ddeeff", 1]]);
     same(t, "and its steps go by those groups", Parts.steps(full, mine), [{ category: "Body", buy: [], pieces: [rich[0].key], steps: [{ title: "Set the rack down", say: "It stands on its feet.", warn: "", at: 0 }] }, { category: "Pegs", buy: [], pieces: [rich[1].key], steps: [{ title: "Put in the pegs", say: "", warn: "They are sharp.", at: 1 }] }]);
-    for (const c of first(slim.versions).calibers) for (const r of c.print_parts) if (r.name === "Frame") r.group = "Shell";
-    ok(t, "a group in the config wins over the stand-in", Parts.pieces(slim, good("cartridge-slider").path, pick("cartridge-slider"))[0].group === "Shell" && Parts.steps(slim, pick("cartridge-slider")).some(g => g.category === "Shell"));
+const shell = structuredClone(slim); shell.groups = [{ id: "shell", name: "Shell" }]; for (const c of first(shell.versions).calibers) for (const r of c.print_parts) if (r.name === "Frame") r.groups = ["shell"];
+    ok(t, "a config's groups go before the stand-in, all of it: what is in none is under the unit's name", Parts.pieces(shell, good("cartridge-slider").path, pick("cartridge-slider")).filter(p => !p.once).every(p => p.group === (p.name === "Frame" ? "Shell" : "Frame")) && Parts.steps(shell, pick("cartridge-slider")).some(g => g.category === "Shell"));
+    // a product of the test's own with groups, one step of each kind: [what a step does] -> its categories. Bar and tag are in no step
+    const LET = { post: "Posts", foot: "Posts", arm: "Arms", tag: "Tags", bar: "Bars" }, sets = (steps, there = []) => Parts.steps(made(Object.keys(LET).map(id => ({ id, groups: [id === "foot" ? "post" : id], file: `m/${id}.stl`, name: id, g: 1, time: "0h01" })), Object.keys(LET).map(id => plate({ name: id, file: `m/${id}.3mf`, parts: [`m/${id}.stl`] })), { files: { main: "m/post.stl" },
+      animations: [{ items: [...Object.keys(LET).map(id => ({ id, file: `m/${id}.stl`, alpha: there.includes(id) ? 1 : 0 })), { id: "arm2", file: "m/arm.stl", alpha: 0 }, { id: "arm3", file: "m/arm.stl", alpha: 0 }, { id: "rounds", rounds: true, alpha: 0 }, { id: "screw", name: "Screw", box: [1, 1, 1], alpha: 0 }], steps: steps.map((set, i) => ({ caption: `This is the step number ${i}`, set })) }] }, { groups: [{ id: "bar", name: "Bars" }, { id: "post", name: "Posts" }, { id: "tag", name: "Tags" }, { id: "arm", name: "Arms" }] }), mine).map(g => [g.category, g.steps.map(s => s.at).join(), g.pieces.length]);
+    const on = { alpha: 1 }, go = { alpha: 1, move: [0, 0, 1] }, glow = { hl: 1 };
+    same(t, "groups without a step stand where the config's list has them", sets([{ post: on }, { arm: on }]), [["Bars", "", 1], ["Posts", "0", 2], ["Tags", "", 1], ["Arms", "1", 1]]);
+    same(t, "but the assembly's order goes first, and a group that comes back is “continued”", sets([{ arm: on }, { post: on }, { arm2: on }]), [["Bars", "", 1], ["Tags", "", 1], ["Arms", "0", 1], ["Posts", "1", 2], ["Arms, continued", "2", 0]]);
+    same(t, "what stands there from the start is wanted first: its group before the first step, or it where that group is first", [sets([{ rounds: on }, { post: on }], ["tag"]), sets([{ foot: go }, { arm: on }, { post: go }], ["post"]).filter(g => g[1])], [[["Bars", "", 1], ["Tags", "", 1], ["Rounds", "0", 0], ["Posts", "1", 2], ["Arms", "", 1]], [["Posts", "0", 2], ["Arms", "1", 1], ["Posts, continued", "2", 0]]]);
+    same(t, "a step is with what it moves, not with what only comes in beside it; of one kind three are no more than one", sets([{ arm: on }, { arm: on, arm2: on, post: go }, { foot: go, arm: go, arm2: go, arm3: go }]).filter(g => g[1]), [["Arms", "0", 1], ["Posts", "1,2", 2]]);
+    same(t, "what moves with the main model goes as one with it", sets([{ post: on }, { arm: go, tag: go, bar: go, post: go }]).filter(g => g[1]), [["Posts", "0,1", 2]]);
+    same(t, "rounds that go in by themselves have a category of their own, screws stay with the step before", sets([{ rounds: on }, { post: on }, { screw: on }, { rounds: go, arm: go }]).filter(g => g[1]), [["Rounds", "0", 0], ["Posts", "1,2", 2], ["Arms", "3", 1]]);
+    same(t, "the last steps that only point are its first use; one in between is with what it points at", sets([{ post: on, arm: on }, { arm: glow }, { arm: go }, { arm: glow }, { post: glow }]).filter(g => g[1]), [["Posts", "0", 2], ["Arms", "1,2", 1], ["First use", "3,4", 0]]);
 
     // rows that don't say everything
     const list = (cfg, ...what) => Parts.pieces(cfg, "products/rack/", mine).map(p => what.map(k => k === "index" ? p.mesh.index : p[k])), row = more => ({ time: "0h10", g: 2, ...more }), both = plate({ name: "Rack and pegs", file: "m/all.3mf", on: [["Rack", 1], ["Peg", 4]], brims: [["Peg", 3]] });
     const fileless = made([row({ name: "Rack" }), row({ name: "Peg", mat: "petg", qty: 4 })], [both]);
     same(t, "a row without a file is the object of its name in the plate's 3MF", list(fileless, "name", "qty", "file", "id", "material", "brim", "index"), [["Rack", 1, "products/rack/m/all.3mf", "products/rack/m/all.3mf#Rack", "PLA", 0, 0], ["Peg", 4, "products/rack/m/all.3mf", "products/rack/m/all.3mf#Peg", "PETG", 3, 1]]);
+    same(t, "a row without a material is PLA, whatever its plate says; what is marked as bought is no piece, and is counted", [list(made([row({ name: "Rack" }), { name: "Magnet", bought: true, qty: 2 }], [{ ...both, material: "PETG" }]), "name", "material"), Parts.steps(made([row({ name: "Rack" }), { name: "Magnet", bought: true, qty: 2 }], [both]), mine)[0].buy.map(b => [b.what, b.n, b.unit])], [[["Rack", "PLA"]], [["Magnet", 2, "pc"]]]);
+    const pads = made(undefined, [plate({ name: "Rack", file: "m/rack.3mf" })], { tray_parts: [{ id: "tray", groups: ["t"], name: "Rack", file: "m/rack.stl", mat: "petg", qty: 1 }, { id: "peg", groups: ["t"], name: "Peg", file: "m/peg.stl", qty: 2 }, { id: "pad", groups: ["f"], name: "Pad", mat: "foam", qty: 3 }], pad: { count: 3, area_cm2: 30, thickness: 6 }, print_estimate: { "nozzle_0.4": { time: "2h00", filament_g: 40, parts: { peg: { time: "0h03", filament_g: 2 } } } } }, { groups: [{ id: "t", name: "Rack" }, { id: "f", name: "Foam" }] });
+    same(t, "rows under tray_parts have their figures and their pads' size elsewhere", [Parts.pieces(pads, "products/rack/", mine).map(p => [p.id, p.qty, p.material, p.figures["0.4"], p.figures["0.6"]]), Parts.buy(pads, mine).map(b => [b.what, b.much, b.n])], [[["tray", 1, "PETG", { g: 40, t: 120 }, null], ["peg", 2, "PLA", { g: 2, t: 3 }, null]], [["Pad", "3, from 30 cm² of closed-cell sheet, 6 mm thick", 30]]]);
     ok(t, "and stands in a category", Parts.steps(fileless, mine).flatMap(g => g.pieces).length === 2);
     const nameless = [row({ file: "m/rack.stl" }), row({ file: "m/peg.stl", qty: 4 }), row({ file: "m/hook.stl" }), row({ file: "m/end-cap.stl" })];
     same(t, "a row without a name has the plate's, the drawn part's or its file's", list(made(nameless, [plate({ name: "All", file: "m/all.3mf", parts: ["m/rack.stl", ...Array(4).fill("m/peg.stl")], on: [["Rack", 1], ["Peg", 4]] }), plate({ name: "Hooks", file: "m/hooks.3mf", parts: ["m/hook.stl"] }), plate({ name: "Caps", file: "m/caps.3mf", parts: ["m/end-cap.stl"] })],
       { parts: [{ file: "m/hook.stl", name: "Hook, front" }] }), "name", "qty"), [["Rack", 1], ["Peg", 4], ["Hook", 1], ["end-cap", 1]]);
     const noName = whole("cartridge-slider"); for (const c of first(noName.versions).calibers) for (const r of c.print_parts) if (/runner-stop/.test(r.file)) delete r.name;
-    same(t, "it has that name before its group is looked for", Parts.pieces(noName, good("cartridge-slider").path, pick("cartridge-slider")).filter(p => /runner-stop/.test(p.file)).map(p => [p.name, p.group]), [["Runner's stop", "Drawers"], ["Runner's stop", "Test pieces"]]);
+    same(t, "it has that name before its group is looked for", Parts.pieces(noName, good("cartridge-slider").path, pick("cartridge-slider")).filter(p => /runner-stop/.test(p.file)).map(p => [p.name, p.group]), REAL ? Array(2).fill(["Runner's stop", "Runners"]) : [["Runner's stop", "Drawers"], ["Runner's stop", "Test pieces"]]);
     same(t, "what is bought is no piece, whatever says so", list(made([row({ name: "Rack" }), { name: "Felt", length_mm: 100 }, { name: "Pad", area_cm2: 5, thickness: 3 }], [both]), "name"), [["Rack"]]);
     const mixed = plate({ name: "Mixed", file: "m/mixed.3mf", parts: ["m/a.stl", "m/b.stl", "m/a.stl", "m/c.stl"], on: [["A", 2], ["B", 1], ["C", 1]], brims: [["B", 5]], but: [["C", 5, 50, 6, 6]] }), abc = [["A", 0, 2, 0], ["B", 5, 2, 1], ["C", 0, 5, 3]], seen = parts => Parts.pieces(made(parts, [mixed]), "products/rack/", mine).map(p => [p.name, p.brim, p.profile.walls, p.mesh.index]);
     same(t, "on a plate whose parts lie mixed each has its own brim and settings", seen([row({ file: "m/a.stl", name: "A", qty: 2 }), row({ file: "m/b.stl", name: "B" }), row({ file: "m/c.stl", name: "C" })]), abc);
     same(t, "also by the plate's names alone", seen([row({ file: "m/a.stl", qty: 2 }), row({ file: "m/b.stl" }), row({ file: "m/c.stl" })]), abc);
-    const drawn = made(undefined, [plate({ name: "All", file: "m/all.3mf", on: [["Rack", 1], ["Peg", 1]] })], { parts: [{ file: "m/peg.stl", name: "Peg", material: "ASA", qty: 3 }] });
+    const drawn = made(undefined, [plate({ name: "All", file: "m/all.3mf", on: [["Rack", 1], ["Peg", 1]] })], { parts: [{ file: "m/peg.stl", name: "Peg", mat: "asa", qty: 3 }] });
     same(t, "without print_parts the drawn part says material, quantity and file", list(drawn, "name", "material", "qty", "file", "index"), [["Rack", "PLA", 1, "products/rack/m/all.3mf", 0], ["Peg", "ASA", 3, "products/rack/m/peg.stl", 1]]);
     const onTwo = made(undefined, [plate({ name: "All", file: "m/all.3mf", on: [["Rack", 1], ["Peg", 1]] }), plate({ name: "More", file: "m/more.3mf", material: "PETG", on: [["Peg", 1]] }), plate({ name: "Try", file: "m/try.3mf", once: true, on: [["Peg", 1]] })], { parts: [{ file: "m/peg.stl", name: "Peg", qty: 4 }] });
     same(t, "a drawn part's quantity counts once, however many plates hold it, and a test's plate has its own", Parts.pieces(onTwo, "products/rack/", mine).map(p => [p.name, p.qty, p.once]), [["Rack", 1, false], ["Peg", 4, false], ["Peg", 1, true]]);
-    same(t, "the trays' supports have their files by it", tray.map(p => p.file.split("/").pop()), ["9mm-luger_print-tray.3mf", "9mm-luger_centre-cassette.stl", "9mm-luger_rail-columns.stl", "9mm-luger_centre-cassette-lid.stl"]);
+    same(t, "the trays' supports have their files by it", tray.map(p => p.file.split("/").pop()), IN.map(i => [REAL ? "9mm-luger_insert.stl" : "9mm-luger_print-tray.3mf", "9mm-luger_centre-cassette.stl", "9mm-luger_rail-columns.stl", "9mm-luger_centre-cassette-lid.stl"][i]));
 
     same(t, "what is bought by the piece is counted, not measured", Parts.steps(made([row({ name: "Rack" }), { name: "Sticker (round)", mat: "foam", qty: 3 }, { name: "Mat", mat: "foam" }], [both]), mine)[0].buy, [{ what: "Sticker", much: "3, round", n: 3, unit: "pc", once: false, item: "Sticker, round" }, { what: "Mat", much: "1", n: 1, unit: "pc", once: false, item: "Mat" }]);
 
@@ -147,7 +175,7 @@ const PARTS = {
     none(t, "the trays say that the walls are the slicer's, and nothing else does", each((p, a) => p.yours === (a.p.id === "cartridge-inserts")));
 
     // ---- the categories
-    const GROUPS = { "cartridge-slider": ["Drawers", "Frames", "Wall", "Drawers, continued", "Carrying"], "cartridge-inserts": ["Trays", "Supports"], "cartridge-sorter": ["Base and wheel", "Blades", "Chute", "Deck and cup", "Drive", "Boxes", "First pour"] };
+    const GROUPS = REAL ? {} : { "cartridge-slider": ["Drawers", "Frames", "Wall", "Drawers, continued", "Carrying"], "cartridge-inserts": ["Trays", "Supports"], "cartridge-sorter": ["Base and wheel", "Blades", "Chute", "Deck and cup", "Drive", "Boxes", "First pour"] };      // the stand-in's; the configs' own groups are looked at in "real"
     const told = got.map(a => ({ ...a, steps: Parts.steps(a.p.cfg, a.choice) }));
     for (const [id, want] of Object.entries(GROUPS)) none(t, `${id}: ${want.join(" | ")}`, told.filter(a => a.p.id === id && a.steps.map(g => g.category).join() !== want.join()).map(a => `${a.is}: ${a.steps.map(g => g.category).join(" | ")}`));
     const mineOf = (r, { choice: k }) => (!r.variants || r.variants.includes(k.variant)) && (!r.front || r.front === k.front), stepsOf = a => a.c.animations ? a.c.animations.find(x => mineOf(x, a)).steps.filter(s => mineOf(s, a)).length : 4 + (a.choice.variant === "foam");
@@ -156,21 +184,23 @@ const PARTS = {
     none(t, "every step has a title, its caption's words and its warning", told.filter(a => a.c.animations && !asIs(a)).map(a => a.is));
     none(t, "every piece but the tests is in one category", told.filter(a => { const wall = Parts.wall(a.p.cfg, a.p.path, 1); return a.steps.flatMap(g => g.pieces).sort().join() !== [...unit(a.list), ...wall].map(p => p.key).sort().join(); }).map(a => a.is));
     const slider = told.find(a => a.is === "cartridge-slider 9mm-luger insert knob"), inIt = (a, i) => { const list = [...a.list, ...Parts.wall(a.p.cfg, a.p.path, 1)]; return a.steps[i].pieces.map(k => list.find(p => p.key === k).name); };
-    same(t, "the slider's frames, wall, runners and carrying", [1, 2, 3, 4].map(i => inIt(slider, i)), [["Frame", "Divider", "Base", "Foot", "Clip"], ["Cover", "Wall tie", "Pin"], ["Runner", "Runner's stop", "Runner's spring"], ["Handle's cover", "Handle", "Handle's lock"]]);
-    same(t, "its steps in them", slider.steps.map(g => g.steps.length), [7, 6, 2, 3, 8]);
+    if (REAL) same(t, "the slider's pieces, category by category", slider.steps.map((_, i) => inIt(slider, i)), [["Tray", "Hole deck"], ["Knob front", "Knob", "Knob's bar", "Knob's roof", "Knob's cam", "Bolt", "Bolt", "Card"], ["Silica cassette", "Silica cassette's lid"], ["Base", "Foot"], ["Frame"], ["Clip"], ["Divider", "Cover"], ["Wall tie", "Pin"], ["Runner", "Runner's stop", "Runner's spring"], [], ["Handle's cover", "Handle", "Handle's lock"]]);
+    else same(t, "the slider's frames, wall, runners and carrying", [1, 2, 3, 4].map(i => inIt(slider, i)), [["Frame", "Divider", "Base", "Foot", "Clip"], ["Cover", "Wall tie", "Pin"], ["Runner", "Runner's stop", "Runner's spring"], ["Handle's cover", "Handle", "Handle's lock"]]);
+    same(t, "its steps in them", slider.steps.map(g => g.steps.length), REAL ? [1, 5, 1, 1, 1, 1, 4, 1, 1, 2, 8] : [7, 6, 2, 3, 8]);
     const foam = told.find(a => a.is === "cartridge-inserts 9mm-luger foam");
-    same(t, "the trays' steps, in the viewer's words", foam.steps.map(g => g.steps.map(s => s.title)), [["Set down the first tray", "The foam pads drop into the recesses", "100 rounds go in"], ["The centre cassette drops into its pocket", "The lid closes the cassette"]]);
+    const shared = (...steps) => REAL ? [...steps, []] : [steps.slice(0, -1).flat(), steps.at(-1)];      // the steps of each category: tray, foam, rounds, silica and columns; or trays and supports
+    same(t, "the trays' steps, in the viewer's words", foam.steps.map(g => g.steps.map(s => s.title)), shared(["Set down the first tray"], ["The foam pads drop into the recesses"], ["100 rounds go in"], ["The centre cassette drops into its pocket", "The lid closes the cassette"]));
     // ---- a tray in halves
     const inHalves = caliber => Parts.steps(good("cartridge-inserts").cfg, { product: "cartridge-inserts", caliber, variant: "foam" }, { split: true }), halved = inHalves("9mm-luger");
-    same(t, "a tray in halves: how they are joined comes with it", halved.map(g => [g.category, g.steps.map(s => s.title)]), [["Trays", ["Set down one half of the tray", "The other half goes end to end with it", "Push the halves together", "Slide them into line until the bump clicks", "The foam pads drop into the recesses", "100 rounds go in"]], ["Supports", ["The centre cassette drops into its pocket", "The lid closes the cassette"]]]);
+    same(t, "a tray in halves: how they are joined comes with it", halved.map(g => [g.category, g.steps.map(s => s.title)]), shared(["Set down one half of the tray", "The other half goes end to end with it", "Push the halves together", "Slide them into line until the bump clicks"], ["The foam pads drop into the recesses"], ["100 rounds go in"], ["The centre cassette drops into its pocket", "The lid closes the cassette"]).map((l, i) => [foam.steps[i].category, l]));
     same(t, "its steps count as the viewer's do, its pieces are the same", [halved.flatMap(g => g.steps.map(s => s.at)), halved.map(g => g.pieces)], [[0, 1, 2, 3, 4, 5, 6, 7], foam.steps.map(g => g.pieces)]);
     same(t, "nothing changes for a product without halves", Parts.steps(slider.p.cfg, slider.choice, { split: true }), slider.steps);
     // ---- what to buy
     const bill = (what, much, n = null, unit = null, item = null, more = {}) => ({ what, much, n, unit, once: false, item, ...more }), care = { care: "Take the soft, closed-cell cord only: a firm one keeps the front from closing." }, cord = "Seal cord, 3 mm round, soft closed-cell silicone sponge, ASTM 2C1", cut = (f, r) => ({ cut: { file: f, say: r.cut.say, warn: "Never laser PVC foam." } });
-    same(t, "a slider's cord and silica: all its cord comes from one roll", slider.steps.map(g => g.buy), [[bill("Seal cord", "2 × 281 mm, 3 mm round, soft closed-cell silicone sponge, ASTM 2C1", 0.562, "m", cord, care), bill("Cord round the knob", "2 × 90 mm", 0.18, "m", cord, care), bill("Silica gel", "15 g of beads", 15, "g", "Silica gel, beads")], [bill("Cord in the divider's ends", "18.4 mm", 0.0184, "m", cord, { frame: true, ...care })], [], [], []]);
+    same(t, "a slider's cord and silica: all its cord comes from one roll", slider.steps.map((g, i) => [i, g.buy]).filter(b => b[1].length), REAL ? [[1, [bill("Seal cord", "2 × 281 mm, 3 mm round, soft closed-cell silicone sponge, ASTM 2C1", 0.562, "m", cord, care), bill("Cord round the knob", "2 × 90 mm", 0.18, "m", cord, care)]], [2, [bill("Silica gel", "15 g of beads", 15, "g", "Silica gel, beads")]], [4, [bill("Cord in the divider's ends", "18.4 mm", 0.0184, "m", cord, { frame: true, ...care })]]] : [[0, [bill("Seal cord", "2 × 281 mm, 3 mm round, soft closed-cell silicone sponge, ASTM 2C1", 0.562, "m", cord, care), bill("Cord round the knob", "2 × 90 mm", 0.18, "m", cord, care), bill("Silica gel", "15 g of beads", 15, "g", "Silica gel, beads")]], [1, [bill("Cord in the divider's ends", "18.4 mm", 0.0184, "m", cord, { frame: true, ...care })]]]);
     same(t, "and what has no group, a test's cord with it", Parts.buy(slider.p.cfg, slider.choice), [bill("Under each base", "6 stick-on rubber feet, 10 mm across and 3 mm thick", null, null, null, { with: "base" }), bill("For each wall tie", "2 countersunk 4 mm screws, with plugs for your wall", null, null, null, { with: "tie" }), { ...bill("Cord for the mouth test", "371 mm, once for the whole order", 0.371, "m", cord, care), once: true }]);
-    same(t, "a tray's foam, with its cut sheet, and silica", foam.steps.map(g => g.buy), [[bill("Foam pad", "2, from 103 cm² of closed-cell sheet, 6.35 mm thick", 102.5, "cm²", "Closed-cell foam sheet, 6.35 mm thick", cut("products/cartridge-inserts/models/v10/9mm-luger/9mm-luger_foam-pads_6.35mm.svg", foam.steps[0].buy[0]))], [bill("Silica gel", "6.7 g of beads", 6.7, "g", "Silica gel, beads")]]);
-    none(t, "every cut sheet is there", told.flatMap(a => a.steps.flatMap(g => g.buy)).filter(b => b.cut && !fs.existsSync(path.join(root, b.cut.file)) || b.unit === "cm²" && !b.cut).map(b => b.what));
+    same(t, "a tray's foam, with its cut sheet, and silica", foam.steps.map((g, i) => [i, g.buy]).filter(b => b[1].length), [[REAL ? 1 : 0, [bill("Foam pad", "2, from 103 cm² of closed-cell sheet, 6.35 mm thick", 102.5, "cm²", "Closed-cell foam sheet, 6.35 mm thick", cut("products/cartridge-inserts/models/v10/9mm-luger/9mm-luger_foam-pads_6.35mm.svg", foam.steps.flatMap(g => g.buy)[0]))]], [REAL ? 3 : 1, [bill("Silica gel", "6.7 g of beads", 6.7, "g", "Silica gel, beads")]]]);
+    none(t, "every cut sheet is there", told.flatMap(a => a.steps.flatMap(g => g.buy)).filter(b => b.cut && !TREE.exists(b.cut.file) || b.unit === "cm²" && !b.cut).map(b => b.what));
     // ---- a wall's screws and feet, by the pieces that are printed
     const goes = (id, n) => Parts.wallBuy(good(id).cfg, Parts.wall(good(id).cfg, good(id).path, n)).map(b => [b.item, b.n, b.unit, b.key.includes("base") || b.key.includes("tie")]), feet = "Stick-on rubber feet, 10 mm across and 3 mm thick", screws = "Countersunk 4 mm screws, with plugs for your wall";
     same(t, "rubber feet and screws for the walls of 2 and of 9 frames", [2, 9].map(n => goes("cartridge-slider", n)), [[[feet, 6, "pc", true], [screws, 2, "pc", true]], [[feet, 18, "pc", true], [screws, 6, "pc", true]]]);
@@ -206,7 +236,7 @@ const PARTS = {
     L = fresh(); L.add(frame()); L.add(insert); L.setWall(SLIDER, false);
     none(t, "no two pieces of an order have one key", order(L).filter((p, i, all) => all.findIndex(q => q.key === p.key) !== i).map(p => p.name));
     ok(t, "pieces that differ in material, colour, profile or brim stay apart", new Set(order(L).map(p => JSON.stringify([p.file, p.material, p.color, p.profile, p.brim, p.once]))).size === order(L).length);
-    for (const [what, f] of [["material", r => r.material = "ASA"], ["colour", r => r.color = "#123456"], ["brim", r => r.brim = 7], ["profile", (r, k) => k.print_files.find(x => x.name === "Frame").set = [4, 10, 4, 3]]]) {
+    for (const [what, f] of [["material", r => r.mat = "asa"], ["colour", r => r.color = "#123456"], ["brim", r => r.brim = 7], ["profile", (r, k) => k.print_files.find(x => x.name === "Frame").set = [4, 10, 4, 3]]]) {
       const cfg = whole(SLIDER), v = first(cfg.versions), k = v.calibers.find(c => c.id === "45-acp"); f(k.print_parts.find(r => r.name === "Frame"), k);
       const M = fresh(); M.add(frame()); M.add(big); same(t, `frames of another ${what} are two pieces`, named(M.order({ ...configs, [SLIDER]: cfg }).pieces, "Frame").map(p => p.qty), [1, 1]);
     }
@@ -362,7 +392,49 @@ const PARTS = {
       const C = load(box === undefined ? null : box); C.list.add(frame()); C.list.add(frame()); C.list.done("a", true);
       same(t, `storage that ${what}: the list works in memory`, [C.list.count(), total(C.list.order(configs).pieces) > 0, C.list.done("a"), C.events()], [2, true, true, 3]);
     }
-    const bare_ = require("../print/list.js"); same(t, "without a document or storage it loads and counts", [bare_.count(), bare_.add(frame()), bare_.count()], [0, 0, 1]);
+    delete require.cache[require.resolve("../print/list.js")]; const bare_ = require("../print/list.js"); same(t, "without a document or storage it loads and counts", [bare_.count(), bare_.add(frame()), bare_.count()], [0, 0, 1]);
+  },
+
+  real() {
+    const t = "real", ref = process.env.PRINT_PARTS || "origin/feat/pocket-ammo-renderer", there = saysGroups(goodsOf(HERE)) ? HERE : treeOf(ref);
+    if (!there) { console.log(`skip ${t}: this tree's configs don't say their parts' groups yet, and git has no ${ref}: fetch it, or name another one, as PRINT_PARTS=<ref>`); return; }
+    const goods = goodsOf(there); if (!saysGroups(goods)) { console.log(`skip ${t}: in ${ref} not every product says its groups`); return; }
+    const partsData = new Function(there.read("viewer/config.js") + "\nreturn partsData;")(), was = TREE; console.log(`     ${t}: the configs of ${there.is || "this tree"}, ${goods.map(p => p.id).join(", ")}`);
+    use(there, goods); if (there !== HERE) { PARTS.adapter(); PARTS.list(); }      // of this tree's own these two are asked anyway
+    // ---- the two readers of a config say the same
+    const PATH = f => f.replace(/[^/]+\/\.\.\//g, ""), seen = all.map(a => { const v = first(a.p.cfg.versions), c = caliberOf(a); return { ...a, is: says(a), c, v, data: partsData(a.p.cfg, v, c, a.choice.variant, a.choice.front), pieces: Parts.pieces(a.p.cfg, a.p.path, a.choice), steps: Parts.steps(a.p.cfg, a.choice), buys: Parts.buy(a.p.cfg, a.choice) }; });
+    const prints = r => !r.bought && r.mat !== "foam", goesWith = a => (a.v.accessories || { items: [], buy: [] }), ofWall = (a, r) => [...goesWith(a).items, ...goesWith(a).buy || []].some(i => i.id === r.id), nameOfGroup = (a, id) => a.p.cfg.groups.find(g => g.id === id).name;
+    const line = (n, ...x) => [...x, n].join(" | "), minutes = x => x && +x.split("h")[0] * 60 + +x.split("h")[1], tally = rows => { const n = new Map(); for (const [k, q] of rows) n.set(k, (n.get(k) || 0) + q); return [...n].map(([k, q]) => line(q, k)).sort(); };      // a left and a right one from one file are two rows there, and one piece twice here
+    const theirs = (a, wall) => tally(a.data.filter(r => prints(r) && ofWall(a, r) === wall).map(r => [line(r.name, PATH(a.p.path + r.file), r.mat.toUpperCase(), r.color, r.once ? "once" : "", nameOfGroup(a, r.groups[0]), r.g, minutes(r.time)), r.qty])), ours = list => tally(list.map(p => [line(p.name, p.file, p.material, p.color, p.once ? "once" : "", p.group, p.figures["0.4"].g, p.figures["0.4"].t), p.qty]));
+    const unlike = (got, want) => [...got.filter(x => !want.includes(x)).map(x => "read " + x), ...want.filter(x => !got.includes(x)).map(x => "not read " + x)], differ = f => seen.flatMap(a => { const [got, want] = f(a); return unlike(got, want).map(x => `${a.is}: ${x}`); });
+    none(t, `the pieces are those of partsData(), ${seen.length} choices: name, file, material, colour, test, first group, grams, minutes and how many`, differ(a => [ours(a.pieces), theirs(a, false)]));
+    none(t, "and so is what goes with a wall", differ(a => [ours(Parts.wall(a.p.cfg, a.p.path, Object.fromEntries(goesWith(a).items.map(i => [i.id, a.data.find(r => r.id === i.id).qty])))), theirs(a, true)]));
+    none(t, "each has an id of it", seen.flatMap(a => a.pieces.filter(p => !a.data.some(r => r.id === p.id && r.name === p.name)).map(p => `${a.is}: ${p.id}`)));
+    // what is bought: as many of each, a cord by its length, a sheet by its area, and what the wall's list has by its pieces; nothing twice, nothing on a plate
+    const bare = name => name.replace(/ \(.*\)$/, ""), goodsIn = a => [...a.steps.flatMap(g => g.buy), ...a.buys];
+    none(t, "what is bought is what partsData() says is not printed, as many of each", differ(a => { const cfgBuy = (a.c.buy || []).map(b => b[0]), own = goodsIn(a).filter(b => !cfgBuy.includes(b.what) && b.what !== "Silica gel");
+      return [own.map(b => line(/^(\d+) ×|^(\d+)(?=, from| *$|,)|/.exec(b.much).slice(1).find(Boolean) || 1, b.what, b.once ? "once" : "")).sort(), a.data.filter(r => !prints(r) && !ofWall(a, r)).map(r => line(r.qty, bare(r.name), r.once ? "once" : "")).sort()]; }));
+    none(t, "rubber feet by the base's own number", seen.flatMap(a => { const feet = a.data.filter(r => r.bought && ofWall(a, r)); return feet.filter(r => !Parts.wallBuy(a.p.cfg, Parts.wall(a.p.cfg, a.p.path, 1)).some(b => b.n === r.qty)).map(r => `${a.is}: ${r.id}`); }));
+    none(t, "none of it is a piece", seen.flatMap(a => a.pieces.filter(p => a.data.some(r => !prints(r) && r.id === p.id)).map(p => `${a.is}: ${p.name}`)));
+    none(t, "a foam pad's number is pads, and its sheet's area is for all of them", seen.flatMap(a => a.data.filter(r => r.mat === "foam" && r.file).map(r => { const b = goodsIn(a).find(b => b.what === bare(r.name)), row = [...(a.c.print_parts || []), ...(a.c.tray_parts || [])].find(x => x.id === r.id), area = a.c.pad ? a.c.pad.area_cm2 : r.qty * row.area_cm2; return b && b.much.startsWith(`${r.qty}, from ${Math.ceil(area)} cm²`) && Math.abs(b.n - area) < .01 && b.cut.file === PATH(a.p.path + r.file) ? "" : `${a.is}: ${b && b.much}`; })).filter(Boolean));
+
+    // ---- the categories: nothing lost, nothing twice, and a name that the config gives, or one of the two for what is in no group
+    const wall = a => Parts.wall(a.p.cfg, a.p.path, 1), bareCat = g => g.category.replace(/, continued$/, "");
+    none(t, "every piece is in one category, its first group's", seen.flatMap(a => [...a.pieces.filter(p => !p.once), ...wall(a)].filter(p => { const at = a.steps.filter(g => g.pieces.includes(p.key)); return at.length !== 1 || bareCat(at[0]) !== p.group || at[0].pieces.filter(k => k === p.key).length !== 1; }).map(p => `${a.is}: ${p.name}`)));
+    const bought = seen.flatMap(a => { const got = goodsIn(a).map(b => b.what); return got.filter((x, i) => got.indexOf(x) !== i).map(x => `${a.is}: ${x}`); }); none(t, "nothing to buy is there twice", bought);
+    none(t, "every category is one of the product's groups, or Carrying, Rounds, First use", seen.flatMap(a => a.steps.filter(g => ![...a.p.cfg.groups.map(x => x.name), "Carrying", "Rounds", "First use"].includes(bareCat(g))).map(g => `${a.is}: ${g.category}`)));
+    none(t, "none is empty", seen.flatMap(a => a.steps.filter(g => !g.pieces.length && !g.steps.length).map(g => `${a.is}: ${g.category}`)));
+    none(t, "the first of each name comes before its “continued”, and no two are the same one after the other", seen.filter(a => a.steps.some((g, i) => /, continued$/.test(g.category) !== a.steps.slice(0, i).some(o => bareCat(o) === bareCat(g)) || i && bareCat(a.steps[i - 1]) === bareCat(g))).map(a => a.is));
+    const LIKE = {                                     // by hand, from what the steps move
+      "cartridge-inserts insert": "Tray | Rounds | Silica cassette | Rail columns", "cartridge-inserts foam": "Tray | Foam | Rounds | Silica cassette | Rail columns",
+      "pocket-can insert": "Body | Accent ring | Rounds | Lid and lock", "pocket-can plain": "Body | Rounds | Lid and lock",
+      "cartridge-sorter insert": "Wheel | Stand | Wheel, continued | Blades | Chute | Cup and feed | Crank | Boxes | First use", "cartridge-sorter motor": "Wheel | Stand | Wheel, continued | Blades | Chute | Cup and feed | Motor | Boxes | First use",
+      "cartridge-slider": "Drawer | Front | Silica | Base and feet | Frame and divider | Joining | Frame and divider, continued | Joining, continued | Runners | Drawer, continued | Carrying",
+    };
+    const usual = Object.fromEntries(Object.keys(LIKE).map(k => [k, seen.filter(a => says(a).replace(/ [\w-]+/, "").startsWith(k))])); none(t, "their order is the assembly's, and what no step names stands where the groups have it", Object.entries(LIKE).flatMap(([k, want]) => usual[k].map(a => [a.is, a.steps.map(g => g.category).join(" | ")]).filter(([, got]) => got !== want).map(([is, got]) => `${is}: ${got}`)));
+    none(t, "each of those was looked at", Object.keys(LIKE).filter(k => !usual[k].length));
+    none(t, "no product is named in print/, but where a config has no groups", fs.readdirSync(path.join(root, "print")).filter(f => f.endsWith(".js")).flatMap(f => read("print/" + f).replace(/const STAND_IN = \{.*?^  \};/ms, "").split("\n").flatMap((l, i) => GOODS.filter(p => l.includes(p.id)).map(p => `${f}:${i + 1} ${p.id}`))));
+    use(was);
   },
 
   // ------------------------------------------------------------------ the packing: made-up pieces of upright boxes, and what lies on the plates measured in mm, from the pieces' own corners
