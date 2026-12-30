@@ -55,7 +55,8 @@ def parts():
                     for front in v.get("fronts") or [None]:
                         ids, at = {}, f"{prod.name}: {c['id']} {variant}{' ' + front if front else ''}"
                         for r in CP.parts_data(cfg, v, c, variant, front):
-                            gone = [k for k in ("id", "name", "groups", "color", *(() if r["bought"] else ("file", "mat"))) if not r[k]]
+                            printed = not r["bought"] and r["mat"] != "foam"
+                            gone = [k for k in ("id", "name", "groups", "color", *(() if r["bought"] else ("file", "mat")), *(("g", "time") if printed else ())) if not r[k]]
                             wrong = [f"no {k}" for k in gone]
                             if r["id"] in ids:
                                 wrong.append("its id is there twice")

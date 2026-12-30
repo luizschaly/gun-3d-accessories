@@ -13,6 +13,7 @@ for p in json.load(open("products.json"))["products"]:
         for variant, _ in CP.variants(c):
             for front in v.get("fronts") or [None]:
                 out[" ".join(filter(None, [p["id"], c["id"], variant, front]))] = CP.parts_data(cfg, v, c, variant, front)
+    out[p["id"] + " unsaid"] = CP.parts_data(cfg, v, v["calibers"][0])
 print(json.dumps(out))`], { cwd: root, maxBuffer: 1 << 26 }));
 
 let fails = 0; const ok = (what, good, more = "") => { if (!good) { fails++; console.log(`FAIL ${what}${more ? ", " + more : ""}`); } return good; };
@@ -33,6 +34,7 @@ for (const p of JSON.parse(fs.readFileSync(path.join(root, "products.json"))).pr
       ok(`${row} is in groups that are known`, r.groups && r.groups.length && r.groups.every(g => known.includes(g)), String(r.groups));
       ok(`${row} is there once or more`, Number.isInteger(r.qty) && r.qty >= 1, r.qty);
       ok(`${row} is bought, without a file, or has its print file and material`, r.bought ? r.file === null : r.file && fs.existsSync(path.join(dir, r.file)) && r.mat, `${r.file} ${r.mat}`);
+      ok(`${row} has its grams and time, if it is printed`, r.bought || r.mat === "foam" || r.g > 0 && r.time, `${r.g} ${r.time}`);
       for (const g of r.groups || []) used.add(g);
     }
     const here = x => (!x.variants || x.variants.includes(variant)) && (!x.front || x.front === front);
@@ -42,6 +44,8 @@ for (const p of JSON.parse(fs.readFileSync(path.join(root, "products.json"))).pr
     }
   }
   ok(`${p.id}: something is in every group`, known.every(g => used.has(g)), known.filter(g => !used.has(g)).join(" "));
+  const unsaid = partsData(cfg, { ...raw }, expandCal(raw.calibers[0], raw.templates, cfg.default_variant || "insert"));
+  ok(`${p.id}: without a variant and a front, the same as parts_data() reads`, JSON.stringify(unsaid) === JSON.stringify(theirs[`${p.id} unsaid`]));
 }
 
 const qty = (at, id) => ((lists.get(at) || {}).ids || new Map()).get(id)?.qty;

@@ -47,16 +47,16 @@ function expandCal(c, T = {}, variant = null) {
   return cfgFill(r, CFG_SUBST.filter(k => typeof r[k] === "string").map(k => [k, r[k]]));
 }
 // The parts of one unit (a frame with its drawers, a tray with its supports, a machine) of caliber c, with what goes with a wall of them: [{id, name, groups, qty, file, mat,
-// color, g, time, bought, once}], as products/README.md ("Parts") explains them. set: the version, c: one of its calibers, whole or expanded for the variant. parts_data() in
-// tools/configpack.py is its twin, and the two must say the same (tools/parts_test.js)
+// color, g, time, bought, once}], as products/README.md ("Parts") explains them. set: the version; c: one of its calibers as versionSet() or expandCal() gives it for that
+// variant, never as the config packs it. parts_data() in tools/configpack.py is its twin, and the two must say the same (tools/parts_test.js)
 function partsData(cfg, set, c, variant, front) {
   variant = variant || cfg.default_variant || "insert";
   front = front || Object.keys(set.fronts || {})[0];
-  const e = (c.variant_fields || {})[variant] || c, wall = set.accessories || {}, sliced = (e.print_estimate || {})["nozzle_0.4"];      // the trays' figures
-  return [...(e.print_parts || e.tray_parts || []), ...(wall.items || []), ...(wall.buy || []).filter(b => b.id)]
+  const wall = set.accessories || {}, sliced = (c.print_estimate || {})["nozzle_0.4"];      // the trays' figures
+  return [...(c.print_parts || c.tray_parts || []), ...(wall.items || []), ...(wall.buy || []).filter(b => b.id)]
     .filter(r => (!r.variants || r.variants.includes(variant)) && (!r.front || r.front === front)).map(r => {
       const est = "g" in r || !sliced ? r : r.id === "tray" ? sliced : (sliced.parts || {})[r.id] || r, mat = r.mat || (r.bought ? null : "pla");
-      return { id: r.id, name: r.name, groups: r.groups, qty: (r.qty ?? r.n ?? 1) * (r.per === "drawer" ? e.drawers.length : 1),
-        file: r.bought ? null : (mat === "foam" ? e.files.cut_sheet : r.file) ?? null, mat, color: r.color, g: est.g ?? est.filament_g ?? null, time: est.time ?? null, bought: !!r.bought, once: !!r.once };
+      return { id: r.id, name: r.name, groups: r.groups, qty: (r.qty ?? r.n ?? 1) * (r.per === "drawer" ? c.drawers.length : 1),
+        file: r.bought ? null : (mat === "foam" ? c.files.cut_sheet : r.file) ?? null, mat, color: r.color, g: est.g ?? est.filament_g ?? null, time: est.time ?? null, bought: !!r.bought, once: !!r.once };
     });
 }

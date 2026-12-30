@@ -171,7 +171,8 @@ CP.parts_data(cfg, v, v["calibers"][0], "foam", "pull")      # variant and front
 ```
 
 Both take the version, one of its calibers, a variant and a front, and give a list in the config's order: the rows that print or buy the parts of one
-unit (a frame with its drawers, a tray with its supports, a machine), and after them what goes with a wall of them.
+unit (a frame with its drawers, a tray with its supports, a machine), and after them what goes with a wall of them. The caliber: in the viewer, one that
+`versionSet()` or `expandCal()` has expanded for that variant, never one as the config packs it; in Python, one as `CP.load` gives it.
 
 | Field | What it is |
 |---|---|
@@ -185,6 +186,12 @@ unit (a frame with its drawers, a tray with its supports, a machine), and after 
 | `g`, `time` | Grams and time (`"15h46"`) for one piece, the slicer's estimate for the 0.4 mm nozzle; `null` for what isn't printed. |
 | `bought` | Bought, not made: no print file. |
 | `once` | A test piece, printed once for the whole order, or bought for a test. |
+
+A row is **printed** when `!bought && mat !== "foam"`: then it has a `file`, `g` and `time`.
+
+A foam pad's `file` is its cut sheet, which may hold more than one pad, so its `qty` is how many pads and not how often to cut the sheet. A tray's sheet holds
+both of its pads and a fit strip: cut it once for its `qty` of 2, not once for each pad, which would be four. The slider's holds one pad and a fit strip:
+cut it once for each.
 
 Where the rows stand in a config:
 
