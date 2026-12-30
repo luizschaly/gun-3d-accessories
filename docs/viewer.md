@@ -121,9 +121,9 @@ tool does, and **O** opens the drawer to its first stop, or shuts it.
 **Whether it stands** is the first thing on the card, and it changes as a drawer moves:
 
 - **It tips**: a column falls forward with its drawers where they are. The card says which one, and by how much.
-- **It barely stands**: it stands by itself, but a light pull at a drawer tips it. The card says how light.
+- **It barely stands**: it stands by itself, but a light pull at an open drawer tips it. The card says how light: hold it.
 - **It stands, full**: with every drawer full it does, but with fewer rounds in them a light pull, or nothing more, tips it.
-- **It stands**: with any filling. Not tied, open one drawer at a time, to its first stop: a warning says so when more is open.
+- **It stands**: with any filling. Not tied, open one drawer at a time, to its first stop, with your other hand on the frame. A warning says so when more is open, and when the wall has a pull front: the pull that opens it can tip a column with few rounds in it.
 - **It stands, tied**: the wall tie holds it with any drawer out, once it is screwed to the wall. If the wall would tip or barely stand without it, a warning says so.
 - **It tips easily**: without a base there are no feet, and no figure.
 - **Too high to judge**: our sums stop at four frames in a column, and so does our word on it.
@@ -133,9 +133,10 @@ to check them ([standing and tipping](../products/cartridge-slider/README.md#sta
 
 The card's top line opens the rest, and **Back** or Esc returns:
 
-- **Frames** counts the rounds, frames, drawers and what goes with them, the size, print time, filament, seal cord, foam and silica gel, and ends with what to know **before you build it** (**Notes** on the card leads there).
+- **Frames** counts the rounds, frames, drawers and what goes with them, the size, print time, filament, and what to buy: rubber feet and screws, seal cord or strip, foam and silica gel, and ends with what to know **before you build it** (**Notes** on the card leads there).
 - **Print list** (also under **Files** in the top bar) names every file the wall takes, how often to print it, its material, time and
-  filament. **Download all** packs the files into one ZIP, with `_x2` at the end of a name for a file you print twice, and the list as text; **Copy the list** copies that.
+  filament. **Download all** packs the files into one ZIP, with `_x2` at the end of a name for a file you print twice, and the list as text, with what to buy; **Copy the list** copies that.
+  A tied column with a handle takes two covers: the plain one is on while you screw the tie, and again after carrying.
   A part you changed in the Editor is there as its STL. The test pieces aren't on this list: a line leads to them in Build it. Print those first.
 - **Options**: the drawer that comes next (standard or foam) and its front (knob or pull), **Rounds in the drawers**, **Bases and feet**, **Wall ties** (not for frames back to back: there is no wall behind them) and the **Handle** (it carries two frames at most, so a higher column keeps its plain cover), Stress and what the wall stands on, and **Shelf inside** (W, D, H in mm),
   which says whether the wall fits, makes the frames past it glow, and counts how many a shelf takes.
@@ -168,6 +169,7 @@ There is **no estimate** above four frames in a column, nor for a wall that stan
 - **Every drawer counts as full.** Each round stands on its own place with a typical round's weight (`calibers.json`); the plastic weighs what the slicer
   says. A drawer hangs on its two runners, and those in the channels of the frame's sides; the divider and the bay's floor bear nothing of it. A frame stands on the sides and the back of the one under it. The wall tie's pull goes into the
   top frame and down through the others. Bases, clips and covers only add their weight.
+  A hole you made in the Editor is in the stress, but not in the sum of whether it tips: that takes the parts' weights as they were drawn.
 - **Pull a drawer** and it is worked out as it moves: the further out, the more its runners bend. With one far out the most loaded spot is mostly on a runner, and the frames stay green. How far a runner bends comes out about a third
   larger here than by the generator's simpler sum.
 - **It is about strength.** "Nothing breaks" means the loads and the open drawers' weight, and nobody pulling. What a pull at a drawer does is in the heading, under **Frames** and in the slider's

@@ -147,9 +147,9 @@ def leans(w):
     return math.tan(math.radians(max(CF.column_leans(fat) for fat in (0.0, -FAT)))) + bends / (B.FEET[2][1] - tip)
 
 
-def in_words(mix):
-    """What stands in each frame, the lowest first, of worst()'s mix."""
-    return [f"frame {k}: " + ("; ".join(f"{'OUT' if opened else 'shut'}: {fill}" for _, opened, fill in inside_) or "nothing") for k, inside_ in enumerate(mix, 1)]
+def in_words(mix, out="OUT"):
+    """What stands in each frame, the lowest first, of worst()'s mix. out: what is said of the drawer it is about."""
+    return [f"frame {k}: " + ("; ".join(f"{out if opened else 'shut'}: {fill}" for _, opened, fill in inside_) or "nothing") for k, inside_ in enumerate(mix, 1)]
 
 
 def hand_z(bay, n, k):
@@ -159,9 +159,9 @@ def hand_z(bay, n, k):
 
 def worst(w, frames, out, line, lean, what="middle"):
     """The mix that does least against tipping over a line across the front, leaning so much: (its weight in g, how far its middle is behind that line, what is where: for each frame [(its place, whether it is out, a Fill), ...]). what: "middle", whose middle is furthest forward; "moment", that
-    takes most to hold back; or "pull", which the lightest pull forward at an open drawer, the highest one, tips: that in N, instead of the weight. A middle is a sum over a sum, so what is worst in one place depends on the rest: it is
+    takes most to hold back; or "pull", which the lightest pull forward at an open drawer, the highest one, tips: that in N, instead of the weight; with out "one-shut" at a shut one. A middle is a sum over a sum, so what is worst in one place depends on the rest: it is
     looked for with the last middle taken off, until that stays."""
-    one, by = out.startswith("one"), {"first": FIRST, "full": FULL}[out.split("-")[1]]
+    one, by = out.startswith("one"), {"shut": 0.0, "first": FIRST, "full": FULL}[out.split("-")[1]]
     stand = w["base"] + w["feet"][line == B.TIP_Y] + moved(w["cover-plain"], 0.0, (frames - 1) * OUT[2])
     limit = 0.0
 
@@ -225,6 +225,33 @@ def tipping(w, frames: int, out: str, tied: bool) -> dict:
     return {"spare_mm": round((TIE_N - holds) * arm / (grams * G_N), 1), "stands": holds <= TIE_N, "at_the_tie_n": round(by_weight, 1), "and_pulled_n": round(holds, 1), "column_g": round(grams), "mix": in_words(mix)}
 
 
+@functools.cache
+def tips_shut(w, frames, front):
+    """(N: the lightest pull forward at a shut drawer that tips a free column, its feet out and all its fronts of that kind; what stands in it): nearly nothing, for whatever is in it holds it back."""
+    some = Weights(w | {"drawers": {cid: {kind: v for kind, v in kinds.items() if kind[0] == front} for cid, kinds in w["drawers"].items()}})
+    pull, mix = worst(some, frames, "one-shut", B.TIP_Y, leans(w), "pull")
+    return round(pull, 1), in_words(mix, "PULLED")
+
+
+@functools.cache
+def opens(front, bay):
+    """N: what a shut drawer is opened with, its knob turned: past the click; and a pull front with the firmest strip."""
+    return FR.hardest_pull(bay) if front == "pull" else FR.light_click(bay)["+0.0"]["pull_n"]
+
+
+def opening(w):
+    """Free, its feet out and every drawer shut: does the pull that opens the first one tip the column? With a pull front it does, at the worst filling, in a column of any height, even with the softest strip: this has to be so, for Build it, the README and
+    the Playground say it (numbers(), opens_n). Told: the pull that a knob front takes once it is turned, with what drags in its runners, by the lightest and the heaviest drawer: about what tips the lightest column of COLUMN. So a hand holds the
+    frame with either. Not in it: a light frame may slide on its rubber feet before it tips, and then the drawer doesn't open; that needs the same hand."""
+    soft = {bay: FR.strip_drag(bay, FR.SPONGE_MPA[0]) + opens("knob", bay) for bay in M.BAYS}
+    grams = [float((plastic + beads + some)[0]) for kinds in w["drawers"].values() for (front, _), (plastic, _, beads, rounds) in kinds.items() if front == "knob" for some in (0 * beads, rounds.sum(0))]
+    out = {"pull_front_opens_at_n": {bay: [round(soft[bay], 1), round(opens("pull", bay), 1)] for bay in M.BAYS}, "knob_front_opens_at_n": [round(max(opens("knob", bay) for bay in M.BAYS) + C.MU * g * G_N, 1) for g in (min(grams), max(grams))]}
+    for frames in range(1, COLUMN + 1):
+        (pull, mix), (knob, _) = (tips_shut(w, frames, front) for front in ("pull", "knob"))
+        out[f"{frames} frames"] = need(pull < min(soft.values()), frames=frames, pull_fronts_tip_at_n=pull, knob_fronts_tip_at_n=knob, mix=mix)
+    return out
+
+
 def verdict(now):
     """Never "stands" for what tips, nor for what a light pull tips."""
     much = f"{abs(now['spare_mm']):.0f} mm"
@@ -243,26 +270,26 @@ def tied(w):
 def free(w):
     """Not tied, its feet out. Asked is only what it does by its weight alone: with one drawer at its first stop it doesn't tip, from one frame to COLUMN, nor with one fully out, from two. Told is all, in three words: "TIPS"; "barely",
     when a pull forward at an open drawer that is lighter than BARELY tips it; and "stands"."""
-    out = {}
+    out, pulls = {}, {}
     for frames in range(1, COLUMN + 1):
         now = {how: tipping(w, frames, how, False) for how in OUTS}
         need(now["one-first"]["stands"] and (frames < 2 or now["one-full"]["stands"]), frames=frames, **now)
         out[f"{frames} frames"] = {how: verdict(v) for how, v in now.items()}
         if frames == 1:
             out["worst mixes"] = {how: v["mix"] for how, v in now.items()}
-        out["worst mixes for a pull"] = {how: v["mix_for_a_pull"] for how, v in now.items() if v["stands"]}
-    return out | {"it_leans_deg": round(math.degrees(math.atan(leans(w))), 2)}
+        pulls[f"{frames} frames"] = {how: v["mix_for_a_pull"] for how, v in now.items() if v["stands"]}
+    return out | {"worst mixes for a pull": pulls, "it_leans_deg": round(math.degrees(math.atan(leans(w))), 2)}
 
 
 # ---------------------------------------------------------------- a column that somebody draws, in the viewer's Playground
 def numbers(w):
     """All that the sum for a drawn column needs, as config.json has it. A load is [g, y, z of its middle], in the lowest frame; a drawer's, with its silica, and its runners' in the lower place, shut.
-    A free column tips over the line "free", leaning so many mm forward for each metre of height over the ground (config.json has three decimals); a tied one over "tied", and leans on the tie."""
+    A free column tips over the line "free", leaning so many mm forward for each metre of height over the ground (config.json has three decimals); a tied one over "tied", and leans on the tie. opens_n: opens()."""
     def load(of):
         return [round(float(of[0]), 1), round(float(of[1] / of[0]), 2), round(float(of[2] / of[0]), 2)]
     loads = {name: load(w[name]) for name in ("frame", "divider", "base", "cover-plain", "cover-handle", "runners", "springs")} | {f"feet-{'out' if out else 'in'}": load(v) for out, v in w["feet"].items()}
     column = {"loads": loads, "runners_go": R.JOINT, "ground": round(GROUND, 2), "hand": {bay: round(hand_z(bay, 0, 0) + GROUND, 2) for bay in M.BAYS}, "free": {"line": B.TIP_Y, "leans_a_metre": round(float(1000 * leans(w)), 2)},
-              "tied": {"line": FEET_IN, "gives": TIE_PLAY, "z": round(TIE_Z, 2), "holds_n": TIE_N, "pulled_n": PULL_N}, "barely_n": BARELY}
+              "tied": {"line": FEET_IN, "gives": TIE_PLAY, "z": round(TIE_Z, 2), "holds_n": TIE_N, "pulled_n": PULL_N}, "barely_n": BARELY, "opens_n": {front: {bay: round(opens(front, bay), 1) for bay in M.BAYS} for front in ("knob", "pull")}}
     drawers_ = {cid: {"loads": {"foam" if foam else "insert": {front: load(plastic + beads) for (front, foam_), (plastic, _, beads, _) in kinds.items() if foam_ == foam} for foam in (False, True)},
                       "rounds_z": round(M.caliber(cid).floor + M.caliber(cid).oal / 2, 2)} for cid, kinds in w["drawers"].items()}
     return column, drawers_
@@ -270,10 +297,10 @@ def numbers(w):
 
 def drawn(column, drawers_, mix, by):
     """The sum for a column under a plain cover, from numbers() alone and what else a caliber has in config.json: mix as worst() tells it, its open drawers out by so much. {"spare_mm", "a_pull_tips_it_n": free,
-    its feet out; "at_the_tie_n", "and_pulled_n": tied, its feet in}. A drawer without rounds has its deck or pad, its card and its silica in it all the same. With every drawer shut no hand pulls at an open one: both pulls are None, and it
+    its feet out; "opening_spare_n": free, how much more pull at a shut drawer it takes to tip it than to open that drawer, the least of all that are shut, None without one: below 0 it can tip as the drawer opens; "at_the_tie_n", "and_pulled_n": tied, its feet in}. A drawer without rounds has its deck or pad, its card and its silica in it all the same. With every drawer shut no hand pulls at an open one: both pulls are None, and it
     stands if it has any to spare. The Playground does the same sum (viewer/)."""
     loads, top = column["loads"], (len(mix) - 1) * OUT[2]
-    parts, hands = [(loads["base"], 0.0, 0.0), (loads["cover-plain"], 0.0, top)], []                  # each: its load, how far out, how far up
+    parts, hands, shut = [(loads["base"], 0.0, 0.0), (loads["cover-plain"], 0.0, top)], [], []        # each: its load, how far out, how far up
     for k, inside_ in enumerate(mix):
         parts.append((loads["frame"], 0.0, k * OUT[2]))
         bay = next((M.caliber(fill.cid).bay for *_, fill in inside_), "tall")
@@ -283,7 +310,9 @@ def drawn(column, drawers_, mix, by):
             ys = [y for _, y in cal.holes if y in sorted({y for _, y in cal.holes})[:fill.rows]]
             rounds = [len(ys) * cal.round_g, sum(ys) / max(1, len(ys)), drawers_[fill.cid]["rounds_z"]]
             parts += [(drawers_[fill.cid]["loads"]["foam" if fill.foam else "insert"][fill.front], out, up), (rounds, out, up), (loads["runners"], min(out, column["runners_go"]), up), (loads["springs"], 0.0, up)]
-            hands += [column["hand"][bay] + up - column["ground"]] if opened else []
+            high = column["hand"][bay] + up - column["ground"]
+            hands += [high] if opened else []
+            shut += [] if opened else [(high, column["opens_n"][fill.front][bay])]
 
     def behind(feet, line, leans_):
         """The column's weight, g, and how far its middle is behind the line, leaning so much."""
@@ -295,7 +324,7 @@ def drawn(column, drawers_, mix, by):
     heavy, back = behind("feet-in", tie["line"], tie["gives"] / arm)
     holds = max(0.0, -back * heavy * G_N / arm)
     hand = max(hands, default=None)
-    return {"spare_mm": spare, "a_pull_tips_it_n": hand and max(0.0, spare * g * G_N / hand), "at_the_tie_n": holds, "and_pulled_n": hand and holds + tie["pulled_n"] * hand / arm}
+    return {"spare_mm": spare, "a_pull_tips_it_n": hand and max(0.0, spare * g * G_N / hand), "opening_spare_n": min((spare * g * G_N / high - n for high, n in shut), default=None), "at_the_tie_n": holds, "and_pulled_n": hand and holds + tie["pulled_n"] * hand / arm}
 
 
 DRAWN = ((1, "one-first"), (1, "all-full"), (2, "one-full"), (4, "all-first"), (4, "all-full"))      # the columns that drawn_too() tries
@@ -533,7 +562,7 @@ def hooks_meet_lips(plate, grip, xs, ys):
 
 @functools.cache
 def handle_lifted(fat=0.0, much=1.0):
-    """C.LIFT at the handle, straight up and TILT off that to every side, and CARRIED_G: the real cover and the real handle as bricks (Printed) that only push on each other, where a hook meets a lip. The hand pushes under the bar, the
+    """C.LIFT at the handle, straight up and TILT off that to every side, and CARRIED_G: the real cover and the real handle as bricks (Printed) that only push on each other, where a hook meets a lip. The hand pushes under the bar, in the middle of the opening and HAND_WIDE along it; the
     tabs' middles hold the cover's sides down. So the cover bulges, as it does, and the hooks bear the more the nearer to their ends; that is why their tops are lower there (B.CROWN). Gives for each: how far the cover rises in its middle,
     how hard a lip is pressed, and how hard cover and hooks are pulled or pressed inside, along their layers and across them: the mean over BOX, in MPa, and where, from the middle, from the front, and over the frame's roof.
     Left out: that plastic gives for good, or slowly under a load that stays; friction; that the tabs give, and hold the cover's slope; that the necks push the cover aside or along; a hook that lies on its lip askew. The stiffness is a
@@ -763,5 +792,5 @@ def channels_bear(w):
 def wall_checks(grams=None, tell=None) -> dict:
     """What a wall and a carried stack have to stand: raises AssertionError with the check's name and its numbers. grams: the slicer's, from build.py; see weights()."""
     w = weights(grams)
-    checks = (carries_200, level, tips_back, knob_forgotten, face_down, tie_100, tied, free, drawn_too, feet_bear, channels_bear)
+    checks = (carries_200, level, tips_back, knob_forgotten, face_down, tie_100, tied, free, opening, drawn_too, feet_bear, channels_bear)
     return run({f.__name__: functools.partial(f, w) for f in checks}, tell)

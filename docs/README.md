@@ -18,7 +18,7 @@ site. These pages are the notes behind them: what was decided, why, and what nob
 ### From file to shelf
 
 1. **Print the calibration plate.** One print tests how trays, runners and clips fit. Too tight or too loose? Change one number and build again:
-   [how to read the plate](../calibration/README.md).
+   [how to read the plate](../calibration/README.md). For the slider also print [its three tests](../products/cartridge-slider/README.md#print-the-three-tests-first): the plate has no front, seal or knob.
 2. **Print a frame with its drawers, or a tray.** The 3MF projects are for PrusaSlicer, one per print, the parts laid out with their brims and colour changes. Your own profiles
    apply. They are under Files in the viewer's [Build it](viewer.md#build-it).
 3. **Cut the foam.** Closed-cell sheet, 6.35 mm thick, along a drawing in real size. A test strip finds the hole that grips best:

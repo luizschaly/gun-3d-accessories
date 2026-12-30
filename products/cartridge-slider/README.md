@@ -47,7 +47,7 @@ before you print the mouth: if it has to change, some of the mouth's pieces chan
 | **Mouth**, knob front | `mouth`, `tray-knob`, `front-knob` | 10h18, 101 g PETG, 22 g PLA | This is the front of a frame. Two fingers turn the knob, at least twenty times without sticking, and it draws the front in. With a lamp behind it in the dark, no light shows round it |
 | **Mouth**, pull front | `mouth`, `tray-pull`, `front-pull` | 8h07, 74 g PETG, 24 g PLA | It clicks, squeezes its strip all round, and opens with a pull |
 
-If one doesn't, change a number in `generator/`, build again, and print that test again before anything big:
+If one doesn't, change a number in `generator/`, [build again](../../docs/repository.md#rebuild), and print that test again before anything big:
 
 | What you see | Change |
 |---|---|
@@ -67,7 +67,7 @@ The [calibration plate](../../calibration/README.md) tries the runner and the cl
 Build it has the shopping list, the plates and every step for your caliber. In short:
 
 1. **Print** a frame with its drawers, and for each column a base, feet, a plain cover and a wall tie. All of it fits a 180 mm bed without supports. The files set
-   layers of 0.2 mm on a 0.4 mm nozzle, the walls, the infill and the brims.
+   layers of 0.2 mm on a 0.4 mm nozzle, the walls, the infill and the brims. **The card changes its filament,** from black to white at 2.4 mm, for its raised letters; hexagons on it mean a hole deck, stripes foam.
 2. **Cut every brim off clean,** above all where parts slide: the channels under the base, the grooves of the runners, and the rooms behind the three fingers on each side of a
    tray. A finger with brim left behind it can't move, and then the drawer doesn't stop where it should.
 3. **Build the empty wall** from the bases up. A frame goes on 16 mm too far forward and is pushed back until it stops. Then two clips go into that seam from the front, and one more
@@ -90,6 +90,11 @@ Build it has the shopping list, the plates and every step for your caliber. In s
 - **For each base:** six stick-on rubber feet, 10 mm across and 3 mm thick. **For each wall tie:** two countersunk 4 mm screws, and plugs that suit your wall.
 - **Silica gel:** 7.5 g for a small drawer, 19 g for a tall one. By our sums about 1 g of water a year gets in at the divider, and a small box takes up 1.5 to 2 g: dry it once or twice a year.
 - **For foam drawers:** closed-cell foam sheet, 6.35 mm (1/4 in) thick.
+
+### Foam drawer
+
+The same drawer with a pad of closed-cell foam (polyethylene, XLPE, or EVA), 6.35 mm thick, in place of the hole deck. It takes 3 to 7 % less filament for a frame. The rounds stand on the tray's floor; the pad lies loose on the posts and holds them upright.
+Cut it along the sheet in real size, `<caliber>_foam-pad_6.35mm.svg`. Its holes are 0.90 times the case base. The fit strip on the same sheet has holes from 0.84 to 0.96 times: the one that grips best is yours.
 
 ### Time and filament
 
@@ -127,7 +132,9 @@ An open drawer moves weight to the front. These rules are what keeps a column fr
 ### At a wall: tie every column
 
 It stands on its base, on the floor or on a board, feet out; the tie keeps its top at the wall. Tied, a column of up to four frames stands with any drawer fully out, by our sums. Above four the sums stop, and so
-does our word on it. Four full frames weigh up to 11.3 kg.
+does our word on it.
+
+**Nothing hangs on the tie:** the floor or the board bears it all, up to 11.3 kg for four full frames. A board has to be at least 221 mm deep (175 and the feet's 46) plus the gap behind the frame, and fixed for that load.
 
 The tie is a plate for the wall with a tongue that lies over the cover; a pin goes down through both.
 
@@ -146,7 +153,7 @@ Only while you carry it, or for as long as you must:
 
 - **Feet out,** before any drawer opens.
 - **Open one drawer at a time, to its first stop only,** however many frames there are.
-- **Hold the frame with your other hand** as you open a drawer or take a round out. A pull front needs 16 to 41 N to open, far more than tips an open column.
+- **Hold the frame with your other hand** as you open a drawer or take a round out. A pull front needs 16 to 41 N to open; 5 to 8 N can tip a column that is nearly empty, even with every drawer shut. A knob front opens with 5 to 9 N.
 - **With a handle on it, two frames at most.**
 
 By weight alone, in the worst mix of full, half-empty and missing drawers. What a pull under 5 N tips, half a kilo, we call *barely*:
@@ -162,19 +169,20 @@ So no free column is safe to pull at. **A half-empty one tips sooner than a full
 
 ## Carrying a column
 
-At most **two frames**, full or empty, by the handle on its own cover. A higher column stays tied, or is emptied and taken down frame by frame. This is the order, and
-[Build it shows it](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build/9mm-luger/insert/1/carry):
+At most **two frames**, full or empty, by the handle on its own cover. A higher column stays tied, or comes down in pieces: still tied, take every drawer out,
+then the side clips and the pin, then the cover and the frames one by one from the top. For two frames at most this is the order, and [Build it shows it](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build/9mm-luger/insert/1/carry):
 
 1. **Still tied, take out the clips at its side.** A shut knob front covers them: open the two drawers at each clip to their first stop, pry it out, shut them. That is why it comes first: two open drawers need the tie.
 2. **Shut every drawer and lock every knob.** The light click alone may let a drawer go when the column leans.
-3. **Pull the pin and draw the column forward,** with two or three kilos of pull at most. If it doesn't come, something still holds it.
+3. **Check that every side clip is out. Then pull the pin and draw the column forward,** pulling low, your other hand on top: at the lowest knob, or with pull fronts at one foot and then the other (a hood would open its drawer).
+   Pulled at its top it can tip: 17 N do it with two full frames of .38 Special, 7 N with empty drawers. A heavy pair drags on its rubber feet, by our sums up to 46 N. **If it sticks, put the pin back** before a drawer opens.
 4. **Put the handle into its cover** in your hand: set it in, push it forward, press the lock in from below.
 5. **Change the covers,** the feet still out. With knob fronts open only the top drawer for it, to its first stop, then shut and lock it.
 6. **Push the feet in** until they click, holding the lowest frame from behind.
 7. **Lift straight up by the handle's middle,** with your whole hand. Don't swing it, and don't carry it with the fronts down: a pull front holds its full drawer only 1.4 times then. Two full frames weigh up to 5.8 kg.
    It hangs level within 5°, with empty drawers within 10°.
 8. **Set it down a hand's breadth off the wall** and keep hold of the handle. Tip it back about 5°, and draw each foot out until it clicks, your thumb against the base: that may take 30 to 60 N (calculated, never tried).
-   Two frames fall over backwards from 33°, 30° with empty drawers; one from 49° or 47°.
+   On a table all six rubber feet have to stand on it, away from the edge, and the rules for a [free column](#free-without-a-tie) hold. Two frames fall over backwards from 33°, 30° with empty drawers; one from 49° or 47°.
 9. **Feet out before any drawer opens.** Then change the covers back, again with only the top drawer open, push the column to the wall, **tie it**, and put the side clips in last.
 
 The handle, its cover, the tabs and the clips are drawn for 200 N, over three times two full frames. There the handle and its cover are more than twice as strong as needed. The weakest place, a base's tab,
@@ -195,6 +203,7 @@ is 1.3 times if one tab takes half.
 
 All of it. Look at these first:
 
+- **Warmth isn't in our sums.** The base and the plain cover are PLA, which softens from about 55 °C and gives slowly under load before that: think of a hot garage, or the sun on a wall.
 - **A printer 0.1 mm fat or thin.** Everything should still move and hold, but a fat one leaves the frames 0.02 mm of play, and from a thin one they lift 0.8 mm before they hold.
 - **The knob's turn.** It should be light for two fingers, but only with the soft cord.
 - **Changing a spring** and **taking out a card** have never been tried by hand.
@@ -226,13 +235,6 @@ A leaf clicks at both ends of the turn, and a hollow at one end of the knob's ba
 **The base** has feet that slide: out in front so the column stands, in under it so nothing sticks out when it is carried. **The handle** is on a cover of its own, for the middle of the weight is right under it, and the plain cover looks better on a wall.
 
 **The tie** holds the top, where a small force keeps a column up. Its pin comes out by a ring, so a column can leave the wall without a screwdriver.
-
-**The card** says the caliber in raised letters: black, with the filament changed to white at 2.4 mm. Hexagons mean a hole deck and stripes foam.
-
-### Foam drawer
-
-The same drawer with a pad of closed-cell foam (polyethylene, XLPE, or EVA), 6.35 mm thick, in place of the hole deck. It takes 3 to 7 % less filament for a frame. The rounds stand on the tray's floor; the pad lies loose on the posts and holds them upright.
-Cut it along the sheet in real size, `<caliber>_foam-pad_6.35mm.svg`. Its holes are 0.90 times the case base. The fit strip on the same sheet has holes from 0.84 to 0.96 times: the one that grips best is yours.
 
 </details>
 

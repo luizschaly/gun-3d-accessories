@@ -61,9 +61,9 @@
       "Frame": "108 × 175 × 90 mm outside, one for every caliber, closed at the back. With its divider it has two bays 35.8 mm high for small drawers, without it one of 80.8 mm for a tall one. The divider goes in from the front, clicks, and comes out by two fingers",
       "Joints": "tabs on every roof go into slots under the next frame: set it down 16 mm too far forward and push it back. Two clips in that seam, from the front, keep it there, and one clip holds two neighbours together. Nothing needs a hand behind the wall",
       "Base": "one under each column: 12 mm thick, on four stick-on rubber feet 10 mm across, with two solid feet, a rubber one under each, that slide 46 mm out in front, or in under it for carrying",
-      "Standing": "free on its feet, one frame with one drawer fully out tips in the worst case, and a light pull can tip any column. So tie each column to the wall: with every drawer fully out, up to 4 frames stand then. All of it calculated",
-      "Wall tie": "two countersunk 4 mm screws hold it on the wall, a pin joins it to the cover, and it bridges 5 to 30 mm behind the frame. It is drawn for 100 N; which screw and plug the wall takes depends on the wall",
-      "Carrying": "at most 2 frames, by the handle on its own cover: drawers shut, knobs locked, pin and side clips out, feet in",
+      "Standing": null,
+      "Wall tie": "two countersunk 4 mm screws hold it on the wall, a pin joins it to the cover, and it bridges 5 to 30 mm behind the frame. It carries no weight: the floor or a board does. It is drawn for 100 N; which screw and plug the wall takes depends on the wall",
+      "Carrying": "at most 2 frames, by the handle on its own cover. In this order: the side clips out while it is still tied, every drawer shut and every knob locked, the pin out, the column drawn forward, pulled low, the handle's cover on, the feet in, and then the lift. A higher column comes down in pieces, from the top: first, still tied, its drawers out, then its side clips and the pin",
       "Runners": "a drawer runs on two printed runners and stops softly 128 mm out. Press one finger on each side and it goes on to 184 mm, where even the last row is free. A second finger on each side lets it out",
       "Fronts": null,
       "Seal": null,
@@ -101,6 +101,7 @@
     },
     "bay small": {
      "specs": {
+      "Standing": "free on its feet, one frame with one drawer fully out tips in the worst case, and a light pull can tip any column. Opening a pull front takes up to 32 N, and 5 to 8 N can tip a shut column with next to nothing in it: hold the frame with your other hand. So tie each column to the wall: with every drawer fully out, up to 4 frames stand then. All of it calculated",
       "Fronts": "two, by choice. The knob front lies flat over the frame's edge: a quarter turn moves two bolts, draws it in and holds the drawer. The pull front has a hood to pull, and nothing to turn: a click (4.4 N) and its seal strip hold it, together 16 N with the softest strip and 32 N with the firmest. With the knob free the same click keeps a drawer from rolling open",
       "Seal": "the knob front presses a cord on the frame's edge, 3 mm round, soft closed-cell silicone sponge, ASTM 2C1, 281 mm of it, and has a ring of 90 mm round its knob. The pull front has a self-adhesive closed-cell sponge strip (EPDM or silicone), 6 × 3 mm, 263 mm of it",
       "Silica": "about 7.5 g of silica gel in each drawer, in a cassette right behind the front, with slots toward the rounds. With the drawer open it lifts out by its ends, and refills under its lid"
@@ -2352,14 +2353,14 @@
          ]
         },
         {
-         "caption": "Tie each column to the wall. Which screw and plug depends on your wall. Measure the gap behind the frame, 5 to 30 mm: the pin goes through the holes in the tie that fit it. Leave about 1.5 mm, two bank cards, between the cover and the tie's tongue. Tighten the screws while the plain cover is on: the handle's is in their way.",
+         "caption": "Tie each column to the wall. Which screw and plug depends on your wall. Measure the gap behind the frame, 5 to 30 mm: the pin goes through the holes in the tie that fit it; leave about 1.5 mm, two bank cards, between the cover and the tie's tongue, and tighten the screws while the plain cover is on, for the handle's is in their way. Nothing hangs on the tie: the floor or a board bears it all, up to 11.3 kg for 4 frames. A board has to be at least 221 mm deep plus the gap, and fixed for that load.",
          "look": [-0.6, 0.55],
          "near": ["tie1", "screws1", "pin1"],
          "duration": 1.2,
          "hold": 1.6,
          "short": "Which screw and plug depends on your wall.",
-         "more": "the gap",
-         "warn": "Pull at the column before you fill it.",
+         "more": "gap and board",
+         "warn": "It carries no weight; pull at the column before you fill it.",
          "set": [
           {"wall": {"alpha": 1}, "ties": {"alpha": 1}},
           {"ties": {"move": [0, 0, -45], "hl": 1}},
@@ -2429,7 +2430,7 @@
          "duration": 1.2,
          "hold": 1.6,
          "short": "A press on both sides lets it past its first stop.",
-         "warn": "Untied, open one drawer, to its first stop only.",
+         "warn": "Untied, hold the frame, one drawer, to its first stop.",
          "front": "knob",
          "set": [
           {"drawer": {"alpha": 1, "free": 1}, "rounds": {"alpha": 0}},
@@ -2447,7 +2448,7 @@
          "duration": 1.2,
          "hold": 1.6,
          "short": "A press on both sides lets it past its first stop.",
-         "warn": "Untied, open one drawer, to its first stop only.",
+         "warn": "Untied, opening can tip it: hold the frame, one drawer, to its first stop.",
          "front": "pull",
          "set": [
           {"drawer": {"alpha": 1}, "rounds": {"alpha": 0}},
@@ -2492,7 +2493,7 @@
          ]
         },
         {
-         "caption": "To carry a column: take out the clips at its side while it is still tied. A knob front covers them, so open the two drawers at each clip to their first stop, pry it out with a small screwdriver, and shut and lock the drawers again. This is only for moving the wall. A higher column stays tied, or is emptied and taken down frame by frame.",
+         "caption": "To carry a column: take out the clips at its side while it is still tied. A knob front covers them, so open the two drawers at each clip to their first stop, pry it out with a small screwdriver, and shut and lock the drawers again. This is only for moving the wall. A higher column stays tied, or comes down in pieces: still tied, take its drawers out, then its side clips and the pin, then its cover and its frames from the top.",
          "look": [-1.35, 0.85],
          "near": ["beside"],
          "duration": 1.2,
@@ -2524,7 +2525,7 @@
          ]
         },
         {
-         "caption": "To carry a column: take out the clips at its side while it is still tied. There is one in each seam between two frames side by side; a small screwdriver pries it out. This is only for moving the wall. A higher column stays tied, or is emptied and taken down frame by frame.",
+         "caption": "To carry a column: take out the clips at its side while it is still tied. There is one in each seam between two frames side by side; a small screwdriver pries it out. This is only for moving the wall. A higher column stays tied, or comes down in pieces: still tied, take its drawers out, then its side clips and the pin, then its cover and its frames from the top.",
          "look": [-1.2, 0.3],
          "near": ["beside"],
          "duration": 1.2,
@@ -2539,38 +2540,50 @@
          ]
         },
         {
-         "caption": "Pull its pin and draw it forward. If a light pull doesn't bring it, something still holds it. Two or three kilos are enough.",
+         "caption": "Pull its pin. Lift it by its ring.",
          "look": [-0.7, 0.5],
          "near": ["pin1", "tie1"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "If a light pull doesn't bring it, something still holds it.",
-         "more": "how light",
-         "warn": "Shut every drawer and lock every knob first.",
+         "warn": "Before that: every side clip out, every drawer shut, every knob locked.",
          "front": "knob",
          "phase": "carry",
-         "set": [
-          {"pin1": {"move": [0, 0, 45], "hl": 1}},
-          {"pin1": {"alpha": 0}, "look": [-0.85, 0.35], "near": ["column", "side"]},
-          {"column": {"move": [0, -120, 0], "hl": 1}}
-         ]
+         "set": [{"pin1": {"move": [0, 0, 45], "hl": 1}}, {"pin1": {"alpha": 0}}]
         },
         {
-         "caption": "Pull its pin and draw it forward. If a light pull doesn't bring it, something still holds it. Two or three kilos are enough.",
+         "caption": "Pull its pin. Lift it by its ring.",
          "look": [-0.7, 0.5],
          "near": ["pin1", "tie1"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "If a light pull doesn't bring it, something still holds it.",
-         "more": "how light",
-         "warn": "Shut every drawer first.",
+         "warn": "Before that: every side clip out, every drawer shut.",
          "front": "pull",
          "phase": "carry",
-         "set": [
-          {"pin1": {"move": [0, 0, 45], "hl": 1}},
-          {"pin1": {"alpha": 0}, "look": [-0.85, 0.35], "near": ["column", "side"]},
-          {"column": {"move": [0, -120, 0], "hl": 1}}
-         ]
+         "set": [{"pin1": {"move": [0, 0, 45], "hl": 1}}, {"pin1": {"alpha": 0}}]
+        },
+        {
+         "caption": "Draw it forward. Pull the lowest knob, a hand on top: higher it can tip. A heavy pair drags on its rubber feet.",
+         "look": [-0.85, 0.35],
+         "near": ["column", "side"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Pull the lowest knob, a hand on top: higher it can tip.",
+         "warn": "If it sticks, put the pin back before a drawer opens.",
+         "front": "knob",
+         "phase": "carry",
+         "set": {"column": {"move": [0, -120, 0], "hl": 1}}
+        },
+        {
+         "caption": "Draw it forward. Pull its feet, a hand on top: higher it can tip. Take one and then the other; a hood would open its drawer. A heavy pair drags on its rubber feet.",
+         "look": [-0.85, 0.35],
+         "near": ["column", "side"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Pull its feet, a hand on top: higher it can tip.",
+         "warn": "If it sticks, put the pin back before a drawer opens.",
+         "front": "pull",
+         "phase": "carry",
+         "set": {"column": {"move": [0, -120, 0], "hl": 1}}
         },
         {
          "caption": "Put the handle into its cover. Do it in your hand: set the handle in, push it forward, and press the lock in from below.",
@@ -2594,7 +2607,7 @@
          "duration": 1.0,
          "hold": 1.6,
          "front": "knob",
-         "warn": "While it stands free, open one drawer, to its first stop only.",
+         "warn": "Untied, open one drawer, to its first stop; hold the frame.",
          "phase": "carry",
          "set": [
           {"top": {"free": 1}},
@@ -2659,13 +2672,13 @@
          ]
         },
         {
-         "caption": "Put it down and slide its feet out. Set it a hand's breadth off the wall, so that its top has room. Tip it back slightly; pull each foot out, thumb against the base. A finger goes into the hollow under the foot's front end, behind its rubber. Pull until it clicks: the thumb keeps the column where it is.",
+         "caption": "Put it down and slide its feet out. Set it a hand's breadth off the wall, so that its top has room; on a table all six rubber feet have to stand on it, well clear of its edge. Tip it back and pull, thumb against the base. A finger goes into the hollow under the foot's front end, behind its rubber. Pull until it clicks: the thumb keeps the column where it is.",
          "look": [-0.85, 0.4],
          "near": ["column", "carrier"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "Tip it back slightly; pull each foot out, thumb against the base.",
-         "warn": "Hold the handle; feet out before drawers open.",
+         "short": "Tip it back and pull, thumb against the base.",
+         "warn": "Hold the handle; clear of edges, feet out before drawers open.",
          "phase": "carry",
          "set": [
           {"column": {"move": [-60, 0, -70]}, "carrier": {"move": [-60, 0, -70]}},
@@ -2691,7 +2704,7 @@
          "duration": 1.0,
          "hold": 1.6,
          "short": "Change the covers back, push it to the wall and tie it.",
-         "warn": "Untied, open one drawer, to its first stop, and don't pull at it.",
+         "warn": "Untied, open only the top drawer, to its first stop; hold the frame.",
          "front": "knob",
          "phase": "carry",
          "set": [
@@ -2737,7 +2750,7 @@
          "duration": 1.0,
          "hold": 1.6,
          "short": "Change the covers back, push it to the wall and tie it.",
-         "warn": "Untied, open one drawer, to its first stop, and don't pull at it.",
+         "warn": "Untied, keep drawers shut, or hold the frame: a pull can tip it.",
          "front": "pull",
          "phase": "carry",
          "set": [
@@ -2771,6 +2784,7 @@
     },
     "bay tall": {
      "specs": {
+      "Standing": "free on its feet, one frame with one drawer fully out tips in the worst case, and a light pull can tip any column. Opening a pull front takes up to 41 N, and 5 to 8 N can tip a shut column with next to nothing in it: hold the frame with your other hand. So tie each column to the wall: with every drawer fully out, up to 4 frames stand then. All of it calculated",
       "Fronts": "two, by choice. The knob front lies flat over the frame's edge: a quarter turn moves two bolts, draws it in and holds the drawer. The pull front has a hood to pull, and nothing to turn: a click (4.4 N) and its seal strip hold it, together 19 N with the softest strip and 41 N with the firmest. With the knob free the same click keeps a drawer from rolling open",
       "Seal": "the knob front presses a cord on the frame's edge, 3 mm round, soft closed-cell silicone sponge, ASTM 2C1, 371 mm of it, and has a ring of 100 mm round its knob. The pull front has a self-adhesive closed-cell sponge strip (EPDM or silicone), 6 × 3 mm, 353 mm of it",
       "Silica": "about 18.9 g of silica gel in each drawer, in a cassette right behind the front, with slots toward the rounds. With the drawer open it lifts out by its ends, and refills under its lid"
@@ -4864,14 +4878,14 @@
          ]
         },
         {
-         "caption": "Tie each column to the wall. Which screw and plug depends on your wall. Measure the gap behind the frame, 5 to 30 mm: the pin goes through the holes in the tie that fit it. Leave about 1.5 mm, two bank cards, between the cover and the tie's tongue. Tighten the screws while the plain cover is on: the handle's is in their way.",
+         "caption": "Tie each column to the wall. Which screw and plug depends on your wall. Measure the gap behind the frame, 5 to 30 mm: the pin goes through the holes in the tie that fit it; leave about 1.5 mm, two bank cards, between the cover and the tie's tongue, and tighten the screws while the plain cover is on, for the handle's is in their way. Nothing hangs on the tie: the floor or a board bears it all, up to 11.3 kg for 4 frames. A board has to be at least 221 mm deep plus the gap, and fixed for that load.",
          "look": [-0.6, 0.55],
          "near": ["tie1", "screws1", "pin1"],
          "duration": 1.2,
          "hold": 1.6,
          "short": "Which screw and plug depends on your wall.",
-         "more": "the gap",
-         "warn": "Pull at the column before you fill it.",
+         "more": "gap and board",
+         "warn": "It carries no weight; pull at the column before you fill it.",
          "set": [
           {"wall": {"alpha": 1}, "ties": {"alpha": 1}},
           {"ties": {"move": [0, 0, -45], "hl": 1}},
@@ -4941,7 +4955,7 @@
          "duration": 1.2,
          "hold": 1.6,
          "short": "A press on both sides lets it past its first stop.",
-         "warn": "Untied, open one drawer, to its first stop only.",
+         "warn": "Untied, hold the frame, one drawer, to its first stop.",
          "front": "knob",
          "set": [
           {"drawer": {"alpha": 1, "free": 1}, "rounds": {"alpha": 0}},
@@ -4959,7 +4973,7 @@
          "duration": 1.2,
          "hold": 1.6,
          "short": "A press on both sides lets it past its first stop.",
-         "warn": "Untied, open one drawer, to its first stop only.",
+         "warn": "Untied, opening can tip it: hold the frame, one drawer, to its first stop.",
          "front": "pull",
          "set": [
           {"drawer": {"alpha": 1}, "rounds": {"alpha": 0}},
@@ -5004,7 +5018,7 @@
          ]
         },
         {
-         "caption": "To carry a column: take out the clips at its side while it is still tied. A knob front covers them, so open the two drawers at each clip to their first stop, pry it out with a small screwdriver, and shut and lock the drawers again. This is only for moving the wall. A higher column stays tied, or is emptied and taken down frame by frame.",
+         "caption": "To carry a column: take out the clips at its side while it is still tied. A knob front covers them, so open the two drawers at each clip to their first stop, pry it out with a small screwdriver, and shut and lock the drawers again. This is only for moving the wall. A higher column stays tied, or comes down in pieces: still tied, take its drawers out, then its side clips and the pin, then its cover and its frames from the top.",
          "look": [-1.35, 0.85],
          "near": ["beside"],
          "duration": 1.2,
@@ -5036,7 +5050,7 @@
          ]
         },
         {
-         "caption": "To carry a column: take out the clips at its side while it is still tied. There is one in each seam between two frames side by side; a small screwdriver pries it out. This is only for moving the wall. A higher column stays tied, or is emptied and taken down frame by frame.",
+         "caption": "To carry a column: take out the clips at its side while it is still tied. There is one in each seam between two frames side by side; a small screwdriver pries it out. This is only for moving the wall. A higher column stays tied, or comes down in pieces: still tied, take its drawers out, then its side clips and the pin, then its cover and its frames from the top.",
          "look": [-1.2, 0.3],
          "near": ["beside"],
          "duration": 1.2,
@@ -5051,38 +5065,50 @@
          ]
         },
         {
-         "caption": "Pull its pin and draw it forward. If a light pull doesn't bring it, something still holds it. Two or three kilos are enough.",
+         "caption": "Pull its pin. Lift it by its ring.",
          "look": [-0.7, 0.5],
          "near": ["pin1", "tie1"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "If a light pull doesn't bring it, something still holds it.",
-         "more": "how light",
-         "warn": "Shut every drawer and lock every knob first.",
+         "warn": "Before that: every side clip out, every drawer shut, every knob locked.",
          "front": "knob",
          "phase": "carry",
-         "set": [
-          {"pin1": {"move": [0, 0, 45], "hl": 1}},
-          {"pin1": {"alpha": 0}, "look": [-0.85, 0.35], "near": ["column", "side"]},
-          {"column": {"move": [0, -120, 0], "hl": 1}}
-         ]
+         "set": [{"pin1": {"move": [0, 0, 45], "hl": 1}}, {"pin1": {"alpha": 0}}]
         },
         {
-         "caption": "Pull its pin and draw it forward. If a light pull doesn't bring it, something still holds it. Two or three kilos are enough.",
+         "caption": "Pull its pin. Lift it by its ring.",
          "look": [-0.7, 0.5],
          "near": ["pin1", "tie1"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "If a light pull doesn't bring it, something still holds it.",
-         "more": "how light",
-         "warn": "Shut every drawer first.",
+         "warn": "Before that: every side clip out, every drawer shut.",
          "front": "pull",
          "phase": "carry",
-         "set": [
-          {"pin1": {"move": [0, 0, 45], "hl": 1}},
-          {"pin1": {"alpha": 0}, "look": [-0.85, 0.35], "near": ["column", "side"]},
-          {"column": {"move": [0, -120, 0], "hl": 1}}
-         ]
+         "set": [{"pin1": {"move": [0, 0, 45], "hl": 1}}, {"pin1": {"alpha": 0}}]
+        },
+        {
+         "caption": "Draw it forward. Pull the lowest knob, a hand on top: higher it can tip. A heavy pair drags on its rubber feet.",
+         "look": [-0.85, 0.35],
+         "near": ["column", "side"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Pull the lowest knob, a hand on top: higher it can tip.",
+         "warn": "If it sticks, put the pin back before a drawer opens.",
+         "front": "knob",
+         "phase": "carry",
+         "set": {"column": {"move": [0, -120, 0], "hl": 1}}
+        },
+        {
+         "caption": "Draw it forward. Pull its feet, a hand on top: higher it can tip. Take one and then the other; a hood would open its drawer. A heavy pair drags on its rubber feet.",
+         "look": [-0.85, 0.35],
+         "near": ["column", "side"],
+         "duration": 1.2,
+         "hold": 1.6,
+         "short": "Pull its feet, a hand on top: higher it can tip.",
+         "warn": "If it sticks, put the pin back before a drawer opens.",
+         "front": "pull",
+         "phase": "carry",
+         "set": {"column": {"move": [0, -120, 0], "hl": 1}}
         },
         {
          "caption": "Put the handle into its cover. Do it in your hand: set the handle in, push it forward, and press the lock in from below.",
@@ -5106,7 +5132,7 @@
          "duration": 1.0,
          "hold": 1.6,
          "front": "knob",
-         "warn": "While it stands free, open one drawer, to its first stop only.",
+         "warn": "Untied, open one drawer, to its first stop; hold the frame.",
          "phase": "carry",
          "set": [
           {"top": {"free": 1}},
@@ -5171,13 +5197,13 @@
          ]
         },
         {
-         "caption": "Put it down and slide its feet out. Set it a hand's breadth off the wall, so that its top has room. Tip it back slightly; pull each foot out, thumb against the base. A finger goes into the hollow under the foot's front end, behind its rubber. Pull until it clicks: the thumb keeps the column where it is.",
+         "caption": "Put it down and slide its feet out. Set it a hand's breadth off the wall, so that its top has room; on a table all six rubber feet have to stand on it, well clear of its edge. Tip it back and pull, thumb against the base. A finger goes into the hollow under the foot's front end, behind its rubber. Pull until it clicks: the thumb keeps the column where it is.",
          "look": [-0.85, 0.4],
          "near": ["column", "carrier"],
          "duration": 1.2,
          "hold": 1.6,
-         "short": "Tip it back slightly; pull each foot out, thumb against the base.",
-         "warn": "Hold the handle; feet out before drawers open.",
+         "short": "Tip it back and pull, thumb against the base.",
+         "warn": "Hold the handle; clear of edges, feet out before drawers open.",
          "phase": "carry",
          "set": [
           {"column": {"move": [-60, 0, -70]}, "carrier": {"move": [-60, 0, -70]}},
@@ -5203,7 +5229,7 @@
          "duration": 1.0,
          "hold": 1.6,
          "short": "Change the covers back, push it to the wall and tie it.",
-         "warn": "Untied, open one drawer, to its first stop, and don't pull at it.",
+         "warn": "Untied, open only the top drawer, to its first stop; hold the frame.",
          "front": "knob",
          "phase": "carry",
          "set": [
@@ -5249,7 +5275,7 @@
          "duration": 1.0,
          "hold": 1.6,
          "short": "Change the covers back, push it to the wall and tie it.",
-         "warn": "Untied, open one drawer, to its first stop, and don't pull at it.",
+         "warn": "Untied, keep drawers shut, or hold the frame: a pull can tip it.",
          "front": "pull",
          "phase": "carry",
          "set": [
@@ -8535,6 +8561,7 @@
       "all-first": [2.9, 1.4, 0.7, 0.2],
       "all-full": [0.0, 0.0, 0.0, 0.0]
      },
+     "opening_n": {"knob": [8.4, 6.1, 5.3, 4.9], "pull": [8.3, 6.1, 5.3, 4.9]},
      "tie_n": {
       "one-first": [33.5, 35.2, 36.5, 37.3],
       "one-full": [40.0, 38.8, 38.4, 38.1],
@@ -8559,8 +8586,13 @@
      "hand": {"small": 22.1, "tall": 62.1},
      "free": {"line": -44.0, "leans_a_metre": 43.0},
      "tied": {"line": 4.0, "gives": 1.5, "z": 92.8, "holds_n": 100.0, "pulled_n": 40.0},
-     "barely_n": 5.0
+     "barely_n": 5.0,
+     "opens_n": {"knob": {"small": 4.4, "tall": 4.4}, "pull": {"small": 31.9, "tall": 41.0}}
     },
+    "buy": [
+     {"for": "base", "n": 6, "what": "stick-on rubber feet, 10 mm across and 3 mm thick"},
+     {"for": "tie", "n": 2, "what": "countersunk 4 mm screws, with plugs for your wall"}
+    ],
     "note": "One set of files for every caliber. Under each column a base, 12 mm thick, whose two feet slide 46 mm out in front, or in for carrying; two clips in every seam above each other and one between neighbours, from the front; on top a cover, and at a wall the wall tie with its pin. The handle and its cover are for carrying: at most 2 frames. Not printed yet."
    }
   }

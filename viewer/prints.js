@@ -10,17 +10,16 @@ function wallPlates(drawers, frames, joins = {}) {
   return [...rows.values()].map(({ c, f, need }) => ({ c, f, need: f.clips ? joins.clip || 0 : need, n: timesOf(f, { units: need, drawers: need, ...joins }) })).filter(r => r.n);
 }
 // What the wall takes: {groups: [{name, more, color, rows}], prints, files, sum: {t: minutes, PLA, PETG: grams}}.
-// A row is a file: {file, name, mat, n: how many times, t, g: of one, uses: how many of the small parts on its plates, say: in place of those, stl: its parts that were changed in the Editor, whole: they are all there is on it}
+// A row is a file: {file, name, mat, n: how many times, t, g: of one, uses: how many of the small parts on its plates, why: what some of them are for, say: in place of those, stl: its parts that were changed in the Editor, whole: they are all there is on it}
 function wallPrints() {
-  const kinds = new Map(), frames = [], groups = [], sum = { t: 0, PLA: 0, PETG: 0 }, joins = {}; if (!PL.boxes.length) return { groups, prints: 0, files: 0, sum };
+  const kinds = new Map(), frames = [], groups = [], sum = { t: 0, PLA: 0, PETG: 0 }, { n: joins, spare } = playCounts(); if (!PL.boxes.length) return { groups, prints: 0, files: 0, sum };
   for (const { drawers } of PL.boxes) { frames.push([drawers[0].c, 1]); for (const { d, c } of drawers) { const k = kinds.get(d.id) || { c, v: playKind(d.id).v, n: 0 }; k.n++; kinds.set(d.id, k); } }
-  for (const { a } of PL.joins) joins[a.id] = (joins[a.id] || 0) + 1;
   const all = [...kinds.values()], plates = wallPlates(all.map(({ c, n }) => [c, n]), frames, joins), own = (f, c) => f.file.includes(`/${c.id}/`);
   const named = (c, f) => {                            // what tells it from another tray, card or front: a caliber's by the variant and the front, a shared one by the size of its drawer
     const name = f.name.replace(/, (two colours|\d.*)$/, ""), { v } = all.find(k => k.c === c) || {}, small = drawersOf(c).length > 1; if (own(f, c)) return [name, v && v !== "insert" && (variantNames()[v] || v).toLowerCase(), f.front && `${set.fronts[f.front].toLowerCase()} front`].filter(Boolean).join(", ");
     return set.calibers.some(o => drawersOf(o).length > 1 !== small && o.print_files.some(x => !x.once && x.file === f.file)) ? name : f.per ? `${name}, ${small ? "small" : "tall"}` : `${name} for ${small ? "two small drawers" : "a tall drawer"}`;
   };
-  const row = ({ c, f, n, need }) => { const { g, t } = figuresOf(c, f), parts = [...new Set(f.parts)], stl = parts.filter(changesTo), many = f.clips; return { file: f.file, name: named(c, f), mat: f.material, n, g: g * (stl.length && f.parts.length === 1 ? grown(stl[0]) : 1), t, uses: many && `${need * f.parts.length / many} of the ${n * f.parts.length} on ${n > 1 ? "them" : "it"}`, stl, whole: stl.length === parts.length }; };
+  const row = ({ c, f, n, need }) => { const { g, t } = figuresOf(c, f), parts = [...new Set(f.parts)], stl = parts.filter(changesTo), many = f.clips; return { file: f.file, name: named(c, f), mat: f.material, n, g: g * (stl.length && f.parts.length === 1 ? grown(stl[0]) : 1), t, uses: many && `${need * f.parts.length / many} of the ${n * f.parts.length} on ${n > 1 ? "them" : "it"}`, why: spare && extra(f)?.id === "cover-plain" && `${spare < n ? `${spare} of them ` : ""}for the column${spare > 1 ? "s" : ""} with a handle: on while you screw the tie, and again after carrying`, stl, whole: stl.length === parts.length }; };
   for (const c of set.calibers) {
     const mine = all.filter(k => k.c.id === c.id), rows = plates.filter(p => own(p.f, c)).map(row), cut = mine.filter(k => k.c.files.cut_sheet), pads = cut.reduce((a, k) => a + k.n, 0); if (pads) rows.push({ file: cut[0].c.files.cut_sheet, name: "Foam pad", n: pads, stl: [], say: "its cut sheet, on paper at 100 %" });
     if (rows.length) groups.push({ name: c.name, color: c.color, more: plural(mine.reduce((a, k) => a + k.n, 0), "drawer"), rows });
@@ -29,7 +28,7 @@ function wallPrints() {
   const rows = groups.flatMap(g => g.rows); for (const r of rows) if (r.mat) { sum.t += r.n * r.t; sum[r.mat] += r.n * r.g; }
   return { groups: groups.filter(g => g.rows.length), prints: rows.reduce((a, r) => a + (r.mat ? r.n : 0), 0), files: rows.length, sum };
 }
-const printed = s => s.PLA + s.PETG, takes = r => r.say || `${r.mat}, ${hm(r.t)}, ${r.stl.length ? "about " : ""}${r.g < 10 ? r.g.toFixed(1) + " g" : grams(r.g)}${r.n > 1 ? " each" : ""}${r.uses ? `; ${r.uses}` : ""}`;
+const printed = s => s.PLA + s.PETG, takes = r => r.say || `${r.mat}, ${hm(r.t)}, ${r.stl.length ? "about " : ""}${r.g < 10 ? r.g.toFixed(1) + " g" : grams(r.g)}${r.n > 1 ? " each" : ""}${r.uses ? `; ${r.uses}` : ""}${r.why ? `; ${r.why}` : ""}`;
 const changedSay = r => !r.stl.length ? "" : r.whole ? "You changed it: slice its STL" : `You changed ${r.stl.map(baseName).join(" and ")}: slice that STL in place of the one in the 3MF`;
 function printList() {
   const el = $("prints"), L = wallPrints(); if (!L.prints) { fill(el, `<p class="soft">No frames yet. Build a wall, and its files stand here.</p>`); return; }
@@ -48,8 +47,9 @@ $("prints").onclick = e => {
 };
 // The list as plain text, each file by the name it has in the zip: the times it is printed at its end, as _x2
 const zipName = r => r.file.split("/").pop().replace(/(\.\w+)$/, (r.n > 1 ? "_x" + r.n : "") + "$1"), wallName = () => `${PRODUCT.name}, ${plural(PL.boxes.length, "frame")}`;
+const wallBought = () => { const W = wallFacts(), rows = [...W.bought, ...wallBuys(W).map(r => r.join(": "))]; return rows.length ? ["", "To buy", ...rows] : []; };
 const printText = L => [wallName(), `${plural(L.prints, "print")}, ${hm(L.sum.t)}, ${g1(printed(L.sum))} g of filament with a ${plan.nozzle} mm nozzle (PrusaSlicer's estimates)`,
-  ...L.groups.flatMap(g => ["", g.name + (g.more ? ", " + g.more : ""), ...g.rows.map(r => `${r.n} x ${r.name}: ${takes(r)}. ${[!r.whole && zipName(r), changedSay(r)].filter(Boolean).join(". ")}`)]), "", "The test pieces come first: Build it has them."].join("\n") + "\n";
+  ...L.groups.flatMap(g => ["", g.name + (g.more ? ", " + g.more : ""), ...g.rows.map(r => `${r.n} x ${r.name}: ${takes(r)}. ${[!r.whole && zipName(r), changedSay(r)].filter(Boolean).join(". ")}`)]), ...wallBought(), "", "The test pieces come first: Build it has them."].join("\n") + "\n";
 async function printZip(b) {
   const L = wallPrints(), rows = L.groups.flatMap(g => g.rows); b.disabled = true; status("Packing the files…");
   try {

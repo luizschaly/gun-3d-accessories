@@ -354,7 +354,7 @@ $("tleft").onclick = () => { Card.go("weights", { from: $("tleft") }); $("weight
 function tryNotes(c) {                                 // what the page reckons with, and what it leaves out
   const d = c.open && TR.bodies[0].drawers.at(-1), opens = d && TR.click + TR.mu.plastic * d.w.g * G_N;
   return [
-    d && `${d.knob ? "The cord that seals a drawer is left out: its knob presses it, and lets go of it as it is turned." : "The seal strip is left out: it holds a drawer back a little too."} Without it, by our sums, a drawer opens at about ${opens.toFixed(0)} N. A light frame slides or tips before that: hold it with the other hand.`,
+    d && `${d.knob ? "The cord that seals a drawer is left out: its knob presses it, and lets go of it as it is turned." : `The seal strip is left out: with it a drawer takes up to ${set.accessories.sums.opens_n.pull[c.bay].toFixed(0)} N to open.`} Without it, by our sums, a drawer opens at about ${opens.toFixed(0)} N. A light frame slides or tips before that: hold it with the other hand.`,
     TR.rope && "The wall isn’t drawn. The tie holds as if its screws were in something firm.",
     `${d ? "The prints’ weights are the slicer’s, the rounds’ are typical. " : "The prints’ weights are from the models, the rounds’ are typical. "}${!d || /foam/.test($("variant").value) ? "Foam pads weigh next to nothing and are left out. " : ""}Friction is assumed, and nothing has been printed to check it against. Things bump into each other as plain blocks${d ? ", clips hold the frames together whatever happens" : ""}, and the rounds stay in their holes even upside down.`,
   ].filter(Boolean);

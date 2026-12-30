@@ -67,10 +67,11 @@ function planner() {
   const stack = units * c.layer_pitch + (sup ? sup.pin_height || 0 : 0), many = units > 1, one = `, one ${unit.toLowerCase()}`;
   const price = (id, label, mat) => `<label class="input"><span>${label}</span><input type="number" id="${id}" value="${esc(stored("planner.price." + mat))}" min="0" step="any" inputmode="decimal" placeholder="per kg"></label>`;
   const nozzle = (c.print_estimate || c.print_parts) && nozzleMenu("p-noz"), source = c.print_estimate ? c.print_estimate.source : c.print_parts && (c.print_source || "slicer estimates");
+  const brims = /with the brims/i.test(source);      // whether the figures have them in: the product's own words
   fill(el, `<div>${cap ? `<div class="field"><label for="p-rounds">Rounds to store</label>${stepper("p-rounds", "Rounds to store", R, each)}</div>` : ""}${nozzle || ""}</div>
     <h2 class="name">${esc(named(units))}</h2>${need.says ? `<p class="soft">${need.says}, with ${wallNeeds(need)}</p>` : ""}
     <h3>To get</h3><div>${facts(shopping(c), false)}</div><div class="chips"><button class="btn" id="p-copy" data-do="copy">Copy the list</button></div>
-    <p class="note">Filament as the slicer counts it, without brims and waste.${cap ? " Sponge and foam: add some for the cuts." : ""}</p>
+    <p class="note">Filament as the slicer counts it, ${brims ? "with the brims, without waste" : "without brims and waste"}.${cap ? " Sponge and foam: add some for the cuts." : ""}</p>
     <h3>To print</h3>${partsTable(rows.map(r => [r.name, [r.mat === "petg" ? "PETG" : "", r.g != null && r.qty > 1 ? g1(r.g) + " g each" : ""].filter(Boolean).join(", "), r.qty, r.g != null ? r.qty * r.g : null, r.qty * r.t]), [total(() => 1, printed), grams(), time])}
     <div>${facts([
       [c.drawers ? "Drawers" : many || unit === "Tray" ? all : unit, cap && `${drawers} × ${each} rounds${last < each ? `; the last one holds ${last}` : ""}${drawers < units * drawersOf(c).length ? "; one bay stays empty" : ""}${isOn("split", c) ? "; each in two halves for a 180 mm bed" : ""}`],
@@ -83,7 +84,7 @@ function planner() {
       ["Colour", sup && sup.items.some(i => i.flip) && swatch(c.color) + "Lids in the caliber colour; centre lid lettering: filament change at Z 0.6 mm"],
     ], false)}</div>
     <h3>Filament price</h3><div class="row">${price("p-ptray", c.print_parts ? "PLA" : "Trays", "tray")}${petg ? price("p-ppetg", "PETG", "petg") : ""}</div>
-    <p class="note">${source ? `Times and filament: ${esc(source)}. Total time is every part printed one after another; brims not included.`
+    <p class="note">${source ? `Times and filament: ${esc(source)}. Total time is every part printed one after another${brims ? "" : "; brims not included"}.`
       : "No slicer estimate for this version: grams are CAD masses (PLA 1.24, PETG 1.27 g/cm³)."} Prices stay in this browser.</p>`);
   const change = (id, f) => { if ($(id)) $(id).onchange = e => { f(e.target.value); if (c === cal) buildPlanned(); }; };      // typed, and gone to another product: kept for later
   $("p-copy").onclick = () => (navigator.clipboard ? navigator.clipboard.writeText([PRODUCT.name + (cap ? `, ${c.name}` : ""), ...shopping(c).map(r => r.join(": "))].join("\n")) : Promise.reject()).then(() => status("List copied", 1600), () => status("Couldn't copy it", 2500));

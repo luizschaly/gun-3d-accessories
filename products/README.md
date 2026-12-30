@@ -103,12 +103,12 @@ Paths are relative to the product folder.
     - `tools/print_3mf.py` adds `bed_mm`; `layout`, each part's `[x, y, degrees]` from the bed's middle, which **Build it** draws; and what the file sets in the slicer:
       `set`, `[walls, infill %, solid layers on top, below]` for most of its parts; `but`, `[[name, walls, infill, top, below], …]` for the others (the base's solid
       feet); `brims`, `[[name, mm], …]`; `on`, `[[name, how many], …]` when there is more than one part.
-  - `"accessories": {items, base_t, cover_t, foot_out, column, handle_frames, tie_gap, tie_out, handle_up, feet, assumed, tipping, sums, note}` in a version: what goes with a wall and not with one frame (base, feet, covers, handle, wall tie, pin,
+  - `"accessories": {items, base_t, cover_t, foot_out, column, handle_frames, tie_gap, tie_out, handle_up, feet, assumed, tipping, sums, buy, note}` in a version: what goes with a wall and not with one frame (base, feet, covers, handle, wall tie, pin,
     clips). An item is a row as in `print_parts`, with an `id` and its place (`at`, `stand` or `flip`); a clip's places are `over`, two in a seam over a frame, and `beside`, one at a frame's side (`side`: lying, a quarter turn
     about y). `base_t` and `cover_t`: how thick the base and a cover are, `foot_out`: how far the feet slide out, mm; `column`: how many frames may stand over each other, from which `wallFor()` in the viewer works out columns,
     bases and clips; `handle_frames`: how many the handle carries; `tie_gap`: the least and the most between a frame and its wall; `tie_out`: how far a wall tie stands out behind the frame, there at the least gap, and with its pin over a plain cover, and `handle_up`: how far a handle does, mm, for a shelf's inside. `feet`: the rubber feet under a base and its feet, for **Try it**: where their middles are (`at`),
     their radius `r`, and how far they reach `out` below it. `assumed`: the frictions the generator's checks reckon with, `plastic` on plastic and rubber `feet` on a table, `[poor, good]`. `tipping` and `sums`: what the
-    checks work out for a whole wall.
+    checks work out for a whole wall. `buy`: `{for, n, what}`, how many of what is bought for each accessory with that `id`, for the Playground's list.
   - `"animations": [{name, variants, items, steps}]`: **Build it** plays the first one for the chosen variant instead
     of building an assembly: `name`, `items` and `steps`, with files relative to the product folder. An item or a step with `variants` or a `front` is only for those, so one list can serve
     both kinds of drawer and both fronts:
