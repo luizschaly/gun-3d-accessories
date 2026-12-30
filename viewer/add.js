@@ -1,8 +1,8 @@
 "use strict";
-// Add to printing list, the navbar's main button: it adds what is on show, one of it, to the list that print/list.js keeps; on the Playground the whole wall. It is in one place on every page. What it says of that stands beside it, over the navbar alone,
+// Add to printing list, the navbar's main button: it adds what is on show, as many as stand there, to the list that print/list.js keeps; on the Playground the whole wall. It is in one place on every page. What it says of that stands beside it, over the navbar alone,
 // and is read out; beside it is the way to the list, whose number site/site.js keeps. The list is of the site's own pieces: with a part changed in the Editor, the button says that the standard one is printed.
 // And the way to this product's own page of the guide (print.html#see), here, on the Editor's card and in the product menu.
-// It adds as many as stand there: a stack of two is two. Of what is the same for every caliber, as a machine, there is one row (Parts.listed())
+// A stack of two is two. Of what is the same for every caliber, as a machine, there is one row (Parts.listed())
 //   Adding.sync()  what is on show has changed: the button's words and the links follow
 //   Adding.see({id, v, front})  the address of a choice's own page of the guide; without one, of what is on show
 const Adding = (() => {

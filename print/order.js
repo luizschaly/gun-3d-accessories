@@ -80,30 +80,30 @@ const Order = (() => {
   function cost(rows, prices) { const has = rows.filter(r => priceOf(prices[r.material] ?? "") !== null); return has.length ? { sum: has.reduce((a, r) => a + r.g / 1000 * priceOf(prices[r.material]), 0), without: [...new Set(rows.filter(r => !has.includes(r)).map(r => r.material))] } : null; }
   // Purchases added up: what is measured by what it is and its unit; words only counted: for how many of the product they are; what is for the whole order (a test's) once
   function basket() {
-    const sums = new Map(), words = new Map(), once = new Map(), frames = new Map();      // frames: what goes with a whole one: a frame that is half full takes all of it, as its printed pieces do (PrintList.row())
+    const sums = new Map(), words = new Map(), once = new Map(), frames = new Map();      // frames: what goes with a whole one, by the row that asks: a wall whose last frame is half full takes all of it, as its printed pieces do (PrintList.row()), and a second such wall takes it again
     return {
-      add(b, times, product, unit) {
+      add(b, times, product, unit, walls = []) {      // walls: kinds()'s
         const k = JSON.stringify([b.item, b.unit]); if (b.once) { const o = JSON.stringify([product, b.what, k]), had = once.get(o); if (!had || had.n < b.n) once.set(o, b); return; }
         if (b.n === null) { const w = JSON.stringify([product, b.what, b.much]); words.set(w, { what: b.what, much: b.much, times: (words.has(w) ? words.get(w).times : 0) + times, unit }); return; }
         const had = sums.get(k); if (had) had.n += b.n * times; else sums.set(k, { item: b.item, n: b.n * times, unit: b.unit, care: b.care });
-        if (b.frame) { const f = JSON.stringify([k, b.n]), of = frames.get(f) || { k, n: b.n, times: 0 }; of.times += times; frames.set(f, of); }
+        if (b.frame) for (const [i, share, n] of walls) { const f = JSON.stringify([k, b.n, i]), of = frames.get(f) || { k, n: b.n * n, share: 0 }; of.share += share; frames.set(f, of); }
       },
       // [{what, much, care}], or for what is only words [{what, say}]; care: which kind of it to take, or nothing
       rows() {
-        const all = new Map([...sums].map(([k, s]) => [k, { ...s }])); for (const { k, n, times } of frames.values()) all.get(k).n += n * (Math.ceil(times - 1e-6) - times); for (const b of once.values()) { const k = JSON.stringify([b.item, b.unit]), had = all.get(k); if (had) had.n += b.n; else all.set(k, { item: b.item, n: b.n, unit: b.unit, care: b.care }); }
+        const all = new Map([...sums].map(([k, s]) => [k, { ...s }])); for (const { k, n, share } of frames.values()) all.get(k).n += n * (Math.ceil(share - 1e-6) - share); for (const b of once.values()) { const k = JSON.stringify([b.item, b.unit]), had = all.get(k); if (had) had.n += b.n; else all.set(k, { item: b.item, n: b.n, unit: b.unit, care: b.care }); }
         const whole = v => Math.ceil(v - 1e-6), much = ({ n, unit }) => unit === "m" ? `${(whole(n * 100) / 100).toFixed(2)} m` : unit === "pc" ? String(whole(n)) : `${whole(n)} ${unit}`;
         return [...[...all.values()].map(s => ({ what: s.item, much: much(s), ...(s.care && { care: s.care }) })), ...[...words.values()].map(w => ({ what: w.what, say: w.much + (Math.ceil(w.times) > 1 ? `, for each of the ${count(Math.ceil(w.times), w.unit)}` : "") }))];
       },
     };
   }
-  // The products as they were chosen, each once: [{product, choice: {caliber, variant, front}, n: frames, or whatever its unit is, of: [[how many, "" or the wall's name]]}]. A wall's drawers take their share of a frame each
+  // The products as they were chosen, each once: [{product, choice: {caliber, variant, front}, n: frames, or whatever its unit is, of: [[how many, "" or the wall's name]], walls: [[the row's place, the frames that one such wall has of it, how many such walls]]}]. A wall's drawers take their share of a frame each
   function kinds(rows, configs) {
     const out = new Map(), names = wallNames(rows);
     rows.forEach((r, i) => {
       if (!r.n || !configs[r.product]) return; const all = Parts.choices(configs[r.product]), own = (l, k) => k && Object.hasOwn(l, k) ? k : Object.keys(l)[0];
       for (const [caliber, variant, front, drawers] of r.wall ? r.wall.drawers : [[r.caliber, r.variant, r.front]]) {
-        if (!all.calibers.some(c => c.id === caliber)) continue; const choice = { product: r.product, caliber, variant: own(all.variants, variant), front: own(all.fronts, front) }, k = JSON.stringify(choice), n = r.n * (r.wall ? drawers / Parts.parted(configs[r.product], Parts.folder(r.product), choice).drawers : 1);
-        if (!out.has(k)) out.set(k, { product: r.product, choice, n: 0, of: [] }); const had = out.get(k); had.n += n; had.of.push(r.wall ? [r.n * drawers, names[i]] : [r.n, ""]);
+        if (!all.calibers.some(c => c.id === caliber)) continue; const choice = { product: r.product, caliber, variant: own(all.variants, variant), front: own(all.fronts, front) }, k = JSON.stringify(choice), share = r.wall ? drawers / Parts.parted(configs[r.product], Parts.folder(r.product), choice).drawers : 1;
+        if (!out.has(k)) out.set(k, { product: r.product, choice, n: 0, of: [], walls: [] }); const had = out.get(k); had.n += r.n * share; if (r.wall) had.walls.push([i, share, r.n]); had.of.push(r.wall ? [r.n * drawers, names[i]] : [r.n, ""]);
       }
     });
     return [...out.values()].map(k => ({ ...k, n: +k.n.toFixed(6) }));
@@ -112,7 +112,7 @@ const Order = (() => {
   // All that isn't filament, for the whole order. pieces: PrintList.order()'s; tests: whether the test pieces are printed
   function shopping(rows, configs, pieces, tests) {
     const all = basket(), goods = kinds(rows, configs);
-    for (const { product, choice, n } of goods) for (const b of [...Parts.steps(configs[product], choice).flatMap(g => g.buy), ...Parts.buy(configs[product], choice)]) if (!b.with && (!b.once || tests)) all.add(b, n, product, Parts.about(configs[product], choice).unit);
+    for (const { product, choice, n, walls } of goods) for (const b of [...Parts.steps(configs[product], choice).flatMap(g => g.buy), ...Parts.buy(configs[product], choice)]) if (!b.with && (!b.once || tests)) all.add(b, n, product, Parts.about(configs[product], choice).unit, walls);
     for (const product of new Set(goods.map(k => k.product))) for (const b of Parts.wallBuy(configs[product], mineOf(product, pieces))) all.add(b, 1, product);
     return all.rows();
   }
@@ -126,8 +126,8 @@ const Order = (() => {
       const cfg = configs[k.product], path = Parts.folder(k.product), own = new Map([...Parts.pieces(cfg, path, k.choice).filter(p => !p.once), ...Parts.wall(cfg, path, 1)].map(p => [p.key, PrintList.printed(p, as)]));
       const split = [...own.values()].some(p => (p.halves || []).some(h => lies.some(l => l.has(h.key)))), steps = Parts.steps(cfg, k.choice, { split }), words = JSON.stringify([k.product, split, steps.map(g => [g.category, g.steps])]);
       let s = out.find(s => s.words === words); if (!s) out.push(s = { words, product: k.product, split, members: [], n: 0, about: Parts.about(cfg, k.choice), basket: basket(), categories: steps.map((g, i) => ({ key: [k.product, ...Object.values(k.choice), i].join("/"), category: g.category, steps: g.steps, pieces: new Map(), basket: basket(), cuts: new Map() })) });
-      s.members.push(k); s.n += k.n; for (const b of Parts.buy(cfg, k.choice)) if (!b.with && !b.once) s.basket.add(b, k.n, k.product, s.about.unit);
-      steps.forEach((g, i) => { const c = s.categories[i]; for (const key of g.pieces) { const p = own.get(key); c.pieces.set(p.key, have.get(p.key) || p); } for (const b of g.buy) { c.basket.add(b, k.n, k.product, s.about.unit); if (b.cut) c.cuts.set(b.cut.file, { ...b.cut, name: Parts.choices(cfg).calibers.find(x => x.id === k.choice.caliber).name }); } });
+      s.members.push(k); s.n += k.n; for (const b of Parts.buy(cfg, k.choice)) if (!b.with && !b.once) s.basket.add(b, k.n, k.product, s.about.unit, k.walls);
+      steps.forEach((g, i) => { const c = s.categories[i]; for (const key of g.pieces) { const p = own.get(key); c.pieces.set(p.key, have.get(p.key) || p); } for (const b of g.buy) { c.basket.add(b, k.n, k.product, s.about.unit, k.walls); if (b.cut) c.cuts.set(b.cut.file, { ...b.cut, name: Parts.choices(cfg).calibers.find(x => x.id === k.choice.caliber).name }); } });
     }
     // A wall's screws and feet are for all of a product's frames: they stand with the first of its sections
     for (const product of new Set(out.map(s => s.product))) { const s = out.find(s => s.product === product); for (const b of Parts.wallBuy(configs[product], mineOf(product, pieces))) { const c = s.categories.find(c => c.pieces.has(b.key)); if (c) c.basket.add(b, 1, product); } }
