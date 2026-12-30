@@ -75,11 +75,13 @@ class Built:
 
 
 def whole(b):
-    """Every part is one watertight solid, and the inlay two."""
+    """Every part is one watertight solid, and the inlay two; and no two corners of a print file are one when tools/print_3mf.py writes them to 0.0001 mm."""
     out = {}
     for name, m in {"base": b.base, "base-plain": b.plain, "lid": b.lid, "inlay": b.inlay, "ring": b.ring, **b.test}.items():
         out[name] = round(m.volume() / 1000, 1)
-        need(len(m.decompose()) == (2 if name == "inlay" else 1) and to_mesh(m).is_watertight and m.volume() > 0, part=name, pieces=len(m.decompose()))
+        file = to_mesh(C.printed(name, m))
+        corners = len(np.unique(np.round(file.vertices - [*file.bounds.mean(axis=0)[:2], 0], 4), axis=0))      # about the middle of its box, as they are written there
+        need(len(m.decompose()) == (2 if name == "inlay" else 1) and file.is_watertight and m.volume() > 0 and corners == len(file.vertices) and abs(file.volume - m.volume()) < 0.1, part=name, pieces=len(m.decompose()), corners=len(file.vertices), apart=corners)
     return {"cm3": out}
 
 

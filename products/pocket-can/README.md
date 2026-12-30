@@ -7,38 +7,49 @@ A small round can with a lid that turns shut: 12 cartridges, or 19 of .22 LR, fo
 
 It comes with a ring in the caliber's colour between base and lid, or **plain**, without it; the switch in the viewer changes between them.
 
+Base and lid are light grey, with straight walls, a flat top and round edges. A black inlay lies in the lid's top, in two halves, and the lid itself is the bar between them. A thin line runs from the bar over the edge and down to the seam, where it shows whether the can is shut.
+The caliber stands on the lid three times, and three sunk grips go across lid and base. The look was asked for after USSA Design's Vault; only the mood is taken from it, no file and no part.
+
 > Nobody has printed it yet. Every size, fit, force and lean here is calculated. Print the [lock's test](#print-it) before a can.
 
 ## Sizes
 
 | Caliber | Rounds | Across × high, mm | Deck, mm | Print time | PETG | Full |
 |---|---|---|---|---|---|---|
-| **9mm Luger** | 12 | 56.5 × 37.5 | 17.6 | 4h25 | 45.3 g | 189 g |
-| **.45 ACP** | 12 | 65.2 × 39.9 | 18.5 | 5h41 | 58.9 g | 311 g |
-| **.38 TPC (Taurus)** | 12 | 56.5 × 37.5 | 17.6 | 4h25 | 45.3 g | 225 g |
-| **.38 Special** | 12 | 56.3 × 47.1 | 21.1 | 5h07 | 48.9 g | 229 g |
-| **.357 Magnum** | 12 | 56.3 × 47.7 | 21.3 | 5h10 | 49.1 g | 241 g |
-| **.22 Long Rifle** | 19 | 47.3 × 32.7 | 15.6 | 3h26 | 30.1 g | 95 g |
-| **.308 Winchester** | 12 | 65.3 × 77.6 | 35.5 | 8h50 | 87.2 g | 375 g |
+| **9mm Luger** | 12 | 57.1 × 38.9 | 17.7 | 4h21 | 48.7 g | 193 g |
+| **.45 ACP** | 12 | 65.8 × 41.2 | 18.5 | 5h21 | 62.9 g | 315 g |
+| **.38 TPC (Taurus)** | 12 | 57.1 × 38.9 | 17.7 | 4h23 | 48.7 g | 229 g |
+| **.38 Special** | 12 | 56.9 × 48.5 | 21.1 | 4h59 | 54.4 g | 234 g |
+| **.357 Magnum** | 12 | 56.9 × 49.1 | 21.4 | 5h00 | 54.3 g | 246 g |
+| **.22 Long Rifle** | 19 | 47.9 × 34.1 | 15.8 | 3h19 | 32.8 g | 97 g |
+| **.308 Winchester** | 12 | 65.9 × 79.0 | 35.7 | 8h33 | 96.3 g | 384 g |
 
-With the coloured ring. **Deck** is how high the base's top stands, over which the heads come out. Times and weights are PrusaSlicer 2.7.2 estimates at the speeds of a Prusa MK3S, with a 0.4 mm nozzle; not a timed print. **Full** is the can with its rounds, at a typical round's weight.
+With the coloured ring and the inlay, whose rim, 0.7 mm, is in the height. **Deck** is how high the base's top stands, over which the heads come out. Times and weights are PrusaSlicer 2.7.2 estimates at the speeds of a Prusa MK3S, with a 0.4 mm nozzle; not a timed print. Plain, it takes a few minutes and half a gram less. **Full** is the can with its rounds, at a typical round's weight.
 The STL files of a caliber are one ZIP in the [releases](https://github.com/luizschaly/gun-3d-accessories/releases), as for the other products.
 
 ## Print it
 
 1. **The lock's test first**, for your caliber: the ring of the base that has the lugs and the tongues, and the lower end of the lid. Set the lid's half on, turn it clockwise and back. It should click at both ends, and not come off when you pull.
    If it is too stiff or you feel no click, change `PRESS` in `generator/can.py`: it is how far a lug presses a tongue in, 0.35 mm.
-2. **Base and lid**, on one plate: the base upright, the lid on its top, as they lie in the file. **PETG**, because the tongues have to spring. 0.2 mm layers, 3 perimeters, 15 % gyroid, 5 solid layers on top and 4 below. No supports, no brim.
-3. **The ring**, flat, in any colour you like.
+2. **Base and lid**, on one plate: the base upright, the lid on its top, as they lie in the file. Light grey in the pictures; any colour will do. **PETG**, because the tongues have to spring. 0.2 mm layers, 3 perimeters, 15 % gyroid, 5 solid layers on top and 4 below. No supports, no brim.
+3. **The lid's inlay**, in black or any dark colour: both halves are in one file, flat, the rim up. About 4 minutes and 0.7 g for the two, the same for every caliber.
+4. **The ring**, flat, its three pills up, in the caliber's colour or any you like. The plain can has none.
 
-Everything fits a 180 mm bed. No wall leans out by more than 45°; the flat ceilings under the base and in the lid's grooves are bridges of 8 mm at most.
+Each is a plate of one colour, so no print needs a colour change. Print the inlay for the plain can too: its rim keeps a stack in line.
+
+Everything fits a 180 mm bed. No wall leans out by more than 45°; the flat ceilings are bridges, sliced for every caliber: 6.7 mm at most over the groove under the base, and 11.2 mm over the inlay's place in the lid.
+
+## Put it together
+
+- **The inlay:** press the two halves into the lid's top, one on each side of the bar. The straight edge goes in first, under the bar's edge; then press the round one down until it snaps. They are alike, so either goes on either side. No glue.
+- **The ring:** press it over the base's three lugs with its pills hanging down, into the three notches in the base's edge. It goes on only that way up, and snaps over a small ridge.
 
 ## Use it
 
 - **Fill it:** bullets down. A head stands at least 10 mm out of its hole, to take between two fingers.
-- **Shut it:** hold the lid with its triangles halfway between the base's, let it drop between the lugs, and turn it clockwise, about 59°, until it clicks. The triangles then point at each other.
+- **Shut it:** hold the lid with its line over one of the three small circles on the base, let it drop between the lugs, and turn it clockwise, about 59°, until it clicks. The line then meets a pill, coloured or, on the plain can, drawn on the base. It goes on in any of three positions.
 - **Open it:** turn it back past the click, and lift.
-- **Stack them:** the ribs under a can stand in the grooves on the lid of the one below. They keep it in line and don't lock: pick a stack up by the lowest can.
+- **Stack them:** the foot of a can stands flat on the lid of the one below, and the inlay's rim goes into the round groove under it, whichever way you turn it. The rim keeps it in line, with 0.3 mm of play, and carries nothing. It doesn't lock: pick a stack up by the lowest can.
 - **Less rattle, if you like:** a disc of 2 mm closed-cell foam in the hollow of the lid, over the rounds in the middle. Its size is in the table below. It lies flush, and presses on no head, upright or leaning.
 
 ## How the rounds stand
@@ -49,13 +60,13 @@ The edge of a head that leans is up to 0.2 mm higher, and further out. The lid s
 
 | Caliber | A head stands out at least | Highest head, over the table | Lid over a usual round | Lid over the highest, leaning | A usual round leans | Another nose leans | Between two rims | Foam disc, across |
 |---|---|---|---|---|---|---|---|---|
-| **9mm Luger** | 12.8 mm | 33.0 mm (blunt round nose) | 1.7 mm | 0.2 mm | 2.25° | 2.75° | 1.9 mm | 34 mm |
-| **.45 ACP** | 14.6 mm | 35.4 mm (blunt round nose) | 1.4 mm | 0.2 mm | 2° | 2.25° | 1.8 mm | 40.6 mm |
-| **.38 TPC (Taurus)** | 12.6 mm | 33.0 mm (blunt round nose) | 1.7 mm | 0.2 mm | 2.25° | 2.75° | 1.9 mm | 34 mm |
-| **.38 Special** | 12.9 mm | 42.6 mm (blunt round nose) | 1.6 mm | 0.3 mm | 1.25° | 1.5° | 0.7 mm | 34.2 mm |
-| **.357 Magnum** | 20.0 mm | 43.2 mm (blunt round nose) | 1.2 mm | 0.3 mm | 1.5° | 1.5° | 0.7 mm | 34.2 mm |
-| **.22 Long Rifle** | 10.2 mm | 28.2 mm (blunt round nose) | 1.2 mm | 0.3 mm | 2° | 2° | 0.7 mm | 24.8 mm |
-| **.308 Winchester** | 33.9 mm | 73.1 mm (usual) | 0.4 mm | 0.2 mm | 2° | 1° | 1.9 mm | 40.2 mm |
+| **9mm Luger** | 12.9 mm | 33.1 mm (blunt round nose) | 1.7 mm | 0.2 mm | 2.25° | 2.75° | 1.9 mm | 34 mm |
+| **.45 ACP** | 14.8 mm | 35.5 mm (blunt round nose) | 1.4 mm | 0.2 mm | 2° | 2.25° | 1.8 mm | 40.6 mm |
+| **.38 TPC (Taurus)** | 12.7 mm | 33.2 mm (blunt round nose) | 1.7 mm | 0.2 mm | 2.25° | 2.75° | 1.9 mm | 34 mm |
+| **.38 Special** | 13.1 mm | 42.8 mm (blunt round nose) | 1.6 mm | 0.2 mm | 1.5° | 1.5° | 0.7 mm | 34.2 mm |
+| **.357 Magnum** | 20.2 mm | 43.4 mm (blunt round nose) | 1.2 mm | 0.2 mm | 1.5° | 1.5° | 0.7 mm | 34.2 mm |
+| **.22 Long Rifle** | 10.2 mm | 28.4 mm (blunt round nose) | 1.2 mm | 0.3 mm | 2° | 2° | 0.7 mm | 24.8 mm |
+| **.308 Winchester** | 33.9 mm | 73.3 mm (usual) | 0.4 mm | 0.2 mm | 2° | 1° | 1.9 mm | 40.2 mm |
 
 **Rounds can touch when they lean.** Upright, their rims are 0.7 to 1.9 mm apart. A round leans by itself as far as its hole lets it, and two that lean toward each other can then touch with their rims, in every caliber.
 
@@ -64,12 +75,15 @@ The edge of a head that leans is up to 0.2 mm higher, and further out. The lid s
 | Choice | Why |
 |---|---|
 | Three in the middle and nine around them; .22 LR one, six and twelve | A small circle for 12 and 19 holes, with at least 1.2 mm of wall between two holes and 0.7 mm between two rims |
-| Three lugs on the base, three in the lid, a turn of 59° | A lug's slope is 45° on both, so both print without supports, and they lie on each other over 150° of the circle in all. By our sum they stand 12 times a pull of 100 N |
+| Three lugs on the base, three in the lid, a turn of 59° | A lug's slope is 45° on both, so both print without supports, and they lie on each other over 150° of the circle in all. By our sum they stand 17 times a pull of 100 N |
 | The click is a springy tongue in the base's neck, three of them | One bump clicks at both ends: the lid's lug is before it when open and behind it when shut. At rest the tongue isn't bent, so it doesn't tire. It is held at its side, not at its foot: it bends along its layers, where a print is strong |
 | A post at the end of each lug | It stops the lid both ways, so it can't be turned past the click |
 | Lid and base part about a third of the way up | At least 10 mm of every round stands out. For .308 the deck is higher, or its rounds would lean too far |
-| Ribs under the base, grooves in the lid | Both lie on the print bed, so one of the two has to bridge: a honeycomb of narrow ribs and grooves keeps the bridges short, where one large recess would need supports |
-| Sunk hexagons on the walls | For the grip, with 45° sides. They go 1 mm deep into a wall of 2 mm |
+| An inlay in the lid's top, in two halves | A dark face in a light lid without a colour change. The bar between the halves is the lid itself: it holds their straight edges, and cuts the ceiling over them, which would need supports, into two bridges of 11.2 mm |
+| The stacking rim on the inlay, a groove under the base | The lid prints on its top, so nothing can stand out of it there; the inlay prints with its rim up. A round groove fits any way round, and is so narrow that it bridges |
+| A can stands on the lid's flat top, not on the rim | There is 0.3 mm of room over the rim, so the weight of a stack goes from can to can and not through the inlay |
+| The ring's three pills | They keep it from turning, and show where the line stands when the can is shut. They hang lower than the ring, so it goes on one way up only |
+| Three sunk grips across lid and base | For turning it, with 45° sides, 0.9 mm deep. They are in one line when the can is shut |
 
 **The click, estimated:** a lug presses a tongue in by 0.35 mm, which takes about 5 N on each, and about 23 N at the rim to turn the lid over all three. From a printer whose outlines are 0.1 mm too narrow it is about 5 N, and from one that is 0.1 mm too wide about 66 N, which is stiff: that is what the test is for. The tongue stretches by
 at most 1.8 %; we assume that printed PETG springs back from 2.5 %.
@@ -78,14 +92,17 @@ at most 1.8 %; we assume that printed PETG springs back from 2.5 %.
 
 Nothing of it is. What matters most:
 
+- **The inlay:** its halves have to give 0.14 mm to snap in and then lie with 0.15 mm of room round them. Whether they snap, hold and don't rattle is a guess until one is printed; so is how much their ceiling in the lid, the longest bridge of the can, sags. There is 0.1 mm of room for that.
+- **The stack:** how a can sits on another, and whether the rim finds its groove by feel.
+- **The grips:** whether 0.9 mm is enough to turn a stiff lid by.
 - **The click:** how hard it is, whether you hear it, and how it is after some hundred turns.
 - **The lid's fit** on the neck: 0.3 mm of room all round.
-- **The ring's fit:** it snaps over a ridge of 0.2 mm, and then sits loose until the lid is on.
+- **The ring's fit:** it snaps over a ridge of 0.2 mm, and then sits loose until the lid is on. It is 1.8 mm high and thin, so it may bend as you press it on.
 - **The rounds in a pocket:** how far they lean, and how much they rattle, with the foam disc and without.
 - **It isn't sealed.** The lid keeps dust out, not water.
 
 The generator checks every caliber's parts before it writes them ([`generator/checks.py`](generator/checks.py); the numbers are in `models/v1/checks.json`): rounds with every nose go straight in and out; the lid comes down, turns and lifts and touches only the tongues, and no round, however it leans in its hole;
-lid and foam disc stay at least 0.1 mm from every head; no wall is thinner than 0.8 mm, also between two holes at the deck's top; and nothing needs supports.
+lid and foam disc stay at least 0.1 mm from every head; the inlay's halves lie free and can't lift out; a can stands on another whichever way it is turned; no wall is thinner than 0.8 mm, also between two holes at the deck's top; and nothing needs supports or a bridge over 12 mm.
 
 ```
 python3 products/pocket-can/generator/build.py          # the models and config.json; then tools/print_3mf.py and what follows it in tools/build_all.py

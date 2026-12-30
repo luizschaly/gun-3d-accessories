@@ -61,6 +61,7 @@ is("cartridge-inserts 9mm-luger insert", "rail-columns", 2);
 is("cartridge-inserts 9mm-luger foam", "foam-pad", 2);
 is("pocket-can 9mm-luger insert", "base", 1);
 is("pocket-can 9mm-luger insert", "lid", 1);
+is("pocket-can 9mm-luger insert", "inlay", 1);              // two halves, one file: counted and weighed once
 is("pocket-can 9mm-luger insert", "ring", 1);
 is("pocket-can 9mm-luger plain", "ring", undefined);       // its base is another file, under the same id
 for (const [at, { list, c, ids }] of lists) if (at.startsWith("pocket-can")) {
