@@ -29,8 +29,9 @@ const Adding = (() => {
   // ------------------------------------------------------------------ what it says
   function hide() { clearTimeout(timer); note.hidden = true; }
   const later = () => { clearTimeout(timer); timer = setTimeout(() => { if (note.matches(":hover, :focus-within")) later(); else hide(); }, 6000); };
+  const beside = () => { const at = bar.getBoundingClientRect().left, free = at - $("modes").getBoundingClientRect().right; return free > 260 ? free : at; };      // px it may take: up to the pages' names where that is enough, else over them
   function say(title, more, whole = `${title}. ${more}`, bad = false) {
-    $("addedsay").innerHTML = `<b>${esc(title)}</b> <span>${esc(more)}</span>`; note.classList.toggle("bad", bad); note.style.setProperty("--room", bar.getBoundingClientRect().left + "px"); note.hidden = false; later();
+    $("addedsay").innerHTML = `<b>${esc(title)}</b> <span>${esc(more)}</span>`; note.classList.toggle("bad", bad); note.style.setProperty("--room", beside() + "px"); note.hidden = false; later();
     clearTimeout(read); $("addsaid").textContent = ""; read = setTimeout(() => { $("addsaid").textContent = whole; }, 40);      // the same words again are read again
   }
   function named(k) {

@@ -22,7 +22,7 @@ const PAGES = {
 const saved = {};                                      // page -> {items, cam, hash}
 const HINTS = TOUCH ? { current: "Tap a part to pick it", playground: "Tap a tile or a frame to place the next one, pull a drawer by its front", simulate: "Tap a case to follow it", live: "Tap a case on the card to drop it in", try: "Drag a part to pick it up" }
   : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a frame to place the next one, pull a drawer by its front", simulate: "Click a case to follow it", live: "Click a case on the card to drop it in", try: "Drag a part to pick it up, drag beside it to turn the view" };
-const tabName = () => ($(Object.keys(MODES).find(b => MODES[b] === mode)) || { textContent: "putting it together" }).textContent;      // the assembly has no tab: the printing guide leads there
+const tabName = () => ($(Object.keys(MODES).find(b => MODES[b] === mode)) || { textContent: "How it goes together" }).textContent;      // the assembly has no tab: the printing guide leads there
 let tabAt = "current";                                 // the page whose tab was brought into view last
 function showMode() {                                  // what belongs to this category: elements marked data-for
   Card.main(mode);
@@ -316,17 +316,6 @@ function toPrint(c) {                                 // rounds, time and filame
   return `<p class="lead">Holds ${c.capacity} rounds.${t && g ? ` A ${(cfg.unit || "Tray").toLowerCase()} takes ${hm(t)} to print and ${g1(g)} g of filament.` : ""}</p>`;
 }
 const stlZip = (c, what = "download") => c.stl && INDEX && INDEX.repository ? `https://github.com/${INDEX.repository.github}/releases/${what}/${what === "tag" ? c.stl.split("/")[0] : c.stl}` : "";      // the STL files aren't on the site
-function files(c) {
-  const rows = c.print_files.map(f => ({ ...f, small: f.material + (f.bed_mm ? `, bed ${by(f.bed_mm)} mm` : ""), href: assetURL(f.file) }));
-  if (stlZip(c)) rows.push({ name: "The parts as STL files", small: "ZIP, for any slicer", href: stlZip(c), file: c.stl, note: `Every part as it prints${c.variant_fields ? ", of both kinds" : ""}, the test pieces too. The ZIP comes from the project's releases on GitHub.` });
-  fill($("files"), rows.map(f => `<details class="fold" data-k="${esc(f.name)}"><summary><span><b>${esc(f.name)}</b><small>${esc(f.small)}</small></span>${icon("down")}</summary><div>${esc(f.note)}</div></details>`).join("")
-    + `<p class="note">3MF projects for PrusaSlicer, with the parts laid out${c.capacity ? ", their brims and colour changes" : ", their brims and their infill"}. Your own printer and filament profiles apply.</p>${cfg.print && cfg.print.settings ? `<p class="note">Another slicer opens the parts without their settings. Set them there: ${esc(cfg.print.settings)}.</p>` : ""}`);
-  $("files").querySelectorAll("details").forEach((d, i) => {          // beside the title, not in it: a link in a <summary> would fold it too
-    const a = document.createElement("a"), f = rows[i], box = document.createElement("div");
-    Object.assign(a, { className: "btn icon", href: f.href, download: f.file.split("/").pop(), title: "Download " + f.name, innerHTML: icon("download") }); a.setAttribute("aria-label", a.title);
-    box.className = "file"; d.replaceWith(box); box.append(d, a);
-  });
-}
 const by = (a, unit = "") => `${a[0]} × ${a[1]}${unit}`;
 function trayRows(c, row) {                          // the cartridge inserts' own fields
   const { finger_notches: notch, layout, light_deck: light, pad, split, mass_g: g, supports: sup } = c, st = set.stacking;

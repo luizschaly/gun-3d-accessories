@@ -108,10 +108,11 @@ addEventListener("keydown", e => {
 });
 
 // ------------------------------------------------------------------ the card's faces
-const stepWords = () => [$("bcat"), $("bname"), $("bsay").querySelector("p")];
+const catOf = n => groupAt(n).name.replace(/, continued$/, "");
+const stepWords = moved => () => [...(moved ? [$("bcat")] : []), $("bname"), $("bsay").querySelector("p")];      // moved: the category is another one too; the same one stays where it is
 function buildSays() {
   const S = BD.steps[BD.at], key = S && `${BD.at} ${S.title}`, other = BD.shows && BD.shows !== key; if (!S) return; BD.shows = key;      // shows: the step on the card. Another one's title and sentence come as another face does
-  if (other && Card.at === "step") Card.turn(stepWords, () => stepFace(S)); else stepFace(S); if (Card.at === "steps") stepList();
+  if (other && Card.at === "step") Card.turn(stepWords($("bcat").textContent !== catOf(BD.at)), () => stepFace(S)); else stepFace(S); if (Card.at === "steps") stepList();
 }
 document.addEventListener("face", e => {
   if (mode !== "assemble" || !cal || e.detail.at !== "steps") return; stepList(); const row = $("bs" + BD.at), el = $("steps"); if (row) el.scrollTop = Math.max(0, row.offsetTop - el.offsetTop - el.clientHeight / 2);
@@ -120,8 +121,8 @@ document.addEventListener("face", e => {
 // The words a step shows: its "short" and "warn" (the generators write them), or its first sentence. "More" has all of "say"; "more" is what the rest is about
 const refresh = (id, html) => { const el = $(id); if (el.made !== html) { fill(el, html); el.made = html; } };      // what is the same stays, with the focus on it
 const variantName = () => { const o = $("variant").hidden ? null : $("variant").selectedOptions[0]; return o ? o.text[0].toLowerCase() + o.text.slice(1) + (o.text === "Standard" ? " tray" : "") : ""; };
-function whatButton(id, c, layered = true) {            // a page's button that opens what it shows, with its name: the assembly's and Try it's
-  const n = layersOf(c); refresh(id, `<i style="background:${c.color}"></i><b>${esc(c.capacity ? c.name : PRODUCT.name)}</b><span>${esc(variantName()).replace(/ .*/, "<em>$&</em>")}${layered && n > 1 ? ", " + plural(n, (cfg.unit || "Tray").toLowerCase()) : ""}</span>${icon("down")}`);
+function whatButton(id, c) {                            // Try it's button that opens what it shows, with its name
+  const n = layersOf(c); refresh(id, `<i style="background:${c.color}"></i><b>${esc(c.capacity ? c.name : PRODUCT.name)}</b><span>${esc(variantName()).replace(/ .*/, "<em>$&</em>")}${n > 1 ? ", " + plural(n, (cfg.unit || "Tray").toLowerCase()) : ""}</span>${icon("down")}`);
 }
 // The way back: to the place in the guide that the reader came from, if it is about this product (print/guide.js keeps it), or to the product's own page there
 function guideAt() {
@@ -130,11 +131,12 @@ function guideAt() {
 }
 function stepFace(S) {                                 // the main one: which step, its title, a sentence, and what to do
   const n = BD.steps.length, c = cal, last = BD.at === n - 1, waits = BD.want !== null;
-  whatButton("bwhat", c, !productAnim(c)); refresh("bnum", `${BD.at + 1} of ${n}${icon("down")}`); $("bguide").href = guideAt();
+  const what = c.capacity ? c.name : variantName().replace(/^./, l => l.toUpperCase()) || PRODUCT.name, layers = productAnim(c) ? 1 : layersOf(c);      // short, as it is known from the guide; whole for who only hears it
+  refresh("bwhat", `<i style="background:${c.color}"></i><b>${esc(what)}</b>${layers > 1 ? `<span>${plural(layers, (cfg.unit || "Tray").toLowerCase())}</span>` : ""}${icon("down")}`); $("bwhat").setAttribute("aria-label", [what, variantName().toLowerCase() !== what.toLowerCase() && variantName()].filter(Boolean).join(", ") + ": choose another one"); refresh("bnum", `${BD.at + 1} of ${n}${icon("down")}`); $("bguide").href = guideAt();
   const shown = S.short || first(S.say), open = BD.more === S, left = shown !== S.say;
-  $("bcat").textContent = groupAt(BD.at).name; refresh("bname", esc(S.title)); refresh("bsay", `<p>${esc(open ? S.say : shown)}</p>${S.warn ? `<p class="warn">${icon("alert")}<span>${esc(S.warn)}</span></p>` : ""}${left ? `<button id="bmore" aria-expanded="${open}">${open ? "Less" : "More" + (S.more ? ": " + esc(S.more) : "")}</button>` : ""}`);
-  refresh("bmain", last ? icon("restart") + "From the start" : "Next step");
-  const here = BD.on && BD.on.S === S && !waits, state = BD.playing ? "pause" : last && here && BD.t >= BD.on.len ? "restart" : "play", say2 = { pause: "Stop", restart: "From the start", play: "Play on from here" }[state], play = $("bplay");
+  $("bcat").textContent = catOf(BD.at); refresh("bname", esc(S.title)); refresh("bsay", `<p>${esc(open ? S.say : shown)}</p>${S.warn ? `<p class="warn">${icon("alert")}<span>${esc(S.warn)}</span></p>` : ""}${left ? `<button id="bmore" aria-expanded="${open}">${open ? "Less" : "More" + (S.more ? ": " + esc(S.more) : "")}</button>` : ""}`);
+  refresh("bmain", last ? icon("restart") + "Start over" : "Next");
+  const here = BD.on && BD.on.S === S && !waits, state = BD.playing ? "pause" : last && here && BD.t >= BD.on.len ? "restart" : "play", say2 = { pause: "Stop", restart: "Start over", play: "Play on from here" }[state], play = $("bplay");
   if (play.dataset.state !== state) { play.dataset.state = state; play.innerHTML = icon(state); play.title = say2 + (state === "play" ? " (Space)" : ""); play.setAttribute("aria-label", say2); } play.hidden = state === "restart"; $("bback").disabled = !BD.at;
   wayFill(BD.playing && here ? Math.min(1, BD.t / BD.on.len) : 1); const way = $("way"), now = `${BD.at + 1} of ${n}, ${groupAt(BD.at).name}: ${S.title}${S.warn ? ". " + S.warn : ""}`; way.setAttribute("aria-valuemax", n); way.setAttribute("aria-valuenow", BD.at + 1); way.setAttribute("aria-valuetext", now);
   const said = Site.units("Step " + now); if (!waits && BD.said !== said) { BD.said = said; $("bsaid").textContent = document.activeElement === way ? "" : said; }      // with the focus on the bars, they say it themselves
