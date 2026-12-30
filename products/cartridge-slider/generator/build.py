@@ -38,6 +38,7 @@ import frame as B                                                    # noqa: E40
 import front as F                                                    # noqa: E402
 import geometry as G                                                 # noqa: E402
 import joints as J                                                   # noqa: E402
+import nose as N                                                     # noqa: E402  (the cartridge inserts', too)
 import rail as R                                                     # noqa: E402
 import tests as TP                                                   # noqa: E402
 from checks_fittings import pull_way                                 # noqa: E402
@@ -138,7 +139,7 @@ PROFILES = {"0.4": {"nozzle": 0.4, "layer_height": 0.2, "extrusion_width": 0.45,
                     "note": f"top / bottom layers {LIGHT.top} / {LIGHT.bottom}; frames, dividers, knob fronts, bases and plain covers {SHELL.walls} perimeters; the smaller parts {FULL_.walls} perimeters, "
                             f"{FULL_.infill} %, {FULL_.top} / {FULL_.bottom}, the handle {M.PROFILES['dense'].infill} %; runners and feet {SOLID.infill} %"},
             "0.6": {"nozzle": 0.6, "layer_height": 0.3, "extrusion_width": 0.65, "perimeters": min(LIGHT.walls, WALLS_06), "infill": f"{LIGHT.infill} % gyroid",
-                    "note": "about half the print time and a little more plastic; the springs, the knob's cam and the hexagonal holes are coarser: print the tests with it too"}}
+                    "note": "about half the print time and a little more plastic; the springs, the knob's cam and the seats for the noses are coarser: print the tests with it too"}}
 
 
 # ---------------------------------------------------------------- the files
@@ -572,7 +573,7 @@ def animation(cid, places, w):
                {"drawer": go(300)}, {"drawer": go(-M.FIRST), "runners": go(-M.FIRST / 2)}, {"press-left": {}, "press-right": {}, "near": ["drawer", "runners"]}, {"drawer": go(M.FIRST - M.FULL), "runners": go((M.FIRST - M.FULL) / 2), "press-left": {}, "press-right": {}},
                {"drawer": go(M.FULL), "runners": go(M.FULL / 2), "near": ["drawer", "frame1"]}, near=["drawer", "frame1"], short="A press on both sides lets it past its first stop.", warn=f"Untied, {why}hold the frame, one drawer, to its first stop.", front=front)
           for front, title, turned, why in (("knob", "Slide the drawer in with its knob upright", {"free": 1}, ""), ("pull", "Slide the drawer in", {}, "opening can tip it: "))),
-        *(step(f"{title}. {says} The rounds stand on their bases, bullets up.", [-0.8, 0.45], {"drawer": go(-M.FULL), "runners": go(-M.FULL / 2)}, {"rounds": go(z=-90, **see)}, {"drawer": go(M.FULL), "runners": go(M.FULL / 2)}, *shut, {"fronts": see, "near": ["column", "side"], "look": [-1.05, 0.28]},
+        *(step(f"{title}. {says} The rounds go in bullets down, each with its nose in a seat.", [-0.8, 0.45], {"drawer": go(-M.FULL), "runners": go(-M.FULL / 2)}, {"rounds": go(z=-90, **see)}, {"drawer": go(M.FULL), "runners": go(M.FULL / 2)}, *shut, {"fronts": see, "near": ["column", "side"], "look": [-1.05, 0.28]},
                near=["drawer", "frame1"], short=says, more="which way up", front=front)
           for front, title, says, shut in (("knob", "Fill the drawer and lock it", "Press the front in lightly as the knob starts to turn; with the others filled too, the wall is done.", [{"drawer": {"free": 0}, "knobs": lit, "near": ["front"]}]),
                                            ("pull", "Fill the drawer and shut it", "Push it until it clicks; with the others filled too, the wall is done.", []))),
@@ -676,8 +677,8 @@ def print_files(cid, foam):
               say="Trim the brims off clean, or they don't meet. Set a high corner on the low one, too far forward, and push it back: it should hook in, and the clip click into the seam from the front.")]
     if not foam:
         files.append(plate("Deck-click test", "PLA", DECK_CLICK,
-                           "flat. A strip of the tray and one of its hole deck: the deck's strip should click in under the two bumps and stay", file="deck-click", **once,
-                           say="The deck's strip should click in under the two bumps and stay."))
+                           "flat. A strip of the tray and one of its hole deck: the deck's strip should click in under the two bumps and stay. Your own rounds should stand in its holes nearly upright, bullets down, and lift out straight", file="deck-click", **once,
+                           say="The deck's strip should click in under the two bumps and stay. Your own rounds should stand in its holes nearly upright, bullets down, and lift out straight."))
     files.append(plate("Frame", "PETG", ["frame"], f"the same for every caliber; standing on its closed back, with a {brim('frame')} brim: trim it off",
                        say="It stands on its closed back. Trim the brim off."))
     if bay == "small":
@@ -762,7 +763,7 @@ def turns_so(cal, foam, parts):
 def entry(cid, foam, places, dias, w):
     """The caliber's config.json entry with the standard drawer, or the foam drawer (foam). places: of all parts, by their files' names."""
     cal, bay = M.caliber(cid), M.caliber(cid).bay
-    kind, drawers, n = "-foam" if foam else "", M.places(bay), len(cal.holes)
+    kind, drawers, n, known = "-foam" if foam else "", M.places(bay), len(cal.holes), M.entry_of(cal)
     tray, pad, many, sheet, pattern = "tray" + kind, D.pad(cal), len(drawers), f"models/{VERSION}/{cid}/{cid}_foam-pad_6.35mm.svg", F.PATTERNS[foam]
     small, cards = bay == "small", {"knob": "card-knob", "pull": f"card-pull{kind}"}
     drawer = by_front({front: in_a_drawer(cal, front, foam) for front in FRONTS})
@@ -835,7 +836,7 @@ def entry(cid, foam, places, dias, w):
     tipping = W.tipping(w, 1, "one-full", False)
     layout = f"{cal.rows} rows of {cal.cols}" + (f" and {cal.cols - 1} in turn" if cal.alt else "") + ", staggered"
     specs = {
-        "Holds": f"{many * n} rounds of {cal.name}: {BAY_NAME[bay]} of {n}, case head down " + (f"through a foam pad onto the tray's floor ({layout})" if foam else f"in hexagonal holes ({layout})"),
+        "Holds": f"{many * n} rounds of {cal.name}: {BAY_NAME[bay]} of {n}, bullets down, " + (f"through a foam pad onto the tray's floor ({layout})" if foam else f"in round holes ({layout})"),
         "Frame": f"{M.OUT[0]:g} × {M.OUT[1]:g} × {M.OUT[2]:g} mm outside, one for every caliber, closed at the back. With its divider it has two bays {M.BAYS['small'].h:g} mm high for small drawers, without it one of "
                  f"{M.BAYS['tall'].h:g} mm for a tall one. The divider goes in from the front, clicks, and comes out by two fingers",
         "Joints": "tabs on every roof go into slots under the next frame: set it down 16 mm too far forward and push it back. Two clips in that seam, from the front, keep it there, and one clip holds two neighbours together. "
@@ -853,9 +854,9 @@ def entry(cid, foam, places, dias, w):
         "Seal": f"the knob front presses a cord on the frame's edge, {CORD}, {seal(bay, 'knob')} mm of it, and has a ring of {knob_seal(bay)} mm round its knob. The pull front has a self-adhesive closed-cell sponge strip (EPDM or "
                 f"silicone), {STRIP}, {seal(bay, 'pull')} mm of it",
         "Card": "says the caliber, in white. It lifts out. Hexagons mean a hole deck and stripes foam: on the knob front itself, on the pull front's card",
-        "Drawer": (f"a light tray and a {FOAM.SHEET_PAD} mm closed-cell foam pad on its posts: the rounds stand on the floor, the foam holds them upright. "
+        "Drawer": (f"a light tray and a {FOAM.SHEET_PAD} mm closed-cell foam pad on its posts: each round stands with its nose in a seat on the floor, the foam holds it upright by its case. "
                    f"{round(pad['cs'].area() / 100, 1)} cm² of polyethylene (XLPE) or EVA foam, holes Ø{pad['dia']:.2f} (0.90 of the case base; fit strip {dias[0]} to {dias[-1]}): {Path(sheet).name}") if foam else
-                  (f"a light tray and a {cal.deck_t:g} mm hole deck that clicks in on its posts: hexagonal holes {cal.d:.2f} mm across flats, the cartridge inserts', and a ring on the floor round each case base"),
+                  (f"a light tray and a {cal.deck_t:g} mm hole deck that clicks in on its posts: round holes, {cal.hole:.2f} mm, for the cases, {N.PLAY:g} mm wider than a case's base, and under each a seat on the floor for the nose"),
         "Silica": f"about {D.silica_g(bay):g} g of silica gel in each drawer, in a cassette right behind the front, with slots toward the rounds. With the drawer open it lifts out by its ends, and refills under its lid",
         "Fit": f"{room:g} mm are left over the longest round ({cal.oal:g} mm)",
         "Print": f"about {t} and {g:g} g for a frame with its drawers and knob fronts, or {t6} and {g6:g} g with a 0.6 mm nozzle; {tp} and {gp:g} g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, "
@@ -878,9 +879,10 @@ def entry(cid, foam, places, dias, w):
     load = W.numbers(w)[1][cid]
     return {
         "id": cid, "name": cal.name, "label": cal.label, "color": cal.color, "capacity": many * n,
-        "cartridge": {"rim_diameter": cal.rim, "overall_length": cal.oal, "case_base_diameter": cal.case_base}, "round_g": cal.round_g,
+        "cartridge": {"rim_diameter": cal.rim, "overall_length": cal.oal, "case_base_diameter": cal.case_base, "case_length": known["case_length"], "bullet_diameter": known["bullet_diameter"]}, "round_g": cal.round_g,
+        "nose": "down", "seat_r": round(N.foot(known), 2), "round": [*map(list, dict.fromkeys((round(r, 2), round(z, 2)) for r, z in N.profile(known, steps=8)))],      # a round's outline, from its nose up (viewer/stack.js)
         "bay": bay, "drawers": [list(p) for p in drawers], "holes": [[round(x, 2), round(y, 2)] for x, y in cal.holes],
-        "height": round(cal.H, 2), "hole_depth": round(cal.depth, 2), "silica_g": round(many * D.silica_g(bay), 1),
+        "height": round(cal.H, 2), "hole_depth": round(cal.H - cal.floor, 2), "silica_g": round(many * D.silica_g(bay), 1),
         "layer_pitch": M.OUT[2], "row_pitch": M.OUT[0], "size": list(M.OUT),
         "open": [0, -M.FULL, 0], "stops": [M.FIRST, M.FULL], "click_n": dict.fromkeys(FRONTS, click), "loads": load["loads"]["foam" if foam else "insert"], "rounds_z": load["rounds_z"],
         "explode": {"drawer": [0, -round(D.BACK_Y + EXPLODE, 2), 0]},
@@ -915,7 +917,7 @@ def main():
         "title": "Cartridge slider",
         "description": "A wall of drawers for seven calibers. Every frame has the same outside and holds two small drawers or, without its divider, a tall one, 50 rounds in each (100 of .22 LR). Frames hook onto each other, held "
                        "by clips from the front, and a tie holds each column to the wall. A drawer runs out on printed runners behind a front with a knob to turn or a hood to pull; it has a seal, its own silica gel and a card that "
-                       "says what is in it. The rounds stand in hexagonal holes, or in a drop-in closed-cell foam pad.",
+                       "says what is in it. The rounds stand bullets down, in a printed deck with round holes or in a drop-in closed-cell foam pad.",
         "status": VERSION, "calibers": {c["id"]: c["name"] for c in entries}, "variants": {"insert": "Standard drawer", "foam": "Foam drawer"},
         "default_variant": VARIANT, "unit": "Frame", "angle": [-1.0, 0.28], "print": {"profiles": PROFILES, "bed": [180, 180]},
         "groups": [{"id": i, "name": n} for i, (n, _) in GROUPS.items()],

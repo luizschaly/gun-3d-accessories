@@ -83,7 +83,7 @@ Nothing here has been printed yet.
 | **Card** | The plate in the front that names the caliber |
 | **Runner** | The printed bar on each side that a drawer slides out on |
 | **Tray** | An insert, which holds the rounds upright in a 90 × 255 mm box |
-| **Hole deck** | The plate with hexagonal holes that clicks into the standard drawer |
+| **Hole deck** | The plate with round holes that clicks into the standard drawer |
 | **Foam deck**, **foam drawer** | The variants with a drop-in pad of closed-cell foam in place of the printed holes |
 | **Cassette** | The small box of silica gel: it rides in the drawer, right behind the front, or stands in the middle of a tray and carries the next one |
 | **Rail columns** | The light supports at a tray's ends, for the tray above |

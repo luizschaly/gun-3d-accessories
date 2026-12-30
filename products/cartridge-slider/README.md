@@ -10,7 +10,7 @@ with a knob or a pull. Everything goes together from the front, and a tie holds 
 
 ![A wall of three columns, two and three frames high, each tied at its top: black frames, drawer fronts in the calibers' colours with hexagons and black knobs, one drawer open, and a handle on the low column](../../assets/site/wall.webp)
 
-This is v13. **Nothing of it is printed yet.** Every fit and force below is calculated, with assumed values for the plastic, for friction and
+This is v13. **Nothing of it is printed yet.** The rounds now stand **bullets down**, their heads up where your fingers are: [what that changed](#bullets-down). Every fit and force below is calculated, with assumed values for the plastic, for friction and
 for what a hand does. Print the three tests first. v12's parts don't fit v13's.
 
 **It has to be tied to a wall.** By itself a column tips easily: read [Standing and tipping](#standing-and-tipping) before you fill a drawer.
@@ -32,7 +32,23 @@ for what a hand does. Print the three tests first. v12's parts don't fit v13's.
 - **A drawer** stops softly 128 mm out. A press on both sides lets it go on to 184 mm, where even the last row is free.
 - **Two fronts.** The **knob front** presses a round cord on the frame, and a quarter turn locks it. The **pull front** has a hood to pull and a seal strip:
   nothing to turn, but it takes a firmer pull to open.
-- **Two kinds of drawer** fit the same bay: the standard one has a printed deck with hexagonal holes, the other [foam](#foam-drawer).
+- **Two kinds of drawer** fit the same bay: the standard one has a printed deck with round holes, the other [foam](#foam-drawer). In both a round stands bullet down, its nose in a low seat on the tray's floor.
+
+## Bullets down
+
+With the heads up you lift a round by its rim. A nose doesn't stand by itself, so the tray's floor is closed and has a low ring under each round, a cone inside, that centres it: one seat for round, pointed, flat and hollow noses, and for the .38 Special's flush wadcutter.
+A round hole holds the case, 0.7 mm wider than its base. The rim stays above.
+
+| | 9mm | .45 ACP | .38 TPC | .38 Special | .357 Mag | .22 LR | .308 |
+|---|---|---|---|---|---|---|---|
+| Hole | 10.63 mm | 12.79 mm | 10.63 mm | 10.33 mm | 10.33 mm | 6.44 mm | 12.66 mm |
+| Top of the deck, over the tray's underside | 15.8 mm | 15.5 mm | 16.1 mm | 18.3 mm | 18.8 mm | 13.4 mm | 35.1 mm |
+| It was | 14.0 mm | 15.2 mm | 14.0 mm | 18.3 mm | 18.8 mm | 12.0 mm | 30.6 mm |
+
+The deck is at least 2 mm above the case's mouth, or a .308's shoulder, for under that a round is thinner; and high enough for the longest round to lean 3° at most, by our sums. A foam pad stands 0.9 mm higher.
+Only the .308's tray has higher walls for it, by 4.5 mm, inside its bay. The outer holes moved in by up to 0.8 mm. Outside, every drawer is as it was, and so are frame, runners and fronts.
+
+[How it was before](https://github.com/luizschaly/gun-3d-accessories/tree/4369fdc/products/cartridge-slider): bullets up, in hexagonal holes over openings in the floor.
 
 ## Print the three tests first
 
@@ -59,7 +75,8 @@ If one doesn't, change a number in `generator/`, [build again](../../docs/reposi
 | The knob is hard to turn | Is the cord the soft grade? Then `SQUEEZE` in `front.py`: 0.1 less |
 | The pull front clicks too hard, or hardly | the first number of `CLICK` in `front.py`: 0.1 less, or more |
 
-For a standard drawer print the caliber's deck-click test too (about 1h10, 12 g PLA). For a [foam drawer](#foam-drawer) cut the fit strip before the pad.
+For a standard drawer print the caliber's deck-click test too (about 1h10, 12 g PLA): a strip of the tray and one of the deck, with places for at least five rounds. The deck should click in, and **your own rounds should stand in it nearly upright and lift out straight**.
+If they lean or stand on the seat's edge, change `CONE` or `BESIDE` in the cartridge inserts' `generator/nose.py`. For a [foam drawer](#foam-drawer) cut the fit strip before the pad.
 The [calibration plate](../../calibration/README.md) tries the runner and the clip on one plate, for the trays too.
 
 ## Print it and build it
@@ -93,7 +110,7 @@ Build it has the shopping list, the plates and every step for your caliber. In s
 
 ### Foam drawer
 
-The same drawer with a pad of closed-cell foam (polyethylene, XLPE, or EVA), 6.35 mm thick, in place of the hole deck. It takes 3 to 7 % less filament for a frame. The rounds stand on the tray's floor; the pad lies loose on the posts and holds them upright.
+The same drawer with a pad of closed-cell foam (polyethylene, XLPE, or EVA), 6.35 mm thick, in place of the hole deck. It takes 3 to 7 % less filament for a frame. The rounds stand bullets down in the same seats; the pad lies loose on the posts and holds them upright by their cases.
 Cut it along the sheet in real size, `<caliber>_foam-pad_6.35mm.svg`. Its holes are 0.90 times the case base. The fit strip on the same sheet has holes from 0.84 to 0.96 times: the one that grips best is yours.
 
 ### Time and filament
@@ -123,7 +140,7 @@ with its divider is 62 g heavier than v12's, for it has channels for them and is
 With a 0.6 mm nozzle a frame with standard drawers and knob fronts takes 30h26 to 32h02 and 722 to 741 g with small drawers, 22h59 to 23h49 and 546 to 559 g with a tall one.
 
 Besides, for each column: base 4h27 and 72 g, feet 2h38 and 44 g, plain cover 3h16 and 54 g, tie with its pin 1h10 and 14 g, and eight clips 0h32 and 4 g. To carry it: the handle
-with its cover, 8h44 and 127 g. PrusaSlicer 2.7.2 estimates, not timed prints. The longest single print is the frame: 23h31 and 279 g, or 11h50 with a 0.6 mm nozzle.
+with its cover, 8h44 and 127 g. PrusaSlicer 2.7.2 estimates, not timed prints. **The trays, hole decks and deck-click tests, and the two test pieces cut from a tray (`test-tray`, `test-rail`), changed when the rounds turned bullets down, and their figures here are still the old ones:** they have to be sliced again. The longest single print is the frame: 23h31 and 279 g, or 11h50 with a 0.6 mm nozzle.
 
 ## Standing and tipping
 
@@ -210,7 +227,10 @@ All of it. Look at these first:
 - **The seal.** How well it keeps damp out, and for how long, nobody has measured.
 - **Fronts are on for good.** Their hooks can't be undone: check the cord or strip, and that the knob turns, before you press one on.
 - **Two columns side by side** are joined by clips that only keep their fronts in line. Don't pull them apart with more than two or three kilos.
-- **Don't lean on the hole deck.** Under a hand that presses with 2 kg it is only 1.7 times as strong as needed for .38 Special and .357 Magnum, 2.0 for .45 ACP, and 2.4 to 4.7 for the others.
+- **Don't lean on the hole deck.** Under a hand that presses with 2 kg it is only 2.1 times as strong as needed for .45 ACP, 2.4 for .308, 2.6 for 9mm and .38 TPC, 2.8 for .38 Special and .357 Magnum, and 5.6 for .22 LR.
+- **The seats for the noses.** They are drawn after shapes we assumed for a round, a pointed, a flat and a hollow nose, and for the .38 Special's flush wadcutter. The longest round stands on the floor; a flat or hollow nose stands up to 2 mm higher on its seat, a wadcutter
+  2.7 mm, but those rounds are shorter. A round nose much blunter than the drawn one would stand up to half a millimetre higher too, and a .45 ACP has only 1.1 mm over it: try yours in the deck-click test.
+- **How far a round leans.** By our sums at most 3° in the hole deck. It has 0.7 mm of play at its base, more at a tapered case's mouth.
 - **The foam** alone holds the rounds upright in a foam drawer. Its fit strip has to show whether it does. The .38 TPC's case base (9.93 mm), which its holes follow, isn't a published figure: it is the 9mm Luger's, its parent case.
 
 <details markdown="1">
@@ -267,6 +287,7 @@ Before this, [v12](https://github.com/luizschaly/gun-3d-accessories/tree/4209655
 | `generator/frame.py` | frame, divider, base, feet, covers, handle, wall tie and pin |
 | `generator/rail.py`, `front.py`, `joints.py` | the runners with their stops; the two fronts and their cards; tabs, slots and clips |
 | `generator/drawer.py`, `tests.py` | tray, hole deck, foam pad and silica box; the test pieces, cut from the real parts |
+| [`../cartridge-inserts/generator/nose.py`](../cartridge-inserts/generator/nose.py) | the seat for a round's nose and the hole for its case, for every product whose rounds stand bullets down, and the rounds the checks try in them |
 | `generator/checks*.py` | the checks: that everything fits and moves, how strong it is, when a column tips |
 | `generator/build.py` | writes `models/v13/` and `config.json`, with the assembly steps and the hand-entered slicer estimates (`SLICED`) |
 | `models/v13/shared/` | the parts and plates that are the same for every caliber |

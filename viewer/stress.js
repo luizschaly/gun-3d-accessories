@@ -82,8 +82,8 @@ const cross2 = (xs, ys, f) => ys.flatMap(y => xs.map(x => f(x, y)));
 // A line of places along y, one at every 5 mm from a to b, at each x: what lies on a narrow edge
 const strip = (xs, [a, b], z, face) => { const n = Math.max(2, Math.round((b - a) / 5)); return { spots: cross2(xs, Array.from({ length: n }, (_, i) => a + (i + 0.5) * (b - a) / n), (x, y) => [x, y]), z, r: 0.4, face: [2, face] }; };
 const weigh = (c, name, kind = "part") => partGrams(c, { name, kind, part: {} }) || 0;
-// Its rounds, each standing on its rim at its own place
-const standing = c => ({ spots: c.holes.map(h => [h[0], h[1]]), z: c.height - c.hole_depth, r: 0.36 * c.cartridge.rim_diameter, force: [0, 0, -N(c.holes.length * c.round_g)] });
+// Its rounds, each standing at its own place, on its rim or, nose down, in its seat
+const standing = c => ({ spots: c.holes.map(h => [h[0], h[1]]), z: c.height - c.hole_depth, r: c.seat_r || 0.36 * c.cartridge.rim_diameter, force: [0, 0, -N(c.holes.length * c.round_g)] });
 // How a drawer hangs, mm: on the left of a frame's lower one, shut, as its generator draws it (rail.py, joints.py); tools/site_test.js asks that for a runner's stress and how far it bends, and compares.
 // rail: along, the middle of the steps it lies on the runner with, and how high they are and its upper side; run: a runner, along, the middle of its lower edge, how high that and its upper one are, and its opening, which bears the rail and holds it
 // down; lip: the channel's, how high they are; ends: so much of an overlap's end bears, if only that does; upright: over so much a channel holds its runner upright; tabs: a roof's four, where they are pushed

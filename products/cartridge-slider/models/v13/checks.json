@@ -737,8 +737,8 @@
     "frames": 1,
     "heaviest_g": 3026,
     "aslant_deg": [
-     -4.2,
-     0.83
+     -4.09,
+     0.89
     ],
     "weighs_g": [
      1470,
@@ -750,8 +750,8 @@
     "frames": 2,
     "heaviest_g": 5808,
     "aslant_deg": [
-     -2.9,
-     0.69
+     -2.82,
+     0.73
     ],
     "weighs_g": [
      2698,
@@ -764,27 +764,27 @@
    },
    "told: full or empty, 1": {
     "aslant_deg": [
-     -9.31,
-     0.83
+     -9.0,
+     0.89
     ],
     "weighs_g": [
      670,
      3026
     ],
-    "worst": ".45 ACP knob front, foam, empty; over it .45 ACP knob front, foam, empty"
+    "worst": ".22 LR knob front, foam, empty; over it .22 LR knob front, foam, empty"
    },
    "told: full or empty, 2": {
     "aslant_deg": [
-     -6.98,
-     0.69
+     -6.77,
+     0.73
     ],
     "weighs_g": [
      1098,
      5808
     ],
     "worst": [
-     ".38 SPL knob front, foam, empty",
-     ".45 ACP knob front, foam, empty; over it .45 ACP knob front, foam, empty"
+     ".357 MAG knob front, foam, empty",
+     ".22 LR knob front, foam, empty; over it .22 LR knob front, foam, empty"
     ]
    }
   },
@@ -792,7 +792,7 @@
    "full, 1": {
     "frames": 1,
     "tipped_deg": 5.1,
-    "falls_at_deg": 49.6,
+    "falls_at_deg": 49.5,
     "times": 9.7,
     "worst": ".22 LR pull front, foam, full; over it .45 ACP pull front, hole deck, full",
     "begins_with_n": [
@@ -804,7 +804,7 @@
    "full, 2": {
     "frames": 2,
     "tipped_deg": 5.1,
-    "falls_at_deg": 33.2,
+    "falls_at_deg": 33.1,
     "times": 6.5,
     "worst": [
      ".22 LR pull front, foam, full; over it .22 LR pull front, foam, full",
@@ -819,13 +819,13 @@
    "told: full or empty, 1": {
     "tipped_deg": 5.1,
     "falls_at_deg": 47.2,
-    "times": 9.3,
+    "times": 9.2,
     "worst": ".45 ACP pull front, foam, empty; over it .45 ACP pull front, hole deck, full",
     "begins_with_n": [
      3.7,
      14.9
     ],
-    "behind_the_front_feet_mm": 71
+    "behind_the_front_feet_mm": 72
    },
    "told: full or empty, 2": {
     "tipped_deg": 5.1,
@@ -836,7 +836,7 @@
      ".45 ACP pull front, foam, full; over it .45 ACP pull front, hole deck, full"
     ],
     "begins_with_n": [
-     3.9,
+     3.8,
      18.1
     ],
     "behind_the_front_feet_mm": 70
@@ -845,21 +845,21 @@
   "knob_forgotten": {
    "small": {
     "bay": "small",
-    "drawer_g": 1198,
-    "it_pulls_n": 2.04,
+    "drawer_g": 1210,
+    "it_pulls_n": 2.06,
     "click_n": {
      "+0.0": 4.4,
      "+0.1": 8.3,
      "-0.1": 2.0
     },
     "least_friction_n": 2.3,
-    "times": 2.2,
+    "times": 2.1,
     "thin_times": 2.1
    },
    "tall": {
     "bay": "tall",
-    "drawer_g": 1433,
-    "it_pulls_n": 2.44,
+    "drawer_g": 1449,
+    "it_pulls_n": 2.47,
     "click_n": {
      "+0.0": 4.4,
      "+0.1": 8.3,
@@ -867,43 +867,43 @@
     },
     "least_friction_n": 2.8,
     "times": 1.8,
-    "thin_times": 2.0
+    "thin_times": 1.9
    }
   },
   "face_down": {
    "knob front, small": {
     "bay": "small",
-    "times": 15.3,
-    "hooks": 15.4,
-    "weighs_n": 11.8,
+    "times": 15.2,
+    "hooks": 15.3,
+    "weighs_n": 11.9,
     "bolts_bear_at_least_n": 180,
-    "hooks_times": 15.4
+    "hooks_times": 15.3
    },
    "pull front, small": {
     "bay": "small",
-    "weighs_n": 11.5,
+    "weighs_n": 11.6,
     "softest_strip_n": 11.3,
     "click_n": 4.4,
-    "times": 1.36,
-    "with_the_firmest": 2.77,
-    "softest_and_a_thin_click": 1.16
+    "times": 1.35,
+    "with_the_firmest": 2.74,
+    "softest_and_a_thin_click": 1.14
    },
    "knob front, tall": {
     "bay": "tall",
-    "times": 12.8,
-    "hooks": 9.9,
-    "weighs_n": 14.1,
+    "times": 12.7,
+    "hooks": 9.8,
+    "weighs_n": 14.2,
     "bolts_bear_at_least_n": 180,
-    "hooks_times": 9.9
+    "hooks_times": 9.8
    },
    "pull front, tall": {
     "bay": "tall",
-    "weighs_n": 13.8,
+    "weighs_n": 13.9,
     "softest_strip_n": 15.1,
     "click_n": 4.4,
-    "times": 1.42,
-    "with_the_firmest": 2.98,
-    "softest_and_a_thin_click": 1.24
+    "times": 1.4,
+    "with_the_firmest": 2.95,
+    "softest_and_a_thin_click": 1.23
    }
   },
   "tie_100": {
@@ -980,10 +980,10 @@
   "tied": {
    "1 frames": {
     "frames": 1,
-    "spare_mm": 202.9,
+    "spare_mm": 203.0,
     "stands": true,
     "at_the_tie_n": 16.8,
-    "and_pulled_n": 47.7,
+    "and_pulled_n": 47.6,
     "column_g": 2952,
     "mix": [
      "frame 1: OUT: .45 ACP knob front, hole deck, full; OUT: .45 ACP knob front, hole deck, full"
@@ -991,7 +991,7 @@
    },
    "2 frames": {
     "frames": 2,
-    "spare_mm": 164.6,
+    "spare_mm": 164.7,
     "stands": true,
     "at_the_tie_n": 19.3,
     "and_pulled_n": 54.2,
@@ -1003,10 +1003,10 @@
    },
    "3 frames": {
     "frames": 3,
-    "spare_mm": 151.3,
+    "spare_mm": 151.4,
     "stands": true,
-    "at_the_tie_n": 20.3,
-    "and_pulled_n": 56.8,
+    "at_the_tie_n": 20.2,
+    "and_pulled_n": 56.7,
     "column_g": 8518,
     "mix": [
      "frame 1: OUT: .45 ACP knob front, hole deck, full; OUT: .45 ACP knob front, hole deck, full",
@@ -1016,7 +1016,7 @@
    },
    "4 frames": {
     "frames": 4,
-    "spare_mm": 144.5,
+    "spare_mm": 144.6,
     "stands": true,
     "at_the_tie_n": 20.8,
     "and_pulled_n": 58.1,
@@ -1051,16 +1051,16 @@
     ]
    },
    "2 frames": {
-    "one-first": "barely, 39 mm to spare, a pull of 3.7 N tips it",
+    "one-first": "barely, 39 mm to spare, a pull of 3.8 N tips it",
     "one-full": "barely, 5 mm to spare, a pull of 0.6 N tips it",
-    "all-first": "barely, 7 mm to spare, a pull of 1.4 N tips it",
+    "all-first": "barely, 8 mm to spare, a pull of 1.5 N tips it",
     "all-full": "TIPS, 34 mm over"
    },
    "3 frames": {
     "one-first": "barely, 48 mm to spare, a pull of 3.7 N tips it",
     "one-full": "barely, 17 mm to spare, a pull of 1.5 N tips it",
     "all-first": "barely, 4 mm to spare, a pull of 0.7 N tips it",
-    "all-full": "TIPS, 39 mm over"
+    "all-full": "TIPS, 38 mm over"
    },
    "4 frames": {
     "one-first": "barely, 54 mm to spare, a pull of 3.6 N tips it",
@@ -1095,7 +1095,7 @@
      "one-first": [
       "frame 1: nothing",
       "frame 2: nothing",
-      "frame 3: OUT: .308 WIN knob front, foam, 5 of 10 rows full"
+      "frame 3: OUT: .308 WIN knob front, hole deck, 5 of 10 rows full"
      ],
      "one-full": [
       "frame 1: nothing",
@@ -1105,7 +1105,7 @@
      "all-first": [
       "frame 1: OUT: .45 ACP knob front, foam, 5 of 11 rows full; OUT: .45 ACP knob front, foam, 5 of 11 rows full",
       "frame 2: OUT: .45 ACP knob front, foam, 5 of 11 rows full; OUT: .45 ACP knob front, foam, 5 of 11 rows full",
-      "frame 3: OUT: .45 ACP knob front, foam, 5 of 11 rows full; OUT: .45 ACP knob front, foam, 5 of 11 rows full"
+      "frame 3: OUT: .45 ACP knob front, hole deck, 5 of 11 rows full; OUT: .45 ACP knob front, hole deck, 5 of 11 rows full"
      ]
     },
     "4 frames": {
@@ -1124,8 +1124,8 @@
      "all-first": [
       "frame 1: OUT: .45 ACP knob front, foam, 5 of 11 rows full; OUT: .45 ACP knob front, foam, 5 of 11 rows full",
       "frame 2: OUT: .45 ACP knob front, foam, 5 of 11 rows full; OUT: .45 ACP knob front, foam, 5 of 11 rows full",
-      "frame 3: OUT: .45 ACP knob front, foam, 5 of 11 rows full; OUT: .45 ACP knob front, foam, 5 of 11 rows full",
-      "frame 4: OUT: .45 ACP knob front, foam, 5 of 11 rows full; OUT: .45 ACP knob front, hole deck, 6 of 11 rows full"
+      "frame 3: OUT: .45 ACP knob front, hole deck, 5 of 11 rows full; OUT: .45 ACP knob front, hole deck, 5 of 11 rows full",
+      "frame 4: OUT: .45 ACP knob front, hole deck, 5 of 11 rows full; OUT: .45 ACP knob front, hole deck, 6 of 11 rows full"
      ]
     }
    },
@@ -1148,8 +1148,8 @@
    ],
    "1 frames": {
     "frames": 1,
-    "pull_fronts_tip_at_n": 8.3,
-    "knob_fronts_tip_at_n": 8.4,
+    "pull_fronts_tip_at_n": 8.4,
+    "knob_fronts_tip_at_n": 8.5,
     "mix": [
      "frame 1: PULLED: .45 ACP pull front, foam, empty"
     ]
@@ -1187,7 +1187,7 @@
   },
   "drawn_too": {
    "columns": 15,
-   "differ_at_most": 0.047
+   "differ_at_most": 0.05
   },
   "feet_bear": {
    "column": "4 frames, each with .45 ACP knob front, hole deck, full; over it .45 ACP knob front, hole deck, full",
@@ -1221,27 +1221,27 @@
   },
   "channels_bear": {
    "small, behind the mouth": {
-    "each_n": 15.1,
+    "each_n": 15.2,
     "weakest_at_z": 20.3,
-    "mpa": 3.1,
-    "times_over": 16.0
+    "mpa": 3.2,
+    "times_over": 15.8
    },
    "small, at the runners' back ends": {
-    "each_n": 9.2,
+    "each_n": 9.3,
     "weakest_at_z": 63.3,
-    "mpa": 10.1,
+    "mpa": 10.2,
     "times_over": 4.9
    },
    "tall, behind the mouth": {
-    "each_n": 18.4,
+    "each_n": 18.5,
     "weakest_at_z": 20.3,
     "mpa": 3.8,
-    "times_over": 13.1
+    "times_over": 13.0
    },
    "tall, at the runners' back ends": {
-    "each_n": 11.3,
+    "each_n": 11.4,
     "weakest_at_z": 19.3,
-    "mpa": 12.2,
+    "mpa": 12.3,
     "times_over": 4.1
    },
    "channel's lip, with a hand on the drawer": {

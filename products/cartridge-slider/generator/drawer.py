@@ -1,9 +1,9 @@
 """What is in a bay: a drawer, but for its front (front.py) and what it runs in (rail.py). Coordinates: module.py; every part stands where it is in the lowest drawer, shut.
 
-  the tray      a thin floor with an opening and a low ring for each case base, and posts that carry the hole deck, or a foam pad. Its front end, with the hooks for either
-                front and the click's fingers, is front.py's tray_front(). Its sides are as high as the rails on them, or as the rounds' holes if those are deeper; so is its back,
+  the tray      a thin closed floor with a low ring for each round's nose (the cartridge inserts' nose.py), and posts that carry the hole deck, or a foam pad. Its front end, with the hooks for either
+                front and the click's fingers, is front.py's tray_front(). Its sides are as high as the rails on them, or as the hole deck if that is higher; so is its back,
                 for the runners hold an open drawer level. It prints flat, rails and all: nothing of it hangs more than a rail's steps.
-  the deck      a thin plate with the cartridge inserts' hexagonal holes. It clicks in under two bumps before it and two behind it.
+  the deck      a thin plate with a round hole for each case. It clicks in under two bumps before it and two behind it.
   the pad       foam in the deck's place, cut from a sheet.
   the cassette  holds the silica, right behind the front: slots toward the rounds, and a lid that clicks on by a tab at each end. The lid is longer than the cassette:
                 a fingertip goes under each of its ends, over the tray's sides, and lifts it out.
@@ -16,8 +16,8 @@ import math
 import front as F
 import module as M
 import rail as R
-from module import BAYS, BLOCK_Y, DECK_OVER, DEPTH, GAP, SILICA_T, TRAY_W, XC, Room, along_x, along_y, on_side
-import geometry as G                                             # after module, which says where these are
+from module import BAYS, BLOCK_Y, DECK_LOW, DECK_OVER, DEPTH, GAP, SILICA_T, TRAY_W, XC, Room, along_x, along_y, on_side
+import nose as N                                                 # after module, which says where these are
 from foam import PAD_CLR, RECESS, SHEET_PAD, circles, pad_posts
 from geometry import FILL, SILICA, JoinType, Manifold, add, block, ext, hull, poly, rect, union
 
@@ -29,10 +29,9 @@ WELL_Y = (BLOCK_Y - DECK_OVER, BLOCK_Y + M.hole_block()[1] + DECK_OVER)       # 
 JOINS = F.CORNER_Y + M.SKIN      # what is drawn here goes on from the front end at this y, behind the bolts' corners
 BACK_Y = 172.5      # its back, 0.5 before the bay's: so a knob front lies on the frame's edge first, 0.4 further in than shut
 EDGE = 0.6          # its lower edges: the first layers spread
-DECK_LOW, DECK_CLR = 1.0, 0.3    # the hole deck: its top under the hole block's, its play on each side
+DECK_CLR = 0.3      # the hole deck's play on each side
 DECK_CLICK = (0.65, 10.0)        # the bumps over it, on the walls in front of and behind it: out of the wall, wide
 CLICK_X = 18.0      # their middle, from either side
-RING = (0.9, 2.5)   # round each case base: wall, over the floor
 POST_SPACING = 22.0          # the posts are at least this far apart, as in the inserts' foam deck
 
 # ---------------------------------------------------------------- the silica cassette, and the tabs of its lid
@@ -85,24 +84,17 @@ def body(cal, foam: bool) -> Manifold:
     """The tray without its rails."""
     z, cav = rest_z(cal, foam), well()
     posts = pad_posts(cav, cal.holes, cal.rim, POST_SPACING, near_f=1.6 if cal.rows > 10 else 1.25)
-    parts = [F.tray_front(cal.bay), shell(cal), ext(cav - circles(cal.holes, cal.opening), 0, cal.floor)]
+    parts = [F.tray_front(cal.bay), shell(cal), ext(cav, 0, cal.floor), *(N.seat(M.entry_of(cal)).translate((x, y, cal.floor)) for x, y in cal.holes)]
     parts += [Manifold.cylinder(z - cal.floor + 0.01, r, r, 32).translate((x, y, cal.floor - 0.01)) for x, y, r in posts]
     if not foam:
-        parts += [ext(rings(cal), cal.floor - 0.01, cal.floor + RING[1]), deck_clicks(cal, z + cal.deck_t)]
+        parts.append(deck_clicks(cal, z + cal.deck_t))
     return add(parts) - R.rail_room("left") - R.rail_room("right")
 
 
 @functools.cache
 def tray(cal, foam: bool, press: float = 0) -> Manifold:
-    """For the hole deck or, without rings round the case bases, for a foam pad. press: its releases, as rail.rail() has them."""
+    """For the hole deck or for a foam pad. press: its releases, as rail.rail() has them."""
     return add([body(cal, foam), R.rail("left", press), R.rail("right", press)])
-
-
-def rings(cal):
-    """Round each case base; where they come nearer than 0.4 to each other or to a wall, one wall without a slit."""
-    cav, near = well(), 0.21
-    solid = hexagons(cal, cal.af + 2 * RING[0]) + (cav.offset(5, JoinType.Miter) - cav)
-    return (solid.offset(near, JoinType.Miter).offset(-near, JoinType.Miter) - hexagons(cal, cal.af)) ^ cav
 
 
 def deck_clicks(cal, top):
@@ -113,16 +105,12 @@ def deck_clicks(cal, top):
     return add([along_x(ends, x - w / 2, x + w / 2) for x in (CLICK_X, TRAY_W - CLICK_X)]) ^ block(0, 0, 100, 200, 0, cal.H)
 
 
-def hexagons(cal, af):
-    return union([G.hexagon(af, x, y, 30) for x, y in cal.holes])
-
-
 @functools.cache
 def deck(cal) -> Manifold:
-    """The hole deck: the cartridge inserts' hexagonal holes in a thin plate."""
+    """The hole deck: round holes for the cases in a thin plate."""
     z, top = rest_z(cal, False), cal.H - DECK_LOW
-    hole = G.hole_cutter(G.Design(cal={"d": cal.d, "H": cal.H, "depth": cal.depth, "opening": cal.opening}, outline=None, notches=None, holes=[]))
-    return ext(well().offset(-DECK_CLR, JoinType.Miter), z, top) - add([hole.translate((x, y, top - cal.H)) for x, y in cal.holes])
+    hole = N.hole_cutter(M.entry_of(cal), cal.deck_t)
+    return ext(well().offset(-DECK_CLR, JoinType.Miter), z, top) - add([hole.translate((x, y, top)) for x, y in cal.holes])
 
 
 @functools.cache

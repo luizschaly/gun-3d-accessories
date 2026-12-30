@@ -14,9 +14,9 @@ import module as M
 import rail as R
 import tests as TP
 from module import DRAWER_STEP, FIRST, FULL, ov
-from foam import stand_in_rounds                                  # after module, which says where these are
+import nose as N                                                  # after module, which says where these are
 from geometry import JoinType, Manifold, add, block, ext, rect, union
-from checks_shared import ALONG, E_PLA, FAT, RUB, across, bears, last_free, need, printable, pulled, run, section, solids, thick
+from checks_shared import ALONG, E_PLA, FAT, RUB, TOUCH, across, bears, last_free, need, printable, pulled, run, section, solids, thick
 
 STEP = 2.0          # mm: from one place of a sliding drawer to the next
 HELD = 1.0          # mm3: what stops a part overlaps it at least this much
@@ -24,6 +24,10 @@ BEHIND = 14.0       # mm: so far in front of the frame the last row's holes are 
 CATCH = 0.6         # mm2: a front's pocket behind each hook, at least
 DECK_PUSH, DECK_MPA = 20.0, 32.0         # N: a hand on the hole deck; MPa: what it may do to it (assumed)
 FINGERTIP = 12.0    # mm: so wide it lies on the deck
+DECK_TOP = {"9mm-luger": 14.1, "45-acp": 15.18, "38-tpc": 14.1, "38-spl": 18.32, "357-mag": 18.78, "22-lr": 13.4, "308-win": 35.1}       # mm: the hole deck's top is at least so high
+ON_CASE = 2.0       # mm: so much of the deck, or of the pad, holds a round's case at least, over its mouth, or its shoulder: what is under that is thinner
+GRIPS = 10.0        # mm: so far a round's head stands over it at least, for two fingers
+LEAN, LEAN_BLUNT = 3.0, 5.0              # degrees: so far a round may lean in its hole, the usual one, and one with another nose
 FRONTS = ("knob", "pull")
 TRAY = M.prints_as("tray").profile
 
@@ -36,8 +40,8 @@ def drawer_parts(cal):
 
 @functools.cache
 def rounds(cal):
-    """Stand-ins of the longest rounds, on the tray's floor."""
-    return stand_in_rounds({"rim": cal.rim, "oal": cal.oal}, cal.holes, cal.floor)
+    """Stand-ins of the longest rounds, nose down on the tray's floor."""
+    return N.stand_ins(M.entry_of(cal), cal.holes, cal.floor)
 
 
 @functools.cache
@@ -120,25 +124,58 @@ def room(cal):
 
 
 def holes(cal):
-    """The hole deck: as many holes as rounds, with M.WALL_MIN between them, each over an opening in the tray's floor; held under the tray's bumps, carried by its posts; and it guides a round 1 mm less deep than the
-    cartridge inserts."""
+    """The hole deck: as many round holes as rounds, as wide as nose.py says, with M.WALL_MIN between them, each over a seat; the tray's floor is closed under all of them. The deck is held under the tray's bumps and carried by its posts."""
     deck, tray, n = D.deck(cal), D.tray(cal, False), 100 if cal.id == "22-lr" else 50
     x0, y0, z0, x1, y1, z1 = deck.bounding_box()
     plate = rect(x0, y0, x1, y1)
 
     def through(m, z):
         """What goes through at z, but for slits at the edges."""
-        return [c for c in (plate - m.slice(z)).decompose() if cal.opening ** 2 / 2 < c.area() < cal.af * cal.ac]
+        sizes = [(c, c.bounds()[2] - c.bounds()[0], c.bounds()[3] - c.bounds()[1]) for c in (plate - m.slice(z)).decompose()]
+        return [c for c, wide, long in sizes if min(wide, long) > 1 and max(wide, long) < 2 * cal.hole]
 
     def meet(cut, wall):
         grown = [c.offset(wall / 2, JoinType.Miter) for c in cut]
         return sum(c.area() for c in grown) - union(grown).area() > 0.001
-    cut, floor = through(deck, (z0 + z1) / 2), through(tray, cal.floor / 2)
-    wall, guided = last_free(0.0, 9.0, lambda w: meet(cut, w)), round(z1 - cal.floor, 2)
+    cut = through(deck, (z0 + z1) / 2)
+    wall, wide = last_free(0.0, 9.0, lambda w: meet(cut, w)), [round(c.bounds()[2] - c.bounds()[0], 2) for c in cut]
+    open_ = round((plate - tray.slice(cal.floor / 2)).area(), 2) + 0.0
     on_posts = (deck.translate((0, 0, -0.1)) ^ tray ^ ext(plate.offset(-2, JoinType.Miter), 0, 100)).decompose()
-    held, stands = ov(deck.translate((0, 0, 0.8)), tray), ov(rounds(cal).translate((0, 0, -0.1)), tray)
-    return need(len(cut) == len(floor) == len(cal.holes) == n and wall >= M.WALL_MIN - 0.01 and len(on_posts) >= 10 and min(held, stands) >= HELD and abs(guided - (cal.depth - 1)) < 0.01, holes=len(cut),
-                openings=len(floor), least_wall_mm=wall, posts=len(on_posts), guided_mm=guided, raised_0_8_mm3=held, rounds_lowered_0_1_mm3=stands)
+    held = ov(deck.translate((0, 0, 0.8)), tray)
+    return need(len(cut) == len(cal.holes) == n and wall >= M.WALL_MIN - 0.01 and {*wide} == {cal.hole} and open_ < 0.01 and len(on_posts) >= 10 and held >= HELD, holes=len(cut), wide_mm=sorted({*wide}), least_wall_mm=wall,
+                open_floor_mm2=open_, posts=len(on_posts), raised_0_8_mm3=held)
+
+
+@functools.cache
+def stands(cal):
+    """Rounds stand nose down in either kind of drawer, whatever their noses: every one on its seat, on a floor that is closed under it; none touches the deck, or anything else; its head no higher than the longest usual one's, and over the
+    deck far enough to grip it; by itself it leans no further than it may, and it goes in and out straight. The deck, or the pad, is on its case. In a foam drawer the pad is cut to grip it, so there only the tray is looked at."""
+    entry, deck, pad = M.entry_of(cal), D.deck(cal), D.pad(cal)["solid"]
+    (x, y), out = cal.holes[len(cal.holes) // 2], {}
+    thin = cal.floor + cal.oal - entry.get("shoulder_length", entry["case_length"])                  # where a longest round's case begins, or its body: a shorter one's is lower
+    here = block(x - 8, y - 8, x + 8, y + 8, -1, 100)
+    one = {nose: N.round_shape(entry, nose) for nose in N.noses(entry)}
+    out["deck_top_mm"], out["pad_top_mm"] = tops = [round(m.bounding_box()[5], 2) for m in (deck, pad)]
+    need(tops[0] >= DECK_TOP[cal.id] and min(tops) >= thin + ON_CASE - 0.01, **out, case_from_mm=round(thin, 2))
+    for kind, foam in (("deck", False), ("foam", True)):
+        tray = D.tray(cal, foam)
+        over = Manifold() if foam else deck
+        seat, hole = ((m ^ here).translate((-x, -y, 0)) for m in (tray, over))
+        out[kind] = {}
+        for nose, m in one.items():
+            z = N.lands(seat, m, high=12.0)
+            all_ = N.stand_ins(entry, cal.holes, z, nose)
+            head = round(z + m.bounding_box()[5], 2)
+            rubs, on = ov(tray + over, all_), len([p for p in (tray ^ all_.translate((0, 0, -0.1))).decompose() if p.volume() > TOUCH])
+            up = max(ov(seat + hole, m.translate((0, 0, z + k))) for k in np.arange(0.0, z + cal.H + 1, 0.5))
+            now = {"on_the_seat_mm": round(z - cal.floor, 2), "head_mm": head, "over_the_deck_mm": round(head - tops[foam], 2), "rubs_mm3": rubs, "on_its_way_mm3": up}
+            if not foam:
+                now["leans_deg"] = N.leans(seat, hole, m, m.bounding_box()[5] / 2)
+            need(rubs <= RUB and up <= RUB and on >= len(cal.holes) and z >= cal.floor - 0.01 and head <= round(cal.floor + cal.oal, 2) + 0.01 and head - tops[foam] >= GRIPS and now.get("leans_deg", 0) <= (LEAN if nose == "usual" else LEAN_BLUNT),
+                 drawer=kind, nose=nose, stand=on, of=len(cal.holes), **now)
+            out[kind][nose] = now
+        need(abs(out[kind]["usual"]["on_the_seat_mm"]) <= 0.01, drawer=kind, usual=out[kind]["usual"])       # the longest stands on the floor: the room over it is what room() finds
+    return out
 
 
 def droops(cal):
@@ -195,7 +232,7 @@ def strong(cal):
     for q in ys[ys > D.WELL_Y[0]]:
         _, i, e, _ = section(across(D.body(cal, False), q), TRAY, TRAY.wall, TRAY.face)
         most = max(most, ((grams * CR.G_N * np.clip(q - y, 0, None)).sum() + CR.HAND * q) * e / i)           # as if it were held only behind there
-    webs, span = max(2, round(FINGERTIP / cal.px) + 1) * (cal.px - cal.af), 1.3 * D.POST_SPACING              # the deck's webs under a fingertip between two posts
+    webs, span = max(2, round(FINGERTIP / cal.px) + 1) * (cal.px - cal.hole), 1.3 * D.POST_SPACING              # the deck's webs under a fingertip between two posts
     return {"open tray": bears("open tray", most, ALONG), "deck": bears("deck", DECK_PUSH * span / 8 / (webs * cal.deck_t ** 2 / 6), DECK_MPA, 1.0)}
 
 
@@ -206,13 +243,15 @@ def walls(cal):
 
 def deck_click(cal):
     """The deck-click test: a strip of the tray, from the wall in front of the deck to the wall behind it, with one of its bumps on each, and a strip of the deck: cut from the real parts, whole. Raised 0.8 mm the
-    deck is held by both bumps, and pushed to one end still by that one."""
+    deck is held by both bumps, and pushed to one end still by that one. Three rounds or more have their whole place in it: the hole with M.SKIN round it, and the seat."""
     tray, deck = D.deck_click(cal)
     left_out = round(tray.volume() - (tray ^ D.tray(cal, False)).volume() + deck.volume() - (deck ^ D.deck(cal)).volume(), 2) + 0.0
     held = min(ov(deck.translate((0, 0, 0.8)), end) for end in tray.split_by_plane((0, 1, 0), sum(D.WELL_Y) / 2))
     aside = min(ov(deck.translate((0, s * D.DECK_CLR, 0.8)), tray) for s in (-1, 1))
-    parts = {"deck-click-tray": tray, "deck-click-deck": deck}
-    return need(left_out < 0.01 and ov(tray, deck) < 0.01 and min(held, aside) >= 0.3, not_from_the_parts_mm3=left_out, raised_0_8_mm3=held, at_one_end_mm3=aside) | {"cm3": solids(parts), "prints": printable(parts)}
+    parts, of = {"deck-click-tray": tray, "deck-click-deck": deck}, D.tray(cal, False) ^ block(-20, D.WELL_Y[0], 120, D.WELL_Y[1], 0, 100)
+    places = [Manifold.cylinder(100, cal.hole / 2 + M.SKIN, cal.hole / 2 + M.SKIN, 64).translate((x, y, 0)) for x, y in cal.holes]
+    whole = sum(ov(tray + deck, p) > ov(of + D.deck(cal), p) - 0.01 for p in places)
+    return need(left_out < 0.01 and ov(tray, deck) < 0.01 and min(held, aside) >= 0.3 and whole >= 3, rounds_to_try=whole, not_from_the_parts_mm3=left_out, raised_0_8_mm3=held, at_one_end_mm3=aside) | {"cm3": solids(parts), "prints": printable(parts)}
 
 
 def drawer_prints(cal):
@@ -222,6 +261,6 @@ def drawer_prints(cal):
 
 def drawer_checks(cal, tell=None) -> dict:
     """A caliber's drawer, with its hole deck and with foam: raises AssertionError with the check's name and its numbers."""
-    checks = {"whole": drawer_whole, "apart": apart, "slides": drawer_slides, "last_row": last_row, "fronts_alike": fronts_alike, "room": room, "holes": holes, "droops": droops, "sag": sag, "strong": strong,
+    checks = {"whole": drawer_whole, "apart": apart, "slides": drawer_slides, "last_row": last_row, "fronts_alike": fronts_alike, "room": room, "holes": holes, "stands": stands, "droops": droops, "sag": sag, "strong": strong,
               "walls": walls, "deck_click": deck_click, "prints": drawer_prints}
     return run({name: functools.partial(check, cal) for name, check in checks.items()}, tell)

@@ -9,6 +9,7 @@ first moved up by DRAWER_STEP.
 """
 import functools
 import json
+import math
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,6 +22,7 @@ from manifold3d import Manifold                                      # noqa: E40
 
 import configpack as CP                                              # noqa: E402
 import geometry as G                                                 # noqa: E402  (the cartridge inserts' shapes)
+import nose as N                                                     # noqa: E402  (theirs too: how a round stands nose down)
 from profiles import PROFILES, Profile                               # noqa: E402
 
 
@@ -131,7 +133,9 @@ REF_CID, COLS, ROWS = "308-win", 5, 10
 LAYOUTS = {"22-lr": (20, 5, False),                    # 100 rounds: twice as many rows
            "45-acp": (11, 5, True)}                    # rows of 5 don't fit the width with walls of WALL_MIN
 WALL_MIN = 1.72     # thinnest wall between holes: the 9mm's in the cartridge inserts
-DECKS = {"308-win": 3.0}   # the hole deck's thickness where it isn't 2 mm (its webs are 1.8 mm wide)
+DECKS = {"308-win": 3.0}   # the hole deck's thickness where it isn't 2 mm
+DECK_LOW = 1.0             # the hole deck's top is so far under the hole block's
+HOLE_X = 4.75       # from the tray's outside to a case's hole: its side, the deck's play, and SKIN for the deck's edge (drawer.py)
 ROOM = 1.0          # least room over the longest round
 # what stands behind each other in a bay, from its front to the first hole's front corner
 HEAD_T, HEAD_PLAY = 10.0, 0.2          # the head, and its play on the tray
@@ -147,16 +151,14 @@ class Caliber:
     name: str
     label: str
     color: str
-    d: float            # the cartridge inserts' hole: 1.0 mm over the rim ...
-    af: float           # ... the hexagon across its flats (x), which is d ...
+    af: float           # a round's place: the cartridge inserts' hexagon, 1.0 mm over the rim, across its flats (x) ...
     ac: float           # ... and across its corners (y)
-    depth: float        # a round stands this deep in its hole
-    H: float            # the hole block's height: depth + floor
+    hole: float         # the round hole for its case
+    H: float            # the hole block's height: the deck is DECK_LOW under it, the pad 0.1
     oal: float          # the round's longest length
     rim: float
     case_base: float
-    floor: float        # the tray's floor under a round, and the opening in it
-    opening: float
+    floor: float        # the tray's floor, closed: the round's nose stands on it
     px: float           # pitch in a row, and from row to row
     py: float
     rows: int
@@ -168,24 +170,17 @@ class Caliber:
     bay: str            # the lowest bay that holds the round: a key of BAYS
 
 
-def hex_wall(px, py, af):
-    """The thinnest wall between hexagonal holes (flats facing x) at this pitch: neighbours in a row, in the next row
-    (offset half a pitch) and two rows on. Separating-axis gap over the three flat normals."""
-    normals = [(1.0, 0.0), (0.5, 3 ** 0.5 / 2), (-0.5, 3 ** 0.5 / 2)]
-    return min(max(abs(dx * nx + dy * ny) for nx, ny in normals) - af for dx, dy in ((px, 0), (px / 2, py), (0, 2 * py)))
-
-
 _CALIBERS = {c["id"]: c for c in json.loads((ROOT / "calibers.json").read_text())["calibers"]}
 CALIBERS: tuple[str, ...] = tuple(_CALIBERS)               # in the menu's order
 
 
 @functools.cache
 def hole_block():
-    """The hole block every caliber's holes are spread over: its size (79.65 x 143.24) and the .308's pitch, which sets it."""
+    """The hole block every caliber's rounds are spread over (79.65 x 143.24): the .308's pitch sets it."""
     inserts = next(iter(CP.load(PROD.parent / "cartridge-inserts" / "config.json")["versions"].values()))["calibers"]
     ref = next(c for c in inserts if c["id"] == REF_CID)
     (px, py), d = ref["layout"]["pitch_x_y"], G.caliber(ref)["d"]
-    return (COLS - 0.5) * px + d, (ROWS - 1) * py + d * 2 / 3 ** 0.5, px, py
+    return (COLS - 0.5) * px + d, (ROWS - 1) * py + d * 2 / 3 ** 0.5
 
 
 @functools.cache
@@ -195,16 +190,23 @@ def caliber(cid: str) -> Caliber:
     hole = G.caliber(entry)                             # the cartridge inserts' sizes
     af, ac = hole["d"], hole["d"] * 2 / 3 ** 0.5
     rows, cols, alt = LAYOUTS.get(cid, (ROWS, COLS, False))
-    width, length, px, py = hole_block()
-    if cid != REF_CID:                                 # the .308 keeps its own pitch, to the last digit
-        px, py = (width - af) / (cols - 1 if alt else cols - 0.5), (length - ac) / (rows - 1)
-    assert hex_wall(px, py, af) >= WALL_MIN - 1e-9, (cid, px, py, hex_wall(px, py, af))
-    x0, y0 = (TRAY_W - width) / 2 + af / 2, BLOCK_Y + ac / 2
+    width, length = hole_block()
+    x0, y0 = max((TRAY_W - width) / 2 + af / 2, HOLE_X + N.body_hole(entry) / 2), BLOCK_Y + ac / 2
+    px, py = (TRAY_W - 2 * x0) / (cols - 1 if alt else cols - 0.5), (length - ac) / (rows - 1)
+    wall = min(math.hypot(dx, dy) for dx, dy in ((px, 0), (px / 2, py), (0, 2 * py))) - N.body_hole(entry)
+    assert wall >= WALL_MIN, (cid, px, py, wall)
     holes = tuple((x0 + (i + (r % 2) / 2) * px, y0 + r * py) for r in range(rows) for i in range(cols - (alt and r % 2)))
     bay = next(b for b, size in BAYS.items() if size.h - GAP - hole["floor"] - hole["oal"] >= ROOM)
-    return Caliber(cid, entry["name"], entry["label"], entry["color"], hole["d"], af, ac, hole["depth"], hole["H"], hole["oal"],
-                   hole["rim"], entry["cartridge"]["case_base_diameter"], hole["floor"], hole["opening"], px, py, rows, cols, alt,
-                   holes, DECKS.get(cid, 2.0), entry["round_g"], bay)
+    deck_t = DECKS.get(cid, 2.0)
+    high = max(hole["H"], round(N.least_deck_top(entry, hole["floor"], deck_t) + DECK_LOW, 2))       # as high as in the inserts, or as the deck has to be
+    return Caliber(cid, entry["name"], entry["label"], entry["color"], af, ac, N.body_hole(entry), high, hole["oal"],
+                   hole["rim"], entry["cartridge"]["case_base_diameter"], hole["floor"], px, py, rows, cols, alt,
+                   holes, deck_t, entry["round_g"], bay)
+
+
+def entry_of(cal: Caliber) -> dict:
+    """The caliber as calibers.json has it, for nose.py."""
+    return _CALIBERS[cal.id]
 
 
 def places(bay: str) -> list[tuple]:
