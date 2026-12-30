@@ -1,0 +1,177 @@
+"""The pocket can for the printer and the viewer: its STL files and config.json.
+
+    python3 products/pocket-can/generator/build.py        (tools/build_all.py runs it, then tools/print_3mf.py)
+
+models/v1/<caliber>_<part>.stl is a part as it prints: base and base-plain (without the coloured ring), lid, ring, and the two pieces of the lock's test. can.py makes them, and checks.py looks at every one before it is written. The can comes
+with a ring in the caliber's colour or without: config.json's variant "insert" is the one with it, "plain" the other.
+
+In config.json: mm, z up from what the can stands on, the can's axis at x, y = 0. The lid is drawn shut; "turns" is what opens it.
+"""
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import can as C
+import checks as K
+from geometry import refresh_viewer, save
+from pool import pmap
+import configpack as CP
+import nose as N
+
+HERE = Path(__file__).resolve().parent.parent
+VERSION = "v1"
+OUT = f"models/{VERSION}"
+
+# PrusaSlicer 2.7.2 estimates per part, as printed: time and grams with a 0.4 mm nozzle (0.2 mm layers, 0.45 mm lines), then with a 0.6 mm one (0.3 mm layers, 0.65 mm lines, 2 perimeters). 3 perimeters, 15 % gyroid, 5 top and 4 bottom layers,
+# PETG at 1.27 g/cm3. Speeds, mm/s (MK3S class): perimeters 45, outer and small ones 25, infill 80, top 40, bridges 40, first layer 20, travel 180. No brims, no supports. Refreshed by hand after a change (tools/estimates.py tells which).
+SLICED = {
+    "9mm-luger": {"base": ("2h43", 26.1, "1h22", 26.9), "base-plain": ("2h43", 26.3, "1h22", 27.3), "lid": ("1h35", 17.7, "0h46", 18.5), "ring": ("0h05", 1.0, "0h02", 1.0), "test-lock-base": ("0h55", 9.0, "0h28", 9.6), "test-lock-lid": ("0h23", 3.3, "0h11", 3.3)},
+    "45-acp": {"base": ("3h15", 34.5, "1h42", 35.4), "base-plain": ("3h14", 34.6, "1h41", 35.6), "lid": ("2h14", 22.3, "0h57", 23.5), "ring": ("0h06", 1.1, "0h03", 1.1), "test-lock-base": ("1h06", 11.4, "0h34", 12.1), "test-lock-lid": ("0h29", 3.7, "0h13", 3.7)},
+    "38-tpc": {"base": ("2h44", 26.1, "1h22", 26.9), "base-plain": ("2h43", 26.4, "1h22", 27.4), "lid": ("1h36", 18.0, "0h46", 18.6), "ring": ("0h05", 1.0, "0h02", 1.0), "test-lock-base": ("0h55", 9.0, "0h28", 9.6), "test-lock-lid": ("0h24", 3.3, "0h11", 3.3)},
+    "38-spl": {"base": ("3h13", 31.5, "1h37", 32.4), "base-plain": ("3h13", 31.5, "1h37", 32.7), "lid": ("1h48", 16.2, "0h44", 16.6), "ring": ("0h05", 1.0, "0h02", 1.0), "test-lock-base": ("1h02", 10.4, "0h31", 11.1), "test-lock-lid": ("0h22", 2.8, "0h10", 2.8)},
+    "357-mag": {"base": ("3h13", 31.4, "1h37", 32.5), "base-plain": ("3h13", 31.5, "1h37", 32.8), "lid": ("1h49", 16.1, "0h45", 16.6), "ring": ("0h05", 1.0, "0h02", 1.0), "test-lock-base": ("1h02", 10.4, "0h31", 11.2), "test-lock-lid": ("0h22", 2.8, "0h10", 2.8)},
+    "22-lr": {"base": ("2h08", 17.2, "0h59", 17.8), "base-plain": ("2h08", 17.3, "0h59", 18.1), "lid": ("1h12", 11.8, "0h37", 12.4), "ring": ("0h04", 0.8, "0h02", 0.8), "test-lock-base": ("0h40", 6.6, "0h20", 6.9), "test-lock-lid": ("0h21", 2.6, "0h10", 2.6)},
+    "308-win": {"base": ("5h36", 59.5, "2h55", 60.5), "base-plain": ("5h37", 59.5, "2h54", 60.8), "lid": ("3h00", 25.6, "1h15", 26.5), "ring": ("0h06", 1.1, "0h03", 1.1), "test-lock-base": ("1h11", 12.2, "0h36", 13.0), "test-lock-lid": ("0h25", 3.3, "0h11", 3.3)},
+}
+SETTINGS = "PETG, 0.2 mm layers, 3 perimeters, 15 % gyroid infill, 5 solid layers on top and 4 below; no supports and no brim"      # as in the 3MF files, for other slicers
+PROFILES = {"0.4": {"nozzle": 0.4, "layer_height": 0.2, "extrusion_width": 0.45, "perimeters": 3, "infill": "15 % gyroid", "note": "top / bottom layers 5 / 4"},
+            "0.6": {"nozzle": 0.6, "layer_height": 0.3, "extrusion_width": 0.65, "perimeters": 2, "infill": "15 % gyroid", "note": "quicker; the clicks are drawn for the 0.4 mm nozzle"}}
+SOURCE = "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, 3 perimeters, or 0.6 mm nozzle, 0.3 mm layers, 2 perimeters; 15 % gyroid. A faster printer needs less; not a timed print"
+
+BODY, LID = "#343C3A", "#414A48"                                     # graphite, the lid a little lighter
+# The viewer's groups of pieces, in menu order: {id: (name, the ids of its pieces)}. A piece's id is its row's
+GROUPS = {"body": ("Body", ["base", "test-lock-base"]), "lid": ("Lid", ["lid", "test-lock-lid"]), "ring": ("Accent ring", ["ring"])}
+NAMES = {"base": "Base", "lid": "Lid", "ring": "Accent ring", "test-lock-base": "Lock test, base's half", "test-lock-lid": "Lock test, lid's half"}
+FOAM_DISC = "a 2 mm closed-cell foam disc, {} mm across, for the hollow in the lid: it takes some of the rattle"
+
+
+def groups_of(ident):
+    groups = [g for g, (_, ids) in GROUPS.items() if ident in ids]
+    assert groups, f"{ident} is in no group: add it to GROUPS"
+    return groups
+
+
+def made(cid):
+    """Checks a caliber's can, writes its models, and gives what the checks found."""
+    found = K.all_checks(cid)
+    k = C.can(cid)
+    for name, m in {"base": C.base(k), "base-plain": C.base(k, False), "lid": C.lid(k), "ring": C.ring(k), **C.lock_test(k)}.items():
+        save(C.printed(name, m), HERE / OUT / f"{cid}_{name}.stl")
+    return found
+
+
+def steps(k, file, ring):
+    """config.json's animation: how a can goes together, is filled and shut."""
+    up = round(k.long + 25)
+    items = [{"id": "base", "file": file("base" if ring else "base-plain"), "name": "Base", "color": BODY}]
+    if ring:
+        items.append({"id": "ring", "file": file("ring"), "name": "Accent ring", "color": k.cal["color"], "at": [0, 0, round(k.z_rim - C.RING_H + 40, 2)], "alpha": 0})
+    items += [{"id": "rounds", "rounds": True, "at": [0, 0, up], "alpha": 0},
+              {"id": "lid", "file": file("lid"), "flip": True, "name": "Lid", "color": LID, "at": [0, 0, round(k.z_rim + 2 * up, 2)], "alpha": 0, "turns": opens(k), "free": 1}]
+    shut = [0, 0, k.z_rim]
+    out = []
+    if ring:
+        out.append({"caption": "Press the ring over the base's three lugs, down to the step: it snaps over a small ridge, and the lid keeps it there. It fits either way up.", "short": "Press it over the three lugs, down to the step. It fits either way up.",
+                    "set": {"ring": {"at": [0, 0, round(k.z_rim - C.RING_H, 2)], "alpha": 1}}, "duration": 1.4, "hold": 1.8})
+    out += [{"caption": f"Put the rounds in, bullets down: {len(k.holes)} of them. Each nose finds its seat in the floor, and the head stays up to grip.", "short": f"Put in {len(k.holes)}, bullets down. Each head stays up to grip.",
+             "set": {"rounds": {"at": [0, 0, 0], "alpha": 1}}, "duration": 1.6, "hold": 1.6},
+            {"caption": "Set the lid on, its triangles halfway between the base's: it goes down between the lugs.", "short": "Hold its triangles halfway between the base's. It goes down between the lugs.", "set": {"lid": {"at": shut, "alpha": 1}}, "duration": 1.8, "hold": 1.4},
+            {"caption": f"Turn it clockwise until it clicks, {round(k.turn)} degrees: the triangles then point at each other. To open it, turn it back past the same click. The lid is over the rounds and presses on none.",
+             "short": "Turn it clockwise until it clicks and the triangles point at each other.", "more": "how it opens", "set": {"lid": {"free": 0}}, "duration": 1.4, "hold": 3}]
+    return {"name": "Filling and shutting it", "variants": ["insert" if ring else "plain"], "items": items, "steps": out}
+
+
+def opens(k):
+    """How the lid turns, for the viewer: about the can's axis, so many degrees from shut to open."""
+    return {"axis": [0, 0, 1], "about": [0, 0, 0], "free": round(k.turn, 2)}
+
+
+def entry(cid, found, ring=True):
+    """A caliber's can as config.json has it, with the coloured ring or without."""
+    k = C.can(cid)
+    cal, color = k.cal, k.cal["color"]
+    file = lambda name: f"{OUT}/{cid}_{name}.stl"                    # noqa: E731
+    sliced = lambda name: SLICED.get(cid, {}).get(name) or ("0h01", 0.1, "0h01", 0.1)      # noqa: E731  all_sliced() stops the build at one that is missing
+
+    def row(ident, name, col, **more):
+        time, g, time6, g6 = sliced(name)
+        return {"id": ident, "groups": groups_of(ident), "name": NAMES[ident], "file": file(name), "time": time, "g": g, "nozzle_0.6": {"time": time6, "g": g6}, "color": col, "qty": 1, "mat": "petg", "profile": "full", **more}
+    rows = [row("base", "base" if ring else "base-plain", BODY), row("lid", "lid", LID)] + ([row("ring", "ring", color)] if ring else []) + [row(t, t, c, once=True) for t, c in (("test-lock-base", BODY), ("test-lock-lid", LID))]
+    whole = [r for r in rows if not r.get("once")]
+    minutes = lambda t: int(t[:-3]) * 60 + int(t[-2:])               # noqa: E731
+    of = lambda what: (lambda m, g: (f"{m // 60}h{m % 60:02d}", round(g, 1)))(sum(minutes(r["time"]) for r in what), sum(r["g"] for r in what))      # noqa: E731
+    (time, grams), (t_time, t_grams) = of(whole), of([r for r in rows if r.get("once")])
+
+    # taken apart: the ring over the neck, the rounds out of their holes above it, the lid over their heads; and the next can on top of all that
+    ring_up = round(k.z_deck - k.z_rim + C.RING_H + 5)
+    rounds_up = round(k.z_deck - k.z_floor + 14)
+    lid_up = round(k.z_head + rounds_up + 8 - k.z_rim)
+    parts = [{"id": "lid", "groups": groups_of("lid"), "file": file("lid"), "name": NAMES["lid"], "color": LID, "flip": True, "at": [0, 0, k.z_rim], "explode": [0, 0, lid_up], "turns": opens(k)}]
+    if ring:
+        parts.append({"id": "ring", "groups": groups_of("ring"), "file": file("ring"), "name": NAMES["ring"], "color": color, "at": [0, 0, round(k.z_rim - C.RING_H, 2)], "explode": [0, 0, ring_up]})
+
+    plates = [{"name": "Lock test", "file": f"{OUT}/{cid}_print-test.3mf", "material": "PETG", "parts": [file("test-lock-base"), file("test-lock-lid")], "once": True,
+               "note": "the lock alone, one for the whole order: it should go on between the lugs, turn with a click at both ends, and not come off when it is shut",
+               "say": "Print the lock alone first, once for the whole order. Set the lid's half on the base's, turn it clockwise and back: it should click at both ends, and hold when you pull. If it is too stiff or doesn't click, change PRESS in can.py before you print a can.",
+               "short": "Put the halves together and turn: it should click at both ends, and hold when you pull.", "more": "what to change if not"},
+              {"name": "Base and lid", "file": f"{OUT}/{cid}_print-can{'' if ring else '-plain'}.3mf", "material": "PETG", "parts": [file("base" if ring else "base-plain"), file("lid")],
+               "note": "the base upright, the lid on its top; no supports", "short": "The base stands upright and the lid lies on its top. They need no supports."}]
+    if ring:
+        plates.append({"name": "Accent ring", "file": f"{OUT}/{cid}_print-ring.3mf", "material": "PETG", "parts": [file("ring")], "note": "flat, in the caliber's colour, or in any you like", "short": "It lies flat. Print it in the caliber's colour, or in any you like."})
+
+    usual, others = found["stands"]["usual"], [v for n, v in found["stands"].items() if n != "usual"]
+    click, room = found["clicks"], found["lid_room"]["over_mm"]
+    lean = max(v["leans_deg"] for v in found["stands"].values())
+    disc = f"{found['lid_room']['foam_disc_mm'][0]:g}"
+    n = len(k.holes)
+    specs = {
+        "Holds": f"{n} rounds of {cal['name']}, bullets down: {'one in the middle, six and twelve around it' if n == 19 else 'three in the middle and nine around them'}",
+        "Size": f"{2 * k.r:.1f} mm across, {k.z_top:.1f} mm high",
+        "Rounds": f"each stands with its nose in a seat and its case in a round hole, {k.hole:.2f} mm wide. At least {min(v['over_the_deck_mm'] for v in found['stands'].values()):.1f} mm of it stands out, to grip. Estimated: by itself it leans up to {usual['leans_deg']:g}°"
+                  + (f", with another nose up to {max(v['leans_deg'] for v in others):g}°" if others else "") + ", so two that lean toward each other can touch with their rims",
+        "Lid": f"flat inside, {C.OVER_HEAD:g} mm over the round that stands highest, whatever its nose, and {room['usual']:g} mm over a usual one. It presses on none. A hollow in its middle takes a 2 mm foam disc, {disc} mm across, if you want less rattle",
+        "Lock": f"three lugs and a turn of {k.turn:.0f}°, clockwise to shut. A click at both ends, about {click['as drawn']['at_the_rim_n']:.0f} N at the rim, {click['thin']['at_the_rim_n']:.0f} to {click['fat']['at_the_rim_n']:.0f} N from a printer that is 0.1 mm off (Estimated). Shut, the triangles on lid and base point at each other",
+        "Stacking": f"the ribs under one can stand in the grooves on the lid of another, {C.SINK:g} mm deep, in six directions. It keeps a stack in line and doesn't lock: hold the lowest can to lift a stack. Each can adds {k.pitch:.1f} mm",
+        "Print": f"about {time} and {grams:g} g of PETG, without supports: the base upright, the lid on its top",
+        "Test": f"print the lock's test first ({t_time}, {t_grams:g} g)",
+    }
+    shorts = {"Holds": f"{n} rounds, bullets down", "Rounds": f"{usual['over_the_deck_mm']:.0f} mm of each stands out", "Lid": f"{C.OVER_HEAD:g} mm over the highest round", "Lock": f"a turn of {k.turn:.0f}°, with a click", "Stacking": "keeps them in line, doesn't lock",
+              "Print": f"about {time} and {grams:g} g"}
+    return {
+        "id": cid, "name": cal["name"], "label": cal["label"], "color": color, "capacity": n, "cartridge": {**cal["cartridge"], "case_length": cal["case_length"], "bullet_diameter": cal["bullet_diameter"]}, "round_g": cal["round_g"],
+        "nose": "down", "seat_r": round(N.foot(cal), 2), "round": [*map(list, dict.fromkeys((round(r, 2), round(z, 2)) for r, z in N.profile(cal, steps=8)))],      # a round's outline, from its nose up (viewer/stack.js)
+        "holes": [[round(x, 2), round(y, 2)] for x, y in k.holes], "height": k.z_deck, "hole_depth": round(k.z_deck - k.z_floor, 2), "size": [round(2 * k.r, 2), round(2 * k.r, 2), k.z_top], "layer_pitch": k.pitch,
+        "foot": {"r": round(k.r_top + C.SINK + C.ROOM, 2), "top_r": round(k.r_top, 2), "deep": C.SINK, "bevel": C.BEVEL},      # how one can stands on another, for Try it
+        "explode": {"rounds": [0, 0, rounds_up], "next": [0, 0, round(k.z_top + lid_up + 12)]},
+        "files": {"insert": file("base"), "plain": file("base-plain")}, "stl": CP.stl_zip(HERE.name, VERSION, cid), "parts": parts, "specs": specs, "spec_shorts": shorts, "print_parts": rows, "print_files": plates,
+        "animations": [steps(k, file, ring)], "buy": [["Foam, if you like", FOAM_DISC.format(disc)]], "print_source": SOURCE,
+        "note": f"Not printed yet: every fit, the click and the lean (up to {lean:g}°) are calculated, so print the lock's test first."}
+
+
+def all_sliced():
+    """Every part has its slicer's figures, and no figure is of a part that isn't there."""
+    want = {"base", "base-plain", "lid", "ring", "test-lock-base", "test-lock-lid"}
+    wrong = {cid: sorted(want ^ set(SLICED.get(cid, {}))) for cid in C.CALIBERS if set(SLICED.get(cid, {})) != want}
+    if wrong:
+        raise SystemExit(f"SLICED doesn't have exactly the parts: {wrong}")
+
+
+def main():
+    if "--unsliced" not in sys.argv:                                 # for the first models of a new part, to slice them
+        all_sliced()
+    shutil.rmtree(HERE / OUT, ignore_errors=True)
+    found = dict(zip(C.CALIBERS, pmap(made, list(C.CALIBERS))))
+    (HERE / OUT / "checks.json").write_text(json.dumps(found, indent=1) + "\n")
+    items = [{**entry(cid, found[cid]), "variant_fields": {"plain": entry(cid, found[cid], False)}} for cid in C.CALIBERS]
+    CP.save(HERE / "config.json", {
+        "title": "Pocket can", "description": "A small round can with a lid that turns shut, for 12 cartridges (19 of .22 LR) in a pocket. The rounds stand bullets down in the same seats as in the slider's drawers. Cans stack on each other. In PETG, without supports.",
+        "about": "Written by generator/build.py: don't edit by hand.", "angle": [-1.9, 0.42], "unit": "Can", "variants": {"insert": "Accent ring", "plain": "Plain"}, "default_variant": "insert", "print": {"profiles": PROFILES, "settings": SETTINGS, "bed": [180, 180]},
+        "groups": [{"id": i, "name": n} for i, (n, _) in GROUPS.items()],
+        "versions": {VERSION: {"title": "Twist-lock can", "version": "1.0", "calibers": items}}})
+    print(f"{len(items)} calibers; " + ", ".join(f"{c['id']} {c['size'][0]:g} x {c['size'][2]:g} mm" for c in items))
+    refresh_viewer()
+
+
+if __name__ == "__main__":
+    main()

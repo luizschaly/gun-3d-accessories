@@ -143,7 +143,7 @@ const Site = (() => {
   ]);
   commands("Site", () => [
     page("Home", "", "", "home"), page("Docs", "Where everything is explained", "docs/", "book"), page("How to use the viewer", "Its pages, tools and keys", "docs/viewer.html", "book", "manual help keyboard"), page("Print the calibration plate", "One plate that tests how trays, runners and clips fit", "calibration/", "book", "fit test"),
-    page("Cartridge slider, design notes", "", "products/cartridge-slider/", "book"), page("Cartridge inserts, design notes", "", "products/cartridge-inserts/", "book"), page("Cartridge sorter, design notes", "", "products/cartridge-sorter/", "book"), { title: "Source on GitHub", sub: "Generators, models and this site", href: "https://github.com/luizschaly/gun-3d-accessories", icon: "github", words: "code repository" },
+    page("Cartridge slider, design notes", "", "products/cartridge-slider/", "book"), page("Cartridge inserts, design notes", "", "products/cartridge-inserts/", "book"), page("Pocket can, design notes", "", "products/pocket-can/", "book"), page("Cartridge sorter, design notes", "", "products/cartridge-sorter/", "book"), { title: "Source on GitHub", sub: "Generators, models and this site", href: "https://github.com/luizschaly/gun-3d-accessories", icon: "github", words: "code repository" },
   ]);
   const P = { box: null, list: [], at: 0, texts: null };
   function palette() {

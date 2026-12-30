@@ -31,6 +31,7 @@ search { display: grid; grid-column: 1; align-content: end; justify-items: start
 .stage { --w: 100cqw; --tall: 276px; --k: min(var(--w) - 16px, (var(--tall) - 11px) / (var(--over) + var(--under))); --up: clamp(3px + var(--k) * var(--under), 73px, var(--tall) - 8px - var(--k) * var(--over)); display: grid; grid-template: 100% / 100%; height: var(--tall); color: rgb(255 255 255 / .34); transition: color var(--quick); text-decoration: none; }
 #cartridge-slider .stage { --over: .310; --under: .183; --bed: .668; --flat: .318; --rim: .113; --high: .448; --foot: .315; --aside: .060; }
 #cartridge-inserts .stage { --over: .795; --under: .281; --bed: .989; --flat: .506; --rim: .062; --high: 1.077; --foot: .147; --aside: -.034; }
+#pocket-can .stage { --over: 1.477; --under: .264; --bed: .965; --flat: .488; --rim: .061; --high: 1.686; --foot: .119; --aside: .000; }
 #cartridge-sorter .stage { --over: .938; --under: .272; --bed: .970; --flat: .499; --rim: .061; --high: 1.065; --foot: .138; --aside: .050; }
 .stage > *, .stage::before { grid-area: 1 / 1; place-self: end center; } .stage::before { content: ""; place-self: stretch; background: radial-gradient(50% 48% at 50% 52%, color-mix(in oklab, var(--tint) 16%, transparent), transparent); }      /* the lamp's light behind it */
 /* as the page opens its light comes up and the product grows on its bed: both from the bed's middle. A card that was filtered away doesn't open again (.still) */
@@ -50,8 +51,9 @@ search { display: grid; grid-column: 1; align-content: end; justify-items: start
   main { grid-template-columns: minmax(0, 1fr); } .lineup { grid-column: 1; justify-self: start; margin-top: 26px; } search { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .shelves { grid-template-columns: minmax(0, 1fr); } .shelves section { grid-column: 1; }
 }
-@media (min-width: 720px) and (max-width: 1039.9px) {      /* one product alone lies across both columns: its picture at the left, its words beside it */
-  [data-n="1"] .card { display: grid; grid-template: 1fr repeat(5, auto) 1fr / 1fr 1fr; } [data-n="1"] .stage { --w: 50cqw; grid-area: 1 / 1 / -1 / 2; } [data-n="1"] .card > :not(.stage) { grid-column: 2; } [data-n="1"] h3 { grid-row: 2; } [data-n="1"] h3 + p { grid-row: 3; } [data-n="1"] .has { grid-row: 4; } [data-n="1"] dl { grid-row: 5; } [data-n="1"] .acts { grid-row: 6; margin-bottom: 0; }
+@media (min-width: 720px) and (max-width: 1039.9px) {      /* one product alone, or the third of three, lies across both columns: its picture at the left, its words beside it */
+  [data-n="3"] { --n: 2; } [data-n="3"] .card:last-child { grid-column: 1 / -1; }
+  :is([data-n="1"] .card, [data-n="3"] .card:last-child) { display: grid; grid-template: 1fr repeat(5, auto) 1fr / 1fr 1fr; } :is([data-n="1"] .card, [data-n="3"] .card:last-child) .stage { --w: 50cqw; grid-area: 1 / 1 / -1 / 2; } :is([data-n="1"] .card, [data-n="3"] .card:last-child) > :not(.stage) { grid-column: 2; } :is([data-n="1"] .card, [data-n="3"] .card:last-child) h3 { grid-row: 2; } :is([data-n="1"] .card, [data-n="3"] .card:last-child) h3 + p { grid-row: 3; } :is([data-n="1"] .card, [data-n="3"] .card:last-child) .has { grid-row: 4; } :is([data-n="1"] .card, [data-n="3"] .card:last-child) dl { grid-row: 5; } :is([data-n="1"] .card, [data-n="3"] .card:last-child) .acts { grid-row: 6; margin-bottom: 0; }
 }
 @media (max-width: 719.9px) {
   main { padding-top: calc(var(--nav) + 22px); } h1 { margin-bottom: 18px; } search { grid-template-columns: minmax(0, 1fr); } .shelves section { --n: 1; } .field { height: 52px; }

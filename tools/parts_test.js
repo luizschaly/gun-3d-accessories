@@ -59,6 +59,15 @@ is("cartridge-slider 9mm-luger foam pull", "knob", undefined);
 is("cartridge-slider 9mm-luger insert knob", "rubber-foot", 6);      // under one base: four, and one under each of its feet
 is("cartridge-inserts 9mm-luger insert", "rail-columns", 2);
 is("cartridge-inserts 9mm-luger foam", "foam-pad", 2);
+is("pocket-can 9mm-luger insert", "base", 1);
+is("pocket-can 9mm-luger insert", "lid", 1);
+is("pocket-can 9mm-luger insert", "ring", 1);
+is("pocket-can 9mm-luger plain", "ring", undefined);       // its base is another file, under the same id
+for (const [at, { list, c, ids }] of lists) if (at.startsWith("pocket-can")) {
+  ok(`${at}: all of it is PETG`, list.every(r => r.mat === "petg"));
+  ok(`${at}: the base is the main model`, ids.get("base")?.file === c.files[at.endsWith("plain") ? "plain" : "insert"]);
+  ok(`${at}: only the lock's two test pieces are printed once`, String(list.filter(r => r.once).map(r => r.id)) === "test-lock-base,test-lock-lid");
+}
 is("cartridge-sorter 9mm-luger insert", "blade", 5);
 is("cartridge-sorter 9mm-luger insert", "hood", undefined);
 is("cartridge-sorter 9mm-luger motor", "knob", undefined);

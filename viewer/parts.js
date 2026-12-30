@@ -18,7 +18,7 @@ function arrange() {
   for (const it of items) if (it.base) {
     let mm = it.slides ? outOf(c, nthDrawer(c, it.layer, it.drawer), layers) : 0;
     if (by && it.slides && c.explode && onTop(c, layers, it)) mm += (Math.hypot(...c.explode.drawer) - mm) * by;      // only the top drawer comes apart
-    putOut(it, c, mm, { aside: it.ex.map(v => v * by), ...(ED.on && it.src && it.src.file === ED.on.path && { free: 0 }) });      // the tools work on a part of a knob, in every drawer, as it was drawn: locked
+    putOut(it, c, mm, { ...apartAt(c, it, by), ...(ED.on && it.src && it.src.file === ED.on.path && { free: 0 }) });      // the tools work on a part of a knob, in every drawer, as it was drawn: locked
   }
   redraw();
 }

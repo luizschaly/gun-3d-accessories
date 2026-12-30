@@ -66,6 +66,12 @@ def tray(c, size):
     return {"n": c["capacity"], "mm": [*size, c["layer_pitch"]], "t": t, "g": g, "full": c["mass_g"]["insert"] + c["mass_g"]["supports_per_layer"] + s["silica_g_per_layer"] + c["capacity"] * c["round_g"]}
 
 
+def can(c):
+    """A pocket can with its coloured ring, without the lock's test."""
+    t, g = total([(p["qty"], minutes(p["time"]), p["g"]) for p in c["print_parts"] if not p.get("once")])
+    return {"n": c["capacity"], "mm": [*c["size"][:2], c["layer_pitch"]], "t": t, "g": g, "full": float(g) + c["capacity"] * c["round_g"]}
+
+
 def crank(c):
     """The sorter with its crank."""
     t, g = total([(p.get("qty", 1), minutes(p["time"]), p["g"]) for p in c["print_parts"] if "insert" in p.get("variants", ["insert"])])
@@ -92,8 +98,10 @@ class Site:
         of = {k: {c["id"]: c for c in list(p["versions"].values())[0]["calibers"]} for k, p in self.configs.items()}
         size = self.configs["inserts"]["insert"]["envelope"][:2]
         self.box, self.tray = {i: box(c) for i, c in of["slider"].items()}, {i: tray(c, size) for i, c in of["inserts"].items()}
+        self.can = {i: can(c) for i, c in of["can"].items()}
         made = lambda label, value, x: [[label, value], ["Print time", hm(x["t"])], ["Filament", grams(x["g"])]]      # noqa: E731
         self.cards = {"slider": {i: made("Holds", f"{x['n']} rounds", x) for i, x in self.box.items()}, "inserts": {i: made("A tray holds", f"{x['n']} rounds", x) for i, x in self.tray.items()},
+                      "can": {i: made("Holds", f"{x['n']} rounds", x) for i, x in self.can.items()},
                       "sorter": {"all": made("Sorts", f"{len(of['sorter'])} calibers", crank(next(iter(of["sorter"].values()))))}}
         test = self.configs["sorter"]["simulation"]["test"]
         for g in self.goods.values():
@@ -106,11 +114,11 @@ class Site:
                 "find": {g["id"]: {"words": words(g["frames"], g, k["name"]), "parts": parts(self.configs[g["frames"]])} for k, goods in self.categories for g in goods}}
 
     def tables(self):
-        """docs/README.md's: what a frame with its drawers and a tray of each caliber take."""
+        """docs/README.md's: what a frame with its drawers, a tray and a can of each caliber take."""
         by = lambda mm: " × ".join(f"{v:.0f}" for v in mm)                                 # noqa: E731
         row = lambda c, x: f"| **{c['name']}** | {x['n']} | {by(x['mm'])} | {x['full'] / 1000:.2f} | {hm(x['t'])} | {whole(x['g'])} |"      # noqa: E731
         return "\n\n".join(f"### {name}\n\n| Caliber | Rounds | Size, mm | Full, kg | Print time | Filament, g |\n|---|---|---|---|---|---|\n" + "\n".join(row(c, of[c["id"]]) for c in self.calibers)
-                           for name, of in (("A frame with its drawers", self.box), ("A tray", self.tray)))
+                           for name, of in (("A frame with its drawers", self.box), ("A tray", self.tray), ("A pocket can", self.can)))
 
 
 # ---------------------------------------------------------------- the home page

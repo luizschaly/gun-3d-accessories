@@ -27,7 +27,7 @@ corner shows which way you look: click a side to look from there.
 - **The card.** Every page has one card, at the right, or at the bottom of a phone. It shows one thing at a time; what is behind its buttons opens
   in its place, and **Back**, at its top left, or Esc goes back. The line at its top edge, or **P**, puts it away and brings it back.
 - **View**, the sliders at the card's top right (**V**), is the same on every page:
-  - **Taken apart** (**E**; in the Editor, for the sliders and trays) pulls the parts away from each other.
+  - **Taken apart** (**E**; in the Editor, for the sliders, trays and cans) pulls the parts away from each other; a can's lid turns open first.
   - **Cut** (**X**) cuts the models across, along or level, at the position you drag to, and can keep the other side.
   - **The first view** (**0**); so does a double-click beside the model. **Measure** (**M**; in the Editor and the Playground): click two points on the models for the distance between them and its x, y and z parts
     (a point near a corner snaps to it, and is drawn as a square; Esc clears).
@@ -188,7 +188,7 @@ takes seconds: a finer one finds up to a third more at the worst spots. On a pho
 
 ## Try it (trays and sliders)
 
-The trays or frames as loose things on a table, with their real weights, worked out live by [MuJoCo](https://mujoco.org), the
+The trays, frames or cans as loose things on a table, with their real weights, worked out live by [MuJoCo](https://mujoco.org), the
 physics engine the sorter was tested with.
 
 - **Drag a part** to pick it up: it hangs from the point you took, and flies on if you let go while moving. The line shows the pull in
@@ -196,12 +196,13 @@ physics engine the sorter was tested with.
 - **The card says how it stands**, as it happens. A slider's column is told in [the Playground's](#playground-the-sliders) words and by its sum, with the rounds that are really in it, before anything falls. A column that a drawer tips keeps its warning, and
   the reason, while it goes over and as it lies there, also when you had just dropped it or let it go. Under it stand the tilt, how far the drawers are out, and what is **spare**: how far the weight is behind the line it would tip over.
 - **Tied**, the card says instead how hard the tie is pulled, in newtons. The wall itself isn't drawn, and the tie holds as if its screws were in something firm.
+- **A pocket can** stays shut: its lid doesn't come off here. Cans stand in each other's lids without locking, so a stack is easy to knock over.
 - **Drop it** (from 10 cm; a tie is taken off first), **Restart** (R) and the sound of things landing are at its foot.
 - **The caliber**, in its top line, opens **What to try**: the caliber, the drawer or deck and the front, the frames or trays, the rounds, and three switches for the frames: **Base and feet**, **Wall tie** (it needs the base), and **Drawers may come all the way out**: without it they end
   at the first stop. R and O work here too.
 - **The weight** beside it opens **What it weighs**, part by part, and under that **what it leaves out**, which has a button of its own too.
 
-What it is made of: the sliders' weights are the slicer's grams, the trays' come from their models' volume; the silica gel is the
+What it is made of: the sliders' and cans' weights are the slicer's grams, the trays' come from their models' volume; the silica gel is the
 amount the cassette takes, and a round weighs a typical figure (`round_g` in `calibers.json`). Each part's centre of weight comes from its own mesh.
 
 What it leaves out: **the seal**, so a real drawer with a pull front is harder to open than this one, and a light frame slides or tips before its drawer opens: hold it. **What it leaves out** has the numbers. Things

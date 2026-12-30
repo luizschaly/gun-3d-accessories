@@ -1,10 +1,11 @@
 """Rebuild every product from its generator, in the order the generators depend on each other, then tidy up.
 
-    python3 tools/build_all.py          (about 4.5 min on 4 cores)
+    python3 tools/build_all.py          (about 8 min on 4 cores)
 
 Order: the cartridge inserts first (trays, centre cassettes and rail columns, then their split halves, then the foam
 deck variant, which reuses their geometry and supports); then the cartridge slider (both drawers), which sizes its holes
-from the inserts' config; the cartridge sorter's parts (its recorded pours are not remade: that takes minutes,
+from the inserts' config; the pocket can, which checks every caliber's parts as it goes (its rounds stand in the
+inserts' and the slider's seats); the cartridge sorter's parts (its recorded pours are not remade: that takes minutes,
 products/cartridge-sorter/simulation/record.py); last the calibration plate, cut from the inserts and sliders. After the generators:
 
     tools/print_3mf.py     the print-ready 3MF files, one per print, from the STL files
@@ -26,7 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GENERATORS = ["products/cartridge-inserts/generator/build.py", "products/cartridge-inserts/generator/split.py",
               "products/cartridge-inserts/generator/build_foam.py", "products/cartridge-slider/generator/build.py",
-              "products/cartridge-sorter/generator/build.py", "calibration/build.py"]
+              "products/pocket-can/generator/build.py", "products/cartridge-sorter/generator/build.py",
+              "calibration/build.py"]
 AFTER = ["tools/print_3mf.py", "tools/viewer_meshes.py --now", "tools/estimates.py", "tools/pages.py", "tools/stamp.py", "tools/check.py"]
 
 

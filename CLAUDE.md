@@ -15,6 +15,8 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
 - `products/cartridge-slider/`: frames with drawers on runners that clip together into a wall, v13. Two fronts, `knob` (the default) and `pull`. Variants `insert` (a tray with a click-in hole deck) and `foam` (the default).
   In `generator/`: `module.py` holds the sizes and how each part prints (`PRINTS`), `frame.py` the frame, divider, base, feet, covers, handle and wall tie, `joints.py` tabs and clips, `rail.py` the runners, `front.py` both fronts, `drawer.py` the rest of a drawer, `tests.py` the test pieces, `checks*.py` the
   checks and the sums for a whole wall, `build.py` the export and the config, with the hand-entered slicer estimates in `SLICED`. Parts for every caliber are in `models/v13/shared/`.
+- `products/pocket-can/`: a round can with a lid that turns shut, v1. Variants `insert` (with a coloured ring, the default) and `plain`.
+  In `generator/`: `can.py` the sizes and parts, `checks.py` the checks on the built meshes (`build.py` runs them for every caliber, about 2.5 min), `build.py` the export and the config, with the hand-entered slicer estimates in `SLICED`.
 - `products/cartridge-sorter/`: a machine that sorts fired, empty cases by their height, v7. Variants `insert` (crank) and `motor`.
   `generator/sorter.py` is the design: the shapes a case touches, and their numbers. `generator/parts.py` makes the printed parts from them,
   `generator/build.py` writes the models and the config, with the hand-entered slicer estimates in `SLICED`; run `tools/print_3mf.py` after it (it adds each plate's layout to the config).
@@ -56,7 +58,7 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
 
 ```
 pip install -r products/cartridge-inserts/generator/requirements.txt
-python3 tools/build_all.py        # about 4.5 min on 4 cores; ends with estimates.py and check.py
+python3 tools/build_all.py        # about 8 min on 4 cores; ends with estimates.py and check.py
 git status                        # with no design change, nothing may differ
 ```
 

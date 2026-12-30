@@ -4,7 +4,7 @@
 //     python3 -m http.server 8000 &  node tools/pictures.js [http://localhost:8000/] [name …]      (needs Playwright and its Chromium)
 //
 // Run it when the look of the models changes. It isn't part of build_all.py: pictures differ a little from one graphics card to the next.
-// - slider, inserts, sorter: what each product does, in 16 pictures, a caliber at a time (turn/<product>-<caliber>.webp, turn/sorter.webp); site/shots.js turns
+// - slider, inserts, can, sorter: what each product does, in 16 pictures, a caliber at a time (turn/<product>-<caliber>.webp, turn/sorter.webp); site/shots.js turns
 //   through them. A product's calibers are seen from one place and cut to the same edges, so a frame stands in the same place in all of them, and a taller stack of trays is a taller picture.
 //   And the product's tile in the navbar's menu (<product>.webp). It then prints where such a picture has to stand in the product's card: a rule for site/home.css.
 // - empty: a frame with nothing in its open drawer, for the 404 page.
@@ -18,6 +18,7 @@ const WALL = "#cartridge-slider/playground/0,0=45-acp&22-lr+308-win;1,0=357-mag+
 const TURNS = {
   slider: { at: c => `#cartridge-slider/${c}/foam/1/r999,shut`, from: [-2.22, .22], tile: [[-2.22, .22], .8] },
   inserts: { at: c => `#cartridge-inserts/${c}/foam/2/r999`, from: [-.65, .32], tile: [[-1, .34], .12, .72] },
+  can: { at: c => `#pocket-can/${c}/insert/1/r999`, from: [-1.95, .3], tile: [[-1.95, .3], .45] },
   sorter: { at: () => "#cartridge-sorter/simulate/2/3", from: [-2.2, .34], tile: [[-2.2, .34], .45, 19.5] },
 };
 const N = 16, COLS = 4, HIGH = 280, FINE = .6;           // how many pictures, in rows of, how high at most, and WebP's quality: with these, all of turn/ stays under 1.2 MB
@@ -38,6 +39,7 @@ const inPage = {                                         // what runs in the vie
   soft: f => f < .5 ? 2 * f * f : 1 - (2 - 2 * f) ** 2 / 2,
   slider(f) { DRAWERS.out = [wayTo(stopsOf(cal)[0], T.soft(f)), 0, 0]; arrange(); },
   inserts(f, far = .4) { APART.by = far * T.soft(f); arrange(); },
+  can(f, far = .45) { APART.by = far * T.soft(f); arrange(); },
   sorter(f, t = 2 + 1.5 * f) { cam.theta = -2.5 + .6 * f; SIM.t = t; simApply(); },      // early in the pour, with the cases still in the cup; from one picture to the next the crank turns 45°, or it would seem to jump
   reach(name, far) { if (name === "sorter") return simViews().All.box; T[name](1, far); return bounds(items); },
   // A sheet of pictures for each address, all of them from one place and cut to what any of them reaches; a little air around it, or a page that draws them smaller mixes one's edge into the next

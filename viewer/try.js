@@ -1,5 +1,5 @@
 "use strict";
-// Try it: the chosen frames or trays as loose things with their real weights, worked out live by MuJoCo (viewer/mujoco/,
+// Try it: the chosen frames, trays or cans as loose things with their real weights, worked out live by MuJoCo (viewer/mujoco/,
 // loaded when the page is first opened). Pick a part and drag it: it hangs from that point, and lets go with its speed. A
 // drawer is pulled along its bay, by any part of it.
 // Weights: each part's filament (config.json print_parts, or mass_g and supports), its silica gel and its rounds; where the
@@ -138,6 +138,17 @@ function trayBodies(c, layers, list, n) {     // trays with their supports on to
   }
   return out;
 }
+// Cans with their lids shut, each a round body with a bevel on top. Under it is a rim, a ring of blocks, that goes round the lid of the can below: it keeps the upper one in line, and nothing else holds it. What two cans stand on each other with is
+// a block in each, flat on flat: the physics finds more points to rest on there than between two round ends
+function canBodies(c, layers, list, n) {
+  const [wide, , high] = c.size, R = wide / 2, { r, top_r, deep, bevel } = c.foot, side = (top_r - 1) * Math.SQRT1_2, N = 12, half = r * Math.tan(Math.PI / N);
+  return Array.from({ length: layers }, (_, k) => {
+    const up = k * c.layer_pitch, own = list.filter(i => i.layer === k), round = (rad, lo, hi) => `<geom type="cylinder" pos="${mjc(0, 0, up + (lo + hi) / 2)}" size="${mjc(rad, (hi - lo) / 2)}"/>`, plate = (lo, hi) => solid([[-side, -side, up + lo], [side, side, up + hi]]);
+    const rim = Array.from({ length: N }, (_, i) => { const a = (i + .5) * 2 * Math.PI / N, m = (r + R - 1) / 2; return `<geom type="box" pos="${mjc(m * Math.cos(a), m * Math.sin(a), up + deep)}" size="${mjc((R - 1 - r) / 2, half, deep)}" euler="0 0 ${(a * 180 / Math.PI).toFixed(3)}"/>`; }).join("");
+    return { name: layers > 1 ? `Can ${k + 1}` : "Can", pieces: [...rounds(c, n, [0, 0, up]), ...own.flatMap(it => piecesOf(c, it))], items: own, drawers: [],
+      geoms: rim + plate(deep, 2 * deep) + round(R, deep + .3, high - bevel) + round(R - bevel / 2, high - bevel, high - bevel / 2) + round(top_r + deep, high - bevel / 2, high - .3) + plate(high - bevel, high) };
+  });
+}
 // The tie, as ropes from its place in the cover, each to a point a metre off: what is held back is only what moves away from there, and only once the play is used up. Forward first (tryForces() reads how hard those two are pulled), then
 // back, to the sides and up: a tied column is neither pushed over nor lifted off. A rope at each side, so that it doesn't turn about the tie, and one down from the cover's front: the tie lies deep in the cover, and its front can't be
 // swung up about it either
@@ -182,7 +193,7 @@ async function tryBuild(keep = true) {
   try {
     [mj, list] = await Promise.all([physics(), productItems(c, variant, layers)]);
     list.push(...roundItems(c, layers, n));
-    bodies = c.open ? await sliderBodies(c, layers, list, n) : trayBodies(c, layers, list, n);
+    bodies = c.open ? await sliderBodies(c, layers, list, n) : twists(c) ? canBodies(c, layers, list, n) : trayBodies(c, layers, list, n);
   } catch (err) { if (t === TR.token) { items = []; TR.bodies = []; redraw(); tryBlank("Couldn’t load it", "The models or the physics didn’t come.", () => tryBuild(keep)); status(""); console.warn(err); if (Card.folded) Card.fold(false); } return; }      // the card says it, so it has to be there
   if (t !== TR.token || mode !== "try") return;
   status("");
@@ -344,7 +355,7 @@ function tryBlank(title = "", say = "", again) {
 const tryShut = shut => { for (const id of ["tdrop", "trestart"]) $(id).disabled = shut; $("tweight").hidden = $("tleft").hidden = shut; };
 function tryPanel() {
   const c = cal, rows = partRows(items.filter(it => it.of)).filter(p => p.g).map(p => [p.kind === "rounds" ? plural(p.n, "round") : p.name + (p.n > 1 ? ` ×${p.n}` : ""), p.n * p.g]), total = TR.all.reduce((a, b) => a + b.w.g, 0);
-  rows.push(["Silica gel", layersOf(c) * (c.silica_g || c.supports.silica_g_per_layer)]);
+  const gel = c.silica_g || c.supports && c.supports.silica_g_per_layer; if (gel) rows.push(["Silica gel", layersOf(c) * gel]);
   whatButton("twhat", c); refresh("tweight", grams(total) + icon("down"));
   fill($("weights"), `<table class="parts"><tbody>${rows.map(([k, g]) => `<tr><th scope="row">${esc(k)}</th><td>${grams(g)}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">In all</th><td>${grams(total)}</td></tr></tfoot></table>
     <div class="stack"><h3 id="tout">What it leaves out</h3>${tryNotes(c).map(t => `<p class="note">${t}</p>`).join("")}</div>`);
@@ -356,7 +367,7 @@ function tryNotes(c) {                                 // what the page reckons 
   return [
     d && `${d.knob ? "The cord that seals a drawer is left out: its knob presses it, and lets go of it as it is turned." : `The seal strip is left out: with it a drawer takes up to ${set.accessories.sums.opens_n.pull[c.bay].toFixed(0)} N to open.`} Without it, by our sums, a drawer opens at about ${opens.toFixed(0)} N. A light frame slides or tips before that: hold it with the other hand.`,
     TR.rope && "The wall isn’t drawn. The tie holds as if its screws were in something firm.",
-    `${d ? "The prints’ weights are the slicer’s, the rounds’ are typical. " : "The prints’ weights are from the models, the rounds’ are typical. "}${!d || /foam/.test($("variant").value) ? "Foam pads weigh next to nothing and are left out. " : ""}Friction is assumed, and nothing has been printed to check it against. Things bump into each other as plain blocks${d ? ", clips hold the frames together whatever happens" : ""}, and the rounds stay in their holes even upside down.`,
+    `${d || twists(c) ? "The prints’ weights are the slicer’s, the rounds’ are typical. " : "The prints’ weights are from the models, the rounds’ are typical. "}${twists(c) ? "The lids stay shut. " : !d || /foam/.test($("variant").value) ? "Foam pads weigh next to nothing and are left out. " : ""}Friction is assumed, and nothing has been printed to check it against. Things bump into each other as plain blocks${d ? ", clips hold the frames together whatever happens" : ""}, ${twists(c) ? "and the rounds don’t rattle" : "and the rounds stay in their holes even upside down"}.`,
   ].filter(Boolean);
 }
 // The column as columnSum() takes it, with the rounds that are really in it and each drawer where it is now
@@ -396,7 +407,7 @@ function tryLive() {
     says = [V.title, V.say]; bad = !!V.bad; care = !!V.care;
   } else {
     const apart = TR.bodies.some(k => { const d = carryBack(b.body, k.body.t); return Math.hypot(d[0], d[1]) > 5 || Math.abs(d[2]) > 5; });      // each starts at 0, where the others do
-    says = tilt > 20 ? [TR.still ? "It tipped over" : moving, "Restart puts everything back."] : apart ? ["The stack came apart", "Restart puts everything back."] : up ? [moving, "Let go, and it falls."] : ["It stands", "Pick a tray up by any point and let go."];
+    says = tilt > 20 ? [TR.still ? "It tipped over" : moving, "Restart puts everything back."] : apart ? ["The stack came apart", "Restart puts everything back."] : up ? [moving, "Let go, and it falls."] : ["It stands", `Pick a ${(cfg.unit || "tray").toLowerCase()} up by any point and let go.`];
   }
   if (TR.hand && !bad && !care) says[1] = `You are pulling with ${TR.hand.n.toFixed(0)} N, about ${grams(TR.hand.n / G_N)}.`;      // a warning goes before that
   sameHigh(["tname", "trysay", "tfigs"], !!TR.hand || b.drawers.some(d => d.goal));

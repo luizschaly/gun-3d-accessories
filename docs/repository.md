@@ -57,8 +57,8 @@ python3 tools/build_all.py
 ```
 
 It runs every generator in the order they depend on each other (cartridge inserts, their split halves and the foam deck; the
-cartridge slider with both drawers; the cartridge sorter's parts, but not its recorded pours: those take minutes; the calibration plate), then the steps listed above, from
-`print_3mf.py` to `check.py`. It takes about 4.5 minutes on four cores, and with nothing changed it leaves `git status` clean.
+cartridge slider with both drawers; the pocket can; the cartridge sorter's parts, but not its recorded pours: those take minutes; the calibration plate), then the steps listed above, from
+`print_3mf.py` to `check.py`. It takes about 8 minutes on four cores, and with nothing changed it leaves `git status` clean.
 The generators need manifold3d, trimesh, numpy, matplotlib and mujoco, and `print_3mf.py` needs deflate.
 
 ## Publish the STL files

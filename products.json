@@ -24,6 +24,13 @@
    "summary": "A wall of drawers for seven calibers, 50 rounds in each (100 of .22 LR): every frame holds two small drawers or a tall one, and tabs and clips join the frames above, below and beside it. A drawer runs out on two runners, behind a front with a knob to turn or one with a hood to pull: it has its own seal and silica gel, a card that says what is in it, and hexagonal holes or a foam pad for the rounds."
   },
   {
+   "id": "pocket-can",
+   "name": "Pocket can",
+   "category": "ammo-storage",
+   "path": "products/pocket-can/",
+   "summary": "A small round can for a pocket, for seven calibers: 12 rounds (19 of .22 LR) stand in it bullets down, under a faceted lid that turns shut on three lugs with a click. Cans stack on each other. With a ring in the caliber's colour, or plain. In PETG without supports; not printed yet."
+  },
+  {
    "id": "cartridge-sorter",
    "name": "Cartridge sorter",
    "category": "ammo-reloading",

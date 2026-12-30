@@ -1,6 +1,6 @@
 "use strict";
 // The live 3D in the products' cards. Each stands on a print bed that turns by itself, slower while its good side is to the visitor, and does its job once a turn: the drawer's knob turns and it slides out to its first stop, the trays come
-// apart, the sorter sorts. Pointed at, it shows that side and stays; dragged, it is turned by hand; another caliber is printed.
+// apart, the can's lid turns and comes off, the sorter sorts. Pointed at, it shows that side and stays; dragged, it is turned by hand; another caliber is printed.
 // The viewer draws it: files.js to stack.js of viewer/, listed in the page's #space and loaded when the page is there. Its one canvas (#view) is never shown; each card gets its picture on a canvas of
 // its own, over the bed. Parts, sizes and what slides are the config's. Without a graphics card, and whenever something doesn't come, the pictures (shots.js) stay or are back.
 const Spin = (() => {
@@ -14,10 +14,11 @@ const Spin = (() => {
     low: .1, top: 1.2,                                 // by hand it turns as in the viewer (HAND in viewer/space.js); how low and how high one can look here
     idle: 29,                                          // ms between two pictures of a card nobody touches: 30 a second
   };
-  // A product in its pictures (tools/pictures.js): the side it is seen from, its best one, and how it is f of the way through them. far: how far apart the trays get there, end: how far through them the card has room for (as far apart as here). pour: the number of the sorter's
+  // A product in its pictures (tools/pictures.js): the side it is seen from, its best one, and how it is f of the way through them. far: how far apart the trays get there, end: how far through them the card has room for (as far apart as here). apart: its own T.apart. pour: the number of the sorter's
   const POSES = {
     slider: { from: [-2.22, .22], at: f => ({ open: soft(f) }) },
     inserts: { from: [-.65, .32], at: f => ({ open: .4 * soft(f) / T.apart }), far: .4, end: .5 },
+    can: { from: [-1.95, .3], at: f => ({ open: soft(f) }), far: .45, apart: .45 },
     sorter: { from: [-2.18, .34], at: f => ({ theta: -2.5 + .6 * f, t: 2 + 1.5 * f }), pour: 2 },
   };
   const FINE = [1024, 1.5], ROOM = { side: 8, top: 8, foot: 3, up: 73 };      // the light's map, in pixels across, and how much finer than a plain screen it is drawn; what stays free around it on the stage, and how high the bed's middle is on it if there is room, px
@@ -47,14 +48,15 @@ const Spin = (() => {
       const machine = machineItems(parts, models), cases = run.cases.map(k => caseItem(shapes.get(k.id), k.length)); return fit(c, { id: "", run, machine, cases, items: [...machine, ...cases], still: machine });
     }
     const items = await productItems(cal, cal.files[variant] ? variant : "insert", c.layers); BASE = c.path; hideInWalls(items); const rounds = roundsIn(cal, c.layers, roomFor(cal)); for (const it of [...items, ...rounds]) it.pulled = it.slides && onTop(cal, c.layers, it);      // pulled: with the upper drawer, the one that opens
-    return fit(c, { id, cal, way: cal.open && cal.open.map(v => v * stopsOf(cal)[0] / travel(cal)), items: [...items, ...rounds], still: items, rounds, more: (Math.max(...cals.map(k => k.layer_pitch || 0)) - (cal.layer_pitch || 0)) * c.layers });
+    const high = (k, by) => (k.layer_pitch || 0) * c.layers + (twists(k) ? Math.max(...k.parts.map(part => apartAt(k, { part, layer: 0, ex: part.explode || NOWHERE }, by).aside[2])) : 0);      // a lid that comes off goes higher over a higher can
+    return fit(c, { id, cal, way: cal.open && cal.open.map(v => v * stopsOf(cal)[0] / travel(cal)), items: [...items, ...rounds], still: items, rounds, wider: (Math.max(...cals.map(k => k.size ? k.size[0] : 0)) - (cal.size ? cal.size[0] : 0)) / 2, more: by => Math.max(...cals.map(k => high(k, by))) - high(cal, by) });
   }
-  // Its middle, its box when shut, how far it reaches from there while it turns (shut, and opened), and how high its product's tallest caliber gets (more: than this one), here and in the pictures
+  // Its middle, its box when shut, how far its product's widest caliber reaches from there while it turns (shut, and opened; wider: than this one), and how high the tallest gets (more: than this one), here and in the pictures
   function fit(c, S) {
-    const [lo, hi] = around(S.still.map(it => boxOf(it))), mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]], w = S.way || NOWHERE, tall = by => S.run ? hi[2] - lo[2] : Math.max(...S.items.map(it => it.m.max[2] + it.off[2] + (S.way ? 0 : it.ex[2] * by))) - lo[2] + S.more;
-    const reach = o => Math.sqrt(S.still.reduce((far, it) => { const { m: { geo: { P }, pose: [[a, s, x], [b, r, y]] }, off } = it, k = o * (it.pulled ? .5 : -.5), dx = x + off[0] + w[0] * k - mid[0], dy = y + off[1] + w[1] * k - mid[1]; for (let i = 0; i < P.length; i += 3) { const u = s * P[i + a] + dx, v = r * P[i + b] + dy; far = Math.max(far, u * u + v * v); } return far; }, 0));
-    const shut = reach(0); S.mid = mid; S.box = [sub(lo, mid), sub(hi, mid)]; S.wide = hi.map((v, a) => v - lo[a] + Math.abs(w[a]));
-    S.size = { shut, open: S.way ? reach(1) : shut, high: tall(T.apart), there: tall(c.pose.far || 0) }; return S;
+    const [lo, hi] = around(S.still.map(it => boxOf(it))), mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]], w = S.way || NOWHERE, tall = by => S.run ? hi[2] - lo[2] : Math.max(...S.items.map(it => it.m.max[2] + it.off[2] + (S.way ? 0 : apartAt(S.cal, it, by).aside[2]))) - lo[2] + S.more(by);
+    const wider = S.wider || 0, reach = o => wider + Math.sqrt(S.still.reduce((far, it) => { const { m: { geo: { P }, pose: [[a, s, x], [b, r, y]] }, off } = it, k = o * (it.pulled ? .5 : -.5), dx = x + off[0] + w[0] * k - mid[0], dy = y + off[1] + w[1] * k - mid[1]; for (let i = 0; i < P.length; i += 3) { const u = s * P[i + a] + dx, v = r * P[i + b] + dy; far = Math.max(far, u * u + v * v); } return far; }, 0));
+    const shut = reach(0); S.mid = mid; S.box = [sub(lo, mid), sub(hi, mid)]; S.wide = hi.map((v, a) => v - lo[a] + Math.abs(w[a]) + 2 * wider);
+    S.size = { shut, open: S.way ? reach(1) : shut, high: tall(c.pose.apart || T.apart), there: tall(c.pose.far || 0) }; return S;
   }
 
   // ---------------------------------------------------------------- the camera: the pictures' own, and near enough for the whole turn of the tallest caliber to fill the stage
@@ -67,8 +69,8 @@ const Spin = (() => {
   }
   function place(c) {                                  // every part where it is now. Opening, the frame goes back by half of what the drawer comes out, so it stays in the middle
     const S = c.scene, stop = S.way && stopsOf(S.cal)[0], mm = stop && wayTo(stop, c.open), o = S.way ? outAt(mm) / stop : c.open, w = S.way || NOWHERE, a = c.pose.from[0] - c.theta, [x, y] = S.mid.map((v, i) => -v - w[i] * o / 2), R = [Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1], body = { R, t: [R[0] * x + R[3] * y, R[1] * x + R[4] * y, -S.mid[2]] }, fall = c.job && c.job.k === "drop" ? c.job.t / T.drop : 1;
-    for (const it of S.items) if (it.base) putOut(it, S.cal, it.pulled ? mm : 0, { aside: S.way ? NOWHERE : it.ex.map(v => v * T.apart * o), on: body }); else it.body = body;
-    for (const it of S.rounds || []) { const top = it.layer === c.layers - 1; it.alpha = c.job && c.job.k === "print" || S.way && (o < .004 || !it.pulled) ? 0 : S.way ? 1 : Math.min(1, fall * (top ? 3 : 1)); if (top) it.off[2] += T.high * (1 - fall) ** 2; }      // those of the lower trays have no room to come down, and in a shut drawer nobody sees them
+    for (const it of S.items) if (it.base) putOut(it, S.cal, it.pulled ? mm : 0, { ...(S.way ? {} : apartAt(S.cal, it, (c.pose.apart || T.apart) * o)), on: body }); else it.body = body;
+    for (const it of S.rounds || []) { const top = it.layer === c.layers - 1; it.alpha = c.job && c.job.k === "print" || S.way && (o < .004 || !it.pulled) ? 0 : S.way || twists(S.cal) ? 1 : Math.min(1, fall * (top ? 3 : 1)); if (top) it.off[2] += T.high * (1 - fall) ** 2; }      // those of the lower trays have no room to come down, and in a shut drawer nobody sees them. A can's stand under its lid
     if (S.run) pour(S, c.t);
   }
   function pour(S, t) {                                // after its end the cases are gone, and the machine goes on to where the next one starts
@@ -103,7 +105,7 @@ const Spin = (() => {
     if (c.job) {
       const J = c.job; J.t += dt; c.busy = true;
       if (J.k === "strip") { c.grow = J.from * (1 - Math.min(1, J.t / T.strip)) + .01; if (J.t >= T.strip) { stand(c, J.next); c.open = 0; c.slide = null; c.job = { k: "print", t: 0 }; c.grow = .01; } }
-      else if (J.k === "print") { const f = Math.min(1, J.t / T.print); c.grow = f < 1 ? S.box[1][2] * f ** T.rise + .01 : null; if (f === 1) c.job = S.way || !S.rounds ? null : { k: "drop", t: 0 }; }
+      else if (J.k === "print") { const f = Math.min(1, J.t / T.print); c.grow = f < 1 ? S.box[1][2] * f ** T.rise + .01 : null; if (f === 1) c.job = S.way || !S.rounds || twists(S.cal) ? null : { k: "drop", t: 0 }; }
       else if (J.t >= T.drop) c.job = null;
     }
     if (c.drag) c.busy = true;
@@ -137,7 +139,7 @@ const Spin = (() => {
     raf = 0; if (document.hidden || gl.isContextLost()) return; if (!programs()) { setTimeout(wake, 30); return; }
     const full = fine; fine = false; if (!full) pace(); if (PACE.level === 2 && PACE.slow > 6 && !few) { few = true; says(); }
     if (opened) for (const c of cards) if (c.scene && !c.live && !c.failed) arrive(c);
-    const on = cards.filter(ready), hand = c => c.drag || c.coast || c.held || c.job, due = on.filter(c => !c.el.inert && (c.busy || c.stale) && (hand(c) || now - c.last >= T.idle)).sort((a, b) => !!hand(b) - !!hand(a) || a.last - b.last); let idle = full ? 3 : 2;      // the others' pictures are spread over the frames. One that is leaving (inert, site.js) fades as it stands
+    const on = cards.filter(ready), hand = c => c.drag || c.coast || c.held || c.job, due = on.filter(c => !c.el.inert && (c.busy || c.stale) && (hand(c) || now - c.last >= T.idle)).sort((a, b) => !!hand(b) - !!hand(a) || a.last - b.last); let idle = full ? on.length : 2;      // the others' pictures are spread over the frames. One that is leaving (inert, site.js) fades as it stands
     for (const c of due) { if (!hand(c) && !idle--) break; const dt = c.last ? Math.min(.1, (now - c.last) / 1000) : 0; c.last = now; step(c, dt); if (c.stale) draw(c); }
     if (on.some(c => c.busy || c.stale)) raf ||= requestAnimationFrame(tick); else rest();
   }

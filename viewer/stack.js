@@ -14,19 +14,28 @@ const roomFor = c => (c.holes || []).length * drawersOf(c).length;      // how m
 const onTop = (c, layers, it) => it.layer === layers - 1 && it.drawer === drawersOf(c).length - 1;      // the last frame's upper drawer: the one that is open first, and the one that comes apart
 // How far a part of layer k goes when a stack of trays comes apart: pads, rounds, supports and lids in the order they go in
 const LIFT = { tray: 0, part: 26, rounds: 46, support: 90, lid: 118 };
-const lifted = (c, kind, k) => c.layer_pitch && !c.open ? [0, 0, LIFT[kind] + 128 * k] : NOWHERE;
+const lifted = (c, kind, k, part) => !c.layer_pitch || c.open ? NOWHERE : twists(c) ? add(kind === "rounds" ? c.explode.rounds : part && part.explode || NOWHERE, nextUp(c, k)) : [0, 0, LIFT[kind] + 128 * k];
+// A product with a lid that turns (the pocket can) says its own ways, in c.explode and each part's explode: first the lid turns, then it comes off, and once it is over the heads the rest comes out of the base. next: how far the one on top goes, all the while
+const TURNED = .25, CLEAR = .6;                        // f of the way: the lid is turned open; and it is over the heads
+const twists = c => !c.open && (c.parts || []).some(p => p.turns), nextUp = (c, k) => c.explode.next.map(v => v * k);
+function apartAt(c, it, f) {                           // f, 0 to 1, of the way from together to apart: what putOut() needs
+  if (!twists(c)) return { aside: it.ex.map(v => v * f) };
+  const turns = it.part && it.part.turns, from = turns ? TURNED : CLEAR, own = Math.max(0, (f - from) / (1 - from)), up = nextUp(c, it.layer);
+  return { aside: it.ex.map((v, a) => (v - up[a]) * own + up[a] * f), free: turns ? Math.min(1, f / TURNED) : 0 };
+}
 // A caliber with only that front's rows, wherever it lists some, and the front's name; a product without fronts: the caliber itself
 const withFront = (c, front) => !(c.parts || []).some(p => p.front) ? c : { ...c, front, ...Object.fromEntries(["parts", "print_parts", "print_files"].map(k => [k, c[k].filter(r => !r.front || r.front === front)])), animations: c.animations.map(a => ({ ...a, front, ...Object.fromEntries(["items", "steps"].map(k => [k, a[k].filter(r => !r.front || r.front === front)])) })) };
 const partsOf = (c, variant) => (c.parts || []).filter(p => !p.variants || p.variants.includes(variant));
 async function productItems(c, variant, layers, { split, row, route } = {}) {
   const sup = c.supports ? c.supports.items : [], parts = partsOf(c, variant), drawers = drawersOf(c), file = c.files[variant];
-  const tray = !split ? [{ file, name: c.open || c.layer_pitch ? "Tray" : route ? `Route, ${c.name}` : c.name }]
+  const made = (c.print_parts || []).find(p => p.file === file);
+  const tray = !split ? [{ file, name: twists(c) && made ? made.name : c.open || c.layer_pitch ? "Tray" : route ? `Route, ${c.name}` : c.name }]
     : c.split.files.half ? [{ file: c.split.files.half, name: "Tray half" }, { file: c.split.files.half, turn: c.split.turn_about, name: "Tray half" }]
     : [{ file: c.split.files.front, name: "Front half" }, { file: c.split.files.back, name: "Back half" }];
   const load = list => Promise.all(list.map(i => mesh(i.file, i)));
-  const [mTray, mSup, mParts] = await Promise.all([tray, sup, parts].map(load)), col = hex(((c.print_parts || []).find(p => p.file === file && p.color) || c).color), out = [];
+  const [mTray, mSup, mParts] = await Promise.all([tray, sup, parts].map(load)), col = hex((made && made.color ? made : c).color), out = [];
   for (let k = 0; k < layers; k++) {
-    const box = boxOff(c, k, row), put = (m, at, color, name, kind, src, more) => { const base = add(box, at); out.push({ m, src, off: base, base, col: color, name, kind, layer: k, ex: lifted(c, kind, k), ...more }); };
+    const box = boxOff(c, k, row), put = (m, at, color, name, kind, src, more) => { const base = add(box, at); out.push({ m, src, off: base, base, col: color, name, kind, layer: k, ex: lifted(c, kind, k, more && more.part), ...more }); };
     tray.forEach((i, n) => drawers.forEach((at, drawer) => put(mTray[n], at, n ? col.map(v => v * 0.72) : col, i.name, "tray", i, { drawer, slides: +!!c.open, through: route })));
     sup.forEach((i, n) => put(mSup[n], add(i.at, [0, 0, c.height]), hex(i.color), i.name.replace(/, (front|back)$/, ""), i.flip || /lid/i.test(i.name) ? "lid" : "support", i));
     parts.forEach((i, n) => (i.with_drawer ? drawers : [NOWHERE]).forEach((at, nth) => {
