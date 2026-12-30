@@ -98,7 +98,7 @@ summary .i:last-child { width: 15px; transition: rotate var(--menu) var(--out); 
 .parts-list { display: grid; margin-inline: -8px; list-style: none; } .parts-list li { display: flex; align-items: center; gap: 8px; padding-left: 8px; border-radius: 10px; transition: background var(--quick); } .parts-list li:is(:hover, :has([data-pick][aria-pressed=true])) { background: rgb(255 255 255 / .055); }
 .pickrow { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 0; border: 0; background: none; text-align: left; } .pickrow .swatch { margin: 0; }
 .pickrow[aria-pressed=true] span { font-weight: 640; font-stretch: 108%; }
-.parts-list li:not(:hover) .btn:not([data-off=true]) { opacity: .4; } .away :is(.pickrow, .num) { opacity: .42; }
+.parts-list li:not(:hover, :focus-within) .btn:not([data-off=true]) { opacity: .65; } .away :is(.pickrow, .num) { color: var(--soft); } .away .swatch { opacity: .4; }
 .swatch { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 4px; margin-right: 8px; box-shadow: 0 0 0 1px rgb(255 255 255 / .16) inset; }
 .verdict { display: grid; grid-template-columns: 20px 1fr; gap: 10px; } .verdict.ok .i { color: var(--good); } .verdict.no .i { color: var(--bad); }
 .wdh { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .row { display: flex; gap: 6px; } .row > * { flex: 1; }
@@ -193,6 +193,15 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #cube button { position: absolute; left: calc(50% - var(--half)); top: calc(50% - var(--half)); width: calc(2 * var(--half)); height: calc(2 * var(--half)); padding: 0; border: 1px solid rgb(0 0 0 / .8); border-radius: 5px; background: linear-gradient(135deg, #323837, #1F2423); color: #D5DBD8; font-size: 12px; font-weight: 540; font-stretch: 84%; backface-visibility: hidden; pointer-events: auto; transition: background var(--quick), color var(--quick); } #cube button:hover { background: var(--tint); color: #050606; } #cube:has(:focus-visible) { border-radius: 14px; outline: 2px solid var(--tint); } #cube button:focus-visible { outline: 0; background: var(--tint); color: #050606; }
 #scale { position: absolute; left: calc(var(--gap) + 6px); bottom: calc(var(--gap) + 2px); font-size: 13px; line-height: 18px; color: var(--faint); pointer-events: none; }
 
+/* selecting and isolating (select.js): the plate at the bottom left, where the tools for looking closer stand side by side; the box one draws; the bar over the model; and the card's two faces */
+#tools { position: absolute; z-index: 4; left: calc(var(--gap) + 6px); bottom: var(--at); display: flex; align-items: center; gap: 6px; padding: 6px; } #tools .btn { min-height: 40px; color: var(--ink); } #app:has(#tools:not(.off)) #scale { left: calc(var(--gap) + 8px); bottom: 5px; }
+:is(#tools, #pbar) .btn[aria-pressed=true], #psel .chips [aria-pressed=true] { border-color: color-mix(in oklab, var(--tint) 75%, transparent); background: color-mix(in oklab, var(--tint) 20%, transparent); color: var(--ink); }
+#pbox { position: absolute; z-index: 3; border: 1.5px solid var(--tint); border-radius: 3px; background: color-mix(in oklab, var(--tint) 12%, transparent); pointer-events: none; }
+#pbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; max-width: 100%; padding: 7px; pointer-events: auto; } #ptold { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 9px; } #ptold b { font-weight: 640; font-stretch: 106%; } #ptold span { color: var(--soft); } #app:has(#pbar:not([hidden])) #hint { display: none; }
+.picked { margin: 0 0 14px; padding: 0; list-style: none; } .picked li { display: flex; align-items: center; min-height: 44px; border-bottom: 1px solid var(--line); } .picked .swatch { margin-right: 10px; } .picked span { flex: 1; } .picked small { padding: 0 8px 0 12px; text-align: right; } .picked .btn { margin-right: -8px; } #psel p { margin-bottom: 14px; } h3.soft { margin-bottom: 6px; font-size: 13.5px; font-weight: 500; font-stretch: 100%; letter-spacing: 0; }
+#partlist .input .i { width: 18px; height: 18px; } #pfind { -webkit-appearance: none; } #prows .pickrow small { margin-left: auto; } #prows li:has(> .soft) small { margin-left: 0; } #prows [data-group] span { font-weight: 560; } .parts-list .only { background: color-mix(in oklab, var(--tint) 16%, transparent) !important; }
+.face .pickacts { display: none; }
+
 /* measuring, and what is drawn over the parts */
 #msvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 #msvg line, #msvg .pull { stroke: var(--ink); } #msvg line { stroke-width: 1.5; } #msvg line.under { stroke: #000; stroke-width: 4.5; }
@@ -214,14 +223,16 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   .toasts { top: calc(var(--nav) + 54px + env(safe-area-inset-top, 0px)); left: 14px; right: 78px; }
   #cube { --half: 19px; width: 60px; height: 60px; right: 10px; top: calc(var(--nav) + 54px + env(safe-area-inset-top, 0px)); } #cube button { font-size: 10px; }
   .face .lineup.bins { --mm: 1.02px; grid-auto-columns: minmax(0, 1fr); }
-  #card { left: var(--at); width: auto; max-width: 600px; margin: 0 auto; bottom: calc(var(--at) + env(safe-area-inset-bottom, 0px)); max-height: 60%; } #scale { left: 14px; bottom: calc(var(--card, 0px) + 18px + env(safe-area-inset-bottom, 0px)); }
+  #card { left: var(--at); width: auto; max-width: 600px; margin: 0 auto; bottom: calc(var(--at) + env(safe-area-inset-bottom, 0px)); max-height: 60%; } #scale { left: 14px; bottom: calc(var(--card, 0px) + 18px + env(safe-area-inset-bottom, 0px)); } #app:has(#tools:not(.off)) #scale { left: 14px; bottom: calc(var(--card, 0px) + 82px + env(safe-area-inset-bottom, 0px)); }
+  #tools { left: 50%; translate: -50%; bottom: calc(var(--card, 0px) + var(--at) + 10px + env(safe-area-inset-bottom, 0px)); padding: 5px; } #tools .btn { min-height: 44px; } 
+  .face .acts.pickacts { display: flex; } .face .acts.pickacts .btn { min-height: 46px; } #psel .chips .btn { min-height: 44px; } #psel p { margin-bottom: 12px; }
   .what em { display: none; } .ctop { margin: 18px 8px 0; } .face { padding: 6px 18px 16px; } #wover { margin-inline: 18px; } #card .name { font-size: 22px; } :is(#bsay, .say) { font-size: 15px; line-height: 1.45; } .face > .figs, #bfigs { margin-top: 12px; } #blinks { margin-top: 10px; } .face .acts { bottom: -16px; margin: 0 -18px -16px; padding: 14px 18px 16px; }
 }
 /* a narrow and low one: the navbar's rows and the card leave the model some room */
 @media (max-height: 419px) and (max-width: 599px) {
   #app { --at: 6px; --nav: 42px; } #top { --row: 36px; } #modes { padding-block: 1px; } :is(#cube, #scale) { display: none; } #card { max-height: max(43%, min(60%, 100% - 146px)); } .ctop { margin-top: 10px; }
 }
-@media (max-width: 389px) { #ptools svg { display: none; } }
+@media (max-width: 389px) { #ptools svg { display: none; } #tools { left: var(--at); translate: none; } }
 /* the most figures that Try it has are on one line, whatever the card's width: none comes and goes while a drawer is pulled */
 @media (max-width: 379px), (max-height: 520px) and (min-width: 600px) and (max-width: 720px) { #tfigs { column-gap: 10px; font-size: 13px; } #tfigs b { font-size: 15.5px; } }
 @media (max-width: 429px) { #bdo .i { display: none; } #bdo .btn { padding: 0 6px; text-align: center; } }
@@ -235,7 +246,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   .face .lineup.bins { --mm: .95px; grid-auto-columns: minmax(0, 1fr); } .lineup.bins span { font-size: 12.5px; } .toasts { left: var(--left); } #ptools svg { display: none; }
   #cube { --half: 19px; width: 60px; height: 60px; }
   .pips { width: 38px; gap: 4px 2px; } .pips i { width: 5.5px; }
-  #card { width: min(340px, 48vw); right: var(--left); border-radius: 16px; } #scale { left: var(--left); bottom: 8px; }
+  #card { width: min(340px, 48vw); right: var(--left); border-radius: 16px; } #scale { left: var(--left); bottom: 8px; } #tools { left: var(--left); padding: 5px; } #app:has(#tools:not(.off)) #scale { left: calc(var(--left) + 4px); bottom: calc(var(--at) + 58px); }
   .what em { display: none; } .ctop { margin: 16px 6px 0; } .face { padding: 2px 16px 14px; } #wover { margin-inline: 16px; } #way { margin-bottom: 4px; } #card .name { font-size: 20px; } :is(#bsay, .say) { margin-top: 4px; font-size: 14.5px; line-height: 1.4; } :is(.face > .figs, .face > .chips, #bfigs, #blinks) { margin-top: 8px; } .face .acts { bottom: -14px; margin: 0 -16px -14px; padding: 12px 16px 14px; }
 }
 /* little room: the Playground's calibers stay in sight, for every click needs them */
@@ -251,9 +262,22 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 @media (max-height: 299px), (max-height: 339px) and (max-width: 599px) { .face .acts { position: static; order: 1; margin-bottom: 0; padding-block: 8px 4px; } }
 /* the wall there: title, verdict and warnings, then the calibers and the tools, and the figures last; on a wide one the verdict stands beside the title */
 @media (max-height: 360px), (max-height: 419px) and (max-width: 599px) { [data-face=wall] .name { order: 0; } :is(#wtell, #wsay) { order: 1; } #wwarn { order: 2; } #pcals { order: 3; } [data-face=wall] .acts { position: static; order: 4; margin-block: 0; padding-block: 2px; } #wrow { order: 9; } }
-@media (max-height: 419px) and (min-width: 480px) and (max-width: 599px) { .face[data-face=wall] { flex-flow: row wrap; align-items: baseline; column-gap: 14px; } [data-face=wall] > * { flex: 0 0 100%; } [data-face=wall] .name { flex: none; } #wtell { flex: 1; margin: 0; min-height: 0; } [data-face=wall] .lineup { flex-basis: calc(100% + 12px); } [data-face=wall] .acts { flex-basis: calc(100% + 36px); } #card:has([data-face=wall]:not([hidden]) :is(.warn, #wsay:not([hidden]))) { max-height: 60%; } }
+@media (max-height: 419px) and (min-width: 480px) and (max-width: 599px) { .face[data-face=wall] { flex-flow: row wrap; align-items: baseline; column-gap: 14px; } [data-face=wall] > * { flex: 0 0 100%; } [data-face=wall] .name { flex: none; } #wtell { flex: 1; margin: 0; min-height: 0; } [data-face=wall] .lineup { flex-basis: calc(100% + 12px); } [data-face=wall] .acts { flex-basis: calc(100% + 36px); } #card:has([data-face=wall]:not([hidden]) :is(.warn, #wsay:not([hidden]))) { max-height: 60%; } #app:has(#pbar[hidden]):has(#card:not(.folded) [data-face=wall]:not([hidden]) :is(.warn, #wsay:not([hidden]))) #tools { display: none; } }      /* a warning is there whole: the plate waits until something is isolated or the card is put away */
 @media (max-height: 520px) and (min-width: 600px), (max-width: 860px) and (min-height: 521px), (max-width: 599px) { #app:has(#card:not(.main)) #hint { display: none; } }      /* phones: another face needs the room */
-@media (hover: none) { #keys { display: none; } .parts-list li:not(:hover) .btn { opacity: 1; } }
+@media (max-width: 860px) and (min-height: 521px), (max-width: 599px), (max-height: 520px) and (min-width: 600px) { #ptold { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; margin: 3px 9px 0; white-space: nowrap; } #ptold > :not(.num) { min-width: 0; overflow: hidden; text-overflow: ellipsis; } #ptold > .num { flex: none; } #pbar { gap: 6px; } #pbar .btn { flex: 1 0 auto; padding: 0 11px; } #pbar :is(#pback, #pfade) { flex: none; width: 44px; padding: 0; gap: 0; font-size: 0; } }      /* the bar on a phone: a line of words over the buttons, two of them a picture */
+@media (max-width: 860px) and (min-height: 521px) and (max-height: 699px), (max-width: 599px) and (max-height: 699px) {      /* a small phone, or a low window of that layout: no room for the bar over the plate. So the plate has only its pictures, and the bar begins where it ends (--tools: its width, start.js). The card keeps its height, and what it says its place */
+  #tools { left: var(--begin); bottom: calc(var(--card, 0px) + var(--at) + 6px); translate: none; padding: 3px; gap: 3px; } #tools .btn { width: 44px; padding: 0; gap: 0; font-size: 0; }
+  #app { --begin: max(var(--at), 50% - 300px); } #app:has(#tools:not(.off, .busy)):has(:is(#pbar, #status):not([hidden])) { .toasts { top: auto; bottom: calc(var(--card, 0px) + var(--at) + 6px); left: calc(var(--begin) + var(--tools, 98px) + 6px); right: var(--begin); } :is(#cube, #scale) { visibility: hidden; } }
+  .toast { padding-block: 5px; } #pbar { padding: 3px; }
+}
+@media (max-width: 599px) and (max-height: 479px), (min-width: 600px) and (max-width: 860px) and (min-height: 521px) and (max-height: 699px) { #pbar { flex-wrap: nowrap; } #pbar #ptold { flex: 0 1 auto; margin: 0 9px; } }      /* all of it on one line: too low for two, or wide enough */
+@media (max-height: 479px) and (max-width: 499px) { #pbar #ptold { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } }
+@media (max-height: 364px) and (min-width: 480px) and (max-width: 599px) {      /* a wall's warning in a window that low: what is isolated doesn't lower the card, the bar is as low as the room that it leaves */
+  #card:has([data-face=wall]:not([hidden]) :is(.warn, #wsay:not([hidden]))) { max-height: max(43%, min(60%, 100% - 128px)); }
+  #app:has(#card:not(.folded) [data-face=wall]:not([hidden]) :is(.warn, #wsay:not([hidden]))) { #tools { display: none; } .toasts { left: var(--at); bottom: calc(var(--card, 0px) + var(--at) + 2px); } #pbar { padding: 1px; } #pbar .btn { min-height: 36px; } }
+}
+@media (max-width: 599px), (max-height: 520px) { #tools.busy { display: none; } }      /* a part's changes need the room */
+@media (hover: none) { #keys { display: none; } .parts-list li .btn:not([data-off=true]) { opacity: 1; } }
 @media (pointer: coarse) { #way { margin-block: -8px 0; } #way i { height: 44px; padding-block: 20.5px; } #way:hover i { padding-block: 20.5px; } #way b { bottom: 40px; } #cfold { height: 28px; } .ctop .btn { width: 40px; } .cline button { min-height: 42px; } .chips .btn, #blinks .btn { min-height: 38px; } #steps li button { min-height: 44px; } #bmore { min-height: 36px; } .line, .rounds { min-height: 44px; } .fold summary { min-height: 42px; align-items: center; } .stepper { grid-template-columns: 42px minmax(44px, 62px) 42px; } }
 /* without WebGL (start.js): what it says stands where the model would, and what works without one goes on working */
 .flat #open { z-index: 1; inset: var(--nav) var(--side) 0 0; background: none; } .flat :is(#cube, #scale) { display: none; }

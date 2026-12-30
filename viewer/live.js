@@ -1,7 +1,7 @@
 "use strict";
 // Try it of a machine (config.json "simulation": {"live": its live.json}): cases dropped into it and the crank turned, worked out
 // live by machine.js in a worker. The crank turns by itself or by hand, dragged round; the motor is on or off, and backs off from a jam by itself.
-// Address: #<product>/live[/<variant>[/<view>]]; "playground" works too.
+// Address: #<product>/live[/<variant>[/<view>]][/<what is isolated>]; "playground" works too.
 const LV = { W: null, L: null, ready: null, token: 0, product: "", variant: "", machine: [], cases: [], now: null, view: "All", way: "auto", crank: 0, grab: null, dropped: 0, at: new Map(), wrong: [], own: {}, told: "", full: 0 };
 const liveOK = () => !!(simOK() && cfg.simulation.live), LIVE_MOST = 24;
 const liveTell = msg => { if (LV.W) LV.W.postMessage(msg); };
@@ -45,7 +45,7 @@ function liveApply() {
 }
 function liveFrame() { if (mode !== "live") return; if (fadeParts(LV.machine, LV.view)) tick(liveFrame); liveApply(); liveCount(); draw(); }
 async function liveEnter(hash) {
-  const [, variant, look] = decodeURIComponent((hash || "").replace(/^#/, "")).split("/"), token = ++LV.token;
+  const [, variant, look] = Pieces.apartFrom(hash), token = ++LV.token;
   if (variant && [...$("variant").options].some(o => o.value === variant) && $("variant").value !== variant) { $("variant").value = variant; set = versionSet(); sync(); }
   const new_ = LV.product !== PRODUCT.id || !LV.W, other = LV.variant !== $("variant").value; if (LV.product !== PRODUCT.id) liveEnd();
   LV.product = PRODUCT.id; LV.variant = $("variant").value; LV.view = Object.keys(simViews()).find(v => v.toLowerCase() === look) || (new_ ? "All" : LV.view);
@@ -57,12 +57,12 @@ async function liveEnter(hash) {
   if (token !== LV.token || mode !== "live") return;
   status("");
   LV.machine = machineItems(parts, meshes); LV.cases = LV.L.cases.map(([id, length]) => ({ ...simCase(id, length), alpha: 0 }));
-  items = [...LV.cases, ...LV.machine];
+  items = [...LV.cases, ...LV.machine]; Pieces.settle();
   liveTell({ run: !document.hidden }); liveWay(LV.way); livePanel(); liveApply(); liveLook(LV.view, false); tick(liveFrame);
 }
 function liveLeave() { LV.token++; LV.grab = null; liveStop(); liveTell({ run: false }); }
 document.addEventListener("visibilitychange", () => { if (mode === "live") liveTell({ run: !document.hidden }); });
-const liveHash = () => { const at = ["live"], look = LV.view.toLowerCase(); if (LV.variant !== "insert" || look !== "all") at.push(LV.variant); if (look !== "all") at.push(look); setAddress(withProduct(at.join("/"))); };
+const liveHash = () => { const at = ["live"], look = LV.view.toLowerCase(); if (LV.variant !== "insert" || look !== "all") at.push(LV.variant); if (look !== "all") at.push(look); at.push(...[Pieces.flags().join()].filter(Boolean)); setAddress(withProduct(at.join("/"))); };
 function liveLook(view, keep = true) {
   LV.view = simViews()[view] ? view : "All"; const { box, look } = simViews()[LV.view];
   frameAll(keep, box, 700, look); if (Card.at === "closer") viewsFace();

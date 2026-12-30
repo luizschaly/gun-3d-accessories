@@ -18,6 +18,7 @@ corner shows which way you look: click a side to look from there.
 - **Drawers** move by hand: drag a slider's drawer by its front out and in, on the Editor and Try it pages and in the
   playground. **O** moves the top one all the way.
 - **Click a part** in the Editor to pick it: the card says its size and weight and what can be done with it. A click beside it goes back.
+- **See only some of the pieces:** hold Ctrl (Cmd on a Mac), click them, and let go: [below](#see-only-some-of-the-pieces).
 - **The bar at the top.** The logo leads to the home page. The name beside it is the menu: the **products**, by category, and opening a folder. Then
   the product's pages: [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders), [**Build it**](#build-it),
   [**Playground**](#playground-the-sliders) (the sliders), and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
@@ -39,6 +40,22 @@ corner shows which way you look: click a side to look from there.
 
 What you choose, the caliber, the drawer or deck and how many, stays the same from page to page; a page's load, step and view stay with the page.
 
+## See only some of the pieces
+
+On every page but Build it, also while something moves in it:
+
+- **Hold Ctrl** (**Cmd** on a Mac) and click the pieces you want to see. They glow; a second click takes one out. **Ctrl-drag** draws a box and takes every piece that is whole in it and in sight from there.
+  Let go of the key and only those are left. With nothing clicked, nothing changes; with the last one taken out, everything is back.
+- **Select**, at the bottom left, is the same without the key, for fingers and for the keyboard: tap the pieces, then **Isolate**, or **Cancel** (Esc). If the window loses the key while you hold it, the selection waits like this too.
+- **Pieces**, beside it, lists the groups (the drawer, the runners, the rounds…) and every part, with a search over both. A click on a group shows only that one, Ctrl-click or Select adds it to what you have selected. The **eye** hides
+  or shows all pieces of that name; **Hide** on a piece you clicked hides that one alone. A row counts for every piece of its name, also those that come with another drawer or frame. When you hide the last of what you isolated, everything is shown again. On the other pages than the Editor, a click on a part shows only that part.
+
+While something is out of sight, a bar over the model says how many pieces there are to see, with **Show all** (Shift H), **Undo** (**U**, twenty steps back) and **Fade the others**, which leaves them faintly there.
+While you select, what is hidden shows faintly too, so that you can add it.
+
+Hidden is only not drawn: a drawer in Try it weighs and slides as before, the sorter goes on sorting, and no figure changes. What you isolated stays as you go from page to page, and with another caliber, front or number of
+layers, as far as those pieces are there; if none of them is, everything is shown.
+
 ## Editor
 
 The first page. Its card says what you see and what it holds, and has the choices: the caliber, from cartridges drawn to one scale, the drawer (standard or foam) with its front (knob or pull), or the deck, and **Rounds**, which fills the holes.
@@ -46,7 +63,7 @@ The first page. Its card says what you see and what it holds, and has the choice
 
 - **Details**: what it takes to print, how many frames or trays, **Side by side** (frames in a row instead of a stack), **Split in half** (the trays), the top drawer open or shut, and the facts. The first seven are there,
   **More** has the others, and a long one unfolds.
-- **Parts**: every part with its weight and an eye to hide it, and the total weight and size. A part lights up on the model while the pointer is on its line; a click opens it.
+- **Pieces**: the groups, and every part with its weight and an eye to hide it, and the weight and size of what is in sight ([more](#see-only-some-of-the-pieces)). A part lights up on the model while the pointer is on its line; a click opens it.
 - **A part**, from there or from the model: its size and weight, **Only this** (**I**), **Hide** (**H**; Shift H shows them all), **Fade** (only faintly there, so that what is behind it shows), **Zoom in** (**Z**), and for what can be changed or worked out **Change it** (**C**) and **Stress**.
 
 **Change it** opens five tools, with the other parts faint:
@@ -266,7 +283,9 @@ and so is the next one without `v:foam`. Flags, comma separated:
 | `row` | the slider's frames side by side |
 | `out<mm>-<mm>…`, `shut` | how far each drawer is out, the lowest first |
 | `apart<n>` | taken apart, percent |
-| `hide<n>-<n>…` | parts hidden, by their place in the Parts list |
+| `only~<piece>~…` | only these pieces are to see, on every page but Build it: `@runners` is a group, `runner` every runner, `runner.0.1.0` one of them: the part, the frame from below, the drawer, and which of the same |
+| `off~<piece>~…` | these pieces are hidden, written the same way; with `only~`, hidden out of what is isolated. What comes later, a base or another frame, is there unless it is named |
+| `faded` | with `only~` or `off~`: what is out of sight is faintly there |
 | `edit~<file>~<change>~…` | a part changed in the Editor; on every page |
 
 Old links keep working:
@@ -275,12 +294,13 @@ Old links keep working:
 - `#foam-cartridge-inserts/…` and `#foam-cartridge-slider/…` (the foam products before they became variants): the
   same view with the foam variant (`moved` in `products.json`);
 - a version that is gone: the current one;
-- the flag `plan`: Build it, with **Rounds and nozzle** open.
+- the flag `plan`: Build it, with **Rounds and nozzle** open;
+- `hide<n>-<n>…`: the parts at those places in the Editor's Pieces list are hidden; the address then says `off~…`.
 
 ## Phones and tablets
 
 The card is at the bottom, at most 60 % of the screen high, and the model stands above it. The product's pages are in a strip under the bar.
-One finger turns the model, two zoom and move it, a tap picks a part, a double-tap resets the view. A phone held sideways has the card on the right.
+One finger turns the model, two zoom and move it, a tap picks a part, a double-tap resets the view. **Select** and **Pieces** stand between the model and the card; while you select, a tap takes a piece and the card has **Isolate** and **Cancel**. A phone held sideways has the card on the right.
 
 ## Small downloads
 

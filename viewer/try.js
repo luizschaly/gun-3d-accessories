@@ -88,13 +88,13 @@ async function sliderBodies(c, layers, list, n) {
   // A free column leans before it falls, by the play its feet have and what they bend, so many mm for each metre of its height (the sum's "leans_a_metre"): so the rubber that is out in front stands that much off the table until then
   const lift = A.sums.free.leans_a_metre / 1000 * (A.sums.tied.line - A.sums.free.line);
   joins.forEach(({ a, box, at }, i) => {
-    const it = { m: got[i], off: add(at, [0, 0, box.k * high]), col: hex(a.color), name: a.name, kind: "part", part: a, src: a }; it.base = it.off;
+    const it = { m: got[i], off: add(at, [0, 0, box.k * high]), col: hex(a.color), id: a.id, groups: a.groups, layer: box.k, name: a.name, kind: "part", part: a, src: a }; it.base = it.off;
     if (/^(tie|pin)$/.test(a.id)) { (col.tie ||= []).push(it); return; }      // the wall has them: they stay where they are
     const b = own(it, col), out = /^foot/.test(a.id); it.gives = out && lift; if (a.id !== "clip") col.geoms += solid(out ? [[b[0][0], b[0][1], b[0][2] + lift], b[1]] : b);
   });
   if (TR.base) {                                       // rubber feet under it
     const { at, r, out } = A.feet, ahead = p => p[1] === front; TR.feet ||= [false, true].map(o => lathe([[0, 0], [r, 0], [r, out], [0, out]], at.filter(p => ahead(p) === o).map(p => [...p, z])));
-    TR.feet.forEach((m, o) => col.items.push({ m, off: NOWHERE, base: NOWHERE, col: hex("#1E2328"), name: "Rubber foot", kind: "part", part: {}, gives: o && lift }));
+    TR.feet.forEach((m, o) => col.items.push({ m, off: NOWHERE, base: NOWHERE, col: hex("#1E2328"), id: "rubber-foot", groups: ["base"], layer: 0, name: "Rubber foot", kind: "part", part: {}, gives: o && lift }));
     for (const p of at) col.geoms += `<geom type="cylinder" pos="${mjc(...p, z + out / 2 + (ahead(p) && lift))}" size="${mjc(r, out / 2)}" friction="${TR.mu.feet[1]} 0.005 0.0001"/>`;
     TR.low = [(col.items[0].m.min[0] + col.items[0].m.max[0]) / 2 + col.items[0].off[0], front - r, z];
     const { z: up, gives } = A.sums.tied, b = boxOf(col.tie[0]), y = b[0][1]; TR.rope = { top: (layers - 1) * high + up, y, x: [b[0][0], b[1][0]], gives };
@@ -173,7 +173,7 @@ function scene(bodies, floor) {                        // as MuJoCo's XML. nosli
 }
 function tryTie() {                                    // on or off, as it is now; its parts are there while it is on
   if (TR.rope) ropes().forEach(([, , gives = TR.rope.gives], i) => TR.sim.tendon_range[2 * i + 1] = tied() ? 1 + gives / 1000 : 1e3);
-  items = TR.all.flatMap(b => [...b.items, ...(b.runners || [])]).concat(tied() ? TR.bodies[0].tie : []); TR.pulls = 0;
+  items = TR.all.flatMap(b => [...b.items, ...(b.runners || [])]).concat(tied() && TR.bodies[0].tie || []); TR.pulls = 0; Pieces.settle();
 }
 
 // ------------------------------------------------------------------ entering, building, starting again
@@ -208,7 +208,7 @@ function tryStop() { stopClock(); TR.hand = null; TR.owed = TR.last = 0; }
 function tryFree() { if (TR.data) { TR.data.delete(); TR.sim.delete(); } TR.data = TR.sim = null; }
 function tryLeave() { TR.token++; clearTimeout(TR.wait); tryStop(); tryFree(); TR.bodies = []; LOOK.floor = null; tryBlank(); refresh("twhat", ""); }
 function tryHash() {
-  const c = cal, at = [c.id, $("variant").value, $("layers").value, [frontFlag(), roundsWanted() && "r" + roundsWanted(), ...(c.open ? [TR.base && "base", TR.base && !TR.tie && "notie", TR.far && "far"] : []), ...editFlags(c.id)].filter(Boolean).join(",")];
+  const c = cal, at = [c.id, $("variant").value, $("layers").value, [frontFlag(), roundsWanted() && "r" + roundsWanted(), ...(c.open ? [TR.base && "base", TR.base && !TR.tie && "notie", TR.far && "far"] : []), ...Pieces.flags(), ...editFlags(c.id)].filter(Boolean).join(",")];
   TR.hash = "try/" + at.join("/").replace(/\/+$/, ""); setAddress(withProduct(TR.hash));
 }
 function trySwitches() { $("tbase").checked = TR.base; $("ttie").disabled = !TR.base; $("ttie").checked = tied(); $("tfar").checked = TR.far; }

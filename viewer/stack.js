@@ -7,7 +7,7 @@
 // "variants" limits a part to some variants, "front" to one of the fronts a drawer can have (withFront() leaves the other's out), "stand" lays down a part stored in its print pose. A part "with_drawer"
 // is there once for each drawer and slides with it, or, with a "slides", only that much of its way (a runner: half). split: the tray as its two halves (c.split): one file drawn twice, the second copy turned round, or
 // front and back files. row: the frames stand beside each other. route: it is a caliber's way through a machine. The page then opens
-// the drawers and takes things apart (arrange() in parts.js): base is a part's place, ex how far it goes when apart; of what slides, layer is the frame it is in and drawer which of its drawers, 0 the lowest.
+// the drawers and takes things apart (arrange() in parts.js). id and groups are the part's (products/README.md, "Parts"): what the viewer selects by (select.js). base is a part's place, ex how far it goes when apart; of what slides, layer is the frame it is in and drawer which of its drawers, 0 the lowest.
 const boxOff = (c, k, row) => row ? [k * c.row_pitch, 0, 0] : [0, 0, k * (c.layer_pitch || 0)];   // frame or tray k: beside or above the first
 const drawersOf = c => c.drawers || [[0, 0, 0]];         // a product without them is one drawer, or a tray
 const roomFor = c => (c.holes || []).length * drawersOf(c).length;      // how many rounds a frame or a tray takes
@@ -28,14 +28,14 @@ const withFront = (c, front) => !(c.parts || []).some(p => p.front) ? c : { ...c
 const partsOf = (c, variant) => (c.parts || []).filter(p => !p.variants || p.variants.includes(variant));
 async function productItems(c, variant, layers, { split, row, route } = {}) {
   const sup = c.supports ? c.supports.items : [], parts = partsOf(c, variant), drawers = drawersOf(c), file = c.files[variant];
-  const made = (c.print_parts || []).find(p => p.file === file);
+  const made = (c.print_parts || []).find(p => p.file === file), row1 = made || (c.tray_parts || []).find(p => p.id === "tray") || { id: "tray" };      // its row among the parts; half a tray is the tray
   const tray = !split ? [{ file, name: twists(c) && made ? made.name : c.open || c.layer_pitch ? "Tray" : route ? `Route, ${c.name}` : c.name }]
     : c.split.files.half ? [{ file: c.split.files.half, name: "Tray half" }, { file: c.split.files.half, turn: c.split.turn_about, name: "Tray half" }]
     : [{ file: c.split.files.front, name: "Front half" }, { file: c.split.files.back, name: "Back half" }];
   const load = list => Promise.all(list.map(i => mesh(i.file, i)));
   const [mTray, mSup, mParts] = await Promise.all([tray, sup, parts].map(load)), col = hex((made && made.color ? made : c).color), out = [];
   for (let k = 0; k < layers; k++) {
-    const box = boxOff(c, k, row), put = (m, at, color, name, kind, src, more) => { const base = add(box, at); out.push({ m, src, off: base, base, col: color, name, kind, layer: k, ex: lifted(c, kind, k, more && more.part), ...more }); };
+    const box = boxOff(c, k, row), put = (m, at, color, name, kind, src, more) => { const base = add(box, at), { id, groups } = kind === "tray" ? row1 : src; out.push({ m, src, id, groups, off: base, base, col: color, name, kind, layer: k, ex: lifted(c, kind, k, more && more.part), ...more }); };
     tray.forEach((i, n) => drawers.forEach((at, drawer) => put(mTray[n], at, n ? col.map(v => v * 0.72) : col, i.name, "tray", i, { drawer, slides: +!!c.open, through: route })));
     sup.forEach((i, n) => put(mSup[n], add(i.at, [0, 0, c.height]), hex(i.color), i.name.replace(/, (front|back)$/, ""), i.flip || /lid/i.test(i.name) ? "lid" : "support", i));
     parts.forEach((i, n) => (i.with_drawer ? drawers : [NOWHERE]).forEach((at, nth) => {
@@ -97,7 +97,7 @@ function roundMeshes(c) {
 }
 // Two items, the cases and the bullets, of the first n rounds of a tray at off; turn: as mesh()'s
 const roundsAt = (c, n, off, more, turn) => roundMeshes(c).map((m, i) =>
-  ({ m: { ...posed(m, { turn }), count: m.count / c.holes.length * n }, off, col: i ? tipOf(c) : GRAPHITE, name: "Rounds", ...more }));
+  ({ m: { ...posed(m, { turn }), count: m.count / c.holes.length * n }, off, col: i ? tipOf(c) : GRAPHITE, id: "rounds", name: "Rounds", ...more }));
 const roundsOf = (c, n, drawer) => { const each = (c.holes || []).length; return Math.max(0, Math.min(each, n - (drawersOf(c).length - 1 - drawer) * each)); };      // of n in a frame, how many are in this drawer: the upper one is filled first, for that is the one the page opens
 function roundsIn(c, layers, n, row) {                 // n rounds in each frame or tray of a stack
   const out = [], drawers = drawersOf(c);
@@ -135,9 +135,9 @@ const turned = (axis, deg) => {                       // a turn about an axis, a
   return new Float32Array([c + x * x * k, y * x * k + z * s, z * x * k - y * s, x * y * k - z * s, c + y * y * k, z * y * k + x * s, x * z * k + y * s, y * z * k - x * s, c + z * z * k]);
 };
 // The machine's parts, a mesh for each caliber's case, and a case with its head at a point, along a direction
-const machineItems = (parts, meshes) => parts.map((p, i) => ({ m: { ...meshes[i] }, off: p.at, col: hex(p.color), name: p.name, alpha: 1, part: p }));
+const machineItems = (parts, meshes) => parts.map((p, i) => ({ m: { ...meshes[i] }, off: p.at, col: hex(p.color), id: p.id, groups: p.groups, name: p.name, alpha: 1, part: p }));
 const caseShapes = cals => new Map(cals.map(c => [c.id, { c, m: caseMesh(c.case) }]));
-const caseItem = ({ c, m }, length) => ({ m: { ...m }, off: NOWHERE, col: hex(c.color).map(v => v * .8 + .2), name: c.name, length, stretch: length / c.case.length });
+const caseItem = ({ c, m }, length) => ({ m: { ...m }, off: NOWHERE, col: hex(c.color).map(v => v * .8 + .2), id: "cases", name: c.name, length, stretch: length / c.case.length });
 function caseAt(it, at, dir) {
   const d = norm(dir), u = norm(cross(d, Math.abs(d[2]) < .9 ? [0, 0, 1] : [1, 0, 0])), w = cross(d, u), s = it.stretch;
   it.off = at; it.m.rot = new Float32Array([...u, ...w, d[0] * s, d[1] * s, d[2] * s]); it.mid = add(at, d.map(v => v * it.length / 2));

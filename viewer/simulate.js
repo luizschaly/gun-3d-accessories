@@ -63,7 +63,7 @@ async function simEnter(hash, kept) {
   $("bins").replaceChildren(...set.calibers.map(c => {
     const b = calButton(c, "", () => simOnly(c.id), true); b.style.setProperty("--own", c.color); b.insertAdjacentHTML("beforeend", '<i class="pips"></i>'); return b;
   }));
-  const [, n, t, look, only] = decodeURIComponent((hash || "").replace(/^#/, "")).split("/");
+  const [, n, t, look, only] = Pieces.apartFrom(hash);
   if (!hash && kept && SIM.variant !== $("variant").value) return simVariant();
   if (!hash && kept && !SIM.run) return simPour(SIM.n, { t: SIM.t });      // left before it was there
   if (!hash && kept) { simPanel(); simPlay(false); return; }
@@ -89,7 +89,7 @@ async function simPour(n, { t, look } = {}) {
   $("simticks").innerHTML = run.cases.filter(c => c.at).map(c => `<i class="${simRight(c) ? "" : "stray"}" style="--at:${c.at / simEnd()};--own:${simCal(c.id).color}"></i>`).join("");
   const still = calmed.matches || t !== undefined;    // asked for less motion, or a link to a moment: wait for Play
   SIM.t = t ?? (calmed.matches ? 14 : 0); SIM.t = Math.max(0, Math.min(simEnd(), SIM.t));
-  simPanel(); simApply();
+  simPanel(); simApply(); Pieces.settle();
   const c = /^c(\d+)$/.exec(look || "");
   if (c && run.cases[c[1]]) { frameAll(false, simViews().All.box); simFollow(+c[1]); } else if (look || !again) simLook(Object.keys(simViews()).find(v => v.toLowerCase() === look) || SIM.view, false);
   simPlay(!still);
@@ -98,7 +98,7 @@ const simRight = c => c.bin === c.id;                 // bin: a caliber's box, "
 function simHash() {
   const look = SIM.follow >= 0 ? "c" + SIM.follow : SIM.view.toLowerCase(), at = ["simulate", simPours()[SIM.n].n];
   if (!SIM.playing && SIM.run || look !== "all" || SIM.only) at.push(SIM.playing || !SIM.run ? "" : SIM.t.toFixed(1), look, SIM.only);
-  setAddress(withProduct(at.join("/").replace(/\/+$/, "")));
+  setAddress(withProduct([at.join("/").replace(/\/+$/, ""), Pieces.flags().join()].filter(Boolean).join("/")));
 }
 
 // ------------------------------------------------------------------ looking at it

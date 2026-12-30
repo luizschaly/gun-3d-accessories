@@ -41,7 +41,7 @@ function showMode() {                                  // what belongs to this c
 const kept = h => h && cal && `${h}/`.includes(`/${cal.id}/${$("variant").value}/${$("layers").value}/`) && frontOf(h.split("/").pop().split(",")) === FRONT.now ? h : "";
 function setMode(m, hash) {
   if (!cfg || m === mode && !hash || PAGES[m] && !PAGES[m].ok()) return;
-  glideEnd(); editOff(true); MS.pts = []; partPick(null);
+  glideEnd(); editOff(true); MS.pts = []; partPick(null); Pieces.quit(); if (hash) Pieces.read(flagsIn(hash));      // without an address, what is isolated goes along to the next page
   const from = PAGES[mode], mode0 = mode;
   if (from && !from.again && m !== mode) from.leave();
   if (["simulate", "live", "try", "build"].includes(m)) { if (MS.on) measureMode(false); }
@@ -59,7 +59,7 @@ function setMode(m, hash) {
     if (cal) tint(cal.color);
     if (hash) applyCurrentHash(hash);
     else if (s && from && from.again) { applyCurrentHash(s.hash, true); show(true, true); }      // that page has its own rounds, and parts pulled out or hidden
-    else if (s) { setAddress(s.hash); about(); }
+    else if (s) { Pieces.settle(); saveCurrentHash(); about(); }
     else if (cal) show(false);
   } else PAGES[m].enter(hash, !!s);
 }
@@ -70,7 +70,7 @@ $("mbuild").onclick = () => setMode("build"); $("mopen").onclick = () => { if (A
 
 // ------------------------------------------------------------------ the address
 // Every address starts with the product: #<product>/<version>/<caliber>/<variant>/<layers>/<flags>. flags, comma
-// separated: those of SWITCHES, "pull" (the front, when it isn't the first), "r<n>" (rounds shown) and those of parts.js. Only the
+// separated: those of SWITCHES, "pull" (the front, when it isn't the first), "r<n>" (rounds shown), those of parts.js and of select.js (what is hidden: every page has them). Only the
 // current version is kept, the first in config.json: a link to an older one opens it. Links without a known product are
 // the first product's (from before products.json).
 let INDEX = null, PRODUCT = null;
@@ -166,7 +166,7 @@ async function useProduct(prod, rest) {
   PRODUCT = prod; BASE = prod.path;
   document.title = `${prod.name}: viewer`;
   items = []; shown = null; for (const k in saved) saved[k] = null;
-  partPick(null); HIDDEN.clear(); THROUGH.clear(); DRAWERS.out = null; liveEnd(); APART.by = 0;
+  partPick(null); Pieces.reset(); DRAWERS.out = null; liveEnd(); APART.by = 0;
   Object.assign(SIM, { run: null, playing: false, shapes: null, follow: -1, token: SIM.token + 1 });
   cal = null; cfg = null; expanded.clear(); awake(false); mode = "";      // no page until it is here: nothing on the stage or the keyboard has anything to act on
   cam.box = null; drawn = false; $("title").textContent = $("h1").textContent = prod.name; status(`Loading ${prod.name}…`); redraw();
@@ -190,12 +190,13 @@ function start(config, hash = "#") {
   applyCurrentHash("", true);
   const [page, h] = pageOf(hash);
   if (!gl && buildOK()) setMode("build", page === "build" ? h : "");      // nothing can be drawn: the page that is worth something without it
-  else if (page === "current") applyCurrentHash(h); else setMode(page, h === "#" + page && PAGES[page].again ? "" : h);
+  else if (page === "current") { Pieces.read(flagsIn(h)); applyCurrentHash(h); } else setMode(page, h === "#" + page && PAGES[page].again ? "" : h);
 }
 
 const isVersion = v => /^v\d+(\.\d+)*$/.test(v || "");
 // An address from a version of the slider before this one, which had other parts: what it hid by number or changed by name is something else now
 const ofOther = hash => { const v = splitHash(hash).rest.replace(/^#/, "").split("/")[0]; return isVersion(v) && v !== VERSION && versionSet("insert").calibers.some(c => c.drawers); };
+const flagsIn = hash => plainHash(hash).split(/[/,]/).filter(f => !(/^hide/.test(f) && ofOther(hash)));      // what an address says of the pieces, wherever a page has its flags
 function applyCurrentHash(hash, quiet) {
   const parts = splitHash(hash).rest.replace(/^#/, "").split("/").filter((x, i) => x || i);
   if (isVersion(parts[0])) parts.shift();
@@ -203,7 +204,7 @@ function applyCurrentHash(hash, quiet) {
   const fl = flags.split(",");
   if (/^[123]$/.test(layers)) $("layers").value = layers;
   for (const [box, , flag] of SWITCHES) $(box).checked = fl.includes(flag);
-  partFlags(ofOther(hash) ? fl.filter(f => !/^hide/.test(f)) : fl);
+  partFlags(fl);
   const r = fl.find(f => /^r\d+$/.test(f));
   FRONT.now = frontOf(fl);
   pendingRounds = r ? +r.slice(1) : id ? 0 : 1e4;      // a bare product opens full; an address that names a caliber says itself how many
@@ -238,6 +239,7 @@ $("variant").onchange = $("front").onchange = () => {   // the calibers again, e
   show(true);
 };
 function select(id, quiet) {
+  if (cal && cal.id !== id) Pieces.clear();
   cal = set.calibers.find(c => c.id === id);
   for (const b of $("cals").children) press(b, b.dataset.id === id);
   if (mode !== "playground") tint(cal.color);
@@ -280,9 +282,9 @@ async function show(keepAngle, keepView) {
 // ------------------------------------------------------------------ the Editor's card: what it is ("model"), and all there is to say about it ("details"). The parts' faces are in parts.js, changing one in edit.js, its stress in stress.js
 function about() {                                     // the face on screen, for what is chosen now; one that isn't is filled when it opens
   if (!cal || mode !== "current") return;
-  const gone = partRows().filter(p => HIDDEN.has(p.name)).length;
-  refresh("mdetails", "Details" + icon("down")); refresh("mparts", `Parts${gone ? `, ${gone} hidden` : ""}${icon("down")}`);
-  ({ model: modelFace, details: detailsFace, parts: partList, part: partFace })[Card.at]?.();
+  const gone = Pieces.hidden.size;
+  refresh("mdetails", "Details" + icon("down")); refresh("mparts", `Pieces${gone ? `, ${gone} hidden` : ""}${icon("down")}`);
+  ({ model: modelFace, details: detailsFace, parts: Pieces.list, part: partFace })[Card.at]?.();
 }
 const COUNT = ["no", "one", "two", "three"];
 function modelFace() {
