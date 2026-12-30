@@ -124,7 +124,7 @@ const PrintPage = (() => {
   }
   // [what the plates come to, whether they can be printed]
   function verdict(s, order) {
-    if (waits()) return ["The plates wait for the parts of what is in the list.", false]; if (!order.pieces.length) return ["Every piece is at 0, so there is nothing to print.", false]; if (lost().length) return ["The plates wait for the parts that didn’t come.", false];
+    if (waits()) return ["The plates wait for the parts of what is in the list.", false]; if (lost().length) return ["The plates wait for the parts that didn’t come.", false]; if (!order.pieces.length) return ["Every piece is at 0, so there is nothing to print.", false];
     if (plates && plates.error) return [plates.error.replace(/'/g, "’"), false, true]; if (s.printer === null) return ["Choose your printer to see its plates and to print.", false]; if (!s.bed) return ["Say how large your printer’s bed is to see its plates and to print.", false]; if (!plates || plates.busy || !plates.plates) return ["Working out the plates", false];
     if (!plates.plates.length) return ["Nothing of this order fits your bed.", false];
     const on = plates.plates.flatMap(p => p.pieces.map(q => q.piece)), told = on.map(p => p.figures[s.nozzle]), t = sum(told, f => f && f.t || 0), g = sum(told, f => f && f.g || 0), none = told.filter(f => !f || f.t === null || f.g === null).length, petg = order.pieces.some(p => p.material === "PETG" && s.petg.length && order.changed.has(p.key));
