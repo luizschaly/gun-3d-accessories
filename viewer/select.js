@@ -200,7 +200,7 @@ const Pieces = (() => {
     const on = holding || tapping, had = $("pbar").contains(document.activeElement); press($("tselect"), on); press($("tpieces"), Card.at === "parts"); $("tools").classList.toggle("busy", !!ED.on); sets();
     const n = tally([...picked]), some = able() && !on && (away.size > 0 || faded.size > 0), pick = on && (tapping || n > 0) && !(phone() && Card.at === "selected");
     $("pbar").hidden = !some && !pick; for (const id of ["pdo", "pquit"]) $(id).hidden = !pick; for (const id of ["pshow", "pback", "pfade"]) $(id).hidden = !some;
-    if (pick) refresh("ptold", n ? `<b>${plural(n, "piece")} selected</b>${holding ? `<span>Let go of <kbd>${TOLD}</kbd> to see only ${n === 1 ? "this" : "these"}</span>` : ""}` : `<b>${TOUCH ? "Tap" : "Click"} the pieces you want to see</b>`);
+    if (pick) refresh("ptold", n ? `<b>${plural(n, "piece")} selected</b>${holding ? `<span>Let go<i> of <kbd>${TOLD}</kbd></i> to see<i> only</i> ${n === 1 ? "this" : "these"}</span>` : ""}` : `<b>${TOUCH ? "Tap" : "Click"} the pieces<i> you want</i> to see</b>`);
     else if (some) refresh("ptold", `<b>${esc(titled())}</b><span class="num">${tally(inSight())} of ${tally([...all.keys()])} pieces</span>`);
     $("pdo").disabled = $("psdo").disabled = !touched || !n && !away.size; $("pback").disabled = !some || step() < 0; $("pfade").disabled = !away.size; press($("pfade"), S.fade);
     if (had && (document.activeElement.hidden || document.activeElement.disabled || $("pbar").hidden)) (some && !$("pshow").hidden ? $("pshow") : $("tselect")).focus({ preventScroll: true });      // the button is gone: the keyboard stays near it
