@@ -7,8 +7,10 @@ import math
 import numpy as np
 from manifold3d import CrossSection
 
+import drawer as D
 import module as M
-from geometry import JoinType, OpType, Manifold, inside, rect, size, to_mesh           # after module, which says where it is
+import nose as N                                                  # after module, which says where these are
+from geometry import JoinType, OpType, Manifold, block, inside, rect, size, to_mesh
 
 TOUCH = 0.001       # mm3: less is rounding, where two parts share a face
 RUB = 0.02          # mm3: the most a part may touch on its way in
@@ -137,6 +139,27 @@ def thick(parts):
         need(not thin and not tight, part=name, thin_at_z_x_y=thin[:3], thin=len(thin), tight_at_z_x_y=tight[:3], tight=len(tight))
         out[name] = len(cuts)
     return {"walls_from_mm": M.SKIN, "gaps_from_mm": GAP_OPEN, "slices": out}
+
+
+# ---------------------------------------------------------------- rounds, nose down
+@functools.cache
+def seat_of(cal, foam):
+    """One of a tray's seats and the floor under it, its middle at x, y = 0."""
+    x, y = cal.holes[len(cal.holes) // 2]
+    return (D.tray(cal, foam) ^ block(x - 8, y - 8, x + 8, y + 8, -1, 100)).translate((-x, -y, 0))
+
+
+@functools.cache
+def stands_at(cal, nose):
+    """How high over 0 a round's nose stands in its seat."""
+    return N.lands(seat_of(cal, False), N.round_shape(M.entry_of(cal), nose), high=12.0)
+
+
+@functools.cache
+def rounds(cal):
+    """Stand-ins of the rounds that stand highest: the longest, and where noses are round as blunt as half a ball."""
+    nose = "blunt" if "blunt" in N.noses(M.entry_of(cal)) else "usual"
+    return N.stand_ins(M.entry_of(cal), cal.holes, stands_at(cal, nose) + 0.002, nose)
 
 
 # ---------------------------------------------------------------- strength

@@ -738,7 +738,7 @@
     "heaviest_g": 3026,
     "aslant_deg": [
      -4.09,
-     0.87
+     0.86
     ],
     "weighs_g": [
      1470,
@@ -751,7 +751,7 @@
     "heaviest_g": 5808,
     "aslant_deg": [
      -2.82,
-     0.72
+     0.71
     ],
     "weighs_g": [
      2698,
@@ -765,7 +765,7 @@
    "told: full or empty, 1": {
     "aslant_deg": [
      -9.07,
-     0.87
+     0.86
     ],
     "weighs_g": [
      670,
@@ -776,7 +776,7 @@
    "told: full or empty, 2": {
     "aslant_deg": [
      -6.8,
-     0.72
+     0.71
     ],
     "weighs_g": [
      1098,
@@ -792,7 +792,7 @@
    "full, 1": {
     "frames": 1,
     "tipped_deg": 5.1,
-    "falls_at_deg": 49.6,
+    "falls_at_deg": 49.7,
     "times": 9.7,
     "worst": ".22 LR pull front, foam, full; over it .45 ACP pull front, hole deck, full",
     "begins_with_n": [
@@ -804,7 +804,7 @@
    "full, 2": {
     "frames": 2,
     "tipped_deg": 5.1,
-    "falls_at_deg": 33.1,
+    "falls_at_deg": 33.2,
     "times": 6.5,
     "worst": [
      ".22 LR pull front, foam, full; over it .22 LR pull front, foam, full",
@@ -818,8 +818,8 @@
    },
    "told: full or empty, 1": {
     "tipped_deg": 5.1,
-    "falls_at_deg": 47.2,
-    "times": 9.2,
+    "falls_at_deg": 47.3,
+    "times": 9.3,
     "worst": ".45 ACP pull front, foam, empty; over it .45 ACP pull front, hole deck, full",
     "begins_with_n": [
      3.7,
@@ -983,7 +983,7 @@
     "spare_mm": 203.0,
     "stands": true,
     "at_the_tie_n": 16.8,
-    "and_pulled_n": 47.7,
+    "and_pulled_n": 47.6,
     "column_g": 2952,
     "mix": [
      "frame 1: OUT: .45 ACP knob front, hole deck, full; OUT: .45 ACP knob front, hole deck, full"
@@ -1187,7 +1187,7 @@
   },
   "drawn_too": {
    "columns": 15,
-   "differ_at_most": 0.046
+   "differ_at_most": 0.049
   },
   "feet_bear": {
    "column": "4 frames, each with .45 ACP knob front, hole deck, full; over it .45 ACP knob front, hole deck, full",

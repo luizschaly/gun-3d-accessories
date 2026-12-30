@@ -234,8 +234,8 @@ All of it. Look at these first:
 - **The seats for the noses.** They are drawn after shapes we assumed for a round, a pointed, a flat and a hollow nose, and for the .38 Special's flush wadcutter. The longest round stands on the floor; a flat or hollow nose stands up to 2 mm higher on its seat, a wadcutter
   2.7 mm, but those rounds are shorter. A round nose as blunt as half a ball, on the longest round, stands 0.8 mm (.45 ACP, .357 Magnum, .22 LR) to 1.3 mm (9mm, .38 TPC) higher. **For .45 ACP that is the tightest place:** 1.1 mm over the round, and 0.2 mm with the drawer
   lifted. Try yours in the deck-click test, and measure how high they stand.
-- **How far a round leans.** By our sums at most 3° in the hole deck with the usual nose, 3.3° with a blunt round one. It has 0.7 mm of play at its base, more at a tapered case's mouth.
-- **Rounds side by side.** .308 rims are 2.5 mm apart, and at 2° each head moves about 2.5 mm: two that lean toward each other can touch. So can two .45 ACP, just: 3.0 mm apart, and 1.6 mm each at 2.75°.
+- **How far a round leans.** By our sums at most 3° in the hole deck with the usual nose, 3.5° with a blunt round one. It has 0.7 mm of play at its base, more at a tapered case's mouth.
+- **Rounds side by side.** .308 rims are 2.5 mm apart, and at 2.25° each head moves about 2.8 mm: two that lean toward each other can touch. So can two .45 ACP, just: 3.0 mm apart, and 1.6 mm each at 2.75°.
 - **The foam** alone holds the rounds upright in a foam drawer. Its fit strip has to show whether it does. The .38 TPC's case base (9.93 mm), which its holes follow, isn't a published figure: it is the 9mm Luger's, its parent case.
 
 <details markdown="1">

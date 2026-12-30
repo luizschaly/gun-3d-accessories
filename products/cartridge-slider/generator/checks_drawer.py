@@ -16,7 +16,7 @@ import tests as TP
 from module import DRAWER_STEP, FIRST, FULL, ov
 import nose as N                                                  # after module, which says where these are
 from geometry import JoinType, Manifold, add, block, ext, rect, union
-from checks_shared import ALONG, E_PLA, FAT, RUB, TOUCH, across, bears, last_free, need, printable, pulled, run, section, solids, thick
+from checks_shared import ALONG, E_PLA, FAT, RUB, TOUCH, across, bears, last_free, need, printable, pulled, rounds, run, seat_of, section, solids, stands_at, thick
 
 STEP = 2.0          # mm: from one place of a sliding drawer to the next
 HELD = 1.0          # mm3: what stops a part overlaps it at least this much
@@ -36,26 +36,6 @@ TRAY = M.prints_as("tray").profile
 def drawer_parts(cal):
     """Every part that is printed for this caliber's drawers alone, by its file's name without the caliber: the shared ones are looked at in checks_front.py and checks_fittings.py."""
     return {"tray": D.tray(cal, False), "tray-foam": D.tray(cal, True), "hole-deck": D.deck(cal)}
-
-
-@functools.cache
-def seat_of(cal, foam):
-    """One of a tray's seats and the floor under it, its middle at x, y = 0."""
-    x, y = cal.holes[len(cal.holes) // 2]
-    return (D.tray(cal, foam) ^ block(x - 8, y - 8, x + 8, y + 8, -1, 100)).translate((-x, -y, 0))
-
-
-@functools.cache
-def stands_at(cal, nose):
-    """How high over 0 a round's nose stands in its seat."""
-    return N.lands(seat_of(cal, False), N.round_shape(M.entry_of(cal), nose), high=12.0)
-
-
-@functools.cache
-def rounds(cal):
-    """Stand-ins of the rounds that stand highest: the longest, and where noses are round as blunt as half a ball."""
-    nose = "blunt" if "blunt" in N.noses(M.entry_of(cal)) else "usual"
-    return N.stand_ins(M.entry_of(cal), cal.holes, stands_at(cal, nose) + 0.002, nose)
 
 
 @functools.cache

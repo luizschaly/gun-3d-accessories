@@ -72,7 +72,7 @@ def drawer_loads(cid, grams=None):
     cal, out = M.caliber(cid), {}
     room, holes = D.SILICA_ROOM[cal.bay], np.array(cal.holes)
     beads = at(D.silica_g(cal.bay), (room.y0 + room.y1) / 2, (room.z0 + room.z1) / 2)
-    rounds = np.array([at(cal.round_g, y, cal.floor + cal.oal / 2) for _, y in holes])
+    rounds = np.array([at(cal.round_g, y, cal.stands + cal.oal / 2) for _, y in holes])
     for front in ("knob", "pull"):
         for foam in (False, True):
             loads = {name: weighs(name, m, grams, f"{cid}_{name}" if name.startswith(OWN) else None) for name, m in D.parts(cal, front, foam).items()}
@@ -291,7 +291,7 @@ def numbers(w):
     column = {"loads": loads, "runners_go": R.JOINT, "ground": round(GROUND, 2), "hand": {bay: round(hand_z(bay, 0, 0) + GROUND, 2) for bay in M.BAYS}, "free": {"line": B.TIP_Y, "leans_a_metre": round(float(1000 * leans(w)), 2)},
               "tied": {"line": FEET_IN, "gives": TIE_PLAY, "z": round(TIE_Z, 2), "holds_n": TIE_N, "pulled_n": PULL_N}, "barely_n": BARELY, "opens_n": {front: {bay: round(opens(front, bay), 1) for bay in M.BAYS} for front in ("knob", "pull")}}
     drawers_ = {cid: {"loads": {"foam" if foam else "insert": {front: load(plastic + beads) for (front, foam_), (plastic, _, beads, _) in kinds.items() if foam_ == foam} for foam in (False, True)},
-                      "rounds_z": round(M.caliber(cid).floor + M.caliber(cid).oal / 2, 2)} for cid, kinds in w["drawers"].items()}
+                      "rounds_z": round(M.caliber(cid).stands + M.caliber(cid).oal / 2, 2)} for cid, kinds in w["drawers"].items()}
     return column, drawers_
 
 

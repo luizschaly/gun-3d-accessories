@@ -157,9 +157,13 @@ def leans(under, over, m, middle: float, most=20.0) -> float | None:
         while b - a > 0.1:
             c, d = a + (b - a) / 3, b - (b - a) / 3
             a, b = (a, d) if height(c) < height(d) else (c, b)
-        between = (a + b) / 2
-        down = height(between)
-        down = min(z[at], down) if fits(between, down) else z[at]
+        between, sits = (a + b) / 2, float(at)
+        if fits(between, height(between)):
+            sits = between
+        while abs(between - sits) > 0.05:                                  # its hole is in the way there: as far toward it as it lets the round
+            half = (between + sits) / 2
+            between, sits = (between, half) if fits(half, height(half)) else (half, sits)
+        down = min(z[at], height(sits))
         near = [i for i in free if i == at or z[i] <= down + 0.005 or k and abs(z[i + 1] - z[i - 1]) <= 2 * SLIDE * FRICTION]
         now = down + middle * math.cos(math.radians(k * STEP))
         if low is not None and now > low + 0.01:

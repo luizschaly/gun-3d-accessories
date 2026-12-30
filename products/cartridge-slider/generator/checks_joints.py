@@ -18,10 +18,9 @@ import rail as R
 import tests as TP
 from profiles import LAYER, LINE
 from module import DEPTH, FIRST, OUT, T, XC, ov, sweep
-import nose as N                                                  # after module, which says where these are
 from geometry import JoinType, add, block, circle, ext, inside, rect, size
 from checks_shared import (ACROSS, ALONG, BEARING, E_PETG, FAT, MU, OVER, PATCH, RUB, across, bears, last_free, need, pixel_stiffness, printable, printed_off,
-                           run, solids, strain, thick)
+                           rounds, run, solids, strain, thick)
 
 PLAY = 0.5          # mm: so far at most a joint lets a frame go, at its worst corner
 LOOSE = 4 * FAT     # and so much further up, or away from its neighbour, from a printer FAT thin, at a corner that tips by its lever more: the faces that lie
@@ -266,8 +265,8 @@ def tool():
 @functools.cache
 def open_drawer(bay, out, runner):
     """All of a full drawer with a knob front, its knob free, pulled out so far, and its runners so far: with the bay's rounds that stand highest."""
-    cal = max((c for c in map(M.caliber, M.CALIBERS) if c.bay == bay), key=lambda c: c.floor + c.oal)
-    rides = [D.tray(cal, False), D.deck(cal), D.cassette(bay), D.cassette_lid(bay), F.card(cal, "knob"), N.stand_ins(M.entry_of(cal), cal.holes, cal.stands), *F.on_tray(bay, "knob", turn=90).values()]
+    cal = max((c for c in map(M.caliber, M.CALIBERS) if c.bay == bay), key=lambda c: rounds(c).bounding_box()[5])
+    rides = [D.tray(cal, False), D.deck(cal), D.cassette(bay), D.cassette_lid(bay), F.card(cal, "knob"), rounds(cal), *F.on_tray(bay, "knob", turn=90).values()]
     return forward(add(rides), out) + add([m for s in ("left", "right") for m in (R.runner_at(s, runner), R.runner_stop_at(s, runner))])
 
 

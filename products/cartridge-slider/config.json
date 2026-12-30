@@ -8676,7 +8676,7 @@
      "height": 18.41,
      "hole_depth": 17.61,
      "loads": {"knob": [147.1, 44.46, 13.82], "pull": [121.8, 55.06, 13.47]},
-     "rounds_z": 17.8,
+     "rounds_z": 17.0,
      "patch": {
       "/note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Only 1.1 mm are left over the longest round with a blunt nose. How much silica a drawer needs is an assumption, not a measured humidity.",
       "/parts/11/at/2": 15.41,
@@ -9623,7 +9623,7 @@
       "one-first": [24.8, 39.1, 48.1, 54.3],
       "one-full": [-13.1, 5.0, 17.0, 25.6],
       "all-first": [14.1, 7.5, 3.9, 1.0],
-      "all-full": [-26.7, -34.4, -38.5, -41.6]
+      "all-full": [-26.7, -34.4, -38.5, -41.5]
      },
      "tied": {
       "one-first": [491.1, 730.7, 898.2, 1024.1],
@@ -9642,7 +9642,7 @@
       "one-first": [33.5, 35.2, 36.5, 37.3],
       "one-full": [40.0, 38.8, 38.4, 38.1],
       "all-first": [36.8, 42.2, 44.2, 45.3],
-      "all-full": [47.7, 54.2, 56.7, 58.1]
+      "all-full": [47.6, 54.2, 56.7, 58.1]
      }
     },
     "sums": {
