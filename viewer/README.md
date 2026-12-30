@@ -17,7 +17,7 @@ picked by) and the typeface.
 | `viewer.css` | The viewer's own styles, over the site's: the card and what else lies over the stage, what is on it, and the small-screen layouts |
 | `files.js` | Helpers (`$`, `esc`) and reading files from the web server (a hiccup is tried again twice; `viewer.html` asks for the first three before the scripts are here) |
 | `folder.js` | Starting (`boot()`), and the files from a picked or dropped folder instead of the web server's |
-| `config.js` | Expands a packed `config.json` the way [`tools/configpack.py`](../tools/configpack.py) does (templates, `variant_fields`, `patch`); the two must stay in step |
+| `config.js` | Expands a packed `config.json` the way [`tools/configpack.py`](../tools/configpack.py) does (templates, `variant_fields`, `patch`), and reads a product's parts (`partsData()`, [`../products/README.md`](../products/README.md)); the two must stay in step |
 | `ui.js` | The interface's parts: segmented controls (each mirrors a hidden `<select data-seg>`, which keeps the value), the caliber line-up, facts and folds, the product menu (by category, from `products.json`), messages (`plainly()`: a failed load in plain words, its file and reason in the console), the face **View** (`tool()`), and `freeArea()`, the space the card leaves for the model |
 | `card.js` | The card (`Card`): the one plate over the stage, on every page. It shows one face of `viewer.html` at a time, with the way back, the focus and putting it away, and knows nothing of what is on them |
 | `space.js` | Vectors, where an item is in the world, boxes, the camera (`cam`, `matrices()`) and from how far a box is all in view |

@@ -1,5 +1,5 @@
 """Check that every file a config.json (every caliber and variant) names exists (of an STL, which isn't in git, the viewer's
-small copy), that the print files the docs name do too, that the website says what the configs and the docs say (tools/pages.py), that its pages ask for the scripts and styles as they are now (tools/stamp.py), that every product has a category, and that no
+small copy), that the products' parts are whole (partsData()), that the print files the docs name do too, that the website says what the configs and the docs say (tools/pages.py), that its pages ask for the scripts and styles as they are now (tools/stamp.py), that every product has a category, and that no
 two of a page's scripts give the same name to something (that needs Node).
 
     python3 tools/check.py          (tools/build_all.py runs it last; exit 1 when something is wrong)
@@ -24,14 +24,52 @@ import stamp                                                         # noqa: E40
 EXT = (".stl", ".svg", ".3mf", ".jpg", ".png", ".gz")
 
 
+def there(prod, small, f):
+    """Whether a file a config names is there (small: the product's viewer-meshes/index.json)."""
+    return f in small and (prod / "viewer-meshes" / (f[:-4] + ".mesh.gz")).exists() if f.endswith(".stl") else (prod / f).resolve().exists()
+
+
 def missing():
     out = []
     for prod in sorted(p.parent for p in ROOT.glob("products/*/config.json")):
         small = json.loads((prod / "viewer-meshes/index.json").read_text())
         for f in sorted(CP.files(CP.load(prod / "config.json"), *EXT)):
-            if not (f in small and (prod / "viewer-meshes" / (f[:-4] + ".mesh.gz")).exists() if f.endswith(".stl") else (prod / f).resolve().exists()):
+            if not there(prod, small, f):
                 out.append(f"{prod.name}: {f}")
     return out
+
+
+def parts():
+    """What is wrong with the parts as partsData() reads them (products/README.md, "Parts"): a field that is missing, an id that is there twice, a group that isn't
+    known, a print file that isn't there, an assembled piece without the row that prints it. tools/parts_test.js checks the viewer's reader against this one."""
+    out = {}                                                         # once each, though every caliber has it
+    for prod in sorted(p.parent for p in ROOT.glob("products/*/config.json")):
+        cfg, small = CP.load(prod / "config.json"), json.loads((prod / "viewer-meshes/index.json").read_text())
+        known = {g["id"] for g in cfg.get("groups", [])}
+        for v in cfg["versions"].values():
+            wall = (v.get("accessories") or {}).get("items", [])
+            for c in v.get("calibers", []):
+                for variant, e in CP.variants(c):
+                    if not (known or e.get("print_parts") or e.get("tray_parts")):      # a product that names no parts, like the smallest one (products/README.md)
+                        continue
+                    for front in v.get("fronts") or [None]:
+                        ids, at = {}, f"{prod.name}: {c['id']} {variant}{' ' + front if front else ''}"
+                        for r in CP.parts_data(cfg, v, c, variant, front):
+                            gone = [k for k in ("id", "name", "groups", "color", *(() if r["bought"] else ("file", "mat"))) if not r[k]]
+                            wrong = [f"no {k}" for k in gone]
+                            if r["id"] in ids:
+                                wrong.append("its id is there twice")
+                            if r["qty"] < 1:
+                                wrong.append(f"there {r['qty']} times")
+                            wrong += [f"the group {g} isn't in \"groups\"" for g in r["groups"] or [] if g not in known]
+                            if r["file"] and not there(prod, small, r["file"]):
+                                wrong.append(f"{r['file']} isn't there")
+                            ids[r["id"]] = r
+                            out.update({f"{prod.name}: {r['id'] or r['name']}: {w}": at for w in wrong})
+                        for x in [*e.get("parts", []), *e.get("supports", {}).get("items", []), *wall]:
+                            if variant in x.get("variants", [variant]) and x.get("front", front) == front and ids.get(x.get("id"), {}).get("groups", 0) != x.get("groups"):
+                                out[f"{prod.name}: the assembled {x.get('name') or x.get('id')}: no row has its id and groups"] = at
+    return [f"{what} ({at})" for what, at in out.items()]
 
 
 def unprinted():
@@ -82,6 +120,9 @@ def main():
     gone = unprinted()
     if gone:
         print("print files that are named and aren't there:\n  " + "\n  ".join(gone))
+    odd = parts()
+    if odd:
+        print("the products' parts (products/README.md, \"Parts\"):\n  " + "\n  ".join(odd))
     lost = shelved()
     if lost:
         print("products.json: a product needs the id of one of its categories:\n  " + "\n  ".join(lost))
@@ -97,7 +138,7 @@ def main():
     old = stamp.stale()
     if old:
         print("viewer/ or site/ changed: run python3 tools/stamp.py, or returning visitors get old scripts with the new page")
-    return 1 if m or gone or behind or same or old else 0
+    return 1 if m or gone or odd or behind or same or old else 0
 
 
 if __name__ == "__main__":

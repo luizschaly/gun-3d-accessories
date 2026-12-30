@@ -66,10 +66,20 @@ TESTS = {"test-mouth": "Mouth test, front of a bay", "test-tray": "Mouth test, f
          "test-corner-low": "Clip test, a frame's upper corner", "test-corner-high": "Clip test, a frame's lower corner", "clip": "Clip test, a clip", "deck-click-tray": "Deck-click test, strip of the tray",
          "deck-click-deck": "Deck-click test, strip of the deck"}      # and the tests' pieces; what isn't here is of a small front, for the mouth test
 BOUGHT = [("base", len(B.FEET) + 2, "stick-on rubber feet, 10 mm across and 3 mm thick"), ("tie", 2, "countersunk 4 mm screws, with plugs for your wall")]        # what is bought for each: an accessory's id, how many, what
+BOUGHT_PIECES = {"base": {"id": "rubber-foot", "groups": ["base"], "name": "Rubber foot", "color": C_SEAL, "bought": True}}      # what of it the viewer draws
 FEET_MU = 0.5, 0.8                                     # friction: rubber feet on a table, or whatever they stand on, a poor one and a good one (assumed)
 CORD = f"{F.CORD:g} mm round, soft closed-cell silicone sponge, ASTM 2C1"
 STRIP = f"{F.STRIP[0]:g} × {F.STRIP[1]:g} mm"
 BAY_NAME = {"small": "two small drawers", "tall": "one tall drawer"}
+# The viewer's groups of pieces, in menu order: {id: (name, the ids of its pieces; a test's without "test-")}. The rails a runner carries are one piece with the tray, so they are in Drawer
+GROUPS = {"drawer": ("Drawer", ["tray", "hole-deck", "foam-pad", "deck-click-tray", "deck-click-deck"]),
+          "front": ("Front", ["front-knob", "front-pull", "knob", "knob-bar", "knob-roof", "knob-cam", "bolt-left", "bolt-right", "card-knob", "card-pull", "cord", "knob-cord", "strip"]),
+          "runners": ("Runners", ["runner", "runner-stop", "runner-spring", "channel", "rail"]),      # the last two are only tests' pieces
+          "silica": ("Silica", ["silica-cassette", "silica-cassette-lid"]),
+          "frame": ("Frame and divider", ["frame", "divider", "divider-cords", "cover-plain", "mouth"]),      # and the cover on a column
+          "base": ("Base and feet", ["base", "foot", "rubber-foot"]),
+          "joining": ("Joining", ["clip", "tie", "pin", "corner-low", "corner-high"]),
+          "carrying": ("Carrying", ["handle", "handle-lock", "cover-handle"])}
 
 # PrusaSlicer 2.7.2's figures for each file: time and grams with a 0.4 mm nozzle (0.2 mm layers, 0.45 mm lines), then with a 0.6 mm one
 # (0.3 mm layers, 0.65 mm lines); the first layer as high as the others, its lines the slicer's 200 % of that, 0.40 and 0.60 mm. How each part is sliced, its brim too: PRINTS in module.py, PROFILES in
@@ -325,10 +335,24 @@ def tests(front):
     return {"test-mouth": 1, **dict.fromkeys(small_front(front), 1), "test-tray": 1, f"test-card-{front}": 1, "test-rail": 1, **RUNNER_TEST, **CLIP_TEST}
 
 
+def ident(name, once=False):
+    """A piece's id, from its file's name: the same for every caliber, both sizes of drawer and both kinds; a test's begins with "test-"."""
+    i = re.sub(r"-(small|tall|hexagons|stripes|foam)(?=-|$)", "", name)
+    return "test-" + i if once and not i.startswith("test-") else i
+
+
+def groups_of(i):
+    """The groups a piece is in; a test is in the group of what it tries."""
+    groups = [g for g, (_, ids) in GROUPS.items() if i.removeprefix("test-") in ids]
+    assert groups, f"{i} is in no group: add it to GROUPS"
+    return groups
+
+
 def row(cid, name, says, color, **kw):
     """A part in "print_parts": its file, how it prints and what that takes."""
-    how, (t, g, t6, g6) = prints_as(name), figures(name, cid)
-    return {"file": own(cid, name), "name": says, **({} if how.material == "PLA" else {"mat": how.material.lower()}), "color": color, "time": t, "g": g, "nozzle_0.6": {"time": t6, "g": g6},
+    how, (t, g, t6, g6), i = prints_as(name), figures(name, cid), ident(name, kw.get("once"))
+    # no "mat" is PLA: the viewer's planner adds up by that (partsData() names it)
+    return {"id": i, "groups": groups_of(i), "file": own(cid, name), "name": says, **({} if how.material == "PLA" else {"mat": how.material.lower()}), "color": color, "qty": 1, "time": t, "g": g, "nozzle_0.6": {"time": t6, "g": g6},
             **({"brim": int(how.brim) if how.brim == int(how.brim) else how.brim} if how.brim else {}), "profile": next(k for k, p in M.PROFILES.items() if p == how.profile), **kw}
 
 
@@ -345,7 +369,7 @@ def accessories(places, w):
     """The version's "accessories"."""
     def item(id_, name=None, place=None, **kw):
         r = row(None, name or id_, *WALL[name or id_])
-        return {"id": id_, **r, **places[place or name or id_], **kw}
+        return {**r, "id": id_, **places[place or name or id_], **kw}
     column, _ = W.numbers(w)
     cover, tie, pin, handle = (m.bounding_box() for m in (B.cover("plain"), B.tie(), B.pin(), B.handle()))
     assert not {*places["clip"], *places["clip-2"]} - {"at"} and places["clip-beside"].get("side") == -1, "a clip lies as its file does in a seam over a frame, and is turned as \"side\": -1 beside one: the viewer knows no other"
@@ -355,7 +379,7 @@ def accessories(places, w):
             "tie_out": [round(tie[4] - cover[4], 1), round(max(tie[5], pin[5]) - cover[5], 1)], "handle_up": round(handle[5] - cover[5], 1),      # what they take of a shelf: behind the frame, where the wall is nearest, and over a plain cover
             "feet": {"at": [list(p) for some in rubber() for p in some], "r": RUBBER[0], "out": RUBBER[1]},
             "assumed": {"plastic": MU, "feet": list(FEET_MU)},      # frictions, for the viewer's Try it: the checks' own, and the feet's
-            "tipping": tips(w), "sums": column, "buy": [{"for": id_, "n": n, "what": what} for id_, n, what in BOUGHT],
+            "tipping": tips(w), "sums": column, "buy": [{"for": id_, "n": n, "what": what, **BOUGHT_PIECES.get(id_, {})} for id_, n, what in BOUGHT],
             "note": f"One set of files for every caliber. Under each column a base, {B.BASE_T:g} mm thick, whose two feet slide {B.TOE_OUT:g} mm out in front, or in for carrying; two clips in every seam above each other and "
                     "one between neighbours, from the front; on top a cover, and at a wall the wall tie with its pin. The handle and its cover are for carrying: at most "
                     f"{B.HANDLE_FRAMES} frames. Not printed yet."}
@@ -760,7 +784,8 @@ def entry(cid, foam, places, dias, w):
 
     def part(name, file=None, place=None, called=None, **kw):
         label, color = called or says(name)
-        return {"file": file or own(cid, name), "name": label, "color": color, **places[place or name], **kw}
+        i = ident(name)
+        return {"id": i, "groups": groups_of(i), "file": file or own(cid, name), "name": label, "color": color, **places[place or name], **kw}
 
     def rides(name, explode, **kw):
         return part(name, with_drawer=True, explode=explode, **kw)
@@ -786,14 +811,17 @@ def entry(cid, foam, places, dias, w):
         return [row(cid, name, *called(name), **({"qty": n} if n > 1 else {}), **kw, **front) for name, n, front in what]
     rows = asked([(name, n, {}) for name, n in in_a_frame(cal).items()]) + asked(drawer, **per)
     if foam:
-        rows.append({"name": f"Foam pad (cut, {FOAM.SHEET_PAD} mm sheet)", "mat": "foam", "area_cm2": round(pad["cs"].area() / 100, 1), "thickness": FOAM.SHEET_PAD, **per})
+        rows.append({"id": "foam-pad", "groups": groups_of("foam-pad"), "name": f"Foam pad (cut, {FOAM.SHEET_PAD} mm sheet)", "mat": "foam", "color": FOAM.C_FOAM, "qty": 1, "area_cm2": round(pad["cs"].area() / 100, 1),
+                     "thickness": FOAM.SHEET_PAD, **per})
 
-    def cord(name, long, **kw):
-        return {"name": name, "mat": "foam", "length_mm": long, **kw}
+    def cord(what, name, long, **kw):
+        i = ident(what, kw.get("once"))
+        return {"id": i, "groups": groups_of(i), "name": name, "mat": "foam", "color": C_SEAL, "qty": 1, "bought": True, "length_mm": long, **kw}
     knob, pull = {"front": "knob"}, {"front": "pull"}
-    rows += [cord(f"Seal cord ({CORD})", seal(bay, "knob"), **per, **knob), cord("Cord round the knob", knob_seal(bay), **per, **knob), cord(f"Seal strip ({STRIP}, self-adhesive)", seal(bay, "pull"), **per, **pull)]
-    rows += [cord("Cord in the divider's ends", round(2 * M.BAR, 1))] if small else []
-    rows += [cord("Cord for the mouth test", seal("small", "knob") + knob_seal("small"), once=True, **knob), cord("Seal strip for the mouth test", seal("small", "pull"), once=True, **pull)]
+    rows += [cord("cord", f"Seal cord ({CORD})", seal(bay, "knob"), **per, **knob), cord("knob-cord", "Cord round the knob", knob_seal(bay), **per, **knob),
+             cord("strip", f"Seal strip ({STRIP}, self-adhesive)", seal(bay, "pull"), **per, **pull)]
+    rows += [cord("divider-cords", "Cord in the divider's ends", round(2 * M.BAR, 1))] if small else []
+    rows += [cord("cord", "Cord for the mouth test", seal("small", "knob") + knob_seal("small"), once=True, **knob), cord("strip", "Seal strip for the mouth test", seal("small", "pull"), once=True, **pull)]
 
     def test_says(name):
         return M.by_name(TESTS, name) or f"Mouth test, {says(name)[0].lower()}", C_TRAY if prints_as(name).material == "PLA" else C_LIGHT
@@ -890,6 +918,7 @@ def main():
                        "says what is in it. The rounds stand in hexagonal holes, or in a drop-in closed-cell foam pad.",
         "status": VERSION, "calibers": {c["id"]: c["name"] for c in entries}, "variants": {"insert": "Standard drawer", "foam": "Foam drawer"},
         "default_variant": VARIANT, "unit": "Frame", "angle": [-1.0, 0.28], "print": {"profiles": PROFILES, "bed": [180, 180]},
+        "groups": [{"id": i, "name": n} for i, (n, _) in GROUPS.items()],
         "pack": {"group_by": "bay"},                             # configpack: one template for each kind of frame
         "playground": {"default": "0,0=9mm-luger&9mm-luger+308-win+22-lr&45-acp;1,0=357-mag+9mm-luger&45-acp*+38-spl;2,0=45-acp&22-lr+308-win/r"},   # the viewer's first wall: with its rounds (r), one drawer at its first stop
         "versions": {VERSION: {"title": "Runners, two fronts, and a wall that comes apart from the front", "version": "13.0",

@@ -36,6 +36,16 @@
   },
   "bed": [180, 180]
  },
+ "groups": [
+  {"id": "drawer", "name": "Drawer"},
+  {"id": "front", "name": "Front"},
+  {"id": "runners", "name": "Runners"},
+  {"id": "silica", "name": "Silica"},
+  {"id": "frame", "name": "Frame and divider"},
+  {"id": "base", "name": "Base and feet"},
+  {"id": "joining", "name": "Joining"},
+  {"id": "carrying", "name": "Carrying"}
+ ],
  "pack": {"group_by": "bay"},
  "playground": {
   "default": "0,0=9mm-luger&9mm-luger+308-win+22-lr&45-acp;1,0=357-mag+9mm-luger&45-acp*+38-spl;2,0=45-acp&22-lr+308-win/r"
@@ -127,20 +137,33 @@
      },
      "parts": [
       {
+       "id": "frame",
+       "groups": ["frame"],
        "file": "models/v13/shared/frame.stl",
        "name": "Frame",
        "color": "#1B1D1F",
        "at": [-10.35, 0.0, -5.3],
        "stand": true
       },
-      {"file": "models/v13/shared/divider.stl", "name": "Divider", "color": "#1B1D1F", "at": [-7.1, 0.1, 35.1]},
       {
+       "id": "divider",
+       "groups": ["frame"],
+       "file": "models/v13/shared/divider.stl",
+       "name": "Divider",
+       "color": "#1B1D1F",
+       "at": [-7.1, 0.1, 35.1]
+      },
+      {
+       "id": "divider-cords",
+       "groups": ["frame"],
        "file": "models/v13/shared/_assembly/divider-cords.stl",
        "name": "Divider's cords",
        "color": "#1E2328",
        "at": [0, 0, 0]
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "color": "#C9CDD0",
@@ -148,6 +171,8 @@
        "side": true
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "color": "#C9CDD0",
@@ -155,6 +180,8 @@
        "side": true
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "color": "#C9CDD0",
@@ -162,6 +189,8 @@
        "side": true
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "color": "#C9CDD0",
@@ -169,6 +198,8 @@
        "side": true
       },
       {
+       "id": "runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner.stl",
        "name": "Runner",
        "color": "#C9CDD0",
@@ -178,6 +209,8 @@
        "slides": 0.5
       },
       {
+       "id": "runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner's stop",
        "color": "#C9CDD0",
@@ -187,6 +220,8 @@
        "slides": 0.5
       },
       {
+       "id": "runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner.stl",
        "name": "Runner",
        "color": "#C9CDD0",
@@ -196,6 +231,8 @@
        "slides": 0.5
       },
       {
+       "id": "runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner's stop",
        "color": "#C9CDD0",
@@ -205,6 +242,8 @@
        "slides": 0.5
       },
       {
+       "id": "hole-deck",
+       "groups": ["drawer"],
        "file": "models/v13/{id}/{id}_hole-deck.stl",
        "name": "Hole deck",
        "color": "#4A4F54",
@@ -213,6 +252,8 @@
        "explode": [0, 0, 30.0]
       },
       {
+       "id": "silica-cassette",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-small.stl",
        "name": "Silica cassette",
        "color": "#ECEBE6",
@@ -221,6 +262,8 @@
        "explode": [0, 0, 30.0]
       },
       {
+       "id": "silica-cassette-lid",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-lid-small.stl",
        "name": "Silica cassette's lid",
        "color": "#ECEBE6",
@@ -230,6 +273,8 @@
        "explode": [0, 0, 60.0]
       },
       {
+       "id": "front-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/front-knob-small-hexagons.stl",
        "name": "Knob front",
        "color": "{color}",
@@ -241,6 +286,8 @@
        "front": "knob"
       },
       {
+       "id": "knob",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-small.stl",
        "name": "Knob",
        "color": "#1B1D1F",
@@ -252,6 +299,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-bar",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-bar-small.stl",
        "name": "Knob's bar",
        "color": "#C9CDD0",
@@ -264,6 +313,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-roof",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-roof-small.stl",
        "name": "Knob's roof",
        "color": "#1B1D1F",
@@ -274,6 +325,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-cam",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-cam-small.stl",
        "name": "Knob's cam",
        "color": "#1B1D1F",
@@ -285,6 +338,8 @@
        "front": "knob"
       },
       {
+       "id": "bolt-left",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-left.stl",
        "name": "Bolt",
        "color": "#1B1D1F",
@@ -295,6 +350,8 @@
        "front": "knob"
       },
       {
+       "id": "bolt-right",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-right.stl",
        "name": "Bolt",
        "color": "#1B1D1F",
@@ -305,6 +362,8 @@
        "front": "knob"
       },
       {
+       "id": "card-knob",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-knob.stl",
        "name": "Card",
        "color": "#1B1D1F",
@@ -315,6 +374,8 @@
        "front": "knob"
       },
       {
+       "id": "front-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/front-pull-small.stl",
        "name": "Pull front",
        "color": "{color}",
@@ -325,6 +386,8 @@
        "front": "pull"
       },
       {
+       "id": "card-pull",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-pull.stl",
        "name": "Card",
        "color": "#1B1D1F",
@@ -335,6 +398,8 @@
        "front": "pull"
       },
       {
+       "id": "cord",
+       "groups": ["front"],
        "file": "models/v13/shared/_assembly/cord-small.stl",
        "name": "Seal cord",
        "color": "#1E2328",
@@ -344,6 +409,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-cord",
+       "groups": ["front"],
        "file": "models/v13/shared/_assembly/knob-cord-small.stl",
        "name": "Knob's cord",
        "color": "#1E2328",
@@ -353,6 +420,8 @@
        "front": "knob"
       },
       {
+       "id": "strip",
+       "groups": ["front"],
        "file": "models/v13/shared/_assembly/strip-small.stl",
        "name": "Seal strip",
        "color": "#1E2328",
@@ -364,10 +433,13 @@
      ],
      "print_parts": [
       {
+       "id": "frame",
+       "groups": ["frame"],
        "file": "models/v13/shared/frame.stl",
        "name": "Frame",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "23h31",
        "g": 278.6,
        "nozzle_0.6": {"time": "11h50", "g": 292.0},
@@ -375,10 +447,13 @@
        "profile": "shell"
       },
       {
+       "id": "divider",
+       "groups": ["frame"],
        "file": "models/v13/shared/divider.stl",
        "name": "Divider",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "2h32",
        "g": 40.6,
        "nozzle_0.6": {"time": "1h32", "g": 52.0},
@@ -386,47 +461,56 @@
        "profile": "shell"
       },
       {
+       "id": "runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner.stl",
        "name": "Runner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "1h03",
        "g": 15.5,
        "nozzle_0.6": {"time": "0h33", "g": 15.6},
        "brim": 3,
        "profile": "solid",
-       "qty": 2,
        "per": "drawer"
       },
       {
+       "id": "runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner's stop",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "0h02",
        "g": 0.3,
        "nozzle_0.6": {"time": "0h02", "g": 0.33},
        "brim": 3,
        "profile": "solid",
-       "qty": 2,
        "per": "drawer"
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "0h10",
        "g": 1.5,
        "nozzle_0.6": {"time": "0h05", "g": 1.5},
        "profile": "solid",
-       "qty": 2,
        "per": "drawer"
       },
       {
+       "id": "tray",
+       "groups": ["drawer"],
        "file": "models/v13/{id}/{id}_tray.stl",
        "name": "Tray",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "6h26",
        "g": 69.2,
        "nozzle_0.6": {"time": "3h29", "g": 75.9},
@@ -435,9 +519,12 @@
        "per": "drawer"
       },
       {
+       "id": "hole-deck",
+       "groups": ["drawer"],
        "file": "models/v13/{id}/{id}_hole-deck.stl",
        "name": "Hole deck",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "1h13",
        "g": 13.4,
        "nozzle_0.6": {"time": "0h47", "g": 16.5},
@@ -445,10 +532,13 @@
        "per": "drawer"
       },
       {
+       "id": "silica-cassette",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-small.stl",
        "name": "Silica cassette",
        "mat": "petg",
        "color": "#ECEBE6",
+       "qty": 1,
        "time": "1h06",
        "g": 7.7,
        "nozzle_0.6": {"time": "0h37", "g": 7.7},
@@ -457,10 +547,13 @@
        "per": "drawer"
       },
       {
+       "id": "silica-cassette-lid",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-lid-small.stl",
        "name": "Silica cassette's lid",
        "mat": "petg",
        "color": "#ECEBE6",
+       "qty": 1,
        "time": "0h12",
        "g": 1.8,
        "nozzle_0.6": {"time": "0h07", "g": 1.8},
@@ -469,10 +562,13 @@
        "per": "drawer"
       },
       {
+       "id": "front-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/front-knob-small-hexagons.stl",
        "name": "Knob front",
        "mat": "petg",
        "color": "{color}",
+       "qty": 1,
        "time": "2h22",
        "g": 31.7,
        "nozzle_0.6": {"time": "1h15", "g": 35.9},
@@ -481,10 +577,13 @@
        "front": "knob"
       },
       {
+       "id": "knob",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-small.stl",
        "name": "Knob",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h28",
        "g": 5.7,
        "nozzle_0.6": {"time": "0h15", "g": 6.3},
@@ -493,10 +592,13 @@
        "front": "knob"
       },
       {
+       "id": "knob-bar",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-bar-small.stl",
        "name": "Knob's bar",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h12",
        "g": 2.3,
        "nozzle_0.6": {"time": "0h07", "g": 2.5},
@@ -506,10 +608,13 @@
        "front": "knob"
       },
       {
+       "id": "knob-roof",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-roof-small.stl",
        "name": "Knob's roof",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h04",
        "g": 0.9,
        "nozzle_0.6": {"time": "0h02", "g": 1.1},
@@ -518,10 +623,13 @@
        "front": "knob"
       },
       {
+       "id": "knob-cam",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-cam-small.stl",
        "name": "Knob's cam",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h19",
        "g": 3.6,
        "nozzle_0.6": {"time": "0h11", "g": 4.2},
@@ -530,10 +638,13 @@
        "front": "knob"
       },
       {
+       "id": "bolt-left",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-left.stl",
        "name": "Bolt",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h16",
        "g": 3.2,
        "nozzle_0.6": {"time": "0h08", "g": 3.3},
@@ -543,10 +654,13 @@
        "front": "knob"
       },
       {
+       "id": "bolt-right",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-right.stl",
        "name": "Bolt",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h16",
        "g": 3.2,
        "nozzle_0.6": {"time": "0h08", "g": 3.2},
@@ -556,9 +670,12 @@
        "front": "knob"
       },
       {
+       "id": "card-knob",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-knob.stl",
        "name": "Card",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h10",
        "g": 2.3,
        "nozzle_0.6": {"time": "0h06", "g": 3.0},
@@ -567,10 +684,13 @@
        "front": "knob"
       },
       {
+       "id": "front-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/front-pull-small.stl",
        "name": "Pull front",
        "mat": "petg",
        "color": "{color}",
+       "qty": 1,
        "time": "1h40",
        "g": 23.5,
        "nozzle_0.6": {"time": "0h54", "g": 27.0},
@@ -579,9 +699,12 @@
        "front": "pull"
       },
       {
+       "id": "card-pull",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-pull.stl",
        "name": "Card",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h22",
        "g": 4.1,
        "nozzle_0.6": {"time": "0h12", "g": 5.0},
@@ -590,28 +713,83 @@
        "front": "pull"
       },
       {
+       "id": "cord",
+       "groups": ["front"],
        "name": "Seal cord (3 mm round, soft closed-cell silicone sponge, ASTM 2C1)",
        "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
        "length_mm": 281,
        "per": "drawer",
        "front": "knob"
       },
-      {"name": "Cord round the knob", "mat": "foam", "length_mm": 90, "per": "drawer", "front": "knob"},
       {
+       "id": "knob-cord",
+       "groups": ["front"],
+       "name": "Cord round the knob",
+       "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
+       "length_mm": 90,
+       "per": "drawer",
+       "front": "knob"
+      },
+      {
+       "id": "strip",
+       "groups": ["front"],
        "name": "Seal strip (6 × 3 mm, self-adhesive)",
        "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
        "length_mm": 263,
        "per": "drawer",
        "front": "pull"
       },
-      {"name": "Cord in the divider's ends", "mat": "foam", "length_mm": 18.4},
-      {"name": "Cord for the mouth test", "mat": "foam", "length_mm": 371, "once": true, "front": "knob"},
-      {"name": "Seal strip for the mouth test", "mat": "foam", "length_mm": 263, "once": true, "front": "pull"},
       {
+       "id": "divider-cords",
+       "groups": ["frame"],
+       "name": "Cord in the divider's ends",
+       "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
+       "length_mm": 18.4
+      },
+      {
+       "id": "test-cord",
+       "groups": ["front"],
+       "name": "Cord for the mouth test",
+       "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
+       "length_mm": 371,
+       "once": true,
+       "front": "knob"
+      },
+      {
+       "id": "test-strip",
+       "groups": ["front"],
+       "name": "Seal strip for the mouth test",
+       "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
+       "length_mm": 263,
+       "once": true,
+       "front": "pull"
+      },
+      {
+       "id": "test-mouth",
+       "groups": ["frame"],
        "file": "models/v13/shared/test-mouth.stl",
        "name": "Mouth test, front of a bay",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "4h18",
        "g": 50.3,
        "nozzle_0.6": {"time": "2h12", "g": 51.7},
@@ -620,9 +798,12 @@
        "once": true
       },
       {
+       "id": "test-tray",
+       "groups": ["drawer"],
        "file": "models/v13/shared/test-tray.stl",
        "name": "Mouth test, front of a tray",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "1h54",
        "g": 19.7,
        "nozzle_0.6": {"time": "1h04", "g": 23.0},
@@ -631,9 +812,12 @@
        "once": true
       },
       {
+       "id": "test-rail",
+       "groups": ["runners"],
        "file": "models/v13/shared/test-rail.stl",
        "name": "Runner test, a tray's side",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h41",
        "g": 7.2,
        "nozzle_0.6": {"time": "0h24", "g": 8.3},
@@ -642,10 +826,13 @@
        "once": true
       },
       {
+       "id": "test-channel",
+       "groups": ["runners"],
        "file": "models/v13/shared/test-channel.stl",
        "name": "Runner test, a frame's side",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "2h01",
        "g": 20.4,
        "nozzle_0.6": {"time": "0h58", "g": 19.8},
@@ -654,10 +841,13 @@
        "once": true
       },
       {
+       "id": "test-runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/test-runner.stl",
        "name": "Runner test, a runner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h51",
        "g": 12.5,
        "nozzle_0.6": {"time": "0h27", "g": 12.6},
@@ -666,10 +856,13 @@
        "once": true
       },
       {
+       "id": "test-runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner test, a runner's stop",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h02",
        "g": 0.3,
        "nozzle_0.6": {"time": "0h02", "g": 0.33},
@@ -678,10 +871,13 @@
        "once": true
       },
       {
+       "id": "test-runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner test, a runner's spring",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h10",
        "g": 1.5,
        "nozzle_0.6": {"time": "0h05", "g": 1.5},
@@ -689,10 +885,13 @@
        "once": true
       },
       {
+       "id": "test-corner-low",
+       "groups": ["joining"],
        "file": "models/v13/shared/test-corner-low.stl",
        "name": "Clip test, a frame's upper corner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h43",
        "g": 8.7,
        "nozzle_0.6": {"time": "0h21", "g": 7.9},
@@ -701,23 +900,28 @@
        "once": true
       },
       {
+       "id": "test-corner-high",
+       "groups": ["joining"],
        "file": "models/v13/shared/test-corner-high.stl",
        "name": "Clip test, a frame's lower corner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "1h12",
        "g": 13.7,
        "nozzle_0.6": {"time": "0h37", "g": 14.1},
        "brim": 5,
        "profile": "shell",
-       "qty": 2,
        "once": true
       },
       {
+       "id": "test-clip",
+       "groups": ["joining"],
        "file": "models/v13/shared/clip.stl",
        "name": "Clip test, a clip",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h04",
        "g": 0.51,
        "nozzle_0.6": {"time": "0h02", "g": 0.51},
@@ -725,9 +929,12 @@
        "once": true
       },
       {
+       "id": "test-deck-click-tray",
+       "groups": ["drawer"],
        "file": "models/v13/{id}/{id}_deck-click-tray.stl",
        "name": "Deck-click test, strip of the tray",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h51",
        "g": 8.3,
        "nozzle_0.6": {"time": "0h26", "g": 8.2},
@@ -735,9 +942,12 @@
        "once": true
       },
       {
+       "id": "test-deck-click-deck",
+       "groups": ["drawer"],
        "file": "models/v13/{id}/{id}_deck-click-deck.stl",
        "name": "Deck-click test, strip of the deck",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h19",
        "g": 3.4,
        "nozzle_0.6": {"time": "0h12", "g": 4.0},
@@ -745,10 +955,13 @@
        "once": true
       },
       {
+       "id": "test-front-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/front-knob-small-hexagons.stl",
        "name": "Mouth test, knob front",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "2h22",
        "g": 31.7,
        "nozzle_0.6": {"time": "1h15", "g": 35.9},
@@ -757,10 +970,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-small.stl",
        "name": "Mouth test, knob",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h28",
        "g": 5.7,
        "nozzle_0.6": {"time": "0h15", "g": 6.3},
@@ -769,10 +985,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob-bar",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-bar-small.stl",
        "name": "Mouth test, knob's bar",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h12",
        "g": 2.3,
        "nozzle_0.6": {"time": "0h07", "g": 2.5},
@@ -782,10 +1001,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob-roof",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-roof-small.stl",
        "name": "Mouth test, knob's roof",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h04",
        "g": 0.9,
        "nozzle_0.6": {"time": "0h02", "g": 1.1},
@@ -794,10 +1016,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob-cam",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-cam-small.stl",
        "name": "Mouth test, knob's cam",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h19",
        "g": 3.6,
        "nozzle_0.6": {"time": "0h11", "g": 4.2},
@@ -806,10 +1031,13 @@
        "front": "knob"
       },
       {
+       "id": "test-bolt-left",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-left.stl",
        "name": "Mouth test, bolt",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h16",
        "g": 3.2,
        "nozzle_0.6": {"time": "0h08", "g": 3.3},
@@ -819,10 +1047,13 @@
        "front": "knob"
       },
       {
+       "id": "test-bolt-right",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-right.stl",
        "name": "Mouth test, bolt",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h16",
        "g": 3.2,
        "nozzle_0.6": {"time": "0h08", "g": 3.2},
@@ -832,9 +1063,12 @@
        "front": "knob"
       },
       {
+       "id": "test-card-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/test-card-knob.stl",
        "name": "Mouth test, card without its letters",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h09",
        "g": 2.2,
        "nozzle_0.6": {"time": "0h06", "g": 3.0},
@@ -843,10 +1077,13 @@
        "front": "knob"
       },
       {
+       "id": "test-front-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/front-pull-small.stl",
        "name": "Mouth test, pull front",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "1h40",
        "g": 23.5,
        "nozzle_0.6": {"time": "0h54", "g": 27.0},
@@ -855,9 +1092,12 @@
        "front": "pull"
       },
       {
+       "id": "test-card-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/test-card-pull.stl",
        "name": "Mouth test, card without its letters",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h15",
        "g": 4.0,
        "nozzle_0.6": {"time": "0h10", "g": 5.5},
@@ -2809,6 +3049,8 @@
      },
      "parts": [
       {
+       "id": "frame",
+       "groups": ["frame"],
        "file": "models/v13/shared/frame.stl",
        "name": "Frame",
        "color": "#1B1D1F",
@@ -2816,6 +3058,8 @@
        "stand": true
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "color": "#C9CDD0",
@@ -2823,6 +3067,8 @@
        "side": true
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "color": "#C9CDD0",
@@ -2830,6 +3076,8 @@
        "side": true
       },
       {
+       "id": "runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner.stl",
        "name": "Runner",
        "color": "#C9CDD0",
@@ -2839,6 +3087,8 @@
        "slides": 0.5
       },
       {
+       "id": "runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner's stop",
        "color": "#C9CDD0",
@@ -2848,6 +3098,8 @@
        "slides": 0.5
       },
       {
+       "id": "runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner.stl",
        "name": "Runner",
        "color": "#C9CDD0",
@@ -2857,6 +3109,8 @@
        "slides": 0.5
       },
       {
+       "id": "runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner's stop",
        "color": "#C9CDD0",
@@ -2866,6 +3120,8 @@
        "slides": 0.5
       },
       {
+       "id": "hole-deck",
+       "groups": ["drawer"],
        "file": "models/v13/{id}/{id}_hole-deck.stl",
        "name": "Hole deck",
        "color": "#4A4F54",
@@ -2874,6 +3130,8 @@
        "explode": [0, 0, 30.0]
       },
       {
+       "id": "silica-cassette",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-tall.stl",
        "name": "Silica cassette",
        "color": "#ECEBE6",
@@ -2882,6 +3140,8 @@
        "explode": [0, 0, 30.0]
       },
       {
+       "id": "silica-cassette-lid",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-lid-tall.stl",
        "name": "Silica cassette's lid",
        "color": "#ECEBE6",
@@ -2891,6 +3151,8 @@
        "explode": [0, 0, 60.0]
       },
       {
+       "id": "front-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/front-knob-tall-hexagons.stl",
        "name": "Knob front",
        "color": "{color}",
@@ -2902,6 +3164,8 @@
        "front": "knob"
       },
       {
+       "id": "knob",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-tall.stl",
        "name": "Knob",
        "color": "#1B1D1F",
@@ -2913,6 +3177,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-bar",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-bar-tall.stl",
        "name": "Knob's bar",
        "color": "#C9CDD0",
@@ -2925,6 +3191,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-roof",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-roof-tall.stl",
        "name": "Knob's roof",
        "color": "#1B1D1F",
@@ -2935,6 +3203,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-cam",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-cam-tall.stl",
        "name": "Knob's cam",
        "color": "#1B1D1F",
@@ -2946,6 +3216,8 @@
        "front": "knob"
       },
       {
+       "id": "bolt-left",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-tall-left.stl",
        "name": "Bolt",
        "color": "#1B1D1F",
@@ -2956,6 +3228,8 @@
        "front": "knob"
       },
       {
+       "id": "bolt-right",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-tall-right.stl",
        "name": "Bolt",
        "color": "#1B1D1F",
@@ -2966,6 +3240,8 @@
        "front": "knob"
       },
       {
+       "id": "card-knob",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-knob.stl",
        "name": "Card",
        "color": "#1B1D1F",
@@ -2976,6 +3252,8 @@
        "front": "knob"
       },
       {
+       "id": "front-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/front-pull-tall.stl",
        "name": "Pull front",
        "color": "{color}",
@@ -2986,6 +3264,8 @@
        "front": "pull"
       },
       {
+       "id": "card-pull",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-pull.stl",
        "name": "Card",
        "color": "#1B1D1F",
@@ -2996,6 +3276,8 @@
        "front": "pull"
       },
       {
+       "id": "cord",
+       "groups": ["front"],
        "file": "models/v13/shared/_assembly/cord-tall.stl",
        "name": "Seal cord",
        "color": "#1E2328",
@@ -3005,6 +3287,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-cord",
+       "groups": ["front"],
        "file": "models/v13/shared/_assembly/knob-cord-tall.stl",
        "name": "Knob's cord",
        "color": "#1E2328",
@@ -3014,6 +3298,8 @@
        "front": "knob"
       },
       {
+       "id": "strip",
+       "groups": ["front"],
        "file": "models/v13/shared/_assembly/strip-tall.stl",
        "name": "Seal strip",
        "color": "#1E2328",
@@ -3025,10 +3311,13 @@
      ],
      "print_parts": [
       {
+       "id": "frame",
+       "groups": ["frame"],
        "file": "models/v13/shared/frame.stl",
        "name": "Frame",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "23h31",
        "g": 278.6,
        "nozzle_0.6": {"time": "11h50", "g": 292.0},
@@ -3036,47 +3325,56 @@
        "profile": "shell"
       },
       {
+       "id": "runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner.stl",
        "name": "Runner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "1h03",
        "g": 15.5,
        "nozzle_0.6": {"time": "0h33", "g": 15.6},
        "brim": 3,
        "profile": "solid",
-       "qty": 2,
        "per": "drawer"
       },
       {
+       "id": "runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner's stop",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "0h02",
        "g": 0.3,
        "nozzle_0.6": {"time": "0h02", "g": 0.33},
        "brim": 3,
        "profile": "solid",
-       "qty": 2,
        "per": "drawer"
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "0h10",
        "g": 1.5,
        "nozzle_0.6": {"time": "0h05", "g": 1.5},
        "profile": "solid",
-       "qty": 2,
        "per": "drawer"
       },
       {
+       "id": "tray",
+       "groups": ["drawer"],
        "file": "models/v13/{id}/{id}_tray.stl",
        "name": "Tray",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "7h32",
        "g": 78.2,
        "nozzle_0.6": {"time": "4h06", "g": 88.4},
@@ -3085,9 +3383,12 @@
        "per": "drawer"
       },
       {
+       "id": "hole-deck",
+       "groups": ["drawer"],
        "file": "models/v13/{id}/{id}_hole-deck.stl",
        "name": "Hole deck",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "1h04",
        "g": 11.2,
        "nozzle_0.6": {"time": "0h36", "g": 13.3},
@@ -3095,10 +3396,13 @@
        "per": "drawer"
       },
       {
+       "id": "silica-cassette",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-tall.stl",
        "name": "Silica cassette",
        "mat": "petg",
        "color": "#ECEBE6",
+       "qty": 1,
        "time": "2h38",
        "g": 17.8,
        "nozzle_0.6": {"time": "1h32", "g": 17.7},
@@ -3107,10 +3411,13 @@
        "per": "drawer"
       },
       {
+       "id": "silica-cassette-lid",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-lid-tall.stl",
        "name": "Silica cassette's lid",
        "mat": "petg",
        "color": "#ECEBE6",
+       "qty": 1,
        "time": "0h12",
        "g": 1.8,
        "nozzle_0.6": {"time": "0h07", "g": 1.8},
@@ -3119,10 +3426,13 @@
        "per": "drawer"
       },
       {
+       "id": "front-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/front-knob-tall-hexagons.stl",
        "name": "Knob front",
        "mat": "petg",
        "color": "{color}",
+       "qty": 1,
        "time": "3h51",
        "g": 55.6,
        "nozzle_0.6": {"time": "1h59", "g": 63.0},
@@ -3131,10 +3441,13 @@
        "front": "knob"
       },
       {
+       "id": "knob",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-tall.stl",
        "name": "Knob",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h32",
        "g": 6.8,
        "nozzle_0.6": {"time": "0h17", "g": 7.7},
@@ -3143,10 +3456,13 @@
        "front": "knob"
       },
       {
+       "id": "knob-bar",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-bar-tall.stl",
        "name": "Knob's bar",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h13",
        "g": 2.7,
        "nozzle_0.6": {"time": "0h07", "g": 3.0},
@@ -3156,10 +3472,13 @@
        "front": "knob"
       },
       {
+       "id": "knob-roof",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-roof-tall.stl",
        "name": "Knob's roof",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h05",
        "g": 1.0,
        "nozzle_0.6": {"time": "0h03", "g": 1.3},
@@ -3168,10 +3487,13 @@
        "front": "knob"
       },
       {
+       "id": "knob-cam",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-cam-tall.stl",
        "name": "Knob's cam",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h21",
        "g": 4.2,
        "nozzle_0.6": {"time": "0h12", "g": 5.0},
@@ -3180,10 +3502,13 @@
        "front": "knob"
       },
       {
+       "id": "bolt-left",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-tall-left.stl",
        "name": "Bolt",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h39",
        "g": 6.9,
        "nozzle_0.6": {"time": "0h21", "g": 7.0},
@@ -3193,10 +3518,13 @@
        "front": "knob"
       },
       {
+       "id": "bolt-right",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-tall-right.stl",
        "name": "Bolt",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h39",
        "g": 6.9,
        "nozzle_0.6": {"time": "0h21", "g": 6.9},
@@ -3206,9 +3534,12 @@
        "front": "knob"
       },
       {
+       "id": "card-knob",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-knob.stl",
        "name": "Card",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h12",
        "g": 3.0,
        "nozzle_0.6": {"time": "0h08", "g": 4.2},
@@ -3217,10 +3548,13 @@
        "front": "knob"
       },
       {
+       "id": "front-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/front-pull-tall.stl",
        "name": "Pull front",
        "mat": "petg",
        "color": "{color}",
+       "qty": 1,
        "time": "2h46",
        "g": 42.7,
        "nozzle_0.6": {"time": "1h31", "g": 50.9},
@@ -3229,9 +3563,12 @@
        "front": "pull"
       },
       {
+       "id": "card-pull",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-pull.stl",
        "name": "Card",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h52",
        "g": 11.0,
        "nozzle_0.6": {"time": "0h30", "g": 13.3},
@@ -3240,27 +3577,73 @@
        "front": "pull"
       },
       {
+       "id": "cord",
+       "groups": ["front"],
        "name": "Seal cord (3 mm round, soft closed-cell silicone sponge, ASTM 2C1)",
        "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
        "length_mm": 371,
        "per": "drawer",
        "front": "knob"
       },
-      {"name": "Cord round the knob", "mat": "foam", "length_mm": 100, "per": "drawer", "front": "knob"},
       {
+       "id": "knob-cord",
+       "groups": ["front"],
+       "name": "Cord round the knob",
+       "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
+       "length_mm": 100,
+       "per": "drawer",
+       "front": "knob"
+      },
+      {
+       "id": "strip",
+       "groups": ["front"],
        "name": "Seal strip (6 × 3 mm, self-adhesive)",
        "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
        "length_mm": 353,
        "per": "drawer",
        "front": "pull"
       },
-      {"name": "Cord for the mouth test", "mat": "foam", "length_mm": 371, "once": true, "front": "knob"},
-      {"name": "Seal strip for the mouth test", "mat": "foam", "length_mm": 263, "once": true, "front": "pull"},
       {
+       "id": "test-cord",
+       "groups": ["front"],
+       "name": "Cord for the mouth test",
+       "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
+       "length_mm": 371,
+       "once": true,
+       "front": "knob"
+      },
+      {
+       "id": "test-strip",
+       "groups": ["front"],
+       "name": "Seal strip for the mouth test",
+       "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
+       "length_mm": 263,
+       "once": true,
+       "front": "pull"
+      },
+      {
+       "id": "test-mouth",
+       "groups": ["frame"],
        "file": "models/v13/shared/test-mouth.stl",
        "name": "Mouth test, front of a bay",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "4h18",
        "g": 50.3,
        "nozzle_0.6": {"time": "2h12", "g": 51.7},
@@ -3269,9 +3652,12 @@
        "once": true
       },
       {
+       "id": "test-tray",
+       "groups": ["drawer"],
        "file": "models/v13/shared/test-tray.stl",
        "name": "Mouth test, front of a tray",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "1h54",
        "g": 19.7,
        "nozzle_0.6": {"time": "1h04", "g": 23.0},
@@ -3280,9 +3666,12 @@
        "once": true
       },
       {
+       "id": "test-rail",
+       "groups": ["runners"],
        "file": "models/v13/shared/test-rail.stl",
        "name": "Runner test, a tray's side",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h41",
        "g": 7.2,
        "nozzle_0.6": {"time": "0h24", "g": 8.3},
@@ -3291,10 +3680,13 @@
        "once": true
       },
       {
+       "id": "test-channel",
+       "groups": ["runners"],
        "file": "models/v13/shared/test-channel.stl",
        "name": "Runner test, a frame's side",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "2h01",
        "g": 20.4,
        "nozzle_0.6": {"time": "0h58", "g": 19.8},
@@ -3303,10 +3695,13 @@
        "once": true
       },
       {
+       "id": "test-runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/test-runner.stl",
        "name": "Runner test, a runner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h51",
        "g": 12.5,
        "nozzle_0.6": {"time": "0h27", "g": 12.6},
@@ -3315,10 +3710,13 @@
        "once": true
       },
       {
+       "id": "test-runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner test, a runner's stop",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h02",
        "g": 0.3,
        "nozzle_0.6": {"time": "0h02", "g": 0.33},
@@ -3327,10 +3725,13 @@
        "once": true
       },
       {
+       "id": "test-runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner test, a runner's spring",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h10",
        "g": 1.5,
        "nozzle_0.6": {"time": "0h05", "g": 1.5},
@@ -3338,10 +3739,13 @@
        "once": true
       },
       {
+       "id": "test-corner-low",
+       "groups": ["joining"],
        "file": "models/v13/shared/test-corner-low.stl",
        "name": "Clip test, a frame's upper corner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h43",
        "g": 8.7,
        "nozzle_0.6": {"time": "0h21", "g": 7.9},
@@ -3350,23 +3754,28 @@
        "once": true
       },
       {
+       "id": "test-corner-high",
+       "groups": ["joining"],
        "file": "models/v13/shared/test-corner-high.stl",
        "name": "Clip test, a frame's lower corner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "1h12",
        "g": 13.7,
        "nozzle_0.6": {"time": "0h37", "g": 14.1},
        "brim": 5,
        "profile": "shell",
-       "qty": 2,
        "once": true
       },
       {
+       "id": "test-clip",
+       "groups": ["joining"],
        "file": "models/v13/shared/clip.stl",
        "name": "Clip test, a clip",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h04",
        "g": 0.51,
        "nozzle_0.6": {"time": "0h02", "g": 0.51},
@@ -3374,9 +3783,12 @@
        "once": true
       },
       {
+       "id": "test-deck-click-tray",
+       "groups": ["drawer"],
        "file": "models/v13/{id}/{id}_deck-click-tray.stl",
        "name": "Deck-click test, strip of the tray",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h56",
        "g": 8.7,
        "nozzle_0.6": {"time": "0h28", "g": 8.5},
@@ -3384,9 +3796,12 @@
        "once": true
       },
       {
+       "id": "test-deck-click-deck",
+       "groups": ["drawer"],
        "file": "models/v13/{id}/{id}_deck-click-deck.stl",
        "name": "Deck-click test, strip of the deck",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h16",
        "g": 2.7,
        "nozzle_0.6": {"time": "0h09", "g": 3.2},
@@ -3394,10 +3809,13 @@
        "once": true
       },
       {
+       "id": "test-front-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/front-knob-small-hexagons.stl",
        "name": "Mouth test, knob front",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "2h22",
        "g": 31.7,
        "nozzle_0.6": {"time": "1h15", "g": 35.9},
@@ -3406,10 +3824,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-small.stl",
        "name": "Mouth test, knob",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h28",
        "g": 5.7,
        "nozzle_0.6": {"time": "0h15", "g": 6.3},
@@ -3418,10 +3839,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob-bar",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-bar-small.stl",
        "name": "Mouth test, knob's bar",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h12",
        "g": 2.3,
        "nozzle_0.6": {"time": "0h07", "g": 2.5},
@@ -3431,10 +3855,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob-roof",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-roof-small.stl",
        "name": "Mouth test, knob's roof",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h04",
        "g": 0.9,
        "nozzle_0.6": {"time": "0h02", "g": 1.1},
@@ -3443,10 +3870,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob-cam",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-cam-small.stl",
        "name": "Mouth test, knob's cam",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h19",
        "g": 3.6,
        "nozzle_0.6": {"time": "0h11", "g": 4.2},
@@ -3455,10 +3885,13 @@
        "front": "knob"
       },
       {
+       "id": "test-bolt-left",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-left.stl",
        "name": "Mouth test, bolt",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h16",
        "g": 3.2,
        "nozzle_0.6": {"time": "0h08", "g": 3.3},
@@ -3468,10 +3901,13 @@
        "front": "knob"
       },
       {
+       "id": "test-bolt-right",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-right.stl",
        "name": "Mouth test, bolt",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h16",
        "g": 3.2,
        "nozzle_0.6": {"time": "0h08", "g": 3.2},
@@ -3481,9 +3917,12 @@
        "front": "knob"
       },
       {
+       "id": "test-card-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/test-card-knob.stl",
        "name": "Mouth test, card without its letters",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h09",
        "g": 2.2,
        "nozzle_0.6": {"time": "0h06", "g": 3.0},
@@ -3492,10 +3931,13 @@
        "front": "knob"
       },
       {
+       "id": "test-front-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/front-pull-small.stl",
        "name": "Mouth test, pull front",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "1h40",
        "g": 23.5,
        "nozzle_0.6": {"time": "0h54", "g": 27.0},
@@ -3504,9 +3946,12 @@
        "front": "pull"
       },
       {
+       "id": "test-card-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/test-card-pull.stl",
        "name": "Mouth test, card without its letters",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h15",
        "g": 4.0,
        "nozzle_0.6": {"time": "0h10", "g": 5.5},
@@ -5330,20 +5775,33 @@
      },
      "parts": [
       {
+       "id": "frame",
+       "groups": ["frame"],
        "file": "models/v13/shared/frame.stl",
        "name": "Frame",
        "color": "#1B1D1F",
        "at": [-10.35, 0.0, -5.3],
        "stand": true
       },
-      {"file": "models/v13/shared/divider.stl", "name": "Divider", "color": "#1B1D1F", "at": [-7.1, 0.1, 35.1]},
       {
+       "id": "divider",
+       "groups": ["frame"],
+       "file": "models/v13/shared/divider.stl",
+       "name": "Divider",
+       "color": "#1B1D1F",
+       "at": [-7.1, 0.1, 35.1]
+      },
+      {
+       "id": "divider-cords",
+       "groups": ["frame"],
        "file": "models/v13/shared/_assembly/divider-cords.stl",
        "name": "Divider's cords",
        "color": "#1E2328",
        "at": [0, 0, 0]
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "color": "#C9CDD0",
@@ -5351,6 +5809,8 @@
        "side": true
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "color": "#C9CDD0",
@@ -5358,6 +5818,8 @@
        "side": true
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "color": "#C9CDD0",
@@ -5365,6 +5827,8 @@
        "side": true
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "color": "#C9CDD0",
@@ -5372,6 +5836,8 @@
        "side": true
       },
       {
+       "id": "runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner.stl",
        "name": "Runner",
        "color": "#C9CDD0",
@@ -5381,6 +5847,8 @@
        "slides": 0.5
       },
       {
+       "id": "runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner's stop",
        "color": "#C9CDD0",
@@ -5390,6 +5858,8 @@
        "slides": 0.5
       },
       {
+       "id": "runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner.stl",
        "name": "Runner",
        "color": "#C9CDD0",
@@ -5399,6 +5869,8 @@
        "slides": 0.5
       },
       {
+       "id": "runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner's stop",
        "color": "#C9CDD0",
@@ -5408,6 +5880,8 @@
        "slides": 0.5
       },
       {
+       "id": "foam-pad",
+       "groups": ["drawer"],
        "file": "models/v13/{id}/{id}_foam-pad.stl",
        "name": "Foam pad",
        "color": "#3B4550",
@@ -5416,6 +5890,8 @@
        "explode": [0, 0, 30.0]
       },
       {
+       "id": "silica-cassette",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-small.stl",
        "name": "Silica cassette",
        "color": "#ECEBE6",
@@ -5424,6 +5900,8 @@
        "explode": [0, 0, 30.0]
       },
       {
+       "id": "silica-cassette-lid",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-lid-small.stl",
        "name": "Silica cassette's lid",
        "color": "#ECEBE6",
@@ -5433,6 +5911,8 @@
        "explode": [0, 0, 60.0]
       },
       {
+       "id": "front-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/front-knob-small-stripes.stl",
        "name": "Knob front",
        "color": "{color}",
@@ -5444,6 +5924,8 @@
        "front": "knob"
       },
       {
+       "id": "knob",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-small.stl",
        "name": "Knob",
        "color": "#1B1D1F",
@@ -5455,6 +5937,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-bar",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-bar-small.stl",
        "name": "Knob's bar",
        "color": "#C9CDD0",
@@ -5467,6 +5951,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-roof",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-roof-small.stl",
        "name": "Knob's roof",
        "color": "#1B1D1F",
@@ -5477,6 +5963,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-cam",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-cam-small.stl",
        "name": "Knob's cam",
        "color": "#1B1D1F",
@@ -5488,6 +5976,8 @@
        "front": "knob"
       },
       {
+       "id": "bolt-left",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-left.stl",
        "name": "Bolt",
        "color": "#1B1D1F",
@@ -5498,6 +5988,8 @@
        "front": "knob"
       },
       {
+       "id": "bolt-right",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-right.stl",
        "name": "Bolt",
        "color": "#1B1D1F",
@@ -5508,6 +6000,8 @@
        "front": "knob"
       },
       {
+       "id": "card-knob",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-knob.stl",
        "name": "Card",
        "color": "#1B1D1F",
@@ -5518,6 +6012,8 @@
        "front": "knob"
       },
       {
+       "id": "front-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/front-pull-small.stl",
        "name": "Pull front",
        "color": "{color}",
@@ -5528,6 +6024,8 @@
        "front": "pull"
       },
       {
+       "id": "card-pull",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-pull-foam.stl",
        "name": "Card",
        "color": "#1B1D1F",
@@ -5538,6 +6036,8 @@
        "front": "pull"
       },
       {
+       "id": "cord",
+       "groups": ["front"],
        "file": "models/v13/shared/_assembly/cord-small.stl",
        "name": "Seal cord",
        "color": "#1E2328",
@@ -5547,6 +6047,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-cord",
+       "groups": ["front"],
        "file": "models/v13/shared/_assembly/knob-cord-small.stl",
        "name": "Knob's cord",
        "color": "#1E2328",
@@ -5556,6 +6058,8 @@
        "front": "knob"
       },
       {
+       "id": "strip",
+       "groups": ["front"],
        "file": "models/v13/shared/_assembly/strip-small.stl",
        "name": "Seal strip",
        "color": "#1E2328",
@@ -5567,10 +6071,13 @@
      ],
      "print_parts": [
       {
+       "id": "frame",
+       "groups": ["frame"],
        "file": "models/v13/shared/frame.stl",
        "name": "Frame",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "23h31",
        "g": 278.6,
        "nozzle_0.6": {"time": "11h50", "g": 292.0},
@@ -5578,10 +6085,13 @@
        "profile": "shell"
       },
       {
+       "id": "divider",
+       "groups": ["frame"],
        "file": "models/v13/shared/divider.stl",
        "name": "Divider",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "2h32",
        "g": 40.6,
        "nozzle_0.6": {"time": "1h32", "g": 52.0},
@@ -5589,47 +6099,56 @@
        "profile": "shell"
       },
       {
+       "id": "runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner.stl",
        "name": "Runner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "1h03",
        "g": 15.5,
        "nozzle_0.6": {"time": "0h33", "g": 15.6},
        "brim": 3,
        "profile": "solid",
-       "qty": 2,
        "per": "drawer"
       },
       {
+       "id": "runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner's stop",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "0h02",
        "g": 0.3,
        "nozzle_0.6": {"time": "0h02", "g": 0.33},
        "brim": 3,
        "profile": "solid",
-       "qty": 2,
        "per": "drawer"
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "0h10",
        "g": 1.5,
        "nozzle_0.6": {"time": "0h05", "g": 1.5},
        "profile": "solid",
-       "qty": 2,
        "per": "drawer"
       },
       {
+       "id": "tray",
+       "groups": ["drawer"],
        "file": "models/v13/{id}/{id}_tray-foam.stl",
        "name": "Tray",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "5h36",
        "g": 62.8,
        "nozzle_0.6": {"time": "3h08", "g": 69.4},
@@ -5638,10 +6157,13 @@
        "per": "drawer"
       },
       {
+       "id": "silica-cassette",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-small.stl",
        "name": "Silica cassette",
        "mat": "petg",
        "color": "#ECEBE6",
+       "qty": 1,
        "time": "1h06",
        "g": 7.7,
        "nozzle_0.6": {"time": "0h37", "g": 7.7},
@@ -5650,10 +6172,13 @@
        "per": "drawer"
       },
       {
+       "id": "silica-cassette-lid",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-lid-small.stl",
        "name": "Silica cassette's lid",
        "mat": "petg",
        "color": "#ECEBE6",
+       "qty": 1,
        "time": "0h12",
        "g": 1.8,
        "nozzle_0.6": {"time": "0h07", "g": 1.8},
@@ -5662,10 +6187,13 @@
        "per": "drawer"
       },
       {
+       "id": "front-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/front-knob-small-stripes.stl",
        "name": "Knob front",
        "mat": "petg",
        "color": "{color}",
+       "qty": 1,
        "time": "2h20",
        "g": 31.9,
        "nozzle_0.6": {"time": "1h15", "g": 36.1},
@@ -5674,10 +6202,13 @@
        "front": "knob"
       },
       {
+       "id": "knob",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-small.stl",
        "name": "Knob",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h28",
        "g": 5.7,
        "nozzle_0.6": {"time": "0h15", "g": 6.3},
@@ -5686,10 +6217,13 @@
        "front": "knob"
       },
       {
+       "id": "knob-bar",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-bar-small.stl",
        "name": "Knob's bar",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h12",
        "g": 2.3,
        "nozzle_0.6": {"time": "0h07", "g": 2.5},
@@ -5699,10 +6233,13 @@
        "front": "knob"
       },
       {
+       "id": "knob-roof",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-roof-small.stl",
        "name": "Knob's roof",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h04",
        "g": 0.9,
        "nozzle_0.6": {"time": "0h02", "g": 1.1},
@@ -5711,10 +6248,13 @@
        "front": "knob"
       },
       {
+       "id": "knob-cam",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-cam-small.stl",
        "name": "Knob's cam",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h19",
        "g": 3.6,
        "nozzle_0.6": {"time": "0h11", "g": 4.2},
@@ -5723,10 +6263,13 @@
        "front": "knob"
       },
       {
+       "id": "bolt-left",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-left.stl",
        "name": "Bolt",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h16",
        "g": 3.2,
        "nozzle_0.6": {"time": "0h08", "g": 3.3},
@@ -5736,10 +6279,13 @@
        "front": "knob"
       },
       {
+       "id": "bolt-right",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-right.stl",
        "name": "Bolt",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h16",
        "g": 3.2,
        "nozzle_0.6": {"time": "0h08", "g": 3.2},
@@ -5749,9 +6295,12 @@
        "front": "knob"
       },
       {
+       "id": "card-knob",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-knob.stl",
        "name": "Card",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h10",
        "g": 2.3,
        "nozzle_0.6": {"time": "0h06", "g": 3.0},
@@ -5760,10 +6309,13 @@
        "front": "knob"
       },
       {
+       "id": "front-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/front-pull-small.stl",
        "name": "Pull front",
        "mat": "petg",
        "color": "{color}",
+       "qty": 1,
        "time": "1h40",
        "g": 23.5,
        "nozzle_0.6": {"time": "0h54", "g": 27.0},
@@ -5772,9 +6324,12 @@
        "front": "pull"
       },
       {
+       "id": "card-pull",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-pull-foam.stl",
        "name": "Card",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h21",
        "g": 4.3,
        "nozzle_0.6": {"time": "0h12", "g": 5.1},
@@ -5782,30 +6337,95 @@
        "per": "drawer",
        "front": "pull"
       },
-      {"name": "Foam pad (cut, 6.35 mm sheet)", "mat": "foam", "area_cm2": 84.0, "thickness": 6.35, "per": "drawer"},
       {
+       "id": "foam-pad",
+       "groups": ["drawer"],
+       "name": "Foam pad (cut, 6.35 mm sheet)",
+       "mat": "foam",
+       "color": "#3B4550",
+       "qty": 1,
+       "area_cm2": 84.0,
+       "thickness": 6.35,
+       "per": "drawer"
+      },
+      {
+       "id": "cord",
+       "groups": ["front"],
        "name": "Seal cord (3 mm round, soft closed-cell silicone sponge, ASTM 2C1)",
        "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
        "length_mm": 281,
        "per": "drawer",
        "front": "knob"
       },
-      {"name": "Cord round the knob", "mat": "foam", "length_mm": 90, "per": "drawer", "front": "knob"},
       {
+       "id": "knob-cord",
+       "groups": ["front"],
+       "name": "Cord round the knob",
+       "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
+       "length_mm": 90,
+       "per": "drawer",
+       "front": "knob"
+      },
+      {
+       "id": "strip",
+       "groups": ["front"],
        "name": "Seal strip (6 × 3 mm, self-adhesive)",
        "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
        "length_mm": 263,
        "per": "drawer",
        "front": "pull"
       },
-      {"name": "Cord in the divider's ends", "mat": "foam", "length_mm": 18.4},
-      {"name": "Cord for the mouth test", "mat": "foam", "length_mm": 371, "once": true, "front": "knob"},
-      {"name": "Seal strip for the mouth test", "mat": "foam", "length_mm": 263, "once": true, "front": "pull"},
       {
+       "id": "divider-cords",
+       "groups": ["frame"],
+       "name": "Cord in the divider's ends",
+       "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
+       "length_mm": 18.4
+      },
+      {
+       "id": "test-cord",
+       "groups": ["front"],
+       "name": "Cord for the mouth test",
+       "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
+       "length_mm": 371,
+       "once": true,
+       "front": "knob"
+      },
+      {
+       "id": "test-strip",
+       "groups": ["front"],
+       "name": "Seal strip for the mouth test",
+       "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
+       "length_mm": 263,
+       "once": true,
+       "front": "pull"
+      },
+      {
+       "id": "test-mouth",
+       "groups": ["frame"],
        "file": "models/v13/shared/test-mouth.stl",
        "name": "Mouth test, front of a bay",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "4h18",
        "g": 50.3,
        "nozzle_0.6": {"time": "2h12", "g": 51.7},
@@ -5814,9 +6434,12 @@
        "once": true
       },
       {
+       "id": "test-tray",
+       "groups": ["drawer"],
        "file": "models/v13/shared/test-tray.stl",
        "name": "Mouth test, front of a tray",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "1h54",
        "g": 19.7,
        "nozzle_0.6": {"time": "1h04", "g": 23.0},
@@ -5825,9 +6448,12 @@
        "once": true
       },
       {
+       "id": "test-rail",
+       "groups": ["runners"],
        "file": "models/v13/shared/test-rail.stl",
        "name": "Runner test, a tray's side",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h41",
        "g": 7.2,
        "nozzle_0.6": {"time": "0h24", "g": 8.3},
@@ -5836,10 +6462,13 @@
        "once": true
       },
       {
+       "id": "test-channel",
+       "groups": ["runners"],
        "file": "models/v13/shared/test-channel.stl",
        "name": "Runner test, a frame's side",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "2h01",
        "g": 20.4,
        "nozzle_0.6": {"time": "0h58", "g": 19.8},
@@ -5848,10 +6477,13 @@
        "once": true
       },
       {
+       "id": "test-runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/test-runner.stl",
        "name": "Runner test, a runner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h51",
        "g": 12.5,
        "nozzle_0.6": {"time": "0h27", "g": 12.6},
@@ -5860,10 +6492,13 @@
        "once": true
       },
       {
+       "id": "test-runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner test, a runner's stop",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h02",
        "g": 0.3,
        "nozzle_0.6": {"time": "0h02", "g": 0.33},
@@ -5872,10 +6507,13 @@
        "once": true
       },
       {
+       "id": "test-runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner test, a runner's spring",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h10",
        "g": 1.5,
        "nozzle_0.6": {"time": "0h05", "g": 1.5},
@@ -5883,10 +6521,13 @@
        "once": true
       },
       {
+       "id": "test-corner-low",
+       "groups": ["joining"],
        "file": "models/v13/shared/test-corner-low.stl",
        "name": "Clip test, a frame's upper corner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h43",
        "g": 8.7,
        "nozzle_0.6": {"time": "0h21", "g": 7.9},
@@ -5895,23 +6536,28 @@
        "once": true
       },
       {
+       "id": "test-corner-high",
+       "groups": ["joining"],
        "file": "models/v13/shared/test-corner-high.stl",
        "name": "Clip test, a frame's lower corner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "1h12",
        "g": 13.7,
        "nozzle_0.6": {"time": "0h37", "g": 14.1},
        "brim": 5,
        "profile": "shell",
-       "qty": 2,
        "once": true
       },
       {
+       "id": "test-clip",
+       "groups": ["joining"],
        "file": "models/v13/shared/clip.stl",
        "name": "Clip test, a clip",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h04",
        "g": 0.51,
        "nozzle_0.6": {"time": "0h02", "g": 0.51},
@@ -5919,10 +6565,13 @@
        "once": true
       },
       {
+       "id": "test-front-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/front-knob-small-hexagons.stl",
        "name": "Mouth test, knob front",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "2h22",
        "g": 31.7,
        "nozzle_0.6": {"time": "1h15", "g": 35.9},
@@ -5931,10 +6580,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-small.stl",
        "name": "Mouth test, knob",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h28",
        "g": 5.7,
        "nozzle_0.6": {"time": "0h15", "g": 6.3},
@@ -5943,10 +6595,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob-bar",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-bar-small.stl",
        "name": "Mouth test, knob's bar",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h12",
        "g": 2.3,
        "nozzle_0.6": {"time": "0h07", "g": 2.5},
@@ -5956,10 +6611,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob-roof",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-roof-small.stl",
        "name": "Mouth test, knob's roof",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h04",
        "g": 0.9,
        "nozzle_0.6": {"time": "0h02", "g": 1.1},
@@ -5968,10 +6626,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob-cam",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-cam-small.stl",
        "name": "Mouth test, knob's cam",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h19",
        "g": 3.6,
        "nozzle_0.6": {"time": "0h11", "g": 4.2},
@@ -5980,10 +6641,13 @@
        "front": "knob"
       },
       {
+       "id": "test-bolt-left",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-left.stl",
        "name": "Mouth test, bolt",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h16",
        "g": 3.2,
        "nozzle_0.6": {"time": "0h08", "g": 3.3},
@@ -5993,10 +6657,13 @@
        "front": "knob"
       },
       {
+       "id": "test-bolt-right",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-right.stl",
        "name": "Mouth test, bolt",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h16",
        "g": 3.2,
        "nozzle_0.6": {"time": "0h08", "g": 3.2},
@@ -6006,9 +6673,12 @@
        "front": "knob"
       },
       {
+       "id": "test-card-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/test-card-knob.stl",
        "name": "Mouth test, card without its letters",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h09",
        "g": 2.2,
        "nozzle_0.6": {"time": "0h06", "g": 3.0},
@@ -6017,10 +6687,13 @@
        "front": "knob"
       },
       {
+       "id": "test-front-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/front-pull-small.stl",
        "name": "Mouth test, pull front",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "1h40",
        "g": 23.5,
        "nozzle_0.6": {"time": "0h54", "g": 27.0},
@@ -6029,9 +6702,12 @@
        "front": "pull"
       },
       {
+       "id": "test-card-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/test-card-pull.stl",
        "name": "Mouth test, card without its letters",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h15",
        "g": 4.0,
        "nozzle_0.6": {"time": "0h10", "g": 5.5},
@@ -6484,6 +7160,8 @@
      },
      "parts": [
       {
+       "id": "frame",
+       "groups": ["frame"],
        "file": "models/v13/shared/frame.stl",
        "name": "Frame",
        "color": "#1B1D1F",
@@ -6491,6 +7169,8 @@
        "stand": true
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "color": "#C9CDD0",
@@ -6498,6 +7178,8 @@
        "side": true
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "color": "#C9CDD0",
@@ -6505,6 +7187,8 @@
        "side": true
       },
       {
+       "id": "runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner.stl",
        "name": "Runner",
        "color": "#C9CDD0",
@@ -6514,6 +7198,8 @@
        "slides": 0.5
       },
       {
+       "id": "runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner's stop",
        "color": "#C9CDD0",
@@ -6523,6 +7209,8 @@
        "slides": 0.5
       },
       {
+       "id": "runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner.stl",
        "name": "Runner",
        "color": "#C9CDD0",
@@ -6532,6 +7220,8 @@
        "slides": 0.5
       },
       {
+       "id": "runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner's stop",
        "color": "#C9CDD0",
@@ -6541,6 +7231,8 @@
        "slides": 0.5
       },
       {
+       "id": "foam-pad",
+       "groups": ["drawer"],
        "file": "models/v13/{id}/{id}_foam-pad.stl",
        "name": "Foam pad",
        "color": "#3B4550",
@@ -6549,6 +7241,8 @@
        "explode": [0, 0, 30.0]
       },
       {
+       "id": "silica-cassette",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-tall.stl",
        "name": "Silica cassette",
        "color": "#ECEBE6",
@@ -6557,6 +7251,8 @@
        "explode": [0, 0, 30.0]
       },
       {
+       "id": "silica-cassette-lid",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-lid-tall.stl",
        "name": "Silica cassette's lid",
        "color": "#ECEBE6",
@@ -6566,6 +7262,8 @@
        "explode": [0, 0, 60.0]
       },
       {
+       "id": "front-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/front-knob-tall-stripes.stl",
        "name": "Knob front",
        "color": "{color}",
@@ -6577,6 +7275,8 @@
        "front": "knob"
       },
       {
+       "id": "knob",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-tall.stl",
        "name": "Knob",
        "color": "#1B1D1F",
@@ -6588,6 +7288,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-bar",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-bar-tall.stl",
        "name": "Knob's bar",
        "color": "#C9CDD0",
@@ -6600,6 +7302,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-roof",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-roof-tall.stl",
        "name": "Knob's roof",
        "color": "#1B1D1F",
@@ -6610,6 +7314,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-cam",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-cam-tall.stl",
        "name": "Knob's cam",
        "color": "#1B1D1F",
@@ -6621,6 +7327,8 @@
        "front": "knob"
       },
       {
+       "id": "bolt-left",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-tall-left.stl",
        "name": "Bolt",
        "color": "#1B1D1F",
@@ -6631,6 +7339,8 @@
        "front": "knob"
       },
       {
+       "id": "bolt-right",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-tall-right.stl",
        "name": "Bolt",
        "color": "#1B1D1F",
@@ -6641,6 +7351,8 @@
        "front": "knob"
       },
       {
+       "id": "card-knob",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-knob.stl",
        "name": "Card",
        "color": "#1B1D1F",
@@ -6651,6 +7363,8 @@
        "front": "knob"
       },
       {
+       "id": "front-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/front-pull-tall.stl",
        "name": "Pull front",
        "color": "{color}",
@@ -6661,6 +7375,8 @@
        "front": "pull"
       },
       {
+       "id": "card-pull",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-pull-foam.stl",
        "name": "Card",
        "color": "#1B1D1F",
@@ -6671,6 +7387,8 @@
        "front": "pull"
       },
       {
+       "id": "cord",
+       "groups": ["front"],
        "file": "models/v13/shared/_assembly/cord-tall.stl",
        "name": "Seal cord",
        "color": "#1E2328",
@@ -6680,6 +7398,8 @@
        "front": "knob"
       },
       {
+       "id": "knob-cord",
+       "groups": ["front"],
        "file": "models/v13/shared/_assembly/knob-cord-tall.stl",
        "name": "Knob's cord",
        "color": "#1E2328",
@@ -6689,6 +7409,8 @@
        "front": "knob"
       },
       {
+       "id": "strip",
+       "groups": ["front"],
        "file": "models/v13/shared/_assembly/strip-tall.stl",
        "name": "Seal strip",
        "color": "#1E2328",
@@ -6700,10 +7422,13 @@
      ],
      "print_parts": [
       {
+       "id": "frame",
+       "groups": ["frame"],
        "file": "models/v13/shared/frame.stl",
        "name": "Frame",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "23h31",
        "g": 278.6,
        "nozzle_0.6": {"time": "11h50", "g": 292.0},
@@ -6711,47 +7436,56 @@
        "profile": "shell"
       },
       {
+       "id": "runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner.stl",
        "name": "Runner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "1h03",
        "g": 15.5,
        "nozzle_0.6": {"time": "0h33", "g": 15.6},
        "brim": 3,
        "profile": "solid",
-       "qty": 2,
        "per": "drawer"
       },
       {
+       "id": "runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner's stop",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "0h02",
        "g": 0.3,
        "nozzle_0.6": {"time": "0h02", "g": 0.33},
        "brim": 3,
        "profile": "solid",
-       "qty": 2,
        "per": "drawer"
       },
       {
+       "id": "runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner's spring",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "0h10",
        "g": 1.5,
        "nozzle_0.6": {"time": "0h05", "g": 1.5},
        "profile": "solid",
-       "qty": 2,
        "per": "drawer"
       },
       {
+       "id": "tray",
+       "groups": ["drawer"],
        "file": "models/v13/{id}/{id}_tray-foam.stl",
        "name": "Tray",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "6h42",
        "g": 71.4,
        "nozzle_0.6": {"time": "3h46", "g": 81.5},
@@ -6760,10 +7494,13 @@
        "per": "drawer"
       },
       {
+       "id": "silica-cassette",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-tall.stl",
        "name": "Silica cassette",
        "mat": "petg",
        "color": "#ECEBE6",
+       "qty": 1,
        "time": "2h38",
        "g": 17.8,
        "nozzle_0.6": {"time": "1h32", "g": 17.7},
@@ -6772,10 +7509,13 @@
        "per": "drawer"
       },
       {
+       "id": "silica-cassette-lid",
+       "groups": ["silica"],
        "file": "models/v13/shared/silica-cassette-lid-tall.stl",
        "name": "Silica cassette's lid",
        "mat": "petg",
        "color": "#ECEBE6",
+       "qty": 1,
        "time": "0h12",
        "g": 1.8,
        "nozzle_0.6": {"time": "0h07", "g": 1.8},
@@ -6784,10 +7524,13 @@
        "per": "drawer"
       },
       {
+       "id": "front-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/front-knob-tall-stripes.stl",
        "name": "Knob front",
        "mat": "petg",
        "color": "{color}",
+       "qty": 1,
        "time": "3h43",
        "g": 55.8,
        "nozzle_0.6": {"time": "1h58", "g": 63.2},
@@ -6796,10 +7539,13 @@
        "front": "knob"
       },
       {
+       "id": "knob",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-tall.stl",
        "name": "Knob",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h32",
        "g": 6.8,
        "nozzle_0.6": {"time": "0h17", "g": 7.7},
@@ -6808,10 +7554,13 @@
        "front": "knob"
       },
       {
+       "id": "knob-bar",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-bar-tall.stl",
        "name": "Knob's bar",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h13",
        "g": 2.7,
        "nozzle_0.6": {"time": "0h07", "g": 3.0},
@@ -6821,10 +7570,13 @@
        "front": "knob"
       },
       {
+       "id": "knob-roof",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-roof-tall.stl",
        "name": "Knob's roof",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h05",
        "g": 1.0,
        "nozzle_0.6": {"time": "0h03", "g": 1.3},
@@ -6833,10 +7585,13 @@
        "front": "knob"
       },
       {
+       "id": "knob-cam",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-cam-tall.stl",
        "name": "Knob's cam",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h21",
        "g": 4.2,
        "nozzle_0.6": {"time": "0h12", "g": 5.0},
@@ -6845,10 +7600,13 @@
        "front": "knob"
       },
       {
+       "id": "bolt-left",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-tall-left.stl",
        "name": "Bolt",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h39",
        "g": 6.9,
        "nozzle_0.6": {"time": "0h21", "g": 7.0},
@@ -6858,10 +7616,13 @@
        "front": "knob"
       },
       {
+       "id": "bolt-right",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-tall-right.stl",
        "name": "Bolt",
        "mat": "petg",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h39",
        "g": 6.9,
        "nozzle_0.6": {"time": "0h21", "g": 6.9},
@@ -6871,9 +7632,12 @@
        "front": "knob"
       },
       {
+       "id": "card-knob",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-knob.stl",
        "name": "Card",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h12",
        "g": 3.0,
        "nozzle_0.6": {"time": "0h08", "g": 4.2},
@@ -6882,10 +7646,13 @@
        "front": "knob"
       },
       {
+       "id": "front-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/front-pull-tall.stl",
        "name": "Pull front",
        "mat": "petg",
        "color": "{color}",
+       "qty": 1,
        "time": "2h46",
        "g": 42.7,
        "nozzle_0.6": {"time": "1h31", "g": 50.9},
@@ -6894,9 +7661,12 @@
        "front": "pull"
       },
       {
+       "id": "card-pull",
+       "groups": ["front"],
        "file": "models/v13/{id}/{id}_card-pull-foam.stl",
        "name": "Card",
        "color": "#1B1D1F",
+       "qty": 1,
        "time": "0h52",
        "g": 11.6,
        "nozzle_0.6": {"time": "0h31", "g": 13.6},
@@ -6904,29 +7674,85 @@
        "per": "drawer",
        "front": "pull"
       },
-      {"name": "Foam pad (cut, 6.35 mm sheet)", "mat": "foam", "area_cm2": 85.9, "thickness": 6.35, "per": "drawer"},
       {
+       "id": "foam-pad",
+       "groups": ["drawer"],
+       "name": "Foam pad (cut, 6.35 mm sheet)",
+       "mat": "foam",
+       "color": "#3B4550",
+       "qty": 1,
+       "area_cm2": 85.9,
+       "thickness": 6.35,
+       "per": "drawer"
+      },
+      {
+       "id": "cord",
+       "groups": ["front"],
        "name": "Seal cord (3 mm round, soft closed-cell silicone sponge, ASTM 2C1)",
        "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
        "length_mm": 371,
        "per": "drawer",
        "front": "knob"
       },
-      {"name": "Cord round the knob", "mat": "foam", "length_mm": 100, "per": "drawer", "front": "knob"},
       {
+       "id": "knob-cord",
+       "groups": ["front"],
+       "name": "Cord round the knob",
+       "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
+       "length_mm": 100,
+       "per": "drawer",
+       "front": "knob"
+      },
+      {
+       "id": "strip",
+       "groups": ["front"],
        "name": "Seal strip (6 × 3 mm, self-adhesive)",
        "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
        "length_mm": 353,
        "per": "drawer",
        "front": "pull"
       },
-      {"name": "Cord for the mouth test", "mat": "foam", "length_mm": 371, "once": true, "front": "knob"},
-      {"name": "Seal strip for the mouth test", "mat": "foam", "length_mm": 263, "once": true, "front": "pull"},
       {
+       "id": "test-cord",
+       "groups": ["front"],
+       "name": "Cord for the mouth test",
+       "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
+       "length_mm": 371,
+       "once": true,
+       "front": "knob"
+      },
+      {
+       "id": "test-strip",
+       "groups": ["front"],
+       "name": "Seal strip for the mouth test",
+       "mat": "foam",
+       "color": "#1E2328",
+       "qty": 1,
+       "bought": true,
+       "length_mm": 263,
+       "once": true,
+       "front": "pull"
+      },
+      {
+       "id": "test-mouth",
+       "groups": ["frame"],
        "file": "models/v13/shared/test-mouth.stl",
        "name": "Mouth test, front of a bay",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "4h18",
        "g": 50.3,
        "nozzle_0.6": {"time": "2h12", "g": 51.7},
@@ -6935,9 +7761,12 @@
        "once": true
       },
       {
+       "id": "test-tray",
+       "groups": ["drawer"],
        "file": "models/v13/shared/test-tray.stl",
        "name": "Mouth test, front of a tray",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "1h54",
        "g": 19.7,
        "nozzle_0.6": {"time": "1h04", "g": 23.0},
@@ -6946,9 +7775,12 @@
        "once": true
       },
       {
+       "id": "test-rail",
+       "groups": ["runners"],
        "file": "models/v13/shared/test-rail.stl",
        "name": "Runner test, a tray's side",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h41",
        "g": 7.2,
        "nozzle_0.6": {"time": "0h24", "g": 8.3},
@@ -6957,10 +7789,13 @@
        "once": true
       },
       {
+       "id": "test-channel",
+       "groups": ["runners"],
        "file": "models/v13/shared/test-channel.stl",
        "name": "Runner test, a frame's side",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "2h01",
        "g": 20.4,
        "nozzle_0.6": {"time": "0h58", "g": 19.8},
@@ -6969,10 +7804,13 @@
        "once": true
       },
       {
+       "id": "test-runner",
+       "groups": ["runners"],
        "file": "models/v13/shared/test-runner.stl",
        "name": "Runner test, a runner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h51",
        "g": 12.5,
        "nozzle_0.6": {"time": "0h27", "g": 12.6},
@@ -6981,10 +7819,13 @@
        "once": true
       },
       {
+       "id": "test-runner-stop",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-stop.stl",
        "name": "Runner test, a runner's stop",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h02",
        "g": 0.3,
        "nozzle_0.6": {"time": "0h02", "g": 0.33},
@@ -6993,10 +7834,13 @@
        "once": true
       },
       {
+       "id": "test-runner-spring",
+       "groups": ["runners"],
        "file": "models/v13/shared/runner-spring.stl",
        "name": "Runner test, a runner's spring",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h10",
        "g": 1.5,
        "nozzle_0.6": {"time": "0h05", "g": 1.5},
@@ -7004,10 +7848,13 @@
        "once": true
       },
       {
+       "id": "test-corner-low",
+       "groups": ["joining"],
        "file": "models/v13/shared/test-corner-low.stl",
        "name": "Clip test, a frame's upper corner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h43",
        "g": 8.7,
        "nozzle_0.6": {"time": "0h21", "g": 7.9},
@@ -7016,23 +7863,28 @@
        "once": true
       },
       {
+       "id": "test-corner-high",
+       "groups": ["joining"],
        "file": "models/v13/shared/test-corner-high.stl",
        "name": "Clip test, a frame's lower corner",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 2,
        "time": "1h12",
        "g": 13.7,
        "nozzle_0.6": {"time": "0h37", "g": 14.1},
        "brim": 5,
        "profile": "shell",
-       "qty": 2,
        "once": true
       },
       {
+       "id": "test-clip",
+       "groups": ["joining"],
        "file": "models/v13/shared/clip.stl",
        "name": "Clip test, a clip",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h04",
        "g": 0.51,
        "nozzle_0.6": {"time": "0h02", "g": 0.51},
@@ -7040,10 +7892,13 @@
        "once": true
       },
       {
+       "id": "test-front-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/front-knob-small-hexagons.stl",
        "name": "Mouth test, knob front",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "2h22",
        "g": 31.7,
        "nozzle_0.6": {"time": "1h15", "g": 35.9},
@@ -7052,10 +7907,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-small.stl",
        "name": "Mouth test, knob",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h28",
        "g": 5.7,
        "nozzle_0.6": {"time": "0h15", "g": 6.3},
@@ -7064,10 +7922,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob-bar",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-bar-small.stl",
        "name": "Mouth test, knob's bar",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h12",
        "g": 2.3,
        "nozzle_0.6": {"time": "0h07", "g": 2.5},
@@ -7077,10 +7938,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob-roof",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-roof-small.stl",
        "name": "Mouth test, knob's roof",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h04",
        "g": 0.9,
        "nozzle_0.6": {"time": "0h02", "g": 1.1},
@@ -7089,10 +7953,13 @@
        "front": "knob"
       },
       {
+       "id": "test-knob-cam",
+       "groups": ["front"],
        "file": "models/v13/shared/knob-cam-small.stl",
        "name": "Mouth test, knob's cam",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h19",
        "g": 3.6,
        "nozzle_0.6": {"time": "0h11", "g": 4.2},
@@ -7101,10 +7968,13 @@
        "front": "knob"
       },
       {
+       "id": "test-bolt-left",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-left.stl",
        "name": "Mouth test, bolt",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h16",
        "g": 3.2,
        "nozzle_0.6": {"time": "0h08", "g": 3.3},
@@ -7114,10 +7984,13 @@
        "front": "knob"
       },
       {
+       "id": "test-bolt-right",
+       "groups": ["front"],
        "file": "models/v13/shared/bolt-small-right.stl",
        "name": "Mouth test, bolt",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "0h16",
        "g": 3.2,
        "nozzle_0.6": {"time": "0h08", "g": 3.2},
@@ -7127,9 +8000,12 @@
        "front": "knob"
       },
       {
+       "id": "test-card-knob",
+       "groups": ["front"],
        "file": "models/v13/shared/test-card-knob.stl",
        "name": "Mouth test, card without its letters",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h09",
        "g": 2.2,
        "nozzle_0.6": {"time": "0h06", "g": 3.0},
@@ -7138,10 +8014,13 @@
        "front": "knob"
       },
       {
+       "id": "test-front-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/front-pull-small.stl",
        "name": "Mouth test, pull front",
        "mat": "petg",
        "color": "#C9CDD0",
+       "qty": 1,
        "time": "1h40",
        "g": 23.5,
        "nozzle_0.6": {"time": "0h54", "g": 27.0},
@@ -7150,9 +8029,12 @@
        "front": "pull"
       },
       {
+       "id": "test-card-pull",
+       "groups": ["front"],
        "file": "models/v13/shared/test-card-pull.stl",
        "name": "Mouth test, card without its letters",
        "color": "#4A4F54",
+       "qty": 1,
        "time": "0h15",
        "g": 4.0,
        "nozzle_0.6": {"time": "0h10", "g": 5.5},
@@ -8402,9 +9284,11 @@
     "items": [
      {
       "id": "base",
+      "groups": ["base"],
       "file": "models/v13/shared/base.stl",
       "name": "Base",
       "color": "#C9CDD0",
+      "qty": 1,
       "time": "4h27",
       "g": 72.4,
       "nozzle_0.6": {"time": "2h28", "g": 88.5},
@@ -8414,9 +9298,11 @@
      },
      {
       "id": "foot-left",
+      "groups": ["base"],
       "file": "models/v13/shared/foot.stl",
       "name": "Foot",
       "color": "#C9CDD0",
+      "qty": 1,
       "time": "1h19",
       "g": 21.8,
       "nozzle_0.6": {"time": "0h40", "g": 22.1},
@@ -8426,9 +9312,11 @@
      },
      {
       "id": "foot-right",
+      "groups": ["base"],
       "file": "models/v13/shared/foot.stl",
       "name": "Foot",
       "color": "#C9CDD0",
+      "qty": 1,
       "time": "1h19",
       "g": 21.8,
       "nozzle_0.6": {"time": "0h40", "g": 22.1},
@@ -8438,9 +9326,11 @@
      },
      {
       "id": "cover-plain",
+      "groups": ["frame"],
       "file": "models/v13/shared/cover-plain.stl",
       "name": "Cover",
       "color": "#1B1D1F",
+      "qty": 1,
       "time": "3h16",
       "g": 53.9,
       "nozzle_0.6": {"time": "1h55", "g": 69.8},
@@ -8450,10 +9340,12 @@
      },
      {
       "id": "cover-handle",
+      "groups": ["carrying"],
       "file": "models/v13/shared/cover-handle.stl",
       "name": "Handle's cover",
       "mat": "petg",
       "color": "#1B1D1F",
+      "qty": 1,
       "time": "4h10",
       "g": 69.7,
       "nozzle_0.6": {"time": "2h21", "g": 88.0},
@@ -8463,10 +9355,12 @@
      },
      {
       "id": "handle",
+      "groups": ["carrying"],
       "file": "models/v13/shared/handle.stl",
       "name": "Handle",
       "mat": "petg",
       "color": "#C9CDD0",
+      "qty": 1,
       "time": "4h28",
       "g": 56.1,
       "nozzle_0.6": {"time": "2h09", "g": 59.1},
@@ -8476,10 +9370,12 @@
      },
      {
       "id": "handle-lock",
+      "groups": ["carrying"],
       "file": "models/v13/shared/handle-lock.stl",
       "name": "Handle's lock",
       "mat": "petg",
       "color": "#C9CDD0",
+      "qty": 1,
       "time": "0h06",
       "g": 1.2,
       "nozzle_0.6": {"time": "0h03", "g": 1.2},
@@ -8488,10 +9384,12 @@
      },
      {
       "id": "tie",
+      "groups": ["joining"],
       "file": "models/v13/shared/tie.stl",
       "name": "Wall tie",
       "mat": "petg",
       "color": "#C9CDD0",
+      "qty": 1,
       "time": "0h58",
       "g": 11.2,
       "nozzle_0.6": {"time": "0h33", "g": 12.8},
@@ -8502,10 +9400,12 @@
      },
      {
       "id": "pin",
+      "groups": ["joining"],
       "file": "models/v13/shared/pin.stl",
       "name": "Pin",
       "mat": "petg",
       "color": "#C9CDD0",
+      "qty": 1,
       "time": "0h12",
       "g": 2.3,
       "nozzle_0.6": {"time": "0h06", "g": 2.6},
@@ -8515,10 +9415,12 @@
      },
      {
       "id": "clip",
+      "groups": ["joining"],
       "file": "models/v13/shared/clip.stl",
       "name": "Clip",
       "mat": "petg",
       "color": "#C9CDD0",
+      "qty": 1,
       "time": "0h04",
       "g": 0.51,
       "nozzle_0.6": {"time": "0h02", "g": 0.51},
@@ -8590,7 +9492,16 @@
      "opens_n": {"knob": {"small": 4.4, "tall": 4.4}, "pull": {"small": 31.9, "tall": 41.0}}
     },
     "buy": [
-     {"for": "base", "n": 6, "what": "stick-on rubber feet, 10 mm across and 3 mm thick"},
+     {
+      "for": "base",
+      "n": 6,
+      "what": "stick-on rubber feet, 10 mm across and 3 mm thick",
+      "id": "rubber-foot",
+      "groups": ["base"],
+      "name": "Rubber foot",
+      "color": "#1E2328",
+      "bought": true
+     },
      {"for": "tie", "n": 2, "what": "countersunk 4 mm screws, with plugs for your wall"}
     ],
     "note": "One set of files for every caliber. Under each column a base, 12 mm thick, whose two feet slide 46 mm out in front, or in for carrying; two clips in every seam above each other and one between neighbours, from the front; on top a cover, and at a wall the wall tie with its pin. The handle and its cover are for carrying: at most 2 frames. Not printed yet."

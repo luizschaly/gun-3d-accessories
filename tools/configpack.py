@@ -116,6 +116,26 @@ def variants(c):
     return [("insert", {k: v for k, v in c.items() if k != "variant_fields"})] + list((c.get("variant_fields") or {}).items())
 
 
+# ---------------------------------------------------------------- the parts
+def parts_data(cfg, version, c, variant=None, front=None):
+    """The parts of one unit (a frame with its drawers, a tray with its supports, a machine) of caliber c, with what goes with a wall of them, one dict each, as
+    partsData() in viewer/config.js reads them: the two must say the same (tools/parts_test.js). products/README.md, "Parts", explains the fields."""
+    variant = variant or cfg.get("default_variant") or "insert"
+    front = front or next(iter(version.get("fronts") or {}), None)
+    e = (c.get("variant_fields") or {}).get(variant, c)
+    wall, sliced = version.get("accessories") or {}, (e.get("print_estimate") or {}).get("nozzle_0.4")      # the trays' figures
+    out = []
+    for r in [*(e.get("print_parts") or e.get("tray_parts") or []), *wall.get("items", []), *(b for b in wall.get("buy", []) if "id" in b)]:
+        if variant not in r.get("variants", [variant]) or r.get("front", front) != front:
+            continue
+        est = r if "g" in r or not sliced else sliced if r.get("id") == "tray" else sliced.get("parts", {}).get(r.get("id"), r)
+        bought, mat = bool(r.get("bought")), r.get("mat") or (None if r.get("bought") else "pla")
+        out.append({"id": r.get("id"), "name": r.get("name"), "groups": r.get("groups"), "qty": r.get("qty", r.get("n", 1)) * (len(e["drawers"]) if r.get("per") == "drawer" else 1),
+                    "file": None if bought else e["files"].get("cut_sheet") if mat == "foam" else r.get("file"), "mat": mat, "color": r.get("color"),
+                    "g": est.get("g", est.get("filament_g")), "time": est.get("time"), "bought": bought, "once": bool(r.get("once"))})
+    return out
+
+
 # ---------------------------------------------------------------- packing
 def key(o):
     return json.dumps(o, ensure_ascii=False)

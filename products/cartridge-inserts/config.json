@@ -141,6 +141,44 @@
        "change": 0.6,
        "short": "Change the filament at 0.6 mm: the caliber shows in the second colour."
       }
+     ],
+     "tray_parts": [
+      {
+       "id": "tray",
+       "groups": ["tray"],
+       "name": "Tray",
+       "file": "models/v10/{id}/{id}_insert.stl",
+       "mat": "pla",
+       "color": "{color}",
+       "qty": 1
+      },
+      {
+       "id": "centre-cassette",
+       "groups": ["silica"],
+       "name": "Centre cassette",
+       "file": "models/v10/{id}/{id}_centre-cassette.stl",
+       "mat": "petg",
+       "color": "#E3A33B",
+       "qty": 1
+      },
+      {
+       "id": "centre-cassette-lid",
+       "groups": ["silica"],
+       "name": "Centre cassette lid",
+       "file": "models/v10/{id}/{id}_centre-cassette-lid.stl",
+       "mat": "petg",
+       "color": "#C98A2A",
+       "qty": 1
+      },
+      {
+       "id": "rail-columns",
+       "groups": ["columns"],
+       "name": "Rail columns",
+       "file": "models/v10/{id}/{id}_rail-columns.stl",
+       "mat": "petg",
+       "color": "#E3A33B",
+       "qty": 2
+      }
      ]
     },
     "foam": {
@@ -202,6 +240,45 @@
        "short": "Change the filament at 0.6 mm: the caliber shows in the second colour."
       }
      ],
+     "tray_parts": [
+      {
+       "id": "tray",
+       "groups": ["tray"],
+       "name": "Tray",
+       "file": "models/v10/{id}/{id}_insert-foam.stl",
+       "mat": "pla",
+       "color": "{color}",
+       "qty": 1
+      },
+      {
+       "id": "centre-cassette",
+       "groups": ["silica"],
+       "name": "Centre cassette",
+       "file": "models/v10/{id}/{id}_centre-cassette.stl",
+       "mat": "petg",
+       "color": "#E3A33B",
+       "qty": 1
+      },
+      {
+       "id": "centre-cassette-lid",
+       "groups": ["silica"],
+       "name": "Centre cassette lid",
+       "file": "models/v10/{id}/{id}_centre-cassette-lid.stl",
+       "mat": "petg",
+       "color": "#C98A2A",
+       "qty": 1
+      },
+      {
+       "id": "rail-columns",
+       "groups": ["columns"],
+       "name": "Rail columns",
+       "file": "models/v10/{id}/{id}_rail-columns.stl",
+       "mat": "petg",
+       "color": "#E3A33B",
+       "qty": 2
+      },
+      {"id": "foam-pad", "groups": ["foam"], "name": "Foam pad", "mat": "foam", "color": "#2E3742", "qty": 2}
+     ],
      "pad": {
       "hole_diameter": null,
       "rule": "0.90 × case base diameter",
@@ -216,12 +293,16 @@
      },
      "parts": [
       {
+       "id": "foam-pad",
+       "groups": ["foam"],
        "file": "models/v10/{id}/{id}_foam-pad-front.stl",
        "name": "Foam pad, front",
        "at": [0, 0, 8.51],
        "color": "#2E3742"
       },
       {
+       "id": "foam-pad",
+       "groups": ["foam"],
        "file": "models/v10/{id}/{id}_foam-pad-back.stl",
        "name": "Foam pad, back",
        "at": [0, 0, 8.51],
@@ -246,12 +327,16 @@
       },
       "items": [
        {
+        "id": "centre-cassette",
+        "groups": ["silica"],
         "file": "models/v10/9mm-luger/9mm-luger_centre-cassette.stl",
         "name": "Centre cassette",
         "at": [0, 0, -0.8],
         "color": "#E3A33B"
        },
        {
+        "id": "centre-cassette-lid",
+        "groups": ["silica"],
         "file": "models/v10/9mm-luger/9mm-luger_centre-cassette-lid.stl",
         "name": "Centre cassette lid",
         "at": [0, 0, 15.13],
@@ -259,12 +344,16 @@
         "flip": true
        },
        {
+        "id": "rail-columns",
+        "groups": ["columns"],
         "file": "models/v10/9mm-luger/9mm-luger_rail-columns.stl",
         "name": "Rail columns, front",
         "at": [0, 0, 0.0],
         "color": "#E3A33B"
        },
        {
+        "id": "rail-columns",
+        "groups": ["columns"],
         "file": "models/v10/9mm-luger/9mm-luger_rail-columns.stl",
         "name": "Rail columns, back",
         "at": [0, 237.6, 0.0],
@@ -490,12 +579,16 @@
       },
       "items": [
        {
+        "id": "centre-cassette",
+        "groups": ["silica"],
         "file": "models/v10/45-acp/45-acp_centre-cassette.stl",
         "name": "Centre cassette",
         "at": [0, 0, -0.8],
         "color": "#E3A33B"
        },
        {
+        "id": "centre-cassette-lid",
+        "groups": ["silica"],
         "file": "models/v10/45-acp/45-acp_centre-cassette-lid.stl",
         "name": "Centre cassette lid",
         "at": [0, 0, 16.61],
@@ -503,12 +596,16 @@
         "flip": true
        },
        {
+        "id": "rail-columns",
+        "groups": ["columns"],
         "file": "models/v10/45-acp/45-acp_rail-columns.stl",
         "name": "Rail columns, front",
         "at": [0, 0, 0.0],
         "color": "#E3A33B"
        },
        {
+        "id": "rail-columns",
+        "groups": ["columns"],
         "file": "models/v10/45-acp/45-acp_rail-columns.stl",
         "name": "Rail columns, back",
         "at": [0, 237.6, 0.0],
@@ -695,12 +792,16 @@
       },
       "items": [
        {
+        "id": "centre-cassette",
+        "groups": ["silica"],
         "file": "models/v10/38-tpc/38-tpc_centre-cassette.stl",
         "name": "Centre cassette",
         "at": [0, 0, -0.8],
         "color": "#E3A33B"
        },
        {
+        "id": "centre-cassette-lid",
+        "groups": ["silica"],
         "file": "models/v10/38-tpc/38-tpc_centre-cassette-lid.stl",
         "name": "Centre cassette lid",
         "at": [0, 0, 15.13],
@@ -708,12 +809,16 @@
         "flip": true
        },
        {
+        "id": "rail-columns",
+        "groups": ["columns"],
         "file": "models/v10/38-tpc/38-tpc_rail-columns.stl",
         "name": "Rail columns, front",
         "at": [0, 0, 0.0],
         "color": "#E3A33B"
        },
        {
+        "id": "rail-columns",
+        "groups": ["columns"],
         "file": "models/v10/38-tpc/38-tpc_rail-columns.stl",
         "name": "Rail columns, back",
         "at": [0, 237.6, 0.0],
@@ -939,12 +1044,16 @@
       },
       "items": [
        {
+        "id": "centre-cassette",
+        "groups": ["silica"],
         "file": "models/v10/38-spl/38-spl_centre-cassette.stl",
         "name": "Centre cassette",
         "at": [0, 0, -0.8],
         "color": "#E3A33B"
        },
        {
+        "id": "centre-cassette-lid",
+        "groups": ["silica"],
         "file": "models/v10/38-spl/38-spl_centre-cassette-lid.stl",
         "name": "Centre cassette lid",
         "at": [0, 0, 20.45],
@@ -952,12 +1061,16 @@
         "flip": true
        },
        {
+        "id": "rail-columns",
+        "groups": ["columns"],
         "file": "models/v10/38-spl/38-spl_rail-columns.stl",
         "name": "Rail columns, front",
         "at": [0, 0, 0.0],
         "color": "#E3A33B"
        },
        {
+        "id": "rail-columns",
+        "groups": ["columns"],
         "file": "models/v10/38-spl/38-spl_rail-columns.stl",
         "name": "Rail columns, back",
         "at": [0, 235.1, 0.0],
@@ -1179,12 +1292,16 @@
       },
       "items": [
        {
+        "id": "centre-cassette",
+        "groups": ["silica"],
         "file": "models/v10/357-mag/357-mag_centre-cassette.stl",
         "name": "Centre cassette",
         "at": [0, 0, -0.8],
         "color": "#E3A33B"
        },
        {
+        "id": "centre-cassette-lid",
+        "groups": ["silica"],
         "file": "models/v10/357-mag/357-mag_centre-cassette-lid.stl",
         "name": "Centre cassette lid",
         "at": [0, 0, 21.01],
@@ -1192,12 +1309,16 @@
         "flip": true
        },
        {
+        "id": "rail-columns",
+        "groups": ["columns"],
         "file": "models/v10/357-mag/357-mag_rail-columns.stl",
         "name": "Rail columns, front",
         "at": [0, 0, 0.0],
         "color": "#E3A33B"
        },
        {
+        "id": "rail-columns",
+        "groups": ["columns"],
         "file": "models/v10/357-mag/357-mag_rail-columns.stl",
         "name": "Rail columns, back",
         "at": [0, 235.1, 0.0],
@@ -1419,12 +1540,16 @@
       },
       "items": [
        {
+        "id": "centre-cassette",
+        "groups": ["silica"],
         "file": "models/v10/22-lr/22-lr_centre-cassette.stl",
         "name": "Centre cassette",
         "at": [0, 0, -0.8],
         "color": "#E3A33B"
        },
        {
+        "id": "centre-cassette-lid",
+        "groups": ["silica"],
         "file": "models/v10/22-lr/22-lr_centre-cassette-lid.stl",
         "name": "Centre cassette lid",
         "at": [0, 0, 12.77],
@@ -1432,12 +1557,16 @@
         "flip": true
        },
        {
+        "id": "rail-columns",
+        "groups": ["columns"],
         "file": "models/v10/22-lr/22-lr_rail-columns.stl",
         "name": "Rail columns, front",
         "at": [0, 0, 0.0],
         "color": "#E3A33B"
        },
        {
+        "id": "rail-columns",
+        "groups": ["columns"],
         "file": "models/v10/22-lr/22-lr_rail-columns.stl",
         "name": "Rail columns, back",
         "at": [0, 234.0, 0.0],
@@ -1714,12 +1843,16 @@
       },
       "items": [
        {
+        "id": "centre-cassette",
+        "groups": ["silica"],
         "file": "models/v10/308-win/308-win_centre-cassette.stl",
         "name": "Centre cassette",
         "at": [0, 0, -0.8],
         "color": "#E3A33B"
        },
        {
+        "id": "centre-cassette-lid",
+        "groups": ["silica"],
         "file": "models/v10/308-win/308-win_centre-cassette-lid.stl",
         "name": "Centre cassette lid",
         "at": [0, 0, 39.92],
@@ -1727,12 +1860,16 @@
         "flip": true
        },
        {
+        "id": "rail-columns",
+        "groups": ["columns"],
         "file": "models/v10/308-win/308-win_rail-columns.stl",
         "name": "Rail columns, front",
         "at": [0, 0, 0.0],
         "color": "#E3A33B"
        },
        {
+        "id": "rail-columns",
+        "groups": ["columns"],
         "file": "models/v10/308-win/308-win_rail-columns.stl",
         "name": "Rail columns, back",
         "at": [0, 234.0, 0.0],
@@ -1930,5 +2067,11 @@
   }
  },
  "variants": {"insert": "Standard", "foam": "Foam deck"},
- "default_variant": "foam"
+ "default_variant": "foam",
+ "groups": [
+  {"id": "tray", "name": "Tray"},
+  {"id": "foam", "name": "Foam"},
+  {"id": "silica", "name": "Silica cassette"},
+  {"id": "columns", "name": "Rail columns"}
+ ]
 }

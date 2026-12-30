@@ -48,6 +48,7 @@ Paths are relative to the product folder.
 }
 ```
 
+- A product that names what it is made of gives its pieces and rows an `id` and `groups`, and the config its `"groups"` ([Parts](#parts)).
 - `color` is `#rrggbb`. `parts` are drawn with the main model; `at` moves a part (mm) and `flip` turns a part that is
   stored in its print pose (upside down) over about X. `specs` fills the Details page (a long one is folded: `spec_shorts`, `{label: text}`, has the few words that stand for it, a whole fact), `mass_g.insert` adds a mass line.
 - Everything else is optional. The cartridge inserts' config uses more fields (calibers, layers, supports, hole
@@ -79,8 +80,9 @@ Paths are relative to the product folder.
     model, its rounds (`holes`) and the `parts` with `with_drawer` are there once and belong in every one of these places. `capacity`, `silica_g`
     and `size` (the outside, mm) are a whole frame's; `layer_pitch` and `row_pitch` lead to the next frame up and beside. `"explode": {"drawer": [x, y, z]}`: how far the
     drawers come out in the exploded view, each part's own `explode` on top.
-  - `"print_parts"` and `"print_source"`: a row for each part of an item, `{file, name, time, g, "nozzle_0.6": {time, g}, color}` for one piece of it, and
-    - `qty`: how many (1 without it); `"per": "drawer"`: so many for each of `drawers`, not for the frame. What an item takes is the sum of `qty` ×
+  - `"print_parts"` and `"print_source"`: a row for each part of an item, `{id, groups, file, name, time, g, "nozzle_0.6": {time, g}, color}` for one piece of it
+    (`id` and `groups`: [Parts](#parts)), and
+    - `qty`: how many (the generators always write it; 1 without it); `"per": "drawer"`: so many for each of `drawers`, not for the frame. What an item takes is the sum of `qty` ×
       (`"per": "drawer"`: how many `drawers`) × `g`, without the `once` and the foam;
     - `"once": true`: one for the whole order, like a test, never a part of an item;
     - `mat`: `"petg"` or `"tpu"`, totalled apart from the PLA (no `mat`); `"foam"` for what is bought and cut, without a `file`: a pad's `area_cm2` and
@@ -108,7 +110,8 @@ Paths are relative to the product folder.
     about y). `base_t` and `cover_t`: how thick the base and a cover are, `foot_out`: how far the feet slide out, mm; `column`: how many frames may stand over each other, from which `wallFor()` in the viewer works out columns,
     bases and clips; `handle_frames`: how many the handle carries; `tie_gap`: the least and the most between a frame and its wall; `tie_out`: how far a wall tie stands out behind the frame, there at the least gap, and with its pin over a plain cover, and `handle_up`: how far a handle does, mm, for a shelf's inside. `feet`: the rubber feet under a base and its feet, for **Try it**: where their middles are (`at`),
     their radius `r`, and how far they reach `out` below it. `assumed`: the frictions the generator's checks reckon with, `plastic` on plastic and rubber `feet` on a table, `[poor, good]`. `tipping` and `sums`: what the
-    checks work out for a whole wall. `buy`: `{for, n, what}`, how many of what is bought for each accessory with that `id`, for the Playground's list.
+    checks work out for a whole wall. `buy`: `{for, n, what}`, how many of what is bought for each accessory with that `id`, for the Playground's list; what the viewer draws of it (the rubber feet) also has
+    `{id, groups, name, color, bought}`.
   - `"animations": [{name, variants, items, steps}]`: **Build it** plays the first one for the chosen variant instead
     of building an assembly: `name`, `items` and `steps`, with files relative to the product folder. An item or a step with `variants` or a `front` is only for those, so one list can serve
     both kinds of drawer and both fronts:
@@ -151,6 +154,53 @@ Paths are relative to the product folder.
     [`../tools/profiles.py`](../tools/profiles.py); without it, `full`. A row's `"profile"` names any of them.
   - `"buy": [[what, how much]]` adds to a machine's shopping list.
   - `alpha` in `parts`: how solid it is drawn (0 to 1). `"angle": [round, up]` at the top: the first view, in radians.
+
+## Parts
+
+What an item is made of, one way for every product: what the viewer selects and isolates by, and what a list of parts is made from. Read it with
+`partsData()` in the viewer ([`../viewer/config.js`](../viewer/config.js)) or `parts_data()` in Python ([`../tools/configpack.py`](../tools/configpack.py));
+don't put it together from the config's fields.
+
+```js
+partsData(cfg, set, cal, $("variant").value, FRONT.now)      // in the viewer: set and cal as versionSet() gives them for that variant and front
+```
+
+```python
+cfg = CP.load("products/cartridge-slider/config.json"); v = cfg["versions"]["v13"]
+CP.parts_data(cfg, v, v["calibers"][0], "foam", "pull")      # variant and front: without them, the ones the viewer opens with
+```
+
+Both take the version, one of its calibers, a variant and a front, and give a list in the config's order: the rows that print or buy the parts of one
+unit (a frame with its drawers, a tray with its supports, a machine), and after them what goes with a wall of them.
+
+| Field | What it is |
+|---|---|
+| `id` | Short, once in a list, the same for every caliber and variant: `runner`, `hole-deck`, `front-knob`. A test piece's begins with `test-`. |
+| `name` | What it is called. |
+| `groups` | The groups it is in, one or more ids of the config's `"groups": [{"id", "name"}]` (at its top, in menu order). |
+| `qty` | How many one unit takes, drawers counted (a row with `"per": "drawer"` times the number of `drawers`). A test piece's is for the whole order, a rubber foot's for one base, another accessory's is 1: how many a wall needs comes from its seams and columns (`wallFor()`, [`../viewer/planner.js`](../viewer/planner.js)). |
+| `file` | The print file (STL), relative to the product folder; of a foam pad, its cut sheet (SVG); `null` when it is bought. |
+| `mat` | `pla`, `petg`, `tpu` or `foam`; of what is bought, `foam` (a cord, a strip) or `null`. |
+| `color` | `#rrggbb`, as it is drawn. |
+| `g`, `time` | Grams and time (`"15h46"`) for one piece, the slicer's estimate for the 0.4 mm nozzle; `null` for what isn't printed. |
+| `bought` | Bought, not made: no print file. |
+| `once` | A test piece, printed once for the whole order, or bought for a test. |
+
+Where the rows stand in a config:
+
+- `print_parts`, and a wall's `accessories` (its `items`, and what of its `buy` has an `id`).
+- The trays have `tray_parts` instead: `{id, groups, name, file, mat, color, qty}`, without figures. Their weights and times are in `print_estimate`,
+  under the same ids (`tray` is the whole figure, the others are in its `parts`). It is a field of its own because `print_parts` says that a product
+  is built from parts, and the planner, the parts list and `tools/estimates.py` read it so. The halves of a split tray (`split`) aren't rows: they are the
+  tray, printed another way.
+- In a config's rows, no `mat` means PLA (the planner adds up by that); the readers name it.
+
+A **piece** that is drawn assembled, in `parts`, `supports.items` or `accessories.items`, has the `id` and `groups` of the row that prints or buys it,
+whatever its own `name` says (`Blade, 9mm Luger` is printed by the row `blade`). The main model (`files.insert`) is the row with that `file`, where there
+is one. Rounds and cases aren't parts: the viewer makes their group.
+
+`tools/check.py` stops at a field that is missing, an id that is there twice, a group that isn't known, a print file that isn't there, or a piece without
+its row. After a change to either reader: `node tools/parts_test.js` (the two read the same).
 
 ## Variants and the packed form
 

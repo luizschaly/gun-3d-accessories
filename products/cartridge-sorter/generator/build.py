@@ -106,6 +106,24 @@ PALE, FRAME, DARK, BLUE = "#C2C9C5", "#7F8985", "#4E5653", "#A9C4CC"
 MIX = lambda c, k: "#" + "".join(f"{int(int(c[i:i + 2], 16) * k + 18):02X}" for i in (1, 3, 5))      # noqa: E731  a colour, darker
 
 
+# The viewer's groups of pieces, in menu order, by what works together: {id: (name, the ids of its pieces)}. A piece's id is its part's key; the chute and its door are in both of their groups
+GROUPS = {"feed": ("Cup and feed", ["cup", "deck", "bar", "clip", "drive-gear"]),
+          "chute": ("Chute", ["chute", "door", "landing"]),
+          "door": ("Chute's door", ["door", "chute"]),
+          "wheel": ("Wheel", [*(f"wheel-{k + 1}" for k in range(len(D.BANDS))), "axle", "cap", "transfer-gear", "gear-arm"]),
+          "blades": ("Blades", ["blade", "blade-fine", "thumb-wheel", "sweeper"]),
+          "boxes": ("Boxes", [f"box-{b}" for b in D.BOXES]),
+          "crank": ("Crank", ["tower", "crank-shaft", "crank-arm", "knob", "crank-cap"]),
+          "motor": ("Motor", ["motor-head", "coupling", "hood"]),
+          "stand": ("Stand", ["base", *(f"post-{k + 1}" for k in range(len(D.POSTS)))])}
+
+
+def groups_of(key):
+    groups = [g for g, (_, ids) in GROUPS.items() if key in ids]
+    assert groups, f"{key} is in no group: add it to GROUPS"
+    return groups
+
+
 # ---------------------------------------------------------------- the parts in the machine
 def standing(known):
     """Every part as it stands: {id: config.json's entry}. spin: it turns about this axis by a track of the recording, times "times";
@@ -130,7 +148,7 @@ def standing(known):
             if kind == "thumb": label, col = f"Thumb wheel, {name[fine[i]]}", MIX(color[fine[i]], .8)
             if kind == "box": label, col = f"Box, {name[of]}", MIX(color[of], .62)
             key = p.key + (f"-{i + 1}" if p.more else ""); save(solid.translate(-np.asarray(at, float)), HERE / OUT / "_assembly" / f"{key}.stl", rest=False)
-            out[key] = dict(file=f"{OUT}/_assembly/{key}.stl", at=[round(float(v), 3) for v in at + TABLE], name=label, color=col, g=SLICED[p.key][1],
+            out[key] = dict(id=p.key, groups=groups_of(p.key), file=f"{OUT}/_assembly/{key}.stl", at=[round(float(v), 3) for v in at + TABLE], name=label, color=col, g=SLICED[p.key][1],
                             **({"variants": [VARIANT[p.drive]]} if p.drive else {}), **more)
     assert set(D.BOXES) == {k[4:] for k in out if k.startswith("box-")}
     return out
@@ -268,7 +286,7 @@ def main():
     place, way = standing(known), routes(pours); files = {p.key: f"{OUT}/{p.key}.stl" for p in P.parts()}
     est = lambda k: dict(time=SLICED[k][0], g=SLICED[k][1], **{"nozzle_0.6": dict(time=SLICED[k][2], g=SLICED[k][3])})             # noqa: E731
     color = lambda key: next(v["color"] for k, v in place.items() if k == key or k.rsplit("-", 1)[0] == key)                       # noqa: E731
-    prints = [dict(name=p.name, file=files[p.key], color=PALE if p.key.startswith(("blade", "thumb")) else color(p.key), **est(p.key), **({"qty": 1 + len(p.more)} if p.more else {}), **({"mat": "petg"} if p.material == "PETG" else {}),
+    prints = [dict(id=p.key, groups=groups_of(p.key), name=p.name, file=files[p.key], color=PALE if p.key.startswith(("blade", "thumb")) else color(p.key), qty=1 + len(p.more), **est(p.key), **({"mat": "petg"} if p.material == "PETG" else {}),
                    **({"light": True} if p.key.startswith(LIGHT) else {}), **({"brim": BRIM[p.key]} if p.key in BRIM else {}), **({"variants": [VARIANT[p.drive]]} if p.drive else {})) for p in P.parts()]
     plates = lambda drive: [dict(name=name, file=f"{OUT}/print-{key}.3mf", material=mat, parts=[files[k] for k in ks], note=note, **({"short": SHORT[key]} if key in SHORT else {})) for key, name, mat, ks, note, of in PRINTS if of in ("", drive)]       # noqa: E731
     for drive in VARIANT: assert sorted(f for r in plates(drive) for f in r["parts"]) == sorted(files[p.key] for p in P.parts() if p.drive in ("", drive) for _ in range(1 + len(p.more))), "PRINTS doesn't have every part"
@@ -286,6 +304,7 @@ def main():
     (HERE / "live.json").write_text(json.dumps({**L.machine(), "crank": crank}, separators=(",", ":")) + "\n")
     CP.save(HERE / "config.json", {
         "about": "Written by generator/build.py: don't edit by hand.", "angle": [-2.35, .38], "unit": "Machine", "variants": {"insert": "Crank", "motor": "Motor"}, "print": {"profiles": PROFILES, "settings": SETTINGS},
+        "groups": [{"id": i, "name": n} for i, (n, _) in GROUPS.items()],
         "versions": {"v7": {"title": "nearly twice as fast: a pour in 24 seconds", "version": "7", "calibers": items}},
         "simulation": {"pours": [dict(n=p["seed"] - R.SEEDS[0] + 1, **{k: v for k, v in p.items() if k != "seed"}) for p in index["pours"]], "test": index["test"], "live": "live.json",
                        "views": {"All": view((-118, 122), (-135, 130), (0, 302), [-2.4, .3]), "Cup": view((-85, 85), (-75, 88), (150, 290), [-1.75, .75]),

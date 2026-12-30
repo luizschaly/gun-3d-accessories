@@ -50,6 +50,8 @@ END_Y1 = {"9mm-luger": 11.4, "38-tpc": 11.4}            # end band depth kept fr
 C_CAS, C_LID = "#E3A33B", "#C98A2A"
 PIN_R, SOCKET_R = 1.55, 1.8  # rail columns: pins as the cassette's (Ø3.1); sockets over the tray's end-band pins
 RAIL_T, RAIL_H = 1.2, 2.0    # the rail: 1.2 mm wide (three lines of a 0.4 mm nozzle), 2 mm tall
+GROUPS = {"tray": "Tray", "foam": "Foam", "silica": "Silica cassette", "columns": "Rail columns"}      # the viewer's groups of pieces, in menu order
+GROUP = {"tray": "tray", "foam-pad": "foam", "centre-cassette": "silica", "centre-cassette-lid": "silica", "rail-columns": "columns"}      # a piece's id: its group
 NOTES = dict.fromkeys(("357-mag", "38-spl"),     # caliber notes kept in config.json (and each caliber's "source" in calibers.json)
                       "75 rounds in two blocks (40 + 35) with standard 1.0 mm clearance over the rim and 2.06 mm walls. 75 is odd, "
                       "so the back block has one row fewer, spaced a little wider.")
@@ -137,6 +139,12 @@ def check(p):
     return clashes, (boss ^ ext(hole_disks(p["d"]), 0, H)).volume() < 1e-3, round(top.volume() / 0.1)
 
 
+def tray_part(id_, name, file, mat, color, qty=1):
+    """A row of "tray_parts": the trays' "print_parts", under a name of their own, because print_parts says that a product is built from parts
+    (the planner, the parts list and tools/estimates.py read it so). What a row weighs and takes is in print_estimate, under its id ("tray": the whole figure)."""
+    return dict(id=id_, groups=[GROUP[id_]], name=name, **({"file": file} if file else {}), mat=mat, color=color, qty=qty)
+
+
 def export(c, p, bearing):
     cid, cal, d = c["id"], p["cal"], p["d"]
     cb, cl, cs = p["centre"]
@@ -145,7 +153,7 @@ def export(c, p, bearing):
         files[name] = f"models/{VERSION}/{cid}/{cid}_{name}.stl"
         place[name] = save(m, REPO / files[name], flip_it=name.endswith("-lid"))   # the lid: plate on the bed, lip up
         mass[name], sizes[name] = grams(m, PLA if name == "insert" else PETG), size(m)
-    item = lambda f, n, at, col, fl=False: dict(file=files[f], name=n, at=at, color=col, **({"flip": True} if fl else {}))
+    item = lambda f, n, at, col, fl=False: dict(id=f, groups=[GROUP[f]], file=files[f], name=n, at=at, color=col, **({"flip": True} if fl else {}))
     items = [item("centre-cassette", "Centre cassette", [0, 0, place["centre-cassette"]], C_CAS),
              item("centre-cassette-lid", "Centre cassette lid", [0, 0, place["centre-cassette-lid"]], C_LID, True),
              item("rail-columns", "Rail columns, front", [0, 0, place["rail-columns"]], C_CAS),
@@ -170,6 +178,10 @@ def export(c, p, bearing):
               "rail columns: use a brim.",
         touches_tray_above_mm2=bearing)
     c["files"] = {k.replace("-", "_"): f for k, f in files.items()}
+    c["tray_parts"] = [tray_part("tray", "Tray", files["insert"], "pla", c["color"]),
+                       tray_part("centre-cassette", "Centre cassette", files["centre-cassette"], "petg", C_CAS),
+                       tray_part("centre-cassette-lid", "Centre cassette lid", files["centre-cassette-lid"], "petg", C_LID),
+                       tray_part("rail-columns", "Rail columns", files["rail-columns"], "petg", C_CAS, 2)]
     c["stl"] = CP.stl_zip(REPO.name, VERSION, cid)
     c["mass_g"] = dict(insert=mass["insert"], supports_per_layer=per_layer)
     for st in c["stacks"].values():
@@ -189,6 +201,7 @@ def load_config():
 
 
 def write_config(cfg):
+    cfg["groups"] = [{"id": i, "name": n} for i, n in GROUPS.items()]
     CP.save(REPO / "config.json", cfg)
 
 
