@@ -132,11 +132,11 @@ function partHover(e) {                                // over a drawer: it can 
     over = k; canvas.style.cursor = H ? "grab" : MS.on ? "crosshair" : "";
   });
 }
-const pickedKeys = () => ONE ? [ONE] : Pieces.named(PICK), isHidden = keys => keys.every(k => Pieces.hidden.has(k));      // the piece clicked on the model, or all of that name
-function partHide(name, keys = Pieces.named(name)) { if (isHidden(keys)) Pieces.bring(keys); else { Pieces.hide(keys); if (name === PICK) partPick(null); } }
-const partThrough = () => Pieces.through(pickedKeys());
-const alone = () => { const keys = pickedKeys(); return !isHidden(keys) && Pieces.apart() && !items.some(it => keyOf(it) && visible(it) && !Pieces.faint(it) && !keys.includes(keyOf(it))); };
-const partAlone = () => alone() ? Pieces.show() : Pieces.only(pickedKeys());      // only the picked part, or everything again
+const pickedMarks = () => ONE ? [ONE] : Pieces.row(PICK), isHidden = marks => Pieces.keysOf(marks).every(k => Pieces.hidden.has(k));      // the piece clicked on the model, or all of that name
+function partHide(name, marks = Pieces.row(name)) { if (isHidden(marks)) Pieces.bring(marks); else { Pieces.hide(marks); if (name === PICK) partPick(null); } }
+const partThrough = () => Pieces.through(pickedMarks());
+const alone = () => { const marks = pickedMarks(), keys = Pieces.keysOf(marks); return !isHidden(marks) && Pieces.apart() && !items.some(it => keyOf(it) && visible(it) && !Pieces.faint(it) && !keys.includes(keyOf(it))); };
+const partAlone = () => alone() ? Pieces.show() : Pieces.only(pickedMarks());      // only the picked part, or everything again
 // How solid each part is drawn: as it is, or faintly beside the one that is changed or whose stress is shown
 const FAINT = 0.09;
 function solids() {
@@ -147,7 +147,7 @@ function solids() {
 }
 function partKey(k, shift) {                           // H hide, Shift+H show all, I only this one, Z closer to it, C change it
   if (ED.on) return editKey(k); if (PS.name) return false;
-  if (k === "h" && shift) Pieces.show(); else if (!PICK) return false; else if (k === "h") partHide(PICK, pickedKeys()); else if (k === "i") partAlone(); else if (k === "z") partLook(); else if (k === "c") editOn(PICK); else return false;
+  if (k === "h" && shift) Pieces.show(); else if (!PICK) return false; else if (k === "h") partHide(PICK, pickedMarks()); else if (k === "i") partAlone(); else if (k === "z") partLook(); else if (k === "c") editOn(PICK); else return false;
   return true;
 }
 
@@ -177,11 +177,11 @@ function partRows(list = items, c = cal) {
 const grams = g => g < 1000 ? `${g1(g)} g` : `${(g / 1000).toFixed(2)} kg`;
 const listOver = name => { if (name !== inList) { inList = name; markPick(); } };      // its part lights up on the model
 function partFace() {                                  // the face "part": the picked one, and what can be done with it
-  const p = partRows().find(r => r.name === PICK); if (!p) return; const n = changesTo(p.it.src && p.it.src.file), keys = pickedKeys(), off = isHidden(keys), can = editable(p.it), clear = keys.every(k => Pieces.faded.has(k));
+  const p = partRows().find(r => r.name === PICK); if (!p) return; const n = changesTo(p.it.src && p.it.src.file), marks = pickedMarks(), off = isHidden(marks), can = editable(p.it), clear = Pieces.keysOf(marks).every(k => Pieces.faded.has(k));
   const figs = [p.g && [grams(p.g), p.n > 1 ? `each, ${p.n} of them` : ""], n && [plural(n, "change"), ""]].filter(Boolean), chip = (id, text, title, on) => `<button class="btn" id="${id}" title="${title}"${on === undefined ? "" : ` aria-pressed="${on}"`}>${text}</button>`;
   fill($("part"), `<p class="soft num">${[size([p.m.min, p.m.max]), off && "hidden"].filter(Boolean).join(", ")}</p>${figs.length ? `<div class="figs">${figs.map(([v, what]) => `<span><b>${v}</b> ${what}</span>`).join("")}</div>` : ""}
     <div class="chips">${chip("palone", alone() ? "Show all" : "Only this", "Hide everything else, or show it again (I)")}${chip("phide", off ? "Show" : "Hide", "Hide it, or show it again (H)")}${chip("pthrough", "Fade", "Only faintly there, so that what is behind it shows", clear)}${chip("pzoom", "Zoom in", "Closer to it (Z)")}${n ? chip("pstl", "Download STL", "Your changed part: the 3MF print files don't have the changes") : ""}${can && bears(p.name) ? chip("pstress", "Stress", "What it carries, from green to red") : ""}</div>
     ${cal.open && !bears(p.name) ? '<p class="note">Stress is worked out for the frame, the tray and the runners.</p>' : ""}
     ${can ? '<div class="acts"><button class="btn main" id="pedit" title="Change its shape (C)">Change it</button></div>' : ""}`);
 }
-$("part").onclick = e => { const b = e.target.closest("button"); if (b) ({ pedit: () => editOn(PICK, b), pstress: () => stressOn(PICK, b), palone: partAlone, phide: () => partHide(PICK, pickedKeys()), pthrough: partThrough, pzoom: partLook, pstl: () => saveSTL(partRows().find(r => r.name === PICK).it.src.file) })[b.id](); };
+$("part").onclick = e => { const b = e.target.closest("button"); if (b) ({ pedit: () => editOn(PICK, b), pstress: () => stressOn(PICK, b), palone: partAlone, phide: () => partHide(PICK, pickedMarks()), pthrough: partThrough, pzoom: partLook, pstl: () => saveSTL(partRows().find(r => r.name === PICK).it.src.file) })[b.id](); };

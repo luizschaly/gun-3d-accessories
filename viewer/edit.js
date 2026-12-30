@@ -101,7 +101,7 @@ const toFile = (it, p) => { const o = [], off = shifts(it.m, it.off); it.m.pose.
 const mm = v => +(+v).toFixed(2);
 
 function editOn(name, from) {                          // take a part under the tools: the face "edit"
-  Pieces.quit(); Pieces.bring(Pieces.named(name)); const it = items.filter(i => i.name === name && editable(i) && visible(i)).pop(); if (!it) return;
+  Pieces.quit(); Pieces.bring(Pieces.row(name)); const it = items.filter(i => i.name === name && editable(i) && visible(i)).pop(); if (!it) return;
   if (MS.on) measureMode(false);
   const E = editOf(it.src.file); Object.assign(ED, { on: E, it, sel: null, face: null, hand: null });
   Card.go("edit", { title: name, from }); solids(); arrange(); markPick();

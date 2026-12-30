@@ -48,7 +48,7 @@ On every page but Build it, also while something moves in it:
   Let go of the key and only those are left. With nothing clicked, nothing changes; with the last one taken out, everything is back.
 - **Select**, at the bottom left, is the same without the key, for fingers and for the keyboard: tap the pieces, then **Isolate**, or **Cancel** (Esc). If the window loses the key while you hold it, the selection waits like this too.
 - **Pieces**, beside it, lists the groups (the drawer, the runners, the rounds…) and every part, with a search over both. A click on a group shows only that one, Ctrl-click or Select adds it to what you have selected. The **eye** hides
-  or shows all pieces of that name; **Hide** on a piece you clicked hides that one alone. On the other pages than the Editor, a click on a part shows only that part.
+  or shows all pieces of that name; **Hide** on a piece you clicked hides that one alone. A row counts for every piece of its name, also those that come with another drawer or frame. When you hide the last of what you isolated, everything is shown again. On the other pages than the Editor, a click on a part shows only that part.
 
 While something is out of sight, a bar over the model says how many pieces there are to see, with **Show all** (Shift H), **Undo** (**U**, twenty steps back) and **Fade the others**, which leaves them faintly there.
 While you select, what is hidden shows faintly too, so that you can add it.

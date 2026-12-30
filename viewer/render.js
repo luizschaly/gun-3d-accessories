@@ -201,10 +201,12 @@ function toScreen(p) {                                 // a world point -> [x, y
 function stands(it, p) { const R = it.m.rot, v = add([0, 1, 2].map(a => R[a] * p[0] + R[3 + a] * p[1] + R[6 + a] * p[2]), shifts(it.m, it.off)); return it.body ? carry(it.body, v) : v; }
 const boxSeen = it => { if (!it.stretch && !(it.part && it.part.spin)) return boxOf(it); const { min, max } = it.m; return around(Array.from({ length: 8 }, (_, i) => { const q = stands(it, min.map((v, a) => i >> a & 1 ? max[a] : v)); return [q, q]; })); };
 // The nearest piece under the pointer. all: for selecting: rounds and cases too, and where nothing solid is, what is only faintly there
-function pickPoint(e, all) {
-  if (!cam.free) return null;                          // nothing is on screen yet
+const pickable = all => {                              // [what is solid, what is only faintly there]
   const solid = it => visible(it) && !Pieces.faint(it) && (it.alpha ?? 1) >= 0.3, piece = it => !it.overlay && !it.tile && !it.ghost;
-  return pickAmong(e, items.filter(it => piece(it) && solid(it) && (all ? keyOf(it) : !it.m.geo.through))) || all && pickAmong(e, items.filter(it => piece(it) && keyOf(it) && !solid(it) && (it.alpha ?? 1) > 0.01 && (visible(it) || Pieces.ghostly(it)))) || null;
+  return [items.filter(it => piece(it) && solid(it) && (all ? keyOf(it) : !it.m.geo.through)), all ? items.filter(it => piece(it) && keyOf(it) && !solid(it) && (it.alpha ?? 1) > 0.01 && (visible(it) || Pieces.ghostly(it))) : []];
+};
+function pickPoint(e, all, lists = pickable(all)) {    // lists: among these only
+  return cam.free ? pickAmong(e, lists[0]) || pickAmong(e, lists[1]) : null;      // free: something is on the screen
 }
 function pickAmong(e, list) {
   const ray = rayAt(e), clip = clipPlane(); let best = null;

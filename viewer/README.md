@@ -71,7 +71,7 @@ A face that stands for something going on (a part picked, being changed, its str
 What is hidden is `select.js`'s business alone. A piece is known by `keyOf(item)`, `<part>.<frame>.<drawer>.<which of the same>`, the same on every page: so give a new item its part's `id` and `groups` (from the config), and the `drawer`
 and `layer` it is in; one without an `id` is never hidden. `render.js` asks `visible(item)`, `Pieces.look(item)` for how to draw it (a copy: the item itself stays as it is), and `Pieces.grab()`, `drag()` and `drop()` before it gives the pointer to
 a drawer, the crank or a body. A simulation never asks: hidden is only not drawn. A page calls `Pieces.settle()` when its items are complete, puts `Pieces.flags()` in its address, and what it does to its pieces survives another caliber, as it is
-kept as marks (a key, the beginning of one, or `@group`), not as the items. `Pieces.quit()` ends a selection when a click is to mean something else.
+kept as marks (a key, the beginning of one, or `@group`), not as the items. `only()`, `hide()`, `bring()` and `through()` take marks: `Pieces.row(name)` for every piece of that name, also those to come, a key for one piece. `Pieces.quit()` ends a selection when a click is to mean something else.
 
 How the card moves is in `card.js`, its times in `../site/site.css`. The card has its new face and its new height at once, so nothing on it goes from under the pointer and the model is framed once, for the height it ends at; only the plate
 it stands on (`#cplate`) springs there. The old face fades where it stood, `inert`; the new words come once it is gone. Only another face, another step (`Card.turn()`) and putting the card away move: a figure or a verdict that changes on a face
