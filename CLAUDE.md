@@ -41,7 +41,7 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
   ```python
   import sys; sys.path.insert(0, "tools"); import configpack as CP
   cfg = CP.load("products/cartridge-slider/config.json")
-  c = cfg["versions"]["v12"]["calibers"][0]; foam = dict(CP.variants(c))["foam"]
+  c = cfg["versions"]["v13"]["calibers"][0]; foam = dict(CP.variants(c))["foam"]
   ```
 - `products/cartridge-sorter/live.json`: written by `generator/build.py`. `products/cartridge-sorter/pours/`: written by `simulation/record.py`. Never leave out a bad pour.
 - `products/*/models/**` (STL, 3MF, SVG, `checks.json`), `products/*/viewer-meshes/**`, `tools/estimates.json`.

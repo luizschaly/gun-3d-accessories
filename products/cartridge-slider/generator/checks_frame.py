@@ -644,7 +644,7 @@ def tie_reaches():
         for gap in gaps:
             tie = printed_off("tie", B.tie(float(gap)), fat)
             for kind in ("plain", "handle"):
-                column = cover(kind, fat) + frame(fat).translate((0, 0, -max(fat, 0))) + (handle(fat) + lock(0.0, fat) if kind == "handle" else B.cover("plain"))
+                column = cover(kind, fat) + frame(fat).translate((0, 0, -max(fat, 0))) + (handle(fat) + lock(0.0, fat) if kind == "handle" else B.cover("plain"))        # nothing stands on a plain cover: as drawn once more, so that a thin one is tried at its full size too
                 most = max(most, ov(column, tie), sweep(column + tie, pin, (0, 0, 1), 30, 2.0), sweep(tie, column, (0, -1, 0), 60, 4.0))
                 a, b = (last_free(0.0, 3.0, lambda d: ov(still, moved.translate((0, -s * d, 0))) > RUB) for still, moved, s in ((cover(kind, fat), pin, -1), (tie, pin, 1)))
                 play.append(a + b)

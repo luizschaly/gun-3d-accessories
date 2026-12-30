@@ -85,7 +85,7 @@ PRINTS = {"frame": ("PETG", "shell", 5.0),
           "tray": ("PLA", "light", 3.0),
           "hole-deck": ("PLA", "light", 0.0), "deck-click": ("PLA", "light", 0.0),
           "silica-cassette-lid": ("PETG", "full", 3.0),  # its tabs bend
-          "silica-cassette": ("PETG", "full", 5.0),      # it stands on a foot 9 mm wide
+          "silica-cassette": ("PETG", "full", 5.0),      # it stands on a strip 7.6 mm wide
           "runner-stop": ("PETG", "solid", 3.0),
           "runner-spring": ("PETG", "solid", 0.0),       # a brim would hang in its slots
           "runner": ("PETG", "solid", 3.0),              # solid: its edges carry the bending, and infill there would do nothing

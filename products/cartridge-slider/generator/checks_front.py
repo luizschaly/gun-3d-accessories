@@ -629,7 +629,7 @@ def seal_holds(bay):
     load = cord_n(bay, 0.0)
     upright = front.transform([[0, 0, 1, 0], [0, 1, 0, 0], [-1, 0, 0, 0]])                      # (z, y, -x): cut at x
     wide = min(section(upright.slice(-x), full, full.wall, full.face)[1] for x in np.arange(4.0, 84.0, 2.0))
-    tall = min(section(front.rotate((0, 0, 0)).slice(v), full, full.wall, full.face)[1] for v in np.arange(high, z.max() - 4, 2.0))
+    tall = min(section(front.slice(v), full, full.wall, full.face)[1] for v in np.arange(high, z.max() - 4, 2.0))
     span, over = M.BAYS[bay].w, z.max() - high
     bows = 5 * load * span ** 3 / (384 * E_PETG * wide) + load / 2 * over ** 3 / (8 * E_PETG * tall)
     left, bars = F.SQUEEZE - leans - bows, {}

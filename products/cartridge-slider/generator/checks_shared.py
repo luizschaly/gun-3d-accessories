@@ -1,5 +1,5 @@
 """What the checks of the slider's parts share: how good is good enough, how a check is run, what printed plastic stands, and
-how a part prints. The checks: checks_rail.py, checks_front.py; checks.py runs them.
+how a part prints. The checks: every other checks_*.py; checks.py runs them and says which has what.
 """
 import functools
 import math
@@ -85,7 +85,7 @@ def solids(parts):
 
 
 def printed_g(name, m, step=0.6):
-    """g: what a part weighs as it prints, by its file's name: its walls, its solid layers and the infill inside. PrusaSlicer's own sums come to a tenth more or less (SLICER)."""
+    """g: what a part weighs as it prints, by its file's name: its walls, its solid layers and the infill inside. PrusaSlicer's own come to 0.87 to 1.2 times that for a part, and to SLICER times at most for all of a drawer."""
     how, m = M.prints_as(name), M.printed(name, m)
     (over, under), top = how.profile.faces, m.bounding_box()[5]
     n = max(1, round(top / step))

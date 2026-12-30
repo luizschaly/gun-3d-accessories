@@ -155,7 +155,7 @@ def droops(cal):
 
 @functools.cache
 def stiffness(cal):
-    """Every millimetre of a tray from its silica's room back: (y, how stiff it is there, mm4), as it prints, without its fingers and their rooms' walls: the bare sides, the floor and the rails."""
+    """Every millimetre of a tray from its silica's room back: (y, how stiff it is there, mm4), as it prints, without its fingers and their rooms' walls: the bare sides and the floor. The rails, which stiffen it too, aren't counted."""
     ys = np.arange(D.SILICA_Y[0] + 0.5, R.RAIL_Y[1], 1.0)
     return ys, np.array([min(section(across(D.body(cal, foam), y), TRAY, TRAY.wall, TRAY.face)[1] for foam in (False, True)) for y in ys])
 

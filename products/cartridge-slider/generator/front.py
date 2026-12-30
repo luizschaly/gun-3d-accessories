@@ -7,8 +7,8 @@ everything is drawn on the lowest drawer, shut and locked.
                   the front. Behind it are the bolts, and behind those the cam, whose key goes between them into the knob: its tracks lead the bolts'
                   pins, which stand about as high as the knob's axis, so that they are pushed straight outward, at a nearly even pace. The knob stops on
                   lugs of its own. A leaf of the cam clicks at both ends, and there the tracks run level, so nothing but the knob moves the bolts.
-  the bolts       go in tunnels through the plug, whose back wall takes what the front is pulled with. In the knob's bore a roof goes on over them, past
-                  their pins: a bolt held only on one side of its pin would tip, and wedge. Each has a leg that reaches past the tray's corner
+  the bolts       go in tunnels through the plug, whose back wall takes what the front is pulled with. In the knob's bore a roof goes on over them, as far
+                  toward their pins as the cam's key lets it: a bolt held only as far as the bore would tip, and wedge. Each has a leg that reaches past the tray's corner
                   and a tip that goes behind a ledge in the frame's side (rail.py): the tip slopes, so the last of the turn draws the front in; then it lies
                   flat on the ledge. A tall front's reach up and hold on the upper drawer's ledges too: its cord is too far up to be held from below.
   together        1. the bar into the knob, along its groove; the front's hole then keeps it there. 2. a ring of cord round the knob, and both into the
@@ -432,7 +432,7 @@ def ears(bay, clear=0.0):
 @functools.cache
 def roof(bay: str) -> Manifold:
     """Half a disc in the knob's bore, on the bolts' bars. The front's tunnels have to end at that bore, which the knob goes in through; here their ceiling
-    goes on, up to the cam's key: past the pins, so that the cam's push can't tip a bolt till it wedges. One bolt pushes it up beside its middle: its ears
+    goes on, up to the cam's key and so over most of a locked bolt's pin: the cam's push can't tip a bolt till it wedges. One bolt pushes it up beside its middle: its ears
     keep it from turning in the bore and leaning on the other."""
     (y0, y1, clear, over), r = ROOF, BORE[bay]
     disc = circle(r - clear) ^ rect(-r, BAR_TOP[bay] + over, r, r)
