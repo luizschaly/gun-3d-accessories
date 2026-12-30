@@ -47,6 +47,7 @@ RECESS, UNDER_IT, LOW = 1.4, 0.1, 0.3   # how deep it lies in the lid; the room 
 MOUTH = 0.2                             # the edge of its place begins so wide on the bed, at 45 degrees: a first layer that is squashed narrows it less, and more would show as a light line round the dark halves
 ROUND_IT = 0.25                         # the room round a half: from a printer whose outlines are 0.1 mm too wide it still goes in. The one to tune, on the inlay alone
 BEVEL = 0.3                             # a half's round edge begins so far in on its bed, at 45 degrees: it is tilted as it goes in, and needs the room
+ENDS = 0.2                              # so much is off a half's two pointed ends: going in, it is further out than it will lie, and they would meet the round edge. From a printer 0.1 mm too wide it needs 0.1
 HOOK, UNDER_BAR, LEDGE = 0.55, 0.7, 0.85        # how far its straight edge reaches under the bar's, how far there is room for it, and from how high over its underside the bar's edge is over it. A drop of glue holds it, and this edge keeps it in line
 RIDGE, RIDGE_TOP = 0.7, 0.6             # how high the rim stands over the lid, and how wide it is there; its sides are at 45 degrees
 DEEP, PLAY = 1.0, 0.3                   # how deep the groove under the base is, and the room beside the rim in it
@@ -112,7 +113,7 @@ def can(cid) -> SimpleNamespace:
     k.z_bump = k.z_rim + UNDER + LID_LAND / 2
     k.r_top = round(k.r - reach(BEDDED)[0], 2)                        # the lid's flat top, and the base's flat foot
     k.r_inlay, k.bar = INLAY, BAR                                     # the hollow for it
-    k.r_ridge = round(k.r_inlay - 0.15 - LOW - RIDGE - RIDGE_TOP / 2, 2)      # the middle of its rim, and of the groove under the next can
+    k.r_ridge = round(k.r_inlay - 0.15 - LOW - RIDGE - RIDGE_TOP / 2, 2)      # the middle of its rim, and of the groove under the next can. Not ROUND_IT: to tune the inlay's fit mustn't move the rim from the grooves of the bases that are printed
     k.nose = round(k.r_inlay + k.bar / 2, 2)                          # how far the bar's nose reaches, to the front
     k.pitch = k.z_top                                                 # from one can to the next on it
     bump = PRESS + CLEAR + 0.25                                       # half as wide as it is, at the neck: its sides are 45 degrees
@@ -370,7 +371,8 @@ def inlay(k) -> Manifold:
     rim = turned([(k.r_ridge - up, z1), (k.r_ridge + up, z1), (k.r_ridge + RIDGE_TOP / 2, k.high), (k.r_ridge - RIDGE_TOP / 2, k.high)])
     m = turned([(0, z0), (r - BEVEL, z0), (r, z0 + BEVEL), (r, z1), (0, z1)]) + (rim ^ ext(circle(r), 0, 200))
     m = m.trim_by_plane((1, 0, 0), edge).trim_by_plane((1, 0, -1), (edge - z1) / math.sqrt(2))      # the rim's ends lean back like its sides
-    long = math.sqrt(r ** 2 - edge ** 2) - 2.0
+    tip = math.sqrt(r ** 2 - edge ** 2)
+    m, long = m.trim_by_plane((0, 1, 0), ENDS - tip).trim_by_plane((0, -1, 0), ENDS - tip), tip - 2.0
     m += Manifold.hull_points([(edge + x, y * long, z) for y in (-1, 1) for x, z in ((0.5, z0), (0, z0), (-HOOK, z0 + HOOK), (-HOOK, held), (0.5, held))])
     return m + m.rotate((0, 0, 180))
 

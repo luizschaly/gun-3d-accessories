@@ -4,6 +4,8 @@
 
 It is arithmetic on drawings: nothing has been printed, so every fit, force and lean is an estimate. FAT is how far off a printer's outlines may be.
 """
+import heapq
+import itertools
 import json
 import math
 import sys
@@ -216,8 +218,27 @@ def stacks(b):
     return need(ov(under, upper) <= TOUCH and floor >= SOLID and lifts <= TOUCH and rests > 5.0 and on_it <= TOUCH and min(aside.values()) >= 0.2 and max(aside.values()) <= ASIDE and turned <= TOUCH, pitch_mm=k.pitch, rim_mm=C.RIDGE, over_the_rim_mm=round(C.DEEP - C.RIDGE, 2), floor_over_the_groove_mm=floor, aside_mm={n: round(float(v), 2) for n, v in aside.items()}, rests_on_mm2=round(rests / 0.05))
 
 
+def goes_in(half, lid, k) -> bool:
+    """Whether a half gets from its place to over the lid, and so from there to its place, in small steps: aside, up, and turned about the line it lies along the bar with, its round edge up. Each step is free of the lid."""
+    low, dx, dz, turn = k.z_top - C.RECESS + C.UNDER_IT, 0.04, 0.05, 2.0
+    half, lid = (m.trim_by_plane((0, 1, 0), 0).translate((-k.bar / 2, 0, -low)) for m in (half, lid))      # the other side of it is the same
+    free = lambda x, z, a: ov(lid, half.rotate((0, -a * turn, 0)).translate((x * dx, 0, z * dz))) <= TOUCH      # noqa: E731
+    seen = {(x, 0, 0) for x in range(-12, 13) if free(x, 0, 0)}
+    todo = [(0.0, *at) for at in seen]
+    while todo:                                                      # the highest first
+        _, x, z, a = heapq.heappop(todo)
+        if z * dz > k.z_top - low + C.HOOK and a > 0:
+            return True
+        for at in itertools.product((x - 1, x, x + 1), (z - 1, z, z + 1), (a - 1, a, a + 1)):
+            if at not in seen and abs(at[0]) <= 50 and at[1] >= -4 and 0 <= at[2] * turn <= 80:
+                seen.add(at)
+                if free(*at):
+                    heapq.heappush(todo, (-at[1] * dz - 0.02 * at[2] * turn, *at))
+    return False
+
+
 def inlay_holds(b):
-    """A half of the inlay in the lid's top, both cut out of the built parts, from a printer that is thin, right or fat. It goes in as a hand would do it, tilted, the straight edge first; then it lies on the lid's whole roof, moves aside no further than the README says,
+    """A half of the inlay in the lid's top, both cut out of the built parts, from a printer that is thin, right or fat. It goes in as a hand would do it, all the way from over the lid: tilted, the straight edge first; then it lies on the lid's whole roof, moves aside no further than the README says,
     and its straight edge is under the bar's, also if it lies in the middle of its room. What keeps it there is glue, which nothing here checks."""
     k, out = b.k, {}
     low, top = k.z_top - C.RECESS + C.UNDER_IT, k.z_top + 0.05
@@ -233,8 +254,7 @@ def inlay_holds(b):
         numbers = {"play_mm": round(float(max(free) - bar), 2), "along_the_bar_mm": round(float(max(ways) - min(ways)), 2) if ways else 0.0}
         need(numbers["play_mm"] >= 0.04 and ways, wrong="a half is wider than its place", printer=name, **numbers)
         need(max(numbers.values()) <= LOOSE, wrong="a half lies too loose", printer=name, **numbers)
-        tilted = lambda deg, n: half.translate((-k.bar / 2, 0, -low - 0.4)).rotate((0, -deg, 0)).translate((k.bar / 2 + bar + n % 8 * 0.05 - 0.1, 0, low + 0.4 + n // 8 * 0.05 - 0.1))      # noqa: E731
-        need(all(any(ov(lid, tilted(deg, n)) <= TOUCH for n in range(96)) for deg in (1, 2, 4, 6, 8)), wrong="it can't come in tilted, its straight edge first", printer=name, **numbers)
+        need(goes_in(half, lid, k), wrong="there is no way in for it, from over the lid to its place", printer=name, **numbers)
         up = first(lambda u: not clear(bar, 0.0, u), np.arange(0.0, 1.0, 0.02))
         need(up is not None and up <= 0.3, wrong="its straight edge isn't under the bar's", printer=name, lifts_mm=up, **numbers)
         edge = half ^ ext(rect(-9, -8, k.bar / 2 + 2, 8), 0, 200)      # only what is near the bar: the round edge would be in the way of the rest
