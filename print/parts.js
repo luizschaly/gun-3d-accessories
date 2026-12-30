@@ -3,11 +3,11 @@
 // It needs viewer/config.js. cfg: the config as it is in the file; path: the product's folder from the root of the site ("products/<id>/"); choice: {product, caliber, variant, front}: without one of the last three, or with a variant or a front that there isn't, the usual one; a caliber that there isn't is an error (choices() says what there is).
 // Field by field it takes what a part says about itself (id, name, group, qty, file, material, color), and else what the config has said so far (products/README.md).
 //
-// Piece: {key, id, name, group, qty, file, material, color, profile: {walls, infill, top, bottom}, brim, change, once, order, figures: {"0.4": {g, t}, "0.6": {g, t}}, mesh: {archive, index}, halves, note}
+// Piece: {key, id, name, group, qty, file, material, color, profile: {walls, infill, top, bottom}, brim, yours, change, once, order, figures: {"0.4": {g, t}, "0.6": {g, t}}, mesh: {archive, index}, halves, note}
 //   key     the same for what is one and the same print, whichever caliber or product asks for it: its file, material, colour, profile and brim. A test's has "test" at its end: it is printed first, and once
 //   qty     for one frame, tray or machine; of a test ("once") for the whole order; of what goes with a wall for all of the wall. 0: only by hand
-//   file    the STL's path from the root; the archive's for the trays, whose print files name no STL
-//   profile a 0.4 mm nozzle's; null when the print file sets none. change: the height of its filament change, mm, or null. order: its plate's place in the product's own list
+//   file    the STL's path from the root; the archive's for what names no STL, as a tray
+//   profile a 0.4 mm nozzle's; null when the print file sets none. yours: that file leaves the walls and solid layers to the slicer's own profile. change: the height of its filament change, mm, or null. order: its plate's place in the product's own list
 //   figures the slicer's for one of it, t in minutes; null where there are none. Today every row of a config is for one piece; nothing is shared out
 //   mesh    the 3MF that holds it, and its place among that file's objects; null for a part that is on no plate
 //   halves  the two halves of a piece that is too long for a small bed, as pieces, qty for one whole; or null
@@ -46,26 +46,39 @@ const Parts = (() => {
     const all = choices(cfg), own = (list, k) => Object.hasOwn(list, k) ? k : Object.keys(list)[0]; variant = own(all.variants, variant); front = own(all.fronts, front);
     const c = expandCal(at, v.templates, variant), mine = r => (!r.variants || r.variants.includes(variant)) && (!r.front || r.front === front), rows = k => (c[k] || []).filter(mine);
     const drawn = [...rows("parts"), ...(c.supports ? c.supports.items : [])], files = c.files || {};
-    return { path, c, v, unit: all.unit, stand: STAND_IN[path.split("/").filter(Boolean).pop()] || {}, mine, drawn, parts: rows("parts"), rows: rows("print_parts"), plates: (c.print_files || []).map((f, order) => ({ ...f, order })).filter(mine),
-      wall: v.accessories ? v.accessories.items : [], drawers: (c.drawers || [0]).length, main: files[variant] || files.insert || files.main };
+    const x = { path, c, v, unit: all.unit, stand: STAND_IN[path.split("/").filter(Boolean).pop()] || {}, mine, drawn, parts: rows("parts"), plates: (c.print_files || []).map((f, order) => ({ ...f, order })).filter(mine), drawers: (c.drawers || [0]).length, main: files[variant] || files.insert || files.main };
+    const named = r => r.name ? r : { ...r, name: nameOf(x, r) }; return { ...x, rows: rows("print_parts").map(named), wall: (v.accessories ? v.accessories.items : []).map(named) };
   }
   const groupOf = (x, r) => typeof r.group === "string" ? r.group : r.once ? TESTS : ((x.stand.groups || []).find(([, names]) => names.test(r.name)) || [x.unit])[0];
 
   // ------------------------------------------------------------------ pieces
-  // A print file's objects in their order: [{file}] where it names its parts, else [{name}]
-  const spelled = on => on.flatMap(([name, n]) => Array(n).fill(name)), objectsOf = f => f.parts ? f.parts.map(file => ({ file })) : spelled(f.on || [[f.name.replace(/, two colours$/, ""), 1]]).map(name => ({ name }));
-  const isOn = (o, r) => r.file ? o.file === r.file : o.name === r.name;
+  const bought = r => r.mat === "foam" || r.length_mm !== undefined || r.area_cm2 !== undefined, spelled = on => on.flatMap(([name, n]) => Array(n).fill(name)), many = r => r.qty ?? r.quantity;
+  // A print file's objects in their order: [{file, name}], without a file where it names no parts, without a name where it has none for them. "on" counts the names in the order they come up: when there is one for each file, each file has its own,
+  // however mixed they lie; two files of one name (a left and a right bolt) lie one after the other
+  function objectsOf(f) {
+    const parts = f.parts, on = f.on; if (!parts) return spelled(on || [[f.name.replace(/, two colours$/, ""), 1]]).map(name => ({ name })); if (!on) return parts.map(file => ({ file }));
+    const files = [...new Set(parts)], own = files.length === on.length && files.every((file, i) => parts.filter(p => p === file).length === on[i][1]), names = own ? parts.map(p => on[files.indexOf(p)][0]) : spelled(on);
+    return parts.map((file, i) => ({ file, name: names[i] }));
+  }
+  const isOn = (o, r) => r.file && o.file ? o.file === r.file : o.name === r.name;
+  // The plate that a row's part is on: a test's the test's, if there are two
+  const plateOf = (x, r) => { const holds = x.plates.filter(f => objectsOf(f).some(o => isOn(o, r))); return holds.find(f => !f.once === !r.once) || holds[0]; };
+  const looksOf = (x, r) => x.drawn.filter(d => r.file ? d.file === r.file : d.name && short(d.name) === r.name);      // the parts of the assembly that it is: more than one where it stands in several places
+  function nameOf(x, r) {                              // for a row without a name: the plate's, the assembled part's, the file's
+    const f = r.file && plateOf(x, r), o = f && objectsOf(f).find(o => isOn(o, r)), d = r.file && looksOf(x, r).find(d => d.name);
+    return o && o.name || d && short(d.name) || (r.file ? baseName(r.file) : bought(r) ? "Foam" : "Part");
+  }
   function figure(r) { if (!r) return null; const g = r.g ?? r.filament_g ?? null, t = minutes(r.time); return g === null && t === null ? null : { g, t }; }
   // r: a row of print_parts or of the accessories, or the like of one made from a plate; n: how many
   function piece(x, r, n) {
-    const holds = x.plates.filter(f => objectsOf(f).some(o => isOn(o, r))), f = holds.find(f => !f.once === !r.once) || holds[0] || { parts: [] }, archive = f.file && fromRoot(x.path, f.file);
-    const index = objectsOf(f).findIndex(o => isOn(o, r)), name = f.on && spelled(f.on)[index];      // its name on the plate, which can be another than here: a test's knob is there a "Knob". Alone it has none
-    const own = list => (list || []).find(o => !name || o[0] === name), but = own(f.but), brims = own(f.brims), set = but ? but.slice(1) : f.set;
-    const looks = x.drawn.find(d => r.file ? d.file === r.file : short(d.name) === r.name) || {};
+    const f = plateOf(x, r) || { parts: [] }, archive = f.file && fromRoot(x.path, f.file), objects = objectsOf(f), index = objects.findIndex(o => isOn(o, r)), looks = looksOf(x, r)[0] || {};
+    // Its name on the plate, which can be another than here: a test's knob is there a "Knob". Alone it has none, and what the plate says is its
+    const name = !f.on && objects.length < 2 ? null : (f.on || []).some(([name]) => name === r.name) ? r.name : (objects[index] || {}).name || r.name;
+    const own = list => (list || []).find(o => name === null || o[0] === name), but = own(f.but), brims = own(f.brims), set = but ? but.slice(1) : f.set;
     const profile = set ? { walls: set[0], infill: set[1], top: set[2], bottom: set[3] } : null, file = r.file ? fromRoot(x.path, r.file) : archive, solid = r.file ? file : `${archive}#${r.name}`;
-    const material = r.material || MATS[r.mat] || f.material || "PLA", color = r.color || looks.color || x.c.color, brim = r.brim ?? (brims ? brims[1] : 0);
-    return { key: [solid, material, color, set ? set.join("/") : "", brim, ...(r.once ? ["test"] : [])].join("|"), id: r.id || looks.id || solid, name: r.name, group: groupOf(x, { ...r, group: r.group || looks.group }), qty: n, file, material, color, profile, brim,
-      change: f.change || null, once: !!r.once, order: f.order ?? x.plates.length, figures: { "0.4": figure(r), "0.6": figure(r["nozzle_0.6"]) }, mesh: archive ? { archive, index } : null, halves: null, note: noteOf(f) };
+    const material = r.material || MATS[r.mat] || looks.material || MATS[looks.mat] || f.material || "PLA", color = r.color || looks.color || x.c.color, brim = r.brim ?? (brims ? brims[1] : 0);
+    return { key: [solid, material, color, (set ? set.join("/") : "") + (f.yours ? "/yours" : ""), brim, ...(r.once ? ["test"] : [])].join("|"), id: r.id || looks.id || solid, name: r.name, group: groupOf(x, { ...r, group: r.group || looks.group }), qty: n, file, material, color, profile, brim,
+      yours: !!f.yours, change: f.change || null, once: !!r.once, order: f.order ?? x.plates.length, figures: { "0.4": figure(r), "0.6": figure(r["nozzle_0.6"]) }, mesh: archive ? { archive, index } : null, halves: null, note: noteOf(f) };
   }
   // The plate's own words, the shortest that are whole, and its warning
   const noteOf = f => [f.short || sentence(f.say) || firstOf(sentence(f.note) || ""), f.warn].filter(Boolean).join(" ");
@@ -73,7 +86,7 @@ const Parts = (() => {
     const out = new Map(); for (const p of list) if (out.has(p.key)) out.get(p.key).qty += p.qty; else out.set(p.key, p);
     return [...out.values()];
   }
-  // The trays list no parts, only plates with names on them: a row for each name, with the slicer's figures from where the trays have them ("print_estimate": the tray's own, its "parts" for the rest; the split's for the halves)
+  // The trays list no parts, only plates with names on them: a row for each name, with what the assembled part says of its file and quantity (summed over its places), and with the slicer's figures from where the trays have them ("print_estimate": the tray's own, its "parts" for the rest; the split's for the halves)
   const isHalf = name => / half$/i.test(name), halvesOn = (x, f) => !!x.c.split && !f.parts && objectsOf(f).every(o => isHalf(o.name));
   function estimate(x, name, nozzle) {
     const of = e => (e || {})["nozzle_" + nozzle] || {}; if (isHalf(name)) return of((x.c.split || {}).print_estimate)[(/(front|back) half$/i.exec(name) || [0, "half"])[1].toLowerCase()];
@@ -84,10 +97,14 @@ const Parts = (() => {
     for (const { file, name = (x.drawn.find(d => d.file === file) || f).name } of objectsOf(f)) {
       const row = rows.get(file || name) || { file, name, qty: 0, once: f.once, ...estimate(x, name, "0.4"), "nozzle_0.6": estimate(x, name, "0.6") }; row.qty += each; rows.set(file || name, row);
     }
+    for (const r of rows.values()) {
+      const looks = looksOf(x, r), told = looks.filter(d => many(d) !== undefined); r.file ||= (looks[0] || {}).file;
+      if (told.length) r.qty = told.reduce((a, d) => a + many(d) * (d.per === "drawer" ? x.drawers : 1), 0);
+    }
     return [...rows.values()];
   }
   function piecesOf(x) {
-    if (x.c.print_parts) return together(x.rows.filter(r => r.file).map(r => piece(x, r, (r.qty ?? r.quantity ?? 1) * (r.per === "drawer" && !r.once ? x.drawers : 1))));
+    if (x.c.print_parts) return together(x.rows.filter(r => !bought(r)).map(r => piece(x, r, (many(r) ?? 1) * (r.per === "drawer" && !r.once ? x.drawers : 1))));
     const made = f => plateRows(x, f).map(r => piece(x, r, r.qty)), list = together(x.plates.filter(f => !halvesOn(x, f)).flatMap(made)), halves = together(x.plates.filter(f => halvesOn(x, f)).flatMap(made));
     for (const p of list) { const own = halves.filter(h => h.name.replace(/( front| back)? half$/i, "") === p.name); if (own.length) p.halves = own; }
     return list;
@@ -101,8 +118,14 @@ const Parts = (() => {
     const n = Math.ceil(frames / column), beside = n && frames - Math.ceil(frames / n);      // all but the fullest column's have one at their side
     return { ...Object.fromEntries(["base", "foot-left", "foot-right", "cover-plain", "tie", "pin"].map(id => [id, n])), clip: 2 * (frames + n) + beside };
   }
-  const wallOf = (x, need) => together(x.wall.map(r => piece(x, r, need[r.id] || 0)));      // what no wall needs, the handle and its cover: 0
-  function wall(cfg, path, frames) { const x = chosen(cfg, path); return x.wall.length ? wallOf(x, wallNeeds(x.v.accessories, frames)) : []; }
+  const SPARE = ["cover-handle", "handle", "handle-lock"];      // no wall needs these: 0, unless they are asked for
+  // need: how many of each, by the accessories' ids. One that these sums don't know says itself how many the wall takes ("qty"), or it is one: it is never left out unseen
+  const wallOf = (x, need, known) => together(x.wall.map(r => piece(x, r, need[r.id] ?? (known.includes(r.id) || SPARE.includes(r.id) ? 0 : many(r) ?? 1))));
+  // frames: how many, or what a wall was counted to take, {id: n}, as the Playground does. No frames, no wall: 0 of everything
+  function wall(cfg, path, frames) {
+    const x = chosen(cfg, path); if (!x.wall.length) return [];
+    const sums = wallNeeds(x.v.accessories, isObj(frames) ? 1 : frames), known = Object.keys(sums); return wallOf(x, isObj(frames) ? frames : frames > 0 ? sums : Object.fromEntries(x.wall.map(r => [r.id, 0])), known);
+  }
 
   // ------------------------------------------------------------------ putting it together
   // One layer of the trays' assembly, which no config tells: its steps' kinds in their order, each with its caption and, where it isn't the caption's first sentence, what the viewer's card shows of it: [{kind, told: [caption, short]}].
@@ -126,11 +149,11 @@ const Parts = (() => {
     step("lid", sup.silica_g_per_layer ? "The lid closes the cassette: fill it with silica beads first, about 85 % full. The caliber stands on the lid." : "The lids go on.");
     return steps;
   }
-  // The assembly's steps as the viewer plays them, one layer high: [{caption, warn, phase, uses: the parts it moves, brings in or lights up, {file, name}, lit: it does only the last}]
-  function playedSteps(x) {
+  // The assembly's steps as the viewer plays them, one layer high, the tray whole or, with split, in its halves: [{caption, warn, phase, uses: the parts it moves, brings in or lights up, {file, name}, lit: it does only the last}]
+  function playedSteps(x, split) {
     const a = (x.c.animations || []).find(x.mine); if (a) return ownSteps(a, x.mine);
-    const lid = i => i.flip || /lid/i.test(i.name), sup = x.c.supports ? x.c.supports.items : [], kinds = { tray: [{ file: x.main, name: "Tray" }], part: x.parts.flatMap(p => Array(p.with_drawer ? x.drawers : 1).fill({ name: "Part", ...p })), rounds: x.c.holes || [], support: sup.filter(i => !lid(i)), lid: sup.filter(lid) };
-    return layerTold(x.c, { parts: kinds.part.map(p => p.name.replace(/, (front|back)$/, "")), stacking: x.v.stacking }).filter(s => kinds[s.kind].length).map(s => ({ caption: s.told[0], uses: s.kind === "rounds" ? [] : kinds[s.kind] }));
+    const lid = i => i.flip || /lid/i.test(i.name), sup = x.c.supports ? x.c.supports.items : [], tray = [{ file: x.main, name: "Tray" }], kinds = { tray, half: tray, "other half": tray, join: tray, part: x.parts.flatMap(p => Array(p.with_drawer ? x.drawers : 1).fill({ name: "Part", ...p })), rounds: x.c.holes || [], support: sup.filter(i => !lid(i)), lid: sup.filter(lid) };
+    return layerTold(x.c, { parts: kinds.part.map(p => p.name.replace(/, (front|back)$/, "")), split: split && x.c.split, stacking: x.v.stacking }).filter(s => kinds[s.kind].length).map(s => ({ caption: s.told[0], uses: s.kind === "rounds" ? [] : kinds[s.kind] }));
   }
   function ownSteps(a, mine) {                         // an animation of the config's (products/README.md)
     const all = a.items.filter(mine), is = (i, k) => i.id === k || [].concat(i.group || []).includes(k), items = all.flatMap(i => i.like ? all.filter(j => !j.like && i.like.some(k => is(j, k))).map(j => ({ ...j, id: i.id, group: i.group, alpha: i.alpha })) : i);
@@ -148,13 +171,14 @@ const Parts = (() => {
   // The piece that a part of the assembly is. By its file; or by that file's name, which has a number for each of several alike (clip-2.stl is a clip.stl); or by its own ("Rail columns, front")
   function pieceOf(x, list, { file, name }) {
     const at = file && fromRoot(x.path, file), base = at && baseName(at), by = f => list.find(f);
-    return at && (by(p => p.file === at) || by(p => baseName(p.file) === base) || by(p => baseName(p.file) === base.replace(/-\d+$/, ""))) || name && (by(p => p.name === name) || by(p => p.name === short(name)));
+    const stl = f => by(p => p.file !== (p.mesh || {}).archive && f(baseName(p.file)));
+    return at && (by(p => p.file === at) || stl(b => b === base) || stl(b => b === base.replace(/-\d+$/, ""))) || name && (by(p => p.name === name) || by(p => p.name === short(name)));
   }
   const most = names => { const n = new Map(); for (const k of names) n.set(k, (n.get(k) || 0) + 1); return [...n].reduce((a, b) => b[1] > a[1] ? b : a, [undefined, 0])[0]; };      // the first of those that are there as often
   // [{group, category, pieces, steps}] in the assembly's order. A step is in the category of most of what it is about; one about nothing that is printed stays where the one before it is
-  function categories(x) {
-    const list = [...piecesOf(x).filter(p => !p.once), ...wallOf(x, {})], out = [];
-    const all = playedSteps(x).map(s => { const uses = s.uses.map(i => pieceOf(x, list, i)).filter(Boolean); return { s, uses, group: s.phase === "carry" ? CARRYING : s.lit && x.stand.lit || most(uses.map(p => p.group)) }; });
+  function categories(x, split) {
+    const list = [...piecesOf(x).filter(p => !p.once), ...wallOf(x, {}, [])], out = [];
+    const all = playedSteps(x, split).map(s => { const uses = s.uses.map(i => pieceOf(x, list, i)).filter(Boolean); return { s, uses, group: s.phase === "carry" ? CARRYING : s.lit && x.stand.lit || most(uses.map(p => p.group)) }; });
     let last = (all.find(a => a.group) || { group: x.unit }).group;      // the first ones, before anything printed is taken, are with what comes next
     all.forEach(({ s, uses, group = last }, at) => {
       last = group;
@@ -169,21 +193,25 @@ const Parts = (() => {
   }
 
   // ------------------------------------------------------------------ what to buy, for one frame, tray or machine
-  function purchases(x) {                              // [{what, much, group}], group null for what the config gives none
-    const pad = x.c.pad, foam = [...x.rows.filter(r => r.mat === "foam"), ...(pad ? [{ name: "Foam pad", qty: pad.count, area_cm2: pad.area_cm2 / pad.count, thickness: pad.thickness }] : [])], out = (x.c.buy || []).map(([what, much]) => ({ what, much, group: null }));
-    for (const r of foam) {                            // "Seal cord (3 mm round, …)": what it is stands in brackets behind its name
-      const n = (r.qty ?? r.quantity ?? 1) * (r.per === "drawer" && !r.once ? x.drawers : 1), [, what, more] = /^(.*?)(?: \((.*)\))?$/.exec(r.name), sheet = r.area_cm2;
-      out.push({ what, much: [sheet ? `${n}, from ${Math.ceil(n * sheet)} cm² of closed-cell sheet, ${r.thickness} mm thick` : (n > 1 ? n + " × " : "") + r.length_mm + " mm", !sheet && more, r.once && "once for the whole order"].filter(Boolean).join(", "), group: r.once ? null : groupOf(x, r) });
+  // [{what, much, n, unit, once, group}]. much: in words; n, unit: the same to add up, null where the config has only words; once: for the whole order; group: null for what the config gives none
+  function purchases(x) {
+    const pad = x.c.pad, foam = [...x.rows.filter(bought), ...(pad ? [{ name: "Foam pad", qty: pad.count, area_cm2: pad.area_cm2 / pad.count, thickness: pad.thickness }] : [])], out = (x.c.buy || []).map(([what, much]) => ({ what, much, n: null, unit: null, once: false, group: null })), exact = v => +v.toFixed(4);
+    for (const r of foam) {                            // "Seal cord (3 mm round, …)": what it is stands in brackets behind its name. A sheet by its area, a cord by its length, anything else by the piece
+      const n = (many(r) ?? 1) * (r.per === "drawer" && !r.once ? x.drawers : 1), [, what, more] = /^(.*?)(?: \((.*)\))?$/.exec(r.name), sheet = r.area_cm2, long = r.length_mm;
+      const [much, sum, unit] = sheet ? [`${n}, from ${Math.ceil(n * sheet)} cm² of closed-cell sheet, ${r.thickness} mm thick`, n * sheet, "cm²"] : long ? [`${n > 1 ? n + " × " : ""}${long} mm`, n * long / 1000, "m"] : [String(n), n, "pc"];
+      out.push({ what, much: [much, !sheet && more, r.once && "once for the whole order"].filter(Boolean).join(", "), n: exact(sum), unit, once: !!r.once, group: r.once ? null : groupOf(x, r) });
     }
-    const silica = x.c.silica_g || x.c.supports && x.c.supports.silica_g_per_layer, box = silica && piecesOf(x).find(p => /silica|cassette/i.test(p.name)); if (silica) out.push({ what: "Silica gel", much: `${silica} g of beads`, group: box ? box.group : null });      // with what it goes into
+    const silica = x.c.silica_g || x.c.supports && x.c.supports.silica_g_per_layer, box = silica && piecesOf(x).find(p => /silica|cassette/i.test(p.name)); if (silica) out.push({ what: "Silica gel", much: `${silica} g of beads`, n: silica, unit: "g", once: false, group: box ? box.group : null });      // with what it goes into
     return out;
   }
   const folder = choice => `products/${choice.product}/`;      // where every product is (products/README.md)
-  function steps(cfg, choice) {
-    const x = chosen(cfg, folder(choice), choice), list = categories(x), all = purchases(x);
-    return list.map(({ group, category, pieces, steps }) => ({ category, buy: all.filter(b => b.group === group && list.find(g => g.group === group).category === category).map(b => [b.what, b.much]), pieces, steps }));
+  const bill = list => list.map(({ group, ...b }) => b);
+  // split: the tray is printed in its halves, and joined first. "pieces" has the whole one's key all the same: its halves are in its Piece
+  function steps(cfg, choice, { split = false } = {}) {
+    const x = chosen(cfg, folder(choice), choice), list = categories(x, split), all = purchases(x);
+    return list.map(({ group, category, pieces, steps }) => ({ category, buy: bill(all.filter(b => b.group === group && list.find(g => g.group === group).category === category)), pieces, steps }));
   }
-  function buy(cfg, choice) { const x = chosen(cfg, folder(choice), choice), groups = categories(x).map(g => g.group); return purchases(x).filter(b => !groups.includes(b.group)).map(b => [b.what, b.much]); }      // what is in no category
+  function buy(cfg, choice) { const x = chosen(cfg, folder(choice), choice), groups = categories(x).map(g => g.group); return bill(purchases(x).filter(b => !groups.includes(b.group))); }      // what is in no category
 
   return { pieces, wall, steps, buy, choices, layerTold, told };
 })();
