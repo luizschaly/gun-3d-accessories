@@ -33,6 +33,10 @@ const PARTS = {
     const wall = n => Object.fromEntries(Parts.wall(good("cartridge-slider").cfg, good("cartridge-slider").path, n).map(p => [p.name, p.qty]));
     same(t, "the wall for 2 frames", wall(2), { Base: 1, Foot: 2, Cover: 1, "Handle's cover": 0, Handle: 0, "Handle's lock": 0, "Wall tie": 1, Pin: 1, Clip: 6 });
     same(t, "clips and bases for 1, 4, 5, 8 and 9 frames", [1, 4, 5, 8, 9].map(n => [wall(n).Clip, wall(n).Base, wall(n).Foot]), [[4, 1, 2], [10, 1, 2], [16, 2, 4], [24, 2, 4], [30, 3, 6]]);
+    const stands = (n, id = "cartridge-slider") => Parts.standing(good(id).cfg, good(id).path, n);
+    same(t, "how 1, 2, 4, 5, 6 and 9 frames stand, by hand", [1, 2, 4, 5, 6, 9].map(n => stands(n)), [["1 column, 1", 108, 109], ["1 column, 2", 108, 199], ["1 column, 4", 108, 379], ["2 columns, 3 and 2", 216, 289], ["2 columns, 3", 216, 289], ["3 columns, 3", 324, 289]].map(([says, w, h]) => `${says} high: ${w}.0 mm wide and ${h}.0 mm high, with base and cover`));
+    same(t, "clips for 2 and 6 frames", [2, 6].map(n => wall(n).Clip), [6, 19]); same(t, "nothing of that for what has no wall, or for no frame", [stands(3, "cartridge-inserts"), stands(3, "cartridge-sorter"), stands(0)], ["", "", ""]);
+    same(t, "how high a tray stands, and the box it needs", ["cartridge-inserts", "cartridge-slider", "cartridge-sorter"].map(product => Parts.stackSays(good(product).cfg, { product, caliber: "9mm-luger", variant: "insert" })), ["One tray is 35.7 mm high with the pins on top, and each one on it adds 33.3 mm. A box needs 35.9 mm inside for one.", "", ""]);
     same(t, "no wall for a product without its parts", Parts.wall(good("cartridge-inserts").cfg, good("cartridge-inserts").path, 3), []);
     const tray = pieces("cartridge-inserts");
     same(t, "a tray with its supports", tray.map(p => [p.name, p.qty]), [["Tray", 1], ["Centre cassette", 1], ["Rail columns", 2], ["Centre cassette lid", 1]]);

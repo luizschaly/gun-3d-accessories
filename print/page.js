@@ -67,7 +67,7 @@ const PrintPage = (() => {
   }
   function wallHTML(product, several) {                // what stands the frames of a product up: one row for all of them
     const w = configs[product] && PrintList.wall(product, configs); if (!w) return ""; const k = "wall:" + product, name = "For the wall" + (several ? ", " + low(of(product)) : ""), has = w.pieces.filter(p => p.qty);
-    const says = w.on ? `${up(list(has.map(p => count(p.qty, p.name))) || "nothing")}. Every column has to be tied to the wall.` : "Left out. A column that isn’t tied to the wall can fall.";
+    const says = w.on ? `${up(list(has.map(p => count(p.qty, p.name))) || "nothing")}. The frames stand as ${Parts.standing(configs[product], Parts.folder(product), w.frames)}. Every column has to be tied to the wall.` : "Left out. A column that isn’t tied to the wall can fall.";
     return `<li data-k="${k}" data-row="${k}"><div class="row"><div class="what"><h2>${esc(name)}</h2><p>${esc(says)}</p></div><button class="btn bare" data-do="wall" data-on="${w.on}">${w.on ? '<span>Remove</span><span class="sr"> what is for the wall</span>' : '<span>Put it back</span><span class="sr">, what is for the wall</span>'}</button></div>${w.on ? piecesOf(k, w.pieces, low(name)) : ""}</li>`;
   }
   const again = '<button class="btn" data-k="again" data-do="again">Try again</button>';

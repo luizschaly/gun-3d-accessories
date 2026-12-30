@@ -146,6 +146,17 @@ const Parts = (() => {
     return { ...Object.fromEntries(["base", "foot-left", "foot-right", "cover-plain", "tie", "pin"].map(id => [id, n])), clip: 2 * (frames + n) + beside };
   }
   const SPARE = ["cover-handle", "handle", "handle-lock"];      // no wall needs these: 0, unless they are asked for
+  // How so many frames stand as that wall, in words and mm: "2 columns, 3 and 2 high: 216.0 mm wide and 289.0 mm high, with base and cover"; "" for a product without one
+  function standing(cfg, path, frames) {
+    const { c, v } = chosen(cfg, path), a = v.accessories; if (!a || !frames || !c.row_pitch) return "";
+    const n = Math.ceil(frames / a.column), high = [Math.ceil(frames / n), Math.floor(frames / n)];
+    return `${n} column${n > 1 ? "s" : ""}, ${[...new Set(high)].join(" and ")} high: ${(n * c.row_pitch).toFixed(1)} mm wide and ${(a.base_t + high[0] * c.layer_pitch + a.cover_t).toFixed(1)} mm high, with base and cover`;
+  }
+  // How high one of what stacks stands, for the box it goes into; "" for what doesn't
+  function stackSays(cfg, choice) {
+    const { c, unit, v } = chosen(cfg, folder(choice.product), choice), pin = (c.supports || {}).pin_height || 0, one = unit.toLowerCase(), high = c.layer_pitch + pin; if (!c.layer_pitch || v.accessories) return "";
+    return `One ${one} is ${high.toFixed(1)} mm high${pin ? " with the pins on top" : ""}, and each one on it adds ${c.layer_pitch.toFixed(1)} mm. A box needs ${(high + 0.2).toFixed(1)} mm inside for one.`;
+  }
   // need: how many of each, by the accessories' ids. One that these sums don't know says itself how many the wall takes ("qty"), or it is one: it is never left out unseen
   const wallOf = (x, need, known) => together(x.wall.map(r => piece(x, r, need[r.id] ?? (known.includes(r.id) || SPARE.includes(r.id) ? 0 : many(r) ?? 1))));
   // frames: how many, or what a wall was counted to take, {id: n}, as the Playground does. No frames, no wall: 0 of everything
@@ -248,10 +259,11 @@ const Parts = (() => {
     const { c, unit } = chosen(cfg, folder(choice.product), choice), source = c.print_source || (c.print_estimate || {}).source || "";
     return { unit, note: careful(c.note || ""), source: source.split(/[:;]/)[0].replace(/estimate\b/, "estimates"), brims: /with the brims/i.test(source), stl: c.stl || null, layers: Object.fromEntries(Object.entries((cfg.print || {}).profiles || {}).map(([k, p]) => [k, p.layer_height])) };
   }
-  // The product's own print files for a choice, each a plate as the site laid it out: [{name, file, material, bed: [w, d] or null, once: a test's, say: how it prints, and what a test tells}], the drawing for what is cut, and in words what another slicer has to be set to: {plates, cut, settings}
+  // The product's own print files for a choice, each a plate as the site laid it out: [{name, file, material, bed: [w, d] or null, once: a test's, say: how it prints, and what a test tells, figures: the slicer's for all that is on it, {"0.4": {g, t}, …}, null for what it has none for}], the drawing for what is cut, and in words what another slicer has to be set to: {plates, cut, settings}
   function files(cfg, choice) {
-    const x = chosen(cfg, folder(choice.product), choice), drawing = (x.c.files || {}).cut_sheet;
-    return { plates: x.plates.map(f => ({ name: f.name, file: fromRoot(x.path, f.file), material: f.material, bed: f.bed_mm || null, once: !!f.once, say: [sentence(f.say || f.note), f.warn].filter(Boolean).join(" ") })), cut: drawing ? fromRoot(x.path, drawing) : null, settings: (cfg.print || {}).settings || "" };
+    const x = chosen(cfg, folder(choice.product), choice), drawing = (x.c.files || {}).cut_sheet, all = [...piecesOf(x), ...wallOf(x, {}, [])].flatMap(p => [p, ...(p.halves || [])]);
+    const sum = (f, nozzle) => objectsOf(f).reduce((a, o) => { const p = all.find(p => p.once === !!f.once && (o.file ? p.file === fromRoot(x.path, o.file) : p.name === o.name)), e = p && p.figures[nozzle]; return a && e && e.g !== null && e.t !== null ? { g: a.g + e.g, t: a.t + e.t } : null; }, { g: 0, t: 0 });
+    return { plates: x.plates.map(f => ({ name: f.name, file: fromRoot(x.path, f.file), material: f.material, bed: f.bed_mm || null, once: !!f.once, say: [sentence(f.say || f.note), f.warn].filter(Boolean).join(" "), figures: { "0.4": sum(f, "0.4"), "0.6": sum(f, "0.6") } })), cut: drawing ? fromRoot(x.path, drawing) : null, settings: (cfg.print || {}).settings || "" };
   }
   const folder = product => `products/${product}/`;      // where every product is (products/README.md)
   const bill = list => list.map(({ group, ...b }) => b);
@@ -262,6 +274,6 @@ const Parts = (() => {
   }
   function buy(cfg, choice) { const x = chosen(cfg, folder(choice.product), choice), groups = categories(x).map(g => g.group); return bill(purchases(x).filter(b => !groups.includes(b.group))); }      // what is in no category
 
-  return { pieces, titles, parted, rekey, wall, wallBuy, joints, folder, steps, buy, about, files, choices, layerTold, told };
+  return { pieces, titles, parted, rekey, wall, wallBuy, standing, stackSays, joints, folder, steps, buy, about, files, choices, layerTold, told };
 })();
 if (typeof module !== "undefined") module.exports = Parts;
