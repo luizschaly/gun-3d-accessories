@@ -6,16 +6,16 @@
 // Everything that takes room on the page is there with the plates; the beds' numbers and merge come later, and go where there is room for them already
 const Plates = (() => {
   const SIZES = [180, 220, 256, 300, 350];             // the beds an order is held against: square, as high as they are wide, all of it within reach
-  const waits = new Map(), files = new Map(), outlines = new Map(), has = new Set(); let crew = null, next = 0;      // waits: jobs, by their ids; files: by archive, the promise of its bytes; outlines: by name, kept here, so that a worker can be ended; has: those that this worker has
+  const waits = new Map(), files = new Map(), outlines = new Map(), has = new Set(); let crew = null, link = "", next = 0;      // waits: jobs, by their ids; files: by archive, the promise of its bytes; outlines: by name, kept here, so that a worker can be ended; has: those that this worker has
   function worker() {
     if (crew) return crew;
-    const urls = [...document.querySelectorAll('meta[name="work"]')].map(m => new URL(m.content, document.baseURI).href), url = URL.createObjectURL(new Blob([`importScripts(${urls.map(u => JSON.stringify(u)).join(", ")});`], { type: "text/javascript" }));
-    crew = new Worker(url); crew.onmessage = ({ data }) => { const w = waits.get(data.id); waits.delete(data.id); if (data.error) w.no(new Error(data.error)); else w.yes(data); };
+    const urls = [...document.querySelectorAll('meta[name="work"]')].map(m => new URL(m.content, document.baseURI).href); link = URL.createObjectURL(new Blob([`importScripts(${urls.map(u => JSON.stringify(u)).join(", ")});`], { type: "text/javascript" }));
+    crew = new Worker(link); crew.onmessage = ({ data }) => { const w = waits.get(data.id); waits.delete(data.id); if (data.error) w.no(new Error(data.error)); else w.yes(data); };
     crew.onerror = e => { e.preventDefault(); dismiss("the plates can't be worked out here"); };      // its scripts didn't come, or it broke: the next time there is a new one
     return crew;
   }
-  function dismiss(why) { if (crew) crew.terminate(); crew = null; has.clear(); const all = [...waits.values()]; waits.clear(); for (const w of all) w.no(new Error(why)); }
-  const giveUp = () => { if ([...waits.values()].some(w => w.what === "pack")) dismiss("nobody waits for it"); };      // an order of thousands takes long, and the next one doesn't wait for it. What is being outlined is wanted all the same
+  function dismiss(why) { if (crew) { crew.terminate(); URL.revokeObjectURL(link); } crew = null; has.clear(); const all = [...waits.values()]; waits.clear(); for (const w of all) w.no(new Error(why)); }
+  const giveUp = () => { if ([...waits.values()].some(w => w.what !== "outline")) dismiss("nobody waits for it"); };      // an order of thousands takes long, and so do its files: the next one doesn't wait for them. What is being outlined is wanted all the same
   const ask = what => new Promise((yes, no) => { const w = worker(), id = ++next; waits.set(id, { yes, no, what: what.do }); w.postMessage({ ...what, id }); });
   const nameOf = p => [p.mesh.archive, p.mesh.index, p.brim].join("|"), kinds = pieces => pieces.flatMap(p => [p, ...p.halves || []]);
   function bytes(archive) {
@@ -78,6 +78,16 @@ const Plates = (() => {
     } catch (e) { if (goesOn()) { last = ""; say({ busy: "", error: e.whole ? e.message : `The plates can't be worked out: ${e.message}.` }); } }      // last: the same again is a new try
   }
   const stop = () => { run++; last = ""; giveUp(); };      // an empty list has none
-  return { SIZES, work, stop };
+
+  // ------------------------------------------------------------------ for the guide, once an order's plates are there
+  const shape = piece => outlines.get(nameOf(piece));      // {w, d, path, brim}: to draw it
+  const again = async (piece, qty, bed) => (await pack([{ ...piece, qty, halves: null }], bed)).plates;      // so many of one piece on plates of their own
+  // The files of these plates: {name, data, count} (print/work.js). settings: ThreeMF.write()'s. An error in words; lost: the archives that didn't come
+  async function filesOf({ plates, settings, name, texts }) {
+    const want = [...new Set(plates.flatMap(p => p.pieces.map(q => q.piece.mesh.archive)))], got = await Promise.allSettled(want.map(bytes)), lost = want.filter((_, i) => got[i].status === "rejected");
+    if (lost.length) throw Object.assign(new Error("some files didn't come"), { lost });
+    return ask({ do: "files", plates, settings, name, texts, data: Object.fromEntries(want.map((a, i) => [a, got[i].value])) });
+  }
+  return { SIZES, work, stop, shape, again, files: filesOf };
 })();
 if (typeof module !== "undefined") module.exports = Plates;

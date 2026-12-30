@@ -6,6 +6,7 @@
 // - pack: print/pack.js and print/printers.js with made-up pieces: the outlines, what comes on which plate, every distance and edge measured in mm without the packer's own dots, lists at random, the time it takes, and it as a worker
 // - files: print/threemf.js on every 3MF of the site, and what it writes, read back and opened by Python's zipfile (python3 has to be there); then the real pieces' outlines and packing, measured in mm between the meshes' own edges.
 //   PRINT_OUT=<folder> node tools/print_test.js files keeps the files, with an expect.json, for tools/slicer_check.py
+// - order: print/order.js: its words by hand; and a whole order as the guide makes it, for beds of 180, 220, 256 and 350 mm and every kind of file, the page's worker at it: counted against the configs, measured, and every file read back (PRINT_OUT keeps some of them)
 const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
 vm.runInThisContext(read("viewer/config.js"), "config.js");      // as a page has it: its names are everybody's
 const Parts = require("../print/parts.js");
@@ -93,8 +94,8 @@ const PARTS = {
     same(t, "a product with none of the new fields", plain.map(p => [p.id, p.name, p.group, p.qty, p.file, p.material, p.color, p.brim, p.change, p.figures["0.4"], p.figures["0.6"], p.mesh]), [
       ["products/rack/m/rack.stl", "Rack", "Rack", 1, "products/rack/m/rack.stl", "PLA", "#112233", 0, null, { g: 20, t: 90 }, null, { archive: "products/rack/m/rack.3mf", index: 0 }],
       ["products/other/m/peg.stl", "Peg", "Rack", 4, "products/other/m/peg.stl", "PETG", "#445566", 0, 1.2, { g: 1, t: 5 }, null, { archive: "products/rack/m/pegs.3mf", index: 0 }]]);
-    same(t, "it has one category, named by its unit, with all its pieces and its felt", Parts.steps(bare, mine).map(g => [g.category, g.pieces, g.buy]), [["Rack", plain.map(p => p.key), [{ what: "Felt", much: "100 mm, green, 2 mm", n: 0.1, unit: "m", once: false }]]]);
-    same(t, "and what has no group stands under the product", Parts.buy(bare, mine), [{ what: "Screws", much: "2 of M3", n: null, unit: null, once: false }]);
+    same(t, "it has one category, named by its unit, with all its pieces and its felt", Parts.steps(bare, mine).map(g => [g.category, g.pieces, g.buy]), [["Rack", plain.map(p => p.key), [{ what: "Felt", much: "100 mm, green, 2 mm", n: 0.1, unit: "m", once: false, item: "Felt, green, 2 mm" }]]]);
+    same(t, "and what has no group stands under the product", Parts.buy(bare, mine), [{ what: "Screws", much: "2 of M3", n: null, unit: null, once: false, item: null }]);
     same(t, "what there is to choose", Parts.choices(bare), { calibers: [{ id: "small", name: "Small", color: "#112233" }], variants: { insert: "Standard" }, fronts: {}, unit: "Rack" });
     const { print_parts: _, ...listed } = first(bare.versions).items[0], less = { ...bare, versions: { v1: { items: [listed] } } };
     same(t, "one that lists only its plates", Parts.pieces(less, "products/rack/", mine).map(p => [p.file, p.name, p.qty, p.material, p.figures["0.4"], p.mesh.index]), [["products/rack/m/rack.stl", "Rack", 1, "PLA", null, 0], ["products/other/m/peg.stl", "Pegs", 4, "PETG", null, 0]]);
@@ -129,7 +130,7 @@ const PARTS = {
     same(t, "a drawn part's quantity counts once, however many plates hold it, and a test's plate has its own", Parts.pieces(onTwo, "products/rack/", mine).map(p => [p.name, p.qty, p.once]), [["Rack", 1, false], ["Peg", 4, false], ["Peg", 1, true]]);
     same(t, "the trays' supports have their files by it", tray.map(p => p.file.split("/").pop()), ["9mm-luger_print-tray.3mf", "9mm-luger_centre-cassette.stl", "9mm-luger_rail-columns.stl", "9mm-luger_centre-cassette-lid.stl"]);
 
-    same(t, "what is bought by the piece is counted, not measured", Parts.steps(made([row({ name: "Rack" }), { name: "Sticker (round)", mat: "foam", qty: 3 }, { name: "Mat", mat: "foam" }], [both]), mine)[0].buy, [{ what: "Sticker", much: "3, round", n: 3, unit: "pc", once: false }, { what: "Mat", much: "1", n: 1, unit: "pc", once: false }]);
+    same(t, "what is bought by the piece is counted, not measured", Parts.steps(made([row({ name: "Rack" }), { name: "Sticker (round)", mat: "foam", qty: 3 }, { name: "Mat", mat: "foam" }], [both]), mine)[0].buy, [{ what: "Sticker", much: "3, round", n: 3, unit: "pc", once: false, item: "Sticker, round" }, { what: "Mat", much: "1", n: 1, unit: "pc", once: false, item: "Mat" }]);
 
     // ---- a wall's own
     const odd = structuredClone(slim), extra = first(odd.versions).accessories.items, slot = good("cartridge-slider").path; extra.push({ ...extra[0], id: "shelf", name: "Shelf", file: "models/shelf.stl", qty: 3 }, { ...extra[0], id: "hook", name: "Hook", file: "models/hook.stl" });
@@ -161,10 +162,16 @@ const PARTS = {
     same(t, "its steps count as the viewer's do, its pieces are the same", [halved.flatMap(g => g.steps.map(s => s.at)), halved.map(g => g.pieces)], [[0, 1, 2, 3, 4, 5, 6, 7], foam.steps.map(g => g.pieces)]);
     same(t, "nothing changes for a product without halves", Parts.steps(slider.p.cfg, slider.choice, { split: true }), slider.steps);
     // ---- what to buy
-    const bill = (what, much, n = null, unit = null, once = false) => ({ what, much, n, unit, once });
-    same(t, "a slider's cord and silica", slider.steps.map(g => g.buy), [[bill("Seal cord", "2 × 281 mm, 3 mm round, soft closed-cell silicone sponge, ASTM 2C1", 0.562, "m"), bill("Cord round the knob", "2 × 90 mm", 0.18, "m"), bill("Silica gel", "15 g of beads", 15, "g")], [bill("Cord in the divider's ends", "18.4 mm", 0.0184, "m")], [], [], []]);
-    same(t, "and what has no group, a test's cord with it", Parts.buy(slider.p.cfg, slider.choice), [bill("Under each base", "6 stick-on rubber feet, 10 mm across and 3 mm thick"), bill("For each wall tie", "2 countersunk 4 mm screws, with plugs for your wall"), bill("Cord for the mouth test", "371 mm, once for the whole order", 0.371, "m", true)]);
-    same(t, "a tray's foam and silica", foam.steps.map(g => g.buy), [[bill("Foam pad", "2, from 103 cm² of closed-cell sheet, 6.35 mm thick", 102.5, "cm²")], [bill("Silica gel", "6.7 g of beads", 6.7, "g")]]);
+    const bill = (what, much, n = null, unit = null, item = null, more = {}) => ({ what, much, n, unit, once: false, item, ...more }), cord = "Seal cord, 3 mm round, soft closed-cell silicone sponge, ASTM 2C1", cut = (f, r) => ({ cut: { file: f, say: r.cut.say, warn: "Never laser PVC foam." } });
+    same(t, "a slider's cord and silica: all its cord comes from one roll", slider.steps.map(g => g.buy), [[bill("Seal cord", "2 × 281 mm, 3 mm round, soft closed-cell silicone sponge, ASTM 2C1", 0.562, "m", cord), bill("Cord round the knob", "2 × 90 mm", 0.18, "m", cord), bill("Silica gel", "15 g of beads", 15, "g", "Silica gel, beads")], [bill("Cord in the divider's ends", "18.4 mm", 0.0184, "m", cord)], [], [], []]);
+    same(t, "and what has no group, a test's cord with it", Parts.buy(slider.p.cfg, slider.choice), [bill("Under each base", "6 stick-on rubber feet, 10 mm across and 3 mm thick", null, null, null, { with: "base" }), bill("For each wall tie", "2 countersunk 4 mm screws, with plugs for your wall", null, null, null, { with: "tie" }), { ...bill("Cord for the mouth test", "371 mm, once for the whole order", 0.371, "m", cord), once: true }]);
+    same(t, "a tray's foam, with its cut sheet, and silica", foam.steps.map(g => g.buy), [[bill("Foam pad", "2, from 103 cm² of closed-cell sheet, 6.35 mm thick", 102.5, "cm²", "Closed-cell foam sheet, 6.35 mm thick", cut("products/cartridge-inserts/models/v10/9mm-luger/9mm-luger_foam-pads_6.35mm.svg", foam.steps[0].buy[0]))], [bill("Silica gel", "6.7 g of beads", 6.7, "g", "Silica gel, beads")]]);
+    none(t, "every cut sheet is there", told.flatMap(a => a.steps.flatMap(g => g.buy)).filter(b => b.cut && !fs.existsSync(path.join(root, b.cut.file)) || b.unit === "cm²" && !b.cut).map(b => b.what));
+    // ---- a wall's screws and feet, by the pieces that are printed
+    const goes = (id, n) => Parts.wallBuy(good(id).cfg, Parts.wall(good(id).cfg, good(id).path, n)).map(b => [b.item, b.n, b.unit, b.key.includes("base") || b.key.includes("tie")]), feet = "Stick-on rubber feet, 10 mm across and 3 mm thick", screws = "Countersunk 4 mm screws, with plugs for your wall";
+    same(t, "rubber feet and screws for the walls of 2 and of 9 frames", [2, 9].map(n => goes("cartridge-slider", n)), [[[feet, 6, "pc", true], [screws, 2, "pc", true]], [[feet, 18, "pc", true], [screws, 6, "pc", true]]]);
+    same(t, "none without a base and a tie, nor for a product without a wall", [Parts.wallBuy(slider.p.cfg, slider.list), goes("cartridge-inserts", 3), Parts.wallBuy(slider.p.cfg, Parts.wall(slider.p.cfg, slider.p.path, { base: 0, tie: 2 })).map(b => b.n)], [[], [], [4]]);
+    none(t, "what a product says of itself: whose estimates, its layers, its STL files' release", got.map(a => [a, Parts.about(a.p.cfg, a.choice)]).filter(([, w]) => !(w.source === "PrusaSlicer 2.7.2 estimates, MK3S-class speeds" && w.layers["0.4"] === .2 && w.layers["0.6"] === .3 && /^[\w-]+\/[\w-]+\.zip$/.test(w.stl) && w.note && w.unit)).map(([a, w]) => `${a.is} ${JSON.stringify(w)}`));
   },
 
   list() {
@@ -563,16 +570,47 @@ const PARTS = {
     await checked(t, "the order", ThreeMF, files, packed.plates, meshes, s); await kept(out, "order", files, packed.plates, meshes, s, ThreeMF);
     for (const [slicer, form] of [["other", "plain"], ["orca", "orca"]]) { const as = { ...s, slicer }, made = await ThreeMF.write(packed.plates, meshes, as); await checked(t, `the order in the ${form} form`, ThreeMF, made, packed.plates, meshes, as); await kept(out, `order-${form}`, made, packed.plates, meshes, as, ThreeMF); }
     const n = {}; for (const p of packed.plates) for (const q of p.pieces) n[q.piece.key] = (n[q.piece.key] || 0) + 1; same(t, "every piece as often as it was ordered", order.filter(p => p.qty && n[p.key] !== p.qty).map(p => p.name), []);
-    from = performance.now(); const shapes = new Map(), near = []; let least = Infinity;
-    for (const [k, p] of packed.plates.entries()) {
-      const lies = p.pieces.map(q => { const id = q.piece.key + q.turn, m = shapes.get(id) || flatOf(meshOf(q.piece), q.turn); shapes.set(id, m); return { q, m, box: [m.box[0] + q.x, m.box[1] + q.y, m.box[2] + q.x, m.box[3] + q.y] }; });
-      lies.forEach(({ q, m, box: b }, i) => {
-        const brim = q.piece.brim, is = `${q.piece.name} on plate ${k + 1}`; if (b[0] - brim < -HAIR || b[1] - brim < -HAIR || b[2] + brim > bed.w + HAIR || b[3] + brim > bed.d + HAIR || m.h > bed.h + HAIR) near.push(is + " passes the bed");
-        for (const [x0, y0, x1, y1] of bed.off) { const gap = betweenFlat({ ...m, x: q.x, y: q.y }, { ...rectangle(x0, y0, x1, y1), x: 0, y: 0 }, 5 + brim) - brim; if (gap < 5 - HAIR) near.push(`${is}, ${gap.toFixed(3)} mm from the corner`); }
-        for (const o of lies.slice(0, i)) { const need = 5 + brim + o.q.piece.brim; if (b[0] - o.box[2] > need + 1 || o.box[0] - b[2] > need + 1 || b[1] - o.box[3] > need + 1 || o.box[1] - b[3] > need + 1) continue; const gap = betweenFlat({ ...m, x: q.x, y: q.y }, { ...o.m, x: o.q.x, y: o.q.y }, need + 1) - need + 5; least = Math.min(least, gap); if (gap < 5 - HAIR) near.push(`${is} and ${o.q.piece.name}, ${gap.toFixed(3)} mm`); }
-      });
-    }
+    from = performance.now(); const { near, least } = apartOn(packed.plates, meshOf, bed);
     none(t, "none passes the bed, none is nearer than 5 mm to another or the corner, by the meshes' own edges", near); ok(t, "and the nearest two are no farther than they have to be", least < 7, `${least.toFixed(3)} mm, looked at in ${(performance.now() - from).toFixed(0)} ms`);
+  },
+
+  // An order as the guide makes it, from the rows to the files, for beds of four sizes and every kind of file: with the page's own worker (print/work.js) beside the page's own words (print/order.js)
+  async order() {
+    const t = "order", ThreeMF = require("../print/threemf.js"), Printers = require("../print/printers.js"), Order = withList(), out = process.env.PRINT_OUT, configs = Object.fromEntries(GOODS.map(p => [p.id, p.cfg])), { list } = Order, from = performance.now();
+    // ---- its words, by hand
+    same(t, "how many of a piece, in words; none is made up where the plural can't be known", [[1, "Frame"], [2, "Frame"], [2, "Foot"], [3, "Box"], [2, "Tray", "Tray, 9mm Luger"], [4, "Rail columns"], [2, "Post 1"], [1, "Knob's roof"], [2, "Box, MISSED"]].map(a => Order.count(...a)), ["1 frame", "2 frames", "2 feet", "3 boxes", "2 trays (9mm Luger)", "4 × Rail columns", "2 × Post 1", "1 × Knob's roof", "2 × Box, MISSED"]);
+    same(t, "plates in words, minutes, prices", [[1, 2, 3, 5], [4, 5], [7], []].map(a => Order.platesSay(a)).concat([59.6, 95, 1436].map(Order.hm), ["19,90", "20", "0", "-3", "much", "", "1e9"].map(Order.priceOf)), ["plates 1 to 3 and 5", "plates 4 and 5", "plate 7", "", "1 h 00 min", "1 h 35 min", "24 h", 19.9, 20, null, null, null, null, null]);
+    const toy = (key, more) => ({ piece: { key, name: key, title: key, qty: 1, figures: {}, ...more } }), plate_ = (pieces, more) => ({ material: "PLA", color: "#111111", change: null, pieces, ...more }), k3 = Order.keys([plate_([toy("a"), toy("b")]), plate_([toy("b"), toy("a")]), plate_([toy("a")]), plate_([toy("a"), toy("b")], { color: "#222222" })]);
+    same(t, "a tick stays with what is on the plate, however it lies; two alike have their own", [k3[1] === k3[0] + ".2", new Set(k3).size], [true, 4]);
+    same(t, "a change by hand, before its layer: 0.6 and 2.4 mm in layers of 0.2 and 0.3", [[.6, .2], [2.4, .2], [.6, .3], [2.4, .3]].map(([change, layer]) => +/before layer (\d+)/.exec(Order.changeSays({ change }, { slicer: "orca", colours: 1 }, layer))[1]), [4, 13, 3, 9]);
+    same(t, "a piece without an estimate is named, and what is known is added up", Order.filament([{ ...toy("a").piece, material: "PLA", color: "#111111" }, { ...toy("b").piece, material: "PLA", color: "#111111", figures: { "0.4": { g: 1.2, t: 5 } } }], "0.4"), [{ material: "PLA", color: "#111111", g: 2, none: ["a"] }]);
+    const rows = [[2, { product: "cartridge-slider", caliber: "9mm-luger", variant: "foam", front: "knob" }], [1, { product: "cartridge-slider", caliber: "45-acp", variant: "foam", front: "pull" }], [3, { product: "cartridge-inserts", caliber: "9mm-luger", variant: "foam" }], [1, { product: "cartridge-sorter", caliber: "9mm-luger", variant: "insert" }]];
+    for (const [n, r] of rows) list.add({ ...r, n }); const pieces = list.order(configs).pieces, used = pieces.flatMap(p => [p, ...(p.halves || [])]), archives = [...new Set(used.map(p => p.mesh.archive))], data = Object.fromEntries(archives.map(a => [a, new Uint8Array(fs.readFileSync(path.join(root, a)))])), meshes = {}; for (const a of archives) meshes[a] = await ThreeMF.read(data[a]);
+    // The simple sum: what the configs' plates name, each as often as there are drawers or frames; a test's shape once; and for 3 frames in one column, by hand, what stands them up
+    const wants = {}, once = new Set(), put = (n, name) => { wants[name] = (wants[name] || 0) + n; }, own = first(good("cartridge-slider").cfg.versions).accessories.items.map(i => i.file);
+    for (const [n, choice] of rows) { const p = good(choice.product), c = caliberOf({ p, choice }); for (const f of c.print_files) {
+      if (f.front && f.front !== choice.front || f.parts && !f.once && p.id === "cartridge-slider" && own.includes(f.parts[0])) continue; const on = f.on || (f.parts ? f.parts.map(x => [(c.print_parts.find(r => r.file === x) || {}).name || x, 1]) : [[f.name.replace(/, two colours$/, ""), 1]]); if (on.some(([x]) => / half$/.test(x))) continue;
+      if (f.once) { const fresh = f.parts.filter(x => !once.has(x)); put(fresh.length, "tests"); fresh.forEach(x => once.add(x)); continue; } for (const [x, k] of on) put(k * n * (f.per === "drawer" ? c.drawers.length : 1), x); } }      // both fronts are tried in one tray's end
+    for (const [name, n] of Object.entries({ Base: 1, Foot: 2, Cover: 1, "Wall tie": 1, Pin: 1, Clip: 8 })) put(n, name);
+    const meshOf = p => meshes[p.mesh.archive][p.mesh.index], size = new Map(used.map(p => { const { box, h } = flatOf(meshOf(p), 0); return [p.key, [box[2] - box[0] + 2 * (p.brim || 0), box[3] - box[1] + 2 * (p.brim || 0), h]]; })), whole_ = new Map(pieces.flatMap(p => (p.halves || []).map(h => [h.key, [p, sum(p.halves, x => x.qty)]])));
+    const BEDS = [180, 220, 256, 350].map(size => size === 256 ? { ...Printers.LIST.find(p => p.id === "bambu-p1").bed, id: "bambu-p1" } : { w: size, d: size, h: size, off: [], id: null });
+    await Promise.all(BEDS.map(async ({ id: printer, ...bed }) => {      // beside each other, each with a worker of its own
+      const is = `${bed.w} mm`, crew = workOf(), names = Object.fromEntries(used.map(p => [p.key, [p.mesh.archive, p.mesh.index, p.brim].join("|")]));
+      for (const a of archives) await crew.ask({ do: "outline", data: data[a], want: [...new Map(used.filter(p => p.mesh.archive === a).map(p => [names[p.key], [names[p.key], p.mesh.index, p.brim]])).values()] });
+      const { plates, unfit } = await crew.ask({ do: "pack", pieces, names, outlines: {}, bed }), has = {}, add = (n, p) => { const k = p.once ? "tests" : p.name; has[k] = +((has[k] || 0) + n).toFixed(6); };
+      for (const { piece: p } of plates.flatMap(p => p.pieces)) { const [of, n] = whole_.get(p.key) || [p, 1]; add(1 / n, of); } for (const u of unfit) add(u.piece.qty, u.piece);
+      none(t, `${is}: every piece as often as the configs' plates say, on ${plates.length} plates or among what doesn't fit`, [...new Set([...Object.keys(has), ...Object.keys(wants)])].filter(k => has[k] !== wants[k]).map(k => `${k}: ${has[k]} for ${wants[k]}`));
+      const { near } = apartOn(plates, meshOf, bed); none(t, `${is}: all of it in the bed and under its height, 5 mm between any two and beside the corner`, near); none(t, `${is}: one material, colour and change on each plate, and its tests by themselves`, plates.map((p, i) => [p, i]).filter(([p]) => p.pieces.some(q => q.piece.material !== p.material || q.piece.color !== p.color || (q.piece.change || null) !== (p.change || null) || !!q.piece.once !== !!p.tests)).map(([, i]) => i + 1));
+      const larger = ([w, d, h]) => h > bed.h || !(w <= bed.w && d <= bed.d || d <= bed.w && w <= bed.d), large = pieces.filter(p => p.qty && larger(size.get(p.key)) && !(p.halves && p.halves.every(h => !larger(size.get(h.key))))).map(p => p.title); same(t, `${is}: what doesn't fit is what is larger than the bed: ${large.join("; ") || "nothing"}`, unfit.map(u => u.piece.title).sort(), large.sort());
+      for (const slicer of ["prusa", "orca", "other"]) {
+        const s = { slicer, nozzle: "0.4", colours: 1, printer, bed }, text = `The list\r\n`, made = await crew.ask({ do: "files", plates, data, settings: s, name: Order.ZIP, texts: [{ name: Order.TITLE, text }] }), inside = unzippedAll(made.data), files = plates.map((p, i) => ({ name: ThreeMF.nameOf(p, i, plates.length), data: inside[ThreeMF.nameOf(p, i, plates.length)] }));
+        same(t, `${is}, ${slicer}: ${plates.length} plates and the list in one ZIP`, [made.name, made.count, Object.keys(inside), Buffer.from(inside[Order.TITLE]).toString()], ["printing-list.zip", plates.length + 1, [...files.map(f => f.name), "printing-list.txt"], text]);
+        await checked(t, `${is}, ${slicer}`, ThreeMF, files, plates, meshes, s); if ([[256, "prusa"], [180, "orca"], [256, "other"]].some(([w, k]) => w === bed.w && k === slicer)) await kept(out, `list-${bed.w}-${slicer}`, files, plates, meshes, s, ThreeMF);
+      }
+      const last = await crew.ask({ do: "files", plates: plates.slice(-1), data, settings: { slicer: "prusa", nozzle: "0.4", printer, first: plates.length - 1, of: plates.length }, name: "x.zip" }); same(t, `${is}: a plate alone is its 3MF, under its number in the order`, [last.name, last.count], [ThreeMF.nameOf(plates.at(-1), plates.length - 1, plates.length), 1]);
+      crew.end();
+    }));
+    ok(t, "all of it in under three minutes", performance.now() - from < 180000, `${((performance.now() - from) / 1000).toFixed(0)} s`);
   },
 };
 // print/list.js as a page has it, with a document and a storage of the test's own. box: the storage; null: the page has none
@@ -664,6 +702,17 @@ function unzipped(data, as = "utf8") {                 // {name: text}; an error
   try { return JSON.parse(execFileSync("python3", ["-c", "import sys, json, zipfile; z = zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(json.dumps({n: z.read(n).decode(sys.argv[2]) for n in z.namelist()}))", f, as === "latin1" ? "latin-1" : "utf-8"], { maxBuffer: 1 << 30 })); } finally { fs.rmSync(dir, { recursive: true }); }
 }
 const boxOf = v => { const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]; for (let i = 0; i < v.length; i += 3) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], v[i + k]); b[k + 3] = Math.max(b[k + 3], v[i + k]); } return b; };
+// The same as bytes, with ThreeMF's opposite: Python's
+function unzippedAll(data) { return Object.fromEntries(Object.entries(unzipped(data, "latin1")).map(([n, s]) => [n, new Uint8Array(Buffer.from(s, "latin1"))])); }
+// The page's worker as a page has it: its scripts in one thread, in the order of print.html's <meta name="work">. ask(job): its answer, or the error it gives
+function workOf() {
+  const { Worker } = require("worker_threads"), scripts = [...read("print.html").matchAll(/<meta name="work" content="([^"?]+)/g)].map(m => path.join(root, m[1])), waits = new Map(); let next = 0;
+  const w = new Worker(`const { parentPort } = require("worker_threads"), vm = require("vm"), fs = require("fs"); globalThis.self = globalThis; self.postMessage = (m, t) => parentPort.postMessage(m, t); for (const f of ${JSON.stringify(scripts)}) vm.runInThisContext(fs.readFileSync(f, "utf8"), { filename: f }); parentPort.on("message", data => self.onmessage({ data }));`, { eval: true });
+  w.on("message", m => { const { yes, no } = waits.get(m.id); waits.delete(m.id); if (m.error) no(new Error(m.error)); else yes(m); }); w.on("error", e => { for (const { no } of waits.values()) no(e); });
+  return { ask: job => new Promise((yes, no) => { waits.set(++next, { yes, no }); w.postMessage({ ...job, id: next }); }), end: () => w.terminate() };
+}
+// print/order.js beside a list of the test's own
+function withList() { const { list } = load(), page = { module: { exports: {} }, Parts, PrintList: list, ThreeMF: require("../print/threemf.js") }; vm.runInNewContext(read("print/order.js"), page, { filename: "order.js" }); return { ...page.module.exports, list }; }
 // What write() made, read back: every piece as often as it is on the plate, where the plate has it (and the bed its 0, 0), the mesh what it was; its walls by the nozzle
 async function checked(t, is, ThreeMF, files, plates, meshes, settings, origin = [0, 0]) {
   const wrong = [], turned = { 0: "1 0 0 0 1 0", 90: "0 1 0 -1 0 0", 180: "-1 0 0 0 -1 0", 270: "0 -1 0 1 0 0" }, hash = m => require("crypto").createHash("sha1").update(m.vertices).update(m.triangles).digest("hex"), sums = new Map(), sumOf = m => sums.get(m) || sums.set(m, hash(m)).get(m);
@@ -693,6 +742,19 @@ function flatOf({ vertices: v, triangles: f }, turn) {
   const seen = new Set(), E = [], box = [Infinity, Infinity, -Infinity, -Infinity]; for (let i = 0; i < 2 * n; i++) { box[i % 2] = Math.min(box[i % 2], P[i]); box[2 + i % 2] = Math.max(box[2 + i % 2], P[i]); }
   for (let t = 0; t < f.length; t += 3) for (let k = 0; k < 3; k++) { const p = id[f[t + k]], q = id[f[t + (k + 1) % 3]]; if (p === q) continue; const key = p < q ? p * n + q : q * n + p; if (!seen.has(key)) { seen.add(key); E.push(P[2 * p], P[2 * p + 1], P[2 * q], P[2 * q + 1]); } }
   return { box, h, edges: E, P, f };
+}
+// How near the pieces of these plates come to each other and to a corner that can't be reached, their brims in, by the meshes' own edges: {near: what is too near or passes the bed, in words, least: mm}
+function apartOn(plates, meshOf, bed) {
+  const shapes = new Map(), near = []; let least = Infinity;
+  for (const [k, p] of plates.entries()) {
+    const lies = p.pieces.map(q => { const id = q.piece.key + q.turn, m = shapes.get(id) || flatOf(meshOf(q.piece), q.turn); shapes.set(id, m); return { q, m, box: [m.box[0] + q.x, m.box[1] + q.y, m.box[2] + q.x, m.box[3] + q.y] }; });
+    lies.forEach(({ q, m, box: b }, i) => {
+      const brim = q.piece.brim, is = `${q.piece.name} on plate ${k + 1}`; if (b[0] - brim < -HAIR || b[1] - brim < -HAIR || b[2] + brim > bed.w + HAIR || b[3] + brim > bed.d + HAIR || m.h > bed.h + HAIR) near.push(is + " passes the bed");
+      for (const [x0, y0, x1, y1] of bed.off) { const gap = betweenFlat({ ...m, x: q.x, y: q.y }, { ...rectangle(x0, y0, x1, y1), x: 0, y: 0 }, 5 + brim) - brim; if (gap < 5 - HAIR) near.push(`${is}, ${gap.toFixed(3)} mm from the corner`); }
+      for (const o of lies.slice(0, i)) { const need = 5 + brim + o.q.piece.brim; if (b[0] - o.box[2] > need + 1 || o.box[0] - b[2] > need + 1 || b[1] - o.box[3] > need + 1 || o.box[1] - b[3] > need + 1) continue; const gap = betweenFlat({ ...m, x: q.x, y: q.y }, { ...o.m, x: o.q.x, y: o.q.y }, need + 1) - need + 5; least = Math.min(least, gap); if (gap < 5 - HAIR) near.push(`${is} and ${o.q.piece.name}, ${gap.toFixed(3)} mm`); }
+    });
+  }
+  return { near, least };
 }
 const rectangle = (a, b, c, d) => ({ box: [a, b, c, d], edges: [a, b, c, b, c, b, c, d, c, d, a, d, a, d, a, b], P: [a, b, c, b, c, d, a, d], f: [0, 1, 2, 0, 2, 3] });
 // How near two of these come, where x, y are; 0 where one lies on the other, Infinity beyond far. Two edges that don't cross are nearest at an end of one

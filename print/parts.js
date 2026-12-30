@@ -220,16 +220,28 @@ const Parts = (() => {
   }
 
   // ------------------------------------------------------------------ what to buy, for one frame, tray or machine
-  // [{what, much, n, unit, once, group}]. much: in words; n, unit: the same to add up, null where the config has only words; once: for the whole order; group: null for what the config gives none
+  // [{what, much, n, unit, once, item, group}]. much: in words; n, unit: the same to add up, null where the config has only words; item: under what name it is bought, the same for all that comes from one roll, null for words; once: for the whole order; group: null for what the config gives none.
+  // with: the accessory it goes with (its id): wallBuy() counts those. cut: how a sheet is cut: {file: its drawing, from the root, say, warn}
   function purchases(x) {
-    const pad = x.c.pad, foam = [...x.rows.filter(bought), ...(pad ? [{ name: "Foam pad", qty: pad.count, area_cm2: pad.area_cm2 / pad.count, thickness: pad.thickness }] : [])], out = (x.c.buy || []).map(([what, much]) => ({ what, much, n: null, unit: null, once: false, group: null })), exact = v => +v.toFixed(4);
+    const pad = x.c.pad, foam = [...x.rows.filter(bought), ...(pad ? [{ name: "Foam pad", qty: pad.count, area_cm2: pad.area_cm2 / pad.count, thickness: pad.thickness }] : [])], exact = v => +v.toFixed(4), split = name => /^(.*?)(?: \((.*)\))?$/.exec(name).slice(1);
+    const own = ((x.v.accessories || {}).buy || []), out = (x.c.buy || []).map(([what, much]) => { const a = own.find(b => much === `${b.n} ${b.what}`); return { what, much, n: null, unit: null, once: false, item: null, ...(a && { with: a.for }), group: null }; });
+    const rolls = (x.c.print_parts || []).filter(r => r.length_mm !== undefined).map(r => split(r.name)).filter(([, more]) => more);      // the cords and strips that say what they are; "Cord round the knob" is the seal cord too
     for (const r of foam) {                            // "Seal cord (3 mm round, …)": what it is stands in brackets behind its name. A sheet by its area, a cord by its length, anything else by the piece
-      const n = (many(r) ?? 1) * (r.per === "drawer" && !r.once ? x.drawers : 1), [, what, more] = /^(.*?)(?: \((.*)\))?$/.exec(r.name), sheet = r.area_cm2, long = r.length_mm;
+      const n = (many(r) ?? 1) * (r.per === "drawer" && !r.once ? x.drawers : 1), [what, more] = split(r.name), sheet = r.area_cm2, long = r.length_mm, roll = long && (more ? [what, more] : rolls.find(([name]) => new RegExp(`\\b${name.split(" ").pop()}\\b`, "i").test(what)));
       const [much, sum, unit] = sheet ? [`${n}, from ${Math.ceil(n * sheet)} cm² of closed-cell sheet, ${r.thickness} mm thick`, n * sheet, "cm²"] : long ? [`${n > 1 ? n + " × " : ""}${long} mm`, n * long / 1000, "m"] : [String(n), n, "pc"];
-      out.push({ what, much: [much, !sheet && more, r.once && "once for the whole order"].filter(Boolean).join(", "), n: exact(sum), unit, once: !!r.once, group: r.once ? null : groupOf(x, r) });
+      const drawing = sheet && x.c.files && x.c.files.cut_sheet, item = sheet ? `Closed-cell foam sheet, ${r.thickness} mm thick` : (roll || [what, more]).filter(Boolean).join(", ");
+      out.push({ what, much: [much, !sheet && more, r.once && "once for the whole order"].filter(Boolean).join(", "), n: exact(sum), unit, once: !!r.once, item, group: r.once ? null : groupOf(x, r),
+        ...(drawing && { cut: { file: fromRoot(x.path, drawing), say: `Print the cut sheet at 100 %, lay it on ${r.thickness} mm closed-cell foam and cut along the red lines with a craft knife and a ruler, or a laser or drag-knife cutter. Start with its fit strip: it has five sizes of hole to try a round in.`, warn: "Never laser PVC foam." } }) });
     }
-    const silica = x.c.silica_g || x.c.supports && x.c.supports.silica_g_per_layer, box = silica && piecesOf(x).find(p => /silica|cassette/i.test(p.name)); if (silica) out.push({ what: "Silica gel", much: `${silica} g of beads`, n: silica, unit: "g", once: false, group: box ? box.group : null });      // with what it goes into
+    const silica = x.c.silica_g || x.c.supports && x.c.supports.silica_g_per_layer, box = silica && piecesOf(x).find(p => /silica|cassette/i.test(p.name)); if (silica) out.push({ what: "Silica gel", much: `${silica} g of beads`, n: silica, unit: "g", once: false, item: "Silica gel, beads", group: box ? box.group : null });      // with what it goes into
     return out;
+  }
+  // What is bought for a wall, from the pieces of it that are printed ({id, key, qty}): [{what, n, unit, once, item, key: the piece it goes with}]
+  const wallBuy = (cfg, pieces) => ((versionOf(cfg).accessories || {}).buy || []).flatMap(b => pieces.filter(p => p.id === b.for && p.qty > 0).map(p => ({ what: sentence(b.what).replace(/\.$/, ""), much: String(b.n * p.qty), n: b.n * p.qty, unit: "pc", once: false, item: sentence(b.what).replace(/\.$/, ""), key: p.key })));
+  // What a product says of itself as it was chosen: {unit, note, source: whose estimates its figures are, brims: whether they have the brims in, stl: its ZIP among the releases, layers: {nozzle: a layer's height, mm}}
+  function about(cfg, choice) {
+    const { c, unit } = chosen(cfg, folder(choice.product), choice), source = c.print_source || (c.print_estimate || {}).source || "";
+    return { unit, note: c.note || "", source: source.split(/[:;]/)[0].replace(/estimate\b/, "estimates"), brims: /with the brims/i.test(source), stl: c.stl || null, layers: Object.fromEntries(Object.entries((cfg.print || {}).profiles || {}).map(([k, p]) => [k, p.layer_height])) };
   }
   const folder = product => `products/${product}/`;      // where every product is (products/README.md)
   const bill = list => list.map(({ group, ...b }) => b);
@@ -240,6 +252,6 @@ const Parts = (() => {
   }
   function buy(cfg, choice) { const x = chosen(cfg, folder(choice.product), choice), groups = categories(x).map(g => g.group); return bill(purchases(x).filter(b => !groups.includes(b.group))); }      // what is in no category
 
-  return { pieces, titles, parted, rekey, wall, joints, folder, steps, buy, choices, layerTold, told };
+  return { pieces, titles, parted, rekey, wall, wallBuy, joints, folder, steps, buy, about, choices, layerTold, told };
 })();
 if (typeof module !== "undefined") module.exports = Parts;

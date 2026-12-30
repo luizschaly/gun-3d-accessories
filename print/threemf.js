@@ -94,7 +94,8 @@ const ThreeMF = (() => {
     prusa: ({ infill, pattern, walls, top, bottom, brim }) => ({ fill_density: infill, fill_pattern: pattern, perimeters: walls, top_solid_layers: top, bottom_solid_layers: bottom, brim_width: brim || 0 }),
     orca: ({ infill, pattern, walls, top, bottom, brim }) => ({ sparse_infill_density: infill, sparse_infill_pattern: pattern, wall_loops: walls, top_shell_layers: top, top_shell_thickness: top && 0, bottom_shell_layers: bottom, bottom_shell_thickness: bottom && 0, brim_type: brim ? "outer_only" : "no_brim", brim_width: brim || undefined }),
   };
-  const settingsOf = ({ profile: p, yours, brim }, form, nozzle) => Object.entries(TOLD[form]({ brim, ...(p && { infill: p.infill + "%", pattern: p.infill < 100 ? "gyroid" : "rectilinear" }), ...(p && !yours && { walls: nozzle === "0.6" ? Math.min(WALLS_06, p.walls) : p.walls, top: p.top, bottom: p.bottom }) })).filter(([, v]) => v !== undefined);
+  const wallsOf = (p, nozzle) => nozzle === "0.6" ? Math.min(WALLS_06, p.walls) : p.walls;      // a profile's, for this nozzle
+  const settingsOf = ({ profile: p, yours, brim }, form, nozzle) => Object.entries(TOLD[form]({ brim, ...(p && { infill: p.infill + "%", pattern: p.infill < 100 ? "gyroid" : "rectilinear" }), ...(p && !yours && { walls: wallsOf(p, nozzle), top: p.top, bottom: p.bottom }) })).filter(([, v]) => v !== undefined);
   // The plate's objects: one for each distinct piece, with its places: [{piece, name, on: [{x, y, turn}]}]. name: its title, what it is called among all of the order (PrintList.order()), or its own name
   function objectsOf(plate) {
     const all = new Map(); for (const q of plate.pieces) { if (!all.has(q.piece.key)) all.set(q.piece.key, { piece: q.piece, on: [] }); all.get(q.piece.key).on.push(q); }
@@ -122,17 +123,28 @@ const ThreeMF = (() => {
     return files;
   }
   const printerOf = id => id ? (typeof Printers === "undefined" ? require("./printers.js") : Printers).LIST.find(p => p.id === id) : null;
-  // [{name: "plate-01_petg_black.3mf", data}]: one for each plate, in their order. A piece that is there six times is one mesh, placed six times. An error, in words, for a piece without a mesh
-  async function write(plates, meshes, { slicer, nozzle, printer } = {}) {
-    const { settings, change } = PROVEN[slicer] || PROVEN.other, form = settings ? slicer : "plain", origin = (printerOf(printer) || {}).origin || [0, 0], done = new Map(), out = [], digits = Math.max(2, String(plates.length).length);
+  // A plate's file: "plate-01_petg_black.3mf". i: its place in the order; of: how many plates that has
+  function nameOf(plate, i, of) { const safe = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-"); return `plate-${String(i + 1).padStart(Math.max(2, String(of).length), "0")}_${safe(plate.material)}_${colourName(plate.color)}.3mf`; }
+  // [{name: "plate-01_petg_black.3mf", data}]: one for each plate, in their order. first, of: for a few of an order's plates: the place of the first of them there, and how many there are in all. A piece that is there six times is one mesh, placed six times. An error, in words, for a piece without a mesh
+  async function write(plates, meshes, { slicer, nozzle, printer, first = 0, of = first + plates.length } = {}) {
+    const { settings, change } = PROVEN[slicer] || PROVEN.other, form = settings ? slicer : "plain", origin = (printerOf(printer) || {}).origin || [0, 0], done = new Map(), out = [];
     const xmlOf = p => { const m = p.mesh && (meshes[p.mesh.archive] || [])[p.mesh.index]; if (!m) fail(`the shape of ${p.name} isn't there`); if (!done.has(m)) done.set(m, meshXML(m)); return done.get(m); };
     for (const [i, plate] of plates.entries()) {
-      const colour = colourName(plate.color), no = String(i + 1).padStart(digits, "0"), safe = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-");
-      out.push({ name: `plate-${no}_${safe(plate.material)}_${colour}.3mf`, data: await deflated(plateFiles(plate, `Plate ${i + 1}, ${plate.material}, ${colour.replace("-", " ")}`, xmlOf, origin, form, change, nozzle)) });
+      out.push({ name: nameOf(plate, first + i, of), data: await deflated(plateFiles(plate, `Plate ${first + i + 1}, ${plate.material}, ${colourName(plate.color).replace("-", " ")}`, xmlOf, origin, form, change, nozzle)) });
     }
     return out;
   }
 
-  return { PROVEN, colourName, read, write, zip, size };
+  // The same from the archives as they came, {path: bytes}: plate by plate, each archive read when the first plate needs it and let go after the last, so that an order's meshes are never all there at once
+  async function files(plates, data, settings = {}) {
+    const last = new Map(), meshes = {}, out = [], first = settings.first || 0, archives = p => new Set(p.pieces.map(q => q.piece.mesh && q.piece.mesh.archive)); plates.forEach((p, i) => { for (const a of archives(p)) last.set(a, i); });
+    for (const [i, plate] of plates.entries()) {
+      for (const a of archives(plate)) if (data[a] && !meshes[a]) meshes[a] = await read(data[a]);
+      out.push(...await write([plate], meshes, { of: first + plates.length, ...settings, first: first + i })); for (const a of archives(plate)) if (last.get(a) === i) delete meshes[a];
+    }
+    return out;
+  }
+
+  return { PROVEN, colourName, wallsOf, nameOf, read, write, files, zip, size };
 })();
 if (typeof module !== "undefined") module.exports = ThreeMF;

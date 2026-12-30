@@ -7,20 +7,9 @@ const PrintPage = (() => {
   const configs = {}, failed = new Set(), open = new Set(); let index = null, plates = null, before = null, agreed = Site.keep.get("print.agreed") || "", undo = null, draft = null, shared = "", copied = null, hand = null;      // plates: Plates' result; before: the one before it for the same bed, shown pale until the new one is there; agreed: which pieces, on which bed, the reader leaves out: kept, for the guide is used for days; undo: a link of the list that was emptied; copied: what is said after Share by link; hand: the field that was just typed in
 
   // ------------------------------------------------------------------ words
-  const low = s => s[0].toLowerCase() + s.slice(1), up = s => s[0].toUpperCase() + s.slice(1), many = (n, one, more = one + "s") => `${n} ${n === 1 ? one : more}`, list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
+  const { low, up, many, list, count, plainName, colourNames, wallNames } = Order;      // the guide has the same words
   const pieces = n => many(n, "piece"), mm = v => String(Math.ceil(v * 10 - 1e-6) / 10), of = p => { const it = index && index.products.find(q => q.id === p); return it ? it.name : up(p.replace(/-/g, " ")); };
-  const count = (n, name) => `${n} ${low(n === 1 ? name : /foot$/i.test(name) ? name.replace(/oot$/, "eet") : /[^s]$/.test(name) ? name + "s" : name)}`;
-  function choiceSays(r) {                             // "9mm Luger, standard drawer, knob front"
-    if (r.wall) return `${of(r.product)}: ${many(r.wall.frames, "frame")} with ${many(r.wall.drawers.reduce((a, d) => a + d[3], 0), "drawer")}, as planned in the Playground`;
-    const { calibers, variants, fronts } = Parts.choices(configs[r.product]), named = (l, k) => l[k] || Object.values(l)[0], front = named(fronts, r.front);
-    return [calibers.find(c => c.id === r.caliber).name, low(named(variants, r.variant)), front && low(front) + " front"].filter(Boolean).join(", ");
-  }
-  // The colours by their names, for a reader: "Light grey"; two of one name in the order have a number
-  const plainName = c => up(ThreeMF.colourName(c).replace("-", " ")), shown = c => names.get(c) || plainName(c);
-  function colourNames(colors) {
-    const n = {}, all = colors.map(plainName);
-    return new Map(colors.map((c, i) => { const w = all[i]; n[w] = (n[w] || 0) + 1; return [c, all.filter(x => x === w).length > 1 ? `${w} ${n[w]}` : w]; }));
-  }
+  const choiceSays = r => Order.choiceSays(r, configs, of), shown = c => names.get(c) || plainName(c);
   function say(t) { $("said").textContent = ""; setTimeout(() => { $("said").textContent = t; }, 30); }      // the same words twice are said twice
 
   // ------------------------------------------------------------------ drawing: what is there stays, and only what is different changes. Children with a data-k keep to it, the others to their place
@@ -72,7 +61,7 @@ const PrintPage = (() => {
   }
   const picture = p => { const i = document.querySelector(`.nav .goods a[href$="#${CSS.escape(p)}"] img`); return i ? `<img src="${esc(i.getAttribute("src"))}" width="120" height="66" alt="">` : ""; };      // the product menu has one of every product
   function rowHTML(r, i) {
-    const k = keyOf(r), name = r.wall ? "Your wall" : of(r.product), got = failed.has(r.product) ? null : PrintList.row(i, configs);
+    const k = keyOf(r), name = r.wall ? wallNames(PrintList.all())[i] : of(r.product), got = failed.has(r.product) ? null : PrintList.row(i, configs);
     const says = got ? choiceSays(r) : failed.has(r.product) ? "Its parts didn’t come." : coming(r.product) ? "Its parts are on their way." : "This choice is no longer on the site, and isn’t printed.", whose = [name, got ? says : [r.caliber, r.variant, r.front].filter(Boolean).join(", ")].filter(Boolean).join(", ");
     return `<li data-k="${esc(k)}" data-row="${esc(k)}"><div class="row">${picture(r.product)}<div class="what"><h2>${esc(name)}</h2><p>${esc(says)}</p></div>${stepper(r.n, whose)}<button class="btn bare" data-do="remove" aria-label="Remove ${esc(whose)}">Remove</button></div>${got ? piecesOf(k, got, whose) : ""}</li>`;
   }
@@ -162,7 +151,7 @@ const PrintPage = (() => {
   }
   function draw() {
     if (syncing) return; const count = PrintList.count(); for (const c of document.querySelectorAll(".nav .count")) { c.hidden = false; c.textContent = count; }
-    const [at] = place(); if (at === "share") { if (shared) askShare(shared); return; } if (at === "see") return; if (waits() && !loading) fill();      // what isn't here yet says so
+    const [at, more] = place(); if (at === "share") { if (shared) askShare(shared); return; } if (at === "see") { drawSee(more); return; } if (waits() && !loading) fill();      // what isn't here yet says so
     settle(); const order = PrintList.order(configs), own = PrintList.order(configs, OWN).pieces, s = PrintList.settings();
     order.changed = new Set(own.filter(p => p.material === "PLA").map(p => PrintList.printed(p)).filter(p => p.material === "PETG").map(p => p.key));
     names = colourNames([...new Set([...own.map(p => p.color), ...own.map(p => s.same[p.color]).filter(Boolean)])]);
@@ -172,10 +161,18 @@ const PrintPage = (() => {
   }
   let now = { order: { pieces: [], missing: [] }, own: [] };
 
-  // The guide, for now: the plates and what is on each
+  // ------------------------------------------------------------------ the guide, and one product's assembly: print/guide.js draws them, with what this page knows
+  const kit = { configs, of, shown, plainName, picture, into, say, again, slicers: SLICERS, printer: () => (known(PrintList.settings().printer) || {}).name || "", repository: () => (index && index.repository || {}).github || "" };
   function drawGuide() {
-    const s = PrintList.settings(), [says, ready] = PrintList.all().length ? verdict(s, now.order) : ["The printing list is empty.", false], on = p => { const n = new Map(); for (const q of p.pieces) n.set(q.piece.title, (n.get(q.piece.title) || 0) + 1); return [...n].map(([t, n]) => `${n} × ${esc(t)}`).join(", "); };
-    into(view("guide"), `<h1 tabindex="-1">Printing guide</h1><p class="lead">${esc(says)}</p><p class="acts"><a class="btn" href="#list">Back to the printing list</a></p>${ready ? `<ol class="plates">${plates.plates.map((p, i) => `<li><h2>Plate ${i + 1}</h2><p>${esc(p.material)}, ${esc(low(shown(p.color)))}${p.tests ? ", test pieces" : ""}</p><p>${on(p)}</p></li>`).join("")}</ol>` : ""}`);
+    const [says, ready, retry] = PrintList.all().length ? verdict(PrintList.settings(), now.order) : ["The printing list is empty, so there is nothing to guide you through yet.", false];
+    Guide.draw(view("guide"), kit, { order: now.order, result: plates, says, ready, retry: retry || !!lost().length });
+  }
+  async function drawSee([product, ...choice]) {
+    const el = view("see"), here = () => { const [name, more] = place(); return name === "see" && more.join("/") === [product, ...choice].join("/"); };
+    if (!configs[product]) { into(el, `<h1 tabindex="-1">${esc(of(product))}</h1><p class="lead">Its parts are on their way.</p>`); try { await load([product]); } catch { /* said below */ } if (!here()) return; if (index && !index.products.some(p => p.id === product)) { leave(); return; } }
+    if (!configs[product]) { into(el, `<h1 tabindex="-1">${esc(of(product))}</h1><p class="lead">Its parts didn’t come.</p><p class="acts">${again}<a class="btn" href="#list">Go to the printing list</a></p>`); return; }
+    const { calibers, variants, fronts } = Parts.choices(configs[product]), [caliber, variant, front] = choice, known = (l, k) => k && Object.hasOwn(l, k) ? k : Object.keys(l)[0];      // what the product hasn't is its first
+    Guide.see(el, kit, { product, caliber: calibers.some(c => c.id === caliber) ? caliber : calibers[0].id, variant: known(variants, variant), front: known(fronts, front) });
   }
 
   // ------------------------------------------------------------------ a list that somebody shared: shown and asked about; the reader's own stays as it is until they say so
@@ -194,11 +191,6 @@ const PrintPage = (() => {
     into(el, `${head}<p class="lead">${many(sum(rows, r => r.n), "product")}${p ? `, for a ${esc(p.name)}` : ""}. ${mine ? "Your own list stays until you replace it." : "Your own list is empty."}</p>${left}<ul class="list">${rows.map(r => `<li><div class="row">${picture(r.product)}<div class="what"><h2>${r.n} × ${esc(r.wall ? "a planned wall" : of(r.product))}</h2><p>${esc(choiceSays(r) + extra(r))}</p></div></div></li>`).join("")}</ul>${off.length ? `<p class="hint">Without the pieces for the wall of ${esc(list(off))}.</p>` : ""}`
       + `<p class="acts"><button class="btn main" data-do="replace">${mine ? "Replace my list" : "Use this list"}</button>${mine ? '<button class="btn" data-do="add">Add to my list</button>' : ""}<button class="btn" data-do="keep">${mine ? "Keep mine" : "Leave it"}</button></p><p class="hint after">${mine ? "Replacing takes its printer and settings too; adding keeps yours." : "It brings its printer and settings too."}</p>`);
   }
-  async function drawSee([product, ...choice]) {       // one product's assembly; for now what it is
-    into(view("see"), `<h1 tabindex="-1">${esc(of(product))}</h1>`); let is = ""; try { await load([product]); } catch { /* said below */ } if (place()[0] !== "see") return; if (index && !index.products.some(p => p.id === product)) { leave(); return; }
-    if (configs[product]) { const { calibers } = Parts.choices(configs[product]), [caliber, variant, front] = choice; is = choiceSays({ product, caliber: calibers.some(c => c.id === caliber) ? caliber : calibers[0].id, variant, front }); }
-    into(view("see"), `<h1 tabindex="-1">${esc(of(product))}</h1><p class="lead">${esc(is || "Its parts didn’t come.")}</p><p class="acts">${is ? "" : again}<a class="btn" href="viewer.html#${esc(product)}">See it in 3D</a><a class="btn" href="#list">Go to the printing list</a></p>`);
-  }
 
   // ------------------------------------------------------------------ the addresses
   const VIEWS = { list: "Printing list", guide: "Printing guide", share: "A shared printing list", see: "How it goes together" };
@@ -207,7 +199,7 @@ const PrintPage = (() => {
   function go(first) {
     const [name, more] = place(); if (location.hash && name === "list" && location.hash !== "#list") history.replaceState(null, "", "#list");
     for (const v of Object.keys(VIEWS)) view(v).hidden = v !== name; document.title = `${VIEWS[name]} | Gun 3D`; copied = null;
-    $("skip").textContent = name === "list" ? "Skip to the list" : "Skip to the text"; if (name === "share") drawShare(more); else if (name === "see") drawSee(more); draw();
+    $("skip").textContent = name === "list" ? "Skip to the list" : "Skip to the text"; if (name === "share") drawShare(more); draw();
     if (first !== true) { scrollTo(0, 0); const h = view(name).querySelector("h1"); if (h) h.focus({ preventScroll: true }); }
   }
 

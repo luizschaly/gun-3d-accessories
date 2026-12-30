@@ -51,6 +51,27 @@ const Pack = (() => {
     return { w, d, h: tidy(h), bits: grown(bits, cols, rows, brim) };
   }
 
+  // An outline as an SVG path, to draw it: mm from the mesh's origin, y down as SVG has it. The edge of the dots, true to a mm: a slope, which is a stair of dots, goes through the middles of its steps
+  const EVEN = .3, STEP = 2;                           // mm: how far a corner may be from the line that leaves it out; how long a step of a stair is at most
+  function path({ w, d, bits }) {
+    const cols = Math.ceil(w), rows = Math.ceil(d), W = words(cols), on = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && bits[y * W + (x >> 5)] >>> (x & 31) & 1, N = cols + 1, from = new Map(), out = [], put = (a, b) => from.has(a) ? from.get(a).push(b) : from.set(a, [b]);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (on(x, y)) {      // each side of a dot that has none beside it, with the dot on its left
+      const p = y * N + x; if (!on(x, y - 1)) put(p, p + 1); if (!on(x + 1, y)) put(p + 1, p + 1 + N); if (!on(x, y + 1)) put(p + 1 + N, p + N); if (!on(x - 1, y)) put(p + N, p);
+    }
+    for (const start of from.keys()) while (from.get(start).length) {
+      let loop = [], at = start, came = 0;
+      do { const next = from.get(at), i = next.length > 1 ? Math.max(0, next.findIndex(b => b - at === (came === 1 ? N : came === N ? -1 : came === -1 ? -N : 1))) : 0, [b] = next.splice(i, 1); if (b - at !== came) loop.push([at % N, Math.floor(at / N)]); came = b - at; at = b; } while (at !== start);      // where two dots only touch, it stays with its own
+      if (loop.length < 3) continue; loop = loop.flatMap((p, i) => { const q = loop[(i + 1) % loop.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]) > STEP ? [p, q] : [[(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]]; }); const half = loop.reduce((k, p, i) => Math.hypot(p[0] - loop[0][0], p[1] - loop[0][1]) > Math.hypot(loop[k][0] - loop[0][0], loop[k][1] - loop[0][1]) ? i : k, 0), line = [...even(loop.slice(0, half + 1)), ...even([...loop.slice(half), loop[0]]).slice(1, -1)];
+      if (line.length > 2) out.push("M" + line.map(([x, y]) => `${+(x - cols / 2).toFixed(1)} ${+(rows / 2 - y).toFixed(1)}`).join("L") + "Z");
+    }
+    return out.join("");
+  }
+  function even(line) {                                // without the corners that are nearly on the line between those that stay
+    const [[a, b], [c, d]] = [line[0], line.at(-1)], long = Math.hypot(c - a, d - b) || 1; let far = 0, k = 0;
+    for (let i = 1; i < line.length - 1; i++) { const off = Math.abs((c - a) * (line[i][1] - b) - (d - b) * (line[i][0] - a)) / long; if (off > far) { far = off; k = i; } }
+    return far > EVEN ? [...even(line.slice(0, k + 1)), ...even(line.slice(k)).slice(1)] : [line[0], line.at(-1)];
+  }
+
   // ------------------------------------------------------------------ a piece's turns
   // One turn of an outline: its dots as runs, [row, first, last] after one another, the longest first: they soonest say that a place is taken
   function shapeOf(o, turn) {
@@ -169,7 +190,7 @@ const Pack = (() => {
     return { plates: all.map(a => a.plate), unfit };
   }
 
-  return { outline, plates };
+  return { outline, path, plates };
 })();
 if (typeof self !== "undefined" && typeof document === "undefined" && typeof module === "undefined") self.onmessage = ({ data }) => {
   const { id, pieces, outlines, bed, settings } = data || {};
