@@ -109,6 +109,14 @@ const PrintList = (() => {
   }
   // Words for the joints of a Playground's wall that the config hasn't any more: the rest of the wall is still printed
   const lostJoints = (row, read) => Object.entries(row.wall ? row.wall.joints : {}).filter(([id, n]) => n && !read.joints(row.product).includes(id)).map(([id]) => `${row.product}: the joint ${id}`);
+  // Words for what was changed by hand, or switched to PETG, and has no piece any more: its key is another now, or it is gone. petg: a key that another choice of the product has is only not on this list, and so is one of a product that isn't
+  function lostPieces(rows, wall, petg, read) {
+    const known = rows.filter(r => !missingOf(r, read).length), products = [...new Set(known.map(r => r.product))], say = (p, key, what) => `${p}: the piece ${key.split("|")[0].split(/[#/]/).pop().replace(/\.\w+$/, "")}, ${what}`;
+    const off = (p, extra, has) => Object.entries(extra).filter(([k]) => !has(k)).map(([k, n]) => say(p, k, `${Math.abs(n)} ${n > 0 ? "more" : "fewer"}`)), ofWall = (p, k) => read.wall(p, 1).some(x => x.key === k);
+    const has = (p, k) => { const { calibers, variants, fronts } = read.choices(p), or = o => Object.keys(o).length ? Object.keys(o) : [undefined]; return ofWall(p, k) || calibers.some(c => or(variants).some(v => or(fronts).some(f => read.pieces(p, [c.id, v, f]).some(x => x.key === k)))); };
+    return [...known.flatMap(r => { const { pieces } = needs(r, read); return off(r.product, r.extra, k => pieces.has(k)); }), ...products.flatMap(p => wall[p] ? off(p, wall[p], k => ofWall(p, k)) : []),
+      ...petg.flatMap(k => { const p = products.find(p => k.startsWith(Parts.folder(p))); return p && !products.some(p => has(p, k)) ? [say(p, k, "in PETG")] : []; })];
+  }
   // What asks for a piece, in a reader's words
   const nameOf = id => id[0].toUpperCase() + id.slice(1).replace(/-/g, " ");      // a product's
   function askedBy(p, [caliber, variant, front] = [], read) {
@@ -192,6 +200,7 @@ const PrintList = (() => {
         const q = printed(p, now), k = Parts.rekey(q, { color: "" }).key, had = tests.get(k); if (had) { had.qty = Math.max(had.qty, q.qty); had.of = both(had.of, q.of); } else tests.set(k, { ...q });
       }
     }
+    for (const w of lostPieces(state.rows, state.wall, now.petg, read)) missing.add(w);
     for (const product of new Set(state.rows.map(r => r.product))) { const w = wallRow(product, read); if (w && w.on) for (const p of w.list) put({ ...p, of: askedBy(product, [], read) }, changed(p.qty, w.extra, p.key)); }
     return { pieces: titled([...tests.values(), ...pieces.values()].filter(p => p.qty > 0)), missing: [...missing] };
   }
@@ -209,7 +218,7 @@ const PrintList = (() => {
     const bytes = new TextEncoder().encode(JSON.stringify({ r: state.rows.map(packRow), w: state.wall, s }));
     return "1." + btoa(Array.from(bytes, b => String.fromCharCode(b)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
-  // A link's part, which anybody may have written: {list: {rows, wall}, settings, lost: words for what couldn't be read}. With the configs, what they haven't is lost too. Nothing stored changes: replace() does that
+  // A link's part, which anybody may have written: {list: {rows, wall}, settings, lost: words for what couldn't be read}. With the configs, what they haven't is lost too; a change to a piece that they haven't is said, and kept. Nothing stored changes: replace() does that
   function fromLink(text, configs) {
     const out = { list: { rows: [], wall: {} }, settings: copy(DEFAULTS), lost: [] }, damaged = () => { out.lost.push("the link is cut off or damaged"); return out; };
     try {
@@ -225,6 +234,7 @@ const PrintList = (() => {
         try { r = unpackRow(packed); if (r && read) missing = missingOf(r, read); } catch { r = null; }
         if (!r) out.lost.push("a row that can't be read"); else if (missing.length) out.lost.push(...missing); else { out.list.rows.push(r); if (read) out.lost.push(...lostJoints(r, read)); }
       }
+      if (read) out.lost.push(...lostPieces(out.list.rows, out.list.wall, out.settings.petg, read));
       out.lost = [...new Set(out.lost)]; return out;
     } catch { return damaged(); }
   }

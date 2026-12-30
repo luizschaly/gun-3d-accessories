@@ -53,14 +53,14 @@ const Parts = (() => {
     const v = versionOf(cfg), raw = rawOf(v), at = caliber === undefined ? raw[0] : raw.find(c => c.id === caliber); if (!at) throw new Error(`${path} has no ${caliber}`);
     const all = choices(cfg), own = (list, k) => Object.hasOwn(list, k) ? k : Object.keys(list)[0]; variant = own(all.variants, variant); front = own(all.fronts, front);
     const c = expandCal(at, v.templates, variant), mine = r => (!r.variants || r.variants.includes(variant)) && (!r.front || r.front === front), rows = k => (c[k] || []).filter(mine);
-    const drawn = [...rows("parts"), ...(c.supports ? c.supports.items : [])], files = c.files || {}, groups = cfg.groups || [], says = c.print_parts || c.tray_parts;
+    const drawn = [...rows("parts"), ...(c.supports ? c.supports.items : [])], files = c.files || {}, groups = (cfg.groups || []).map(g => ({ ...g, name: g.name || g.id })), says = [c.print_parts, c.tray_parts].find(l => l && l.length) || null;
     const x = { path, c, v, unit: all.unit, groups, stand: !groups.length && STAND_IN[path.split("/").filter(Boolean).pop()] || {}, says, mine, drawn, parts: rows("parts"), plates: (c.print_files || []).map((f, order) => ({ ...f, order })).filter(mine), drawers: (c.drawers || [0]).length, main: files[variant] || files.insert || files.main };
-    const named = r => r.name ? r : { ...r, name: nameOf(x, r) }; const row = c.print_parts ? r => r : r => bought(r) ? { ...sheetOf(c.pad), ...r } : { ...r, ...estimate(x, r, "0.4"), "nozzle_0.6": estimate(x, r, "0.6") };      // the trays have their figures and their pads' size in fields of their own
+    const named = r => r.name ? r : { ...r, name: nameOf(x, r) }; const row = says === c.print_parts ? r => r : r => bought(r) ? { ...sheetOf(c.pad), ...r } : { ...r, ...estimate(x, r, "0.4"), "nozzle_0.6": estimate(x, r, "0.6") };      // the trays have their figures and their pads' size in fields of their own
     return { ...x, rows: (says || []).filter(mine).map(named).map(row), wall: (v.accessories ? v.accessories.items : []).map(named) };
   }
   // The name of a part's group: of several, the first, so that it is counted once
   function groupOf(x, r) {
-    const own = (r.groups || []).map(id => x.groups.find(g => g.id === id)).find(Boolean); if (own) return own.name;
+    const own = [].concat(r.groups || []).map(id => x.groups.find(g => g.id === id)).find(Boolean); if (own) return own.name;
     return r.once ? TESTS : ((x.stand.groups || []).find(([, names]) => names.test(r.name)) || [x.unit])[0];
   }
 
@@ -107,9 +107,10 @@ const Parts = (() => {
   }
   // A config without rows for its parts has only plates with names on them: a row for each name, with what the assembled part says of its file and quantity (summed over its places), and with the slicer's figures from where the trays have them ("print_estimate": the tray's own, its "parts" for the rest; the split's for the halves)
   const isHalf = name => / half$/i.test(name), halvesOn = (x, f) => !!x.c.split && !f.parts && objectsOf(f).every(o => isHalf(o.name));
+  const isTray = ({ id, name }) => (id || slug(name)) === "tray";      // the caliber's main model, printed alone: its figures are the caliber's own, and its file is, where no list names it
   function estimate(x, { id, name }, nozzle) {
     const of = e => (e || {})["nozzle_" + nozzle] || {}; if (isHalf(name)) return of((x.c.split || {}).print_estimate)[(/(front|back) half$/i.exec(name) || [0, "half"])[1].toLowerCase()];
-    const e = of(x.c.print_estimate), own = (e.parts || {})[id || slug(name)]; return own || ((id || slug(name)) === "tray" ? { time: e.time, filament_g: e.filament_g } : undefined);
+    const e = of(x.c.print_estimate), own = (e.parts || {})[id || slug(name)]; return own || (isTray({ id, name }) ? { time: e.time, filament_g: e.filament_g } : undefined);
   }
   function plateRows(x, f) {
     const rows = new Map(), each = f.per === "drawer" && !f.once ? x.drawers : 1;
@@ -117,7 +118,7 @@ const Parts = (() => {
       const row = rows.get(file || name) || { file, name, qty: 0, once: f.once, made: true, ...estimate(x, { name }, "0.4"), "nozzle_0.6": estimate(x, { name }, "0.6") }; row.qty += each; rows.set(file || name, row);
     }
     for (const r of rows.values()) {
-      const looks = looksOf(x, r), told = looks.filter(d => d.qty !== undefined); r.file ||= (looks[0] || {}).file;
+      const looks = looksOf(x, r), told = looks.filter(d => d.qty !== undefined); r.file ||= (looks[0] || {}).file || (isTray(r) ? x.main : undefined);
       if (told.length && !f.once) { r.qty = told.reduce((a, d) => a + d.qty * (d.per === "drawer" ? x.drawers : 1), 0); r.drawn = true; }      // drawn: the quantity is the drawn part's, for all its plates
     }
     return [...rows.values()];
@@ -148,7 +149,7 @@ const Parts = (() => {
   // What goes with a frame apart from what goes with each of its drawers, without the tests: {drawers: how many the frame takes, frame: [Piece], drawer: [Piece], qty for one drawer}. For a wall built drawer by drawer
   function parted(cfg, path, choice) {
     const x = chosen(cfg, path, choice), one = per => piecesOf({ ...x, drawers: 1, rows: x.rows.filter(r => !r.once && (r.per === "drawer") === per) });
-    return x.c.print_parts ? { drawers: x.drawers, frame: one(false), drawer: one(true) } : { drawers: x.drawers, frame: piecesOf(x).filter(p => !p.once), drawer: [] };
+    return x.says && x.says === x.c.print_parts ? { drawers: x.drawers, frame: one(false), drawer: one(true) } : { drawers: x.drawers, frame: piecesOf(x).filter(p => !p.once), drawer: [] };
   }
 
   // ------------------------------------------------------------------ the wall
@@ -171,11 +172,11 @@ const Parts = (() => {
     return `One ${one} is ${high.toFixed(1)} mm high${pin ? " with the pins on top" : ""}, and each one on it adds ${c.layer_pitch.toFixed(1)} mm. A box needs ${(high + 0.2).toFixed(1)} mm inside for one.`;
   }
   // need: how many of each, by the accessories' ids. One that these sums don't know says itself how many the wall takes ("qty"), or it is one: it is never left out unseen
-  const wallOf = (x, need, known) => together(x.wall.map(r => piece(x, r, need[r.id] ?? (known.includes(r.id) || SPARE.includes(r.id) ? 0 : r.qty ?? 1))));
+  const takes = (r, need, known) => need[r.id] ?? (known.includes(r.id) || SPARE.includes(r.id) ? 0 : r.qty ?? 1), wallOf = (x, need, known) => together(x.wall.filter(r => !bought(r)).map(r => piece(x, r, takes(r, need, known))));
+  function asked(x, frames) { const sums = wallNeeds(x.v.accessories, isObj(frames) ? 1 : frames); return [isObj(frames) ? frames : frames > 0 ? sums : Object.fromEntries(x.wall.map(r => [r.id, 0])), Object.keys(sums)]; }
   // frames: how many, or what a wall was counted to take, {id: n}, as the Playground does. No frames, no wall: 0 of everything
   function wall(cfg, path, frames) {
-    const x = chosen(cfg, path); if (!x.wall.length) return [];
-    const sums = wallNeeds(x.v.accessories, isObj(frames) ? 1 : frames), known = Object.keys(sums); return wallOf(x, isObj(frames) ? frames : frames > 0 ? sums : Object.fromEntries(x.wall.map(r => [r.id, 0])), known);
+    const x = chosen(cfg, path); return x.wall.length ? wallOf(x, ...asked(x, frames)) : [];
   }
 
   const joints = cfg => ((versionOf(cfg).accessories || {}).items || []).map(i => i.id);      // the ids that a Playground's wall counts by
@@ -260,23 +261,34 @@ const Parts = (() => {
 
   // ------------------------------------------------------------------ what to buy, for one frame, tray or machine
   // [{what, much, n, unit, once, item, care, frame, group}]. care: what is wrong with another kind of it, where that is so. much: in words; n, unit: the same to add up, null where the config has only words; item: under what name it is bought, the same for all that comes from one roll, null for words; once: for the whole order; frame: true for what goes with a frame of several drawers, however many of them there are; group: null for what the config gives none.
-  // with: the accessory it goes with (its id): wallBuy() counts those. cut: how a sheet is cut: {file: its drawing, from the root, say, warn}
+  // with: the accessory it goes with (its id), or true for one of the wall that names none: wallBuy() counts those. cut: how a sheet is cut: {file: its drawing, from the root, say, warn}
+  const exact = v => +v.toFixed(4), split = name => /^(.*?)(?: \((.*)\))?$/.exec(name).slice(1);
+  // So many of a row that is bought. "Seal cord (3 mm round, …)": what it is stands in brackets behind its name. A sheet by its area, a cord by its length, anything else by the piece. rolls: the cords and strips of the same product that say what they are
+  function good(r, n, rolls = []) {
+    const [what, more] = split(r.name), sheet = r.area_cm2, long = r.length_mm, roll = long && (more ? [what, more] : rolls.find(([name]) => new RegExp(`\\b${name.split(" ").pop()}\\b`, "i").test(what)));
+    const [much, sum, unit] = sheet ? [`${n}, from ${Math.ceil(n * sheet)} cm² of closed-cell sheet, ${r.thickness} mm thick`, n * sheet, "cm²"] : long ? [`${n > 1 ? n + " × " : ""}${long} mm`, n * long / 1000, "m"] : [String(n), n, "pc"];
+    const item = sheet ? `Closed-cell foam sheet, ${r.thickness} mm thick` : (roll || [what, more]).filter(Boolean).join(", "), care = long && /^seal\b/i.test(item) ? `Take the soft, closed-cell ${/strip/i.test(item) ? "strip" : "cord"} only: a firm one keeps the front from closing.` : null;
+    return { bill: { what, much: [much, !sheet && more, r.once && "once for the whole order"].filter(Boolean).join(", "), n: exact(sum), unit, once: !!r.once, item }, care };
+  }
   function purchases(x) {
-    const pad = x.c.pad, foam = [...x.rows.filter(bought), ...(pad && !x.says ? [{ name: "Foam pad", qty: pad.count, ...sheetOf(pad) }] : [])], exact = v => +v.toFixed(4), split = name => /^(.*?)(?: \((.*)\))?$/.exec(name).slice(1);
-    const own = ((x.v.accessories || {}).buy || []), out = (x.c.buy || []).map(([what, much]) => { const a = own.find(b => much === `${b.n} ${b.what}`); return { what, much, n: null, unit: null, once: false, item: null, ...(a && { with: a.for }), group: null }; });
-    const rolls = (x.says || []).filter(r => r.length_mm !== undefined).map(r => split(r.name)).filter(([, more]) => more);      // the cords and strips that say what they are; "Cord round the knob" is the seal cord too
-    for (const r of foam) {                            // "Seal cord (3 mm round, …)": what it is stands in brackets behind its name. A sheet by its area, a cord by its length, anything else by the piece
-      const n = (r.qty ?? 1) * (r.per === "drawer" && !r.once ? x.drawers : 1), [what, more] = split(r.name), sheet = r.area_cm2, long = r.length_mm, roll = long && (more ? [what, more] : rolls.find(([name]) => new RegExp(`\\b${name.split(" ").pop()}\\b`, "i").test(what)));
-      const [much, sum, unit] = sheet ? [`${n}, from ${Math.ceil(n * sheet)} cm² of closed-cell sheet, ${r.thickness} mm thick`, n * sheet, "cm²"] : long ? [`${n > 1 ? n + " × " : ""}${long} mm`, n * long / 1000, "m"] : [String(n), n, "pc"];
-      const drawing = sheet && x.c.files && x.c.files.cut_sheet, item = sheet ? `Closed-cell foam sheet, ${r.thickness} mm thick` : (roll || [what, more]).filter(Boolean).join(", ");
-      out.push({ what, much: [much, !sheet && more, r.once && "once for the whole order"].filter(Boolean).join(", "), n: exact(sum), unit, once: !!r.once, item, ...(x.drawers > 1 && r.per !== "drawer" && !r.once && { frame: true }), ...(long && /^seal\b/i.test(item) && { care: `Take the soft, closed-cell ${/strip/i.test(item) ? "strip" : "cord"} only: a firm one keeps the front from closing.` }), group: r.once ? null : groupOf(x, r),
+    const pad = x.c.pad, foam = [...x.rows.filter(bought), ...(pad && !x.says ? [{ name: "Foam pad", qty: pad.count, ...sheetOf(pad) }] : [])];
+    const own = ((x.v.accessories || {}).buy || []), out = (x.c.buy || []).map(([what, much]) => { const a = own.find(b => much === `${b.n} ${b.what}`); return { what, much, n: null, unit: null, once: false, item: null, ...(a && { with: a.for || true }), group: null }; });
+    const rolls = (x.says || []).filter(r => r.length_mm !== undefined).map(r => split(r.name)).filter(([, more]) => more);      // "Cord round the knob" is the seal cord too
+    for (const r of foam) {
+      const { bill, care } = good(r, (r.qty ?? 1) * (r.per === "drawer" && !r.once ? x.drawers : 1), rolls), drawing = r.area_cm2 && x.c.files && x.c.files.cut_sheet;
+      out.push({ ...bill, ...(x.drawers > 1 && r.per !== "drawer" && !r.once && { frame: true }), ...(care && { care }), group: r.once ? null : groupOf(x, r),
         ...(drawing && { cut: { file: fromRoot(x.path, drawing), say: `Print the cut sheet at 100 %, lay it on ${r.thickness} mm closed-cell foam and cut along the red lines with a craft knife and a ruler, or a laser or drag-knife cutter. Start with its fit strip: it has five sizes of hole to try a round in.`, warn: "Never laser PVC foam." } }) });
     }
     const silica = x.c.silica_g || x.c.supports && x.c.supports.silica_g_per_layer, box = silica && piecesOf(x).find(p => /silica|cassette/i.test(p.name)); if (silica) out.push({ what: "Silica gel", much: `${silica} g of beads`, n: silica, unit: "g", once: false, item: "Silica gel, beads", group: box ? box.group : null });      // with what it goes into
     return out;
   }
-  // What is bought for a wall, from the pieces of it that are printed ({id, key, qty}): [{what, n, unit, once, item, key: the piece it goes with}]
-  const wallBuy = (cfg, pieces) => ((versionOf(cfg).accessories || {}).buy || []).flatMap(b => pieces.filter(p => p.id === b.for && p.qty > 0).map(p => ({ what: sentence(b.what).replace(/\.$/, ""), much: String(b.n * p.qty), n: b.n * p.qty, unit: "pc", once: false, item: sentence(b.what).replace(/\.$/, ""), key: p.key })));
+  // What is bought for a wall: [{what, much, n, unit, once, item, care, key: the piece it goes with, or null, group: where it goes by itself}]. pieces: those of it that are printed, {id, key, qty}, by which most is counted. walls: [[frames, or {id: n}: what wall() is asked, how many such walls]]: by those
+  // the rows that are bought themselves, and what the config ties to no accessory that there is: that is for a whole wall, once
+  function wallBuy(cfg, pieces, walls = []) {
+    const x = chosen(cfg, ""), whole = walls.reduce((a, [, times]) => a + times, 0), piecewise = (b, n, key) => { const what = sentence(b.what).replace(/\.$/, ""); return { what, much: String(n), n, unit: "pc", once: false, item: what, key }; };
+    return [...((x.v.accessories || {}).buy || []).flatMap(b => x.wall.some(r => r.id === b.for) ? pieces.filter(p => p.id === b.for && p.qty > 0).map(p => piecewise(b, b.n * p.qty, p.key)) : whole ? [piecewise(b, b.n * whole, null)] : []),
+      ...x.wall.filter(bought).flatMap(r => { const n = walls.reduce((a, [frames, times]) => a + times * takes(r, ...asked(x, frames)), 0), { bill, care } = good({ ...r, once: false }, n); return n ? [{ ...bill, ...(care && { care }), key: null, group: groupOf(x, r) }] : []; })];
+  }
   // Of a design's words the sentences that say what is untested, assumed or to be careful of; what only describes it is in its README
   const CAREFUL = /untested|\bnot\b[^.]*\b(printed|tested|measured)\b|printed yet|simulation|assumption|calculat|provisional|\bcheck\b|\bnever\b|\bha(s|ve) to\b|^only\b/i;
   const careful = note => note.split(/(?<=[^.\s][.!?]) +(?=[A-Z\d.])/).filter(s => CAREFUL.test(s)).join(" ");

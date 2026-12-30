@@ -109,11 +109,16 @@ const Order = (() => {
     return [...out.values()].map(k => ({ ...k, n: +k.n.toFixed(6) }));
   }
   const mineOf = (product, pieces) => pieces.filter(p => p.key.startsWith(Parts.folder(product)));
-  // All that isn't filament, for the whole order. pieces: PrintList.order()'s; tests: whether the test pieces are printed
-  function shopping(rows, configs, pieces, tests) {
+  // The walls that these rows make of a product, as Parts.wallBuy() takes them: that of all its frames, unless the reader took it away, and each planned one. alone: one product by itself, whatever the list says
+  function wallsOf(product, rows, configs, alone) {
+    const mine = rows.filter(r => r.product === product && r.n), has = Parts.choices(configs[product]).calibers.map(c => c.id), frames = mine.filter(r => !r.wall && has.includes(r.caliber)).reduce((a, r) => a + r.n, 0), said = !alone && frames && PrintList.wall(product, configs);
+    return [...(frames && !(said && !said.on) ? [[frames, 1]] : []), ...mine.filter(r => r.wall).map(r => [r.wall.joints, r.n])];
+  }
+  // All that isn't filament, for the whole order. pieces: PrintList.order()'s; tests: whether the test pieces are printed; alone: as wallsOf()'s
+  function shopping(rows, configs, pieces, tests, alone) {
     const all = basket(), goods = kinds(rows, configs);
     for (const { product, choice, n, walls } of goods) for (const b of [...Parts.steps(configs[product], choice).flatMap(g => g.buy), ...Parts.buy(configs[product], choice)]) if (!b.with && (!b.once || tests)) all.add(b, n, product, Parts.about(configs[product], choice).unit, walls);
-    for (const product of new Set(goods.map(k => k.product))) for (const b of Parts.wallBuy(configs[product], mineOf(product, pieces))) all.add(b, 1, product);
+    for (const product of new Set(goods.map(k => k.product))) for (const b of Parts.wallBuy(configs[product], mineOf(product, pieces), wallsOf(product, rows, configs, alone))) all.add(b, 1, product);
     return all.rows();
   }
 
@@ -129,8 +134,8 @@ const Order = (() => {
       s.members.push(k); s.n += k.n; for (const b of Parts.buy(cfg, k.choice)) if (!b.with && !b.once) s.basket.add(b, k.n, k.product, s.about.unit, k.walls);
       steps.forEach((g, i) => { const c = s.categories[i]; for (const key of g.pieces) { const p = own.get(key); c.pieces.set(p.key, have.get(p.key) || p); } for (const b of g.buy) { c.basket.add(b, k.n, k.product, s.about.unit, k.walls); if (b.cut) c.cuts.set(b.cut.file, { ...b.cut, name: Parts.choices(cfg).calibers.find(x => x.id === k.choice.caliber).name }); } });
     }
-    // A wall's screws and feet are for all of a product's frames: they stand with the first of its sections
-    for (const product of new Set(out.map(s => s.product))) { const s = out.find(s => s.product === product); for (const b of Parts.wallBuy(configs[product], mineOf(product, pieces))) { const c = s.categories.find(c => c.pieces.has(b.key)); if (c) c.basket.add(b, 1, product); } }
+    // A wall's screws and feet are for all of a product's frames: they stand with the first of its sections, beside the piece they go with or in their group; and what is in none of its categories, with the product
+    for (const product of new Set(out.map(s => s.product))) { const s = out.find(s => s.product === product); for (const b of Parts.wallBuy(configs[product], mineOf(product, pieces), wallsOf(product, rows, configs, !plates))) (s.categories.find(c => b.key ? c.pieces.has(b.key) : c.category === b.group) || s).basket.add(b, 1, product); }
     return out.map(({ words, basket: b, ...s }) => ({ ...s, buy: b.rows(), categories: s.categories.map(({ basket: b, cuts, ...c }) => { const all = [...c.pieces.values()], titles = l => [...new Set(l.map(p => p.title || p.name))];
       return { ...c, pieces: all, buy: b.rows(), cuts: [...cuts.values()], on: lies.flatMap((l, i) => all.some(p => l.has(p.key) || (p.halves || []).some(h => l.has(h.key))) ? [i] : []), left: titles(all.filter(p => !have.has(p.key))), large: titles(all.filter(p => large.has(p.key))) }; }) }));
   }
