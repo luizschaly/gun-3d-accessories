@@ -52,6 +52,9 @@ const Parts = (() => {
   const groupOf = (x, r) => typeof r.group === "string" ? r.group : r.once ? TESTS : ((x.stand.groups || []).find(([, names]) => names.test(r.name)) || [x.unit])[0];
 
   // ------------------------------------------------------------------ pieces
+  const keyOf = (solid, material, color, set, brim, once) => [solid, material, color, set, brim, ...(once ? ["test"] : [])].join("|");
+  // A piece printed with another material or colour, under the key that it has then; its halves with it
+  function rekey(p, { material = p.material, color = p.color }) { const k = p.key.split("|"); k[1] = material; k[2] = color; return { ...p, material, color, key: k.join("|"), halves: p.halves && p.halves.map(h => rekey(h, { material, color })) }; }
   const bought = r => r.mat === "foam" || r.length_mm !== undefined || r.area_cm2 !== undefined, spelled = on => on.flatMap(([name, n]) => Array(n).fill(name)), many = r => r.qty ?? r.quantity;
   // A print file's objects in their order: [{file, name}], without a file where it names no parts, without a name where it has none for them. "on" counts the names in the order they come up: when there is one for each file, each file has its own,
   // however mixed they lie; two files of one name (a left and a right bolt) lie one after the other
@@ -77,7 +80,7 @@ const Parts = (() => {
     const own = list => (list || []).find(o => name === null || o[0] === name), but = own(f.but), brims = own(f.brims), set = but ? but.slice(1) : f.set;
     const profile = set ? { walls: set[0], infill: set[1], top: set[2], bottom: set[3] } : null, file = r.file ? fromRoot(x.path, r.file) : archive, solid = r.file ? file : `${archive}#${r.name}`;
     const material = r.material || MATS[r.mat] || looks.material || MATS[looks.mat] || f.material || "PLA", color = r.color || looks.color || x.c.color, brim = r.brim ?? (brims ? brims[1] : 0);
-    return { key: [solid, material, color, (set ? set.join("/") : "") + (f.yours ? "/yours" : ""), brim, ...(r.once ? ["test"] : [])].join("|"), id: r.id || looks.id || solid, name: r.name, group: groupOf(x, { ...r, group: r.group || looks.group }), qty: n, file, material, color, profile, brim,
+    return { key: keyOf(solid, material, color, (set ? set.join("/") : "") + (f.yours ? "/yours" : ""), brim, r.once), id: r.id || looks.id || solid, name: r.name, group: groupOf(x, { ...r, group: r.group || looks.group }), qty: n, file, material, color, profile, brim,
       yours: !!f.yours, change: f.change || null, once: !!r.once, order: f.order ?? x.plates.length, figures: { "0.4": figure(r), "0.6": figure(r["nozzle_0.6"]) }, mesh: archive ? { archive, index } : null, halves: null, note: noteOf(f) };
   }
   // The plate's own words, the shortest that are whole, and its warning
@@ -99,17 +102,23 @@ const Parts = (() => {
     }
     for (const r of rows.values()) {
       const looks = looksOf(x, r), told = looks.filter(d => many(d) !== undefined); r.file ||= (looks[0] || {}).file;
-      if (told.length) r.qty = told.reduce((a, d) => a + many(d) * (d.per === "drawer" ? x.drawers : 1), 0);
+      if (told.length && !f.once) { r.qty = told.reduce((a, d) => a + many(d) * (d.per === "drawer" ? x.drawers : 1), 0); r.drawn = true; }      // drawn: the quantity is the drawn part's, for all its plates
     }
     return [...rows.values()];
   }
   function piecesOf(x) {
     if (x.c.print_parts) return together(x.rows.filter(r => !bought(r)).map(r => piece(x, r, (many(r) ?? 1) * (r.per === "drawer" && !r.once ? x.drawers : 1))));
-    const made = f => plateRows(x, f).map(r => piece(x, r, r.qty)), list = together(x.plates.filter(f => !halvesOn(x, f)).flatMap(made)), halves = together(x.plates.filter(f => halvesOn(x, f)).flatMap(made));
+    const made = plates => { const counted = new Set(), first = r => !r.drawn || !counted.has(r.file || r.name) && counted.add(r.file || r.name); return together(plates.flatMap(f => plateRows(x, f).filter(first).map(r => piece(x, r, r.qty)))); };
+    const list = made(x.plates.filter(f => !halvesOn(x, f))), halves = made(x.plates.filter(f => halvesOn(x, f)));
     for (const p of list) { const own = halves.filter(h => h.name.replace(/( front| back)? half$/i, "") === p.name); if (own.length) p.halves = own; }
     return list;
   }
   const pieces = (cfg, path, choice) => piecesOf(chosen(cfg, path, choice));
+  // What goes with a frame apart from what goes with each of its drawers, without the tests: {drawers: how many the frame takes, frame: [Piece], drawer: [Piece], qty for one drawer}. For a wall built drawer by drawer
+  function parted(cfg, path, choice) {
+    const x = chosen(cfg, path, choice), one = per => piecesOf({ ...x, drawers: 1, rows: x.rows.filter(r => !r.once && (r.per === "drawer") === per) });
+    return x.c.print_parts ? { drawers: x.drawers, frame: one(false), drawer: one(true) } : { drawers: x.drawers, frame: piecesOf(x).filter(p => !p.once), drawer: [] };
+  }
 
   // ------------------------------------------------------------------ the wall
   // What so many frames take to stand as a wall, by the accessories' ids; wallFor() in viewer/planner.js has the same sums, and the reasons. Columns no higher than one is safe, as even as they get: each has a base with
@@ -213,6 +222,6 @@ const Parts = (() => {
   }
   function buy(cfg, choice) { const x = chosen(cfg, folder(choice), choice), groups = categories(x).map(g => g.group); return bill(purchases(x).filter(b => !groups.includes(b.group))); }      // what is in no category
 
-  return { pieces, wall, steps, buy, choices, layerTold, told };
+  return { pieces, parted, rekey, wall, steps, buy, choices, layerTold, told };
 })();
 if (typeof module !== "undefined") module.exports = Parts;

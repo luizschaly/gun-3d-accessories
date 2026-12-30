@@ -2,6 +2,7 @@
 // node tools/print_test.js [part …]: the Print section's scripts (print/), without a browser; all the parts without a name.
 // - adapter: print/parts.js reads every product, caliber, variant and front: the counts and sums against the configs' plates and against sums done by hand, what a product without the
 //   newer fields falls back to, and the assembly steps in their categories
+// - list: print/list.js, the stored printing list, with a made-up document and storage: the rows, what a whole order of them takes (the wall's too, a Playground's against what viewer/prints.js counts), the share link and the ticks
 const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
 vm.runInThisContext(read("viewer/config.js"), "config.js");      // as a page has it: its names are everybody's
 const Parts = require("../print/parts.js");
@@ -72,6 +73,15 @@ const PARTS = {
     const changed = (what, f) => { const cfg = structuredClone(slim); f(first(cfg.versions).calibers[0]); ok(t, `another ${what} is another piece`, key(Parts.pieces(cfg, good("cartridge-slider").path, pick("cartridge-slider")), "Frame") !== key(frame, "Frame")); };
     changed("brim", c => { c.print_parts[0].brim = 3; }); changed("profile", c => { c.print_files.find(f => f.name === "Frame").set = [4, 10, 4, 3]; }); changed("material", c => { c.print_parts[0].material = "ASA"; });
 
+    // ---- a frame's pieces apart from its drawers', and a piece under another material
+    const parted = Parts.parted(good("cartridge-slider").cfg, good("cartridge-slider").path, pick("cartridge-slider")), back = new Map();
+    for (const [list, n] of [[parted.frame, 1], [parted.drawer, parted.drawers]]) for (const p of list) back.set(p.key, (back.get(p.key) || 0) + p.qty * n);
+    same(t, "a frame and its two drawers, apart, are the frame's pieces together", [parted.drawers, parted.frame.map(p => p.name), [...back].sort()], [2, ["Frame", "Divider"], unit(pieces("cartridge-slider")).map(p => [p.key, p.qty]).sort()]);
+    same(t, "a tray has no drawers to tell apart", (({ frame, drawer }) => [frame.map(p => p.key), drawer])(Parts.parted(good("cartridge-inserts").cfg, good("cartridge-inserts").path, pick("cartridge-inserts"))), [pieces("cartridge-inserts").map(p => p.key), []]);
+    const one = pieces("cartridge-inserts")[0], other = Parts.rekey(one, { material: "PETG" });
+    same(t, "a piece in another material or colour has the key of one that is so from the start", [other.material, other.color, other.key, Parts.rekey(other, { material: one.material }).key, other.halves[0].material, Parts.rekey(one, { color: "#000000" }).key.split("|")[2]],
+      ["PETG", one.color, one.key.replace("|PLA|", "|PETG|"), one.key, "PETG", "#000000"]);
+
     // ---- made-up products
     const plate = more => ({ material: "PLA", set: [2, 10, 4, 3], note: "flat", ...more }), made = (parts, files, more, top) => ({ unit: "Rack", versions: { v1: { items: [{ id: "small", name: "Small", color: "#112233", files: { main: "m/rack.stl" }, print_parts: parts, print_files: files, ...more }] } }, ...top });
     const bare = made([{ file: "m/rack.stl", name: "Rack", time: "1h30", g: 20 }, { file: "../other/m/peg.stl", name: "Peg", time: "0h05", g: 1, color: "#445566", mat: "petg", qty: 4 }, { name: "Felt (green, 2 mm)", mat: "foam", length_mm: 100 }],
@@ -112,6 +122,8 @@ const PARTS = {
     same(t, "also by the plate's names alone", seen([row({ file: "m/a.stl", qty: 2 }), row({ file: "m/b.stl" }), row({ file: "m/c.stl" })]), abc);
     const drawn = made(undefined, [plate({ name: "All", file: "m/all.3mf", on: [["Rack", 1], ["Peg", 1]] })], { parts: [{ file: "m/peg.stl", name: "Peg", material: "ASA", qty: 3 }] });
     same(t, "without print_parts the drawn part says material, quantity and file", list(drawn, "name", "material", "qty", "file", "index"), [["Rack", "PLA", 1, "products/rack/m/all.3mf", 0], ["Peg", "ASA", 3, "products/rack/m/peg.stl", 1]]);
+    const onTwo = made(undefined, [plate({ name: "All", file: "m/all.3mf", on: [["Rack", 1], ["Peg", 1]] }), plate({ name: "More", file: "m/more.3mf", material: "PETG", on: [["Peg", 1]] }), plate({ name: "Try", file: "m/try.3mf", once: true, on: [["Peg", 1]] })], { parts: [{ file: "m/peg.stl", name: "Peg", qty: 4 }] });
+    same(t, "a drawn part's quantity counts once, however many plates hold it, and a test's plate has its own", Parts.pieces(onTwo, "products/rack/", mine).map(p => [p.name, p.qty, p.once]), [["Rack", 1, false], ["Peg", 4, false], ["Peg", 1, true]]);
     same(t, "the trays' supports have their files by it", tray.map(p => p.file.split("/").pop()), ["9mm-luger_print-tray.3mf", "9mm-luger_centre-cassette.stl", "9mm-luger_rail-columns.stl", "9mm-luger_centre-cassette-lid.stl"]);
 
     same(t, "what is bought by the piece is counted, not measured", Parts.steps(made([row({ name: "Rack" }), { name: "Sticker (round)", mat: "foam", qty: 3 }, { name: "Mat", mat: "foam" }], [both]), mine)[0].buy, [{ what: "Sticker", much: "3, round", n: 3, unit: "pc", once: false }, { what: "Mat", much: "1", n: 1, unit: "pc", once: false }]);
@@ -151,7 +163,159 @@ const PARTS = {
     same(t, "and what has no group, a test's cord with it", Parts.buy(slider.p.cfg, slider.choice), [bill("Under each base", "6 stick-on rubber feet, 10 mm across and 3 mm thick"), bill("For each wall tie", "2 countersunk 4 mm screws, with plugs for your wall"), bill("Cord for the mouth test", "371 mm, once for the whole order", 0.371, "m", true)]);
     same(t, "a tray's foam and silica", foam.steps.map(g => g.buy), [[bill("Foam pad", "2, from 103 cm² of closed-cell sheet, 6.35 mm thick", 102.5, "cm²")], [bill("Silica gel", "6.7 g of beads", 6.7, "g")]]);
   },
+
+  list() {
+    const t = "list", SLIDER = "cartridge-slider", configs = Object.fromEntries(GOODS.map(p => [p.id, p.cfg]));
+    const frame = (more = {}) => pick(SLIDER, more), big = frame({ caliber: "45-acp" }), insert = { product: "cartridge-inserts", caliber: "9mm-luger", variant: "foam" };
+    const fresh = () => load().list, named = (list, name) => list.filter(p => p.name === name && !p.once), qty = (list, name) => sum(named(list, name), p => p.qty), total = list => sum(list, p => p.qty);
+    const order = L => L.order(configs).pieces, rows = L => L.all().map(r => [r.caliber, r.n]);
+
+    // ---- rows
+    let L = fresh(); L.add(frame()); L.add(frame({ n: 2 }));
+    same(t, "the same choice twice is one row with the sum", rows(L), [["9mm-luger", 3]]);
+    L.add(frame({ front: "pull" })); same(t, "another front is another row, and the count is of what is in them", [L.all().length, L.count()], [2, 4]);
+    L.remove(0); same(t, "a row removed", [L.all().length, L.count()], [1, 1]);
+    same(t, "nothing, 0, 2.5, 5000, -3 and letters become 0, 0, 2, 999, 0, 0", ["", 0, 2.5, 5000, -3, "x"].map(n => { L.set(0, n); return L.all()[0].n; }), [0, 0, 2, 999, 0, 0]);
+    same(t, "a row at 0 stays, and takes nothing", [L.all().length, order(L)], [1, []]);
+    L.add(frame({ front: "pull", n: 5000 })); L.add(frame({ front: "pull", n: 5000 })); same(t, "nor does adding pass 999", L.all()[0].n, 999);
+    const changes = load(); changes.list.add(frame()); changes.list.set(0, 2); changes.list.set(0, 2); changes.list.settings({ tests: false }); changes.list.remove(7);
+    same(t, "an event for each change, none where nothing changed", changes.events(), 3);
+
+    // ---- an order
+    L = fresh(); L.add(frame({ n: 2 })); L.add(big); L.setWall(SLIDER, false);
+    same(t, "2 frames of 9 mm and 1 of .45: 3 of the frame, as one piece", named(order(L), "Frame").map(p => p.qty), [3]);
+    const one = Parts.pieces(good(SLIDER).cfg, good(SLIDER).path, frame()), tests = one.filter(p => p.once), own = Parts.pieces(good(SLIDER).cfg, good(SLIDER).path, big).filter(p => p.once && !tests.some(q => q.file === p.file));
+    const onTest = () => order(L).filter(p => p.once), seven = fresh(); seven.add(frame({ n: 7 })); seven.setWall(SLIDER, false);
+    same(t, "the tests count once, however many frames", [total(order(seven).filter(p => p.once)), total(order(seven))], [total(tests), total(tests) + 7 * total(one.filter(p => !p.once))]);
+    same(t, "and once for both calibers, but for the strips that are each one's own", [total(onTest()), onTest().length, own.map(p => /45-acp_deck-click/.test(p.file))], [total(tests) + total(own), tests.length + own.length, [true, true]]);
+    L.settings({ tests: false }); same(t, "and not at all when they are off", [onTest().length, total(order(L))], [0, 3 * total(one.filter(p => !p.once))]);
+    L = fresh(); L.add(frame()); L.add(insert); L.setWall(SLIDER, false);
+    none(t, "no two pieces of an order have one key", order(L).filter((p, i, all) => all.findIndex(q => q.key === p.key) !== i).map(p => p.name));
+    ok(t, "pieces that differ in material, colour, profile or brim stay apart", new Set(order(L).map(p => [p.file, p.material, p.color, JSON.stringify(p.profile), p.brim, p.once])).size === order(L).length);
+    for (const [what, f] of [["material", r => r.material = "ASA"], ["colour", r => r.color = "#123456"], ["brim", r => r.brim = 7]]) {
+      const cfg = whole(SLIDER), v = first(cfg.versions), k = v.calibers.find(c => c.id === "45-acp"); f(k.print_parts.find(r => r.name === "Frame"));
+      const M = fresh(); M.add(frame()); M.add(big); same(t, `frames of another ${what} are two pieces`, named(M.order({ ...configs, [SLIDER]: cfg }).pieces, "Frame").map(p => p.qty), [1, 1]);
+    }
+
+    // ---- pieces by hand
+    L = fresh(); L.add(frame({ n: 2 })); L.setWall(SLIDER, false);
+    const knob = named(L.row(0, configs), "Knob")[0];
+    L.setPiece(0, knob.key, knob.qty + 2); same(t, "two knobs more", [qty(order(L), "Knob"), qty(L.row(0, configs), "Knob")], [knob.qty + 2, knob.qty + 2]);
+    L.set(0, 3); same(t, "stay two more when the row's quantity changes", qty(order(L), "Knob"), knob.qty / 2 * 3 + 2);
+    L.setPiece(0, knob.key, 0); same(t, "a piece set to 0 is left out", [named(order(L), "Knob"), qty(L.row(0, configs), "Knob")], [[], 0]);
+    L.set(0, 1); same(t, "and is never less than 0", [named(order(L), "Knob"), qty(L.row(0, configs), "Knob")], [[], 0]);
+    L.setPiece(0, "no such piece", 4); same(t, "a key that the row hasn't is not kept", Object.keys(L.all()[0].extra), [knob.key]);
+    L.setPiece(0, knob.key, knob.qty / 2); same(t, "back to what the row needs, nothing is kept", L.all()[0].extra, {});
+    ok(t, "a row's pieces are without the tests", L.row(0, configs).every(p => !p.once) && L.row(9, configs) === null);
+
+    // ---- for the wall
+    const wallQty = (frames, name) => qty(Parts.wall(good(SLIDER).cfg, good(SLIDER).path, frames), name);
+    L = fresh(); L.add(frame({ n: 2 })); L.add(big); L.add(big); L.add(insert); L.set(1, 3);
+    same(t, "the wall is for all frames of the product", [L.wall(SLIDER, configs).frames, qty(order(L), "Clip"), qty(order(L), "Base")], [5, wallQty(5, "Clip"), 2]);
+    same(t, "no wall for a product without its parts, or that isn't in the list", [L.wall("cartridge-inserts", configs), L.wall("cartridge-sorter", configs)], [null, null]);
+    const clip = named(L.wall(SLIDER, configs).pieces, "Clip")[0]; L.setPiece("wall:" + SLIDER, clip.key, clip.qty + 3); L.set(1, 4);
+    same(t, "clips added to it stay added", qty(order(L), "Clip"), wallQty(6, "Clip") + 3);
+    const handle = named(L.wall(SLIDER, configs).pieces, "Handle")[0]; L.setPiece("wall:" + SLIDER, handle.key, 1); same(t, "and a handle, which no wall needs, by hand", qty(order(L), "Handle"), 1);
+    L.setWall(SLIDER, false); same(t, "the wall removed", [L.wall(SLIDER, configs), named(order(L), "Clip"), named(order(L), "Base")], [{ frames: 6, on: false, pieces: [] }, [], []]);
+    L.setWall(SLIDER, true); same(t, "and back", [L.wall(SLIDER, configs).on, qty(order(L), "Clip")], [true, wallQty(6, "Clip")]);
+    L.setWall(SLIDER, false); L.remove(0); L.remove(0); L.add(frame()); same(t, "with its last frames gone, what was said of the wall is forgotten", L.wall(SLIDER, configs).on, true);
+
+    // ---- settings
+    same(t, "the settings before anything is chosen", fresh().settings(), { printer: null, bed: null, slicer: "other", nozzle: "0.4", colours: 1, petg: [], same: {}, tests: true });
+    L = fresh(); const bed = { w: 220, d: 220, h: 250, off: [] };
+    L.settings({ printer: "x", bed, slicer: "orca", nozzle: "0.6", colours: 4 }); L.settings({ slicer: "cura", nozzle: "1.0", colours: 0, bed: { w: -1 }, tests: "no", more: 1 });
+    same(t, "what is no setting is not taken", L.settings(), { printer: "x", bed, slicer: "orca", nozzle: "0.6", colours: 4, petg: [], same: {}, tests: true });
+    L = fresh(); L.add(frame({ n: 2 })); L.add(insert); L.settings({ tests: false }); L.setWall(SLIDER, false);
+    const before = order(L), tray = named(before, "Tray").find(p => p.material === "PLA" && /inserts/.test(p.file));
+    L.settings({ petg: [tray.key] }); let after = order(L);
+    const got = after.find(p => p.file === tray.file);
+    same(t, "a PLA part switched to PETG, its halves with it", [got.material, got.key === tray.key, got.halves.map(h => h.material), got.halves.some((h, i) => h.key === tray.halves[i].key), total(after)], ["PETG", false, ["PETG"], false, total(before)]);
+    L.settings({ petg: [] });
+    const colours = [...new Set(before.map(p => p.color))]; L.settings({ same: Object.fromEntries(colours.map(c => [c, "#000000"])) }); after = order(L);
+    ok(t, "all colours as one", after.every(p => p.color === "#000000") && total(after) === total(before) && after.length < before.length + 1);
+    none(t, "and what became equal is one piece", after.filter((p, i) => after.findIndex(q => q.key === p.key) !== i).map(p => p.name));
+    const two = structuredClone(configs[SLIDER]), alike = whole(SLIDER); for (const k of first(alike.versions).calibers) for (const r of k.print_parts) if (r.name === "Frame") r.color = k.id === "45-acp" ? "#111111" : "#222222";
+    L = fresh(); L.add(frame({ n: 2 })); L.add(big); L.setWall(SLIDER, false); L.settings({ same: { "#111111": "#222222" } });
+    same(t, "two colours mapped to one: the frames are one piece again", named(L.order({ ...configs, [SLIDER]: alike }).pieces, "Frame").map(p => [p.qty, p.color]), [[3, "#222222"]]);
+
+    // ---- missing
+    L = fresh(); for (const more of [{ product: "gone" }, { caliber: "gone" }, { variant: "gone" }, { front: "gone" }, { product: "constructor" }]) L.add(frame(more));
+    const lost = L.order(configs);
+    same(t, "what the configs haven't is named, and left out", [lost.pieces, lost.missing.length, lost.missing.every(w => /gone|constructor/.test(w)), L.row(2, configs)], [[], 5, true, null]);
+
+    // ---- a Playground's wall, against what viewer/prints.js counts for it
+    const drawers = [["9mm-luger", "insert", "knob", 3], ["45-acp", "foam", "pull", 1], ["38-spl", "foam", "knob", 1], ["357-mag", "insert", "pull", 1]];      // 4 frames: 9 mm with .45, two 9 mm, .38, .357
+    const joints = { base: 2, "foot-left": 2, "foot-right": 2, "cover-plain": 2, "cover-handle": 1, handle: 1, "handle-lock": 1, tie: 1, pin: 1, clip: 11 }, built = { product: SLIDER, wall: { frames: 4, drawers, joints }, n: 1 };
+    L = fresh(); L.add(built); L.settings({ tests: false });
+    const mine = new Map(); for (const p of order(L)) mine.set(p.file, (mine.get(p.file) || 0) + p.qty);
+    const theirs = counted(drawers, joints);
+    same(t, "a Playground wall: every part as often as the viewer's list prints it", [...mine].sort(), [...theirs].map(([f, n]) => [good(SLIDER).path + f, /clip\.stl$/.test(f) ? joints.clip : n]).sort());
+    same(t, "its frames, and the dividers of those for two", [qty(order(L), "Frame"), qty(order(L), "Divider")], [4, 2]);
+    same(t, "it needs no wall beside its own", [L.wall(SLIDER, configs), L.count()], [null, 1]);
+    L.add(frame({ n: 2 })); same(t, "and its frames don't count for the one of the other rows", [L.wall(SLIDER, configs).frames, qty(order(L), "Frame"), qty(order(L), "Base")], [2, 6, 3]);
+    L.add(built); same(t, "the same wall again is twice that wall", [L.all().length, L.all()[0].n, qty(order(L), "Frame")], [2, 2, 10]);
+    const clips = named(L.row(0, configs), "Clip")[0]; L.setPiece(0, clips.key, clips.qty + 1); same(t, "its pieces can be changed too", qty(order(L), "Clip"), 22 + 1 + wallQty(2, "Clip"));
+    L.settings({ tests: true }); ok(t, "its tests are those of its drawers, once", order(L).filter(p => p.once).length >= tests.length && order(L).filter(p => p.once).every(p => p.qty <= 2));
+
+    // ---- the link
+    L = fresh(); L.add(frame({ n: 2 })); L.add(insert); L.add(built); L.add({ product: "cartridge-sorter", caliber: "9mm-luger", variant: "motor" });
+    const k = named(L.row(0, configs), "Knob")[0]; L.setPiece(0, k.key, 5); L.setPiece("wall:" + SLIDER, named(L.wall(SLIDER, configs).pieces, "Clip")[0].key, 9); L.settings({ bed, printer: "x", colours: 2, petg: [tray.key], same: { "#111111": "#222222" }, tests: false }); L.done("plate", true);
+    const link = L.link(), want = L.order(configs), M = load(), read_ = M.list.fromLink(link, configs);
+    ok(t, "the link is short and safe in an address", /^1\.[\w-]+$/.test(link) && link.length < 1500, link.length + " characters");
+    same(t, "reading it changes nothing", [M.list.all(), M.list.settings().tests, M.box.map.size, read_.lost], [[], true, 0, []]);
+    M.list.replace(read_.list, read_.settings);
+    same(t, "a link gives the same order back", M.list.order(configs), want);
+    same(t, "and no ticks", M.list.done("plate"), false);
+    const P = load(); P.list.replace({ rows: [], wall: { [SLIDER]: false } }); P.list.add(frame()); same(t, "what a link says of the wall of a product it hasn't is not kept", P.list.wall(SLIDER, configs).on, true);
+    const mineNow = L.all(), stored = L.box, cuts = [...Array(link.length).keys()].map(n => link.slice(0, n));
+    none(t, "a link cut off anywhere says so and gives nothing", cuts.filter(c => { try { const r = L.fromLink(c, configs); return !r.lost.length || r.list.rows.length; } catch { return true; } }).map(c => c.length));
+    const packed = o => "1." + Buffer.from(JSON.stringify(o)).toString("base64url");
+    const odd = L.fromLink(packed({ r: [["gone", "9mm-luger", 0, 0, 1], [SLIDER, "9mm-luger", "insert", "knob", 5000, { __proto__x: "y", a: 1.5 }], ["../x", "a", 0, 0, 1], [SLIDER, "gone", 0, 0, 1], null, 7, [SLIDER, [1, "x", {}], 1]], w: { "cartridge-slider": "yes", "../y": false }, s: { bed: { w: "big" }, nozzle: "9", colours: 3, evil: 1 } }), configs);
+    same(t, "a link with an unknown product and fields that can't be: what is good is offered, the rest named", [odd.list, odd.lost.length, odd.lost.some(w => /gone/.test(w)), odd.settings],
+      [{ rows: [{ product: SLIDER, caliber: "9mm-luger", variant: "insert", front: "knob", n: 999, extra: {} }], wall: {} }, 6, true, { ...fresh().settings(), colours: 3 }]);
+    same(t, "and the reader's own list is as it was", [L.all(), L.done("plate")], [mineNow, true]);
+    none(t, "no link makes it throw", ["", "1.", "2.abc", "1.!!!", null, undefined, 5, packed(null), packed([1]), packed({ r: 5, w: [], s: "x" }), "1." + "A".repeat(2000000)].filter(x => { try { return !L.fromLink(x, configs).lost.length && x !== packed({ r: 5, w: [], s: "x" }); } catch { return true; } }).map(String));
+    const many = L.fromLink(packed({ r: Array.from({ length: 150 }, (_, i) => [SLIDER, "c" + i, 0, 0, 1]) }));
+    same(t, "at most 100 rows", [many.list.rows.length, many.lost.length], [100, 1]);
+
+    // ---- ticks
+    const ticked = f => { const M = fresh(); M.add(frame()); M.done("a", true); M.done("b", true); M.done("b", false); f(M); return [M.done("a"), M.done("b")]; };
+    same(t, "ticks are kept, and after the link is made", ticked(M => M.link()), [true, false]);
+    same(t, "after what leaves the plates as they are", ticked(M => { M.settings({ slicer: "prusa", colours: 3, printer: "y", tests: true }); M.set(0, 1); }), [true, false]);
+    for (const [what, f] of [["rows", M => M.set(0, 2)], ["a new row", M => M.add(big)], ["pieces", M => { M.row(0, configs); M.setPiece(0, knob.key, 9); }], ["the wall", M => M.setWall(SLIDER, false)], ["the bed", M => M.settings({ bed })], ["the nozzle", M => M.settings({ nozzle: "0.6" })], ["PETG", M => M.settings({ petg: ["k"] })], ["the colours' map", M => M.settings({ same: { "#111111": "#222222" } })], ["the tests", M => M.settings({ tests: false })]])
+      same(t, `ticks are gone after a change of ${what}`, ticked(f), [false, false]);
+
+    // ---- what is stored
+    const A = load(); A.list.add(frame({ n: 2 })); A.list.done("a", true);
+    same(t, "one key, with a version", [[...A.box.map.keys()], JSON.parse(A.box.map.get("print.list")).v], [["print.list"], 1]);
+    const B = load(A.box); same(t, "another page finds it", [B.list.all(), B.list.count(), B.list.done("a")], [A.list.all(), 2, true]);
+    A.list.add(big); B.win.dispatchEvent(Object.assign(new Event("storage"), { key: "print.list" }));
+    same(t, "another tab's change is taken up, and told", [B.list.count(), B.events()], [3, 1]);
+    for (const [what, text] of [["broken", "{"], ["old", JSON.stringify({ rows: [frame()] })], ["odd", JSON.stringify({ v: 1, rows: 5, wall: null, settings: [], done: {} })]]) { const box = fakeStore(); box.map.set("print.list", text); const C = load(box).list; same(t, `${what} storage is an empty list`, [C.all(), C.count(), C.done("a"), C.settings().tests], [[], 0, false, true]); }
+    for (const [what, box] of [["throws", { getItem() { throw new Error("no"); }, setItem() { throw new Error("no"); } }], ["is full", { getItem: () => null, setItem() { throw new Error("full"); } }], ["is not there", undefined]]) {
+      const C = load(box === undefined ? null : box); C.list.add(frame()); C.list.add(frame()); C.list.done("a", true);
+      same(t, `storage that ${what}: the list works in memory`, [C.list.count(), total(C.list.order(configs).pieces) > 0, C.list.done("a"), C.events()], [2, true, true, 3]);
+    }
+    const bare_ = require("../print/list.js"); same(t, "without a document or storage it loads and counts", [bare_.count(), bare_.add(frame()), bare_.count()], [0, 0, 1]);
+  },
 };
+// print/list.js as a page has it, with a document and a storage of the test's own. box: the storage; null: the page has none
+function fakeStore() { const map = new Map(); return { map, getItem: k => map.has(k) ? map.get(k) : null, setItem: (k, v) => { map.set(k, String(v)); } }; }
+function load(box = fakeStore()) {
+  const doc = new EventTarget(), win = new EventTarget(); let told = 0; doc.addEventListener("printlist", () => told++);
+  const page = { module: { exports: {} }, Parts, document: doc, addEventListener: win.addEventListener.bind(win), Event, TextEncoder, TextDecoder, btoa, atob, ...(box && { localStorage: box }) };
+  vm.runInNewContext(read("print/list.js"), page, { filename: "list.js" });
+  return { list: page.module.exports, box, win, events: () => told };
+}
+// What the viewer's own counting gives for a Playground wall, [STL file, how often]: wallPlates() of viewer/prints.js with timesOf() of viewer/build.js, taken out of those files as they are
+function counted(drawers, joins) {
+  const v = first(good("cartridge-slider").cfg.versions), line = (f, start) => read(f).split("\n").find(l => l.startsWith(start)), body = (f, name) => new RegExp(`^function ${name}\\(.*?^}`, "ms").exec(read(f))[0];
+  const page = { set: { accessories: v.accessories } }; vm.runInNewContext([line("viewer/build.js", "const extras ="), body("viewer/build.js", "timesOf"), body("viewer/prints.js", "wallPlates")].join("\n"), page);
+  const kinds = drawers.map(([id, variant, front, n]) => { const c = expandCal(v.calibers.find(k => k.id === id), v.templates, variant); return [{ ...c, print_files: c.print_files.filter(f => !f.front || f.front === front) }, n]; });
+  const frames = kinds.map(([c, n]) => [c, n / (c.drawers || [0]).length]), whole_ = frames.reduce((a, [, n]) => a + n, 0); if (!Number.isInteger(whole_)) throw new Error("the wall's frames aren't full");
+  const out = new Map(); for (const { f, n } of page.wallPlates(kinds, frames, joins)) for (const p of f.parts) out.set(p, (out.get(p) || 0) + n);
+  return out;
+}
 // A product's config with its calibers written out, the standard variant's: to change something in it
 function whole(id) { const cfg = structuredClone(good(id).cfg), v = first(cfg.versions); v.calibers = v.calibers.map(c => expandCal(c, v.templates)); return cfg; }
 
