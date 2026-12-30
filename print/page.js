@@ -171,7 +171,7 @@ const PrintPage = (() => {
     if (!configs[product]) { into(el, `<h1 tabindex="-1">${esc(of(product))}</h1><p class="lead">Its parts are on their way.</p>`); try { await load([product]); } catch { /* said below */ } if (!here()) return; if (index && !index.products.some(p => p.id === product)) { leave(); return; } }
     if (!configs[product]) { into(el, `<h1 tabindex="-1">${esc(of(product))}</h1><p class="lead">Its parts didn’t come.</p><p class="acts">${again}<a class="btn" href="#list">Go to the printing list</a></p>`); return; }
     const { calibers, variants, fronts } = Parts.choices(configs[product]), [caliber, variant, front] = choice, known = (l, k) => k && Object.hasOwn(l, k) ? k : Object.keys(l)[0];      // what the product hasn't is its first
-    Guide.see(el, kit, { product, caliber: calibers.some(c => c.id === caliber) ? caliber : calibers[0].id, variant: known(variants, variant), front: known(fronts, front) });
+    Guide.see(el, kit, { product, caliber: calibers.some(c => c.id === caliber) ? caliber : calibers[0].id, variant: known(variants, variant), front: known(fronts, front) }, caliber && !calibers.some(c => c.id === caliber) ? caliber : "");
     await null; if (here() && choice.at(-1) === "files" && asked !== location.href) { asked = location.href; const h = el.querySelector('[data-k="files"] h2'); if (h) { h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); } }      // …/files: right to them, once
   }
 

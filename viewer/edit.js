@@ -279,7 +279,7 @@ function editSays() {                                  // its words and numbers,
       : `<p class="soft">No changes yet. Choose a tool, then click the part where it goes.</p>`}
     ${facts([["Weight", weighs], ["Size", whole]], false)}
     ${E.ops.length ? `<div class="chips"><button class="btn" id="estl">${icon("download")}Download STL</button><button class="btn" id="eclear">Undo all</button></div>
-    <p class="note">The 3MF print files don't have your changes: slice this STL. Slots, clicks, pins and lids only fit where you leave them as they are.</p>` : ""}`, E.ops.length ? `${E.ops.length}, not in the 3MF files` : "none yet")}`);
+    <p class="note">The 3MF print files don't have your changes: slice this STL${sliceSays(E.path) ? `, for a ${plan.nozzle} mm nozzle with ${sliceSays(E.path)}` : ""}. Slots, clicks, pins and lids only fit where you leave them as they are.</p>` : ""}`, E.ops.length ? `${E.ops.length}, not in the 3MF files` : "none yet")}`);
 }
 $("edone").onclick = () => editOff(); $("eundo").onclick = () => editBack("undo", "redo"); $("eredo").onclick = () => editBack("redo", "undo");
 Card.holds(() => { if (!ED.on || !ED.sel) return false; editPick0(); return true; });

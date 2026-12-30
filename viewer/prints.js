@@ -41,7 +41,16 @@ function wallPrints() {
   return { groups: groups.filter(g => g.rows.length), prints: rows.reduce((a, r) => a + (r.mat ? r.n : 0), 0), files: rows.length, sum };
 }
 const printed = s => s.PLA + s.PETG, takes = r => r.say || `${r.mat}, ${hm(r.t)}, ${r.stl.length ? "about " : ""}${r.g < 10 ? r.g.toFixed(1) + " g" : grams(r.g)}${r.n > 1 ? " each" : ""}${r.uses ? `; ${r.uses}` : ""}${r.why ? `; ${r.why}` : ""}`;
-const changedSay = r => !r.stl.length ? "" : r.whole ? "You changed it: slice its STL" : `You changed ${r.stl.map(baseName).join(" and ")}: slice that STL in place of the one in the 3MF`;
+// How to slice a changed part, whose 3MF hasn't its changes: "PETG, 0.2 mm layers, 3 walls, …", for the nozzle chosen; "" for one that isn't printed. path: its STL's, as a config has it. The settings are the part's own, whichever choice it is found in
+const SLICED = new Map();
+function sliceSays(path) {
+  const file = normPath(BASE + path), k = `${PRODUCT.id} ${VERSION} ${file}`, P = cfg.print && cfg.print.profiles && cfg.print.profiles[plan.nozzle]; if (!P) return "";
+  if (!SLICED.has(k)) { const { calibers, variants, fronts } = Parts.choices(cfg), ids = calibers.map(c => c.id).sort((a, b) => file.includes(`/${b}/`) - file.includes(`/${a}/`)); let p; for (const caliber of ids) for (const variant of Object.keys(variants)) for (const front of [...Object.keys(fronts), undefined]) p ||= Parts.pieceFrom(cfg, { product: PRODUCT.id, caliber, variant, front }, path); SLICED.set(k, p); }
+  const p = SLICED.get(k), s = p && p.profile; if (!s) return "";
+  return [p.material, `${P.layer_height} mm layers`, plural(Math.min(s.walls, P.perimeters === undefined || plan.nozzle === "0.4" ? s.walls : P.perimeters), "wall"), `${s.infill} % ${s.infill < 100 ? "gyroid " : ""}infill`, `${s.top} solid layers on top and ${s.bottom} below`, p.brim ? `a ${p.brim} mm brim` : "no brim", "no supports"].join(", ");
+}
+const sliceWith = f => { const s = sliceSays(f); return s && "with " + s; };
+const changedSay = r => !r.stl.length ? "" : r.whole ? `You changed it: slice its STL ${sliceWith(r.stl[0])}`.trim() : `You changed ${r.stl.map(baseName).join(" and ")}: slice ${r.stl.length > 1 ? "those STLs" : "that STL"} in place of the one in the 3MF, ${r.stl.map(f => (r.stl.length > 1 ? baseName(f) + " " : "") + sliceWith(f)).join("; ")}`;
 function printList() {
   const el = $("prints"), L = wallPrints(); if (!L.prints) { fill(el, `<p class="soft">No frames yet. Build a wall, and its files stand here.</p>`); return; }
   const get = r => r.stl.map(f => `<button class="btn icon bare" data-stl="${esc(f)}" title="Download the changed part" aria-label="Download the changed ${esc(baseName(f))}">${icon("download")}</button>`).join("") + (r.whole ? "" : `<a class="btn icon bare" href="${esc(assetURL(r.file))}" download="${esc(r.file.split("/").pop())}" title="Download" aria-label="Download ${esc(r.name)}">${icon("download")}</a>`), c = PL.boxes[0].drawers[0].c;

@@ -69,15 +69,15 @@ each frame of a stack or a row is worked out, a stack clipped together as the bu
 
 What it doesn't do: rounded edges and chamfers; moving a caliber's holes or resizing a frame (those are the generators' parameters, and
 the parts would no longer fit each other); parts that aren't printed (foam, sponge) and the rounds. A whole tray and its two halves
-are separate models, so a change to one isn't in the other. The 3MF files and the slicer's times never have your changes: slice the STL. Clips, tabs, runners, clicks, pins and lids only fit where you leave them as they are; the
+are separate models, so a change to one isn't in the other. The 3MF files and the slicer's times never have your changes: slice the STL, with the settings that stand beside it. Clips, tabs, runners, clicks, pins and lids only fit where you leave them as they are; the
 page tells you when a part has come loose in pieces, not whether it still fits.
 
 ## Add to printing list
 
-The white button at the top right is on every page, always in the same place. It puts what you see on the [printing list](https://luizschaly.github.io/gun-3d-accessories/print.html): the caliber, the drawer or deck and the front, one frame, tray or machine. Pressed again it adds one more.
-It says so beside itself, with the way to the list; so does the number at its right half, which is the number of products on it. The list lays all the pieces out on plates for your printer, and its guide says what to buy, how to print them and how they go together.
+The white button at the top right is on every page, always in the same place. It puts what you see on the [printing list](https://luizschaly.github.io/gun-3d-accessories/print.html): the caliber, the drawer or deck and the front, and as many frames or trays as stand there: a stack of two is two. Pressed again it adds as many more. A machine is the same whichever caliber you look at, so it is one entry.
+It says how many and what beside itself, with the way to the list; so does the number at its right half, which is the number of products on it. The list lays all the pieces out on plates for your printer, and its guide says what to buy, how to print them and how they go together.
 
-- In the [Playground](#playground-the-sliders) it adds the wall you built, with exactly the pieces of its **Print list**. There is one such wall on the list: another one takes the place of the one before, and it says so.
+- In the [Playground](#playground-the-sliders) it adds the wall you built, with exactly the pieces of its **Print list**. There is one such wall on the list: another one takes the place of the one before and keeps its number and its extra pieces. It says so, and also when some of those pieces have to go because the new wall has none of them.
 - With a part changed in the [Editor](#editor) the button says **standard part**: the list prints that one as it is on the site. Your own is under **Change it**, **Changes**, **Download STL**.
 
 **How it goes together**, beside it (on a smaller window at the foot of the Editor's card), opens the guide for that product alone: what it takes, its steps, and under **Files** each of the site's own 3MF projects, the test pieces, the foam's cut sheet, the settings for another slicer and the STL files.

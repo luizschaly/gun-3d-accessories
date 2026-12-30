@@ -40,6 +40,14 @@ const Parts = (() => {
     const v = versionOf(cfg), names = { insert: "Standard", ...cfg.variants }, usual = cfg.default_variant;
     return { calibers: rawOf(v).map(c => { const { id, name, color } = expandCal(c, v.templates); return { id, name, color }; }), variants: usual in names ? { [usual]: names[usual], ...names } : names, fronts: { ...v.fronts }, unit: cfg.unit || "Tray" };
   }
+  // Whether a choice is one and the same thing for every caliber, as a machine that takes all of them: what is printed and bought, and how it goes together. A list then has one row of it, under the first caliber (listed()), and its words name none
+  const SAME = new WeakMap();
+  function anyCaliber(cfg, choice) {
+    const all = rawOf(versionOf(cfg)), k = JSON.stringify([choice.product, choice.variant, choice.front]); if (all.length < 2) return false; if (!SAME.has(cfg)) SAME.set(cfg, new Map()); const known = SAME.get(cfg);
+    if (!known.has(k)) { const of = c => { const it = { ...choice, caliber: c.id }; return JSON.stringify([pieces(cfg, folder(choice.product), it).map(p => [p.key, p.qty, p.figures]), steps(cfg, it), buy(cfg, it)]); }, one = of(all[0]); known.set(k, all.slice(1).every(c => of(c) === one)); }
+    return known.get(k);
+  }
+  const listed = (cfg, choice) => anyCaliber(cfg, choice) ? { ...choice, caliber: rawOf(versionOf(cfg))[0].id } : choice;
   // The caliber whole, with only the rows of the chosen variant and front
   function chosen(cfg, path, { caliber, variant, front } = {}) {
     const v = versionOf(cfg), raw = rawOf(v), at = caliber === undefined ? raw[0] : raw.find(c => c.id === caliber); if (!at) throw new Error(`${path} has no ${caliber}`);
@@ -233,7 +241,7 @@ const Parts = (() => {
   }
 
   // ------------------------------------------------------------------ what to buy, for one frame, tray or machine
-  // [{what, much, n, unit, once, item, group}]. much: in words; n, unit: the same to add up, null where the config has only words; item: under what name it is bought, the same for all that comes from one roll, null for words; once: for the whole order; group: null for what the config gives none.
+  // [{what, much, n, unit, once, item, care, frame, group}]. care: what is wrong with another kind of it, where that is so. much: in words; n, unit: the same to add up, null where the config has only words; item: under what name it is bought, the same for all that comes from one roll, null for words; once: for the whole order; frame: true for what goes with a frame of several drawers, however many of them there are; group: null for what the config gives none.
   // with: the accessory it goes with (its id): wallBuy() counts those. cut: how a sheet is cut: {file: its drawing, from the root, say, warn}
   function purchases(x) {
     const pad = x.c.pad, foam = [...x.rows.filter(bought), ...(pad ? [{ name: "Foam pad", qty: pad.count, area_cm2: pad.area_cm2 / pad.count, thickness: pad.thickness }] : [])], exact = v => +v.toFixed(4), split = name => /^(.*?)(?: \((.*)\))?$/.exec(name).slice(1);
@@ -243,7 +251,7 @@ const Parts = (() => {
       const n = (many(r) ?? 1) * (r.per === "drawer" && !r.once ? x.drawers : 1), [what, more] = split(r.name), sheet = r.area_cm2, long = r.length_mm, roll = long && (more ? [what, more] : rolls.find(([name]) => new RegExp(`\\b${name.split(" ").pop()}\\b`, "i").test(what)));
       const [much, sum, unit] = sheet ? [`${n}, from ${Math.ceil(n * sheet)} cm² of closed-cell sheet, ${r.thickness} mm thick`, n * sheet, "cm²"] : long ? [`${n > 1 ? n + " × " : ""}${long} mm`, n * long / 1000, "m"] : [String(n), n, "pc"];
       const drawing = sheet && x.c.files && x.c.files.cut_sheet, item = sheet ? `Closed-cell foam sheet, ${r.thickness} mm thick` : (roll || [what, more]).filter(Boolean).join(", ");
-      out.push({ what, much: [much, !sheet && more, r.once && "once for the whole order"].filter(Boolean).join(", "), n: exact(sum), unit, once: !!r.once, item, group: r.once ? null : groupOf(x, r),
+      out.push({ what, much: [much, !sheet && more, r.once && "once for the whole order"].filter(Boolean).join(", "), n: exact(sum), unit, once: !!r.once, item, ...(x.drawers > 1 && r.per !== "drawer" && !r.once && { frame: true }), ...(long && /^seal\b/i.test(item) && { care: `Take the soft, closed-cell ${/strip/i.test(item) ? "strip" : "cord"} only: a firm one keeps the front from closing.` }), group: r.once ? null : groupOf(x, r),
         ...(drawing && { cut: { file: fromRoot(x.path, drawing), say: `Print the cut sheet at 100 %, lay it on ${r.thickness} mm closed-cell foam and cut along the red lines with a craft knife and a ruler, or a laser or drag-knife cutter. Start with its fit strip: it has five sizes of hole to try a round in.`, warn: "Never laser PVC foam." } }) });
     }
     const silica = x.c.silica_g || x.c.supports && x.c.supports.silica_g_per_layer, box = silica && piecesOf(x).find(p => /silica|cassette/i.test(p.name)); if (silica) out.push({ what: "Silica gel", much: `${silica} g of beads`, n: silica, unit: "g", once: false, item: "Silica gel, beads", group: box ? box.group : null });      // with what it goes into
@@ -259,11 +267,16 @@ const Parts = (() => {
     const { c, unit } = chosen(cfg, folder(choice.product), choice), source = c.print_source || (c.print_estimate || {}).source || "";
     return { unit, note: careful(c.note || ""), source: source.split(/[:;]/)[0].replace(/estimate\b/, "estimates"), brims: /with the brims/i.test(source), stl: c.stl || null, layers: Object.fromEntries(Object.entries((cfg.print || {}).profiles || {}).map(([k, p]) => [k, p.layer_height])) };
   }
-  // The product's own print files for a choice, each a plate as the site laid it out: [{name, file, material, bed: [w, d] or null, once: a test's, say: how it prints, and what a test tells, figures: the slicer's for all that is on it, {"0.4": {g, t}, …}, null for what it has none for}], the drawing for what is cut, and in words what another slicer has to be set to: {plates, cut, settings}
+  // The product's own print files for a choice, each a plate as the site laid it out: [{name, file, material, bed: [w, d] or null, once: a test's, say: how it prints, and what a test tells, figures: the slicer's for all that is on it, {"0.4": {g, t}, …}, null for what it has none for}, yours: whether it leaves the walls and solid layers to the reader, sets: the settings of what is on it, a 0.4 mm nozzle's, [{walls, infill, top, bottom}]}], the drawing for what is cut, and in words what another slicer has to be set to: {plates, cut, settings}
   function files(cfg, choice) {
     const x = chosen(cfg, folder(choice.product), choice), drawing = (x.c.files || {}).cut_sheet, all = [...piecesOf(x), ...wallOf(x, {}, [])].flatMap(p => [p, ...(p.halves || [])]);
     const sum = (f, nozzle) => objectsOf(f).reduce((a, o) => { const p = all.find(p => p.once === !!f.once && (o.file ? p.file === fromRoot(x.path, o.file) : p.name === o.name)), e = p && p.figures[nozzle]; return a && e && e.g !== null && e.t !== null ? { g: a.g + e.g, t: a.t + e.t } : null; }, { g: 0, t: 0 });
-    return { plates: x.plates.map(f => ({ name: f.name, file: fromRoot(x.path, f.file), material: f.material, bed: f.bed_mm || null, once: !!f.once, say: [sentence(f.say || f.note), f.warn].filter(Boolean).join(" "), figures: { "0.4": sum(f, "0.4"), "0.6": sum(f, "0.6") } })), cut: drawing ? fromRoot(x.path, drawing) : null, settings: (cfg.print || {}).settings || "" };
+    return { plates: x.plates.map(f => ({ name: f.name, file: fromRoot(x.path, f.file), material: f.material, bed: f.bed_mm || null, once: !!f.once, say: [sentence(f.say || f.note), f.warn].filter(Boolean).join(" "), figures: { "0.4": sum(f, "0.4"), "0.6": sum(f, "0.6") }, yours: !!f.yours, sets: f.set ? [f.set, ...(f.but || []).map(b => b.slice(1))].map(([walls, infill, top, bottom]) => ({ walls, infill, top, bottom })) : [] })), cut: drawing ? fromRoot(x.path, drawing) : null, settings: (cfg.print || {}).settings || "" };
+  }
+  // The piece that is printed from this STL (its path as the config has it), a tray or its half too, and a part's copy in the assembly; undefined for one that isn't printed. For who slices the STL and not the site's file
+  function pieceFrom(cfg, choice, file) {
+    const x = chosen(cfg, folder(choice.product), choice), list = [...piecesOf(x), ...wallOf(x, {}, [])], is = f => f && fromRoot(x.path, f) === fromRoot(x.path, file), half = Object.entries((x.c.split || {}).files || {}).find(([, f]) => is(f));
+    if (half) return list.flatMap(p => p.halves || []).find(h => half[0] === "half" ? isHalf(h.name) : new RegExp(`\\b${half[0]} half$`, "i").test(h.name)); return pieceOf(x, list.filter(p => !p.once), { file }) || pieceOf(x, list, { file }) || (is(x.main) ? pieceOf(x, list, { name: "Tray" }) : undefined);
   }
   const folder = product => `products/${product}/`;      // where every product is (products/README.md)
   const bill = list => list.map(({ group, ...b }) => b);
@@ -274,6 +287,6 @@ const Parts = (() => {
   }
   function buy(cfg, choice) { const x = chosen(cfg, folder(choice.product), choice), groups = categories(x).map(g => g.group); return bill(purchases(x).filter(b => !groups.includes(b.group))); }      // what is in no category
 
-  return { pieces, titles, parted, rekey, wall, wallBuy, standing, stackSays, joints, folder, steps, buy, about, files, choices, layerTold, told };
+  return { pieces, titles, parted, rekey, wall, wallBuy, standing, stackSays, joints, folder, steps, buy, about, files, pieceFrom, listed, anyCaliber, choices, layerTold, told };
 })();
 if (typeof module !== "undefined") module.exports = Parts;

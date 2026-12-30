@@ -37,7 +37,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
 <link rel="stylesheet" href="site/site.css?v=109783d8">
-<link rel="stylesheet" href="viewer/viewer.css?v=2e92daeb">
+<link rel="stylesheet" href="viewer/viewer.css?v=f68a5dd6">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
 </script>
@@ -67,7 +67,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     <button class="btn icon bare" id="share" data-icon="link" title="Copy a link to this view" aria-label="Copy a link to this view"></button>
     <a class="btn bare" id="howto" hidden title="Its steps in the printing guide, and what it takes">How it goes together</a>
     <!-- the printing list (add.js): the button that adds what is on show, and the way there. What it says of that lies over the navbar, beside it -->
-    <div id="adds"><button class="btn main" id="toadd"><span class="long">Add to printing list</span><span class="mid">Add to list</span><small id="addown" hidden>standard part</small></button><a class="btn" id="tolist" href="print.html#list" data-icon="build" title="The printing list"><b class="count"></b></a>
+    <div id="adds"><button class="btn main" id="toadd"><span class="long">Add to printing list</span><span class="mid">Add to list</span><span class="short">Add</span><small id="addown" hidden>standard<span> part</span></small></button><a class="btn" id="tolist" href="print.html#list" data-icon="build" title="The printing list"><b class="count"></b></a>
       <div id="added" hidden><p id="addedsay"></p><a href="print.html#list">Open the list</a></div></div>
     <p id="addsaid" class="sr" role="status"></p>
   </header>
@@ -93,7 +93,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <p class="say" id="msay"></p>
       <div data-takes="cals"></div>
       <div class="lines"><div data-takes="variantl"></div><div data-takes="frontl"></div><div data-takes="roundsl"></div></div>
-      <div class="acts" id="mhows"><a class="btn main" id="mhow" title="Its steps in the printing guide, and what it takes">How it goes together</a></div>
+      <div class="acts" id="mhows"><a class="btn" id="mhow" title="Its steps in the printing guide, and what it takes">How it goes together</a></div>
     </div>
     <div class="face" data-face="details" data-title="Details" data-for="current" role="region" aria-labelledby="ctitle">
       <div class="stack" id="info"></div>
@@ -292,12 +292,12 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/mesh.js?v=1d090f62"></script>
 <script src="viewer/stack.js?v=c2d46eee"></script>
 <script src="viewer/render.js?v=7be9192e"></script>
-<script src="viewer/view.js?v=c33499b9"></script>
+<script src="viewer/view.js?v=a4a2bfc9"></script>
 <script src="viewer/products.js?v=df4635d2"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
-<script src="viewer/edit.js?v=910f6bab"></script>
+<script src="viewer/edit.js?v=afa57389"></script>
 <script src="viewer/parts.js?v=23271ec3"></script>
-<script src="print/parts.js?v=c31e77c1"></script>
+<script src="print/parts.js?v=5bf611b1"></script>
 <script src="print/list.js?v=cddf7ca3"></script>
 <script src="viewer/anim.js?v=a0fac037"></script>
 <script src="viewer/planner.js?v=80443601"></script>
@@ -309,9 +309,9 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/strength.js?v=b967daa8"></script>
 <script src="viewer/stress.js?v=c1f56967"></script>
 <script src="viewer/shelf.js?v=ad898dce"></script>
-<script src="viewer/prints.js?v=351f4934"></script>
-<script src="viewer/build.js?v=6375b002"></script>
-<script src="viewer/add.js?v=4d590948"></script>
+<script src="viewer/prints.js?v=779d6c9b"></script>
+<script src="viewer/build.js?v=ff15652b"></script>
+<script src="viewer/add.js?v=7dae0f6b"></script>
 <script src="viewer/commands.js?v=f88762eb"></script>
 <script src="viewer/start.js?v=5ee38eeb"></script>
 </body>

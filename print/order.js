@@ -22,11 +22,11 @@ const Order = (() => {
   // The colours by their names, for a reader: "Light grey"; two of one name in the order have a number
   const plainName = c => up(ThreeMF.colourName(c).replace("-", " "));
   function colourNames(colors) { const n = {}, all = colors.map(plainName); return new Map(colors.map((c, i) => { const w = all[i]; n[w] = (n[w] || 0) + 1; return [c, all.filter(x => x === w).length > 1 ? `${w} ${n[w]}` : w]; })); }
-  // "9mm Luger, standard drawer, knob front"
+  // "9mm Luger, standard drawer, knob front"; without the caliber for what is the same for all of them: "Crank"
   function choiceSays(r, configs, of) {
     if (r.wall) return `${of(r.product)}: ${many(r.wall.frames, "frame")} with ${many(r.wall.drawers.reduce((a, d) => a + d[3], 0), "drawer")}, as planned in the Playground`;
     const { calibers, variants, fronts } = Parts.choices(configs[r.product]), named = (l, k) => l[k] || Object.values(l)[0], front = named(fronts, r.front);
-    return [calibers.find(c => c.id === r.caliber).name, low(named(variants, r.variant)), front && low(front) + " front"].filter(Boolean).join(", ");
+    return up([!Parts.anyCaliber(configs[r.product], r) && calibers.find(c => c.id === r.caliber).name, low(named(variants, r.variant)), front && low(front) + " front"].filter(Boolean).join(", "));
   }
   // The walls of the Playground by name, null for the other rows; those of the same product with as many frames and drawers have a number
   function wallNames(rows) { const n = {}; return rows.map(r => { if (!r.wall) return null; const k = [r.product, r.wall.frames, r.wall.drawers.reduce((a, d) => a + d[3], 0)].join(); n[k] = (n[k] || 0) + 1; return n[k] > 1 ? `Your wall, ${n[k]}` : "Your wall"; }); }
@@ -80,18 +80,19 @@ const Order = (() => {
   function cost(rows, prices) { const has = rows.filter(r => priceOf(prices[r.material] ?? "") !== null); return has.length ? { sum: has.reduce((a, r) => a + r.g / 1000 * priceOf(prices[r.material]), 0), without: [...new Set(rows.filter(r => !has.includes(r)).map(r => r.material))] } : null; }
   // Purchases added up: what is measured by what it is and its unit; words only counted: for how many of the product they are; what is for the whole order (a test's) once
   function basket() {
-    const sums = new Map(), words = new Map(), once = new Map();
+    const sums = new Map(), words = new Map(), once = new Map(), frames = new Map();      // frames: what goes with a whole one: a frame that is half full takes all of it, as its printed pieces do (PrintList.row())
     return {
       add(b, times, product, unit) {
         const k = JSON.stringify([b.item, b.unit]); if (b.once) { const o = JSON.stringify([product, b.what, k]), had = once.get(o); if (!had || had.n < b.n) once.set(o, b); return; }
         if (b.n === null) { const w = JSON.stringify([product, b.what, b.much]); words.set(w, { what: b.what, much: b.much, times: (words.has(w) ? words.get(w).times : 0) + times, unit }); return; }
-        const had = sums.get(k); if (had) had.n += b.n * times; else sums.set(k, { item: b.item, n: b.n * times, unit: b.unit });
+        const had = sums.get(k); if (had) had.n += b.n * times; else sums.set(k, { item: b.item, n: b.n * times, unit: b.unit, care: b.care });
+        if (b.frame) { const f = JSON.stringify([k, b.n]), of = frames.get(f) || { k, n: b.n, times: 0 }; of.times += times; frames.set(f, of); }
       },
-      // [{what, much}], or for what is only words [{what, say}]
+      // [{what, much, care}], or for what is only words [{what, say}]; care: which kind of it to take, or nothing
       rows() {
-        const all = new Map([...sums].map(([k, s]) => [k, { ...s }])); for (const b of once.values()) { const k = JSON.stringify([b.item, b.unit]), had = all.get(k); if (had) had.n += b.n; else all.set(k, { item: b.item, n: b.n, unit: b.unit }); }
+        const all = new Map([...sums].map(([k, s]) => [k, { ...s }])); for (const { k, n, times } of frames.values()) all.get(k).n += n * (Math.ceil(times - 1e-6) - times); for (const b of once.values()) { const k = JSON.stringify([b.item, b.unit]), had = all.get(k); if (had) had.n += b.n; else all.set(k, { item: b.item, n: b.n, unit: b.unit, care: b.care }); }
         const whole = v => Math.ceil(v - 1e-6), much = ({ n, unit }) => unit === "m" ? `${(whole(n * 100) / 100).toFixed(2)} m` : unit === "pc" ? String(whole(n)) : `${whole(n)} ${unit}`;
-        return [...[...all.values()].map(s => ({ what: s.item, much: much(s) })), ...[...words.values()].map(w => ({ what: w.what, say: w.much + (Math.ceil(w.times) > 1 ? `, for each of the ${count(Math.ceil(w.times), w.unit)}` : "") }))];
+        return [...[...all.values()].map(s => ({ what: s.item, much: much(s), ...(s.care && { care: s.care }) })), ...[...words.values()].map(w => ({ what: w.what, say: w.much + (Math.ceil(w.times) > 1 ? `, for each of the ${count(Math.ceil(w.times), w.unit)}` : "") }))];
       },
     };
   }
@@ -136,7 +137,7 @@ const Order = (() => {
 
   // ------------------------------------------------------------------ the copy in words that goes along with the files
   const TITLE = "printing-list.txt", ZIP = "printing-list.zip";
-  function buyText({ rows, extra, two }, shown) { return [...rows.map(f => `${f.material}, ${low(shown(f.color))}: ${f.g} g${f.none.length ? `, without ${names(f.none)}: no estimate` : ""}`), ...(two.length ? [`A second colour for ${names(two)}: no estimate`] : []), ...extra.map(r => `${r.what}: ${r.much || r.say}`)]; }
+  function buyText({ rows, extra, two }, shown) { return [...rows.map(f => `${f.material}, ${low(shown(f.color))}: ${f.g} g${f.none.length ? `, without ${names(f.none)}: no estimate` : ""}`), ...(two.length ? [`A second colour for ${names(two)}: no estimate`] : []), ...extra.map(r => `${r.what}: ${r.much || r.say}${r.care ? `. ${r.care}` : ""}`)]; }
   // rows: the list's, in words; printer: in words; bill: {rows: filament(), extra: shopping(), two: second()}; layer: layerOf()'s; source: whose estimates; says: what goes for all plates
   function text({ rows, printer, plates, unfit, settings, bill, layer, source, says }, shown) {
     const out = ["PRINTING LIST", "", ...rows, "", `Printer: ${printer}`, ...says, "", "TO BUY", "", ...buyText(bill, shown), "", "THE PLATES", ""];
