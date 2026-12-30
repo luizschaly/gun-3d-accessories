@@ -2,18 +2,19 @@
  "9mm-luger": {
   "whole": {
    "cm3": {
-    "base": 23.5,
-    "base-plain": 24.5,
-    "lid": 14.8,
-    "ring": 0.8,
-    "test-lock-base": 9.0,
-    "test-lock-lid": 2.6
+    "base": 25.6,
+    "base-plain": 26.1,
+    "lid": 19.7,
+    "inlay": 0.5,
+    "ring": 0.5,
+    "test-lock-base": 9.3,
+    "test-lock-lid": 3.1
    }
   },
   "holds": {
    "rounds": 12,
-   "across_mm": 56.46,
-   "high_mm": 37.45,
+   "across_mm": 57.06,
+   "high_mm": 38.85,
    "told_mm": [
     55,
     35
@@ -25,8 +26,8 @@
     "nose": "usual",
     "stand": 12,
     "stands_higher_mm": -0.01,
-    "head_mm": 31.68,
-    "over_the_deck_mm": 14.05,
+    "head_mm": 31.88,
+    "over_the_deck_mm": 14.21,
     "on_its_way_mm3": 0.0,
     "leans_deg": 2.25,
     "heads_touch": true
@@ -34,9 +35,9 @@
    "blunt": {
     "nose": "blunt",
     "stand": 12,
-    "stands_higher_mm": 1.25,
-    "head_mm": 32.94,
-    "over_the_deck_mm": 15.31,
+    "stands_higher_mm": 1.26,
+    "head_mm": 33.15,
+    "over_the_deck_mm": 15.48,
     "on_its_way_mm3": 0.0,
     "leans_deg": 2.75,
     "heads_touch": true
@@ -45,8 +46,8 @@
     "nose": "flat",
     "stand": 12,
     "stands_higher_mm": 1.92,
-    "head_mm": 31.5,
-    "over_the_deck_mm": 13.87,
+    "head_mm": 31.7,
+    "over_the_deck_mm": 14.03,
     "on_its_way_mm3": 0.0,
     "leans_deg": 2.25,
     "heads_touch": true
@@ -55,8 +56,8 @@
     "nose": "hollow",
     "stand": 12,
     "stands_higher_mm": 1.34,
-    "head_mm": 30.39,
-    "over_the_deck_mm": 12.76,
+    "head_mm": 30.59,
+    "over_the_deck_mm": 12.92,
     "on_its_way_mm3": 0.0,
     "leans_deg": 2.0,
     "heads_touch": true
@@ -65,7 +66,7 @@
   "lid_room": {
    "over_mm": {
     "usual": 1.67,
-    "blunt": 0.41,
+    "blunt": 0.4,
     "flat": 1.85,
     "hollow": 2.96
    },
@@ -78,490 +79,8 @@
     2.0
    ],
    "leaning_mm": {
-    "lid": 0.18,
-    "disc": 0.18,
-    "lugs": 0.64
-   },
-   "leaning_met_mm3": {
-    "lid": 0.0,
-    "disc": 0.0
-   }
-  },
-  "turns": {
-   "ring": {
-    "turn_deg": 59.0,
-    "turning_mm3": 0.0,
-    "shut_and_open_mm3": [
-     0.0,
-     0.0
-    ],
-    "lifting_mm3": 0.0,
-    "lugs": 3,
-    "can_be_lifted_mm": 0.26
-   },
-   "plain": {
-    "turn_deg": 59.0,
-    "turning_mm3": 0.0,
-    "shut_and_open_mm3": [
-     0.0,
-     0.0
-    ],
-    "lifting_mm3": 0.0,
-    "lugs": 3,
-    "can_be_lifted_mm": 0.26
-   }
-  },
-  "clicks": {
-   "thin": {
-    "pressed_mm": 0.15,
-    "n_each": 1.0,
-    "strain_pct": 0.32,
-    "at_the_rim_n": 4.6,
-    "torque_ncm": 13.1
-   },
-   "as drawn": {
-    "pressed_mm": 0.35,
-    "n_each": 4.8,
-    "strain_pct": 0.95,
-    "at_the_rim_n": 23.1,
-    "torque_ncm": 65.1
-   },
-   "fat": {
-    "pressed_mm": 0.55,
-    "n_each": 13.7,
-    "strain_pct": 1.83,
-    "at_the_rim_n": 66.1,
-    "torque_ncm": 186.7
-   }
-  },
-  "pulls": {
-   "pull_n": 100.0,
-   "lugs_bear_deg": 155,
-   "shear_mpa": {
-    "base": 0.63,
-    "lid": 0.54
-   },
-   "hoop_mpa": 4.19,
-   "times_over": 11.9
-  },
-  "stacks": {
-   "pitch_mm": 36.65,
-   "deep_mm": 0.8,
-   "aside_mm": {
-    "x": 0.35,
-    "y": 0.35,
-    "back": 0.35
-   },
-   "rests_on_mm2": 731
-  },
-  "ring_fits": {
-   "on_mm3": 0.0,
-   "over_the_ridge_mm3": 1.65,
-   "stretch_pct": 0.77
-  },
-  "prints": {
-   "base": {
-    "size_mm": [
-     56.46,
-     56.46,
-     17.63
-    ],
-    "bridges_mm": [
-     1.21,
-     4.93,
-     4.96,
-     4.97,
-     5.04,
-     5.07,
-     5.12,
-     6.56
-    ]
-   },
-   "base-plain": {
-    "size_mm": [
-     56.46,
-     56.46,
-     17.63
-    ],
-    "bridges_mm": [
-     1.21,
-     4.93,
-     4.96,
-     4.97,
-     5.04,
-     5.07,
-     5.12,
-     6.56
-    ]
-   },
-   "lid": {
-    "size_mm": [
-     56.46,
-     56.46,
-     23.97
-    ],
-    "bridges_mm": [
-     5.18
-    ]
-   },
-   "ring": {
-    "size_mm": [
-     56.46,
-     56.46,
-     2.4
-    ],
-    "bridges_mm": []
-   },
-   "test-lock-base": {
-    "size_mm": [
-     56.46,
-     56.46,
-     12.63
-    ],
-    "bridges_mm": []
-   },
-   "test-lock-lid": {
-    "size_mm": [
-     56.46,
-     56.46,
-     7.15
-    ],
-    "bridges_mm": []
-   }
-  },
-  "thick": {
-   "walls_from_mm": 0.8,
-   "gaps_from_mm": 0.4,
-   "slices": {
-    "base": 35,
-    "base-plain": 35,
-    "lid": 48,
-    "ring": 5,
-    "test-lock-base": 25,
-    "test-lock-lid": 14
-   }
-  }
- },
- "45-acp": {
-  "whole": {
-   "cm3": {
-    "base": 31.6,
-    "base-plain": 32.7,
-    "lid": 18.5,
-    "ring": 0.9,
-    "test-lock-base": 11.7,
-    "test-lock-lid": 2.9
-   }
-  },
-  "holds": {
-   "rounds": 12,
-   "across_mm": 65.2,
-   "high_mm": 39.85,
-   "told_mm": null,
-   "between_rims_mm": 1.8
-  },
-  "stands": {
-   "usual": {
-    "nose": "usual",
-    "stand": 12,
-    "stands_higher_mm": -0.01,
-    "head_mm": 34.38,
-    "over_the_deck_mm": 15.88,
-    "on_its_way_mm3": 0.0,
-    "leans_deg": 2.0,
-    "heads_touch": true
-   },
-   "blunt": {
-    "nose": "blunt",
-    "stand": 12,
-    "stands_higher_mm": 0.96,
-    "head_mm": 35.35,
-    "over_the_deck_mm": 16.85,
-    "on_its_way_mm3": 0.0,
-    "leans_deg": 2.25,
-    "heads_touch": true
-   },
-   "flat": {
-    "nose": "flat",
-    "stand": 12,
-    "stands_higher_mm": 1.84,
-    "head_mm": 34.32,
-    "over_the_deck_mm": 15.82,
-    "on_its_way_mm3": 0.0,
-    "leans_deg": 1.75,
-    "heads_touch": true
-   },
-   "hollow": {
-    "nose": "hollow",
-    "stand": 12,
-    "stands_higher_mm": 1.1,
-    "head_mm": 33.09,
-    "over_the_deck_mm": 14.59,
-    "on_its_way_mm3": 0.0,
-    "leans_deg": 1.5,
-    "heads_touch": false
-   }
-  },
-  "lid_room": {
-   "over_mm": {
-    "usual": 1.37,
-    "blunt": 0.4,
-    "flat": 1.43,
-    "hollow": 2.66
-   },
-   "highest": "blunt",
-   "most_met_mm3": 0.0,
-   "lower_mm3": 0.0,
-   "middle_ones_mm": 2.4,
-   "foam_disc_mm": [
-    40.6,
-    2.0
-   ],
-   "leaning_mm": {
-    "lid": 0.18,
-    "disc": 0.18,
-    "lugs": 0.76
-   },
-   "leaning_met_mm3": {
-    "lid": 0.0,
-    "disc": 0.0
-   }
-  },
-  "turns": {
-   "ring": {
-    "turn_deg": 58.6,
-    "turning_mm3": 0.0,
-    "shut_and_open_mm3": [
-     0.0,
-     0.0
-    ],
-    "lifting_mm3": 0.0,
-    "lugs": 3,
-    "can_be_lifted_mm": 0.26
-   },
-   "plain": {
-    "turn_deg": 58.6,
-    "turning_mm3": 0.0,
-    "shut_and_open_mm3": [
-     0.0,
-     0.0
-    ],
-    "lifting_mm3": 0.0,
-    "lugs": 3,
-    "can_be_lifted_mm": 0.26
-   }
-  },
-  "clicks": {
-   "thin": {
-    "pressed_mm": 0.15,
-    "n_each": 1.0,
-    "strain_pct": 0.32,
-    "at_the_rim_n": 4.7,
-    "torque_ncm": 15.5
-   },
-   "as drawn": {
-    "pressed_mm": 0.35,
-    "n_each": 4.8,
-    "strain_pct": 0.95,
-    "at_the_rim_n": 23.5,
-    "torque_ncm": 76.7
-   },
-   "fat": {
-    "pressed_mm": 0.55,
-    "n_each": 13.7,
-    "strain_pct": 1.83,
-    "at_the_rim_n": 67.5,
-    "torque_ncm": 220.0
-   }
-  },
-  "pulls": {
-   "pull_n": 100.0,
-   "lugs_bear_deg": 157,
-   "shear_mpa": {
-    "base": 0.53,
-    "lid": 0.46
-   },
-   "hoop_mpa": 4.19,
-   "times_over": 11.9
-  },
-  "stacks": {
-   "pitch_mm": 39.05,
-   "deep_mm": 0.8,
-   "aside_mm": {
-    "x": 0.35,
-    "y": 0.35,
-    "back": 0.35
-   },
-   "rests_on_mm2": 1052
-  },
-  "ring_fits": {
-   "on_mm3": 0.0,
-   "over_the_ridge_mm3": 1.92,
-   "stretch_pct": 0.66
-  },
-  "prints": {
-   "base": {
-    "size_mm": [
-     65.2,
-     65.2,
-     18.5
-    ],
-    "bridges_mm": [
-     1.2,
-     5.66,
-     5.69,
-     5.72,
-     5.77,
-     5.78,
-     5.8,
-     5.81,
-     7.7
-    ]
-   },
-   "base-plain": {
-    "size_mm": [
-     65.2,
-     65.2,
-     18.5
-    ],
-    "bridges_mm": [
-     1.2,
-     5.66,
-     5.69,
-     5.72,
-     5.77,
-     5.78,
-     5.8,
-     5.81,
-     7.7
-    ]
-   },
-   "lid": {
-    "size_mm": [
-     65.2,
-     65.2,
-     25.5
-    ],
-    "bridges_mm": [
-     6.28
-    ]
-   },
-   "ring": {
-    "size_mm": [
-     65.2,
-     65.2,
-     2.4
-    ],
-    "bridges_mm": []
-   },
-   "test-lock-base": {
-    "size_mm": [
-     65.2,
-     65.2,
-     13.5
-    ],
-    "bridges_mm": []
-   },
-   "test-lock-lid": {
-    "size_mm": [
-     65.2,
-     65.2,
-     7.15
-    ],
-    "bridges_mm": []
-   }
-  },
-  "thick": {
-   "walls_from_mm": 0.8,
-   "gaps_from_mm": 0.4,
-   "slices": {
-    "base": 37,
-    "base-plain": 37,
-    "lid": 51,
-    "ring": 5,
-    "test-lock-base": 27,
-    "test-lock-lid": 14
-   }
-  }
- },
- "38-tpc": {
-  "whole": {
-   "cm3": {
-    "base": 23.6,
-    "base-plain": 24.5,
-    "lid": 14.8,
-    "ring": 0.8,
-    "test-lock-base": 9.0,
-    "test-lock-lid": 2.6
-   }
-  },
-  "holds": {
-   "rounds": 12,
-   "across_mm": 56.46,
-   "high_mm": 37.49,
-   "told_mm": null,
-   "between_rims_mm": 1.88
-  },
-  "stands": {
-   "usual": {
-    "nose": "usual",
-    "stand": 12,
-    "stands_higher_mm": -0.01,
-    "head_mm": 31.68,
-    "over_the_deck_mm": 14.03,
-    "on_its_way_mm3": 0.0,
-    "leans_deg": 2.25,
-    "heads_touch": true
-   },
-   "blunt": {
-    "nose": "blunt",
-    "stand": 12,
-    "stands_higher_mm": 1.29,
-    "head_mm": 32.98,
-    "over_the_deck_mm": 15.33,
-    "on_its_way_mm3": 0.0,
-    "leans_deg": 2.75,
-    "heads_touch": true
-   },
-   "flat": {
-    "nose": "flat",
-    "stand": 12,
-    "stands_higher_mm": 1.95,
-    "head_mm": 31.37,
-    "over_the_deck_mm": 13.72,
-    "on_its_way_mm3": 0.0,
-    "leans_deg": 2.25,
-    "heads_touch": true
-   },
-   "hollow": {
-    "nose": "hollow",
-    "stand": 12,
-    "stands_higher_mm": 1.37,
-    "head_mm": 30.21,
-    "over_the_deck_mm": 12.56,
-    "on_its_way_mm3": 0.0,
-    "leans_deg": 2.0,
-    "heads_touch": false
-   }
-  },
-  "lid_room": {
-   "over_mm": {
-    "usual": 1.71,
-    "blunt": 0.41,
-    "flat": 2.02,
-    "hollow": 3.18
-   },
-   "highest": "blunt",
-   "most_met_mm3": 0.0,
-   "lower_mm3": 0.0,
-   "middle_ones_mm": 2.4,
-   "foam_disc_mm": [
-    34.0,
-    2.0
-   ],
-   "leaning_mm": {
-    "lid": 0.2,
-    "disc": 0.2,
+    "lid": 0.16,
+    "disc": 0.16,
     "lugs": 0.63
    },
    "leaning_met_mm3": {
@@ -605,14 +124,14 @@
     "pressed_mm": 0.35,
     "n_each": 4.8,
     "strain_pct": 0.95,
-    "at_the_rim_n": 23.1,
+    "at_the_rim_n": 22.8,
     "torque_ncm": 65.1
    },
    "fat": {
     "pressed_mm": 0.55,
     "n_each": 13.7,
     "strain_pct": 1.83,
-    "at_the_rim_n": 66.1,
+    "at_the_rim_n": 65.4,
     "torque_ncm": 186.7
    }
   },
@@ -623,89 +142,117 @@
     "base": 0.63,
     "lid": 0.54
    },
-   "hoop_mpa": 4.19,
-   "times_over": 11.9
+   "hoop_mpa": 2.84,
+   "times_over": 17.6
   },
   "stacks": {
-   "pitch_mm": 36.69,
-   "deep_mm": 0.8,
+   "pitch_mm": 38.15,
+   "rim_mm": 0.7,
+   "over_the_rim_mm": 0.3,
+   "floor_over_the_groove_mm": 1.2,
    "aside_mm": {
-    "x": 0.35,
-    "y": 0.35,
-    "back": 0.35
+    "x": 0.3,
+    "y": 0.3,
+    "back": 0.3
    },
-   "rests_on_mm2": 731
+   "rests_on_mm2": 1720
+  },
+  "inlay_holds": {
+   "thin": {
+    "play_mm": 0.86,
+    "along_the_bar_mm": 0.92,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.12
+    }
+   },
+   "as drawn": {
+    "play_mm": 0.46,
+    "along_the_bar_mm": 0.48,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.32
+    }
+   },
+   "fat": {
+    "play_mm": 0.06,
+    "along_the_bar_mm": 0.08,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.52
+    }
+   },
+   "roof_over_the_foam_mm": 1.2
   },
   "ring_fits": {
    "on_mm3": 0.0,
-   "over_the_ridge_mm3": 1.65,
+   "over_the_ridge_mm3": 1.54,
    "stretch_pct": 0.77
   },
   "prints": {
    "base": {
     "size_mm": [
-     56.46,
-     56.46,
-     17.65
+     57.06,
+     57.06,
+     17.67
     ],
     "bridges_mm": [
-     1.21,
-     4.93,
-     4.96,
-     4.97,
-     5.04,
-     5.07,
-     5.12,
-     6.56
+     0.6
     ]
    },
    "base-plain": {
     "size_mm": [
-     56.46,
-     56.46,
-     17.65
+     57.06,
+     57.06,
+     17.67
     ],
     "bridges_mm": [
-     1.21,
-     4.93,
-     4.96,
-     4.97,
-     5.04,
-     5.07,
-     5.12,
-     6.56
+     0.6
     ]
    },
    "lid": {
     "size_mm": [
-     56.46,
-     56.46,
-     23.99
+     57.06,
+     57.05,
+     24.63
     ],
     "bridges_mm": [
-     5.18
+     0.61,
+     11.19,
+     11.3
     ]
+   },
+   "inlay": {
+    "size_mm": [
+     27.9,
+     26.73,
+     2.0
+    ],
+    "bridges_mm": []
    },
    "ring": {
     "size_mm": [
-     56.46,
-     56.46,
-     2.4
+     54.46,
+     55.76,
+     3.6
     ],
     "bridges_mm": []
    },
    "test-lock-base": {
     "size_mm": [
-     56.46,
-     56.46,
-     12.65
+     57.06,
+     56.79,
+     12.47
     ],
     "bridges_mm": []
    },
    "test-lock-lid": {
     "size_mm": [
-     56.46,
-     56.46,
+     57.06,
+     56.48,
      7.15
     ],
     "bridges_mm": []
@@ -717,8 +264,559 @@
    "slices": {
     "base": 35,
     "base-plain": 35,
-    "lid": 48,
-    "ring": 5,
+    "lid": 49,
+    "inlay": 4,
+    "ring": 7,
+    "test-lock-base": 25,
+    "test-lock-lid": 14
+   }
+  }
+ },
+ "45-acp": {
+  "whole": {
+   "cm3": {
+    "base": 34.3,
+    "base-plain": 34.9,
+    "lid": 25.1,
+    "inlay": 0.5,
+    "ring": 0.5,
+    "test-lock-base": 12.1,
+    "test-lock-lid": 3.5
+   }
+  },
+  "holds": {
+   "rounds": 12,
+   "across_mm": 65.8,
+   "high_mm": 41.25,
+   "told_mm": null,
+   "between_rims_mm": 1.8
+  },
+  "stands": {
+   "usual": {
+    "nose": "usual",
+    "stand": 12,
+    "stands_higher_mm": -0.01,
+    "head_mm": 34.58,
+    "over_the_deck_mm": 16.05,
+    "on_its_way_mm3": 0.0,
+    "leans_deg": 2.0,
+    "heads_touch": true
+   },
+   "blunt": {
+    "nose": "blunt",
+    "stand": 12,
+    "stands_higher_mm": 0.95,
+    "head_mm": 35.54,
+    "over_the_deck_mm": 17.01,
+    "on_its_way_mm3": 0.0,
+    "leans_deg": 2.25,
+    "heads_touch": true
+   },
+   "flat": {
+    "nose": "flat",
+    "stand": 12,
+    "stands_higher_mm": 1.84,
+    "head_mm": 34.52,
+    "over_the_deck_mm": 15.99,
+    "on_its_way_mm3": 0.0,
+    "leans_deg": 1.75,
+    "heads_touch": true
+   },
+   "hollow": {
+    "nose": "hollow",
+    "stand": 12,
+    "stands_higher_mm": 1.09,
+    "head_mm": 33.29,
+    "over_the_deck_mm": 14.76,
+    "on_its_way_mm3": 0.0,
+    "leans_deg": 1.5,
+    "heads_touch": false
+   }
+  },
+  "lid_room": {
+   "over_mm": {
+    "usual": 1.37,
+    "blunt": 0.41,
+    "flat": 1.43,
+    "hollow": 2.66
+   },
+   "highest": "blunt",
+   "most_met_mm3": 0.0,
+   "lower_mm3": 0.0,
+   "middle_ones_mm": 2.4,
+   "foam_disc_mm": [
+    40.6,
+    2.0
+   ],
+   "leaning_mm": {
+    "lid": 0.17,
+    "disc": 0.17,
+    "lugs": 0.75
+   },
+   "leaning_met_mm3": {
+    "lid": 0.0,
+    "disc": 0.0
+   }
+  },
+  "turns": {
+   "ring": {
+    "turn_deg": 58.6,
+    "turning_mm3": 0.0,
+    "shut_and_open_mm3": [
+     0.0,
+     0.0
+    ],
+    "lifting_mm3": 0.0,
+    "lugs": 3,
+    "can_be_lifted_mm": 0.26
+   },
+   "plain": {
+    "turn_deg": 58.6,
+    "turning_mm3": 0.0,
+    "shut_and_open_mm3": [
+     0.0,
+     0.0
+    ],
+    "lifting_mm3": 0.0,
+    "lugs": 3,
+    "can_be_lifted_mm": 0.26
+   }
+  },
+  "clicks": {
+   "thin": {
+    "pressed_mm": 0.15,
+    "n_each": 1.0,
+    "strain_pct": 0.32,
+    "at_the_rim_n": 4.7,
+    "torque_ncm": 15.5
+   },
+   "as drawn": {
+    "pressed_mm": 0.35,
+    "n_each": 4.8,
+    "strain_pct": 0.95,
+    "at_the_rim_n": 23.3,
+    "torque_ncm": 76.7
+   },
+   "fat": {
+    "pressed_mm": 0.55,
+    "n_each": 13.7,
+    "strain_pct": 1.83,
+    "at_the_rim_n": 66.9,
+    "torque_ncm": 220.0
+   }
+  },
+  "pulls": {
+   "pull_n": 100.0,
+   "lugs_bear_deg": 157,
+   "shear_mpa": {
+    "base": 0.53,
+    "lid": 0.46
+   },
+   "hoop_mpa": 2.84,
+   "times_over": 17.6
+  },
+  "stacks": {
+   "pitch_mm": 40.55,
+   "rim_mm": 0.7,
+   "over_the_rim_mm": 0.3,
+   "floor_over_the_groove_mm": 1.2,
+   "aside_mm": {
+    "x": 0.3,
+    "y": 0.3,
+    "back": 0.3
+   },
+   "rests_on_mm2": 2512
+  },
+  "inlay_holds": {
+   "thin": {
+    "play_mm": 0.86,
+    "along_the_bar_mm": 0.92,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.12
+    }
+   },
+   "as drawn": {
+    "play_mm": 0.46,
+    "along_the_bar_mm": 0.48,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.32
+    }
+   },
+   "fat": {
+    "play_mm": 0.06,
+    "along_the_bar_mm": 0.08,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.52
+    }
+   },
+   "roof_over_the_foam_mm": 1.2
+  },
+  "ring_fits": {
+   "on_mm3": 0.0,
+   "over_the_ridge_mm3": 1.8,
+   "stretch_pct": 0.66
+  },
+  "prints": {
+   "base": {
+    "size_mm": [
+     65.8,
+     65.8,
+     18.53
+    ],
+    "bridges_mm": [
+     0.6
+    ]
+   },
+   "base-plain": {
+    "size_mm": [
+     65.8,
+     65.8,
+     18.53
+    ],
+    "bridges_mm": [
+     0.6,
+     0.7,
+     5.67
+    ]
+   },
+   "lid": {
+    "size_mm": [
+     65.8,
+     65.79,
+     26.17
+    ],
+    "bridges_mm": [
+     0.61,
+     11.19,
+     11.3
+    ]
+   },
+   "inlay": {
+    "size_mm": [
+     27.9,
+     26.73,
+     2.0
+    ],
+    "bridges_mm": []
+   },
+   "ring": {
+    "size_mm": [
+     63.2,
+     64.5,
+     3.6
+    ],
+    "bridges_mm": []
+   },
+   "test-lock-base": {
+    "size_mm": [
+     65.8,
+     65.52,
+     13.33
+    ],
+    "bridges_mm": [
+     0.7,
+     5.67
+    ]
+   },
+   "test-lock-lid": {
+    "size_mm": [
+     65.8,
+     65.13,
+     7.15
+    ],
+    "bridges_mm": []
+   }
+  },
+  "thick": {
+   "walls_from_mm": 0.8,
+   "gaps_from_mm": 0.4,
+   "slices": {
+    "base": 37,
+    "base-plain": 37,
+    "lid": 52,
+    "inlay": 4,
+    "ring": 7,
+    "test-lock-base": 27,
+    "test-lock-lid": 14
+   }
+  }
+ },
+ "38-tpc": {
+  "whole": {
+   "cm3": {
+    "base": 25.6,
+    "base-plain": 26.2,
+    "lid": 19.7,
+    "inlay": 0.5,
+    "ring": 0.5,
+    "test-lock-base": 9.3,
+    "test-lock-lid": 3.1
+   }
+  },
+  "holds": {
+   "rounds": 12,
+   "across_mm": 57.06,
+   "high_mm": 38.89,
+   "told_mm": null,
+   "between_rims_mm": 1.88
+  },
+  "stands": {
+   "usual": {
+    "nose": "usual",
+    "stand": 12,
+    "stands_higher_mm": -0.01,
+    "head_mm": 31.88,
+    "over_the_deck_mm": 14.2,
+    "on_its_way_mm3": 0.0,
+    "leans_deg": 2.25,
+    "heads_touch": true
+   },
+   "blunt": {
+    "nose": "blunt",
+    "stand": 12,
+    "stands_higher_mm": 1.29,
+    "head_mm": 33.18,
+    "over_the_deck_mm": 15.5,
+    "on_its_way_mm3": 0.0,
+    "leans_deg": 2.75,
+    "heads_touch": true
+   },
+   "flat": {
+    "nose": "flat",
+    "stand": 12,
+    "stands_higher_mm": 1.96,
+    "head_mm": 31.57,
+    "over_the_deck_mm": 13.89,
+    "on_its_way_mm3": 0.0,
+    "leans_deg": 2.25,
+    "heads_touch": true
+   },
+   "hollow": {
+    "nose": "hollow",
+    "stand": 12,
+    "stands_higher_mm": 1.37,
+    "head_mm": 30.41,
+    "over_the_deck_mm": 12.73,
+    "on_its_way_mm3": 0.0,
+    "leans_deg": 2.0,
+    "heads_touch": false
+   }
+  },
+  "lid_room": {
+   "over_mm": {
+    "usual": 1.71,
+    "blunt": 0.41,
+    "flat": 2.02,
+    "hollow": 3.18
+   },
+   "highest": "blunt",
+   "most_met_mm3": 0.0,
+   "lower_mm3": 0.0,
+   "middle_ones_mm": 2.4,
+   "foam_disc_mm": [
+    34.0,
+    2.0
+   ],
+   "leaning_mm": {
+    "lid": 0.18,
+    "disc": 0.18,
+    "lugs": 0.62
+   },
+   "leaning_met_mm3": {
+    "lid": 0.0,
+    "disc": 0.0
+   }
+  },
+  "turns": {
+   "ring": {
+    "turn_deg": 59.0,
+    "turning_mm3": 0.0,
+    "shut_and_open_mm3": [
+     0.0,
+     0.0
+    ],
+    "lifting_mm3": 0.0,
+    "lugs": 3,
+    "can_be_lifted_mm": 0.26
+   },
+   "plain": {
+    "turn_deg": 59.0,
+    "turning_mm3": 0.0,
+    "shut_and_open_mm3": [
+     0.0,
+     0.0
+    ],
+    "lifting_mm3": 0.0,
+    "lugs": 3,
+    "can_be_lifted_mm": 0.26
+   }
+  },
+  "clicks": {
+   "thin": {
+    "pressed_mm": 0.15,
+    "n_each": 1.0,
+    "strain_pct": 0.32,
+    "at_the_rim_n": 4.6,
+    "torque_ncm": 13.1
+   },
+   "as drawn": {
+    "pressed_mm": 0.35,
+    "n_each": 4.8,
+    "strain_pct": 0.95,
+    "at_the_rim_n": 22.8,
+    "torque_ncm": 65.1
+   },
+   "fat": {
+    "pressed_mm": 0.55,
+    "n_each": 13.7,
+    "strain_pct": 1.83,
+    "at_the_rim_n": 65.4,
+    "torque_ncm": 186.7
+   }
+  },
+  "pulls": {
+   "pull_n": 100.0,
+   "lugs_bear_deg": 155,
+   "shear_mpa": {
+    "base": 0.63,
+    "lid": 0.54
+   },
+   "hoop_mpa": 2.84,
+   "times_over": 17.6
+  },
+  "stacks": {
+   "pitch_mm": 38.19,
+   "rim_mm": 0.7,
+   "over_the_rim_mm": 0.3,
+   "floor_over_the_groove_mm": 1.2,
+   "aside_mm": {
+    "x": 0.3,
+    "y": 0.3,
+    "back": 0.3
+   },
+   "rests_on_mm2": 1720
+  },
+  "inlay_holds": {
+   "thin": {
+    "play_mm": 0.86,
+    "along_the_bar_mm": 0.92,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.12
+    }
+   },
+   "as drawn": {
+    "play_mm": 0.46,
+    "along_the_bar_mm": 0.48,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.32
+    }
+   },
+   "fat": {
+    "play_mm": 0.06,
+    "along_the_bar_mm": 0.08,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.52
+    }
+   },
+   "roof_over_the_foam_mm": 1.2
+  },
+  "ring_fits": {
+   "on_mm3": 0.0,
+   "over_the_ridge_mm3": 1.54,
+   "stretch_pct": 0.77
+  },
+  "prints": {
+   "base": {
+    "size_mm": [
+     57.06,
+     57.06,
+     17.68
+    ],
+    "bridges_mm": [
+     0.6
+    ]
+   },
+   "base-plain": {
+    "size_mm": [
+     57.06,
+     57.06,
+     17.68
+    ],
+    "bridges_mm": [
+     0.6,
+     0.71,
+     5.4
+    ]
+   },
+   "lid": {
+    "size_mm": [
+     57.06,
+     57.05,
+     24.66
+    ],
+    "bridges_mm": [
+     0.61,
+     11.19,
+     11.3
+    ]
+   },
+   "inlay": {
+    "size_mm": [
+     27.9,
+     26.73,
+     2.0
+    ],
+    "bridges_mm": []
+   },
+   "ring": {
+    "size_mm": [
+     54.46,
+     55.76,
+     3.6
+    ],
+    "bridges_mm": []
+   },
+   "test-lock-base": {
+    "size_mm": [
+     57.06,
+     56.79,
+     12.48
+    ],
+    "bridges_mm": [
+     0.71,
+     5.4
+    ]
+   },
+   "test-lock-lid": {
+    "size_mm": [
+     57.06,
+     56.48,
+     7.15
+    ],
+    "bridges_mm": []
+   }
+  },
+  "thick": {
+   "walls_from_mm": 0.8,
+   "gaps_from_mm": 0.4,
+   "slices": {
+    "base": 35,
+    "base-plain": 35,
+    "lid": 49,
+    "inlay": 4,
+    "ring": 7,
     "test-lock-base": 25,
     "test-lock-lid": 14
    }
@@ -727,18 +825,19 @@
  "38-spl": {
   "whole": {
    "cm3": {
-    "base": 29.4,
-    "base-plain": 30.0,
-    "lid": 13.4,
-    "ring": 0.8,
-    "test-lock-base": 10.7,
-    "test-lock-lid": 2.2
+    "base": 31.5,
+    "base-plain": 32.0,
+    "lid": 19.2,
+    "inlay": 0.5,
+    "ring": 0.5,
+    "test-lock-base": 11.3,
+    "test-lock-lid": 2.8
    }
   },
   "holds": {
    "rounds": 12,
-   "across_mm": 56.32,
-   "high_mm": 47.07,
+   "across_mm": 56.92,
+   "high_mm": 48.47,
    "told_mm": null,
    "between_rims_mm": 0.7
   },
@@ -747,18 +846,18 @@
     "nose": "usual",
     "stand": 12,
     "stands_higher_mm": -0.01,
-    "head_mm": 41.36,
-    "over_the_deck_mm": 20.26,
+    "head_mm": 41.56,
+    "over_the_deck_mm": 20.43,
     "on_its_way_mm3": 0.0,
-    "leans_deg": 1.25,
+    "leans_deg": 1.5,
     "heads_touch": true
    },
    "blunt": {
     "nose": "blunt",
     "stand": 12,
-    "stands_higher_mm": 1.2,
-    "head_mm": 42.57,
-    "over_the_deck_mm": 21.47,
+    "stands_higher_mm": 1.19,
+    "head_mm": 42.76,
+    "over_the_deck_mm": 21.63,
     "on_its_way_mm3": 0.0,
     "leans_deg": 1.5,
     "heads_touch": true
@@ -767,8 +866,8 @@
     "nose": "flat",
     "stand": 12,
     "stands_higher_mm": 1.87,
-    "head_mm": 41.23,
-    "over_the_deck_mm": 20.13,
+    "head_mm": 41.43,
+    "over_the_deck_mm": 20.3,
     "on_its_way_mm3": 0.0,
     "leans_deg": 1.25,
     "heads_touch": true
@@ -777,8 +876,8 @@
     "nose": "hollow",
     "stand": 12,
     "stands_higher_mm": 1.28,
-    "head_mm": 40.14,
-    "over_the_deck_mm": 19.04,
+    "head_mm": 40.34,
+    "over_the_deck_mm": 19.21,
     "on_its_way_mm3": 0.0,
     "leans_deg": 1.25,
     "heads_touch": true
@@ -787,8 +886,8 @@
     "nose": "wadcutter",
     "stand": 12,
     "stands_higher_mm": 2.65,
-    "head_mm": 33.99,
-    "over_the_deck_mm": 12.89,
+    "head_mm": 34.19,
+    "over_the_deck_mm": 13.06,
     "on_its_way_mm3": 0.0,
     "leans_deg": 0.0,
     "heads_touch": false
@@ -797,7 +896,7 @@
   "lid_room": {
    "over_mm": {
     "usual": 1.61,
-    "blunt": 0.4,
+    "blunt": 0.41,
     "flat": 1.74,
     "hollow": 2.83,
     "wadcutter": 8.98
@@ -811,8 +910,8 @@
     2.0
    ],
    "leaning_mm": {
-    "lid": 0.27,
-    "disc": 0.27,
+    "lid": 0.23,
+    "disc": 0.23,
     "lugs": 0.16
    },
    "leaning_met_mm3": {
@@ -856,14 +955,14 @@
     "pressed_mm": 0.35,
     "n_each": 4.8,
     "strain_pct": 0.95,
-    "at_the_rim_n": 23.0,
+    "at_the_rim_n": 22.8,
     "torque_ncm": 64.9
    },
    "fat": {
     "pressed_mm": 0.55,
     "n_each": 13.7,
     "strain_pct": 1.83,
-    "at_the_rim_n": 66.1,
+    "at_the_rim_n": 65.4,
     "torque_ncm": 186.2
    }
   },
@@ -874,89 +973,117 @@
     "base": 0.63,
     "lid": 0.54
    },
-   "hoop_mpa": 4.19,
-   "times_over": 11.9
+   "hoop_mpa": 2.84,
+   "times_over": 17.6
   },
   "stacks": {
-   "pitch_mm": 46.27,
-   "deep_mm": 0.8,
+   "pitch_mm": 47.77,
+   "rim_mm": 0.7,
+   "over_the_rim_mm": 0.3,
+   "floor_over_the_groove_mm": 1.2,
    "aside_mm": {
-    "x": 0.35,
-    "y": 0.35,
-    "back": 0.35
+    "x": 0.3,
+    "y": 0.3,
+    "back": 0.3
    },
-   "rests_on_mm2": 724
+   "rests_on_mm2": 1709
+  },
+  "inlay_holds": {
+   "thin": {
+    "play_mm": 0.86,
+    "along_the_bar_mm": 0.92,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.12
+    }
+   },
+   "as drawn": {
+    "play_mm": 0.46,
+    "along_the_bar_mm": 0.48,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.32
+    }
+   },
+   "fat": {
+    "play_mm": 0.06,
+    "along_the_bar_mm": 0.08,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.52
+    }
+   },
+   "roof_over_the_foam_mm": 1.2
   },
   "ring_fits": {
    "on_mm3": 0.0,
-   "over_the_ridge_mm3": 1.64,
+   "over_the_ridge_mm3": 1.54,
    "stretch_pct": 0.77
   },
   "prints": {
    "base": {
     "size_mm": [
-     56.32,
-     56.32,
-     21.1
+     56.92,
+     56.92,
+     21.13
     ],
     "bridges_mm": [
-     1.19,
-     4.9,
-     4.92,
-     5.0,
-     5.01,
-     5.03,
-     5.09,
-     6.54
+     0.6
     ]
    },
    "base-plain": {
     "size_mm": [
-     56.32,
-     56.32,
-     21.1
+     56.92,
+     56.92,
+     21.13
     ],
     "bridges_mm": [
-     1.19,
-     4.9,
-     4.92,
-     5.0,
-     5.01,
-     5.03,
-     5.09,
-     6.54
+     0.6
     ]
    },
    "lid": {
     "size_mm": [
-     56.32,
-     56.32,
-     30.12
+     56.92,
+     56.91,
+     30.79
     ],
     "bridges_mm": [
-     5.2
+     0.61,
+     11.19,
+     11.3
     ]
+   },
+   "inlay": {
+    "size_mm": [
+     27.9,
+     26.73,
+     2.0
+    ],
+    "bridges_mm": []
    },
    "ring": {
     "size_mm": [
-     56.32,
-     56.32,
-     2.4
+     54.32,
+     55.62,
+     3.6
     ],
     "bridges_mm": []
    },
    "test-lock-base": {
     "size_mm": [
-     56.32,
-     56.32,
+     56.92,
+     56.48,
      14.55
     ],
     "bridges_mm": []
    },
    "test-lock-lid": {
     "size_mm": [
-     56.32,
-     56.32,
+     56.92,
+     56.34,
      7.15
     ],
     "bridges_mm": []
@@ -968,8 +1095,9 @@
    "slices": {
     "base": 42,
     "base-plain": 42,
-    "lid": 60,
-    "ring": 5,
+    "lid": 62,
+    "inlay": 4,
+    "ring": 7,
     "test-lock-base": 29,
     "test-lock-lid": 14
    }
@@ -978,18 +1106,19 @@
  "357-mag": {
   "whole": {
    "cm3": {
-    "base": 29.4,
-    "base-plain": 30.1,
-    "lid": 13.3,
-    "ring": 0.8,
-    "test-lock-base": 10.7,
-    "test-lock-lid": 2.2
+    "base": 31.6,
+    "base-plain": 32.1,
+    "lid": 19.1,
+    "inlay": 0.5,
+    "ring": 0.5,
+    "test-lock-base": 11.3,
+    "test-lock-lid": 2.7
    }
   },
   "holds": {
    "rounds": 12,
-   "across_mm": 56.32,
-   "high_mm": 47.68,
+   "across_mm": 56.92,
+   "high_mm": 49.08,
    "told_mm": null,
    "between_rims_mm": 0.7
   },
@@ -998,8 +1127,8 @@
     "nose": "usual",
     "stand": 12,
     "stands_higher_mm": -0.01,
-    "head_mm": 42.38,
-    "over_the_deck_mm": 21.07,
+    "head_mm": 42.58,
+    "over_the_deck_mm": 21.23,
     "on_its_way_mm3": 0.0,
     "leans_deg": 1.5,
     "heads_touch": true
@@ -1008,8 +1137,8 @@
     "nose": "blunt",
     "stand": 12,
     "stands_higher_mm": 0.78,
-    "head_mm": 43.17,
-    "over_the_deck_mm": 21.86,
+    "head_mm": 43.37,
+    "over_the_deck_mm": 22.02,
     "on_its_way_mm3": 0.0,
     "leans_deg": 1.5,
     "heads_touch": true
@@ -1018,8 +1147,8 @@
     "nose": "flat",
     "stand": 12,
     "stands_higher_mm": 1.45,
-    "head_mm": 42.32,
-    "over_the_deck_mm": 21.01,
+    "head_mm": 42.52,
+    "over_the_deck_mm": 21.17,
     "on_its_way_mm3": 0.0,
     "leans_deg": 1.25,
     "heads_touch": true
@@ -1028,8 +1157,8 @@
     "nose": "hollow",
     "stand": 12,
     "stands_higher_mm": 0.86,
-    "head_mm": 41.35,
-    "over_the_deck_mm": 20.04,
+    "head_mm": 41.55,
+    "over_the_deck_mm": 20.2,
     "on_its_way_mm3": 0.0,
     "leans_deg": 1.25,
     "heads_touch": true
@@ -1051,8 +1180,8 @@
     2.0
    ],
    "leaning_mm": {
-    "lid": 0.27,
-    "disc": 0.27,
+    "lid": 0.24,
+    "disc": 0.24,
     "lugs": 0.15
    },
    "leaning_met_mm3": {
@@ -1096,14 +1225,14 @@
     "pressed_mm": 0.35,
     "n_each": 4.8,
     "strain_pct": 0.95,
-    "at_the_rim_n": 23.0,
+    "at_the_rim_n": 22.8,
     "torque_ncm": 64.9
    },
    "fat": {
     "pressed_mm": 0.55,
     "n_each": 13.7,
     "strain_pct": 1.83,
-    "at_the_rim_n": 66.1,
+    "at_the_rim_n": 65.4,
     "torque_ncm": 186.2
    }
   },
@@ -1114,89 +1243,117 @@
     "base": 0.63,
     "lid": 0.54
    },
-   "hoop_mpa": 4.19,
-   "times_over": 11.9
+   "hoop_mpa": 2.84,
+   "times_over": 17.6
   },
   "stacks": {
-   "pitch_mm": 46.88,
-   "deep_mm": 0.8,
+   "pitch_mm": 48.38,
+   "rim_mm": 0.7,
+   "over_the_rim_mm": 0.3,
+   "floor_over_the_groove_mm": 1.2,
    "aside_mm": {
-    "x": 0.35,
-    "y": 0.35,
-    "back": 0.35
+    "x": 0.3,
+    "y": 0.3,
+    "back": 0.3
    },
-   "rests_on_mm2": 724
+   "rests_on_mm2": 1709
+  },
+  "inlay_holds": {
+   "thin": {
+    "play_mm": 0.86,
+    "along_the_bar_mm": 0.92,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.12
+    }
+   },
+   "as drawn": {
+    "play_mm": 0.46,
+    "along_the_bar_mm": 0.48,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.32
+    }
+   },
+   "fat": {
+    "play_mm": 0.06,
+    "along_the_bar_mm": 0.08,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.52
+    }
+   },
+   "roof_over_the_foam_mm": 1.2
   },
   "ring_fits": {
    "on_mm3": 0.0,
-   "over_the_ridge_mm3": 1.64,
+   "over_the_ridge_mm3": 1.54,
    "stretch_pct": 0.77
   },
   "prints": {
    "base": {
     "size_mm": [
-     56.32,
-     56.32,
-     21.31
+     56.92,
+     56.92,
+     21.35
     ],
     "bridges_mm": [
-     1.19,
-     4.9,
-     4.92,
-     5.0,
-     5.01,
-     5.03,
-     5.09,
-     6.54
+     0.6
     ]
    },
    "base-plain": {
     "size_mm": [
-     56.32,
-     56.32,
-     21.31
+     56.92,
+     56.92,
+     21.35
     ],
     "bridges_mm": [
-     1.19,
-     4.9,
-     4.92,
-     5.0,
-     5.01,
-     5.03,
-     5.09,
-     6.54
+     0.6
     ]
    },
    "lid": {
     "size_mm": [
-     56.32,
-     56.32,
-     30.52
+     56.92,
+     56.91,
+     31.18
     ],
     "bridges_mm": [
-     5.2
+     0.61,
+     11.19,
+     11.3
     ]
+   },
+   "inlay": {
+    "size_mm": [
+     27.9,
+     26.73,
+     2.0
+    ],
+    "bridges_mm": []
    },
    "ring": {
     "size_mm": [
-     56.32,
-     56.32,
-     2.4
+     54.32,
+     55.62,
+     3.6
     ],
     "bridges_mm": []
    },
    "test-lock-base": {
     "size_mm": [
-     56.32,
-     56.32,
+     56.92,
+     56.46,
      14.55
     ],
     "bridges_mm": []
    },
    "test-lock-lid": {
     "size_mm": [
-     56.32,
-     56.32,
+     56.92,
+     56.34,
      7.15
     ],
     "bridges_mm": []
@@ -1208,8 +1365,9 @@
    "slices": {
     "base": 43,
     "base-plain": 43,
-    "lid": 61,
-    "ring": 5,
+    "lid": 62,
+    "inlay": 4,
+    "ring": 7,
     "test-lock-base": 29,
     "test-lock-lid": 14
    }
@@ -1218,18 +1376,19 @@
  "22-lr": {
   "whole": {
    "cm3": {
-    "base": 15.7,
-    "base-plain": 16.5,
-    "lid": 9.8,
-    "ring": 0.7,
-    "test-lock-base": 6.2,
-    "test-lock-lid": 2.1
+    "base": 17.3,
+    "base-plain": 17.7,
+    "lid": 13.3,
+    "inlay": 0.5,
+    "ring": 0.4,
+    "test-lock-base": 6.4,
+    "test-lock-lid": 2.5
    }
   },
   "holds": {
    "rounds": 19,
-   "across_mm": 47.28,
-   "high_mm": 32.72,
+   "across_mm": 47.88,
+   "high_mm": 34.12,
    "told_mm": null,
    "between_rims_mm": 0.7
   },
@@ -1238,9 +1397,9 @@
     "nose": "usual",
     "stand": 19,
     "stands_higher_mm": -0.01,
-    "head_mm": 27.39,
+    "head_mm": 27.59,
     "over_the_deck_mm": 11.8,
-    "on_its_way_mm3": 0.0,
+    "on_its_way_mm3": 0.001,
     "leans_deg": 2.0,
     "heads_touch": true
    },
@@ -1248,7 +1407,7 @@
     "nose": "blunt",
     "stand": 19,
     "stands_higher_mm": 0.81,
-    "head_mm": 28.21,
+    "head_mm": 28.41,
     "over_the_deck_mm": 12.62,
     "on_its_way_mm3": 0.0,
     "leans_deg": 2.0,
@@ -1258,7 +1417,7 @@
     "nose": "flat",
     "stand": 19,
     "stands_higher_mm": 1.21,
-    "head_mm": 26.65,
+    "head_mm": 26.85,
     "over_the_deck_mm": 11.06,
     "on_its_way_mm3": 0.0,
     "leans_deg": 1.75,
@@ -1268,7 +1427,7 @@
     "nose": "hollow",
     "stand": 19,
     "stands_higher_mm": 0.84,
-    "head_mm": 25.78,
+    "head_mm": 25.98,
     "over_the_deck_mm": 10.19,
     "on_its_way_mm3": 0.0,
     "leans_deg": 1.75,
@@ -1336,14 +1495,14 @@
     "pressed_mm": 0.35,
     "n_each": 4.8,
     "strain_pct": 0.95,
-    "at_the_rim_n": 22.4,
+    "at_the_rim_n": 22.1,
     "torque_ncm": 52.9
    },
    "fat": {
     "pressed_mm": 0.55,
     "n_each": 13.7,
     "strain_pct": 1.83,
-    "at_the_rim_n": 64.2,
+    "at_the_rim_n": 63.4,
     "torque_ncm": 151.8
    }
   },
@@ -1354,85 +1513,119 @@
     "base": 0.79,
     "lid": 0.67
    },
-   "hoop_mpa": 4.19,
-   "times_over": 11.9
+   "hoop_mpa": 2.84,
+   "times_over": 17.6
   },
   "stacks": {
-   "pitch_mm": 31.92,
-   "deep_mm": 0.8,
+   "pitch_mm": 33.42,
+   "rim_mm": 0.7,
+   "over_the_rim_mm": 0.3,
+   "floor_over_the_groove_mm": 1.2,
    "aside_mm": {
-    "x": 0.35,
-    "y": 0.35,
-    "back": 0.35
+    "x": 0.3,
+    "y": 0.3,
+    "back": 0.3
    },
-   "rests_on_mm2": 456
+   "rests_on_mm2": 1018
+  },
+  "inlay_holds": {
+   "thin": {
+    "play_mm": 0.86,
+    "along_the_bar_mm": 0.92,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.12
+    }
+   },
+   "as drawn": {
+    "play_mm": 0.46,
+    "along_the_bar_mm": 0.48,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.32
+    }
+   },
+   "fat": {
+    "play_mm": 0.06,
+    "along_the_bar_mm": 0.08,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.52
+    }
+   },
+   "roof_over_the_foam_mm": 1.2
   },
   "ring_fits": {
    "on_mm3": 0.0,
-   "over_the_ridge_mm3": 1.36,
+   "over_the_ridge_mm3": 1.27,
    "stretch_pct": 0.93
   },
   "prints": {
    "base": {
     "size_mm": [
-     47.28,
-     47.27,
-     15.59
+     47.88,
+     47.88,
+     15.79
     ],
     "bridges_mm": [
-     1.21,
-     4.14,
-     4.15,
-     4.24,
-     4.25,
-     5.36
+     0.0,
+     0.6
     ]
    },
    "base-plain": {
     "size_mm": [
-     47.28,
-     47.28,
-     15.59
+     47.88,
+     47.88,
+     15.79
     ],
     "bridges_mm": [
-     1.21,
-     4.14,
-     4.15,
-     4.24,
-     4.25,
-     5.36
+     0.0,
+     0.6
     ]
    },
    "lid": {
     "size_mm": [
-     47.28,
-     47.28,
-     21.28
+     47.88,
+     47.87,
+     21.78
     ],
     "bridges_mm": [
-     4.46
+     0.61,
+     11.19,
+     11.3
     ]
+   },
+   "inlay": {
+    "size_mm": [
+     27.9,
+     26.73,
+     2.0
+    ],
+    "bridges_mm": []
    },
    "ring": {
     "size_mm": [
-     47.28,
-     47.28,
-     2.4
+     45.28,
+     46.58,
+     3.6
     ],
     "bridges_mm": []
    },
    "test-lock-base": {
     "size_mm": [
-     47.28,
-     47.28,
+     47.88,
+     47.61,
      10.59
     ],
     "bridges_mm": []
    },
    "test-lock-lid": {
     "size_mm": [
-     47.28,
-     47.28,
+     47.88,
+     47.39,
      7.15
     ],
     "bridges_mm": []
@@ -1442,10 +1635,11 @@
    "walls_from_mm": 0.8,
    "gaps_from_mm": 0.4,
    "slices": {
-    "base": 31,
-    "base-plain": 31,
-    "lid": 43,
-    "ring": 5,
+    "base": 32,
+    "base-plain": 32,
+    "lid": 44,
+    "inlay": 4,
+    "ring": 7,
     "test-lock-base": 21,
     "test-lock-lid": 14
    }
@@ -1454,18 +1648,19 @@
  "308-win": {
   "whole": {
    "cm3": {
-    "base": 61.8,
-    "base-plain": 62.5,
-    "lid": 21.4,
-    "ring": 0.9,
-    "test-lock-base": 13.1,
-    "test-lock-lid": 2.6
+    "base": 66.6,
+    "base-plain": 67.2,
+    "lid": 30.6,
+    "inlay": 0.5,
+    "ring": 0.5,
+    "test-lock-base": 13.9,
+    "test-lock-lid": 3.2
    }
   },
   "holds": {
    "rounds": 12,
-   "across_mm": 65.28,
-   "high_mm": 77.62,
+   "across_mm": 65.88,
+   "high_mm": 79.02,
    "told_mm": [
     63,
     76
@@ -1477,7 +1672,7 @@
     "nose": "usual",
     "stand": 12,
     "stands_higher_mm": 0.0,
-    "head_mm": 73.12,
+    "head_mm": 73.32,
     "over_the_deck_mm": 37.6,
     "on_its_way_mm3": 0.0,
     "leans_deg": 2.0,
@@ -1487,7 +1682,7 @@
     "nose": "flat",
     "stand": 12,
     "stands_higher_mm": 1.82,
-    "head_mm": 70.95,
+    "head_mm": 71.15,
     "over_the_deck_mm": 35.43,
     "on_its_way_mm3": 0.0,
     "leans_deg": 1.0,
@@ -1497,7 +1692,7 @@
     "nose": "hollow",
     "stand": 12,
     "stands_higher_mm": 1.31,
-    "head_mm": 69.44,
+    "head_mm": 69.64,
     "over_the_deck_mm": 33.92,
     "on_its_way_mm3": 0.0,
     "leans_deg": 1.0,
@@ -1564,14 +1759,14 @@
     "pressed_mm": 0.35,
     "n_each": 4.8,
     "strain_pct": 0.95,
-    "at_the_rim_n": 23.5,
+    "at_the_rim_n": 23.3,
     "torque_ncm": 76.8
    },
    "fat": {
     "pressed_mm": 0.55,
     "n_each": 13.7,
     "strain_pct": 1.83,
-    "at_the_rim_n": 67.5,
+    "at_the_rim_n": 66.9,
     "torque_ncm": 220.3
    }
   },
@@ -1582,89 +1777,118 @@
     "base": 0.52,
     "lid": 0.46
    },
-   "hoop_mpa": 4.19,
-   "times_over": 11.9
+   "hoop_mpa": 2.84,
+   "times_over": 17.6
   },
   "stacks": {
-   "pitch_mm": 76.82,
-   "deep_mm": 0.8,
+   "pitch_mm": 78.32,
+   "rim_mm": 0.7,
+   "over_the_rim_mm": 0.3,
+   "floor_over_the_groove_mm": 1.2,
    "aside_mm": {
-    "x": 0.35,
-    "y": 0.35,
-    "back": 0.35
+    "x": 0.3,
+    "y": 0.3,
+    "back": 0.3
    },
-   "rests_on_mm2": 1053
+   "rests_on_mm2": 2520
+  },
+  "inlay_holds": {
+   "thin": {
+    "play_mm": 0.86,
+    "along_the_bar_mm": 0.92,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.12
+    }
+   },
+   "as drawn": {
+    "play_mm": 0.46,
+    "along_the_bar_mm": 0.48,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.32
+    }
+   },
+   "fat": {
+    "play_mm": 0.06,
+    "along_the_bar_mm": 0.08,
+    "lifts_mm": 0.12,
+    "under_the_bar_mm": {
+     "at_the_bar": 0.54,
+     "in_the_middle": 0.52
+    }
+   },
+   "roof_over_the_foam_mm": 1.2
   },
   "ring_fits": {
    "on_mm3": 0.0,
-   "over_the_ridge_mm3": 1.92,
+   "over_the_ridge_mm3": 1.8,
    "stretch_pct": 0.65
   },
   "prints": {
    "base": {
     "size_mm": [
-     65.28,
-     65.28,
-     35.52
+     65.88,
+     65.88,
+     35.72
     ],
     "bridges_mm": [
-     1.21,
-     5.68,
-     5.71,
-     5.74,
-     5.79,
-     5.82,
-     5.83,
-     7.7
+     0.6
     ]
    },
    "base-plain": {
     "size_mm": [
-     65.28,
-     65.28,
-     35.52
+     65.88,
+     65.88,
+     35.72
     ],
     "bridges_mm": [
-     1.21,
-     5.68,
-     5.71,
-     5.74,
-     5.79,
-     5.82,
-     5.83,
-     7.7
+     0.6,
+     0.7
     ]
    },
    "lid": {
     "size_mm": [
-     65.28,
-     65.28,
-     46.25
+     65.88,
+     65.87,
+     46.75
     ],
     "bridges_mm": [
-     6.31
+     0.61,
+     11.19,
+     11.3
     ]
+   },
+   "inlay": {
+    "size_mm": [
+     27.9,
+     26.73,
+     2.0
+    ],
+    "bridges_mm": []
    },
    "ring": {
     "size_mm": [
-     65.28,
-     65.28,
-     2.4
+     63.28,
+     64.58,
+     3.6
     ],
     "bridges_mm": []
    },
    "test-lock-base": {
     "size_mm": [
-     65.28,
-     65.28,
+     65.88,
+     65.22,
      14.55
     ],
     "bridges_mm": []
    },
    "test-lock-lid": {
     "size_mm": [
-     65.28,
-     65.28,
+     65.88,
+     65.21,
      7.15
     ],
     "bridges_mm": []
@@ -1676,8 +1900,9 @@
    "slices": {
     "base": 71,
     "base-plain": 71,
-    "lid": 92,
-    "ring": 5,
+    "lid": 93,
+    "inlay": 4,
+    "ring": 7,
     "test-lock-base": 29,
     "test-lock-lid": 14
    }

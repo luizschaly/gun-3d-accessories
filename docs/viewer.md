@@ -213,7 +213,7 @@ physics engine the sorter was tested with.
 - **The card says how it stands**, as it happens. A slider's column is told in [the Playground's](#playground-the-sliders) words and by its sum, with the rounds that are really in it, before anything falls. A column that a drawer tips keeps its warning, and
   the reason, while it goes over and as it lies there, also when you had just dropped it or let it go. Under it stand the tilt, how far the drawers are out, and what is **spare**: how far the weight is behind the line it would tip over.
 - **Tied**, the card says instead how hard the tie is pulled, in newtons. The wall itself isn't drawn, and the tie holds as if its screws were in something firm.
-- **A pocket can** stays shut: its lid doesn't come off here. Cans stand in each other's lids without locking, so a stack is easy to knock over.
+- **A pocket can** stays shut: its lid doesn't come off here. Each stands on the lid of the one below, and nothing locks them, so a stack is easy to knock over.
 - **Drop it** (from 10 cm; a tie is taken off first), **Restart** (R) and the sound of things landing are at its foot.
 - **The caliber**, in its top line, opens **What to try**: the caliber, the drawer or deck and the front, the frames or trays, the rounds, and three switches for the frames: **Base and feet**, **Wall tie** (it needs the base), and **Drawers may come all the way out**: without it they end
   at the first stop. R and O work here too.

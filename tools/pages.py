@@ -69,7 +69,7 @@ def tray(c, size):
 def can(c):
     """A pocket can with its coloured ring, without the lock's test."""
     t, g = total([(p["qty"], minutes(p["time"]), p["g"]) for p in c["print_parts"] if not p.get("once")])
-    return {"n": c["capacity"], "mm": [*c["size"][:2], c["layer_pitch"]], "t": t, "g": g, "full": float(g) + c["capacity"] * c["round_g"]}
+    return {"n": c["capacity"], "mm": c["size"], "t": t, "g": g, "full": float(g) + c["capacity"] * c["round_g"]}
 
 
 def crank(c):

@@ -81,8 +81,8 @@ Paths are relative to the product folder.
     and `size` (the outside, mm) are a whole frame's; `layer_pitch` and `row_pitch` lead to the next frame up and beside. `"explode": {"drawer": [x, y, z]}`: how far the
     drawers come out in the exploded view, each part's own `explode` on top.
   - A lid that turns (the pocket can): the part has `"turns": {axis, about, free}`, `free` the degrees from shut to open. Taken apart it turns first and then lifts by its own `explode`; the item's
-    `"explode": {"rounds": [x, y, z], "next": [x, y, z]}` is how far the rounds come out, and the next one of a stack goes up. `"foot": {r, top_r, deep, bevel}` (mm), for **Try it**, where the lid stays shut: the radius inside the
-    rim it stands on, that of the lid's flat top, which such a rim goes round, how deep that is, and how wide the lid's bevel.
+    `"explode": {"rounds": [x, y, z], "next": [x, y, z]}` is how far the rounds come out, and the next one of a stack goes up. `"foot": {top_r, edge, ridge, tall, play}` (mm), for **Try it**, where the lid stays shut: the
+    radius of the lid's flat top and of the flat foot that stands on it; how high the round edge above and below is; and of the rim that stands out of the lid and only keeps the next one in line, its outer radius at half its height, how high it is, and its play in the groove.
   - `"print_parts"` and `"print_source"`: a row for each part of an item, `{id, groups, file, name, time, g, "nozzle_0.6": {time, g}, color}` for one piece of it
     (`id` and `groups`: [Parts](#parts)), and
     - `qty`: how many (the generators always write it; 1 without it); `"per": "drawer"`: so many for each of `drawers`, not for the frame. What an item takes is the sum of `qty` ×

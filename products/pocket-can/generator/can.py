@@ -1,6 +1,6 @@
-"""The pocket can: a round base whose holes hold rounds nose down, a lid on three lugs that turns shut over two clicks, and a ring in the caliber's colour between them. Every size is here; checks.py looks at what comes out, build.py writes it.
+"""The pocket can: a round base whose holes hold rounds nose down, a lid on three lugs that turns shut over two clicks, a ring in the caliber's colour between them, and a dark inlay in the lid's top. Every size is here; checks.py looks at what comes out, build.py writes it.
 
-    can(cid)       its sizes, all of them worked out from the caliber's                 base(k, ring), lid(k), ring(k), lock_test(k)      its parts, as they stand in a shut can
+    can(cid)       its sizes, all of them worked out from the caliber's                 base(k, ring), lid(k), inlay(k), ring(k), lock_test(k)      its parts, as they stand in a shut can
 
 Coordinates: mm, the can's axis is z, up from what it stands on; its front, where a label is, looks to -y. The lid closes clockwise, seen from above. All that has to do with the lock is told in "way": degrees clockwise, from where a lug of the lid is when the
 lid comes on. Nothing here has been printed yet: every fit, force and lean is an estimate.
@@ -13,15 +13,16 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
-from manifold3d import CrossSection, Manifold, OpType
+from manifold3d import CrossSection, JoinType, Manifold, Mesh, Mesh64, OpType
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "products/cartridge-inserts/generator"), str(ROOT / "tools")]
 import nose as N                                                     # noqa: E402  how a round stands nose down: its seat and its hole
-from geometry import add, circle, ext, hexagon, rect, text2d         # noqa: E402
+from geometry import add, circle, ext, rect, text2d                  # noqa: E402
 
 CALIBERS = {c["id"]: c for c in json.loads((ROOT / "calibers.json").read_text())["calibers"]}
 SEG = 144
+
 
 # ---------------------------------------------------------------- the rounds
 MANY = {"22-lr": 19}                    # 12 otherwise: three in the middle, nine around them; 19 is one, six and twelve
@@ -33,14 +34,24 @@ PART_AT, GRIPS = 0.36, 10.2             # the lid begins about so far up the can
 OVER_HEAD = 0.4                         # from the round that stands highest, whatever its nose, to the lid
 FOAM = 2.0                              # a disc that may lie in the lid, over the rounds in the middle, flush: its thickness. The edge of a head that leans is up to 0.22 mm higher than upright, so nothing in the lid may stand out
 
+
 # ---------------------------------------------------------------- the walls
-FLOOR, ROOF = 1.2, 1.2                  # under the noses, and over the foam's place, where they are thinnest
-SKIRT = 2.0                             # the lid's wall where it goes over the base's neck
-BEVEL, FOOT_BEVEL, FACETS = 5.0, 1.2, 12        # the lid's top edge, cut in so many faces; and the base's lower edge
-# ---------------------------------------------------------------- one can on another: ribs under the base in grooves of the lid, in a honeycomb, which has 19 whole cells on every can and runs out over its edge
-SINK, GROOVE, NARROW, EDGE = 0.8, 0.116, 0.7, 0.3     # how deep one goes into the other; a groove's width, of the lid's top; a rib is so much narrower; their edges on the print bed are cut back so far
-ROOM = 0.35                             # between the base's rim and the lid's bevel
-CELLS = [(q, r) for q in range(-3, 4) for r in range(-3, 4) if abs(q + r) <= 3]
+FLOOR, ROOF = 1.2, 1.2                  # over the groove in the base's underside, and over the foam's place under the inlay: where they are thinnest
+SKIRT = 2.3                             # the lid's wall where it goes over the base's neck
+BEDDED = (0.9, 3.0)                     # the lid's top edge and the base's foot: both lie on the print bed, so each begins with so much at 45 degrees, and goes from there with this radius to upright
+LIP = 1.0                               # the two edges at the seam: rounded so far
+# ---------------------------------------------------------------- the inlay in the lid's top: two dark halves of a disc, and between them the lid itself shows as a bar. Each half's rim stands out, and goes into a groove under the next can, whichever way that is turned.
+# So the base lies flat on the bed and needs no bridge but the groove's narrow roof; and the bar leaves the lid none longer than half a disc is deep
+INLAY, BAR = 14.2, 6.0                  # its radius, and how wide the bar is: so the lid's roof over a half is a bridge of 11 mm
+RECESS, UNDER_IT, LOW = 1.4, 0.1, 0.3   # how deep it lies in the lid; the room under it, for a bridge that sags; and how far the dark face is under the lid's
+MOUTH = 0.2                             # the edge of its place begins so wide on the bed, at 45 degrees: a first layer that is squashed narrows it less, and more would show as a light line round the dark halves
+ROUND_IT = 0.25                         # the room round a half: from a printer whose outlines are 0.1 mm too wide it still goes in. The one to tune, on the inlay alone
+BEVEL = 0.3                             # a half's round edge begins so far in on its bed, at 45 degrees: it is tilted as it goes in, and needs the room
+ENDS = 0.2                              # so much is off a half's two pointed ends: going in, it is further out than it will lie, and they would meet the round edge. From a printer 0.1 mm too wide it needs 0.1
+HOOK, UNDER_BAR, LEDGE = 0.55, 0.7, 0.85        # how far its straight edge reaches under the bar's, how far there is room for it, and from how high over its underside the bar's edge is over it. A drop of glue holds it, and this edge keeps it in line
+RIDGE, RIDGE_TOP = 0.7, 0.6             # how high the rim stands over the lid, and how wide it is there; its sides are at 45 degrees
+DEEP, PLAY = 1.0, 0.3                   # how deep the groove under the base is, and the room beside the rim in it
+
 
 # ---------------------------------------------------------------- the lock. A lug of the base has its lower side at 45 degrees, and the lid's lug under it its upper side: so both print without supports, and lie on each other whole
 LUG, CLEAR = 1.4, 0.3                   # how far a lug of the base stands out; from it to the lid's wall, and from the lid's lug to the neck
@@ -51,12 +62,18 @@ BUMP_AT = (120 - POST) / 2              # way: a bump on a springy tongue, in th
 TONGUE, PRESS, REACH = 0.9, 0.35, 6.5    # its thickness, two lines; how far the lug presses it in as it goes over it; and how long it is, from the bump back to where it is held, if the base is deep enough
 LOCK_H = 0.3 + LAND + LUG - CLEAR + UP + LID_LAND + UNDER        # from the lid's rim to the deck
 SLACK = 0.4                             # mm: from the bump to the lug, open or shut
-RING_H, RING_FIT, SNAP = 2.4, 0.2, 0.2  # the coloured ring: how high; between it and what it goes over; and how far it has to give to go on
+RING_H, RING_FIT, SNAP = 1.8, 0.2, 0.2  # the coloured ring: how high; between it and what it goes over; and how far it has to give to go on
 
-# ---------------------------------------------------------------- how it looks
-PITCH, SUNK, DEEP = 5.4, 0.45, 0.6      # the grip: hexagons so far apart, so far under the surface, with grooves so deep between them
-WINDOW = 17.0                           # mm: smooth between two fields of them, for the label and the marks
-LABEL, MARK = 0.5, 0.8                  # how deep they are
+
+# ---------------------------------------------------------------- how it looks: two plain rounds with a deep seam between them, and few marks. A thin line runs from the bar's nose over the lid's edge down to the seam, and meets a lying pill there when the can is shut, a small circle when it is open
+SEAM, GAP = 1.3, 1.6                    # how deep the seam is; and how high without the coloured ring: with it, it is the ring's
+GRIP, GRIP_WIDE = 0.9, 0.4              # three upright pills to hold it by, across lid and base: how deep, with sides at 45 degrees, and how wide, of the can's radius
+GRIP_LOW, GRIP_LID, GRIP_MOST = 3.6, 0.6, 27.0       # from the bed to their lower end; how far they go up the lid, of its height, and at most
+LINE, CUT = 0.6, 0.5                    # the thin lines: how wide, how deep
+PILL, PILL_WIDE, PILL_ROOM = 3.6, 9.0, 0.2       # the ring comes out to the wall as three lying pills: how high, how wide, and the room round them. They keep it from turning
+DOT = 1.4                               # the small circles: their radius
+FINE = 0.002                            # what is less than this from a straight line is on it: a needle of a triangle on a smooth wall looks like a scratch in the viewer
+LABEL, FRAME, BOLD = 0.5, 0.6, 0.05     # how deep the caliber's name is, how wide the line round it, and by how much its letters are bolder all round
 
 
 def holes(cid) -> tuple[list, float]:
@@ -82,21 +99,23 @@ def can(cid) -> SimpleNamespace:
     k.r_lug = round(k.r_neck + LUG, 2)
     k.r_skirt = round(k.r_lug + CLEAR, 2)                             # the lid's inside where it goes over the neck
     k.r = round(k.r_skirt + SKIRT, 2)
-    k.z_floor = SINK + FLOOR
+    k.z_floor = DEEP + FLOOR
     heads = [k.z_floor + stands(cal, nose)[1] for nose in N.noses(cal)]
     k.z_head = round(max(heads), 2)
     k.z_ceiling = round(k.z_head + OVER_HEAD, 2)
-    k.z_top = round(k.z_ceiling + FOAM + ROOF + SINK + 0.1, 2)
-    k.z_deck = round(max(k.z_floor + N.least_deck_top(cal, 0.0, 10.0), min(PART_AT * k.z_top + LOCK_H, min(heads) - GRIPS)), 2)
+    k.z_top = round(k.z_ceiling + FOAM + ROOF + RECESS, 2)            # the lid's flat top
+    k.high = round(k.z_top + RIDGE, 2)                                # with the inlay's rim
+    k.z_deck = round(max(k.z_floor + N.least_deck_top(cal, 0.0, 10.0), min(PART_AT * (k.z_ceiling + FOAM + 2.0) + LOCK_H, min(heads) - GRIPS)), 2)
     k.r_foam = round(min(math.hypot(*p) for p in at[-12 if len(at) == 19 else -9:]) - 0.5, 1)
     k.z_lug = k.z_deck - 0.3                                          # the top of the base's lugs
     k.z_slope = k.z_lug - LAND - LUG                                  # where their lower side meets the neck
     k.z_rim = round(k.z_slope + CLEAR - UP - LID_LAND - UNDER, 2)     # the lid's rim, on the base
     k.z_bump = k.z_rim + UNDER + LID_LAND / 2
-    k.r_top = k.r - BEVEL                                             # the lid's top face, to the middle of an edge
-    k.groove = round(GROOVE * k.r_top, 2)                             # the honeycomb between two cans: at its six corners half a millimetre of a tile is left at the edge
-    k.cell = round((k.r_top - 0.5 - k.groove / 2) / 2.5, 2)
-    k.pitch = round(k.z_top - SINK, 2)                                # from one can to the next on it
+    k.r_top = round(k.r - reach(BEDDED)[0], 2)                        # the lid's flat top, and the base's flat foot
+    k.r_inlay, k.bar = INLAY, BAR                                     # the hollow for it
+    k.r_ridge = round(k.r_inlay - 0.15 - LOW - RIDGE - RIDGE_TOP / 2, 2)      # the middle of its rim, and of the groove under the next can. Not ROUND_IT: to tune the inlay's fit mustn't move the rim from the grooves of the bases that are printed
+    k.nose = round(k.r_inlay + k.bar / 2, 2)                          # how far the bar's nose reaches, to the front
+    k.pitch = k.z_top                                                 # from one can to the next on it
     bump = PRESS + CLEAR + 0.25                                       # half as wide as it is, at the neck: its sides are 45 degrees
     k.bump = math.degrees(bump / k.r_neck)
     k.lug = BUMP_AT - k.bump - math.degrees(SLACK / k.r_neck)         # degrees: a lug of the lid
@@ -126,12 +145,17 @@ def _ccw(line):
     return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(line, [*line[1:], line[0]])) > 0
 
 
-def wrapped(flat, r, middle, step=1.6) -> Manifold:
-    """A flat piece bent round the axis: its x runs along the circle with radius r, from its middle, degrees; its y is up; its z out from r."""
+def bent(flat, r, middle) -> Manifold:
+    """A flat piece bent round the axis: its x runs along the circle with radius r, from its middle, degrees; its y is up; its z out from r. Only its corners move."""
     def bend(p):
         a = math.radians(middle) + p[:, 0] / r
         return np.column_stack([(r + p[:, 2]) * np.cos(a), (r + p[:, 2]) * np.sin(a), p[:, 1]])
-    return flat.refine_to_length(step).warp_batch(bend)
+    return flat.warp_batch(bend)
+
+
+def wrapped(flat, r, middle, step=1.6) -> Manifold:
+    """The same for a piece that is wide or long between its corners."""
+    return bent(flat.refine_to_length(step), r, middle)
 
 
 def at_way(way: float) -> float:
@@ -152,82 +176,233 @@ def part_of(line, first, last) -> Manifold:
     return whole ^ ext(CrossSection([[(0.0, 0.0), *[(2 * r * math.cos(t), 2 * r * math.sin(t)) for t in a]]]), z0, z1)
 
 
-def frustum(af0, z0, af1, z1, x=0.0, y=0.0, rot=0.0) -> Manifold:
-    """A hexagon that is af0 across its flats at z0 and af1 at z1."""
-    pts = [(*p, z) for af, z in ((af0, z0), (af1, z1)) for p in hexagon(af, x, y, rot).to_polygons()[0]]
-    return Manifold.hull_points(pts)
+def reach(edge) -> tuple[float, float]:
+    """How far in a soft edge goes, and how high."""
+    return edge[0] + edge[1] * (1 - math.sqrt(0.5)), edge[0] + edge[1] * math.sqrt(0.5)
 
 
-# ---------------------------------------------------------------- the look: fields of hexagons, a label, marks
-def field(k, z0, z1) -> tuple[list, float]:
-    """The middles [(along the circle, height)] of the hexagons in a third of a wall from z0 to z1, and how far apart: whole ones only, in the middle of it."""
-    wide, edge = 2 * math.pi * k.r / 3 - WINDOW, SUNK + DEEP + 0.5
-    rows = max(1, int((z1 - z0 - 2 * edge - PITCH * 2 / math.sqrt(3)) / (PITCH * math.sqrt(3) / 2) + 1e-6) + 1)
-    pitch = min(PITCH, (z1 - z0 - 2 * edge) * math.sqrt(3) / 2)
-    n = int((wide - pitch) / pitch + 0.5) + 1
-    out = [((i - (n - 1 - j % 2) / 2) * pitch, (z0 + z1) / 2 + (j - (rows - 1) / 2) * pitch * math.sqrt(3) / 2) for j in range(rows) for i in range(n - j % 2)]
-    return out, pitch
+def soft(edge, r, z, up) -> list:
+    """A soft edge's line [(radius, height), ...], from the bed at z to upright at r; up: 1, or -1 for the lid's, whose bed is over it."""
+    a, h = reach(edge)
+    return [(r - a, z), *[(r - edge[1] * (1 - math.cos(t)), z + up * (h - edge[1] * math.sin(t))) for t in np.linspace(math.pi / 4, 0, 13)]]
 
 
-def grips(k, z0, z1) -> Manifold:
-    """What is cut from the outside for three fields of hexagons: each hexagon stands in a pit of its own shape. All sides are 45 degrees."""
-    places, p = field(k, z0, z1)
-    low = -SUNK - DEEP
-    pits = add([frustum(p + 0.9 - 0.02, low, p + 0.9 + 2 * (1.0 - low), 1.0, x, y, 30.0) for x, y in places])
-    left = add([frustum(p - 1.0 + 2 * DEEP, low - 0.01, p - 1.0, -SUNK, x, y, 30.0) for x, y in places])
-    return around(wrapped(pits - left, k.r, -30.0))
+def lip(r, z, up) -> list:
+    """A rounded edge at the seam, from the wall to its end at z."""
+    return [(r - LIP * (1 - math.cos(t)), z - up * LIP * (1 - math.sin(t))) for t in np.linspace(0, math.pi / 2, 8)]
 
 
-def label(k, z, high) -> Manifold:
-    return around(wrapped(ext(text2d(k.cal["label"], high, max_w=WINDOW - 3.5), -LABEL, 1.0).translate((0, z, 0)), k.r, -90.0, 1.0))
+# ---------------------------------------------------------------- the look: grips, lines, the caliber in its tab
+def grips(k) -> Manifold:
+    """What is cut from lid and base for the three grips, halfway between the fronts: they are whole when the can is shut."""
+    half, z0 = GRIP_WIDE * k.r / 2, GRIP_LOW
+    z1 = k.z_rim + min(GRIP_LID * (k.z_top - k.z_rim), GRIP_MOST)
+    # its outlines, one in the other, [(how far in, how deep), ...]: over the wall and 45 degrees down, round, and on past the floor, which is round like the wall
+    levels = [(-3.5, -3.5), *[(GRIP - 0.3 + s, GRIP - 0.3 * (1 - s) ** 2) for s in np.linspace(0, 0.6, 4)], (GRIP + 0.8, GRIP + 0.07)]
+    # Its outline has a corner wherever it crosses an edge between two of the wall's flat faces, and one between them. One just beside such an edge would leave a sliver of a triangle, which the viewer shades as a crease up the wall
+    edge = [math.acos(k.r * math.radians(360 / SEG) * j / half) for j in range(int(half / (k.r * math.radians(360 / SEG))), -1, -1)]
+    edge = [*np.linspace(0, edge[0], 4)[:-1], *edge]
+    quarter = sorted({*edge, *((a + b) / 2 for a, b in zip(edge, edge[1:]))})
+    ends = [(z, first + a) for z, first in ((z1 - half, 0.0), (z0 + half, math.pi)) for a in [*quarter, *(math.pi - a for a in quarter[-2::-1])]]
+    n, rings = len(ends), [[((half - in_) * math.cos(a), z + (half - in_) * math.sin(a), -deep) for z, a in ends] for in_, deep in [levels[0], (0.0, 0.0), *levels[1:]]]
+    faces = [t for i in range(len(rings) - 1) for j in range(n) for a, b, c, d in [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + j, (i + 1) * n + (j + 1) % n)] for t in ((a, c, b), (b, c, d))]
+    faces += [(0, j, j + 1) for j in range(1, n - 1)] + [((len(rings) - 1) * n + a for a in (0, j + 1, j)) for j in range(1, n - 1)]
+    pill = Manifold(Mesh(np.array([p for ring in rings for p in ring], np.float32), np.array([[*f] for f in faces], np.uint32)))
+    return around(bent(pill, k.r, -30.0) - turned([(0, z0 - 4), (k.r - GRIP, z0 - 4), (k.r - GRIP, z1 + 4), (0, z1 + 4)]))
 
 
-def mark(k, z, up=True) -> Manifold:
-    """A triangle whose tip is at z, on the base (up) or on the lid: when it is shut they point at each other."""
-    s = -1 if up else 1
-    tri = CrossSection([[(0.0, z), (2.8, z + s * 3.0), (-2.8, z + s * 3.0)][::s]])
-    return around(wrapped(ext(tri, -MARK, 1.0), k.r, -90.0))
+def combed(m, r, thin=0.01) -> Manifold:
+    """The same solid without triangles that are thin as a hair: one of those looks any way, and the viewer draws it as a scratch or shades a crease. Two corners less than `thin` apart become one; and where three lie almost on a line, the long edge is turned over to the triangle beyond. Nothing moves by more than `thin`, and nothing at all less than r from the axis: what fits another part stays exact."""
+    mesh = m.to_mesh64()
+    at, tris = np.asarray(mesh.vert_properties)[:, :3].copy(), [tuple(t) for t in np.asarray(mesh.tri_verts).tolist()]
+    outer = np.hypot(at[:, 0], at[:, 1]) > r
+
+    def shape(t):                                                    # its height over its longest edge, that edge, and which way it looks
+        p = at[list(t)]
+        long = [math.dist(p[i], p[(i + 1) % 3]) for i in range(3)]
+        i, up = int(np.argmax(long)), np.cross(p[1] - p[0], p[2] - p[0])
+        area = math.sqrt(up @ up)
+        return area / max(long[i], 1e-12), i, up / max(area, 1e-15)
+
+    for _ in range(4):
+        T = np.array(tris)
+        pairs = np.unique(np.sort(np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), axis=1), axis=0)
+        near = pairs[(np.linalg.norm(at[pairs[:, 0]] - at[pairs[:, 1]], axis=1) < thin) & outer[pairs].all(axis=1)].tolist()
+        round_, busy, gone = {v: [] for pair in near for v in pair}, set(), {}
+        for n, t in enumerate(tris):
+            for v in t:
+                if v in round_:
+                    round_[v].append(n)
+        for keep, drop in [q for a, b in near for q in ((a, b), (b, a))]:
+            beside = [{v for n in round_[u] for v in tris[n]} - {u} for u in (keep, drop)]
+            if busy & (beside[0] | beside[1]) or len(beside[0] & beside[1]) != 2:      # one that is changed already, or a neck that would close
+                continue
+            stay = [(shape(tris[n]), shape([keep if v == drop else v for v in tris[n]])) for n in round_[drop] if keep not in tris[n]]
+            if all(old[0] < thin or old[2] @ new[2] > 0.999 for old, new in stay):
+                gone[drop] = keep
+                busy |= beside[0] | beside[1]
+        tris = [t for t in (tuple(gone.get(v, v) for v in t) for t in tris) if len(set(t)) == 3]
+        if not gone:
+            break
+    edges = {(t[i], t[(i + 1) % 3]): n for n, t in enumerate(tris) for i in range(3)}
+    todo = [n for n, t in enumerate(tris) if shape(t)[0] < thin]
+    for _ in range(6):
+        again = []
+        for n in todo:
+            high, i, _ = shape(tris[n])
+            a, b, c = (tris[n][(i + j) % 3] for j in range(3))
+            if high >= thin:
+                continue
+            other = edges[b, a]
+            d = next(v for v in tris[other] if v not in (a, b))
+            new, look = ((a, d, c), (d, b, c)), shape(tris[other])[2]
+            shapes = [shape(t) for t in new]
+            if not outer[[a, b, c, d]].all() or (c, d) in edges or (d, c) in edges or min(x[0] for x in shapes) <= high or min(x[2] @ look for x in shapes) < 0.99:
+                continue
+            del edges[a, b], edges[b, a]
+            tris[n], tris[other] = new
+            for k, t in ((n, new[0]), (other, new[1])):
+                edges.update({(t[j], t[(j + 1) % 3]): k for j in range(3)})
+            again += [k for k, x in zip((n, other), shapes) if x[0] < thin]
+        todo = again
+    used = {v: n for n, v in enumerate(sorted({v for t in tris for v in t}))}
+    return Manifold(Mesh64(at[list(used)], np.array([[used[v] for v in t] for t in tris], np.uint64)))
+
+
+def fronts(k, m, r=None) -> Manifold:
+    """A flat piece on each of the three fronts, bent round the wall."""
+    return around(wrapped(m, r or k.r, -90.0, 1.0))
+
+
+def carved(k, flat, deep) -> Manifold:
+    """What cuts a flat drawing into the wall at each front, so deep. It is cut up along the edges between the wall's flat faces, and a corner almost on one of them is put a little beside it: so nothing leaves a sliver, which the viewer would draw as a scratch."""
+    face = k.r * math.radians(360 / SEG)
+
+    def clear(x):
+        line = round(x / face) * face
+        return x if abs(x - line) > 0.06 else line + math.copysign(0.06, x - line)
+    flat = CrossSection([[(clear(x), y) for x, y in p] for p in flat.to_polygons()])
+    x0, y0, x1, y1 = flat.bounds()
+    strips = [flat ^ rect(j * face, y0 - 1, (j + 1) * face, y1 + 1) for j in range(math.floor(x0 / face), math.ceil(x1 / face))]
+    return around(add([bent(ext(c, -deep, 1.0), k.r, -90.0) for c in strips if not c.is_empty()]))
+
+
+def skin(line) -> Manifold:
+    """The outermost CUT of what a line [(radius, height), ...] makes, over its edges too."""
+    line = [(-9.0, line[0][1]), *line[1:-1], (-9.0, line[-1][1])]
+    whole = CrossSection([line if _ccw(line) else line[::-1]])
+    return Manifold.revolve(whole - whole.offset(-CUT, JoinType.Round), SEG)
+
+
+def thin(sections) -> CrossSection:
+    """Only the outline of a shape, LINE wide."""
+    return sections - sections.offset(-LINE, JoinType.Round)
+
+
+def pill(x0, x1, y0, y1) -> CrossSection:
+    """A bar with round ends, lying or upright."""
+    r = min(x1 - x0, y1 - y0) / 2
+    return CrossSection.batch_hull([circle(r, x, y) for x, y in ((x0 + r, y0 + r), (x1 - r, y1 - r))])
+
+
+def marks(k) -> Manifold:
+    """On the lid: the bar's nose, outside the inlay, with a small circle in it, and the line from there over the edge down to the seam."""
+    nose = thin(pill(-k.bar / 2, k.bar / 2, -k.nose, 0.0)) - circle(k.r_inlay + 0.3)
+    dot = thin(circle(min(DOT, k.bar / 2 - 1.2), 0, k.bar / 2 - k.nose - 0.2))
+    wall = [(0, k.z_rim), *lip(k.r, k.z_rim, -1)[::-1], *soft(BEDDED, k.r, k.z_top, -1)[::-1], (0, k.z_top)]
+    return ext(nose + dot, k.z_top - CUT, k.z_top + 1) + (skin(wall) ^ ext(rect(-LINE / 2, -k.r - 1, LINE / 2, LINE / 2 - k.nose), k.z_rim - 1, k.z_top + 1))
+
+
+def lettered(text, cap, wide) -> CrossSection:
+    """The caliber's name, with less room between its words than a typewriter leaves, and a little bolder: so its lines are wide enough to print."""
+    out, x = CrossSection(), 0.0
+    for word in text.split():
+        w = text2d(word, cap)
+        x0, _, x1, _ = w.bounds()
+        out, x = out + w.translate((x - x0, 0)), x + x1 - x0 + 0.5 * cap
+    x -= 0.5 * cap
+    s = min(1.0, (wide - 2 * BOLD) / x)
+    return out.translate((-x / 2, 0)).scale((s, s)).offset(BOLD, JoinType.Round)
+
+
+def label(k) -> Manifold:
+    """The caliber on the lid, left of each front's middle, in a tab drawn with a thin line: one end is round, the other open at the grip."""
+    first, last = GRIP_WIDE * k.r / 2 - GRIP - k.r * math.radians(60), -2.4
+    left, right = first + GRIP + 0.9, last - 1.7
+    name = lettered(k.cal["label"], min(4.6, k.r / 6.4), right - left)
+    half = (name.bounds()[3] - name.bounds()[1]) / 2 + 1.8
+    tab = CrossSection([[(first, -half), *[(last - half + half * math.cos(a), half * math.sin(a)) for a in np.linspace(-math.pi / 2, math.pi / 2, 37)], (first, half)]])
+    frame = tab - tab.offset(-FRAME) - rect(first - 1, FRAME - half, first + FRAME + 0.1, half - FRAME)
+    z = k.z_rim + 2.0 + half
+    return carved(k, (frame + name.translate(((left + right) / 2, 0))).translate((0, z)), LABEL)
+
+
+def lying(k, more=0.0) -> CrossSection:
+    """One of the ring's pills, seen from the front, so much larger all round. Its upper edge lies on the bed as the ring prints: so its ends begin there at 45 degrees and are round from there."""
+    w, r, mid = PILL_WIDE / 2 - PILL / 2, PILL / 2, k.z_rim - PILL / 2
+    end = [(w + r * math.cos(a), mid + r * math.sin(a)) for a in np.linspace(-math.pi / 2, math.pi / 4, 28)] + [(w + r * (math.sqrt(2) - 1), mid + r)]
+    out = CrossSection([[*end, *[(-x, z) for x, z in end[::-1]]]])
+    return out.offset(more, JoinType.Round) if more else out
 
 
 # ---------------------------------------------------------------- the parts
-def comb(k, z0, z1, wide, edge_z) -> Manifold:
-    """The honeycomb that ribs and grooves make, so wide, from z0 to z1. Its edges are cut back at edge_z, on the print bed: ribs get narrower there, grooves wider."""
-    f = lambda q, r: ((q + r / 2) * k.cell, r * k.cell * math.sqrt(3) / 2)      # noqa: E731
-    inner, down = k.cell - wide, edge_z == z0
-    cells = add([frustum(k.cell + wide, z0, k.cell + wide, z1, *f(*c), 30.0) for c in CELLS])
-    holes_ = [frustum(inner, z0 - 0.5, inner, z1 + 0.5, *f(*c), 30.0) for c in CELLS]
-    if down:                                                          # ribs under the base
-        holes_ += [frustum(inner + 2 * EDGE + 0.2, z0 - 0.1, inner, z0 + EDGE, *f(*c), 30.0) for c in CELLS]
-        return cells - add(holes_)
-    return cells - add([h.trim_by_plane((0, 0, -1), -(edge_z - EDGE)) for h in holes_] + [frustum(inner, edge_z - EDGE - 0.001, inner - 2 * EDGE, edge_z, *f(*c), 30.0) for c in CELLS])
+def groove(k) -> Manifold:
+    """Under the base, for the rim of the inlay below: PLAY wider at every height, and round, so a can stands on another whichever way it is turned."""
+    top = RIDGE_TOP / 2 + PLAY + RIDGE - DEEP
+    return turned([(k.r_ridge - top - DEEP - 0.1, -0.1), (k.r_ridge + top + DEEP + 0.1, -0.1), (k.r_ridge + top, DEEP), (k.r_ridge - top, DEEP)])
+
+
+def hollow(k) -> Manifold:
+    """What the inlay lies in: two halves, with the bar between them. Its edge is cut back on the bed, and the bar is undercut for the halves' straight edges: level above as a print can be, and back at 45 degrees to the roof, so the roof is a bridge no longer than the opening."""
+    roof, r, b = k.z_top - RECESS, k.r_inlay, k.bar / 2
+    held = roof + UNDER_IT + LEDGE
+    half = lambda more: circle(r + more) ^ rect(b - more, -99, 99, 99)      # noqa: E731
+    m = ext(half(0.0), roof, k.z_top + 1)
+    m += Manifold.hull_points([(x, y, z) for more, z in ((0.0, k.z_top - MOUTH), (MOUTH, k.z_top), (MOUTH, k.z_top + 1)) for x, y in half(more).to_polygons()[0]])
+    long = math.sqrt(r ** 2 - b ** 2) - 1
+    m += Manifold.hull_points([(x, y * long, z) for y in (-1, 1) for x, z in ((b + 0.5, roof), (b, roof), (b - UNDER_BAR, roof + UNDER_BAR), (b - UNDER_BAR, held), (b + 0.5, held))])
+    return (m + m.rotate((0, 0, 180))).trim_by_plane((0, 0, 1), roof)      # nothing goes into the roof: a slicer lays its bridge over the short way only if it is flat
+
+
+def inlay(k) -> Manifold:
+    """Its two halves, as they lie in the lid, with the same room all round. They are alike."""
+    z0, z1, edge = k.z_top - RECESS + UNDER_IT, k.z_top - LOW, k.bar / 2 + ROUND_IT
+    r, up, held = k.r_inlay - ROUND_IT, RIDGE_TOP / 2 + LOW + RIDGE, z0 + LEDGE - 0.1
+    rim = turned([(k.r_ridge - up, z1), (k.r_ridge + up, z1), (k.r_ridge + RIDGE_TOP / 2, k.high), (k.r_ridge - RIDGE_TOP / 2, k.high)])
+    m = turned([(0, z0), (r - BEVEL, z0), (r, z0 + BEVEL), (r, z1), (0, z1)]) + (rim ^ ext(circle(r), 0, 200))
+    m = m.trim_by_plane((1, 0, 0), edge).trim_by_plane((1, 0, -1), (edge - z1) / math.sqrt(2))      # the rim's ends lean back like its sides
+    tip = math.sqrt(r ** 2 - edge ** 2)
+    m, long = m.trim_by_plane((0, 1, 0), ENDS - tip).trim_by_plane((0, -1, 0), ENDS - tip), tip - 2.0
+    m += Manifold.hull_points([(edge + x, y * long, z) for y in (-1, 1) for x, z in ((0.5, z0), (0, z0), (-HOOK, z0 + HOOK), (-HOOK, held), (0.5, held))])
+    return m + m.rotate((0, 0, 180))
 
 
 def base(k, ring=True) -> Manifold:
-    """With the coloured ring it has a step for it; without it is as wide as the ring there."""
-    r, foot = k.r, k.r_top + SINK + ROOM
-    z_step = k.z_rim - (RING_H if ring else 0.0)
-    body = turned([(0, 0), (r - FOOT_BEVEL, 0), (r, FOOT_BEVEL), (r, z_step - 0.4), (r - 0.4, z_step), (0, z_step)])
+    """With the coloured ring it has a step for it, and a notch for each of its pills; without it, a narrow gap under the lid, and a pill's outline where one would be."""
+    r, z_step = k.r, k.z_rim - (RING_H if ring else GAP)
+    wall = [(0, 0), *soft(BEDDED, r, 0.0, 1), *lip(r, z_step, 1), (0, z_step)]
+    z = z_step - 3.4 - DOT                                            # where the lid's line is when it is open: a short line that ends in a circle, in the grip
+    mark = circle(DOT, 0, z) - circle(DOT - LINE, 0, z) + rect(-LINE / 2, z + DOT - 0.2, LINE / 2, z_step + 1)
+    mark = fronts(k, ext(mark, -CUT, 1.0), r - GRIP).rotate((0, 0, k.turn))
     if ring:
         step = k.r_lug
-        body += turned([(0, z_step - 1), (step, z_step - 1), (step, k.z_rim - 0.4), (step - 0.3, k.z_rim - 0.1), (0, k.z_rim - 0.1)])
-        body += around(part_of(snap(k, step), 70.0, 100.0))
+        cut = fronts(k, ext(lying(k, PILL_ROOM), step - r, 1.0))
+        core = turned([(0, z_step - 1), (step, z_step - 1), (step, k.z_rim - 0.4), (step - 0.3, k.z_rim - 0.1), (0, k.z_rim - 0.1)]) + around(part_of(snap(k, step), 70.0, 100.0))
+    else:
+        cut = fronts(k, ext(thin(lying(k)), -CUT, 1.0))
+        core = turned([(0, z_step - 1), (r - SEAM, z_step - 1), (r - SEAM, k.z_rim), (0, k.z_rim)]) - mark
+    # only the outside is made simpler, and it is cut level again where the ring lies on it: the lid's seat and the lock stay exact, and their walls are as thin as they may be
+    body = (turned(wall) - grips(k) - cut - mark).simplify(FINE).trim_by_plane((0, 0, -1), -z_step) + core
     neck = turned([(0, z_step - 1), (k.r_neck, z_step - 1), (k.r_neck, k.z_deck - LEAD), (k.r_neck - LEAD, k.z_deck), (0, k.z_deck)])
     lug = [(k.r_neck - 1, k.z_lug), (k.r_lug - 0.3, k.z_lug), (k.r_lug, k.z_lug - 0.3), (k.r_lug, k.z_lug - LAND), (k.r_neck, k.z_slope), (k.r_neck - 1, k.z_slope)]
     post = [(k.r_neck - 1, k.z_lug - 0.5), (k.r_lug, k.z_lug - 0.5), (k.r_lug, k.z_rim - 0.5), (k.r_neck - 1, k.z_rim - 0.5)]
     m = body + neck + around(part_of(lug, free(k), 120.0)) + around(part_of(post, 120.0 - POST, 120.0))
     m = m - around(pocket(k)) + around(tongue(k))
-    # underneath: a rim that goes round the lid of the can below, and ribs that go into its grooves
-    m -= gem(foot + 0.1, -0.1, foot - SINK, SINK) - comb(k, -0.1, SINK, k.groove - NARROW, -0.1)
+    m -= groove(k)
     hole = Manifold.cylinder(k.z_deck, k.hole / 2, k.hole / 2, 64).translate((0, 0, k.z_floor)) + Manifold.cylinder(LEAD + 0.5, k.hole / 2, k.hole / 2 + LEAD + 0.5, 64).translate((0, 0, k.z_deck - LEAD))
     m -= add([hole.translate((x, y, 0)) for x, y in k.holes])
     m += add([N.seat(k.cal).translate((x, y, k.z_floor - 0.01)) for x, y in k.holes])
-    return m - grips(k, FOOT_BEVEL, z_step - 0.4) - mark(k, z_step - 0.7)
-
-
-def gem(r0, z0, r1, z1) -> Manifold:
-    """What twelve faces enclose, their middles r0 from the axis at z0 and r1 at z1."""
-    pts = [(*p, z) for r, z in ((r0, z0), (r1, z1)) for p in CrossSection.circle(r / math.cos(math.pi / FACETS), FACETS).rotate(180 / FACETS).to_polygons()[0]]
-    return Manifold.hull_points(pts)
+    return combed(m, r - SEAM - 0.2)
 
 
 def snap(k, r):
@@ -237,10 +412,13 @@ def snap(k, r):
 
 
 def ring(k) -> Manifold:
-    inner, z0, z1, e = k.r_lug + RING_FIT, k.z_rim - RING_H, k.z_rim, 0.4
-    m = turned([(inner + e, z0), (k.r - e, z0), (k.r, z0 + e), (k.r, z1 - e), (k.r - e, z1), (inner + e, z1), (inner, z1 - e), (inner, z0 + e)])
+    """Deep in the seam; its three pills come out to the wall."""
+    inner, r, z0, z1, e = k.r_lug + RING_FIT, k.r - SEAM, k.z_rim - RING_H, k.z_rim, 0.3
+    m = turned([(inner + e, z0), (r, z0), (r, z1), (inner + e, z1), (inner, z1 - e), (inner, z0 + e)])
     z, d = (z0 + z1) / 2, SNAP + 0.1
-    return m - turned([(inner - 1, z - d - 1), (inner + d, z), (inner - 1, z + d + 1)])
+    m -= turned([(inner - 1, z - d - 1), (inner + d, z), (inner - 1, z + d + 1)])
+    front = lying(k)
+    return combed(m + fronts(k, ext(front, inner - k.r, -e) + Manifold.batch_hull([ext(front, -e - 0.01, -e), ext(front.offset(-e), -0.01, 0.0)])), r - 0.05)
 
 
 def free(k) -> float:
@@ -273,17 +451,15 @@ def pocket(k) -> Manifold:
 
 
 def lid(k) -> Manifold:
-    r, top = k.r, k.z_top
-    outside = turned([(0, k.z_rim), (r - 0.4, k.z_rim), (r, k.z_rim + 0.4), (r, top), (0, top)]) ^ gem(k.r_top, top, k.r_top + top, 0.0)
+    top = k.z_top
+    wall = [(0, k.z_rim), *lip(k.r, k.z_rim, -1)[::-1], *soft(BEDDED, k.r, top, -1)[::-1], (0, top)]
     wide = inside(k)
     room = turned([(0, k.z_rim - 1), (k.r_skirt, k.z_rim - 1), (k.r_skirt, k.z_deck + 0.8), (wide, k.z_deck + 0.8 + k.r_skirt - wide), (wide, k.z_ceiling - 0.8), (wide - 0.8, k.z_ceiling), (k.r_foam, k.z_ceiling), (k.r_foam, k.z_ceiling + FOAM),
                    (0, k.z_ceiling + FOAM)])
-    m = outside - room
+    m = (turned(wall) - grips(k) - marks(k) - label(k)).simplify(FINE) - hollow(k) - room
     tip, z = k.r_neck + CLEAR, k.z_slope + CLEAR - UP
     lug = [(tip + 0.3, z - LID_LAND), (k.r_skirt + 0.5, z - LID_LAND), (k.r_skirt + 0.5, z + LUG + 0.5), (tip, z), (tip, z - LID_LAND + 0.3)]
-    m += around(part_of(lug, 120 - POST - k.lug, 120 - POST))
-    z0, z1 = k.z_rim + 0.4, top - BEVEL
-    return m - comb(k, top - SINK - 0.1, top + 0.1, k.groove, top + 0.1) - grips(k, z0, z1) - label(k, (z0 + z1) / 2 + 1.0, min(4.2, k.r / 7)) - mark(k, k.z_rim + 0.7, False)
+    return combed((m + around(part_of(lug, 120 - POST - k.lug, 120 - POST))).simplify(FINE).trim_by_plane((0, 0, 1), k.z_rim), k.r - SEAM - 0.2)      # level again where it lies on the base
 
 
 def inside(k) -> float:
@@ -301,8 +477,8 @@ def lock_test(k) -> dict:
 
 
 def printed(name, m) -> Manifold:
-    """A part as it prints: the lid, and its end in the lock's test, on their top; everything on the bed."""
-    m = m.rotate((180, 0, 0)) if "lid" in name else m
+    """A part as it prints: the lid, and its end in the lock's test, on their top, and the ring with its pills up; the inlay lies as it does in the lid. Everything on the bed."""
+    m = combed(m.rotate((180, 0, 0)) if "lid" in name or name == "ring" else m, 0.0, 0.0003)      # tools/print_3mf.py writes 0.0001 mm: two corners nearer than that would become one there
     return m.translate((0, 0, -m.bounding_box()[2]))
 
 

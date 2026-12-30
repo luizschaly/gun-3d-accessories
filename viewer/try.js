@@ -138,15 +138,15 @@ function trayBodies(c, layers, list, n) {     // trays with their supports on to
   }
   return out;
 }
-// Cans with their lids shut, each a round body with a bevel on top. Under it is a rim, a ring of blocks, that goes round the lid of the can below: it keeps the upper one in line, and nothing else holds it. What two cans stand on each other with is
-// a plate in each, flat on flat, of three square blocks whose twelve corners lie on the edge of the lid's top: as far out as the real ones touch, and the physics finds more points to rest on there than between two round ends
+// Cans with their lids shut, each a round body with a soft edge above and below. The one above stands on the lid's flat top, flat on flat: with a plate in each, of three square blocks whose twelve corners lie on the edge of that flat, as far out as the
+// real ones touch, and the physics finds more points to rest on there than between two round ends. The rim on the lid (bit 4) meets only the ring of blocks round it in the can above: it keeps that one in line and carries nothing, and nothing else holds it
 function canBodies(c, layers, list, n) {
-  const [wide, , high] = c.size, R = wide / 2, { r, top_r, deep, bevel } = c.foot, side = top_r * Math.SQRT1_2, N = 12, half = r * Math.tan(Math.PI / N);
+  const [wide, , high] = c.size, R = wide / 2, { top_r, edge, ridge, tall, play } = c.foot, top = high - tall, side = top_r * Math.SQRT1_2, N = 12, inner = ridge + play, half = inner * Math.tan(Math.PI / N), thick = 3;
   return Array.from({ length: layers }, (_, k) => {
-    const up = k * c.layer_pitch, own = list.filter(i => i.layer === k), round = (rad, lo, hi) => `<geom type="cylinder" pos="${mjc(0, 0, up + (lo + hi) / 2)}" size="${mjc(rad, (hi - lo) / 2)}"/>`, plate = (lo, hi) => [0, 30, 60].map(a => solid([[-side, -side, up + lo], [side, side, up + hi]], `euler="0 0 ${a}"`)).join("");
-    const rim = Array.from({ length: N }, (_, i) => { const a = (i + .5) * 2 * Math.PI / N, m = (r + R - 1) / 2; return `<geom type="box" pos="${mjc(m * Math.cos(a), m * Math.sin(a), up + deep)}" size="${mjc((R - 1 - r) / 2, half, deep)}" euler="0 0 ${(a * 180 / Math.PI).toFixed(3)}"/>`; }).join("");
+    const up = k * c.layer_pitch, own = list.filter(i => i.layer === k), round = (rad, lo, hi, more = "") => `<geom type="cylinder" pos="${mjc(0, 0, up + (lo + hi) / 2)}" size="${mjc(rad, (hi - lo) / 2)}" ${more}/>`, plate = (lo, hi) => [0, 30, 60].map(a => solid([[-side, -side, up + lo], [side, side, up + hi]], `euler="0 0 ${a}"`)).join("");
+    const held = Array.from({ length: N }, (_, i) => { const a = (i + .5) * 2 * Math.PI / N, m = inner + thick / 2; return `<geom type="box" pos="${mjc(m * Math.cos(a), m * Math.sin(a), up + tall)}" size="${mjc(thick / 2, half, tall)}" euler="0 0 ${(a * 180 / Math.PI).toFixed(3)}" contype="0" conaffinity="4"/>`; }).join("");
     return { name: layers > 1 ? `Can ${k + 1}` : "Can", pieces: [...rounds(c, n, [0, 0, up]), ...own.flatMap(it => piecesOf(c, it))], items: own, drawers: [],
-      geoms: rim + plate(deep, 2 * deep) + round(R, deep + .3, high - bevel) + round(R - bevel / 2, high - bevel, high - bevel / 2) + round(top_r + deep, high - bevel / 2, high - .3) + plate(high - bevel, high) };
+      geoms: held + round(ridge, top, high, 'contype="4" conaffinity="0"') + plate(0, edge) + round((R + top_r) / 2, edge / 3, top - edge / 3) + round(R, edge, top - edge) + plate(top - edge, top) };
   });
 }
 // The tie, as ropes from its place in the cover, each to a point a metre off: what is held back is only what moves away from there, and only once the play is used up. Forward first (tryForces() reads how hard those two are pulled), then
