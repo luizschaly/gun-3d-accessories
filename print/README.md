@@ -105,10 +105,11 @@ middle of the bed, so on a printer with a corner it can't reach, check the first
 - `node tools/site_test.js print guide adding assemble back`: the pages in a browser.
 - The slicers, when `threemf.js`, `pack.js` or the printers change (PrusaSlicer or OrcaSlicer on the path):
 
-  ```
-  PRINT_OUT=/tmp/plates node tools/print_test.js files
-  python3 tools/slicer_check.py /tmp/plates
-  ```
+
+```
+PRINT_OUT=/tmp/plates node tools/print_test.js files
+python3 tools/slicer_check.py /tmp/plates
+```
 
 ## What is untested
 
