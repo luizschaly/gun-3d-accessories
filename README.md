@@ -18,8 +18,8 @@ The foam inserts and the foam slider used to be products of their own; their old
 
 **Printing.** Start with the [calibration plate](calibration/): one print that checks the fits of the trays, the drawers' runners and what joins the frames.
 Then each caliber has print-ready 3MF projects for PrusaSlicer in its product's `models/` folder (`<caliber>_print-*.3mf`; what every slider shares, in `shared/`): one per
-print, the parts laid out in their print pose with their brims and colour changes; the viewer goes through
-them one by one on its **Build it** page. They use your own printer and filament profiles.
+print, the parts laid out in their print pose with their brims and colour changes. They use your own printer and filament profiles. Or let the website lay them out for your printer: add products to its
+[printing list](https://luizschaly.github.io/gun-3d-accessories/print.html), and its guide goes from what to buy to the last step of putting them together.
 For another slicer, the parts are STL files in the [releases](https://github.com/luizschaly/gun-3d-accessories/releases): a ZIP per caliber.
 
 ## More

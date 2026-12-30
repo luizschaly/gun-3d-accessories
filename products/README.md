@@ -51,18 +51,18 @@ Paths are relative to the product folder.
 - `color` is `#rrggbb`. `parts` are drawn with the main model; `at` moves a part (mm) and `flip` turns a part that is
   stored in its print pose (upside down) over about X. `specs` fills the Details page (a long one is folded: `spec_shorts`, `{label: text}`, has the few words that stand for it, a whole fact), `mass_g.insert` adds a mass line.
 - Everything else is optional. The cartridge inserts' config uses more fields (calibers, layers, supports, hole
-  positions, print estimates) that switch on the viewer's stacking, rounds and print planner controls; a product
+  positions, print estimates) that switch on the viewer's stacking, rounds and nozzle controls; a product
   without them simply doesn't show those controls.
 - `split` (optional, per item) adds the **Split in half** switch: the tray drawn as two halves instead of the whole.
   `files.half` is one half printed twice (the viewer turns the second copy 180° about `turn_about`, `[x, y]`), or
   `files.front` and `files.back` are two different halves. `mass_g` (`half`, or `front` and `back`), `size_mm`,
-  `assembly` and `print_estimate` (as the item's own, per half) fill the Details page and the planner. `joining`
+  `assembly` and `print_estimate` (as the item's own, per half) fill the Details page and the printing guide. `joining`
   (optional) is the second half's moves from apart to joined, `[[x, y, z], …, [0, 0, 0]]` in mm, for the animation.
 - File paths are relative to the product folder; they may lead into another product's (`../cartridge-inserts/…`).
   `python3 tools/check.py` checks that every file a config names exists (of an STL: the viewer's small copy).
-- `"stl": "<release>/<file>.zip"` (per item): where its STL files are in the repository's GitHub releases. **Files** links to it, and
+- `"stl": "<release>/<file>.zip"` (per item): where its STL files are in the repository's GitHub releases. **Files** in the printing guide links to it, and
   `tools/releases.py` makes the release and the ZIP: every STL the item's config names, but those in an `_assembly/` folder.
-- **Build it** shows up when an item has `print_files`. It builds the assembly's steps from these fields by itself: each layer's insert (or halves),
+- An item with `print_files` has its steps in the printing guide (`print/`) and in 3D in the viewer. They are made from these fields by themselves: each layer's insert (or halves),
   `parts`, rounds (`holes`), `supports` and lids drop in, layer by layer. Nothing to add.
 - `light_deck` (per item; the inserts' foam deck): `{posts, post_diameter_min, floor, saves_g}` adds an **Under the pads**
   row to the Details page for a tray with nothing under its foam pads but the floor and posts.
@@ -70,7 +70,7 @@ Paths are relative to the product folder.
   - `"variants": {"insert": "Standard drawer", "foam": "Foam drawer"}` at the top of the config names the variant
     choices: `insert` is the item as written, any other key a variant in the items' `variant_fields` (below)
     or a `files` key holding another main model. `"default_variant"` is the one the viewer opens with.
-  - `"unit": "Frame"` at the top: what one item is called in the layer menu and the planner (default: tray).
+  - `"unit": "Frame"` at the top: what one item is called in the layer menu and the printing guide (default: tray).
   - In `parts`: `"variants": [...]` draws a part only with those variants; `"stand": true` lays down a part stored
     standing on its end, its top end to the front at y = 0, z = 0; `"with_drawer": true` moves it with the main model when the drawer is open.
   - `"open": [x, y, z]`: how far the main model slides out when it is pulled.
@@ -91,25 +91,24 @@ Paths are relative to the product folder.
     rows of `print_parts`, may share a file. So count entries, not files.
     - How often it is printed, in one of these ways: `"per": "drawer"`, once for each drawer; `"once": true`, a test, once for the whole order; or neither: once for
       each frame when its parts are a frame's own rows, and as often as the wall asks when they are the version's `accessories` (bases, covers, clips), once for one that no wall
-      needs (the handle, which **Build it** leaves out of its sums). The slider's build stops at a plate that is none of this.
+      needs (the handle, which the guide only offers). The slider's build stops at a plate that is none of this.
     - `"clips": n`: so many clips are on it. How many a wall needs comes from its seams, not from its frames. `"front"`: only with that front.
-    - `"say"`: the plate's step in **Build it**, in a sentence (a test's: what to do with it), in place of the `note`, which stays on the Files page. Then the name's first
-      part, up to a comma, is the step's title. An accessory's plate is a step when `animations` uses its first part.
-    - `"short"`: what **Build it**'s card shows of the `say` or the `note`: one or two whole sentences, written for the card, which holds 40 words with its title, figures and buttons.
-      **More** opens the full text. Without it the card shows the text's first sentence. `"warn"`: one short sentence that the card always shows, with a warning sign: only where something can
+    - `"say"`: what the guide says of the plate under **Files**, in a sentence (a test's: what to do with it), in place of the `note`.
+    - `"short"`: what a plate and a piece say of it in the guide: one or two whole sentences. A step of `animations` has one too: what its card in 3D shows, which holds 40 words with its title and buttons.
+      **More** opens the full text. Without it the card shows the text's first sentence. `"warn"`: one short sentence that is always shown, with a warning sign: only where something can
       hurt, fall or be ruined for good, and only what the product's README or checks say. Few steps have one, or nobody reads them. `tools/site_test.js` checks both.
       `"more"`: when the card leaves out something the step needs, what that is, in a few words: the button then says "More: the back rows".
     - `"change": z`: the filament changes at this height, mm (a label in a second colour).
-    - `tools/print_3mf.py` adds `bed_mm`; `layout`, each part's `[x, y, degrees]` from the bed's middle, which **Build it** draws; and what the file sets in the slicer:
+    - `tools/print_3mf.py` adds `bed_mm`; `layout`, each part's `[x, y, degrees]` from the bed's middle, and what the file sets in the slicer:
       `set`, `[walls, infill %, solid layers on top, below]` for most of its parts; `but`, `[[name, walls, infill, top, below], …]` for the others (the base's solid
       feet); `brims`, `[[name, mm], …]`; `on`, `[[name, how many], …]` when there is more than one part.
   - `"accessories": {items, base_t, cover_t, foot_out, column, handle_frames, tie_gap, tie_out, handle_up, feet, assumed, tipping, sums, buy, note}` in a version: what goes with a wall and not with one frame (base, feet, covers, handle, wall tie, pin,
     clips). An item is a row as in `print_parts`, with an `id` and its place (`at`, `stand` or `flip`); a clip's places are `over`, two in a seam over a frame, and `beside`, one at a frame's side (`side`: lying, a quarter turn
-    about y). `base_t` and `cover_t`: how thick the base and a cover are, `foot_out`: how far the feet slide out, mm; `column`: how many frames may stand over each other, from which `wallFor()` in the viewer works out columns,
+    about y). `base_t` and `cover_t`: how thick the base and a cover are, `foot_out`: how far the feet slide out, mm; `column`: how many frames may stand over each other, from which `Parts.wall()` (`print/parts.js`) works out columns,
     bases and clips; `handle_frames`: how many the handle carries; `tie_gap`: the least and the most between a frame and its wall; `tie_out`: how far a wall tie stands out behind the frame, there at the least gap, and with its pin over a plain cover, and `handle_up`: how far a handle does, mm, for a shelf's inside. `feet`: the rubber feet under a base and its feet, for **Try it**: where their middles are (`at`),
     their radius `r`, and how far they reach `out` below it. `assumed`: the frictions the generator's checks reckon with, `plastic` on plastic and rubber `feet` on a table, `[poor, good]`. `tipping` and `sums`: what the
     checks work out for a whole wall. `buy`: `{for, n, what}`, how many of what is bought for each accessory with that `id`, for the Playground's list.
-  - `"animations": [{name, variants, items, steps}]`: **Build it** plays the first one for the chosen variant instead
+  - `"animations": [{name, variants, items, steps}]`: The viewer plays the first one for the chosen variant instead
     of building an assembly: `name`, `items` and `steps`, with files relative to the product folder. An item or a step with `variants` or a `front` is only for those, so one list can serve
     both kinds of drawer and both fronts:
     ```json

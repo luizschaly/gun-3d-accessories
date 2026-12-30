@@ -1,7 +1,7 @@
 # Cartridge slider
 
 **[Open it in the 3D viewer](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider)** ([how to use it](../../docs/viewer.md)) ·
-**[Build it, step by step](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build)** ·
+**[How it goes together, step by step](https://luizschaly.github.io/gun-3d-accessories/print.html#see/cartridge-slider)** ·
 [print files](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-slider-v13)
 
 A wall of frames with drawers for **9mm Luger, .45 ACP, .38 TPC, .38 Special, .357 Magnum, .22 LR and .308 Winchester**. A frame is the
@@ -36,8 +36,8 @@ for what a hand does. Print the three tests first. v12's parts don't fit v13's.
 
 ## Print the three tests first
 
-They are pieces of the real parts, the same for every caliber. With a knob front they take 17h14 and 201 g. The viewer's
-[Build it](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build) shows how each goes together. Cut every brim off clean first, also out of the grooves and from behind the springy fingers. Try the runner
+They are pieces of the real parts, the same for every caliber. With a knob front they take 17h14 and 201 g. The
+[printing guide](https://luizschaly.github.io/gun-3d-accessories/print.html#see/cartridge-slider/9mm-luger/insert/knob/files) has their files and says how each goes together. Cut every brim off clean first, also out of the grooves and from behind the springy fingers. Try the runner
 before you print the mouth: if it has to change, some of the mouth's pieces change with it.
 
 | Test | Files, `print-test-….3mf` | Prints in | It should |
@@ -64,7 +64,7 @@ The [calibration plate](../../calibration/README.md) tries the runner and the cl
 
 ## Print it and build it
 
-Build it has the shopping list, the plates and every step for your caliber. In short:
+The [printing guide](https://luizschaly.github.io/gun-3d-accessories/print.html#see/cartridge-slider) has the shopping list, the plates and every step for your caliber. In short:
 
 1. **Print** a frame with its drawers, and for each column a base, feet, a plain cover and a wall tie. All of it fits a 180 mm bed without supports. The files set
    layers of 0.2 mm on a 0.4 mm nozzle, the walls, the infill and the brims. **The card changes its filament,** from black to white at 2.4 mm, for its raised letters; hexagons on it mean a hole deck, stripes foam.
@@ -170,7 +170,7 @@ So no free column is safe to pull at. **A half-empty one tips sooner than a full
 ## Carrying a column
 
 At most **two frames**, full or empty, by the handle on its own cover. A higher column stays tied, or comes down in pieces: still tied, take every drawer out,
-then the side clips and the pin, then the cover and the frames one by one from the top. For two frames at most this is the order, and [Build it shows it](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build/9mm-luger/insert/1/carry):
+then the side clips and the pin, then the cover and the frames one by one from the top. For two frames at most this is the order, and [the viewer shows it in 3D](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/assemble/9mm-luger/insert/1/carry):
 
 1. **Still tied, take out the clips at its side.** A shut knob front covers them: open the two drawers at each clip to their first stop, pry it out, shut them. That is why it comes first: two open drawers need the tie.
 2. **Shut every drawer and lock every knob.** The light click alone may let a drawer go when the column leans.

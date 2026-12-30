@@ -10,7 +10,7 @@ data is here, `#app` has the class `fresh`, which keeps the card and the pages' 
 (see [`../site/README.md`](../site/README.md)): these use nothing of the viewer's page or of its other files. Before the scripts comes
 [`../site/`](../site/), which every page of the website shares: `site.css` (colours, type, buttons, choices, the navbar),
 `site.js` (icons, tooltips, the command palette; all of it in one name, `Site`), `lineup.js` (the cartridges the calibers are
-picked by) and the typeface.
+picked by) and the typeface; and two of [`../print/`](../print/), `parts.js` (`Parts`: the pieces and steps of a product, the only reader of their categories) and `list.js` (`PrintList`).
 
 | File | What it does |
 |---|---|
@@ -31,7 +31,7 @@ picked by) and the typeface.
 | `edit.js` | Changing a part, the Editor's face `edit`: the changes to each file (`EDITS`), the handles, the numbers, undo, the address's `edit~` flags, the STL to download. `HOST.mesh` gives every page the changed part |
 | `parts.js` | The parts by hand: pulling drawers, taking apart, picking, hiding, seeing through (`solids()` says how solid each is drawn), and the Editor's faces `parts` and `part` |
 | `anim.js` | How a product goes together, as a list of steps: a config's own animation, or the tray assembly it builds. `build.js` plays them |
-| `planner.js` | The print planner, Build it's face **Rounds and nozzle**: the rounds, what to get, what to print, prices |
+| `planner.js` | What a part's rows in a config take, for the nozzle chosen (`plan.nozzle`): the Editor's Details and the Playground's sums. How many a number of products takes is the printing list's (`../print/`) |
 | `playground.js` | The slider's playground: building walls of frames. `wallVerdict()` is whether it stands, the card's heading, from `columnSum()`, which is the generator's `drawn()` (`checks_wall.py`) over again: change both together. `worstFill()` finds the rounds that are worst for a column. `wallFacts()` and `wallNotes()` are what else the card says of the wall, `playPanel()` fills its main face, and what is behind it is filled when it opens (`playFace()`) |
 | `simulate.js` | The sorter's Simulate page: plays recorded pours on the machine's models. `SIM.run` is empty while a pour is on its way: nothing of the one before is shown then |
 | `machine.js` | The sorter live: MuJoCo in a worker, dropping, turning, counting. It runs the product's `live.json`. [`tools/live_test.js`](../tools/live_test.js) runs it in node |
@@ -44,8 +44,8 @@ picked by) and the typeface.
 | `stress.js` | **Stress**, its sums: the loads on a column's frames, on each drawer with its rounds in it and on its two runners, which it hangs on (`framePlan()`, `drawerCase()`, `boxColumn()`; where they touch: `RIDE`), asking the workers, drawing the answer (green to red, `HEAT` in `shade.js`). The parts used last stay ready (`KEEP`); what was asked for parts no longer shown is dropped (`newEra()`). At its end, the Editor's face `stress`: the same sums for one part of what is shown (`PS`) |
 | `shelf.js` | Stress in the playground: every frame of the wall, its drawers and their runners, on a table or on a shelf, that board's bend, and what the card says of what breaks: `shelfVerdict()`, in sight on every face while Stress is on. Whether the wall tips is said by the verdict alone (`columnSum()`, `columnsSay()` in `playground.js`), over a board's edge too |
 | `prints.js` | The playground's **Print list**: the files a wall takes and how many of each (`wallPlates()`: plates that calibers share are counted together), and all of them as a ZIP it writes itself |
-| `printing.js` | A printing step in Build it: its files and pieces, and the card's face for the piece pointed at or picked (`PIECE`, `pieceShow()`): its time, filament and settings with their drawing, from `print_files` in `config.json` |
-| `build.js` | **Build it**: the steps from the shopping list to the finished product, and playing them. A step's scene is made whole before it replaces the one on the stage (`sceneOf()`, `BD.on`); the last step asked for wins. It fills the card's faces; the steps' words are there before the models |
+| `build.js` | How a product goes together in 3D (`mode` and address `assemble`), step by step under the guide's categories; without a tab, the printing guide leads here and `guideAt()` back. `buildOld()` reads the addresses of Build it, a page that is gone. A step's scene is made whole before it replaces the one on the stage (`sceneOf()`, `BD.on`); the last step asked for wins. It fills the card's faces; the steps' words are there before the models |
+| `add.js` | **Add to printing list** (`Adding`): what is on show goes on the printing list (`PrintList`, `../print/list.js`), on the Playground the wall; what it says of it, and the links to the printing guide |
 | `commands.js` | What the command palette (Ctrl K, or `/`) can do here: go to a page, a product or a caliber, use a tool, change how it is drawn |
 | `start.js` | Last: starts the viewer once everything is defined |
 
@@ -59,7 +59,7 @@ How it finds files:
 
 After a change here, run `python3 tools/stamp.py`: it puts each file's fingerprint in the pages' links (`?v=…`), so
 a browser that has the old files asks for the new ones. To check it, serve the repository (`python3 -m http.server`) and open `viewer.html` in a browser with the
-console open: the products, both variants, the **Editor** (a part picked, hidden, faded; a face, a hole, undo; its stress; the view), **Try it** (pick a part up, open the drawer, the base, a stack), **Build it** (play it, each face of the card, a piece pointed at on a printing step, the keyboard alone), the **Playground** with its Stress, its shelf and its print list, the three styles, the sorter's **Simulate**, **Try it** and **Build it**, with crank and motor, and an old link
+console open: the products, both variants, the **Editor** (a part picked, hidden, faded; a face, a hole, undo; its stress; the view), **Try it** (pick a part up, open the drawer, the base, a stack), **Watch it in 3D** from the printing guide (play it, each face of the card, the keyboard alone, and back), the **Playground** with its Stress, its shelf and its print list, **Add to printing list** on each page, the three styles, the sorter's **Simulate** and **Try it**, with crank and motor, and an old link
 (`#foam-cartridge-slider/playground`, `#v8/45-acp/insert/1`), at desktop and phone sizes.
 
 A page on the card: give its faces `class="face" data-face="<name>" data-for="<page>"` in `viewer.html`, the main one `data-main` too, the others a `data-title`. A button with `data-go="<name>"`
@@ -72,6 +72,6 @@ it stands on (`#cplate`) springs there. The old face fades where it stood, `iner
 doesn't, and a warning (`.warn`, `.bad`, `.verdict`, or `data-now` in `viewer.html`) is there at once, also with a new face. Give a new verdict's element `data-now`.
 
 Interface rules worth keeping: `--cal` is the chosen caliber's colour and everything chosen or adjustable is drawn in
-`--tint`, made from it; the rounds are graphite with a tip in that tint, brass is for the logo; an element marked `data-for="current|try|build|playground|simulate|live"` shows only on
+`--tint`, made from it; the rounds are graphite with a tip in that tint, brass is for the logo; an element marked `data-for="current|try|assemble|playground|simulate|live"` shows only on
 that page (or several: `data-for="current try"`; `current` is the Editor, `live` the sorter's Try it). The breakpoint for phones is written
 twice, in `viewer.css` and as `PHONE` in `files.js`.

@@ -48,7 +48,7 @@ def wanted():
                 tag, asset = c["stl"].split("/")
                 untried = f"\n\n{UNTRIED}" if re.search("untested|printed yet", c.get("note", ""), re.I) else ""
                 r = out.setdefault(tag, {"title": f"{p['name']} {key}", "files": {}, "about": f"{p['summary']}{untried}\n\nHere are its parts as STL files, for any slicer. "
-                                         f"For PrusaSlicer there are projects ready to print, on the website: [Build it, Files]({SITE}viewer.html#{p['id']}/build)."})
+                                         f"For PrusaSlicer there are projects ready to print, on the website: [Files]({SITE}print.html#see/{p['id']}/{ver['calibers'][0]['id']}/{CP.load(folder / 'config.json').get('default_variant', 'insert')}/files)."})
                 r["files"][asset] = {Path(f).name: (folder / f, index[f]) for f in sorted(CP.files([c, ver.get("accessories")], ".stl")) if not VIEWERS.search(f)}
     plate = "calibration-plate"
     out[plate] = {"title": "Calibration plate", "about": f"One print that checks the fits of the trays and the slider before a set: [how to read it]({SITE}calibration/).",

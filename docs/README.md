@@ -9,7 +9,7 @@ site. These pages are the notes behind them: what was decided, why, and what nob
 | You want to | Read |
 |---|---|
 | Look at the models, change a part or plan a wall | [The 3D viewer](viewer.md): its pages, tools, keys and addresses |
-| Print something | [Calibration plate](../calibration/README.md) first, one print that checks the fits of the trays, the drawers' runners and what joins the frames. The viewer's [Build it](viewer.md#build-it) page then goes from the shopping list to the finished wall or stack |
+| Print something | [Calibration plate](../calibration/README.md) first, one print that checks the fits of the trays, the drawers' runners and what joins the frames. Then **Add to printing list** in the viewer: the [printing list](https://luizschaly.github.io/gun-3d-accessories/print.html) lays everything out for your printer, and its guide goes from the shopping list to the finished wall or stack |
 | Know why a part is the way it is | The design notes: [cartridge slider](../products/cartridge-slider/README.md), [cartridge inserts](../products/cartridge-inserts/README.md), [cartridge sorter](../products/cartridge-sorter/README.md) |
 | Change a size, or add a caliber | [The repository](repository.md): edit `calibers.json` or a generator, then rebuild everything with one command |
 | Add a product | [Products and configs](../products/README.md) |
@@ -20,7 +20,7 @@ site. These pages are the notes behind them: what was decided, why, and what nob
 1. **Print the calibration plate.** One print tests how trays, runners and clips fit. Too tight or too loose? Change one number and build again:
    [how to read the plate](../calibration/README.md). For the slider also print [its three tests](../products/cartridge-slider/README.md#print-the-three-tests-first): the plate has no front, seal or knob.
 2. **Print a frame with its drawers, or a tray.** The 3MF projects are for PrusaSlicer, one per print, the parts laid out with their brims and colour changes. Your own profiles
-   apply. They are under Files in the viewer's [Build it](viewer.md#build-it).
+   apply. They are under **Files** where the viewer's **How it goes together** leads; the [printing list](https://luizschaly.github.io/gun-3d-accessories/print.html) lays out the same pieces for your own printer.
 3. **Cut the foam.** Closed-cell sheet, 6.35 mm thick, along a drawing in real size. A test strip finds the hole that grips best:
    [the foam drawer](../products/cartridge-slider/README.md#foam-drawer).
 4. **Put it up.** Empty frames go on a base with its feet out and on each other, and clips from the front hold them together. **Tie each column to the wall** before a drawer goes in, then fill it. By itself a column
