@@ -4,6 +4,8 @@
 //   newer fields falls back to, and the assembly steps in their categories
 // - list: print/list.js, the stored printing list, with a made-up document and storage: the rows, what a whole order of them takes (the wall's too, a Playground's against what viewer/prints.js counts), the share link and the ticks
 // - pack: print/pack.js and print/printers.js with made-up pieces: the outlines, what comes on which plate, every distance and edge measured in mm without the packer's own dots, lists at random, the time it takes, and it as a worker
+// - files: print/threemf.js on every 3MF of the site, and what it writes, read back and opened by Python's zipfile (python3 has to be there); then the real pieces' outlines and packing, measured in mm between the meshes' own edges.
+//   PRINT_OUT=<folder> node tools/print_test.js files keeps the files, with an expect.json, for tools/slicer_check.py
 const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
 vm.runInThisContext(read("viewer/config.js"), "config.js");      // as a page has it: its names are everybody's
 const Parts = require("../print/parts.js");
@@ -454,6 +456,100 @@ const PARTS = {
     same(t, "a bed of one's own", Printers.free(220, 210.7, 250.5), { w: 220, d: 210, h: 250.5, off: [] }); same(t, "up to 1000 mm", Printers.free(1000, 1, 1000), { w: 1000, d: 1, h: 1000, off: [] });
     none(t, "0, less, letters, nothing and more than 1000 are refused", [0, -5, "x", "", "220", null, undefined, NaN, Infinity, 1000.5, 5000, [200], .4].filter(x => Printers.free(x, 200, 200) !== null || Printers.free(200, x, 200) !== null || x !== .4 && Printers.free(200, 200, x) !== null).map(String));
   },
+  async files() {
+    const t = "files", ThreeMF = require("../print/threemf.js"), Printers = require("../print/printers.js"), Pack = require("../print/pack.js"), out = process.env.PRINT_OUT, text = b => Buffer.from(b).toString("utf8");
+    const refused = async f => { try { await f(); return "taken"; } catch (e) { return e instanceof TypeError || e instanceof RangeError || !/^[a-z].* .* /.test(e.message) ? "no words: " + e : ""; } };
+    // ---- reading
+    const called = new Map(); for (const { p, choice } of all) for (const q of [...Parts.pieces(p.cfg, p.path, choice), ...Parts.wall(p.cfg, p.path, 1)]) { if (!called.has(q.file)) called.set(q.file, new Set()); called.get(q.file).add(q.name); }
+    const wants = {}, all_ = all.flatMap(({ p, choice }) => [...Parts.pieces(p.cfg, p.path, choice), ...Parts.wall(p.cfg, p.path, 1)].flatMap(q => [q, ...(q.halves || [])]));
+    for (const q of all_) (wants[q.mesh.archive] ||= []).push(q);
+    const archives = Object.keys(wants).sort(), meshes = {}, wrong = [], off = []; let slowest = 0, large = "";
+    for (const f of archives) { const b = fs.readFileSync(path.join(root, f)), from = performance.now(); meshes[f] = await ThreeMF.read(b); const ms = performance.now() - from; if (ms > slowest) { slowest = ms; large = f.split("/").pop(); } }
+    ok(t, `${archives.length} files read, the slowest in under a second`, archives.length > 100 && slowest < 1000, `${slowest.toFixed(0)} ms, ${large}`);
+    for (const f of GOODS.map(p => archives.find(a => a.startsWith(p.path)))) {
+      const xml = unzipped(fs.readFileSync(path.join(root, f)))["3D/3dmodel.model"], says = xml.split("<object ").slice(1).map(o => [o.split("<vertex ").length - 1, o.split("<triangle ").length - 1]);
+      same(t, `${f.split("/").pop()}: every object, with as many corners and triangles as the file says`, meshes[f].map(m => [m.vertices.length / 3, m.triangles.length / 3]), says);
+      ok(t, "as numbers", meshes[f].every(m => m.vertices instanceof Float64Array && m.triangles instanceof Uint32Array && m.vertices.every(Number.isFinite)) && String(meshes[f][0].vertices.slice(-3)) === String(/.*<vertex x="([^"]*)" y="([^"]*)" z="([^"]*)"/s.exec(xml.split("</vertices>")[0]).slice(1).map(Number)));
+    }
+    for (const [f, list] of Object.entries(wants)) for (const q of list) {
+      const m = meshes[f][q.mesh.index], names = called.get(q.file) || new Set([q.name]);      // a test piece is often another part's file, and is called that on its plate
+      if (!m || !names.has(m.name)) wrong.push(`${q.name} is ${m && m.name} in ${f}`);
+      if (m) { const b = boxOf(m.vertices); if (Math.max(Math.abs(b[0] + b[3]), Math.abs(b[1] + b[4]), Math.abs(b[2])) > 2e-4 * 2) off.push(q.name); }
+    }
+    none(t, "a piece's place in its file is its own part, by the name there", [...new Set(wrong)]); none(t, "with its middle at 0 and its foot at 0, as the packing needs it", [...new Set(off)]);
+    const small = fs.readFileSync(path.join(root, archives.reduce((a, b) => fs.statSync(path.join(root, a)).size < fs.statSync(path.join(root, b)).size ? a : b))), flipped = Buffer.from(small); flipped[flipped.length >> 1] ^= 255;
+    const model = xml => ThreeMF.zip([{ name: "3D/3dmodel.model", data: Buffer.from(xml) }]), good_ = '<model unit="millimeter"><resources><object id="1"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="1" y="0" z="0"/><vertex x="0" y="1" z="0"/></vertices><triangles><triangle v1="0" v2="1" v3="2"/></triangles></mesh></object></resources><build/></model>';
+    same(t, "one that is stored, not packed, is read too", (await ThreeMF.read(model(good_))).map(m => [...m.triangles]), [[0, 1, 2]]);
+    const made_ = await ThreeMF.read(model(good_.replace("<build/>", '<build><item objectid="2" transform="0 1 0 -1 0 0 0 0 1 10 20 0"/><item objectid="1"/></build>').replace("</resources>", '<object id="2" name="Two"><components><component objectid="1" transform="1 0 0 0 1 0 0 0 1 5 0 1"/><component objectid="1"/></components></object></resources>')));
+    same(t, "an object made of another is where both transforms put it", made_.map(m => m.at), [[[0, 1, 0, -1, 0, 0, 0, 0, 1, 10, 25, 1], [0, 1, 0, -1, 0, 0, 0, 0, 1, 10, 20, 0], [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]]]);
+    const digit = Buffer.from(model(good_)); digit[digit.indexOf('x="1"') + 3] = "7".charCodeAt(0);      // still a good model, only not the one that was packed
+    for (const [what, b] of [["with a wrong digit in it", digit], ["cut off", small.subarray(0, small.length * .7)], ["cut off by a byte", small.subarray(0, -1)], ["without its beginning", small.subarray(500)], ["with a wrong byte", flipped], ["empty", new Uint8Array(0)], ["a page that says 404", Buffer.from("<!DOCTYPE html><title>Not found</title>".repeat(9))], ["a ZIP of something else", ThreeMF.zip([{ name: "a.txt", data: Buffer.from("a") }])],
+      ["in inches", model(good_.replace("millimeter", "inch"))], ["with a corner that is no number", model(good_.replace('x="1"', 'x="one"'))], ["with a corner that isn't there", model(good_.replace('v3="2"', 'v3="3"'))], ["written another way", model(good_.replace('x="1" y="0"', 'y="0" x="1"'))], ["with an object made of one that isn't there", model(good_.replace("<build/>", '<build><item objectid="2"/></build>').replace("</resources>", '<object id="2"><components><component objectid="3"/></components></object></resources>'))], ["with nothing in it", model("<model unit=\"millimeter\"><resources/></model>")]])
+      same(t, `a file ${what} is refused, in words`, await refused(() => ThreeMF.read(b)), "");
+
+    // ---- a ZIP
+    const three = [{ name: "a.txt", data: Buffer.from("one") }, { name: "plates/é.bin", data: new Uint8Array(70000).map((_, i) => i * 7) }, { name: "none", data: new Uint8Array(0) }], zip = ThreeMF.zip(three);
+    same(t, "a ZIP opens with Python's zipfile, every byte in it", Object.entries(unzipped(zip, "latin1")).map(([n, s]) => [n, Buffer.from(s, "latin1").equals(Buffer.from(three.find(f => f.name === n).data))]), three.map(f => [f.name, true]));
+    same(t, "and is as long as it was said to be", ThreeMF.size(three), zip.length);
+
+    // ---- writing: made-up blocks, every setting another
+    const block = (w, d, h) => { const [a, b] = [w / 2, d / 2]; return { name: "block", vertices: Float64Array.from([-a, -b, 0, a, -b, 0, a, b, 0, -a, b, 0, -a, -b, h, a, -b, h, a, b, h, -a, b, h]), triangles: Uint32Array.from([0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7]) }; };
+    const toy = { "toys/a.3mf": [block(30, 20, 6), block(20, 20, 5)], "toys/b.3mf": [block(24, 12, 8.4), block(16, 16, 4)] };
+    const made = (name, archive, index, walls, infill, top, bottom, more = {}) => ({ key: [name, archive, index, walls, more.brim].join("|"), name, file: archive, material: "PETG", color: "#1B1D1F", profile: { walls, infill, top, bottom }, brim: 0, yours: false, change: null, mesh: { archive: "toys/" + archive, index }, ...more });
+    const wide = made("Wide & <flat> \"one\"", "a.3mf", 0, 3, 10, 4, 3), cube = made("Cube", "a.3mf", 1, 3, 30, 5, 4, { brim: 4 }), bar = made("Bar", "b.3mf", 0, 2, 100, 4, 3), his = made("Slicer's own", "b.3mf", 1, 3, 15, 5, 4, { yours: true, brim: 3 });
+    const at = (piece, x, y, turn = 0) => ({ piece, x, y, turn }), plate = (pieces, more) => ({ material: "PETG", color: "#1B1D1F", change: null, tests: false, h: 9, pieces, ...more });
+    const two = { ...wide, key: "two", change: .6, color: "#ECEBE6", material: "PLA" };
+    const plates = [plate([at(wide, 40, 40), at(cube, 80, 40), at(bar, 120.5, 40), at(wide, 40.5, 80, 90), at(wide, 80, 80, 180), at(wide, 120, 80.5, 270), at(his, 60, 120), at(cube, 100, 120), at(wide, 30, 160), at(wide, 80, 160)]), plate([at(two, 90, 60), at(two, 90, 100, 90)], { change: .6, color: "#ECEBE6", material: "PLA" })];
+    const set = (more = {}) => ({ slicer: "prusa", nozzle: "0.4", bed: { w: 180, d: 180, h: 180, off: [] }, printer: null, colours: 1, ...more });
+    const forms = { prusa: "with settings", bambu: "plain", orca: "plain", other: "plain" }; same(t, "what is proven", ThreeMF.PROVEN, { prusa: true, bambu: false, orca: false });
+    for (const slicer of Object.keys(forms)) for (const nozzle of ["0.4", "0.6"]) {
+      const s = set({ slicer, nozzle }), files = await ThreeMF.write(plates, toy, s), is = `${slicer}, ${nozzle} mm`; await checked(t, is, ThreeMF, files, plates, toy, s); await kept(out, `blocks-${slicer}-${nozzle}`, files, plates, toy, s, ThreeMF);
+      if (nozzle === "0.4") same(t, `${is}: a file for each plate`, files.map(f => f.name), ["plate-01_petg_black.3mf", "plate-02_pla_white.3mf"]);
+      const [one, other] = files.map(f => unzipped(f.data)), config = one["Metadata/Slic3r_PE_model.config"], xml = one["3D/3dmodel.model"];
+      same(t, `${is}: six of one piece are one mesh, placed six times`, [xml.split("<mesh>").length - 1, xml.split("<item ").length - 1, xml.split(`<${slicer === "prusa" ? "item" : "component"} objectid="${/<object id="(\d+)"/.exec(xml)[1]}"`).length - 1], [4, 10, 6]);
+      if (slicer !== "prusa") { none(t, `${is}: no settings, no change`, [one, other].flatMap(o => Object.keys(o)).filter(n => n.startsWith("Metadata"))); same(t, `${is}: its colour, and a name for every copy`, [/displaycolor="([^"]*)"/.exec(xml)[1], [...xml.matchAll(/<item objectid="(\d+)"/g)].map(m => new RegExp(`<object id="${m[1]}"[^>]* name="([^"]*)"`).exec(xml)[1])], ["#1B1D1FFF", [...Array(6).fill("Wide &amp; &lt;flat&gt; &quot;one&quot;"), "Cube", "Cube", "Bar", "Slicer's own"]]); continue; }
+      const sets = config.split("<object ").slice(1).map(o => Object.fromEntries([...o.matchAll(/type="object" key="(\w+)" value="([^"]*)"/g)].map(m => [m[1], m[2]]))), thin = nozzle === "0.6";
+      same(t, `${is}: each object's settings, print_3mf.py's names for them`, sets, [
+        { name: "Wide &amp; &lt;flat&gt; &quot;one&quot;", fill_density: "10%", fill_pattern: "gyroid", perimeters: thin ? "2" : "3", top_solid_layers: "4", bottom_solid_layers: "3" }, { name: "Cube", fill_density: "30%", fill_pattern: "gyroid", perimeters: thin ? "2" : "3", top_solid_layers: "5", bottom_solid_layers: "4", brim_width: "4" },
+        { name: "Bar", fill_density: "100%", fill_pattern: "rectilinear", perimeters: "2", top_solid_layers: "4", bottom_solid_layers: "3" }, { name: "Slicer's own", fill_density: "15%", fill_pattern: "gyroid", brim_width: "3" }]);
+      same(t, `${is}: how often each is there`, [...config.matchAll(/instances_count="(\d+)"/g)].map(m => +m[1]), [6, 2, 1, 1]);
+      same(t, `${is}: the change where print_3mf.py puts it, and only there`, [one, other].map(o => (/<code [^>]*>/.exec(o["Metadata/Prusa_Slicer_custom_gcode_per_print_z.xml"] || "") || [""])[0]), ["", '<code print_z="0.7" type="0" extruder="1" color="#FFFFFF" extra="" gcode="M600"/>']);
+    }
+    // the form is print_3mf.py's to the letter, but for what this program says of itself: one of today's files, written again
+    const card = all_.find(q => q.change && q.brim === 0 && q.profile && !q.yours && meshes[q.mesh.archive].length === 1), today = unzipped(fs.readFileSync(path.join(root, card.mesh.archive))), [ex, ey] = /transform="1 0 0 0 1 0 0 0 1 (\S+) (\S+) 0"/.exec(today["3D/3dmodel.model"]).slice(1).map(Number);
+    const again = unzipped((await ThreeMF.write([{ material: card.material, color: card.color, change: card.change, pieces: [at(card, ex, ey)] }], meshes, set()))[0].data), tidied = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.replace(/<metadata name="(Title|Application)">[^<]*/g, "").split(card.name).join("").split(meshes[card.mesh.archive][0].name).join("")]));
+    none(t, `a file of today's written again is the same, ${card.mesh.archive.split("/").pop()}`, [...new Set([...Object.keys(today), ...Object.keys(again)])].filter(k => tidied(today)[k] !== tidied(again)[k]));
+    const shared = [{ ...wide, key: "s1", name: "Card", file: "p/9mm-luger/card.stl" }, { ...cube, key: "s2", name: "Card", file: "p/45-acp/card.stl" }, bar], named = unzipped((await ThreeMF.write([plate(shared.map((p, i) => at(p, 30 + i * 50, 40)))], toy, set({ slicer: "other" })))[0].data)["3D/3dmodel.model"];
+    same(t, "two pieces of one name are told apart by their folder", [...named.matchAll(/<object [^>]*name="([^"]*)"[^>]*><comp/g)].map(m => m[1]), ["Card, 9mm-luger", "Card, 45-acp", "Bar"]);
+    const colours = ["#1B1D1F", "#4A4F54", "#C9CDD0", "#ECEBE6", "#C8463D", "#D9822B", "#CDB23A", "#3F9A5B", "#3E6FB0", "#8E5BA6", "#98622C", "#7F8985"]; same(t, "colours by their names", (await ThreeMF.write(colours.map(color => plate([at({ ...bar, color }, 50, 50)], { color })), toy, set())).map(f => f.name.replace(/^plate-(\d\d)_petg_|\.3mf$/g, "")), ["black", "dark-grey", "light-grey", "white", "red", "orange", "yellow", "green", "blue", "purple", "brown", "grey"]);
+    const twice = await Promise.all([1, 2].map(() => ThreeMF.write(plates, toy, set()))); ok(t, "the same plates give the same files", twice[0].every((f, i) => Buffer.from(f.data).equals(Buffer.from(twice[1][i].data))));
+    same(t, "a piece whose mesh isn't there is named", [await refused(() => ThreeMF.write(plates, {}, set())), await refused(() => ThreeMF.write(plates, { ...toy, "toys/b.3mf": [toy["toys/b.3mf"][0]] }, set()))], ["", ""]);
+    same(t, "no plates, no files", await ThreeMF.write([], toy, set()), []);
+    // ---- a printer whose 0, 0 is the middle of its bed
+    const five = Printers.LIST.find(p => p.id === "flashforge-5m"), f5 = set({ printer: five.id, bed: five.bed }), f5files = await ThreeMF.write(plates, toy, f5); same(t, "the 5M's 0, 0 is its bed's middle, the others' its corner", Printers.LIST.filter(p => p.origin).map(p => [p.id, p.origin]), [["flashforge-5m", [-110, -110]]]);
+    await checked(t, "for the 5M", ThreeMF, f5files, plates, toy, f5, [-110, -110]); await kept(out, "blocks-5m", f5files, plates, toy, f5, ThreeMF);
+
+    // ---- the real pieces: a slider with a wall, a tray and the sorter, 9 mm, on 256 mm
+    const { list } = load(), configs = Object.fromEntries(GOODS.map(p => [p.id, p.cfg])); for (const p of GOODS) list.add(all.find(a => a.p === p && a.choice.caliber === "9mm-luger").choice);
+    const { pieces: order, missing } = list.order(configs); same(t, "an order of every product, nothing of it missing", [missing, GOODS.filter(p => !order.some(q => q.mesh.archive.startsWith(p.path))).map(p => p.id)], [[], []]);
+    const bed = Printers.LIST.find(p => p.id === "bambu-p1").bed, used = order.flatMap(p => [p, ...(p.halves || [])]), meshOf = p => meshes[p.mesh.archive][p.mesh.index];
+    let from = performance.now(); const outlines = Object.fromEntries(used.map(p => [p.key, Pack.outline(meshOf(p).vertices, meshOf(p).triangles, p.brim)])), outlined = performance.now() - from; from = performance.now(); const packed = Pack.plates(order, outlines, bed, { tests: true }), packing = performance.now() - from;
+    ok(t, `${order.length} kinds of piece, ${sum(order, p => p.qty)} in all, outlined and packed in under 5 s`, outlined + packing < 5000 && packed.plates.length > 5, `${outlined.toFixed(0)} and ${packing.toFixed(0)} ms, ${packed.plates.length} plates`); same(t, "all of them on the bed", packed.unfit, []);
+    const s = set({ slicer: "prusa", bed, printer: "bambu-p1" }); from = performance.now(); const files = await ThreeMF.write(packed.plates, meshes, s), writing = performance.now() - from, bytes = sum(files, f => f.data.length); ok(t, "written in under 15 s, in less than 30 MB", writing < 15000 && bytes < 3e7, `${writing.toFixed(0)} ms, ${(bytes / 1e6).toFixed(1)} MB`);
+    await checked(t, "the order", ThreeMF, files, packed.plates, meshes, s); await kept(out, "order", files, packed.plates, meshes, s, ThreeMF);
+    const simple = { ...s, slicer: "other" }, plainly = await ThreeMF.write(packed.plates, meshes, simple); await checked(t, "the order in the plain form", ThreeMF, plainly, packed.plates, meshes, simple); await kept(out, "order-plain", plainly, packed.plates, meshes, simple, ThreeMF);
+    const n = {}; for (const p of packed.plates) for (const q of p.pieces) n[q.piece.key] = (n[q.piece.key] || 0) + 1; same(t, "every piece as often as it was ordered", order.filter(p => p.qty && n[p.key] !== p.qty).map(p => p.name), []);
+    from = performance.now(); const shapes = new Map(), near = []; let least = Infinity;
+    for (const [k, p] of packed.plates.entries()) {
+      const lies = p.pieces.map(q => { const id = q.piece.key + q.turn, m = shapes.get(id) || flatOf(meshOf(q.piece), q.turn); shapes.set(id, m); return { q, m, box: [m.box[0] + q.x, m.box[1] + q.y, m.box[2] + q.x, m.box[3] + q.y] }; });
+      lies.forEach(({ q, m, box: b }, i) => {
+        const brim = q.piece.brim, is = `${q.piece.name} on plate ${k + 1}`; if (b[0] - brim < -HAIR || b[1] - brim < -HAIR || b[2] + brim > bed.w + HAIR || b[3] + brim > bed.d + HAIR || m.h > bed.h + HAIR) near.push(is + " passes the bed");
+        for (const [x0, y0, x1, y1] of bed.off) { const gap = betweenFlat({ ...m, x: q.x, y: q.y }, { ...rectangle(x0, y0, x1, y1), x: 0, y: 0 }, 5 + brim) - brim; if (gap < 5 - HAIR) near.push(`${is}, ${gap.toFixed(3)} mm from the corner`); }
+        for (const o of lies.slice(0, i)) { const need = 5 + brim + o.q.piece.brim; if (b[0] - o.box[2] > need + 1 || o.box[0] - b[2] > need + 1 || b[1] - o.box[3] > need + 1 || o.box[1] - b[3] > need + 1) continue; const gap = betweenFlat({ ...m, x: q.x, y: q.y }, { ...o.m, x: o.q.x, y: o.q.y }, need + 1) - need + 5; least = Math.min(least, gap); if (gap < 5 - HAIR) near.push(`${is} and ${o.q.piece.name}, ${gap.toFixed(3)} mm`); }
+      });
+    }
+    none(t, "none passes the bed, none is nearer than 5 mm to another or the corner, by the meshes' own edges", near); ok(t, "and the nearest two are no farther than they have to be", least < 7, `${least.toFixed(3)} mm, looked at in ${(performance.now() - from).toFixed(0)} ms`);
+  },
 };
 // print/list.js as a page has it, with a document and a storage of the test's own. box: the storage; null: the page has none
 function fakeStore() { const map = new Map(); return { map, getItem: k => map.has(k) ? map.get(k) : null, setItem: (k, v) => { map.set(k, String(v)); } }; }
@@ -538,6 +634,61 @@ function atRandom(seed, size) {
   return { defs, b: { w: 120 + Math.floor(next() * 20), d: 110 + Math.floor(next() * 20), h: 60, off: seed % 3 ? [] : [[0, 0, 18, 28]] } };
 }
 function whole(id) { const cfg = structuredClone(good(id).cfg), v = first(cfg.versions); v.calibers = v.calibers.map(c => expandCal(c, v.templates)); return cfg; }
+// ---- for the files; what is written is read by Python's zipfile, which knows nothing of print/threemf.js
+function unzipped(data, as = "utf8") {                 // {name: text}; an error for a ZIP that Python doesn't take whole
+  const { execFileSync } = require("child_process"), dir = fs.mkdtempSync(path.join(require("os").tmpdir(), "print-")), f = path.join(dir, "a.zip"); fs.writeFileSync(f, data);
+  try { return JSON.parse(execFileSync("python3", ["-c", "import sys, json, zipfile; z = zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(json.dumps({n: z.read(n).decode(sys.argv[2]) for n in z.namelist()}))", f, as === "latin1" ? "latin-1" : "utf-8"], { maxBuffer: 1 << 30 })); } finally { fs.rmSync(dir, { recursive: true }); }
+}
+const boxOf = v => { const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]; for (let i = 0; i < v.length; i += 3) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], v[i + k]); b[k + 3] = Math.max(b[k + 3], v[i + k]); } return b; };
+// What write() made, read back: every piece as often as it is on the plate, where the plate has it (and the bed its 0, 0), the mesh what it was; its walls by the nozzle
+async function checked(t, is, ThreeMF, files, plates, meshes, settings, origin = [0, 0]) {
+  const wrong = [], turned = { 0: "1 0 0 0 1 0", 90: "0 1 0 -1 0 0", 180: "-1 0 0 0 -1 0", 270: "0 -1 0 1 0 0" }, hash = m => require("crypto").createHash("sha1").update(m.vertices).update(m.triangles).digest("hex"), sums = new Map(), sumOf = m => sums.get(m) || sums.set(m, hash(m)).get(m);
+  for (const [i, f] of files.entries()) {
+    const back = await ThreeMF.read(f.data), want = plates[i].pieces.map(q => [sumOf(meshes[q.piece.mesh.archive][q.piece.mesh.index]), q]);
+    for (const m of back) for (const a of m.at) { const k = want.findIndex(([h, q]) => h === sumOf(m) && turned[q.turn] === a.slice(0, 6).map(x => x + 0).join(" ") && Math.abs(a[9] - origin[0] - q.x) < .01 && Math.abs(a[10] - origin[1] - q.y) < .01 && a[11] === 0); if (k < 0) wrong.push(`${m.name} in ${f.name} at ${a.slice(9, 11)}`); else want.splice(k, 1); }
+    for (const [, q] of want) wrong.push(`${q.piece.name} at ${q.x}, ${q.y} is not in ${f.name}`);
+    const walls = settings.nozzle === "0.6" ? [...(unzipped(f.data)["Metadata/Slic3r_PE_model.config"] || "").matchAll(/key="perimeters" value="(\d+)"/g)].map(m => +m[1]) : []; if (walls.some(w => w > 2)) wrong.push(`more than 2 walls in ${f.name}`);
+  }
+  if (files.length !== plates.length) wrong.push(`${files.length} files of ${plates.length} plates`);
+  none(t, `${is}: every piece in the files, read back, as often and where the plates have it`, wrong);
+}
+// With PRINT_OUT=<folder> the files stay there, with what they should hold for tools/slicer_check.py (its head says how that is written)
+async function kept(out, set, files, plates, meshes, { bed, nozzle, printer, slicer }, ThreeMF) {
+  if (!out) return; const to = path.join(out, "expect.json"), all = fs.existsSync(to) ? JSON.parse(fs.readFileSync(to)) : {}, origin = ((require("../print/printers.js").LIST.find(p => p.id === printer) || {}).origin || [0, 0]); fs.mkdirSync(out, { recursive: true });
+  files.forEach((f, i) => {
+    const name = `${set}_${f.name}`, p = plates[i], own = ThreeMF.PROVEN[slicer]; fs.writeFileSync(path.join(out, name), f.data);
+    all[name] = { bed: [bed.w, bed.d], origin, nozzle, change: own ? p.change || null : null, pieces: p.pieces.map(({ piece: q, x, y, turn }) => {
+      const { box, h } = flatOf(meshes[q.mesh.archive][q.mesh.index], turn), s = own && q.profile; return { name: q.name, box: box.map((c, k) => +(c + (k % 2 ? y : x)).toFixed(4)), h: +h.toFixed(4), ...(s && { infill: s.infill, ...(!q.yours && { walls: nozzle === "0.6" ? Math.min(2, s.walls) : s.walls, top: s.top, bottom: s.bottom }) }), ...(own && { brim: q.brim || 0 }) }; }) };
+  });
+  fs.writeFileSync(to, JSON.stringify(all, null, 1));
+}
+// A mesh from above, turned: its box, height and edges, each edge once: a wall's lie over each other
+function flatOf({ vertices: v, triangles: f }, turn) {
+  const a = turn * Math.PI / 180, c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)), n = v.length / 3, P = new Float64Array(2 * n), ids = new Map(), id = new Uint32Array(n); let h = 0;
+  for (let i = 0; i < n; i++) { const x = P[2 * i] = v[3 * i] * c - v[3 * i + 1] * s, y = P[2 * i + 1] = v[3 * i] * s + v[3 * i + 1] * c, k = x + "," + y; h = Math.max(h, v[3 * i + 2]); if (!ids.has(k)) ids.set(k, i); id[i] = ids.get(k); }
+  const seen = new Set(), E = [], box = [Infinity, Infinity, -Infinity, -Infinity]; for (let i = 0; i < 2 * n; i++) { box[i % 2] = Math.min(box[i % 2], P[i]); box[2 + i % 2] = Math.max(box[2 + i % 2], P[i]); }
+  for (let t = 0; t < f.length; t += 3) for (let k = 0; k < 3; k++) { const p = id[f[t + k]], q = id[f[t + (k + 1) % 3]]; if (p === q) continue; const key = p < q ? p * n + q : q * n + p; if (!seen.has(key)) { seen.add(key); E.push(P[2 * p], P[2 * p + 1], P[2 * q], P[2 * q + 1]); } }
+  return { box, h, edges: E, P, f };
+}
+const rectangle = (a, b, c, d) => ({ box: [a, b, c, d], edges: [a, b, c, b, c, b, c, d, c, d, a, d, a, d, a, b], P: [a, b, c, b, c, d, a, d], f: [0, 1, 2, 0, 2, 3] });
+// How near two of these come, where x, y are; 0 where one lies on the other, Infinity beyond far. Two edges that don't cross are nearest at an end of one
+function betweenFlat(A, B, far) {
+  const at = (o, i) => o.edges[i] + (i % 2 ? o.y : o.x), by = (o, e, x, y) => { const a = at(o, e), b = at(o, e + 1), c = at(o, e + 2) - a, d = at(o, e + 3) - b, k = Math.min(1, Math.max(0, ((x - a) * c + (y - b) * d) / (c * c + d * d))); return Math.hypot(a + k * c - x, b + k * d - y); };
+  const close = (o, q) => { const [a, b, c, d] = [q.box[0] + q.x - far, q.box[1] + q.y - far, q.box[2] + q.x + far, q.box[3] + q.y + far], out = []; for (let e = 0; e < o.edges.length; e += 4) if (Math.max(at(o, e), at(o, e + 2)) >= a && Math.min(at(o, e), at(o, e + 2)) <= c && Math.max(at(o, e + 1), at(o, e + 3)) >= b && Math.min(at(o, e + 1), at(o, e + 3)) <= d) out.push(e); return out; };
+  const inside = (o, q) => { const x = q.P[0] + q.x - o.x, y = q.P[1] + q.y - o.y; for (let t = 0; t < o.f.length; t += 3) { let up = 0; for (let k = 0; k < 3; k++) { const p = 2 * o.f[t + k], r = 2 * o.f[t + (k + 1) % 3]; up += Math.sign((o.P[r] - o.P[p]) * (y - o.P[p + 1]) - (o.P[r + 1] - o.P[p + 1]) * (x - o.P[p])); } if (Math.abs(up) === 3) return true; } return false; };
+  if (inside(A, B) || inside(B, A)) return 0;
+  const cells = new Map(), of = v => Math.floor(v / 8), put = (e, x, y) => { const k = x * 1e4 + y; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(e); }; let near = Infinity;      // squares of 8 mm: an edge is in each that its own box, far wider, touches
+  for (const e of close(B, A)) for (let x = of(Math.min(at(B, e), at(B, e + 2)) - far); x <= of(Math.max(at(B, e), at(B, e + 2)) + far); x++) for (let y = of(Math.min(at(B, e + 1), at(B, e + 3)) - far); y <= of(Math.max(at(B, e + 1), at(B, e + 3)) + far); y++) put(e, x, y);
+  for (const e of close(A, B)) {
+    const p = [at(A, e), at(A, e + 1), at(A, e + 2), at(A, e + 3)], met = new Set(); for (let x = of(Math.min(p[0], p[2])); x <= of(Math.max(p[0], p[2])); x++) for (let y = of(Math.min(p[1], p[3])); y <= of(Math.max(p[1], p[3])); y++) for (const g of cells.get(x * 1e4 + y) || []) met.add(g);
+    for (const g of met) {
+      const q = [at(B, g), at(B, g + 1), at(B, g + 2), at(B, g + 3)], side = ([a, b, c, d], x, y) => Math.sign((c - a) * (y - b) - (d - b) * (x - a));
+      if (side(p, q[0], q[1]) * side(p, q[2], q[3]) < 0 && side(q, p[0], p[1]) * side(q, p[2], p[3]) < 0) return 0;
+      near = Math.min(near, by(B, g, p[0], p[1]), by(B, g, p[2], p[3]), by(A, e, q[0], q[1]), by(A, e, q[2], q[3]));
+    }
+  }
+  return near;
+}
 
 (async () => {
   const asked = process.argv.slice(2), lost = asked.filter(p => !PARTS[p]); if (lost.length) { console.log(`no part ${lost.join(", ")}: there is ${Object.keys(PARTS).join(", ")}`); process.exit(1); }
