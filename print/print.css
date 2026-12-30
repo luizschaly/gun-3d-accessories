@@ -31,6 +31,7 @@ select, .bed input, .share input { width: 100%; min-height: 46px; padding: 0 12p
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; } .pair .hint { grid-column: 1 / -1; }
 .bed { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; margin: -6px 0 0; padding: 0; border: 0; } .bed label { display: grid; gap: 6px; } .bed .hint { grid-column: 1 / -1; }
 .colours, .beds, .unfit ul { list-style: none; } .colours li { display: grid; grid-template-columns: 18px 1fr 150px; gap: 12px; align-items: center; min-height: 50px; line-height: 1.4; } .colours i { width: 18px; height: 18px; border: 1px solid #59615E; border-radius: 9px; } .colours select { min-height: 44px; padding: 0 10px; font-weight: 520; }
+.colours + .more { justify-self: start; }
 .two-lines { min-height: 42px; } .three-lines { min-height: 63px; }      /* what a colour saves comes later than the plates: its room is there before it */
 .beds { display: grid; gap: 4px; } .beds li { display: grid; grid-template-columns: 62px 1fr 74px; gap: 0 12px; align-items: center; min-height: 32px; } .beds i { height: 10px; border-radius: 5px; background: rgb(255 255 255 / .06); overflow: hidden; } .beds i::before { content: ""; display: block; width: var(--part); height: 100%; border-radius: 5px; background: #59615E; }
 .beds .num { text-align: right; } .beds small { grid-column: 2 / -1; margin-bottom: 6px; font-size: 14px; line-height: 1.35; color: var(--soft); } .beds .mine { font-weight: 640; } .beds .mine small { font-weight: 440; } .beds .mine i::before { background: var(--tint); }
@@ -45,3 +46,4 @@ select, .bed input, .share input { width: 100%; min-height: 46px; padding: 0 12p
   main { padding-top: calc(var(--nav) + 40px); } h1 { font-size: 33px; } .row { flex-wrap: wrap; } .row:has(img) .what { flex-basis: calc(100% - 134px); } .row:not(:has(img)):not(:has(.step)) { flex-wrap: nowrap; } .pieces { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 360px) { .colours li { grid-template-columns: 18px 1fr 124px; } aside { padding: 20px 16px; } }
+@media (pointer: coarse) { main .btn:not(.big) { min-height: 44px; } }

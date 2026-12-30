@@ -163,6 +163,6 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .sheet { position: static; opacity: 1; visibility: inherit; translate: 0 0; scale: 1; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; } .sheet .goods { display: grid; gap: 8px; } .sheet .goods > div { grid-auto-flow: row; } .sheet .goods p { padding: 0; } .sheet .goods a { grid-row: auto; width: auto; grid-template-columns: 96px 1fr; gap: 0 14px; align-content: center; padding: 6px 0; } .sheet .goods img { grid-row: span 2; width: 96px; height: 64px; margin: 0; } .sheet .goods b { align-self: end; } .sheet .goods small { align-self: start; } .sheet .tools { width: auto; } .sheet .tools a { padding: 7px 0; }
   .foot > div { grid-template-columns: 1fr 1fr; padding-block: 44px 34px; } .foot > div > :first-child { grid-column: 1 / -1; }
 }
-@media (pointer: coarse) { .btn { min-height: 42px; } .btn.icon { width: 42px; } .seg > :is(button, a) { min-height: 36px; } .check { min-height: 44px; } }
+@media (pointer: coarse) { .btn { min-height: 42px; } .btn.icon { width: 42px; } .nav .prints { min-height: 44px; } .seg > :is(button, a) { min-height: 36px; } .check { min-height: 44px; } }
 @media (prefers-reduced-motion: no-preference) { :root.slides { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after, :root { transition: none !important; animation: none !important; } @view-transition { navigation: none; } }

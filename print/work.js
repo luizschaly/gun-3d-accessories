@@ -1,21 +1,18 @@
 "use strict";
-// The worker behind print/plates.js: it reads the 3MF files, keeps their meshes and outlines for the visit, and packs. Beside it are print/pack.js, whose own answers it takes over, and print/threemf.js.
-// {id, do: "read", archive, data: the file}  -> {id}
-// {id, do: "sizes", pieces}                  -> {id, sizes: {pieceKey: [w, d, h]}}, mm with the brim, the halves' too
-// {id, do: "pack", pieces, bed, settings}    -> {id, plates, unfit}, Pack.plates()'s
-// or {id, error} with words. A piece whose file wasn't read is such an error
+// The worker behind print/plates.js: it reads the 3MF files, outlines their pieces, and packs. Beside it are print/pack.js, whose own answers it takes over, and print/threemf.js.
+// The one script here without a name of its own: it runs in the worker only, which has no other use for it, so there is nothing to export.
+// {id, do: "outline", data: a 3MF file, want: [[outline's name, the mesh's place in the file, brim]]} -> {id, outlines: {name: Outline}}
+// {id, do: "pack", pieces, names: {pieceKey: outline's name}, outlines: {name: Outline}, those it may not have, bed, settings} -> {id, plates, unfit}, Pack.plates()'s
+// or {id, error} with words. It keeps the outlines, for they come with the order's every change; print/plates.js keeps them too, for it ends a worker whose job nobody waits for
 self.onmessage = (() => {
-  const meshes = new Map(), outlines = new Map();      // by archive; by archive, place and brim
-  function outlineOf(p) {
-    const k = p.mesh && [p.mesh.archive, p.mesh.index, p.brim].join("|"); if (outlines.has(k)) return outlines.get(k);
-    const m = p.mesh && (meshes.get(p.mesh.archive) || [])[p.mesh.index]; if (!m) throw new Error(`the shape of ${p.title || p.name} isn't there`);
-    const o = Pack.outline(m.vertices, m.triangles, p.brim); outlines.set(k, o); return o;
-  }
-  const outlined = pieces => Object.fromEntries(pieces.flatMap(p => [p, ...p.halves || []]).map(p => [p.key, outlineOf(p)]));
+  const kept = {};
   const JOBS = {
-    async read({ archive, data }) { meshes.set(archive, await ThreeMF.read(data)); },
-    sizes: ({ pieces }) => ({ sizes: Object.fromEntries(Object.entries(outlined(pieces)).map(([k, o]) => [k, [o.w, o.d, o.h]])) }),
-    pack: ({ pieces, bed, settings }) => Pack.plates(pieces, outlined(pieces), bed, settings),
+    async outline({ data, want }) {
+      const meshes = await ThreeMF.read(data), outlines = {};
+      for (const [name, index, brim] of want) { const m = meshes[index]; if (!m) throw new Error("a shape isn't in its file"); outlines[name] = kept[name] = Pack.outline(m.vertices, m.triangles, brim); }
+      return { outlines };
+    },
+    pack({ pieces, names, outlines, bed, settings }) { Object.assign(kept, outlines); return Pack.plates(pieces, Object.fromEntries(Object.entries(names).map(([key, name]) => [key, kept[name]])), bed, settings); },
   };
   return async ({ data }) => { try { self.postMessage({ id: data.id, ...await JOBS[data.do](data) }); } catch (e) { self.postMessage({ id: data.id, error: String(e && e.message || e) }); } };
 })();
