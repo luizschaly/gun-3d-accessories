@@ -1,5 +1,5 @@
 "use strict";
-// Putting it together: a scene's parts through a list of steps, for the Build it page (build.js plays them); a product's own
+// Putting it together: a scene's parts through a list of steps, for the page the printing guide opens (build.js plays them); a product's own
 // animation, or the assembly built from config.json.
 // ------------------------------------------------------------------ animations
 // An animation plays the items of a scene through a list of steps, each with a caption: parts move (at, move), fade

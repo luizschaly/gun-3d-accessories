@@ -1,7 +1,19 @@
 "use strict";
 // The playground's print list: every file the wall takes, how many times, what it takes to print, and all of them as one zip.
-// The files and their figures are Build it's (timesOf() and figuresOf(), build.js); here they are added up over the wall.
+// These are the wall's own plates, a file each. "Add to printing list" (add.js) puts the same pieces in the list, which lays them out for the reader's printer.
 //
+// The plates of the slider and the sorter name the parts on them (config.json print_files, products/README.md), each part's figures are its row in print_parts or the accessories'.
+// A part can have two rows, one of them a test's ("once")
+const extras = () => set.accessories ? set.accessories.items : [], extra = f => f.parts && extras().find(a => a.file === f.parts[0]);
+const rowsOf = (c, f) => f.parts.map(p => { const all = [...c.print_parts, ...extras()].filter(r => r.file === p); return all.find(r => !r.once === !f.once) || all[0]; });
+// How often a plate is printed for so many {units, drawers, and accessories by their ids} (wallPlates()): a test once
+function timesOf(f, need) {
+  if (f.once) return 1;
+  const it = extra(f); return Math.ceil((it ? need[it.id] || 0 : f.per === "drawer" ? need.drawers : need.units) / (f.clips || 1));
+}
+// What a plate takes: {g, t: minutes}
+function figuresOf(c, f) { const list = rowsOf(c, f).map(atNozzle); return { g: list.reduce((a, r) => a + (r.g || 0), 0), t: list.reduce((a, r) => a + minutes(r.time), 0) }; }
+
 // Which plates a wall takes, and how often: [{c, f, n, need: for so many frames, drawers or clips}], the test pieces left out. drawers and frames: [[caliber, how many]], a caliber with its variant's files and a frame by any of its drawers'; joins: {base,
 // "cover-plain", …: how many}. A plate that several calibers use is counted once for all of them
 function wallPlates(drawers, frames, joins = {}) {
@@ -32,11 +44,11 @@ const printed = s => s.PLA + s.PETG, takes = r => r.say || `${r.mat}, ${hm(r.t)}
 const changedSay = r => !r.stl.length ? "" : r.whole ? "You changed it: slice its STL" : `You changed ${r.stl.map(baseName).join(" and ")}: slice that STL in place of the one in the 3MF`;
 function printList() {
   const el = $("prints"), L = wallPrints(); if (!L.prints) { fill(el, `<p class="soft">No frames yet. Build a wall, and its files stand here.</p>`); return; }
-  const get = r => r.stl.map(f => `<button class="btn icon bare" data-stl="${esc(f)}" title="Download the changed part" aria-label="Download the changed ${esc(baseName(f))}">${icon("download")}</button>`).join("") + (r.whole ? "" : `<a class="btn icon bare" href="${esc(assetURL(r.file))}" download="${esc(r.file.split("/").pop())}" title="Download" aria-label="Download ${esc(r.name)}">${icon("download")}</a>`), c = PL.boxes[0].drawers[0].c, { id, v, front } = playKind(PL.boxes[0].drawers[0].d.id), tests = `#${PRODUCT.id}/build/${id}/${v}/1/${front !== Object.keys(set.fronts)[0] ? front + "," : ""}s2`;
+  const get = r => r.stl.map(f => `<button class="btn icon bare" data-stl="${esc(f)}" title="Download the changed part" aria-label="Download the changed ${esc(baseName(f))}">${icon("download")}</button>`).join("") + (r.whole ? "" : `<a class="btn icon bare" href="${esc(assetURL(r.file))}" download="${esc(r.file.split("/").pop())}" title="Download" aria-label="Download ${esc(r.name)}">${icon("download")}</a>`), c = PL.boxes[0].drawers[0].c;
   fill(el, `<p class="lead">${plural(L.prints, "print")} from ${plural(L.files, "file")}: ${hm(L.sum.t)} and ${g1(printed(L.sum))} g of filament.</p>
     <div class="acts"><button class="btn main" data-do="zip" title="Every file and this list, in one ZIP">${icon("download")}Download all</button><button class="btn" data-do="copy">Copy the list</button></div>
     ${nozzleMenu("pr-noz")}
-    <p class="note">The test pieces come first, before any of these: <a href="${esc(tests)}">Build it</a> has them, and what they tell.</p>
+    <p class="note">The test pieces come first, before any of these: <a href="${esc(Adding.see())}/files">the printing guide</a> has them, and what they tell. The printing list puts them first by itself.</p>
     ${L.groups.map(g => `<section><h3>${g.color ? swatch(g.color) : ""}${esc(g.name)}${g.more ? `<span class="soft">${g.more}</span>` : ""}</h3><ul class="prints">${g.rows.map(r => `<li data-file="${esc(r.file.split("/").pop())}" data-n="${r.n}"><b class="num">${r.n} ×</b><span>${esc(r.name)}<small>${esc(takes(r))}${r.stl.length ? ". " + esc(changedSay(r)) : ""}</small></span>${get(r)}</li>`).join("")}</ul></section>`).join("")}
     <p class="note">3MF projects for PrusaSlicer, a plate each. The figures are the slicer’s, brims included.${stlZip(c) ? ` For another slicer, <a href="${esc(stlZip(c, "tag"))}">the parts as STL files</a>, a ZIP per caliber.` : ""}</p>`);
   if ($("pr-noz")) $("pr-noz").onchange = e => { plan.nozzle = e.target.value; playPanel(); };
@@ -49,7 +61,7 @@ $("prints").onclick = e => {
 const zipName = r => r.file.split("/").pop().replace(/(\.\w+)$/, (r.n > 1 ? "_x" + r.n : "") + "$1"), wallName = () => `${PRODUCT.name}, ${plural(PL.boxes.length, "frame")}`;
 const wallBought = () => { const W = wallFacts(), rows = [...W.bought, ...wallBuys(W).map(r => r.join(": "))]; return rows.length ? ["", "To buy", ...rows] : []; };
 const printText = L => [wallName(), `${plural(L.prints, "print")}, ${hm(L.sum.t)}, ${g1(printed(L.sum))} g of filament with a ${plan.nozzle} mm nozzle (PrusaSlicer's estimates)`,
-  ...L.groups.flatMap(g => ["", g.name + (g.more ? ", " + g.more : ""), ...g.rows.map(r => `${r.n} x ${r.name}: ${takes(r)}. ${[!r.whole && zipName(r), changedSay(r)].filter(Boolean).join(". ")}`)]), ...wallBought(), "", "The test pieces come first: Build it has them."].join("\n") + "\n";
+  ...L.groups.flatMap(g => ["", g.name + (g.more ? ", " + g.more : ""), ...g.rows.map(r => `${r.n} x ${r.name}: ${takes(r)}. ${[!r.whole && zipName(r), changedSay(r)].filter(Boolean).join(". ")}`)]), ...wallBought(), "", "The test pieces come first: the printing guide has them."].join("\n") + "\n";
 async function printZip(b) {
   const L = wallPrints(), rows = L.groups.flatMap(g => g.rows); b.disabled = true; status("Packing the files…");
   try {

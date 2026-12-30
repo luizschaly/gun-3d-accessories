@@ -44,8 +44,8 @@ addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || Site.typing(e) || !$("open").hidden || $("app").inert || !cfg) return;
   const k = e.key.toLowerCase(), click = id => { const b = $(id); if (!b.hidden && !b.closest(".off")) b.click(); };
   if (SIDE_KEYS[k]) lookFrom(SIDE_KEYS[k]);
-  else if (k === "0") frameAll(false);
-  else if (k === "f") frameAll(true);
+  else if (k === "0") frameAll(false, buildBox());
+  else if (k === "f") frameAll(true, buildBox());
   else if (k === "m") click("measure");
   else if (k === "x") tool("cut");
   else if (k === "e" && mode === "current" && !$("apartl").hidden) tool("apart");

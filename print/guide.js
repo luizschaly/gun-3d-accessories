@@ -18,7 +18,7 @@ const Guide = (() => {
   }
 
   // ------------------------------------------------------------------ 1. what to get
-  // What a material usually takes, °C at the nozzle and on the bed, and how to treat it: the viewer's words for it before this page
+  // What a material usually takes, °C at the nozzle and on the bed, and how to treat it
   const HEAT = { PLA: ["200–220", "60"], PETG: ["230–250", "70–85"] }, CARE = { PETG: "Dry PETG strings less. Let the bed cool before you take the print off." };
   const OLD = { PLA: "planner.price.tray", PETG: "planner.price.petg" }, priceKey = m => "print.price." + m, price = m => Site.keep.get(priceKey(m)) ?? (OLD[m] && Site.keep.get(OLD[m])) ?? "";      // the prices that the viewer's planner kept are where it starts
   const buyList = ({ rows, extra, two }) => `<dl class="buy filament">${rows.map(f => `<div><dt>${dot(f.color)}${esc(`${f.material}, ${low(kit.shown(f.color))}`)}${f.none.length ? `<small>without ${esc(names(f.none))}: no estimate</small>` : ""}</dt><dd>${f.g} g</dd></div>`).join("")}`
@@ -33,8 +33,9 @@ const Guide = (() => {
       own.settings ? `Open a plate’s file in ${name}, with your own printer and filament chosen there. It sets the walls, solid layers, infill and brim of each piece.${leaves ? " Some pieces leave the walls and solid layers to you: their plates say so." : ""}` : `The files bring the shapes and their places, and no settings. Set what stands under each plate by hand, piece by piece.${slicer === "bambu" ? ` Nobody has tried these files in ${name} yet.` : ""}`,
       changes && (own.change ? colours > 1 ? "The filament change is in the files. It goes by itself if you set it so in the slicer." : "The filament change is in the files: the printer stops, and you put the second colour in." : "The files don’t have the filament change. The plates that need one say before which layer to add it."),
       bed.off.length && slicer !== "prusa" && `${slicer === "orca" ? `${name} moves a plate’s pieces together to the middle of the bed.` : "A slicer may move a plate’s pieces together to the middle of the bed."} Your printer can’t reach all of it: check that nothing lies on the hatched place before you print.`,
-      ...mats.map(m => [HEAT[m] && `${m} usually takes ${HEAT[m][0]} °C, and ${HEAT[m][1]} °C on the bed; your spool’s label goes first.`, CARE[m]].filter(Boolean).join(" "))].filter(Boolean);
+      ...mats.map(heatSays)].filter(Boolean);
   }
+  const heatSays = m => [HEAT[m] && `${m} usually takes ${HEAT[m][0]} °C, and ${HEAT[m][1]} °C on the bed; your spool’s label goes first.`, CARE[m]].filter(Boolean).join(" ");
   function testsHTML() {
     const at = s.plates.flatMap((p, i) => p.tests ? [i] : []), plate = `The <a href="calibration/">calibration plate</a> tries some of the fits in several sizes, and says which number of the design to change.`;
     return `<h3>${at.length ? "Test pieces first" : "Untried fits"}</h3><p>No fit on this site has been printed yet. ${at.length ? `${at.length > 1 ? "Plates" : "Plate"} ${plateLinks(at)} ${at.length > 1 ? "have" : "has"} the test pieces: print them before the long ones, and compare each with what its plate says should happen. If one is too tight or too loose, stop there.` : s.settings.tests ? "This order has no test pieces: try its first pieces on each other before you print the rest." : "The test pieces are left out of this order. You can put them back on the printing list."} ${plate}</p>`;
@@ -70,10 +71,16 @@ const Guide = (() => {
 
   // ------------------------------------------------------------------ 3. putting it together
   const plateLinks = on => list(on.map(i => `<a href="#guide" data-g="to" data-n="${i}"${on.length > 1 && i !== on[0] ? ` aria-label="plate ${i + 1}"` : ""}>${i + 1}</a>`));
-  // Where a step can be watched in 3D: #<product>/assemble/<caliber>/<variant>/<layers>/<flags>, the step as s<n>, counted from 1 through all that is assembled and carried. Until the viewer has that page it is Build it, which counts its steps in another way, so there without the step.
-  // For Task 7: PAGE is "assemble"
-  const PAGE = "build", watch = ({ product, caliber, variant, front }, at, split) => `viewer.html#${[product, PAGE, caliber, variant, 1, [split && "split", front && front !== Object.keys(Parts.choices(kit.configs[product]).fronts)[0] && front, PAGE === "assemble" && `s${at + 1}`].filter(Boolean).join()].filter(x => x !== "").map(encodeURIComponent).join("/").replace(/%2C/g, ",")}`;
+  // Where a step can be watched in 3D: #<product>/assemble/<caliber>/<variant>/<layers>/<flags>, the step as s<n>, counted from 1 through all that is assembled and carried (viewer/build.js reads it)
+  const PAGE = "assemble", watch = ({ product, caliber, variant, front }, at, split) => `viewer.html#${[product, PAGE, caliber, variant, 1, [split && "split", front && front !== Object.keys(Parts.choices(kit.configs[product]).fronts)[0] && front, `s${at + 1}`].filter(Boolean).join()].filter(x => x !== "").map(encodeURIComponent).join("/").replace(/%2C/g, ",")}`;
   const goods = rows => rows.map(r => `<li>${esc(r.what)}${r.much ? `: ${esc(r.much)}` : ""}${r.say ? `: ${esc(r.say)}` : ""}</li>`).join("");
+  // A reader who went to a step in 3D comes back to it: which view, which link and what was open is kept in this tab until then. The viewer's "Guide" leads to it (viewer/build.js guideAt())
+  const WATCHED = "print.watch"; let back = null; try { back = JSON.parse(sessionStorage.getItem(WATCHED)); } catch { /* no storage, or nothing of ours */ }
+  function reopen() { if (back && back.at === location.hash) for (const [k, on] of back.open || []) open.set(k, on); else back = null; }
+  function land(el) {
+    const a = back && [...el.querySelectorAll(".steps a")].find(a => a.getAttribute("href") === back.step); if (!back) return; back = null; try { sessionStorage.removeItem(WATCHED); } catch { /* as above */ }
+    if (a) { a.closest("details").open = true; a.scrollIntoView({ block: "center", behavior: "instant" }); a.focus({ preventScroll: true }); }
+  }
   const isOpen = (key, first) => paper || (open.has(key) ? open.get(key) : first);
   function categoryHTML(c, sec, first, alone) {
     const shown = isOpen(c.key, first), { choice } = sec.members[0], warns = [...c.cuts.length ? [c.cuts[0].warn] : [], ...c.steps.filter(x => x.warn).map(x => `${x.title}: ${x.warn}`)], called = l => names(l.map(low)), pieces = c.pieces.filter(p => p.qty > 0);
@@ -83,13 +90,13 @@ const Guide = (() => {
     const cuts = c.cuts.length ? `<p>${esc(c.cuts[0].say)}</p><p>${c.cuts.map(x => `<a href="${esc(x.file)}" download>Cut sheet for ${esc(x.name)}</a>`).join(", ")}</p><p class="warn">${esc(c.cuts[0].warn)}</p>` : "";
     return `<div class="cat plate" data-k="${esc(c.key)}"><details data-cat="${esc(c.key)}"${shown ? " open" : ""}><summary><h4>${esc(c.category)}</h4><span>${esc(line)}</span></summary><ol class="three">`
       + `<li><h5>Acquiring materials</h5>${c.buy.length ? `<ul>${goods(c.buy)}</ul>${cuts}` : "<p>Nothing to buy for this but filament.</p>".replace(" but filament", pieces.length ? " but filament" : "")}</li><li><h5>Printing</h5>${print}${absent}${alone && pieces.length ? `<p class="acts"><button class="btn" data-g="add">Add to printing list</button>${added ? "<span>Added</span>" : ""}</p>` : ""}</li>`
-      + `<li><h5>Assembling</h5>${c.steps.length ? `<ol class="steps">${c.steps.map(x => `<li><div><b>${esc(x.title)}</b>${para(x.say)}${x.warn ? `<p class="warn">${esc(x.warn)}</p>` : ""}</div><a href="${esc(watch(choice, x.at, sec.split))}">Watch it in 3D<span class="sr">: ${esc(x.title)}</span></a></li>`).join("")}</ol>` : "<p>No step of its own.</p>"}</li></ol></details>`
+      + `<li><h5>Assembling</h5>${c.steps.length ? `<ol class="steps">${c.steps.map(x => `<li><div><b>${esc(x.title)}</b>${para(x.say)}${x.warn ? `<p class="warn">${esc(x.warn)}</p>` : ""}</div><a href="${esc(watch(choice, x.at, sec.split))}" data-g="watch" data-id="${esc(choice.product)}">Watch it in 3D<span class="sr">: ${esc(x.title)}</span></a></li>`).join("")}</ol>` : "<p>No step of its own.</p>"}</li></ol></details>`
       + `<div class="shut">${absent}${warns.length ? `<ul class="warns">${warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}</div></div>`;
   }
   function sectionHTML(sec, i, alone) {
     const { about, members, n } = sec, unit = low(about.unit), whole = Number.isInteger(n);
     const who = m => m.of.map(([k, wall]) => wall ? `${many(k, "drawer")} of ${low(wall)}` : members.length > 1 || m.of.length > 1 ? `${k} ×` : "").filter(Boolean).join(" and "), says = m => [who(m), Order.choiceSays(m.choice, kit.configs, kit.of)].filter(Boolean).join(who(m).endsWith("×") ? " " : ": ");
-    return `<section class="product" data-k="${esc(sec.categories[0].key)}">${alone ? "" : `<header>${kit.picture(sec.product)}<div><h3>${esc(kit.of(sec.product))}${whole ? `, ${esc(count(n, unit))}` : ""}</h3>${members.map(m => `<p>${esc(says(m))}</p>`).join("")}</div></header>`}${about.note ? `<p class="hint untried">${esc(about.note)}</p>` : ""}${sec.buy.length ? `<ul class="gets">${goods(sec.buy)}</ul>` : ""}${sec.categories.map((c, k) => categoryHTML(c, sec, !i && !k, alone)).join("")}</section>`;
+    return `<section class="product" data-k="${esc(sec.categories[0].key)}">${alone ? "" : `<header>${kit.picture(sec.product)}<div><h3>${esc(kit.of(sec.product))}${whole ? `, ${esc(count(n, unit))}` : ""}</h3>${members.map(m => `<p>${esc(says(m))}</p>`).join("")}</div></header>`}${about.note ? `<p class="hint untried">${esc(about.note)}</p>` : ""}<p class="readme">${link(Parts.folder(sec.product), "More about this product")}</p>${sec.buy.length ? `<ul class="gets">${goods(sec.buy)}</ul>` : ""}${sec.categories.map((c, k) => categoryHTML(c, sec, !i && !k, alone)).join("")}</section>`;
   }
   const buildHTML = (title, sections, alone) => part("build", title, `<p>No fit has been printed yet, so every step is how it should go, not how it went.</p>${sections.map((sec, i) => sectionHTML(sec, i, alone)).join("")}`);
 
@@ -109,7 +116,7 @@ const Guide = (() => {
     if (!ready) { s = null; kit.into(el, `<h1 tabindex="-1">Printing guide</h1><p class="lead">${esc(says)}</p><p class="acts">${retry ? kit.again : ""}<a class="btn${retry ? "" : " main"}" href="#list">Go to the printing list</a></p>`); return; }
     const rows = PrintList.all(), { plates, unfit } = result, goods_ = [...new Set(rows.filter(r => r.n && kit.configs[r.product]).map(r => r.product))], lie = plates.flatMap(p => p.pieces.map(q => q.piece)), sections = Order.sections(rows, kit.configs, { plates, unfit, pieces: order.pieces }), sources = [...new Set(sections.map(x => x.about.source).filter(Boolean))];
     s = { settings, plates, unfit, sections, keys: Order.keys(plates), layer: Order.layerOf(goods_, kit.configs, settings.nozzle), source: list(sources), brims: sections.every(x => x.about.brims), petg: order.pieces.some(p => order.changed.has(p.key)), bill: { rows: Order.filament(lie, settings.nozzle), two: Order.second(lie), extra: Order.shopping(rows, kit.configs, order.pieces, settings.tests) } };
-    kit.into(el, `<div class="opening"><div><h1 tabindex="-1">Printing guide</h1><p class="lead">${esc(printerSays())}. <a href="#list">Change</a></p></div><div>${mainButton()}${said("all")}</div></div>${jumpHTML()}${readyHTML()}${platesHTML()}${buildHTML("3. Build", s.sections)}${filesHTML()}`); mark();
+    reopen(); kit.into(el, `<div class="opening"><div><h1 tabindex="-1">Printing guide</h1><p class="lead">${esc(printerSays())}. <a href="#list">Change</a></p></div><div>${mainButton()}${said("all")}</div></div>${jumpHTML()}${readyHTML()}${platesHTML()}${buildHTML("3. Build", s.sections)}${filesHTML()}`); land(el); mark();
   }
   const printerSays = () => { const { nozzle, colours, bed } = s.settings; return `${kit.printer() || `A bed of ${bed.w} × ${bed.d} mm, ${bed.h} high`}, ${nozzle} mm nozzle, ${colours > 1 ? `${colours} colours` : "one colour"} at a time`; };
 
@@ -117,9 +124,17 @@ const Guide = (() => {
   function see(el, withKit, choice) {
     kit = withKit; redraw = () => see(el, withKit, choice); s = null; if (JSON.stringify(one) !== JSON.stringify(choice)) { one = choice; added = ""; } const { product } = choice, cfg = kit.configs[product], path = Parts.folder(product), about = Parts.about(cfg, choice), { nozzle } = PrintList.settings(), row = { ...choice, n: 1 }, mine = PrintList.all().find(r => ["product", "caliber", "variant", "front"].every(k => r[k] === choice[k]));
     const all = [...Parts.pieces(cfg, path, choice).filter(p => !p.once), ...Parts.wall(cfg, path, 1)], titles = Parts.titles(all), pieces = all.map((p, i) => ({ ...p, title: titles[i] })).filter(p => p.qty), lie = pieces.flatMap(p => Array(p.qty).fill(p)), unit = low(about.unit), bill = { rows: Order.filament(lie, nozzle), two: Order.second(lie), extra: Order.shopping([row], kit.configs, pieces, false) };
-    kit.into(el, `<h1 tabindex="-1">${esc(kit.of(product))}</h1><p class="lead">${esc(Order.choiceSays(choice, kit.configs, kit.of))}</p><p class="acts"><button class="btn main" data-g="add">Add to printing list</button><a class="btn" href="viewer.html#${esc(product)}">See it in 3D</a><a class="btn" href="#list">Go to the printing list</a></p><p class="made">${esc(added || (mine && mine.n ? `It is on your printing list, ${mine.n} ×.` : ""))}</p>`
+    reopen(); kit.into(el, `<h1 tabindex="-1">${esc(kit.of(product))}</h1><p class="lead">${esc(Order.choiceSays(choice, kit.configs, kit.of))}</p><p class="acts"><button class="btn main" data-g="add">Add to printing list</button><a class="btn" href="viewer.html#${esc(product)}">See it in 3D</a><a class="btn" href="#list">Go to the printing list</a></p><p class="made">${esc(added || (mine && mine.n ? `It is on your printing list, ${mine.n} ×.` : ""))}</p>`
       + part("takes", "What it takes", `<h3>To buy, for one ${esc(unit)}</h3>${buyList(bill)}<p class="hint">With a ${nozzle} mm nozzle. ${about.source ? `Grams are ${esc(about.source)}, without waste.` : ""}</p><h3>To print</h3><ul class="toprint">${pieces.map(p => `<li>${dot(p.color)}<div><b>${esc(count(p.qty, p.name, p.title))}</b><span>${esc(`${p.material}, ${low(kit.plainName(p.color))}`)}</span>${Order.notes([p]).map(x => para(x.note)).join("")}</div></li>`).join("")}</ul><p class="hint">On the printing list these come together with everything else you print, on full plates for your printer, with the test pieces.</p>`)
-      + buildHTML("How it goes together", Order.sections([row], kit.configs, { plates: null, pieces }), true));
+      + buildHTML("How it goes together", Order.sections([row], kit.configs, { plates: null, pieces }), true) + ownFiles(cfg, choice, about)); land(el);
+  }
+  // The product's own files, for who wants one of them and no list: each plate as the site laid it out, whatever the reader's printer is; and the test pieces, which are on no list of what it takes
+  function ownFiles(cfg, choice, about) {
+    const { plates, cut, settings } = Parts.files(cfg, choice), repo = kit.repository(), tests = plates.filter(p => p.once), rest = plates.filter(p => !p.once), load = (file, name) => `<a href="${esc(file)}" download aria-label="Download ${esc(name)}">Download</a>`;
+    const rows = l => `<ul class="toprint own">${l.map(p => `<li><div><b>${esc(p.name)}</b><span>${esc(p.material)}${p.bed ? `, for a bed of ${p.bed[0]} × ${p.bed[1]} mm` : ""}</span>${para(p.say)}</div>${load(p.file, p.name)}</li>`).join("")}</ul>`;
+    return part("files", "Files", `<p>The site’s own plates, a 3MF project for PrusaSlicer each, with the brims and settings of its pieces. Your printer and filament are chosen there. No plate has been printed yet.</p><p class="hint">On the printing list the same pieces are laid out for your own printer and slicer, as often as you need them.</p>`
+      + `${tests.length ? `<h3>Test pieces first</h3><p>No fit has been tried in print. Print these before the long ones, once, and compare each with what stands beside it.</p>${rows(tests)}<h3>What it is made of</h3>` : ""}${rows(rest)}${cut ? `<h3>On paper</h3><ul class="toprint own"><li><div><b>Cut sheet for the foam</b><p>Print it at 100 %.</p></div>${load(cut, "the cut sheet for the foam")}</li></ul>` : ""}`
+      + `<h3>In another slicer</h3><div class="says">${[settings ? `It opens the parts without their settings. Set them there: ${settings}.` : "It opens the parts without their settings. Take the walls, infill and brims from the guide of your printing list: it has them under each plate.", ...[...new Set(plates.map(p => p.material))].map(heatSays)].map(para).join("")}</div>${repo && about.stl ? `<p>${link(`https://github.com/${repo}/releases/download/${about.stl}`, "The parts as STL files")}, one ZIP from the project’s releases on GitHub: every part as it prints, the test pieces too.</p>` : ""}`);
   }
 
   // ------------------------------------------------------------------ making files
@@ -153,6 +168,7 @@ const Guide = (() => {
       copied = { ok, text }; redraw(); kit.say(ok ? "The list is copied." : "It couldn’t be copied by itself. It is in a field."); const f = document.querySelector("#view-guide .copy textarea"); if (f) { f.focus(); f.select(); }
     },
     to(a, e) { e.preventDefault(); const li = document.querySelector(`#view-guide [data-plate="${a.dataset.n}"]`); if (li) { if (li.hidden) { peek = li.dataset.k; redraw(); } li.scrollIntoView({ block: "start" }); li.focus({ preventScroll: true }); } },
+    watch(a) { try { sessionStorage.setItem(WATCHED, JSON.stringify({ at: location.hash, product: a.dataset.id, step: a.getAttribute("href"), open: [...open, ...[...document.querySelectorAll(".view:not([hidden]) details[data-cat]")].map(d => [d.dataset.cat, d.open])] })); } catch { /* no storage: the way back leads to the product's own page */ } },
     part(a, e) { e.preventDefault(); const h = document.querySelector(`#view-guide > [data-k="${a.dataset.part}"] > h2`); if (h) { h.parentElement.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); mark(); } },
     dismiss() { PrintList.dropped(false); const h = document.querySelector('#view-guide > [data-k="plates"] > h2'); if (h) h.focus({ preventScroll: true }); },
     add() { const i = PrintList.add({ ...one, n: 1 }); added = i < 0 ? "Your printing list is full, so it wasn’t added." : `Added. It is on your printing list, ${PrintList.all()[i].n} ×.`; kit.say(added); redraw(); },

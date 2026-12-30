@@ -4,5 +4,5 @@ $("app").inert = false;
 new ResizeObserver(() => { relayout(true); redraw(); }).observe(canvas);
 const changed = new ResizeObserver(() => { document.body.style.setProperty("--card", $("card").offsetHeight + "px"); glide(); relayout(); });
 for (const id of ["top", "card"]) changed.observe($(id));
-if (!gl) { $("app").classList.add("flat"); $("open").innerHTML = '<p>This browser can\'t draw the models: it needs WebGL 2. Update it, or turn on hardware acceleration in its settings. The steps and the files of Build it work without.</p>'; $("open").hidden = false; }
+if (!gl) { $("app").classList.add("flat"); $("open").innerHTML = '<p>This browser can\'t draw the models: it needs WebGL 2. Update it, or turn on hardware acceleration in its settings. The steps on the card work without, and so does the <a href="print.html">printing guide</a>.</p>'; $("open").hidden = false; }
 boot();

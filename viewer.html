@@ -37,7 +37,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
 <link rel="stylesheet" href="site/site.css?v=109783d8">
-<link rel="stylesheet" href="viewer/viewer.css?v=9d319246">
+<link rel="stylesheet" href="viewer/viewer.css?v=2e92daeb">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
 </script>
@@ -58,7 +58,6 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     <div class="seg" id="modes" role="group" aria-label="Show">
       <button id="m-current" aria-pressed="true" title="Look at it, and change its parts">Editor</button>
       <button id="m-try" aria-pressed="false" hidden title="Pick it up, open it, tip it over: live physics">Try it</button>
-      <button id="m-build" aria-pressed="false" hidden title="What to buy, print and put together, step by step">Build it</button>
       <button id="m-play" aria-pressed="false" hidden title="Build a wall of frames">Playground</button>
       <button id="m-sim" aria-pressed="false" hidden title="Watch recorded pours of the physics test">Simulate</button>
       <button id="m-live" aria-pressed="false" hidden title="Drop cases in and turn the crank: live physics">Try it</button>
@@ -66,7 +65,11 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     <span class="push"></span>
     <button class="btn bare search" data-icon="search" aria-label="Search"><b>Search</b><span aria-hidden="true"></span></button>
     <button class="btn icon bare" id="share" data-icon="link" title="Copy a link to this view" aria-label="Copy a link to this view"></button>
-    <button class="btn main" id="getfiles" data-icon="download" title="What to print for this one, and its files" hidden>Files</button>
+    <a class="btn bare" id="howto" hidden title="Its steps in the printing guide, and what it takes">How it goes together</a>
+    <!-- the printing list (add.js): the button that adds what is on show, and the way there. What it says of that lies over the navbar, beside it -->
+    <div id="adds"><button class="btn main" id="toadd"><span class="long">Add to printing list</span><span class="mid">Add to list</span><small id="addown" hidden>standard part</small></button><a class="btn" id="tolist" href="print.html#list" data-icon="build" title="The printing list"><b class="count"></b></a>
+      <div id="added" hidden><p id="addedsay"></p><a href="print.html#list">Open the list</a></div></div>
+    <p id="addsaid" class="sr" role="status"></p>
   </header>
 
   <div id="cube" role="group" aria-label="Look from"></div>
@@ -76,7 +79,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     <button id="cfold" title="Hide the card (P)" aria-label="Hide the card" aria-expanded="true"></button><i id="cplate" class="ground" aria-hidden="true"></i>
     <div id="ctop" class="ctop">
       <button class="btn icon bare" id="cback" data-icon="back" title="Back (Esc)" aria-label="Back"></button><h2 id="ctitle" class="ctitle" tabindex="-1"></h2>
-      <div class="cline" data-for="build"><button id="bwhat" class="what" data-go="choose" title="What to build"></button><button id="bnum" class="num" data-go="steps" title="All steps"></button></div>
+      <div class="cline" data-for="assemble"><a id="bguide" href="print.html#guide" data-icon="back" title="Back to the printing guide" aria-label="Guide, back to the printing guide">Guide</a><button id="bwhat" class="what" data-go="choose" title="Which one to put together"></button><button id="bnum" class="num" data-go="steps" title="All steps"></button></div>
       <div class="cline" data-for="current"><button id="mdetails" data-go="details"></button><button id="mparts" data-go="parts"></button></div>
       <div class="cline" data-for="try"><button id="twhat" class="what" data-go="trywhat" title="What to try"></button><button id="tweight" class="num" data-go="weights" title="What it weighs"></button></div>
       <div class="cline" data-for="playground"><button id="wframes" data-go="frames">Frames</button><button id="wprints" data-go="prints">Print list</button><button id="woptions" data-go="options">Options</button></div>
@@ -90,7 +93,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <p class="say" id="msay"></p>
       <div data-takes="cals"></div>
       <div class="lines"><div data-takes="variantl"></div><div data-takes="frontl"></div><div data-takes="roundsl"></div></div>
-      <div class="acts"><button class="btn main" id="mbuild" title="What to buy, print and put together, step by step">Build it</button></div>
+      <div class="acts" id="mhows"><a class="btn main" id="mhow" title="Its steps in the printing guide, and what it takes">How it goes together</a></div>
     </div>
     <div class="face" data-face="details" data-title="Details" data-for="current" role="region" aria-labelledby="ctitle">
       <div class="stack" id="info"></div>
@@ -119,26 +122,19 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <div data-takes="heat"></div>
       <div id="stressnote"></div>
     </div>
-    <div class="face" data-face="step" data-main data-for="build" role="region" aria-labelledby="bname">
-      <div id="way" role="slider" tabindex="0" aria-label="Step" aria-valuemin="1"><i></i><i></i><i></i><i></i><b hidden></b></div>
+    <div class="face" data-face="step" data-main data-for="assemble" role="region" aria-labelledby="bname">
+      <div id="way" role="slider" tabindex="0" aria-label="Step" aria-valuemin="1"><b hidden></b></div>
+      <p id="bcat" class="soft"></p>
       <h2 class="name" id="bname" tabindex="-1"></h2>
       <div id="bsay"></div>
-      <div id="bfigs"></div>
-      <div id="blinks"></div>
-      <div class="acts"><div id="bdo"></div>
+      <div class="acts"><button class="btn main" id="bmain">Next step</button>
         <button class="btn icon" id="bback" data-icon="back" title="The step before (←)" aria-label="The step before"></button>
-        <button class="btn icon" id="bplay" aria-label="Play"></button>
-        <button class="btn icon" id="bnext" data-icon="next" title="The next step (→)" aria-label="The next step"></button></div>
+        <button class="btn icon" id="bplay" aria-label="Play"></button></div>
     </div>
-    <div class="face stack" id="piece" data-face="piece" data-for="build" role="region" aria-labelledby="ctitle"></div>
-    <div class="face stack" id="plate" data-face="plate" data-title="Files and pieces" data-for="build" role="region" aria-labelledby="ctitle"></div>
-    <div class="face stack" id="steps" data-face="steps" data-title="All steps" data-for="build" role="region" aria-labelledby="ctitle"></div>
-    <div class="face files" id="files" data-face="files" data-title="All files" data-for="build" role="region" aria-labelledby="ctitle"></div>
-    <div class="face stack" id="planner" data-face="plan" data-for="build" role="region" aria-labelledby="ctitle"></div>
-    <div class="face" data-face="choose" data-title="What to build" data-for="build" role="region" aria-labelledby="ctitle">
+    <div class="face stack" id="steps" data-face="steps" data-title="All steps" data-for="assemble" role="region" aria-labelledby="ctitle"></div>
+    <div class="face" data-face="choose" data-title="Which one to put together" data-for="assemble" role="region" aria-labelledby="ctitle">
       <div data-takes="cals"></div>
       <div class="lines"><div data-takes="variantl"></div><div data-takes="frontl"></div><div data-takes="layersl"></div><div data-takes="splitl"></div></div>
-      <div id="bsum"></div>
     </div>
     <div class="face" data-face="try" data-main data-for="try" role="region" aria-labelledby="tname">
       <h2 class="name" id="tname" data-now tabindex="-1"></h2>
@@ -221,7 +217,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <div class="acts"><button class="btn main" id="lmix" title="Two of each caliber">Mixed handful</button><button class="btn" id="lempty" title="Take every case out">Empty it</button></div>
     </div>
     <div class="face stack" id="live" data-face="results" data-title="Results" data-for="live" role="region" aria-labelledby="ctitle"></div>
-    <div class="face" data-face="view" data-title="View" data-for="current build try playground simulate live" role="region" aria-labelledby="ctitle">
+    <div class="face" data-face="view" data-title="View" data-for="current assemble try playground simulate live" role="region" aria-labelledby="ctitle">
       <div class="range" id="apartl" data-for="current"><label for="apart">Taken apart</label><output id="apartv" for="apart"></output><input type="range" id="apart" min="0" max="100" value="0"></div>
       <div id="cutting">
         <div class="line"><span>Cut</span>
@@ -284,27 +280,28 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
   <input type="file" id="folder" webkitdirectory multiple hidden>
 </main>
 <!-- the viewer's code, in order: each file uses what the ones before it define (viewer/README.md) -->
-<script src="site/site.js?v=abc39709"></script>
+<script src="site/site.js?v=03ad88fb"></script>
 <script src="site/lineup.js?v=3572f0e5"></script>
 <script src="viewer/files.js?v=fabc7fcf"></script>
 <script src="viewer/folder.js?v=96774a92"></script>
 <script src="viewer/config.js?v=3b563abf"></script>
-<script src="viewer/ui.js?v=2b153ae0"></script>
+<script src="viewer/ui.js?v=2cdcafaa"></script>
 <script src="viewer/card.js?v=7f4c0a48"></script>
 <script src="viewer/space.js?v=bf7f78de"></script>
 <script src="viewer/shade.js?v=ba5cf745"></script>
 <script src="viewer/mesh.js?v=1d090f62"></script>
 <script src="viewer/stack.js?v=c2d46eee"></script>
 <script src="viewer/render.js?v=7be9192e"></script>
-<script src="viewer/view.js?v=00d562f8"></script>
-<script src="viewer/products.js?v=5d77f4aa"></script>
+<script src="viewer/view.js?v=c33499b9"></script>
+<script src="viewer/products.js?v=1dc30dd6"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
 <script src="viewer/edit.js?v=910f6bab"></script>
 <script src="viewer/parts.js?v=23271ec3"></script>
-<script src="print/parts.js?v=b5497941"></script>
-<script src="viewer/anim.js?v=72c73633"></script>
-<script src="viewer/planner.js?v=15e9f8b1"></script>
-<script src="viewer/playground.js?v=796e114f"></script>
+<script src="print/parts.js?v=421c32ca"></script>
+<script src="print/list.js?v=cddf7ca3"></script>
+<script src="viewer/anim.js?v=a0fac037"></script>
+<script src="viewer/planner.js?v=80443601"></script>
+<script src="viewer/playground.js?v=6bb906ce"></script>
 <script src="viewer/simulate.js?v=6969c30d"></script>
 <script src="viewer/machine.js?v=73d02bdb"></script>
 <script src="viewer/live.js?v=dd4942a4"></script>
@@ -312,10 +309,10 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/strength.js?v=b967daa8"></script>
 <script src="viewer/stress.js?v=c1f56967"></script>
 <script src="viewer/shelf.js?v=ad898dce"></script>
-<script src="viewer/prints.js?v=80a85fb6"></script>
-<script src="viewer/printing.js?v=01ec118b"></script>
-<script src="viewer/build.js?v=263eaa6c"></script>
-<script src="viewer/commands.js?v=2cc49e46"></script>
-<script src="viewer/start.js?v=bd5b5631"></script>
+<script src="viewer/prints.js?v=351f4934"></script>
+<script src="viewer/build.js?v=2efe6615"></script>
+<script src="viewer/add.js?v=95fc8310"></script>
+<script src="viewer/commands.js?v=f88762eb"></script>
+<script src="viewer/start.js?v=5ee38eeb"></script>
 </body>
 </html>

@@ -76,13 +76,14 @@ $("menu").addEventListener("toggle", () => {
   const modes = $("modes").offsetWidth ? [] : [...$("modes").children].filter(b => !b.hidden);
   $("menulist").innerHTML = byCategory().map(([name, goods]) => `<div role="group" aria-label="${esc(name)}"><p class="of" aria-hidden="true">${esc(name)}</p>${goods.map(p => item(INDEX.products.indexOf(p), "product", p.name, p === PRODUCT)).join("")}</div>`).join("")
     + (modes.length ? "<hr>" + modes.map(b => item(b.id, "mode", b.textContent, b.getAttribute("aria-pressed"))).join("") : "")
+    + (buildOK() ? `<hr><button class="opt" data-act="howto">How it goes together</button>` : "")
     + `<hr><button class="opt" data-act="folder">Open a folder…${icon("folder")}</button>`;
 });
 $("menulist").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   $("menu").open = false; $("menu").querySelector("summary").focus({ preventScroll: true });
   if (b.dataset.act === "product") pickProduct(INDEX.products[b.dataset.n]);
-  else if (b.dataset.act === "mode") $(b.dataset.n).click();
+  else if (b.dataset.act === "mode") $(b.dataset.n).click(); else if (b.dataset.act === "howto") location.href = Adding.see();
   else $("folder").click();
 };
 addEventListener("pointerdown", e => { if (!$("menu").contains(e.target)) $("menu").open = false; });

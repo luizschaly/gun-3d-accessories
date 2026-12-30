@@ -98,6 +98,8 @@ class Site:
         test = self.configs["sorter"]["simulation"]["test"]
         for g in self.goods.values():
             g["text"] = g["text"].format(right=test["right"], cases=test["cases"])
+        for k, g in self.goods.items():      # its own page of the printing guide, for its first caliber and usual variant; site/home.js puts the chosen caliber there
+            g["see"] = f'print.html#see/{g["id"]}/{next(iter(of[k]))}/{self.configs[k].get("default_variant", "insert")}'
 
     def facts(self):
         """#facts, what site/home.js works with."""
@@ -121,14 +123,14 @@ def spaced(text):
 
 def card(g, figures):
     """A product's card. The picture is the "Open in 3D" button once more, larger: one of them is enough for the keyboard and for a screen reader. Without JavaScript the navbar's picture stands in."""
-    act = lambda to, words, kind: f'<a class="btn {kind}" href="viewer.html#{to}" aria-label="{words}: {html.escape(g["title"])}">{words}</a>'      # noqa: E731
+    act = lambda to, words, kind: f'<a class="btn {kind}" href="{to}" aria-label="{words}: {html.escape(g["title"])}">{words}</a>'      # noqa: E731
     return f'''    <article class="card plate" id="{g["id"]}" data-turn>
       <a class="stage" href="viewer.html#{g["show"]}" tabindex="-1" aria-hidden="true"><svg class="bed" viewBox="-100 -50 200 100" preserveAspectRatio="none"><use href="#bed"/></svg><span class="shot" data-frames="{g["frames"]}"><noscript><img src="assets/site/{g["frames"]}.webp" width="428" height="236" alt=""></noscript></span></a>
       <h3>{html.escape(g["title"])}</h3>
       <p>{spaced(g["text"])}</p>
       <p class="has" hidden></p>
       <dl>{"".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in figures)}</dl>
-      <div class="acts">{act(g["show"], "Open in 3D", "main")}{act(g["print"], "Print files", "bare")}</div>
+      <div class="acts">{act("viewer.html#" + g["show"], "Open in 3D", "main")}{act(g["see"], "Print files", "bare")}</div>
     </article>'''
 
 

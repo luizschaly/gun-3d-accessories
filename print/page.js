@@ -4,7 +4,7 @@
 // What only this page knows, and forgets when it closes: which rows are unfolded, what "Undo" brings back, and what stands in the fields of a bed of one's own. The configs have nothing but products: an address can ask for "constructor"
 const PrintPage = (() => {
   const view = name => $("view-" + name), OWN = { petg: [], same: {} };      // OWN: an order as the products have it
-  const configs = Object.create(null), failed = new Set(), open = new Set(); let index = null, plates = null, before = null, agreed = Site.keep.get("print.agreed") || "", undo = null, draft = null, shared = "", copied = null, hand = null;      // plates: Plates' result; before: the one before it for the same bed, shown pale until the new one is there; agreed: which pieces, on which bed, the reader leaves out: kept, for the guide is used for days; undo: a link of the list that was emptied; copied: what is said after Share by link; hand: the field that was just typed in
+  const configs = Object.create(null), failed = new Set(), open = new Set(); let asked = "", index = null, plates = null, before = null, agreed = Site.keep.get("print.agreed") || "", undo = null, draft = null, shared = "", copied = null, hand = null;      // plates: Plates' result; before: the one before it for the same bed, shown pale until the new one is there; agreed: which pieces, on which bed, the reader leaves out: kept, for the guide is used for days; undo: a link of the list that was emptied; copied: what is said after Share by link; hand: the field that was just typed in
 
   // ------------------------------------------------------------------ words
   const { low, up, many, list, count, plainName, colourNames, wallNames } = Order;      // the guide has the same words
@@ -150,8 +150,7 @@ const PrintPage = (() => {
     if (pla.some(k => !s.petg.includes(k))) PrintList.settings({ petg: pla }); syncing = false;
   }
   function draw() {
-    if (syncing) return; const count = PrintList.count(); for (const c of document.querySelectorAll(".nav .count")) { c.hidden = false; c.textContent = count; }
-    const [at, more] = place(); if (at === "share") { if (shared) askShare(shared); return; } if (at === "see") { drawSee(more); return; } if (waits() && !loading) fill();      // what isn't here yet says so
+    if (syncing) return; const [at, more] = place(); if (at === "share") { if (shared) askShare(shared); return; } if (at === "see") { drawSee(more); return; } if (waits() && !loading) fill();      // what isn't here yet says so
     settle(); const order = PrintList.order(configs), own = PrintList.order(configs, OWN).pieces, s = PrintList.settings();
     order.changed = new Set(own.filter(p => p.material === "PLA").map(p => PrintList.printed(p)).filter(p => p.material === "PETG").map(p => p.key));
     names = colourNames([...new Set([...own.map(p => p.color), ...own.map(p => s.same[p.color]).filter(Boolean)])]);
@@ -173,6 +172,7 @@ const PrintPage = (() => {
     if (!configs[product]) { into(el, `<h1 tabindex="-1">${esc(of(product))}</h1><p class="lead">Its parts didn’t come.</p><p class="acts">${again}<a class="btn" href="#list">Go to the printing list</a></p>`); return; }
     const { calibers, variants, fronts } = Parts.choices(configs[product]), [caliber, variant, front] = choice, known = (l, k) => k && Object.hasOwn(l, k) ? k : Object.keys(l)[0];      // what the product hasn't is its first
     Guide.see(el, kit, { product, caliber: calibers.some(c => c.id === caliber) ? caliber : calibers[0].id, variant: known(variants, variant), front: known(fronts, front) });
+    await null; if (here() && choice.at(-1) === "files" && asked !== location.href) { asked = location.href; const h = el.querySelector('[data-k="files"] h2'); if (h) { h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); } }      // …/files: right to them, once
   }
 
   // ------------------------------------------------------------------ a list that somebody shared: shown and asked about; the reader's own stays as it is until they say so
@@ -197,6 +197,7 @@ const PrintPage = (() => {
   function place() { const [name, ...rest] = location.hash.slice(1).split("/"); return Object.hasOwn(VIEWS, name) && (rest.length > 0) === (name === "share" || name === "see") ? [name, name === "see" ? rest.map(s => { try { return decodeURIComponent(s); } catch { return ""; } }) : rest.join("/")] : ["list"]; }
   const leave = () => { history.replaceState(null, "", "#list"); go(); };
   function go(first) {
+    asked = "";
     const [name, more] = place(); if (location.hash && name === "list" && location.hash !== "#list") history.replaceState(null, "", "#list");
     for (const v of Object.keys(VIEWS)) view(v).hidden = v !== name; document.title = `${VIEWS[name]} | Gun 3D`; copied = null;
     $("skip").textContent = name === "list" ? "Skip to the list" : "Skip to the text"; if (name === "share") drawShare(more); draw();

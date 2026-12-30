@@ -139,7 +139,7 @@ const Parts = (() => {
   }
 
   // ------------------------------------------------------------------ the wall
-  // What so many frames take to stand as a wall, by the accessories' ids; wallFor() in viewer/planner.js has the same sums, and the reasons. Columns no higher than one is safe, as even as they get: each has a base with
+  // What so many frames take to stand as a wall, by the accessories' ids; the reasons are in the slider's README. Columns no higher than one is safe, as even as they get: each has a base with
   // two feet, a cover, a tie and its pin. Two clips go into every seam over each other, under each frame and under the cover, and one between two frames side by side
   function wallNeeds({ column }, frames) {
     const n = Math.ceil(frames / column), beside = n && frames - Math.ceil(frames / n);      // all but the fullest column's have one at their side
@@ -241,12 +241,17 @@ const Parts = (() => {
   // What is bought for a wall, from the pieces of it that are printed ({id, key, qty}): [{what, n, unit, once, item, key: the piece it goes with}]
   const wallBuy = (cfg, pieces) => ((versionOf(cfg).accessories || {}).buy || []).flatMap(b => pieces.filter(p => p.id === b.for && p.qty > 0).map(p => ({ what: sentence(b.what).replace(/\.$/, ""), much: String(b.n * p.qty), n: b.n * p.qty, unit: "pc", once: false, item: sentence(b.what).replace(/\.$/, ""), key: p.key })));
   // Of a design's words the sentences that say what is untested, assumed or to be careful of; what only describes it is in its README
-  const CAREFUL = /untested|\bnot\b[^.]*\b(printed|tested|measured)\b|printed yet|simulation|assumption|calculat|provisional|\bcheck\b|\bnever\b|^only\b/i;
+  const CAREFUL = /untested|\bnot\b[^.]*\b(printed|tested|measured)\b|printed yet|simulation|assumption|calculat|provisional|\bcheck\b|\bnever\b|\bha(s|ve) to\b|^only\b/i;
   const careful = note => note.split(/(?<=[^.\s][.!?]) +(?=[A-Z\d.])/).filter(s => CAREFUL.test(s)).join(" ");
   // What a product says of itself as it was chosen: {unit, note: what is untested or to be careful of, source: whose estimates its figures are, brims: whether they have the brims in, stl: its ZIP among the releases, layers: {nozzle: a layer's height, mm}}
   function about(cfg, choice) {
     const { c, unit } = chosen(cfg, folder(choice.product), choice), source = c.print_source || (c.print_estimate || {}).source || "";
     return { unit, note: careful(c.note || ""), source: source.split(/[:;]/)[0].replace(/estimate\b/, "estimates"), brims: /with the brims/i.test(source), stl: c.stl || null, layers: Object.fromEntries(Object.entries((cfg.print || {}).profiles || {}).map(([k, p]) => [k, p.layer_height])) };
+  }
+  // The product's own print files for a choice, each a plate as the site laid it out: [{name, file, material, bed: [w, d] or null, once: a test's, say: how it prints, and what a test tells}], the drawing for what is cut, and in words what another slicer has to be set to: {plates, cut, settings}
+  function files(cfg, choice) {
+    const x = chosen(cfg, folder(choice.product), choice), drawing = (x.c.files || {}).cut_sheet;
+    return { plates: x.plates.map(f => ({ name: f.name, file: fromRoot(x.path, f.file), material: f.material, bed: f.bed_mm || null, once: !!f.once, say: [sentence(f.say || f.note), f.warn].filter(Boolean).join(" ") })), cut: drawing ? fromRoot(x.path, drawing) : null, settings: (cfg.print || {}).settings || "" };
   }
   const folder = product => `products/${product}/`;      // where every product is (products/README.md)
   const bill = list => list.map(({ group, ...b }) => b);
@@ -257,6 +262,6 @@ const Parts = (() => {
   }
   function buy(cfg, choice) { const x = chosen(cfg, folder(choice.product), choice), groups = categories(x).map(g => g.group); return bill(purchases(x).filter(b => !groups.includes(b.group))); }      // what is in no category
 
-  return { pieces, titles, parted, rekey, wall, wallBuy, joints, folder, steps, buy, about, choices, layerTold, told };
+  return { pieces, titles, parted, rekey, wall, wallBuy, joints, folder, steps, buy, about, files, choices, layerTold, told };
 })();
 if (typeof module !== "undefined") module.exports = Parts;

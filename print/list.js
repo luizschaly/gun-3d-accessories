@@ -56,10 +56,11 @@ const PrintList = (() => {
   }
   const tell = ticksDropped => { if (typeof document !== "undefined") document.dispatchEvent(new CustomEvent("printlist", { detail: { ticksDropped } })); };
   let state = load();
+  function reload() { const had = state.done, of = plates(); state = load(); tell(plates() !== of && had.some(k => !state.done.includes(k))); }
   if (typeof addEventListener === "function") addEventListener("storage", e => {
-    if (e.key !== KEY && e.key !== null) return;
-    const had = state.done, of = plates(); state = load(); tell(plates() !== of && had.some(k => !state.done.includes(k)));
+    if (e.key === KEY || e.key === null) reload();
   });
+  if (typeof addEventListener === "function") addEventListener("pageshow", e => { if (e.persisted) reload(); });      // Back to a page that was kept as it was: it heard nothing of what the others did meanwhile, and would write the old list over theirs
   // What the plates come of: when it changes, the ticks are of another list's plates
   const plates = () => { const { bed, nozzle, petg, same, tests } = state.settings; return JSON.stringify([state.rows, state.wall, bed, nozzle, petg, same, tests]); };
   function change(f) {

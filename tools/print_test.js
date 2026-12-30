@@ -633,10 +633,10 @@ function load(box = fakeStore(), parts = Parts) {
   vm.runInNewContext(read("print/list.js"), page, { filename: "list.js" });
   return { list: page.module.exports, box, win, dropped, events: () => told };
 }
-// What the viewer's own counting gives for a Playground wall, [STL file, how often]: wallPlates() of viewer/prints.js with timesOf() of viewer/build.js, taken out of those files as they are
+// What the viewer's own counting gives for a Playground wall, [STL file, how often]: wallPlates() of viewer/prints.js with timesOf(), taken out of that file as they are
 function counted(drawers, joins) {
   const v = first(good("cartridge-slider").cfg.versions), line = (f, start) => read(f).split("\n").find(l => l.startsWith(start)), body = (f, name) => new RegExp(`^function ${name}\\(.*?^}`, "ms").exec(read(f))[0];
-  const page = { set: { accessories: v.accessories } }; vm.runInNewContext([line("viewer/build.js", "const extras ="), body("viewer/build.js", "timesOf"), body("viewer/prints.js", "wallPlates")].join("\n"), page);
+  const page = { set: { accessories: v.accessories } }; vm.runInNewContext([line("viewer/prints.js", "const extras ="), body("viewer/prints.js", "timesOf"), body("viewer/prints.js", "wallPlates")].join("\n"), page);
   const kinds = drawers.map(([id, variant, front, n]) => { const c = expandCal(v.calibers.find(k => k.id === id), v.templates, variant); return [{ ...c, print_files: c.print_files.filter(f => !f.front || f.front === front) }, n]; });
   const frames = kinds.map(([c, n]) => [c, n / (c.drawers || [0]).length]), whole_ = frames.reduce((a, [, n]) => a + n, 0); if (!Number.isInteger(whole_)) throw new Error("the wall's frames aren't full");
   const out = new Map(); for (const { f, n } of page.wallPlates(kinds, frames, joins)) for (const p of f.parts) out.set(p, (out.get(p) || 0) + n);

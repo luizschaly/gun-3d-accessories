@@ -1,0 +1,72 @@
+"use strict";
+// Add to printing list, the navbar's main button: it adds what is on show, one of it, to the list that print/list.js keeps; on the Playground the whole wall. It is in one place on every page. What it says of that stands beside it, over the navbar alone,
+// and is read out; beside it is the way to the list, whose number site/site.js keeps. The list is of the site's own pieces: with a part changed in the Editor, the button says that the standard one is printed.
+// And the way to this product's own page of the guide (print.html#see), here, on the Editor's card and in the product menu.
+//   Adding.sync()  what is on show has changed: the button's words and the links follow
+//   Adding.see({id, v, front})  the address of a choice's own page of the guide; without one, of what is on show
+const Adding = (() => {
+  const bar = $("adds"), note = $("added"), LONG = "Add to printing list"; let timer = 0, read = 0, known = { cfg: null };
+  const wall = () => mode === "playground", fronts = () => Object.keys(set.fronts || {});
+  function shown() {                                   // {id: caliber, v: variant, front}; of the Playground's wall its first drawer, or the one to be placed next
+    if (!wall()) return { id: cal.id, v: $("variant").value, front: FRONT.now };
+    return PL.boxes[0] ? playKind(PL.boxes[0].drawers[0].d.id) : { id: PL.cal || cal.id, v: PL.variant, front: PL.front };
+  }
+  const choice = k => ({ product: PRODUCT.id, caliber: k.id, variant: k.v, ...(set.fronts && { front: k.front }) });
+  const see = (k = shown()) => "print.html#" + ["see", ...Object.values(choice(k))].map(encodeURIComponent).join("/");
+
+  // ------------------------------------------------------------------ whether the list prints something else than what is on show
+  // Every file that a choice prints, and the shape it is made from
+  function filesOf(k) {
+    const c = versionSet(k.v, k.front).calibers.find(c => c.id === k.id), all = Object.values({ ...c.files, ...(c.split && c.split.files) }).map(f => normPath(BASE + f));
+    return [...all, ...[...Parts.pieces(cfg, BASE, choice(k)), ...Parts.wall(cfg, BASE, 1)].map(p => p.file)];
+  }
+  function changed() {
+    const of = wall() ? [...new Set(PL.boxes.flatMap(b => b.drawers.map(({ d }) => d.id)))].map(playKind) : [shown()], edits = [...EDITS.values()].filter(E => E.product === PRODUCT.id && E.ops.length && of.some(k => isPartOf(E.path, k.id))); if (!edits.length) return false;
+    if (known.cfg !== cfg) known = { cfg, all: new Set(set.calibers.flatMap(c => Object.keys(variantNames()).flatMap(v => (fronts().length ? fronts() : [FRONT.now]).flatMap(front => filesOf({ id: c.id, v, front }))))) };
+    const mine = new Set(of.flatMap(filesOf)); return edits.some(E => mine.has(E.file) || !known.all.has(E.file));      // one that only another variant or front prints doesn't count
+  }
+
+  // ------------------------------------------------------------------ what it says
+  function hide() { clearTimeout(timer); note.hidden = true; }
+  const later = () => { clearTimeout(timer); timer = setTimeout(() => { if (note.matches(":hover, :focus-within")) later(); else hide(); }, 6000); };
+  function say(title, more, whole = `${title}. ${more}`, bad = false) {
+    $("addedsay").innerHTML = `<b>${esc(title)}</b> <span>${esc(more)}</span>`; note.classList.toggle("bad", bad); note.style.setProperty("--room", bar.getBoundingClientRect().left + "px"); note.hidden = false; later();
+    clearTimeout(read); $("addsaid").textContent = ""; read = setTimeout(() => { $("addsaid").textContent = whole; }, 40);      // the same words again are read again
+  }
+  function named(k) {
+    const c = versionSet(k.v, k.front).calibers.find(c => c.id === k.id), names = variantNames(), low = t => t[0].toLowerCase() + t.slice(1);
+    return [c.capacity ? c.name : PRODUCT.name, Object.keys(names).length > 1 && low(names[k.v] || k.v), set.fronts && `${low(set.fronts[k.front])} front`].filter(Boolean).join(", ");
+  }
+  const FULL = ["The list is full", "Take something off it first."];
+
+  // ------------------------------------------------------------------ adding
+  function add() {
+    const k = shown(), i = PrintList.add(choice(k)); if (i < 0) { say(...FULL, undefined, true); return; }
+    const n = PrintList.all()[i].n, own = changed() ? " The standard part is printed, without your change." : "";
+    say("Added", n > 1 ? `again: ${n} on your list` : "to your printing list", `Added to your printing list: ${named(k)}.${n > 1 ? ` ${n} of it now.` : ""}${own}`);
+  }
+  // The wall as the list keeps it: the drawers of a kind together, and what joins it, as the Playground's own print list counts it
+  function wallNow() {
+    const drawers = new Map(); for (const b of PL.boxes) for (const { d } of b.drawers) { const { id, v, front } = playKind(d.id), at = [id, v, front].join(); drawers.set(at, [id, v, front, (drawers.get(at) || [0, 0, 0, 0])[3] + 1]); }
+    return { frames: PL.boxes.length, drawers: [...drawers.keys()].sort().map(at => drawers.get(at)), joints: Object.fromEntries(Object.entries(playCounts().n).sort()) };
+  }
+  function addWall() {                                 // one wall of a product at a time: another one is the same wall, built on
+    if (!PL.boxes.length) { say("No wall yet", "Put a frame on the grid first.", undefined, true); return; }
+    const now = wallNow(), all = PrintList.all(), old = all.filter(r => r.product === PRODUCT.id && r.wall && JSON.stringify(r.wall) !== JSON.stringify(now));
+    all.map((r, i) => old.includes(r) ? i : -1).filter(i => i >= 0).reverse().forEach(i => PrintList.remove(i));
+    const i = PrintList.add({ product: PRODUCT.id, wall: now, n: 1 }); if (i < 0) { say(...FULL, undefined, true); return; }
+    const n = PrintList.all()[i].n, own = changed() ? " The standard parts are printed, without your changes." : "", what = `your wall of ${plural(now.frames, "frame")}`;
+    if (old.length) say("Added", "in place of your earlier wall", `Added to your printing list: ${what}, in place of your earlier one.${own}`); else say("Added", n > 1 ? `again: ${n} of this wall` : "your wall to your printing list", `Added to your printing list: ${what}.${n > 1 ? ` ${n} of it now.` : ""}${own}`);
+  }
+
+  // ------------------------------------------------------------------ in step with the page
+  function sync() {
+    if (!cfg || !cal || !mode) return; const b = $("toadd"), href = see(), other = changed(), words = LONG + (other ? ". The list prints the standard part, without your change" : ""); $("adds").hidden = $("howto").hidden = $("mhow").hidden = !buildOK();
+    for (const id of ["howto", "mhow"]) if ($(id).getAttribute("href") !== href) $(id).href = href;
+    $("addown").hidden = !other; if (b.getAttribute("aria-label") !== words) { b.setAttribute("aria-label", words); b.title = other ? "You changed a part in the Editor. The list prints the standard one" : wall() ? "Put this wall on the printing list" : "Put this one on the printing list"; }
+  }
+  $("toadd").onclick = () => { if (!cfg || !cal || !mode) return; address(); if (wall()) addWall(); else add(); };
+  addEventListener("keydown", e => { if (e.key !== "Escape" || note.hidden) return; if (note.contains(document.activeElement)) $("toadd").focus(); hide(); e.preventDefault(); e.stopImmediatePropagation(); }, true);
+  addEventListener("pointerdown", e => { if (!note.hidden && !bar.contains(e.target)) hide(); }, true);
+  return { sync, see };
+})();
