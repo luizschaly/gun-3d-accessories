@@ -172,7 +172,7 @@ const PrintPage = (() => {
     if (!configs[product]) { into(el, `<h1 tabindex="-1">${esc(of(product))}</h1><p class="lead">Its parts didn’t come.</p><p class="acts">${again}<a class="btn" href="#list">Go to the printing list</a></p>`); return; }
     const { calibers, variants, fronts } = Parts.choices(configs[product]), [caliber, variant, front] = choice, known = (l, k) => k && Object.hasOwn(l, k) ? k : Object.keys(l)[0];      // what the product hasn't is its first
     Guide.see(el, kit, { product, caliber: calibers.some(c => c.id === caliber) ? caliber : calibers[0].id, variant: known(variants, variant), front: known(fronts, front) }, caliber && !calibers.some(c => c.id === caliber) ? caliber : "");
-    await null; if (here() && choice.at(-1) === "files" && asked !== location.href) { asked = location.href; const h = el.querySelector('[data-k="files"] h2'); if (h) { h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); } }      // …/files: right to them, once
+    await null; if (here() && choice.at(-1) === "files" && asked !== location.href) { asked = location.href; const h = el.querySelector('[data-k="files"] h2'); if (h) { h.parentElement.scrollIntoView({ block: "start", behavior: "instant" }); h.focus({ preventScroll: true }); } }      // …/files: right to them, once; the section, whose margin keeps it clear of the navbar
   }
 
   // ------------------------------------------------------------------ a list that somebody shared: shown and asked about; the reader's own stays as it is until they say so
@@ -201,7 +201,7 @@ const PrintPage = (() => {
     const [name, more] = place(); if (location.hash && name === "list" && location.hash !== "#list") history.replaceState(null, "", "#list");
     for (const v of Object.keys(VIEWS)) view(v).hidden = v !== name; document.title = `${VIEWS[name]} | Gun 3D`; copied = null;
     $("skip").textContent = name === "list" ? "Skip to the list" : "Skip to the text"; if (name === "share") drawShare(more); draw();
-    if (first !== true) { scrollTo(0, 0); const h = view(name).querySelector("h1"); if (h) h.focus({ preventScroll: true }); }
+    if (first !== true) { scrollTo({ top: 0, behavior: "instant" }); const h = view(name).querySelector("h1"); if (h) h.focus({ preventScroll: true }); }
   }
 
   // ------------------------------------------------------------------ what the reader does
