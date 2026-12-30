@@ -3,12 +3,13 @@
 //
 // Outline: {w, d, h, bits}: a piece from above with its brim, w and d in mm (to a hundredth) and as high as h. bits: its dots of 1 mm, Math.ceil(w) to a row and Math.ceil(d) rows, each row whole words of 32 (a Uint32Array): the first
 //   row is the front, a word's lowest bit its leftmost dot. The middle of the dots is the mesh's origin, so a quarter turn takes dots onto dots
+// The pieces come from PrintList.order(), where the colours that are printed as one are merged and PETG is put for PLA already: here only what has the same material, colour and change height lies together
 // Plate: {material, color, change, tests, h, pieces: [{piece, x, y, turn}]}: x to the right and y to the back, mm from the bed's front left corner to the mesh's origin, however the piece is turned; turn: degrees against the clock, seen from above. h: its tallest piece's
 //
-// The dots are rounded outwards, and what is 5 mm apart is reckoned between the edges of the dots: the pieces themselves are never nearer, but often 1 or 2 mm farther. A bed counts in whole mm, rounded down.
+// The dots are rounded outwards, and what is 5 mm apart is reckoned between the edges of the dots: the pieces themselves are never nearer, but for 0.002 mm of rounding, and often 1 or 2 mm farther. A bed counts in whole mm, rounded down.
 const Pack = (() => {
-  const GAP = 5, HAIR = .001;                          // mm: between two pieces with their brims, and to where nothing may lie; and what a file's rounding is, so that a side of 40.0001 mm takes 40 dots
-  const words = cols => cols + 31 >> 5, tidy = mm => Math.round(mm * 100) / 100;
+  const GAP = 5, HAIR = .001;                          // mm: between two pieces with their brims, and to where nothing may lie; and what a file's rounding is, which is let pass: a side of 40.0001 mm takes 40 dots
+  const words = cols => cols + 31 >> 5, tidy = mm => Math.ceil((mm - HAIR) * 100) / 100;      // tidy: upwards
 
   // ------------------------------------------------------------------ pictures of dots
   function line(bits, at, a, b) {                      // sets a row's dots a to b; at: the row's first word
@@ -78,18 +79,21 @@ const Pack = (() => {
     for (let y = 0; y < p.bed.rows; y++) for (let i = 0, at = y * W; i < W; i++) now[at + i] = was[at + i] | (i + q < W ? was[at + i + q] >>> m : 0) | (m && i + q + 1 < W ? was[at + i + q + 1] << 32 - m : 0);
     return p.far[k] = now;
   }
+  // Marks in no where a shape's leftmost dot may not lie with its front row on row y: a bit for each of the places from the left, 0 to wide. False: there is no place left
+  function freeIn(p, s, y, no, wide) {
+    const W = words(p.bed.cols), n = no.length, runs = s.runs; let open = 1; no.fill(0); no[n - 1] = (wide & 31) === 31 ? 0 : -1 << (wide & 31) + 1;
+    for (let r = 0; r < runs.length && open; r += 3) {
+      const a = runs[r + 1], long = runs[r + 2] - a + 1, k = 31 - Math.clz32(long), far = farOf(p, k), row = (y + runs[r]) * W; open = 0;
+      for (let end = 0, at = a; end < 2; end++, at = a + long - (1 << k)) { const q = row + (at >> 5), m = at & 31; for (let i = 0; i < n; i++) no[i] |= m ? far[q + i] >>> m | (q + i + 1 < far.length ? far[q + i + 1] << 32 - m : 0) : far[q + i]; }
+      for (let i = 0; i < n; i++) open |= ~no[i];
+    }
+    return open !== 0;
+  }
   // The first free place for a turn, the frontmost and of those the leftmost: {x, y} of its first dot, or null
   function placeFor(p, s) {
-    const { cols, rows } = p.bed, W = words(cols), wide = cols - s.cols, n = (wide >> 5) + 1, no = new Uint32Array(Math.max(1, n)), runs = s.runs; if (wide < 0 || s.area > p.room) return null;
-    for (let y = p.from.get(s) || 0; y <= rows - s.rows; y++) {
-      no.fill(0); no[n - 1] = (wide & 31) === 31 ? 0 : -1 << (wide & 31) + 1; let open = 1;
-      for (let r = 0; r < runs.length && open; r += 3) {
-        const a = runs[r + 1], long = runs[r + 2] - a + 1, k = 31 - Math.clz32(long), far = farOf(p, k), row = (y + runs[r]) * W; open = 0;
-        for (let end = 0, at = a; end < 2; end++, at = a + long - (1 << k)) { const q = row + (at >> 5), m = at & 31; for (let i = 0; i < n; i++) no[i] |= m ? far[q + i] >>> m | (q + i + 1 < far.length ? far[q + i + 1] << 32 - m : 0) : far[q + i]; }
-        for (let i = 0; i < n; i++) open |= ~no[i];
-      }
-      if (open) { p.from.set(s, y); for (let i = 0; i < n; i++) if (~no[i]) return { x: i * 32 + 31 - Math.clz32(~no[i] & -~no[i]), y }; }
-    }
+    const { cols, rows } = p.bed, wide = cols - s.cols; if (wide < 0 || s.area > p.room) return null;
+    const no = new Uint32Array((wide >> 5) + 1);
+    for (let y = p.from.get(s) || 0; y <= rows - s.rows; y++) if (freeIn(p, s, y, no, wide)) { p.from.set(s, y); for (let i = 0; i < no.length; i++) if (~no[i]) return { x: i * 32 + 31 - Math.clz32(~no[i] & -~no[i]), y }; }
     p.from.set(s, rows); return null;
   }
   // Which of a piece's turns is taken, each at its own first free place: the least of these. TIGHT leaves the smallest rectangle between the bed's corner and the piece's far one, FRONT is the frontmost and leftmost
@@ -101,7 +105,7 @@ const Pack = (() => {
     const { x, y, s } = best, { cols, rows } = p.bed, W = words(cols), from = Math.max(0, y - GAP), to = Math.min(rows, y + s.rows + GAP), mine = new Uint32Array((to - from) * W);
     for (let r = 0; r < s.runs.length; r += 3) line(mine, (y + s.runs[r] - from) * W, x + s.runs[r + 1], x + s.runs[r + 2]);
     const taken = p.far[0].slice(), more = grown(mine, cols, to - from, GAP); for (let i = 0; i < more.length; i++) taken[from * W + i] |= more[i];
-    take(p, taken); p.on.push({ one, x: x + s.cols / 2, y: y + s.rows / 2, turn: s.turn }); return true;
+    take(p, taken); p.on.push({ one, x, y, s }); return true;
   }
 
   // ------------------------------------------------------------------ plates of what may lie together
@@ -117,35 +121,50 @@ const Pack = (() => {
   }
   // Takes plates away, the least full first, until there is none whose pieces find room on the others
   function emptied(plates) { for (const p of [...plates].sort((a, b) => cover(a) - cover(b))) { const others = without(p, plates); if (others) return emptied(others); } return plates; }
-  // Every order with every rule, and the one that takes the fewest plates. This isn't the least possible, and nothing may say so. What is sure: at the end there is no plate whose pieces go on the others as those lie, one after another in one of ORDERS by one of RULES. It is
-  // a search, not a proof: with the pieces in other places, or the others laid anew, a plate might still be saved
+  // Every order with every rule, and the one that takes the fewest plates. This isn't the least possible, and nothing may say so. What is sure: before the plates are moved to the middle there is none whose pieces go on the others as those lie, one after another in
+  // one of ORDERS by one of RULES. It is a search, not a proof: with the pieces in other places, or the others laid anew, a plate might still be saved
   function best(list, bed) {
     let least = null; for (const by of ORDERS) { const sorted = [...list].sort(by); for (const rule of RULES) { const plates = emptied(filled(sorted, bed, rule)); if (!least || plates.length < least.length) least = plates; } }
     return least;
   }
 
+  // How far a plate's pieces, all together, are moved so that they lie in the middle of the bed: {x, y} in whole mm, so within half a mm of it, or as near as they can where nothing may lie on their way. empty: the bed with nothing on it
+  function toMiddle(p, empty) {
+    const { w, d, cols, rows } = p.bed, [x0, y0] = ["x", "y"].map(k => Math.min(...p.on.map(o => o[k]))), all = { cols: Math.max(...p.on.map(o => o.x + o.s.cols)) - x0, rows: Math.max(...p.on.map(o => o.y + o.s.rows)) - y0, runs: [] };
+    for (const { x, y, s: { runs } } of p.on) for (let r = 0; r < runs.length; r += 3) all.runs.push(runs[r] + y - y0, runs[r + 1] + x - x0, runs[r + 2] + x - x0);
+    const wide = cols - all.cols, no = new Uint32Array((wide >> 5) + 1), aside = x => Math.abs(x + all.cols / 2 - w / 2), above = y => Math.abs(y + all.rows / 2 - d / 2); let best = { x: x0, y: y0, away: Infinity };
+    for (const y of Array.from({ length: rows - all.rows + 1 }, (_, y) => y).sort((a, b) => above(a) - above(b))) {
+      if (above(y) >= best.away) break;
+      if (freeIn(empty, all, y, no, wide)) for (let x = 0; x <= wide; x++) { const away = Math.hypot(aside(x), above(y)); if (away < best.away && !(no[x >> 5] >>> (x & 31) & 1)) best = { x, y, away }; }
+    }
+    return { x: best.x - x0, y: best.y - y0 };
+  }
+
   // ------------------------------------------------------------------ the order
   // pieces: PrintList.order()'s, qty of each; outlines: {pieceKey: Outline}, the halves' too; bed: {w, d, h, off}; settings: {tests}: test pieces have plates of their own, the first (unless it is false).
-  // {plates, unfit: [{piece, needs: [w, d, h]}]}: what lies on no such bed, however it is turned, nor in halves, with its size as it is drawn, the brim included. One whose size would do is kept from it by the corner that can't be reached
+  // {plates, unfit: [{piece, needs: [w, d, h]}]}: what lies on no such bed, however it is turned, nor in halves, with its size as it is drawn, the brim included; and corner: true if it would fit, were it not for the corner that can't be reached.
+  // An error, in words, for a bed without a size, a number of pieces that isn't whole, and a piece without an outline
   function plates(pieces, outlines, bed, settings) {
-    const table = { cols: Math.floor(bed.w), rows: Math.floor(bed.d), off: bed.off || [] }, groups = new Map(), unfit = [], turns = new Map(), tests = !settings || settings.tests !== false;
+    if (!bed || ![bed.w, bed.d, bed.h].every(x => Number.isFinite(x) && x >= 1)) throw new Error("the bed needs a width, a depth and a height of at least 1 mm");
+    for (const p of pieces) for (const [q, from] of [[p, 0], ...(p.halves || []).map(h => [h, 1])]) if (!Number.isSafeInteger(q.qty) || q.qty < from) throw new Error(`it isn't clear how many of ${q.name} to print: ${q.qty}`);
+    const table = { w: bed.w, d: bed.d, cols: Math.floor(bed.w), rows: Math.floor(bed.d), off: bed.off || [] }, empty = plateOn(table), groups = new Map(), unfit = [], turns = new Map(), tests = !settings || settings.tests !== false;
     const outlineFor = p => { const o = outlines[p.key]; if (!o) throw new Error(`there is no outline of ${p.name}`); return o; };
     const fitting = p => {                             // its turns that lie on an empty plate
-      if (!turns.has(p.key)) { const o = outlineFor(p), empty = plateOn(table); turns.set(p.key, o.h <= bed.h + HAIR ? turnsOf(o).filter(s => placeFor(empty, s)) : []); }
+      if (!turns.has(p.key)) { const o = outlineFor(p); turns.set(p.key, o.h <= bed.h + HAIR ? turnsOf(o).filter(s => placeFor(empty, s)) : []); }
       return turns.get(p.key);
     };
     pieces.forEach((p, place) => {
-      if (!(p.qty > 0)) return;
+      if (!p.qty) return;
       const parts = fitting(p).length ? [[p, p.qty]] : p.halves && p.halves.length && p.halves.every(h => fitting(h).length) ? p.halves.map(h => [h, p.qty * h.qty]) : null;
-      if (!parts) { const { w, d, h } = outlineFor(p); unfit.push({ piece: p, needs: [w, d, h] }); return; }
+      if (!parts) { const o = outlineFor(p), corner = o.h <= bed.h + HAIR && turnsOf(o).some(s => s.cols <= table.cols && s.rows <= table.rows); unfit.push({ piece: p, needs: [o.w, o.d, o.h], ...(corner && { corner }) }); return; }
       for (const [piece, qty] of parts) {              // halves go where the whole would
-        const of = { material: piece.material, color: piece.color, change: piece.change ?? null, tests: tests && !!p.once }, key = JSON.stringify(Object.values(of)), one = { piece, turns: fitting(piece), area: fitting(piece)[0].area, h: outlines[piece.key].h, order: p.order || 0, place };
+        const of = { material: piece.material, color: piece.color, change: piece.change || null, tests: tests && !!p.once }, key = JSON.stringify(Object.values(of)), one = { piece, turns: fitting(piece), area: fitting(piece)[0].area, h: outlines[piece.key].h, order: p.order || 0, place };
         if (!groups.has(key)) groups.set(key, { of, list: [] }); for (let i = 0; i < qty; i++) groups.get(key).list.push(one);
       }
     });
     // Tests, then as the products have their plates: a plate comes when the earliest of its pieces does, and of two such the one whose piece is first in the list
     const early = p => p.on.map(o => o.one).reduce((a, b) => b.order < a.order || b.order === a.order && b.place < a.place ? b : a);
-    const all = [...groups.values()].flatMap(({ of, list }) => best(list, table).map(p => ({ first: early(p), plate: { ...of, h: p.on.reduce((a, o) => Math.max(a, o.one.h), 0), pieces: p.on.map(({ one, x, y, turn }) => ({ piece: one.piece, x, y, turn })) } })));
+    const all = [...groups.values()].flatMap(({ of, list }) => best(list, table).map(p => { const by = toMiddle(p, empty); return { first: early(p), plate: { ...of, h: p.on.reduce((a, o) => Math.max(a, o.one.h), 0), pieces: p.on.map(({ one, x, y, s }) => ({ piece: one.piece, x: x + by.x + s.cols / 2, y: y + by.y + s.rows / 2, turn: s.turn })) } }; }));
     all.sort((a, b) => b.plate.tests - a.plate.tests || a.first.order - b.first.order || a.first.place - b.first.place);
     return { plates: all.map(a => a.plate), unfit };
   }

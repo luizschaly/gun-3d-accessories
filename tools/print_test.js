@@ -368,6 +368,7 @@ const PARTS = {
       const fine = new Float32Array(100489 * 3), small = new Uint32Array(200000 * 3); let k = 0; for (let y = 0; y < 317; y++) for (let x = 0; x < 317; x++) fine.set([x * .7 - 110.6, y * .7 - 110.6, 1], (y * 317 + x) * 3); for (let y = 0; y < 316 && k < 600000; y++) for (let x = 0; x < 316 && k < 600000; x++) { const a = y * 317 + x; small.set([a, a + 1, a + 318, a, a + 318, a + 317].slice(0, 600000 - k), k); k += 6; }
       const since = Date.now(); Pack.outline(fine, small, 5); const took = Date.now() - since; ok(t, "200,000 small ones, as a real part has", took < 500, `${took} ms`);
     }
+    same(t, "a size is rounded upwards to a hundredth, but for what a file's rounding is", [40, 40.0008, 40.004, 40.012].map(w => { const o = outlineOf(Pack, { boxes: middled([[0, 0, w, 20]]), tall: 5, brim: 0 }); return [o.w, dots(o)[0].length]; }), [[40, 40], [40, 40], [40.01, 41], [40.02, 41]]);
     for (const [what, v, f] of [["nothing", [], []], ["a corner that is no number", [0, 0, 0, 1, NaN, 0, 1, 1, 0], [0, 1, 2]]]) ok(t, `a mesh of ${what} is an error`, throws(() => Pack.outline(v, f, 0)));
 
     // ---- one plate
@@ -388,8 +389,10 @@ const PARTS = {
 
     // ---- what goes together
     const pair = (a, b) => packed([square("a", 20, 20, a), square("b", 20, 20, b)], bed(100)).plates.length;
-    same(t, "two materials, colours or change heights are two plates, two of the same one", [pair({}, { material: "PETG" }), pair({}, { color: "#222222" }), pair({ change: .6 }, {}), pair({ change: .6 }, { change: .8 }), pair({ change: .6 }, { change: .6 }), pair({}, {})], [2, 2, 2, 2, 1, 1]);
+    same(t, "two materials, colours or change heights are two plates, two of the same one", [pair({}, { material: "PETG" }), pair({}, { color: "#222222" }), pair({ change: .6 }, {}), pair({ change: .6 }, { change: .8 }), pair({ change: .6 }, { change: .6 }), pair({}, {}), pair({ change: 0 }, {})], [2, 2, 2, 2, 1, 1, 1]);
     const said = packed([square("a", 20, 20, { material: "PETG", color: "#abcdef", change: .6 })], bed(100)).plates[0]; same(t, "a plate says what it is of", [said.material, said.color, said.change, said.tests], ["PETG", "#abcdef", .6, false]);
+    const merged = same_ => { const { list } = load(), { path: _, id, cfg } = GOODS.find(p => p.id === "cartridge-slider"); list.add({ product: id, caliber: Parts.choices(cfg).calibers[0].id, n: 1 }); list.settings({ same: same_ }); const { pieces } = list.order({ [id]: cfg }), o = outlineOf(Pack, { boxes: middled([[0, 0, 20, 20]]), tall: 5, brim: 0 }); return new Set(Pack.plates(pieces, Object.fromEntries(pieces.flatMap(p => [p, ...p.halves || []]).map(p => [p.key, o])), bed(256), { tests: false }).plates.map(p => p.color)); };
+    const colours = [...merged({})]; same(t, "colours that are printed as one come merged from the printing list, and lie together", [colours.length > 1, [...merged(Object.fromEntries(colours.slice(1).map(c => [c, colours[0]])))]], [true, [colours[0]]]);
     const tested = [square("big", 90), square("try", 20, 20, { once: true, order: 9 }), square("try2", 20, 20, { once: true, order: 9, color: "#222222" }), square("small", 20)], firsts = packed(tested, bed(100)); same(t, "test pieces are on the first plates, alone", firsts.plates.map(p => [p.tests, p.pieces.map(q => q.piece.key)]), [[true, ["try"]], [true, ["try2"]], [false, ["big"]], [false, ["small"]]]);
     same(t, "unless they are not asked for", packed([square("a", 20), square("try", 20, 20, { once: true })], bed(100), { tests: false }).plates.map(p => [p.tests, p.pieces.length]), [[false, 2]]);
     const ordered = [square("c", 90, 90, { order: 2 }), square("b", 80, 80, { order: 1 }), square("d", 90, 90, { order: 2, color: "#222222" }), square("a", 90, 90, { order: 0, color: "#222222" })]; same(t, "the other plates follow the products' order, and what comes first in the list", has(packed(ordered, bed(100))), ["a", "b", "c", "d"]);
@@ -402,9 +405,21 @@ const PARTS = {
     same(t, "a piece too large is printed in its halves", [tally(both), both.unfit], [{ back: 2, front: 2, small: 1 }, []]); same(t, "each as often as one whole takes it", tally(halved(2, 60)), { back: 2, front: 4, small: 1 }); good("the halves", { ...both, asked: { front: 2, back: 2, small: 1 } }, bed(100));
     const no = halved(1, 120); same(t, "if one of them doesn't fit, the whole is named once, with its number and its size with the brim", [tally(no), no.unfit.map(u => [u.piece.key, u.piece.qty, u.needs])], [{ small: 1 }, [["whole", 2, [64, 154, 10]]]]);
     const whole_ = goods([square("whole", 60, 90), square("half", 60, 45)]); whole_.pieces[0].halves = [whole_.pieces[1]]; same(t, "one that fits stays whole", has(Pack.plates([whole_.pieces[0]], whole_.outlines, bed(100), {})), ["whole"]);
+    same(t, "when only a corner stops it, that is said", [[78, 100], [101, 100], [78, 101]].map(([w, d]) => packed([square("a", w, d)], off).unfit.map(({ needs, corner }) => [needs, corner])), [[[[78, 100, 10], true]], [[[101, 100, 10], undefined]], [[[78, 101, 10], undefined]]]); same(t, "not when it is too high as well", packed([square("a", 78, 100, { tall: 60 })], off).unfit[0].corner, undefined);
     const tiny = packed([square("a", 20), square("b", 30)], bed(5)); same(t, "a bed smaller than every piece: all are named", [tiny.plates, tiny.unfit.map(u => u.piece.key)], [[], ["a", "b"]]);
     same(t, "a bed of 100.9 mm counts as 100", [100, 100.5].map(w => packed([square("a", w)], bed(100.9)).unfit.length), [0, 1]); same(t, "nothing to print is no plate", packed([square("a", 20, 20, { qty: 0 })], bed(100)).plates, []);
+    const beds = [["0", bed(0, 200)], ["0.5", bed(.5, 200)], ["-5", bed(200, -5)], ["no number", bed(NaN, 200)], ["no end", bed(200, Infinity)], ["text", bed("200", 200)], ["no width", { d: 200, h: 200, off: [] }], ["no height", { w: 200, d: 200, off: [] }], ["nothing at all", undefined]];
+    none(t, "a bed with a side of less than 1 mm, or none, is an error in words", beds.filter(([, b]) => !/bed/.test(errorOf(() => packed([square("a", 20)], b)))).map(b => b[0]));
+    const counted_ = (qty, half) => { const g = goods([square("whole", 60, 150, { qty }), square("half", 60, 75, { qty: half })]); g.pieces[0].halves = [g.pieces[1]]; return errorOf(() => Pack.plates([g.pieces[0]], g.outlines, bed(100), {})); };
+    none(t, "a number that isn't whole is an error in words, a half's too", [undefined, null, 2.5, -1, NaN, Infinity, "3"].flatMap(n => [[n, 1], [1, n]]).concat([[1, 0]]).filter(([a, b]) => !/how many/.test(counted_(a, b))).map(String)); same(t, "whole ones are none", counted_(2, 1), "");
     ok(t, "a piece without an outline is an error with its name", /gadget/.test(errorOf(() => Pack.plates([{ ...goods([square("a", 20)]).pieces[0], key: "x", name: "gadget" }], {}, bed(100), {}))));
+
+    // ---- in the middle of the bed
+    const at = r => r.plates.map(p => p.pieces.map(q => [q.x, q.y])), extent = (r, i = 0) => { const all = r.plates[i].pieces.flatMap(q => lying(r.forms[q.piece.key], q).map(b => [b[0] - q.piece.brim, b[1] - q.piece.brim, b[2] + q.piece.brim, b[3] + q.piece.brim])); return [0, 1, 2, 3].map(k => Math[k < 2 ? "min" : "max"](...all.map(b => b[k]))); };
+    same(t, "a small piece lies in the middle", [at(packed([square("a", 20)], bed(200, 120))), at(packed([square("a", 20)], bed(256, 256, 256, [[0, 0, 18, 28]])))], [[[[100, 60]]], [[[128, 128]]]]);
+    const two = packed([square("a", 40, 40, { qty: 2, brim: 2 })], bed(200, 120)), [a, b, c, d] = extent(two); same(t, "several move there together, 5 mm apart as before, to within half a millimetre", [c - a, d - b, Math.abs(a + c - 200) <= 1, Math.abs(b + d - 120) <= 1], [93, 44, true, true]);
+    const wide_ = packed([square("a", 74, 90)], off); same(t, "as near to it as the corner allows, still 5 mm from that", extent(wide_), [23, 5, 97, 95]); good("beside the corner, moved", wide_, off);
+    const low = bed(100, 83, 50, off.off), behind = packed([square("a", 84, 50)], low); same(t, "or behind the corner, where there is no room beside it", extent(behind), [8, 33, 92, 83]); good("behind the corner, moved", behind, low);
 
     // ---- a plate that is saved: laid the largest first these take two, however it is done; then the pieces of one of them find room on the other
     const saved = packed([{ key: "a", boxes: [[0, 0, 20, 40]], qty: 2 }, { key: "b", boxes: [[0, 0, 55, 20], [0, 0, 20, 65]] }, { key: "c", boxes: [[0, 0, 20, 70]] }, { key: "d", boxes: [[0, 0, 75, 20], [0, 0, 20, 50]] }], bed(100)); same(t, "a plate whose pieces find room on another is taken away", has(saved), ["a a b c d"]); good("what is left", saved, bed(100));
@@ -428,6 +443,7 @@ const PARTS = {
     // ---- the worker
     const answers = [], self = { postMessage: a => answers.push(a) }; vm.runInNewContext(read("print/pack.js"), { self }, { filename: "pack.js" });
     const asked = goods([square("a", 40, 40, { qty: 3 }), square("b", 300)]); self.onmessage({ data: { id: 7, pieces: asked.pieces, outlines: asked.outlines, bed: bed(100), settings: {} } }); self.onmessage({ data: { id: 8, pieces: asked.pieces, outlines: {}, bed: bed(100), settings: {} } }); self.onmessage({ data: null });
+    for (const w of [0, .5, NaN, undefined]) { answers.length = 3; self.onmessage({ data: { id: 9, pieces: asked.pieces, outlines: asked.outlines, bed: { ...bed(100), w }, settings: {} } }); same(t, `a bed ${w} wide is answered with an error`, [answers.length, answers[3].id, Object.keys(answers[3]), /bed/.test(answers[3].error)], [4, 9, ["id", "error"], true]); }
     same(t, "as a worker it gives the same answer", [answers[0].id, answers[0].plates, answers[0].unfit], [7, ...Object.values(Pack.plates(asked.pieces, asked.outlines, bed(100), {}))]);
     same(t, "and an error is told, with the number of the question", [answers[1].id, Object.keys(answers[1]), typeof answers[1].error, typeof answers[2].error], [8, ["id", "error"], "string", "string"]);
     const page = { self: {}, document: {} }; vm.runInNewContext(read("print/pack.js"), page); ok(t, "on a page it listens to nothing", !("onmessage" in page.self));
@@ -503,9 +519,10 @@ function place(form, others, bed) {
   return null;
 }
 const fitsAlone = (form, bed) => !!place(form, [], bed);
-// The plates whose pieces, the largest first, all find a place on the others
-function emptied({ plates }, forms, bed) {
-  const on = p => p.pieces.map(q => [forms[q.piece.key], lying(forms[q.piece.key], q)]), alike = (p, q) => ["material", "color", "change", "tests"].every(f => p[f] === q[f]), size = f => sum(f.boxes, b => (b[2] - b[0]) * (b[3] - b[1]));
+// The plates whose pieces, the largest first, all find a place on the others: as those lie in the middle of the bed, or pushed to its front left corner, where the room beside them is in one piece (if that corner can be reached)
+const emptied = (r, forms, bed) => [...new Set([false, ...bed.off.length ? [] : [true]].flatMap(push => emptiedAs(r, forms, bed, push)))];
+function emptiedAs({ plates }, forms, bed, push) {
+  const lies = p => p.pieces.map(q => [forms[q.piece.key], lying(forms[q.piece.key], q)]), on = p => { const all = lies(p), [x, y] = [0, 1].map(i => push ? Math.min(...all.flatMap(([f, boxes]) => boxes.map(b => b[i] - f.brim))) : 0); return all.map(([f, boxes]) => [f, boxes.map(b => b.map((c, i) => c - (i % 2 ? y : x)))]); }, alike = (p, q) => ["material", "color", "change", "tests"].every(f => p[f] === q[f]), size = f => sum(f.boxes, b => (b[2] - b[0]) * (b[3] - b[1]));
   return plates.map((p, i) => i).filter(i => {
     const others = plates.filter((q, k) => k !== i && alike(q, plates[i])).map(on);
     return on(plates[i]).sort((a, b) => size(b[0]) - size(a[0])).every(([form]) => others.some(o => { const boxes = place(form, o, bed); if (boxes) o.push([form, boxes]); return boxes; }));
