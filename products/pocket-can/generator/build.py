@@ -43,7 +43,7 @@ BODY, LID, INLAY = "#C9CDD0", "#C9CDD0", "#1B1D1F"                  # the slider
 # The viewer's groups of pieces, in menu order: {id: (name, the ids of its pieces)}. A piece's id is its row's
 GROUPS = {"body": ("Body", ["base", "test-lock-base"]), "lid": ("Lid and lock", ["lid", "inlay", "test-lock-lid"]), "ring": ("Accent ring", ["ring"])}
 NAMES = {"base": "Base", "lid": "Lid", "inlay": "Lid's inlay, two halves", "ring": "Accent ring", "test-lock-base": "Lock test, base's half", "test-lock-lid": "Lock test, lid's half"}
-GLUE = "a small drop of superglue for each half of the lid's inlay: nothing else holds it"
+GLUE = "superglue, a small drop for each half of the lid's inlay: nothing else holds it"
 FOAM_DISC = "a 2 mm closed-cell foam disc, {} mm across, for the hollow in the lid: it takes some of the rattle"
 
 
@@ -72,7 +72,7 @@ def steps(k, file, ring):
               {"id": "lid", "file": file("lid"), "flip": True, "name": "Lid", "color": LID, "at": [0, 0, round(k.z_rim + 2 * up, 2)], "alpha": 0, "turns": opens(k), "free": 1},
               {"id": "inlay", "file": file("inlay"), "name": NAMES["inlay"], "color": INLAY, "at": inlay_at(k, 2 * up + 25), "alpha": 0, "turns": opens(k), "free": 1}]
     shut = [0, 0, k.z_rim]
-    out = [{"caption": "Glue the two halves of the inlay into the lid's top, one either side of the bar: a small drop in the middle of each place, then the half's straight edge first, under the bar's, and the round one down.", "short": "A small drop of glue under each half. Its straight edge goes in first, under the bar's.",
+    out = [{"caption": "Glue the two halves of the inlay into the lid's top, one either side of the bar: a small drop in the middle of each place, then the half's straight edge under the bar's, and the round one down.", "short": "Put a small drop of glue under each half. Its straight edge goes in first, under the bar's.",
             "set": [{"lid": {"alpha": 1}, "inlay": {"alpha": 1}}, {"inlay": {"at": inlay_at(k, 2 * up)}}], "duration": 1.2, "hold": 1.6}]
     if ring:
         out.append({"caption": "Press the ring over the base's three lugs, its three pills into the notches: it snaps over a small ridge, and the lid keeps it there.", "short": "Press it over the three lugs, its pills into the notches.",
@@ -137,9 +137,9 @@ def entry(cid, found, ring=True):
                "short": "Put the halves together and turn: it should click at both ends, and hold when you pull.", "more": "what to change if not"},
               {"name": "Base and lid", "file": f"{OUT}/{cid}_print-can{'' if ring else '-plain'}.3mf", "material": "PETG", "parts": [file("base" if ring else "base-plain"), file("lid")],
                "note": "the base upright, the lid on its top; no supports", "short": "The base stands upright and the lid lies on its top. They need no supports."},
-              {"name": "Lid's inlay", "file": f"{OUT}/{cid}_print-inlay.3mf", "material": "PETG", "parts": [file("inlay")], "note": "both halves, flat, the rim up; in black, or in any dark colour", "short": "Both halves lie flat, the rim up. Print them in black, or in any dark colour."}]
+              {"name": "Lid's inlay", "file": f"{OUT}/{cid}_print-inlay.3mf", "material": "PETG", "parts": [file("inlay")], "note": "both halves, flat, the rim up; in black, or in any dark colour", "short": "Both halves lie flat, the rim up. Print them in black, or any dark colour."}]
     if ring:
-        plates.append({"name": "Accent ring", "file": f"{OUT}/{cid}_print-ring.3mf", "material": "PETG", "parts": [file("ring")], "note": "flat, its pills up, in the caliber's colour, or in any you like", "short": "It lies flat, its pills up. Print it in the caliber's colour, or in any you like."})
+        plates.append({"name": "Accent ring", "file": f"{OUT}/{cid}_print-ring.3mf", "material": "PETG", "parts": [file("ring")], "note": "flat, its pills up, in the caliber's colour, or in any you like", "short": "It lies flat, pills up. Print it in the caliber's colour, or any you like."})
 
     usual, others = found["stands"]["usual"], [v for n, v in found["stands"].items() if n != "usual"]
     click, room = found["clicks"], found["lid_room"]["over_mm"]
