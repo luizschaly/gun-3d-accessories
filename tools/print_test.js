@@ -384,6 +384,12 @@ const PARTS = {
     const many = L.fromLink(packed({ r: Array.from({ length: 150 }, (_, i) => [SLIDER, "c" + i, 0, 0, 1]) }));
     same(t, "at most 100 rows", [many.list.rows.length, many.lost.length], [100, 1]);
 
+    // ---- where nothing is kept
+    const broken = () => { throw new Error("blocked"); }, tried = box => { const M = load(box); M.list.add(frame()); return [M.list.kept(), M.list.count()]; }, box = fakeStore(), put = box.setItem, S = load(box), saves = [];
+    same(t, "the list says when this browser doesn't keep it: where the storage throws, and where there is none; it lasts as long as the page", [tried(fakeStore()), tried({ getItem: broken, setItem: broken }), tried(null)], [[true, 1], [false, 1], [false, 1]]);
+    S.list.add(frame()); saves.push(S.list.kept()); box.setItem = broken; S.list.add(frame()); saves.push(S.list.kept()); box.setItem = put; S.list.add(frame()); saves.push(S.list.kept());
+    same(t, "a full storage too, until it takes the list again", saves, [true, false, true]);
+
     // ---- ticks
     const ticked = f => { const M = fresh(); M.add(frame()); M.done("a", true); M.done("b", true); M.done("b", false); f(M); return [M.done("a"), M.done("b")]; };
     same(t, "ticks are kept, and after the link is made", ticked(M => M.link()), [true, false]);

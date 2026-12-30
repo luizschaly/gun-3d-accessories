@@ -32,7 +32,8 @@ const Adding = (() => {
   function hide() { clearTimeout(timer); note.hidden = true; }
   const later = () => { clearTimeout(timer); timer = setTimeout(() => { if (note.matches(":hover, :focus-within")) later(); else hide(); }, 6000); };
   const beside = () => { const at = bar.getBoundingClientRect().left, free = at - $("modes").getBoundingClientRect().right; return free > 260 ? free : at; };      // px it may take: up to the pages' names where that is enough, else over them
-  function say(title, more, whole = `${title}. ${more}`, bad = false) {
+  function say(title, more, whole = `${title}. ${more}`, bad = false, to) {      // to: [address, words] of the way on, where it is not the list
+    const way = note.querySelector("a"), [href, words] = to || ["print.html#list", "Open the list"]; way.href = href; way.textContent = words; note.classList.toggle("unkept", !!to);
     $("addedsay").innerHTML = `<b>${esc(title)}</b>${more[0] === "," ? "" : " "}<span>${esc(more)}</span>`; note.classList.toggle("bad", bad); note.style.setProperty("--room", beside() + "px"); note.hidden = false; later();
     clearTimeout(read); $("addsaid").textContent = ""; read = setTimeout(() => { $("addsaid").textContent = whole; }, 40);      // the same words again are read again
   }
@@ -41,10 +42,13 @@ const Adding = (() => {
     return [Parts.anyCaliber(cfg, choice(k)) ? PRODUCT.name : c.name, Object.keys(names).length > 1 && low(names[k.v] || k.v), set.fronts && `${low(set.fronts[k.front])} front`].filter(Boolean).join(", ");
   }
   const FULL = ["The list is full", "Take something off it first."];
+  // Where this browser doesn't keep the list, it would be gone on the way to it. On a product's own page of the guide, adding and the list are one page
+  const unkept = k => say("This browser keeps no list", "", "This browser keeps no list, so this wasn’t saved. Add it in the printing guide, on this product’s own page.", true, [see(k), "Add in the guide"]);
 
   // ------------------------------------------------------------------ adding
   function add() {
     const k = shown(), much = units(), i = PrintList.add({ ...Parts.listed(cfg, choice(k)), n: much }); if (i < 0) { say(...FULL, undefined, true); return; }
+    if (!PrintList.kept()) return unkept(k);
     const n = PrintList.all()[i].n, own = changed() ? " The standard part is printed, without your change." : "";
     say(`${unitSay(much)} added`, n > much ? `, ${n} on your list` : "to your printing list", `${unitSay(much)} added to your printing list: ${named(k)}.${n > much ? ` ${n} of it now.` : ""}${own}`);
   }
@@ -60,6 +64,7 @@ const Adding = (() => {
     if (old) {                                         // the reader's number stays, and so do the pieces more or fewer of what this wall has too
       const has = new Set(PrintList.row(i, { [PRODUCT.id]: cfg }).map(p => p.key)), kept = Object.fromEntries(Object.entries(old.extra).filter(([k]) => has.has(k))); lost = Object.keys(kept).length < Object.keys(old.extra).length; if (lost) { PrintList.remove(i); i = PrintList.add({ ...row, extra: kept }); }
     }
+    if (!PrintList.kept()) return unkept(shown());
     const n = PrintList.all()[i].n, own = changed() ? " The standard parts are printed, without your changes." : "", what = `your wall of ${plural(now.frames, "frame")}`, more = old ? n : 1, title = `${plural(more, "wall")} added`, whole = `${title} to your printing list: ${what}`;
     if (old) say(lost ? `${plural(more, "wall")} replaced` : title, lost ? ", some extras gone" : `in place of your earlier one${more > 1 ? "s" : ""}`, `${whole}, in place of your earlier one${more > 1 ? "s" : ""}.${lost ? " Of your changes to its pieces, those that this wall hasn't are gone." : ""}${own}`); else say(title, n > 1 ? `, ${n} on your list` : "to your printing list", `${whole}.${n > 1 ? ` ${n} of it now.` : ""}${own}`);
   }

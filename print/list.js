@@ -4,6 +4,7 @@
 //
 // A row: {product, caliber, variant, front, n, extra: {pieceKey: ±n}}, or a Playground's wall: {product, wall: {frames, drawers: [[caliber, variant, front, how many drawers]], joints: {accessory id: n}}, n, extra}
 // Stored, under "print.list": {v: 1, rows, wall: {product: false | {pieceKey: ±n}}, settings, done: [plateKey], dropped: whether ticks were thrown away and nobody has seen to it yet}. "wall" is what the reader said of a product's "For the wall" row: taken away, or with pieces of their own; nothing: it is on as it comes
+// Where the storage can't be written to, kept() says so.
 // Every change fires "printlist" on the document, another tab's too; its detail: {ticksDropped}, true when the change threw away a tick
 // A piece that row(), wall() and order() give has title, what it is called among the others there (Parts.titles()), and in a row need, how many the row takes by itself; order()'s has of, what asks for it: {product, caliber, variant, front: [names]}
 // A piece's key, here and in "extra" and "settings.petg", is the product's own (Parts); order() gives the pieces the keys they have after the settings
@@ -55,7 +56,7 @@ const PrintList = (() => {
     return stateOf({});
   }
   const tell = ticksDropped => { if (typeof document !== "undefined") document.dispatchEvent(new CustomEvent("printlist", { detail: { ticksDropped } })); };
-  let state = load();
+  let state = load(), saved = true;                    // saved: whether the last change could be written
   function reload() { const had = state.done, of = plates(); state = load(); tell(plates() !== of && had.some(k => !state.done.includes(k))); }
   if (typeof addEventListener === "function") addEventListener("storage", e => {
     if (e.key === KEY || e.key === null) reload();
@@ -67,7 +68,7 @@ const PrintList = (() => {
     const was = JSON.stringify(state), of = plates(); f();
     let dropped = false; if (plates() !== of) { dropped = state.done.length > 0; state.done = []; state.dropped ||= dropped; }
     const now = JSON.stringify(state); if (now === was) return;
-    try { localStorage.setItem(KEY, now); } catch { /* it stays in memory */ }
+    try { localStorage.setItem(KEY, now); saved = true; } catch { saved = false; /* it stays in memory */ }
     tell(dropped);
   }
   // With a product's last frames gone, what was said of its wall goes too
@@ -245,9 +246,11 @@ const PrintList = (() => {
     if (on !== undefined) change(() => { if (on) state.dropped = false; state.done = state.done.filter(k => k !== plate).concat(on ? [plate] : []); });
     return state.done.includes(plate);
   }
+  // false: this browser didn't keep the last change (storage blocked or full), and the list is gone with the page
+  const kept = () => saved;
   // Whether a change threw ticks away, also before a reload; dropped(false) puts it away, and so does the next tick
   function dropped(is) { if (is === false) change(() => { state.dropped = false; }); return state.dropped; }
 
-  return { all, add, set, setPiece, remove, count, settings, row, wall, setWall, printed, order, link, fromLink, replace, done, dropped };
+  return { all, add, set, setPiece, remove, count, settings, row, wall, setWall, printed, order, link, fromLink, replace, done, dropped, kept };
 })();
 if (typeof module !== "undefined") module.exports = PrintList;
