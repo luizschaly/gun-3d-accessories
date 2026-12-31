@@ -196,7 +196,9 @@ const Pieces = (() => {
   // ---- the bar, the plate and the card
   function titled() {                                  // what is left in sight, in words
     if (!lone()) { const names = [...new Set([...(away.size ? away : faded)].map(k => all.get(k).name))]; return `${names.length === 1 ? names[0] : plural(tally([...away]), "piece")} ${away.size && !S.fade ? "hidden" : "faded"}`; }
-    if (S.title) return S.title; const keys = inSight(), its = groups(), has = m => keysOf([m]), said = S.only.filter((m, i) => !S.only.some((o, j) => { const [a, b] = [has(m), has(o)]; return j !== i && (b.length > a.length || b.length === a.length && j < i) && a.every(k => b.includes(k)); })); if (said.every(m => m[0] === "@") && said.length < 3 && keysOf(said).length === keys.length) return said.map(m => its.find(g => "@" + g.id === m)?.name).filter(Boolean).join(", ");
+    if (S.title) return S.title; const keys = inSight(), wide = S.only.filter(m => m[0] === "@").map(m => ({ m, has: new Set(keysOf([m])) }));      // the groups alone: a piece beside them would be in sight too, and there can be hundreds
+    const said = wide.filter((a, i) => !wide.some((b, j) => j !== i && (b.has.size > a.has.size || b.has.size === a.has.size && j < i) && [...a.has].every(k => b.has.has(k)))).map(a => a.m);      // one that lies in another isn't told of
+    if (said.length && said.length < 3 && keysOf(said).length === keys.length) return said.map(m => groups().find(g => "@" + g.id === m)?.name).filter(Boolean).join(", ");
     const names = [...new Set(keys.map(k => all.get(k).name))]; return names.length === 1 ? names[0] : "Your selection";
   }
   function says() {                                    // the bar, the plate and the two faces, as it is now
