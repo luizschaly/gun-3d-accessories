@@ -218,7 +218,7 @@ would. It did so three times in the first 32 pours, three times in the new ones.
 It can't tell:
 
 - **Nesting.** Its cases are solid. A real .22 or 9mm can slide into the mouth of a larger empty case and travel with it.
-- Dented, dirty or bulged cases, and plastic that flexes. Friction is assumed: 0.3 everywhere, also in the viewer's Friction, which reckons a bearing's drag from the weight that rests in it. What the hand or the motor presses aside at the crank's shaft isn't known.
+- Dented, dirty or bulged cases, and plastic that flexes. Friction is assumed: 0.3 everywhere, also in the viewer's Friction, which reckons a bearing's drag from the weight that rests in it. What the hand or the motor presses aside at the crank's shaft isn't known. Where a case jams or is wedged its forces are far too high, 169 to 457 N at the most in each recorded pour: nothing in the test's machine bends, as plastic and brass would.
 - How long fired .38 TPC cases really are.
 - How well the gears run, how stiff the door is, and how long either lasts.
 - How strong the motor you buy is.
@@ -232,7 +232,7 @@ It can't tell:
 | `firmware/sorter/` | the motor's program, for an Arduino Nano; `drive.h` is its judgement, `firmware/test.cpp` tests that without one |
 | `generator/build.py` | writes `models/v7/`, `live.json` and `config.json`, with the assembly steps and the hand-entered slicer estimates (`SLICED`) |
 | `simulation/sorter_sim.py` | the physics test ([MuJoCo](https://mujoco.org)) |
-| `simulation/record.py` | runs the 32 pours (about 15 minutes on four cores) and records the first four and every later one with a mistake into `pours/`: `<seed>.pour.gz`, and beside it `<seed>.rubs.gz`, what the cases touched and how hard, for the viewer's Friction (60 to 95 kB each, about 1 MB in all, fetched only for that) |
+| `simulation/record.py` | runs the 32 pours (about 15 minutes on four cores) and records the first four and every later one with a mistake into `pours/`: `<seed>.pour.gz`, and beside it `<seed>.rubs.gz`, what the cases touched and how hard, for the viewer's Friction (60 to 95 kB each, about 1 MB in all, fetched only for that). Before it writes a pour it reads both back and stops if they don't agree with the run: the same frames, and every touch no more than 1 mm off its case |
 | `simulation/live.py` | the same model with a longer time step, for its Try it in the viewer (`live.json`) |
 | `models/v7/*.stl` | the parts, as they print. Not in git: they are in the [release of v7](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-sorter-v7), or the generator makes them |
 | `models/v7/print-*.3mf` | the plates |

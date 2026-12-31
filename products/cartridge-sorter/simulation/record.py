@@ -18,6 +18,8 @@ frame what touched since the frame before, the mean of all the test's steps in i
 each frame has; then for every touch, those of the first frame first, its key (case x the number of things there are + the thing, "touched" in the header, the other cases after
 those), as the difference from the one before it in its frame; x, y, z (1/2 mm) and the force (16 x log2 of N / 0.1 mN), each as the difference from the touch with the
 same key, the first with the first and so on, in the frame before, or from 0. The viewer's Friction reads them (viewer/simulate.js).
+
+Before anything is written, both files are read back from memory and held against the run they came from (check()); if one doesn't agree, nothing of that pour is written and the program stops.
 """
 import argparse
 import gzip
@@ -57,14 +59,19 @@ def varints(a):
     return bytes(out)
 
 
-def read(path):
-    """A pour back from its file: the header, the tracks, and per case its [frames, 6] head and axis in mm."""
-    data = np.frombuffer(gzip.decompress(Path(path).read_bytes()), np.uint8); n = int.from_bytes(data[4:8].tobytes(), "little")
+def opened(data):
+    """The header and the numbers of a file, a pour's or of what touches in it, from its bytes."""
+    data = np.frombuffer(gzip.decompress(data), np.uint8); n = int.from_bytes(data[4:8].tobytes(), "little")
     head = json.loads(data[8:8 + n].tobytes()); b = data[8 + n:]; stop = np.flatnonzero(b < 128); u = np.zeros(len(stop), np.int64)
     start = np.r_[0, stop[:-1] + 1]
     for k in range(int((stop - start).max()) + 1):
         on = start + k <= stop; u[on] |= (b[(start + k)[on]].astype(np.int64) & 127) << 7 * k
-    v = (u >> 1) ^ -(u & 1); f = head["frames"]; at = len(head["tracks"]) * f; cases = []
+    return head, (u >> 1) ^ -(u & 1)
+
+
+def read(data):
+    """A pour back from its file, or its bytes: the header, the tracks, and per case its [frames, 6] head and axis in mm."""
+    head, v = opened(data if isinstance(data, bytes) else Path(data).read_bytes()); f = head["frames"]; at = len(head["tracks"]) * f; cases = []
     for c in head["cases"]:
         m = f - c["first"]; cases.append(np.cumsum(v[at:at + 6 * m].reshape(6, m), 1).T / [10, 10, 10, 500, 500, 500]); at += 6 * m
     assert at == len(v)
@@ -112,21 +119,67 @@ def pack(rubs, n):
     return gzip.compress(b"RUBS" + len(h).to_bytes(4, "little") + h + b"".join(varints(t) for t in tracks), 9, mtime=0)
 
 
+def unpack(data):
+    """pack() back: the header, and for every frame [touches, 6]: x, y, z, mm; N; the case; and what it touches."""
+    head, v = opened(data); many, f = len(head["touched"]) + head["cases"], head["frames"]; each = v[:f]; keys, *at = v[f:].reshape(5, each.sum()); k, old, frames = 0, {}, []
+    for n in each:
+        now, nth, key, rows = {}, {}, 0, []
+        for _ in range(n):
+            key += int(keys[k]); i = nth[key] = nth.get(key, -1) + 1; x = now[key, i] = [int(t[k]) + was for t, was in zip(at, old.get((key, i), (0, 0, 0, 0)))]; k += 1
+            rows.append([x[0] / 2, x[1] / 2, x[2] / 2, 1e-4 * 2 ** (x[3] / 16), *divmod(key, many)])
+        old = now; frames.append(np.array(rows).reshape(-1, 6))
+    return head, frames
+
+
+CLOSE = 1.                                                   # mm: so near its case a touch has to lie as the file has it. The file rounds to half a millimetre each way, .43 mm in all; the rest is what two bodies overlap
+
+
+def off(at, q, c, length):
+    """How far, mm, points [k, 3] lie outside a case at the nearest of the moments q [steps, 7]: a cylinder as wide as its rim and as long as the case."""
+    v = at[:, None] - (q[:, :3] * 10 - [0, 0, S.D.BASE_Z]); a = axis(q[:, 3:]); z = (v * a).sum(-1); wide = np.sqrt(np.maximum(0, (v ** 2).sum(-1) - z ** 2)) - S.CASES[c][0] / 2
+    return np.hypot(np.maximum(0, wide), np.maximum(0, np.maximum(-z, z - length))).min(1)
+
+
+def check(seed, pour, touched, r, q, ways):
+    """Hold the two files, as bytes, against the run: raise if one of them says what wasn't so. Return how many touches there are, how far, mm, the worst lies off its case, and the hardest, N.
+
+    q: where the cases were at each frame; ways: for every frame where they were in each step since the one before."""
+    (head, _, cases), (rub, frames), n = read(pour), unpack(touched), q.shape[1]; wrong = lambda what: ValueError(f"pour {seed}: {what}")      # noqa: E731
+    if not head["frames"] == rub["frames"] == len(frames) == len(ways) == len(q): raise wrong(f"{head['frames']} frames, its touches {rub['frames']}, {len(frames)}, the run {len(q)}, {len(ways)}")
+    if not len(head["cases"]) == rub["cases"] == n or rub["touched"] != TOUCHED: raise wrong(f"{len(head['cases'])} cases, its touches {rub['cases']}, the run {n}")
+    for i, (c, way) in enumerate(zip(head["cases"], cases)):
+        far = np.abs(way[:, :3] - (q[c["first"]:, i, :3] * 10 - [0, 0, S.D.BASE_Z])).max()
+        if not far < .051: raise wrong(f"case {i} is {far:.2f} mm from where it was")
+    many, worst, hard = 0, 0., 0.
+    for f, (rows, way) in enumerate(zip(frames, ways)):
+        if not np.isfinite(rows).all() or (rows[:, 3] < 0).any(): raise wrong(f"frame {f} has a force or a place that is none")
+        case, other = rows[:, 4].astype(int), rows[:, 5].astype(int) - len(TOUCHED)
+        if (case >= n).any() or (other >= n).any() or (other == case).any(): raise wrong(f"frame {f}: a touch of a case that isn't there, or of one with itself")
+        for of in (case, other):                               # of two cases it lies on both
+            for i in set(of[of >= 0].tolist()):
+                far = float(off(rows[of == i, :3], way[:, i], r["order"][i], r["lengths"][i]).max()); worst = max(worst, far)
+                if not far < CLOSE: raise wrong(f"frame {f}: a touch is {far:.2f} mm off case {i}")
+        many += len(rows); hard = max(hard, *rows[:, 3].tolist(), 0.)
+    if not many: raise wrong("nothing touches anything")
+    return many, worst, hard
+
+
 def physics(seed, raw=None):
-    """One pour: its result, and where everything was 25 times a second: the cases, the cup and the door; and what they touched from one of those moments to the next (mean())."""
+    """One pour: its result, and where everything was 25 times a second: the cases, the cup and the door; and what they touched from one of those moments to the next (mean()), and where the cases were in each step of that."""
     keep = raw and Path(raw) / f"raw{seed}.pkl"
     if keep and keep.exists(): return pickle.loads(keep.read_bytes())
-    q, turn, door, at, steps, rubs = [], [], [], {}, [], []
+    q, turn, door, at, steps, rubs, here, ways = [], [], [], {}, [], [], [], []
 
-    def step(m, d): mujoco.mj_step(m, d); steps.append(touches(m, d))
+    def where(m, d): n, first = m.nbody - 4, m.jnt_qposadr[m.body("case0").jntadr[0]]; return d.qpos[first:first + 7 * n].reshape(n, 7).copy()
+
+    def step(m, d): here.append(where(m, d)); mujoco.mj_step(m, d); steps.append(touches(m, d))      # a step finds what touches where things are before it, and then moves them
     S.mujoco = SimpleNamespace(**{**vars(mujoco), "mj_step": step})      # the test itself stays as it is, or its fingerprint would no longer be the pours'
 
     def watch(m, d, i):
         if i is not None: at[i] = d.time; return
-        n, joint = m.nbody - 4, lambda j: float(np.degrees(d.qpos[m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, j)]]))      # noqa: E731
-        first = m.jnt_qposadr[m.body("case0").jntadr[0]]
-        q.append(d.qpos[first:first + 7 * n].reshape(n, 7).copy()); turn.append(joint("cup")); door.append(joint("door")); rubs.append(mean(steps)); steps.clear()
-    got = S.run(seed, each=EACH, watch=watch, keep=True), np.array(q), np.array([turn, door]), at, rubs
+        joint = lambda j: float(np.degrees(d.qpos[m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, j)]]))      # noqa: E731
+        q.append(where(m, d)); turn.append(joint("cup")); door.append(joint("door")); rubs.append(mean(steps)); ways.append(np.array(here)); steps.clear(); here.clear()
+    got = S.run(seed, each=EACH, watch=watch, keep=True), np.array(q), np.array([turn, door]), at, rubs, ways
     if keep: keep.parent.mkdir(parents=True, exist_ok=True); keep.write_bytes(pickle.dumps(got))
     return got
 
@@ -156,7 +209,7 @@ def score(r):
 def record(job):
     """One pour: its score, and what index.json says of its recording, if it is recorded."""
     seed, raw = job
-    r, q, tracks, landed, rubs = physics(seed, raw); frames, n = q.shape[:2]
+    r, q, tracks, landed, rubs, ways = physics(seed, raw); frames, n = q.shape[:2]
     if seed >= SEEDS[FIRST] and r["right"] == n: return score(r), None
     body = b"".join(varints(np.diff(np.round(t * 10).astype(np.int64), prepend=0)) for t in tracks); cases, misses = [], []
     for i, c in enumerate(r["order"]):
@@ -169,9 +222,10 @@ def record(job):
     head = dict(fps=FPS, frames=frames, tracks=["turn", "door"], cases=cases, misses=sorted(misses, key=lambda x: x["at"]))
     h = json.dumps(head, separators=(",", ":")).encode()
     data = gzip.compress(b"POUR" + len(h).to_bytes(4, "little") + h + body, 9, mtime=0)
-    OUT.mkdir(exist_ok=True); (OUT / f"{seed}.pour.gz").write_bytes(data); touched = pack(rubs, n); (OUT / f"{seed}.rubs.gz").write_bytes(touched)
+    touched = pack(rubs, n); many, worst, hard = check(seed, data, touched, r, q, ways)
+    OUT.mkdir(exist_ok=True); (OUT / f"{seed}.pour.gz").write_bytes(data); (OUT / f"{seed}.rubs.gz").write_bytes(touched)
     out = dict(seed=seed, file=f"pours/{seed}.pour.gz", **{k: v for k, v in score(r).items() if k != "calibers"}, seconds=round(frames / FPS, 1))
-    print(out, f"{len(data) / 1000:.0f} kB, what touches {len(touched) / 1000:.0f} kB", [(cases[m["case"]]["id"], m["at"], m["why"]) for m in head["misses"]], flush=True)
+    print(out, f"{len(data) / 1000:.0f} kB, what touches {len(touched) / 1000:.0f} kB: {many} touches, none more than {worst:.2f} mm off its case, up to {hard:.0f} N", [(cases[m["case"]]["id"], m["at"], m["why"]) for m in head["misses"]], flush=True)
     return score(r), out
 
 
