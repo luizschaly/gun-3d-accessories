@@ -80,7 +80,7 @@ function frictionMost(c, rubs, variant) {
 // In a simulation the weights are its own: Try it's drawers feel what pressNow() says (it brakes them with that), its trays and cans press with what MuJoCo has between them, the sorter's cases with what machine.js or a recording says. What no zone is for is
 // a spot (touching()): the floor, a can that lies on another one, a case in the machine. Where the sums are for what stands and it doesn't, nobody knows.
 const Friction = (() => {
-  let on = false, page = "", scene_ = "", places = [], hardest = null, read = null, held = { key: "", till: 0 };      // page: where the card was opened for it last; scene_: what stands there, in short; read: {key, pin: a finger chose it, e}: the place one reads; held: the hardest, for as long as one needs to read it while all of it moves
+  let on = false, page = "", scene_ = "", stood = "", places = [], hardest = null, read = null, held = { key: "", till: 0 };      // page: where the card was opened for it last; scene_: what stands there, in short; stood: where the legend was when the model was last framed; read: {key, pin: a finger chose it, e}: the place one reads; held: the hardest, for as long as one needs to read it while all of it moves
   const most = new Map(), memo = new Map(), sorted = new WeakMap(), LOW = matchMedia("(max-height: 520px) and (min-width: 600px)");      // most: the highest so far, by place; LOW: a low window, where the card has the legend too
   const can = () => !!gl && !!cfg && !!set && !!mode && mode !== "build" && set.friction_max_n > 0, live = () => on && can() && !ED.on, onCard = () => phone() || LOW.matches;
   const stressed = () => !!PS.name || mode === "playground" && SH.on;      // the wall's Stress stays on while one is elsewhere
@@ -164,12 +164,14 @@ const Friction = (() => {
   const partAt = (it, c, n) => add(it.d ? drawersOf(c)[n] : NOWHERE, it.id === "tray" || it.kind === "rounds" ? NOWHERE : (c.parts.find(p => p.id === it.id && (!p.side || p.side < 0 === it.side < 0)) || {}).at || NOWHERE);
   const back = M => new Float32Array([0, 3, 6, 1, 4, 7, 2, 5, 8].map(i => M[i])), times = (A, B) => [0, 3, 6].flatMap(c => [0, 1, 2].map(r => A[r] * B[c] + A[3 + r] * B[c + 1] + A[6 + r] * B[c + 2]));      // a turn the other way, and one after the other; both by columns
 
+  const plate = () => { $("flegend").hidden = !live() || onCard(); }, legend = () => { plate(); return $("flegend").hidden ? null : $("flegend").getBoundingClientRect(); };      // the room it takes from the model (freeArea(), ui.js): null on a card, and on a page without it
+  function room() { const L = legend(), is = L ? [L.right, L.top].map(Math.round).join() : ""; if (is !== stood) { stood = is; relayout(); } }      // it came, went or grew: the model moves over, as for the card
   function look() {
     if (on && stressed()) set_(false);
     const now = live(); LOOK.rub = now; if (!now && SIM.run?.asked === "failed") SIM.run.asked = false;      // what a pour touched didn't come: switched on again, it is asked for once more
     $("trub").hidden = !can(); press($("trub"), now);      // pressed: the colours are there to see. While a part is changed (edit.js) they aren't
     if (LV.W && LV.L && mode === "live" && LV.rubbing !== now) { LV.rubbing = now; LV.touch = null; liveTell({ friction: now }); }      // only then does the worker look what touches
-    $("flegend").hidden = !now || onCard(); if (!now) { places = []; LOOK.spots = []; readout(); return; }
+    plate(); if (!now) { places = []; LOOK.spots = []; readout(); room(); return; }
     const is = [PRODUCT.id, mode, cal && cal.id, $("variant").value, FRONT.now, $("layers").value, mode === "playground" && PL.built, isOn("row", cal)].join("|"); if (is !== scene_) { scene_ = is; most.clear(); read = null; }
     if (page !== PRODUCT.id + mode) { page = PRODUCT.id + mode; if (onCard()) Card.go("friction"); }      // another page, or an address: its legend is there
     memo.clear(); places = [];
@@ -177,7 +179,7 @@ const Friction = (() => {
     LOOK.spots = spotsOf(); places.push(...LOOK.spots);
     hardest = places.reduce((a, z) => z.n !== null && !z.table && (!a || z.n > a.n) ? z : a, null); const t = performance.now(), last = runs() && t < held.till && places.find(z => z.key === held.key && z.n !== null); if (last) hardest = last; else held = { key: hardest?.key, till: t + 400 };      // so many change places while it runs that nobody could read which it is
     for (const z of places) if (z.n !== null && z.n > (most.get(z.key) ?? -1)) most.set(z.key, z.n);
-    says(); readout();
+    says(); readout(); room();
   }
 
   const runs = () => mode === "try" ? !!TR.speed && TR.still < 1 : mode === "live" ? !!LV.speed && performance.now() - LV.heard < 200 : mode === "simulate" && SIM.playing;
@@ -230,7 +232,7 @@ const Friction = (() => {
   const chosen = () => read && places.find(z => z.key === read.key && z.it === read.it) || read && places.find(z => z.key === read.key);
   function readout() {                                 // on the card, or beside the pointer
     const out = $("readout"), z = live() && !MS.on ? chosen() : null, card = onCard() && Card.at === "friction";
-    if (card && live()) { const w = z || hardest; refresh("fread", w ? `${words(w)}<p class="soft fhint"${z ? ' style="visibility: hidden"' : ""}><i class="fring" aria-hidden="true"></i>The hardest now. Tap a coloured face to read it</p>` : `<p class="soft">${none()}</p>`); }      // the hint under the figures, and its place kept: they stay where they are
+    if (card && live()) { const w = z || hardest; refresh("fread", w ? `${words(w)}<p class="soft fhint"${z ? ' style="visibility: hidden"' : ""}><i class="fring" aria-hidden="true"></i>The hardest now between parts. Tap a coloured face to read it</p>` : `<p class="soft">${none()}</p>`); }      // the hint under the figures, and its place kept: they stay where they are
     const by = !!z && !card && (read.view === viewNow() || !read.pin); if (!by) { if (out.classList.contains("rubs")) { out.classList.remove("rubs"); out.hidden = true; } return; }
     const w = words(z); if (out.made !== w || !out.classList.contains("rubs")) { out.innerHTML = Site.units(w); out.made = w; } out.classList.add("rubs"); out.hidden = false; beside(out, read.at);
   }
@@ -254,7 +256,7 @@ const Friction = (() => {
   function says() {
     if ($("fscale").parentElement !== (onCard() ? $("fplace") : $("flegend"))) (onCard() ? $("fplace") : $("flegend")).append($("fscale"));
     refresh("fends", `<span>0 N<i>, slides freely</i></span><span class="soft fest">Estimated</span><span>${+set.friction_max_n} N${/^(try|live|simulate)$/.test(mode) ? " or more" : "<i>, hardest</i>"}</span>`);      // in motion a knock or a jam can be harder than anything standing still
-    refresh("fhard", hardest ? `<i class="fring" aria-hidden="true"></i>Hardest now: <b class="num">${newton(hardest.n)}</b>${shares(hardest.rub, cal) ? " for the whole joint" : ""}, ${esc(lower(named(hardest.rub)))}` : none()); $("fnone").hidden = mode !== "try" && !set.calibers.some(c => rubsOf(c, $("variant").value).some(r => r.press === null || r.mu === null));      // by the product and its variant, not by what is in sight: nothing in the legend moves. In Try it anything may fall over
+    refresh("fhard", hardest ? `<i class="fring" aria-hidden="true"></i>Hardest now between parts: <b class="num">${newton(hardest.n)}</b>${shares(hardest.rub, cal) ? " for the whole joint" : ""}, ${esc(lower(named(hardest.rub)))}` : none()); $("fnone").hidden = mode !== "try" && !set.calibers.some(c => rubsOf(c, $("variant").value).some(r => r.press === null || r.mu === null));      // by the product and its variant, not by what is in sight: nothing in the legend moves. In Try it anything may fall over
   }
 
   // ---- on and off
@@ -274,6 +276,6 @@ const Friction = (() => {
 
   const show = (z, at) => { read = z && { key: z.key, it: z.it, pin: false, at, view: viewNow() }; readout(); };      // for the tests: read this place as if the pointer were there
 
-  return { set: set_, look, marks, tap, show, zoneAt, rubsOf, get on() { return on; }, get live() { return live(); }, get places() { return places; }, get hardest() { return hardest; }, get rows() { return rows().length; }, get most() { return most; },
+  return { set: set_, legend, look, marks, tap, show, zoneAt, rubsOf, get on() { return on; }, get live() { return live(); }, get places() { return places; }, get hardest() { return hardest; }, get rows() { return rows().length; }, get most() { return most; },
     flags: () => on && can() ? ["friction"] : [], read(fl) { const to = fl.includes("friction"); if (to !== on) { on = to; page = ""; most.clear(); read = null; } } };
 })();

@@ -414,6 +414,7 @@ function tryNotes(c) {                                 // what the page reckons 
   return [
     d && `${d.knob ? "The cord that seals a drawer is left out: its knob presses it, and lets go of it as it is turned." : `The seal strip is left out: with it a drawer takes up to ${set.accessories.sums.opens_n.pull[c.bay].toFixed(0)} N to open.`} Without it, by our sums, a drawer opens at about ${opens.toFixed(0)} N. A light frame slides or tips before that: hold it with the other hand.`,
     d && "A drawer is pulled in its middle, wherever you take hold of it.",      // tryForces(): at a corner so hard a pull would swing the frame round
+    d && "Every drawer is in its frame here: a column with one left out tips sooner.",
     TR.rope && "The wall isn’t drawn. The tie holds as if its screws were in something firm.",
     `${d || twists(c) ? "The prints’ weights are the slicer’s, the rounds’ are typical. " : "The prints’ weights are from the models, the rounds’ are typical. "}${twists(c) ? "The lids stay shut. " : !d || /foam/.test($("variant").value) ? "Foam pads weigh next to nothing and are left out. " : ""}Friction is assumed, and nothing has been printed to check it against. Things bump into each other as plain blocks${d ? ", clips hold the frames together whatever happens" : ""}, ${twists(c) ? "the rounds don’t rattle, and what brakes a can that rolls on its side is a guess" : "and the rounds stay in their holes even upside down"}.`,
   ].filter(Boolean);

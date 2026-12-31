@@ -97,8 +97,12 @@ function tool(id) {                                   // "cut" (which cuts at on
 const viewLit = () => { const on = [$("sec").value && "cut open", MS.on && "measuring", mode === "current" && APART.by > 0 && "taken apart", /^(simulate|live)$/.test(mode) && LOOK.holo && "a hologram"].filter(Boolean); $("cview").classList.toggle("lit", on.length > 0); $("cview").setAttribute("aria-label", ["View", ...on].join(", ")); };      // the button says what is on behind it
 
 // ------------------------------------------------------------------ the space left for the model
-// [x, y, width, height] of the canvas that nothing covers, in CSS pixels: the model is framed in it (render.js). Left of the card, or above it: on a phone, and when it is put away. The bar over what is isolated takes some of it; the one while selecting doesn't, so that nothing goes from under the pointer. On a small phone it stands beside the plate at the bottom left (beside), and in a very low window both stand beside the model
+// [x, y, width, height] of the canvas that nothing covers, in CSS pixels: the model is framed in it (render.js). Left of the card, or above it: on a phone, and when it is put away. The bar over what is isolated takes some of it; the one while selecting doesn't, so that nothing goes from under the pointer. On a small phone it stands beside the plate at the bottom left (beside), and in a very low window both stand beside the model. While parts are coloured by how they rub, the legend over the tools takes some too: the model is beside it or over it, where more is left
 function freeArea() {
+  const [x, y, w, h] = cardArea(), L = Friction.legend(); if (!L) return [x, y, w, h];
+  const from = Math.max(L.right, $("tools").getBoundingClientRect().right) + 16, beside = [from, y, Math.max(120, x + w - from), h], over = [x, y, w, Math.max(120, Math.min(y + h, L.top - 12) - y)]; return Math.min(beside[2], beside[3]) > Math.min(over[2], over[3]) ? beside : over;
+}
+function cardArea() {
   const W = canvas.clientWidth, H = canvas.clientHeight, box = id => $(id).getBoundingClientRect(), bar = $("pbar"), beside = phone() && innerHeight < 720, top = Math.max(box("top").bottom, !beside && bar.offsetWidth && Pieces.apart() ? box("pbar").bottom : 0) + 10, x = W < 600 ? 16 : box("scale").left || 20; if (!$("card").offsetWidth) return [x, top, W - 2 * x, Math.max(120, H - 12 - top)];
   const c = box("card"), low = phone() && innerHeight >= 480 && $("tools").offsetWidth ? Math.min(c.top, box("tools").top) : c.top; return phone() || Card.folded ? [x, top, W - 2 * x, Math.max(30, low - 12 - top)] : [x, top, Math.max(120, c.left - 16 - x), Math.max(120, H - 12 - top)];
 }

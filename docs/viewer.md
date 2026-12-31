@@ -47,7 +47,7 @@ On every page but Build it, also while something moves in it:
 - **Hold Ctrl** (**Cmd** on a Mac) and click the pieces you want to see. They glow; a second click takes one out. **Ctrl-drag** draws a box and takes every piece that is whole in it and in sight from there.
   Let go of the key and only those are left. With nothing clicked, nothing changes; with the last one taken out, everything is back.
 - **Select**, at the bottom left, is the same without the key, for fingers and for the keyboard: tap the pieces, then **Isolate**, or **Cancel** (Esc). If the window loses the key while you hold it, the selection waits like this too.
-- **Pieces**, beside it, lists the groups (the drawer, the runners, the rounds…) and every part, with a search over both. A click on a group shows only that one, Ctrl-click or Select adds it to what you have selected. The **eye** hides
+- **Pieces**, beside it, lists the groups (the drawer, the runners, the rounds…) and every part, with a search over both. A group has what it needs to do its job, so a piece can be in two: **Drawer** has the drawer's front and its runners, and each of those is a group too. It is still one piece, counted once; take one group out of what you selected, and what another one you chose shares with it stays. A click on a group shows only that one, Ctrl-click or Select adds it to what you have selected. The **eye** hides
   or shows all pieces of that name; **Hide** on a piece you clicked hides that one alone. A row counts for every piece of its name, also those that come with another drawer or frame. When you hide the last of what you isolated, everything is shown again. On the other pages than the Editor, a click on a part shows only that part.
 
 While something is out of sight, a bar over the model says how many pieces there are to see, with **Show all** (Shift H), **Undo** (**U**, twenty steps back) and **Fade the others**, which leaves them faintly there.
@@ -153,7 +153,7 @@ tool does, and **O** opens the drawer to its first stop, or shuts it.
 - **It tips**: a column falls forward with its drawers where they are. The card says which one, and by how much.
 - **It barely stands**: it stands by itself, but a light pull at an open drawer tips it, or the pull that only draws a drawer further out is enough to. The card says which: hold it.
 - **It stands, full**: with every drawer full it does, but with fewer rounds in them a light pull, drawing a drawer out, or nothing more, tips it.
-- **It stands**: with any filling. Not tied, open one drawer at a time, to its first stop, with your other hand on the frame. A warning says so when more is open, and when the pull that opens a shut drawer can tip the column, as a pull front's can where it has few rounds in it.
+- **It stands**: with any filling. A column with a drawer left out tips sooner, and the viewer doesn't reckon with that. Not tied, open one drawer at a time, to its first stop, with your other hand on the frame. A warning says so when more is open, and when the pull that opens a shut drawer can tip the column, as a pull front's can where it has few rounds in it.
 - **It stands, tied**: the wall tie holds it with any drawer out, once it is screwed to the wall. If the wall would tip or barely stand without it, a warning says so.
 - **It tips easily**: without a base there are no feet, and no figure.
 - **Too high to judge**: our sums stop at four frames in a column, and so does our word on it.

@@ -322,6 +322,7 @@ function wallNotes() {                                 // what to know before bu
   const A = set.accessories, high = Math.max(0, ...PL.boxes.map(b => b.k + 1)), back = PL.boxes.some(b => b.j), [near, far] = A.tie_gap, held = "one drawer at a time, to its first stop only, your other hand on the frame", pulls = PL.boxes.flatMap(b => b.drawers).filter(({ c }) => c.front === "pull").map(({ c }) => A.sums.opens_n.pull[c.bay]); if (!high) return [];
   return [
     "Whether it stands is by our sums, each column by itself and every drawer full, whether you show the rounds or not. One that isn’t tied is also summed with fewer rounds in its drawers, as they are worst for it: “It stands, full” means that with fewer a light pull, drawing a drawer out, or nothing more, tips it.",
+    "The sums have every drawer in its frame: a column with one left out tips sooner.",
     playTied() ? `A wall tie reaches a wall ${near} to ${far} mm behind its frame. It carries no weight: the floor or a board does. Until it is screwed there, open ${held}.` : `A column that isn’t tied has both feet pulled out: open ${held}${back ? "" : ", or tie it to the wall"}.`,
     pulls.length && `Hold it above all with pull fronts. A pull front takes up to ${Math.max(...pulls).toFixed(0)} N to open, and ${PL.acc ? `with few rounds in an untied column ${A.tipping.opening_n.pull[Math.min(high, A.column) - 1].toFixed(0)} N can tip it` : "without feet a column tips more easily still"}.`,
     back && "Two rows are two walls, back to back: nothing ties or clips one to the other.",

@@ -51,7 +51,7 @@ The deck is at least 2 mm above the case's mouth, or a .308's shoulder, for unde
 The .45 ACP's seats are sunk 0.8 mm into the floor, which is 0.8 mm thick there, and a little wider inside: without that a blunt round nose could touch what is over it.
 Only the .308's tray has higher walls for it, by 4.5 mm, inside its bay. The outer holes moved in by up to 0.8 mm. Outside, every drawer is as it was, and so are frame, runners and fronts.
 
-[How it was before](https://github.com/luizschaly/gun-3d-accessories/tree/4369fdc/products/cartridge-slider): bullets up, in hexagonal holes over openings in the floor.
+[How it was before](https://github.com/luizschaly/gun-3d-accessories/tree/79befad/products/cartridge-slider): bullets up, in hexagonal holes over openings in the floor.
 
 ## Print the three tests first
 
@@ -195,6 +195,7 @@ So no free column is safe to pull at. **A half-empty one tips sooner than a full
 | Four frames, the top one's drawer | 137 mm | **111 mm** | **127 mm** | **116 mm** | **113 mm** | 161 mm | **96 mm** |
 
 **Bold** is at the first stop (128 mm) or before it: **"to its first stop only" does not by itself keep a free column standing; a hand on the frame can.** A full .308, .357 Magnum or .38 Special drawer does it in one frame from 130, 138 and 139 mm. Pull fronts, once past their click, reach it too: in four frames, a top drawer of .308 when it is 100 mm out, one of .45 ACP at 114 mm. The drag assumes 0.3 for plastic on plastic.
+**A column with a drawer left out tips sooner, and the viewer doesn't reckon with that:** in it every frame has all of its drawers, so with small ones it can warn later than this table.
 
 ## Carrying a column
 

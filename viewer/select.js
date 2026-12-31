@@ -141,8 +141,11 @@ const Pieces = (() => {
   function finish() {
     if (box) reach(box); const keys = [...picked], by = [...asked].filter(m => keysOf([m]).every(k => picked.has(k))), did = touched; quit(); if (!did) return; if (keys.length) only([...by, ...keys]); else show();      // nothing done, nothing changes; the last one taken out: everything
   }
+  function untake(marks, keys) {                       // out again; but what another row or group that was asked for shares with it stays, unless all of it is in there: then it goes out of that one
+    const wide = marks.filter(m => !all.has(m)); for (const m of wide) asked.delete(m); const kept = new Set(wide.length ? [...asked].map(m => keysOf([m])).filter(its => its.every(k => picked.has(k))).flat() : []), out = keys.filter(k => !kept.has(k)); (out.length ? out : keys).forEach(k => picked.delete(k));
+  }
   function toggle(marks) {
-    const keys = keysOf(marks); if (!keys.length) return; for (const m of marks) if (!all.has(m)) asked.add(m); if (keys.every(k => picked.has(k))) keys.forEach(k => picked.delete(k)); else keys.forEach(k => picked.add(k));
+    const keys = keysOf(marks); if (!keys.length) return; for (const m of marks) if (!all.has(m)) asked.add(m); if (keys.every(k => picked.has(k))) untake(marks, keys); else keys.forEach(k => picked.add(k));
     touched = true; sheet(); says(); redraw();
   }
   addEventListener("keydown", e => {
@@ -193,7 +196,7 @@ const Pieces = (() => {
   // ---- the bar, the plate and the card
   function titled() {                                  // what is left in sight, in words
     if (!lone()) { const names = [...new Set([...(away.size ? away : faded)].map(k => all.get(k).name))]; return `${names.length === 1 ? names[0] : plural(tally([...away]), "piece")} ${away.size && !S.fade ? "hidden" : "faded"}`; }
-    if (S.title) return S.title; const keys = inSight(), its = groups(); if (S.only.every(m => m[0] === "@") && S.only.length < 3 && keysOf(S.only).length === keys.length) return S.only.map(m => its.find(g => "@" + g.id === m)?.name).filter(Boolean).join(", ");
+    if (S.title) return S.title; const keys = inSight(), its = groups(), has = m => keysOf([m]), said = S.only.filter((m, i) => !S.only.some((o, j) => { const [a, b] = [has(m), has(o)]; return j !== i && (b.length > a.length || b.length === a.length && j < i) && a.every(k => b.includes(k)); })); if (said.every(m => m[0] === "@") && said.length < 3 && keysOf(said).length === keys.length) return said.map(m => its.find(g => "@" + g.id === m)?.name).filter(Boolean).join(", ");
     const names = [...new Set(keys.map(k => all.get(k).name))]; return names.length === 1 ? names[0] : "Your selection";
   }
   function says() {                                    // the bar, the plate and the two faces, as it is now
