@@ -68,17 +68,17 @@ python3 -c "import sys; sys.path.insert(0, 'products/pocket-can/generator'); imp
 
 A nose stands in the same seat, and a case in the same hole, as in the [slider's drawers](../cartridge-slider/README.md): the hole is 0.7 mm wider than the case's base. The seat takes round, pointed, flat and hollow noses, and the .38 Special's flush wadcutter.
 A nose that doesn't fit it exactly stands a little higher, so the lid is measured over the round that stands **highest**, whatever its nose, at its full length: 0.4 mm over that one, more over all others. The lid is flat there, with the foam disc in it or without, and nothing in it points at a head.
-The edge of a head that leans is up to 0.2 mm higher, and further out. The lid stays clear of that too, also as it turns and lifts; the .308's can is 0.6 mm wider than its holes ask, so that its lugs pass the long rounds.
+The edge of a head that leans is up to a quarter of a millimetre higher, and further out. The lid stays clear of that too, also as it turns and lifts; the .308's can is 0.6 mm wider than its holes ask, so that its lugs pass the long rounds.
 
 | Caliber | A head stands out at least | Highest head, over the table | Lid over a usual round | Lid over the highest, leaning | A usual round leans | Another nose leans | Between two rims | Foam disc, across |
 |---|---|---|---|---|---|---|---|---|
-| **9mm Luger** | 12.9 mm | 33.1 mm (blunt round nose) | 1.7 mm | 0.2 mm | 2.25° | 2.75° | 1.9 mm | 34 mm |
-| **.45 ACP** | 14.8 mm | 35.5 mm (blunt round nose) | 1.4 mm | 0.2 mm | 2° | 2.25° | 1.8 mm | 40.6 mm |
-| **.38 TPC (Taurus)** | 12.7 mm | 33.2 mm (blunt round nose) | 1.7 mm | 0.2 mm | 2.25° | 2.75° | 1.9 mm | 34 mm |
-| **.38 Special** | 13.1 mm | 42.8 mm (blunt round nose) | 1.6 mm | 0.2 mm | 1.5° | 1.5° | 0.7 mm | 34.2 mm |
-| **.357 Magnum** | 20.2 mm | 43.4 mm (blunt round nose) | 1.2 mm | 0.2 mm | 1.5° | 1.5° | 0.7 mm | 34.2 mm |
-| **.22 Long Rifle** | 10.2 mm | 28.4 mm (blunt round nose) | 1.2 mm | 0.3 mm | 2° | 2° | 0.7 mm | 24.8 mm |
-| **.308 Winchester** | 33.9 mm | 73.3 mm (usual) | 0.4 mm | 0.2 mm | 2° | 1° | 1.9 mm | 40.2 mm |
+| **9mm Luger** | 12.9 mm | 33.1 mm (blunt round nose) | 1.7 mm | 0.16 mm | 2.25° | 2.75° | 1.9 mm | 34 mm |
+| **.45 ACP** | 14.8 mm | 35.5 mm (blunt round nose) | 1.4 mm | 0.17 mm | 2° | 2.25° | 1.8 mm | 40.6 mm |
+| **.38 TPC (Taurus)** | 12.7 mm | 33.2 mm (blunt round nose) | 1.7 mm | 0.18 mm | 2.25° | 2.75° | 1.9 mm | 34 mm |
+| **.38 Special** | 13.1 mm | 42.8 mm (blunt round nose) | 1.6 mm | 0.23 mm | 1.5° | 1.5° | 0.7 mm | 34.2 mm |
+| **.357 Magnum** | 20.2 mm | 43.4 mm (blunt round nose) | 1.2 mm | 0.24 mm | 1.5° | 1.5° | 0.7 mm | 34.2 mm |
+| **.22 Long Rifle** | 10.2 mm | 28.4 mm (blunt round nose) | 1.2 mm | 0.29 mm | 2° | 2° | 0.7 mm | 24.8 mm |
+| **.308 Winchester** | 33.9 mm | 73.3 mm (usual) | 0.4 mm | 0.23 mm | 2° | 1° | 1.9 mm | 40.2 mm |
 
 **Rounds can touch when they lean.** Upright, their rims are 0.7 to 1.9 mm apart. A round leans by itself as far as its hole lets it, and two that lean toward each other can then touch with their rims, in every caliber.
 
