@@ -216,7 +216,8 @@ function tryHash() {
 function trySwitches() { $("tbase").checked = TR.base; $("ttie").disabled = !TR.base; $("ttie").checked = tied(); $("tfar").checked = TR.far; }
 function tryRestart() {
   if (!TR.data) return;
-  Object.assign(TR, { hand: null, untied: false, by: "", sent: false, fell: null, word: null }); TR.rubs = null; for (const b of TR.bodies) for (const d of b.drawers) Object.assign(d, { free: 0, goal: null, taken: false, felt: null, table: undefined, held: false }); TR.lib.mj_resetData(TR.sim, TR.data); TR.lib.mj_forward(TR.sim, TR.data); tryKick();
+  Object.assign(TR, { hand: null, untied: false, by: "", sent: false, fell: null, word: null }); TR.rubs = null; for (const b of TR.bodies) for (const d of b.drawers) { Object.assign(d, { free: 0, goal: null, taken: false, felt: null, table: undefined, held: false }); TR.sim.dof_frictionloss[6 + d.id - 2] = d.drag = TR.mu.plastic * d.w.g * G_N; }      // its brake too as at the first, or the next run would be another one
+  TR.lib.mj_resetData(TR.sim, TR.data); TR.lib.mj_forward(TR.sim, TR.data); tryKick();
 }
 
 // ------------------------------------------------------------------ running
@@ -278,10 +279,10 @@ function tryForces() {
   if (TR.fell && D.qvel.some(v => Math.abs(v) > 0.01)) TR.fell.t = D.time;
   const H = TR.hand; if (!H) { tryFelt(0); return; }      // a spring from the held point to the pointer, as strong as the thing is heavy
   const b = H.b, p = carry(bodyNow(b), H.at), root = 6 * b.id, m = TR.bodies.find(r => r.id === b.root), kg = [m, ...m.drawers].reduce((a, r) => a + r.w.g, 0) / 1000;
-  const c = [0, 1, 2].map(a => D.xipos[3 * b.id + a] * 1000), r = sub(p, c), w = [0, 1, 2].map(a => D.cvel[root + a]), rc = [0, 1, 2].map(a => D.subtree_com[3 * b.root + a] * 1000);
-  const v = add([0, 1, 2].map(a => D.cvel[root + 3 + a] * 1000), cross(w, sub(p, rc)));      // cvel is about the whole tree's centre
+  const c = [0, 1, 2].map(a => D.xipos[3 * b.id + a] * 1000), r = sub(H.a ? carry(bodyNow(b), [b.w.at[0], H.at[1], H.at[2]]) : p, c), w = [0, 1, 2].map(a => D.cvel[root + a]), rc = [0, 1, 2].map(a => D.subtree_com[3 * b.root + a] * 1000);
+  const v = add([0, 1, 2].map(a => D.cvel[root + 3 + a] * 1000), cross(w, sub(p, rc)));      // cvel is about the whole tree's centre. r: a drawer is pulled in its middle, as by its knob, wherever on its front it was taken: at a corner so hard a pull would swing the frame round
   let F = [0, 1, 2].map(a => kg * (320 * (H.to[a] - p[a]) - 26 * v[a]) / 1000); const f = Math.hypot(...F), top = Math.max(12, 40 * kg); if (f > top) F = F.map(k => k * top / f);
-  if (H.a) { const a = railOf(H, bodyNow(b)), along = dot(F, a); F = a.map(v => b.free < 1 ? 0 : v * along); }      // a drawer: only along its runners, once its knob is turned
+  if (H.a) { const a = railOf(H, bodyNow(b)), along = dot(F, a) + b.drag * Math.max(-1, Math.min(1, dot(sub(H.to, p), a) / 2)); F = a.map(v => b.free < 1 ? 0 : v * along); }      // a drawer: only along its runners, once its knob is turned; and the hand pulls against its drag too, once it is 2 mm behind, or far out, where that is hard, it would stay behind
   const T = cross(r, F).map((k, a) => k / 1000 - w[a] * kg * 0.004);
   F.forEach((k, a) => { x[root + a] = k; x[root + 3 + a] = T[a]; });
   H.n = H.n * 0.98 + Math.hypot(...F) * 0.02; H.now = p; tryFelt(H.a ? dot(F, railOf(H, bodyNow(b))) : 0);

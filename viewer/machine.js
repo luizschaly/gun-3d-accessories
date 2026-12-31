@@ -148,7 +148,7 @@ function machine(say = m => postMessage(m), now = () => performance.now(), later
       turns = names(); say({ ready: true, touched, mu: m.geom_friction[3 * m.body_geomadr[L.body]] }); picture();
     }
     if (ask.run !== undefined) on = ask.run;
-    if (ask.speed !== undefined) speed = ask.speed;
+    if (ask.speed !== undefined) { speed = ask.speed; if (!speed && m) picture(); }      // paused, one sees where it stopped, not where the last picture had it
     if (ask.friction !== undefined && m && rubbing !== ask.friction) { rubbing = ask.friction; since = []; if (rubbing) wakeful(); picture(); }
     if (ask.crank !== undefined) { crank = ask.crank; hand = null; way = 1; rest = 0; stiff = 0; }
     if (ask.hand !== undefined) hand = ask.hand;
