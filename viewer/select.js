@@ -118,7 +118,7 @@ const Pieces = (() => {
     if (!only.length && !off.length) lines = n ? { flag: "hide" + n.join("-"), is: (_, i) => n.includes(String(i + 1)) } : fl.includes("nocas") ? { flag: "nocas", is: r => r.kind === "support" || r.kind === "lid" } : null;
   }
   const said = () => (plainHash(ADDRESS.next ?? location.hash)).split(/[/,]/).filter(f => /^(only~|off~|hide\d|faded|nocas$)/.test(f)).join();      // what the address says of it now
-  const apartFrom = hash => plainHash(hash).split("/").filter(s => !/^(only~|off~|hide\d|faded)/.test(s));      // an address of the sorter's pages, its places in order: what is isolated is one of its own
+  const apartFrom = hash => plainHash(hash).split("/").filter(s => !/^(only~|off~|hide\d|faded|friction)/.test(s));      // an address of the sorter's pages, its places in order: what is isolated is one of its own, with whether friction is shown
   function settle() {                                  // a page has all of its pieces, or others than before: what isn't there any more is forgotten, and the address says what is
     index();
     if (lines && mode === "current") { const off = partRows().filter(lines.is).flatMap(r => row(r.name)); S = off.length ? { ...S, off } : BARE; lines = null; }
@@ -276,7 +276,7 @@ const Pieces = (() => {
   for (const [id, f] of [["pdo", finish], ["psdo", finish], ["pquit", quit], ["psquit", quit], ["pshow", show], ["pback", undo], ["pfade", () => fade(!S.fade)]]) $(id).onclick = () => f();
   document.addEventListener("face", () => { if (Card.at !== "parts") $("pfind").value = ""; says(); });
 
-  return { picked, hidden, faded, only, show, undo, group, flags, read, hide, bring, through, fade, choose, clear, reset, settle, apartFrom, named, row, keysOf, look, seen, ghostly, able, grab, drag, drop, tap, wait, quit, list, keyOf, apart,
+  return { picked, hidden, faded, only, show, undo, group, flags: () => [...flags(), ...Friction.flags()], read: fl => { read(fl); Friction.read(fl); }, save, hide, bring, through, fade, choose, clear, reset, settle, apartFrom, named, row, keysOf, look, seen, ghostly, able, grab, drag, drop, tap, wait, quit, list, keyOf, apart,
     count: () => { index(); return tally([...all.keys()]); }, faint, get holding() { return holding; }, get choosing() { return holding || tapping; } };
 })();
 const keyOf = Pieces.keyOf;

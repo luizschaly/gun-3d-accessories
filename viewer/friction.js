@@ -126,9 +126,12 @@ const Friction = (() => {
 
   // A ring round the hardest place, so that not only the colour says where it is
   function marks() {
-    const old = $("msvg").querySelector(".fmark"); if (old) old.remove(); if (!live() || MS.on || !hardest) return;
-    const { it, lo, hi, r0, r1, axis } = hardest, p = lo.map((v, a) => (v + hi[a]) / 2), M = it.zrot; if (r1) { if (axis === 2) p[1] -= (r0 + r1) / 2; else p[2] += (r0 + r1) / 2; }
-    const q = add(M ? [0, 1, 2].map(a => dot(M.slice(3 * a, 3 * a + 3), p)) : p, it.off), at = toScreen(it.body ? carry(it.body, q) : q); if (at) $("msvg").insertAdjacentHTML("beforeend", `<circle class="ring fmark" cx="${at[0]}" cy="${at[1]}" r="9"/>`);
+    for (const old of $("msvg").querySelectorAll(".fmark")) old.remove(); if (!live() || MS.on) return;
+    for (const [z, r] of [[hardest, 9], [read && read.by && chosen(), 4]]) { const at = z && placeOf(z); if (at) $("msvg").insertAdjacentHTML("beforeend", `<circle class="ring fmark" cx="${at[0]}" cy="${at[1]}" r="${r}"/>`); }      // the smaller one: what the button reads
+  }
+  function placeOf({ it, lo, hi, r0, r1, axis }) {     // where that is in the canvas
+    const p = lo.map((v, a) => (v + hi[a]) / 2), M = it.zrot; if (r1) { if (axis === 2) p[1] -= (r0 + r1) / 2; else p[2] += (r0 + r1) / 2; }
+    const q = add(M ? [0, 1, 2].map(a => dot(M.slice(3 * a, 3 * a + 3), p)) : p, it.off); return toScreen(it.body ? carry(it.body, q) : q);
   }
 
   // ---- the pointer: the coloured face under it, seen or behind something. A ray against the zones themselves: they are few, and thin
@@ -168,6 +171,12 @@ const Friction = (() => {
     const at = [[x + 18, y - h - 14], [x - w - 18, y - h - 14], [x + 18, y + 18], [x - w - 18, y + 18], [c.width - w - 8, top], [8, top]].map(([l, t]) => [Math.max(8, Math.min(c.width - w - 8, l)), Math.max(top, Math.min(c.height - h - 8, t))]);
     const free = ([l, t]) => !taken.some(r => l + c.left < r.right + 6 && l + c.left + w > r.left - 6 && t + c.top < r.bottom + 6 && t + c.top + h > r.top - 6), off = ([l, t]) => x < l - 6 || x > l + w + 6 || y < t - 6 || y > t + h + 6, [l, t] = at.find(p => free(p) && off(p)) || at.find(free) || at[0]; out.style.transform = `translate(${l}px, ${t}px)`;
   }
+  // The same by a button, for the keyboard and for who can't meet a line that thin: from the hardest place to the next, those that aren't known last
+  const rows = () => [...new Map(places.map(z => [z.key, z]).reverse()).values()].sort((a, b) => (b.n ?? -1) - (a.n ?? -1));
+  $("fnext").onclick = () => {
+    const all = rows(); if (!all.length) return; const z = all[(all.findIndex(z => read && read.by && z.key === read.key) + 1) % all.length];
+    read = { key: z.key, it: z.it, pin: true, by: true, at: placeOf(z) || [0, 0], view: viewNow() }; readout(); marks(); $("bsaid").textContent = (onCard() ? $("fread") : $("readout")).innerText.replace(/\s+/g, " ");
+  };
   function reads(e, pin) {
     const z = zoneAt(e), c = canvas.getBoundingClientRect(), was = read; read = z && { key: z.key, it: z.it, pin, at: [e.clientX - c.left, e.clientY - c.top], view: viewNow() }; if (read || was) readout(); return !!z;
   }
@@ -182,7 +191,7 @@ const Friction = (() => {
   // ---- on and off
   function set_(to, from) {
     if (to === on) return; if (to) { if (!can()) return; if (ED.on || PS.name || MS.on) { Card.back(true); measureMode(false); } if (PS.name) stressOff(); if (SH.on) { $("pload").checked = false; $("pload").dispatchEvent(new Event("change", { bubbles: true })); } }
-    on = to; page = PRODUCT.id + mode; most.clear(); read = null; if (on) { if (onCard()) Card.go("friction", { from }); } else Card.leave("friction"); if (cfg && mode && mode !== "build") Pieces.save(); redraw(); awakes();
+    on = to; press($("trub"), on); page = PRODUCT.id + mode; most.clear(); read = null; if (on) { if (onCard()) Card.go("friction", { from }); } else Card.leave("friction"); if (cfg && mode && mode !== "build") Pieces.save(); redraw(); awakes();
   }
   const awakes = () => { if (mode === "try") tryKick(); else if (mode === "simulate") simKick(); else if (mode === "live") tick(liveFrame); };      // a page whose own clock rests draws once more
   $("trub").onclick = () => { if (on && onCard() && (Card.at !== "friction" || Card.folded)) { if (ED.on) Card.back(true); Card.go("friction", { from: $("trub") }); redraw(); awakes(); } else set_(!on, $("trub")); };
@@ -194,6 +203,8 @@ const Friction = (() => {
   function tap(e) { if (!live() || MS.on || Pieces.choosing || e.pointerType === "mouse" && mode !== "current" && mode !== "try") return false; return reads(e, e.pointerType !== "mouse"); }
   document.addEventListener("face", () => { if (live()) readout(); });
 
-  return { set: set_, look, marks, tap, zoneAt, rubsOf, get on() { return on; }, get live() { return live(); }, get places() { return places; }, get hardest() { return hardest; }, get most() { return most; },
+  const show = (z, at) => { read = z && { key: z.key, it: z.it, pin: false, at, view: viewNow() }; readout(); };      // for the tests: read this place as if the pointer were there
+
+  return { set: set_, look, marks, tap, show, zoneAt, rubsOf, get on() { return on; }, get live() { return live(); }, get places() { return places; }, get hardest() { return hardest; }, get rows() { return rows().length; }, get most() { return most; },
     flags: () => on && can() ? ["friction"] : [], read(fl) { const to = fl.includes("friction"); if (to !== on) { on = to; page = ""; most.clear(); read = null; } } };
 })();

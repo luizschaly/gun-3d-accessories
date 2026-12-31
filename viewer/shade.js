@@ -11,8 +11,10 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 // ------------------------------------------------------------------ the display's choices (View options)
 // style: "standard" (edges drawn, even light), "realistic" (plastic with its printed layers, metal rounds), "parts" (each
 // part its own colour). edges: drawn (true), not (false), or only the black parts', faintly (null: Realistic, unless someone chose). ghost: see-through. grid: the floor's lines. floor: its height, when a scene has its own.
+// rub: friction is shown (friction.js): all is grey, but for the zones of an item that rub, it.zones: [{lo, hi: a box, from it.off, as the item stands, heat: 0 to 1 on the colours' scale, -1: how hard isn't known, r0, r1, axis: only what is so far from the box's
+// middle about that axis}, …], 8 at most, it.zrot: turned back by this first (a matrix by columns). And spots, wherever anything touches: [{p: the world's, r, heat}, …], 32 at most
 // bend: how many times larger than life a loaded part's bending is drawn (stress.js). bed: how far a round print bed reaches: of the floor only the shadow is drawn, as far as that (the home page's cards)
-const LOOK = { style: "standard", edges: true, ghost: false, grid: true, floor: null, step: 0, taps: 16, scale: 1, bend: 0, grow: null, holo: false, bed: null };
+const LOOK = { style: "standard", edges: true, ghost: false, grid: true, floor: null, step: 0, taps: 16, scale: 1, bend: 0, grow: null, holo: false, bed: null, rub: false, spots: [] };
 const PART_COLORS = ["#5B8DB8", "#D08C4A", "#6FA872", "#B5667A", "#8C7BB8", "#C9B458", "#5FA8A3", "#A98467"].map(hex);
 
 // ------------------------------------------------------------------ shaders
@@ -56,6 +58,18 @@ const HEAT = ["#2F9E6C", "#86BD4C", "#EBC53E", "#F28C2F", "#E5512B", "#CF1B27"],
 document.documentElement.style.setProperty("--heat", `linear-gradient(90deg, ${HEAT.join()})`);
 const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; centroid in vec3 vc; in float heat; flat in vec3 up; out vec4 color;
   uniform vec3 col, col2, eye, hot, ramp[6], broken; uniform vec4 clip, tt, mat; uniform float sec, alpha, glow, ton, px, holo, card, black; uniform mat3 brot;
+  uniform float rub, spotis[32]; uniform int zn, sn; uniform vec4 zlo[8], zhi[8], spots[32]; uniform vec2 zis[8]; uniform vec3 zoff; uniform mat3 zrot;
+  // Friction: how hard it rubs here, 0 to 1; -1: nobody knows; -9: nothing rubs. Where two meet, the harder one
+  float rubs() {
+    float h = -9.0; vec3 q = zrot * (vl - zoff);
+    for (int i = 0; i < zn; i++) {
+      if (any(lessThan(q, zlo[i].xyz - 0.02)) || any(greaterThan(q, zhi[i].xyz + 0.02))) continue;
+      if (zhi[i].w > 0.0) { vec3 d = q - (zlo[i].xyz + zhi[i].xyz) * 0.5; d[int(zis[i].y)] = 0.0; float r = length(d); if (r < zlo[i].w - 0.03 || r > zhi[i].w + 0.03) continue; }
+      h = max(h, zis[i].x);
+    }
+    for (int i = 0; i < sn; i++) if (distance(vw, spots[i].xyz) < spots[i].w) h = max(h, spotis[i]);
+    return h;
+  }
   vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
   // a photo studio around the parts: a big soft light overhead, a tall one to the left, a dim room
   vec3 room(vec3 d, float r) {
@@ -68,12 +82,13 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; centroid in vec3 vc; in float
   }
   void main() {
     if (dot(vw, clip.xyz) > clip.w) discard;
+    float drag = rub > 0.5 ? rubs() : -9.0; if (rub > 1.5 && (drag < -5.0 || sec > 0.5 && !gl_FrontFacing)) discard;      // rub 2: the zones alone, over what hides them
     if (sec > 0.5 && !gl_FrontFacing) {                       // the cut: hatched, as in a drawing; sec 2: a print under way, its infill
       float h = abs(fract((gl_FragCoord.x + gl_FragCoord.y) / (9.0 * px)) - 0.5) * 9.0;
       color = vec4((sec > 1.5 ? mix(col, vec3(1.0), 0.3) : mix(col, vec3(0.78, 0.16, 0.14), 0.5)) * mix(0.62, 0.8, smoothstep(0.4, 1.2, h)), alpha); return;
     }
     vec3 N = normalize(vn), V = normalize(eye - vw); if (dot(N, V) < 0.0) N = -N;
-    if (holo > 0.5) {                                         // a hologram: clear glass, brighter where a wall is seen from its side
+    if (holo > 0.5 && rub < 1.5) {                                       // a hologram: clear glass, brighter where a wall is seen from its side
       float side = pow(1.0 - abs(dot(N, V)), 3.0); color = vec4(mix(col, vec3(1.0), 0.35 * side + 0.6 * glow), alpha * (0.07 + 0.05 * abs(N.z) + 0.30 * side + 0.5 * glow)); return;
     }
     float rough = mat.x, metal = mat.y; mat2 turn = grain();
@@ -85,8 +100,13 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; centroid in vec3 vc; in float
     }
     // two-colour labels: past the first 0.6 mm behind the labelled face (tt: its plane) the print is in the second colour; one that stands out (ton 2) has it in those 0.6 mm; a card's place (vc) is taken inside the triangle, or its edges get white flecks
     vec3 own = ton > 0.5 && (tt.w - dot(card > 0.5 ? vc : vl, tt.xyz) > 0.55) == (ton < 1.5) ? col2 : col;
-    if (heat > -0.5) { float h = clamp(heat, 0.0, 1.0) * 5.0; int i = min(int(h), 4); own = heat > 1.5 ? broken : mix(ramp[i], ramp[i + 1], h - float(i)); }
-    vec3 base = lin(mix(own, hot, glow)) * (1.0 - 0.42 * (max(own.r, max(own.g, own.b)) - min(own.r, min(own.g, own.b)))) * (heat > -0.5 ? 1.45 : 1.0);      // glow: a highlight, in the colour hot; the last factor deepens colours and leaves whites and greys
+    float warm = heat, lamp = glow;
+    if (rub > 0.5) {                                          // at rest grey, a light part lighter than a dark one; not known: hatched, over the screen, so that it is one pattern on whatever it lies
+      own = vec3(0.97, 1.0, 0.99) * mix(0.25, 0.50, dot(own, vec3(0.30, 0.59, 0.11))); warm = drag;
+      if (drag > -5.0) { lamp = 0.0; if (drag < -0.5) own = mix(vec3(0.70, 0.74, 0.72), vec3(0.13, 0.15, 0.14), smoothstep(0.3, 0.5, abs(fract((gl_FragCoord.x + gl_FragCoord.y) / (7.0 * px)) - 0.5) * 2.0)); }
+    }
+    if (warm > -0.5) { float h = clamp(warm, 0.0, 1.0) * 5.0; int i = min(int(h), 4); own = warm > 1.5 ? broken : mix(ramp[i], ramp[i + 1], h - float(i)); }
+    vec3 base = lin(mix(own, hot, lamp)) * (1.0 - 0.42 * (max(own.r, max(own.g, own.b)) - min(own.r, min(own.g, own.b)))) * (warm > -0.5 ? 1.45 : 1.0);      // glow: a highlight, in the colour hot; the last factor deepens colours and leaves whites and greys
     // on a wall the disc lies along it and slides that way by the pixel: turned about, it would meet the wall's own top now more, now less, and speckle it
     float wall = length(G.xy); vec2 along = vec2(-G.y, G.x) / max(wall, 0.01), slip = wall > 0.3 ? along * turn[0].x * 0.3 * reach : vec2(0.0); mat2 lie = wall > 0.3 ? mat2(along, G.xy / wall) : turn;
     float under = smoothstep(0.0, -0.5, V.z), open = under > 0.999 ? 1.0 : mix(mix(0.22, 1.0, sky(vw + G * reach * 0.45 + vec3(slip, 0.0), reach, 0.0, lie)), 1.0, under), lit = max(dot(N, key), 0.0);
@@ -101,9 +121,9 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; centroid in vec3 vc; in float
     vec3 c = base * (1.0 - metal) * (around + 1.15 * lit) + mat.w * (F * spec * lit * 2.0 + Fr * room(reflect(-V, N), rough) * mix(0.35, 1.0, dim));
     // black plastic (a slider's frames): its broad faces keep a third of the light, or the lamps make them grey; its rounded edges keep all of it
     if (black > 0.0) { vec3 L = abs(G * brot); c *= 1.0 - 0.7 * black * (1.0 - smoothstep(0.004, 0.12, 1.0 - max(L.x, max(L.y, L.z)))); }
-    c += base * glow * 0.5;
+    c += base * lamp * 0.5; if (rub > 0.5 && drag > -5.0) c = mix(c, base * 1.15, rub > 1.5 ? 0.75 : 0.45);      // a zone keeps its colour in the shade, too: it is there to be compared
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c *= (1.0 + l / 6.0) / (1.0 + l * 0.55);
-    color = vec4(pow(c, vec3(1.0 / 2.2)), alpha);
+    color = vec4(pow(c, vec3(1.0 / 2.2)), rub > 1.5 && drag < -0.5 ? pow(alpha, 6.0) : alpha);      // the hatched ones, seen through: only a hint, so that they don't bury the colours
   }`;
 const MAP_VS = HEAD + PLACE + `out vec3 vw; invariant gl_Position; void main() { vec3 vl = rot * p + off + felt.xyz * bend; vw = brot * vl + boff; gl_Position = vp * vec4(vw, 1.0); }`;
 const MAP_FS = HEAD + `in vec3 vw; uniform vec4 clip; void main() { if (dot(vw, clip.xyz) > clip.w) discard; }`, BARE_FS = HEAD + `void main() {}`;      // BARE: when nothing is cut; without a discard the card can skip what is hidden
@@ -246,7 +266,7 @@ function matter(it) {
   return [0.42, 0, it.m.printed ? 1 : 0, 1];
 }
 // Black plastic, by its colour (inserts' foam, the next lightest, is 0.032): FS keeps its faces dark, and its edges are drawn light, for a dark line on it can't be seen. Not a card, which is there to be read, nor what has its stress on it
-const isBlack = it => LOOK.style !== "parts" && !it.m.raised && !it.felt && dot(it.col.map(v => v ** 2.2), [0.2126, 0.7152, 0.0722]) < 0.022;
+const isBlack = it => LOOK.style !== "parts" && !it.m.raised && !it.felt && !LOOK.rub && dot(it.col.map(v => v ** 2.2), [0.2126, 0.7152, 0.0722]) < 0.022;
 // px: the screen's pixels to one of the page's. clip: the plane that cuts it. tones: a label's second colour shows. marked: the colour of what is picked. size: the picture's, in the canvas' lower left corner.
 // maps: the light's (MAPS); room: the box it falls on, when that isn't to change with the parts
 function paint(all, { eye, vp }, { px = 1, clip = LOOK.grow != null ? [0, 0, 1, LOOK.grow] : [0, 0, 0, 1], tones = true, marked = [1, 1, 1], size = [canvas.width, canvas.height], maps = MAPS, room } = {}) {
@@ -262,7 +282,7 @@ function paint(all, { eye, vp }, { px = 1, clip = LOOK.grow != null ? [0, 0, 1, 
   const deep = depths(clip); gl.disableVertexAttribArray(1); gl.uniformMatrix4fv(deep.vp, false, vp); gl.colorMask(false, false, false, false);
   for (const it of solid) { put(deep, it); faces(it.m); }      // depth first: only what is seen gets shaded
   gl.colorMask(true, true, true, true);
-  start(); gl.uniformMatrix4fv(PART.vp, false, vp); gl.uniform3fv(PART.eye, eye); gl.uniform4fv(PART.clip, clip); gl.uniform1f(PART.sec, LOOK.grow != null ? 2 : clip[0] || clip[1] || clip[2] ? 1 : 0); gl.uniform1f(PART.px, px); gl.uniform1f(PART.bend, LOOK.bend);
+  start(); gl.uniformMatrix4fv(PART.vp, false, vp); gl.uniform3fv(PART.eye, eye); gl.uniform4fv(PART.clip, clip); gl.uniform1f(PART.sec, LOOK.grow != null ? 2 : clip[0] || clip[1] || clip[2] ? 1 : 0); gl.uniform1f(PART.px, px); gl.uniform1f(PART.bend, LOOK.bend); rubbing();
   const part = it => drawItem(it, tones, names && names.indexOf(it.name), marked);
   gl.depthMask(false); solid.forEach(part); gl.depthMask(true);
   gl.polygonOffset(-1, -6); over.forEach(part); gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -271,6 +291,11 @@ function paint(all, { eye, vp }, { px = 1, clip = LOOK.grow != null ? [0, 0, 1, 
   const black = solid.filter(isBlack); if (LOOK.edges !== false) edges(black, vp, clip, [0.34, 0.35, 0.36, LOOK.edges ? 0.5 : 0.3]);
   if (LOOK.edges) for (const card of [false, true]) edges(solid.filter(it => !it.m.raised !== card && !black.includes(it)), vp, clip, [0.02, 0.035, 0.04, card ? 0.2 : px > 1.5 ? 0.62 : 0.5]);      // fainter on a card: its letters and pattern are so small that the lines would darken it
   const lit = all.filter(it => it.mark); if (lit.length) edges(lit, vp, clip, [...marked, 1]);
+  const veiled = LOOK.rub ? [...holos, ...(LOOK.ghost ? faded : [])] : [], zones = (list, how, alpha) => {      // only what rubs of these, over what is there
+    list = list.filter(it => it.zones?.length); if (!list.length) return; start(); gl.uniform1f(PART.rub, 2); gl.depthMask(false); gl.depthFunc(how); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+    for (const it of list) drawItem({ ...it, alpha }, false, null, marked, true); gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.uniform1f(PART.rub, 1); gl.disableVertexAttribArray(1);
+  };
+  if (LOOK.rub) zones(solid, gl.GREATER, 0.7);         // most of it lies inside: seen through what hides it, fainter
   if (eye[2] > z) {                                    // the floor, seen from above only
     const lod = Math.log10(mm * 9), step = 10 ** Math.max(0, Math.ceil(lod)), wide = Math.max(cam.fit * 1.5, cam.dist * 1.6);
     LOOK.step = step;
@@ -289,6 +314,7 @@ function paint(all, { eye, vp }, { px = 1, clip = LOOK.grow != null ? [0, 0, 1, 
     gl.colorMask(true, true, true, true); gl.depthMask(false); gl.enable(gl.BLEND); start(); gl.uniform1f(PART.holo, 1); holos.forEach(part); gl.uniform1f(PART.holo, 0); gl.disableVertexAttribArray(1);
     gl.disable(gl.POLYGON_OFFSET_FILL); lines(0.6);
   }
+  if (veiled.length) { zones(veiled, gl.GREATER, 0.7); zones(veiled, gl.LEQUAL, 1); gl.depthMask(false); }
   if (LOOK.ghost) edges(faded, vp, clip, [0.85, 0.92, 0.9, 0.26]);
   const ways = all.filter(it => it.through);           // a route through a machine: faintly on top of what hides it
   if (ways.length) { start(); gl.disable(gl.DEPTH_TEST); for (const it of ways) part({ ...it, alpha: 0.42 }); gl.enable(gl.DEPTH_TEST); gl.disableVertexAttribArray(1); }
@@ -298,8 +324,18 @@ function edges(list, vp, clip, ink) {
   gl.useProgram(LINE.prog); gl.uniformMatrix4fv(LINE.vp, false, vp); gl.uniform4fv(LINE.clip, clip); gl.uniform4fv(LINE.ink, ink); gl.uniform1f(LINE.bend, LOOK.bend);
   for (const it of list) { const { edg, ends } = it.m.geo; if (edg && ends && !it.tile) { put(LINE, it); bind(edg); gl.drawElements(gl.LINES, ends, edg.type, 0); } }
 }
-function drawItem(it, tones, n, marked) {
-  const { m, off, overlay } = it, glow = it.glow || (it.mark ? 0.3 : 0), u = PART, alpha = LOOK.ghost && casts(it) ? 0.2 : it.alpha ?? 1;
+function rubbing() {                                   // for all of a picture: whether friction is shown, and its spots
+  const all = LOOK.rub ? LOOK.spots.slice(0, 32) : []; gl.uniform1f(PART.rub, LOOK.rub ? 1 : 0); gl.uniform1i(PART.zn, 0); gl.uniform1i(PART.sn, all.length);
+  if (all.length) { gl.uniform4fv(PART["spots[0]"], all.flatMap(({ p, r }) => [...p, r])); gl.uniform1fv(PART["spotis[0]"], all.map(s => s.heat)); }
+}
+function zoned(it) {                                   // an item's zones, for PART
+  const Z = (it.zones || []).slice(0, 8); gl.uniform1i(PART.zn, Z.length); if (!Z.length) return;
+  gl.uniform4fv(PART["zlo[0]"], Z.flatMap(z => [...z.lo, z.r0 || 0])); gl.uniform4fv(PART["zhi[0]"], Z.flatMap(z => [...z.hi, z.r1 || 0])); gl.uniform2fv(PART["zis[0]"], Z.flatMap(z => [z.heat, z.axis ?? 2]));
+  gl.uniform3fv(PART.zoff, it.off); gl.uniformMatrix3fv(PART.zrot, false, it.zrot || STILL.R);
+}
+function drawItem(it, tones, n, marked, bare) {        // bare: with its own alpha, in see-through too
+
+  const { m, off, overlay } = it, glow = it.glow || (it.mark ? 0.3 : 0), u = PART, alpha = LOOK.ghost && !bare && casts(it) ? 0.2 : it.alpha ?? 1; if (LOOK.rub) zoned(it);
   refine(m); put(u, it);
   bind(m.geo.nrm); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 4, 0);
   gl.uniform3fv(u.col, n !== null && casts(it) && it.name !== "Rounds" ? PART_COLORS[n % PART_COLORS.length] : it.col); gl.uniform3fv(u.hot, it.glow ? HOT : marked); gl.uniform4fv(u.mat, matter(it));

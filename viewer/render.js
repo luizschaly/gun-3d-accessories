@@ -12,10 +12,10 @@ function draw(rested) {
   if (!w || !h || !cam.free || blank && !items.length || gl.isContextLost()) return;
   if (!programs()) { setTimeout(redraw, 20); return; }
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-  moveCam(); blank = false;
+  moveCam(); blank = false; Friction.look();
   gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   paint(items.filter(it => (it.alpha ?? 1) > 0.01 && (visible(it) || Pieces.ghostly(it))).map(Pieces.look), matrices(), { px: dpr, clip: clipPlane(), tones: $("tone").checked, marked: tintRGB() });
-  measureDraw(); cubeTurn(); if (mode === "try") tryMarks(); else if (SH.res && mode === "playground") shelfMarks(); else if (ED.on && !MS.on) editMarks(); else if (PS.name && !MS.on) stressMarks();
+  measureDraw(); cubeTurn(); if (mode === "try") tryMarks(); else if (SH.res && mode === "playground") shelfMarks(); else if (ED.on && !MS.on) editMarks(); else if (PS.name && !MS.on) stressMarks(); Friction.marks();
 }
 const redraw = () => { if (gl && !frame && !ticking) frame = requestAnimationFrame(draw); };
 const tick = f => { if (!ticking) ticking = requestAnimationFrame(ts => { ticking = 0; f(ts); }); }, stopClock = () => { cancelAnimationFrame(ticking); ticking = 0; };      // f asks for its next frame before it draws
@@ -115,6 +115,7 @@ canvas.addEventListener("pointerup", e => {
   ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null;
   if (Pieces.choosing) { if (click) Pieces.tap(e); lastTap = 0; }      // Select is pressed: a click or a tap takes a piece
   else if (MS.on) { if (click) measureClick(e); }
+  else if (click && Friction.tap(e)) lastTap = 0;          // on a face that is coloured by its drag: read it (friction.js)
   else if (mode === "playground") { if (click) playClick(e); }   // a click (or tap) that didn't move places, removes or opens a box
   else if (mode === "simulate" && click && simClick(e)) lastTap = 0;      // on a case: follow it
   else if (mode === "live" && click && liveClick(e)) lastTap = 0;          // on a case: take it out

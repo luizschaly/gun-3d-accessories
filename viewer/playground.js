@@ -144,10 +144,10 @@ async function playBuild(reframe, says) {      // says: a line about the wall, o
   if (says) status(says, 8000);
   shelfSoon();
 }
-// What a shut drawer has in it can't be seen, nor what a frame has round it while all of its drawers are shut, unless the wall is see-through, cut open or under Stress, or a part was changed in the Editor (cut: it can have a hole): left out, a big wall turns as
+// What a shut drawer has in it can't be seen, nor what a frame has round it while all of its drawers are shut, unless the wall is see-through, cut open, under Stress or shown with its friction, or a part was changed in the Editor (cut: it can have a hole): left out, a big wall turns as
 // smoothly as a small one (a tray has five times the triangles of its frame)
 const INNER = /^(Runner's spring|Divider's cords)$/;
-const playShut = it => (it.d ? it.d.open < 0.01 && !knobSeen(it) : INNER.test(it.name) && it.box?.drawers.every(({ d }) => d.open < 0.01)) && !SH.on && !LOOK.ghost && !PL.cut && !$("sec").value;
+const playShut = it => (it.d ? it.d.open < 0.01 && !knobSeen(it) : INNER.test(it.name) && it.box?.drawers.every(({ d }) => d.open < 0.01)) && !SH.on && !Friction.on && !LOOK.ghost && !PL.cut && !$("sec").value;
 function playScene() {
   const lit = it => PL.hover && it.box === PL.hover.box && (PL.hover.n === undefined || it.drawer === PL.hover.n);      // hover: {box, n: of its drawers, or none: all of it}
   for (const it of PL.items) it.glow = lit(it) ? 0.6 : PL.over.has(it.box) ? 0.5 : 0;

@@ -209,6 +209,12 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #msvg .straight { stroke-dasharray: 3 5; opacity: .7; } #msvg .ring { fill: none; stroke: var(--ink); stroke-width: 2.5; paint-order: stroke; }
 #msvg .cutline { fill: none; stroke: var(--ink); stroke-width: 1.5; paint-order: stroke; } #msvg :is(.arrowhead, .mark) { fill: var(--ink); stroke: #000; stroke-width: 2; }
 #readout { position: absolute; left: 0; top: 0; display: grid; gap: 1px; padding: 8px 13px 9px; border-radius: 12px; pointer-events: none; white-space: nowrap; } #readout b { font-size: 19px; font-weight: 640; font-stretch: 108%; line-height: 1.2; }
+/* friction (viewer/friction.js): the legend over the tools, and what is read at a coloured face, by the pointer or on the card */
+#flegend { position: absolute; z-index: 4; left: calc(var(--gap) + 6px); bottom: calc(var(--at) + 68px); width: 300px; padding: 14px 16px; } #fscale { display: grid; gap: 8px; } #fscale p, #fread p, #readout.rubs p { margin: 0; }
+.fhead, #fends { display: flex; justify-content: space-between; gap: 12px; } .fhead b { font-weight: 640; } #fends { font-stretch: 92%; } #fends i { font-style: normal; } .fest { display: none; } #framp { height: 8px; border-radius: 4px; background: var(--heat); }
+#fnone { display: flex; align-items: center; gap: 8px; } #fnone i { width: 22px; height: 10px; border-radius: 3px; background: repeating-linear-gradient(135deg, #B2BDB8 0 2px, #212624 2px 5px); } #fnone[hidden] { display: none; } #frow { display: flex; align-items: center; justify-content: space-between; } #fnext { min-height: 30px; margin: -5px -10px -5px auto; padding: 0 10px; } @media (pointer: coarse) { #fnext { min-height: 44px; } } #fhard { min-height: 2lh; } #fhard b { font-weight: 600; color: var(--ink); }
+#readout.rubs { width: 268px; gap: 6px; padding: 14px 16px; border-radius: 16px; white-space: normal; z-index: 5; } .fnow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; } .fnow span { color: var(--soft); } :is(#readout.rubs, #fread) .fnow b { font-size: 22px; font-weight: 640; font-stretch: 110%; line-height: 1.2; }
+#fread { display: grid; gap: 4px; min-height: 7lh; align-content: start; } .fring { display: inline-block; width: 11px; height: 11px; margin-right: 7px; border: 2px solid var(--ink); border-radius: 50%; vertical-align: -1px; } #fread + #fplace { margin-top: 12px; } #fplace :is(.fhead, #fends i, #fhard) { display: none; } #fplace .fest { display: inline; }
 
 /* less room */
 @media (max-width: 1180px) { #modes { position: relative; left: auto; translate: none; margin-left: 10px; } }
@@ -235,6 +241,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 @media (max-width: 389px) { #ptools svg { display: none; } #tools { left: var(--at); translate: none; } }
 /* the most figures that Try it has are on one line, whatever the card's width: none comes and goes while a drawer is pulled */
 @media (max-width: 379px), (max-height: 520px) and (min-width: 600px) and (max-width: 720px) { #tfigs { column-gap: 10px; font-size: 13px; } #tfigs b { font-size: 15.5px; } }
+@media (max-height: 520px) and (min-width: 600px) and (max-width: 680px) { #tools .btn svg { display: none; } }      /* three words beside the card, without their icons */
 @media (max-width: 429px) { #bdo .i { display: none; } #bdo .btn { padding: 0 6px; text-align: center; } }
 @media (max-width: 345px) { #app #hint { display: none; } .face .lines .rounds { grid-template-columns: 58px 1fr auto; gap: 8px; } .what span { display: none; } #card .name { font-size: 20px; } #top { padding-inline: 10px 4px; gap: 0; } #top summary { padding: 0 4px; font-size: 14.5px; } }
 @media (min-width: 640px) and (max-width: 860px) and (min-height: 521px) { #modes button { flex: 0 1 auto; } }
@@ -270,6 +277,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   #app { --begin: max(var(--at), 50% - 300px); } #app:has(#tools:not(.off, .busy)):has(:is(#pbar, #status):not([hidden])) { .toasts { top: auto; bottom: calc(var(--card, 0px) + var(--at) + 6px); left: calc(var(--begin) + var(--tools, 98px) + 6px); right: var(--begin); } :is(#cube, #scale) { visibility: hidden; } }
   .toast { padding-block: 5px; } #pbar { padding: 3px; }
 }
+@media (max-width: 359px) and (max-height: 719px) { :is(#tools, #pbar) .btn, #pbar :is(#pback, #pfade) { width: 36px; } #pbar { gap: 3px; } #pbar .btn:not(#pback, #pfade) { width: auto; padding: 0 6px; } #pbar #ptold { margin-inline: 5px; font-size: 12.5px; } }      /* three tools and the bar side by side on the smallest: all of their buttons narrower, as high as before */
 @media (max-width: 599px) and (max-height: 479px), (min-width: 600px) and (max-width: 860px) and (min-height: 521px) and (max-height: 719px) { #pbar { flex-wrap: nowrap; } #pbar #ptold { flex: 0 1 auto; margin: 0 9px; } }      /* all of it on one line: too low for two, or wide enough */
 @media (min-height: 480px) and (max-height: 544px) and (max-width: 599px) { #pbar { row-gap: 2px; } #pbar #ptold { height: 1lh; margin-top: 0; overflow: hidden; } #ptold > span:not(.num) { order: -1; } }      /* room for one line: what to do, or the name; the number after it only if it fits */
 @media (max-height: 479px) and (max-width: 499px) { #pbar #ptold { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } }

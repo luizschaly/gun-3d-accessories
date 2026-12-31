@@ -56,6 +56,17 @@ While you select, what is hidden shows faintly too, so that you can add it.
 Hidden is only not drawn: a drawer in Try it weighs and slides as before, the sorter goes on sorting, and no figure changes. What you isolated stays as you go from page to page, and with another caliber, front or number of
 layers, as far as those pieces are there; if none of them is, everything is shown.
 
+## See where parts rub
+
+**Friction**, at the bottom left on every page but Build it, turns the model grey and colours the faces that slide on each other, from green (slides freely) to red (drags the hardest). They show through what is in front of them.
+
+- **The legend** goes from 0 N to the most this product can reach with any cartridge, so the colours mean the same whatever you change. A ring marks the hardest place now, and the legend names it. 1 N is about the weight of 100 g.
+- **Point at a coloured face**, or tap it, to read it: the two parts, the drag now and the highest since you switched it on, and the friction coefficient. **Next place** reads them one by one, the hardest first.
+- **Hatched** faces rub too, but nobody knows how hard: the grip of foam, and the seals. They are left out of the hardest.
+
+It is what it takes to start a part sliding: how hard the two press on each other, times the coefficient. It follows the rounds, how far a drawer is out, and what is stacked on top. **All of it is estimated**: the coefficients are assumed, and nothing has been measured.
+On a drawer's rails a figure is for one end on one side. In a stack it is for the whole joint, because how its supports share the weight isn't known. Friction and Stress are never on together: one switches the other off.
+
 ## Editor
 
 The first page. Its card says what you see and what it holds, and has the choices: the caliber, from cartridges drawn to one scale, the drawer (standard or foam) with its front (knob or pull), or the deck, and **Rounds**, which fills the holes.
@@ -285,6 +296,7 @@ and so is the next one without `v:foam`. Flags, comma separated:
 | `apart<n>` | taken apart, percent |
 | `only~<piece>~…` | only these pieces are to see, on every page but Build it: `@runners` is a group, `runner` every runner, `runner.0.1.0` one of them: the part, the frame from below, the drawer, and which of the same |
 | `off~<piece>~…` | these pieces are hidden, written the same way; with `only~`, hidden out of what is isolated. What comes later, a base or another frame, is there unless it is named |
+| `friction` | the faces that rub are coloured by their drag, on every page but Build it |
 | `faded` | with `only~` or `off~`: what is out of sight is faintly there |
 | `edit~<file>~<change>~…` | a part changed in the Editor; on every page |
 
@@ -300,7 +312,7 @@ Old links keep working:
 ## Phones and tablets
 
 The card is at the bottom, at most 60 % of the screen high, and the model stands above it. The product's pages are in a strip under the bar.
-One finger turns the model, two zoom and move it, a tap picks a part, a double-tap resets the view. **Select** and **Pieces** stand between the model and the card; while you select, a tap takes a piece and the card has **Isolate** and **Cancel**. A phone held sideways has the card on the right.
+One finger turns the model, two zoom and move it, a tap picks a part, a double-tap resets the view. **Select**, **Pieces** and **Friction** stand between the model and the card (Friction's legend and figures are on the card); while you select, a tap takes a piece and the card has **Isolate** and **Cancel**. A phone held sideways has the card on the right.
 
 ## Small downloads
 
