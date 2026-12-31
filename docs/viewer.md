@@ -104,7 +104,7 @@ page tells you when a part has come loose in pieces, not whether it still fits.
 
 ## Add to printing list
 
-The white button at the top right is on every page, always in the same place. It puts what you see on the [printing list](https://luizschaly.github.io/gun-3d-accessories/print.html): the caliber, the drawer or deck and the front, and as many frames or trays as stand there: a stack of two is two. Pressed again it adds as many more. A machine is the same whichever caliber you look at, so it is one entry.
+The white button at the top right is on every page, always in the same place. It puts what you see on the [printing list](https://luizschaly.github.io/gun-3d-accessories/print.html): the caliber, the drawer or deck and the front, and as many frames or trays as stand there: a stack of two is two. Pressed again it adds as many more. It is always all of it, also while [some of its pieces](#see-only-some-of-the-pieces) are out of sight. A machine is the same whichever caliber you look at, so it is one entry.
 It says how many and what beside itself, with the way to the list; so does the number at its right half, which is the number of products on it. The list lays all the pieces out on plates for your printer, and its guide says what to buy, how to print them and how they go together.
 
 - In the [Playground](#playground-the-sliders) it adds the wall you built, with exactly the pieces of its **Print list**. There is one such wall on the list: another one takes the place of the one before and keeps its number and its extra pieces. It says so, and also when some of those pieces have to go because the new wall has none of them.
