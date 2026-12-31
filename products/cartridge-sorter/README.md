@@ -232,7 +232,7 @@ It can't tell:
 | `firmware/sorter/` | the motor's program, for an Arduino Nano; `drive.h` is its judgement, `firmware/test.cpp` tests that without one |
 | `generator/build.py` | writes `models/v7/`, `live.json` and `config.json`, with the assembly steps and the hand-entered slicer estimates (`SLICED`) |
 | `simulation/sorter_sim.py` | the physics test ([MuJoCo](https://mujoco.org)) |
-| `simulation/record.py` | runs the 32 pours (about 15 minutes on four cores) and records the first four and every later one with a mistake into `pours/` |
+| `simulation/record.py` | runs the 32 pours (about 15 minutes on four cores) and records the first four and every later one with a mistake into `pours/`: `<seed>.pour.gz`, and beside it `<seed>.rubs.gz`, what the cases touched and how hard, for the viewer's Friction (60 to 95 kB each, about 1 MB in all, fetched only for that) |
 | `simulation/live.py` | the same model with a longer time step, for its Try it in the viewer (`live.json`) |
 | `models/v7/*.stl` | the parts, as they print. Not in git: they are in the [release of v7](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-sorter-v7), or the generator makes them |
 | `models/v7/print-*.3mf` | the plates |

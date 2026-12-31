@@ -4,7 +4,7 @@
     python3 record.py --raw /tmp/raw     # keep the physics runs there, and reuse them next time
 
 Recorded are the first four pours, whatever they were, and of the others every one in which a case didn't reach its own box.
-Each becomes pours/<seed>.pour.gz. pours/index.json lists them with their scores, and has the score of all 32 and the
+Each becomes pours/<seed>.pour.gz, and what touches in it pours/<seed>.rubs.gz. pours/index.json lists them with their scores, and has the score of all 32 and the
 fingerprint of the test and the design they came from (generator/build.py warns when either has changed since).
 
 The file, gzipped, in the machine's axes, but z from the table up; mm:
@@ -12,6 +12,12 @@ The file, gzipped, in the machine's axes, but z from the table up; mm:
 value before it in its track. Tracks: the header's "tracks", in 0.1 degrees (turn: the cup's, which the hand can turn back;
 door: the chute's), one value a frame; then for every case, from its first frame on: x, y, z (0.1 mm) of its head and its
 axis x, y, z (1/500).
+
+Beside each lies pours/<seed>.rubs.gz: what the cases touched, and how hard, from the same run. Gzipped: "RUBS", the header's length, the header, varints. For every
+frame what touched since the frame before, the mean of all the test's steps in it; forces too small to matter (LEAST) are left out. Six tracks, one after the other: how many touches
+each frame has; then for every touch, those of the first frame first, its key (case x the number of things there are + the thing, "touched" in the header, the other cases after
+those), as the difference from the one before it in its frame; x, y, z (1/2 mm) and the force (16 x log2 of N / 0.1 mN), each as the difference from the touch with the
+same key, the first with the first and so on, in the frame before, or from 0. The viewer's Friction reads them (viewer/simulate.js).
 """
 import argparse
 import gzip
@@ -20,6 +26,7 @@ import json
 import pickle
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 
 import mujoco
 import numpy as np
@@ -64,18 +71,62 @@ def read(path):
     return head, np.cumsum(v[:len(head["tracks"]) * f].reshape(-1, f), 1), cases
 
 
+TOUCHED = ["table", *S.D.fixed_pieces(), "cup", "wheel", "door"]      # what a case touches but another case, as it stands in the model: the fixed pieces are the table's body
+NEAR, LEAST = 4., 5e-4                                       # mm; N: the lightest case weighs 6 mN
+FIXED = np.array([0, *(TOUCHED.index(part) for part, pieces in S.D.fixed_pieces().items() for _ in pieces)])
+
+
+def touches(m, d):
+    """What the cases touch at this moment: [contacts, 6]: where, mm from the table up; how hard, N; which case; and what: its place in TOUCHED, or as many further on as that has, another case's.
+
+    It only looks: a pour whose forces are read is the same pour, to the byte.
+    """
+    c, n, first = d.contact, m.nbody - 4, m.body("case0").id; geom, at = c.geom.copy(), c.efc_address.copy(); body = m.geom_bodyid[geom] - first
+    what = np.where(body < 0, FIXED[np.minimum(geom, len(FIXED) - 1)], np.where(body < n, len(TOUCHED) + body, len(TOUCHED) - 3 + body - n)); case = (body >= 0) & (body < n)
+    one = np.where(case[:, 0], 0, 1); k = np.flatnonzero(case.any(1) & (at >= 0)); one = one[k]
+    return np.column_stack([c.pos[k] * 10 - [0, 0, S.D.BASE_Z], d.efc_force[at[k]] * 1e-5, body[k, one], what[k, 1 - one]])      # dyn; a contact's first row is what presses the two together
+
+
+def mean(steps):
+    """The touches of so many steps in a row, as one: a force in a single step can be a knock's, a hundred times what the two press with, so it is the mean of them all. What lies within NEAR of each other is one place."""
+    a, out = np.concatenate(steps), {}
+    for x, y, z, f, case, what in a[np.argsort(-a[:, 3], kind="stable")].tolist():
+        here = out.setdefault((int(case), int(what)), [])
+        for q in here:
+            if (x - q[0]) ** 2 + (y - q[1]) ** 2 + (z - q[2]) ** 2 < NEAR ** 2: q[3] += f; break
+        else: here.append([x, y, z, f])
+    return [(*k, x, y, z, f / len(steps)) for k, here in sorted(out.items()) for x, y, z, f in here if f / len(steps) >= LEAST]
+
+
+def pack(rubs, n):
+    """A pour's touches as its file."""
+    many = len(TOUCHED) + n; tracks = [[len(row) for row in rubs], [], [], [], [], []]; old = {}
+    for row in rubs:
+        new, last, nth = {}, 0, {}
+        for case, what, *at, f in row:
+            key = case * many + what; i = nth[key] = nth.get(key, -1) + 1; v = [*(round(2 * x) for x in at), round(16 * np.log2(f / 1e-4))]
+            tracks[1].append(key - last); last = key; new[key, i] = v
+            for t, x, was in zip(tracks[2:], v, old.get((key, i), (0, 0, 0, 0))): t.append(x - was)
+        old = new
+    h = json.dumps(dict(fps=FPS, frames=len(rubs), cases=n, touched=TOUCHED, mu=S.PARAMS["mu"]), separators=(",", ":")).encode()
+    return gzip.compress(b"RUBS" + len(h).to_bytes(4, "little") + h + b"".join(varints(t) for t in tracks), 9, mtime=0)
+
+
 def physics(seed, raw=None):
-    """One pour: its result, and where everything was 25 times a second: the cases, the cup and the door."""
+    """One pour: its result, and where everything was 25 times a second: the cases, the cup and the door; and what they touched from one of those moments to the next (mean())."""
     keep = raw and Path(raw) / f"raw{seed}.pkl"
     if keep and keep.exists(): return pickle.loads(keep.read_bytes())
-    q, turn, door, at = [], [], [], {}
+    q, turn, door, at, steps, rubs = [], [], [], {}, [], []
+
+    def step(m, d): mujoco.mj_step(m, d); steps.append(touches(m, d))
+    S.mujoco = SimpleNamespace(**{**vars(mujoco), "mj_step": step})      # the test itself stays as it is, or its fingerprint would no longer be the pours'
 
     def watch(m, d, i):
         if i is not None: at[i] = d.time; return
         n, joint = m.nbody - 4, lambda j: float(np.degrees(d.qpos[m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, j)]]))      # noqa: E731
         first = m.jnt_qposadr[m.body("case0").jntadr[0]]
-        q.append(d.qpos[first:first + 7 * n].reshape(n, 7).copy()); turn.append(joint("cup")); door.append(joint("door"))
-    got = S.run(seed, each=EACH, watch=watch, keep=True), np.array(q), np.array([turn, door]), at
+        q.append(d.qpos[first:first + 7 * n].reshape(n, 7).copy()); turn.append(joint("cup")); door.append(joint("door")); rubs.append(mean(steps)); steps.clear()
+    got = S.run(seed, each=EACH, watch=watch, keep=True), np.array(q), np.array([turn, door]), at, rubs
     if keep: keep.parent.mkdir(parents=True, exist_ok=True); keep.write_bytes(pickle.dumps(got))
     return got
 
@@ -105,7 +156,7 @@ def score(r):
 def record(job):
     """One pour: its score, and what index.json says of its recording, if it is recorded."""
     seed, raw = job
-    r, q, tracks, landed = physics(seed, raw); frames, n = q.shape[:2]
+    r, q, tracks, landed, rubs = physics(seed, raw); frames, n = q.shape[:2]
     if seed >= SEEDS[FIRST] and r["right"] == n: return score(r), None
     body = b"".join(varints(np.diff(np.round(t * 10).astype(np.int64), prepend=0)) for t in tracks); cases, misses = [], []
     for i, c in enumerate(r["order"]):
@@ -118,9 +169,9 @@ def record(job):
     head = dict(fps=FPS, frames=frames, tracks=["turn", "door"], cases=cases, misses=sorted(misses, key=lambda x: x["at"]))
     h = json.dumps(head, separators=(",", ":")).encode()
     data = gzip.compress(b"POUR" + len(h).to_bytes(4, "little") + h + body, 9, mtime=0)
-    OUT.mkdir(exist_ok=True); (OUT / f"{seed}.pour.gz").write_bytes(data)
+    OUT.mkdir(exist_ok=True); (OUT / f"{seed}.pour.gz").write_bytes(data); touched = pack(rubs, n); (OUT / f"{seed}.rubs.gz").write_bytes(touched)
     out = dict(seed=seed, file=f"pours/{seed}.pour.gz", **{k: v for k, v in score(r).items() if k != "calibers"}, seconds=round(frames / FPS, 1))
-    print(out, f"{len(data) / 1000:.0f} kB", [(cases[m["case"]]["id"], m["at"], m["why"]) for m in head["misses"]], flush=True)
+    print(out, f"{len(data) / 1000:.0f} kB, what touches {len(touched) / 1000:.0f} kB", [(cases[m["case"]]["id"], m["at"], m["why"]) for m in head["misses"]], flush=True)
     return score(r), out
 
 
@@ -131,7 +182,7 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(4) as pool: scores, pours = zip(*pool.map(record, [(s, o.raw) for s in SEEDS]))
     pours = [p for p in pours if p]; total = lambda ss: {k: total([s[k] for s in ss]) if isinstance(v, dict) else sum(s[k] for s in ss) for k, v in ss[0].items()}      # noqa: E731
     test = dict(pours=len(scores), **total(scores))
-    for f in OUT.glob("*.pour.gz"):
-        if f.name not in {Path(p["file"]).name for p in pours}: f.unlink()      # an earlier test's
+    for f in OUT.glob("*.gz"):
+        if f.name.split(".")[0] not in {str(p["seed"]) for p in pours}: f.unlink()      # an earlier test's
     (OUT / "index.json").write_text(json.dumps(dict(sim=fingerprint(), test=test, pours=pours), indent=1) + "\n")
     print(test)
