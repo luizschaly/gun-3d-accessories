@@ -151,9 +151,9 @@ tool does, and **O** opens the drawer to its first stop, or shuts it.
 **Whether it stands** is the first thing on the card, and it changes as a drawer moves:
 
 - **It tips**: a column falls forward with its drawers where they are. The card says which one, and by how much.
-- **It barely stands**: it stands by itself, but a light pull at an open drawer tips it. The card says how light: hold it.
-- **It stands, full**: with every drawer full it does, but with fewer rounds in them a light pull, or nothing more, tips it.
-- **It stands**: with any filling. Not tied, open one drawer at a time, to its first stop, with your other hand on the frame. A warning says so when more is open, and when the wall has a pull front: the pull that opens it can tip a column with few rounds in it.
+- **It barely stands**: it stands by itself, but a light pull at an open drawer tips it, or the pull that only draws a drawer further out is enough to. The card says which: hold it.
+- **It stands, full**: with every drawer full it does, but with fewer rounds in them a light pull, drawing a drawer out, or nothing more, tips it.
+- **It stands**: with any filling. Not tied, open one drawer at a time, to its first stop, with your other hand on the frame. A warning says so when more is open, and when the pull that opens a shut drawer can tip the column, as a pull front's can where it has few rounds in it.
 - **It stands, tied**: the wall tie holds it with any drawer out, once it is screwed to the wall. If the wall would tip or barely stand without it, a warning says so.
 - **It tips easily**: without a base there are no feet, and no figure.
 - **Too high to judge**: our sums stop at four frames in a column, and so does our word on it.

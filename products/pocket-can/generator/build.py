@@ -44,7 +44,7 @@ BODY, LID, INLAY = "#C9CDD0", "#C9CDD0", "#1B1D1F"                  # the slider
 # The viewer's groups of pieces, in menu order: {id: (name, the ids of its pieces)}. A piece's id is its row's
 GROUPS = {"body": ("Body", ["base", "test-lock-base"]), "lid": ("Lid and lock", ["lid", "inlay", "test-lock-lid"]), "ring": ("Accent ring", ["ring"])}
 NAMES = {"base": "Base", "lid": "Lid", "inlay": "Lid's inlay, two halves", "ring": "Accent ring", "test-lock-base": "Lock test, base's half", "test-lock-lid": "Lock test, lid's half"}
-GLUE = "superglue drops, a small one for each half of the lid's inlay: nothing else holds it"
+GLUE = "superglue drops, one under each half of the lid's inlay, kept small: nothing else holds it"
 FOAM_DISC = "a 2 mm closed-cell foam disc, {} mm across, for the hollow in the lid: it takes some of the rattle"
 
 

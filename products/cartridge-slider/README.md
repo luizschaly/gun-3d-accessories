@@ -194,7 +194,7 @@ So no free column is safe to pull at. **A half-empty one tips sooner than a full
 | One frame | 149 mm | 130 mm | 141 mm | 130 mm | **128 mm** | 170 mm | **117 mm** |
 | Four frames, the top one's drawer | 137 mm | **111 mm** | **127 mm** | **116 mm** | **113 mm** | 161 mm | **96 mm** |
 
-**Bold** is at the first stop (128 mm) or before it: **"to its first stop only" does not by itself keep a free column standing; your other hand on the frame does.** A full .308, .357 Magnum or .38 Special drawer does it in one frame from 130, 138 and 139 mm. The drag assumes 0.3 for plastic on plastic.
+**Bold** is at the first stop (128 mm) or before it: **"to its first stop only" does not by itself keep a free column standing; a hand on the frame can.** A full .308, .357 Magnum or .38 Special drawer does it in one frame from 130, 138 and 139 mm. Pull fronts, once past their click, reach it too: in four frames, a top drawer of .308 when it is 100 mm out, one of .45 ACP at 114 mm. The drag assumes 0.3 for plastic on plastic.
 
 ## Carrying a column
 

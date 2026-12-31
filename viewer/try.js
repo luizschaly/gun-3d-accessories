@@ -441,7 +441,8 @@ function tryFell(V, tilt, up) {
   now.rest ||= TR.still > 4 || time - now.t > 0.25; const title = now.rest ? "It tipped over" : "It tips over", back = "Restart puts it back.";
   if (by === "drop") return { title: now.rest ? title : "It is moving", say: back };      // that was asked for
   if (now.pulled) return { title, bad: true, say: `It was pulled over${now.V.how === "stands" ? ", though by our sum it stands" : ""}. ${back}` };
-  return { title, bad: true, say: now.rest ? `${now.V.say.split(/(?<=\.) /)[0].replace("It falls", "It fell")} ${back}` : now.V.say };
+  const why = now.V.how === "drawn" ? "Drawing a drawer out tipped it." : now.V.say.split(/(?<=\.) /)[0].replace("It falls", "It fell");      // what "can" tip it has
+  return { title, bad: true, say: now.rest ? `${why} ${back}` : now.V.say };
 }
 // How it stands, in a title, a sentence and figures: the tilt; for a column, how far its weight is behind the line it tips over, or what the tie holds, and how far the drawers are out. Told aloud once it is at rest. What is wrong is under the title of every other face too
 function tryLive() {
