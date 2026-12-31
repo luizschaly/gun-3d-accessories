@@ -73,7 +73,7 @@ def steps(k, file, ring):
               {"id": "lid", "file": file("lid"), "flip": True, "name": "Lid", "color": LID, "at": [0, 0, round(k.z_rim + 2 * up, 2)], "alpha": 0, "turns": opens(k), "free": 1},
               {"id": "inlay", "file": file("inlay"), "name": NAMES["inlay"], "color": INLAY, "at": inlay_at(k, 2 * up + 25), "alpha": 0, "turns": opens(k), "free": 1}]
     shut = [0, 0, k.z_rim]
-    out = [{"caption": "Glue the two halves of the inlay into the lid's top, one either side of the bar: a small drop in the middle of each place, then the half's straight edge under the bar's, and the round one down.", "short": "Put a small drop of glue under each half. Its straight edge goes in first, under the bar's.",
+    out = [{"caption": "Glue the two halves of the inlay into the lid's top, one either side of the bar: a small drop in the middle of each place, then the half's straight edge under the bar's, and the round one down.", "short": "Put a small drop under each half. Its straight edge goes in first, under the bar's.",
             "set": [{"lid": {"alpha": 1}, "inlay": {"alpha": 1}}, {"inlay": {"at": inlay_at(k, 2 * up)}}], "duration": 1.2, "hold": 1.6}]
     if ring:
         out.append({"caption": "Press the ring over the base's three lugs, its three pills into the notches: it snaps over a small ridge, and the lid keeps it there.", "short": "Press it over the three lugs, its pills into the notches.",
