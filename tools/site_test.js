@@ -1409,7 +1409,10 @@ async function selectGroups(browser, say, wide) {
   await chip("runners"); say("and out as well: nothing is", !await picked(), await picked());
   await chip("front"); await chip("drawer"); await chip("front"); say("the front, the drawer, the front out: the drawer without it", await picked() === await at('Pieces.group("drawer").filter(k => !Pieces.group("front").includes(k)).sort().join()'), await picked());
   await chip("front"); await p.click("#pdo"); say("the front and the drawer isolated: the bar says Drawer, for the front is in it", /^Drawer \d/.test(await title()) && await at(SEEN) === await group("drawer"), await title());
-  await p.open("#cartridge-slider/9mm-luger/insert/1/r100,only~@silica~@drawer", "current", "Pieces.hidden.size"); say("so does a link to a group and one that has it", /^Drawer \d/.test(await title()), await title()); await p.close();
+  await p.open("#cartridge-slider/9mm-luger/insert/1/r100,only~@silica~@drawer", "current", "Pieces.hidden.size"); say("so does a link to a group and one that has it", /^Drawer \d/.test(await title()), await title());
+  // hundreds of pieces one by one, as Ctrl and a box take them: naming them once took seconds, and the page stood still
+  const row = Array(4).fill("9mm-luger&9mm-luger").join("+"); await p.open(`#cartridge-slider/playground/${[0, 1, 2, 3].map(i => `${i},0=${row}`).join(";")}`, "playground"); await at("Pieces.show()");
+  const [many, took] = await at(() => { const keys = [...new Set(items.map(keyOf).filter(Boolean))].slice(0, 300), t = performance.now(); Pieces.only(keys); return [keys.length, performance.now() - t]; }); say("hundreds of pieces isolated one by one: the page doesn't stand still", many === 300 && took < 1000 && /^Your selection/.test(await title()), `${many}, ${took.toFixed()} ms, ${await title()}`); await p.close();
 }
 async function selectBar(browser, say) {
   for (const [hash, name] of [["#cartridge-slider/v13/9mm-luger/insert/1/r100", "current"], ["#cartridge-slider/try/9mm-luger/insert/1/r100,base", "try"], ["#cartridge-slider/playground/0,0=308-win;1,0=9mm-luger", "playground"], ["#cartridge-sorter/simulate/3/40", "simulate"], ["#cartridge-sorter/live", "live"]]) {
