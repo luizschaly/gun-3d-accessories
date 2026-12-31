@@ -17,7 +17,7 @@ old viewer address (`luizschaly.github.io/cartridge-inserts/…`): use the one a
 
 The foam inserts and the foam slider used to be products of their own; their old viewer links open the foam variant.
 
-**Printing.** Start with the [calibration plate](calibration/): one print that checks the fits of the trays, the drawers' runners and what joins the frames.
+**Printing.** Start with the [calibration plate](calibration/): one print that checks the fits of the trays, the drawers' runners and what joins the frames. The pocket can has a small [test of its lock](products/pocket-can/#print-it) instead.
 Then each caliber has print-ready 3MF projects for PrusaSlicer in its product's `models/` folder (`<caliber>_print-*.3mf`; what every slider shares, in `shared/`): one per
 print, the parts laid out in their print pose with their brims and colour changes; the viewer goes through
 them one by one on its **Build it** page. They use your own printer and filament profiles.

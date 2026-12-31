@@ -155,7 +155,7 @@ Paths are relative to the product folder.
   - `"print": {"bed": [180, 180]}`: the square bed that the 3MF files are laid out on, mm; without it 256 × 256. `tools/print_3mf.py` stops at a plate that doesn't fit.
   - `"light": true` in a `print_parts` row (the sorter's): the part is sliced with few walls and little infill, the profile `light` in
     [`../tools/profiles.py`](../tools/profiles.py); without it, `full`. A row's `"profile"` names any of them.
-  - `"buy": [[what, how much]]` adds to a machine's shopping list.
+  - `"buy": [[what, how much]]` adds to the list of what to get (the sorter's, the pocket can's). **Build it**'s card shows of the how much what stands before its first comma or semicolon.
   - `alpha` in `parts`: how solid it is drawn (0 to 1). `"angle": [round, up]` at the top: the first view, in radians.
 
 ## Parts

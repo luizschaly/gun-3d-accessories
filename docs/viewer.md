@@ -71,10 +71,10 @@ On a drawer's rails a figure is for one end on one side. In a stack it is for th
 
 ## Editor
 
-The first page. Its card says what you see and what it holds, and has the choices: the caliber, from cartridges drawn to one scale, the drawer (standard or foam) with its front (knob or pull), or the deck, and **Rounds**, which fills the holes.
+The first page. Its card says what you see and what it holds, and has the choices: the caliber, from cartridges drawn to one scale, the drawer (standard or foam) with its front (knob or pull), the deck, or a pocket can with or without its ring, and **Rounds**, which fills the holes.
 **Build it** leads to that page. The card's top line opens the rest:
 
-- **Details**: what it takes to print, how many frames or trays, **Side by side** (frames in a row instead of a stack), **Split in half** (the trays), the top drawer open or shut, and the facts. The first seven are there,
+- **Details**: what it takes to print, how many frames, trays or cans, **Side by side** (frames in a row instead of a stack), **Split in half** (the trays), the top drawer open or shut, and the facts. The first seven are there,
   **More** has the others, and a long one unfolds.
 - **Pieces**: the groups, and every part with its weight and an eye to hide it, and the weight and size of what is in sight ([more](#see-only-some-of-the-pieces)). A part lights up on the model while the pointer is on its line; a click opens it.
 - **A part**, from there or from the model: its size and weight, **Only this** (**I**), **Hide** (**H**; Shift H shows them all), **Fade** (only faintly there, so that what is behind it shows), **Zoom in** (**Z**), and for what can be changed or worked out **Change it** (**C**) and **Stress**.
@@ -104,10 +104,10 @@ page tells you when a part has come loose in pieces, not whether it still fits.
 
 ## Build it
 
-From the shopping list to the finished trays or frames, a step at a time. The card shows a step: its title, what to mind, the figures and one big button. **More** shows all of a step's words. What can hurt, fall or be
+From the shopping list to the finished trays, frames or cans, a step at a time. The card shows a step: its title, what to mind, the figures and one big button. **More** shows all of a step's words. What can hurt, fall or be
 ruined always stands on the card, with a warning sign.
 
-1. **Get the material**: filament by kind, sponge cord or strip, foam, silica gel, rubber feet, screws. **All … things** opens the whole list, for the rounds set there; **Copy the list** puts it on the clipboard.
+1. **Get the material**: filament by kind, sponge cord or strip, foam, silica gel, rubber feet, screws, glue. **All … things** opens the whole list, for the rounds set there; **Copy the list** puts it on the clipboard.
 2. **Print** each file: the part in the pose it prints in, growing from the bed (the smallest bed the 3MF is laid out for). The card has how long, how much and of what, and the **3MF** to download; a step of several files downloads them one after another.
    Point at a piece on the bed and the card shows how that piece is printed: its own time and filament, a drawing of the walls, solid layers, infill and brim to set for your nozzle, the layers, the heat and the bed; **All settings** has the rest.
    The step comes back when you leave the piece. A click on the piece, or a tap, keeps it, and so does its button on the card (**How to print it**, the pieces' names, or a list of them), until you go **Back**, press Esc, click beside the pieces or go to another step.
@@ -115,7 +115,7 @@ ruined always stands on the card, with a warning sign.
    For the sliders the test pieces come first. A part changed in the Editor offers its STL instead. With the foam variant,
    cutting the foam comes after the prints, with its cut sheet. The sorter's plates show every part where the 3MF has it on the bed.
 3. **Put it together**: the trays layer by layer (split halves joined, foam pads, rounds, the cassette, lids and columns dropping in, the
-   next layer on top); the slider's drawer (deck or foam, cord or strip, the front, card, silica), then its base with its feet, the empty frames clipped from the front, their dividers and covers, the wall tie, and only then the runners, the drawers and the rounds; the sorter from its base up. Moving parts glow
+   next layer on top); the slider's drawer (deck or foam, cord or strip, the front, card, silica), then its base with its feet, the empty frames clipped from the front, their dividers and covers, the wall tie, and only then the runners, the drawers and the rounds; a pocket can's inlay glued into its lid, its ring pressed on, the rounds stood in and the lid turned shut; the sorter from its base up. Moving parts glow
    orange, arrows show where to push, pull or press, and parts in the way turn see-through.
 4. **Carrying** (the sliders): how a column of one or two frames comes off its wall, is carried by its handle, and is tied again.
 
@@ -124,7 +124,7 @@ The view follows the steps. Turn it or go closer and it stays that way, as long 
 
 The card's top line opens the rest, and **Back** or Esc returns to the step:
 
-- the caliber: **What to build**, with the caliber, the drawer or deck, the slider's front, the layers, the split trays, and what they come to;
+- the caliber: **What to build**, with the caliber, the drawer, deck or ring, the slider's front, the layers, the split trays, and what they come to;
 - **3 of 26**: **All steps**. From there, or from **Files** in the top bar, **All files**: every 3MF project of the caliber, also those no step needs.
   And **Rounds and nozzle** (**Parts and nozzle** for the sorter): the parts, filament, time, foam and silica for a number of rounds and a nozzle, with optional prices;
 - the sliders at its right: [**View**](#controls).
@@ -229,7 +229,7 @@ physics engine the sorter was tested with.
 - **A pocket can** stays shut: its lid doesn't come off here. Each stands on the lid of the one below, and nothing locks them, so a stack is easy to knock over.
 - **Drop it** (from 10 cm; a tie is taken off first), **Restart** (R) and the sound of things landing are at its foot.
 - **Pause** (space) stops the clock, and **½×** and **¼×** slow it down: what happens is the same, only later. Paused, you can still turn the view, select and hide pieces, and read friction; nothing follows your hand until it goes on. On a phone that shows Friction, they stand beside its title.
-- **The caliber**, in its top line, opens **What to try**: the caliber, the drawer or deck and the front, the frames or trays, the rounds, and three switches for the frames: **Base and feet**, **Wall tie** (it needs the base), and **Drawers may come all the way out**: without it they end
+- **The caliber**, in its top line, opens **What to try**: the caliber, the drawer, deck or ring and the front, the frames, trays or cans, the rounds, and three switches for the frames: **Base and feet**, **Wall tie** (it needs the base), and **Drawers may come all the way out**: without it they end
   at the first stop. R and O work here too.
 - **The weight** beside it opens **What it weighs**, part by part, and under that **what it leaves out**, which has a button of its own too.
 
