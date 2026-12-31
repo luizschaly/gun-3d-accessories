@@ -5,13 +5,14 @@
 //
 // Messages in: {js, wasm, live} first, then any of {drop: caliber}, {empty: true}, {crank: 1 | 0 | -1} (it turns by itself, stands, or turns
 // back), {hand: degrees} (the cup's, where the hand on the crank is; it follows), {take: case} (picked out, and dropped on the pile again),
-// {run: false} (nobody looks: time stands still).
-// Out: {ready: true}, then a picture whenever something moved: {pose: Float32Array, six numbers a case (its head, mm from the table, and its
+// {run: false} (nobody looks: time stands still), {speed: 1 | .5 | .25 | 0} (slower, or paused), {friction: true | false} (what touches goes along with each picture).
+// Out: {ready: true, touched: [what there is to touch], mu: their coefficient with a case}, then a picture whenever something moved: {pose: Float32Array, six numbers a case (its head, mm from the table, and its
 // axis), state: Uint8Array (0 beside the machine, 1 in it, 2 in a box), cup, wheel, door (degrees), landed: [[case, box] …] since the last one,
-// lost: [the calibers there was no room for], stiff: which way the hand can't turn, backs, stuck: the case that holds it up time after time, or -1, pace: how much of real time it keeps up with, time: its own, s, awake: how many things move}.
+// lost: [the calibers there was no room for], stiff: which way the hand can't turn, backs, stuck: the case that holds it up time after time, or -1, pace: how much of real time it keeps up with, time: its own, s, awake: how many things move,
+// and only while friction is asked for rubs: Float32Array, six numbers for each touch: x, y, z, mm from the table; N: how hard the two press together, the mean of all steps since the picture before, for in a single one a knock is a hundred times what they press with; the case; what it touches, its place in touched, or as many further on as that has, another case's}.
 function machine(say = m => postMessage(m), now = () => performance.now(), later = f => setTimeout(f, 6)) {
   const MOST = 24, SLICE = 13, PICTURE = 15, RAD = Math.PI / 180;      // cases in the machine at a time; ms of work in one go; ms between pictures
-  let mj, m, d, L, N, state, inside, box, order = 0, waiting = [], landed = [], lost = [], crank = 1, hand = null, stiff = 0, feel = [0, 0], way = 1, rest = 0, backs = 0, jam = -9, again = 0, stuck = -1, on = true, last = 0, drawn = 0, owed = 0, steps = 0, still = false, pace = 1, going = false, calm = [], moved = 0;
+  let mj, m, d, L, N, state, inside, box, order = 0, waiting = [], landed = [], lost = [], crank = 1, hand = null, stiff = 0, feel = [0, 0], way = 1, rest = 0, backs = 0, jam = -9, again = 0, stuck = -1, on = true, last = 0, drawn = 0, owed = 0, steps = 0, still = false, pace = 1, going = false, calm = [], moved = 0, speed = 1, rubbing = false, touched = [], fixed = [], known = [], since = [];
   const q = i => L.case[0] + 7 * i, v = i => L.case[1] + 6 * i;
   const axis = (P, i) => { const [w, x, y, z] = P.subarray(q(i) + 3, q(i) + 7); return [2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)]; };
 
@@ -56,6 +57,34 @@ function machine(say = m => postMessage(m), now = () => performance.now(), later
     }
     all.delete(); return { bar, most };
   }
+  // What the cases touch, for Friction. It only reads: nothing goes another way for it. MuJoCo forgets the contacts of what sleeps: such a case keeps those it fell asleep with (known), or, when friction is asked for only
+  // later, what a machine that is all awake would have at this moment, worked out once in data of its own
+  function names() {                                   // of the machine's parts, as the model has them (../products/cartridge-sorter/simulation/sorter_sim.py): the fixed pieces by their class, and the bodies that turn
+    const all = L.xml.slice(L.xml.indexOf("<worldbody>")), at = {}; for (const [g] of all.slice(0, all.indexOf("<body")).matchAll(/<geom [^>]*>/g)) { const c = /class="(\w+)"/.exec(g)?.[1] || "table"; if (!(c in at)) { at[c] = touched.length; touched.push(c); } fixed.push(at[c]); }
+    for (const j of ["cup", "wheel", "door"]) { at[m.dof_bodyid[L.joints[j][1]]] = touched.length; touched.push(j); } return at;
+  }
+  let turns = {};
+  function touches(D) {                                // [[x, y, z, N, case, what], …]
+    const all = D.contact, F = D.efc_force, out = [], T = touched.length;
+    for (let k = 0; k < D.ncon; k++) {
+      const c = all.get(k), at = c.efc_address; if (at >= 0) { const [g, h] = c.geom, [a, b] = [m.geom_bodyid[g] - L.body, m.geom_bodyid[h] - L.body], is = x => x >= 0 && x < N, one = is(a) ? a : b, [o, q] = is(a) ? [b, h] : [a, g];
+        if (is(one)) { const p = c.pos; out.push([p[0] * 10, p[1] * 10, p[2] * 10 + L.table, F[at] * 1e-5, one, is(o) ? T + o : o + L.body === 0 ? fixed[q] : turns[o + L.body]]); } } c.delete();      // dyn; of a contact's numbers the first is what presses the two together
+    }
+    all.delete(); return out;
+  }
+  const dozes = i => d.tree_asleep[m.body_treeid[L.body + i]] >= 0;
+  function mean(list) {                                // so many steps' touches as one's: what lies within 4 mm is one place (record.py does the same)
+    const out = []; for (const r of list.flat().sort((a, b) => b[3] - a[3])) { const at = out.find(o => o[4] === r[4] && o[5] === r[5] && (o[0] - r[0]) ** 2 + (o[1] - r[1]) ** 2 + (o[2] - r[2]) ** 2 < 16); if (at) at[3] += r[3]; else out.push(r); }
+    for (const r of out) r[3] /= list.length; return out;
+  }
+  function rubs() {
+    const by = Array.from({ length: N }, () => []); for (const r of mean(since.length ? since : [touches(d)])) by[r[4]].push(r); since = []; for (let i = 0; i < N; i++) if (!state[i]) known[i] = []; else if (!dozes(i)) known[i] = by[i];
+    return Float32Array.from(known.flat(2));
+  }
+  function wakeful() {                                 // the touches of those that sleep already
+    known = Array.from({ length: N }, () => []); if (![...state].some((s, i) => s && dozes(i))) return;
+    const SLEEP = mj.mjtEnableBit.mjENBL_SLEEP.value, was = m.opt.enableflags, e = new mj.MjData(m); m.opt.enableflags = was & ~SLEEP; e.qpos.set(d.qpos); mj.mj_forward(m, e); for (const r of touches(e)) known[r[4]].push(r); m.opt.enableflags = was; e.delete();
+  }
   function boxOf(i) {                                  // the box it lies in; as the test's box_of()
     const P = d.qpos, u = axis(P, i), half = L.cases[i][1] / 2, [x, y, z] = u.map((c, k) => P[q(i) + k] * 10 + c * half), r = Math.hypot(x, y);
     if (z > L.top) return r > 330 ? "lost" : "";
@@ -69,7 +98,7 @@ function machine(say = m => postMessage(m), now = () => performance.now(), later
     if (hand !== null) { const off = hand * RAD - d.qpos[cup[0]]; w = Math.max(-4 * auto, Math.min(4 * auto, off / .05)); if (stiff && Math.sign(w) === stiff) w = 0; else if (Math.abs(off) > 1e-3) stiff = 0; }
     else if (crank) { if (t > rest) way = 1; w = auto * way * crank; }
     if (w || V[cup[1]]) { V[cup[1]] = w; V[wheel[1]] = w * L.wheel; }
-    mj.mj_step(m, d); steps++;
+    mj.mj_step(m, d); steps++; if (rubbing) since.push(touches(d));
     const F = d.qfrc_constraint; [cup, wheel].forEach((j, k) => { feel[k] += (F[j[1]] * 1e-7 - feel[k]) * L.step / .1; });      // N m, over a tenth of a second
     if (t > jam + 2.5 * L.back) { again = 0; if (t > jam + 5 * L.back) stuck = -1; }
     if (Math.max(Math.abs(feel[0]), Math.abs(feel[1])) > L.give) { again++;      // it jams: a hand feels it, and by itself it turns back a little and goes on
@@ -95,11 +124,11 @@ function machine(say = m => postMessage(m), now = () => performance.now(), later
     const P = d.qpos, pose = new Float32Array(6 * N), { cup, wheel, door } = L.joints;
     for (let i = 0; i < N; i++) if (state[i]) { const u = axis(P, i); for (let k = 0; k < 3; k++) { pose[6 * i + k] = P[q(i) + k] * 10 + (k === 2 ? L.table : 0); pose[6 * i + 3 + k] = u[k]; } }
     if (pose.some((x, k) => !(Math.abs(x - calm[k]) < (k % 6 < 3 ? .1 : .01)))) { calm = pose.slice(); moved = d.time; }
-    say({ pose, state: state.slice(), cup: P[cup[0]] / RAD, wheel: P[wheel[0]] / RAD, door: P[door[0]] / RAD, landed: news, lost, stiff, backs, stuck, pace, time: d.time, awake: d.ntree_awake }); news = []; lost = [];
+    say({ pose, state: state.slice(), cup: P[cup[0]] / RAD, wheel: P[wheel[0]] / RAD, door: P[door[0]] / RAD, landed: news, lost, stiff, backs, stuck, pace, time: d.time, awake: d.ntree_awake, ...(rubbing && { rubs: rubs() }) }); news = []; lost = [];
   }
   function turn() {                                    // as much of the time that has passed as fits; on a slow device the machine runs slower
-    going = false; if (!on) return;
-    const t0 = now(), gone = Math.min(100, t0 - last); last = t0; owed = Math.min(60, owed + gone); let n = 0; const want = owed;
+    going = false; if (!on || !speed) return;
+    const t0 = now(), gone = Math.min(100, t0 - last) * speed; last = t0; owed = Math.min(60, owed + gone); let n = 0; const want = owed;
     while (owed >= L.step * 1000 && now() - t0 < SLICE) { step(); owed -= L.step * 1000; n++; }
     if (gone) pace += ((n * L.step * 1000 >= gone - 2 ? 1 : n * L.step * 1000 / gone) - pace) * .03;
     if (owed > 40) owed = 40;
@@ -108,7 +137,7 @@ function machine(say = m => postMessage(m), now = () => performance.now(), later
     if (still) { picture(); return; }                  // nothing moves any more: it waits to be asked
     going = true; later(turn);
   }
-  const wake = () => { if (!going && on && m) { going = true; last = now(); owed = 0; moved = d.time; later(turn); } };
+  const wake = () => { if (!going && on && speed && m) { going = true; last = now(); owed = 0; moved = d.time; later(turn); } };
 
   return async function hear(ask) {
     if (ask.live) {
@@ -116,14 +145,17 @@ function machine(say = m => postMessage(m), now = () => performance.now(), later
       mj = await (await import(url)).default({ wasmBinary: ask.wasm, locateFile: f => f });
       L = ask.live; N = L.cases.length; m = mj.MjModel.from_xml_string(L.xml); d = new mj.MjData(m);
       state = new Uint8Array(N); inside = new Float64Array(N); box = Array(N).fill(""); d.qpos[L.joints.wheel[0]] = -L.phase * RAD; mj.mj_forward(m, d);
-      say({ ready: true }); picture();
+      turns = names(); say({ ready: true, touched, mu: m.geom_friction[3 * m.body_geomadr[L.body]] }); picture();
     }
     if (ask.run !== undefined) on = ask.run;
+    if (ask.speed !== undefined) speed = ask.speed;
+    if (ask.friction !== undefined && m && rubbing !== ask.friction) { rubbing = ask.friction; since = []; if (rubbing) wakeful(); picture(); }
     if (ask.crank !== undefined) { crank = ask.crank; hand = null; way = 1; rest = 0; stiff = 0; }
     if (ask.hand !== undefined) hand = ask.hand;
     if (ask.take !== undefined) take(ask.take);
     if (ask.drop) for (const id of [ask.drop].flat()) if (waiting.length < MOST) waiting.push(id); else lost.push(id);
     if (ask.empty) { waiting = []; for (let i = 0; i < N; i++) if (state[i]) park(i); picture(); }
+    if (m && !speed && (ask.drop || ask.take !== undefined)) { while (waiting.length && drop(waiting[0])) waiting.shift(); picture(); }      // paused, what is dropped hangs there
     if (m) wake();
   };
 }

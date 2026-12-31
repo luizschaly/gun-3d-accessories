@@ -12,7 +12,7 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 // style: "standard" (edges drawn, even light), "realistic" (plastic with its printed layers, metal rounds), "parts" (each
 // part its own colour). edges: drawn (true), not (false), or only the black parts', faintly (null: Realistic, unless someone chose). ghost: see-through. grid: the floor's lines. floor: its height, when a scene has its own.
 // rub: friction is shown (friction.js): all is grey, but for the zones of an item that rub, it.zones: [{lo, hi: a box, from it.off, as the item stands, heat: 0 to 1 on the colours' scale, -1: how hard isn't known, -9: no colour, r0, r1, axis: only what is so far from the box's
-// middle about that axis}, …], 8 at most, it.zrot: turned back by this first (a matrix by columns). And spots, wherever anything touches: [{p: the world's, r, heat}, …], 32 at most
+// middle about that axis}, …], 8 at most, it.zrot: turned back by this first (a matrix by columns). And spots, wherever anything touches: [{p: the world's, r, heat}, …], 32 at most; it.touched: one of them is on this item, so it is seen through what hides it, as a zone is
 // bend: how many times larger than life a loaded part's bending is drawn (stress.js). bed: how far a round print bed reaches: of the floor only the shadow is drawn, as far as that (the home page's cards)
 const LOOK = { style: "standard", edges: true, ghost: false, grid: true, floor: null, step: 0, taps: 16, scale: 1, bend: 0, grow: null, holo: false, bed: null, rub: false, spots: [] };
 const PART_COLORS = ["#5B8DB8", "#D08C4A", "#6FA872", "#B5667A", "#8C7BB8", "#C9B458", "#5FA8A3", "#A98467"].map(hex);
@@ -293,7 +293,7 @@ function paint(all, { eye, vp }, { px = 1, clip = LOOK.grow != null ? [0, 0, 1, 
   if (LOOK.edges) for (const card of [false, true]) edges(solid.filter(it => !it.m.raised !== card && !black.includes(it)), vp, clip, [0.02, 0.035, 0.04, card ? 0.2 : px > 1.5 ? 0.62 : 0.5]);      // fainter on a card: its letters and pattern are so small that the lines would darken it
   const lit = all.filter(it => it.mark); if (lit.length) edges(lit, vp, clip, [...marked, 1]);
   const veiled = LOOK.rub ? [...holos, ...(LOOK.ghost ? faded : [])] : [], zones = (list, how, alpha) => {      // only what rubs of these, over what is there
-    list = list.filter(it => it.zones?.length); if (!list.length) return; start(); gl.uniform1f(PART.rub, 2); gl.depthMask(false); gl.depthFunc(how); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+    list = list.filter(it => it.zones?.length || it.touched); if (!list.length) return; start(); gl.uniform1f(PART.rub, 2); gl.depthMask(false); gl.depthFunc(how); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
     for (const it of list) drawItem({ ...it, alpha }, false, null, marked, true); gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.uniform1f(PART.rub, 1); gl.disableVertexAttribArray(1);
   };
   if (LOOK.rub) zones(solid, gl.GREATER, 0.7);         // most of it lies inside: seen through what hides it, fainter

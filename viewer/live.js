@@ -2,7 +2,7 @@
 // Try it of a machine (config.json "simulation": {"live": its live.json}): cases dropped into it and the crank turned, worked out
 // live by machine.js in a worker. The crank turns by itself or by hand, dragged round; the motor is on or off, and backs off from a jam by itself.
 // Address: #<product>/live[/<variant>[/<view>]][/<what is isolated>]; "playground" works too.
-const LV = { W: null, L: null, ready: null, token: 0, product: "", variant: "", machine: [], cases: [], now: null, view: "All", way: "auto", crank: 0, grab: null, dropped: 0, at: new Map(), wrong: [], own: {}, told: "", full: 0 };
+const LV = { W: null, L: null, ready: null, token: 0, product: "", variant: "", machine: [], cases: [], now: null, view: "All", way: "auto", crank: 0, grab: null, dropped: 0, at: new Map(), wrong: [], own: {}, told: "", full: 0, speed: 1, rubbing: false, touch: null, turning: false, heard: 0 };      // speed: 1, .5, .25, or 0: paused (motion.js); rubbing: the worker was asked what touches; touch: that (touchSums(), friction.js); turning: the crank; heard: when the last picture came
 const liveOK = () => !!(simOK() && cfg.simulation.live), LIVE_MOST = 24;
 const liveTell = msg => { if (LV.W) LV.W.postMessage(msg); };
 const motored = () => LV.variant === "motor";
@@ -13,17 +13,17 @@ function liveStart() {
     LV.ready = (async () => {
       const [L, js, wasm] = await Promise.all([readJSON(cfg.simulation.live), readRoot("viewer/mujoco/mujoco.js?v=4.2.0"), readRoot("viewer/mujoco/mujoco.wasm.gz?v=4.2.0").then(gunzip)]);
       const url = URL.createObjectURL(new Blob([`onmessage = (hear => e => hear(e.data))((${machine})());`], { type: "text/javascript" })), W = new Worker(url);
-      await new Promise((ok, no) => { W.onerror = e => no(new Error(e.message || "the simulation didn't start")); W.onmessage = ({ data }) => { if (data.ready) ok(); else if (LV.W === W) liveHear(data); }; LV.W = W; W.postMessage({ js, wasm, live: L }, [wasm.buffer || wasm]); });
+      await new Promise((ok, no) => { W.onerror = e => no(new Error(e.message || "the simulation didn't start")); W.onmessage = ({ data }) => { if (data.ready) { LV.touched = data.touched; LV.mu = data.mu; ok(); } else if (LV.W === W) liveHear(data); }; LV.W = W; W.postMessage({ js, wasm, live: L }, [wasm.buffer || wasm]); });
       URL.revokeObjectURL(url); LV.L = L;
     })();
     LV.ready.catch(() => liveEnd());
   }
   return LV.ready;
 }
-function liveEnd() { if (LV.W) LV.W.terminate(); Object.assign(LV, { W: null, L: null, ready: null, now: null, machine: [], cases: [], view: "All", way: "auto", crank: 0, grab: null }); liveZero(); }
+function liveEnd() { if (LV.W) LV.W.terminate(); Object.assign(LV, { W: null, L: null, ready: null, now: null, machine: [], cases: [], view: "All", way: "auto", crank: 0, grab: null, rubbing: false, touch: null, turning: false }); liveZero(); }
 function liveZero() { Object.assign(LV, { dropped: 0, wrong: [], own: {}, told: "" }); LV.at.clear(); }
 function liveHear(data) {                              // a picture from the worker
-  const kept = LV.now; LV.now = data;
+  const kept = LV.now; LV.now = data; LV.heard = performance.now(); if (kept && data.time > kept.time) LV.turning = Math.abs(data.cup - kept.cup) > 1e-4; if (data.rubs) LV.touch = { ...touchSums(LV.touch, touchRows(data.rubs, LV.touched), data.time), mu: LV.mu };
   for (const [i, box] of data.landed) {
     const id = LV.L.cases[i][0]; LV.at.set(i, box); if (box === id) LV.own[id] = (LV.own[id] || 0) + 1; else LV.wrong.push({ id, box, i });
   }
@@ -31,6 +31,11 @@ function liveHear(data) {                              // a picture from the wor
   if (data.stuck >= 0) { if (!kept || kept.stuck < 0) status(`Stuck on the bright case: ${TOUCH ? "tap" : "click"} it to take it out`, 6e5); } else if (kept && kept.stuck >= 0) status("");
   else if (kept && data.stiff && !kept.stiff) status("It’s stiff: turn it back a little", 1800);
   if (mode === "live") tick(liveFrame);
+}
+
+// Six numbers a touch (machine.js, and a recording's: simulate.js) as touchSums() takes them: what is another case's number, or the name of a part of the machine
+function touchRows(rubs, touched) {
+  const rows = []; for (let i = 0; i < rubs.length; i += 6) { const w = rubs[i + 5], what = touched[w] ?? w - touched.length; rows.push({ key: rubs[i + 4] + "," + what, a: rubs[i + 4], what, p: [rubs[i], rubs[i + 1], rubs[i + 2]], n: rubs[i + 3] }); } return rows;
 }
 
 // ------------------------------------------------------------------ the scene
@@ -51,14 +56,14 @@ async function liveEnter(hash) {
   LV.product = PRODUCT.id; LV.variant = $("variant").value; LV.view = Object.keys(simViews()).find(v => v.toLowerCase() === look) || (new_ ? "All" : LV.view);
   if (new_ || other) LV.way = motored() ? "on" : calmed.matches ? "hand" : "auto";
   $("lcals").replaceChildren(...set.calibers.map(c => liveButton(c)));
-  livePanel(); liveHash(); status(new_ ? "Starting the machine…" : "");
+  Motion.start(); livePanel(); liveHash(); status(new_ ? "Starting the machine…" : "");
   const parts = simParts(); let meshes; try { [, meshes] = await Promise.all([liveStart(), Promise.all(parts.map(p => mesh(p.file, p)))]); }
   catch (err) { if (token === LV.token && mode === "live") $("lname").textContent = "It didn’t load", $("lsay").textContent = "", loadFailed(err, () => liveEnter(hash)); return; }
   if (token !== LV.token || mode !== "live") return;
   status("");
   LV.machine = machineItems(parts, meshes); LV.cases = LV.L.cases.map(([id, length]) => ({ ...simCase(id, length), alpha: 0 }));
   items = [...LV.cases, ...LV.machine]; Pieces.settle();
-  liveTell({ run: !document.hidden }); liveWay(LV.way); livePanel(); liveApply(); liveLook(LV.view, false); tick(liveFrame);
+  liveTell({ run: !document.hidden, speed: LV.speed }); liveWay(LV.way); livePanel(); liveApply(); liveLook(LV.view, false); tick(liveFrame);
 }
 function liveLeave() { LV.token++; LV.grab = null; liveStop(); liveTell({ run: false }); }
 document.addEventListener("visibilitychange", () => { if (mode === "live") liveTell({ run: !document.hidden }); });
@@ -102,7 +107,7 @@ function crankAt(e) {
   return { angle: Math.atan2(s[1], s[0]), near: Math.hypot(...s) * big < big + (e.pointerType === "mouse" ? 26 : 40) };
 }
 function liveGrab(e) {                                 // a hand on the crank
-  if (LV.way !== "hand" || !LV.now) return false;
+  if (LV.way !== "hand" || !LV.now || !LV.speed) return false;
   const at = crankAt(e); if (!at || !at.near) return false;
   LV.grab = { id: e.pointerId, angle: at.angle }; LV.crank = LV.now.cup; canvas.style.cursor = "grabbing"; tick(liveFrame); return true;
 }
@@ -113,10 +118,10 @@ function liveTurn(by) {                                // the crank, degrees; th
   const most = 40; LV.crank = Math.max(LV.now.cup - most, Math.min(LV.now.cup + most, LV.crank + by / LV.L.crank.times)); liveTell({ hand: LV.crank });
 }
 const liveLet = () => { LV.grab = null; canvas.style.cursor = ""; tick(liveFrame); };
-const liveHover = e => { if (LV.way === "hand" && LV.now) { const at = crankAt(e); canvas.style.cursor = at && at.near ? "grab" : ""; } };
+const liveHover = e => { if (LV.way === "hand" && LV.now && LV.speed) { const at = crankAt(e); canvas.style.cursor = at && at.near ? "grab" : ""; } };
 let turning = 0;
 addEventListener("keydown", e => {
-  if (mode !== "live" || LV.way !== "hand" || !LV.now || !/^Arrow(Left|Right)$/.test(e.key) || e.target.closest("input, select")) return;
+  if (mode !== "live" || LV.way !== "hand" || !LV.now || !LV.speed || !/^Arrow(Left|Right)$/.test(e.key) || e.target.closest("input, select")) return;
   e.preventDefault(); const way = e.key === "ArrowRight" ? 1 : -1; if (turning) return; let last = performance.now();
   const go = () => { const t = performance.now(); liveTurn(way * Math.sign(LV.L.crank.times) * (t - last) * .15); last = t; }; go(); turning = setInterval(go, 30);
 });

@@ -18,6 +18,23 @@ function simRun(n) {
   if (!SIM.runs.has(key)) { const p = read(f.file).then(gunzip).then(parsePour); p.catch(() => SIM.runs.delete(key)); SIM.runs.set(key, p); }
   return SIM.runs.get(key);
 }
+// What the cases of a pour touched, recorded beside it (record.py says how); fetched only when Friction asks for it: run.rubs = {mu, touched, rows: a frame's (touchRows(), live.js)}
+function parseRubs(buf) {
+  const b = new Uint8Array(buf); if (text(buf.slice(0, 4)) !== "RUBS") throw new Error("not what a pour touched"); let p = 8 + new DataView(buf).getUint32(4, true); const R = parseJSON(buf.slice(8, p)), many = R.touched.length + R.cases, old = new Map();
+  const track = n => { const out = new Int32Array(n); for (let i = 0; i < n; i++) { let c = b[p++], x = c & 127; for (let s = 7; c & 128; s += 7) { c = b[p++]; x |= (c & 127) << s; } out[i] = (x >>> 1) ^ -(x & 1); } return out; };
+  const each = track(R.frames), all = each.reduce((a, v) => a + v, 0), [keys, ...at] = Array.from({ length: 5 }, () => track(all)); if (p !== b.length) throw new Error("what a pour touched: bad length");
+  let k = 0; R.at = Array.from(each, n => { const out = new Float32Array(6 * n), nth = new Map(), now = new Map(); let key = 0;
+    for (let i = 0; i < n; i++, k++) { key += keys[k]; const m = nth.get(key) || 0; nth.set(key, m + 1); const id = key + "/" + m, was = old.get(id), v = at.map((t, a) => t[k] + (was ? was[a] : 0)); now.set(id, v); out.set([v[0] / 2, v[1] / 2, v[2] / 2, 1e-4 * 2 ** (v[3] / 16), Math.floor(key / many), key % many], 6 * i); }
+    old.clear(); for (const [id, v] of now) old.set(id, v); return out; });
+  return R;
+}
+function simTouch() {                                  // at the moment shown: what touched in the 1/25 s up to it, and how hard, over the last three of those
+  const run = SIM.run; if (!run) return null; const R = run.rubs;
+  if (!R) { if (run.asked) return null; run.asked = true; read(simPours()[SIM.n].file.replace(".pour.", ".rubs.")).then(gunzip).then(parseRubs).then(got => { if (got.frames !== run.frames || got.cases !== run.cases.length) throw new Error("it is another pour's"); run.rubs = got; simKick(); }).catch(err => { console.warn(err); if (SIM.run === run && mode === "simulate") status("What the cases touch didn’t load", 4000); }); return null; }
+  const f = Math.min(run.frames - 1, Math.ceil(SIM.t * run.fps - 1e-6)), of = i => i < 0 ? [] : touchRows(R.at[i], R.touched), rows = of(f), sums = new Map(); for (const list of [rows, of(f - 1), of(f - 2)]) for (const { key, n } of list) sums.set(key, (sums.get(key) || 0) + n / 3);
+  return { rows, sums, mu: R.mu };
+}
+const simTurning = () => { const run = SIM.run; if (!run) return false; const v = run.tracks.turn, k = Math.min(run.frames - 2, Math.floor(SIM.t * run.fps)); return Math.abs(v[k + 1] - v[k]) > .05; };      // whether the crank turns at this moment
 // ------------------------------------------------------------------ the scene at a moment
 // The hologram (LOOK.holo): what stands still is drawn as clear glass with its edges, and so is the cup, for the cases ride inside it; the rest of what moves stays solid
 const HOLO = [.62, .78, .92], holoTone = c => Math.max(...c) - Math.min(...c) > .16 ? c.map((v, k) => HOLO[k] * .45 + v * .6) : HOLO;      // a caliber's part keeps a tint of its colour

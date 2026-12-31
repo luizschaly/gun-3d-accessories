@@ -37,7 +37,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
 <link rel="stylesheet" href="site/site.css?v=e5d6370b">
-<link rel="stylesheet" href="viewer/viewer.css?v=fd62047b">
+<link rel="stylesheet" href="viewer/viewer.css?v=5005d0f6">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
 </script>
@@ -76,6 +76,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     <button id="cfold" title="Hide the card (P)" aria-label="Hide the card" aria-expanded="true"></button><i id="cplate" class="ground" aria-hidden="true"></i>
     <div id="ctop" class="ctop">
       <button class="btn icon bare" id="cback" data-icon="back" title="Back (Esc)" aria-label="Back"></button><h2 id="ctitle" class="ctitle" tabindex="-1"></h2>
+      <div id="fmotion" data-for="try live" hidden><span data-motion="pause"></span><div data-motion="speed"></div></div>
       <div class="cline" data-for="build"><button id="bwhat" class="what" data-go="choose" title="What to build"></button><button id="bnum" class="num" data-go="steps" title="All steps"></button></div>
       <div class="cline" data-for="current"><button id="mdetails" data-go="details"></button><button id="mparts" data-go="parts"></button></div>
       <div class="cline" data-for="try"><button id="twhat" class="what" data-go="trywhat" title="What to try"></button><button id="tweight" class="num" data-go="weights" title="What it weighs"></button></div>
@@ -143,8 +144,8 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <h2 class="name" id="tname" data-now tabindex="-1"></h2>
       <p class="say" id="trysay" data-now></p>
       <div class="figs" id="tfigs"></div>
-      <div class="chips"><button class="btn" id="tleft">What it leaves out</button></div>
-      <div class="acts"><button class="btn main" id="tdrop" title="Lift it 10 cm and let go">Drop it</button><button class="btn main" id="tagain" hidden>Try again</button>
+      <div class="chips"><button class="btn" id="tleft">What it leaves out</button><div data-motion="speed"></div></div>
+      <div class="acts"><button class="btn main" id="tdrop" title="Lift it 10 cm and let go">Drop it</button><button class="btn main" id="tagain" hidden>Try again</button><span data-motion="pause"></span>
         <button class="btn icon" id="trestart" data-icon="restart" title="Restart: put everything back (R)" aria-label="Restart"></button>
         <button class="btn icon" id="tsound"></button></div>
     </div>
@@ -212,12 +213,12 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <div data-takes="variantl"></div>
     </div>
     <div class="face" data-face="drop" data-main data-for="live" role="region" aria-labelledby="lname">
-      <h2 class="name" id="lname" tabindex="-1"></h2>
+      <div class="paced"><h2 class="name" id="lname" tabindex="-1"></h2><div data-motion="speed"></div></div>
       <p class="say" id="lsay"></p>
       <p class="warn" id="lslow" data-icon="alert" hidden><span>Slower than it would run: this device can’t keep up.</span></p>
       <div class="lineup bins" id="lcals" role="group" aria-label="Drop a case in"></div>
       <div class="line"><span id="ldrive"></span><div class="seg" id="lway" role="group" aria-label="How it turns"></div></div>
-      <div class="acts"><button class="btn main" id="lmix" title="Two of each caliber">Mixed handful</button><button class="btn" id="lempty" title="Take every case out">Empty it</button></div>
+      <div class="acts"><button class="btn main" id="lmix" title="Two of each caliber">Mixed handful</button><span data-motion="pause"></span><button class="btn" id="lempty" title="Take every case out">Empty it</button></div>
     </div>
     <div class="face stack" id="live" data-face="results" data-title="Results" data-for="live" role="region" aria-labelledby="ctitle"></div>
     <div class="face" data-face="selected" data-title="Selected" data-for="current try playground simulate live" role="region" aria-labelledby="ctitle">
@@ -305,7 +306,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/ui.js?v=c05e4062"></script>
 <script src="viewer/card.js?v=7f4c0a48"></script>
 <script src="viewer/space.js?v=bf7f78de"></script>
-<script src="viewer/shade.js?v=bd4d02d8"></script>
+<script src="viewer/shade.js?v=95d76685"></script>
 <script src="viewer/mesh.js?v=1d090f62"></script>
 <script src="viewer/stack.js?v=ef58e1f4"></script>
 <script src="viewer/render.js?v=deac7f31"></script>
@@ -318,14 +319,15 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/anim.js?v=b51dc96e"></script>
 <script src="viewer/planner.js?v=15e9f8b1"></script>
 <script src="viewer/playground.js?v=1052ed27"></script>
-<script src="viewer/simulate.js?v=7e5f2835"></script>
-<script src="viewer/machine.js?v=73d02bdb"></script>
-<script src="viewer/live.js?v=4cbfdd88"></script>
-<script src="viewer/try.js?v=3730f10c"></script>
+<script src="viewer/simulate.js?v=edce94f4"></script>
+<script src="viewer/machine.js?v=962d695b"></script>
+<script src="viewer/live.js?v=689d77a3"></script>
+<script src="viewer/try.js?v=aececfa2"></script>
+<script src="viewer/motion.js?v=c21dbbe0"></script>
 <script src="viewer/strength.js?v=b967daa8"></script>
 <script src="viewer/stress.js?v=ea502242"></script>
 <script src="viewer/shelf.js?v=ad898dce"></script>
-<script src="viewer/friction.js?v=e71e475f"></script>
+<script src="viewer/friction.js?v=cfb59986"></script>
 <script src="viewer/prints.js?v=80a85fb6"></script>
 <script src="viewer/printing.js?v=01ec118b"></script>
 <script src="viewer/build.js?v=2e7be522"></script>

@@ -63,6 +63,8 @@ layers, as far as those pieces are there; if none of them is, everything is show
 - **The legend** goes from 0 N to the most this product can reach with any cartridge, so the colours mean the same whatever you change. A ring marks the hardest place now, and the legend names it. 1 N is about the weight of 100 g.
 - **Point at a coloured face**, or tap it, to read it: the two parts, the drag now and the highest since you switched it on, and the friction coefficient. **Next place** reads them one by one, the hardest first.
 - **Hatched** faces rub too, but nobody knows how hard: the grip of foam, and the seals. They are left out of the hardest.
+- **In Try it and Simulate** the colours follow what happens. A drawer is braked with the very drag you see, so it gets harder to move the further out it is. Where things touch that have no face of their own, a frame on the table, a can on its side, a case in the sorter, there is a spot:
+  the simulation has the force, taken over the last tenth of a second. A jam or a knock can go past the legend's end, so there it says "or more". What leans, falls or hangs from your hand has no figure for what only holds while it stands: it is hatched, and so are the sorter's axles while they turn.
 
 It is what it takes to start a part sliding: how hard the two press on each other, times the coefficient. It follows the rounds, how far a drawer is out, and what is stacked on top. **All of it is estimated**: the coefficients are assumed, and nothing has been measured.
 On a drawer's rails a figure is for one end on one side. In a stack it is for the whole joint, because how its supports share the weight isn't known. **Taken apart**, what no longer touches is plain and has no figure; a pocket can's lid keeps its own until it leaves the can. Friction and Stress are never on together: one switches the other off.
@@ -226,6 +228,7 @@ physics engine the sorter was tested with.
 - **Tied**, the card says instead how hard the tie is pulled, in newtons. The wall itself isn't drawn, and the tie holds as if its screws were in something firm.
 - **A pocket can** stays shut: its lid doesn't come off here. Each stands on the lid of the one below, and nothing locks them, so a stack is easy to knock over.
 - **Drop it** (from 10 cm; a tie is taken off first), **Restart** (R) and the sound of things landing are at its foot.
+- **Pause** (space) stops the clock, and **½×** and **¼×** slow it down: what happens is the same, only later. Paused, you can still turn the view, select and hide pieces, and read friction; nothing follows your hand until it goes on. On a phone that shows Friction, they stand beside its title.
 - **The caliber**, in its top line, opens **What to try**: the caliber, the drawer or deck and the front, the frames or trays, the rounds, and three switches for the frames: **Base and feet**, **Wall tie** (it needs the base), and **Drawers may come all the way out**: without it they end
   at the first stop. R and O work here too.
 - **The weight** beside it opens **What it weighs**, part by part, and under that **what it leaves out**, which has a button of its own too.
@@ -234,7 +237,7 @@ What it is made of: the sliders' and cans' weights are the slicer's grams, the t
 amount the cassette takes, and a round weighs a typical figure (`round_g` in `calibers.json`). Each part's centre of weight comes from its own mesh.
 
 What it leaves out: **the seal**, so a real drawer with a pull front is harder to open than this one, and a light frame slides or tips before its drawer opens: hold it. **What it leaves out** has the numbers. Things
-bump into each other as plain blocks; plastic doesn't bend; rounds stay in their holes; frames on each other are one piece, whatever happens to their clips. The click is the design's estimate and all friction is assumed. A slow device plays it in slow motion.
+bump into each other as plain blocks; plastic doesn't bend; rounds stay in their holes; frames on each other are one piece, whatever happens to their clips. The click is the design's estimate and all friction is assumed, also what brakes a can that rolls on its side: as if its weight pressed 0.5 mm in front of where it touches. A slow device plays it in slow motion.
 
 Its address is `#<product>/try/<caliber>/<variant>/<layers>/<flags>`, with the flags `r<n>` (rounds), `pull` (the pull front), `base`, `notie` (on its base, but not tied) and `far` (drawers may come all the way out):
 [`#cartridge-slider/try/308-win/insert/2/r50,base`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/try/308-win/insert/2/r50,base).
@@ -271,6 +274,7 @@ The machine itself, worked out live on your device by [MuJoCo](https://mujoco.or
 - **The crank** turns by itself, or **by hand**: drag it round, or hold an arrow key. It gets stiff when something jams. With the **Motor** chosen under **Look closer**
   it is on or off, and backs off from a jam by itself.
 - **Click a case in the machine** to take it out; it goes back onto the pile. One that keeps the machine from turning lights up.
+- **Pause** (space), **½×** and **¼×**: as in [the other Try it](#try-it-trays-and-sliders). Paused, a case you drop hangs over the pile until it goes on.
 - **Hologram** (T): the same as in Simulate.
 - **Results**: the count, and what went wrong. **Look closer**: the same close-ups as in Simulate.
 

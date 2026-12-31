@@ -5,10 +5,10 @@
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, "viewer", f), "utf8"), any = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : any, set: () => true, apply: () => any, construct: () => any });
 // The scripts as the page has them, one scope for all: what they ask of the page while they load is answered by a thing that is anything
-const { drawerPress, pressOf, loadOf, frictionMost, rubGrams, layerGrams, expandCal, partsData, use } = new Function("$", "document", "addEventListener", "Card", "Pieces", "ResizeObserver", "Site", "gl", "icon", "esc", "press", "matchMedia", "canvas", "PHONE", `
+const { drawerPress, pressOf, pressNow, upright, touchSums, loadOf, frictionMost, rubGrams, layerGrams, expandCal, partsData, use } = new Function("$", "document", "addEventListener", "Card", "Pieces", "ResizeObserver", "Site", "gl", "icon", "esc", "press", "matchMedia", "canvas", "PHONE", `
   const LOOK = {}, HEAT = ["#2F9E6C"], hex = () => [0, 0, 0], drawersOf = c => c.drawers || [[0, 0, 0]], stopsOf = c => c.stops; let set;
   ${["config.js", "stress.js", "friction.js"].map(read).join("\n").replace(/"use strict";/g, "")}
-  return { drawerPress, pressOf, loadOf, frictionMost, rubGrams, layerGrams, expandCal, partsData, use: s => set = s };`)(() => any, any, () => {}, any, any, any, any, null, () => "", s => s, () => {}, () => any, any, "");
+  return { drawerPress, pressOf, pressNow, upright, touchSums, loadOf, frictionMost, rubGrams, layerGrams, expandCal, partsData, use: s => set = s };`)(() => any, any, () => {}, any, any, any, any, null, () => "", s => s, () => {}, () => any, any, "");
 let bad = 0;
 const ok = (what, good, more = "") => { if (!good) bad++; if (!good || !more.quiet) console.log(`${good ? "ok  " : "FAIL"} ${what}${more && !more.quiet ? ": " + more : ""}`); };
 const near = (what, got, want, by = 0.005) => ok(what, Math.abs(got - want) <= by, `${(+got).toFixed(3)}, by hand ${want.toFixed(3)}`), sum = list => list.reduce((a, b) => a + b, 0);
@@ -53,6 +53,22 @@ near("shut, a hand feels about 0.3 of its weight, N", drawerPress(c, 0, 1000, 90
 for (const n of [0, 1, 4]) for (const out of [0, 1, 92, 127.9, 128, 183.9, 184, 200, -3, NaN]) { const { g, y } = loadOf(c, n), P = drawerPress(c, out, g, y, 0), all = [...P.rail, ...P.channel, P.drag]; ok(`${n} rounds, ${out} mm out: ${all}`, all.every(v => Number.isFinite(v) && v >= 0), { quiet: true }); }
 for (const g of [0, NaN, undefined]) { const P = drawerPress(c, 184, g, g, g), all = [...P.rail, ...P.channel, P.drag]; ok(`a drawer of ${g} g: ${all}`, all.every(v => Number.isFinite(v) && v >= 0), { quiet: true }); }
 ok("no rounds, one round and all of them, anywhere on its way: every figure is finite, and none below 0", !bad);
+
+// ------------------------------------------------------------------ in motion, as Try it has it
+// felt: what the drawer's rails feel of it, m/s2 in the frame's axes: up, side and lean (forward is below 0): 9.81, 0 and 0 while it stands; out: the drawer's own, with the lean; turn: a hand's pull x how high over the rail it has it, N mm
+{ const F = { up: 9.81, side: 0, lean: 0, out: 0, turn: 0 }, at = (felt, out = 184, rounds = 4) => pressNow({ c, out, rounds, felt }), still = pressNow({ c, out: 184, rounds: 4 }), { g, y } = loadOf(c, 4), sin = Math.sin(5 * Math.PI / 180), cos = Math.cos(5 * Math.PI / 180);
+  near("nothing moves: as standing still, N", at(F).drag, still.drag, 1e-9);
+  near("lifted ever faster, 0.5 g: half as much again on each rail, N", at({ ...F, up: 1.5 * 9.81 }).rail[0], 1.5 * still.rail[0], 1e-9);
+  // A hand draws at it with 6 N, 40 mm over the rail: 240 N mm. That is its weight, 214 g x 9.81e-3 = 2.099 N, 114.3 mm further out
+  near("drawn at 40 mm over the rail with 6 N, its front presses as if its weight were 114 mm further out, N", at({ ...F, turn: 240 }).rail[0], drawerPress(c, 184, g, y - 240 / 2.09934, 0).rail[0], 1e-6); ok("  so it goes harder than drawn at the rail", at({ ...F, turn: 240 }).drag > still.drag);
+  // The frame leans 5 degrees forward: its weight presses with cos 5 on the rails, and as if it lay tan 5 x (how high it is over them) further out. All of it at 120.25, 100 over the rail: 8.749 mm
+  { const high = { ...c, loads: { knob: [1000, 90, 120.25] }, holes: [] }, P = pressNow({ c: high, out: 128, rounds: 0, felt: { up: 9.81 * cos, side: 0, lean: -9.81 * sin, out: -9.81 * sin, turn: 0 } }); near("leaned 5 degrees forward, N", P.rail[0], cos * drawerPress(high, 128, 1000, 90 - 8.749, 0).rail[0], 1e-3); }
+  for (const [what, felt] of [["on its side", { ...F, up: 0, side: 9.81 }], ["falling", { ...F, up: 0.01 }], ["upside down", { ...F, up: -9.81 }], ["leaned 15 degrees forward", { ...F, up: 9.476, lean: -2.539, out: -2.539 }], ["leaned 15 degrees to the side", { ...F, up: 9.476, side: 2.539 }]]) ok(`${what}: nobody knows, and no number is made up`, !upright(felt) && at(felt) === null && ["rail", "rail-over", "channel", "channel-over"].every(q => pressOf(q, { c, out: 184, rounds: 4, felt, rub: {} }) === null));
+  let odd = 0; for (const rounds of [0, 1, 4]) for (const out of [0, 1, 128, 184, 200, NaN]) for (const up of [3, 9.81, 40]) for (const o of [-60, 0, 60]) for (const turn of [-4e3, 0, 4e3]) { const P = at({ up, side: 0, lean: 0, out: o, turn }, out, rounds), all = P && [...P.rail, ...P.channel, P.drag]; if (!all || !all.every(v => Number.isFinite(v) && v >= 0)) odd++; } ok("no rounds, one or all, jerked, lifted and drawn at anywhere on its way: finite, and never below 0", !odd, odd ? `${odd} aren't` : ""); }
+// Touches: all the places where the same two touch are one drag, over a tenth of a second
+{ const row = (key, n) => ({ key, n, p: [0, 0, 0] }), a = touchSums(null, [row("can,table", 1), row("can,table", 3), row("b", 2)], 5); near("the first look: all the two press with, N", a.sums.get("can,table"), 4);
+  const b = touchSums(a, [row("can,table", 14)], 5.02); near("0.02 s later 14 N: a fifth of the way there", b.sums.get("can,table"), 6); near("  and what no longer touches is on its way to nothing", b.sums.get("b"), 1.6); near("  0.1 s later it is there", touchSums(a, [row("can,table", 14)], 5.1).sums.get("can,table"), 14);
+  near("paused, it stays", touchSums(b, [row("can,table", 14)], 5.02).sums.get("can,table"), 6); near("put back to the start, it is new", touchSums(b, [row("can,table", 2)], 0).sums.get("can,table"), 2); }
 
 // ------------------------------------------------------------------ the rules
 { const at = out => rule => pressOf(rule, { c, out, rounds: 4, rub: {} }), P = out => { const { g, y } = loadOf(c, 4); return drawerPress(c, out, g, y, 0); };
