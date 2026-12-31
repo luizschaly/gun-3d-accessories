@@ -87,7 +87,7 @@ GROUPS = {"drawer": ("Drawer", ["tray", "hole-deck", "foam-pad", "deck-click-tra
 # PrusaSlicer 2.7.2's figures for each file: time and grams with a 0.4 mm nozzle (0.2 mm layers, 0.45 mm lines), then with a 0.6 mm one
 # (0.3 mm layers, 0.65 mm lines); the first layer as high as the others, its lines the slicer's 200 % of that, 0.40 and 0.60 mm. How each part is sliced, its brim too: PRINTS in module.py, PROFILES in
 # tools/profiles.py; with the 0.6 mm nozzle WALLS_06 perimeters at most. Gyroid infill; what is 100 %, rectilinear. Speeds, mm/s (MK3S class): perimeters 45, outer and small ones 25, infill and solid
-# layers 80, top 40, first layer 20, travel 180. No skirt, no supports. Refreshed by hand after a change (tools/estimates.py tells which).
+# layers 80, top 40, first layer 20, travel 180, bridges the slicer's own. No skirt, no supports. Each file alone, in the middle of a 180 mm bed. Refreshed by hand after a change (tools/estimates.py tells which).
 SLICED = {
     "frame": ("23h31", 278.6, "11h50", 292.0), "divider": ("2h32", 40.6, "1h32", 52.0), "runner": ("1h03", 15.5, "0h33", 15.6), "runner-stop": ("0h02", 0.3, "0h02", 0.33),
     "runner-spring": ("0h10", 1.5, "0h05", 1.5), "front-knob-small-hexagons": ("2h22", 31.7, "1h15", 35.9), "front-knob-small-stripes": ("2h20", 31.9, "1h15", 36.1),
@@ -100,20 +100,20 @@ SLICED = {
     "silica-cassette-lid-small": ("0h12", 1.8, "0h07", 1.8), "silica-cassette-lid-tall": ("0h12", 1.8, "0h07", 1.8), "base": ("4h27", 72.4, "2h28", 88.5),
     "foot": ("1h19", 21.8, "0h40", 22.1), "cover-plain": ("3h16", 53.9, "1h55", 69.8), "cover-handle": ("4h10", 69.7, "2h21", 88.0), "handle": ("4h28", 56.1, "2h09", 59.1),
     "handle-lock": ("0h06", 1.2, "0h03", 1.2), "tie": ("0h58", 11.2, "0h33", 12.8), "pin": ("0h12", 2.3, "0h06", 2.6), "clip": ("0h04", 0.51, "0h02", 0.51),
-    "test-mouth": ("4h18", 50.3, "2h12", 51.7), "test-tray": ("1h54", 19.7, "1h04", 23.0), "test-channel": ("2h01", 20.4, "0h58", 19.8),
+    "test-mouth": ("4h18", 50.3, "2h12", 51.7), "test-tray": ("1h56", 20.5, "1h05", 23.8), "test-channel": ("2h01", 20.4, "0h58", 19.8),
     "test-runner": ("0h51", 12.5, "0h27", 12.6), "test-rail": ("0h41", 7.2, "0h24", 8.3), "test-corner-low": ("0h43", 8.7, "0h21", 7.9),
     "test-corner-high": ("1h12", 13.7, "0h37", 14.1), "test-card-knob": ("0h09", 2.2, "0h06", 3.0), "test-card-pull": ("0h15", 4.0, "0h10", 5.5),
     "tray": {
-        "9mm-luger": ("6h26", 69.2, "3h29", 75.9), "45-acp": ("6h37", 67.9, "3h41", 75.0), "38-tpc": ("6h26", 69.2, "3h29", 75.9), "38-spl": ("7h32", 78.2, "4h06", 88.4),
-        "357-mag": ("7h34", 78.3, "4h07", 88.6), "22-lr": ("7h10", 71.4, "4h02", 79.1), "308-win": ("8h43", 88.2, "4h47", 99.1),
+        "9mm-luger": ("6h33", 74.6, "3h35", 81.4), "45-acp": ("6h24", 72.0, "3h32", 79.1), "38-tpc": ("6h36", 74.8, "3h35", 81.6), "38-spl": ("7h33", 83.7, "4h11", 94.2),
+        "357-mag": ("7h25", 82.7, "4h06", 93.3), "22-lr": ("6h19", 71.8, "3h28", 79.1), "308-win": ("9h08", 99.3, "5h01", 111.0),
     },
     "tray-foam": {
-        "9mm-luger": ("5h36", 62.8, "3h08", 69.4), "45-acp": ("5h35", 60.3, "3h07", 66.8), "38-tpc": ("5h37", 62.8, "3h08", 69.4), "38-spl": ("6h42", 71.4, "3h46", 81.5),
-        "357-mag": ("6h43", 71.6, "3h46", 81.7), "22-lr": ("5h42", 62.6, "3h15", 69.2), "308-win": ("7h49", 81.3, "4h21", 91.7),
+        "9mm-luger": ("6h25", 73.8, "3h30", 80.7), "45-acp": ("6h15", 71.2, "3h29", 78.4), "38-tpc": ("6h27", 73.9, "3h30", 80.8), "38-spl": ("7h23", 82.8, "4h07", 93.5),
+        "357-mag": ("7h16", 81.8, "4h00", 92.5), "22-lr": ("6h14", 71.4, "3h25", 78.8), "308-win": ("9h00", 98.7, "4h59", 110.4),
     },
     "hole-deck": {
-        "9mm-luger": ("1h13", 13.4, "0h47", 16.5), "45-acp": ("0h55", 9.3, "0h35", 10.0), "38-tpc": ("1h13", 13.4, "0h47", 16.5), "38-spl": ("1h04", 11.2, "0h36", 13.3),
-        "357-mag": ("1h04", 11.2, "0h36", 13.3), "22-lr": ("1h41", 14.5, "1h02", 15.5), "308-win": ("1h12", 12.8, "0h45", 15.0),
+        "9mm-luger": ("1h21", 14.9, "0h53", 18.6), "45-acp": ("1h08", 11.3, "0h41", 13.2), "38-tpc": ("1h21", 14.9, "0h53", 18.6), "38-spl": ("1h22", 15.4, "0h54", 19.3),
+        "357-mag": ("1h22", 15.4, "0h54", 19.3), "22-lr": ("1h42", 17.6, "1h08", 21.9), "308-win": ("1h28", 14.9, "0h56", 18.3),
     },
     "card-knob": {
         "9mm-luger": ("0h10", 2.3, "0h06", 3.0), "45-acp": ("0h10", 2.3, "0h06", 3.1), "38-tpc": ("0h10", 2.3, "0h06", 3.1), "38-spl": ("0h12", 3.0, "0h08", 4.2),
@@ -128,12 +128,12 @@ SLICED = {
         "357-mag": ("0h52", 11.7, "0h31", 13.7), "22-lr": ("0h20", 4.2, "0h12", 5.2), "308-win": ("0h52", 11.7, "0h31", 13.7),
     },
     "deck-click-tray": {
-        "9mm-luger": ("0h51", 8.3, "0h26", 8.2), "45-acp": ("0h52", 7.9, "0h29", 7.9), "38-tpc": ("0h51", 8.3, "0h26", 8.2), "38-spl": ("0h56", 8.7, "0h28", 8.5),
-        "357-mag": ("0h56", 8.7, "0h28", 8.6), "22-lr": ("1h03", 9.1, "0h34", 9.0), "308-win": ("1h10", 10.1, "0h37", 10.0),
+        "9mm-luger": ("0h57", 10.2, "0h29", 10.0), "45-acp": ("0h54", 9.4, "0h28", 9.4), "38-tpc": ("0h58", 10.2, "0h29", 10.1), "38-spl": ("1h00", 10.5, "0h31", 10.4),
+        "357-mag": ("0h58", 10.2, "0h30", 10.1), "22-lr": ("0h50", 9.0, "0h26", 9.1), "308-win": ("1h20", 12.8, "0h41", 12.6),
     },
     "deck-click-deck": {
-        "9mm-luger": ("0h19", 3.4, "0h12", 4.0), "45-acp": ("0h14", 2.3, "0h09", 2.4), "38-tpc": ("0h19", 3.4, "0h12", 4.0), "38-spl": ("0h16", 2.7, "0h09", 3.2),
-        "357-mag": ("0h16", 2.7, "0h09", 3.2), "22-lr": ("0h26", 3.7, "0h16", 3.9), "308-win": ("0h19", 3.3, "0h12", 3.8),
+        "9mm-luger": ("0h20", 3.7, "0h13", 4.6), "45-acp": ("0h17", 2.7, "0h10", 3.1), "38-tpc": ("0h20", 3.7, "0h13", 4.6), "38-spl": ("0h20", 3.9, "0h13", 4.7),
+        "357-mag": ("0h20", 3.9, "0h13", 4.7), "22-lr": ("0h26", 4.5, "0h17", 5.5), "308-win": ("0h22", 3.8, "0h14", 4.4),
     },
 }
 LIGHT, SHELL, FULL_, SOLID = (M.PROFILES[name] for name in ("light", "shell", "full", "solid"))
@@ -893,7 +893,7 @@ def entry(cid, foam, places, dias, w):
         "animations": [animation(cid, places, w)], "buy": [[{"base": "Under each base", "tie": "For each wall tie"}[id_], f"{n} {what}"] for id_, n, what in BOUGHT],
         "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks and cards (PLA) "
                         f"{LIGHT.walls} perimeters, {LIGHT.infill} % gyroid; frames, dividers, knob fronts (PETG), bases and plain covers (PLA) {SHELL.walls} perimeters, {SHELL.infill} %; the other PETG parts {FULL_.walls} perimeters, "
-                        f"{FULL_.infill} % (all {WALLS_06} perimeters with the 0.6 mm nozzle), the handle {prints_as('handle').profile.infill} %; runners, with their stops and springs, and feet solid. With the brims; not a timed print. The trays, hole decks and their tests have changed since they were sliced",
+                        f"{FULL_.infill} % (all {WALLS_06} perimeters with the 0.6 mm nozzle), the handle {prints_as('handle').profile.infill} %; runners, with their stops and springs, and feet solid. With the brims; not a timed print",
         "note": note}
 
 

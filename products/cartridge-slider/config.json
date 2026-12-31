@@ -84,7 +84,7 @@
       "Silica": null,
       "Fit": null,
       "Print": null,
-      "Tests": "print them first, one set for every caliber: short pieces of the real parts that try the mouth with a front, a runner and a clip (17h14, 201.3 g with a knob front); then the deck-click test, for this caliber's hole deck"
+      "Tests": "print them first, one set for every caliber: short pieces of the real parts that try the mouth with a front, a runner and a clip (17h16, 202.1 g with a knob front); then the deck-click test, for this caliber's hole deck"
      },
      "spec_shorts": {
       "Holds": null,
@@ -108,7 +108,7 @@
       ["Under each base", "6 stick-on rubber feet, 10 mm across and 3 mm thick"],
       ["For each wall tie", "2 countersunk 4 mm screws, with plugs for your wall"]
      ],
-     "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks and cards (PLA) 2 perimeters, 10 % gyroid; frames, dividers, knob fronts (PETG), bases and plain covers (PLA) 3 perimeters, 10 %; the other PETG parts 3 perimeters, 15 % (all 2 perimeters with the 0.6 mm nozzle), the handle 30 %; runners, with their stops and springs, and feet solid. With the brims; not a timed print. The trays, hole decks and their tests have changed since they were sliced",
+     "print_source": "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, or 0.6 mm nozzle, 0.3 mm layers. Trays, decks and cards (PLA) 2 perimeters, 10 % gyroid; frames, dividers, knob fronts (PETG), bases and plain covers (PLA) 3 perimeters, 10 %; the other PETG parts 3 perimeters, 15 % (all 2 perimeters with the 0.6 mm nozzle), the handle 30 %; runners, with their stops and springs, and feet solid. With the brims; not a timed print",
      "note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. How much silica a drawer needs is an assumption, not a measured humidity."
     },
     "bay small": {
@@ -604,9 +604,9 @@
        "name": "Tray",
        "color": "#4A4F54",
        "qty": 1,
-       "time": "6h26",
-       "g": 69.2,
-       "nozzle_0.6": {"time": "3h29", "g": 75.9},
+       "time": "6h33",
+       "g": 74.6,
+       "nozzle_0.6": {"time": "3h35", "g": 81.4},
        "brim": 3,
        "profile": "light",
        "per": "drawer"
@@ -618,9 +618,9 @@
        "name": "Hole deck",
        "color": "#4A4F54",
        "qty": 1,
-       "time": "1h13",
-       "g": 13.4,
-       "nozzle_0.6": {"time": "0h47", "g": 16.5},
+       "time": "1h21",
+       "g": 14.9,
+       "nozzle_0.6": {"time": "0h53", "g": 18.6},
        "profile": "light",
        "per": "drawer"
       },
@@ -897,9 +897,9 @@
        "name": "Mouth test, front of a tray",
        "color": "#4A4F54",
        "qty": 1,
-       "time": "1h54",
-       "g": 19.7,
-       "nozzle_0.6": {"time": "1h04", "g": 23.0},
+       "time": "1h56",
+       "g": 20.5,
+       "nozzle_0.6": {"time": "1h05", "g": 23.8},
        "brim": 3,
        "profile": "light",
        "once": true
@@ -1028,9 +1028,9 @@
        "name": "Deck-click test, strip of the tray",
        "color": "#4A4F54",
        "qty": 1,
-       "time": "0h51",
-       "g": 8.3,
-       "nozzle_0.6": {"time": "0h26", "g": 8.2},
+       "time": "0h57",
+       "g": 10.2,
+       "nozzle_0.6": {"time": "0h29", "g": 10.0},
        "profile": "light",
        "once": true
       },
@@ -1041,9 +1041,9 @@
        "name": "Deck-click test, strip of the deck",
        "color": "#4A4F54",
        "qty": 1,
-       "time": "0h19",
-       "g": 3.4,
-       "nozzle_0.6": {"time": "0h12", "g": 4.0},
+       "time": "0h20",
+       "g": 3.7,
+       "nozzle_0.6": {"time": "0h13", "g": 4.6},
        "profile": "light",
        "once": true
       },
@@ -3554,9 +3554,9 @@
        "name": "Tray",
        "color": "#4A4F54",
        "qty": 1,
-       "time": "7h32",
-       "g": 78.2,
-       "nozzle_0.6": {"time": "4h06", "g": 88.4},
+       "time": "7h33",
+       "g": 83.7,
+       "nozzle_0.6": {"time": "4h11", "g": 94.2},
        "brim": 3,
        "profile": "light",
        "per": "drawer"
@@ -3568,9 +3568,9 @@
        "name": "Hole deck",
        "color": "#4A4F54",
        "qty": 1,
-       "time": "1h04",
-       "g": 11.2,
-       "nozzle_0.6": {"time": "0h36", "g": 13.3},
+       "time": "1h22",
+       "g": 15.4,
+       "nozzle_0.6": {"time": "0h54", "g": 19.3},
        "profile": "light",
        "per": "drawer"
       },
@@ -3837,9 +3837,9 @@
        "name": "Mouth test, front of a tray",
        "color": "#4A4F54",
        "qty": 1,
-       "time": "1h54",
-       "g": 19.7,
-       "nozzle_0.6": {"time": "1h04", "g": 23.0},
+       "time": "1h56",
+       "g": 20.5,
+       "nozzle_0.6": {"time": "1h05", "g": 23.8},
        "brim": 3,
        "profile": "light",
        "once": true
@@ -3968,9 +3968,9 @@
        "name": "Deck-click test, strip of the tray",
        "color": "#4A4F54",
        "qty": 1,
-       "time": "0h56",
-       "g": 8.7,
-       "nozzle_0.6": {"time": "0h28", "g": 8.5},
+       "time": "1h00",
+       "g": 10.5,
+       "nozzle_0.6": {"time": "0h31", "g": 10.4},
        "profile": "light",
        "once": true
       },
@@ -3981,9 +3981,9 @@
        "name": "Deck-click test, strip of the deck",
        "color": "#4A4F54",
        "qty": 1,
-       "time": "0h16",
-       "g": 2.7,
-       "nozzle_0.6": {"time": "0h09", "g": 3.2},
+       "time": "0h20",
+       "g": 3.9,
+       "nozzle_0.6": {"time": "0h13", "g": 4.7},
        "profile": "light",
        "once": true
       },
@@ -5936,7 +5936,7 @@
       "Holds": null,
       "Drawer": null,
       "Print": null,
-      "Tests": "print them first, one set for every caliber: short pieces of the real parts that try the mouth with a front, a runner and a clip (17h14, 201.3 g with a knob front); cut the foam's fit strip before a pad"
+      "Tests": "print them first, one set for every caliber: short pieces of the real parts that try the mouth with a front, a runner and a clip (17h16, 202.1 g with a knob front); cut the foam's fit strip before a pad"
      },
      "spec_shorts": {"Drawer": "a light tray with a 6.35 mm foam pad", "Print": null},
      "note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Whether the foam alone keeps the rounds upright is untested: cut the fit strip first. How much silica a drawer needs is an assumption, not a measured humidity.",
@@ -6429,9 +6429,9 @@
        "name": "Tray",
        "color": "#4A4F54",
        "qty": 1,
-       "time": "5h36",
-       "g": 62.8,
-       "nozzle_0.6": {"time": "3h08", "g": 69.4},
+       "time": "6h25",
+       "g": 73.8,
+       "nozzle_0.6": {"time": "3h30", "g": 80.7},
        "brim": 3,
        "profile": "light",
        "per": "drawer"
@@ -6720,9 +6720,9 @@
        "name": "Mouth test, front of a tray",
        "color": "#4A4F54",
        "qty": 1,
-       "time": "1h54",
-       "g": 19.7,
-       "nozzle_0.6": {"time": "1h04", "g": 23.0},
+       "time": "1h56",
+       "g": 20.5,
+       "nozzle_0.6": {"time": "1h05", "g": 23.8},
        "brim": 3,
        "profile": "light",
        "once": true
@@ -7766,9 +7766,9 @@
        "name": "Tray",
        "color": "#4A4F54",
        "qty": 1,
-       "time": "6h42",
-       "g": 71.4,
-       "nozzle_0.6": {"time": "3h46", "g": 81.5},
+       "time": "7h23",
+       "g": 82.8,
+       "nozzle_0.6": {"time": "4h07", "g": 93.5},
        "brim": 3,
        "profile": "light",
        "per": "drawer"
@@ -8047,9 +8047,9 @@
        "name": "Mouth test, front of a tray",
        "color": "#4A4F54",
        "qty": 1,
-       "time": "1h54",
-       "g": 19.7,
-       "nozzle_0.6": {"time": "1h04", "g": 23.0},
+       "time": "1h56",
+       "g": 20.5,
+       "nozzle_0.6": {"time": "1h05", "g": 23.8},
        "brim": 3,
        "profile": "light",
        "once": true
@@ -8749,13 +8749,13 @@
       "Holds": "100 rounds of 9mm Luger: two small drawers of 50, bullets down, in round holes (10 rows of 5, staggered)",
       "Drawer": "a light tray and a 2 mm hole deck that clicks in on its posts: round holes, 10.63 mm, for the cases, 0.7 mm wider than a case's base, and under each a seat on the floor for the nose",
       "Fit": "3.8 mm are left over the longest round (29.69 mm), 2.5 mm if its nose is as blunt as half a ball",
-      "Print": "about 57h11 and 678.4 g for a frame with its drawers and knob fronts, or 30h26 and 736.5 g with a 0.6 mm nozzle; 53h01 and 627.8 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+      "Print": "about 57h41 and 692.2 g for a frame with its drawers and knob fronts, or 30h50 and 751.7 g with a 0.6 mm nozzle; 53h31 and 641.6 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
      },
      "spec_shorts": {
       "Holds": "100 rounds, 50 in each drawer",
       "Drawer": "a light tray with a 2 mm hole deck",
       "Fit": "3.8 mm over the longest round",
-      "Print": "about 57h11 and 678.4 g"
+      "Print": "about 57h41 and 692.2 g"
      },
      "id": "9mm-luger",
      "name": "9mm Luger",
@@ -8841,7 +8841,7 @@
      ],
      "height": 16.83,
      "hole_depth": 15.23,
-     "loads": {"knob": [152.5, 46.56, 13.58], "pull": [127.2, 57.13, 13.21]},
+     "loads": {"knob": [159.4, 48.19, 13.46], "pull": [134.1, 58.52, 13.08]},
      "rounds_z": 16.45,
      "variant_fields": {
       "foam": {
@@ -8849,10 +8849,10 @@
        "specs": {
         "Holds": "100 rounds of 9mm Luger: two small drawers of 50, bullets down, through a foam pad onto the tray's floor (10 rows of 5, staggered)",
         "Drawer": "a light tray and a 6.35 mm closed-cell foam pad on its posts: each round stands with its nose in a seat on the floor, the foam holds it upright by its case. 84.0 cm² of polyethylene (XLPE) or EVA foam, holes Ø8.94 (0.90 of the case base; fit strip 8.34 to 9.53): 9mm-luger_foam-pad_6.35mm.svg",
-        "Print": "about 53h01 and 639.2 g for a frame with its drawers and knob fronts, or 28h10 and 690.9 g with a 0.6 mm nozzle; 48h53 and 588.6 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+        "Print": "about 54h39 and 661.2 g for a frame with its drawers and knob fronts, or 28h54 and 713.5 g with a 0.6 mm nozzle; 50h31 and 610.6 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
-       "spec_shorts": {"Print": "about 53h01 and 639.2 g"},
-       "loads": {"knob": [132.9, 39.58, 13.64], "pull": [107.6, 50.44, 13.21]}
+       "spec_shorts": {"Print": "about 54h39 and 661.2 g"},
+       "loads": {"knob": [143.9, 42.68, 13.33], "pull": [118.6, 53.19, 12.87]}
       }
      }
     },
@@ -8862,13 +8862,13 @@
       "Holds": "100 rounds of .45 ACP: two small drawers of 50, bullets down, in round holes (11 rows of 5 and 4 in turn, staggered)",
       "Drawer": "a light tray and a 2 mm hole deck that clicks in on its posts: round holes, 12.79 mm, for the cases, 0.7 mm wider than a case's base, and under each a seat on the floor for the nose",
       "Fit": "1.9 mm are left over the longest round (32.39 mm), 1.1 mm if its nose is as blunt as half a ball",
-      "Print": "about 56h57 and 667.6 g for a frame with its drawers and knob fronts, or 30h26 and 721.9 g with a 0.6 mm nozzle; 52h43 and 617 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+      "Print": "about 56h57 and 679.8 g for a frame with its drawers and knob fronts, or 30h20 and 736.5 g with a 0.6 mm nozzle; 52h43 and 629.2 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
      },
      "spec_shorts": {
       "Holds": "100 rounds, 50 in each drawer",
       "Drawer": "a light tray with a 2 mm hole deck",
       "Fit": "1.9 mm over the longest round",
-      "Print": "about 56h57 and 667.6 g"
+      "Print": "about 56h57 and 679.8 g"
      },
      "id": "45-acp",
      "name": ".45 ACP",
@@ -8954,30 +8954,30 @@
      ],
      "height": 18.41,
      "hole_depth": 17.61,
-     "loads": {"knob": [147.1, 44.46, 13.82], "pull": [121.8, 55.06, 13.47]},
+     "loads": {"knob": [153.2, 46.1, 13.75], "pull": [127.9, 56.52, 13.4]},
      "rounds_z": 17.0,
      "patch": {
       "/note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Only 1.1 mm are left over the longest round with a blunt nose. How much silica a drawer needs is an assumption, not a measured humidity.",
       "/parts/11/at/2": 15.41,
-      "/print_parts/5/time": "6h37",
-      "/print_parts/5/g": 67.9,
-      "/print_parts/5/nozzle_0.6/time": "3h41",
-      "/print_parts/5/nozzle_0.6/g": 75.0,
-      "/print_parts/6/time": "0h55",
-      "/print_parts/6/g": 9.3,
-      "/print_parts/6/nozzle_0.6/time": "0h35",
-      "/print_parts/6/nozzle_0.6/g": 10.0,
+      "/print_parts/5/time": "6h24",
+      "/print_parts/5/g": 72.0,
+      "/print_parts/5/nozzle_0.6/time": "3h32",
+      "/print_parts/5/nozzle_0.6/g": 79.1,
+      "/print_parts/6/time": "1h08",
+      "/print_parts/6/g": 11.3,
+      "/print_parts/6/nozzle_0.6/time": "0h41",
+      "/print_parts/6/nozzle_0.6/g": 13.2,
       "/print_parts/16/nozzle_0.6/g": 3.1,
       "/print_parts/18/time": "0h20",
       "/print_parts/18/nozzle_0.6/g": 5.2,
-      "/print_parts/35/time": "0h52",
-      "/print_parts/35/g": 7.9,
-      "/print_parts/35/nozzle_0.6/time": "0h29",
-      "/print_parts/35/nozzle_0.6/g": 7.9,
-      "/print_parts/36/time": "0h14",
-      "/print_parts/36/g": 2.3,
-      "/print_parts/36/nozzle_0.6/time": "0h09",
-      "/print_parts/36/nozzle_0.6/g": 2.4,
+      "/print_parts/35/time": "0h54",
+      "/print_parts/35/g": 9.4,
+      "/print_parts/35/nozzle_0.6/time": "0h28",
+      "/print_parts/35/nozzle_0.6/g": 9.4,
+      "/print_parts/36/time": "0h17",
+      "/print_parts/36/g": 2.7,
+      "/print_parts/36/nozzle_0.6/time": "0h10",
+      "/print_parts/36/nozzle_0.6/g": 3.1,
       "/animations/0/items/2/at/2": 15.41,
       "/animations/0/items/3/at/2": 11.96
      },
@@ -8987,10 +8987,10 @@
        "specs": {
         "Holds": "100 rounds of .45 ACP: two small drawers of 50, bullets down, through a foam pad onto the tray's floor (11 rows of 5 and 4 in turn, staggered)",
         "Drawer": "a light tray and a 6.35 mm closed-cell foam pad on its posts: each round stands with its nose in a seat on the floor, the foam holds it upright by its case. 69.0 cm² of polyethylene (XLPE) or EVA foam, holes Ø10.88 (0.90 of the case base; fit strip 10.16 to 11.61): 45-acp_foam-pad_6.35mm.svg",
-        "Print": "about 52h59 and 634.2 g for a frame with its drawers and knob fronts, or 28h08 and 685.9 g with a 0.6 mm nozzle; 48h47 and 583.4 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+        "Print": "about 54h19 and 656 g for a frame with its drawers and knob fronts, or 28h52 and 709.1 g with a 0.6 mm nozzle; 50h07 and 605.2 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
-       "spec_shorts": {"Print": "about 52h59 and 634.2 g"},
-       "loads": {"knob": [130.4, 38.45, 13.85], "pull": [105.0, 49.33, 13.45]},
+       "spec_shorts": {"Print": "about 54h19 and 656 g"},
+       "loads": {"knob": [141.3, 41.6, 13.55], "pull": [115.9, 52.15, 13.11]},
        "patch": {
         "/note": "Nothing has been printed yet: the fits, the springs and every force are assumptions or calculated for a 0.4 mm nozzle, so print the tests first. Only 1.1 mm are left over the longest round with a blunt nose. Whether the foam alone keeps the rounds upright is untested: cut the fit strip first. How much silica a drawer needs is an assumption, not a measured humidity.",
         "/parts/11/at/2": 11.96,
@@ -8999,10 +8999,10 @@
         "/rubs/6/zones/0/at/0/2": 12.06,
         "/rubs/6/zones/0/at/1/1": 169.266,
         "/rubs/6/zones/0/at/1/2": 18.21,
-        "/print_parts/5/time": "5h35",
-        "/print_parts/5/g": 60.3,
-        "/print_parts/5/nozzle_0.6/time": "3h07",
-        "/print_parts/5/nozzle_0.6/g": 66.8,
+        "/print_parts/5/time": "6h15",
+        "/print_parts/5/g": 71.2,
+        "/print_parts/5/nozzle_0.6/time": "3h29",
+        "/print_parts/5/nozzle_0.6/g": 78.4,
         "/print_parts/15/nozzle_0.6/g": 3.1,
         "/print_parts/17/time": "0h19",
         "/print_parts/17/g": 4.2,
@@ -9018,13 +9018,13 @@
       "Holds": "100 rounds of .38 TPC (Taurus): two small drawers of 50, bullets down, in round holes (10 rows of 5, staggered)",
       "Drawer": "a light tray and a 2 mm hole deck that clicks in on its posts: round holes, 10.63 mm, for the cases, 0.7 mm wider than a case's base, and under each a seat on the floor for the nose",
       "Fit": "3.8 mm are left over the longest round (29.69 mm), 2.5 mm if its nose is as blunt as half a ball",
-      "Print": "about 57h11 and 678.4 g for a frame with its drawers and knob fronts, or 30h26 and 736.7 g with a 0.6 mm nozzle; 52h57 and 627.8 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+      "Print": "about 57h47 and 692.6 g for a frame with its drawers and knob fronts, or 30h50 and 752.3 g with a 0.6 mm nozzle; 53h33 and 642 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
      },
      "spec_shorts": {
       "Holds": "100 rounds, 50 in each drawer",
       "Drawer": "a light tray with a 2 mm hole deck",
       "Fit": "3.8 mm over the longest round",
-      "Print": "about 57h11 and 678.4 g"
+      "Print": "about 57h47 and 692.6 g"
      },
      "id": "38-tpc",
      "name": ".38 TPC (Taurus)",
@@ -9111,13 +9111,18 @@
      ],
      "height": 17.1,
      "hole_depth": 15.5,
-     "loads": {"knob": [152.5, 46.57, 13.6], "pull": [127.2, 57.14, 13.23]},
+     "loads": {"knob": [159.6, 48.24, 13.48], "pull": [134.3, 58.56, 13.1]},
      "rounds_z": 16.45,
      "patch": {
       "/parts/11/at/2": 14.1,
+      "/print_parts/5/time": "6h36",
+      "/print_parts/5/g": 74.8,
+      "/print_parts/5/nozzle_0.6/g": 81.6,
       "/print_parts/16/nozzle_0.6/g": 3.1,
       "/print_parts/18/time": "0h20",
       "/print_parts/18/nozzle_0.6/g": 5.2,
+      "/print_parts/35/time": "0h58",
+      "/print_parts/35/nozzle_0.6/g": 10.1,
       "/animations/0/items/2/at/2": 14.1,
       "/animations/0/items/3/at/2": 10.65
      },
@@ -9127,17 +9132,19 @@
        "specs": {
         "Holds": "100 rounds of .38 TPC (Taurus): two small drawers of 50, bullets down, through a foam pad onto the tray's floor (10 rows of 5, staggered)",
         "Drawer": "a light tray and a 6.35 mm closed-cell foam pad on its posts: each round stands with its nose in a seat on the floor, the foam holds it upright by its case. 84.0 cm² of polyethylene (XLPE) or EVA foam, holes Ø8.94 (0.90 of the case base; fit strip 8.34 to 9.53): 38-tpc_foam-pad_6.35mm.svg",
-        "Print": "about 53h03 and 639.2 g for a frame with its drawers and knob fronts, or 28h10 and 691.1 g with a 0.6 mm nozzle; 48h53 and 588.4 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+        "Print": "about 54h43 and 661.4 g for a frame with its drawers and knob fronts, or 28h54 and 713.9 g with a 0.6 mm nozzle; 50h33 and 610.6 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
-       "spec_shorts": {"Print": "about 53h03 and 639.2 g"},
-       "loads": {"knob": [132.9, 39.59, 13.64], "pull": [107.5, 50.49, 13.2]},
+       "spec_shorts": {"Print": "about 54h43 and 661.4 g"},
+       "loads": {"knob": [144.0, 42.72, 13.33], "pull": [118.6, 53.27, 12.86]},
        "patch": {
         "/parts/11/at/2": 10.65,
         "/rubs/6/zones/0/at/0/1": 26.957,
         "/rubs/6/zones/0/at/0/2": 10.75,
         "/rubs/6/zones/0/at/1/1": 169.48,
         "/rubs/6/zones/0/at/1/2": 16.9,
-        "/print_parts/5/time": "5h37",
+        "/print_parts/5/time": "6h27",
+        "/print_parts/5/g": 73.9,
+        "/print_parts/5/nozzle_0.6/g": 80.8,
         "/print_parts/15/nozzle_0.6/g": 3.1,
         "/print_parts/17/time": "0h20",
         "/print_parts/17/g": 4.2,
@@ -9152,13 +9159,13 @@
       "Holds": "50 rounds of .38 Special: one tall drawer of 50, bullets down, in round holes (10 rows of 5, staggered)",
       "Drawer": "a light tray and a 2 mm hole deck that clicks in on its posts: round holes, 10.33 mm, for the cases, 0.7 mm wider than a case's base, and under each a seat on the floor for the nose",
       "Fit": "39.1 mm are left over the longest round (39.37 mm), 37.9 mm if its nose is as blunt as half a ball",
-      "Print": "about 43h59 and 509.3 g for a frame with its drawers and knob fronts, or 22h59 and 546.2 g with a 0.6 mm nozzle; 41h05 and 475.9 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+      "Print": "about 44h18 and 519 g for a frame with its drawers and knob fronts, or 23h22 and 558 g with a 0.6 mm nozzle; 41h24 and 485.6 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
      },
      "spec_shorts": {
       "Holds": "50 rounds in one drawer",
       "Drawer": "a light tray with a 2 mm hole deck",
       "Fit": "39.1 mm over the longest round",
-      "Print": "about 43h59 and 509.3 g"
+      "Print": "about 44h18 and 519 g"
      },
      "id": "38-spl",
      "name": ".38 Special",
@@ -9244,7 +9251,7 @@
      ],
      "height": 19.32,
      "hole_depth": 17.72,
-     "loads": {"knob": [215.0, 33.56, 28.42], "pull": [181.6, 41.13, 28.69]},
+     "loads": {"knob": [224.7, 35.66, 27.89], "pull": [191.3, 43.21, 28.06]},
      "rounds_z": 21.29,
      "variant_fields": {
       "foam": {
@@ -9252,10 +9259,10 @@
        "specs": {
         "Holds": "50 rounds of .38 Special: one tall drawer of 50, bullets down, through a foam pad onto the tray's floor (10 rows of 5, staggered)",
         "Drawer": "a light tray and a 6.35 mm closed-cell foam pad on its posts: each round stands with its nose in a seat on the floor, the foam holds it upright by its case. 85.9 cm² of polyethylene (XLPE) or EVA foam, holes Ø8.67 (0.90 of the case base; fit strip 8.09 to 9.24): 38-spl_foam-pad_6.35mm.svg",
-        "Print": "about 41h57 and 491.5 g for a frame with its drawers and knob fronts, or 22h02 and 526.2 g with a 0.6 mm nozzle; 39h11 and 458.5 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+        "Print": "about 42h38 and 502.9 g for a frame with its drawers and knob fronts, or 22h23 and 538.2 g with a 0.6 mm nozzle; 39h52 and 469.9 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
-       "spec_shorts": {"Print": "about 41h57 and 491.5 g"},
-       "loads": {"knob": [197.2, 28.52, 29.51], "pull": [164.2, 35.81, 30.04]},
+       "spec_shorts": {"Print": "about 42h38 and 502.9 g"},
+       "loads": {"knob": [208.6, 30.77, 28.74], "pull": [175.6, 38.0, 29.09]},
        "patch": {
         "/rubs/2/zones": [
          {"on": "a", "at": [[0.0, 0.0, 4.15], [1.63, 158.3, 4.35]], "nth": 0},
@@ -9306,13 +9313,13 @@
       "Holds": "50 rounds of .357 Magnum: one tall drawer of 50, bullets down, in round holes (10 rows of 5, staggered)",
       "Drawer": "a light tray and a 2 mm hole deck that clicks in on its posts: round holes, 10.33 mm, for the cases, 0.7 mm wider than a case's base, and under each a seat on the floor for the nose",
       "Fit": "38.1 mm are left over the longest round (40.39 mm), 37.3 mm if its nose is as blunt as half a ball",
-      "Print": "about 44h01 and 509.5 g for a frame with its drawers and knob fronts, or 23h00 and 546.4 g with a 0.6 mm nozzle; 41h07 and 476 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+      "Print": "about 44h10 and 518.1 g for a frame with its drawers and knob fronts, or 23h17 and 557.1 g with a 0.6 mm nozzle; 41h16 and 484.6 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
      },
      "spec_shorts": {
       "Holds": "50 rounds in one drawer",
       "Drawer": "a light tray with a 2 mm hole deck",
       "Fit": "38.1 mm over the longest round",
-      "Print": "about 44h01 and 509.5 g"
+      "Print": "about 44h10 and 518.1 g"
      },
      "id": "357-mag",
      "name": ".357 Magnum",
@@ -9398,16 +9405,19 @@
      ],
      "height": 19.78,
      "hole_depth": 18.18,
-     "loads": {"knob": [215.2, 33.44, 28.5], "pull": [181.7, 41.01, 28.76]},
+     "loads": {"knob": [223.8, 35.36, 28.04], "pull": [190.3, 42.93, 28.22]},
      "rounds_z": 21.8,
      "patch": {
       "/parts/7/at/2": 16.78,
-      "/print_parts/4/time": "7h34",
-      "/print_parts/4/g": 78.3,
-      "/print_parts/4/nozzle_0.6/time": "4h07",
-      "/print_parts/4/nozzle_0.6/g": 88.6,
+      "/print_parts/4/time": "7h25",
+      "/print_parts/4/g": 82.7,
+      "/print_parts/4/nozzle_0.6/time": "4h06",
+      "/print_parts/4/nozzle_0.6/g": 93.3,
       "/print_parts/15/g": 3.1,
-      "/print_parts/33/nozzle_0.6/g": 8.6,
+      "/print_parts/33/time": "0h58",
+      "/print_parts/33/g": 10.2,
+      "/print_parts/33/nozzle_0.6/time": "0h30",
+      "/print_parts/33/nozzle_0.6/g": 10.1,
       "/animations/0/items/2/at/2": 16.78,
       "/animations/0/items/3/at/2": 13.33
      },
@@ -9417,10 +9427,10 @@
        "specs": {
         "Holds": "50 rounds of .357 Magnum: one tall drawer of 50, bullets down, through a foam pad onto the tray's floor (10 rows of 5, staggered)",
         "Drawer": "a light tray and a 6.35 mm closed-cell foam pad on its posts: each round stands with its nose in a seat on the floor, the foam holds it upright by its case. 85.9 cm² of polyethylene (XLPE) or EVA foam, holes Ø8.67 (0.90 of the case base; fit strip 8.09 to 9.24): 357-mag_foam-pad_6.35mm.svg",
-        "Print": "about 41h58 and 491.8 g for a frame with its drawers and knob fronts, or 22h02 and 526.4 g with a 0.6 mm nozzle; 39h12 and 458.8 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+        "Print": "about 42h31 and 502 g for a frame with its drawers and knob fronts, or 22h16 and 537.2 g with a 0.6 mm nozzle; 39h45 and 469 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
-       "spec_shorts": {"Print": "about 41h58 and 491.8 g"},
-       "loads": {"knob": [197.5, 28.43, 29.56], "pull": [164.5, 35.68, 30.08]},
+       "spec_shorts": {"Print": "about 42h31 and 502 g"},
+       "loads": {"knob": [207.7, 30.43, 28.87], "pull": [174.7, 37.65, 29.23]},
        "patch": {
         "/parts/7/at/2": 13.33,
         "/rubs/2/zones": [
@@ -9462,9 +9472,10 @@
         "/rubs/6/zones/0/at/0/2": 13.43,
         "/rubs/6/zones/0/at/1/1": 168.62,
         "/rubs/6/zones/0/at/1/2": 19.58,
-        "/print_parts/4/time": "6h43",
-        "/print_parts/4/g": 71.6,
-        "/print_parts/4/nozzle_0.6/g": 81.7,
+        "/print_parts/4/time": "7h16",
+        "/print_parts/4/g": 81.8,
+        "/print_parts/4/nozzle_0.6/time": "4h00",
+        "/print_parts/4/nozzle_0.6/g": 92.5,
         "/print_parts/14/g": 3.1,
         "/print_parts/16/g": 11.7,
         "/print_parts/16/nozzle_0.6/g": 13.7
@@ -9478,13 +9489,13 @@
       "Holds": "200 rounds of .22 Long Rifle: two small drawers of 100, bullets down, in round holes (20 rows of 5, staggered)",
       "Drawer": "a light tray and a 2 mm hole deck that clicks in on its posts: round holes, 6.44 mm, for the cases, 0.7 mm wider than a case's base, and under each a seat on the floor for the nose",
       "Fit": "8.1 mm are left over the longest round (25.4 mm), 7.3 mm if its nose is as blunt as half a ball",
-      "Print": "about 59h33 and 685 g for a frame with its drawers and knob fronts, or 32h02 and 740.9 g with a 0.6 mm nozzle; 55h21 and 634.4 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+      "Print": "about 57h53 and 692 g for a frame with its drawers and knob fronts, or 31h06 and 753.7 g with a 0.6 mm nozzle; 53h41 and 641.4 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
      },
      "spec_shorts": {
       "Holds": "200 rounds, 100 in each drawer",
       "Drawer": "a light tray with a 2 mm hole deck",
       "Fit": "8.1 mm over the longest round",
-      "Print": "about 59h33 and 685 g"
+      "Print": "about 57h53 and 692 g"
      },
      "id": "22-lr",
      "name": ".22 Long Rifle",
@@ -9620,29 +9631,29 @@
      ],
      "height": 14.43,
      "hole_depth": 12.83,
-     "loads": {"knob": [155.8, 47.29, 13.32], "pull": [130.5, 57.74, 12.9]},
+     "loads": {"knob": [159.3, 48.37, 13.29], "pull": [134.0, 58.74, 12.88]},
      "rounds_z": 14.3,
      "patch": {
       "/parts/11/at/2": 11.43,
-      "/print_parts/5/time": "7h10",
-      "/print_parts/5/g": 71.4,
-      "/print_parts/5/nozzle_0.6/time": "4h02",
+      "/print_parts/5/time": "6h19",
+      "/print_parts/5/g": 71.8,
+      "/print_parts/5/nozzle_0.6/time": "3h28",
       "/print_parts/5/nozzle_0.6/g": 79.1,
-      "/print_parts/6/time": "1h41",
-      "/print_parts/6/g": 14.5,
-      "/print_parts/6/nozzle_0.6/time": "1h02",
-      "/print_parts/6/nozzle_0.6/g": 15.5,
+      "/print_parts/6/time": "1h42",
+      "/print_parts/6/g": 17.6,
+      "/print_parts/6/nozzle_0.6/time": "1h08",
+      "/print_parts/6/nozzle_0.6/g": 21.9,
       "/print_parts/16/time": "0h09",
       "/print_parts/18/time": "0h20",
       "/print_parts/18/nozzle_0.6/g": 5.1,
-      "/print_parts/35/time": "1h03",
-      "/print_parts/35/g": 9.1,
-      "/print_parts/35/nozzle_0.6/time": "0h34",
-      "/print_parts/35/nozzle_0.6/g": 9.0,
+      "/print_parts/35/time": "0h50",
+      "/print_parts/35/g": 9.0,
+      "/print_parts/35/nozzle_0.6/time": "0h26",
+      "/print_parts/35/nozzle_0.6/g": 9.1,
       "/print_parts/36/time": "0h26",
-      "/print_parts/36/g": 3.7,
-      "/print_parts/36/nozzle_0.6/time": "0h16",
-      "/print_parts/36/nozzle_0.6/g": 3.9,
+      "/print_parts/36/g": 4.5,
+      "/print_parts/36/nozzle_0.6/time": "0h17",
+      "/print_parts/36/nozzle_0.6/g": 5.5,
       "/animations/0/items/2/at/2": 11.43,
       "/animations/0/items/3/at/2": 7.98
      },
@@ -9652,10 +9663,10 @@
        "specs": {
         "Holds": "200 rounds of .22 Long Rifle: two small drawers of 100, bullets down, through a foam pad onto the tray's floor (20 rows of 5, staggered)",
         "Drawer": "a light tray and a 6.35 mm closed-cell foam pad on its posts: each round stands with its nose in a seat on the floor, the foam holds it upright by its case. 94.4 cm² of polyethylene (XLPE) or EVA foam, holes Ø5.17 (0.90 of the case base; fit strip 4.82 to 5.51): 22-lr_foam-pad_6.35mm.svg",
-        "Print": "about 53h11 and 638.8 g for a frame with its drawers and knob fronts, or 28h24 and 690.5 g with a 0.6 mm nozzle; 49h03 and 588 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+        "Print": "about 54h15 and 656.4 g for a frame with its drawers and knob fronts, or 28h44 and 709.7 g with a 0.6 mm nozzle; 50h07 and 605.6 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
-       "spec_shorts": {"Print": "about 53h11 and 638.8 g"},
-       "loads": {"knob": [132.7, 39.45, 13.67], "pull": [107.3, 50.34, 13.23]},
+       "spec_shorts": {"Print": "about 54h15 and 656.4 g"},
+       "loads": {"knob": [141.5, 41.96, 13.41], "pull": [116.1, 52.58, 12.96]},
        "patch": {
         "/parts/11/at/2": 7.98,
         "/rubs/6/squeezed": 0.34,
@@ -9663,10 +9674,10 @@
         "/rubs/6/zones/0/at/0/2": 8.08,
         "/rubs/6/zones/0/at/1/1": 169.053,
         "/rubs/6/zones/0/at/1/2": 14.23,
-        "/print_parts/5/time": "5h42",
-        "/print_parts/5/g": 62.6,
-        "/print_parts/5/nozzle_0.6/time": "3h15",
-        "/print_parts/5/nozzle_0.6/g": 69.2,
+        "/print_parts/5/time": "6h14",
+        "/print_parts/5/g": 71.4,
+        "/print_parts/5/nozzle_0.6/time": "3h25",
+        "/print_parts/5/nozzle_0.6/g": 78.8,
         "/print_parts/15/time": "0h09",
         "/print_parts/17/time": "0h20",
         "/print_parts/17/g": 4.2,
@@ -9682,13 +9693,13 @@
       "Holds": "50 rounds of .308 Winchester: one tall drawer of 50, bullets down, in round holes (10 rows of 5, staggered)",
       "Drawer": "a light tray and a 3 mm hole deck that clicks in on its posts: round holes, 12.66 mm, for the cases, 0.7 mm wider than a case's base, and under each a seat on the floor for the nose",
       "Fit": "7.4 mm are left over the longest round (71.12 mm)",
-      "Print": "about 45h18 and 521 g for a frame with its drawers and knob fronts, or 23h49 and 558.6 g with a 0.6 mm nozzle; 42h24 and 487.6 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+      "Print": "about 45h59 and 534.2 g for a frame with its drawers and knob fronts, or 24h14 and 573.8 g with a 0.6 mm nozzle; 43h05 and 500.8 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
      },
      "spec_shorts": {
       "Holds": "50 rounds in one drawer",
       "Drawer": "a light tray with a 3 mm hole deck",
       "Fit": "7.4 mm over the longest round",
-      "Print": "about 45h18 and 521 g"
+      "Print": "about 45h59 and 534.2 g"
      },
      "id": "308-win",
      "name": ".308 Winchester",
@@ -9777,28 +9788,28 @@
      ],
      "height": 36.12,
      "hole_depth": 34.52,
-     "loads": {"knob": [226.7, 37.59, 29.63], "pull": [193.3, 45.41, 30.07]},
+     "loads": {"knob": [239.9, 39.85, 29.12], "pull": [206.5, 47.54, 29.45]},
      "rounds_z": 37.16,
      "patch": {
       "/parts/7/at/2": 32.12,
-      "/print_parts/4/time": "8h43",
-      "/print_parts/4/g": 88.2,
-      "/print_parts/4/nozzle_0.6/time": "4h47",
-      "/print_parts/4/nozzle_0.6/g": 99.1,
-      "/print_parts/5/time": "1h12",
-      "/print_parts/5/g": 12.8,
-      "/print_parts/5/nozzle_0.6/time": "0h45",
-      "/print_parts/5/nozzle_0.6/g": 15.0,
+      "/print_parts/4/time": "9h08",
+      "/print_parts/4/g": 99.3,
+      "/print_parts/4/nozzle_0.6/time": "5h01",
+      "/print_parts/4/nozzle_0.6/g": 111.0,
+      "/print_parts/5/time": "1h28",
+      "/print_parts/5/g": 14.9,
+      "/print_parts/5/nozzle_0.6/time": "0h56",
+      "/print_parts/5/nozzle_0.6/g": 18.3,
       "/print_parts/15/g": 3.1,
       "/print_parts/17/g": 11.1,
-      "/print_parts/33/time": "1h10",
-      "/print_parts/33/g": 10.1,
-      "/print_parts/33/nozzle_0.6/time": "0h37",
-      "/print_parts/33/nozzle_0.6/g": 10.0,
-      "/print_parts/34/time": "0h19",
-      "/print_parts/34/g": 3.3,
-      "/print_parts/34/nozzle_0.6/time": "0h12",
-      "/print_parts/34/nozzle_0.6/g": 3.8,
+      "/print_parts/33/time": "1h20",
+      "/print_parts/33/g": 12.8,
+      "/print_parts/33/nozzle_0.6/time": "0h41",
+      "/print_parts/33/nozzle_0.6/g": 12.6,
+      "/print_parts/34/time": "0h22",
+      "/print_parts/34/g": 3.8,
+      "/print_parts/34/nozzle_0.6/time": "0h14",
+      "/print_parts/34/nozzle_0.6/g": 4.4,
       "/animations/0/items/2/at/2": 32.12,
       "/animations/0/items/3/at/2": 29.67
      },
@@ -9808,10 +9819,10 @@
        "specs": {
         "Holds": "50 rounds of .308 Winchester: one tall drawer of 50, bullets down, through a foam pad onto the tray's floor (10 rows of 5, staggered)",
         "Drawer": "a light tray and a 6.35 mm closed-cell foam pad on its posts: each round stands with its nose in a seat on the floor, the foam holds it upright by its case. 70.0 cm² of polyethylene (XLPE) or EVA foam, holes Ø10.76 (0.90 of the case base; fit strip 10.05 to 11.48): 308-win_foam-pad_6.35mm.svg",
-        "Print": "about 43h04 and 501.5 g for a frame with its drawers and knob fronts, or 22h37 and 536.4 g with a 0.6 mm nozzle; 40h18 and 468.5 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
+        "Print": "about 44h15 and 518.9 g for a frame with its drawers and knob fronts, or 23h15 and 555.1 g with a 0.6 mm nozzle; 41h29 and 485.9 g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, deck, card, base, feet and plain cover, PETG for all else. Everything fits a 180 mm bed without supports; the print files set the walls, the infill and the brims"
        },
-       "spec_shorts": {"Print": "about 43h04 and 501.5 g"},
-       "loads": {"knob": [207.2, 32.53, 29.77], "pull": [174.2, 40.15, 30.29]},
+       "spec_shorts": {"Print": "about 44h15 and 518.9 g"},
+       "loads": {"knob": [224.6, 35.81, 28.84], "pull": [191.6, 43.31, 29.15]},
        "patch": {
         "/parts/7/at/2": 29.67,
         "/rubs/2/zones": [
@@ -9853,10 +9864,10 @@
         "/rubs/6/zones/0/at/0/2": 29.77,
         "/rubs/6/zones/0/at/1/1": 169.305,
         "/rubs/6/zones/0/at/1/2": 35.92,
-        "/print_parts/4/time": "7h49",
-        "/print_parts/4/g": 81.3,
-        "/print_parts/4/nozzle_0.6/time": "4h21",
-        "/print_parts/4/nozzle_0.6/g": 91.7,
+        "/print_parts/4/time": "9h00",
+        "/print_parts/4/g": 98.7,
+        "/print_parts/4/nozzle_0.6/time": "4h59",
+        "/print_parts/4/nozzle_0.6/g": 110.4,
         "/print_parts/14/g": 3.1,
         "/print_parts/16/g": 11.7,
         "/print_parts/16/nozzle_0.6/g": 13.7,
@@ -10032,29 +10043,29 @@
     "assumed": {"plastic": 0.3, "feet": [0.5, 0.8]},
     "tipping": {
      "free": {
-      "one-first": [24.8, 39.1, 48.1, 54.3],
-      "one-full": [-13.1, 5.0, 17.0, 25.6],
-      "all-first": [14.1, 7.5, 3.9, 1.0],
-      "all-full": [-26.7, -34.4, -38.5, -41.5]
+      "one-first": [24.5, 38.7, 47.7, 53.9],
+      "one-full": [-13.5, 4.6, 16.5, 25.1],
+      "all-first": [14.0, 7.4, 3.7, 0.9],
+      "all-full": [-26.8, -34.5, -38.6, -41.7]
      },
      "tied": {
-      "one-first": [491.1, 730.7, 898.2, 1024.1],
-      "one-full": [359.6, 576.4, 744.4, 878.3],
-      "all-first": [306.0, 261.6, 246.1, 238.1],
-      "all-full": [203.0, 164.6, 151.3, 144.6]
+      "one-first": [486.5, 725.0, 892.6, 1018.4],
+      "one-full": [356.4, 572.3, 739.8, 873.6],
+      "all-first": [304.2, 260.0, 244.5, 236.6],
+      "all-full": [201.7, 163.5, 150.2, 143.5]
      },
      "pull_n": {
       "one-first": [3.9, 3.8, 3.7, 3.6],
-      "one-full": [0.0, 0.6, 1.5, 1.9],
+      "one-full": [0.0, 0.5, 1.5, 1.9],
       "all-first": [2.9, 1.4, 0.7, 0.2],
       "all-full": [0.0, 0.0, 0.0, 0.0]
      },
-     "opening_n": {"knob": [8.5, 6.1, 5.3, 4.9], "pull": [8.4, 6.1, 5.3, 4.9]},
+     "opening_n": {"knob": [8.6, 6.2, 5.4, 4.9], "pull": [8.5, 6.1, 5.3, 4.9]},
      "tie_n": {
-      "one-first": [33.5, 35.2, 36.5, 37.3],
-      "one-full": [40.0, 38.8, 38.4, 38.1],
-      "all-first": [36.8, 42.2, 44.2, 45.3],
-      "all-full": [47.6, 54.2, 56.7, 58.1]
+      "one-first": [33.6, 35.3, 36.5, 37.3],
+      "one-full": [40.1, 38.9, 38.4, 38.2],
+      "all-first": [36.8, 42.2, 44.3, 45.4],
+      "all-full": [47.8, 54.3, 56.9, 58.2]
      }
     },
     "sums": {
@@ -10072,7 +10083,7 @@
      "runners_go": 92.0,
      "ground": -19.5,
      "hand": {"small": 22.1, "tall": 62.1},
-     "free": {"line": -44.0, "leans_a_metre": 43.0},
+     "free": {"line": -44.0, "leans_a_metre": 43.09},
      "tied": {"line": 4.0, "gives": 1.5, "z": 92.8, "holds_n": 100.0, "pulled_n": 40.0},
      "barely_n": 5.0,
      "opens_n": {"knob": {"small": 4.4, "tall": 4.4}, "pull": {"small": 31.9, "tall": 41.0}}

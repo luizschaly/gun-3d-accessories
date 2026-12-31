@@ -55,7 +55,7 @@ Only the .308's tray has higher walls for it, by 4.5 mm, inside its bay. The out
 
 ## Print the three tests first
 
-They are pieces of the real parts, the same for every caliber. With a knob front they take 17h14 and 201 g. The viewer's
+They are pieces of the real parts, the same for every caliber. With a knob front they take 17h16 and 202 g. The viewer's
 [Build it](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build) shows how each goes together. Cut every brim off clean first, also out of the grooves and from behind the springy fingers. Try the runner
 before you print the mouth: if it has to change, some of the mouth's pieces change with it.
 
@@ -63,8 +63,8 @@ before you print the mouth: if it has to change, some of the mouth's pieces chan
 |---|---|---|---|
 | **Clip** | `clip` | 3h11, 37 g PETG | The upper corner goes on 16 mm too far forward, slides back and stops. The clip clicks in, and then the corner can't come forward. One easy push of a screwdriver takes the clip out |
 | **Runner** | `runner`, `rail` | 3h45, 35 g PETG, 7 g PLA | It slides without scraping, stops at 128 mm every time, goes on to 184 mm after a press and stops again. On the way in, the tray's piece goes home before the runner |
-| **Mouth**, knob front | `mouth`, `tray-knob`, `front-knob` | 10h18, 101 g PETG, 22 g PLA | This is the front of a frame. Two fingers turn the knob, at least twenty times without sticking, and it draws the front in. With a lamp behind it in the dark, no light shows round it |
-| **Mouth**, pull front | `mouth`, `tray-pull`, `front-pull` | 8h07, 74 g PETG, 24 g PLA | It clicks, squeezes its strip all round, and opens with a pull |
+| **Mouth**, knob front | `mouth`, `tray-knob`, `front-knob` | 10h20, 101 g PETG, 23 g PLA | This is the front of a frame. Two fingers turn the knob, at least twenty times without sticking, and it draws the front in. With a lamp behind it in the dark, no light shows round it |
+| **Mouth**, pull front | `mouth`, `tray-pull`, `front-pull` | 8h09, 74 g PETG, 25 g PLA | It clicks, squeezes its strip all round, and opens with a pull |
 
 If one doesn't, change a number in `generator/`, [build again](../../docs/repository.md#rebuild), and print that test again before anything big:
 
@@ -78,7 +78,7 @@ If one doesn't, change a number in `generator/`, [build again](../../docs/reposi
 | The knob is hard to turn | Is the cord the soft grade? Then `SQUEEZE` in `front.py`: 0.1 less |
 | The pull front clicks too hard, or hardly | the first number of `CLICK` in `front.py`: 0.1 less, or more |
 
-For a standard drawer print the caliber's deck-click test too (about 1h10, 12 g PLA): a strip of the tray and one of the deck, with places for at least five rounds. The deck should click in, and **your own rounds should stand in it nearly upright and lift out straight**.
+For a standard drawer print the caliber's deck-click test too (1h11 to 1h42, 12 to 17 g PLA): a strip of the tray and one of the deck, with places for at least five rounds. The deck should click in, and **your own rounds should stand in it nearly upright and lift out straight**.
 If they lean or stand on the seat's edge, change `CONE` or `BESIDE` in the cartridge inserts' `generator/nose.py`. For a [foam drawer](#foam-drawer) cut the fit strip before the pad.
 The [calibration plate](../../calibration/README.md) tries the runner and the clip on one plate, for the trays too.
 
@@ -113,37 +113,37 @@ Build it has the shopping list, the plates and every step for your caliber. In s
 
 ### Foam drawer
 
-The same drawer with a pad of closed-cell foam (polyethylene, XLPE, or EVA), 6.35 mm thick, in place of the hole deck. It takes 3 to 7 % less filament for a frame. The rounds stand bullets down in the same seats; the pad lies loose on the posts and holds them upright by their cases.
+The same drawer with a pad of closed-cell foam (polyethylene, XLPE, or EVA), 6.35 mm thick, in place of the hole deck. It takes 3 to 6 % less filament for a frame. The rounds stand bullets down in the same seats; the pad lies loose on the posts and holds them upright by their cases.
 Cut it along the sheet in real size, `<caliber>_foam-pad_6.35mm.svg`. Its holes are 0.90 times the case base. The fit strip on the same sheet has holes from 0.84 to 0.96 times: the one that grips best is yours.
 
 ### Time and filament
 
 | A frame with standard drawers | Knob fronts | Pull fronts | v12 |
 |---|---|---|---|
-| 9mm Luger | 57h11, 678 g | 53h01, 628 g | 46h21, 485 g |
-| .45 ACP | 56h57, 668 g | 52h43, 617 g | 46h09, 476 g |
-| .38 TPC (Taurus) | 57h11, 678 g | 52h57, 628 g | 46h19, 486 g |
-| .22 Long Rifle | 59h33, 685 g | 55h21, 634 g | 48h35, 490 g |
-| .38 Special | 43h59, 509 g | 41h05, 476 g | 36h13, 373 g |
-| .357 Magnum | 44h01, 510 g | 41h07, 476 g | 36h19, 373 g |
-| .308 Winchester | 45h18, 521 g | 42h24, 488 g | 37h43, 385 g |
+| 9mm Luger | 57h41, 692 g | 53h31, 642 g | 46h21, 485 g |
+| .45 ACP | 56h57, 680 g | 52h43, 629 g | 46h09, 476 g |
+| .38 TPC (Taurus) | 57h47, 693 g | 53h33, 642 g | 46h19, 486 g |
+| .22 Long Rifle | 57h53, 692 g | 53h41, 641 g | 48h35, 490 g |
+| .38 Special | 44h18, 519 g | 41h24, 486 g | 36h13, 373 g |
+| .357 Magnum | 44h10, 518 g | 41h16, 485 g | 36h19, 373 g |
+| .308 Winchester | 45h59, 534 g | 43h05, 501 g | 37h43, 385 g |
 
 | With foam drawers | Knob fronts | Pull fronts | v12 |
 |---|---|---|---|
-| 9mm Luger | 53h01, 639 g | 48h53, 589 g | 42h15, 445 g |
-| .45 ACP | 52h59, 634 g | 48h47, 583 g | 42h17, 442 g |
-| .38 TPC (Taurus) | 53h03, 639 g | 48h53, 588 g | 42h13, 445 g |
-| .22 Long Rifle | 53h11, 639 g | 49h03, 588 g | 42h09, 443 g |
-| .38 Special | 41h57, 492 g | 39h11, 459 g | 34h19, 355 g |
-| .357 Magnum | 41h58, 492 g | 39h12, 459 g | 34h24, 356 g |
-| .308 Winchester | 43h04, 502 g | 40h18, 469 g | 35h42, 366 g |
+| 9mm Luger | 54h39, 661 g | 50h31, 611 g | 42h15, 445 g |
+| .45 ACP | 54h19, 656 g | 50h07, 605 g | 42h17, 442 g |
+| .38 TPC (Taurus) | 54h43, 661 g | 50h33, 611 g | 42h13, 445 g |
+| .22 Long Rifle | 54h15, 656 g | 50h07, 606 g | 42h09, 443 g |
+| .38 Special | 42h38, 503 g | 39h52, 470 g | 34h19, 355 g |
+| .357 Magnum | 42h31, 502 g | 39h45, 469 g | 34h24, 356 g |
+| .308 Winchester | 44h15, 519 g | 41h29, 486 g | 35h42, 366 g |
 
-**v13 takes a good deal more than v12:** with knob fronts 35 to 44 % more filament and 20 to 26 % more time, with pull fronts 27 to 33 % and 12 to 16 %. The runners alone are about 69 g in a frame with two small drawers; the frame
+**v13 takes a good deal more than v12:** with knob fronts 39 to 49 % more filament and 19 to 30 % more time, with pull fronts 30 to 37 % and 11 to 20 %. The runners alone are about 69 g in a frame with two small drawers; the frame
 with its divider is 62 g heavier than v12's, for it has channels for them and is wider; and a front with bolts weighs more than one without. (The brims, about 5 g, are in v13's figures and weren't in v12's.)
-With a 0.6 mm nozzle a frame with standard drawers and knob fronts takes 30h26 to 32h02 and 722 to 741 g with small drawers, 22h59 to 23h49 and 546 to 559 g with a tall one.
+With a 0.6 mm nozzle a frame with standard drawers and knob fronts takes 30h20 to 31h06 and 737 to 754 g with small drawers, 23h17 to 24h14 and 557 to 574 g with a tall one.
 
 Besides, for each column: base 4h27 and 72 g, feet 2h38 and 44 g, plain cover 3h16 and 54 g, tie with its pin 1h10 and 14 g, and eight clips 0h32 and 4 g. To carry it: the handle
-with its cover, 8h44 and 127 g. PrusaSlicer 2.7.2 estimates, not timed prints. **The trays, hole decks and deck-click tests, and the two test pieces cut from a tray (`test-tray`, `test-rail`), changed when the rounds turned bullets down, and their figures here are still the old ones:** they have to be sliced again. The longest single print is the frame: 23h31 and 279 g, or 11h50 with a 0.6 mm nozzle.
+with its cover, 8h44 and 127 g. PrusaSlicer 2.7.2 estimates, not timed prints. The longest single print is the frame: 23h31 and 279 g, or 11h50 with a 0.6 mm nozzle.
 
 ## Standing and tipping
 
@@ -173,19 +173,28 @@ Only while you carry it, or for as long as you must:
 
 - **Feet out,** before any drawer opens.
 - **Open one drawer at a time, to its first stop only,** however many frames there are.
-- **Hold the frame with your other hand** as you open a drawer or take a round out. A pull front needs 16 to 41 N to open; 5 to 8 N can tip a column that is nearly empty, even with every drawer shut. A knob front opens with 5 to 9 N.
+- **Hold the frame with your other hand** as you open a drawer or take a round out. A pull front needs 16 to 41 N to open; 5 to 9 N can tip a column that is nearly empty, even with every drawer shut. A knob front opens with 5 to 9 N.
 - **With a handle on it, two frames at most.**
 
 By weight alone, in the worst mix of full, half-empty and missing drawers. What a pull under 5 N tips, half a kilo, we call *barely*:
 
 | Free, feet out | One drawer, first stop | One drawer, fully out | Every drawer, first stop | Every drawer, fully out |
 |---|---|---|---|---|
-| One frame | barely: 25 mm to spare, 3.9 N tips it | **tips** | barely: 14 mm, 2.9 N | **tips** |
-| Two frames | barely: 39 mm, 3.7 N | barely: 5 mm, 0.6 N | barely: 7 mm, 1.4 N | **tips** |
-| Three frames | barely: 48 mm, 3.7 N | barely: 17 mm, 1.5 N | barely: 4 mm, 0.7 N | **tips** |
-| Four frames | barely: 54 mm, 3.6 N | barely: 26 mm, 1.9 N | barely: 1 mm, 0.2 N | **tips** |
+| One frame | barely: 24 mm to spare, 3.9 N tips it | **tips** | barely: 14 mm, 2.9 N | **tips** |
+| Two frames | barely: 39 mm, 3.8 N | barely: 5 mm, 0.5 N | barely: 7 mm, 1.4 N | **tips** |
+| Three frames | barely: 48 mm, 3.7 N | barely: 16 mm, 1.5 N | barely: 4 mm, 0.7 N | **tips** |
+| Four frames | barely: 54 mm, 3.6 N | barely: 25 mm, 1.9 N | barely: 1 mm, 0.2 N | **tips** |
 
 So no free column is safe to pull at. **A half-empty one tips sooner than a full one:** the rounds left at the front of an open drawer weigh forward, and empty frames under it hold nothing down.
+
+**Just drawing a drawer out can tip it,** by our sums (calculated, never tried). The further out a drawer is, the harder it drags and the less the column holds back, so the pull that only moves it can be enough. With knob fronts, and the drawers filled or left out as badly as can be, moving the drawer takes as much as tips the column when it is this far out:
+
+| Free, feet out | 9mm | .45 ACP | .38 TPC | .38 Special | .357 Mag | .22 LR | .308 |
+|---|---|---|---|---|---|---|---|
+| One frame | 149 mm | 130 mm | 141 mm | 130 mm | **128 mm** | 170 mm | **117 mm** |
+| Four frames, the top one's drawer | 137 mm | **111 mm** | **127 mm** | **116 mm** | **113 mm** | 161 mm | **96 mm** |
+
+**Bold** is at the first stop (128 mm) or before it: **"to its first stop only" does not by itself keep a free column standing; your other hand on the frame does.** A full .308, .357 Magnum or .38 Special drawer does it in one frame from 130, 138 and 139 mm. The drag assumes 0.3 for plastic on plastic.
 
 ## Carrying a column
 
@@ -195,7 +204,7 @@ then the side clips and the pin, then the cover and the frames one by one from t
 1. **Still tied, take out the clips at its side.** A shut knob front covers them: open the two drawers at each clip to their first stop, pry it out, shut them. That is why it comes first: two open drawers need the tie.
 2. **Shut every drawer and lock every knob.** The light click alone may let a drawer go when the column leans.
 3. **Check that every side clip is out. Then pull the pin and draw the column forward,** pulling low, your other hand on top: at the lowest knob, or with pull fronts at one foot and then the other (a hood would open its drawer).
-   Pulled at its top it can tip: 17 N do it with two full frames of .38 Special, 7 N with empty drawers. A heavy pair drags on its rubber feet, by our sums up to 46 N. **If it sticks, put the pin back** before a drawer opens.
+   Pulled higher it can tip: at the top drawer's knob 17 N do it with two full frames of .38 Special, 6 N with empty drawers; at the cover's top edge 11 N and 4 N. A heavy pair drags on its rubber feet, by our sums up to 46 N. **If it sticks, put the pin back** before a drawer opens.
 4. **Put the handle into its cover** in your hand: set it in, push it forward, press the lock in from below.
 5. **Change the covers,** the feet still out. With knob fronts open only the top drawer for it, to its first stop, then shut and lock it.
 6. **Push the feet in** until they click, holding the lowest frame from behind.
