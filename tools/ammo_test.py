@@ -1,13 +1,18 @@
-"""Test of ammo.py: the table as it is, and what it refuses.
+"""Test of ammo.py: the table as it is, what it refuses, and that the generators read their clearances from it.
 
     python3 tools/ammo_test.py
 """
 import copy
 import json
+import sys
 import tempfile
 from pathlib import Path
 
 import ammo
+
+sys.path.insert(0, str(ammo.ROOT / "products" / "cartridge-inserts" / "generator"))
+import geometry                                                      # noqa: E402
+import nose                                                          # noqa: E402
 
 T = ammo.load()
 
@@ -79,6 +84,22 @@ def test_load_stops():
             assert "9mm-luger: clearance.over_rim is missing" in str(e)
         else:
             raise AssertionError("a table with a fault was handed out")
+
+
+def test_generators_read_it():                                       # a tray's and a drawer's hexagon; a drawer's and a can's round hole
+    entry = T["9mm-luger"]
+    config = {k: entry[k] for k in ("id", "name", "label", "cartridge")}        # as in a config.json: no clearance
+
+    def holes():
+        return geometry.caliber(entry)["d"], geometry.caliber(config)["d"], nose.body_hole(entry)
+
+    assert holes() == (10.96, 10.96, 10.63), holes()
+    kept = entry["clearance"]
+    entry["clearance"] = {"over_rim": 1.4, "over_case": 0.9}
+    try:
+        assert holes() == (11.36, 11.36, 10.83), holes()
+    finally:
+        entry["clearance"] = kept
 
 
 if __name__ == "__main__":

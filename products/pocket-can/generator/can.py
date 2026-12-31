@@ -17,11 +17,12 @@ from manifold3d import CrossSection, JoinType, Manifold, Mesh, Mesh64, OpType
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "products/cartridge-inserts/generator"), str(ROOT / "tools")]
+import ammo                                                          # noqa: E402
 import rubs as RB                                                    # noqa: E402
 import nose as N                                                     # noqa: E402  how a round stands nose down: its seat and its hole
 from geometry import add, circle, ext, rect, text2d                  # noqa: E402
 
-CALIBERS = {c["id"]: c for c in json.loads((ROOT / "calibers.json").read_text())["calibers"]}
+CALIBERS = ammo.load()
 SEG = 144
 
 

@@ -74,7 +74,6 @@ def stand_ins(cal, places, z: float, nose="usual") -> Manifold:
 
 
 # ---------------------------------------------------------------- what holds them
-PLAY = 0.7          # a case's hole is so much wider than its base
 HOLD = 2.0          # so much of what the hole is in is above the case's mouth, or its shoulder: under that a round is thinner
 UPRIGHT, PIVOT = 18.0, 0.6       # a round leans about a point PIVOT of its bullet's diameter over the floor; its hole is UPRIGHT times its play at the mouth over that: a little under 3 degrees
 LEAD_IN = 0.6       # the hole is wider by this at its top, 45 degrees
@@ -85,8 +84,8 @@ SIDEWAYS = 0.6      # it catches a flat nose that comes down so far beside the m
 
 
 def body_hole(cal) -> float:
-    """The diameter of the round hole a case stands in: its rim stays above."""
-    return round(cal["cartridge"]["case_base_diameter"] + PLAY, 2)
+    """The diameter of the round hole a case stands in, clearance.over_case wider than its base: its rim stays above."""
+    return round(cal["cartridge"]["case_base_diameter"] + cal["clearance"]["over_case"], 2)
 
 
 def least_deck_top(cal, floor: float, thick: float, beside=BESIDE) -> float:

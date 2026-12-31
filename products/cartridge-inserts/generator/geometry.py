@@ -16,6 +16,9 @@ from matplotlib.font_manager import FontProperties
 from matplotlib.path import Path as MPath
 from matplotlib.textpath import TextPath, TextToPath
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
+import ammo                                                          # noqa: E402  (calibers.json)
+
 W, L = 85.0, 250.0          # tray envelope: 90 x 255 box, 2 mm walls, 0.5 mm clearance per side
 SEG = 64
 FONT = "DejaVu Sans Mono:bold"   # ships with matplotlib, so the lettering is the same on every machine
@@ -225,11 +228,11 @@ def refresh_viewer():
 
 
 # ---------------------------------------------------------------- caliber
-def caliber(c, clearance=1.0, depth_ratio=0.45, depth_max=30.0, floor=1.6, gap=2.0):
-    """Tray dimensions from a config.json caliber entry: holes 1.0 mm over the rim, 45 % of the round deep (30 mm
-    at most) on a 1.6 mm floor, 2 mm between the round's tip and the tray above."""
+def caliber(c, depth_ratio=0.45, depth_max=30.0, floor=1.6, gap=2.0):
+    """Tray dimensions from a config.json caliber entry: holes over the rim by the caliber's clearance.over_rim
+    (calibers.json), 45 % of the round deep (30 mm at most) on a 1.6 mm floor, 2 mm between the round's tip and the tray above."""
     rim, oal = c["cartridge"]["rim_diameter"], c["cartridge"]["overall_length"]
-    d = rim + clearance
+    d = rim + ammo.load()[c["id"]]["clearance"]["over_rim"]
     depth = round(min(oal * depth_ratio, depth_max), 2)
     return dict(id=c["id"], label=c["label"], name=c["name"], rim=rim, oal=oal, d=round(d, 3), r=d / 2, depth=depth,
                 floor=floor, H=round(depth + floor, 2), gap=gap, layer_pitch=round(floor + oal + gap, 2),

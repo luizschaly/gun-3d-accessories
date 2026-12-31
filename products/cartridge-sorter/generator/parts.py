@@ -12,7 +12,6 @@ Axes as in sorter.py: the machine's; or the cup's own (the functions that say so
 landing's: the machine's, turned about z until the landing is at bearing 0 (landed() turns them back).
 """
 import functools
-import json
 import math
 import sys
 from dataclasses import dataclass, field
@@ -25,7 +24,8 @@ import sorter as D
 from sorter import (BASE_Z, CHUTE_T, DECK_T, DOOR_TOP, FLOOR_T, GLIDE, LAND, MIDDLE, POST_W, POSTS, SHELF, SPINE, STATIONS, STRAIGHT, TILT, at, in_post)
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "products" / "cartridge-inserts" / "generator"))
+sys.path[:0] = [str(ROOT / "products" / "cartridge-inserts" / "generator"), str(ROOT / "tools")]
+import ammo                                                          # noqa: E402
 from geometry import add, circle, ext, hexagon, poly, rect, size, text2d          # noqa: E402
 
 BED = 256.0                                                          # the printer: a cube of this
@@ -562,8 +562,7 @@ def thumb(k):
 
 @functools.cache
 def labels():
-    known = json.loads((ROOT / "calibers.json").read_text())["calibers"]
-    return {**{c["id"]: c["label"] for c in known}, "again": "ONCE MORE", "catch": "MISSED"}
+    return {**{cid: c["label"] for cid, c in ammo.load().items()}, "again": "ONCE MORE", "catch": "MISSED"}
 
 
 def box(k):

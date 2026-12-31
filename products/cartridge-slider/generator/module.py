@@ -8,7 +8,6 @@ y = 175), z up; the lowest tray's underside at z = 0 and its left side at x = 0.
 first moved up by DRAWER_STEP.
 """
 import functools
-import json
 import math
 import sys
 from dataclasses import dataclass
@@ -20,6 +19,7 @@ ROOT = PROD.parent.parent
 sys.path[:0] = [str(PROD.parent / "cartridge-inserts" / "generator"), str(ROOT / "tools")]
 from manifold3d import Manifold                                      # noqa: E402
 
+import ammo                                                          # noqa: E402
 import configpack as CP                                              # noqa: E402
 import geometry as G                                                 # noqa: E402  (the cartridge inserts' shapes)
 import nose as N                                                     # noqa: E402  (theirs too: how a round stands nose down)
@@ -152,7 +152,7 @@ class Caliber:
     name: str
     label: str
     color: str
-    af: float           # a round's place: the cartridge inserts' hexagon, 1.0 mm over the rim, across its flats (x) ...
+    af: float           # a round's place: the cartridge inserts' hexagon, over the rim, across its flats (x) ...
     ac: float           # ... and across its corners (y)
     hole: float         # the round hole for its case
     H: float            # the hole block's height: the deck is DECK_LOW under it, the pad 0.1
@@ -173,7 +173,7 @@ class Caliber:
     bay: str            # the lowest bay that holds the round: a key of BAYS
 
 
-_CALIBERS = {c["id"]: c for c in json.loads((ROOT / "calibers.json").read_text())["calibers"]}
+_CALIBERS = ammo.load()
 CALIBERS: tuple[str, ...] = tuple(_CALIBERS)               # in the menu's order
 
 

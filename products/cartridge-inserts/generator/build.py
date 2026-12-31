@@ -36,10 +36,11 @@ from geometry import (W, L, PLA, PETG, add, rrect, rect, circle, block, ext, pri
 REPO = Path(__file__).resolve().parent.parent          # the product folder, products/cartridge-inserts
 ROOT = REPO.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import ammo                                              # noqa: E402  (reads calibers.json)
 import configpack as CP                                # noqa: E402  (reads and writes config.json)
 import rubs as RB                                      # noqa: E402
 from pool import pmap                                  # noqa: E402
-CALIBERS = {c["id"]: c for c in json.loads((ROOT / "calibers.json").read_text())["calibers"]}
+CALIBERS = ammo.load()
 VERSION = "v10"
 PIN_H = 2.4                  # support pins stand this far above the supports (into the tray above)
 BL = 6.0                     # cassette end-block length
@@ -55,9 +56,9 @@ MU = 0.3                     # friction of plastic on plastic (assumed, as in th
 # The viewer's groups of pieces, in menu order: {id: (name, the ids of its pieces, those of others that it needs to do its job)}. A piece's own group comes first in its list
 GROUPS = {"tray": ("Tray", ["tray"], ["foam-pad"]),      # the pads hold a foam deck's rounds upright
           "foam": ("Foam", ["foam-pad"], []), "silica": ("Silica cassette", ["centre-cassette", "centre-cassette-lid"], []), "columns": ("Rail columns", ["rail-columns"], [])}
-NOTES = dict.fromkeys(("357-mag", "38-spl"),     # caliber notes kept in config.json (and each caliber's "source" in calibers.json)
-                      "75 rounds in two blocks (40 + 35) with standard 1.0 mm clearance over the rim and 2.06 mm walls. 75 is odd, "
-                      "so the back block has one row fewer, spaced a little wider.")
+NOTES = {cid: (f"75 rounds in two blocks (40 + 35) with standard {CALIBERS[cid]['clearance']['over_rim']:.1f} mm clearance over the rim and 2.06 mm walls. "
+               "75 is odd, so the back block has one row fewer, spaced a little wider.")
+         for cid in ("357-mag", "38-spl")}        # caliber notes kept in config.json (and each caliber's "source" in calibers.json)
 
 
 def groups_of(id_):

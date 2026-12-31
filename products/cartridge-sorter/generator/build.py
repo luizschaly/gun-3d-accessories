@@ -21,6 +21,7 @@ import trimesh
 HERE = Path(__file__).resolve().parent.parent
 ROOT = HERE.parent.parent
 sys.path[:0] = [str(HERE / "simulation"), str(ROOT / "tools"), str(HERE / "generator")]
+import ammo                                                          # noqa: E402
 import configpack as CP                                              # noqa: E402
 import live as L                                                     # noqa: E402
 import parts as P                                                    # noqa: E402
@@ -323,7 +324,7 @@ def specs(cid, known, test):
 def main():
     index = json.loads((HERE / "pours" / "index.json").read_text()); pours = [R.read(HERE / p["file"]) for p in index["pours"]]
     if index["sim"] != R.fingerprint(): print("warning: the test or the design changed since the pours were recorded: run simulation/record.py")
-    known = {c["id"]: c for c in json.loads((ROOT / "calibers.json").read_text())["calibers"]}
+    known = ammo.load()
     rep, wrong = P.checks()
     if wrong: raise SystemExit("\n".join(wrong))
     for p in P.parts(): save(P.printed(p), HERE / OUT / f"{p.key}.stl")

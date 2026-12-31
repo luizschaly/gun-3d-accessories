@@ -863,7 +863,7 @@ def entry(cid, foam, places, dias, w):
         "Card": "says the caliber, in white. It lifts out. Hexagons mean a hole deck and stripes foam: on the knob front itself, on the pull front's card",
         "Drawer": (f"a light tray and a {FOAM.SHEET_PAD} mm closed-cell foam pad on its posts: each round stands with its nose in a seat on the floor, the foam holds it upright by its case. "
                    f"{round(pad['cs'].area() / 100, 1)} cm² of polyethylene (XLPE) or EVA foam, holes Ø{pad['dia']:.2f} (0.90 of the case base; fit strip {dias[0]} to {dias[-1]}): {Path(sheet).name}") if foam else
-                  (f"a light tray and a {cal.deck_t:g} mm hole deck that clicks in on its posts: round holes, {cal.hole:.2f} mm, for the cases, {N.PLAY:g} mm wider than a case's base, and under each a seat on the floor for the nose"),
+                  (f"a light tray and a {cal.deck_t:g} mm hole deck that clicks in on its posts: round holes, {cal.hole:.2f} mm, for the cases, {M.entry_of(cal)['clearance']['over_case']:g} mm wider than a case's base, and under each a seat on the floor for the nose"),
         "Silica": f"about {D.silica_g(bay):g} g of silica gel in each drawer, in a cassette right behind the front, with slots toward the rounds. With the drawer open it lifts out by its ends, and refills under its lid",
         "Fit": f"{room:.1f} mm are left over the longest round ({cal.oal:g} mm)" + (f", {blunt:.1f} mm if its nose is as blunt as half a ball" if blunt < room else ""),
         "Print": f"about {t} and {g:g} g for a frame with its drawers and knob fronts, or {t6} and {g6:g} g with a 0.6 mm nozzle; {tp} and {gp:g} g with pull fronts. Clips, base, cover and tie come on top. PLA for the tray, "
