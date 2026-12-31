@@ -124,7 +124,7 @@ def build_caliber(c):
                     "material": "closed-cell polyethylene (XLPE) or EVA foam sheet, 6.35 mm (1/4 in)"}
     entry["mass_g"] = {"insert": tray_g, "supports_per_layer": c["mass_g"]["supports_per_layer"]}
     entry["files"] = files
-    entry["parts"] = [{"id": "foam-pad", "groups": [B.GROUP["foam-pad"]], "file": files[f"foam_pad_{k}"], "name": f"Foam pad, {k}", "at": [0, 0, round(zpad, 2)], "color": C_FOAM} for k in ("front", "back")]
+    entry["parts"] = [{"id": "foam-pad", "groups": B.groups_of("foam-pad"), "file": files[f"foam_pad_{k}"], "name": f"Foam pad, {k}", "at": [0, 0, round(zpad, 2)], "color": C_FOAM} for k in ("front", "back")]
     # the standard tray's supports, with the foam tray; the pads are cut from a sheet, so their row has no file: their cut sheet is it
     entry["tray_parts"] = [B.tray_part("tray", "Tray", files["insert"], "pla", c["color"]), *c["tray_parts"][1:],
                            B.tray_part("foam-pad", "Foam pad", None, "foam", C_FOAM, 2)]

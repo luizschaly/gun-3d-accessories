@@ -1,6 +1,6 @@
 # Pocket can, nose-down drawers, and a renderer that isolates parts and shows friction
 
-Status: draft, waiting for approval. Branch `feat/pocket-ammo-renderer`. Session 1 of 2.
+Status: approved and built. Branch `feat/pocket-ammo-renderer`. Session 1 of 2.
 
 ## Why
 
@@ -52,12 +52,12 @@ Existing fields keep their names: `name`, `file`, `color`, `mat`, `qty`, `varian
 - `mat` and `qty` become explicit on every printed row; `qty` is for one unit (a frame, a tray, a can, a machine).
 - The trays have no `print_parts` today: they get rows, with the masses and times they already have elsewhere. The viewer must show the same
   weights as before.
-- Each product's config gets `"groups": [{"id", "name"}]`, in menu order. A group holds the piece and all it depends on:
-  - **Slider:** Drawer, Front (knob or pull: front, knob, bar, bolts, cam, roof, cord or strip, card), Runners (runner, stop, spring; the rails they carry are one piece with the tray, so they are in Drawer), Silica,
-    Frame and divider, Base and feet, Joining (clips, tie, pin), Carrying (handle, lock, its cover).
-  - **Trays:** Tray, Foam, Silica cassette, Rail columns.
-  - **Sorter:** Cup and feed, Chute, Chute's door, Wheel, Blades, Boxes, Crank, Motor, Stand. By what works together, from its README.
-  - **Pocket can:** Body, Lid and lock, Accent ring.
+- Each product's config gets `"groups": [{"id", "name"}]`, in menu order. A group holds the piece and all it depends on to do its job, so a piece can be in two:
+  - **Slider:** Drawer (tray, deck or foam, and all of Front, Silica and Runners), Front (knob or pull: front, knob, bar, bolts, cam, roof, cord or strip, card), Runners (runner, stop, spring; the rails they carry are one piece with the tray, so they are in Drawer), Silica,
+    Frame and divider (with the plain cover), Base and feet, Joining (clips, tie, pin, and the plain cover the pin goes through), Carrying (handle, lock, its cover, and the clips that keep that on the column).
+  - **Trays:** Tray (with the pads of a foam deck), Foam, Silica cassette, Rail columns.
+  - **Sorter:** Cup and feed, Chute, Chute's door (with the chute), Wheel, Blades (with the posts they lie on, the sweeper and the landing's wall it hangs on), Boxes, Crank, Motor, Stand. The drive gear is in Cup and feed, Wheel, Crank and Motor. By what works together, from its README.
+  - **Pocket can:** Body, Lid and lock, Accent ring. None shares a piece: with the base, Lid and lock would be the whole can.
   - **Rounds** (in the sorter **Cases**) is a group everywhere; the viewer makes it.
 - One reader, `partsData(c, variant, front)` in `viewer/config.js`, and its twin in `tools/configpack.py`:
   `[{id, name, groups, qty, file, mat, color, g, time, bought}]`. `tools/check.py` fails when a field is missing, an id repeats, a group is unknown,

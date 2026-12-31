@@ -107,20 +107,21 @@ PALE, FRAME, DARK, BLUE = "#C2C9C5", "#7F8985", "#4E5653", "#A9C4CC"
 MIX = lambda c, k: "#" + "".join(f"{int(int(c[i:i + 2], 16) * k + 18):02X}" for i in (1, 3, 5))      # noqa: E731  a colour, darker
 
 
-# The viewer's groups of pieces, in menu order, by what works together: {id: (name, the ids of its pieces)}. A piece's id is its part's key; the chute and its door are in both of their groups
-GROUPS = {"feed": ("Cup and feed", ["cup", "deck", "bar", "clip", "drive-gear"]),
-          "chute": ("Chute", ["chute", "door", "landing"]),
-          "door": ("Chute's door", ["door", "chute"]),
-          "wheel": ("Wheel", [*(f"wheel-{k + 1}" for k in range(len(D.BANDS))), "axle", "cap", "transfer-gear", "gear-arm"]),
-          "blades": ("Blades", ["blade", "blade-fine", "thumb-wheel", "sweeper"]),
-          "boxes": ("Boxes", [f"box-{b}" for b in D.BOXES]),
-          "crank": ("Crank", ["tower", "crank-shaft", "crank-arm", "knob", "crank-cap"]),
-          "motor": ("Motor", ["motor-head", "coupling", "hood"]),
-          "stand": ("Stand", ["base", *(f"post-{k + 1}" for k in range(len(D.POSTS)))])}
+# The viewer's groups of pieces, in menu order, by what works together: {id: (name, the ids of its pieces, those of others that it needs to do its job)}. A piece's id is its part's key; its own group comes first in its list. The drive gear
+# turns the cup and the wheel, and crank and motor work through it; the chute holds its door; the posts give the blades their heights, and the sweeper hangs on the landing's wall
+GROUPS = {"feed": ("Cup and feed", ["cup", "deck", "bar", "clip", "drive-gear"], []),
+          "chute": ("Chute", ["chute", "door", "landing"], []),
+          "door": ("Chute's door", [], ["door", "chute"]),
+          "wheel": ("Wheel", [*(f"wheel-{k + 1}" for k in range(len(D.BANDS))), "axle", "cap", "transfer-gear", "gear-arm"], ["drive-gear"]),
+          "blades": ("Blades", ["blade", "blade-fine", "thumb-wheel", "sweeper"], ["landing", *(f"post-{k + 2}" for k, s in enumerate(D.STATIONS) if s[3])]),      # each blade lies on the shelf of a post
+          "boxes": ("Boxes", [f"box-{b}" for b in D.BOXES], []),
+          "crank": ("Crank", ["tower", "crank-shaft", "crank-arm", "knob", "crank-cap"], ["drive-gear"]),
+          "motor": ("Motor", ["motor-head", "coupling", "hood"], ["drive-gear"]),
+          "stand": ("Stand", ["base", *(f"post-{k + 1}" for k in range(len(D.POSTS)))], [])}
 
 
 def groups_of(key):
-    groups = [g for g, (_, ids) in GROUPS.items() if key in ids]
+    groups = [g for shared in (1, 2) for g, of in GROUPS.items() if key in of[shared]]
     assert groups, f"{key} is in no group: add it to GROUPS"
     return groups
 
@@ -348,7 +349,7 @@ def main():
     (HERE / "live.json").write_text(json.dumps({**L.machine(), "crank": crank}, separators=(",", ":")) + "\n")
     CP.save(HERE / "config.json", {
         "about": "Written by generator/build.py: don't edit by hand.", "angle": [-2.35, .38], "unit": "Machine", "variants": {"insert": "Crank", "motor": "Motor"}, "print": {"profiles": PROFILES, "settings": SETTINGS},
-        "groups": [{"id": i, "name": n} for i, (n, _) in GROUPS.items()],
+        "groups": [{"id": i, "name": n} for i, (n, *_) in GROUPS.items()],
         "versions": {"v7": {"title": "nearly twice as fast: a pour in 24 seconds", "version": "7", "friction_max_n": RB.legend_end(most_drag(place, rub)), "calibers": items}},
         "simulation": {"pours": [dict(n=p["seed"] - R.SEEDS[0] + 1, **{k: v for k, v in p.items() if k != "seed"}) for p in index["pours"]], "test": index["test"], "live": "live.json",
                        "views": {"All": view((-118, 122), (-135, 130), (0, 302), [-2.4, .3]), "Cup": view((-85, 85), (-75, 88), (150, 290), [-1.75, .75]),

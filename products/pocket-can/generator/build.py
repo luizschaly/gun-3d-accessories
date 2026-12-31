@@ -41,7 +41,7 @@ PROFILES = {"0.4": {"nozzle": 0.4, "layer_height": 0.2, "extrusion_width": 0.45,
 SOURCE = "PrusaSlicer 2.7.2 estimates, MK3S-class speeds: 0.4 mm nozzle, 0.2 mm layers, 3 perimeters, or 0.6 mm nozzle, 0.3 mm layers, 2 perimeters; 15 % gyroid. A faster printer needs less; not a timed print"
 
 BODY, LID, INLAY = "#C9CDD0", "#C9CDD0", "#1B1D1F"                  # the slider's light grey, and its black
-# The viewer's groups of pieces, in menu order: {id: (name, the ids of its pieces)}. A piece's id is its row's
+# The viewer's groups of pieces, in menu order: {id: (name, the ids of its pieces)}. A piece's id is its row's. None shares one: the lid's lock is half in the base, but with it a group would be the whole can
 GROUPS = {"body": ("Body", ["base", "test-lock-base"]), "lid": ("Lid and lock", ["lid", "inlay", "test-lock-lid"]), "ring": ("Accent ring", ["ring"])}
 NAMES = {"base": "Base", "lid": "Lid", "inlay": "Lid's inlay, two halves", "ring": "Accent ring", "test-lock-base": "Lock test, base's half", "test-lock-lid": "Lock test, lid's half"}
 GLUE = "superglue drops, one under each half of the lid's inlay, kept small: nothing else holds it"

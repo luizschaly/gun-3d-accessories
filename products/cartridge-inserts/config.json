@@ -277,7 +277,7 @@
        "color": "#E3A33B",
        "qty": 2
       },
-      {"id": "foam-pad", "groups": ["foam"], "name": "Foam pad", "mat": "foam", "color": "#2E3742", "qty": 2}
+      {"id": "foam-pad", "groups": ["foam", "tray"], "name": "Foam pad", "mat": "foam", "color": "#2E3742", "qty": 2}
      ],
      "pad": {
       "hole_diameter": null,
@@ -294,7 +294,7 @@
      "parts": [
       {
        "id": "foam-pad",
-       "groups": ["foam"],
+       "groups": ["foam", "tray"],
        "file": "models/v10/{id}/{id}_foam-pad-front.stl",
        "name": "Foam pad, front",
        "at": [0, 0, 8.51],
@@ -302,7 +302,7 @@
       },
       {
        "id": "foam-pad",
-       "groups": ["foam"],
+       "groups": ["foam", "tray"],
        "file": "models/v10/{id}/{id}_foam-pad-back.stl",
        "name": "Foam pad, back",
        "at": [0, 0, 8.51],

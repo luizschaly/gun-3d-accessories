@@ -77,5 +77,25 @@ for (const [at, { c, ids }] of lists) if (at.startsWith("cartridge-inserts")) {
   ok(`${at}: the tray is the main model, and weighs and takes what its estimate says`, tray.file === c.files.insert && tray.g === est.filament_g && tray.time === est.time);
   ok(`${at}: so do the rail columns`, ids.get("rail-columns")?.g === est.parts["rail-columns"].filament_g);
 }
+// A group has what it needs to do its job, not only what bears its name; what is in two is one piece of the list. The slider's Drawer: its front, either one, its card, its silica and the runners it slides on
+const inGroup = (at, g) => (lists.get(at) || { list: [] }).list.filter(r => !r.once && r.groups.includes(g)).map(r => r.id), holds = (at, g, ids) => { const is = inGroup(at, g).sort().join(" "), want = [...ids].sort().join(" "); ok(`${at}: ${g} holds what it needs`, is === want, `${is || "nothing"}, not ${want}`); };
+const FRONT_OF = { knob: ["front-knob", "knob", "knob-bar", "knob-roof", "knob-cam", "bolt-left", "bolt-right", "card-knob", "cord", "knob-cord"], pull: ["front-pull", "card-pull", "strip"] }, RUN = ["runner", "runner-stop", "runner-spring"], GEL = ["silica-cassette", "silica-cassette-lid"];
+const each = (ids, g) => Object.fromEntries(ids.map(id => [id, g])), OWN = {      // the first of a piece's groups is its own: a list that names it once puts it there (the Print section does). Every piece that is in two is here
+  "cartridge-slider": { ...each([...FRONT_OF.knob, ...FRONT_OF.pull], "front"), ...each(RUN, "runners"), ...each(GEL, "silica"), clip: "joining", "cover-plain": "frame" }, "cartridge-inserts": { "foam-pad": "foam" }, "pocket-can": {},
+  "cartridge-sorter": { "drive-gear": "feed", landing: "chute", chute: "chute", door: "chute", ...each([3, 4, 5, 6, 7, 8, 9].map(n => `post-${n}`), "stand") } };
+for (const [at] of lists) {
+  const [product, , variant, front] = at.split(" "), foam = variant === "foam";
+  if (product === "cartridge-slider") {
+    holds(at, "drawer", ["tray", foam ? "foam-pad" : "hole-deck", ...FRONT_OF[front], ...GEL, ...RUN]); holds(at, "front", FRONT_OF[front]); holds(at, "runners", RUN); holds(at, "silica", GEL);
+    holds(at, "joining", ["clip", "tie", "pin", "cover-plain"]); holds(at, "carrying", ["handle", "handle-lock", "cover-handle", "clip"]);      // the tie's pin goes down through the plain cover; the clips keep the handle's on the column
+  }
+  if (product === "cartridge-inserts") { holds(at, "tray", foam ? ["tray", "foam-pad"] : ["tray"]); if (foam) holds(at, "foam", ["foam-pad"]); }      // the pad keeps its rounds upright
+  if (product === "cartridge-sorter") {
+    const motor = variant === "motor"; holds(at, "blades", ["blade", "blade-fine", "thumb-wheel", "sweeper", "landing", ...[3, 4, 5, 6, 7, 8, 9].map(n => `post-${n}`)]);      // the posts give them their heights
+    ok(`${at}: what turns has the gear that turns it`, ["feed", "wheel", motor ? "motor" : "crank"].every(g => inGroup(at, g).includes("drive-gear")), inGroup(at, "wheel").join(" "));
+  }
+  for (const r of lists.get(at).list) if (r.groups.length > 1) ok(`${at}: ${r.id}'s own group is the first`, r.groups[0] === OWN[product][r.id.replace(/^test-/, "")], String(r.groups));
+  for (const g of new Set(lists.get(at).list.flatMap(r => r.groups))) ok(`${at}: ${g} is not the whole product`, inGroup(at, g).length < lists.get(at).list.filter(r => !r.once).length);
+}
 console.log(fails ? `${fails} failed` : `ok: ${lists.size} lists of parts`);
 process.exit(fails ? 1 : 0);

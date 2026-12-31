@@ -74,15 +74,18 @@ FEET_MU = 0.5, 0.8                                     # friction: rubber feet o
 CORD = f"{F.CORD:g} mm round, soft closed-cell silicone sponge, ASTM 2C1"
 STRIP = f"{F.STRIP[0]:g} × {F.STRIP[1]:g} mm"
 BAY_NAME = {"small": "two small drawers", "tall": "one tall drawer"}
-# The viewer's groups of pieces, in menu order: {id: (name, the ids of its pieces; a test's without "test-")}. The rails a runner carries are one piece with the tray, so they are in Drawer
-GROUPS = {"drawer": ("Drawer", ["tray", "hole-deck", "foam-pad", "deck-click-tray", "deck-click-deck"]),
-          "front": ("Front", ["front-knob", "front-pull", "knob", "knob-bar", "knob-roof", "knob-cam", "bolt-left", "bolt-right", "card-knob", "card-pull", "cord", "knob-cord", "strip"]),
-          "runners": ("Runners", ["runner", "runner-stop", "runner-spring", "channel", "rail"]),      # the last two are only tests' pieces
-          "silica": ("Silica", ["silica-cassette", "silica-cassette-lid"]),
-          "frame": ("Frame and divider", ["frame", "divider", "divider-cords", "cover-plain", "mouth"]),      # and the cover on a column
-          "base": ("Base and feet", ["base", "foot", "rubber-foot"]),
-          "joining": ("Joining", ["clip", "tie", "pin", "corner-low", "corner-high"]),
-          "carrying": ("Carrying", ["handle", "handle-lock", "cover-handle"])}
+# The viewer's groups of pieces, in menu order: {id: (name, the ids of its pieces, a test's without "test-", those of others that it needs to do its job)}. A piece's own group comes first in its list.
+# A drawer is no drawer without its front, and its runners are its hinges; the tie's pin goes down through the plain cover; by the handle a column hangs from its cover, which the clips keep on it. The rails a runner carries are one piece with the tray
+FRONT = ["front-knob", "front-pull", "knob", "knob-bar", "knob-roof", "knob-cam", "bolt-left", "bolt-right", "card-knob", "card-pull", "cord", "knob-cord", "strip"]
+RUNNERS, SILICA = ["runner", "runner-stop", "runner-spring"], ["silica-cassette", "silica-cassette-lid"]
+GROUPS = {"drawer": ("Drawer", ["tray", "hole-deck", "foam-pad", "deck-click-tray", "deck-click-deck"], [*FRONT, *SILICA, *RUNNERS]),
+          "front": ("Front", FRONT, []),
+          "runners": ("Runners", [*RUNNERS, "channel", "rail"], []),      # the last two are only tests' pieces
+          "silica": ("Silica", SILICA, []),
+          "frame": ("Frame and divider", ["frame", "divider", "divider-cords", "cover-plain", "mouth"], []),      # and the cover on a column
+          "base": ("Base and feet", ["base", "foot", "rubber-foot"], []),
+          "joining": ("Joining", ["clip", "tie", "pin", "corner-low", "corner-high"], ["cover-plain"]),
+          "carrying": ("Carrying", ["handle", "handle-lock", "cover-handle"], ["clip"])}
 
 # PrusaSlicer 2.7.2's figures for each file: time and grams with a 0.4 mm nozzle (0.2 mm layers, 0.45 mm lines), then with a 0.6 mm one
 # (0.3 mm layers, 0.65 mm lines); the first layer as high as the others, its lines the slicer's 200 % of that, 0.40 and 0.60 mm. How each part is sliced, its brim too: PRINTS in module.py, PROFILES in
@@ -346,7 +349,7 @@ def ident(name, once=False):
 
 def groups_of(i):
     """The groups a piece is in; a test is in the group of what it tries."""
-    groups = [g for g, (_, ids) in GROUPS.items() if i.removeprefix("test-") in ids]
+    groups = [g for shared in (1, 2) for g, of in GROUPS.items() if i.removeprefix("test-") in of[shared]]
     assert groups, f"{i} is in no group: add it to GROUPS"
     return groups
 
@@ -924,7 +927,7 @@ def main():
                        "says what is in it. The rounds stand bullets down, in a printed deck with round holes or in a drop-in closed-cell foam pad.",
         "status": VERSION, "calibers": {c["id"]: c["name"] for c in entries}, "variants": {"insert": "Standard drawer", "foam": "Foam drawer"},
         "default_variant": VARIANT, "unit": "Frame", "angle": [-1.0, 0.28], "print": {"profiles": PROFILES, "bed": [180, 180]},
-        "groups": [{"id": i, "name": n} for i, (n, _) in GROUPS.items()],
+        "groups": [{"id": i, "name": n} for i, (n, *_) in GROUPS.items()],
         "pack": {"group_by": "bay"},                             # configpack: one template for each kind of frame
         "playground": {"default": "0,0=9mm-luger&9mm-luger+308-win+22-lr&45-acp;1,0=357-mag+9mm-luger&45-acp*+38-spl;2,0=45-acp&22-lr+308-win/r"},   # the viewer's first wall: with its rounds (r), one drawer at its first stop
         "versions": {VERSION: {"title": "Runners, two fronts, and a wall that comes apart from the front", "version": "13.0",

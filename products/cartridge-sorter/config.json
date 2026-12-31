@@ -115,7 +115,7 @@
       },
       {
        "id": "landing",
-       "groups": ["chute"],
+       "groups": ["chute", "blades"],
        "file": "models/v7/_assembly/landing.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Landing's wall",
@@ -229,7 +229,7 @@
       },
       {
        "id": "post-3",
-       "groups": ["stand"],
+       "groups": ["stand", "blades"],
        "file": "models/v7/_assembly/post-3.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 3",
@@ -238,7 +238,7 @@
       },
       {
        "id": "post-4",
-       "groups": ["stand"],
+       "groups": ["stand", "blades"],
        "file": "models/v7/_assembly/post-4.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 4",
@@ -247,7 +247,7 @@
       },
       {
        "id": "post-5",
-       "groups": ["stand"],
+       "groups": ["stand", "blades"],
        "file": "models/v7/_assembly/post-5.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 5",
@@ -256,7 +256,7 @@
       },
       {
        "id": "post-6",
-       "groups": ["stand"],
+       "groups": ["stand", "blades"],
        "file": "models/v7/_assembly/post-6.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 6",
@@ -265,7 +265,7 @@
       },
       {
        "id": "post-7",
-       "groups": ["stand"],
+       "groups": ["stand", "blades"],
        "file": "models/v7/_assembly/post-7.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 7",
@@ -274,7 +274,7 @@
       },
       {
        "id": "post-8",
-       "groups": ["stand"],
+       "groups": ["stand", "blades"],
        "file": "models/v7/_assembly/post-8.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 8",
@@ -283,7 +283,7 @@
       },
       {
        "id": "post-9",
-       "groups": ["stand"],
+       "groups": ["stand", "blades"],
        "file": "models/v7/_assembly/post-9.stl",
        "at": [0.0, 0.0, 62.0],
        "name": "Post 9",
@@ -454,7 +454,7 @@
       },
       {
        "id": "drive-gear",
-       "groups": ["feed"],
+       "groups": ["feed", "wheel", "crank", "motor"],
        "file": "models/v7/_assembly/drive-gear.stl",
        "at": [54.963, -20.843, 150.051],
        "name": "Drive gear",
@@ -907,7 +907,7 @@
       },
       {
        "id": "landing",
-       "groups": ["chute"],
+       "groups": ["chute", "blades"],
        "name": "Landing's wall",
        "file": "models/v7/landing.stl",
        "color": "#A9C4CC",
@@ -1035,7 +1035,7 @@
       },
       {
        "id": "post-3",
-       "groups": ["stand"],
+       "groups": ["stand", "blades"],
        "name": "Post 3",
        "file": "models/v7/post-3.stl",
        "color": "#7F8985",
@@ -1046,7 +1046,7 @@
       },
       {
        "id": "post-4",
-       "groups": ["stand"],
+       "groups": ["stand", "blades"],
        "name": "Post 4",
        "file": "models/v7/post-4.stl",
        "color": "#7F8985",
@@ -1057,7 +1057,7 @@
       },
       {
        "id": "post-5",
-       "groups": ["stand"],
+       "groups": ["stand", "blades"],
        "name": "Post 5",
        "file": "models/v7/post-5.stl",
        "color": "#7F8985",
@@ -1068,7 +1068,7 @@
       },
       {
        "id": "post-6",
-       "groups": ["stand"],
+       "groups": ["stand", "blades"],
        "name": "Post 6",
        "file": "models/v7/post-6.stl",
        "color": "#7F8985",
@@ -1079,7 +1079,7 @@
       },
       {
        "id": "post-7",
-       "groups": ["stand"],
+       "groups": ["stand", "blades"],
        "name": "Post 7",
        "file": "models/v7/post-7.stl",
        "color": "#7F8985",
@@ -1090,7 +1090,7 @@
       },
       {
        "id": "post-8",
-       "groups": ["stand"],
+       "groups": ["stand", "blades"],
        "name": "Post 8",
        "file": "models/v7/post-8.stl",
        "color": "#7F8985",
@@ -1101,7 +1101,7 @@
       },
       {
        "id": "post-9",
-       "groups": ["stand"],
+       "groups": ["stand", "blades"],
        "name": "Post 9",
        "file": "models/v7/post-9.stl",
        "color": "#7F8985",
@@ -1253,7 +1253,7 @@
       },
       {
        "id": "drive-gear",
-       "groups": ["feed"],
+       "groups": ["feed", "wheel", "crank", "motor"],
        "name": "Drive gear",
        "file": "models/v7/drive-gear.stl",
        "color": "#4E5653",

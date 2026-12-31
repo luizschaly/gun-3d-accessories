@@ -52,11 +52,18 @@ C_CAS, C_LID = "#E3A33B", "#C98A2A"
 PIN_R, SOCKET_R = 1.55, 1.8  # rail columns: pins as the cassette's (Ø3.1); sockets over the tray's end-band pins
 RAIL_T, RAIL_H = 1.2, 2.0    # the rail: 1.2 mm wide (three lines of a 0.4 mm nozzle), 2 mm tall
 MU = 0.3                     # friction of plastic on plastic (assumed, as in the sliders' checks: nothing has been measured)
-GROUPS = {"tray": "Tray", "foam": "Foam", "silica": "Silica cassette", "columns": "Rail columns"}      # the viewer's groups of pieces, in menu order
-GROUP = {"tray": "tray", "foam-pad": "foam", "centre-cassette": "silica", "centre-cassette-lid": "silica", "rail-columns": "columns"}      # a piece's id: its group
+# The viewer's groups of pieces, in menu order: {id: (name, the ids of its pieces, those of others that it needs to do its job)}. A piece's own group comes first in its list
+GROUPS = {"tray": ("Tray", ["tray"], ["foam-pad"]),      # the pads hold a foam deck's rounds upright
+          "foam": ("Foam", ["foam-pad"], []), "silica": ("Silica cassette", ["centre-cassette", "centre-cassette-lid"], []), "columns": ("Rail columns", ["rail-columns"], [])}
 NOTES = dict.fromkeys(("357-mag", "38-spl"),     # caliber notes kept in config.json (and each caliber's "source" in calibers.json)
                       "75 rounds in two blocks (40 + 35) with standard 1.0 mm clearance over the rim and 2.06 mm walls. 75 is odd, "
                       "so the back block has one row fewer, spaced a little wider.")
+
+
+def groups_of(id_):
+    groups = [g for shared in (1, 2) for g, of in GROUPS.items() if id_ in of[shared]]
+    assert groups, f"{id_} is in no group: add it to GROUPS"
+    return groups
 
 
 def bands(d):
@@ -144,7 +151,7 @@ def check(p):
 def tray_part(id_, name, file, mat, color, qty=1):
     """A row of "tray_parts": the trays' "print_parts", under a name of their own, because print_parts says that a product is built from parts
     (the planner, the parts list and tools/estimates.py read it so). What a row weighs and takes is in print_estimate, under its id ("tray": the whole figure)."""
-    return dict(id=id_, groups=[GROUP[id_]], name=name, **({"file": file} if file else {}), mat=mat, color=color, qty=qty)
+    return dict(id=id_, groups=groups_of(id_), name=name, **({"file": file} if file else {}), mat=mat, color=color, qty=qty)
 
 
 def rubs(p, items):
@@ -181,7 +188,7 @@ def export(c, p, bearing):
         files[name] = f"models/{VERSION}/{cid}/{cid}_{name}.stl"
         place[name] = save(m, REPO / files[name], flip_it=name.endswith("-lid"))   # the lid: plate on the bed, lip up
         mass[name], sizes[name] = grams(m, PLA if name == "insert" else PETG), size(m)
-    item = lambda f, n, at, col, fl=False: dict(id=f, groups=[GROUP[f]], file=files[f], name=n, at=at, color=col, **({"flip": True} if fl else {}))
+    item = lambda f, n, at, col, fl=False: dict(id=f, groups=groups_of(f), file=files[f], name=n, at=at, color=col, **({"flip": True} if fl else {}))
     items = [item("centre-cassette", "Centre cassette", [0, 0, place["centre-cassette"]], C_CAS),
              item("centre-cassette-lid", "Centre cassette lid", [0, 0, place["centre-cassette-lid"]], C_LID, True),
              item("rail-columns", "Rail columns, front", [0, 0, place["rail-columns"]], C_CAS),
@@ -230,7 +237,7 @@ def load_config():
 
 
 def write_config(cfg):
-    cfg["groups"] = [{"id": i, "name": n} for i, n in GROUPS.items()]
+    cfg["groups"] = [{"id": i, "name": n} for i, (n, *_) in GROUPS.items()]
     v = cfg["versions"][VERSION]
     v["friction_max_n"] = RB.legend_end(most_drag(v["calibers"]))
     CP.save(REPO / "config.json", cfg)

@@ -181,7 +181,7 @@ unit (a frame with its drawers, a tray with its supports, a machine), and after 
 |---|---|
 | `id` | Short, once in a list, the same for every caliber and variant: `runner`, `hole-deck`, `front-knob`. A test piece's begins with `test-`. |
 | `name` | What it is called. |
-| `groups` | The groups it is in, one or more ids of the config's `"groups": [{"id", "name"}]` (at its top, in menu order). |
+| `groups` | The groups it is in, one or more ids of the config's `"groups": [{"id", "name"}]` (at its top, in menu order). A group has what it needs to do its job, not all it touches: a runner is in `runners` and in `drawer`. The first is its own, where a list that names it once puts it. It is one row all the same: add up rows, not groups. |
 | `qty` | How many one unit takes, drawers counted (a row with `"per": "drawer"` times the number of `drawers`). A test piece's is for the whole order, a rubber foot's for one base, another accessory's is 1: how many a wall needs comes from its seams and columns (`wallFor()`, [`../viewer/planner.js`](../viewer/planner.js)). |
 | `file` | The print file (STL), relative to the product folder; of a foam pad, its cut sheet (SVG); `null` when it is bought. |
 | `mat` | `pla`, `petg`, `tpu` or `foam`; of what is bought, `foam` (a cord, a strip) or `null`. |
