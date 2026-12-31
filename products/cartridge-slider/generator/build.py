@@ -837,6 +837,7 @@ def entry(cid, foam, places, dias, w):
     blunt = room - N.rise(known, "blunt", cal.beside) if "blunt" in N.noses(known) else room      # under a round nose as blunt as half a ball
     click, (soft, firm) = light_click(bay)["+0.0"]["pull_n"], (strip_drag(bay, mpa) for mpa in SPONGE_MPA)
     tipping = W.tipping(w, 1, "one-full", False)
+    shut = [math.floor(W.tips_shut(w, n, "pull")[0] + .5) for n in (W.COLUMN, 1)]      # N, a half rounded up, as the viewer rounds the figure that the config holds
     layout = f"{cal.rows} rows of {cal.cols}" + (f" and {cal.cols - 1} in turn" if cal.alt else "") + ", staggered"
     specs = {
         "Holds": f"{many * n} rounds of {cal.name}: {BAY_NAME[bay]} of {n}, bullets down, " + (f"through a foam pad onto the tray's floor ({layout})" if foam else f"in round holes ({layout})"),
@@ -845,7 +846,7 @@ def entry(cid, foam, places, dias, w):
         "Joints": "tabs on every roof go into slots under the next frame: set it down 16 mm too far forward and push it back. Two clips in that seam, from the front, keep it there, and one clip holds two neighbours together. "
                   "Nothing needs a hand behind the wall",
         "Base": f"one under each column: {B.BASE_T:g} mm thick, on four stick-on rubber feet 10 mm across, with two solid feet, a rubber one under each, that slide {B.TOE_OUT:g} mm out in front, or in under it for carrying",
-        "Standing": f"free on its feet, one frame with one drawer fully out {'tips' if not tipping['stands'] else 'barely stands'} in the worst case, and a light pull can tip any column. Opening a pull front takes up to {W.opens('pull', bay):.0f} N, and {W.tips_shut(w, W.COLUMN, 'pull')[0]:.0f} to {W.tips_shut(w, 1, 'pull')[0]:.0f} N can tip a shut "
+        "Standing": f"free on its feet, one frame with one drawer fully out {'tips' if not tipping['stands'] else 'barely stands'} in the worst case, and a light pull can tip any column. Opening a pull front takes up to {W.opens('pull', bay):.0f} N, and {shut[0]} to {shut[1]} N can tip a shut "
                     "column with next to nothing in it: hold the frame with your other hand. So tie each column to the wall: with "
                     f"every drawer fully out, up to {W.COLUMN} frames stand then. All of it calculated",
         "Wall tie": f"two countersunk 4 mm screws hold it on the wall, a pin joins it to the cover, and it bridges {B.TIE_GAP[0]:g} to {B.TIE_GAP[1]:g} mm behind the frame. It carries no weight: the floor or a board does. It is drawn for {W.TIE_N:g} N; which screw and plug the wall takes depends on the wall",
