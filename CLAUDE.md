@@ -11,9 +11,10 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
   cartridge (`also`, for the home page's search; never another cartridge). Edit calibers here, then rebuild.
 - `products/cartridge-inserts/`: stackable trays, v10. Variants `insert` (standard) and `foam` (foam deck, the default).
   Generators in `generator/`: `build.py` (tray, supports), `split.py` (halves), `build_foam.py` (foam deck), shared
-  geometry in `geometry.py`, `layout.py`, `foam.py`.
+  geometry in `geometry.py`, `layout.py`, `foam.py`;
+  `nose.py` is how a round stands nose down (the slider and the can use it).
 - `products/cartridge-slider/`: frames with drawers on runners that clip together into a wall, v13. Two fronts, `knob` (the default) and `pull`. Variants `insert` (a tray with a click-in hole deck) and `foam` (the default).
-  In `generator/`: `module.py` holds the sizes and how each part prints (`PRINTS`), `frame.py` the frame, divider, base, feet, covers, handle and wall tie, `joints.py` tabs and clips, `rail.py` the runners, `front.py` both fronts, `drawer.py` the rest of a drawer, `tests.py` the test pieces, `checks*.py` the
+  In `generator/`: `module.py` holds the sizes and how each part prints (`PRINTS`), `frame.py` the frame, divider, base, feet, covers, handle and wall tie, `joints.py` tabs and clips, `rail.py` the runners, `front.py` both fronts, `drawer.py` the rest of a drawer, `friction.py` where it rubs, `tests.py` the test pieces, `checks*.py` the
   checks and the sums for a whole wall, `build.py` the export and the config, with the hand-entered slicer estimates in `SLICED`. Parts for every caliber are in `models/v13/shared/`.
 - `products/pocket-can/`: a round can with a lid that turns shut, v1. Variants `insert` (with a coloured ring, the default) and `plain`.
   In `generator/`: `can.py` the sizes and parts, `checks.py` the checks on the built meshes (`build.py` runs them for every caliber, about 2.5 min), `build.py` the export and the config, with the hand-entered slicer estimates in `SLICED`.
@@ -22,16 +23,16 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
   `generator/build.py` writes the models and the config, with the hand-entered slicer estimates in `SLICED`; run `tools/print_3mf.py` after it (it adds each plate's layout to the config).
   `firmware/sorter/` is the motor's program for an Arduino; after a change to its `drive.h`: `g++ -std=c++11 -Wall firmware/test.cpp -o /tmp/t && /tmp/t`.
   `simulation/sorter_sim.py` is the physics test (MuJoCo) on the same shapes; `simulation/record.py` runs it and records pours for the
-  viewer's Simulate page (`pours/`, about 15 min; rerun it after any change to the test or to `sorter.py`, then `build.py`). `simulation/live.py` is the same machine for its Try it in the viewer (`live.json`, which `build.py` writes).
-- `calibration/`: one plate that tests the fits of the trays and sliders (not the sorter's). Its README maps each test to the constant it tunes.
+  viewer's Simulate page (`pours/`: `<seed>.pour.gz`, and beside it `<seed>.rubs.gz`, what touched; about 15 min; rerun it after any change to the test or to `sorter.py`, then `build.py`). `simulation/live.py` is the same machine for its Try it in the viewer (`live.json`, which `build.py` writes).
+- `calibration/`: one plate that tests the fits of the trays and sliders (not the sorter's or the can's). Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`, `profiles.py` (the print profiles),
-  `viewer_meshes.py`, `strips.py` (the order those two write meshes in; test: `python3 tools/strips_test.py`), `estimates.py`, `pages.py` (the home page's cards, the docs' tables, navbars and search), `stamp.py`, `check.py`, `releases.py` (the STL files, in GitHub releases), `build_wasm.sh` (Stress's C++),
-  `pictures.js` (takes the website's pictures from the viewer, and prints their place in the cards for `site/home.css`), `site_test.js` (the website in a browser), and three node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor), `live_test.js` (the sorter's Try it).
+  `viewer_meshes.py`, `strips.py` (the order those two write meshes in; test: `python3 tools/strips_test.py`), `estimates.py`, `rubs.py` (where parts rub: the generators write it, `check.py` tests it), `pages.py` (the home page's cards, the docs' tables, navbars and search), `stamp.py`, `check.py`, `releases.py` (the STL files, in GitHub releases), `build_wasm.sh` (Stress's C++),
+  `pictures.js` (takes the website's pictures from the viewer, and prints their place in the cards for `site/home.css`), `site_test.js` (the website in a browser), `parts_test.js` (the two readers of a product's parts), `friction_test.js` (the drag sums and every product's rubs), and three node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor), `live_test.js` (the sorter's Try it).
 - `index.html` + `site/`: the home page, and the look and behaviour every page shares, the viewer included (`site.css`, `site.js`, `fonts/`); see `site/README.md`.
   The home page's cards are written by `tools/pages.py` from `products.json`, the configs and a product's words in `_data/docs.json`. Their live 3D is `site/spin.js`, drawn by six of
   the viewer's scripts (`<template id="space">` in `index.html`), which must not use anything else of the viewer's. The view of a product stands in `site/spin.js` (`POSES`) and `tools/pictures.js` (`TURNS`): change both.
 - `_layouts/default.html`, `_data/docs.json`, `site/docs.*`: the page around the docs, and their list (a new README.md page goes in it). `404.html`.
-- `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html`, its styles, and `mujoco/` and `manifold/`, the published libraries (don't read or edit them) (see `viewer/README.md`);
+- `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html` (`select.js`: pieces hidden or alone; `friction.js`: where parts rub; `motion.js`: pause and speeds), its styles, and `mujoco/` and `manifold/`, the published libraries (don't read or edit them) (see `viewer/README.md`);
   every page of it shows one card, one face at a time (`card.js`; the faces are in `viewer.html`, `data-face`);
   manual in `docs/viewer.md`.
 - Each product's `README.md` is the design record: what was decided, what is untested.
@@ -75,6 +76,7 @@ git status                        # with no design change, nothing may differ
 - `viewer/config.js` mirrors `tools/configpack.py`'s expansion rules; change both together.
 - After a change to `strength.js` or `carve.js`: `node tools/strength_test.js`, `node tools/carve_test.js`. After one to
   `strength.cpp`: `sh tools/build_wasm.sh` first (it needs `pip install ziglang`), and both `node tools/strength_test.js` and `… plain`.
+- After a change to how `config.js` or `configpack.py` reads parts: `node tools/parts_test.js`; to `friction.js` or a product's rubs: `node tools/friction_test.js`.
 - After a change to `machine.js` or to the sorter: `node tools/live_test.js`.
 - After any change in `viewer/` or `site/`: `node tools/site_test.js` (Playwright; over ten minutes without a graphics card, so run it
   in the background). It works every product, both variants, every page and step of the viewer, a phone size, windows of every width, the styles,
