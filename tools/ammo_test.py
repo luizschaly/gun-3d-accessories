@@ -1,8 +1,9 @@
-"""Test of ammo.py: the table as it is, what it refuses, and that the generators read their clearances from it.
+"""Test of ammo.py: the table as it is, what it refuses, that the generators read their clearances from it, and the sorter's test its cases.
 
     python3 tools/ammo_test.py
 """
 import copy
+import importlib
 import json
 import sys
 import tempfile
@@ -10,9 +11,11 @@ from pathlib import Path
 
 import ammo
 
-sys.path.insert(0, str(ammo.ROOT / "products" / "cartridge-inserts" / "generator"))
+sys.path[:0] = [str(ammo.ROOT / "products" / p) for p in ("cartridge-inserts/generator", "cartridge-sorter/simulation")]
 import geometry                                                      # noqa: E402
 import nose                                                          # noqa: E402
+import record                                                        # noqa: E402
+import sorter_sim                                                    # noqa: E402
 
 T = ammo.load()
 
@@ -100,6 +103,30 @@ def test_generators_read_it():                                       # a tray's 
         assert holes() == (11.36, 11.36, 10.83), holes()
     finally:
         entry["clearance"] = kept
+
+
+def test_sorter_reads_it():
+    assert list(sorter_sim.CASES) == ["22-lr", "9mm-luger", "38-tpc", "357-mag", "38-spl", "45-acp", "308-win"]     # a seed's pour depends on it
+    for cid, c in T.items():
+        rim, body, length, mass, neck = sorter_sim.CASES[cid]
+        for got, field, want in [(rim, "rim_diameter", c["cartridge"]["rim_diameter"]), (length, "case_length", c["case_length"]),
+                                 (body, "case_base_diameter", c["cartridge"]["case_base_diameter"]), (mass, "case_g", c["case_g"]),
+                                 (neck, "neck", (8.72, 39.6) if cid == "308-win" else None),
+                                 (sorter_sim.SHORTER[cid], "fired_shorter", c["fired_shorter"])]:
+            assert got == want, f"{cid}: {field} is {got}, the table says {want}"
+
+
+def test_pours_know_the_sizes():                                     # a changed size asks for new pours
+    was, entry = record.fingerprint(), T["22-lr"]
+    for field, value in [("case_length", 15.6), ("fired_shorter", 0.4)]:
+        kept, entry[field] = entry[field], value
+        try:
+            importlib.reload(sorter_sim)
+            assert record.fingerprint() != was, field
+        finally:
+            entry[field] = kept
+            importlib.reload(sorter_sim)
+    assert record.fingerprint() == was
 
 
 if __name__ == "__main__":

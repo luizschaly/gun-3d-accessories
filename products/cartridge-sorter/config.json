@@ -3160,12 +3160,12 @@
      },
      "specs": {
       "Leaves": "through a slit in the deck and down its own shaft into its box; one that misses it goes on to the sweeper, into the last box",
-      "Case length": "15.30 to 15.60 mm in the test",
-      "In the test": "60 of 64 reached the right box",
+      "Case length": "15.27 to 15.57 mm in the test",
+      "In the test": "61 of 64 reached the right box",
       "The line": "the way one .22 Long Rifle case took in the test"
      },
      "spec_shorts": {"Leaves": "down its own shaft into its box"},
-     "case": {"rim": 7.06, "body": 5.74, "length": 15.6},
+     "case": {"rim": 7.06, "body": 5.74, "length": 15.57},
      "variant_fields": {"motor": {"template": ["motor"]}}
     },
     {
@@ -3185,10 +3185,10 @@
       "Case length": "17.85 to 18.30 mm in the test",
       "Passes under": "the 9mm Luger blade at 18.42 mm, with 0.12 mm to spare",
       "Caught by": "at least 1.15 mm",
-      "In the test": "63 of 64 reached the right box",
+      "In the test": "62 of 64 reached the right box",
       "The line": "the way one .38 TPC (Taurus) case took in the test"
      },
-     "case": {"rim": 9.95, "body": 9.8, "length": 18.3},
+     "case": {"rim": 9.95, "body": 9.93, "length": 18.3},
      "patch": {
       "/parts/31/name": "Blade, .38 TPC (Taurus)",
       "/parts/31/color": "#3F9A5B",
@@ -3263,10 +3263,10 @@
       "Case length": "18.67 to 19.15 mm in the test",
       "Passes under": "the .45 ACP blade at 21 mm, with 1.85 mm to spare",
       "Caught by": "at least 0.25 mm",
-      "In the test": "62 of 64 reached the right box",
+      "In the test": "61 of 64 reached the right box",
       "The line": "the way one 9mm Luger case took in the test"
      },
-     "case": {"rim": 9.96, "body": 9.8, "length": 19.15},
+     "case": {"rim": 9.96, "body": 9.93, "length": 19.15},
      "patch": {
       "/parts/30/name": "Blade, 9mm Luger",
       "/parts/30/color": "#3E6FB0",
@@ -3335,10 +3335,10 @@
       "Case length": "22.51 to 22.81 mm in the test",
       "Passes under": "the .38 Special blade at 27.5 mm, with 4.69 mm to spare",
       "Caught by": "at least 1.51 mm",
-      "In the test": "60 of 64 reached the right box",
+      "In the test": "58 of 64 reached the right box",
       "The line": "the way one .45 ACP case took in the test"
      },
-     "case": {"rim": 12.19, "body": 12.05, "length": 22.81},
+     "case": {"rim": 12.19, "body": 12.09, "length": 22.81},
      "patch": {
       "/parts/29/name": "Blade, .45 ACP",
       "/parts/29/color": "#C8463D",
@@ -3475,7 +3475,7 @@
       "Case length": "32.47 to 32.77 mm in the test",
       "Passes under": "the once-more blade at 34 mm, with 1.23 mm to spare",
       "Caught by": "at least 1.57 mm",
-      "In the test": "61 of 64 reached the right box",
+      "In the test": "60 of 64 reached the right box",
       "The line": "the way one .357 Magnum case took in the test"
      },
      "case": {"rim": 11.18, "body": 9.63, "length": 32.77},
@@ -3543,10 +3543,10 @@
       "Leaves at": "blade 1 of 7, 47.2 mm over the wheel's floor",
       "Case length": "50.88 to 51.18 mm in the test",
       "Caught by": "at least 3.68 mm",
-      "In the test": "63 of 64 reached the right box",
+      "In the test": "62 of 64 reached the right box",
       "The line": "the way one .308 Winchester case took in the test"
      },
-     "case": {"rim": 12.01, "body": 11.8, "length": 51.18, "neck": [8.72, 39.6]},
+     "case": {"rim": 12.01, "body": 11.96, "length": 51.18, "neck": [8.72, 39.6]},
      "patch": {
       "/parts/25/name": "Blade, .308 Winchester",
       "/parts/25/color": "#D9822B",
@@ -3608,21 +3608,21 @@
     "again": 0,
     "wrong": 0,
     "stuck": 0,
-    "backs": 0,
-    "helped": 0,
-    "seconds": 22.9
+    "backs": 2,
+    "helped": 1,
+    "seconds": 24.0
    },
    {
     "n": 2,
     "file": "pours/101.pour.gz",
     "cases": 14,
-    "right": 14,
+    "right": 12,
     "again": 0,
-    "wrong": 0,
+    "wrong": 2,
     "stuck": 0,
-    "backs": 0,
+    "backs": 2,
     "helped": 0,
-    "seconds": 19.5
+    "seconds": 24.4
    },
    {
     "n": 3,
@@ -3632,13 +3632,25 @@
     "again": 0,
     "wrong": 0,
     "stuck": 0,
-    "backs": 2,
+    "backs": 0,
     "helped": 0,
-    "seconds": 26.0
+    "seconds": 22.6
    },
    {
     "n": 4,
     "file": "pours/103.pour.gz",
+    "cases": 14,
+    "right": 14,
+    "again": 0,
+    "wrong": 0,
+    "stuck": 0,
+    "backs": 0,
+    "helped": 0,
+    "seconds": 21.3
+   },
+   {
+    "n": 5,
+    "file": "pours/104.pour.gz",
     "cases": 14,
     "right": 12,
     "again": 2,
@@ -3646,7 +3658,7 @@
     "stuck": 0,
     "backs": 0,
     "helped": 0,
-    "seconds": 21.0
+    "seconds": 21.3
    },
    {
     "n": 6,
@@ -3658,11 +3670,35 @@
     "stuck": 0,
     "backs": 0,
     "helped": 0,
-    "seconds": 18.4
+    "seconds": 22.1
    },
    {
-    "n": 7,
-    "file": "pours/106.pour.gz",
+    "n": 11,
+    "file": "pours/110.pour.gz",
+    "cases": 14,
+    "right": 9,
+    "again": 1,
+    "wrong": 4,
+    "stuck": 0,
+    "backs": 58,
+    "helped": 2,
+    "seconds": 49.3
+   },
+   {
+    "n": 13,
+    "file": "pours/112.pour.gz",
+    "cases": 14,
+    "right": 12,
+    "again": 0,
+    "wrong": 2,
+    "stuck": 0,
+    "backs": 0,
+    "helped": 0,
+    "seconds": 27.4
+   },
+   {
+    "n": 15,
+    "file": "pours/114.pour.gz",
     "cases": 14,
     "right": 13,
     "again": 0,
@@ -3670,115 +3706,79 @@
     "stuck": 0,
     "backs": 1,
     "helped": 0,
-    "seconds": 30.2
-   },
-   {
-    "n": 14,
-    "file": "pours/113.pour.gz",
-    "cases": 14,
-    "right": 12,
-    "again": 0,
-    "wrong": 2,
-    "stuck": 0,
-    "backs": 4,
-    "helped": 1,
-    "seconds": 22.3
+    "seconds": 24.6
    },
    {
     "n": 17,
     "file": "pours/116.pour.gz",
     "cases": 14,
-    "right": 13,
-    "again": 0,
+    "right": 11,
+    "again": 1,
+    "wrong": 0,
+    "stuck": 2,
+    "backs": 6,
+    "helped": 3,
+    "seconds": 115.0
+   },
+   {
+    "n": 20,
+    "file": "pours/119.pour.gz",
+    "cases": 14,
+    "right": 11,
+    "again": 2,
     "wrong": 1,
     "stuck": 0,
-    "backs": 0,
+    "backs": 1,
     "helped": 0,
-    "seconds": 27.0
+    "seconds": 20.0
    },
    {
-    "n": 19,
-    "file": "pours/118.pour.gz",
-    "cases": 14,
-    "right": 12,
-    "again": 0,
-    "wrong": 2,
-    "stuck": 0,
-    "backs": 0,
-    "helped": 0,
-    "seconds": 34.1
-   },
-   {
-    "n": 24,
-    "file": "pours/123.pour.gz",
+    "n": 26,
+    "file": "pours/125.pour.gz",
     "cases": 14,
     "right": 13,
-    "again": 0,
-    "wrong": 1,
+    "again": 1,
+    "wrong": 0,
     "stuck": 0,
-    "backs": 0,
+    "backs": 1,
     "helped": 0,
-    "seconds": 22.9
+    "seconds": 26.2
    },
    {
-    "n": 25,
-    "file": "pours/124.pour.gz",
+    "n": 27,
+    "file": "pours/126.pour.gz",
     "cases": 14,
     "right": 13,
     "again": 1,
     "wrong": 0,
     "stuck": 0,
     "backs": 2,
-    "helped": 0,
-    "seconds": 24.5
-   },
-   {
-    "n": 26,
-    "file": "pours/125.pour.gz",
-    "cases": 14,
-    "right": 12,
-    "again": 0,
-    "wrong": 2,
-    "stuck": 0,
-    "backs": 1,
-    "helped": 0,
-    "seconds": 26.4
-   },
-   {
-    "n": 27,
-    "file": "pours/126.pour.gz",
-    "cases": 14,
-    "right": 12,
-    "again": 0,
-    "wrong": 2,
-    "stuck": 0,
-    "backs": 0,
-    "helped": 0,
+    "helped": 1,
     "seconds": 23.4
    },
    {
-    "n": 28,
-    "file": "pours/127.pour.gz",
+    "n": 29,
+    "file": "pours/128.pour.gz",
     "cases": 14,
-    "right": 12,
-    "again": 2,
-    "wrong": 0,
+    "right": 13,
+    "again": 0,
+    "wrong": 1,
     "stuck": 0,
-    "backs": 0,
+    "backs": 2,
     "helped": 0,
-    "seconds": 21.5
+    "seconds": 23.6
    }
   ],
   "test": {
    "pours": 32,
-   "calibers": {"22-lr": 60, "308-win": 63, "357-mag": 61, "38-spl": 62, "38-tpc": 63, "45-acp": 60, "9mm-luger": 62},
+   "calibers": {"22-lr": 61, "308-win": 62, "357-mag": 60, "38-spl": 62, "38-tpc": 62, "45-acp": 58, "9mm-luger": 61},
    "cases": 448,
-   "right": 431,
-   "again": 5,
+   "right": 426,
+   "again": 8,
    "wrong": 12,
-   "stuck": 0,
-   "backs": 27,
-   "helped": 3
+   "stuck": 2,
+   "backs": 99,
+   "helped": 9
   },
   "live": "live.json",
   "views": {

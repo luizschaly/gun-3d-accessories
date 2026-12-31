@@ -27,20 +27,18 @@ import mujoco
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "generator"))
+sys.path[:0] = [str(HERE.parent / "generator"), str(HERE.parents[2] / "tools")]
+import ammo                                                  # noqa: E402
 import sorter as D                                           # noqa: E402  the design
 
-# rim ⌀, body ⌀, longest length, mass (g, estimated), neck (⌀, start)
-CASES = {
-    "22-lr": (7.06, 5.74, 15.6, .65, None),
-    "9mm-luger": (9.96, 9.8, 19.15, 3.9, None),
-    "38-tpc": (9.95, 9.8, 18.3, 3.7, None),
-    "357-mag": (11.18, 9.63, 32.77, 5.2, None),
-    "38-spl": (11.18, 9.63, 29.34, 4.4, None),
-    "45-acp": (12.19, 12.05, 22.81, 5.6, None),
-    "308-win": (12.01, 11.8, 51.18, 10.7, (8.72, 39.6)),
-}
-SHORTER = {"9mm-luger": .48, "38-tpc": .45}                  # how much shorter a fired case can be; .3 for the others
+# The cases, from calibers.json: rim ⌀, body ⌀, longest length, mass (g, estimated), neck (⌀, start). Not in the table's order: a seed
+# shuffles this list, so another order would be another pour
+ORDER = "22-lr", "9mm-luger", "38-tpc", "357-mag", "38-spl", "45-acp", "308-win"
+TABLE = ammo.load()
+assert sorted(ORDER) == sorted(TABLE), "ORDER and calibers.json don't have the same calibers"
+CASES = {i: (c["cartridge"]["rim_diameter"], c["cartridge"]["case_base_diameter"], c["case_length"], c["case_g"],
+             (c["neck_diameter"], c["shoulder_length"]) if "shoulder_length" in c else None) for i, c in ((i, TABLE[i]) for i in ORDER)}
+SHORTER = {i: TABLE[i]["fired_shorter"] for i in ORDER}      # how much shorter a fired case can be
 AGAIN, LOST = "again", "lost"                  # boxes: to be poured in once more; none
 BOXES = [AGAIN if b == "catch" else b for b in D.BOXES]      # those round the wheel, in the order the cases pass them
 
@@ -148,11 +146,10 @@ def run(seed, each=2, film=None, view="film", watch=None, keep=True, **changes):
     (without, a pour is a little quicker, and goes another way: which case errs in it is chance, only the score of many counts).
     """
     p = {**PARAMS, **changes}
-    known = json.loads((HERE.parents[2] / "calibers.json").read_text())["calibers"]
-    colors = {c["id"]: " ".join(f"{int(c['color'][i:i + 2], 16) / 255:.3f}" for i in (1, 3, 5)) + " 1" for c in known}
+    colors = {c["id"]: " ".join(f"{int(c['color'][i:i + 2], 16) / 255:.3f}" for i in (1, 3, 5)) + " 1" for c in TABLE.values()}
     rng = np.random.default_rng(seed)
     kinds = p["only"] or list(CASES); order = [c for c in kinds for _ in range(each * len(CASES) // len(kinds))]; rng.shuffle(order); n = len(order)
-    lengths = [CASES[c][2] - rng.uniform(0, SHORTER.get(c, .3)) for c in order]
+    lengths = [CASES[c][2] - rng.uniform(0, SHORTER[c]) for c in order]
     m = mujoco.MjModel.from_xml_string(source(p, order, lengths, rng, colors)); d = mujoco.MjData(m); w = p["rpm"] * 2 * np.pi / 60
     q0, v0, b0 = m.jnt_qposadr[m.body("case0").jntadr[0]], m.jnt_dofadr[m.body("case0").jntadr[0]], m.body("case0").id
     cup, wheel = (m.jnt_dofadr[m.joint(j).id] for j in ("cup", "wheel")); d.qpos[m.jnt_qposadr[m.joint("wheel").id]] = -np.radians(p["phase"])

@@ -1,23 +1,23 @@
 {
- "sim": "6374620232f2f41b",
+ "sim": "a22f338056056116",
  "test": {
   "pours": 32,
   "calibers": {
-   "22-lr": 60,
-   "308-win": 63,
-   "357-mag": 61,
+   "22-lr": 61,
+   "308-win": 62,
+   "357-mag": 60,
    "38-spl": 62,
-   "38-tpc": 63,
-   "45-acp": 60,
-   "9mm-luger": 62
+   "38-tpc": 62,
+   "45-acp": 58,
+   "9mm-luger": 61
   },
   "cases": 448,
-  "right": 431,
-  "again": 5,
+  "right": 426,
+  "again": 8,
   "wrong": 12,
-  "stuck": 0,
-  "backs": 27,
-  "helped": 3
+  "stuck": 2,
+  "backs": 99,
+  "helped": 9
  },
  "pours": [
   {
@@ -28,21 +28,21 @@
    "again": 0,
    "wrong": 0,
    "stuck": 0,
-   "backs": 0,
-   "helped": 0,
-   "seconds": 22.9
+   "backs": 2,
+   "helped": 1,
+   "seconds": 24.0
   },
   {
    "seed": 101,
    "file": "pours/101.pour.gz",
    "cases": 14,
-   "right": 14,
+   "right": 12,
    "again": 0,
-   "wrong": 0,
+   "wrong": 2,
    "stuck": 0,
-   "backs": 0,
+   "backs": 2,
    "helped": 0,
-   "seconds": 19.5
+   "seconds": 24.4
   },
   {
    "seed": 102,
@@ -52,13 +52,25 @@
    "again": 0,
    "wrong": 0,
    "stuck": 0,
-   "backs": 2,
+   "backs": 0,
    "helped": 0,
-   "seconds": 26.0
+   "seconds": 22.6
   },
   {
    "seed": 103,
    "file": "pours/103.pour.gz",
+   "cases": 14,
+   "right": 14,
+   "again": 0,
+   "wrong": 0,
+   "stuck": 0,
+   "backs": 0,
+   "helped": 0,
+   "seconds": 21.3
+  },
+  {
+   "seed": 104,
+   "file": "pours/104.pour.gz",
    "cases": 14,
    "right": 12,
    "again": 2,
@@ -66,7 +78,7 @@
    "stuck": 0,
    "backs": 0,
    "helped": 0,
-   "seconds": 21.0
+   "seconds": 21.3
   },
   {
    "seed": 105,
@@ -78,11 +90,35 @@
    "stuck": 0,
    "backs": 0,
    "helped": 0,
-   "seconds": 18.4
+   "seconds": 22.1
   },
   {
-   "seed": 106,
-   "file": "pours/106.pour.gz",
+   "seed": 110,
+   "file": "pours/110.pour.gz",
+   "cases": 14,
+   "right": 9,
+   "again": 1,
+   "wrong": 4,
+   "stuck": 0,
+   "backs": 58,
+   "helped": 2,
+   "seconds": 49.3
+  },
+  {
+   "seed": 112,
+   "file": "pours/112.pour.gz",
+   "cases": 14,
+   "right": 12,
+   "again": 0,
+   "wrong": 2,
+   "stuck": 0,
+   "backs": 0,
+   "helped": 0,
+   "seconds": 27.4
+  },
+  {
+   "seed": 114,
+   "file": "pours/114.pour.gz",
    "cases": 14,
    "right": 13,
    "again": 0,
@@ -90,103 +126,67 @@
    "stuck": 0,
    "backs": 1,
    "helped": 0,
-   "seconds": 30.2
-  },
-  {
-   "seed": 113,
-   "file": "pours/113.pour.gz",
-   "cases": 14,
-   "right": 12,
-   "again": 0,
-   "wrong": 2,
-   "stuck": 0,
-   "backs": 4,
-   "helped": 1,
-   "seconds": 22.3
+   "seconds": 24.6
   },
   {
    "seed": 116,
    "file": "pours/116.pour.gz",
    "cases": 14,
-   "right": 13,
-   "again": 0,
+   "right": 11,
+   "again": 1,
+   "wrong": 0,
+   "stuck": 2,
+   "backs": 6,
+   "helped": 3,
+   "seconds": 115.0
+  },
+  {
+   "seed": 119,
+   "file": "pours/119.pour.gz",
+   "cases": 14,
+   "right": 11,
+   "again": 2,
    "wrong": 1,
    "stuck": 0,
-   "backs": 0,
+   "backs": 1,
    "helped": 0,
-   "seconds": 27.0
+   "seconds": 20.0
   },
   {
-   "seed": 118,
-   "file": "pours/118.pour.gz",
-   "cases": 14,
-   "right": 12,
-   "again": 0,
-   "wrong": 2,
-   "stuck": 0,
-   "backs": 0,
-   "helped": 0,
-   "seconds": 34.1
-  },
-  {
-   "seed": 123,
-   "file": "pours/123.pour.gz",
+   "seed": 125,
+   "file": "pours/125.pour.gz",
    "cases": 14,
    "right": 13,
-   "again": 0,
-   "wrong": 1,
+   "again": 1,
+   "wrong": 0,
    "stuck": 0,
-   "backs": 0,
+   "backs": 1,
    "helped": 0,
-   "seconds": 22.9
+   "seconds": 26.2
   },
   {
-   "seed": 124,
-   "file": "pours/124.pour.gz",
+   "seed": 126,
+   "file": "pours/126.pour.gz",
    "cases": 14,
    "right": 13,
    "again": 1,
    "wrong": 0,
    "stuck": 0,
    "backs": 2,
-   "helped": 0,
-   "seconds": 24.5
-  },
-  {
-   "seed": 125,
-   "file": "pours/125.pour.gz",
-   "cases": 14,
-   "right": 12,
-   "again": 0,
-   "wrong": 2,
-   "stuck": 0,
-   "backs": 1,
-   "helped": 0,
-   "seconds": 26.4
-  },
-  {
-   "seed": 126,
-   "file": "pours/126.pour.gz",
-   "cases": 14,
-   "right": 12,
-   "again": 0,
-   "wrong": 2,
-   "stuck": 0,
-   "backs": 0,
-   "helped": 0,
+   "helped": 1,
    "seconds": 23.4
   },
   {
-   "seed": 127,
-   "file": "pours/127.pour.gz",
+   "seed": 128,
+   "file": "pours/128.pour.gz",
    "cases": 14,
-   "right": 12,
-   "again": 2,
-   "wrong": 0,
+   "right": 13,
+   "again": 0,
+   "wrong": 1,
    "stuck": 0,
-   "backs": 0,
+   "backs": 2,
    "helped": 0,
-   "seconds": 21.5
+   "seconds": 23.6
   }
  ]
 }

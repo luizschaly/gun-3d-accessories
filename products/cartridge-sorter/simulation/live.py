@@ -19,7 +19,7 @@ def model():
     """The model's XML and its cases, [caliber, length]."""
     rng = np.random.default_rng(1); D = S.D; r2 = lambda v: round(float(v), 2)      # noqa: E731
     order = [c for c in S.CASES for _ in range(EACH)]
-    lengths = [r2(S.CASES[c][2] - rng.uniform(0, S.SHORTER.get(c, .3))) for c in order]
+    lengths = [r2(S.CASES[c][2] - rng.uniform(0, S.SHORTER[c])) for c in order]
     xml = S.source({**S.PARAMS, **PLAY}, order, lengths, rng, dict.fromkeys(S.CASES, "1 1 1 1"))
     xml = xml.replace('cone="elliptic"/>', 'cone="elliptic" sleep_tolerance=".1"><flag sleep="enable"/></option>').replace('gravcomp="1"', 'gravcomp="1" sleep="init"').replace('memory="900M"', 'memory="48M"')
     return xml, [list(c) for c in zip(order, lengths)]

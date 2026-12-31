@@ -121,7 +121,8 @@ Both sit on the same drive gear: three screws from under the deck change one for
   computer in the hood measures its current and does what a hand on the crank would: when it gets heavy, a second back, then on again. After the fourth jam in a row
   it stops and blinks, and after three minutes it switches itself off.
 - **How strong it has to be:** 4 N m at the cup, which is 0.8 N m, 8 kg cm, on the motor's shaft. v4's test said so: with 1 or 2 N m at the cup it stalled on ordinary cases (33 and
-  35 of 56 right), with 3 it didn't (56 of 56). So a small N20 motor won't do. v7 at 4 N m got 431 of 448 right in 32 pours, and none jammed.
+  35 of 56 right), with 3 it didn't (56 of 56). So a small N20 motor won't do. v7 at 4 N m got 431 of 448 right in 32 pours, and none jammed; that
+  was with [the earlier case sizes](#what-the-test-says-and-doesnt).
 - **Which one:** the test turns the cup 15 times a minute, 75 turns of the motor. Pololu sells 25 mm motors with figures: its
   [medium-power 12 V ones](https://pololu.com/category/185/12v-medium-power-mp-25d-mm-gearmotors) draw 1.8 A held still, and the [20:1](https://pololu.com/product/3227/specs) makes 380
   turns a minute, so the 99:1 should make about 77, and hold about 19 kg cm when it is held still. That is worked out from the ratio: read its own page before you buy. Motors called JGA25-370 have
@@ -176,7 +177,7 @@ swap. With the motor also the motor, two screws M3 × 6 mm, the electronics and 
   Don't turn faster: at 90 turns a minute the test mixed far more cases.
 - **The crank gets stiff:** turn it back one turn, then go on.
 - **It gets stiff again at once:** look into the cup. A long case that leans on the bar has to be picked out and dropped on the pile.
-- **Nothing comes down:** look through the slot in the tube's outer side, and push the case that hangs there on with a pencil. In the test that happened in 2 pours of 128.
+- **Nothing comes down:** look through the slot in the tube's outer side, and push the case that hangs there on with a pencil. In the test that happened in 1 pour of 32, and with the earlier case sizes in 2 of 128.
 - **The motor's light blinks:** it backed off three times and the jam came back. Free the case, then press the button.
 - What lands in the boxes marked "once more" and "missed" goes back into the cup.
 - **Empty the .308 box after a dozen.** It is full then, and the next ones stay standing in the wheel's way.
@@ -184,19 +185,34 @@ swap. With the motor also the motor, two screws M3 × 6 mm, the electronics and 
 ## What the test says, and doesn't
 
 [`simulation/sorter_sim.py`](simulation/sorter_sim.py) pours 14 cases, two of each caliber, with chance lengths, and follows each into a
-box. They fall on the same shapes the printed parts are made from. 32 pours:
+box. They fall on the same shapes the printed parts are made from, and have the sizes in [`calibers.json`](../../calibers.json). 32 pours:
 
 | Went to | Cases |
 |---|---|
-| The right box | **431 of 448 (96.2 %)** |
-| A box to pour in once more | 5 |
-| A wrong box | 8 |
-| Beside the boxes | 4 |
-| Left in the machine | 0 |
+| The right box | **426 of 448 (95.1 %)** |
+| A box to pour in once more | 8 |
+| A wrong box | 7 |
+| Beside the boxes | 5 |
+| Left in the machine | 2, in 1 pour |
 
-By caliber, of 64 each: .308 63, .38 TPC 63, .38 Special 62, 9mm 62, .357 61, .22 60, .45 60.
+By caliber, of 64 each: .308 62, .38 TPC 62, .38 Special 62, 9mm 61, .22 61, .357 60, .45 58.
 
-**These could flatter it:** the design was picked on them, and on 64 more. So it got another 32 that nobody had looked at, at the motor's weaker 4 N m, and v6 got the same ones:
+What went wrong in the 32 pours:
+
+- **In the .308 box:** three .357 and a 9mm. When two cases come out of one slot of the cup and stand on each other in one pocket, they are as tall as a .308. Look through that box.
+- **In the .22 box:** a .38 Special, a .45 and a .308.
+- **It can still jam.** In one pour a .308 and a .357 wedged in the chute and stayed there. Of 96 earlier pours at the motor's 4 N m two jammed, before the last change to the boxes, which has nothing to do with it.
+- **One pour went badly without a jam:** the crank turned back 58 times, it took 49 seconds, and five of its 14 cases went astray.
+- **The .45 does worst:** three fell beside the boxes, two have to be poured in once more, one is in the .22 box.
+- **A few fly out of the cup:** pinched at the edge of the hole, they spring away. How a real case behaves there nobody knows.
+
+**This is a lower score than before.** Until December 2026 the test had its own list of case sizes, a little off the table: the bodies of the 9mm and .38 TPC 0.13 mm
+thinner, of the .308 0.16 and of the .45 0.04, and the .22 0.03 mm longer. The same 32 pours with those gave 431 of 448, and none jammed; the hand turned the crank back 27 times, now 99.
+So few cases and one jam can be chance: 58 of the 99 come from one pour. Nothing in the machine was changed for the new sizes.
+
+**Every other test on this page was made with those earlier sizes**, and not run again: the 32 new pours below, the motor's, the blades' heights, the choices weighed, and all of the earlier versions.
+
+**These could flatter it:** the design was picked on them, and on 64 more. So it got another 32 that nobody had looked at, at the motor's weaker 4 N m, and v6 got the same ones (both with the earlier sizes):
 
 | 32 new pours, 448 cases | v6 | v7 |
 |---|---|---|
@@ -208,17 +224,13 @@ By caliber, of 64 each: .308 63, .38 TPC 63, .38 Special 62, 9mm 62, .357 61, .2
 | Turned back | 142 times | 81 times |
 | Everything is sorted after, half of the pours | 50 s | **26 s** |
 
-- **What goes wrong most:** a .357, .38 Special or .45 in the .308 box. Two cases came out of one slot of the cup and stand on each other in one pocket, as tall as a .308. Look through that box.
-- **It can still jam.** Of 96 pours at the motor's 4 N m two did, before the last change to the boxes, which has nothing to do with it.
-- **A few fly out of the cup:** pinched at the edge of the hole, they spring away. How a real case behaves there nobody knows.
-
 **A helping hand is counted in.** When the crank stops twice in a row at the bar, the test takes that case out and drops it on the pile, as a person
-would. It did so three times in the first 32 pours, three times in the new ones. A wedged tube it leaves as it is.
+would. It did so nine times in the 32 pours; with the earlier sizes three times, and three times in the new ones. A wedged tube it leaves as it is.
 
 It can't tell:
 
 - **Nesting.** Its cases are solid. A real .22 or 9mm can slide into the mouth of a larger empty case and travel with it.
-- Dented, dirty or bulged cases, and plastic that flexes. Friction is assumed: 0.3 everywhere, also in the viewer's Friction, which reckons a bearing's drag from the weight that rests in it. What the hand or the motor presses aside at the crank's shaft isn't known. Where a case jams or is wedged its forces are far too high, 169 to 457 N at the most in each recorded pour: nothing in the test's machine bends, as plastic and brass would.
+- Dented, dirty or bulged cases, and plastic that flexes. Friction is assumed: 0.3 everywhere, also in the viewer's Friction, which reckons a bearing's drag from the weight that rests in it. What the hand or the motor presses aside at the crank's shaft isn't known. Where a case jams or is wedged its forces are far too high, 192 to 568 N at the most in each recorded pour: nothing in the test's machine bends, as plastic and brass would.
 - How long fired .38 TPC cases really are.
 - How well the gears run, how stiff the door is, and how long either lasts.
 - How strong the motor you buy is.
@@ -232,14 +244,14 @@ It can't tell:
 | `firmware/sorter/` | the motor's program, for an Arduino Nano; `drive.h` is its judgement, `firmware/test.cpp` tests that without one |
 | `generator/build.py` | writes `models/v7/`, `live.json` and `config.json`, with the assembly steps and the hand-entered slicer estimates (`SLICED`) |
 | `simulation/sorter_sim.py` | the physics test ([MuJoCo](https://mujoco.org)) |
-| `simulation/record.py` | runs the 32 pours (about 15 minutes on four cores) and records the first four and every later one with a mistake into `pours/`: `<seed>.pour.gz`, and beside it `<seed>.rubs.gz`, what the cases touched and how hard, for the viewer's Friction (60 to 95 kB each, about 1 MB in all, fetched only for that). Before it writes a pour it reads both back and stops if they don't agree with the run: the same frames, and every touch no more than 1 mm off its case |
+| `simulation/record.py` | runs the 32 pours (about 15 minutes on four cores) and records the first four and every later one with a mistake into `pours/`: `<seed>.pour.gz`, and beside it `<seed>.rubs.gz`, what the cases touched and how hard, for the viewer's Friction (65 to 220 kB each, about 1.3 MB in all, fetched only for that). Before it writes a pour it reads both back and stops if they don't agree with the run: the same frames, and every touch no more than 1 mm off its case |
 | `simulation/live.py` | the same model with a longer time step, for its Try it in the viewer (`live.json`) |
 | `models/v7/*.stl` | the parts, as they print. Not in git: they are in the [release of v7](https://github.com/luizschaly/gun-3d-accessories/releases/tag/cartridge-sorter-v7), or the generator makes them |
 | `models/v7/print-*.3mf` | the plates |
 | `models/v7/_assembly/`, `*_route.stl` | for the viewer: the parts as they stand, and the way one case of each caliber took |
 
-After a change to the design or the test: `simulation/record.py`, then `generator/build.py`, then `tools/print_3mf.py`. `build.py` warns when the pours are
-older than the design.
+After a change to the design, the test or a case's size in `calibers.json`: `simulation/record.py`, then `generator/build.py`, then `tools/print_3mf.py`. `build.py` warns when the pours are
+older than any of them.
 
 ## Next
 

@@ -14,7 +14,8 @@ python3 generator/build_foam.py            # the foam deck variant and its halve
 It writes `models/v10/<caliber>/*.stl`, refreshes the viewer's small copies of them (`viewer-meshes/`, with
 [`tools/viewer_meshes.py`](../../../tools/viewer_meshes.py)) and updates the computed fields of each caliber in
 `config.json` (sizes, layout, hole positions, support sizes, masses, file list, note). It reads each caliber's name,
-label, colour and `cartridge` (rim diameter, overall length, case base) from [`calibers.json`](../../../calibers.json)
+label, colour, `cartridge` (rim diameter, overall length, case base) and `clearance` (how much wider than the rim or the case a
+hole is) from [`calibers.json`](../../../calibers.json), which [`tools/ammo.py`](../../../tools/ammo.py) checks first: a missing or impossible size stops it with the caliber and the field,
 and its `capacity` from `config.json`, so to change a caliber edit those and run it again. The slicer print estimates
 are not computed and are left as they are. Every run checks a two-layer stack with stand-in rounds, the centre
 cassette and the rail columns for overlaps, that the rail columns are one piece and every part is watertight, and
@@ -36,7 +37,7 @@ Run it after `build.py`.
 
 Design rules worth knowing before changing anything:
 
-- Holes are hexagons 1.0 mm over the rim across flats, 45 % of the round deep (30 mm at most) on a 1.6 mm floor; the
+- Holes are hexagons 1.0 mm over the rim across flats (`clearance.over_rim`), 45 % of the round deep (30 mm at most) on a 1.6 mm floor; the
   layer pitch is floor + round length + 2 mm.
 - Walls between holes are at least 1.6 mm and grow up to 2.4 mm (1.8 mm on the .308) when there's room.
 - The centre cassette carries the tray above on its 6 mm end blocks, the rail columns on their tops; don't hollow the

@@ -7,7 +7,7 @@ What is in the folders of [the source](https://github.com/luizschaly/gun-3d-acce
 | Where | What |
 |---|---|
 | `products.json` | The products and their categories (the home page, the menus and the search list them by it), and where retired product links go ("moved") |
-| `calibers.json` | The seven calibers: id, name, label, colour, other names of the same cartridge (for the search), cartridge dimensions, a round's typical weight |
+| `calibers.json` | The seven calibers: id, name, label, colour, other names of the same cartridge (for the search), cartridge dimensions, a round's and an empty case's typical weight, how much wider than the rim or the case its holes are (`clearance`), how much shorter a fired case can be (`fired_shorter`) |
 | `products/<product>/` | One folder per product: README.md, config.json, generator/, models/, viewer-meshes/ |
 | `calibration/` | One print that checks the fits of the trays and the slider (pins, pocket, split joint, runner, frame corners, clip) before a set |
 | `index.html`, `site/` | The home page with its live 3D, and what every page of the website shares (site/README.md) |
@@ -18,6 +18,8 @@ What is in the folders of [the source](https://github.com/luizschaly/gun-3d-acce
 | `assets/` | Pictures, icons, the link preview |
 | `_config.yml` | The website's settings for GitHub Pages |
 | `tools/build_all.py` | Rebuilds every product from its generators in order, then runs the steps below |
+| `tools/ammo.py` | Reads calibers.json for every generator and the sorter's test, and stops when a size is missing or can't be right |
+| `tools/ammo_test.py` | Checks that, and that they all use the table's sizes (python) |
 | `tools/configpack.py` | Reads and writes the packed config.json files (templates, variants; see products/README.md) |
 | `tools/print_3mf.py` | Writes the print-ready 3MF projects (one per print) from the STL files |
 | `tools/viewer_meshes.py` | Makes the small copies of the models the viewer downloads |
@@ -46,7 +48,8 @@ the history still has them: `git clone --depth 1` leaves it out.
 
 ## Change something
 
-- **A caliber:** edit [`calibers.json`](../calibers.json), the one place its name, label, colour, dimensions and weight are written.
+- **A caliber:** edit [`calibers.json`](../calibers.json), the one place its name, label, colour, dimensions, clearances and weights are written.
+  After a change to a case's size run the sorter's test again before you rebuild: `python3 products/cartridge-sorter/simulation/record.py`, about 15 minutes.
 - **A shape:** edit the product's generator. Models, configs and the viewer's meshes are written by it: don't edit them by hand.
 - **A product:** see [Products and configs](../products/README.md).
 

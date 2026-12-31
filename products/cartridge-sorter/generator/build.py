@@ -311,7 +311,7 @@ NOTE = ("Tested in a physics simulation only, not as a machine: every fit and th
 
 def specs(cid, known, test):
     """What pushes this caliber out of the wheel, and by how much."""
-    k = [s[0] for s in D.STATIONS].index(cid); z, high = D.STATIONS[k][2], S.CASES[cid][2]; low = high - S.SHORTER.get(cid, .3); out = {}
+    k = [s[0] for s in D.STATIONS].index(cid); z, high = D.STATIONS[k][2], S.CASES[cid][2]; low = high - S.SHORTER[cid]; out = {}
     if cid == "22-lr": out["Leaves"] = "through a slit in the deck and down its own shaft into its box; one that misses it goes on to the sweeper, into the last box"
     else: out["Leaves at"] = f"blade {k} of {len(D.STATIONS) - 1}, {z:g} mm over the wheel's floor"
     out["Case length"] = f"{low:.2f} to {high:.2f} mm in the test"

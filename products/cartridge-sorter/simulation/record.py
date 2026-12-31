@@ -5,7 +5,7 @@
 
 Recorded are the first four pours, whatever they were, and of the others every one in which a case didn't reach its own box.
 Each becomes pours/<seed>.pour.gz, and what touches in it pours/<seed>.rubs.gz. pours/index.json lists them with their scores, and has the score of all 32 and the
-fingerprint of the test and the design they came from (generator/build.py warns when either has changed since).
+fingerprint of the test, the design and the cases' sizes they came from (generator/build.py warns when any has changed since).
 
 The file, gzipped, in the machine's axes, but z from the table up; mm:
 "POUR", uint32 length of a JSON header, the header, then unsigned LEB128 varints, each the zigzag difference from the
@@ -43,7 +43,8 @@ DESIGN = (HERE / "sorter_sim.py", HERE.parent / "generator" / "sorter.py")
 
 
 def fingerprint():
-    return hashlib.sha256(b"".join(f.read_bytes() for f in DESIGN)).hexdigest()[:16]
+    """Of the test, the design and the sizes of the cases."""
+    return hashlib.sha256(b"".join(f.read_bytes() for f in DESIGN) + json.dumps([S.CASES, S.SHORTER]).encode()).hexdigest()[:16]
 
 
 def axis(q):
@@ -201,7 +202,7 @@ def why(box, p):
     return f"in the box of the {NAMES[box]} cases"
 
 
-NAMES = {c["id"]: c["name"] for c in json.loads((HERE.parents[2] / "calibers.json").read_text())["calibers"]}
+NAMES = {i: c["name"] for i, c in S.TABLE.items()}
 
 
 def score(r):

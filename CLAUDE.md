@@ -8,8 +8,10 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
 ## Map
 
 - `products.json`: the products and their categories (the home page, the menus and the search list them by it); `moved` sends retired product links to a variant.
-- `calibers.json`: the seven calibers' name, label, colour, cartridge dimensions, a round's typical weight, and other names of the same
-  cartridge (`also`, for the home page's search; never another cartridge). Edit calibers here, then rebuild.
+- `calibers.json`: the seven calibers' name, label, colour, cartridge dimensions, a round's and an empty case's typical weight, the clearance of its holes (`clearance.over_rim`,
+  `over_case`), how much shorter a fired case can be (`fired_shorter`), and other names of the same
+  cartridge (`also`, for the home page's search; never another cartridge). The generators and the sorter's test read it only through `tools/ammo.py`, which checks it and stops at a missing or impossible size;
+  no generator keeps a copy or a default. Edit calibers here, then rebuild; after a change to a case's size also the sorter's `simulation/record.py` first.
 - `products/cartridge-inserts/`: stackable trays, v10. Variants `insert` (standard) and `foam` (foam deck, the default).
   Generators in `generator/`: `build.py` (tray, supports), `split.py` (halves), `build_foam.py` (foam deck), shared
   geometry in `geometry.py`, `layout.py`, `foam.py`;
@@ -24,9 +26,9 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
   `generator/build.py` writes the models and the config, with the hand-entered slicer estimates in `SLICED`; run `tools/print_3mf.py` after it (it adds each plate's layout to the config).
   `firmware/sorter/` is the motor's program for an Arduino; after a change to its `drive.h`: `g++ -std=c++11 -Wall firmware/test.cpp -o /tmp/t && /tmp/t`.
   `simulation/sorter_sim.py` is the physics test (MuJoCo) on the same shapes; `simulation/record.py` runs it and records pours for the
-  viewer's Simulate page (`pours/`: `<seed>.pour.gz`, and beside it `<seed>.rubs.gz`, what touched; about 15 min; rerun it after any change to the test or to `sorter.py`, then `build.py`). `simulation/live.py` is the same machine for its Try it in the viewer (`live.json`, which `build.py` writes).
+  viewer's Simulate page (`pours/`: `<seed>.pour.gz`, and beside it `<seed>.rubs.gz`, what touched; about 15 min; rerun it after any change to the test, to `sorter.py` or to a case's size in `calibers.json`, then `build.py`). `simulation/live.py` is the same machine for its Try it in the viewer (`live.json`, which `build.py` writes).
 - `calibration/`: one plate that tests the fits of the trays and sliders (not the sorter's or the can's). Its README maps each test to the constant it tunes.
-- `tools/`: `build_all.py` (rebuild everything), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`, `profiles.py` (the print profiles),
+- `tools/`: `build_all.py` (rebuild everything), `ammo.py` (reads and checks `calibers.json`; test: `python3 tools/ammo_test.py`), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`, `profiles.py` (the print profiles),
   `viewer_meshes.py`, `strips.py` (the order those two write meshes in; test: `python3 tools/strips_test.py`), `estimates.py`, `rubs.py` (where parts rub: the generators write it, `check.py` tests it), `pages.py` (the home page's cards, the docs' tables, navbars and search), `stamp.py`, `check.py`, `releases.py` (the STL files, in GitHub releases), `build_wasm.sh` (Stress's C++),
   `pictures.js` (takes the website's pictures from the viewer, and prints their place in the cards for `site/home.css`), `site_test.js` (the website in a browser), `parts_test.js` (the two readers of a product's parts), `friction_test.js` (the drag sums and every product's rubs), three node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor), `live_test.js` (the sorter's Try it),
   and for `print/`: `print_test.js` (node) and `slicer_check.py` (its files sliced).
