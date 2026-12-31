@@ -240,7 +240,7 @@ def opens(front, bay):
 
 
 def opening(w):
-    """Free, its feet out and every drawer shut: does the pull that opens the first one tip the column? With a pull front it does, at the worst filling, in a column of any height, even with the softest strip: this has to be so, for Build it, the README and
+    """Free, its feet out and every drawer shut: does the pull that opens the first one tip the column? With a pull front it does, at the worst filling, in a column of any height, even with the softest strip: this has to be so, for the assembly, the README and
     the Playground say it (numbers(), opens_n). Told: the pull that a knob front takes once it is turned, with what drags in its runners, by the lightest and the heaviest drawer: about what tips the lightest column of COLUMN. So a hand holds the
     frame with either. Not in it: a light frame may slide on its rubber feet before it tips, and then the drawer doesn't open; that needs the same hand."""
     soft = {bay: FR.strip_drag(bay, FR.SPONGE_MPA[0]) + opens("knob", bay) for bay in M.BAYS}

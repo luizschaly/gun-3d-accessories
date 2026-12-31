@@ -16,7 +16,7 @@ Two kinds of plates:
                    outlines on the product's bed ("print": {"bed": [180, 180]}; without it 256 x 256 mm). A part's row, in
                    "print_parts" or the version's "accessories", says how it prints: "profile" (profiles.py) and "brim". "change": the
                    height of a filament change. Each entry gets its parts' places, "layout": [[x, y, degrees], ...] from the bed's
-                   middle, which Build it draws
+                   middle
 
 Written where the config says, or next to the caliber's STL files as <caliber>_print-<plate>.3mf, byte for byte the same on every run
 (fixed zip dates). To keep them small in git, the triangles are in strips and the vertices numbered as they come up (strips.py),
@@ -57,7 +57,7 @@ DATE = (2026, 1, 1, 0, 0, 0)
 
 # ---------------------------------------------------------------- plates
 def plates(c):
-    """[(key, name, material, [(file, name, brim mm)], colour change, note, short: what of the note Build it's card shows, whole sentences, more: what the rest of the note is about)] for one caliber entry of the trays."""
+    """[(key, name, material, [(file, name, brim mm)], colour change, note, short: what of the note the printing guide shows, whole sentences, more: what the rest of the note is about)] for one caliber entry of the trays."""
     f = c["files"]
     sp = c["split"]
     halves = [(sp["files"]["half"], "Tray half", 0)] * 2 if sp.get("same_half") else \
@@ -302,7 +302,7 @@ def write_3mf(path, title, objects, change=None):
 
 
 def asks(parts):
-    """What Build it's print panel says to set, for parts [(name, {setting: value}, brim)]: "set" [walls, infill %, solid layers on top, below]
+    """What the printing guide says to set, for parts [(name, {setting: value}, brim)]: "set" [walls, infill %, solid layers on top, below]
     for most of them, "but" [[name, *set], ...] for the others, "yours" when the file leaves the walls and solid layers to the
     slicer's profile, "brims" [[name, mm], ...], and "on" [[name, how many], ...] when there is more than one part."""
     spec = lambda s: [{**FULL, **s}[k] if k != "fill_density" else int(s[k][:-1]) for k in ("perimeters", "fill_density", "top_solid_layers", "bottom_solid_layers")]      # noqa: E731

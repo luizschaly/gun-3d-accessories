@@ -140,7 +140,7 @@ const Site = (() => {
   const page = (title, sub, href, icon, words = "") => ({ title, sub, href: root + href, icon, words });
   commands("", () => [...document.querySelectorAll(".nav .goods > div")].map(k => { const name = k.getAttribute("aria-label"); return [name, [...k.querySelectorAll("a")].map(a => ({ title: a.querySelector("b").textContent, sub: a.querySelector("small").textContent, href: a.href, icon: "box", words: `${name} product ${a.dataset.words}` }))]; }));      // the products, by category, as the navbar has them; the viewer's come from its own list (viewer/commands.js)
   commands("Viewer", () => [
-    page("Try it", "Pick it up, open a drawer, drop it", "viewer.html#cartridge-slider/try", "try", "physics"), page("Build it", "What to buy, print and put together", "viewer.html#cartridge-slider/build", "build", "assembly steps print files download"), page("Playground", "Plan a wall of frames", "viewer.html#cartridge-slider/playground", "wall", "shelf layout"), page("Stress", "What a wall of full drawers carries, in the Playground", "viewer.html#cartridge-slider/playground//stress", "stress", "strength load shelf board"),
+    page("Try it", "Pick it up, open a drawer, drop it", "viewer.html#cartridge-slider/try", "try", "physics"), page("How it goes together", "What to buy and print, and its steps", "print.html#see/cartridge-slider", "build", "build it assembly steps print files download"), page("Playground", "Plan a wall of frames", "viewer.html#cartridge-slider/playground", "wall", "shelf layout"), page("Stress", "What a wall of full drawers carries, in the Playground", "viewer.html#cartridge-slider/playground//stress", "stress", "strength load shelf board"),
   ]);
   commands("Site", () => [
     page("Home", "", "", "home"), page("Docs", "Where everything is explained", "docs/", "book"), page("How to use the viewer", "Its pages, tools and keys", "docs/viewer.html", "book", "manual help keyboard"), page("Print the calibration plate", "One plate that tests how trays, runners and clips fit", "calibration/", "book", "fit test"),
@@ -193,6 +193,10 @@ const Site = (() => {
   for (const t of ["pageswap", "pagereveal"]) addEventListener(t, e => { const v = e.viewTransition; if (v) for (const k of ["ready", "finished"]) v[k].catch(() => {}); });      // the fade between two pages may be cut short
   addEventListener("hashchange", () => { if (P.box && P.box.open) P.box.close(); });      // Back, with the search open: its entries were for the view that was here
   for (const b of document.querySelectorAll(".search")) { b.addEventListener("click", palette); const s = b.querySelector("span"); if (s) s.innerHTML = caps("Ctrl+K"); }
+
+  // ---------------------------------------------------------------- the printing list's number, in the navbar of every page: how many items are in it (print/list.js, which every page loads after this)
+  const counted = () => { if (typeof PrintList !== "object") return; const n = PrintList.count(); for (const c of document.querySelectorAll(".nav .count")) { c.hidden = false; c.textContent = n; c.closest("a").setAttribute("aria-label", `Printing list, ${n} item${n === 1 ? "" : "s"}`); } };
+  document.addEventListener("printlist", counted); addEventListener("DOMContentLoaded", counted);
 
   return { root, mac, units, goTo, partOf, unfold, esc, icon, icons, keep, tint, slide, palette, commands, caps, calm, still, opened, timeOf, move, stop, flow, typing };
 })();

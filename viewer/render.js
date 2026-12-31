@@ -4,7 +4,7 @@
 // An item: {m, off, col, name, ...}. The parts of a product also have kind, layer and what moves them (parts.js).
 let items = [];
 const visible = it => Pieces.seen(it) && (mode !== "playground" || Pieces.apart() || !playShut(it));      // what is isolated or hidden is out of sight (select.js); then a shut drawer's inside may be what one wants to see
-// One picture for each frame of the screen: redraw() asks for it, unless a page's own clock runs (tick(): Build it, Simulate, Try it), which draws anyway.
+// One picture for each frame of the screen: redraw() asks for it, unless a page's own clock runs (tick(): the assembly, Simulate, Try it), which draws anyway.
 let frame = 0, ticking = 0, blank = true;              // blank: nothing drawn yet. An empty stage isn't worth the wait for the shaders: the first picture is the first with something on it
 function draw(rested) {
   cancelAnimationFrame(frame); frame = 0; if (!gl) return; if (rested !== true) pace();
@@ -34,7 +34,7 @@ function inRoom([lo, hi]) {                            // how much of a box's pl
 function frameAll(keepAngle, given, ms, look) {        // look: from these two angles
   if (mode === "simulate" && !given) { simLook("All", keepAngle); return; }      // the machine, not the cases that flew off
   if (mode === "live" && !given) { liveLook("All", keepAngle); return; }
-  if (!given) given = mode === "try" ? TR.box : mode === "build" ? BD.on && BD.on.box : null;      // the whole scene as it starts, wherever things are now; or a step's
+  if (!given) given = mode === "try" ? TR.box : buildBox();      // the whole scene as it starts, wherever things are now; or a step's
   const b = given || bounds(items) || bounds(items, true);
   if (!b) { redraw(); return; }
   const [lo, hi] = b, to = { target: lo.map((x, a) => (x + hi[a]) / 2) }, now = { ...cam, ...(move && move.to) };
@@ -80,7 +80,6 @@ const arrive = () => { A.hand = true; if (move) { Object.assign(cam, move.to); m
 // The cut keeps the side away from the default camera: x below the plane, y above it, z below it. "Flip" keeps the other side.
 const SEC_SIGN = { x: 1, y: -1, z: 1 };
 function clipPlane() {
-  if (LOOK.grow != null) return [0, 0, 1, LOOK.grow];      // being printed: only up to there (build.js)
   const a = $("sec").value, b = a && bounds(items, true);
   if (!b) return [0, 0, 0, 1];
   const i = "xyz".indexOf(a), into = (b[1][i] - b[0][i]) * (+$("secpos").value / 1000), pos = b[0][i] + into;
@@ -120,10 +119,9 @@ canvas.addEventListener("pointerup", e => {
   else if (mode === "simulate" && click && simClick(e)) lastTap = 0;      // on a case: follow it
   else if (mode === "live" && click && liveClick(e)) lastTap = 0;          // on a case: take it out
   else if (mode === "current" && click && e.pointerType === "mouse") partClick(e);
-  else if (mode === "build" && click && e.pointerType === "mouse") pieceClick(e);      // on a piece of the print bed: the card stays with it (printing.js)
   // double-tap resets the view (touch screens don't send dblclick reliably)
   else if (e.pointerType !== "mouse" && ms < 300 && moved < 12) {
-    if (performance.now() - lastTap < 350) { look2(e); lastTap = 0; } else { lastTap = performance.now(); if (mode === "current") partClick(e); else if (mode === "build") pieceClick(e); }
+    if (performance.now() - lastTap < 350) { look2(e); lastTap = 0; } else { lastTap = performance.now(); if (mode === "current") partClick(e); }
   }
 });
 canvas.addEventListener("pointercancel", e => { if (Pieces.drop(e, true)) return; if (ED.hand && ED.hand.id === e.pointerId) editLet(); if (LV.grab && LV.grab.id === e.pointerId) liveLet(); ptrs.delete(e.pointerId); pinch = 0; mid = null; tap = null; handOff(); });
@@ -146,10 +144,10 @@ canvas.addEventListener("pointermove", e => {
   if (Pieces.drag(e)) return;
   if (ED.hand && ED.hand.id === e.pointerId) { editDrag(e); return; }
   if (LV.grab && LV.grab.id === e.pointerId) { liveDrag(e); return; }
-  if (!ptrs.has(e.pointerId)) { if (e.pointerType === "mouse") { if (mode === "current") partHover(e); else if (mode === "live") liveHover(e); else if (mode === "build") pieceOver(e); } return; }
+  if (!ptrs.has(e.pointerId)) { if (e.pointerType === "mouse") { if (mode === "current") partHover(e); else if (mode === "live") liveHover(e); } return; }
   const [x0, y0] = ptrs.get(e.pointerId), dx = e.clientX - x0, dy = e.clientY - y0;
   ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-  if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) { tap = null; pieceLet(); }      // the view turns: the card is not for what goes by under the pointer
+  if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) tap = null;      // the view turns
   if (ptrs.size > 2) return;
   if (held && ptrs.size === 1) { if (held.on || Math.hypot(e.clientX - held.x, e.clientY - held.y) > 4) drawerPull(held, e); return; }
   handOff();

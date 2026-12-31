@@ -1,7 +1,7 @@
 # GitHub Pages builds the site with Jekyll. index.html (the home page) and viewer.html go out as they are; every README.md and
 # docs/*.md becomes a page in _layouts/default.html, whose list of pages is _data/docs.json. The settings below are those pages' link preview.
 title: Gun 3D accessories
-description: 3D-printable cartridge storage for seven calibers, stackable trays, frames with drawers and a pocket can, and a machine that sorts fired, empty cases, in an interactive 3D viewer with a print planner.
+description: 3D-printable cartridge storage for seven calibers, stackable trays, frames with drawers and a pocket can, and a machine that sorts fired, empty cases, in an interactive 3D viewer and a printing list.
 url: https://luizschaly.github.io
 baseurl: /gun-3d-accessories
 defaults:

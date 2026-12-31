@@ -391,7 +391,7 @@ def accessories(places, w):
                     f"{B.HANDLE_FRAMES} frames. Not printed yet."}
 
 
-# ---------------------------------------------------------------- Build it's pictures
+# ---------------------------------------------------------------- the assembly's pictures
 def moved(a, b, k=1):
     return [round(p + k * q, 3) + 0.0 for p, q in zip(a, b)]
 
@@ -422,7 +422,7 @@ def card_moves(cal, front):
 
 
 def animation(cid, places, w):
-    """How Build it puts it together (viewer/anim.js): a drawer from its parts, a wall from empty frames, the drawers into it and the first one filled; then, a part of its own ("phase": "carry"), how two frames are carried. One list for both
+    """How the viewer puts it together (viewer/anim.js): a drawer from its parts, a wall from empty frames, the drawers into it and the first one filled; then, a part of its own ("phase": "carry"), how two frames are carried. One list for both
     kinds of drawer and both fronts: an item or a step that isn't for all says for which. Every part goes the way its check moves it (goes_together, card_way, pull_way, hooks_in, divider_goes, feet, handle_goes, cover_swaps, tie_reaches; the runners'
     stop_comes_out the other way round), and "at" is where it is in the end: the drawer is put together where it will be, the wall comes later.
     The wall is two columns, for a column that is carried stands between others: two frames, whose lowest drawer is the one that is made, and one. A knob front lies over the clips at its bay, so there they come out with the drawers open, before the column
@@ -641,7 +641,7 @@ def brim(name):
 
 def print_files(cid, foam):
     """What to print, in order. "front": with that front only. "per": "drawer": so many for each drawer; "once": a test; "clips": how many are on it;
-    "say": its step in Build it, in a sentence (a test's: what to do with it), in place of the note; "short": what of that Build it's card shows, whole sentences."""
+    "say": what the printing guide says of it, in a sentence (a test's: what to do with it), in place of the note; "short": what a plate and a piece say of that there, whole sentences."""
     kind, bay = "-foam" if foam else "", M.caliber(cid).bay
 
     def plate(name, material, parts, note, file=None, **kw):

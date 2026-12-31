@@ -174,7 +174,7 @@ halves of one tray on a 180 × 180 mm bed), the same two for the foam deck (`_pr
 parts of one layer, with brims on the rail columns, and on the .308 cassette) and `_print-lid.3mf` (PETG, 3 mm brim,
 with the filament change for the two-colour label: the bottom 0.6 mm in the first colour). They carry the brims and the
 15 % gyroid infill as per-object settings, and no printer or filament profile: PrusaSlicer uses yours, so pick PLA or
-PETG before slicing. Made by `tools/print_3mf.py`; the viewer has them under **Build it**, **Files**.
+PETG before slicing. Made by `tools/print_3mf.py`; they are under [**Files** in the printing guide](https://luizschaly.github.io/gun-3d-accessories/print.html#see/cartridge-inserts/9mm-luger/insert).
 
 Standard tray print time and filament (PrusaSlicer 2.7.2 estimates at MK3S-class speeds, PLA, not timed prints; the
 foam deck's are in [its table](#foam-deck)):
@@ -191,8 +191,8 @@ foam deck's are in [its table](#foam-deck)):
 
 The supports for one layer (centre cassette and lid, 2 rail columns), PETG: see the table above.
 
-The per-part figures are in `config.json` (`print_estimate`). The viewer's **Rounds and nozzle** (under **Build it**) adds them up for any
-number of rounds.
+The per-part figures are in `config.json` (`print_estimate`). The website's [printing list](https://luizschaly.github.io/gun-3d-accessories/print.html) adds them up for any
+number of trays.
 
 - **Materials:** trays in PLA or PETG (PETG for any set that rides in a car); cassettes, lids and rail columns in PETG. Dry the
   silica beads, not the cassettes.
@@ -265,8 +265,8 @@ Besides what every product has (see [the viewer's manual](../../docs/viewer.md))
 
 - The Editor's card picks the deck (**Foam** or **Standard**), its **Details** 1 to 3 trays, and its **Pieces** hide the supports. With the foam
   deck the pads show dark grey in the trays.
-- **Split in half** (in **Details**) shows each tray as its two halves, the second one darker; the Details and the print
-  plan switch to the halves too. The `split` flag turns it on: [`#cartridge-inserts/v10/9mm-luger/insert/1/split`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/9mm-luger/insert/1/split).
+- **Split in half** (in **Details**) shows each tray as its two halves, the second one darker; the Details and the steps
+  in 3D switch to the halves too. The `split` flag turns it on: [`#cartridge-inserts/v10/9mm-luger/insert/1/split`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/9mm-luger/insert/1/split).
 - The view is kept in the address: [`#cartridge-inserts/v10/308-win/insert/2`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/308-win/insert/2)
   opens a 2-layer standard .308 stack; `foam` in place of `insert` the foam deck. Add `nocas` to the flags to hide
   the supports. Links from before the product selector (without `cartridge-inserts/`) still work, and so do the foam
@@ -274,9 +274,8 @@ Besides what every product has (see [the viewer's manual](../../docs/viewer.md))
 - **Rounds** places rounds in the holes, filled front to back on every layer, from none to a full tray. They are
   stand-ins drawn from the rim diameter and overall length in `config.json`, not cartridge models. In the address the
   count is a flag: [`#cartridge-inserts/v10/9mm-luger/insert/2/r60`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/9mm-luger/insert/2/r60).
-- **Rounds and nozzle** (under **Build it**) takes a number of rounds and lists the trays and support parts it needs, with filament, print time
-  for the 0.4 or 0.6 mm nozzle, silica gel, foam sheet and stack height. Enter a price per kg to see the filament cost (it is kept
-  in your browser only). The `plan` flag opens it: [`#cartridge-inserts/v10/308-win/insert/1/plan`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/v10/308-win/insert/1/plan).
+- **Add to printing list** puts the tray on show on the [printing list](https://luizschaly.github.io/gun-3d-accessories/print.html), which takes a number of trays and has the pieces, filament, print time for the 0.4 or 0.6 mm nozzle, silica gel and foam sheet
+  for all of them, laid out for your printer. Enter a price per kg in its guide to see the filament's cost (it is kept in your browser only). **How it goes together** says how high a tray stands, for the box it goes into.
 
 ## Notes
 

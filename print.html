@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Printing list | Gun 3D</title>
+<meta name="description" content="What you want to print, from every product, on as few plates as your printer needs: the pieces, the colours, the plates and their time.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="canonical" href="https://luizschaly.github.io/gun-3d-accessories/print.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A printing list">
+<meta property="og:description" content="What to print, from every product, on as few plates as your printer needs.">
+<meta property="og:image" content="https://luizschaly.github.io/gun-3d-accessories/assets/preview.jpg">
+<!-- The printing list, and the guide to print it. The views are filled by print/page.js; tools/pages.py copies the navbar and the foot from index.html. The worker's scripts, in the order it loads them (print/plates.js): -->
+<meta name="work" content="print/pack.js?v=08f15236">
+<meta name="work" content="print/printers.js?v=5d95de2e">
+<meta name="work" content="print/threemf.js?v=b5451b40">
+<meta name="work" content="print/work.js?v=1bd802ad">
+<link rel="preload" href="site/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/site.css?v=109783d8">
+<link rel="stylesheet" href="print/print.css?v=5fb06f7a">
+<script>{ const to = document.documentElement; to.classList.add("top"); if ((performance.getEntriesByType("navigation")[0] || {}).type === "back_forward") to.classList.add("back"); } try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}</script>
+</head>
+<body>
+<button class="skip btn" id="skip">Skip to the list</button>
+<!-- navbar -->
+<header class="nav">
+  <a class="logo" href="./" aria-label="Gun 3D accessories, home"><svg viewBox="-28 -28 56 56" aria-hidden="true"><polygon class="mid" points="8.0,4.6 0.0,9.2 -8.0,4.6 -8.0,-4.6 -0.0,-9.2 8.0,-4.6"/><circle class="dot" r="4.6"/><polygon class="hex" fill="#3E6FB0" points="26.1,4.6 18.1,9.2 10.2,4.6 10.2,-4.6 18.1,-9.2 26.1,-4.6"/><polygon class="hex" fill="#C8463D" points="17.0,20.3 9.1,24.9 1.1,20.3 1.1,11.1 9.1,6.5 17.0,11.1"/><polygon class="hex" fill="#3F9A5B" points="-1.1,20.3 -9.1,24.9 -17.0,20.3 -17.0,11.1 -9.1,6.5 -1.1,11.1"/><polygon class="hex" fill="#2B8C93" points="-10.2,4.6 -18.1,9.2 -26.1,4.6 -26.1,-4.6 -18.1,-9.2 -10.2,-4.6"/><polygon class="hex" fill="#8E5BA6" points="-1.1,-11.1 -9.1,-6.5 -17.0,-11.1 -17.0,-20.3 -9.1,-24.9 -1.1,-20.3"/><polygon class="hex" fill="#D9822B" points="17.0,-11.1 9.1,-6.5 1.1,-11.1 1.1,-20.3 9.1,-24.9 17.0,-20.3"/></svg><span>Gun 3D</span></a>
+  <nav class="links" aria-label="Site">
+    <i class="hover" aria-hidden="true"></i>
+    <div><button aria-expanded="false">Products<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>
+      <div class="sheet plate"><div class="goods">
+        <!-- goods -->
+        <div role="group" aria-label="Ammo storage"><p aria-hidden="true">Ammo storage</p>
+          <a href="viewer.html#cartridge-slider" data-words="3D printed boxes drawers frames modular case wall stack sealed rounds bullets ammunition cabinet organizer organiser container"><img src="assets/site/slider.webp" width="428" height="236" alt="" loading="lazy"><b>Cartridge slider</b><small>Frames with drawers, clipped into a wall</small></a>
+          <a href="viewer.html#cartridge-inserts" data-words="3D printed tray insert layers stackable rack holder rounds bullets ammunition organizer organiser"><img src="assets/site/inserts.webp" width="428" height="236" alt="" loading="lazy"><b>Cartridge inserts</b><small>Trays that stack in a box</small></a>
+          <a href="viewer.html#pocket-can" data-words="3D printed box tin jar puck twist lock screw lid round carry pouch holder cartridge rounds bullets ammunition organizer organiser container"><img src="assets/site/can.webp" width="428" height="236" alt="" loading="lazy"><b>Pocket can</b><small>A small round can that turns shut</small></a></div>
+        <div role="group" aria-label="Ammo reloading"><p aria-hidden="true">Ammo reloading</p>
+          <a href="viewer.html#cartridge-sorter" data-words="3D printed brass casings shells spent empties sorting separator machine"><img src="assets/site/sorter.webp" width="428" height="236" alt="" loading="lazy"><b>Cartridge sorter</b><small>Sorts fired, empty cases by their height</small></a></div>
+        <!-- /goods -->
+      </div></div></div>
+    <div><button aria-expanded="false">Viewer<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>
+      <div class="sheet plate"><div class="tools">
+        <a href="viewer.html#cartridge-slider" data-icon="editor"><b>Editor</b><small>Look inside, and change its parts</small></a>
+        <a href="viewer.html#cartridge-slider/try" data-icon="try"><b>Try it</b><small>Pick it up, open it, drop it</small></a>
+        <a href="print.html#see/cartridge-slider" data-icon="build"><b>How it goes together</b><small>What to buy and print, and its steps</small></a>
+        <a href="viewer.html#cartridge-slider/playground" data-icon="wall"><b>Playground</b><small>Plan a wall, and see what it carries</small></a>
+      </div></div></div>
+    <a href="docs/">Docs</a>
+  </nav>
+  <span class="push"></span>
+  <button class="btn bare search" data-icon="search" aria-label="Search"><b>Search</b><span aria-hidden="true"></span></button>
+  <a class="btn prints" href="print.html" aria-current="true">Printing list<b class="count" hidden></b></a>
+  <a class="btn icon bare" href="https://github.com/luizschaly/gun-3d-accessories" data-icon="github" title="Source on GitHub" aria-label="Source on GitHub"></a>
+  <a class="btn main cta" href="viewer.html#cartridge-slider">Open the viewer</a>
+  <button class="btn icon bare menubtn" data-icon="menu" aria-label="Menu" aria-expanded="false"></button>
+</header>
+<!-- /navbar -->
+<main>
+  <section class="view two" id="view-list" hidden><div id="rows"></div><aside class="plate" id="panel" aria-label="Your printer" hidden></aside></section>
+  <section class="view" id="view-share" hidden></section>
+  <section class="view" id="view-guide" hidden></section>
+  <section class="view" id="view-see" hidden></section>
+  <p class="sr" id="said" role="status"></p>
+  <noscript><h1>Printing list</h1><p class="lead">This page works out what to print in your browser, and needs JavaScript for it. Every product's print files are in its design notes, under Docs.</p></noscript>
+</main>
+<!-- foot -->
+<footer class="foot"><div>
+  <div><a class="logo" href="./" aria-label="Gun 3D accessories, home"><svg viewBox="-28 -28 56 56" aria-hidden="true"><polygon class="mid" points="8.0,4.6 0.0,9.2 -8.0,4.6 -8.0,-4.6 -0.0,-9.2 8.0,-4.6"/><circle class="dot" r="4.6"/><polygon class="hex" fill="#3E6FB0" points="26.1,4.6 18.1,9.2 10.2,4.6 10.2,-4.6 18.1,-9.2 26.1,-4.6"/><polygon class="hex" fill="#C8463D" points="17.0,20.3 9.1,24.9 1.1,20.3 1.1,11.1 9.1,6.5 17.0,11.1"/><polygon class="hex" fill="#3F9A5B" points="-1.1,20.3 -9.1,24.9 -17.0,20.3 -17.0,11.1 -9.1,6.5 -1.1,11.1"/><polygon class="hex" fill="#2B8C93" points="-10.2,4.6 -18.1,9.2 -26.1,4.6 -26.1,-4.6 -18.1,-9.2 -10.2,-4.6"/><polygon class="hex" fill="#8E5BA6" points="-1.1,-11.1 -9.1,-6.5 -17.0,-11.1 -17.0,-20.3 -9.1,-24.9 -1.1,-20.3"/><polygon class="hex" fill="#D9822B" points="17.0,-11.1 9.1,-6.5 1.1,-11.1 1.1,-20.3 9.1,-24.9 17.0,-20.3"/></svg><span>Gun 3D</span></a><p>3D-printable storage for cartridges, and a machine that sorts fired, empty cases.</p></div>
+  <div><h2>Products</h2><ul><li><a href="viewer.html#cartridge-slider">Cartridge slider</a></li><li><a href="viewer.html#cartridge-inserts">Cartridge inserts</a></li><li><a href="viewer.html#pocket-can">Pocket can</a></li><li><a href="viewer.html#cartridge-sorter">Cartridge sorter</a></li></ul></div>
+  <div><h2>Viewer</h2><ul><li><a href="viewer.html#cartridge-slider">Editor</a></li><li><a href="viewer.html#cartridge-slider/try">Try it</a></li><li><a href="print.html#see/cartridge-slider">How it goes together</a></li><li><a href="viewer.html#cartridge-slider/playground">Playground</a></li></ul></div>
+  <div><h2>Docs</h2><ul><li><a href="docs/">Overview</a></li><li><a href="docs/viewer.html">Using the viewer</a></li><li><a href="calibration/">Calibration plate</a></li><li><a href="https://github.com/luizschaly/gun-3d-accessories">Source on GitHub</a></li></ul></div>
+</div></footer>
+<!-- /foot -->
+<script src="site/site.js?v=5b768893"></script>
+<script src="viewer/files.js?v=fabc7fcf"></script>
+<script src="viewer/config.js?v=c4a1652d"></script>
+<script src="print/parts.js?v=6045b5b3"></script>
+<script src="print/list.js?v=183cd6eb"></script>
+<script src="print/printers.js?v=5d95de2e"></script>
+<script src="print/threemf.js?v=b5451b40"></script>
+<script src="print/order.js?v=a9b08b22"></script>
+<script src="print/plates.js?v=1d94da29"></script>
+<script src="print/guide.js?v=96f6b436"></script>
+<script src="print/page.js?v=8fdbce3b"></script>
+</body>
+</html>

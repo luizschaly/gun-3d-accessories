@@ -63,7 +63,7 @@ CARD_STEPS = 0.1, 0.05       # mm: how the card's way is searched, along y and u
 
 def pull_way(cal):
     """How a card comes out of the pull front: ([(back, up, how far its upper edge leans back, degrees)] from its seat until it is out, about its lower back edge, that edge's (y, z), what is left beside it). Searched from the side,
-    everything of a card at once against the section through a bump. The front prints on its back and the card lying: neither grows along y. Build it draws it so (build.py)."""
+    everything of a card at once against the section through a bump. The front prints on its back and the card lying: neither grows along y. The viewer draws it so (build.py)."""
     bay, head, seat, cards = cal.bay, F.pull_front(cal.bay), F.seat(cal.bay, "pull"), add(card_parts(cal, "pull").values())
     if M.BAYS[bay].drawers > 1:
         head += head.translate((0, 0, -DRAWER_STEP))

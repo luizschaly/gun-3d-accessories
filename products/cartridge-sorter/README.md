@@ -7,8 +7,8 @@ drawn for the seven calibers in [`calibers.json`](../../calibers.json).
   physics test, with everything that went wrong.
 - **[Play with it](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-sorter/live)**: drop cases in and turn the crank yourself, worked out live.
 - **[Why it is built this way](#every-choice-weighed)**: each engineering choice, what speaks for it, and whether it stayed.
-- **[Build it](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-sorter/build)**: what to buy, the twelve prints and how it
-  goes together, step by step.
+- **[How it goes together](https://luizschaly.github.io/gun-3d-accessories/print.html#see/cartridge-sorter)**: what to buy, the twelve prints and every
+  step.
 
 It comes with a **crank** or with a **motor**; the switch in the viewer changes between them. Every part fits a printer of 256 × 256 × 256 mm.
 With its crank the machine takes 239 × 275 mm of table and is 302 mm high, with the motor 238 × 284 mm.
@@ -158,7 +158,7 @@ Twelve plates for a 256 × 256 mm bed, laid out as 3MF projects for PrusaSlicer 
 PrusaSlicer 2.7.2 estimates at the speeds of a Prusa MK3S; a faster printer needs less. Not a timed print. The parts were sliced one by one and
 added up; other slicers were not tried.
 
-- **With another slicer** set the parts up yourself: it takes their shapes and places from the 3MF, not their settings. The viewer's Build it shows them for
+- **With another slicer** set the parts up yourself: it takes their shapes and places from the 3MF, not their settings. The website's [printing guide](https://luizschaly.github.io/gun-3d-accessories/print.html) has them for
   every plate.
 - **Print the small parts first.** They show whether an M3 screw cuts its thread and holds, and whether a nut fits its trap, before the
   long prints.

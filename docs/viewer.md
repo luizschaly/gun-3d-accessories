@@ -20,9 +20,9 @@ corner shows which way you look: click a side to look from there.
 - **Click a part** in the Editor to pick it: the card says its size and weight and what can be done with it. A click beside it goes back.
 - **See only some of the pieces:** hold Ctrl (Cmd on a Mac), click them, and let go: [below](#see-only-some-of-the-pieces).
 - **The bar at the top.** The logo leads to the home page. The name beside it is the menu: the **products**, by category, and opening a folder. Then
-  the product's pages: [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders), [**Build it**](#build-it),
+  the product's pages: [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders),
   [**Playground**](#playground-the-sliders) (the sliders), and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
-  called **Model**, and which has [its own **Try it**](#try-it-the-sorter)). At the right: the search, **copy a link** to this view, and **Files**, what to print for the one you see.
+  called **Model**, and which has [its own **Try it**](#try-it-the-sorter)). At the right: the search, **copy a link** to this view, [**How it goes together**](#add-to-printing-list) and [**Add to printing list**](#add-to-printing-list).
 - **Search** (Ctrl K, or **/**) finds everything by name: the tools, pages, products, calibers and styles of the viewer, and the parts
   of these docs. The arrow keys and Enter pick one.
 - **The card.** Every page has one card, at the right, or at the bottom of a phone. It shows one thing at a time; what is behind its buttons opens
@@ -42,7 +42,7 @@ What you choose, the caliber, the drawer or deck and how many, stays the same fr
 
 ## See only some of the pieces
 
-On every page but Build it, also while something moves in it:
+On every page but [How it goes together](#how-it-goes-together-in-3d), also while something moves in it:
 
 - **Hold Ctrl** (**Cmd** on a Mac) and click the pieces you want to see. They glow; a second click takes one out. **Ctrl-drag** draws a box and takes every piece that is whole in it and in sight from there.
   Let go of the key and only those are left. With nothing clicked, nothing changes; with the last one taken out, everything is back.
@@ -58,7 +58,7 @@ layers, as far as those pieces are there; if none of them is, everything is show
 
 ## See where parts rub
 
-**Friction**, at the bottom left on every page but Build it, turns the model grey and colours the faces that slide on each other, from green (slides freely) to red (drags the hardest). They show through what is in front of them.
+**Friction**, at the bottom left on every page but [How it goes together](#how-it-goes-together-in-3d), turns the model grey and colours the faces that slide on each other, from green (slides freely) to red (drags the hardest). They show through what is in front of them.
 
 - **The legend** goes from 0 N to the most this product can reach with any cartridge, so the colours mean the same whatever you change. A ring marks the place where two parts rub hardest now, and the legend names it; what drags on the table has its colour and its figure, but it isn't counted there. 1 N is about the weight of 100 g.
 - **Point at a coloured face**, or tap it, to read it: the two parts, the drag now and the highest since you switched it on, and the friction coefficient. **Next place** reads them one by one, the hardest first, and the table after the parts.
@@ -72,7 +72,7 @@ On a drawer's rails a figure is for one end on one side. In a stack it is for th
 ## Editor
 
 The first page. Its card says what you see and what it holds, and has the choices: the caliber, from cartridges drawn to one scale, the drawer (standard or foam) with its front (knob or pull), the deck, or a pocket can with or without its ring, and **Rounds**, which fills the holes.
-**Build it** leads to that page. The card's top line opens the rest:
+The card's top line opens the rest:
 
 - **Details**: what it takes to print, how many frames, trays or cans, **Side by side** (frames in a row instead of a stack), **Split in half** (the trays), the top drawer open or shut, and the facts. The first seven are there,
   **More** has the others, and a long one unfolds.
@@ -89,7 +89,7 @@ The first page. Its card says what you see and what it holds, and has the choice
 - On a phone the part stands above the card, and its arrow and dots are dragged there with a finger. The line at the card's top edge puts it away for more room.
 
 The shapes are worked out exactly, by [Manifold](https://github.com/elalish/manifold), the library the generators use too. A changed part is changed on
-every page: Try it weighs it, Build it prints it and the playground builds with it and loads it. The changes last as long as the
+every page: Try it weighs it, and the playground builds with it, loads it and has its STL on its Print list. The [printing list](#add-to-printing-list) has the standard part. The changes last as long as the
 page is open, and a link carries them.
 
 **Stress**, for a slider's frame, its drawers' trays and their runners, draws what the part carries on it, from green to red, with the most loaded spot ringed. It says first how such a column stands, on its base with its feet out and not tied to a wall,
@@ -99,40 +99,39 @@ each frame of a stack or a row is worked out, a stack clipped together as the bu
 
 What it doesn't do: rounded edges and chamfers; moving a caliber's holes or resizing a frame (those are the generators' parameters, and
 the parts would no longer fit each other); parts that aren't printed (foam, sponge) and the rounds. A whole tray and its two halves
-are separate models, so a change to one isn't in the other. The 3MF files and the slicer's times never have your changes: slice the STL. Clips, tabs, runners, clicks, pins and lids only fit where you leave them as they are; the
+are separate models, so a change to one isn't in the other. The 3MF files and the slicer's times never have your changes: slice the STL, with the settings that stand beside it. Clips, tabs, runners, clicks, pins and lids only fit where you leave them as they are; the
 page tells you when a part has come loose in pieces, not whether it still fits.
 
-## Build it
+## Add to printing list
 
-From the shopping list to the finished trays or frames, a step at a time. The card shows a step: its title, what to mind, the figures and one big button. **More** shows all of a step's words. What can hurt, fall or be
-ruined always stands on the card, with a warning sign.
+The white button at the top right is on every page, always in the same place. It puts what you see on the [printing list](https://luizschaly.github.io/gun-3d-accessories/print.html): the caliber, the drawer or deck and the front, and as many frames or trays as stand there: a stack of two is two. Pressed again it adds as many more. A machine is the same whichever caliber you look at, so it is one entry.
+It says how many and what beside itself, with the way to the list; so does the number at its right half, which is the number of products on it. The list lays all the pieces out on plates for your printer, and its guide says what to buy, how to print them and how they go together.
 
-1. **Get the material**: filament by kind, sponge cord or strip, foam, silica gel, rubber feet, screws. **All … things** opens the whole list, for the rounds set there; **Copy the list** puts it on the clipboard.
-2. **Print** each file: the part in the pose it prints in, growing from the bed (the smallest bed the 3MF is laid out for). The card has how long, how much and of what, and the **3MF** to download; a step of several files downloads them one after another.
-   Point at a piece on the bed and the card shows how that piece is printed: its own time and filament, a drawing of the walls, solid layers, infill and brim to set for your nozzle, the layers, the heat and the bed; **All settings** has the rest.
-   The step comes back when you leave the piece. A click on the piece, or a tap, keeps it, and so does its button on the card (**How to print it**, the pieces' names, or a list of them), until you go **Back**, press Esc, click beside the pieces or go to another step.
-   Where the slicer counted several pieces together, it says that the time is the whole plate's.
-   For the sliders the test pieces come first. A part changed in the Editor offers its STL instead. With the foam variant,
-   cutting the foam comes after the prints, with its cut sheet. The sorter's plates show every part where the 3MF has it on the bed.
-3. **Put it together**: the trays layer by layer (split halves joined, foam pads, rounds, the cassette, lids and columns dropping in, the
-   next layer on top); the slider's drawer (deck or foam, cord or strip, the front, card, silica), then its base with its feet, the empty frames clipped from the front, their dividers and covers, the wall tie, and only then the runners, the drawers and the rounds; the sorter from its base up. Moving parts glow
-   orange, arrows show where to push, pull or press, and parts in the way turn see-through.
-4. **Carrying** (the sliders): how a column of one or two frames comes off its wall, is carried by its handle, and is tied again.
+- In the [Playground](#playground-the-sliders) it adds the wall you built, with exactly the pieces of its **Print list**. There is one such wall on the list: another one takes the place of the one before and keeps its number and its extra pieces. It says so, and also when some of those pieces have to go because the new wall has none of them.
+- With a part changed in the [Editor](#editor) the button says **standard part**: the list prints that one as it is on the site. Your own is under **Change it**, **Changes**, **Download STL**.
 
-The arrow keys (or the buttons) go from step to step and space plays on from one to the next. The bars at the top of the card are getting, printing, putting together and, for the sliders, carrying: click them, or drag along them, to go to a step.
+**How it goes together**, beside it (on a smaller window at the foot of the Editor's card), opens the guide for that product alone: what it takes, its steps, and under **Files** each of the site's own 3MF projects, the test pieces, the foam's cut sheet, the settings for another slicer and the STL files.
+
+## How it goes together, in 3D
+
+**Watch it in 3D**, at each step of the guide, opens that step here. The card shows its category, its title and what to mind; **More** shows all of its words. What can hurt, fall or be ruined always stands on the card, with a warning sign. No fit has been printed yet: it is
+how each step should go.
+
+Moving parts glow orange, arrows show where to push, pull or press, and parts in the way turn see-through. The trays go together layer by layer; the slider's drawer first, then its base, the empty frames, their covers and the wall tie, and only then the runners, the drawers and the rounds, and last how a
+column of one or two frames is carried; the sorter from its base up to its first pour.
+
+The arrow keys (or the buttons) go from step to step and space plays on from one to the next. The bars at the top of the card are the guide's categories: click them, or drag along them, to go to a step.
 The view follows the steps. Turn it or go closer and it stays that way, as long as what a step is about is in view.
 
-The card's top line opens the rest, and **Back** or Esc returns to the step:
-
-- the caliber: **What to build**, with the caliber, the drawer or deck, the slider's front, the layers, the split trays, and what they come to;
-- **3 of 26**: **All steps**. From there, or from **Files** in the top bar, **All files**: every 3MF project of the caliber, also those no step needs.
-  And **Rounds and nozzle** (**Parts and nozzle** for the sorter): the parts, filament, time, foam and silica for a number of rounds and a nozzle, with optional prices;
-- the sliders at its right: [**View**](#controls).
+- **Guide**, at the card's top left, leads back to the step you came from.
+- The caliber: **Which one to put together**, with the caliber, the drawer or deck, the slider's front, the layers and the split trays.
+- **3 of 26**: **All steps**, under their categories.
+- The sliders at its right: [**View**](#controls).
 
 Without WebGL there is no model, but the card works.
 
-Its address is `#<product>/build/<caliber>/<variant>/<layers>/<flags>`, with the flags `s<n>` (the step), `carry` (the first step of carrying), `pull` (the pull front), `files` and `plan`:
-[`#cartridge-slider/build/9mm-luger/foam/1/s4`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/build/9mm-luger/foam/1/s4).
+Its address is `#<product>/assemble/<caliber>/<variant>/<layers>/<flags>`, with the flags `s<n>` (the step), `carry` (the first step of carrying) and `pull` (the pull front):
+[`#cartridge-slider/assemble/9mm-luger/foam/1/s4`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/assemble/9mm-luger/foam/1/s4).
 
 ## Playground (the sliders)
 
@@ -164,10 +163,10 @@ to check them ([standing and tipping](../products/cartridge-slider/README.md#sta
 The card's top line opens the rest, and **Back** or Esc returns:
 
 - **Frames** counts the rounds, frames, drawers and what goes with them, the size, print time, filament, and what to buy: rubber feet and screws, seal cord or strip, foam and silica gel, and ends with what to know **before you build it** (**Notes** on the card leads there).
-- **Print list** (also under **Files** in the top bar) names every file the wall takes, how often to print it, its material, time and
+- **Print list** names every file the wall takes, how often to print it, its material, time and
   filament. **Download all** packs the files into one ZIP, with `_x2` at the end of a name for a file you print twice, and the list as text, with what to buy; **Copy the list** copies that.
   A tied column with a handle takes two covers: the plain one is on while you screw the tie, and again after carrying.
-  A part you changed in the Editor is there as its STL. The test pieces aren't on this list: a line leads to them in Build it. Print those first.
+  A part you changed in the Editor is there as its STL. The test pieces aren't on this list: a line leads to them in the printing guide. Print those first.
 - **Options**: the drawer that comes next (standard or foam) and its front (knob or pull), **Rounds in the drawers**, **Bases and feet**, **Wall ties** (not for frames back to back: there is no wall behind them) and the **Handle** (it carries two frames at most, so a higher column keeps its plain cover), Stress and what the wall stands on, and **Shelf inside** (W, D, H in mm),
   which says whether the wall fits, makes the frames past it glow, and counts how many a shelf takes.
 
@@ -298,9 +297,9 @@ and so is the next one without `v:foam`. Flags, comma separated:
 | `row` | the slider's frames side by side |
 | `out<mm>-<mm>…`, `shut` | how far each drawer is out, the lowest first |
 | `apart<n>` | taken apart, percent |
-| `only~<piece>~…` | only these pieces are to see, on every page but Build it: `@runners` is a group, `runner` every runner, `runner.0.1.0` one of them: the part, the frame from below, the drawer, and which of the same |
+| `only~<piece>~…` | only these pieces are to see, on every page but the steps in 3D: `@runners` is a group, `runner` every runner, `runner.0.1.0` one of them: the part, the frame from below, the drawer, and which of the same |
 | `off~<piece>~…` | these pieces are hidden, written the same way; with `only~`, hidden out of what is isolated. What comes later, a base or another frame, is there unless it is named |
-| `friction` | the faces that rub are coloured by their drag, on every page but Build it |
+| `friction` | the faces that rub are coloured by their drag, on every page but the steps in 3D |
 | `faded` | with `only~` or `off~`: what is out of sight is faintly there |
 | `edit~<file>~<change>~…` | a part changed in the Editor; on every page |
 
@@ -310,7 +309,7 @@ Old links keep working:
 - `#foam-cartridge-inserts/…` and `#foam-cartridge-slider/…` (the foam products before they became variants): the
   same view with the foam variant (`moved` in `products.json`);
 - a version that is gone: the current one;
-- the flag `plan`: Build it, with **Rounds and nozzle** open;
+- `#<product>/build/…`, a page of the viewer until the printing guide came, and the flag `plan`: [the guide](https://luizschaly.github.io/gun-3d-accessories/print.html#see/cartridge-slider) for that product, or [the step in 3D](#how-it-goes-together-in-3d) that the link meant;
 - `hide<n>-<n>…`: the parts at those places in the Editor's Pieces list are hidden; the address then says `off~…`.
 
 ## Phones and tablets
@@ -324,6 +323,6 @@ The viewer loads small copies of the models from each product's `viewer-meshes/`
 the STL files (a 9mm tray: 0.23 MB instead of 6.5 MB) with the same triangles, positions rounded to 0.004 mm. They are
 made by `python3 tools/viewer_meshes.py`, which only redoes the STL files that changed; run it after adding or changing
 any STL. When a small copy is missing, the viewer looks for the STL. The STL files are the ones to print: they are not on the site
-but in the [releases](https://github.com/luizschaly/gun-3d-accessories/releases), and **Build it**, **Files** links to a caliber's.
+but in the [releases](https://github.com/luizschaly/gun-3d-accessories/releases), and **How it goes together**, **Files** links to a caliber's.
 
 A link to the viewer or the site shows `assets/preview.jpg` in chat apps and social sites.

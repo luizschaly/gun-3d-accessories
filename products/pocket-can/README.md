@@ -3,7 +3,7 @@
 A small round can with a lid that turns shut: 12 cartridges, or 19 of .22 LR, for a pocket or a bag. The rounds stand bullets down, each in its own hole. It is drawn for the seven calibers in [`calibers.json`](../../calibers.json).
 
 - **[Open it in 3D](https://luizschaly.github.io/gun-3d-accessories/viewer.html#pocket-can)**: turn it, take it apart, and knock a stack over.
-- **[Build it](https://luizschaly.github.io/gun-3d-accessories/viewer.html#pocket-can/build)**: the print files, and how it goes together.
+- **[Print it](https://luizschaly.github.io/gun-3d-accessories/print.html#see/pocket-can)**: the print files, and how it goes together.
 
 It comes with a ring in the caliber's colour between base and lid, or **plain**, without it; the switch in the viewer changes between them.
 

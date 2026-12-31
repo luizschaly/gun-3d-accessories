@@ -1013,7 +1013,7 @@ def hand(bay):
 
 def card_way(bay, up=F.CARD_LIFT):
     """How a card comes out of the knob front, from its seat, as points on the way: [(forward, up, how far it leans, degrees)], all about the upper front edge of its place. Lifted; tipped till its foot is out of the face; down
-    along the face, leaning more as less of it is behind that, till its rim's corners are under the place's; and out. Build it draws it so (build.py)."""
+    along the face, leaning more as less of it is behind that, till its rim's corners are under the place's; and out. The viewer draws it so (build.py)."""
     seat, down = F.seat(bay, "knob"), 7.0
     high, lean = seat.z1 - seat.z0, math.atan((seat.y1 + F.FRONT_OUT + 0.25) / (seat.z1 - seat.z0))
     more = lambda d: math.degrees(math.atan(math.tan(lean) * high / (high - d)))

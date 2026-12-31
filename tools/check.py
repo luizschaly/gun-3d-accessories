@@ -95,7 +95,7 @@ def twice():
     if not shutil.which("node"):
         return None
     out = []
-    for page in ("viewer.html", "index.html"):
+    for page in ("viewer.html", "index.html", "print.html"):
         files = re.findall(r'<script src="([\w./-]+?\.js)', (ROOT / page).read_text())
         if not files:
             out.append(f"{page}: none of its scripts found")
@@ -144,7 +144,7 @@ def main():
         print("left out: whether two scripts of a page use one name. It needs Node, which isn't installed")
     old = stamp.stale()
     if old:
-        print("viewer/ or site/ changed: run python3 tools/stamp.py, or returning visitors get old scripts with the new page")
+        print("viewer/, site/ or print/ changed: run python3 tools/stamp.py, or returning visitors get old scripts with the new page")
     return 1 if m or gone or odd or off or behind or same or old else 0
 
 

@@ -1,5 +1,5 @@
 "use strict";
-// Selecting and isolating, on every page but Build it. With Ctrl held (Cmd on a Mac), or Select pressed, a click takes a piece, a second one lets it go, and Ctrl+drag takes what a box has in it; Ctrl let go, or
+// Selecting and isolating, on every page but the assembly. With Ctrl held (Cmd on a Mac), or Select pressed, a click takes a piece, a second one lets it go, and Ctrl+drag takes what a box has in it; Ctrl let go, or
 // Isolate, leaves only those in sight. Then the bar over the model, the plate at the bottom left, and the card's faces "parts" (every group and part, with an eye) and "selected".
 // Hiding is only not drawing: nothing here touches a body, a weight or a time.
 //
@@ -13,7 +13,7 @@ const Pieces = (() => {
   // only: the marks that are left in sight (null: nothing is isolated), off: those hidden, out of only or of everything, clear: those one looks through (Fade, on a part), fade: what is out of sight is there faintly, title: what was isolated, in words
   let S = BARE, back = [], lines = null;               // lines: what the address hides by its line of the list, until the list is there
   let holding = false, tapping = false, touched = false, box = null, asked = new Set();      // the key is down; Select is pressed; the selection was changed; {id, x, y, to, on}: the pointer that takes, and once on, its box; the marks by which some of them were taken: rows and groups of the list
-  const able = () => !!gl && !!cfg && !!mode && mode !== "build", busy = () => MS.on || ED.on || !!PS.name;      // busy: a click is for something else (measuring, changing a part, its stress)
+  const able = () => !!gl && !!cfg && !!mode && mode !== "assemble", busy = () => MS.on || ED.on || !!PS.name;      // busy: a click is for something else (measuring, changing a part, its stress)
   const keyed = e => Site.mac ? e.metaKey : e.ctrlKey, KEY = Site.mac ? "Meta" : "Control", TOLD = Site.mac ? "Cmd" : "Ctrl";
 
   // ---- the pieces there are

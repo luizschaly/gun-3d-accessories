@@ -1,0 +1,84 @@
+/* The Print page, over site.css: the list's rows between hairlines, and one plate for the printer beside them, under them on a narrow screen. */
+main { max-width: 1200px; min-height: 100svh; margin: 0 auto; padding: calc(var(--nav) + 44px) max(24px, var(--gutter)) 72px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px 48px; align-items: start; } .two:has(> aside[hidden]) { grid-template-columns: minmax(0, 1fr); }
+h1 { font-size: 38px; outline-offset: 6px; } h1:focus-visible { outline: 0; }      /* the focus goes there when the view changes; it is no control */
+main h2 { font-size: 18px; } main h3 { font-size: 17px; }
+.lead { max-width: 62ch; min-height: 26px; margin: 10px 0 24px; font-size: 17px; color: var(--soft); text-wrap: pretty; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; } .acts .btn { min-height: 44px; padding: 0 16px; } .acts:has(.btn) { gap: 10px; }
+.hint { font-size: 14px; color: var(--soft); text-wrap: pretty; } .hint.bad { color: var(--bad); }
+.after { margin-top: 12px; }
+.trouble { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 18px; color: var(--bad); }
+.more { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 560; color: var(--tint); } .more:hover { color: var(--ink); }
+[aria-disabled=true] { opacity: .32; cursor: default; }
+
+/* ------------------------------------------------ the rows */
+.list { list-style: none; border-bottom: 1px solid var(--line); } .list > li { padding: 18px 0; border-top: 1px solid var(--line); } .list > li:has(.more) { padding-bottom: 10px; }
+.row { display: flex; align-items: center; gap: 14px; } .row img { flex: none; width: 120px; height: 66px; object-fit: contain; } .row .btn { min-height: 44px; }
+.what { flex: 1 1 190px; color: var(--soft); } .what :is(h2, b) { display: block; color: var(--ink); } .what b { font-size: 18px; font-weight: 640; font-stretch: 118%; letter-spacing: -.02em; line-height: 1.15; } .what p { text-wrap: pretty; }
+.step { flex: none; display: grid; grid-template-columns: 44px 42px 44px; height: 46px; border: 1px solid #2C3130; border-radius: 10px; background: var(--well); transition: border-color var(--quick); } .step:hover, .step:focus-within { border-color: var(--faint); }
+.step button { border: 0; border-radius: 9px; background: none; font-size: 19px; font-weight: 520; color: var(--ink); touch-action: manipulation; transition: background var(--quick); } .step button:hover { background: rgb(255 255 255 / .07); }
+.step input { width: 100%; padding: 0; border: 0; border-radius: 6px; background: none; text-align: center; font-weight: 640; font-variant-numeric: tabular-nums; }
+.pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px 32px; margin: 2px 0 8px; padding: 16px 18px; border-radius: 12px; background: var(--plate); list-style: none; }
+.pieces li { display: flex; align-items: center; gap: 14px; } .pieces p { flex: 1; } .pieces b { display: block; font-weight: 440; } .pieces span, .colours p span, .unfit li span { display: block; font-size: 14px; color: var(--soft); }
+.list .check { gap: 24px; } .undo { display: flex; align-items: center; gap: 14px; margin-top: 28px; color: var(--soft); } .undo .btn { min-height: 44px; }
+.share { margin-top: 6px; color: var(--soft); } .share input { width: 100%; margin-top: 8px; }
+
+/* ------------------------------------------------ the printer */
+aside { display: grid; gap: 18px; padding: 24px; } aside h2 { font-size: 22px; }
+aside section { display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / .12); }
+.field { display: grid; gap: 6px; } .field label, .bed label { color: var(--soft); }
+select, .bed input, .share input { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid #2C3130; border-radius: 10px; background: var(--well); font-weight: 560; text-overflow: ellipsis; color: var(--ink); transition: border-color var(--quick); } :is(select, .bed input):hover { border-color: var(--faint); } [aria-invalid=true] { border-color: var(--bad) !important; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; } .pair .hint { grid-column: 1 / -1; }
+.bed { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; margin: -6px 0 0; padding: 0; border: 0; } .bed label { display: grid; gap: 6px; } .bed .hint { grid-column: 1 / -1; }
+.colours, .beds, .unfit ul { list-style: none; } .colours li { display: grid; grid-template-columns: 18px 1fr 150px; gap: 12px; align-items: center; min-height: 50px; line-height: 1.4; } .colours i { width: 18px; height: 18px; border: 1px solid #59615E; border-radius: 9px; } .colours select { min-height: 44px; padding: 0 10px; font-weight: 520; }
+.colours + .more { justify-self: start; }
+.two-lines { min-height: 42px; } .three-lines { min-height: 63px; }      /* what a colour saves comes later than the plates: its room is there before it */
+.beds { display: grid; gap: 4px; } .beds li { display: grid; grid-template-columns: 62px 1fr 74px; gap: 0 12px; align-items: center; min-height: 32px; } .beds i { height: 10px; border-radius: 5px; background: rgb(255 255 255 / .06); overflow: hidden; } .beds i::before { content: ""; display: block; width: var(--part); height: 100%; border-radius: 5px; background: #59615E; }
+.beds .num { text-align: right; } .beds small { grid-column: 2 / -1; margin-bottom: 6px; font-size: 14px; line-height: 1.35; color: var(--soft); } .beds .mine { font-weight: 640; } .beds .mine small { font-weight: 440; } .beds .mine i::before { background: var(--tint); }
+.old { opacity: .5; }      /* of the order as it was, until the new one is worked out */
+.unfit ul { display: grid; gap: 8px; } .unfit h3 { color: var(--bad); }
+.end { gap: 14px !important; } .end .btn { min-height: 50px; } .end p { min-height: 3em; }
+
+/* ------------------------------------------------ the guide: four parts between hairlines, each with its name on the left */
+.opening { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 32px; } .opening .lead a { white-space: nowrap; } .opening > div + div { max-width: 440px; text-align: right; }
+.jump { position: sticky; z-index: 5; top: var(--nav); display: flex; gap: 4px 24px; margin: 20px 0 0; background: var(--black); } .jump a { display: flex; align-items: center; min-height: 48px; white-space: nowrap; color: var(--soft); } .jump a:hover, .jump [aria-current] { color: var(--ink); } .jump [aria-current] { font-weight: 640; }
+#view-guide :is(.part, a, button, input, select, summary) { scroll-margin-top: calc(var(--nav) + 60px); } #view-guide .part, #view-see .part { scroll-margin-top: calc(var(--nav) + 47px); } .part > h2:focus { outline: none; }
+.part { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px 32px; padding: 36px 0; border-top: 1px solid var(--line); } .part > h2 { font-size: 24px; } .part > div { min-width: 0; }
+.part p { max-width: 75ch; text-wrap: pretty; } .part h3 { margin: 32px 0 8px; } .part > div > h3:first-child { margin-top: 0; } .part .says { display: grid; gap: 8px; } .part a:not(.btn) { color: var(--tint); } .part a:not(.btn):hover { color: var(--ink); }
+.part .acts { align-items: center; } .made { min-height: 21px; margin-top: 8px; color: var(--soft); } .made + .part { margin-top: 24px; } .made.trouble { color: var(--bad); } [data-k="files"] .acts + p, [data-k="files"] .made + p { margin-top: 14px; }
+.buy > div { display: flex; justify-content: space-between; gap: 4px 24px; padding: 10px 0; border-bottom: 1px solid var(--line); } .buy > div:first-child { border-top: 1px solid var(--line); } .buy dd { flex: none; margin: 0; color: var(--soft); font-variant-numeric: tabular-nums; } .buy small { display: block; font-size: 14px; color: var(--soft); } .buy + .hint { margin-top: 12px; } .buy:empty { display: none; } .buy + .buy > div:first-child { border-top: 0; }
+.filament { columns: 300px 2; column-gap: 32px; } .filament > div { break-inside: avoid; } .filament > div:first-child { border-top: 0; }
+.dot { display: inline-block; width: 14px; height: 14px; margin-right: 10px; border: 1px solid #59615E; border-radius: 7px; vertical-align: -2px; }
+.prices { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 26px 0 0; padding: 0; border: 0; } .prices legend { padding: 0 0 8px; } .prices label { display: grid; gap: 6px; width: 130px; color: var(--soft); } .prices .hint { flex: 0 0 100%; max-width: none; }
+:is(.prices, .again) input, .copy textarea { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid #2C3130; border-radius: 10px; background: var(--well); font-weight: 560; color: var(--ink); } .copy textarea { margin-top: 8px; padding: 12px; font-weight: 440; } .copy { display: block; margin-top: 8px; color: var(--soft); }
+
+.count { font-size: 17px; } .plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 36px 24px; margin-top: 24px; padding: 0; list-style: none; } .plates.wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.finished { max-width: 280px; margin-top: 10px; } .plates > li[hidden] { display: none; } .plates > li { container-type: inline-size; scroll-margin-top: calc(var(--nav) + 68px); border-radius: 12px; } .plates h3 { margin: 6px 0 0; } .plates p { margin-top: 6px; } .plates .on { margin: 0; padding: 0; list-style: none; column-gap: 20px; } .plates .on li { display: grid; grid-template-columns: 4ch minmax(0, 1fr); break-inside: avoid; } .plates .on span { font-variant-numeric: tabular-nums; } @container (min-width: 400px) { .plates .on { columns: 2; } } .plates .soft { color: var(--soft); font-variant-numeric: tabular-nums; } .plates .note { font-size: 14px; color: var(--soft); } .plates .note b { font-weight: 560; color: var(--ink); } .plates .acts { gap: 0 20px; margin-top: 4px; }
+.tick { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; } .tick input { width: 22px; height: 22px; margin: 0; accent-color: var(--tint); } .plates .done .bedmap { opacity: .45; }
+.bedmap { display: block; width: 100%; } .bedmap .table { fill: #0E1111; } .bedmap .rim { fill: none; stroke: #59615E; stroke-width: 1; } .bedmap .grid { fill: none; stroke: #1D2222; stroke-width: 1; } .bedmap .piece path { fill: var(--c); stroke: rgb(255 255 255 / .55); stroke-width: .8; stroke-linejoin: round; } .bedmap .piece .brim { fill-opacity: .28; stroke-opacity: .35; }
+.bedmap .barred rect { fill: #1A1F1F; stroke: #59615E; stroke-width: .8; } .bedmap .barred path { stroke: #59615E; stroke-width: 1; }
+.hand { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14px; } .hand caption { padding-bottom: 4px; text-align: left; font-weight: 560; } .hand :is(th, td) { padding: 6px 10px 6px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 440; } .hand thead th { color: var(--soft); }
+.again { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 10px; margin-top: 6px; padding: 14px; border-radius: 12px; background: var(--plate); } .again label { display: grid; gap: 6px; color: var(--soft); } .again :is(.btn, .made) { grid-column: 1 / -1; } .again .btn { min-height: 44px; } .again .made { margin: 0; }
+
+.product { margin-top: 28px; } .product + .product { margin-top: 48px; } .product header { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; } .product header img { width: 120px; height: 66px; object-fit: contain; } .product header h3 { margin: 0; font-size: 20px; } .product header p { color: var(--soft); }
+.gets { margin: 10px 0 0; padding-left: 20px; } .cat { margin-top: 10px; } .cat summary { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 52px; padding: 14px 20px; border-radius: inherit; cursor: pointer; list-style: none; } .cat summary::-webkit-details-marker { display: none; } .cat summary h4 { flex: none; display: flex; align-items: center; max-width: 60%; margin: 0; font-size: 17px; } .cat summary h4::before { content: ""; display: inline-block; width: 7px; flex: none; height: 7px; margin: 0 14px 0 2px; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform var(--quick); } .cat details[open] > summary h4::before { transform: rotate(45deg); } .cat summary span { color: var(--soft); text-align: right; }
+.three { display: grid; gap: 22px; margin: 0; padding: 6px 20px 22px; list-style: none; counter-reset: three; } .three > li { position: relative; padding-left: 42px; counter-increment: three; } .three > li::before { content: counter(three); position: absolute; left: 0; top: -2px; width: 26px; height: 26px; border: 1px solid var(--faint); border-radius: 13px; text-align: center; line-height: 24px; font-size: 14px; font-weight: 640; } .three h5 { font-size: 16px; margin: 0 0 4px; } .three ul { margin: 0; padding-left: 18px; } .three p + p, .three ul + p { margin-top: 8px; }
+.steps { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; } .steps > li { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 24px; padding: 12px 0; border-top: 1px solid var(--line); } .steps > li:first-child { border-top: 0; padding-top: 4px; } .steps b { font-weight: 560; } .steps p { color: var(--soft); } .steps a { flex: none; } .warn, .steps .warn, .warns { color: var(--bad); }
+li > span.warn { display: block; }      /* a care behind what it is about, in the steps' list of what to get */
+.shut { padding: 0 20px 14px; } .shut:empty, details[open] + .shut { display: none; } .warns { margin: 0; padding: 0; list-style: none; font-size: 14px; } .shut .absent { font-size: 14px; } .shut li { margin-top: 4px; }
+.toprint { margin: 0; padding: 0; list-style: none; } .toprint li { display: flex; padding: 10px 0; border-bottom: 1px solid var(--line); } .toprint .dot { flex: none; margin-top: 4px; } .toprint b { font-weight: 560; } .toprint span { display: block; font-size: 14px; color: var(--soft); } .toprint p { font-size: 14px; color: var(--soft); } .own li { justify-content: space-between; gap: 4px 24px; } .own a { flex: none; } .readme { margin-top: 6px; }
+
+@media (max-width: 900px) { .two, .part { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  main { padding-top: calc(var(--nav) + 40px); } h1 { font-size: 33px; } .steps > li { flex-direction: column; } .steps a { padding: 10px 0; } .cat summary { padding: 14px 16px; } .three { padding: 6px 16px 18px; } .three > li { padding-left: 38px; } .shut { padding: 0 16px 14px; } .opening .btn { width: 100%; } .opening > div, .opening > div + div { width: 100%; max-width: none; text-align: left; }
+  .row { flex-wrap: wrap; } .row:has(img) .what { flex-basis: calc(100% - 134px); } .row:not(:has(img)):not(:has(.step)) { flex-wrap: nowrap; } .pieces { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 360px) { .jump { justify-content: space-between; gap: 4px 10px; } .jump a { font-size: 14px; font-stretch: 92%; } .colours li { grid-template-columns: 18px 1fr 124px; } aside { padding: 20px 16px; } }
+@media (pointer: coarse) { main .btn:not(.big) { min-height: 44px; } }
+
+/* ------------------------------------------------ on paper: black on white, all of it open (print/guide.js), without what only a screen can do */
+@media print {
+  :root { color-scheme: light; --ink: #000; --soft: #333; --line: #BBB; --plate: #FFF; --tint: #000; --bad: #A00000; --faint: #888; } html, body { background: #FFF !important; color: #000; } .nav, .foot, .skip, .btn, .more, .jump, .finished, .prices:not(.priced), .priced :is(legend, label, .screen), .again, .made, .steps a, .opening .lead a { display: none !important; }
+  main { max-width: none; padding: 0; } h1 { font-size: 26px; } .part { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px 0; } .plate { box-shadow: none; border: 1px solid #BBB; background: #FFF; } .plates { grid-template-columns: repeat(3, minmax(0, 1fr)); } .plates > li, .steps > li, .buy > div, .three h5 { break-inside: avoid; } h2, h3, h4, h5 { break-after: avoid; }
+  .bedmap .table { fill: #FFF; } .bedmap .grid { stroke: #DDD; } .bedmap .piece path { stroke: #000; } .bedmap .barred rect { fill: #EEE; } * { print-color-adjust: exact; }
+}
