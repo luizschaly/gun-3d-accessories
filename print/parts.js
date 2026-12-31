@@ -12,14 +12,6 @@
 //   mesh    the 3MF that holds it, and its place among that file's objects; null for a part that is on no plate
 //   halves  the two halves of a piece that is too long for a small bed, as pieces, qty for one whole; or null
 const Parts = (() => {
-  // ------------------------------------------------------------------ the categories of a product whose config has no "groups"
-  // By product: [category, the parts in it by their names], the first that fits. lit: where the last steps go that only point at what is there: setting and using it.
-  // It goes when all configs have groups: with those nothing of it is read. A product that isn't here is one category, named by its unit
-  const STAND_IN = {
-    "cartridge-inserts": { groups: [["Trays", /^(tray|foam pad)/i], ["Supports", /./]] },
-    "cartridge-slider": { groups: [["Carrying", /^handle/i], ["Frames", /^(frame|divider|base|foot|clip|cord in the divider)/i], ["Wall", /^(cover|wall tie|pin)$/i], ["Drawers", /./]] },
-    "cartridge-sorter": { groups: [["Base and wheel", /^(base|post|wheel|cap$|transfer gear)/i], ["Blades", /blade|^thumb wheel/i], ["Chute", /^(chute|landing|sweeper)/i], ["Deck and cup", /^(deck|cup|bar|clip|drive gear)/i], ["Drive", /^(crank|knob|motor|hood)/i], ["Boxes", /^box/i]], lit: "First pour" },
-  };
   const TESTS = "Test pieces", CARRYING = "Carrying", ROUNDS = "Rounds", USING = "First use";      // the last two: for the steps that are about nothing of a product's groups
 
   // ------------------------------------------------------------------ small things
@@ -54,14 +46,13 @@ const Parts = (() => {
     const all = choices(cfg), own = (list, k) => Object.hasOwn(list, k) ? k : Object.keys(list)[0]; variant = own(all.variants, variant); front = own(all.fronts, front);
     const c = expandCal(at, v.templates, variant), mine = r => (!r.variants || r.variants.includes(variant)) && (!r.front || r.front === front), rows = k => (c[k] || []).filter(mine);
     const drawn = [...rows("parts"), ...(c.supports ? c.supports.items : [])], files = c.files || {}, groups = (cfg.groups || []).map(g => ({ ...g, name: g.name || g.id })), says = [c.print_parts, c.tray_parts].find(l => l && l.length) || null;
-    const x = { path, c, v, unit: all.unit, groups, stand: !groups.length && STAND_IN[path.split("/").filter(Boolean).pop()] || {}, says, mine, drawn, parts: rows("parts"), plates: (c.print_files || []).map((f, order) => ({ ...f, order })).filter(mine), drawers: (c.drawers || [0]).length, main: files[variant] || files.insert || files.main };
+    const x = { path, c, v, unit: all.unit, groups, says, mine, drawn, parts: rows("parts"), plates: (c.print_files || []).map((f, order) => ({ ...f, order })).filter(mine), drawers: (c.drawers || [0]).length, main: files[variant] || files.insert || files.main };
     const named = r => r.name ? r : { ...r, name: nameOf(x, r) }; const row = says === c.print_parts ? r => r : r => bought(r) ? { ...sheetOf(c.pad), ...r } : { ...r, ...estimate(x, r, "0.4"), "nozzle_0.6": estimate(x, r, "0.6") };      // the trays have their figures and their pads' size in fields of their own
     return { ...x, rows: (says || []).filter(mine).map(named).map(row), wall: (v.accessories ? v.accessories.items : []).map(named) };
   }
-  // The name of a part's group: of several, the first, so that it is counted once
+  // The name of a part's group: of several, the first, so that it is counted once. What is in none is under the unit's name
   function groupOf(x, r) {
-    const own = [].concat(r.groups || []).map(id => x.groups.find(g => g.id === id)).find(Boolean); if (own) return own.name;
-    return r.once ? TESTS : ((x.stand.groups || []).find(([, names]) => names.test(r.name)) || [x.unit])[0];
+    const own = [].concat(r.groups || []).map(id => x.groups.find(g => g.id === id)).find(Boolean); return own ? own.name : r.once ? TESTS : x.unit;
   }
 
   // ------------------------------------------------------------------ pieces
@@ -241,8 +232,8 @@ const Parts = (() => {
   }
   // [{group, category, pieces, steps}] in the assembly's order. The last steps that only point at what stands there are setting it and using it: with groups they are a category of their own, and so are rounds that go in by themselves. Another step about nothing that has a group stays where the one before it is
   function categories(x, split) {
-    const list = [...piecesOf(x).filter(p => !p.once), ...wallOf(x, {}, [])], out = [], played = playedSteps(x, split), done = played.findLastIndex(s => !s.lit), using = x.groups.length ? USING : x.stand.lit;
-    const all = played.map((s, at) => ({ s, uses: s.uses.map(i => pieceOf(x, list, i)).filter(Boolean), group: s.phase === "carry" ? CARRYING : s.lit && at > done && using || groupOfStep(x, list, s) || (x.groups.length && s.moves.some(i => i.rounds) ? ROUNDS : undefined) }));
+    const list = [...piecesOf(x).filter(p => !p.once), ...wallOf(x, {}, [])], out = [], played = playedSteps(x, split), done = played.findLastIndex(s => !s.lit);
+    const all = played.map((s, at) => ({ s, uses: s.uses.map(i => pieceOf(x, list, i)).filter(Boolean), group: s.phase === "carry" ? CARRYING : x.groups.length && s.lit && at > done ? USING : groupOfStep(x, list, s) || (x.groups.length && s.moves.some(i => i.rounds) ? ROUNDS : undefined) }));
     let last = (all.find(a => a.group) || { group: x.unit }).group;      // the first ones, before anything printed is taken, are with what comes next
     all.forEach(({ s, uses, group = last }, at) => {
       last = group;

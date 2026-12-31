@@ -35,7 +35,7 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
   the viewer's scripts (`<template id="space">` in `index.html`), which must not use anything else of the viewer's. The view of a product stands in `site/spin.js` (`POSES`) and `tools/pictures.js` (`TURNS`): change both.
 - `_layouts/default.html`, `_data/docs.json`, `site/docs.*`: the page around the docs, and their list (a new README.md page goes in it). `404.html`.
 - `print.html` + `print/`: the printing list and its guide, plain classic scripts that Node can load (`print/README.md`: files, data, storage, slicers, tests).
-  `parts.js` alone reads a config (the viewer loads it and `list.js` too); no product is named in `print/` but in `STAND_IN` there.
+  `parts.js` alone reads a config (the viewer loads it and `list.js` too); no product is named in `print/`.
   It writes a slicer only the settings that slicer was seen to keep (`ThreeMF.PROVEN`); the rest it says in words.
 - `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html` (`select.js`: pieces hidden or alone; `friction.js`: where parts rub; `motion.js`: pause and speeds), its styles, and `mujoco/` and `manifold/`, the published libraries (don't read or edit them) (see `viewer/README.md`);
   every page of it shows one card, one face at a time (`card.js`; the faces are in `viewer.html`, `data-face`);

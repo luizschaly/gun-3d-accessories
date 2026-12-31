@@ -66,8 +66,6 @@ A piece in two groups is counted in the first it names. A step belongs to the gr
 **Rounds**, last steps that only point at things are **First use**, steps with `"phase": "carry"` are **Carrying**, tests are **Test pieces**. A group with a
 piece and no step stands where `groups` has it. A product without `groups` is one category, named by its `unit`.
 
-Today's configs have no `groups`. `STAND_IN` in `parts.js` gives the three products theirs by their pieces' names; it is the only place in `print/` that names a product.
-
 ## What is kept in the browser
 
 | Where | Key | What |
@@ -100,8 +98,7 @@ middle of the bed, so on a printer with a corner it can't reach, check the first
 
 ## How to test
 
-- `node tools/print_test.js [part …]`: these scripts without a browser. Parts: `adapter`, `real` (the configs in which parts name their groups; it reads them
-  from git and says when it skips), `list`, `pack`, `files`, `order`. `files` needs the built STL files for the check of the trays' shapes.
+- `node tools/print_test.js [part …]`: these scripts without a browser. Parts: `adapter`, `real` (every config against the viewer's reader of it), `list`, `pack`, `files`, `order`. `files` needs the built STL files for the check of the trays' shapes.
 - `node tools/site_test.js print guide adding assemble back`: the pages in a browser.
 - The slicers, when `threemf.js`, `pack.js` or the printers change (PrusaSlicer or OrcaSlicer on the path):
 
@@ -119,42 +116,3 @@ python3 tools/slicer_check.py /tmp/plates
 - **0.6 mm nozzle:** no part was tried with one.
 - The printers' beds are published figures, partly as a web search quoted them (`printers.js` says which); none was measured.
 - The packing is a good search, not the fewest possible plates.
-
-## The merge with `feat/pocket-ammo-renderer`
-
-That branch adds the pocket can and the fields above. A trial merge was made against `d1809c3`, resolved as below: `build_all.py` changed no tracked file, and
-`print_test.js`, all of the site test, the strength, carve, live, strips and parts tests and the slicer check passed there. `tools/estimates.py` ends with 1 there:
-37 files of the slider changed since they were sliced (below). If either branch moves, run everything again.
-
-| File | Resolve as |
-|---|---|
-| `404.html`, `_layouts/default.html` | ours (they load `print/list.js`); then `tools/stamp.py` |
-| `index.html` | ours for the links and `#facts`; then `stamp.py` and `tools/pages.py`, which writes the can's Print files link |
-| `viewer.html` | ours for the scripts (`print/parts.js`, `print/list.js`, `add.js` in, `printing.js` out); then `stamp.py` |
-| `search.json` | ours, then `pages.py` writes it anew |
-| `docs/README.md` | our row on printing, their pocket can among the design notes |
-| `products/README.md` | their longer sentence on `buy`; our "The viewer plays the first one" for "Build it plays" |
-| `tools/check.py` | our words ("viewer/, site/ or print/"), their `or odd` in the result |
-| `tools/site_test.js` | our `assemble` for their `build`; their pocket can in `PAGES`, their `VARIANTS()` where we have insert and foam; the two cans in the list of cards as `assemble`; their exception for the picture of "Print the accent ring" goes, that step is gone |
-
-Without a conflict, but wrong after it: in `products/pocket-can/README.md` point its "Build it" link to `print.html#see/pocket-can`. `pages.py` does the rest: it
-rewrites the can's `"print": "pocket-can/build/…"` in `_data/docs.json` to the guide's address, and adds the can to `print.html`'s product menu.
-
-Then `python3 tools/build_all.py` (nothing may differ), `node tools/print_test.js`, all of `node tools/site_test.js`, and `python3 tools/releases.py`: the
-can's STL release has to be there before `main` links to it.
-
-**Afterwards, delete:** `STAND_IN` in `parts.js`, with its `lit` and the `stand` that reads it; in `tools/print_test.js` what tests the configs without
-`groups`; and this section.
-
-**For whoever works on the other side** (not changed here):
-
-- `viewer/render.js` still asks for `mode === "build"` (four places), which no page is any more, so those never run; `assemble` should take their place
-  where it is meant. Its head comment still says "Build it".
-- The slider's generators still name Build it in comments and docstrings: `build.py`, `checks_fittings.py`, `checks_front.py`.
-- The can's base and lid have two greys (`#343C3A`, `#414A48`): both read "PETG, dark grey", are listed twice and come on two plates. One colour in the
-  config would settle it.
-- The can's lock test says "once for the whole order", but each caliber has test files of its own, so cans of two calibers have two.
-- The sorter's group "Chute's door" gets no category: its two pieces are counted under "Chute", their first group.
-- Trays, hole decks, deck tests and two test pieces of the slider changed since they were sliced there (its README says so): their grams and hours are
-  the old ones until they are sliced again.
-- The foot of `index.html` is written by hand and lists three products.
