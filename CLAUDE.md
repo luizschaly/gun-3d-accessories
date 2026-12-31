@@ -84,7 +84,7 @@ git status                        # with no design change, nothing may differ
 - After a change to `machine.js` or to the sorter: `node tools/live_test.js`.
 - After any change in `viewer/`, `site/` or `print/`: `node tools/site_test.js` (Playwright; over ten minutes without a graphics card, so run it
   in the background). It works every product, both variants, every page and step of the viewer, the printing list and its guide, a phone size, windows of every width, the styles,
-  old links and the home page; `node tools/site_test.js build` runs one part:
+  old links and the home page; `node tools/site_test.js assemble` runs one part:
   `cards` after a change to `site/spin.js` or its six viewer scripts, `docs` after one to a README's folds or headings. Then look at what you changed: `python3 -m http.server`.
 
 ## Conventions
