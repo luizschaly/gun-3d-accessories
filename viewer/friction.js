@@ -232,7 +232,7 @@ const Friction = (() => {
   const chosen = () => read && places.find(z => z.key === read.key && z.it === read.it) || read && places.find(z => z.key === read.key);
   function readout() {                                 // on the card, or beside the pointer
     const out = $("readout"), z = live() && !MS.on ? chosen() : null, card = onCard() && Card.at === "friction";
-    if (card && live()) { const w = z || hardest; refresh("fread", w ? `${words(w)}<p class="soft fhint"${z ? ' style="visibility: hidden"' : ""}><i class="fring" aria-hidden="true"></i>The hardest now between parts. Tap a coloured face to read it</p>` : `<p class="soft">${none()}</p>`); }      // the hint under the figures, and its place kept: they stay where they are
+    if (card && live()) { const w = z || hardest; refresh("fread", w ? `${words(w)}<p class="soft fhint"${z ? ' style="visibility: hidden"' : ""}><i class="fring" aria-hidden="true"></i>Hardest between parts. Tap a face to read it</p>` : `<p class="soft">${none()}</p>`); }      // the hint under the figures, and its place kept: they stay where they are
     const by = !!z && !card && (read.view === viewNow() || !read.pin); if (!by) { if (out.classList.contains("rubs")) { out.classList.remove("rubs"); out.hidden = true; } return; }
     const w = words(z); if (out.made !== w || !out.classList.contains("rubs")) { out.innerHTML = Site.units(w); out.made = w; } out.classList.add("rubs"); out.hidden = false; beside(out, read.at);
   }
