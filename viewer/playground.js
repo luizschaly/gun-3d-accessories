@@ -408,7 +408,7 @@ function columnsSay(all, tied, wants = tied) {
     high: { title: "Too high to judge", say: `Our sums stop at ${A.column} frames in a column. ${who} ${many ? "have" : "has"} more.` },
     gives: { title: "Too much for the tie", say: `${who} ${many ? "pull" : "pulls"} it with ${newton(most)}. It is meant to hold ${newton(A.sums.tied.holds_n)}. Shut a drawer.` },
     barely: { title: "It barely stands", say: `A light pull, ${newton(least("a_pull_tips_it_n"))}, tips ${low}: hold it, and shut ${shuts}.` },
-    drawn: { title: "It barely stands", say: `Drawing a drawer out can tip ${low}: hold it, and shut ${these.length > 1 || these.some(v => /^all/.test(v.out)) ? "the drawers" : "the drawer"}.` },
+    drawn: { title: "It barely stands", say: `Drawing out can tip ${low}: hold it, and shut ${these.length > 1 || these.some(v => /^all/.test(v.out)) ? "the drawers" : "the drawer"}.` },
     full: { title: "It stands, full", say: `Half-empty, ${few ? `${low} ${many ? "tip" : "tips"}` : `a light pull tips ${low}`}: hold it. ${rule}` },
     drawnfew: { title: "It stands, full", say: `Half-empty, drawing out tips ${low}: hold it. ${rule}` },
     stands: tied ? { title: "It stands, tied", care: loose !== "stands", say: loose === "stands" ? "Screwed to the wall, the tie holds it with any drawer out." : `Until the tie is screwed to the wall, ${loose === "tips" ? "it tips as it is" : "a light pull tips it"}.` }
