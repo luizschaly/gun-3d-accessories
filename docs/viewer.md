@@ -60,11 +60,11 @@ layers, as far as those pieces are there; if none of them is, everything is show
 
 **Friction**, at the bottom left on every page but Build it, turns the model grey and colours the faces that slide on each other, from green (slides freely) to red (drags the hardest). They show through what is in front of them.
 
-- **The legend** goes from 0 N to the most this product can reach with any cartridge, so the colours mean the same whatever you change. A ring marks the hardest place now, and the legend names it. 1 N is about the weight of 100 g.
-- **Point at a coloured face**, or tap it, to read it: the two parts, the drag now and the highest since you switched it on, and the friction coefficient. **Next place** reads them one by one, the hardest first.
+- **The legend** goes from 0 N to the most this product can reach with any cartridge, so the colours mean the same whatever you change. A ring marks the place where two parts rub hardest now, and the legend names it; what drags on the table has its colour and its figure, but it isn't counted there. 1 N is about the weight of 100 g.
+- **Point at a coloured face**, or tap it, to read it: the two parts, the drag now and the highest since you switched it on, and the friction coefficient. **Next place** reads them one by one, the hardest first, and the table after the parts.
 - **Hatched** faces rub too, but nobody knows how hard: the grip of foam, and the seals. They are left out of the hardest.
 - **In Try it and Simulate** the colours follow what happens. A drawer is braked with the very drag you see, so it gets harder to move the further out it is. Where things touch that have no face of their own, a frame on the table, a can on its side, a case in the sorter, there is a spot:
-  the simulation has the force, taken over the last tenth of a second. A jam or a knock can go past the legend's end, so there it says "or more". What leans, falls or hangs from your hand has no figure for what only holds while it stands: it is hatched, and so are the sorter's axles while they turn.
+  the simulation has the force, taken over the last tenth of a second. A jam or a knock can go past the legend's end, so there it says "or more". Prints that jam give way a little and these don't: a case that jams or is wedged between two parts can press with hundreds of newtons here, and **such a figure is far too high**. What leans, falls or hangs from your hand has no figure for what only holds while it stands: it is hatched, and so are the sorter's axles while they turn. If you switch Friction on in the middle of a movement, it needs a tenth of a second of that movement before it knows what touches.
 
 It is what it takes to start a part sliding: how hard the two press on each other, times the coefficient. It follows the rounds, how far a drawer is out, and what is stacked on top. **All of it is estimated**: the coefficients are assumed, and nothing has been measured.
 On a drawer's rails a figure is for one end on one side. In a stack it is for the whole joint, because how its supports share the weight isn't known. **Taken apart**, what no longer touches is plain and has no figure; a pocket can's lid keeps its own until it leaves the can. Friction and Stress are never on together: one switches the other off.
@@ -222,7 +222,7 @@ The trays, frames or cans as loose things on a table, with their real weights, w
 physics engine the sorter was tested with.
 
 - **Drag a part** to pick it up: it hangs from the point you took, and flies on if you let go while moving. The line shows the pull in
-  newtons (10 N lift 1 kg). Drag a slider's drawer to open it. Drag beside the model to turn the view.
+  newtons (10 N lift 1 kg). Drag a slider's drawer to open it: it is pulled in its middle, wherever on its front you take it. Drag beside the model to turn the view.
 - **The card says how it stands**, as it happens. A slider's column is told in [the Playground's](#playground-the-sliders) words and by its sum, with the rounds that are really in it, before anything falls. A column that a drawer tips keeps its warning, and
   the reason, while it goes over and as it lies there, also when you had just dropped it or let it go. Under it stand the tilt, how far the drawers are out, and what is **spare**: how far the weight is behind the line it would tip over.
 - **Tied**, the card says instead how hard the tie is pulled, in newtons. The wall itself isn't drawn, and the tie holds as if its screws were in something firm.
@@ -237,7 +237,7 @@ What it is made of: the sliders' and cans' weights are the slicer's grams, the t
 amount the cassette takes, and a round weighs a typical figure (`round_g` in `calibers.json`). Each part's centre of weight comes from its own mesh.
 
 What it leaves out: **the seal**, so a real drawer with a pull front is harder to open than this one, and a light frame slides or tips before its drawer opens: hold it. **What it leaves out** has the numbers. Things
-bump into each other as plain blocks; plastic doesn't bend; rounds stay in their holes; frames on each other are one piece, whatever happens to their clips. The click is the design's estimate and all friction is assumed, also what brakes a can that rolls on its side: as if its weight pressed 0.5 mm in front of where it touches. A slow device plays it in slow motion.
+bump into each other as plain blocks; plastic doesn't bend; rounds stay in their holes; **a pull at a drawer's edge**, which could twist a real frame, doesn't here; frames on each other are one piece, whatever happens to their clips. The click is the design's estimate and all friction is assumed, also what brakes a can that rolls on its side: as if its weight pressed 0.5 mm in front of where it touches. A slow device plays it in slow motion.
 
 Its address is `#<product>/try/<caliber>/<variant>/<layers>/<flags>`, with the flags `r<n>` (rounds), `pull` (the pull front), `base`, `notie` (on its base, but not tied) and `far` (drawers may come all the way out):
 [`#cartridge-slider/try/308-win/insert/2/r50,base`](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/try/308-win/insert/2/r50,base).

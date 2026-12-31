@@ -12,7 +12,7 @@
 // and only while friction is asked for rubs: Float32Array, six numbers for each touch: x, y, z, mm from the table; N: how hard the two press together, the mean of all steps since the picture before, for in a single one a knock is a hundred times what they press with; the case; what it touches, its place in touched, or as many further on as that has, another case's}.
 function machine(say = m => postMessage(m), now = () => performance.now(), later = f => setTimeout(f, 6)) {
   const MOST = 24, SLICE = 13, PICTURE = 15, RAD = Math.PI / 180;      // cases in the machine at a time; ms of work in one go; ms between pictures
-  let mj, m, d, L, N, state, inside, box, order = 0, waiting = [], landed = [], lost = [], crank = 1, hand = null, stiff = 0, feel = [0, 0], way = 1, rest = 0, backs = 0, jam = -9, again = 0, stuck = -1, on = true, last = 0, drawn = 0, owed = 0, steps = 0, still = false, pace = 1, going = false, calm = [], moved = 0, speed = 1, rubbing = false, touched = [], fixed = [], known = [], since = [];
+  let mj, m, d, L, N, state, inside, box, order = 0, waiting = [], landed = [], lost = [], crank = 1, hand = null, stiff = 0, feel = [0, 0], way = 1, rest = 0, backs = 0, jam = -9, again = 0, stuck = -1, on = true, last = 0, drawn = 0, owed = 0, steps = 0, still = false, pace = 1, going = false, calm = [], moved = 0, speed = 1, rubbing = false, touched = [], fixed = [], known = [], lately = [], since = 0;
   const q = i => L.case[0] + 7 * i, v = i => L.case[1] + 6 * i;
   const axis = (P, i) => { const [w, x, y, z] = P.subarray(q(i) + 3, q(i) + 7); return [2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)]; };
 
@@ -32,7 +32,7 @@ function machine(say = m => postMessage(m), now = () => performance.now(), later
     }
     return false;
   }
-  function park(i) { const V = d.qvel; d.qpos.set([100 + 4 * i, -100, 0, 1, 0, 0, 0], q(i)); V.fill(0, v(i), v(i) + 6); V[v(i) + 2] = 1e-9; m.body_gravcomp[L.body + i] = 1; state[i] = 0; inside[i] = 0; box[i] = ""; }
+  function park(i) { const V = d.qvel; d.qpos.set([100 + 4 * i, -100, 0, 1, 0, 0, 0], q(i)); V.fill(0, v(i), v(i) + 6); V[v(i) + 2] = 1e-9; m.body_gravcomp[L.body + i] = 1; state[i] = 0; inside[i] = 0; box[i] = ""; lately = lately.map(list => list.filter(r => r[4] !== i && r[5] !== touched.length + i)); }
   function drop(id) {                                  // true: done, or there is none to be had
     const all = L.cases.map((c, i) => i).filter(i => L.cases[i][0] === id); let i = all.find(i => !state[i]);
     if (i === undefined) {                             // all of them are out: the one longest in a box comes back, and what lay on it falls
@@ -74,11 +74,12 @@ function machine(say = m => postMessage(m), now = () => performance.now(), later
   }
   const dozes = i => d.tree_asleep[m.body_treeid[L.body + i]] >= 0;
   function mean(list) {                                // so many steps' touches as one's: what lies within 4 mm is one place (record.py does the same)
-    const out = []; for (const r of list.flat().sort((a, b) => b[3] - a[3])) { const at = out.find(o => o[4] === r[4] && o[5] === r[5] && (o[0] - r[0]) ** 2 + (o[1] - r[1]) ** 2 + (o[2] - r[2]) ** 2 < 16); if (at) at[3] += r[3]; else out.push(r); }
+    const out = []; for (const r of list.flat().sort((a, b) => b[3] - a[3])) { const at = out.find(o => o[4] === r[4] && o[5] === r[5] && (o[0] - r[0]) ** 2 + (o[1] - r[1]) ** 2 + (o[2] - r[2]) ** 2 < 16); if (at) at[3] += r[3]; else out.push([...r]); }
     for (const r of out) r[3] /= list.length; return out;
   }
+  // lately: what touched in each step of the last tenth of a second, also while nobody asks: it costs little, and asked for in the middle of a knock, one step would say ten times what that gives. since: so many steps ago the last picture had them; none: all of lately
   function rubs() {
-    const by = Array.from({ length: N }, () => []); for (const r of mean(since.length ? since : [touches(d)])) by[r[4]].push(r); since = []; for (let i = 0; i < N; i++) if (!state[i]) known[i] = []; else if (!dozes(i)) known[i] = by[i];
+    const by = Array.from({ length: N }, () => []); for (const r of mean(lately.length ? lately.slice(-since || 0) : [touches(d)])) by[r[4]].push(r); since = 0; for (let i = 0; i < N; i++) if (!state[i]) known[i] = []; else if (!dozes(i)) known[i] = by[i];
     return Float32Array.from(known.flat(2));
   }
   function wakeful() {                                 // the touches of those that sleep already
@@ -98,7 +99,7 @@ function machine(say = m => postMessage(m), now = () => performance.now(), later
     if (hand !== null) { const off = hand * RAD - d.qpos[cup[0]]; w = Math.max(-4 * auto, Math.min(4 * auto, off / .05)); if (stiff && Math.sign(w) === stiff) w = 0; else if (Math.abs(off) > 1e-3) stiff = 0; }
     else if (crank) { if (t > rest) way = 1; w = auto * way * crank; }
     if (w || V[cup[1]]) { V[cup[1]] = w; V[wheel[1]] = w * L.wheel; }
-    mj.mj_step(m, d); steps++; if (rubbing) since.push(touches(d));
+    mj.mj_step(m, d); steps++; since++; lately.push(touches(d)); if (lately.length > .1 / L.step + .5) lately.shift();
     const F = d.qfrc_constraint; [cup, wheel].forEach((j, k) => { feel[k] += (F[j[1]] * 1e-7 - feel[k]) * L.step / .1; });      // N m, over a tenth of a second
     if (t > jam + 2.5 * L.back) { again = 0; if (t > jam + 5 * L.back) stuck = -1; }
     if (Math.max(Math.abs(feel[0]), Math.abs(feel[1])) > L.give) { again++;      // it jams: a hand feels it, and by itself it turns back a little and goes on
@@ -149,7 +150,7 @@ function machine(say = m => postMessage(m), now = () => performance.now(), later
     }
     if (ask.run !== undefined) on = ask.run;
     if (ask.speed !== undefined) { speed = ask.speed; if (!speed && m) picture(); }      // paused, one sees where it stopped, not where the last picture had it
-    if (ask.friction !== undefined && m && rubbing !== ask.friction) { rubbing = ask.friction; since = []; if (rubbing) wakeful(); picture(); }
+    if (ask.friction !== undefined && m && rubbing !== ask.friction) { rubbing = ask.friction; since = 0; if (rubbing) wakeful(); picture(); }
     if (ask.crank !== undefined) { crank = ask.crank; hand = null; way = 1; rest = 0; stiff = 0; }
     if (ask.hand !== undefined) hand = ask.hand;
     if (ask.take !== undefined) take(ask.take);

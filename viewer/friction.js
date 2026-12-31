@@ -30,9 +30,9 @@ function pressNow({ c, out, rounds, accel = 0, felt }) {
   const k = felt.up / 9.81, P = drawerPress(c, out, g, y - felt.turn / (N(g) * k || 1), felt.out / k), by = at => at.map(h => ({ ...h, up: h.up * k }));
   return { rail: P.rail.map(n => n * k), channel: P.channel.map(n => n * k), drag: P.drag * k, at: { rail: by(P.at.rail), channel: by(P.at.channel) } };
 }
-// What touches in a simulation, rows = [{p: where, n: N, key: which two, …}], and what each two press with in all their places together, {t, rows, sums: key -> N}, over the last tenth of a second too: a knock lasts a thousandth. was: the same a moment ago
-function touchSums(was, rows, t) {
-  const now = new Map(), sums = new Map(), by = !was || t < was.t ? 1 : Math.min(1, (t - was.t) / SOFT), old = by < 1 ? was.sums : now; for (const { key, n } of rows) now.set(key, (now.get(key) || 0) + n);
+// What touches in a simulation, rows = [{p: where, n: N, key: which two, …}], and what each two press with in all their places together, {t, rows, sums: key -> N}, over the last tenth of a second too: a knock lasts a thousandth. was: the same a moment ago; by: how much of it what touches now makes up
+function touchSums(was, rows, t, by = !was || t < was.t ? 1 : Math.min(1, (t - was.t) / SOFT)) {
+  const now = new Map(), sums = new Map(), old = by < 1 ? was.sums : now; for (const { key, n } of rows) now.set(key, (now.get(key) || 0) + n);
   for (const key of new Set([...old.keys(), ...now.keys()])) { const v = (old.get(key) || 0) * (1 - by) + (now.get(key) || 0) * by; if (now.has(key) || v > 1e-4) sums.set(key, v); }
   return { t, rows, sums };
 }
@@ -76,7 +76,7 @@ function frictionMost(c, rubs, variant) {
 //   Friction.look()         asked by draw() (render.js) before each picture
 //   Friction.marks()        and after it
 //   Friction.tap(e)         a finger, or in the Editor a click, on a coloured face reads it: true, and then it picks and places nothing
-//   Friction.places         what the last picture had: [{it, rub, on, n: N of drag (null: not known), apart: true: taken apart, so without a figure (n null) or a colour, key, lo, hi, …}, …]; where a simulation has two things touch: {spot: true, p, r, rub, n, key}
+//   Friction.places         what the last picture had: [{it, rub, on, n: N of drag (null: not known), apart: true: taken apart, so without a figure (n null) or a colour, key, lo, hi, …}, …]; where a simulation has two things touch: {spot: true, table: one of them is the table, p, r, rub, n, key}. What is asked is where parts rub on each other: the table has its colour and its figure, but is never the hardest
 // In a simulation the weights are its own: Try it's drawers feel what pressNow() says (it brakes them with that), its trays and cans press with what MuJoCo has between them, the sorter's cases with what machine.js or a recording says. What no zone is for is
 // a spot (touching()): the floor, a can that lies on another one, a case in the machine. Where the sums are for what stands and it doesn't, nobody knows.
 const Friction = (() => {
@@ -109,7 +109,7 @@ const Friction = (() => {
   }
   // How hard two of a stack press in Try it, N: what stands on another, with what MuJoCo has between the two; within one, its own part of that, as it is lifted or let down. Not known while it lies, falls, or hangs from a hand
   function pressTry(r, side, k, over, grams) {
-    const T = TR.rubs, B = TR.bodies, between = (i, pins) => T.sums.get(`${B[i].id},${B[i + 1].id}${pins ? ",pins" : ""}`) || 0; if (!T || r.press === null) return null; if (r.next) return between(side === "b" ? k - 1 : k, r.press === "loose");
+    const T = TR.rubs, B = TR.bodies, between = (i, pins) => T.sums.get(`${B[i].id},${B[i + 1].id}${pins ? ",pins" : ""}`) || 0; if (!T?.known || r.press === null) return null; if (r.next) return between(side === "b" ? k - 1 : k, r.press === "loose");
     const F = T.felt.get(B[k].id); return !upright(F) || TR.hand?.b === B[k] ? null : r.press === "under" ? (over ? between(k) : 0) + weighs({ grams, rub: r }) * F.up / 1000 : pressOf(r.press, { grams, turned: 0, rub: r });
   }
   const lidTurned = k => { const lid = mode === "current" && items.find(it => it.layer === k && it.part?.turns); return lid ? Math.abs(lid.part.turns.free) * Math.min(1, apartBy(shown.c) / TURNED) : 0; };
@@ -138,29 +138,26 @@ const Friction = (() => {
     }
     return out.sort((a, b) => b.heat - a.heat).slice(0, 8);      // more than that are not drawn; the hardest are
   }
-  // ---- what touches in a simulation, and has no zone: T = {rows, sums, r: how large a spot is, mm, of(row): the coefficient, name(row), items(row): whose it is}. Two that touch in several places have one drag, that of all of them, and each place its colour
+  // ---- what touches in a simulation, and has no zone: T = {rows, sums, known: false while it isn't yet, r: how large a spot is, mm, of(row): the coefficient, table(row): it is the table that is touched, name(row), items(row): whose it is}. Two that touch in several places have one drag, that of all of them, and each place its colour
   const WHAT = { table: ["the table"], deck: ["the deck", /^(deck|bar|clip)$/], chute: ["the chute", /^chute$/], shell: ["the landing’s wall", /^landing$/], blades: ["the blades", /^(blade|sweeper)/], posts: ["a post", /^post-/], boxes: ["a box", /^box-/], cup: ["the cup", /^cup$/], wheel: ["the wheel", /^wheel-/], door: ["the chute’s door", /^door$/] };
-  const skins = new WeakMap();                         // body -> {a place on its block, mm: the same on the model}
-  function onSkin(b, p) {                              // a tray and a frame bump as plain blocks (try.js), whose corners stand out where the model's are cut off: the nearest corner of the model. A can's block is round, as it is
-    if (!b || twists(cal)) return p; if (!skins.has(b)) skins.set(b, new Map()); const by = skins.get(b), q = carryBack(b.body, p), key = q.map(Math.round).join(); if (by.has(key)) return carry(b.body, by.get(key));
-    let best = q, near = 25; for (const it of b.items) if (it.kind !== "rounds" && it.m.geo.P) { const P = it.m.geo.P, own = { m: it.m, off: it.off }; for (let i = 0; i < P.length; i += 3) { const v = stands(own, [P[i], P[i + 1], P[i + 2]]), d = Math.hypot(v[0] - q[0], v[1] - q[1], v[2] - q[2]); if (d < near) { near = d; best = v; } } }
-    if (near < 1) best = q; by.set(key, best); return carry(b.body, best);
+  function onSkin(b, p) {                              // where a corner of its block touches, the model's (skinCorners(), try.js)
+    if (!b?.corners.length) return p; const q = carryBack(b.body, p), c = b.corners.find(c => Math.hypot(...sub(c.at, q)) < 1); return c ? carry(b.body, c.on) : p;
   }
   function touching() {
     if (mode === "try") {
       const T = TR.rubs; if (!T) return null; const body = new Map(TR.all.map(b => [b.id, b])), its = id => { const b = body.get(id); return b ? [...b.items, ...(b.runners || [])] : []; }, name = id => { const { name: n, drawers } = body.get(id); return /\d$/.test(n) ? n : drawers ? "The " + n.toLowerCase() : "A " + n.toLowerCase(); };
       const over = TR.bodies.map((b, k) => k + 1 < TR.bodies.length && stacked(k, cal) ? `${b.id},${TR.bodies[k + 1].id}` : "");      // these have their zones
-      return { ...T, rows: T.rows.filter(({ a, b }) => !over.includes(`${a},${b}`)).map(row => ({ ...row, p: onSkin(body.get(row.b), row.p) })), r: 3, of: row => row.mu, name: ({ a, b }) => a ? `${name(b)} on ${lower(name(a))}` : `${name(b)} on the table`, items: ({ a, b }) => [...its(a), ...its(b)] };
+      return { ...T, rows: T.rows.filter(({ a, b }) => !over.includes(`${a},${b}`)).map(row => ({ ...row, p: onSkin(body.get(row.b), row.p) })), r: 3, of: row => row.mu, table: ({ a }) => !a, name: ({ a, b }) => a ? `${name(b)} on ${lower(name(a))}` : `${name(b)} on the table`, items: ({ a, b }) => [...its(a), ...its(b)] };
     }
     const live = mode === "live", T = live ? LV.touch : mode === "simulate" ? simTouch() : null; if (!T) return null; const cases = live ? LV.cases : SIM.cases, machine = live ? LV.machine : SIM.machine, one = i => `${simCal((live ? LV.L.cases[i][0] : SIM.run.cases[i].id)).name} case`;
-    return { ...T, r: 3, of: () => T.mu, name: ({ a, what }) => `A ${one(a)} on ${typeof what === "number" ? "a " + one(what) : WHAT[what]?.[0] || what}`, items: ({ a, what }) => [cases[a], ...(typeof what === "number" ? [cases[what]] : keep("w" + what, () => machine.filter(it => WHAT[what]?.[1]?.test(it.id))))] };
+    return { ...T, r: 3, of: () => T.mu, table: ({ what }) => what === "table", name: ({ a, what }) => `A ${one(a)} on ${typeof what === "number" ? "a " + one(what) : WHAT[what]?.[0] || what}`, items: ({ a, what }) => [cases[a], ...(typeof what === "number" ? [cases[what]] : keep("w" + what, () => machine.filter(it => WHAT[what]?.[1]?.test(it.id))))] };
   }
   function spotsOf() {
     const T = touching(), out = [], seen = new Map(); if (!T) return out;
     for (const row of [...T.rows].sort((a, b) => b.n - a.n)) {      // the shader has room for so many: the hardest
       if (out.length === 32) break; const key = "t|" + row.key; if (out.some(o => o.key === key && Math.hypot(...sub(o.p, row.p)) < T.r)) continue;
       if (!seen.has(key)) seen.set(key, T.items(row).filter(it => visible(it) && (it.alpha ?? 1) > .01)); const its = seen.get(key); if (!its.length) continue;      // of two that are both hidden nothing shows
-      const mu = T.of(row), n = mu * (T.sums.get(row.key) ?? row.n); for (const it of its) it.touched ||= mode === "try" || it.id === "cases"; out.push({ spot: true, p: row.p, r: T.r, n, heat: Math.min(1, n / set.friction_max_n), key, rub: { id: "touch", name: T.name(row), mu, press: "touch" } });
+      const mu = T.of(row), n = T.known === false ? null : mu * (T.sums.get(row.key) ?? row.n); for (const it of its) it.touched ||= mode === "try" || it.id === "cases"; out.push({ spot: true, table: T.table(row), p: row.p, r: T.r, n, heat: n === null ? -1 : Math.min(1, n / set.friction_max_n), key, rub: { id: "touch", name: T.name(row), mu, press: "touch" } });
     }
     return out;
   }
@@ -169,7 +166,8 @@ const Friction = (() => {
 
   function look() {
     if (on && stressed()) set_(false);
-    const now = live(); LOOK.rub = now; $("trub").hidden = !can(); press($("trub"), now);      // pressed: the colours are there to see. While a part is changed (edit.js) they aren't
+    const now = live(); LOOK.rub = now; if (!now && SIM.run?.asked === "failed") SIM.run.asked = false;      // what a pour touched didn't come: switched on again, it is asked for once more
+    $("trub").hidden = !can(); press($("trub"), now);      // pressed: the colours are there to see. While a part is changed (edit.js) they aren't
     if (LV.W && LV.L && mode === "live" && LV.rubbing !== now) { LV.rubbing = now; LV.touch = null; liveTell({ friction: now }); }      // only then does the worker look what touches
     $("flegend").hidden = !now || onCard(); if (!now) { places = []; LOOK.spots = []; readout(); return; }
     const is = [PRODUCT.id, mode, cal && cal.id, $("variant").value, FRONT.now, $("layers").value, mode === "playground" && PL.built, isOn("row", cal)].join("|"); if (is !== scene_) { scene_ = is; most.clear(); read = null; }
@@ -177,7 +175,7 @@ const Friction = (() => {
     memo.clear(); places = [];
     for (const it of items) { it.zones = null; it.touched = false; if (it.id && it.id !== "cases" && visible(it) && !it.overlay && !it.ghost && (it.alpha ?? 1) > .01) { it.zones = zonesOf(it); places.push(...it.zones); } }
     LOOK.spots = spotsOf(); places.push(...LOOK.spots);
-    hardest = places.reduce((a, z) => z.n !== null && (!a || z.n > a.n) ? z : a, null); const t = performance.now(), last = runs() && t < held.till && places.find(z => z.key === held.key && z.n !== null); if (last) hardest = last; else held = { key: hardest?.key, till: t + 400 };      // so many change places while it runs that nobody could read which it is
+    hardest = places.reduce((a, z) => z.n !== null && !z.table && (!a || z.n > a.n) ? z : a, null); const t = performance.now(), last = runs() && t < held.till && places.find(z => z.key === held.key && z.n !== null); if (last) hardest = last; else held = { key: hardest?.key, till: t + 400 };      // so many change places while it runs that nobody could read which it is
     for (const z of places) if (z.n !== null && z.n > (most.get(z.key) ?? -1)) most.set(z.key, z.n);
     says(); readout();
   }
@@ -186,7 +184,7 @@ const Friction = (() => {
   // A ring round the hardest place, so that not only the colour says where it is
   function marks() {
     for (const old of $("msvg").querySelectorAll(".fmark")) old.remove(); if (!live() || MS.on) return;
-    const first = hardest && [hardest, ...places.filter(z => z !== hardest && z.n !== null && z.n > hardest.n - 1e-6)].find(z => placeOf(z));      // of several as hard, one that isn't cut away
+    const first = hardest && [hardest, ...places.filter(z => z !== hardest && z.n !== null && !z.table && z.n > hardest.n - 1e-6)].find(z => placeOf(z));      // of several as hard, one that isn't cut away
     for (const [z, r] of [[first, 9], [read && read.by && chosen(), 4]]) { const at = z && placeOf(z); if (at) $("msvg").insertAdjacentHTML("beforeend", `<circle class="ring fmark" cx="${at[0]}" cy="${at[1]}" r="${r}"/>`); }      // the smaller one: what the button reads
   }
   // Where that is in the canvas: its middle, or, of a ring, the place nearest to the front. Cut open, the nearest to that which is still there; null: all of it is cut away
@@ -217,9 +215,10 @@ const Friction = (() => {
   }
   const newton = v => `${v === 0 ? 0 : v < .005 ? "under 0.01" : v.toFixed(set.friction_max_n < 2 && v < 10 ? 2 : 1)} N`;
   const shares = (r, c) => /^(above|under)$/.test(r.press) && (c.rubs || []).filter(q => q.press === r.press).length > 1;      // one of several supports under the same weight: which bears how much of it nobody knows, so each has the whole joint's drag
+  const YET = "Not known yet: that takes a tenth of a second of its movement";
   function note({ it, rub: r, n, end, apart }) {       // what of the two the figure is for
-    if (apart) return "Taken apart: no figure until it is together again"; if (r.press === "touch") return "Everywhere the two touch, over the last tenth of a second, by the simulation";
-    if (r.press !== null && n === null) return mode === "try" ? "Not known while it leans, falls, or something else holds it up" : "Not known while it turns: what pushes it sideways isn’t in the sums";
+    if (apart) return "Taken apart: no figure until it is together again"; if (r.press === "touch") return n === null ? YET : "Everywhere the two touch, over the last tenth of a second, by the simulation";
+    if (r.press !== null && n === null) return mode === "try" && TR.rubs?.known === false && !cal.open ? YET : mode === "try" ? "Not known while it leans, falls, or something else holds it up" : "Not known while it turns: what pushes it sideways isn’t in the sums";
     if (shares(r, cal)) return "For the whole joint: its supports share it, how isn’t known";
     if (r.press === null) return "How hard they press on each other isn’t known"; if (end) return `At its ${end === "front" ? "front" : "rear"} end, on one side`;
     if (mode === "try" && r.next) return "As hard as the simulation has the two press, over the last tenth of a second";
@@ -227,7 +226,7 @@ const Friction = (() => {
   }
   const words = z => `<p class="fnow">${z.apart ? `<b>Apart</b>${most.has(z.key) ? `<span class="num">${newton(most.get(z.key))} at most so far</span>` : ""}` : z.n === null ? "<b>Not known</b>" : `<b class="num">${newton(z.n)}</b><span class="num">now, ${newton(most.get(z.key) ?? z.n)} at most so far</span>`}</p><p>${esc(named(z.rub))}</p><p class="soft">${note(z)}</p><p class="soft">${z.rub.mu === null ? "Friction coefficient not known" : `Friction coefficient ${z.rub.mu}, assumed`}</p>`;
   const named = r => { const n = r.name.replace(/^The /, ""); return n[0].toUpperCase() + n.slice(1); }, lower = n => n[0].toLowerCase() + n.slice(1);
-  const none = () => !places.length || !places.every(z => z.apart) ? "Nothing that rubs is in sight" : shown.c.open ? "Taken apart: no figure until it is together again" : "Nothing touches: it is taken apart";
+  const none = () => { const parts = places.filter(z => !z.table); return !places.length ? "Nothing that rubs is in sight" : !parts.length ? "No parts rub on each other" : !parts.every(z => z.apart) ? /^(try|live|simulate)$/.test(mode) ? "How hard its parts rub isn’t known" : "Nothing that rubs is in sight" : shown.c.open ? "Taken apart: no figure until it is together again" : "Nothing touches: it is taken apart"; };
   const chosen = () => read && places.find(z => z.key === read.key && z.it === read.it) || read && places.find(z => z.key === read.key);
   function readout() {                                 // on the card, or beside the pointer
     const out = $("readout"), z = live() && !MS.on ? chosen() : null, card = onCard() && Card.at === "friction";
@@ -241,8 +240,8 @@ const Friction = (() => {
     const at = [[x + 18, y - h - 14], [x - w - 18, y - h - 14], [x + 18, y + 18], [x - w - 18, y + 18], [c.width - w - 8, top], [8, top]].map(([l, t]) => [Math.max(8, Math.min(c.width - w - 8, l)), Math.max(top, Math.min(c.height - h - 8, t))]);
     const free = ([l, t]) => !taken.some(r => l + c.left < r.right + 6 && l + c.left + w > r.left - 6 && t + c.top < r.bottom + 6 && t + c.top + h > r.top - 6), off = ([l, t]) => x < l - 6 || x > l + w + 6 || y < t - 6 || y > t + h + 6, [l, t] = at.find(p => free(p) && off(p)) || at.find(free) || at[0]; out.style.transform = `translate(${l}px, ${t}px)`;
   }
-  // The same by a button, for the keyboard and for who can't meet a line that thin: from the hardest place to the next, those that aren't known last, and after them what is apart
-  const rows = () => [...new Map(places.map(z => [z.key, z]).reverse()).values()].sort((a, b) => order(b) - order(a)), order = z => z.apart ? -2 : z.n ?? -1;
+  // The same by a button, for the keyboard and for who can't meet a line that thin: from the hardest place to the next, then the table, those that aren't known, and after them what is apart
+  const rows = () => [...new Map(places.map(z => [z.key, z]).reverse()).values()].sort((a, b) => order(b) - order(a)), order = z => z.apart ? -2 : z.n === null ? -1 : z.table ? -1 / (2 + z.n) : z.n;
   $("fnext").onclick = () => {
     const all = rows(); if (!all.length) return; const z = all[(all.findIndex(z => read && read.by && z.key === read.key) + 1) % all.length];
     read = { key: z.key, it: z.it, pin: true, by: true, at: placeOf(z) || [0, 0], view: viewNow() }; readout(); marks(); $("bsaid").textContent = (onCard() ? $("fread") : $("readout")).innerText.replace(/\s+/g, " ");

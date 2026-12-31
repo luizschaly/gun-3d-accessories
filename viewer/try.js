@@ -8,7 +8,7 @@
 // sum, before anything falls. The two must agree (tools/site_test.js, "try").
 // Address: #<product>/try/<caliber>/<variant>/<layers>/<flags>, as the Editor's, with the flags "base", "notie" (on its base, but not tied to the wall) and "far" (its drawers may come all the way out).
 // base: it is on its base, as it is until an address that names a caliber says otherwise; tie: tied, when it is on one; rope: what the tie holds it with; low: where its feet meet the table in front; untied: "Drop it" took the tie off; by: what moved it last, "hand" (the frame itself was taken), "drop" (the button) or "" (a drawer, or nothing); sent: O was pressed since, so a column that its drawer tips went over by that; fell: how it went over (tryFell()); word: how it stands (trySteady()); pulls: how hard the tie is pulled, N; told: the verdict said last
-const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, noise: null, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: true, tie: true, far: false, rope: null, low: null, untied: false, by: "", sent: false, fell: null, word: null, pulls: 0, feet: null, mu: null, told: "", hash: "", speed: 1, rubs: null };      // speed: 1, .5, .25, or 0: paused (motion.js); rubs: what touches (tryRubs()), only while Friction is on
+const TR = { mj: null, sim: null, data: null, bodies: [], hand: null, noise: null, last: 0, owed: 0, still: 0, token: 0, floor: 0, box: null, base: true, tie: true, far: false, rope: null, low: null, untied: false, by: "", sent: false, fell: null, word: null, pulls: 0, feet: null, mu: null, told: "", hash: "", speed: 1, rubs: null, moved: 0 };      // speed: 1, .5, .25, or 0: paused (motion.js); rubs: what touches (tryRubs()), only while Friction is on
 const DT = 0.002;                                      // the step, s
 // Frictions, all assumed: plastic on plastic (a drawer on its runners too), plastic on a table, and a slider's rubber feet, from a poor to a good grip. Its config.json has the numbers its generator reckons with.
 // roll: what brakes a can that rolls on its side, mm: as if its weight pressed so far in front of where it touches. A guess, kept small: nobody has measured it for these prints, and it depends on the table
@@ -178,6 +178,16 @@ function tryTie() {                                    // on or off, as it is no
   items = TR.all.flatMap(b => [...b.items, ...(b.runners || [])]).concat(tied() && TR.bodies[0].tie || []); TR.pulls = 0; Pieces.settle();
 }
 
+// A tray and a frame bump as plain blocks, whose corners stand out where the model's are cut off: for every corner of its blocks, the nearest one of the model, within 25 mm. Friction draws there what touches at that corner (friction.js). Looked for once, for a model has a hundred
+// thousand of them. A can's blocks are round, as it is
+function skinCorners(b) {
+  const S = TR.sim, out = []; if (twists(cal)) return out;
+  for (let g = 0; g < S.ngeom; g++) if (S.geom_bodyid[g] === b.id && S.geom_type[g] === 6 && S.geom_contype[g] & 1) for (let i = 0; i < 8; i++) out.push({ at: [0, 1, 2].map(a => (S.geom_pos[3 * g + a] + (i >> a & 1 ? 1 : -1) * S.geom_size[3 * g + a]) * 1000), near: 625 });
+  for (const it of b.items) { if (it.kind === "rounds" || !it.m.geo.P) continue; const P = it.m.geo.P, s = shifts(it.m, it.off), [[x0, y0, z0], [x1, y1, z1]] = boxOf(it), ask = out.filter(({ at: [x, y, z] }) => x > x0 - 25 && x < x1 + 25 && y > y0 - 25 && y < y1 + 25 && z > z0 - 25 && z < z1 + 25);
+    if (ask.length) for (let i = 0, [[ka, sa], [kb, sb], [kc, sc]] = it.m.pose; i < P.length; i += 3) { const x = sa * P[i + ka] + s[0], y = sb * P[i + kb] + s[1], z = sc * P[i + kc] + s[2]; for (const c of ask) { const d = (x - c.at[0]) ** 2 + (y - c.at[1]) ** 2 + (z - c.at[2]) ** 2; if (d < c.near) { c.near = d; c.on = [x, y, z]; } } } }
+  return out.filter(c => c.on && c.near > 1);
+}
+
 // ------------------------------------------------------------------ entering, building, starting again
 async function tryEnter(hash) {
   const h = hash || kept(TR.hash), fl = h && h.split("/").length > 2 ? h.split("/").pop().split(",") : h || !TR.hash ? ["base"] : null; if (fl) Object.assign(TR, { base: fl.includes("base"), tie: !fl.includes("notie"), far: fl.includes("far") });
@@ -202,7 +212,7 @@ async function tryBuild(keep = true) {
   TR.bodies = bodies; TR.all = bodies.flatMap(b => [b, ...b.drawers]); TR.click = c.click_n ? c.click_n[FRONT.now] : 0; for (const b of TR.all) for (const it of [...b.items, ...(b.runners || [])]) it.of = b;
   TR.floor = LOOK.floor = Math.min(...TR.all.flatMap(b => b.items.map(it => boxOf(it)[0][2])));
   TR.sim = mj.MjModel.from_xml_string(scene(bodies, TR.floor)); TR.data = new mj.MjData(TR.sim); TR.lib = mj;
-  Object.assign(TR, { by: "", fell: null, word: null, rubs: null }); tryTie(); mj.mj_forward(TR.sim, TR.data); tryApply();
+  Object.assign(TR, { by: "", fell: null, word: null, rubs: null, moved: 0 }); for (const b of TR.all) b.corners = skinCorners(b); tryTie(); mj.mj_forward(TR.sim, TR.data); tryApply();
   const b = bounds(items, true); TR.box = c.open ? [add(b[0], [0, -bodies[0].drawers[0].last, 0]), b[1]] : [b[0], add(b[1], [0, 0, 25])];
   frameAll(keep); tryPanel(); tryKick();
 }
@@ -216,7 +226,7 @@ function tryHash() {
 function trySwitches() { $("tbase").checked = TR.base; $("ttie").disabled = !TR.base; $("ttie").checked = tied(); $("tfar").checked = TR.far; }
 function tryRestart() {
   if (!TR.data) return;
-  Object.assign(TR, { hand: null, untied: false, by: "", sent: false, fell: null, word: null }); TR.rubs = null; for (const b of TR.bodies) for (const d of b.drawers) { Object.assign(d, { free: 0, goal: null, taken: false, felt: null, table: undefined, held: false }); TR.sim.dof_frictionloss[6 + d.id - 2] = d.drag = TR.mu.plastic * d.w.g * G_N; }      // its brake too as at the first, or the next run would be another one
+  Object.assign(TR, { hand: null, untied: false, by: "", sent: false, fell: null, word: null, rubs: null, moved: 0 }); for (const b of TR.bodies) for (const d of b.drawers) { Object.assign(d, { free: 0, goal: null, taken: false, felt: null, table: undefined, held: false }); TR.sim.dof_frictionloss[6 + d.id - 2] = d.drag = TR.mu.plastic * d.w.g * G_N; }      // its brake too as at the first, or the next run would be another one
   TR.lib.mj_resetData(TR.sim, TR.data); TR.lib.mj_forward(TR.sim, TR.data); tryKick();
 }
 
@@ -225,10 +235,10 @@ const tryKick = () => { TR.still = 0; if (!ticking && TR.data) { TR.last = 0; ti
 function tryFrame(ts) {
   if (mode !== "try" || !TR.data) return;
   TR.owed = Math.min(0.05, TR.owed + (TR.last ? (ts - TR.last) / 1000 : DT) * TR.speed); TR.last = ts; if (!TR.speed) { TR.owed = TR.last = 0; tryApply(); tryRubs(); tryLive(); draw(); return; }      // paused: what is asked for is seen, but no time goes by
-  const t0 = performance.now(), was = tryPace();       // a slow device gets slow motion, not a frozen page
+  tryRubs(); const t0 = performance.now(), was = tryPace();       // a slow device gets slow motion, not a frozen page
   while (TR.owed >= DT && performance.now() - t0 < 14) { tryForces(); TR.lib.mj_step(TR.sim, TR.data); TR.owed -= DT; if (Friction.live) tryRubs(); }      // every step's: a knock is over in one or two, and a picture's last would stand for all of them
-  tryKnock(was); tryApply(); if (!Friction.live || !TR.rubs) tryRubs(); tryLive();
-  const speed = TR.data.qvel.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
+  tryKnock(was); tryApply(); tryLive();
+  const speed = TR.data.qvel.reduce((a, v) => Math.max(a, Math.abs(v)), 0); if (speed >= 0.004) TR.moved = TR.data.time;
   TR.still = speed < 0.004 && !TR.hand && !TR.all.some(d => d.goal || d.free % 1) ? TR.still + 1 : 0;
   if (TR.still < 30 || TR.word?.late) tick(tryFrame);                   // at rest: nothing to work out until it is touched
   draw();
@@ -245,16 +255,27 @@ function tryApply() {                                  // where MuJoCo has every
     for (const it of b.runners || []) it.body = { R: b.body.R, t: carry({ R: b.body.R, t: b.body.t }, [0, (1 - it.slides) * slid(b), 0]) };
   }
 }
-// What touches what, for Friction (touchSums(), friction.js), as MuJoCo has it after the last step: {key, a, b: the bodies' ids, a the lower one, 0 the table, p: mm, n: N, mu}; pins: only what keeps a stack in line. And what each tray or can feels of gravity and
-// of how it moves (felt), from how much faster it is than a step before. It only reads
-function tryRubs() {
-  if (!Friction.live) { TR.rubs = null; return; } const D = TR.data, S = TR.sim, all = D.contact, was = TR.rubs, t = D.time, rows = [], root = id => TR.all.find(b => b.id === id)?.root, again = !was || t < was.t, by = again ? 1 : Math.min(1, (t - was.t) / SOFT);
+// As it stands at the start, with not a step done: each presses on what is under it with its own weight and that of all on it. Where: a few steps of a copy settle it, a hundredth of a millimetre
+function tryStanding() {
+  const { lib, sim, bodies } = TR, e = new lib.MjData(sim); for (let i = 0; i < 10; i++) lib.mj_step(sim, e); const rows = tryTouches(e), sums = new Map(rows.map(r => [r.key, 0])); e.delete(); let g = 0;
+  for (let i = bodies.length; i--;) { g += [bodies[i], ...bodies[i].drawers].reduce((a, b) => a + b.w.g, 0); sums.set(`${i ? bodies[i - 1].id : 0},${bodies[i].id}`, g * G_N); }
+  return { t: 0, rows, sums, v: new Map(bodies.map(b => [b.id, [0, 0, 0]])), felt: new Map(bodies.map(b => [b.id, { up: 9.81, side: 0, lean: 0 }])), from: -1, known: true };
+}
+// What touches what, for Friction (touchSums(), friction.js), as MuJoCo has it after the last step: {key, a, b: the bodies' ids, a the lower one, 0 the table, p: mm, n: N, mu}; pins: only what keeps a stack in line. It only reads
+function tryTouches(D) {
+  const S = TR.sim, all = D.contact, rows = [], root = id => TR.all.find(b => b.id === id)?.root;
   for (let k = 0; k < D.ncon; k++) {
     const c = all.get(k), at = c.efc_address; if (at >= 0) { const g = c.geom, [a, b] = [S.geom_bodyid[g[0]], S.geom_bodyid[g[1]]].sort((x, y) => x - y), pins = !!a && !!((S.geom_contype[g[0]] | S.geom_contype[g[1]]) & 6), p = c.pos;
       if (root(a) !== root(b)) rows.push({ key: `${a},${b}${pins ? ",pins" : ""}`, a, b, p: [p[0] * 1000, p[1] * 1000, p[2] * 1000], n: D.efc_force[at], mu: c.friction[0] }); } c.delete();
   }
-  all.delete(); const v = new Map(), felt = new Map(); TR.rubs = { ...touchSums(was, rows, t), v, felt };
-  TR.bodies.forEach((b, i) => { const now = [0, 1, 2].map(k => D.qvel[6 * i + k]); v.set(b.id, now); const old = !again && was.felt.get(b.id); if (old && t === was.t) { felt.set(b.id, old); return; }
+  all.delete(); return rows;
+}
+// That, over the last tenth of a second (SOFT), and what each tray or can feels of gravity and of how it moves (felt), from how much faster it is than a step before. A single step's figures say nothing: in a knock they are ten times what it gives over all of that. So the first ones after Friction is switched on are the mean from then on, and until that has a tenth of a second they aren't known; paused, they stay so.
+// But what has been at rest for so long presses in every step alike; and what was just put here, and stands, presses with its weight (tryStanding())
+function tryRubs() {
+  if (!Friction.live) return; const D = TR.data, t = D.time, T = TR.rubs, was = T && t > T.t && t - T.t < 1.5 * DT ? T : null, again = !was; if (T && t === T.t) return; if (again && !t && D.qpos.every((v, i) => v === TR.sim.qpos0[i])) { TR.rubs = tryStanding(); return; }
+  const from = again ? t - TR.moved > SOFT ? -1 : t : was.from, by = again ? 1 : Math.min(1, (t - was.t) / Math.min(SOFT, t - from)), v = new Map(), felt = new Map(); TR.rubs = { ...touchSums(was, tryTouches(D), t, by), v, felt, from, known: t - from > SOFT - DT / 2 };
+  TR.bodies.forEach((b, i) => { const now = [0, 1, 2].map(k => D.qvel[6 * i + k]); v.set(b.id, now); const old = !again && was.felt.get(b.id);
     const f = feltBy(b, again ? [0, 1, 2].map(k => D.qacc[6 * i + k]) : now.map((x, k) => (x - was.v.get(b.id)[k]) / (t - was.t))), F = { up: f[2], side: f[0], lean: -f[1] }; if (old) for (const k in F) F[k] = old[k] + (F[k] - old[k]) * by; felt.set(b.id, F); });
 }
 const slideAt = d => 7 + d.id - 2;                     // a drawer's place in qpos (one column: its free joint is first)
@@ -282,7 +303,7 @@ function tryForces() {
   const c = [0, 1, 2].map(a => D.xipos[3 * b.id + a] * 1000), r = sub(H.a ? carry(bodyNow(b), [b.w.at[0], H.at[1], H.at[2]]) : p, c), w = [0, 1, 2].map(a => D.cvel[root + a]), rc = [0, 1, 2].map(a => D.subtree_com[3 * b.root + a] * 1000);
   const v = add([0, 1, 2].map(a => D.cvel[root + 3 + a] * 1000), cross(w, sub(p, rc)));      // cvel is about the whole tree's centre. r: a drawer is pulled in its middle, as by its knob, wherever on its front it was taken: at a corner so hard a pull would swing the frame round
   let F = [0, 1, 2].map(a => kg * (320 * (H.to[a] - p[a]) - 26 * v[a]) / 1000); const f = Math.hypot(...F), top = Math.max(12, 40 * kg); if (f > top) F = F.map(k => k * top / f);
-  if (H.a) { const a = railOf(H, bodyNow(b)), along = dot(F, a) + b.drag * Math.max(-1, Math.min(1, dot(sub(H.to, p), a) / 2)); F = a.map(v => b.free < 1 ? 0 : v * along); }      // a drawer: only along its runners, once its knob is turned; and the hand pulls against its drag too, once it is 2 mm behind, or far out, where that is hard, it would stay behind
+  if (H.a) { const a = railOf(H, bodyNow(b)), at = slid(b), behind = dot(sub(H.to, p), a), goes = behind > 0 ? at < b.last - 0.3 : at > 0.3, along = Math.max(-top, Math.min(top, dot(F, a) + (goes ? b.drag * Math.max(-1, Math.min(1, behind / 2)) : 0))); F = a.map(v => b.free < 1 ? 0 : v * along); }      // a drawer: only along its runners, once its knob is turned; and the hand pulls against its drag too, once it is 2 mm behind, or far out, where that is hard, it would stay behind. At a stop it goes no further, and drags on nothing
   const T = cross(r, F).map((k, a) => k / 1000 - w[a] * kg * 0.004);
   F.forEach((k, a) => { x[root + a] = k; x[root + 3 + a] = T[a]; });
   H.n = H.n * 0.98 + Math.hypot(...F) * 0.02; H.now = p; tryFelt(H.a ? dot(F, railOf(H, bodyNow(b))) : 0);
@@ -293,7 +314,7 @@ function tryFelt(pull) {
   const D = TR.data, H = TR.hand, F = TR.bodies[0]; if (!F.drawers.length) return; const f = feltBy(F, [D.qacc[0], D.qacc[1], D.qacc[2]]), high = set.accessories.sums.loads.runners[2];
   if (D.xmat[9 * F.id + 8] < .9995) { const all = D.contact; for (let k = 0; k < D.ncon; k++) { const c = all.get(k), on = [c.geom[0], c.geom[1]].map(g => TR.sim.geom_bodyid[g]), d = F.drawers.find(d => on.includes(d.id)); if (d && on.includes(0)) d.table = D.time; c.delete(); } all.delete(); }
   for (const d of F.drawers) {
-    const now = { up: f[2], side: f[0], lean: -f[1], out: D.qacc[6 + d.id - 2] - f[1], turn: H?.b === d ? pull * (H.at[2] - high - d.k * cal.layer_pitch) : 0 }, was = d.felt; d.felt = now; if (was) for (const k in now) now[k] = was[k] + (now[k] - was[k]) * DT / SOFT;
+    const now = { up: f[2], side: f[0], lean: -f[1], out: D.qacc[6 + d.id - 2] - f[1], turn: H?.b === d ? pull * (H.at[2] - high - drawersOf(cal)[d.nth][2] - d.k * cal.layer_pitch) : 0 }, was = d.felt; d.felt = now; if (was) for (const k in now) now[k] = was[k] + (now[k] - was[k]) * DT / SOFT;
     d.held = D.time - (d.table ?? -1) < SOFT; const P = d.held ? null : pressNow({ c: cal, out: slid(d), rounds: d.rounds, felt: now }); TR.sim.dof_frictionloss[6 + d.id - 2] = d.drag = P ? P.drag : TR.mu.plastic * d.w.g * G_N;
   }
 }

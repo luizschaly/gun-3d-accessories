@@ -30,7 +30,7 @@ function parseRubs(buf) {
 }
 function simTouch() {                                  // at the moment shown: what touched in the 1/25 s up to it, and how hard, over the last three of those
   const run = SIM.run; if (!run) return null; const R = run.rubs;
-  if (!R) { if (run.asked) return null; run.asked = true; read(simPours()[SIM.n].file.replace(".pour.", ".rubs.")).then(gunzip).then(parseRubs).then(got => { if (got.frames !== run.frames || got.cases !== run.cases.length) throw new Error("it is another pour's"); run.rubs = got; simKick(); }).catch(err => { console.warn(err); if (SIM.run === run && mode === "simulate") status("What the cases touch didn’t load", 4000); }); return null; }
+  if (!R) { if (run.asked) return null; run.asked = true; read(simPours()[SIM.n].file.replace(".pour.", ".rubs.")).then(gunzip).then(parseRubs).then(got => { if (got.frames !== run.frames || got.cases !== run.cases.length) throw new Error("it is another pour's"); run.rubs = got; simKick(); }).catch(err => { console.warn(err); run.asked = "failed"; if (SIM.run === run && mode === "simulate") status("What the cases touch didn’t load", 4000); }); return null; }
   const f = Math.min(run.frames - 1, Math.ceil(SIM.t * run.fps - 1e-6)), of = i => i < 0 ? [] : touchRows(R.at[i], R.touched), rows = of(f), sums = new Map(); for (const list of [rows, of(f - 1), of(f - 2)]) for (const { key, n } of list) sums.set(key, (sums.get(key) || 0) + n / 3);
   return { rows, sums, mu: R.mu };
 }
