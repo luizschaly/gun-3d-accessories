@@ -11,7 +11,7 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 // ------------------------------------------------------------------ the display's choices (View options)
 // style: "standard" (edges drawn, even light), "realistic" (plastic with its printed layers, metal rounds), "parts" (each
 // part its own colour). edges: drawn (true), not (false), or only the black parts', faintly (null: Realistic, unless someone chose). ghost: see-through. grid: the floor's lines. floor: its height, when a scene has its own.
-// rub: friction is shown (friction.js): all is grey, but for the zones of an item that rub, it.zones: [{lo, hi: a box, from it.off, as the item stands, heat: 0 to 1 on the colours' scale, -1: how hard isn't known, r0, r1, axis: only what is so far from the box's
+// rub: friction is shown (friction.js): all is grey, but for the zones of an item that rub, it.zones: [{lo, hi: a box, from it.off, as the item stands, heat: 0 to 1 on the colours' scale, -1: how hard isn't known, -9: no colour, r0, r1, axis: only what is so far from the box's
 // middle about that axis}, …], 8 at most, it.zrot: turned back by this first (a matrix by columns). And spots, wherever anything touches: [{p: the world's, r, heat}, …], 32 at most
 // bend: how many times larger than life a loaded part's bending is drawn (stress.js). bed: how far a round print bed reaches: of the floor only the shadow is drawn, as far as that (the home page's cards)
 const LOOK = { style: "standard", edges: true, ghost: false, grid: true, floor: null, step: 0, taps: 16, scale: 1, bend: 0, grow: null, holo: false, bed: null, rub: false, spots: [] };
@@ -84,6 +84,7 @@ const FS = HEAD + LIGHT + `in vec3 vn, vw, vl, vo; centroid in vec3 vc; in float
     if (dot(vw, clip.xyz) > clip.w) discard;
     float drag = rub > 0.5 ? rubs() : -9.0; if (rub > 1.5 && (drag < -5.0 || sec > 0.5 && !gl_FrontFacing)) discard;      // rub 2: the zones alone, over what hides them
     if (sec > 0.5 && !gl_FrontFacing) {                       // the cut: hatched, as in a drawing; sec 2: a print under way, its infill
+      if (rub > 0.5) { color = vec4(vec3(0.97, 1.0, 0.99) * mix(0.40, 0.66, dot(col, vec3(0.30, 0.59, 0.11))), alpha); return; }      // with friction shown plain grey: there red means the hardest and a hatch that nobody knows
       float h = abs(fract((gl_FragCoord.x + gl_FragCoord.y) / (9.0 * px)) - 0.5) * 9.0;
       color = vec4((sec > 1.5 ? mix(col, vec3(1.0), 0.3) : mix(col, vec3(0.78, 0.16, 0.14), 0.5)) * mix(0.62, 0.8, smoothstep(0.4, 1.2, h)), alpha); return;
     }
@@ -314,8 +315,8 @@ function paint(all, { eye, vp }, { px = 1, clip = LOOK.grow != null ? [0, 0, 1, 
     gl.colorMask(true, true, true, true); gl.depthMask(false); gl.enable(gl.BLEND); start(); gl.uniform1f(PART.holo, 1); holos.forEach(part); gl.uniform1f(PART.holo, 0); gl.disableVertexAttribArray(1);
     gl.disable(gl.POLYGON_OFFSET_FILL); lines(0.6);
   }
-  if (veiled.length) { zones(veiled, gl.GREATER, 0.7); zones(veiled, gl.LEQUAL, 1); gl.depthMask(false); }
   if (LOOK.ghost) edges(faded, vp, clip, [0.85, 0.92, 0.9, 0.26]);
+  if (veiled.length) { zones(veiled, gl.GREATER, 0.7); zones(veiled, gl.LEQUAL, 1); gl.depthMask(false); }      // over the outlines, or in a wall seen through those bury them
   const ways = all.filter(it => it.through);           // a route through a machine: faintly on top of what hides it
   if (ways.length) { start(); gl.disable(gl.DEPTH_TEST); for (const it of ways) part({ ...it, alpha: 0.42 }); gl.enable(gl.DEPTH_TEST); gl.disableVertexAttribArray(1); }
   gl.depthMask(true); gl.disable(gl.BLEND);
@@ -334,7 +335,6 @@ function zoned(it) {                                   // an item's zones, for P
   gl.uniform3fv(PART.zoff, it.off); gl.uniformMatrix3fv(PART.zrot, false, it.zrot || STILL.R);
 }
 function drawItem(it, tones, n, marked, bare) {        // bare: with its own alpha, in see-through too
-
   const { m, off, overlay } = it, glow = it.glow || (it.mark ? 0.3 : 0), u = PART, alpha = LOOK.ghost && !bare && casts(it) ? 0.2 : it.alpha ?? 1; if (LOOK.rub) zoned(it);
   refine(m); put(u, it);
   bind(m.geo.nrm); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 4, 0);

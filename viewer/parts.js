@@ -6,6 +6,7 @@
 // ------------------------------------------------------------------ where every part is
 const DRAWERS = { out: null };                         // how far each drawer is out, mm, from the top one down, so that with more or fewer drawers each keeps its place from the top; null: the top one at its first stop, as the page opens
 const APART = { by: 0 };                               // 0 together, 1 apart
+const apartBy = c => c.layer_pitch && mode === "current" ? APART.by : 0;      // how far what is shown is apart
 const nthDrawer = (c, layer, drawer) => layer * drawersOf(c).length + drawer;      // a drawer's number: from the bottom up, one frame after the other
 const outOf = (c, k, layers) => { const down = nthDrawer(c, layers, 0) - 1 - k; return DRAWERS.out ? Math.min(DRAWERS.out[down] ?? 0, travel(c)) : down ? 0 : stopsOf(c)[0]; };      // k: by nthDrawer()
 const allOut = (c, layers) => Array.from({ length: nthDrawer(c, layers, 0) }, (_, k) => outOf(c, k, layers));      // from the bottom up
@@ -13,7 +14,7 @@ const drawersFit = () => { if (DRAWERS.out) DRAWERS.out = allOut(cal, layersOf(c
 function drawerSet(down, mm) { if (!cal) return; DRAWERS.out ||= [stopsOf(cal)[0]]; DRAWERS.out[down] = mm; drawersFit(); arrange(); if (PS.name) stressStands(); }      // down: which one, from the top
 function arrange() {
   if (!shown) return;
-  const { c, layers } = shown, by = c.layer_pitch && mode === "current" ? APART.by : 0;
+  const { c, layers } = shown, by = apartBy(c);
   for (const it of items) if (it.base) {
     let mm = it.slides ? outOf(c, nthDrawer(c, it.layer, it.drawer), layers) : 0;
     if (by && it.slides && c.explode && onTop(c, layers, it)) mm += (Math.hypot(...c.explode.drawer) - mm) * by;      // only the top drawer comes apart

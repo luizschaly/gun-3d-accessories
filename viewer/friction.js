@@ -61,11 +61,12 @@ function frictionMost(c, rubs, variant) {
 //   Friction.look()         asked by draw() (render.js) before each picture
 //   Friction.marks()        and after it
 //   Friction.tap(e)         a finger, or in the Editor a click, on a coloured face reads it: true, and then it picks and places nothing
-//   Friction.places         what the last picture had: [{it, rub, on, n: N of drag (null: not known), key, lo, hi, …}, …]
+//   Friction.places         what the last picture had: [{it, rub, on, n: N of drag (null: not known), apart: true: taken apart, so without a figure (n null) or a colour, key, lo, hi, …}, …]
 const Friction = (() => {
   let on = false, page = "", scene_ = "", places = [], hardest = null, read = null;      // page: where the card was opened for it last; scene_: what stands there, in short; read: {key, pin: a finger chose it, e}: the place one reads
   const most = new Map(), memo = new Map(), sorted = new WeakMap(), LOW = matchMedia("(max-height: 520px) and (min-width: 600px)");      // most: the highest so far, by place; LOW: a low window, where the card has the legend too
   const can = () => !!gl && !!cfg && !!set && !!mode && mode !== "build" && set.friction_max_n > 0, live = () => on && can() && !ED.on, onCard = () => phone() || LOW.matches;
+  const stressed = () => !!PS.name || mode === "playground" && SH.on;      // the wall's Stress stays on while one is elsewhere
   const rubsOf = (c, variant) => { if (!sorted.has(c)) sorted.set(c, new Map()); const by = sorted.get(c); if (!by.has(variant)) by.set(variant, (c.rubs || []).filter(r => (!r.front || r.front === c.front) && (!r.variants || r.variants.includes(variant)))); return by.get(variant); };
 
   // ---- what stands there: of the frame, the tray or the can an item is in, {key, drawers: n -> {c, out: mm, rounds}, over, under: something stands on it, it stands on something, above, below: g on it, and on the one under it, grams, turn}
@@ -82,14 +83,19 @@ const Friction = (() => {
     if (!c.layer_pitch) return { ...U, drawers: () => ({ c }) };
     const grams = keep("g" + variant, () => rubGrams(c, variant)), each = layerGrams(grams, c, n), beside = isOn("row", c); let over = 0; while (!beside && k + over + 1 < layers && stacked(k + over, c)) over++;
     const under = !beside && k > 0 && stacked(k - 1, c);
-    return { ...U, grams, over: over > 0, under, above: over * each, below: (over + 1) * each, turned: twists(c) ? lidTurned(it.layer) : 0, drawers: () => ({ c, rounds: n }) };
+    return { ...U, grams, over: over > 0, under, above: apartBy(c) ? 0 : over * each, below: (over + 1) * each, turned: twists(c) ? lidTurned(it.layer) : 0, drawers: () => ({ c, rounds: n }) };
   }
   // In Try it a stack can fall: does the one above k still stand on it, upright and in its place?
   function stacked(k, c) {
     if (mode !== "try") return true; const [a, b] = [TR.bodies[k]?.body, TR.bodies[k + 1]?.body]; if (!a || !b) return true;
     const d = carryBack(a, carry(b, [0, 0, 0])); return Math.hypot(...d) < 3 && [6, 7, 8].reduce((s, i) => s + a.R[i] * b.R[i], 0) > .999;
   }
-  const lidTurned = k => { const lid = mode === "current" && items.find(it => it.layer === k && it.part?.turns); return lid && APART.by ? Math.abs(lid.part.turns.free) * Math.min(1, APART.by / TURNED) : 0; };
+  const lidTurned = k => { const lid = mode === "current" && items.find(it => it.layer === k && it.part?.turns); return lid ? Math.abs(lid.part.turns.free) * Math.min(1, apartBy(shown.c) / TURNED) : 0; };
+  // Taken apart (the Editor's slider): do the two of this rub no longer touch? A stack's layers part at once, its parts as far as each has gone; a drawer loses its front and its load at once, so what is left on its rails isn't worked out
+  function parted(r, it, c, n) {
+    const by = apartBy(c), k = it.layer; if (!by) return false; if (c.open) return onTop(c, shown.layers, { layer: k, drawer: n }); if (r.next) return true;
+    const [a, b] = [r.a, r.b].map(id => { const o = items.find(o => o.id === id && o.layer === k); return o && apartAt(c, o, by).aside; }); return !!a && !!b && Math.hypot(...sub(a, b)) > 1e-3;
+  }
   const keep = (key, make) => { if (!memo.has(key)) memo.set(key, make()); return memo.get(key); };      // for one picture
 
   // ---- the zones of an item, for shade.js, and what one reads there
@@ -98,12 +104,12 @@ const Friction = (() => {
     for (const n of it.drawer !== undefined ? [it.drawer] : U.count > 1 ? [...Array(U.count).keys()] : [0]) {
       const s = keep(U.key + "|" + n, () => U.drawers(n));
       for (const r of rubsOf(s.c, U.variant)) for (const side of ["a", "b"]) if (r[side] === it.id && !(r.next && !(side === "a" ? U.over : U.under)) && !(r.within && s.out >= r.within)) {
-        const from = r.next && side === "b" ? "under " + U.key : U.key, name = [from, n, r.id].join("|"), slides = /^(rail|channel)/.test(r.press || ""), part = slides && r[side] !== "tray" && s.c.parts.find(p => p.id === r[side]), by = slides ? s.out * (part ? part.with_drawer ? part.slides ?? 1 : 0 : 1) - (part ? part.at[1] : 0) : 0;
-        const bears = keep(name + side, () => slides ? RUBS[r.press](s).filter(p => p.n > 0) : [{ n: pressOf(r.press, { grams: U.grams || keep("machine", () => rubGrams(s.c, U.variant)), above: side === "b" && r.next ? U.below : U.above, turned: U.turned, rub: r }) }]);
+        const from = r.next && side === "b" ? "under " + U.key : U.key, name = [from, n, r.id].join("|"), off = keep(name + "?", () => parted(r, it, s.c, n)), slides = !off && /^(rail|channel)/.test(r.press || ""), part = slides && r[side] !== "tray" && s.c.parts.find(p => p.id === r[side]), by = slides ? s.out * (part ? part.with_drawer ? part.slides ?? 1 : 0 : 1) - (part ? part.at[1] : 0) : 0;
+        const bears = keep(name + side, () => slides ? RUBS[r.press](s).filter(p => p.n > 0) : off ? [{ n: null }] : [{ n: pressOf(r.press, { grams: U.grams || keep("machine", () => rubGrams(s.c, U.variant)), above: side === "b" && r.next ? U.below : U.above, turned: U.turned, rub: r }) }]);
         for (const z of r.zones) if (z.on === side && (z.nth === undefined || z.nth === nth) && (z.drawer === undefined || z.drawer === n)) for (const p of bears) {
           let [lo, hi] = z.at; if (p.at) { lo = [lo[0], Math.max(lo[1], p.at[0] + by), lo[2]]; hi = [hi[0], Math.min(hi[1], p.at[1] + by), hi[2]]; if (lo[1] >= hi[1]) continue; }
           if (U.turn) { const { turn } = playAt(it.box.i, 1, partAt(it, s.c, n)); [lo, hi] = [[2 * turn[0] - hi[0], 2 * turn[1] - hi[1], lo[2]], [2 * turn[0] - lo[0], 2 * turn[1] - lo[1], hi[2]]]; }
-          const drag = p.n === null || r.mu === null ? null : r.mu * p.n; out.push({ it, rub: r, on: side, n: drag, end: p.end, lo, hi, r0: z.ring?.[0], r1: z.ring?.[1], axis: z.axis ?? 2, heat: drag === null ? -1 : Math.min(1, drag / set.friction_max_n), key: (r.next && side === "b" ? `${+U.key - 1}` : U.key) + `|${n}|${r.id}|${p.end || ""}` });
+          const drag = p.n === null || r.mu === null ? null : r.mu * p.n; out.push({ it, rub: r, on: side, n: drag, end: p.end, lo, hi, r0: z.ring?.[0], r1: z.ring?.[1], axis: z.axis ?? 2, apart: off, heat: off ? -9 : drag === null ? -1 : Math.min(1, drag / set.friction_max_n), key: (r.next && side === "b" ? `${+U.key - 1}` : U.key) + `|${n}|${r.id}|${p.end || ""}` });
         }
         const M = r.tilt && turned([1, 0, 0], r.tilt), R = r.turning && it.m.rot; if (M) it.zrot = back(R ? times(R, M) : M);
       }
@@ -114,8 +120,9 @@ const Friction = (() => {
   const back = M => new Float32Array([0, 3, 6, 1, 4, 7, 2, 5, 8].map(i => M[i])), times = (A, B) => [0, 3, 6].flatMap(c => [0, 1, 2].map(r => A[r] * B[c] + A[3 + r] * B[c + 1] + A[6 + r] * B[c + 2]));      // a turn the other way, and one after the other; both by columns
 
   function look() {
-    if (on && (PS.name || SH.on)) set_(false);
-    const now = live(); LOOK.rub = now; $("trub").hidden = !can(); press($("trub"), on && can()); $("flegend").hidden = !now || onCard(); if (!now) { places = []; readout(); return; }
+    if (on && stressed()) set_(false);
+    const now = live(); LOOK.rub = now; $("trub").hidden = !can(); press($("trub"), now);      // pressed: the colours are there to see. While a part is changed (edit.js) they aren't
+    $("flegend").hidden = !now || onCard(); if (!now) { places = []; readout(); return; }
     const is = [PRODUCT.id, mode, cal && cal.id, $("variant").value, FRONT.now, $("layers").value, mode === "playground" && PL.built, isOn("row", cal)].join("|"); if (is !== scene_) { scene_ = is; most.clear(); read = null; }
     if (page !== PRODUCT.id + mode) { page = PRODUCT.id + mode; if (onCard()) Card.go("friction"); }      // another page, or an address: its legend is there
     memo.clear(); places = [];
@@ -142,9 +149,9 @@ const Friction = (() => {
       for (const z of places) {
         const o = rayIn(z.it, ray.o, true), d = rayIn(z.it, ray.d), lo = z.lo.map(v => v - near), hi = z.hi.map(v => v + near); let t0 = 0, t1 = Infinity;
         for (let a = 0; a < 3; a++) { if (Math.abs(d[a]) < 1e-9) { if (o[a] < lo[a] || o[a] > hi[a]) t1 = -1; continue; } const [p, q] = [(lo[a] - o[a]) / d[a], (hi[a] - o[a]) / d[a]].sort((x, y) => x - y); t0 = Math.max(t0, p); t1 = Math.min(t1, q); }
+        { const by = dot(ray.d, clip), room = clip[3] - dot(ray.o, clip); if (by > 0) t1 = Math.min(t1, room / by); else if (by < 0) t0 = Math.max(t0, room / by); }      // of what is cut open, only what is still there
         if (t0 > t1) continue; let t = t0;
         if (z.r1) { const mid = z.lo.map((v, a) => (v + z.hi[a]) / 2), n = 40, wide = near + (t1 - t0) / n; let i = 0; for (; i <= n; i++) { t = t0 + (t1 - t0) * i / n; const q = o.map((v, a) => a === z.axis ? 0 : v + t * d[a] - mid[a]), r = Math.hypot(...q); if (r >= z.r0 - wide && r <= z.r1 + wide) break; } if (i > n) continue; }
-        if (dot(ray.o.map((v, a) => v + t * ray.d[a]), clip) > clip[3]) continue;
         const open = !hit || t < Math.hypot(...sub(hit.at, ray.o)) + near + .3; if (!best || open > best.open || open === best.open && t < best.t) best = { z, t, open };      // what is in sight goes before what shows through
       }
       if (best) return best.z;
@@ -152,16 +159,19 @@ const Friction = (() => {
     return null;
   }
   const newton = v => `${v === 0 ? 0 : v < .005 ? "under 0.01" : v.toFixed(set.friction_max_n < 2 ? 2 : 1)} N`;
-  function note({ rub: r, n, end }) {                  // what of the two the figure is for
+  const shares = (r, c) => /^(above|under)$/.test(r.press) && (c.rubs || []).filter(q => q.press === r.press).length > 1;      // one of several supports under the same weight: which bears how much of it nobody knows, so each has the whole joint's drag
+  function note({ it, rub: r, n, end, apart }) {       // what of the two the figure is for
+    if (apart) return "Taken apart: no figure until it is together again"; if (shares(r, cal)) return "For the whole joint: its supports share it, how isn’t known";
     if (r.press === null) return "How hard they press on each other isn’t known"; if (end) return `At its ${end === "front" ? "front" : "rear"} end, on one side`;
-    return { above: "All that stands between the two, together", under: "All that stands between the two, together", click: n ? "The lid is on its way over them" : `Up to ${newton(r.mu * (r.n || 0))} while the lid turns over them`, loose: "They have play: standing still, nothing presses here" }[r.press] || "By the weight that rests there";
+    return { above: "By all the weight that stands on it", under: "By all the weight that stands on it", click: n ? "The lid is on its way over them" : `Up to ${newton(r.mu * (r.n || 0))} while the lid turns over them`, loose: "They have play: standing still, nothing presses here" }[r.press] || "By the weight that rests there";
   }
-  const words = z => `<p class="fnow">${z.n === null ? "<b>Not known</b>" : `<b class="num">${newton(z.n)}</b><span class="num">now, ${newton(most.get(z.key) ?? z.n)} at most so far</span>`}</p><p>${esc(named(z.rub))}</p><p class="soft">${note(z)}</p><p class="soft">${z.rub.mu === null ? "Friction coefficient not known" : `Friction coefficient ${z.rub.mu}, assumed`}</p>`;
+  const words = z => `<p class="fnow">${z.apart ? `<b>Apart</b>${most.has(z.key) ? `<span class="num">${newton(most.get(z.key))} at most so far</span>` : ""}` : z.n === null ? "<b>Not known</b>" : `<b class="num">${newton(z.n)}</b><span class="num">now, ${newton(most.get(z.key) ?? z.n)} at most so far</span>`}</p><p>${esc(named(z.rub))}</p><p class="soft">${note(z)}</p><p class="soft">${z.rub.mu === null ? "Friction coefficient not known" : `Friction coefficient ${z.rub.mu}, assumed`}</p>`;
   const named = r => { const n = r.name.replace(/^The /, ""); return n[0].toUpperCase() + n.slice(1); }, lower = n => n[0].toLowerCase() + n.slice(1);
+  const none = () => !places.length || !places.every(z => z.apart) ? "Nothing that rubs is in sight" : shown.c.open ? "Taken apart: no figure until it is together again" : "Nothing touches: it is taken apart";
   const chosen = () => read && places.find(z => z.key === read.key && z.it === read.it) || read && places.find(z => z.key === read.key);
   function readout() {                                 // on the card, or beside the pointer
     const out = $("readout"), z = live() && !MS.on ? chosen() : null, card = onCard() && Card.at === "friction";
-    if (card && live()) { const w = z || hardest; refresh("fread", w ? `${z ? "" : '<p class="soft"><i class="fring" aria-hidden="true"></i>The hardest now. Tap a coloured face to read it</p>'}${words(w)}` : '<p class="soft">Nothing that rubs is in sight</p>'); }
+    if (card && live()) { const w = z || hardest; refresh("fread", w ? `${words(w)}<p class="soft fhint"${z ? ' style="visibility: hidden"' : ""}><i class="fring" aria-hidden="true"></i>The hardest now. Tap a coloured face to read it</p>` : `<p class="soft">${none()}</p>`); }      // the hint under the figures, and its place kept: they stay where they are
     const by = !!z && !card && (read.view === viewNow() || !read.pin); if (!by) { if (out.classList.contains("rubs")) { out.classList.remove("rubs"); out.hidden = true; } return; }
     const w = words(z); if (out.made !== w || !out.classList.contains("rubs")) { out.innerHTML = Site.units(w); out.made = w; } out.classList.add("rubs"); out.hidden = false; beside(out, read.at);
   }
@@ -171,8 +181,8 @@ const Friction = (() => {
     const at = [[x + 18, y - h - 14], [x - w - 18, y - h - 14], [x + 18, y + 18], [x - w - 18, y + 18], [c.width - w - 8, top], [8, top]].map(([l, t]) => [Math.max(8, Math.min(c.width - w - 8, l)), Math.max(top, Math.min(c.height - h - 8, t))]);
     const free = ([l, t]) => !taken.some(r => l + c.left < r.right + 6 && l + c.left + w > r.left - 6 && t + c.top < r.bottom + 6 && t + c.top + h > r.top - 6), off = ([l, t]) => x < l - 6 || x > l + w + 6 || y < t - 6 || y > t + h + 6, [l, t] = at.find(p => free(p) && off(p)) || at.find(free) || at[0]; out.style.transform = `translate(${l}px, ${t}px)`;
   }
-  // The same by a button, for the keyboard and for who can't meet a line that thin: from the hardest place to the next, those that aren't known last
-  const rows = () => [...new Map(places.map(z => [z.key, z]).reverse()).values()].sort((a, b) => (b.n ?? -1) - (a.n ?? -1));
+  // The same by a button, for the keyboard and for who can't meet a line that thin: from the hardest place to the next, those that aren't known last, and after them what is apart
+  const rows = () => [...new Map(places.map(z => [z.key, z]).reverse()).values()].sort((a, b) => order(b) - order(a)), order = z => z.apart ? -2 : z.n ?? -1;
   $("fnext").onclick = () => {
     const all = rows(); if (!all.length) return; const z = all[(all.findIndex(z => read && read.by && z.key === read.key) + 1) % all.length];
     read = { key: z.key, it: z.it, pin: true, by: true, at: placeOf(z) || [0, 0], view: viewNow() }; readout(); marks(); $("bsaid").textContent = (onCard() ? $("fread") : $("readout")).innerText.replace(/\s+/g, " ");
@@ -185,16 +195,16 @@ const Friction = (() => {
   function says() {
     if ($("fscale").parentElement !== (onCard() ? $("fplace") : $("flegend"))) (onCard() ? $("fplace") : $("flegend")).append($("fscale"));
     refresh("fends", `<span>0 N<i>, slides freely</i></span><span class="soft fest">Estimated</span><span>${+set.friction_max_n} N<i>, hardest</i></span>`);
-    refresh("fhard", hardest ? `<i class="fring" aria-hidden="true"></i>Hardest now: <b class="num">${newton(hardest.n)}</b>, ${esc(lower(named(hardest.rub)))}` : "Nothing that rubs is in sight"); $("fnone").hidden = !set.calibers.some(c => rubsOf(c, $("variant").value).some(r => r.press === null || r.mu === null));      // by the product and its variant, not by what is in sight: nothing in the legend moves
+    refresh("fhard", hardest ? `<i class="fring" aria-hidden="true"></i>Hardest now: <b class="num">${newton(hardest.n)}</b>${shares(hardest.rub, cal) ? " for the whole joint" : ""}, ${esc(lower(named(hardest.rub)))}` : none()); $("fnone").hidden = !set.calibers.some(c => rubsOf(c, $("variant").value).some(r => r.press === null || r.mu === null));      // by the product and its variant, not by what is in sight: nothing in the legend moves
   }
 
   // ---- on and off
   function set_(to, from) {
-    if (to === on) return; if (to) { if (!can()) return; if (ED.on || PS.name || MS.on) { Card.back(true); measureMode(false); } if (PS.name) stressOff(); if (SH.on) { $("pload").checked = false; $("pload").dispatchEvent(new Event("change", { bubbles: true })); } }
+    if (to === on) return; if (to) { if (!can()) return; if (ED.on || PS.name || MS.on) { Card.back(true); measureMode(false); } if (PS.name) stressOff(); if (stressed()) { $("pload").checked = false; $("pload").dispatchEvent(new Event("change", { bubbles: true })); } }
     on = to; press($("trub"), on); page = PRODUCT.id + mode; most.clear(); read = null; if (on) { if (onCard()) Card.go("friction", { from }); } else Card.leave("friction"); if (cfg && mode && mode !== "build") Pieces.save(); redraw(); awakes();
   }
   const awakes = () => { if (mode === "try") tryKick(); else if (mode === "simulate") simKick(); else if (mode === "live") tick(liveFrame); };      // a page whose own clock rests draws once more
-  $("trub").onclick = () => { if (on && onCard() && (Card.at !== "friction" || Card.folded)) { if (ED.on) Card.back(true); Card.go("friction", { from: $("trub") }); redraw(); awakes(); } else set_(!on, $("trub")); };
+  $("trub").onclick = () => { if (on && (ED.on || onCard() && (Card.at !== "friction" || Card.folded))) { if (ED.on) Card.back(true); if (onCard()) Card.go("friction", { from: $("trub") }); redraw(); awakes(); } else set_(!on, $("trub")); };
   const fits = () => { if (!live()) return; if (onCard()) Card.go("friction"); else Card.leave("friction"); redraw(); awakes(); }; matchMedia(PHONE).addEventListener("change", fits); LOW.addEventListener("change", fits);
   canvas.addEventListener("pointermove", e => { if (live() && !MS.on && e.pointerType === "mouse" && !e.buttons && !Pieces.choosing) reads(e, false); });
   canvas.addEventListener("pointerleave", () => { if (read && !read.pin) { read = null; readout(); } });

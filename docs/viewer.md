@@ -65,7 +65,7 @@ layers, as far as those pieces are there; if none of them is, everything is show
 - **Hatched** faces rub too, but nobody knows how hard: the grip of foam, and the seals. They are left out of the hardest.
 
 It is what it takes to start a part sliding: how hard the two press on each other, times the coefficient. It follows the rounds, how far a drawer is out, and what is stacked on top. **All of it is estimated**: the coefficients are assumed, and nothing has been measured.
-On a drawer's rails a figure is for one end on one side. In a stack it is for the whole joint, because how its supports share the weight isn't known. Friction and Stress are never on together: one switches the other off.
+On a drawer's rails a figure is for one end on one side. In a stack it is for the whole joint, because how its supports share the weight isn't known. **Taken apart**, what no longer touches is plain and has no figure; a pocket can's lid keeps its own until it leaves the can. Friction and Stress are never on together: one switches the other off.
 
 ## Editor
 

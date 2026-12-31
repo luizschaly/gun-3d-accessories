@@ -503,6 +503,7 @@ function playEnter(hash, restored) {
     ({ v: PL.variant, front: PL.front } = playKind(`${PL.cal}~${flag("v") || (layout ? "" : currentVariant())}~${flag("f") || (layout ? "" : FRONT.now)}`));      // a wall's address names any other than the standard drawer and the first front
     shelfRead(flag("on"), fl.includes("stress")); if (SH.on) ST.limit = fl.includes("limit");
   }
+  if (SH.on && Friction.on) { SH.on = false; shelfSwitch(); }      // the two are never on together: friction was chosen since, on another page
   // the drawers the next ones are: the product's variants (the main view's menu)
   $("pvariant").replaceChildren(...[...$("variant").options].map(o => o.cloneNode(true)));
   $("pfront").replaceChildren(...Object.entries(set.fronts || {}).map(([k, name]) => new Option(name, k))); $("pfront").value = PL.front;
