@@ -167,7 +167,10 @@ def check(seed, pour, touched, r, q, ways):
 def physics(seed, raw=None):
     """One pour: its result, and where everything was 25 times a second: the cases, the cup and the door; and what they touched from one of those moments to the next (mean()), and where the cases were in each step of that."""
     keep = raw and Path(raw) / f"raw{seed}.pkl"
-    if keep and keep.exists(): return pickle.loads(keep.read_bytes())
+    if keep and keep.exists():
+        got = pickle.loads(keep.read_bytes())
+        if len(got) != 6: raise SystemExit(f"{keep} was kept before what touches was recorded: delete the kept runs, or give --raw another folder")
+        return got
     q, turn, door, at, steps, rubs, here, ways = [], [], [], {}, [], [], [], []
 
     def where(m, d): n, first = m.nbody - 4, m.jnt_qposadr[m.body("case0").jntadr[0]]; return d.qpos[first:first + 7 * n].reshape(n, 7).copy()
