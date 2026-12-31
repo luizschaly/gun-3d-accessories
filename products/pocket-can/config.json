@@ -170,8 +170,8 @@
        "material": "PETG",
        "parts": ["models/v1/{id}_test-lock-base.stl", "models/v1/{id}_test-lock-lid.stl"],
        "once": true,
-       "note": "the lock alone, one for the whole order: it should go on between the lugs, turn with a click at both ends, and not come off when it is shut",
-       "say": "Print the lock alone first, once for the whole order. Set the lid's half on the base's, turn it clockwise and back: it should click at both ends, and hold when you pull. If it is too stiff or doesn't click, change PRESS in can.py before you print a can.",
+       "note": "the lock alone, one for each caliber: it should go on between the lugs, turn with a click at both ends, and not come off when it is shut",
+       "say": "Print the lock alone first, once for each caliber. Set the lid's half on the base's, turn it clockwise and back: it should click at both ends, and hold when you pull. If it is too stiff or doesn't click, change PRESS in can.py before you print a can.",
        "short": "Put the halves together and turn: it should click at both ends, and hold when you pull.",
        "more": "what to change if not",
        "bed_mm": [180, 180],
@@ -325,8 +325,8 @@
        "material": "PETG",
        "parts": ["models/v1/{id}_test-lock-base.stl", "models/v1/{id}_test-lock-lid.stl"],
        "once": true,
-       "note": "the lock alone, one for the whole order: it should go on between the lugs, turn with a click at both ends, and not come off when it is shut",
-       "say": "Print the lock alone first, once for the whole order. Set the lid's half on the base's, turn it clockwise and back: it should click at both ends, and hold when you pull. If it is too stiff or doesn't click, change PRESS in can.py before you print a can.",
+       "note": "the lock alone, one for each caliber: it should go on between the lugs, turn with a click at both ends, and not come off when it is shut",
+       "say": "Print the lock alone first, once for each caliber. Set the lid's half on the base's, turn it clockwise and back: it should click at both ends, and hold when you pull. If it is too stiff or doesn't click, change PRESS in can.py before you print a can.",
        "short": "Put the halves together and turn: it should click at both ends, and hold when you pull.",
        "more": "what to change if not",
        "bed_mm": [180, 180],
@@ -571,7 +571,7 @@
       ["Glue", "superglue drops, one under each half of the lid's inlay, kept small: nothing else holds it"],
       [
        "Foam, if you like",
-       "a 2 mm closed-cell foam disc, 34 mm across, for the hollow in the lid: it takes some of the rattle"
+       "a 2 mm closed-cell foam disc, 34 mm across, for the hollow in the 9mm Luger lid: it takes some of the rattle"
       ]
      ],
      "note": "Not printed yet: every fit, the click and the lean (up to 2.75°) are calculated, so print the lock's test first.",
@@ -878,7 +878,7 @@
       ["Glue", "superglue drops, one under each half of the lid's inlay, kept small: nothing else holds it"],
       [
        "Foam, if you like",
-       "a 2 mm closed-cell foam disc, 40.6 mm across, for the hollow in the lid: it takes some of the rattle"
+       "a 2 mm closed-cell foam disc, 40.6 mm across, for the hollow in the .45 ACP lid: it takes some of the rattle"
       ]
      ],
      "note": "Not printed yet: every fit, the click and the lean (up to 2.25°) are calculated, so print the lock's test first.",
@@ -1256,7 +1256,7 @@
       ["Glue", "superglue drops, one under each half of the lid's inlay, kept small: nothing else holds it"],
       [
        "Foam, if you like",
-       "a 2 mm closed-cell foam disc, 34 mm across, for the hollow in the lid: it takes some of the rattle"
+       "a 2 mm closed-cell foam disc, 34 mm across, for the hollow in the .38 TPC (Taurus) lid: it takes some of the rattle"
       ]
      ],
      "note": "Not printed yet: every fit, the click and the lean (up to 2.75°) are calculated, so print the lock's test first.",
@@ -1587,7 +1587,7 @@
       ["Glue", "superglue drops, one under each half of the lid's inlay, kept small: nothing else holds it"],
       [
        "Foam, if you like",
-       "a 2 mm closed-cell foam disc, 34.2 mm across, for the hollow in the lid: it takes some of the rattle"
+       "a 2 mm closed-cell foam disc, 34.2 mm across, for the hollow in the .38 Special lid: it takes some of the rattle"
       ]
      ],
      "note": "Not printed yet: every fit, the click and the lean (up to 1.5°) are calculated, so print the lock's test first.",
@@ -1954,7 +1954,7 @@
       ["Glue", "superglue drops, one under each half of the lid's inlay, kept small: nothing else holds it"],
       [
        "Foam, if you like",
-       "a 2 mm closed-cell foam disc, 34.2 mm across, for the hollow in the lid: it takes some of the rattle"
+       "a 2 mm closed-cell foam disc, 34.2 mm across, for the hollow in the .357 Magnum lid: it takes some of the rattle"
       ]
      ],
      "note": "Not printed yet: every fit, the click and the lean (up to 1.5°) are calculated, so print the lock's test first.",
@@ -2328,7 +2328,7 @@
       ["Glue", "superglue drops, one under each half of the lid's inlay, kept small: nothing else holds it"],
       [
        "Foam, if you like",
-       "a 2 mm closed-cell foam disc, 24.8 mm across, for the hollow in the lid: it takes some of the rattle"
+       "a 2 mm closed-cell foam disc, 24.8 mm across, for the hollow in the .22 Long Rifle lid: it takes some of the rattle"
       ]
      ],
      "note": "Not printed yet: every fit, the click and the lean (up to 2°) are calculated, so print the lock's test first.",
@@ -2715,7 +2715,7 @@
       ["Glue", "superglue drops, one under each half of the lid's inlay, kept small: nothing else holds it"],
       [
        "Foam, if you like",
-       "a 2 mm closed-cell foam disc, 40.2 mm across, for the hollow in the lid: it takes some of the rattle"
+       "a 2 mm closed-cell foam disc, 40.2 mm across, for the hollow in the .308 Winchester lid: it takes some of the rattle"
       ]
      ],
      "note": "Not printed yet: every fit, the click and the lean (up to 2°) are calculated, so print the lock's test first.",

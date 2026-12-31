@@ -45,7 +45,7 @@ BODY, LID, INLAY = "#C9CDD0", "#C9CDD0", "#1B1D1F"                  # the slider
 GROUPS = {"body": ("Body", ["base", "test-lock-base"]), "lid": ("Lid and lock", ["lid", "inlay", "test-lock-lid"]), "ring": ("Accent ring", ["ring"])}
 NAMES = {"base": "Base", "lid": "Lid", "inlay": "Lid's inlay, two halves", "ring": "Accent ring", "test-lock-base": "Lock test, base's half", "test-lock-lid": "Lock test, lid's half"}
 GLUE = "superglue drops, one under each half of the lid's inlay, kept small: nothing else holds it"
-FOAM_DISC = "a 2 mm closed-cell foam disc, {} mm across, for the hollow in the lid: it takes some of the rattle"
+FOAM_DISC = "a 2 mm closed-cell foam disc, {} mm across, for the hollow in the {} lid: it takes some of the rattle"
 
 
 def groups_of(ident):
@@ -133,8 +133,8 @@ def entry(cid, found, ring=True):
         parts.append({"id": "ring", "groups": groups_of("ring"), "file": file("ring"), "name": NAMES["ring"], "color": color, "flip": True, "at": ring_at(k), "explode": [0, 0, ring_up]})
 
     plates = [{"name": "Lock test", "file": f"{OUT}/{cid}_print-test.3mf", "material": "PETG", "parts": [file("test-lock-base"), file("test-lock-lid")], "once": True,
-               "note": "the lock alone, one for the whole order: it should go on between the lugs, turn with a click at both ends, and not come off when it is shut",
-               "say": "Print the lock alone first, once for the whole order. Set the lid's half on the base's, turn it clockwise and back: it should click at both ends, and hold when you pull. If it is too stiff or doesn't click, change PRESS in can.py before you print a can.",
+               "note": "the lock alone, one for each caliber: it should go on between the lugs, turn with a click at both ends, and not come off when it is shut",
+               "say": "Print the lock alone first, once for each caliber. Set the lid's half on the base's, turn it clockwise and back: it should click at both ends, and hold when you pull. If it is too stiff or doesn't click, change PRESS in can.py before you print a can.",
                "short": "Put the halves together and turn: it should click at both ends, and hold when you pull.", "more": "what to change if not"},
               {"name": "Base and lid", "file": f"{OUT}/{cid}_print-can{'' if ring else '-plain'}.3mf", "material": "PETG", "parts": [file("base" if ring else "base-plain"), file("lid")],
                "note": "the base upright, the lid on its top; no supports", "short": "The base stands upright and the lid lies on its top. They need no supports."},
@@ -168,7 +168,7 @@ def entry(cid, found, ring=True):
         "foot": {"top_r": round(k.r_top, 2), "edge": round(C.reach(C.BEDDED)[1], 2), "ridge": round(k.r_ridge + (C.RIDGE_TOP + C.RIDGE) / 2, 2), "tall": C.RIDGE, "play": C.PLAY},      # how one can stands on another, for Try it (products/README.md)
         "explode": {"rounds": [0, 0, rounds_up], "next": [0, 0, round(k.z_top + lid_up + 24)]},
         "files": {"insert": file("base"), "plain": file("base-plain")}, "stl": CP.stl_zip(HERE.name, VERSION, cid), "parts": parts, "rubs": C.rubs(k, ring, {p["id"]: p["at"] for p in parts}, click["as drawn"]["n_each"], K.MU), "specs": specs, "spec_shorts": shorts, "print_parts": rows, "print_files": plates,
-        "animations": [steps(k, file, ring)], "buy": [["Glue", GLUE], ["Foam, if you like", FOAM_DISC.format(disc)]], "print_source": SOURCE,
+        "animations": [steps(k, file, ring)], "buy": [["Glue", GLUE], ["Foam, if you like", FOAM_DISC.format(disc, cal["name"])]], "print_source": SOURCE,
         "note": f"Not printed yet: every fit, the click and the lean (up to {lean:g}°) are calculated, so print the lock's test first."}
 
 
