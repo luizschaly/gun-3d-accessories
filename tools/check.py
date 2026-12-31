@@ -1,4 +1,4 @@
-"""Check that every file a config.json (every caliber and variant) names exists (of an STL, which isn't in git, the viewer's
+"""Check the table of ammo sizes (tools/ammo.py), that every file a config.json (every caliber and variant) names exists (of an STL, which isn't in git, the viewer's
 small copy), that the products' parts are whole (partsData()), that where they rub is on both of them (tools/rubs.py: that needs trimesh and the STL files), that the print files the docs name do too, that the website says what the configs and the docs say (tools/pages.py), that its pages ask for the scripts and styles as they are now (tools/stamp.py), that every product has a category, and that no
 two of a page's scripts give the same name to something (that needs Node).
 
@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import ammo                                                          # noqa: E402
 import configpack as CP                                              # noqa: E402
 import pages                                                         # noqa: E402
 import rubs                                                          # noqa: E402
@@ -117,6 +118,9 @@ def twice():
 
 
 def main():
+    table = ammo.problems(json.loads((ROOT / "calibers.json").read_text())["calibers"])
+    if table:
+        print("calibers.json:\n  " + "\n  ".join(table))
     m = missing()
     print("\n".join(m) if m else "every referenced file exists")
     gone = unprinted()
@@ -145,7 +149,7 @@ def main():
     old = stamp.stale()
     if old:
         print("viewer/, site/ or print/ changed: run python3 tools/stamp.py, or returning visitors get old scripts with the new page")
-    return 1 if m or gone or odd or off or behind or same or old else 0
+    return 1 if table or m or gone or odd or off or behind or same or old else 0
 
 
 if __name__ == "__main__":
