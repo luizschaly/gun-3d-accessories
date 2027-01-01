@@ -25,9 +25,9 @@ from geometry import FILL, SILICA, JoinType, Manifold, add, block, ext, hull, po
 SIDE = 3.6          # its sides behind its front end: 0.85 stay behind the releases' rooms (rail.py, ROOM_X)
 FLOOR = 1.6
 SILICA_Y = (F.FRONT_Y + F.FRONT_T, F.FRONT_Y + F.FRONT_T + SILICA_T)
-WELL_Y = (BLOCK_Y - DECK_OVER, BLOCK_Y + M.hole_block()[1] + DECK_OVER)       # the rounds' place, which the hole block fills
+WELL_Y = (BLOCK_Y - DECK_OVER if M.SILICA else SILICA_Y[0], BLOCK_Y + M.hole_block()[1] + DECK_OVER)       # the rounds' place, which the hole block fills
 JOINS = F.CORNER_Y + M.SKIN      # what is drawn here goes on from the front end at this y, behind the bolts' corners
-BACK_Y = 172.5      # its back, 0.5 before the bay's: so a knob front lies on the frame's edge first, 0.4 further in than shut
+BACK_Y = 172.5 + M.DEEPER    # its back, 0.5 before the bay's: so a knob front lies on the frame's edge first, 0.4 further in than shut
 EDGE = 0.6          # its lower edges: the first layers spread
 DECK_CLR = 0.3      # the hole deck's play on each side
 DECK_CLICK = (0.65, 10.0)        # the bumps over it, on the walls in front of and behind it: out of the wall, wide
@@ -53,8 +53,13 @@ def both(left):
 
 # ---------------------------------------------------------------- the tray
 def well():
-    """Where the rounds stand (x, y), and the deck or the pad over them."""
-    return rect(SIDE, WELL_Y[0], TRAY_W - SIDE, WELL_Y[1])
+    """Where the rounds stand (x, y), and the deck or the pad over them. Without the silica cassette it begins at the tray's front, and is narrower in the two corners there, past which the bolts' legs go."""
+    cs = rect(SIDE, WELL_Y[0], TRAY_W - SIDE, WELL_Y[1])
+    if M.SILICA:
+        return cs
+    (a, b), y = F.SIDE_IN, JOINS
+    corner = poly([(-1, 0), (a, 0), (a, y), (b, y + a - b), (-1, y + a - b)])
+    return cs - corner - corner.mirror((1, 0)).translate((TRAY_W, 0))
 
 
 def side_high(cal):
@@ -74,6 +79,8 @@ def shell(cal):
     level = [(down, high), (y0, F.side_top(cal.bay, y0))] if down > y0 else [(y0, high)]
     profile = poly([(y0, 0), (BACK_Y, 0), (BACK_Y, high - e), (BACK_Y - e, high), *level])
     box = hull([block(e, y0, TRAY_W - e, BACK_Y - e, 0, 1), block(0, y0, TRAY_W, BACK_Y, e, 100)]) ^ along_x(profile, 0, TRAY_W)
+    if not M.SILICA:                                                 # the floor goes on a little under the walls of the front end: there it is one with them
+        return box - ext(well(), -1, 100) - both(F.corner(cal.bay)) + ext(well().offset(0.1, JoinType.Miter) ^ rect(0, 0, TRAY_W, F.END), 0, cal.floor)
     room = SILICA_ROOM[cal.bay]
     over = block(room.x0, room.y1 - 1, room.x1, BLOCK_Y, cal.H, 100)
     return box - block(*room[:5], 100) - ext(well(), -1, 100) - over - both(F.corner(cal.bay)) + block(room.x0 - 0.1, room.y0 - 0.1, room.x1 + 0.1, room.y1 + 0.1, 0, room.z0)
@@ -107,7 +114,7 @@ def deck_clicks(cal, top):
     (c, w), (y0, y1) = DECK_CLICK, WELL_Y
     cs, z = poly([(-0.01, -c), (c, 0), (-0.01, c)]), top + 0.1 + c / 2
     ends = cs.translate((y0, z)) + cs.mirror((1, 0)).translate((y1, z))
-    return add([along_x(ends, x - w / 2, x + w / 2) for x in (CLICK_X, TRAY_W - CLICK_X)]) ^ block(0, 0, 100, 200, 0, cal.H)
+    return add([along_x(ends, x - w / 2, x + w / 2) for x in (CLICK_X, TRAY_W - CLICK_X)]) ^ block(0, 0, 100 + M.WIDER, 200 + M.DEEPER, 0, cal.H)
 
 
 @functools.cache
@@ -178,16 +185,21 @@ def silica_g(bay: str) -> float:
     return round((x1 - x0 - 0.4) * (y1 - y0 - 0.4) * ((z1 - z0) * FILL - 0.2) / 1000 * SILICA, 1)
 
 
+def silica(bay: str) -> dict[str, Manifold]:
+    """The cassette and its lid, by their files' names; nothing in a drawer without them."""
+    return {f"silica-cassette-{bay}": cassette(bay), f"silica-cassette-lid-{bay}": cassette_lid(bay)} if M.SILICA else {}
+
+
 # ---------------------------------------------------------------- all of it, and a test piece
 def parts(cal, front: str, foam: bool = False) -> dict[str, Manifold]:
     """All that is printed for a drawer with that front, "knob" or "pull", by its file's name (a caliber's own without the caliber): shut, its knob locked. The runners are the frame's."""
     bay, kind = cal.bay, "-foam" if foam else ""
-    out = {f"tray{kind}": tray(cal, foam), **({} if foam else {"hole-deck": deck(cal)}), f"silica-cassette-{bay}": cassette(bay), f"silica-cassette-lid-{bay}": cassette_lid(bay)}
+    out = {f"tray{kind}": tray(cal, foam), **({} if foam else {"hole-deck": deck(cal)}), **silica(bay)}
     return out | F.on_tray(bay, front, F.PATTERNS[foam]) | {f"card-{front}{kind if front == 'pull' else ''}": F.card(cal, front, foam)}
 
 
 def deck_click(cal) -> tuple:
     """A strip of the tray, from the wall in front of the deck to the one behind it, over one pair of its bumps, and a strip of the deck that clicks into it."""
     x = CLICK_X
-    strip = tray(cal, False) ^ block(x - 11, WELL_Y[0] - M.SILICA_WALL, x + 11, BACK_Y, 0, cal.H)
+    strip = tray(cal, False) ^ block(x - 11, WELL_Y[0] - (M.SILICA_WALL if M.SILICA else M.FRONT_T), x + 11, BACK_Y, 0, cal.H)
     return strip, max((deck(cal) ^ block(x - 10, 0, x + 10, DEPTH, 0, 100)).decompose(), key=Manifold.volume)

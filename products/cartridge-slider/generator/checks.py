@@ -29,7 +29,7 @@ def under(name, tell):
 
 def fronts(tell=None) -> dict:
     """Both bays' fronts."""
-    return {bay: front_checks(bay, under(bay, tell)) for bay in M.BAYS}
+    return {bay: front_checks(bay, under(bay, tell)) for bay in M.HAS}
 
 
 def all_checks(cid, tell=None) -> dict:

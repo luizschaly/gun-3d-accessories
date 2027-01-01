@@ -26,7 +26,7 @@ import math
 
 import numpy as np
 
-from module import FRAME_AT, OUT, XC, along_x, along_y
+from module import DEEPER, FRAME_AT, OUT, WIDER, XC, along_x, along_y
 from geometry import Manifold, add, ext, hull, poly, rect            # after module, which says where it is
 
 X0, _, Z0 = FRAME_AT
@@ -35,7 +35,7 @@ X1, Z1 = X0 + OUT[0], Z0 + OUT[2]
 # ---------------------------------------------------------------- the tabs and their slots
 HOOK_IN = 16.0      # set down so far forward
 TAB_X = 6.1         # their middle, from a frame's side: 2.4 mm of wall stay outside a slot
-TAB_Y = (10.0, 139.0)        # their front ends
+TAB_Y = (10.0, 139.0 + DEEPER)        # their front ends
 TAB_L = 15.0        # long, with the slope at its back
 HANG = 0.42         # what a frame can be lifted before it hangs. A printer FAT off changes four faces, 0.1 each: a fat one leaves 0.02, a thin
                     # one 0.82
@@ -52,7 +52,7 @@ MOUTH_BEVEL = 0.6   # its edge
 # ---------------------------------------------------------------- the clip and its pocket
 DEEP = 1.6          # a pocket in each part: the knob front's cord needs the rest of the edge (front.py, FLAT)
 HALF = 1.4          # half the clip, thick: 0.2 less, and whole layers
-CLIP_AT = 28.0      # the two over each other: so far to either side of the middle
+CLIP_AT = 28.0 + WIDER / 2   # the two over each other: so far to either side of the middle
 CLIP_UP = 22.5      # the one beside: over a frame's underside. The middle of a lower small front: only that one is in its way
 FRONT_IN = 0.5      # its front end, behind the frame's edge: nothing stands out
 END = 29.5          # its back end

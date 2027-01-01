@@ -48,7 +48,7 @@ def fittings(cal, front, turn=0):
 def rides(cal, press=0.0):
     """All of a full drawer, either kind, with either front, as it slides: the knob free, its releases pressed so far; its two click fingers aside, which light_click() in checks_front.py looks at."""
     trays = D.tray(cal, False, press) + D.tray(cal, True, press) - F.click_fingers()
-    return add([trays, D.deck(cal), D.pad(cal)["solid"], rounds(cal), D.cassette(cal.bay), D.cassette_lid(cal.bay), *(fittings(cal, front, 90) for front in FRONTS)])
+    return add([trays, D.deck(cal), D.pad(cal)["solid"], rounds(cal), *D.silica(cal.bay).values(), *(fittings(cal, front, 90) for front in FRONTS)])
 
 
 def drawer_whole(cal):
@@ -62,10 +62,10 @@ def apart(cal):
     kinds = {"deck": {"tray": D.tray(cal, False), "deck": D.deck(cal), "rounds": rounds(cal)}, "foam": {"tray": D.tray(cal, True), "pad": D.pad(cal)["solid"]}}
     for front in FRONTS:
         for kind, own in kinds.items():
-            cassette = {"cassette": D.cassette(cal.bay), "its lid": D.cassette_lid(cal.bay)}
-            parts = own | cassette | {"front": add(F.on_tray(cal.bay, front).values()), "card": F.card(cal, front, kind == "foam"), "the cassette's room": block(*room[:5], room.z1 + 50)}
+            cassette = D.silica(cal.bay)
+            parts = own | cassette | {"front": add(F.on_tray(cal.bay, front).values()), "card": F.card(cal, front, kind == "foam"), **({"the cassette's room": block(*room[:5], room.z1 + 50)} if cassette else {})}
             names = list(parts)
-            overlap = {f"{a}, {b}": ov(parts[a], parts[b]) for i, a in enumerate(names) for b in names[i + 1:] if not (a in cassette and b == names[-1])}
+            overlap = {f"{a}, {b}": ov(parts[a], parts[b]) for i, a in enumerate(names) for b in names[i + 1:] if not (a in cassette and b == "the cassette's room")}
             worst[f"{kind}, {front}"] = max(overlap.values())
             need(worst[f"{kind}, {front}"] <= 0.01, drawer=kind, front=front, overlap_mm3={k: v for k, v in overlap.items() if v > 0.01})
     return {"most_mm3": worst}
@@ -98,8 +98,8 @@ def last_row(cal):
 
 def fronts_alike(cal):
     """The same tray takes both fronts, by the same four hooks: each goes on over them, and draws every one by CATCH at least when it is pulled. How they go on, and what they bear: checks_front.py, on the same front end."""
-    own = D.tray(cal, False) ^ block(-20, -20, 120, F.SIDE_IN[0] + F.FRONT_Y, -1, 100)
-    like = TP.tray_end(cal.bay) ^ block(-20, -20, 120, F.SIDE_IN[0] + F.FRONT_Y, -1, 100)
+    own = D.tray(cal, False) ^ block(-20, -20, M.OUT[0] + 20, F.SIDE_IN[0] + F.FRONT_Y, -1, 100)
+    like = TP.tray_end(cal.bay) ^ block(-20, -20, M.OUT[0] + 20, F.SIDE_IN[0] + F.FRONT_Y, -1, 100)
     differ, out = round((own - like).volume() + (like - own).volume(), 2) + 0.0, {}
     for name, front in (("knob", F.knob_front(cal.bay, F.PATTERNS[0])), ("pull", F.pull_front(cal.bay))):
         slack = last_free(0.0, 1.0, lambda y: ov(pulled(front, y), own) > 0.001)
@@ -121,7 +121,7 @@ def room(cal):
 
 def holes(cal):
     """The hole deck: as many round holes as rounds, as wide as nose.py says, with M.WALL_MIN between them, each over a seat; the tray's floor is closed under all of them. The deck is held under the tray's bumps and carried by its posts."""
-    deck, tray, n = D.deck(cal), D.tray(cal, False), 100 if cal.id == "22-lr" else 50
+    deck, tray, n = D.deck(cal), D.tray(cal, False), len(cal.holes)
     x0, y0, z0, x1, y1, z1 = deck.bounding_box()
     plate = rect(x0, y0, x1, y1)
 
@@ -245,7 +245,7 @@ def deck_click(cal):
     left_out = round(tray.volume() - (tray ^ D.tray(cal, False)).volume() + deck.volume() - (deck ^ D.deck(cal)).volume(), 2) + 0.0
     held = min(ov(deck.translate((0, 0, 0.8)), end) for end in tray.split_by_plane((0, 1, 0), sum(D.WELL_Y) / 2))
     aside = min(ov(deck.translate((0, s * D.DECK_CLR, 0.8)), tray) for s in (-1, 1))
-    parts, of = {"deck-click-tray": tray, "deck-click-deck": deck}, D.tray(cal, False) ^ block(-20, D.WELL_Y[0], 120, D.WELL_Y[1], 0, 100)
+    parts, of = {"deck-click-tray": tray, "deck-click-deck": deck}, D.tray(cal, False) ^ block(-20, D.WELL_Y[0], M.OUT[0] + 20, D.WELL_Y[1], 0, 100)
     places = [Manifold.cylinder(100, cal.hole / 2 + M.SKIN, cal.hole / 2 + M.SKIN, 64).translate((x, y, 0)) for x, y in cal.holes]
     whole = sum(ov(tray + deck, p) > ov(of + D.deck(cal), p) - 0.01 for p in places)
     return need(left_out < 0.01 and ov(tray, deck) < 0.01 and min(held, aside) >= 0.3 and whole >= 5, rounds_to_try=whole, not_from_the_parts_mm3=left_out, raised_0_8_mm3=held, at_one_end_mm3=aside) | {"cm3": solids(parts), "prints": printable(parts)}

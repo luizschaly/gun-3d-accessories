@@ -3,7 +3,7 @@ module.py; everything is drawn on the left of the lowest drawer, shut, and mirro
 lies on the channel's lower lip, the rail on the runner, and all the play is over them. h is up or down from a part's middle, MID,
 RUN_MID or CHANNEL_MID.
 
-  the joints    a drawer goes FULL out, half of it from runner to frame and half from tray to runner, in any order. So a runner can be
+  the joints    a drawer goes FULL out, half of it (JOINT) from runner to frame and half (ON_RUNNER) from tray to runner, in any order. So a runner can be
                 anywhere in runner_range(), and its place says nothing about the drawer's.
   the profile   weight rests on flat faces, so it pushes nothing apart sideways; edges undercut at 45 degrees hold sideways. Under the
                 rail those faces are three steps, as deep as they are high: the tray prints flat, and a wider one would hang in the air.
@@ -31,21 +31,20 @@ import math
 
 import numpy as np
 
-from module import BACK, DEPTH, DRAWER_STEP, FIRST, FULL, GAP, MOUTH, along_x, along_y, on_side
+from module import AHEAD, BACK, DEEPER, DEPTH, DRAWER_STEP, GAP, JOINTS, MOUTH, along_x, along_y, on_side
 from geometry import JoinType, Manifold, add, block, circle, ext, hull, poly, rect             # after module, which says where it is
 
-JOINT = FULL / 2    # how far each of the two joints moves
-AHEAD = FIRST - JOINT        # and how far the rail does on its runner up to the first stop
+JOINT, ON_RUNNER = JOINTS    # how far each of the two joints moves: a runner in the frame, a rail on its runner. AHEAD: and how far that is at the first stop
 WALL = -5.75        # the frame's side
 MID = 20.05         # the middle of the rail: so low that the runner's upper lug stays under a small bay's roof, lifted as far as it goes
 # the runner. Its bending decides: this high it adds 1.5 mm to what a drawer hangs down (checks_rail.py, sag)
 RUN_X = (-5.63, -0.45)       # near the wall, for it can only move away from there; clear of the tray's side
-RUN_Y = (12.7, 171.0)
+RUN_Y = (12.7, 171.0 + DEEPER)
 RUN_H = 10.0        # half its height
 EDGE_X, UNDER = -4.0, 0.9    # so high up to here; then it is undercut, by so much
 LIP, STAIR = 2.5, 0.5        # its opening, half of it, where it is narrowest; from there three steps outward to the tray
 WEB_X = -3.3        # its web's inner side
-HOLLOW = (0.83, 6.3, 16.0, 151.0)        # its outer face is so much further in here: deep, half as high, along. In its middle that hardly bends it more (sag:
+HOLLOW = (0.83, 6.3, 16.0, 151.0 + DEEPER)        # its outer face is so much further in here: deep, half as high, along. In its middle that hardly bends it more (sag:
                     # 0.07 mm), and it weighs 1.8 g less; the edges over and under it keep the springs in their pockets
 BEVEL = 0.8         # its inner end, toward the wall: a spring that stands a little out of its pocket is pushed back in by it
 # the frame's channel, and its play
@@ -54,7 +53,7 @@ PLAY_EDGE = 0.38    # at its undercut edges, up and down
 CHANNEL_X = -2.5    # its lips reach this far in
 CHANNEL_H = 12.5    # and it is so high outside, half of it: the lower lip carries the drawer
 # the rail
-RAIL_Y = (10.8, 170.0)
+RAIL_Y = (10.8, 170.0 + DEEPER)
 RAIL_X = -3.0       # its outer side
 RAIL_Z = 0.2        # half of what it can go up in the runner: layers make its faces, so a fat printer takes 0.1
 RAIL_EDGE = 0.32    # its play at the undercut, up and down
@@ -71,8 +70,8 @@ BLADE_X, TIP_X = (-0.15, 1.2), 0.65       # a finger, clear of the runner's lugs
 ROOM_X = 2.75       # the room behind it: 0.85 of the tray's side stay
 FINGER_TOP = 13.4   # it is so high, under the rail's root
 LOW, THICK = 5.5, -2.6       # and up to here thicker, outward to here: under the lugs, clear of the ledge
-STOP_Y = (153.4 - JOINT + AHEAD, 153.4)  # what meets the lug, with the drawer shut
-HINGE = ((STOP_Y[0] + 22, STOP_Y[0] + 12, 0.95, 0.07), (169.0, 162.0, 0.87, 0.03))      # root, end, thick in its middle; the first one is bent each time, so it is longer. And how it leans in
+STOP_Y = (153.4 + DEEPER - ON_RUNNER + AHEAD, 153.4 + DEEPER)  # what meets the lug, with the drawer shut
+HINGE = ((STOP_Y[0] + 22, STOP_Y[0] + 12, 0.95, 0.07), (169.0 + DEEPER, 162.0 + DEEPER, 0.87, 0.03))      # root, end, thick in its middle; the first one is bent each time, so it is longer. And how it leans in
                     # toward its root, mm a mm: so that a pull bends both its ends about as hard (checks_rail.py, yank)
 FLARE = (0.35, 1.7) # and so much thicker each is at both its ends, over so much: a pull bends it most there, once its finger rests
 BUMP = 4.4          # behind a stop its finger slopes, over so much: on the way home it is pushed aside by the lug, and must not push the runner home by that (checks_rail.py, arms_again)
@@ -85,13 +84,13 @@ FOOT = 0.4          # the first layers spread. So the rooms' edges on the bed ar
 BED_IN = 0.3        # ... and the fingers' and the posts' lie this much further in up to there
 # the lugs on the runner
 LUG_X = (-2.05, RUN_X[1])
-LUG_Y = STOP_Y[1] - JOINT    # its back
+LUG_Y = STOP_Y[1] - ON_RUNNER    # its back
 LUG_L = 6.0         # so long at its lower end, and longer above
 LUG_Z = 6.0         # its lower end, 0.5 over what of the fingers passes under it
 # the springs: a plate with slots from both sides in turn, so that beams are left which bend; each side of a drawer has to take half of what the
 # heaviest one brings along (checks_rail.py, cushions). A beam is thinnest in its middle, where nothing bends it, and a slot's end wide and round, for there it would tear first
 SPRING_X = (WALL - 2.7, WALL - 0.1)      # so thick, 13 layers, 0.1 behind the wall's face: the runner passes over it
-SPRING_Y = 31.0     # its front end in the frame: behind the room of the clip beside, which comes in from the wall's other side
+SPRING_Y = 31.0 + DEEPER - (JOINT - 92.0)      # its front end in the frame, so far behind it as the runner goes: behind the room of the clip beside, which comes in from the wall's other side
 SPRING_H = (4.4, 8.8)       # from its middle to where a slot ends, and to its edge
 SLOTS, SLOT = 5, (3.3, 4.0, 1.0, 1.9)         # so many; and so wide: at its round end, in its middle, at its mouth, where two beams meet first, and at the spring's edge
 BEAM = 1.9         # a beam between two slots' ends
@@ -117,7 +116,7 @@ GROOVE = (WALL - 1.7, 3.5)   # its floor: 2.9 mm of the frame's wall behind it; 
 
 def runner_range(out: float) -> tuple[float, float]:
     """Where a runner may be with the drawer out so far."""
-    return max(0.0, out - JOINT), min(JOINT, out)
+    return max(0.0, out - ON_RUNNER), min(JOINT, out)
 
 
 def both(half):

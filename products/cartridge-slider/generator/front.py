@@ -98,7 +98,7 @@ ROOF_EAR = (0.55, 2.6)       # its ears: out of the bore, high
 TUNNEL = (0.1, 0.3, 0.3)     # play under a bar, over it, before and behind it
 NOTCH_X = {"small": 4.0, "tall": 6.3}    # the plug's sides are cut back to here for the legs, and for a tall one's
 RISER = (-5.2, 3.4)  # ... riser, which pushes its upper tip out: from side to side in the mouth, for a leg's thickness would bend by millimetres
-ARM = (40.5, 45.0, 9.0, 5.0)         # its second bar: its underside at its end, its top, how far in, how thick (from BAR_Y's front, to here)
+ARM = (DRAWER_STEP - 4.5, DRAWER_STEP, 9.0, 5.0)         # its second bar: its underside at its end, its top, how far in, how thick (from BAR_Y's front, to here)
 # the cam
 CAM_Y = (4.5, 9.9)
 TRACK, TRACK_CLR = 6.3, 0.25             # its tracks' floor; their play round a pin
@@ -129,14 +129,16 @@ CEILING = 12.0      # the longest bridge
 # the pattern
 PATTERN_D = 2.6     # deep: most of its floor is in shadow, so that it is darker than the face, as in the picture
 HEXAGON = (3.0, 6.6, 5.7)    # its corners' radius; from one to the next, and from row to row
-FIELD = {"small": (5, 4), "tall": (5, 9)}            # so many side by side, points up, and so many rows, about the card's middle
+TALLER = {bay: b.h - {"small": 35.8, "tall": 80.8}[bay] for bay, b in BAYS.items()}        # what a bay is higher than today's: there the pattern goes on, and a pull front's hood goes up
+FIELD = {bay: (5 + int(M.WIDER / 2 // HEXAGON[1]), rows + int((TALLER[bay] + 1e-6) // HEXAGON[2])) for bay, rows in (("small", 4), ("tall", 9))}           # so many side by side, points up, and so many
+                    # rows, about the card's middle, or as far over it as the front is higher
 FIELD_X = 17.0      # the first one's middle, from the knob's
 STRIPE = (3.4, 5.6, 0.6)     # the stripes in the same field: wide, from one to the next, their corners' radius
 
 # ---------------------------------------------------------------- the pull front
 HEAD_GAP = 0.45     # to the bay, all round
 HOOD = 11.0         # HEAD_T of it stand in the bay, and this much in front of the frame
-LIP = {"small": 20.1, "tall": 60.1}      # the hood's lower edge: fingers go under it
+LIP = {"small": 20.1 + TALLER["small"], "tall": 60.1 + TALLER["tall"]}      # the hood's lower edge: fingers go under it
 LIP_T, LIP_H, LIP_IN = 4.1, 5.0, 7.0     # the lip: thick, its front this high, and this far in from the head's sides
 STRIP = (6.0, 3.0)  # the seal: a self-adhesive closed-cell sponge strip (EPDM or silicone), wide and thick
 CHANNEL = 1.8       # its channel's depth: HEAD_GAP and this leave 2.25 mm, so it is squeezed 0.75, a quarter
@@ -170,8 +172,8 @@ RIB = (1.7, 3.5, 0.5)        # its stripes, for foam: wide, from one to the next
 # ---------------------------------------------------------------- the hooks, and the tray's front end
 # arms that stand out of the tray's front into the front, a barb on each arm's outer side: their middles, and their barbs' lower edges. Beside the
 # knob's bore and over its bolts
-HOOKS = {"small": ((9.0, 21.4), (25.0, 21.4), (62.3, 21.4), (78.3, 21.4)),
-         "tall": ((9.0, 24.6), (78.3, 24.6), (9.0, 52.0), (78.3, 52.0))}
+HOOKS = {"small": ((9.0, 21.4), (25.0 + M.WIDER / 2, 21.4), (62.3 + M.WIDER / 2, 21.4), (78.3 + M.WIDER, 21.4)),
+         "tall": ((9.0, 24.6), (78.3 + M.WIDER, 24.6), (9.0, 7.0 + DRAWER_STEP), (78.3 + M.WIDER, 7.0 + DRAWER_STEP))}
 HOOK_T = {"small": 1.0, "tall": 1.2}     # an arm's thickness, the way it bends: a small front goes on with all four at once
 HOOK_H = 8.0        # its height at the barb; it grows 45 degrees toward its root
 BARB, BARB_FLAT = 0.85, 0.4  # out of the arm; thick at its tip
@@ -183,8 +185,8 @@ PLAY = M.HEAD_PLAY  # the front on the tray, forward and back
 FRONT_Y, FRONT_T = HEAD_T + PLAY, M.FRONT_T          # the tray's front, and how thick it is
 HOOK_ROOT = FRONT_Y + 3.2    # the arms begin this deep in it, in slots: so they are long enough to bend
 HOOK_L = HOOK_ROOT - HOOK_Y + BARB_FLAT  # to the barb
-SIDE_IN = 4.9, 3.2  # the tray's sides at its front end, inside: so SKIN is left beside a bolt's leg; and behind that
-CORNER_X, CORNER_Y = 4.1, 20.6           # its corners are cut back so far for the legs, free and with their front sitting aside
+SIDE_IN = M.SIDE_IN  # the tray's sides at its front end, inside
+CORNER_X, CORNER_Y = 4.1, M.CORNER_Y           # its corners are cut back so far for the legs, free and with their front sitting aside
 CORNER_Z = 8.1      # up to here, then 45 degrees
 END = 36.0          # so far back the tray's front end goes here
 SIDE_TOP = 24.0     # its sides, as high as the rail; they rise to the front by
@@ -226,7 +228,7 @@ def round_the_mouth(bay: str, out, r):
 
 def face(bay: str, corner_r=CORNER):
     """The knob front's outline: its share of the frame's front but for EDGE."""
-    x0, z0, high = FRAME_AT[0], FRAME_AT[2], DRAWER_STEP * 2 / BAYS[bay].drawers
+    x0, z0, high = FRAME_AT[0], FRAME_AT[2], OUT[2] / BAYS[bay].drawers
     return rounded(x0 + EDGE, z0 + EDGE, x0 + OUT[0] - EDGE, z0 + high - EDGE, corner_r)
 
 
@@ -573,7 +575,7 @@ def card_place(bay):
 def pattern_cut(bay, pattern):
     """The hexagons or the stripes (x, z), right of the knob: every other row of the hexagons half a step aside."""
     (r, step, rise), (n, rows), (_, _, low, high) = HEXAGON, FIELD[bay], CARD_SHOWS[bay]
-    hexagons = union([G.hexagon(r * math.sqrt(3), XC + FIELD_X + (i + j % 2 / 2) * step, (low + high) / 2 + (j - (rows - 1) / 2) * rise, 30) for j in range(rows) for i in range(n)])
+    hexagons = union([G.hexagon(r * math.sqrt(3), XC + FIELD_X + (i + j % 2 / 2) * step, (low + high + TALLER[bay]) / 2 + (j - (rows - 1) / 2) * rise, 30) for j in range(rows) for i in range(n)])
     if pattern == "hexagons":
         return hexagons
     return stripes(hexagons.bounds(), *STRIPE)
@@ -641,7 +643,7 @@ def pockets(bay):
         edge = HOOK_Y + PLAY + lean * c
         plan = poly([(i, HEAD_T + 1), (i, end), (far, end), (far, edge + lean * BARB), (e, edge), (e, HEAD_T + 1)])
         low, high = [(y, under(z, y) - 1.5 * c) for y in (end, HEAD_T + 1)], z + HOOK_H + HOOK_OVER
-        out.append(ext(plan, 0, 100) ^ along_x(poly(low + [(HEAD_T + 1, high), (end, high)]), -10, 100))
+        out.append(ext(plan, 0, 100) ^ along_x(poly(low + [(HEAD_T + 1, high), (end, high)]), -10, 100 + M.WIDER))
         a, b = sorted((e, i))                                    # the way in, 0.5 wider: the pull front's bed spreads its edge
         z0, z1 = under(z, HEAD_T) - 1.5 * c, z + HOOK_H + HOOK_OVER
         out.append(loft((HEAD_T - 0.5, rect(a, z0, b, z1)), (HEAD_T + 0.01, rect(a - 0.5, z0 - 0.5, b + 0.5, z1 + 0.5))))

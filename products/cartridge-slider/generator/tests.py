@@ -20,7 +20,7 @@ CORNER = (38.0, 45.0, 33.0, 9.0)        # and of two frames' corners: to behind 
 @functools.cache
 def tray_end(bay: str) -> Manifold:
     """A tray's front end with the front ends of its rails."""
-    return D.tray(M.caliber(TRAYS[bay]), False) ^ block(-20, -20, 120, F.END, -1, 100)
+    return D.tray(M.caliber(TRAYS[bay]), False) ^ block(-20, -20, 120 + M.WIDER, F.END, -1, 100)
 
 
 @functools.cache
@@ -41,7 +41,7 @@ def test_bar() -> Manifold:
 @functools.cache
 def tray_side(side: str, press: float = 0) -> Manifold:
     """One side of a tray with its rail, as thick as it is behind the front end, but for the click's finger."""
-    left = block(-20, -20, D.SIDE, 200, -1, 100)
+    left = block(-20, -20, D.SIDE, 200 + M.DEEPER, -1, 100)
     return (D.tray(M.caliber(TRAYS["small"]), False, press) ^ M.on_side(left, side)) - F.click_fingers()
 
 

@@ -6,9 +6,12 @@ plain grid, and any drawer can be next to any other. A drawer hangs in the frame
 Coordinates, in every file here: a drawer's own. x across, y along (the frame's front edge at y = 0, its back at
 y = 175), z up; the lowest tray's underside at z = 0 and its left side at x = 0. A second drawer in the frame is the
 first moved up by DRAWER_STEP.
+
+Every part can be made in another size too, for the viewer's Custom size: three variables of the environment say which, read here and nowhere else ("the size", below).
 """
 import functools
 import math
+import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -42,22 +45,54 @@ class Room(NamedTuple):
     z1: float
 
 
+# ---------------------------------------------------------------- the size
+# SLIDER_SIZE="width,depth,height": a frame's outside, mm. Under TODAY's height it has one level, for one small drawer; from there on two, as today's. Without it every part is today's, for all that
+# follows from a size adds what it is more than today's: then nothing.
+# SLIDER_COUNT: so many rounds in a drawer; without it the most fifties that go in and weigh LOAD at most, or the most rounds where that is fewer.     SLIDER_SILICA=0: a tray without the silica cassette's room.
+# What of these sizes is strong enough and shuts: custom.py. The parts of one, as files: tools/custom_truth.py
+TODAY = (108.0, 175.0, 90.0)
+
+
+def asked():
+    """(The outside, how many rounds or 0, whether there is a cassette), as the environment has it."""
+    size, count = os.environ.get("SLIDER_SIZE"), os.environ.get("SLIDER_COUNT")
+    try:
+        out = tuple(float(v) for v in size.split(",")) if size else TODAY
+        many = int(count) if count else 0
+    except ValueError:
+        sys.exit(f'SLIDER_SIZE is "width,depth,height" in mm and SLIDER_COUNT a whole number, not {size!r} and {count!r}')
+    if len(out) != 3 or not all(0 < v < 1000 for v in out) or many < 0:
+        sys.exit(f"no frame is {size} mm with {count} rounds")
+    return out, many, os.environ.get("SLIDER_SILICA") != "0"
+
+
+OUT, COUNT, SILICA = asked()             # every frame's outside
+READY = (OUT, COUNT, SILICA) == (TODAY, 0, True)             # the drawers that are ready-made
+WIDER, DEEPER, HIGHER = (v - was for v, was in zip(OUT, TODAY))
+LEVELS = 2 if HIGHER >= 0 else 1
+LOAD = 2500.0       # g: so much the rounds of a drawer weigh at most in another size: what the runners, the rails and the hooks are reckoned for (custom.py)
+TWO_TO = 115.0      # a divider's bar bows between two fronts: only so wide, and no higher than today's, a frame gets two small drawers; else one tall one (checks_front.py, seal_holds)
+
 # ---------------------------------------------------------------- sizes (every fit is an assumption: not printed yet)
 T = 4.6             # the frame's walls
 BACK = 2.0          # its closed back, which it prints on: what is in a bay needs the rest
 SKIN = 0.8          # the least wall left anywhere: two lines of a 0.4 mm nozzle
-OUT = (108.0, 175.0, 90.0)               # every frame's outside
 DEPTH = OUT[1]
 GAP = 0.7           # under a tray that hangs in its runners: it leans as it comes out (checks_rail.py, off_the_floor)
 FRAME_AT = (-10.35, 0.0, -(T + GAP))     # the lowest frame's corner: so a tray has 5.75 mm on each side for its runners
 BAR = 9.2           # between the two small bays: the divider's front, as thick as two walls
-DRAWER_STEP = 45.0
-BAYS = {"small": Bay(98.8, 35.8, 2), "tall": Bay(98.8, 80.8, 1)}
+DRAWER_STEP = OUT[2] / 2 if LEVELS > 1 else 45.0
+BAYS = {"small": Bay(98.8 + WIDER, round(OUT[2] / LEVELS - 2 * T, 4), LEVELS), "tall": Bay(98.8 + WIDER, round(OUT[2] - 2 * T, 4), 1)}         # a frame with one level has no tall one
+HAS = ("small",) * (LEVELS == 1 or HIGHER == 0 and OUT[0] <= TWO_TO) + ("tall",) * (LEVELS > 1)                        # those that are made in this size
 MOUTH = 12.0        # behind the frame's front edge a bay is plain and flat this far ...
 LEAD = 0.8          # ... but for its lead-in, at most: the knob front's cord lies right beside it
-TRAY_W = 87.3       # a tray, without its rails
+TRAY_W = 87.3 + WIDER        # a tray, without its rails
 XC = TRAY_W / 2     # the middle of a tray, and of the frame
-FIRST, FULL = 128.0, 184.0               # how far out a drawer stops by itself, and with its first releases pressed
+# How far a runner goes in its frame, and a tray on its runner. In a deeper frame both grow by half: if only the one did, the tray's rail would bear it all. In a shallower one the runner goes that much
+# less far, and the tray a third of it too, for too little of its rail would stay in the runner; 83 at 150 deep, as less would leave the first release behind the next drawers' fronts (checks_rail.py, reach)
+JOINTS = (92.0 + DEEPER / 2,) * 2 if DEEPER >= 0 else (92.0 + DEEPER, round(92.0 + 0.36 * DEEPER, 2))
+AHEAD = round(36.0 * max(JOINTS[1] / 92.0, 1.0), 2)          # and how far that is at its first stop
+FIRST, FULL = JOINTS[0] + AHEAD, sum(JOINTS)                 # how far out a drawer stops by itself, and with its first releases pressed: today's 128 and 184
 
 # ---------------------------------------------------------------- how the parts print
 class Print(NamedTuple):
@@ -132,6 +167,8 @@ def printed(name: str, m: Manifold) -> Manifold:
 REF_CID, COLS, ROWS = "308-win", 5, 10
 LAYOUTS = {"22-lr": (20, 5, False),                    # 100 rounds: twice as many rows
            "45-acp": (11, 5, True)}                    # rows of 5 don't fit the width with walls of WALL_MIN
+RIMS = 2.4          # in another size best_layout() lays them out, and finds the same for today's: there so much air is left between two rims at least, for fingers ...
+FIVES = 0.6         # ... and rows of five are taken, which are easy to count, where that costs no more of the wall between two holes than this
 WALL_MIN = 1.72     # thinnest wall between holes: the 9mm's in the cartridge inserts
 DECKS = {"308-win": 3.0}   # the hole deck's thickness where it isn't 2 mm
 DECK_LOW = 1.0             # the hole deck's top is so far under the hole block's
@@ -143,6 +180,8 @@ HEAD_T, HEAD_PLAY = 10.0, 0.2          # the head, and its play on the tray
 FRONT_T = 4.4       # the tray's front: two walls with little between them, for the head's hooks pull at it
 SILICA_T, SILICA_WALL = 9.6, 1.3       # the silica cassette's room, and the wall behind it
 DECK_OVER = 1.1     # the rounds' place goes on this far in front of the holes, and behind them: SKIN for the deck's edge, and its play
+SIDE_IN, CORNER_Y = (4.9, 3.2), 20.6   # the tray's sides at its front end, inside: so SKIN is left beside a bolt's leg, whose room goes back to there; and behind that
+FINGERS = 4.1       # without the cassette the first row's rims are so far behind the tray's front: as today's behind the cassette's lid
 BLOCK_Y = round(HEAD_T + HEAD_PLAY + FRONT_T + SILICA_T + SILICA_WALL + DECK_OVER, 3)
 
 
@@ -179,27 +218,89 @@ CALIBERS: tuple[str, ...] = tuple(_CALIBERS)               # in the menu's order
 
 @functools.cache
 def hole_block():
-    """The hole block every caliber's rounds are spread over (79.65 x 143.24): the .308's pitch sets it."""
+    """The hole block every caliber's rounds are spread over (79.65 x 143.24, and what a frame is more than today's): the .308's pitch sets it."""
     inserts = next(iter(CP.load(PROD.parent / "cartridge-inserts" / "config.json")["versions"].values()))["calibers"]
     ref = next(c for c in inserts if c["id"] == REF_CID)
     (px, py), d = ref["layout"]["pitch_x_y"], G.caliber(ref)["d"]
-    return (COLS - 0.5) * px + d, (ROWS - 1) * py + d * 2 / 3 ** 0.5
+    return (COLS - 0.5) * px + d + WIDER, (ROWS - 1) * py + d * 2 / 3 ** 0.5 + DEEPER
+
+
+def first_row(entry, x0) -> float:
+    """Where its middle is, its first hole at x0. Without the cassette it stands as far forward as fingers have room for, and as the deck has an edge round the tray's two front corners, past which the
+    bolts' legs go."""
+    if SILICA:
+        return BLOCK_Y + G.caliber(entry)["d"] / 3 ** 0.5
+    aside, r = x0 - SIDE_IN[0], N.body_hole(entry) / 2 + DECK_OVER + 0.01
+    return max(HEAD_T + HEAD_PLAY + FRONT_T + FINGERS + entry["cartridge"]["rim_diameter"] / 2, CORNER_Y + SKIN + math.sqrt(r * r - aside * aside) if aside < r else 0.0)
 
 
 @functools.cache
-def caliber(cid: str) -> Caliber:
+def place_of(cid: str):
+    """(The first hole's middle, across and along; from it how far to the last one across; and to the last row's): what a caliber's holes are spread over."""
+    entry = _CALIBERS[cid]
+    width, length = hole_block()
+    d = G.caliber(entry)["d"]
+    x0, y0 = max((TRAY_W - width) / 2 + d / 2, HOLE_X + N.body_hole(entry) / 2), BLOCK_Y + d / 3 ** 0.5
+    first = first_row(entry, x0)
+    return x0, first, TRAY_W - 2 * x0, length - d * 2 / 3 ** 0.5 + y0 - first
+
+
+@functools.cache
+def layouts(cid: str) -> list:
+    """Every way to lay out a caliber's rounds, staggered: [(how many, the wall between two holes, rows, holes a row, whether every other row has one fewer), ...]. Walls of WALL_MIN at least, RIMS between two rims, and
+    LOAD in all at most."""
+    entry, (_, _, wide, long) = _CALIBERS[cid], place_of(cid)
+    hole, out = N.body_hole(entry), []
+    least = max(hole + WALL_MIN, entry["cartridge"]["rim_diameter"] + RIMS)
+    for alt in (False, True):
+        for cols in range(1 + alt, int(wide / least) + 2):
+            px = wide / (cols - 1 if alt else cols - 0.5)
+            for rows in range(2, int(2 * long / least) + 2):
+                py = long / (rows - 1)
+                near = min(px, math.hypot(px / 2, py), 2 * py)
+                n = rows * cols - (rows // 2 if alt else 0)
+                if near >= least and n * entry["round_g"] <= LOAD:
+                    out.append((n, near - hole, rows, cols, alt))
+    return out
+
+
+def most_rounds(cid: str) -> int:
+    return max((n for n, *_ in layouts(cid)), default=0)
+
+
+def best_layout(cid: str, count: int = 0) -> tuple:
+    """(Rows, holes a row, whether every other one has one fewer) for so many rounds, or for the most fifties: even rows before those that alternate; then rows of five, if their wall is at most FIVES thinner
+    than the thickest; then the thickest."""
+    ways = layouts(cid)
+    count = count or max((n for n, *_ in ways if n % 50 == 0), default=most_rounds(cid))
+    ways = [w for w in ways if w[0] == count]
+    assert ways, f"no layout for {count} rounds of {cid} in a frame of {OUT}: {most_rounds(cid)} at most"
+    ways = [w for w in ways if not w[4]] or ways
+    thick = max(w[1] for w in ways)
+    return max(ways, key=lambda w: (w[1] >= thick - FIVES and w[3] % 5 == 0, w[1]))[2:]
+
+
+def bay_for(cid: str) -> str:
+    """The lowest bay that holds the round: one of HAS."""
+    hole = G.caliber(_CALIBERS[cid])
+    bay = next((b for b in HAS if BAYS[b].h - GAP - hole["floor"] - hole["oal"] >= ROOM), None)
+    assert bay, f"a frame {OUT[2]:g} high is too low for {cid}: {GAP + hole['floor'] + hole['oal'] + ROOM + 2 * T:.1f} at least"
+    return bay
+
+
+@functools.cache
+def caliber(cid: str, count: int = COUNT) -> Caliber:
     """What a drawer for this caliber needs to know."""
     entry = _CALIBERS[cid]
     hole = G.caliber(entry)                             # the cartridge inserts' sizes
     af, ac = hole["d"], hole["d"] * 2 / 3 ** 0.5
-    rows, cols, alt = LAYOUTS.get(cid, (ROWS, COLS, False))
-    width, length = hole_block()
-    x0, y0 = max((TRAY_W - width) / 2 + af / 2, HOLE_X + N.body_hole(entry) / 2), BLOCK_Y + ac / 2
-    px, py = (TRAY_W - 2 * x0) / (cols - 1 if alt else cols - 0.5), (length - ac) / (rows - 1)
+    rows, cols, alt = LAYOUTS.get(cid, (ROWS, COLS, False)) if READY and not count else best_layout(cid, count)
+    x0, y0, wide, long = place_of(cid)
+    px, py = wide / (cols - 1 if alt else cols - 0.5), long / (rows - 1)
     wall = min(math.hypot(dx, dy) for dx, dy in ((px, 0), (px / 2, py), (0, 2 * py))) - N.body_hole(entry)
     assert wall >= WALL_MIN, (cid, px, py, wall)
     holes = tuple((x0 + (i + (r % 2) / 2) * px, y0 + r * py) for r in range(rows) for i in range(cols - (alt and r % 2)))
-    bay = next(b for b, size in BAYS.items() if size.h - GAP - hole["floor"] - hole["oal"] >= ROOM)
+    bay = bay_for(cid)
     deck_t = DECKS.get(cid, 2.0)
     low, beside = NOSE_LOW.get(cid, (0.0, N.BESIDE))
     stands = round(hole["floor"] - low, 2)
@@ -208,6 +309,16 @@ def caliber(cid: str) -> Caliber:
     return Caliber(cid, entry["name"], entry["label"], entry["color"], af, ac, N.body_hole(entry), high, hole["oal"],
                    hole["rim"], entry["cartridge"]["case_base_diameter"], hole["floor"], stands, beside, px, py, rows, cols, alt,
                    holes, deck_t, entry["round_g"], bay)
+
+
+def held(full: bool = False) -> list[Caliber]:
+    """The calibers that this size holds, in a low frame not the longest: each as caliber() gives it; or, full, in another size than today's, with the most rounds that go in and weigh LOAD at most."""
+    def made(cid):
+        try:
+            return caliber(cid, most_rounds(cid)) if full and not READY else caliber(cid)
+        except AssertionError:
+            return None
+    return [c for c in map(made, CALIBERS) if c]
 
 
 def entry_of(cal: Caliber) -> dict:

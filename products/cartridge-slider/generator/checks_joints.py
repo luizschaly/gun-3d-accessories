@@ -265,8 +265,8 @@ def tool():
 @functools.cache
 def open_drawer(bay, out, runner):
     """All of a full drawer with a knob front, its knob free, pulled out so far, and its runners so far: with the bay's rounds that stand highest."""
-    cal = max((c for c in map(M.caliber, M.CALIBERS) if c.bay == bay), key=lambda c: rounds(c).bounding_box()[5])
-    rides = [D.tray(cal, False), D.deck(cal), D.cassette(bay), D.cassette_lid(bay), F.card(cal, "knob"), rounds(cal), *F.on_tray(bay, "knob", turn=90).values()]
+    cal = max((c for c in M.held() if c.bay == bay), key=lambda c: rounds(c).bounding_box()[5])
+    rides = [D.tray(cal, False), D.deck(cal), *D.silica(bay).values(), F.card(cal, "knob"), rounds(cal), *F.on_tray(bay, "knob", turn=90).values()]
     return forward(add(rides), out) + add([m for s in ("left", "right") for m in (R.runner_at(s, runner), R.runner_stop_at(s, runner))])
 
 
@@ -276,7 +276,7 @@ def carried_free(opened=FIRST):
     way of both. Every other drawer is shut, and its knob locked."""
     stands = [B.base(), B.foot("left"), B.foot("right"), frame(), above(frame()), above(B.cover("plain"))]
     wall, out = add([beside(add(stands), frames=c) for c in COLUMNS]), {}
-    for bay, b in M.BAYS.items():
+    for bay, b in ((bay, M.BAYS[bay]) for bay in M.HAS):
         for seam, at in (("beside", [(0, 0, 0), (1, 0, 0)]), ("cover", [(0, 1, b.drawers - 1)])):
             slants, places = pries(seam), [(0, 0, 0)] if seam == "beside" else [(0, 0, OUT[2]), (2 * J.CLIP_AT, 0, OUT[2])]
             ways = {"tool": [screwdriver(seam, 0.0, slants[0.0], back=back, handle=SMALL) for back in np.arange(0, 20, 2.0)] + [screwdriver(seam, way, slant, handle=SMALL) for way, slant in slants.items()],
@@ -437,8 +437,8 @@ def through(name, m, least, h=0.1):
 def walls():
     """No wall under M.SKIN, no gap too narrow, in the clip and the two corners; what is left between the bay and all that is cut from outside; and nothing thin
     through the layers either: the clip's edges and the T, only they, are FLAT_EDGE."""
-    bay = block(J.X0 + T, 0, J.X1 - T, DEPTH - M.BACK, J.Z0 + T, J.Z1 - T) + add([TP.R.grooves(k) for k in (0, 1)])
-    left = {name: round(bay.min_gap(cut ^ block(-50, 0, 150, DEPTH, -50, 150), 9.0), 2)
+    bay = block(J.X0 + T, 0, J.X1 - T, DEPTH - M.BACK, J.Z0 + T, J.Z1 - T) + add([TP.R.grooves(k) for k in range(M.LEVELS)])
+    left = {name: round(bay.min_gap(cut ^ block(-50, 0, OUT[0] + 50, DEPTH, -50, 150), 9.0), 2)
             for name, cut in (("slots", J.slots()), ("clips over", J.clip_room("over")), ("clip beside", J.clip_room("beside")))}
     through("clip", clip(), FLAT_EDGE)
     near = block(-1.5, J.TEE_Y[0] - 0.5, 1.5, J.BODY + 1, -J.DEEP, J.DEEP)           # the T's place, filled: a frame's thin edges are measured by edges_bear()

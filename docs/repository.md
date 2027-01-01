@@ -37,6 +37,7 @@ What is in the folders of [the source](https://github.com/luizschaly/gun-3d-acce
 | `tools/strength_test.js` | Checks the viewer's stress sums against exact answers (node) |
 | `tools/carve_test.js` | Checks the viewer's Editor against volumes worked out by hand (node) |
 | `tools/custom_test.js` | Checks Custom size's sums and shapes, for every caliber over many sizes and counts (node) |
+| `tools/custom_truth.py` | Writes a product's parts at a size of one's own, as its generator makes them, to hold Custom size's against; `--check` tests that and the sizes' limits |
 | `tools/build_wasm.sh` | Builds the C++ part of Stress |
 | `tools/pictures.js` | Takes the website's pictures from the viewer (node, Playwright) |
 

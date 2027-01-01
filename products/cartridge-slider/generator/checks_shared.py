@@ -19,6 +19,8 @@ BED, BRIDGE = 180.0, 12.0   # mm: the printer, the longest bridge
 GAP_OPEN = 0.4      # mm: a gap in a part that has to stay open is this wide at least: a printer FAT off leaves half of it
 LAYER = 0.2         # mm: from one slice to the next, in what is looked at layer by layer
 OVER = 3.0          # so many times over a part has to stand what it is put to
+LETS = [OVER]       # ... from which bears() lets it pass. custom.py, which looks for the sizes that can be made, puts less here ...
+SUMS = []           # ... and reads here how each such sum came out: (its name, so many times over)
 BEARING = 40.0      # MPa: what printed PLA or PETG stands pressed (an assumption, below PLA's usual 50 in tension)
 ALONG, ACROSS = 50.0, 25.0   # MPa: what printed PLA or PETG stands along its layers, and across them (half: an assumption)
 E_PLA, E_PETG = 3500.0, 2000.0           # MPa: their stiffness (typical values, assumed)
@@ -536,6 +538,9 @@ def bears(name, mpa, limit, over=OVER):
     """So hard is a part pressed, pulled or bent, and so many times over the plastic stands it: at least that often it has to."""
     mpa = float(mpa)
     out = {"mpa": round(mpa, 1), "times_over": round(limit / mpa, 1)}
+    if over == OVER:
+        SUMS.append((name, limit / mpa))
+        over = LETS[0]
     need(mpa * over <= limit, part=name, **out)
     return out
 

@@ -240,7 +240,7 @@ def shut_cassette(bay):
 @functools.cache
 def trays(bay):
     """Every tray of the bay's calibers at once, of both kinds."""
-    return add([D.tray(cal, foam) for cal in map(M.caliber, M.CALIBERS) if cal.bay == bay for foam in (False, True)])
+    return add([D.tray(cal, foam) for cal in M.held() if cal.bay == bay for foam in (False, True)])
 
 
 @functools.cache
@@ -295,7 +295,7 @@ def grip(bay):
     """How a hand takes it out of a full drawer that stays level: at the first stop a fingertip (FINGER) comes in from outside over the tray's side to each end of the cassette, under the lid's ear, and touches nothing on its
     way: no tray of the bay, front, runner, round or frame; then it goes up, and has the ear on it. The bare end by itself, seen through all of the tray's side, is told: friction on it alone isn't counted on."""
     m, body, (wide, thick_, deep) = shut_cassette(bay), D.cassette(bay), FINGER
-    around = [M.caliber(cid) for cid in M.CALIBERS if M.caliber(cid).bay == bay]
+    around = [c for c in M.held() if c.bay == bay]
     others = add([trays(bay), *fronts(bay), *(CD.rounds(cal) for cal in around)]).translate((0, 0, R.CHANNEL_MID - R.MID))
     others = pulled(others, FIRST) + pulled(add([CR.runner(side) for side in CR.SIDES]), R.JOINT) + CF.frame(bay)
     m, body = (pulled(v.translate((0, 0, R.CHANNEL_MID - R.MID)), FIRST) for v in (m, body))
@@ -323,7 +323,7 @@ def vents(bay):
     slots, front = through(y1 - 0.7), through(y0 + 0.7)          # behind the bevels
     wide = max(min(c.bounds()[2] - c.bounds()[0], c.bounds()[3] - c.bounds()[1]) for c in slots)
     open_ = {}
-    for cal in (c for c in map(M.caliber, M.CALIBERS) if c.bay == bay):
+    for cal in (c for c in M.held() if c.bay == bay):
         wall = across(D.tray(cal, False), D.SILICA_Y[1] + M.SILICA_WALL / 2)
         open_[cal.id] = round((union(slots) - wall).area())
     return need(len(front) == 0 and wide <= VENT + 1e-6 and min(open_.values()) >= OPEN_MM2, slots=len(slots), widest_mm=round(wide, 2),

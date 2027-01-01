@@ -18,7 +18,8 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
   `nose.py` is how a round stands nose down (the slider and the can use it).
 - `products/cartridge-slider/`: frames with drawers on runners that clip together into a wall, v13. Two fronts, `knob` (the default) and `pull`. Variants `insert` (a tray with a click-in hole deck) and `foam` (the default).
   In `generator/`: `module.py` holds the sizes and how each part prints (`PRINTS`), `frame.py` the frame, divider, base, feet, covers, handle and wall tie, `joints.py` tabs and clips, `rail.py` the runners, `front.py` both fronts, `drawer.py` the rest of a drawer, `friction.py` where it rubs, `tests.py` the test pieces, `checks*.py` the
-  checks and the sums for a whole wall, `build.py` the export and the config, with the hand-entered slicer estimates in `SLICED`. Parts for every caliber are in `models/v13/shared/`.
+  checks and the sums for a whole wall, `custom.py` the sizes Custom size may make (`custom.json`, from `measured.json`; `custom.py measure` measures again, about an hour: after a change to a front, a runner, a check or `calibers.json`), `build.py` the export and the config, with the hand-entered slicer estimates in `SLICED`. Parts for every caliber are in `models/v13/shared/`.
+  `SLIDER_SIZE=width,depth,height`, `SLIDER_COUNT` and `SLIDER_SILICA=0` in the environment make all of it in another size (`module.py`); without them nothing changes. `tools/custom_truth.py` writes such a size's parts.
 - `products/pocket-can/`: a round can with a lid that turns shut, v1. Variants `insert` (with a coloured ring, the default) and `plain`.
   In `generator/`: `can.py` the sizes and parts, `checks.py` the checks on the built meshes (`build.py` runs them for every caliber, about 2.5 min), `build.py` the export and the config, with the hand-entered slicer estimates in `SLICED`.
 - `products/cartridge-sorter/`: a machine that sorts fired, empty cases by their height, v7. Variants `insert` (crank) and `motor`.
@@ -28,7 +29,7 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
   `simulation/sorter_sim.py` is the physics test (MuJoCo) on the same shapes; `simulation/record.py` runs it and records pours for the
   viewer's Simulate page (`pours/`: `<seed>.pour.gz`, and beside it `<seed>.rubs.gz`, what touched; about 15 min; rerun it after any change to the test, to `sorter.py` or to a case's size in `calibers.json`, then `build.py`). `simulation/live.py` is the same machine for its Try it in the viewer (`live.json`, which `build.py` writes).
 - `calibration/`: one plate that tests the fits of the trays and sliders (not the sorter's or the can's). Its README maps each test to the constant it tunes.
-- `tools/`: `build_all.py` (rebuild everything), `ammo.py` (reads and checks `calibers.json`; test: `python3 tools/ammo_test.py`), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`, `profiles.py` (the print profiles),
+- `tools/`: `build_all.py` (rebuild everything), `ammo.py` (reads and checks `calibers.json`; test: `python3 tools/ammo_test.py`), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `custom_truth.py` (a product's parts at a size of one's own, from its generator; test: `python3 tools/custom_truth.py --check`), `print_3mf.py`, `profiles.py` (the print profiles),
   `letters.py` (the letters of Custom size, to `viewer/letters.js`), `viewer_meshes.py`, `strips.py` (the order those two write meshes in; test: `python3 tools/strips_test.py`), `estimates.py`, `rubs.py` (where parts rub: the generators write it, `check.py` tests it), `pages.py` (the home page's cards, the docs' tables, navbars and search), `stamp.py`, `check.py`, `releases.py` (the STL files, in GitHub releases), `build_wasm.sh` (Stress's C++),
   `pictures.js` (takes the website's pictures from the viewer, and prints their place in the cards for `site/home.css`), `site_test.js` (the website in a browser), `parts_test.js` (the two readers of a product's parts), `friction_test.js` (the drag sums and every product's rubs), node tests of the viewer: `strength_test.js` (Stress), `carve_test.js` (Editor), `live_test.js` (the sorter's Try it), `custom_test.js` (Custom size),
   and for `print/`: `print_test.js` (node) and `slicer_check.py` (its files sliced).
@@ -54,6 +55,7 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
   cfg = CP.load("products/cartridge-slider/config.json")
   c = cfg["versions"]["v13"]["calibers"][0]; foam = dict(CP.variants(c))["foam"]
   ```
+- `products/cartridge-slider/custom.json` and `generator/measured.json`: written by `generator/custom.py`.
 - `products/cartridge-sorter/live.json`: written by `generator/build.py`. `products/cartridge-sorter/pours/`: written by `simulation/record.py`. Never leave out a bad pour.
 - `products/*/models/**` (STL, 3MF, SVG, `checks.json`), `products/*/viewer-meshes/**`, `tools/estimates.json`.
   The STL files are not in git: a fresh clone has none until `tools/build_all.py` has run, and people get them from the GitHub releases.

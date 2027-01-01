@@ -247,7 +247,7 @@ def divider_goes(fat=0.0):
     most = max(needs.values())
     clicks = next(y for y, p in needs.items() if p >= most - 0.05)
     one = {}
-    for side, cut in (("left", block(-50, -200, XC, 300, -50, 200)), ("right", block(XC, -200, 150, 300, -50, 200))):
+    for side, cut in (("left", block(-50, -200, XC, 300, -50, 200)), ("right", block(XC, -200, OUT[0] + 50, 300, -50, 200))):
         other = divider_at(plays + 1.0, 0.0, fat) - cut
         one[f"{side} held"] = ov(frame(fat), other + (divider_at(plays + 1.0, 1.0, fat) ^ cut))
     runners = add([CR.on_level(s, k, part="runner").translate((0, -at, 0)) for s in CR.SIDES for k in CR.LEVELS for at in (0.0, R.JOINT)])

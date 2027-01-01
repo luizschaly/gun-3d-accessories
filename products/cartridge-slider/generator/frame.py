@@ -1,6 +1,6 @@
 """The frame, its divider, the base with its feet, the covers, the handle and the wall tie. Coordinates: module.py. What runs in a frame: rail.py; what shuts it: front.py; what joins it to others: joints.py.
 
-  the frame     a box closed at the back, one bay. Every one has both levels' channels, so a divider can come later. It prints standing on its back: what runs along its
+  the frame     a box closed at the back, one bay. Every one has both levels' channels, so a divider can come later (but for a low one: that is a single small bay). It prints standing on its back: what runs along its
                 depth prints upright, what looks back in it is a short bridge.
   the divider   makes two small bays of it, from the front, and comes out again. It carries nothing: the upper drawer hangs in the frame's own channels.
                 Its bar's ends lie in the lead-in of the frame's mouth, 45 degrees on 45 degrees. There it stops, and there no slit is left under a front's cord, which runs over
@@ -40,7 +40,7 @@ from manifold3d import Mesh, triangulate
 import front as F
 import joints as J
 import rail as R
-from module import BACK, BAR, BAYS, DEPTH, DRAWER_STEP, GAP, LEAD, MOUTH, OUT, T, XC, along_x, along_y, on_side, places
+from module import BACK, BAR, BAYS, DEEPER, DEPTH, DRAWER_STEP, GAP, LEAD, LEVELS, MOUTH, OUT, T, XC, along_x, along_y, on_side, places
 from geometry import JoinType, Manifold, add, block, circle, ext, hull, poly, rect, union     # after module, which says where it is
 
 X0, X1, Z0, Z1 = J.X0, J.X1, J.Z0, J.Z1
@@ -51,8 +51,8 @@ ROOF = -GAP + BAYS["small"].h            # the lower small bay's: the divider's 
 ROUND, SOFT = 3.5, 1.2       # its long edges' radius, and that of the edges in front and behind: the base's and the covers' too, so that all outlines meet. No more: a cover is twice
                     # ROUND high, and past SOFT the frame's edge has to be flat for the fronts' cords
 BED_IN, FOOT = 0.3, 0.4      # an edge of what has to slide, on the bed, where the first layers spread: so much further in, so far up
-LINES = (-24.0, -12.0, 0.0, 12.0, 24.0)  # five fine lines down its smooth sides, from the middle of its height
-LINE_Y, LINE = (34.0, 162.5), (1.2, 0.4)     # they begin behind the clip beside, all at one place; wide, deep
+LINES = (-24.0, -12.0, 0.0, 12.0, 24.0) if LEVELS > 1 else (-12.0, 0.0, 12.0)     # five fine lines down its smooth sides, from the middle of its height; on a low one three
+LINE_Y, LINE = (34.0, 162.5 + DEEPER), (1.2, 0.4)     # they begin behind the clip beside, all at one place; wide, deep
 
 # ---------------------------------------------------------------- the divider
 PLATE = 2.0         # behind its bar: ten layers
@@ -65,8 +65,8 @@ END_GROOVE = (3.1, 2.7, 2.25)            # an upright groove in each of its ends
                     # deep, which leaves the cord 2.5 to the wall. As far forward as a wall of 0.8 lets it: a pull front's strip has 1.5 of the cord under it, and what a knob front, whose cord
                     # lies before the bar, leaves open behind the seat is the smallest
 BAR_BACK = MOUTH - 0.3       # the bar's ends: before the ribs of the upper ledges also where a thin printer lets it sink deeper, so nothing but the seat stops it
-PLATE_END = 172.2   # its plate, 0.8 before the frame's back
-DEEPER, DEEPER_X = 26.0, 6.0 # between the drawers' sides it goes on to here, which makes it stiff; so far in from the bay's sides
+PLATE_END = 172.2 + DEEPER   # its plate, 0.8 before the frame's back
+STIFF_Y, STIFF_X = 26.0, 6.0 # between the drawers' sides it goes on to here, which makes it stiff; so far in from the bay's sides
 SHOULDER_H, SHOULDER = 6.8, (17.4, -1.6)   # beside the bar: so high, back to here, in to here
 GUIDE_X = -3.0      # the guides reach so far in: no further than the channels' lips
 GUIDE_Y, GUIDE_H = 64.0, 2.0 # the upper ones: from here to the back
@@ -92,7 +92,7 @@ FOOT_CLR = (0.25, 0.35)      # the foot in it: off the flanks, under the ceiling
 DOVE_L = 96.0       # its thick part: half of it is still in the base when it is out
 RUBBER_Y, RUBBER_R, RUBBER_D = 7.0, 5.3, 0.8          # the recess for a stick-on rubber foot, 10 mm across: its middle from the foot's front, its radius, deep
 TIP_Y = RUBBER_Y - TOE_OUT - 5.0         # that rubber's front edge: a column tips over it
-FEET = [(X0 + 12.0, 164.0), (X1 - 12.0, 164.0), (X0 + 36.0, 9.0), (X1 - 36.0, 9.0)]          # the base's own
+FEET = [(X0 + 12.0, 164.0 + DEEPER), (X1 - 12.0, 164.0 + DEEPER), (X0 + 36.0, 9.0), (X1 - 36.0, 9.0)]          # the base's own
 HOLLOW = (13.5, 14.0, 8.6, 4.5)          # for a fingertip under its front end: from here, long, half as wide, deep. Its front end is upright, to pull on
 FOOT_ROUND = 4.8, 7.0        # its long edges: at its sides, whose upright part is no higher than that needs, and over their slopes
 ARM_X, ARM_H = (2.35, 7.0), 7.0          # an arm, from its inner to its outer side; high
@@ -111,8 +111,8 @@ LONGER = 0.1        # its clips' pockets and the covers', at both ends: flat_poc
 # ---------------------------------------------------------------- the covers
 COVER_T = 7.0
 SPREAD = (0.2, 0.4) # the clips' pockets lie on the bed there: so much wider, so far up, against the first layers' spreading. The slots' own edges slope by more
-TIE_U, TIE_Y, TIE_DEEP = (13.2, 25.2), 134.5, 3.2    # the tie's two channels: from the cover's middle; from here to the back; deep
-PIN_AT = (19.2, 166.0)       # the pin's holes in their floors: from the middle; along
+TIE_U, TIE_Y, TIE_DEEP = (13.2, 25.2), 134.5 + DEEPER, 3.2    # the tie's two channels: from the cover's middle; from here to the back; deep
+PIN_AT = (19.2, 166.0 + DEEPER)       # the pin's holes in their floors: from the middle; along
 PIN_HOLE = (7.3, 3.6)        # wide, along: a column may stand 0.8 beside its tie, and there the legs still find them
 
 # ---------------------------------------------------------------- the handle
@@ -259,8 +259,8 @@ def frame() -> Manifold:
     """The lowest one."""
     outline = F.rounded(X0, Z0, X1, Z1, ROUND)
     body = F.loft(*[(y, outline.offset(-by, JoinType.Round)) for y, by in F.arc(SOFT)], *[(DEPTH - y, outline.offset(-by, JoinType.Round)) for y, by in F.arc(SOFT, on_bed=True)])
-    body -= block(LEFT, -1, RIGHT, DEPTH - BACK, Z0 + T, Z1 - T) + lead_ins("tall") + lines() + add([R.grooves(k) for k in (0, 1)]) + catch_pockets()
-    return body + add([R.channels(k) for k in (0, 1)] + [guides(), J.tabs()]) - add([J.slots(), J.clip_room("over"), J.clip_room("beside")])
+    body -= block(LEFT, -1, RIGHT, DEPTH - BACK, Z0 + T, Z1 - T) + lead_ins("tall") + lines() + add([R.grooves(k) for k in range(LEVELS)]) + (catch_pockets() if LEVELS > 1 else Manifold())
+    return body + add([R.channels(k) for k in range(LEVELS)] + ([guides()] if LEVELS > 1 else []) + [J.tabs()]) - add([J.slots(), J.clip_room("over"), J.clip_room("beside")])
 
 
 # ---------------------------------------------------------------- the divider
@@ -302,7 +302,7 @@ def divider(press: float = False) -> Manifold:
     line = F.round_the_mouth("small", F.CORD_AT + LAND, F.CORD_R + LAND) - F.round_the_mouth("small", F.CORD_AT - LAND, F.CORD_R - LAND)
     recess = block(a - 1, -1, far - a + 1, BAR_IN, ROOF, ROOF + BAR) - add([along_y(line, LAND_IN, 1).translate((0, 0, k * DRAWER_STEP)) for k in (0, 1)])
     recess += add([on_side(ext(end_groove(), ROOF - 1, ROOF + BAR + 1), s) for s in ("left", "right")])              # over the inset first layers too: the cord fills those
-    bar = ext(bar + rect(a + DEEPER_X, BAR_BACK - 1, far - a - DEEPER_X, DEEPER), 0, BAR)
+    bar = ext(bar + rect(a + STIFF_X, BAR_BACK - 1, far - a - STIFF_X, STIFF_Y), 0, BAR)
     # the plate, and in it on either side the room for a catch to swing
     e = 0.6
     plate = hull([block(b, BAR_BACK - 1, far - b, PLATE_END - e, 0, PLATE), block(b + e, BAR_BACK - 1, far - b - e, PLATE_END, 0, PLATE - e)])
