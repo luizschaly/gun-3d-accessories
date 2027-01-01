@@ -2,9 +2,12 @@
 
 It is the test's model (sorter_sim.py) with a longer time step, 2 ms, and softer contacts to go with it, or a phone could not
 keep up; so the test's score stays the one to trust. EACH cases of every caliber wait beside the machine, asleep, which costs
-nothing: MuJoCo works out only what moves. Lengths are in millimetres, in the machine's axes, but the model's own, which are in cm.
+nothing: MuJoCo works out only what moves. In 2 ms a falling case goes 4 mm, through a box's floor or into its wall, where it stuck, pressed both ways
+with thousands of times its weight. So here the floors go further down and the walls lean outwards towards their feet: what a case sees from inside, and
+every top edge, is where it was. And the table has rolling resistance: without it, contacts this coarse sped a rolling case up, to 34 m/s once. Lengths are in millimetres, in the machine's axes, but the model's own, which are in cm.
 """
 import json
+from unittest import mock
 
 import mujoco
 import numpy as np
@@ -13,6 +16,19 @@ import sorter_sim as S
 
 EACH, STEP = 9, .002                                         # cases of each caliber; the time step, s
 PLAY = dict(dt=STEP, ref=2 * STEP)
+DEEPER, FOOT = 5., 5.                                        # the boxes' floors, down, and their walls at the foot, out; mm. Two boxes stand 14 mm apart
+ROLL = .2                                                    # the table's rolling resistance, as a lever in mm: assumed, for brass on a wooden table top
+
+
+def fixed_pieces(real=S.D.fixed_pieces):
+    """The design's, with boxes that a case can't get stuck in at this time step."""
+    D = S.D; boxes = []
+    for k in range(len(D.BOXES)):
+        floor, *walls = (np.array(q, float) for q in D.box_pieces(k)); out = D.box_outline(k, -FOOT); n = len(out)
+        floor[floor[:, 2] == D.BASE_Z, 2] -= DEEPER
+        for i, q in enumerate(walls[:n]): q[[0, 2], :2] = out[i], out[(i + 1) % n]       # the outer corners at the foot (sorter.py's cell_pieces())
+        boxes += [floor, *walls]
+    return {**real(), "boxes": boxes}
 
 
 def model():
@@ -20,7 +36,8 @@ def model():
     rng = np.random.default_rng(1); D = S.D; r2 = lambda v: round(float(v), 2)      # noqa: E731
     order = [c for c in S.CASES for _ in range(EACH)]
     lengths = [r2(S.CASES[c][2] - rng.uniform(0, S.SHORTER[c])) for c in order]
-    xml = S.source({**S.PARAMS, **PLAY}, order, lengths, rng, dict.fromkeys(S.CASES, "1 1 1 1"))
+    with mock.patch.object(D, "fixed_pieces", fixed_pieces): xml = S.source({**S.PARAMS, **PLAY}, order, lengths, rng, dict.fromkeys(S.CASES, "1 1 1 1"))
+    plane = '<geom type="plane" '; assert plane in xml; xml = xml.replace(plane, f'{plane}condim="6" friction="{S.PARAMS["mu"]} .001 {ROLL / 10}" ')
     xml = xml.replace('cone="elliptic"/>', 'cone="elliptic" sleep_tolerance=".1"><flag sleep="enable"/></option>').replace('gravcomp="1"', 'gravcomp="1" sleep="init"').replace('memory="900M"', 'memory="48M"')
     return xml, [list(c) for c in zip(order, lengths)]
 
