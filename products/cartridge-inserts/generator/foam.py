@@ -12,12 +12,16 @@ sys.path.insert(0, str(CI / "generator"))
 from manifold3d import JoinType, Manifold, OpType   # noqa: E402
 
 import build as B                                                  # noqa: E402
+import layout as LAY                                               # noqa: E402
 from geometry import L, W, circle, ext, rect, text2d, union              # noqa: E402
 
 SHEET_PAD = 6.35          # 1/4 inch: a common closed-cell foam sheet thickness
 RIM_WALL = 1.2           # printed wall kept round a foam region
 PAD_CLR = 0.25           # foam pad smaller than its recess, per side
 RECESS = SHEET_PAD + 0.1  # recess over the hole blocks: the pad's top sits 0.1 mm under the deck
+
+PAST, BEFORE = 0.6, 0.8  # a region begins so far past the end band and stops so far before the centre pocket
+CORE_OUT, CORE_UNDER = 1.0, 1.6      # the core pockets stop lower under a recess and so far round it, so far under it
 
 C_FOAM = "#3B4550"
 
@@ -35,9 +39,9 @@ def foam_regions(d):
     """The two hole blocks as foam regions: the deck outline less RIM_WALL (with straight long sides), from the end cassette band to the centre
     pocket (front block) and mirrored (back block). Every hole of a block lies inside its region."""
     bd = B.bands(d)
-    y0 = bd["end"][3] + 0.6                                   # 0.6 mm past the end cassette footprint
-    y1 = bd["centre"][2] - B.POCKET_CLR - 0.8                 # 0.8 mm wall to the centre pocket
-    side = 0.8 + RIM_WALL                                     # straight long sides, RIM_WALL behind v8's 0.8 mm flutes
+    y0 = bd["end"][3] + PAST
+    y1 = bd["centre"][2] - B.POCKET_CLR - BEFORE
+    side = LAY.FLUTE["deep"] + RIM_WALL                                     # straight long sides, RIM_WALL behind v8's 0.8 mm flutes
     inner = d.deck_outline().offset(-RIM_WALL, JoinType.Round) ^ rect(side, -1, W - side, L + 1)
     return [inner ^ rect(-1, a, W + 1, b) for a, b in ((y0, y1), (L - y1, L - y0))]
 
@@ -95,11 +99,11 @@ def labels(xs, y, dias, cap=2.4):
 
 
 def with_recess(builder):
-    """builder's tray with a recess RECESS deep over the foam regions, the core pockets stopping 1.6 mm under it."""
+    """builder's tray with a recess RECESS deep over the foam regions, the core pockets stopping CORE_UNDER under it."""
     def body(d):
         rec = union(foam_regions(d))
-        d.zone = d.zone + rec.offset(1.0, JoinType.Round)
-        d.zone_top = min(d.zone_top, d.H - RECESS - 1.6)
+        d.zone = d.zone + rec.offset(CORE_OUT, JoinType.Round)
+        d.zone_top = min(d.zone_top, d.H - RECESS - CORE_UNDER)
         d.extra = d.extra + [ext(rec, d.H - RECESS, d.H + 1)]
         return builder(d)
     return body
@@ -108,9 +112,11 @@ def with_recess(builder):
 # ---------------------------------------------------------------- light deck: nothing under the foam but the floor
 POST_CLR = 0.5           # a post's side to the nearest round's rim (assumption)
 POST_R = (1.2, 2.0)      # post radius: at least, at most
+POST_IN = 0.3            # a post's side to the edge of the pad's region
+POST_NEAR = 1.25         # rounds up to this x the closest two apart are neighbours
 
 
-def pad_posts(cav, holes, rim, spacing, near_f=1.25):
+def pad_posts(cav, holes, rim, spacing, near_f=POST_NEAR):
     """Where the posts that carry the pad go: centres of triangles of three neighbouring holes (the widest gaps between
     rounds; neighbours: up to near_f x the closest pair apart), at least `spacing` apart, the outermost first so the
     pad's edges are carried. Returns [(x, y, r)]."""
@@ -125,7 +131,7 @@ def pad_posts(cav, holes, rim, spacing, near_f=1.25):
             for k in after(j, near[i] & near[j]):
                 c = P[[i, j, k]].mean(axis=0)
                 cand[(round(c[0], 2), round(c[1], 2))] = c
-    inner = cav.offset(-0.3, JoinType.Round)
+    inner = cav.offset(-POST_IN, JoinType.Round)
     mid = np.array(holes).mean(axis=0)
     out = []
     for c in sorted(cand.values(), key=lambda c: -np.hypot(*(c - mid))):
@@ -137,7 +143,7 @@ def pad_posts(cav, holes, rim, spacing, near_f=1.25):
     return out
 
 
-def lighten(part, cav, holes, rim, opening, z0, floor_z, zpad, spacing, solid=None, near_f=1.25):
+def lighten(part, cav, holes, rim, opening, z0, floor_z, zpad, spacing, solid=None, near_f=POST_NEAR):
     """Take away everything under the foam pad (region cav, from the bottom z0 to the pad's underside zpad) and put back
     only the floor (z0 to floor_z) with its round openings under the rounds, and a few posts that carry the pad.
     The rounds stand on the floor; the foam alone holds them upright. solid: a region made solid from z0 to zpad (the

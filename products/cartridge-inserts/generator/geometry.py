@@ -25,6 +25,18 @@ FONT = "DejaVu Sans Mono:bold"   # ships with matplotlib, so the lettering is th
 PLA, PETG = 1.24, 1.27           # g/cm3
 SILICA, FILL = 0.70, 0.85        # silica bead bulk density g/cm3; cassettes filled to 85 %
 
+# The sizes of the shapes below that have no other home. custom.py gives them to the viewer, whose Custom size makes the same shapes
+STEP, STEPS = 0.1, 3              # a bevelled edge is made of slices this high, and of so many at least
+LAP = 0.01                        # solids that are joined reach this far into each other
+ENDS = dict(deep=0.6, margin=10.0, high=6.5, part=0.42)      # the letters on a tray's ends: depth, free beside them, cap height: at most, and of the tray's height
+CASSETTE = dict(
+    wall=1.2, corner=2.0, floor=1.2, plate=1.2, edge=0.4, lid_edge=0.3,      # edge: the bevel under the body, lid_edge: over the lid
+    gap=0.2,                                                     # between the lid and each end block
+    lip=dict(play=0.25, thick=1.0, deep=2.0),                    # the lid's, inside the walls
+    slot=dict(wide=1.0, pitch=2.6, end=4.0, low=3.0, high=2.5, less=6.0, most=14.0, least=8.0),      # in the long walls: end: from the end blocks; low, high: from the underside and the lid to their middle's range; as long as the wall less `less`; none in a wall under `least`
+    vents=dict(inside=1.6, wide=1.0, long=6.0, px=2.6, py=8.0),  # in the lid; inside: from its walls
+    name=dict(high=6.0, less=8.0, widest=30.0, free=34.0, deep=0.6))      # on the lid; less: so much smaller than the cassette is wide; free: no vents so far across it
+
 
 # ---------------------------------------------------------------- 2D
 def circle(r, x=0.0, y=0.0, seg=SEG):
@@ -144,15 +156,15 @@ def block(x0, y0, x1, y1, z0, z1):
 hull = Manifold.batch_hull
 
 
-def prism(cs, z0, z1, top=None, bottom=None, step=0.1):
-    """Extrude cs from z0 to z1 with optional ("chamfer", c) / ("fillet", r) edges built from 0.1 mm slices."""
+def prism(cs, z0, z1, top=None, bottom=None, step=STEP):
+    """Extrude cs from z0 to z1 with optional ("chamfer", c) / ("fillet", r) edges built from slices `step` high."""
     tb = top[1] if top else 0.0
     bb = bottom[1] if bottom else 0.0
     parts = [Manifold.extrude(cs, z1 - z0 - tb - bb).translate((0, 0, z0 + bb))]
     for spec, e, up in ((top, tb, True), (bottom, bb, False)):
         if not spec or e <= 0:
             continue
-        n = max(3, int(math.ceil(e / step)))
+        n = max(STEPS, int(math.ceil(e / step)))
         for i in range(n):
             t = (i + 1) / n
             inset = e * t if spec[0] == "chamfer" else e - math.sqrt(max(e * e - (e * t) ** 2, 0.0))
@@ -271,8 +283,9 @@ class Design:
     deck: float = 2.4                             # material over the core pockets
     zone: CrossSection = None                     # region where the core pockets stop lower ...
     zone_top: float = 0.0                         # ... at this height
-    core: dict = field(default_factory=lambda: dict(skin=2.0, tube=1.2, notch_wall=2.0, rib_pitch=22.0, rib=1.2,
-                                                     windows=dict(half=30, cup=2.0, collar=1.5, angles=(45, 135, 225, 315))))
+    core: dict = field(default_factory=lambda: dict(
+        skin=2.0, tube=1.2, notch_wall=2.0, rib_pitch=22.0, rib=1.2, sliver=0.5,      # sliver: a pocket's parts up to twice as narrow are dropped
+        windows=dict(half=30, cup=2.0, collar=1.5, under=2.4, angles=(45, 135, 225, 315), out=1.0, past=0.2, near=0.05)))      # under: the deck they stop under, with the collar; out: of the tube, so far a window's wedge goes and the next hole's tube is left; past: so far it cuts out of the tube; near: and no further from a pocket than that
     notes: dict = field(default_factory=dict)
 
     @property
@@ -365,19 +378,19 @@ def core_pocket(d):
     ribs = [CrossSection.square((w, b[3] - b[1] + 2)).translate((x - w / 2, b[1] - 1)) for x in np.arange(b[0] + p, b[2], p)]
     ribs += [CrossSection.square((b[2] - b[0] + 2, w)).translate((b[0] - 1, y - w / 2)) for y in np.arange(b[1] + p, b[3], p)]
     pocket -= union(ribs)
-    pocket = pocket.offset(-0.5, JoinType.Round).offset(0.5, JoinType.Round)      # drop slivers
+    pocket = pocket.offset(-c["sliver"], JoinType.Round).offset(c["sliver"], JoinType.Round)
     top = d.H - d.deck
     m = ext(pocket - d.zone, -1, top) + ext(pocket ^ d.zone, -1, min(top, d.zone_top))
     win, r, t = c["windows"], d.cal["r"], c["tube"]
-    reach = pocket.offset(t + 0.05, JoinType.Round)
+    reach = pocket.offset(t + win["near"], JoinType.Round)
     cuts = []
     for i, (x, y) in enumerate(d.holes):
-        wedge = union([sector(0.0, hole_R(d) + t + 1.0, a, win["half"], x, y) for a in win["angles"]])
-        others = union([hole_shape(d, u, v, t + 1.0) for j, (u, v) in enumerate(d.holes)
+        wedge = union([sector(0.0, hole_R(d) + t + win["out"], a, win["half"], x, y) for a in win["angles"]])
+        others = union([hole_shape(d, u, v, t + win["out"]) for j, (u, v) in enumerate(d.holes)
                         if j != i and (u - x) ** 2 + (v - y) ** 2 < (4 * r + 4) ** 2])
-        cuts.append(((wedge ^ hole_shape(d, x, y, t + 0.2)) - others) ^ reach)
+        cuts.append(((wedge ^ hole_shape(d, x, y, t + win["past"])) - others) ^ reach)
     w2 = union(cuts)
-    z0, z1 = d.cal["floor"] + win["cup"], d.H - 2.4 - win["collar"]
+    z0, z1 = d.cal["floor"] + win["cup"], d.H - win["under"] - win["collar"]
     if not w2.is_empty() and z1 > z0 + 1:
         m += ext(w2, z0, z1)
     return m, pocket
@@ -387,10 +400,10 @@ def make_tray_body(d, core=core_pocket):
     """The tray without its stacking features: body, holes, texture, end-face lettering, core pockets (core(d): the
     cutter and its plan), extras."""
     H, nf = d.H, d.notch_floor
-    body = prism(d.outline, 0, nf + 0.01, bottom=d.bottom_edge) + prism(d.deck_outline(), nf, H, top=d.top_edge)
+    body = prism(d.outline, 0, nf + LAP, bottom=d.bottom_edge) + prism(d.deck_outline(), nf, H, top=d.top_edge)
     hc = hole_cutter(d)
     text, cap = d.end_label
-    rx, zc = text_cutter(text, cap, 0.6, max_w=W - 20).rotate((90, 0, 0)), (H + nf) / 2
+    rx, zc = text_cutter(text, cap, ENDS["deep"], max_w=W - 2 * ENDS["margin"]).rotate((90, 0, 0)), (H + nf) / 2
     cut = [hc.translate((x, y, 0)) for x, y in d.holes] + [
         texture_cutters(d), rx.translate((W / 2, 0, zc)), rx.rotate((0, 0, 180)).translate((W / 2, L, zc)), core(d)[0], *d.extra]
     return body - Manifold.batch_boolean(cut, OpType.Add)
@@ -425,42 +438,43 @@ def _grid_slots(region, sx, sy, px, py):
     return union(out)
 
 
-def cassette(fp, hgt, label=None, blocks=0.0, z_cav=1.2, label_d=0.6):
+def cassette(fp, hgt, label=None, blocks=0.0):
     """Silica cassette on footprint fp = (x0, x1, y0, y1), hgt tall with its lid, standing on z = 0.
 
     body: 1.2 mm walls and floor, 1.0 mm vent slots in the long walls, solid end blocks (blocks mm long) that carry
           the tray above.
     lid:  1.2 mm plate between the blocks with a locating lip inside the walls and vent slots; the caliber label
-          (label_d deep) on the centre lid.
+          (CASSETTE["name"]["deep"]) on the centre lid.
     Returns body, lid, silica fill solid, silica grams."""
     x0, x1, y0, y1 = fp
-    cs = rrect(x1 - x0, y1 - y0, 2.0, x0, y0)
-    cav = cs.offset(-1.2, JoinType.Round)
+    wall, z_cav, gap, lip, slot, vents, name = (CASSETTE[k] for k in ("wall", "floor", "gap", "lip", "slot", "vents", "name"))
+    cs = rrect(x1 - x0, y1 - y0, CASSETTE["corner"], x0, y0)
+    cav = cs.offset(-wall, JoinType.Round)
     if blocks:
         cav = cav - CrossSection.square((blocks, y1 - y0 + 2)).translate((x0, y0 - 1)) \
                   - CrossSection.square((blocks, y1 - y0 + 2)).translate((x1 - blocks, y0 - 1))
         cav = cav.offset(-0.01, JoinType.Round).offset(0.01, JoinType.Round)
-    zt = hgt - 1.2
-    body = prism(cs, 0, zt, bottom=("chamfer", 0.4)) - ext(cav, z_cav, zt + 1)
-    if zt > 8:
-        sl = _centred_slots(x0 + 4 + blocks, x1 - 4 - blocks, 3.0, zt - 2.5, 1.0, min(zt - 6.0, 14.0), 2.6)
+    zt = hgt - CASSETTE["plate"]
+    body = prism(cs, 0, zt, bottom=("chamfer", CASSETTE["edge"])) - ext(cav, z_cav, zt + 1)
+    if zt > slot["least"]:
+        sl = _centred_slots(x0 + slot["end"] + blocks, x1 - slot["end"] - blocks, slot["low"], zt - slot["high"], slot["wide"], min(zt - slot["less"], slot["most"]), slot["pitch"])
         body -= _wall_cut(sl, y0) + _wall_cut(sl, y1)
     if blocks:
-        mid = CrossSection.square((x1 - x0 - 2 * blocks - 0.4, y1 - y0 + 2)).translate((x0 + blocks + 0.2, y0 - 1))
-        body += ext(cs - mid.offset(0.2, JoinType.Miter), zt - 0.01, hgt)
+        mid = CrossSection.square((x1 - x0 - 2 * blocks - 2 * gap, y1 - y0 + 2)).translate((x0 + blocks + gap, y0 - 1))
+        body += ext(cs - mid.offset(gap, JoinType.Miter), zt - LAP, hgt)
         lid_cs = cs ^ mid
     else:
         lid_cs = cs
-    lip = cav.offset(-0.25, JoinType.Round) - cav.offset(-1.25, JoinType.Round)
-    lid = prism(lid_cs, zt, hgt, top=("chamfer", 0.3)) + ext(lip, zt - 2.0, zt + 0.01)
-    inner = cav.offset(-1.6, JoinType.Round)
+    ring = cav.offset(-lip["play"], JoinType.Round) - cav.offset(-lip["play"] - lip["thick"], JoinType.Round)
+    lid = prism(lid_cs, zt, hgt, top=("chamfer", CASSETTE["lid_edge"])) + ext(ring, zt - lip["deep"], zt + LAP)
+    inner = cav.offset(-vents["inside"], JoinType.Round)
     if label:
-        t = text2d(label, min(6.0, (y1 - y0) - 8), max_w=30)
-        lid -= ext(t.translate(((x0 + x1) / 2, (y0 + y1) / 2)), hgt - label_d, hgt + 1)
-        keep = rrect(34, y1 - y0, 2, (x0 + x1) / 2 - 17, y0)
-        lid -= ext(_grid_slots(inner - keep, 1.0, 6.0, 2.6, 8.0), zt - 3, hgt + 1)
+        t = text2d(label, min(name["high"], (y1 - y0) - name["less"]), max_w=name["widest"])
+        lid -= ext(t.translate(((x0 + x1) / 2, (y0 + y1) / 2)), hgt - name["deep"], hgt + 1)
+        keep = rrect(name["free"], y1 - y0, 2, (x0 + x1) / 2 - name["free"] / 2, y0)
+        lid -= ext(_grid_slots(inner - keep, vents["wide"], vents["long"], vents["px"], vents["py"]), zt - 3, hgt + 1)
     else:
-        lid -= ext(_grid_slots(inner, 6.0, 1.0, 8.0, 2.6), zt - 3, hgt + 1)
+        lid -= ext(_grid_slots(inner, vents["long"], vents["wide"], vents["py"], vents["px"]), zt - 3, hgt + 1)
     fill_top = min(z_cav + (zt - z_cav) * FILL, zt - 2.3)
     gel = ext(cav.offset(-0.2, JoinType.Round), z_cav + 0.2, fill_top)
     return body, lid, gel, round(gel.volume() / 1000 * SILICA, 1)

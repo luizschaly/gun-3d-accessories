@@ -2,11 +2,12 @@
 // node tools/custom_test.js [part …]: the viewer's Custom size scripts, without a browser; all the parts without a name.
 // - sums: viewer/fit.js for every caliber of calibers.json and a made-up eighth: what is read of a field, the counts against today's trays and a search of this test's own, in one pattern and in two blocks, every wall measured anew from the holes' outlines,
 //   the least sizes its messages name, drawers that match, and the time it takes
+//   Then our current tray in any box: viewer/fit-tray.js with the numbers of its generator (custom.json), the counts and limits of the plan, today's own holes at today's size, and every hole's walls over 300 boxes at random
 // - shapes: viewer/make.js, in its worker, for the same calibers at small, usual and large sizes: whole parts of the size the plan says that print without supports, rounds that stand in them and touch nothing, names that read right,
 //   the cap's hold, the time it takes, and that Manifold's memory doesn't grow
 // - drawers: the same of a drawer, its frame and clips, from the least a caliber can have to 500 rounds; that the drawer runs to its stop and no further, comes out and goes in with its tongues pressed, and that clips join frames;
 //   and that these checks fail for a part that is a little wrong
-const fs = require("fs"), path = require("path"), vm = require("vm"), zlib = require("zlib"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
+const fs = require("fs"), os = require("os"), { execFileSync } = require("child_process"), path = require("path"), vm = require("vm"), zlib = require("zlib"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
 vm.runInThisContext(read("viewer/config.js"), "config.js");      // as a page has it: its names are everybody's
 const Fit = require("../viewer/fit.js");
 let fails = 0;
@@ -252,6 +253,7 @@ const PARTS = {
     // what can be read but not made is left out as what can't be read
     for (const entry of ["9mm-luger:400,300", "22-lr:40x50x40,50"]) { const f = Fit.match(ALL); same(t, `a link whose first can't be made, ${entry}`, [f.load(entry), f.text(), f.of("308-win").input], [[entry], "", null]); }
     { const f = Fit.match(ALL); same(t, "one of the others that can't be made", [f.load("9mm-luger:50,50;45-acp:400,300"), f.text()], [["45-acp:400,300"], "9mm-luger:50,50"]); }
+    trays();
   },
   async shapes() {
     const t = "shapes", { ask, lib, memory } = await worker(), M = lib.Manifold;
@@ -412,6 +414,66 @@ const PARTS = {
     const time = (from, to, most) => { const slow = times.filter(x => parseInt(x[1]) >= from && parseInt(x[1]) <= to).sort((a, b) => b[0] - a[0])[0]; ok(t, `${from} to ${to} rounds under ${most} s`, slow && slow[0] < most * 1000, slow && `the slowest ${Math.round(slow[0])} ms: ${slow[1]}`); }; time(1, 100, .5); time(101, 9999, 3);
   },
 };
+
+// ------------------------------------------------------------------ our current tray, its sums
+const TRAY = JSON.parse(read("products/cartridge-inserts/custom.json")); require("../viewer/fit-tray.js");
+const trayOf = (width, depth, more = {}, id = "9mm-luger", data = TRAY) => Fit.plan("insert", { width, depth, multiple: 50, ...more }, T[id], data);
+const SCRATCH = fs.mkdtempSync(path.join(os.tmpdir(), "custom-")); process.on("exit", () => fs.rmSync(SCRATCH, { recursive: true, force: true }));
+const python = (...args) => execFileSync("python3", args, { cwd: root, stdio: ["ignore", "ignore", "inherit"] });
+// The trays' numbers for a table of ammo sizes with a made-up eighth in it, as its generator writes them
+const withEighth = () => { const [table, out] = ["calibers.json", "custom.json"].map(f => path.join(SCRATCH, f)); fs.writeFileSync(table, JSON.stringify({ calibers: [...TABLE, { ...EIGHTH, label: "MADE UP", color: "#808080", case_g: 10, fired_shorter: .2 }] })); python("products/cartridge-inserts/generator/custom.py", out, table); return JSON.parse(fs.readFileSync(out)); };
+function apart(P, Q) {                                 // two convex outlines, counterclockwise: how far from each other, 0 where they overlap
+  const inside = ([x, y], R) => R.every(([a, b], i) => { const [c, d] = R[(i + 1) % R.length]; return (c - a) * (y - b) - (d - b) * (x - a) >= 0; }); if (P.some(p => inside(p, Q)) || Q.some(q => inside(q, P))) return 0;
+  let least = Infinity; for (const [A, B] of [[P, Q], [Q, P]]) for (const a of A) for (let i = 0; i < B.length; i++) least = Math.min(least, toEdge(a, B[i], B[(i + 1) % B.length])); return least;
+}
+// What is wrong with a tray's plan, measured anew: 1.6 between two holes and to the sides' flutes, 0.8 to the cassettes' pocket or the plain band, to both notches and to what stands round each pin; 12 free at each end
+function wrongTray(plan, { multiple, silica = true, foam = true }, data = TRAY) {
+  const { cal, holes, blocks, size: [w, d], count, most, supports, cassettes, pinsAt, middle, pads, posts } = plan, hole = { shape: "hex", across: cal.cartridge.rim_diameter + cal.clearance.over_rim, flats: "x" }, bad = [], rim = cal.cartridge.rim_diameter;
+  if (count % multiple || count < 1 || count > most || holes.length !== count || blocks.flat().length !== count || blocks[0].some(([, y]) => y > d / 2) || blocks[1].some(([, y]) => y < d / 2)) bad.push(`${count} by ${multiple}, ${holes.length} holes in ${blocks.map(b => b.length)}, ${most} at most`);
+  const wall = leastWall(hole, holes, [.8, 12 - 1.6, w - .8, d - 12 + 1.6]); if (!(wall >= 1.6 - 1e-4)) bad.push(`a wall of ${wall}`);
+  const notch = [[0, d / 2 - 15], [10, d / 2 - 7], [10, d / 2 + 7], [0, d / 2 + 15]], off = [notch, notch.map(([x, y]) => [w - x, y]).reverse(), ...(silica ? cassettes.map(x => [x - 30.75, x + 30.75]) : [[0, w]]).map(([a, b]) => { const half = silica ? 8.65 : 5; return [[a, d / 2 - half], [b, d / 2 - half], [b, d / 2 + half], [a, d / 2 + half]]; })];
+  const pins = supports.flat().flatMap(x => [[x, pinsAt], [x, d - pinsAt], ...(middle ? [[x, d / 2]] : [])]), boss = ([x, y]) => Array.from({ length: 48 }, (_, i) => [x + 3.6 * Math.cos(i * Math.PI / 24), y + 3.6 * Math.sin(i * Math.PI / 24)]);
+  const far = Math.min(...holes.flatMap(h => [...off, ...pins.filter(p => Math.hypot(p[0] - h[0], p[1] - h[1]) < 20).map(boss)].map(o => apart(corners(hole, h), o)))); if (!(far >= .8 - 1e-4)) bad.push(`${far} to a notch, the pocket or a pin`);
+  const ends = supports.flat(); if (Math.min(...ends) < 13 || Math.max(...ends) > w - 13 || supports.some(([a, b]) => b - a < 6.9) || ends.some((x, i) => i && x - ends[i - 1] < 6.9) || cassettes.length !== (silica ? supports.length : 0) || cassettes.some((x, i) => x < 41.549 || x > w - 41.549 || i && x - cassettes[i - 1] < 62.299) || middle !== (!silica && d >= 200)) bad.push(`supports at ${ends}, cassettes at ${cassettes}`);
+  if (!foam !== (plan.deck === "standard") || (foam ? holes.some(h => !pads.some(([x0, y0, x1, y1]) => toSides(hole, h, [x0, y0, x1, y1]) >= -.0051)) : pads.length)) bad.push(`a ${plan.deck} deck, pads ${JSON.stringify(pads)}`);
+  const near = posts.map(([x, y, r]) => Math.min(...holes.map(([u, v]) => Math.hypot(x - u, y - v) - r - rim / 2), ...off.slice(0, 2).map(o => apart([[x - r, y], [x, y - r], [x + r, y], [x, y + r]], o)))); if (near.some(v => v < .499) || posts.some(([, , r]) => r < 1.2 || r > 2) || plan.deck === "light" && [0, 1].some(k => posts.filter(p => p[1] > d / 2 === !!k).length < 3)) bad.push(`posts ${near}`);
+  if (Math.abs(size3(plan) - (data.calibers[cal.id].height)) > 1e-6) bad.push(`${plan.size} high`);
+  return bad.join(" and ");
+}
+const size3 = plan => plan.size[2];
+function trays() {
+  const t = "sums", is = (w, d, more, ids) => ids.map(id => { const p = trayOf(w, d, more, id); return p.error || `${p.most} (${p.count})`; }), ids = ["9mm-luger", "38-tpc", "45-acp", "38-spl", "357-mag", "22-lr", "308-win"], mm = (a, b) => Math.max(...a.flat().map((v, i) => Math.abs(v - b.flat()[i])));
+  const now = ["100 (100)", "100 (100)", "72 (50)", "80 (50)", "80 (50)", "180 (150)", "70 (50)"];
+  for (const silica of [true, false]) {
+    const is2 = silica ? "" : ", without the cassette"; same(t, `today's box holds${is2}`, is(86, 251, { silica }, ids), now); same(t, "typed the other way round too", is(251, 86, { silica }, ids), now);
+    none(t, `with today's count the holes are today's${is2}`, ids.filter(id => { const own = TRAY.calibers[id].today, p = trayOf(86, 251, { silica, multiple: own.count }, id); return !(p.count === own.count && mm(p.holes, own.holes) < .001 && p.end === own.end); }));
+  }
+  const [deep, wide] = [trayOf(86, 251), trayOf(251, 86)]; same(t, "a wide box is the same tray, turned", [deep.turned, { ...wide, turned: false }], [false, deep]); same(t, "0.5 smaller on each side, as today", deep.size, [85, 250, 14.96]);
+  same(t, "what a plan says of it", [deep.kind, deep.from, deep.drawers, deep.supports.length, deep.middle, deep.deck, trayOf(86, 251, { foam: false }).deck, trayOf(300, 400).deck, deep.says, deep.beds.map(b => b.part)], ["insert", "today", 1, 1, false, "light", "standard", "full", [], ["tray", "cassette", "cassette-lid", "rail"]]);
+  same(t, "the most that would fit", trayOf(86, 251, {}, "45-acp").says, ["Up to 72 would fit this box."]);
+  same(t, "120 × 180 and 200 × 150, with the cassette and without", [is(120, 180, {}, ["9mm-luger"]), is(120, 180, { silica: false }, ["9mm-luger"]), is(200, 150, {}, ["45-acp"]), is(200, 150, { silica: false }, ["45-acp"])], [["90 (50)"], ["102 (100)"], ["90 (50)"], ["102 (100)"]]);
+  same(t, "300 × 400", is(300, 400, {}, ["9mm-luger"]), ["720 (700)"]);
+  same(t, "a second set of supports from 146 mm of width, a middle pair from 200 of depth", [146.5, 147, 300, 400].map(w => trayOf(w, 400).supports.length).concat([200.5, 201].map(d => trayOf(100, d, { silica: false }).middle)), [1, 2, 2, 2, false, true]);
+  // ---- the limits
+  const few = { multiple: 1 }, short = (silica, ...mm) => silica ? `With the silica cassette the box has to be at least ${mm[0]} mm wide. Without it, ${mm[1]}.` : `The box has to be at least ${mm[1]} mm wide.`;
+  for (const [id, least] of ids.map(id => [id, id === "308-win" ? 52 : 44])) {
+    none(t, `${T[id].name}: the least width works, 0.5 less gets its message`, [[true, 84.5], [false, least]].filter(([silica, w]) => trayOf(w, 251, { ...few, silica }, id).error || trayOf(w - .5, 251, { ...few, silica }, id).error !== short(silica, 84.5, least)).map(String));
+    const { error = "" } = trayOf(least, least, { ...few, silica: false }, id), deep = +(/^.+ needs a box at least ([\d.]+) mm deep\.$/.exec(error) || [])[1]; ok(t, "the least depth that its message names too", deep > least && !trayOf(least, deep, { ...few, silica: false }, id).error && trayOf(least, deep - .5, { ...few, silica: false }, id).error === error, error);
+  }
+  same(t, "a box typed the other way round is told so", [trayOf(251, 84, few).error, trayOf(50, 44, { ...few, silica: false }).error], ["With the silica cassette the box has to be at least 84.5 mm deep. Without it, 44.", "9mm Luger needs a box at least 64 mm wide."]);
+  same(t, "400 is the most", [trayOf(400, 400).error, trayOf(401, 100).error, trayOf(100, 400.5).error], [undefined, "A box can be at most 400 mm a side.", "A box can be at most 400 mm a side."]);
+  same(t, "fewer than the multiple", trayOf(84.5, 84.5).error, "Only 12 fit, and you asked for multiples of 50. Use a multiple of 12 or less, or a larger box.");
+  // ---- every wall, at random; a made-up eighth caliber among them
+  const data = withEighth(), all = [...TABLE, { ...EIGHTH, label: "MADE UP" }], wrong = [], counts = { light: 0, full: 0, standard: 0, error: 0 }; same(t, "an eighth caliber changes nothing of the seven", TABLE.filter(c => JSON.stringify(data.calibers[c.id]) !== JSON.stringify(TRAY.calibers[c.id])), []);
+  let seed = 20270102, slowest = 0, when = ""; const random = (lo, hi) => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 0x6D2B79F5 | 0; return lo + (seed >>> 0) % (hi - lo + 1); };
+  for (let i = 0; i < 300; i++) {
+    const c = all[i % all.length], silica = i % 3 > 0, side = () => random(silica ? 845 : 440, i % 4 ? 4000 : 1500) / 10, input = { width: side(), depth: side(), multiple: random(1, i % 2 ? 1 : 50), silica, foam: i % 5 > 0 }, t0 = performance.now(), p = Fit.plan("insert", input, c, data), ms = performance.now() - t0;
+    if (i > 5 && ms > slowest) { slowest = ms; when = JSON.stringify(input); } counts[p.error ? "error" : p.deck]++; if (p.error) continue;
+    const bad = wrongTray(p, input, data); if (bad) wrong.push(`${c.name} ${JSON.stringify(input)}: ${bad}`);
+  }
+  none(t, "300 boxes at random: each count, wall, pin, pad and post", wrong); ok(t, "of every deck, and few of them no tray", counts.light > 30 && counts.full > 30 && counts.standard > 30 && counts.error < 60, JSON.stringify(counts)); ok(t, "each under 150 ms", slowest < 150, `the slowest ${slowest.toFixed(1)} ms: ${when}`);
+  const free = Fit.plan("insert", { width: 86, depth: 251, multiple: 1 }, all[7], data); ok(t, "the eighth in today's box", free.count > 40 && !wrongTray(free, { multiple: 1 }, data), free.error || `${free.count} ${wrongTray(free, { multiple: 1 }, data)}`);
+}
 
 // ------------------------------------------------------------------ make.js in its worker, without a browser: as tools/carve_test.js
 async function worker(first) {                         // {ask, lib: its Manifold, memory: how much it has taken, early: the answer to first, a plan that comes before the wasm, jam: its next answer can't be posted}

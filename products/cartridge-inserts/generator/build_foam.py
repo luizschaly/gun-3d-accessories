@@ -29,6 +29,7 @@ import split as SPLIT                                              # noqa: E402
 PROD = F.CI
 VARIANT = "foam"
 POST_SPACING = 22.0              # light deck: posts at least this far apart (mm; assumption: the pad spans the rest)
+SOLID_OVER, SOLID_IN = 0.05, 0.4  # what is made solid round a pad: so much further than the cores reach, and so far from the deck's edge
 PAD_T = F.SHEET_PAD              # foam sheet thickness, 6.35 mm (1/4 in)
 GRIP = 0.90                      # pad hole = GRIP x case base diameter (prototype F1-C: 8.96 for 9mm, i.e. 0.90 x 9.93)
 STRIP = (0.84, 0.87, 0.90, 0.93, 0.96)
@@ -41,24 +42,42 @@ def foam_rub(holes, rim, z, base, hole):
     return [B.RB.rub("foam", "The rounds in the foam", "rounds", "foam-pad", None, None, [B.RB.on("a", (*lo, z + B.RB.THICK), (*hi, z + PAD_T - B.RB.THICK))], squeezed=round((base - hole) / 2 + 0.05, 2))]
 
 
-def build_caliber(c):
-    """One caliber from the cartridge inserts' entry c: writes models/<ver>/<id>/ and returns c with the foam variant."""
-    cid, ver, old = c["id"], B.VERSION, (c.get("variant_fields") or {}).get(VARIANT, {})
+def foam_tray(c):
+    """One caliber's tray and its two pads, from the cartridge inserts' entry c: (the parts as B.parts gives them, the tray lightened; the pads'
+    regions; the holes in each; the recess; the posts; the full deck's weight in g; what makes
+    a deck light)."""
+    cid = c["id"]
     p = B.parts(c, body=F.with_recess(make_tray_body))
     cal = p["cal"]
     H, holes = cal["H"], p["d"].holes
     regions = F.foam_regions(p["d"])
     block_holes = [F.inside_pts(r, holes) for r in regions]
     assert sum(map(len, block_holes)) == len(holes) == c["capacity"], (cid, [len(b) for b in block_holes])
-    zpad, rec = H - F.RECESS, union(regions)
-    # the tray's hollow cores reach 1 mm past the pads (with_recess): that band is made solid up to the pads, so nothing is
+    rec = union(regions)
+    # the tray's hollow cores reach past the pads (with_recess): that band is made solid up to the pads, so nothing is
     # left roofed over an empty core
-    band = (rec.offset(1.0 + 0.05, JoinType.Round) - rec) ^ p["d"].deck_outline().offset(-0.4, JoinType.Round)
+    band = (rec.offset(F.CORE_OUT + SOLID_OVER, JoinType.Round) - rec) ^ p["d"].deck_outline().offset(-SOLID_IN, JoinType.Round)
 
     def lighten(tray):                   # nothing under the pads but the floor and the posts
-        return F.lighten(tray, rec, holes, cal["rim"], cal["opening"], 0.0, H - cal["depth"], zpad, POST_SPACING, solid=band)
+        return F.lighten(tray, rec, holes, cal["rim"], cal["opening"], 0.0, H - cal["depth"], H - F.RECESS, POST_SPACING, solid=band)
     full_g = grams(p["tray"], PLA)
     p["tray"], posts = lighten(p["tray"])
+    return p, regions, block_holes, rec, posts, full_g, lighten
+
+
+def pads_of(cid, regions, block_holes):
+    """The pads' outlines with their holes, and how wide those are."""
+    dp = round(GRIP * B.CALIBERS[cid]["cartridge"]["case_base_diameter"], 2)
+    return [r.offset(-F.PAD_CLR, JoinType.Round) - F.circles(bh, dp) for r, bh in zip(regions, block_holes)], dp
+
+
+def build_caliber(c):
+    """One caliber from the cartridge inserts' entry c: writes models/<ver>/<id>/ and returns c with the foam variant."""
+    cid, ver, old = c["id"], B.VERSION, (c.get("variant_fields") or {}).get(VARIANT, {})
+    p, regions, block_holes, rec, posts, full_g, lighten = foam_tray(c)
+    cal = p["cal"]
+    H, holes = cal["H"], p["d"].holes
+    zpad = H - F.RECESS
     assert len(p["tray"].decompose()) == 1, cid
     rounds = F.stand_in_rounds(cal, holes, H - cal["depth"])
     assert (rounds ^ p["tray"]).volume() < 0.01, (cid, "posts in the rounds' way")
@@ -67,8 +86,7 @@ def build_caliber(c):
 
     cart = B.CALIBERS[cid]["cartridge"]
     base = cart["case_base_diameter"]
-    dp = round(GRIP * base, 2)
-    pads = [r.offset(-F.PAD_CLR, JoinType.Round) - F.circles(bh, dp) for r, bh in zip(regions, block_holes)]
+    pads, dp = pads_of(cid, regions, block_holes)
     webs = [F.min_web(pp) for pp in pads]
 
     out = PROD / "models" / ver / cid                    # the standard tray's folder: only the foam files are written

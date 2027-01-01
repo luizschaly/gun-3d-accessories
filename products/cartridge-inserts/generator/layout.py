@@ -11,27 +11,37 @@ from dataclasses import dataclass
 
 from manifold3d import JoinType
 
-from geometry import (W, L, FONT, Corner, Design, chamfer_rect, poly, union, mirror_x, text2d, hole_disks, hole_poly,
+from geometry import (W, L, ENDS, FONT, Corner, Design, chamfer_rect, poly, union, mirror_x, text2d, hole_disks, hole_poly,
                       hole_R, corner_hexes, poly_gap)
 
 WALL = 1.6               # minimum wall between holes and to every edge
+EASE = 0.05              # and so much more to the sides and the notches, for what rounding takes
 SPREAD = 1.6             # rows may spread up to this x the tight row spacing to fill the block
 END_B = 12.0             # end band kept free of holes
 PLATE_H_MIN, PLATE_C_W = 10.0, 56.0
+CORNER = 7.0             # the outline's corners, cut off at 45 degrees
+FLUTE = dict(wide=1.6, deep=0.8, pitch=3.2, end=24.0, middle=22.0)      # end, middle: none so near a tray's ends and its middle
+NOTCH = dict(deep=10.0, foot=7.0, mouth=15.0)                # half as wide: at its bottom, and at the tray's side
+TALL = 60.0              # layers over this are tall: their corner zones are larger
+ZONE, TALL_ZONE = dict(x=8.0, y=8.6, af=7.4, chamfer=0.8), dict(x=11.0, y=11.5, af=10.4, chamfer=1.2)
+PLATE = dict(corner=2.0, smooth=1.5, name=7.5, less=4.5, margin=4.0)      # the band's own; smooth: no knurl so near; name: cap height, at most and less than the band; margin: free beside the name
+TOP_EDGE = dict(low=1.0, high=1.5, over=20.0)                # a tray's upper edge: high on one taller than `over`
 TEXTURE = dict(pattern="knurl", pitch=1.5, depth=0.35, cell=0.72, border=3.0, keep=0.8)
 
 
 def body():
-    outline = chamfer_rect(W, L, 7.0)
+    outline = chamfer_rect(W, L, CORNER)
     flutes = []
-    for y0, y1 in ((24.0, L / 2 - 22.0), (L / 2 + 22.0, L - 24.0)):
+    for y0, y1 in ((FLUTE["end"], L / 2 - FLUTE["middle"]), (L / 2 + FLUTE["middle"], L - FLUTE["end"])):
         y = y0
-        while y + 1.6 <= y1:
-            flutes.append(poly([(-1, y), (0.8, y), (0.8, y + 1.6), (-1, y + 1.6)]))
-            y += 3.2
+        while y + FLUTE["wide"] <= y1:
+            flutes.append(poly([(-1, y), (FLUTE["deep"], y), (FLUTE["deep"], y + FLUTE["wide"]), (-1, y + FLUTE["wide"])]))
+            y += FLUTE["pitch"]
     fl = union(flutes)
     outline = outline - fl - mirror_x(fl)
-    nt = poly([(-1, L / 2 - 15.8), (0, L / 2 - 15), (10, L / 2 - 7), (10, L / 2 + 7), (0, L / 2 + 15), (-1, L / 2 + 15.8)])
+    deep, foot, mouth = (NOTCH[k] for k in ("deep", "foot", "mouth"))
+    out = mouth + (mouth - foot) / deep                          # a millimetre outside the tray
+    nt = poly([(-1, L / 2 - out), (0, L / 2 - mouth), (deep, L / 2 - foot), (deep, L / 2 + foot), (0, L / 2 + mouth), (-1, L / 2 + out)])
     return outline, union([nt, mirror_x(nt)])
 
 
@@ -40,8 +50,9 @@ OUTLINE, NOTCHES = body()
 
 def corners_for(cal):
     """Corner keep-out zones: larger for the tall .308."""
-    af, ch, x, y = (10.4, 1.2, 11.0, 11.5) if cal["layer_pitch"] > 60 else (7.4, 0.8, 8.0, 8.6)
-    return [Corner(u, v, af=af, chamfer=ch) for u, v in ((x, y), (W - x, y), (x, L - y), (W - x, L - y))]
+    z = TALL_ZONE if cal["layer_pitch"] > TALL else ZONE
+    x, y = z["x"], z["y"]
+    return [Corner(u, v, af=z["af"], chamfer=z["chamfer"]) for u, v in ((x, y), (W - x, y), (x, L - y), (W - x, L - y))]
 
 
 @dataclass
@@ -100,7 +111,7 @@ def s_tight(cal, px):
 def centre_plate(g, Rh):
     """The caliber band between the two blocks (under the centre cassette)."""
     ph = min(14.0, g - 2 * Rh - 2 * WALL)
-    return chamfer_rect(PLATE_C_W, ph, 2.0, W / 2 - PLATE_C_W / 2, L / 2 - ph / 2)
+    return chamfer_rect(PLATE_C_W, ph, PLATE["corner"], W / 2 - PLATE_C_W / 2, L / 2 - ph / 2)
 
 
 def solve(cal, C, wall_cap):
@@ -108,8 +119,8 @@ def solve(cal, C, wall_cap):
     d, Rh = cal["d"], cal["d"] / math.sqrt(3)
     for n in range(3, 10):
         # widest pitch that keeps the long rows inside the fluted sides and the short rows off the notches
-        px_w = (W - 2 * (0.8 + WALL + 0.05) - d) / (n - 1)
-        px_n = (W / 2 - (10 + WALL + 0.05) - d / 2) / ((n - 2) / 2) if n > 2 else 99
+        px_w = (W - 2 * (FLUTE["deep"] + WALL + EASE) - d) / (n - 1)
+        px_n = (W / 2 - (NOTCH["deep"] + WALL + EASE) - d / 2) / ((n - 2) / 2) if n > 2 else 99
         for R in range(3, 41):
             for short_first in (True, False):
                 px = min(px_w, px_n if px_n - d >= WALL else 99, d + wall_cap)
@@ -190,11 +201,11 @@ def design(cal, capacity, wall_cap=2.4):
     Rh = cal["d"] / math.sqrt(3)
     plate = centre_plate(lay.gap, Rh)
     b = plate.bounds()
-    cap = min(7.5, (b[3] - b[1]) - 4.5)
+    cap = min(PLATE["name"], (b[3] - b[1]) - PLATE["less"])
     H = cal["H"]
     return Design(
         cal=cal, outline=OUTLINE, notches=NOTCHES, holes=lay.holes, corners=corners_for(cal),
-        top_edge=("chamfer", 1.5 if H > 20 else 1.0), texture=dict(TEXTURE),
-        smooth=[plate.offset(1.5)], end_label=(f"{cal['label']} · {capacity}", round(min(6.5, 0.42 * H), 1)),
+        top_edge=("chamfer", TOP_EDGE["high" if H > TOP_EDGE["over"] else "low"]), texture=dict(TEXTURE),
+        smooth=[plate.offset(PLATE["smooth"])], end_label=(f"{cal['label']} · {capacity}", round(min(ENDS["high"], ENDS["part"] * H), 1)),
         notes=dict(rows=[c for _, c in lay.rows], px=lay.px, s=lay.s, gap=lay.gap, wall=lay.wall, plate=plate,
-                   label=text2d(cal["label"], cap, FONT, max_w=PLATE_C_W - 8).translate((W / 2, L / 2))))
+                   label=text2d(cal["label"], cap, FONT, max_w=PLATE_C_W - 2 * PLATE["margin"]).translate((W / 2, L / 2))))

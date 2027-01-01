@@ -1,11 +1,12 @@
 """A product's parts at a size of one's own, as its generator makes them: what tools/custom_test.js holds the parts of the viewer's Custom size against.
 
     python3 tools/custom_truth.py OUT drawer <caliber> [width=108 depth=175 height=90] [count=50] [foam=1] [front=knob] [silica=1]
+    python3 tools/custom_truth.py OUT insert <caliber> [foam=1]                 the ready-made tray, its cassette and columns, and the foam pads: the trays' generator makes no other size
     python3 tools/custom_truth.py --check          the tests of this file, of the generators with a size, and of their limits: about 7 minutes
 
 It writes OUT/<part>.bin for each part, named as its print file is: the corners (float32: x, y, z), then the triangles (int32: three corners each), and OUT/parts.json: {"caliber", "size", "count", "bay", "drawers", "holes": [[x, y]],
 "rows", "cols", "wall" (between two holes), "parts": {name: {"corners", "triangles", "mm3", "box": [from, to]}}}. A part stands where it does in the slider: in the lowest drawer's coordinates (the generator's module.py), shut, its knob locked.
-Without a count it is the most fifties that go in.
+Without a count it is the most fifties that go in. Of a tray parts.json has "size", "count" and "holes"; it stands on z = 0, its left front corner at 0, 0, the cassette and the columns on it and the pads in it.
 """
 import json
 import os
@@ -18,8 +19,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-SLIDER = ROOT / "products/cartridge-slider/generator"
-ASKS = {"drawer": {"width": 108.0, "depth": 175.0, "height": 90.0, "count": 0, "foam": 1, "front": "knob", "silica": 1}}
+SLIDER, TRAYS = ROOT / "products/cartridge-slider/generator", ROOT / "products/cartridge-inserts/generator"
+ASKS = {"drawer": {"width": 108.0, "depth": 175.0, "height": 90.0, "count": 0, "foam": 1, "front": "knob", "silica": 1}, "insert": {"foam": 1}}
 
 
 def drawer(cid, width, depth, height, count, foam, front, silica):
@@ -40,7 +41,26 @@ def drawer(cid, width, depth, height, count, foam, front, silica):
                    "wall": round(float(near) - cal.hole, 3)}
 
 
-MAKES = {"drawer": drawer}
+def insert(cid, foam):
+    """One layer of trays as it is ready-made."""
+    sys.path.insert(0, str(TRAYS))
+    import build as B
+    import build_foam as BF
+    import foam as F
+    c = next(c for c in B.load_config()["versions"][B.VERSION]["calibers"] if c["id"] == cid)
+    if foam:
+        p, regions, block_holes, *_ = BF.foam_tray(c)
+    else:
+        p = B.parts(c)
+    H = p["cal"]["H"]
+    up = lambda m: m.translate((0, 0, H))
+    parts = {"insert": p["tray"], "centre-cassette": up(p["centre"][0]), "centre-cassette-lid": up(p["centre"][1]), "rail-columns": up(p["rails"])}
+    if foam:
+        parts |= {f"foam-pad-{end}": B.ext(pad, H - F.RECESS, H - F.RECESS + F.SHEET_PAD) for end, pad in zip(("front", "back"), BF.pads_of(cid, regions, block_holes)[0])}
+    return parts, {"size": [B.W, B.L, H], "count": len(p["d"].holes), "holes": [[round(v, 6) for v in at] for at in p["d"].holes]}
+
+
+MAKES = {"drawer": drawer, "insert": insert}
 
 
 def asked(kind, pairs):
@@ -170,6 +190,11 @@ def check():
             pairs, out = [f"{name}={value}" for name, value in values.items()], Path(tmp) / str(k)
             run = subprocess.run([*me, str(out), "drawer", cid, *pairs], capture_output=True, text=True)
             found[f"{cid} {' '.join(pairs)}"] = [run.stderr[-600:]] if run.returncode else looked_at(out, values, count, drawers)
+        for cid, foam in (("9mm-luger", 1), ("308-win", 0)):        # the viewer's tests look at them closer
+            out = Path(tmp) / f"{cid}-{foam}"
+            run = subprocess.run([*me, str(out), "insert", cid, f"foam={foam}"], capture_output=True, text=True)
+            told, parts = read(out) if not run.returncode else ({}, {})
+            found[f"the tray of {cid}, foam={foam}"] = [run.stderr[-600:]] if run.returncode else [f"{name}: {len(m.decompose())} pieces" for name, m in parts.items() if len(m.decompose()) != 1] + ["pads"] * (sum("pad" in name for name in parts) != 2 * foam)
         for cid, values, why in REFUSED:
             pairs = [f"{name}={value}" for name, value in values.items()]
             run = subprocess.run([*me, tmp, "drawer", cid, *pairs], capture_output=True, text=True)

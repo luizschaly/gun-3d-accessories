@@ -29,8 +29,8 @@ from pathlib import Path
 from manifold3d import JoinType, Manifold
 
 import layout as LAY
-from geometry import (W, L, PLA, PETG, add, rrect, rect, circle, block, ext, prism, cut_from_top, grams, save, size, hexagon,
-                      caliber, make_tray_body, hole_disks, cassette, refresh_viewer)
+from geometry import (W, L, LAP, PLA, PETG, add, rrect, rect, circle, block, ext, prism, cut_from_top, grams, save, size, hexagon,
+                      caliber, make_tray_body, hole_disks, cassette, refresh_viewer, CASSETTE)
 
 REPO = Path(__file__).resolve().parent.parent          # the product folder, products/cartridge-inserts
 ROOT = REPO.parent.parent
@@ -43,13 +43,22 @@ CALIBERS = ammo.load()
 VERSION = "v10"
 PIN_H = 2.4                  # support pins stand this far above the supports (into the tray above)
 BL = 6.0                     # cassette end-block length
+CENTRE = (2.5, 1.4)          # the centre cassette is so much longer and wider than the caliber band, at each end and side
 POCKET_D, POCKET_CLR = 0.8, 0.25   # centre cassette pocket in the tray: depth, clearance per side
+UNDER, SMOOTH = 1.6, 1.0      # what is left under the name there; no knurl so near the pocket
 TEXT_D = 0.4                 # caliber name engraved into the pocket floor
-DECK = {"308-win": 1.6, "357-mag": 1.6, "38-spl": 1.6, "22-lr": 1.6}   # deck over the core pockets (default 2.4)
-WALL_CAP = {"308-win": 1.8}  # walls between holes grow up to this (default 2.4)
+DECK_T = 2.4                 # deck over the core pockets, but for
+DECK = {"308-win": 1.6, "357-mag": 1.6, "38-spl": 1.6, "22-lr": 1.6}
+CAP = 2.4                    # walls between holes grow up to this, but for
+WALL_CAP = {"308-win": 1.8}
+END_BAND = dict(start=1.0, end=15.0, free=0.6, side=13.0, zone=0.8)      # where the columns stand: from the tray's end, at most to there, free to the holes, and from its sides, free to the corner zones
 END_Y1 = {"9mm-luger": 11.4, "38-tpc": 11.4}            # end band depth kept from v6-v7 (otherwise from the holes)
 C_CAS, C_LID = "#E3A33B", "#C98A2A"
 PIN_R, SOCKET_R = 1.55, 1.8  # rail columns: pins as the cassette's (Ø3.1); sockets over the tray's end-band pins
+SOCKET_H = 2.6               # as deep
+TIP = 0.5                    # every pin's bevelled end
+STAND = dict(pin_h=2.2, pin_in=0.3, boss_r=3.6, boss_up=0.5, hole_r=1.85, hole_h=4.0)      # a tray's own: its pins on the end bands, how high and how far into the deck; under each pin of the layer below a boss, so far into the deck, with a blind hole
+COLUMN = dict(low=5.6, tall=6.4, over=25.0)                  # across flats; tall: in a gap over that
 RAIL_T, RAIL_H = 1.2, 2.0    # the rail: 1.2 mm wide (three lines of a 0.4 mm nozzle), 2 mm tall
 MU = 0.3                     # friction of plastic on plastic (assumed, as in the sliders' checks: nothing has been measured)
 # The viewer's groups of pieces, in menu order: {id: (name, the ids of its pieces, those of others that it needs to do its job)}. A piece's own group comes first in its list
@@ -68,11 +77,12 @@ def groups_of(id_):
 
 def bands(d):
     """Support footprints (x0, x1, y0, y1): the caliber band in the middle and the front end band."""
-    end_y1 = END_Y1.get(d.cal["id"]) or min(hole_disks(d).bounds()[1] - 0.6, 15.0)
+    end_y1 = END_Y1.get(d.cal["id"]) or min(hole_disks(d).bounds()[1] - END_BAND["free"], END_BAND["end"])
     s = min(d.corners, key=lambda s: s.x + s.y)
-    x0 = max(13.0, s.x + s.af / math.sqrt(3) + s.chamfer + 0.8)
+    x0 = max(END_BAND["side"], s.x + s.af / math.sqrt(3) + s.chamfer + END_BAND["zone"])
     pb = d.notes["plate"].bounds()
-    return dict(centre=(pb[0] - 2.5, pb[2] + 2.5, pb[1] - 1.4, pb[3] + 1.4), end=(x0, W - x0, 1.0, round(end_y1, 2)))
+    (along, across) = CENTRE
+    return dict(centre=(pb[0] - along, pb[2] + along, pb[1] - across, pb[3] + across), end=(x0, W - x0, END_BAND["start"], round(end_y1, 2)))
 
 
 def parts(c, body=make_tray_body):
@@ -80,7 +90,7 @@ def parts(c, body=make_tray_body):
     cal = caliber(c)
     cid, H, P = cal["id"], cal["H"], cal["layer_pitch"]
     G = round(P - H, 2)
-    d = LAY.design(cal, c["capacity"], WALL_CAP.get(cid, 2.4))
+    d = LAY.design(cal, c["capacity"], WALL_CAP.get(cid, CAP))
     bd = bands(d)
     ex0, ex1, ey0, ey1 = bd["end"]
     cx0, cx1, cy0, cy1 = bd["centre"]
@@ -88,25 +98,25 @@ def parts(c, body=make_tray_body):
     pins_end = [(ex0 + BL / 2, yc_e), (ex1 - BL / 2, yc_e)]
     pins_cen = [(cx0 + BL / 2, yc_c), (cx1 - BL / 2, yc_c)]
     tray_pins = pins_end + [(x, L - y) for x, y in pins_end]
-    deck = DECK.get(cid, 2.4)
+    deck = DECK.get(cid, DECK_T)
 
     # tray: centre pocket with the name in its floor, core pockets stopping lower under it
-    pocket2d = rrect(cx1 - cx0, cy1 - cy0, 2.0, cx0, cy0).offset(POCKET_CLR, JoinType.Round)
-    d.smooth = [pocket2d.offset(1.0, JoinType.Round)]
-    d.deck, d.zone, d.zone_top = deck, pocket2d.offset(1.0, JoinType.Round), H - POCKET_D - TEXT_D - 1.6
+    pocket2d = rrect(cx1 - cx0, cy1 - cy0, CASSETTE["corner"], cx0, cy0).offset(POCKET_CLR, JoinType.Round)
+    d.smooth = [pocket2d.offset(SMOOTH, JoinType.Round)]
+    d.deck, d.zone, d.zone_top = deck, pocket2d.offset(SMOOTH, JoinType.Round), H - POCKET_D - TEXT_D - UNDER
     d.extra = [cut_from_top(pocket2d, H, POCKET_D), cut_from_top(d.notes["label"], H - POCKET_D, TEXT_D)]
     tray = body(d)
     # bosses under the six support pins of the layer below, blind holes in them, pins on the end bands
-    bosses = [ext(circle(3.6, x, y), 0, H - deck + 0.5) for x, y in tray_pins] + \
-             [ext(circle(3.6, x, y), 0, d.zone_top + 0.5) for x, y in pins_cen]
+    bosses = [ext(circle(STAND["boss_r"], x, y), 0, H - deck + STAND["boss_up"]) for x, y in tray_pins] + \
+             [ext(circle(STAND["boss_r"], x, y), 0, d.zone_top + STAND["boss_up"]) for x, y in pins_cen]
     tray += add(bosses)
-    tray -= add([ext(circle(1.85, x, y), -1, 4.0) for x, y in tray_pins + pins_cen])
-    tray += add([prism(circle(1.55, x, y), H - 0.3, H + 2.2, top=("chamfer", 0.5)) for x, y in tray_pins])
+    tray -= add([ext(circle(STAND["hole_r"], x, y), -1, STAND["hole_h"]) for x, y in tray_pins + pins_cen])
+    tray += add([prism(circle(PIN_R, x, y), H - STAND["pin_in"], H + STAND["pin_h"], top=("chamfer", TIP)) for x, y in tray_pins])
 
     # supports (z = 0 on the deck of their tray): the centre cassette reaches POCKET_D down into the pocket
     cb, cl, _, cs = cassette((cx0, cx1, cy0, cy1), G + POCKET_D, label=cal["label"], blocks=BL)
     cb, cl = cb.translate((0, 0, -POCKET_D)), cl.translate((0, 0, -POCKET_D))
-    cb += add([prism(circle(PIN_R, x, y), G - 0.01, G + PIN_H, top=("chamfer", 0.5)) for x, y in pins_cen])
+    cb += add([prism(circle(PIN_R, x, y), G - LAP, G + PIN_H, top=("chamfer", TIP)) for x, y in pins_cen])
     return dict(cal=cal, d=d, bd=bd, G=G, deck=deck, tray=tray, tray_pins=tray_pins, pins_cen=pins_cen,
                 centre=(cb, cl, cs), rails=rail_columns(pins_end, G), back=L - ey0 - ey1)
 
@@ -114,7 +124,7 @@ def parts(c, body=make_tray_body):
 def col_af(G):
     """Rail column size across flats: 5.6 mm (1.0 mm round the Ø3.6 socket at the flats); 6.4 mm in the 43 mm .308 gap
     (assumption: stiffer, and steadier on the bed)."""
-    return 5.6 if G <= 25 else 6.4
+    return COLUMN["low"] if G <= COLUMN["over"] else COLUMN["tall"]
 
 
 def rail_columns(pins, G):
@@ -123,8 +133,8 @@ def rail_columns(pins, G):
     af = col_af(G)
     rail = rect(xa, y - RAIL_T / 2, xb, y + RAIL_T / 2)
     m = add([ext(hexagon(af, xa, y, 0.0), 0.0, G), ext(hexagon(af, xb, y, 0.0), 0.0, G), ext(rail, 0.0, RAIL_H)])
-    m -= add([ext(circle(SOCKET_R, x, y0), -1, 2.6) for x, y0 in pins])
-    return m + add([prism(circle(PIN_R, x, y0), G - 0.01, G + PIN_H, top=("chamfer", 0.5)) for x, y0 in pins])
+    m -= add([ext(circle(SOCKET_R, x, y0), -1, SOCKET_H) for x, y0 in pins])
+    return m + add([prism(circle(PIN_R, x, y0), G - LAP, G + PIN_H, top=("chamfer", TIP)) for x, y0 in pins])
 
 
 def check(p):
@@ -167,7 +177,7 @@ def rubs(p, items):
         RB.rub("cassette", "The centre cassette under the next tray", "centre-cassette", "tray", MU, "above", [RB.ring("a", q, PIN_R + 0.05, BL / 2 - 0.1, G - low - RB.THICK, G - low + RB.THICK) for q in p["pins_cen"]], next=True),      # its end blocks, where the tray over them is solid for sure: round the pins'
         RB.rub("columns-foot", "The rail columns on their tray", "rail-columns", "tray", MU, "under", [RB.ring("a", q, SOCKET_R + 0.05, half, -RB.THICK, RB.THICK) for q in pair], of=["rail-columns"]),
         RB.rub("cassette-foot", "The centre cassette in its tray", "centre-cassette", "tray", MU, "under", foot, of=["centre-cassette", "centre-cassette-lid"]),
-        RB.rub("pins", "The tray's pins in the rail columns", "tray", "rail-columns", MU, "loose", [RB.ring("a", q, 0, 1.6, H + RB.THICK, H + 2.2 - 0.5) for q in p["tray_pins"]]),
+        RB.rub("pins", "The tray's pins in the rail columns", "tray", "rail-columns", MU, "loose", [RB.ring("a", q, 0, 1.6, H + RB.THICK, H + STAND["pin_h"] - TIP) for q in p["tray_pins"]]),
         RB.rub("columns-pins", "The rail columns' pins in the next tray", "rail-columns", "tray", MU, "loose", [RB.ring("a", q, 0, PIN_R + 0.05, G + RB.THICK, G + high) for q in pair], next=True),
         RB.rub("cassette-pins", "The cassette's pins in the next tray", "centre-cassette", "tray", MU, "loose", [RB.ring("a", q, 0, PIN_R + 0.05, G - low + RB.THICK, G - low + high) for q in p["pins_cen"]], next=True),
     ]

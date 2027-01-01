@@ -409,7 +409,8 @@ const Fit = (() => {
   }
 
   // ------------------------------------------------------------------ the plan, and the printer's bed
-  const plan = (kind, input, cal) => ({ insert, drawer, pocket })[kind](input, cal);
+  // With data, the product's custom.json, a plan is for our current model: its kind stands in kinds, where fit-tray.js and the files like it put their own: (input, cal, data) => the plan, with from: "today". Without it the plan is for the simple shapes above
+  const kinds = {}, plan = (kind, input, cal, data) => data ? kinds[kind](input, cal, data) : ({ insert, drawer, pocket })[kind](input, cal);
   // A part may lie a quarter turned. Without a printer: what is needed, the height too where a part stands. printer: {name, bed: {w, d, h, off}}, off: what has to stay free, as in print/printers.js
   function lies(w, d, { w: W, d: D, off = [] }) {      // somewhere on the bed: pushed to the left and to the front it ends at an edge or at what has to stay free
     const starts = k => [0, ...off.map(r => r[k])];
@@ -460,6 +461,6 @@ const Fit = (() => {
     return { set, of, follow: id => { if (leader) own.delete(id); }, text, load };      // follow: with nobody to match, it keeps its size
   }
 
-  return { read, plan, bed, match };
+  return { read, plan, bed, match, kinds, sums: { HAIR, up, round, largest, smallest, tooFew, upTo } };      // sums: what the files of the kinds share
 })();
 if (typeof module !== "undefined") module.exports = Fit;

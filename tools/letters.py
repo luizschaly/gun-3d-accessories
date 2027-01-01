@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import ammo                                                          # noqa: E402
 
 FONT = FontProperties(family="DejaVu Sans Mono", weight="bold", size=1.0)      # FONT in products/cartridge-inserts/generator/geometry.py
-USUAL = string.ascii_uppercase + string.ascii_lowercase + string.digits + " .-/&×"
+USUAL = string.ascii_uppercase + string.ascii_lowercase + string.digits + " .-/&×·"
 CAP, STEPS = 500, 3                                                  # whole numbers are fine enough: 0.016 mm at 8 mm; lines to a curve
 
 
