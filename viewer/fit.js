@@ -13,7 +13,7 @@ const Fit = (() => {
   const RAIL = { wide: 3, high: 3 };
   const STOP = { inside: 1 / 3, block: { out: 1.6, long: 3 }, bump: { out: 1.6, long: 3 }, tongue: { thick: 1.2, least: 16, root: 3 }, end: .6, heel: 6, strain: .01 };      // inside: of the drawer's body, when it stops; root: the rail's least length before the tongue; end, heel: the gap behind the bump, and the whole rail behind that
   const GROOVE = { wide: 10, deep: 2.4 }, CLIP = { play: .2, long: 40 };      // a groove's sides are at 45°
-  const POCKET = { w: 110, d: 75, wall: 1.6, play: .25, floor: 1.2, over: .8, overlap: 8 };      // play: between the cap and the neck it slips over, all round; overlap: so far at most
+  const POCKET = { w: 110, d: 75, wall: 1.6, play: .25, floor: 1.2, over: .8, overlap: 8, deeper: 2 };      // deeper: so much more than the flattest one may be, to be smaller from above; play: between the cap and the neck it slips over, all round; overlap: so far at most
   const HOLD = 2, UPRIGHT = 18, PIVOT = .6;            // as in products/cartridge-inserts/generator/nose.py: what of a hole is above the case's mouth or shoulder, and how upright a round stands in it
 
   const up = (x, step = 1) => Math.ceil(x / step - HAIR) * step, round = (x, n = 2) => +x.toFixed(n);
@@ -173,7 +173,8 @@ const Fit = (() => {
   function drawer(input, cal, printer) {
     const hole = circle(cal), { multiple } = input, says = []; let size, count, most;
     if (input.by === "count") {
-      count = Math.ceil(input.count / multiple) * multiple; const frame = frameFor(count, cal, hole, printer);
+      count = Math.ceil(input.count / multiple) * multiple; if (count > LIMITS.count[1]) return { error: `${input.count} by multiples of ${multiple} would be ${count} rounds; ${LIMITS.count[1]} is the most.` };
+      const frame = frameFor(count, cal, hole, printer);
       if (!frame) return { error: `${count} are more than a frame of ${LIMITS.width[1]} × ${LIMITS.depth[1]} mm holds.` };
       size = frame.size; most = mostIn(roomIn(size), hole);
       if (count !== input.count) says.push(`${input.count} isn’t a multiple of ${multiple}, so this drawer holds ${count}.`);
@@ -192,13 +193,12 @@ const Fit = (() => {
   // ------------------------------------------------------------------ a pocket holder: a box with a neck, and a cap over it
   function pocket({ count }, cal) {
     const hole = circle(cal), skin = POCKET.wall + POCKET.play, inner = { w: POCKET.w - 2 * skin, d: POCKET.d - 2 * skin }, most = mostIn(inner, hole); if (count > most) return { error: `${most} is the most ${cal.name} that still fits a pocket.` };
-    let best = null;
-    for (const centred of [true, false]) {             // as flat as it gets with all the length there is, then as short
-      if (!best) for (const way of ["x", "y"]) for (const k of holding(count, atMost(hole, turned(inner, way)), centred)) {
-        const good = (w, d) => fits(k, hole, turned({ w, d }, way)); if (!good(inner.w, best ? best.d : inner.d)) continue;
-        const d = up(smallest(x => good(inner.w, x), 0, best ? best.d : inner.d) + 2 * skin, .1) - 2 * skin, w = up(smallest(x => good(x, d), 0, inner.w) + 2 * skin, .1) - 2 * skin;
-        if (!best || d < best.d - HAIR || w < best.w - HAIR) best = { w, d };
-      }
+    const tidy = x => up(x + 2 * skin, .1) - 2 * skin; let best = null;
+    for (const centred of [true, false]) {             // first how flat it can be, with all the length there is; then the smallest from above of what is hardly deeper
+      const all = ["x", "y"].flatMap(way => [...holding(count, atMost(hole, turned(inner, way)), centred)].map(k => (w, d) => fits(k, hole, turned({ w, d }, way)))).filter(good => good(inner.w, inner.d)); if (!all.length) continue;
+      const depth = (good, w) => tidy(smallest(x => good(w, x), 0, inner.d)), width = (good, d) => tidy(smallest(x => good(x, d), 0, inner.w)), deepest = Math.min(inner.d, Math.min(...all.map(good => depth(good, inner.w))) + POCKET.deeper);
+      for (const good of all) if (good(inner.w, deepest)) for (const w of [width(good, deepest), inner.w]) { const d = depth(good, w), size = { w: width(good, d), d }; if (!best || (size.w + 2 * skin) * (d + 2 * skin) < (best.w + 2 * skin) * (best.d + 2 * skin) - HAIR) best = size; }      // as short as it gets, or as flat: what is between them is never smaller than both
+      break;
     }
     const w = best.w + 2 * skin, d = best.d + 2 * skin, h = round(2 * POCKET.floor + cal.cartridge.overall_length + POCKET.over), block = blockOver(POCKET.floor, cal), shoulder = round(block - Math.min(POCKET.overlap, block / 2)), corner = round(hole.u + hole.edge);
     const lies = high => ({ w: round(w), d: round(d), h: round(high) });
@@ -208,11 +208,15 @@ const Fit = (() => {
 
   // ------------------------------------------------------------------ the plan, and the printer's bed
   const plan = (kind, input, cal, printer = null) => ({ insert, drawer, pocket })[kind](input, cal, printer);      // printer: as for bed(), for a drawer by count
-  // A part may lie a quarter turned. Without a printer: what is needed, the height too where a part stands. The corners some printers keep free are not looked at
+  // A part may lie a quarter turned. Without a printer: what is needed, the height too where a part stands. printer: {name, bed: {w, d, h, off}}, off: what has to stay free, as in print/printers.js
+  function lies(w, d, { w: W, d: D, off = [] }) {      // somewhere on the bed: pushed to the left and to the front it ends at an edge or at what has to stay free
+    const starts = k => [0, ...off.map(r => r[k])];
+    return starts(2).some(x => starts(3).some(y => x + w <= W + HAIR && y + d <= D + HAIR && off.every(([x0, y0, x1, y1]) => x + w <= x0 + HAIR || x >= x1 - HAIR || y + d <= y0 + HAIR || y >= y1 - HAIR)));
+  }
   function bed({ beds }, printer) {
     const long = Math.max(...beds.map(b => Math.max(b.w, b.d))), short = Math.max(...beds.map(b => Math.min(b.w, b.d))), high = Math.max(...beds.map(b => b.h)), mm = x => round(x, 1), needs = `Needs a bed of ${mm(long)} × ${mm(short)} mm`;
     if (!printer) return `${needs}${high > short ? `, and ${mm(high)} mm of height` : ""}.`;
-    const { w, d, h } = printer.bed, says = []; if (long > Math.max(w, d) + HAIR || short > Math.min(w, d) + HAIR) says.push(`${needs}. Your ${printer.name} has ${w} × ${d}.`);
+    const { w, d, h } = printer.bed, on = where => beds.every(b => lies(b.w, b.d, where) || lies(b.d, b.w, where)), says = []; if (!on(printer.bed)) says.push(`${needs}. Your ${printer.name} has ${w} × ${d}${on({ w, d }) ? ", but a part of that has to stay free" : ""}.`);
     if (high > h + HAIR) says.push(`Needs ${mm(high)} mm of height. Your ${printer.name} has ${h}.`);
     return says.join(" ") || null;
   }

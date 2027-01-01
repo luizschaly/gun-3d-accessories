@@ -61,6 +61,21 @@ function mostByTrying(hole, W, D) {
   return most;
 }
 
+// Pocket holders of so many, by trying: rows and the steps between them in steps of half a mm, the last row in the middle, each wall measured. {flat: the least depth, size(d): the least area of those no deeper than d}
+function pocketsByTrying(hole, count) {
+  const found = [], least = hole.across + WALL, skin = 2 * (1.85 + WALL) + hole.across;
+  for (const way of [0, 1]) for (const kind of ["square", "equal", "alternating"]) for (let rows = 1; rows <= count; rows++) for (let n = Math.ceil(count / rows); n <= count; n++) {
+    const lengths = Array.from({ length: rows }, (_, j) => kind === "alternating" && j % 2 ? n - 1 : n), over = lengths.reduce((a, b) => a + b, 0) - count; if (over < 0) continue; if (over >= lengths[rows - 1]) break;
+    lengths[rows - 1] -= over; const pulled = kind === "square" || rows === 1 ? 0 : least;      // in line there is nothing to gain from pulling
+    for (let p = least + HAIR; p <= least + pulled + HAIR; p += .5) for (let s = rows > 1 ? 0 : least; s <= least + .5; s += .5) {
+      const places = lengths.flatMap((k, j) => Array.from({ length: k }, (_, i) => { const aside = kind === "equal" && !(j === rows - 1 && over) ? (j % 2 ? .25 : -.25) : 0, at = [(aside + i - (k - 1) / 2) * p, j * s]; return way ? at.reverse() : at; }));
+      const [w, d] = [0, 1].map(k => Math.max(...places.map(h => h[k])) - Math.min(...places.map(h => h[k])) + skin); if (w > 110 || d > 75) break;
+      if (leastWall(hole, places, [-1e3, -1e3, 1e3, 1e3], WALL - HAIR) >= WALL - HAIR) { found.push([w, d]); break; }
+    }
+  }
+  return { flat: Math.min(...found.map(f => f[1])), area: most => Math.min(...found.filter(f => f[1] <= most).map(([w, d]) => w * d)) };
+}
+
 const PARTS = {
   sums() {
     const t = "sums", size = (width, depth, height, multiple = 50) => ({ by: "size", width, depth, height, multiple }), says = (plan, re) => plan.says.some(s => re.test(s));
@@ -83,6 +98,7 @@ const PARTS = {
     none(t, "the most, as a search of this test's own has it", trying);
 
     // ---- drawers
+    same(t, "a count that rounds up to too many", [at("drawer", { by: "count", count: "500", multiple: "499" }).error, at("drawer", { by: "count", count: "499", multiple: "499" }).count], ["500 by multiples of 499 would be 998 rounds; 500 is the most.", 499]);
     const d = at("drawer", { by: "count", count: "120", multiple: "50" }); same(t, "120 by 50", d.count, 150); ok(t, "and it says so", says(d, /120 isn’t a multiple of 50, so this drawer holds 150/), d.says.join(" "));
     const again = at("drawer", { by: "size", width: d.size[0], depth: d.size[1], height: d.size[2], multiple: "50" }); same(t, "the same by its size, hole for hole", [again.count, again.holes], [150, d.holes]);
     const one = at("drawer", { by: "count", count: "1", multiple: "1" }); ok(t, "one round", one.size.every(x => x >= 29), one.size.join(" × ")); ok(t, "and why it is no smaller", says(one, /rails, stop and clips/)); ok(t, "which a usual one doesn't say", !says(d, /rails, stop and clips/));
@@ -111,15 +127,23 @@ const PARTS = {
       const row = Math.floor((110 - 3.7 - 3.2 - c.cartridge.case_base_diameter - .7) / Math.max(c.cartridge.case_base_diameter + 2.3, c.cartridge.rim_diameter + .7) + 1), p = at("pocket", { count: row }, c.id); if (new Set(p.holes.map(h => h[1].toFixed(6))).size !== 1) flat.push(`${row} ${c.name}`); }
     none(t, "every count a pocket holds", pockets); none(t, "as flat as 110 mm allow: one row as long as it goes", flat);
 
+    const twelve = at("pocket", { count: 12 }); ok(t, "12 rounds of 9mm stand close", Math.abs(twelve.size[0] - 85) < 1 && Math.abs(twelve.size[1] - 28) < 1, twelve.size.join(" × "));
+    const large = []; for (const c of [T["22-lr"], T["9mm-luger"], T["308-win"], EIGHTH]) for (const count of [2, 5, 9, 12, 13, 20]) { const [w, d] = at("pocket", { count }, c.id).size, tried = pocketsByTrying({ shape: "round", across: c.cartridge.case_base_diameter + .7 }, count);
+      if (d > tried.flat + 2.1 || (w - .1) * (d - .1) > tried.area(tried.flat + 1.5)) large.push(`${count} ${c.name}: ${w} × ${d}, by trying ${tried.flat.toFixed(1)} deep and ${tried.area(tried.flat + 1.5).toFixed(0)} mm²`); }
+    none(t, "at most 2 mm deeper than the flattest, and of those the smallest from above", large);
+
     // ---- what the printer can take
     same(t, "a bed", [Fit.bed(tray, mini), Fit.bed(tray, { name: "X", bed: { w: 260, d: 100, h: 100 } }), Fit.bed(tray, null)], ["Needs a bed of 254 × 89 mm. Your A1 mini has 180 × 180.", null, "Needs a bed of 254 × 89 mm."]);
     const tall = at("drawer", size(108, 175, 90)); same(t, "a frame prints standing: its depth is its height", [Fit.bed(tall, { name: "Low", bed: { w: 250, d: 250, h: 170 } }), Fit.bed(tall, { name: "High", bed: { w: 250, d: 250, h: 173 } })], ["Needs 172 mm of height. Your Low has 170.", null]); same(t, "and without a printer", Fit.bed(tall, null), "Needs a bed of 182.4 × 107 mm, and 172 mm of height.");
+
+    const a1 = { name: "A1", bed: { w: 256, d: 256, h: 250, off: [[0, 0, 18, 28]] } }, lies = (w, d) => Fit.bed({ beds: [{ part: "insert", w, d, h: 15 }] }, a1); same(t, "a bed with a corner kept free", [[238, 250], [250, 238], [250, 228], [239, 239], [257, 20]].map(([w, d]) => !lies(w, d)), [true, true, true, false, false]);
+    same(t, "and what it says", lies(250, 250), "Needs a bed of 250 × 250 mm. Your A1 has 256 × 256, but a part of that has to stay free.");
 
     // ---- every caliber, over the sizes, counts and multiples there are, and at random
     const wrong = [], plain = [], asked = []; let slowest = 0, when = "";
     const check = (kind, raw, c) => {
       const from = process.hrtime.bigint(), p = at(kind, raw, c.id), ms = Number(process.hrtime.bigint() - from) / 1e6, is = `${c.name} ${kind} ${Object.values(raw).join(" ")}`; if (ms > slowest) { slowest = ms; when = is; }
-      if (p.error) { plain.push(p.error); if (!/^(Not one|Only \d+ fits?,|\d+ is the most|.+ needs a frame at least|\d+ are more than)/.test(p.error)) wrong.push(`${is}: ${p.error}`); leastOf(kind, raw, c, p.error, is); return; }
+      if (p.error) { plain.push(p.error); if (!/^(Not one|Only \d+ fits?,|\d+ is the most|.+ needs a frame at least|\d+ are more than|\d+ by multiples of \d+ would be)/.test(p.error)) wrong.push(`${is}: ${p.error}`); leastOf(kind, raw, c, p.error, is); return; }
       const bad = wrongWith(p, raw.multiple); if (bad) wrong.push(`${is}: ${bad}`);
       if (raw.by !== "count" && raw.multiple && p.count !== Math.floor(p.most / raw.multiple) * raw.multiple) wrong.push(`${is}: ${p.count} of ${p.most}`);
       if (raw.by === "count" && p.count !== Math.ceil(raw.count / raw.multiple) * raw.multiple) wrong.push(`${is}: ${p.count}`);
