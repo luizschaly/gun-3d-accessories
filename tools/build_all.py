@@ -8,6 +8,7 @@ from the inserts' config; the pocket can, which checks every caliber's parts as 
 inserts' and the slider's seats); the cartridge sorter's parts (its recorded pours are not remade: that takes minutes,
 products/cartridge-sorter/simulation/record.py); last the calibration plate, cut from the inserts and sliders. After the generators:
 
+    tools/letters.py       the letters that the viewer's Custom size cuts into its parts
     tools/print_3mf.py     the print-ready 3MF files, one per print, from the STL files
     tools/viewer_meshes.py the viewer's small copies (the generators skip it while this runs)
     tools/estimates.py     warn about slicer estimates whose file changed
@@ -29,7 +30,7 @@ GENERATORS = ["products/cartridge-inserts/generator/build.py", "products/cartrid
               "products/cartridge-inserts/generator/build_foam.py", "products/cartridge-slider/generator/build.py",
               "products/pocket-can/generator/build.py", "products/cartridge-sorter/generator/build.py",
               "calibration/build.py"]
-AFTER = ["tools/print_3mf.py", "tools/viewer_meshes.py --now", "tools/estimates.py", "tools/pages.py", "tools/stamp.py", "tools/check.py"]
+AFTER = ["tools/letters.py", "tools/print_3mf.py", "tools/viewer_meshes.py --now", "tools/estimates.py", "tools/pages.py", "tools/stamp.py", "tools/check.py"]
 
 
 def run(step, env):

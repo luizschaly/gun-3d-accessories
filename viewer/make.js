@@ -1,0 +1,146 @@
+"use strict";
+// The shapes of Custom size, in a worker: a plan of fit.js becomes solids, by Manifold (viewer/manifold/). The worker is Manifold's own file with this function after it, as the Editor's is (carve.js, edit.js); tools/custom_test.js runs it in node.
+//
+// In:  {wasm, letters: LETTERS of letters.js}  once; then
+//      {id, plan}  -> {id, parts: [{id, name, qty, P: the corners' places, I: three corners to a triangle, at, turn, file}], says: [what only the shapes know]}, or {id, error}
+// A part lies as it prints, its corner at 0, 0, 0. Turned by turn (degrees about x, then y, then z, about 0, 0, 0) and then moved by at, it is where it belongs: in the plan's own coordinates, z from the bottom of the whole.
+// One plan at a time, in order. Every measure is the plan's; what is here only says how it looks: how round a curve is, how large letters are. Nothing of it has been printed
+function maker() {
+  const LETTER = { high: [8, 4], less: .5, clear: 1 }, FINE = { round: 48, hex: 24 };      // high: from, to, in steps of less; clear: of what is round a name; FINE: the sides of a round hole, and of the opening under a six-sided one
+  let lib = null, ready = null, font = null, made = [];
+  const own = thing => (made.push(thing), thing);       // to be deleted after the answer: Manifold's memory isn't the browser's to free
+  const join = (...men) => own(lib.Manifold.union(men)), cut = (man, ...men) => men.length ? own(lib.Manifold.difference([man, ...men])) : man, both = (a, b) => own(a.intersect(b));
+
+  // ------------------------------------------------------------------ solids between rings
+  // A mesh in the making: rings from the bottom up, [[x, y, z], …] counterclockwise from above, all of a solid's with as many points
+  function mesh() {
+    const at = [], tri = []; let n = 0;
+    return {
+      side(rings, inside) {                            // the walls from ring to ring; inside: of a hole. It gives the first point of each ring
+        const from = rings.map(ring => { for (const p of ring) at.push(p[0], p[1], p[2]); n += ring.length; return n - ring.length; }), m = rings[0].length;
+        for (let k = 1; k < from.length; k++) for (let i = 0; i < m; i++) { const [a, b, c, d] = [from[k - 1] + i, from[k - 1] + (i + 1) % m, from[k] + (i + 1) % m, from[k] + i]; if (inside) tri.push(a, c, b, a, d, c); else tri.push(a, b, c, a, c, d); }
+        return from;
+      },
+      lid(from, m, up) { for (let i = 2; i < m; i++) if (up) tri.push(from, from + i - 1, from + i); else tri.push(from, from + i, from + i - 1); },      // over a convex ring
+      face(loops, up) {                                // the flat face in loops, {from, ring}: the first is its outline, the others are holes in it
+        const turned = loops.map(({ from, ring }, i) => { const corners = ring.map(([x, y], k) => [x, y, from + k]); return i ? corners.reverse() : corners; }), flat = turned.flat();
+        for (const [a, b, c] of lib.triangulate(turned.map(loop => loop.map(([x, y]) => [x, y])))) if (up) tri.push(flat[a][2], flat[b][2], flat[c][2]); else tri.push(flat[a][2], flat[c][2], flat[b][2]);
+      },
+      made: () => own(new lib.Manifold(new lib.Mesh({ numProp: 3, vertProperties: new Float32Array(at), triVerts: new Uint32Array(tri) }))),
+    };
+  }
+  // Many solids as one, each a list of convex rings
+  function solids(list) { const m = mesh(); for (const rings of list) { const from = m.side(rings), n = rings[0].length; m.lid(from[0], n, false); m.lid(from[from.length - 1], n, true); } return m.made(); }
+  // A block with holes that go through it, all at once: cut one after the other they take far longer
+  function pierced(rings, holes) {
+    const m = mesh(), all = [rings, ...holes].map((r, i) => { const from = m.side(r, i > 0), end = r.length - 1; return [{ from: from[0], ring: r[0] }, { from: from[end], ring: r[end] }]; });
+    m.face(all.map(ends => ends[0]), false); m.face(all.map(ends => ends[1]), true); return m.made();
+  }
+  // A rectangle with round corners, by smaller all round (or larger, below 0), at z
+  function ring([x0, y0, x1, y1], r, by, z) {
+    const n = Math.max(4, Math.ceil(r * 2)), q = r - by, out = [];
+    for (const [x, y, from] of [[x1 - r, y1 - r, 0], [x0 + r, y1 - r, 1], [x0 + r, y0 + r, 2], [x1 - r, y0 + r, 3]]) for (let i = 0; i <= n; i++) { const a = (from + i / n) * Math.PI / 2; out.push([x + q * Math.cos(a), y + q * Math.sin(a), z]); }
+    return out;
+  }
+  const square = ([x0, y0, x1, y1], by, z) => [[x0 + by, y0 + by, z], [x1 - by, y0 + by, z], [x1 - by, y1 - by, z], [x0 + by, y1 - by, z]];
+  // A block with round corners, from z0 to z1, its lower and its upper edge bevelled at 45°
+  const sides = (rect, r, z0, z1, { bottom = 0, top = 0 } = {}) => [...(bottom ? [[bottom, z0]] : []), [0, z0 + bottom], [0, z1 - top], ...(top ? [[top, z1]] : [])].map(([by, z]) => ring(rect, r, by, z)), block = (...a) => solids([sides(...a)]);
+
+  // ------------------------------------------------------------------ holes
+  const further = ({ shape }) => shape === "hex" ? 2 / Math.sqrt(3) : 1;      // a hexagon's corner, of half its width
+  function mouth({ shape, across, flats }, [x, y], more, z, n = FINE[shape]) {      // a hole's outline, more wider all round
+    const r = across / 2 + more, k = n / 6, first = flats === "x" ? Math.PI / 6 : 0, spot = (a, r) => [x + r * Math.cos(a), y + r * Math.sin(a), z]; if (shape === "round") return Array.from({ length: n }, (_, i) => spot(first + 2 * Math.PI * i / n, r));
+    return Array.from({ length: n }, (_, i) => { const a = first + Math.floor(i / k) * Math.PI / 3, [p, q] = [spot(a, r * further({ shape })), spot(a + Math.PI / 3, r * further({ shape }))], f = i % k / k; return p.map((v, j) => v + (q[j] - v) * f); });      // its sides in steps, to meet the opening's circle
+  }
+  // The holes of a plan, each as rings: from z0 up to the block's top at z1, where it is lead wider; with open, from under is down through the floor, so wide
+  const holes = ({ holes, hole, lead, open }, z0, z1, under) => holes.map(p => [...(open ? [under, z0].map(z => mouth({ ...hole, shape: "round", across: open }, p, 0, z, FINE[hole.shape])) : []), ...[[0, z0], [0, z1 - lead], [lead, z1]].map(([more, z]) => mouth(hole, p, more, z))]);
+  const notches = ({ notches, notch, top, size: [w, d, h] }) => solids(notches.map(([x0, y0, x1, y1]) => { const r = [x0 || -3, y0 || -3, x1 >= w ? w + 3 : x1, y1 >= d ? d + 3 : y1]; return [[0, notch], [0, h - top], [-top, h], [-top, h + 1]].map(([by, z]) => square(r, by, z)); }));
+
+  // ------------------------------------------------------------------ names
+  const texts = cal => [...new Set([cal.name, cal.label])].filter(text => text && text.trim() && [...text].every(c => font.glyphs[c]));
+  function written(text) {                              // its outlines, the capitals 1 high, in the middle of 0, 0: {loops, w, h}
+    let x = 0; const loops = [], lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+    for (const c of text) {
+      const { wide, loops: own } = font.glyphs[c];
+      for (const flat of own) { const loop = []; for (let i = 0; i < flat.length; i += 2) loop.push([(x + flat[i]) / font.cap, flat[i + 1] / font.cap]); loops.push(loop); for (const p of loop) for (const k of [0, 1]) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); } }
+      x += wide;
+    }
+    return { loops: loops.map(loop => loop.map(p => p.map((v, k) => v - (lo[k] + hi[k]) / 2))), w: hi[0] - lo[0], h: hi[1] - lo[1] };
+  }
+  // Where there is room for a name on a flat face: {text, high, quarter: turned by it, at: its middle}, as large as it can be there and as near to the middle; or null. face: {rect, r: its corners, off: rectangles it may not touch, plan: whose holes' mouths it may not either}
+  function place(cal, { rect: [x0, y0, x1, y1], r = 0, off = [], plan = null }) {
+    const edge = LETTER.clear, [w, d] = [x1 - x0 - 2 * edge, y1 - y0 - 2 * edge], cell = Math.max(.5, Math.max(w, d) / 400), nx = Math.floor(w / cell), ny = Math.floor(d / cell); if (nx < 1 || ny < 1) return null;
+    const left = (x0 + x1 - nx * cell) / 2, low = (y0 + y1 - ny * cell) / 2, taken = new Uint8Array(nx * ny), half = cell * Math.SQRT1_2;      // squares of the face, and which of them aren't free: each by its middle, and a bit more
+    const take = ([a, b, c, e], is) => { for (let j = Math.max(0, Math.floor((b - low) / cell)); j < Math.min(ny, (e - low) / cell); j++) for (let i = Math.max(0, Math.floor((a - left) / cell)); i < Math.min(nx, (c - left) / cell); i++) if (is(left + (i + .5) * cell, low + (j + .5) * cell)) taken[j * nx + i] = 1; };
+    for (const [a, b, c, e] of off) take([a - edge, b - edge, c + edge, e + edge], () => true);
+    for (const [x, y, a, b] of [[x0 + r, y0 + r, x0, y0], [x1 - r, y0 + r, x1, y0], [x0 + r, y1 - r, x0, y1], [x1 - r, y1 - r, x1, y1]]) take([Math.min(x, a), Math.min(y, b), Math.max(x, a), Math.max(y, b)], (u, v) => Math.hypot(u - x, v - y) > r - edge - half);
+    if (plan) {
+      const { hole, lead } = plan, reach = (hole.across / 2 + lead) + edge + half, out = reach * further(hole), axes = hole.shape === "hex" ? [0, 1, 2].map(i => i * Math.PI / 3 + (hole.flats === "x" ? 0 : Math.PI / 2)).map(a => [Math.cos(a), Math.sin(a)]) : null;
+      for (const [x, y] of plan.holes) take([x - out, y - out, x + out, y + out], (u, v) => axes ? axes.every(([c, s]) => Math.abs((u - x) * c + (v - y) * s) < reach) : Math.hypot(u - x, v - y) < reach);
+    }
+    const sum = new Uint32Array((nx + 1) * (ny + 1)), row = nx + 1;      // how many are taken, left of and under each corner
+    for (let j = 0; j < ny; j++) for (let i = 0, n = 0; i < nx; i++) { n += taken[j * nx + i]; sum[(j + 1) * row + i + 1] = sum[j * row + i + 1] + n; }
+    for (const text of texts(cal)) {
+      const { w: tw, h: th } = written(text);
+      for (let high = LETTER.high[0]; high >= LETTER.high[1]; high -= LETTER.less) for (const quarter of [0, 1]) {
+        const [a, b] = (quarter ? [th, tw] : [tw, th]).map(x => Math.ceil(x * high / cell)); let best = null;
+        for (let j = 0; j + b <= ny; j++) for (let i = 0; i + a <= nx; i++) {
+          if (sum[(j + b) * row + i + a] - sum[j * row + i + a] - sum[(j + b) * row + i] + sum[j * row + i]) continue;
+          const far = Math.hypot(2 * i + a - nx, 2 * j + b - ny); if (!best || far < best.far) best = { far, at: [left + (i + a / 2) * cell, low + (j + b / 2) * cell] };
+        }
+        if (best) return { text, high, quarter, at: best.at };
+      }
+    }
+    return null;
+  }
+  // What to cut for a name: its front at z = 0, deep into what is below it. upright: the face stands when it prints, y up
+  function letters({ text, high, quarter, at: [x, y] }, deep, upright) {
+    const { loops } = written(text), flat = own(lib.CrossSection.evenOdd(loops.map(loop => loop.map(([a, b]) => quarter ? [x - b * high, y + a * high] : [x + a * high, y + b * high])))).toPolygons().map(loop => loop.map(p => p.map(Math.fround)));      // as exact as a mesh: what fills them up ends where they do
+    const cutter = own(own(lib.Manifold.extrude(flat, deep + 1)).translate([0, 0, -deep])), fill = upright ? flat.flatMap(ceilings) : []; return fill.length ? cut(cutter, solids(fill.map(line => line.map(([x, y]) => [[x, y, 0], [x, y - deep, -deep], [x, y, -deep]])))) : cutter;
+  }
+  // Under each edge of a letter that the printer would have to print over air it is filled up at 45°, so every letter is whole in front and its upper edges slope in
+  function ceilings(loop) {                             // the lines of a loop that look down and are flatter than 45°, [[x, y], …], from the left; in a letter's outline what is cut is on the left
+    const n = loop.length, over = i => { const [a, b] = [loop[i % n], loop[(i + 1) % n]]; return a[0] - b[0] > Math.abs(a[1] - b[1]) * .999; }, out = [], first = loop.findIndex((_, i) => !over(i)); if (first < 0) return out;
+    for (let k = 1, line = null; k <= n; k++) { const i = (first + k) % n; if (over(i)) { if (!line) out.push(line = [loop[i]]); line.unshift(loop[(i + 1) % n]); } else line = null; }
+    return out;
+  }
+  const stand = (man, side, [w, d]) => own(own(man.rotate([90, 0, side === "left" ? -90 : 0])).translate(side === "left" ? [0, d, 0] : [0, 0, 0]));      // from lying, y up, to the front (x from its left) or to the left side (from the back to the front, as it is read)
+  const noName = cal => [texts(cal).length ? "There is no room for the name." : "The name has a character that can’t be cut here."];
+
+  // ------------------------------------------------------------------ the kinds
+  function insert(plan) {
+    const { cal, size: [w, d, h], corner, bottom, top, floor, name } = plan, rect = [0, 0, w, d], cutters = []; if (plan.notches.length) cutters.push(notches(plan));
+    let found = place(cal, { rect: [top, top, w - top, d - top], r: corner - top, off: plan.notches.map(([x0, y0, x1, y1]) => [x0 - top, y0 - top, x1 + top, y1 + top]), plan });
+    if (found) cutters.push(own(letters(found, name).translate([0, 0, h])));
+    else for (const side of w <= d ? ["front", "left"] : ["left", "front"]) {      // the end is the short one
+      const [long, off] = side === "front" ? [w, plan.notches.filter(n => n[1] <= 0).map(n => [n[0], plan.notch, n[2], h])] : [d, plan.notches.filter(n => n[0] <= 0).map(n => [d - n[3], plan.notch, d - n[1], h])];
+      found = place(cal, { rect: [corner, bottom, long - corner, h - top], off }); if (found) { cutters.push(stand(letters(found, name, true), side, [w, d])); break; }
+    }
+    return { parts: [part("insert", "Insert", cut(pierced(sides(rect, corner, 0, h, { bottom, top }), holes(plan, floor, h, 0)), ...cutters))], says: found ? [] : noName(cal) };
+  }
+  function pocket(plan) {
+    const { cal, size: [w, d, h], room, corner, wall, play, floor, block: high, shoulder, edge, top, mouth: lead, name, hold: { z, bump, groove } } = plan, all = [0, 0, w, d], r = corner + play + wall, middle = w / 2;
+    const ridge = (out, long) => both(solids([[[.5, z - out - .5], [-out, z], [.5, z + out + .5]].map(([by, y]) => ring(room, corner, by, y))]), solids([[0, h].map(y => square([middle - long / 2, -1, middle + long / 2, d + 1], 0, y))]));      // round the neck, out at most at z, at 45° both ways; of it a piece on each long side
+    const box = cut(join(block(all, r, 0, shoulder, { bottom: edge }), block(room, corner, shoulder - 1, high, { top }), ridge(bump.out, bump.long)), solids(holes(plan, floor, high).map(rings => [...rings, rings[rings.length - 1].map(([x, y, z]) => [x, y, z + 1])])));
+    const inside = solids([[[play + lead, shoulder - 1], [play + lead, shoulder], [play, shoulder + lead], [play, h - floor]].map(([more, y]) => ring(room, corner, -more, y))]), cutters = [inside, ridge(play + groove.deep, groove.long)];
+    const found = place(cal, { rect: [edge, edge, w - edge, d - edge], r: r - edge }); if (found) cutters.push(own(letters(found, name).translate([0, 0, h])));
+    const cap = cut(block(all, r, shoulder, h, { top: edge }), ...cutters), over = own(own(cap.rotate([180, 0, 0])).translate([0, d, h]));      // its roof on the bed
+    return { parts: [part("box", "Box", box), part("cap", "Cap", over, { turn: [180, 0, 0], at: [0, d, h] })], says: found ? [] : noName(cal) };
+  }
+
+  // ------------------------------------------------------------------ an answer
+  function part(id, name, man, { qty = 1, at = [0, 0, 0], turn = [0, 0, 0] } = {}) {
+    const pieces = man.decompose(); pieces.forEach(own); if (pieces.length !== 1 || !(man.volume() > 0)) throw new Error(`the ${id} is not one piece`);
+    const { vertProperties, triVerts } = man.getMesh(); return { id, name, qty, P: new Float32Array(vertProperties), I: new Uint32Array(triVerts), at, turn, file: `${id}${qty > 1 ? `_x${qty}` : ""}.stl` };
+  }
+  async function work(plan) {
+    await ready; const kind = { insert, pocket }[plan.kind]; if (!kind || plan.error) throw new Error(plan.error || `no shape for ${plan.kind}`);
+    try { return kind(plan); } finally { for (const thing of made) thing.delete(); made = []; }
+  }
+  let line = Promise.resolve();                         // one at a time, in order
+  globalThis.onmessage = ({ data }) => {
+    if (data.wasm) { font = data.letters; ready = Module({ wasmBinary: data.wasm, locateFile: f => f }).then(m => { m.setup(); lib = m; }); ready.catch(() => {}); return; }
+    line = line.then(() => work(data.plan)).then(r => postMessage({ id: data.id, ...r }, r.parts.flatMap(p => [p.P.buffer, p.I.buffer])), e => postMessage({ id: data.id, error: String(e && e.message || e) }));
+  };
+}
+if (typeof module !== "undefined") module.exports = maker;

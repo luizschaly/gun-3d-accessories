@@ -2,18 +2,21 @@
 // The sums of Custom size: what fits, where the holes are, how large the parts get, and what the page says of it. It knows no shapes and no page, and no caliber by its name: a caliber here (cal) is an entry of calibers.json. Lengths in mm.
 //
 // Plan: {kind, cal, count, most, holes, hole, size, beds, says, …}, or {error: words}. holes: [[x, y]], from the front left corner of size, x to the right and y to the back. hole: {shape: "hex" | "round", across, flats: "x" | "y", where a hexagon's flats face}.
+//   lead: how wide and deep the bevel round a hole's mouth is; top: that of the block's upper edge. Both are less where a wall is thin: see bevels()
 //   size: [w, d, h] outside; beds: [{part, w, d, h}], each part as it lies when it prints; room: [x0, y0, x1, y1], the block the holes are in; the rest of each kind's measures: see insert(), drawer() and pocket()
 // Every clearance, and how the stop, the clips and the cap hold, is a sum: nothing of it has been printed
 const Fit = (() => {
   const WALL = 1.6, RIMS = .7, HAIR = 1e-6, BETTER = .01;      // the least wall between holes and to an edge; the least air between two rims; what rounding may take; so much thicker walls have to be for a less simple pattern
+  const THIN = .8, EDGE = { lead: .6, top: 1, bottom: .6 }, NAME = .5;      // the least wall anywhere; bevels at 45°, where the walls leave room; how deep a name is cut
   const LIMITS = { width: [10, 500], depth: [10, 500], height: [10, 500], count: [1, 500], multiple: [1, 500] };
-  const INSERT = { play: .5, floor: 1.6, deep: .45, deepest: 30 };      // play: to each side of the box; deep: so much of a round stands in it
+  const INSERT = { play: .5, floor: 1.6, deep: .45, deepest: 30, corner: 2, open: { less: 2, least: 3.5 } };      // play: to each side of the box; deep: so much of a round stands in it; open: the opening in the floor is so much narrower than the rim
+  const NOTCH = { wide: 20, deep: [5, 10], floor: 3, corner: 6 };      // to get a finger under an insert; deep: from, to; floor: what is left under it; corner: as near to the insert's corners
   const FRAME = { wall: 4.6, side: 5, ledge: 2, back: 2, behind: .6, floor: 1.6, over: 1 };      // side: from the drawer's body to the frame's wall, for rail and stop; behind: free behind the drawer; over: free over a round
   const FRONT = { thick: 3, play: .5, hood: 10 };      // play: so much smaller than the frame's face
   const RAIL = { wide: 3, high: 3 };
   const STOP = { inside: 1 / 3, block: { out: 1.6, long: 3 }, bump: { out: 1.6, long: 3 }, tongue: { thick: 1.2, long: 20, root: 3 }, end: .6, heel: 6 };      // inside: of the drawer's body, when it stops; the tongue's long: from its root to its bump, so that pressed 7 mm short of the bump it bends by less than 1 %; root: the rail's least length before it; end, heel: the gap behind the bump, and the whole rail behind that
   const GROOVE = { wide: 10, deep: 2.4 }, CLIP = { play: .2, long: 40 };      // a groove's sides are at 45°
-  const POCKET = { w: 110, d: 75, wall: 1.6, play: .25, floor: 1.2, over: .8, overlap: 8, deeper: 2 };      // deeper: so much more than the flattest one may be, to be smaller from above; play: between the cap and the neck it slips over, all round; overlap: so far at most
+  const POCKET = { w: 110, d: 75, wall: 1.6, play: .25, floor: 1.2, over: .8, overlap: 8, deeper: 2, edge: 1, bump: .35, groove: .45, mouth: .5, long: [.4, 4, 20], free: .5 };      // deeper: so much more than the flattest one may be, to be smaller from above; play: between the cap and the neck it slips over, all round; overlap: so far at most; bump: on the neck's long sides, out from it; groove: in the cap's inside, for it; mouth: the bevel that leads the cap over the bumps; long: a bump, of the neck's width, from, to; free: in the groove, at each end of a bump
   const HOLD = 2, UPRIGHT = 18, PIVOT = .6;            // as in products/cartridge-inserts/generator/nose.py: what of a hole is above the case's mouth or shoulder, and how upright a round stands in it
 
   const up = (x, step = 1) => Math.ceil(x / step - HAIR) * step, round = (x, n = 2) => +x.toFixed(n);
@@ -143,24 +146,57 @@ const Fit = (() => {
         places.push(way === "x" ? [u, v] : [v, u]);
       }
     }
-    return { way, places };
+    const between = Math.min(...k.near.map(([i, j]) => hole.gap(i * p, j * s))), ends = way === "x" ? [hole.u, hole.v] : [hole.v, hole.u], sides = [room.w, room.d];
+    const edge = places.reduce((least, at) => Math.min(least, ...at.map((x, i) => Math.min(x, sides[i] - x) - ends[i])), Infinity);
+    return { way, places, between, edge };            // between, edge: the least walls
+  }
+  // The bevels round the holes' mouths and along the block's upper edge: both take from the same wall, and leave THIN of it. A hexagon's corner goes further out than its side does
+  const further = hole => hole.shape === "hex" ? 2 / Math.sqrt(3) : 1, down = x => Math.floor(x * 100 + HAIR) / 100;
+  function bevels({ between, edge }, hole) {
+    const lead = down(Math.min(EDGE.lead, (between - THIN) / 2 / further(hole), (edge - THIN) / 2 / further(hole)));
+    return { lead, top: down(Math.min(EDGE.top, edge - THIN - lead * further(hole))) };
   }
 
   // What every kind's plan has. room: the holes' block in size; most: what fits it
   function planOf(kind, cal, { size, room: [x0, y0, x1, y1], hole, count, most, ...rest }) {
-    const { way, places } = arrange({ w: x1 - x0, d: y1 - y0 }, hole, count);
-    return { kind, cal, count, most, holes: places.map(([x, y]) => [x0 + x, y0 + y]), hole: { shape: hole.shape, across: hole.across, ...(hole.shape === "hex" && { flats: way }) }, size: size.map(x => round(x)), room: [x0, y0, x1, y1], ...rest };
+    const { way, places, ...walls } = arrange({ w: x1 - x0, d: y1 - y0 }, hole, count);
+    return { kind, cal, count, most, holes: places.map(([x, y]) => [x0 + x, y0 + y]), hole: { shape: hole.shape, across: hole.across, ...(hole.shape === "hex" && { flats: way }) }, ...bevels(walls, hole), size: size.map(x => round(x)), room: [x0, y0, x1, y1], ...rest };
   }
   const tooFew = (most, multiple, thing) => `Only ${most} ${most === 1 ? "fits" : "fit"}, and you asked for multiples of ${multiple}. Use a multiple of ${most === 1 ? 1 : `${most} or less`}, or a larger ${thing}.`;
   const upTo = (most, count, thing) => most > count ? [`Up to ${most} would fit this ${thing}.`] : [];
 
-  // ------------------------------------------------------------------ an insert. floor: under a round; deep: a hole over it
+  // ------------------------------------------------------------------ an insert. floor: under a round; deep: a hole over it; open: across the opening in the floor; corner: the outline's radius; bottom: the lower edge's bevel; notches: [[x0, y0, x1, y1]], two or none, down to notch; name: how deep it is cut
+  // The least a hole is away from a rectangle, or a little less than that
+  function away([x, y], { shape, across, flats }, [x0, y0, x1, y1]) {
+    if (shape === "round") return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)) - across / 2;
+    const long = across / Math.sqrt(3), turn = flats === "x" ? 0 : Math.PI / 2, [cx, cy] = [(x0 + x1) / 2 - x, (y0 + y1) / 2 - y], [w, d] = [(x1 - x0) / 2, (y1 - y0) / 2];
+    const along = (a, reach) => Math.abs(cx * Math.cos(a) + cy * Math.sin(a)) - w * Math.abs(Math.cos(a)) - d * Math.abs(Math.sin(a)) - reach;
+    return Math.max(along(turn + Math.PI / 2, long), ...[0, 1, 2].map(i => along(turn + i * Math.PI / 3, across / 2)));
+  }
+  // Two notches in opposite sides, the long ones if they can be there, each as near to the middle as the holes let it, in the middle half or an insert would tip as it is lifted; none that costs a round
+  function notches({ holes, hole, lead, top, size: [w, d] }) {
+    const [least, most] = NOTCH.deep, mouth = { ...hole, across: hole.across + 2 * lead };
+    const clear = (p, [x0, y0, x1, y1]) => away(p, hole, [x0, y0, x1, y1]) >= WALL && away(p, mouth, [x0 - top, y0 - top, x1 + top, y1 + top]) >= THIN;      // its upper edge is bevelled too
+    function pair(long, far, one, other) {             // one, other: (from, to, deep) => the rectangle. Across from each other, or as far from the middle the other way, as the holes of staggered rows are
+      const end = Math.min(most, far / 4), middle = (long - NOTCH.wide) / 2, freeOf = (at, near) => (from, deep) => near.every(p => clear(p, at(from, from + NOTCH.wide, deep))); if (end < least || middle < NOTCH.corner) return null;
+      const [free, free2] = [one, other].map(at => freeOf(at, holes.filter(p => !clear(p, at(0, long, end)))));
+      for (let i = 0; i <= Math.min(middle - NOTCH.corner, long / 4); i++) for (const [a, b] of i ? [[i, i], [-i, -i], [i, -i], [-i, i]] : [[0, 0]]) {
+        const good = deep => free(middle + a, deep) && free2(middle + b, deep); if (!good(least)) continue;
+        const deep = down(largest(good, least, end)); return [one(middle + a, middle + a + NOTCH.wide, deep), other(middle + b, middle + b + NOTCH.wide, deep)];
+      }
+      return null;
+    }
+    const sides = [() => pair(d, w, (a, b, x) => [0, a, x, b], (a, b, x) => [w - x, a, w, b]), () => pair(w, d, (a, b, x) => [a, 0, b, x], (a, b, x) => [a, d - x, b, d])]; if (d < w) sides.reverse();
+    return sides[0]() || sides[1]() || [];
+  }
   function insert({ width, depth, multiple }, cal) {
     const hole = hexagon(cal), w = width - 2 * INSERT.play, d = depth - 2 * INSERT.play, most = mostIn({ w, d }, hole), count = Math.floor(most / multiple) * multiple;
     if (!most) { const sides = [hole.u, hole.v].map(x => Math.max(LIMITS.width[0], up(2 * (x + hole.edge + INSERT.play)))); if (width > depth) sides.reverse(); return { error: `Not one ${cal.name} fits: the box has to be at least ${sides.join(" × ")} mm.` }; }
     if (!count) return { error: tooFew(most, multiple, "box") };
     const deep = round(Math.min(INSERT.deep * cal.cartridge.overall_length, INSERT.deepest)), h = round(INSERT.floor + deep);
-    return planOf("insert", cal, { size: [w, d, h], room: [0, 0, w, d], hole, count, most, floor: INSERT.floor, deep, beds: [{ part: "insert", w: round(w), d: round(d), h }], says: upTo(most, count, "box") });
+    const made = planOf("insert", cal, { size: [w, d, h], room: [0, 0, w, d], hole, count, most, floor: INSERT.floor, deep, open: round(Math.max(cal.cartridge.rim_diameter - INSERT.open.less, INSERT.open.least)),
+      corner: INSERT.corner, bottom: EDGE.bottom, notch: NOTCH.floor, name: NAME, beds: [{ part: "insert", w: round(w), d: round(d), h }], says: upTo(most, count, "box") });
+    return { ...made, notches: notches(made) };
   }
 
   // ------------------------------------------------------------------ a drawer in its frame
@@ -251,9 +287,10 @@ const Fit = (() => {
   function pocket({ count }, cal) {
     const hole = circle(cal), skin = POCKET.wall + POCKET.play, inner = { w: POCKET.w - 2 * skin, d: POCKET.d - 2 * skin }, most = mostIn(inner, hole); if (count > most) return { error: `${most} is the most ${cal.name} that still fits a pocket.` };
     const best = pocketRoom(count, hole, inner, skin, true) || pocketRoom(count, hole, inner, skin, false);
-    const w = best.w + 2 * skin, d = best.d + 2 * skin, h = round(2 * POCKET.floor + cal.cartridge.overall_length + POCKET.over), block = blockOver(POCKET.floor, cal), shoulder = round(block - Math.min(POCKET.overlap, block / 2)), corner = round(hole.u + hole.edge);
+    const w = best.w + 2 * skin, d = best.d + 2 * skin, h = round(2 * POCKET.floor + cal.cartridge.overall_length + POCKET.over), block = blockOver(POCKET.floor, cal), shoulder = round(block - Math.min(POCKET.overlap, block / 2)), corner = round(hole.u + hole.edge), [part, least, longest] = POCKET.long, long = round(Math.min(longest, Math.max(least, part * (w - 2 * skin))));
     const lies = high => ({ w: round(w), d: round(d), h: round(high) });
-    return planOf("pocket", cal, { size: [w, d, h], room: [skin, skin, w - skin, d - skin], hole, count, most, wall: POCKET.wall, play: POCKET.play, floor: POCKET.floor, block, shoulder, corner,      // block: how high the box is with its neck, which is the room's outline; shoulder: where the neck begins and the cap rests; corner: the neck's radius, its wall is as thick there
+    return planOf("pocket", cal, { size: [w, d, h], room: [skin, skin, w - skin, d - skin], hole, count, most, wall: POCKET.wall, play: POCKET.play, floor: POCKET.floor, block, shoulder, corner, edge: POCKET.edge, mouth: POCKET.mouth, name: round(Math.min(NAME, POCKET.floor - THIN)),      // the roof is as thick as the floor; edge: the bevel of the box's lower and the cap's upper edge; name: how deep it is cut, in the roof; block: how high the box is with its neck, which is the room's outline; shoulder: where the neck begins and the cap rests; corner: the neck's radius, its wall is as thick there
+      hold: { z: round((shoulder + block) / 2), bump: { out: POCKET.bump, long }, groove: { deep: POCKET.groove, long: round(long + 2 * POCKET.free) } },      // z: the middle of a bump, and of the groove with the cap on
       beds: [{ part: "box", ...lies(block) }, { part: "cap", ...lies(h - shoulder) }], says: [] });
   }
 
