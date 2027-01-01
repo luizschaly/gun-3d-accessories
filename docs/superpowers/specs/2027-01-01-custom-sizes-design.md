@@ -45,13 +45,14 @@ A new page, **Custom size**, beside Editor and Playground in the viewer, for the
 ## Rules for the count
 - **By size (inserts, drawers):** the most rounds that fit, then down to the multiple. The page also says how many would fit without it.
 - **Drawers by count:** the count is rounded up to the multiple, and the page says so: "120 isn't a multiple of 50, so this drawer holds 150." The frame takes as little space as it can, seen from above; of the
-  shapes within 5 % of that it takes the squarest, and one that fits the chosen printer if there is one. A drawer for a few rounds is no smaller than its rails, stop and clips need, and the page says so.
+  shapes within 5 % of that it takes the squarest. The printer doesn't change it, so a link gives everybody the same drawer. A drawer for a few rounds is no smaller than its rails, stop and clips need, and the page says so.
 - **Pocket:** exactly the count.
 - Places that the multiple leaves over are not drawn. The holes spread evenly, so walls get thicker, and the block stays in the middle.
 
 ## Drawers that match
 Drawers of several calibers should stack, so they share one outside size.
-- The size set for one caliber, by size or by count, becomes the size of every other caliber's frame. Each then holds as many of its own rounds as fit, by the same multiple.
+- The size set for one caliber, by size or by count, becomes the size of every other caliber's frame. Each then holds as many of its own rounds as fit, by the same multiple;
+  where not even one multiple fits, as many as fit, and the page says so: no caliber is left without a drawer because it follows.
 - A caliber whose size or count is changed by hand keeps its own from then on. Nothing sets it back: not a change to the shared size, nor another caliber. Its change doesn't touch the others either.
 - A change to the first caliber's size goes on to all that still follow it.
 - A round too long for the shared height gets the same width and depth and the least height it needs, and the page says so: that frame still stacks on the others, but doesn't clip beside them.
@@ -86,7 +87,7 @@ is cut into the top where there is room, else into an end face; if neither has r
 - *Size:* the outside is the frame's with its front closed; the hood stands out 10 mm more, and the page says so. By size, spare height stays empty above the rounds.
 - *Weight:* the page says what the rounds weigh (`round_g`), that no load was tested, and to hold the frame while the drawer is out: a single one tips.
 
-**Pocket holder.** A flat box with rounded corners and a cap that slips over it and holds with two small bumps in a groove. Rounds stand nose down in rows. It is as flat as a length of 110 mm allows, and at most 110 × 75 mm seen from above; that is what "fits a pocket" means here.
+**Pocket holder.** A flat box with rounded corners and a cap that slips over it and holds with two small bumps in a groove. Rounds stand nose down in rows. Of the shapes hardly thicker (2 mm) than the flattest it is the smallest, and at most 110 × 75 mm seen from above; that is what "fits a pocket" means here.
 It is new and simpler than the round can, whose turning lid only works out for the 12 and 19 rounds it was drawn for.
 
 ## How it is built
