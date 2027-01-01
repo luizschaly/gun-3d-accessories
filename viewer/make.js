@@ -2,11 +2,11 @@
 // The shapes of Custom size, in a worker: a plan of fit.js becomes solids, by Manifold (viewer/manifold/). The worker is Manifold's own file with this function after it, as the Editor's is (carve.js, edit.js); tools/custom_test.js runs it in node.
 //
 // In:  {wasm, letters: LETTERS of letters.js}  once; then
-//      {id, plan}  -> {id, parts: [{id, name, qty, P: the corners' places, I: three corners to a triangle, at, turn, file}], says: [what only the shapes know]}, or {id, error}
+//      {id, plan}  -> {id, parts: [{id, name, qty, P: the corners' places, I: three corners to a triangle, at, turn, file}], says: [what only the shapes know]}, or {id, error}; of a drawer also slide: {stop, free}, how far it comes out to its stop, and in all
 // A part lies as it prints, its corner at 0, 0, 0. Turned by turn (degrees about x, then y, then z, about 0, 0, 0) and then moved by at, it is where it belongs: in the plan's own coordinates, z from the bottom of the whole.
 // One plan at a time, in order. Every measure is the plan's; what is here only says how it looks: how round a curve is, how large letters are. Nothing of it has been printed
 function maker() {
-  const LETTER = { high: [8, 4], less: .5, clear: 1, rib: .8 }, FINE = { round: 48, hex: 24 };      // high: from, to, in steps of less; clear: of what is round a name; rib: what is left between two letters; FINE: the sides of a round hole, and of the opening under a six-sided one
+  const LETTER = { high: [8, 4], less: .5, clear: 1, rib: .8 }, FINE = { round: 48, hex: 24 }, EDGE = { front: 1, foot: .6, frame: 1, rail: 1 }, INTO = .5;      // high: from, to, in steps of less; clear: of what is round a name; rib: what is left between two letters; FINE: the sides of a round hole, and of the opening under a six-sided one; EDGE: the bevels of a drawer's front, of its lower edge, of its frame and of a rail's end; INTO: how far a piece reaches into the one it is joined to
   let lib = null, font = null, made = [];
   const own = thing => (made.push(thing), thing);       // to be deleted after the answer: Manifold's memory isn't the browser's to free
   const join = (...men) => own(lib.Manifold.union(men)), cut = (man, ...men) => men.length ? own(lib.Manifold.difference([man, ...men])) : man, both = (a, b) => own(a.intersect(b));
@@ -31,10 +31,11 @@ function maker() {
   }
   // Many solids as one, each a list of convex rings
   function solids(list) { const m = mesh(); for (const rings of list) { const from = m.side(rings), n = rings[0].length; m.lid(from[0], n, false); m.lid(from[from.length - 1], n, true); } return m.made(); }
-  // A block with holes that go through it, all at once: cut one after the other they take far longer
+  // A block with holes, all at once: cut one after the other they take far longer. Those that begin at its underside go through it, the others have a flat bottom
   function pierced(rings, holes) {
     const m = mesh(), all = [rings, ...holes].map((r, i) => { const from = m.side(r, i > 0), end = r.length - 1; return [{ from: from[0], ring: r[0] }, { from: from[end], ring: r[end] }]; });
-    m.face(all.map(ends => ends[0]), false); m.face(all.map(ends => ends[1]), true); return m.made();
+    const through = all.filter(([{ ring }], i) => !i || ring[0][2] === rings[0][0][2]); for (const ends of all) if (!through.includes(ends)) m.lid(ends[0].from, ends[0].ring.length, true);
+    m.face(through.map(ends => ends[0]), false); m.face(all.map(ends => ends[1]), true); return m.made();
   }
   // A rectangle with round corners, by smaller all round (or larger, below 0), at z
   function ring([x0, y0, x1, y1], r, by, z) {
@@ -122,8 +123,8 @@ function maker() {
     return fill.length ? cut(cutter, solids(fill.map(line => line.map(([x, y]) => [[x, y, 0], [x, y - deep, -deep], [x, y, -deep]])))) : cutter;
   }
   // Under each edge of a letter that the printer would have to print over air it is filled up at 45°, so every letter is whole in front and its upper edges slope in
-  function ceilings(loop) {                             // the lines of a loop that look down and are flatter than 45°, [[x, y], …], from the left; in a letter's outline what is cut is on the left
-    const n = loop.length, over = i => { const [a, b] = [loop[i % n], loop[(i + 1) % n]]; return a[0] - b[0] > Math.abs(a[1] - b[1]) * .999; }, out = [], first = loop.findIndex((_, i) => !over(i)); if (first < 0) return out;
+  function ceilings(loop) {                             // the lines of a loop that look down and are flatter than 45°, or go up from a point that hangs down, [[x, y], …], from the left; in a letter's outline what is cut is on the left
+    const n = loop.length, spot = i => loop[(i + n) % n], hangs = i => spot(i)[1] <= Math.min(spot(i - 1)[1], spot(i + 1)[1]), over = i => { const [a, b] = [spot(i), spot(i + 1)], wide = a[0] - b[0]; return wide > Math.abs(a[1] - b[1]) * .999 || wide > 1e-3 && (hangs(i) || hangs(i + 1)); }, out = [], first = loop.findIndex((_, i) => !over(i)); if (first < 0) return out;
     for (let k = 1, line = null; k <= n; k++) { const i = (first + k) % n; if (over(i)) { if (!line) out.push(line = [loop[i]]); line.unshift(loop[(i + 1) % n]); } else line = null; }
     return out;
   }
@@ -159,12 +160,44 @@ function maker() {
     return { parts: [part("box", "Box", box), part("cap", "Cap", cap, { turn: [180, 0, 0], at: [0, d, h] })], says: found ? [] : noName(cal) };
   }
 
+  // ---- a drawer. Its shapes are drawn where they belong, shut in the frame, but z from the drawer's own underside
+  const plate = (loop, high) => own(lib.Manifold.extrude([loop], high)), mirrored = (man, w) => own(own(man.mirror([1, 0, 0])).translate([w, 0, 0]));
+  function face({ front: { thick, x, w, h, hood, lip, top } }) {      // the front with its hood: outlines from the bed up, each so far out to the front at y = 0
+    const at = (z, out) => [[x, thick], [x, EDGE.front - out], [x + EDGE.front, -out], [x + w - EDGE.front, -out], [x + w, EDGE.front - out], [x + w, thick]].map(([x, y]) => [x, y, z]);
+    return solids([[at(0, -EDGE.foot), at(EDGE.foot, 0), at(top - lip - hood, 0), at(top - lip, hood), at(top - EDGE.front, hood), at(top, hood - EDGE.front), ...(top < h ? [at(top, 0), at(h, 0)] : [])]]);
+  }
+  // The right rail, from above: whole behind the front, then the tongue with its bump, cut free from the drawer's side and at its end, then whole again to the back. u: out from the drawer's side
+  function rail({ room: [, , side], front, body, rail: { wide, high }, stop: { bump, tongue: { thick, y, slant }, end } }) {
+    const slot = wide - thick, loose = bump.y + bump.long, back = front.thick + body[1], r = slot / 2, round = Array.from({ length: 9 }, (_, i) => [r + r * Math.cos(i * Math.PI / 8), y - r * Math.sin(i * Math.PI / 8)]);      // its root is round, or it would break there
+    const line = [[-INTO, front.thick - INTO], [wide, front.thick - INTO], [wide, bump.y], [wide + bump.out, bump.y], [wide + bump.out, loose - bump.out], [wide, loose],      // the bump is steep where it meets its block, and slopes where it is pushed in past it
+      [slot + slant, loose], [slot, bump.y], ...round, [-INTO / 2, y], [-INTO / 2, loose + end], [wide, loose + end], [wide, back - EDGE.rail], [wide - EDGE.rail, back], [-INTO, back]];
+    return plate(line.map(([u, y]) => [side + u, y]), high);
+  }
+  // The frame as it prints, on its back: x across, y up in place, z from the back to the front
+  function frame({ size: [w, d, h], wall, ledge, back, front, room: [side], rail: { high, play }, stop: { block }, groove }) {
+    const corner = [[0, 0, 1, 0, w], [w, 0, 0, 1, h], [w, h, -1, 0, w], [0, h, 0, -1, h]], b = EDGE.frame, [m, n] = [groove.mouth / 2, groove.wide / 2], deep = d - front.thick;
+    const outline = corner.flatMap(([x, y, c, s, long]) => [[b, 0], [long / 2 - m, 0], [long / 2 - n, groove.deep], [long / 2 + n, groove.deep], [long / 2 + m, 0], [long - b, 0]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]));
+    const reach = side - play, low = wall + ledge, over = low + high + play, right = [[reach, wall], [reach, low], [wall, low], [wall, over], [reach, over], [reach, over + ledge], [wall, over + ledge], [wall, h - wall]];      // the left half of its inside, from below: what a rail runs between
+    const inside = own(plate([...right.map(([x, y]) => [w - x, y]), ...[...right].reverse()], deep).translate([0, 0, back]));
+    const stop = own(own(lib.Manifold.cube([block.out + INTO, high + play + 2 * INTO, block.long])).translate([wall - INTO, low - INTO, d - block.y - block.long]));
+    return join(cut(plate(outline, deep), inside), stop, mirrored(stop, w));
+  }
+  function clip({ clip: { long, high, wide, waist } }) { const at = (z, by) => [[by, 0, z], [wide - by, 0, z], [wide - by, long, z], [by, long, z]]; return solids([[at(0, 0), at(high / 2, (wide - waist) / 2), at(high, 0)]]); }
+  function drawer(plan) {
+    const { cal, size: [w, d, h], room: [x0, , x1, y1], floor, block: high, top, name, front, stop, body, clip: pin } = plan, hidden = front.thick - INTO - top;      // the block's front edge ends in the front, with its bevel
+    const right = rail(plan), block = pierced([[0, 0], [0, high - top], [top, high]].map(([by, z]) => square([x0, hidden, x1, y1], by, z)), holes(plan, floor, high)), man = join(face(plan), block, right, mirrored(right, w));
+    const found = place(cal, { rect: [front.x + EDGE.front, EDGE.foot, front.x + front.w - EDGE.front, front.h], off: [[front.x, front.top - front.lip - front.hood, front.x + front.w, front.top]] });
+    const named = found ? cut(man, stand(letters(found, name, true), "front", [w, d])) : man;
+    return { parts: [part("drawer", "Drawer", own(named.translate([-front.x, front.hood, 0])), { at: [front.x, -front.hood, front.z] }), part("frame", "Frame", frame(plan), { turn: [90, 0, 0], at: [0, d, 0] }),
+      part("clip", "Clip", clip(plan), { qty: 2, at: [(w - pin.wide) / 2, front.thick, h - pin.high / 2] })], says: found ? [] : noName(cal), slide: { stop: stop.way, free: body[1] } };      // the clip: in the frame's upper groove, half of it for the frame over this one
+  }
+
   // ------------------------------------------------------------------ an answer
   function part(id, name, man, { qty = 1, at = [0, 0, 0], turn = [0, 0, 0] } = {}) {
     const pieces = man.decompose(); pieces.forEach(own); if (pieces.length !== 1 || !(man.volume() > 0)) throw new Error(`the ${id} is not one piece`);
     const { vertProperties, triVerts } = man.getMesh(); return { id, name, qty, P: new Float32Array(vertProperties), I: new Uint32Array(triVerts), at, turn, file: `${id}${qty > 1 ? `_x${qty}` : ""}.stl` };
   }
-  const KINDS = new Map([["insert", insert], ["pocket", pocket]]);
+  const KINDS = new Map([["insert", insert], ["drawer", drawer], ["pocket", pocket]]);
   async function work(plan) {
     await ready; const kind = KINDS.get(plan.kind); if (!kind || plan.error) throw new Error(plan.error || `no shape for ${plan.kind}`);
     try { return kind(plan); } finally { for (const thing of made) thing.delete(); made = []; }

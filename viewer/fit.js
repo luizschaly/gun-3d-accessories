@@ -12,9 +12,9 @@ const Fit = (() => {
   const INSERT = { play: .5, floor: 1.6, deep: .45, deepest: 30, corner: 2, open: { less: 2, least: 3.5 } };      // play: to each side of the box; deep: so much of a round stands in it; open: the opening in the floor is so much narrower than the rim
   const NOTCH = { wide: 20, deep: [5, 10], floor: 3, corner: 6 };      // to get a finger under an insert; deep: from, to; floor: what is left under it; corner: as near to the insert's corners
   const FRAME = { wall: 4.6, side: 5, ledge: 2, back: 2, behind: .6, floor: 1.6, over: 1 };      // side: from the drawer's body to the frame's wall, for rail and stop; behind: free behind the drawer; over: free over a round
-  const FRONT = { thick: 3, play: .5, hood: 10 };      // play: so much smaller than the frame's face
-  const RAIL = { wide: 3, high: 3 };
-  const STOP = { inside: 1 / 3, block: { out: 1.6, long: 3 }, bump: { out: 1.6, long: 3 }, tongue: { thick: 1.2, long: 20, root: 3 }, end: .6, heel: 6 };      // inside: of the drawer's body, when it stops; the tongue's long: from its root to its bump, so that pressed 7 mm short of the bump it bends by less than 1 %; root: the rail's least length before it; end, heel: the gap behind the bump, and the whole rail behind that
+  const FRONT = { thick: 3, play: .5, hood: 10, lip: 2, highest: 120 };      // play: so much smaller than the frame's face; lip: how high the hood's front edge is, under it it goes back to the front at 45°; highest: the hood's top, for pulled further up a thin front bends and the drawer tips in its rails
+  const RAIL = { wide: 3, high: 3, play: .4 };      // play: over it, and from the ledges to the drawer's side
+  const STOP = { inside: 1 / 3, block: { out: 1.6, long: 3 }, bump: { out: 1.6, long: 3 }, tongue: { thick: 1.2, long: 20, root: 3, slant: .4 }, end: .6, heel: 6 };      // inside: of the drawer's body, when it stops; the tongue's long: from its root to its bump, so that pressed 7 mm short of the bump it bends by less than 1 %; root: the rail's least length before it; slant: so much is off the inside of its loose end, which goes further in than the bump's face does; end, heel: the gap behind the bump, and the whole rail behind that
   const GROOVE = { wide: 10, deep: 2.4 }, CLIP = { play: .2, long: 40 };      // a groove's sides are at 45°
   const POCKET = { w: 110, d: 75, wall: 1.6, play: .25, floor: 1.2, over: .8, overlap: 8, deeper: 2, edge: 1, bump: .45, groove: .55, mouth: .5, long: [.4, 4, 20], free: .5 };      // deeper: so much more than the flattest one may be, to be smaller from above; play: between the cap and the neck it slips over, all round; overlap: so far at most; bump: on the neck's long sides, out from it; groove: in the cap's inside, for it; mouth: the bevel that leads the cap over the bumps; long: a bump, of the neck's width, from, to; free: in the groove, at each end of a bump
   const HOLD = 2, UPRIGHT = 18, PIVOT = .6, HIGHEST = .6;      // as in products/cartridge-inserts/generator/nose.py: what of a hole is above the case's mouth or shoulder, and how upright a round stands in it; HIGHEST: of a round, in any block, or one for a case much narrower at its mouth would be higher than the cap over it
@@ -221,9 +221,9 @@ const Fit = (() => {
     const [w, d, h] = size, body = roomIn(size), way = Math.floor(body.d * (1 - STOP.inside) * 100) / 100, bump = FRONT.thick + way + STOP.block.long, mouth = GROOVE.wide - 2 * GROOVE.deep, clip = GROOVE.deep - CLIP.play;
     return {
       wall: FRAME.wall, ledge: FRAME.ledge, back: FRAME.back, floor: FRAME.floor, body: [round(body.w), round(body.d)],      // the drawer's body without its rails: it begins behind the front, y = front.thick, and stands at z = wall + ledge
-      front: { thick: FRONT.thick, x: FRONT.play, z: UNDER, w: round(w - 2 * FRONT.play), h: round(h - FRONT.play - UNDER), hood: FRONT.hood },      // it begins at the drawer's underside, or the drawer couldn't lie on the bed: under it the frame's lower edge shows
+      front: { thick: FRONT.thick, x: FRONT.play, z: UNDER, w: round(w - 2 * FRONT.play), h: round(h - FRONT.play - UNDER), hood: FRONT.hood, lip: FRONT.lip, top: round(Math.min(h - FRONT.play - UNDER, FRONT.highest)) },      // it begins at the drawer's underside, or the drawer couldn't lie on the bed: under it the frame's lower edge shows. top: of its hood, over the drawer's underside
       rail: { ...RAIL },
-      stop: { way, inside: round(body.d - way), block: { ...STOP.block, y: FRONT.thick }, bump: { ...STOP.bump, y: round(bump) }, tongue: { thick: STOP.tongue.thick, y: round(bump - STOP.tongue.long), long: round(STOP.tongue.long + STOP.bump.long) }, end: STOP.end },      // way: so far it comes out. Each y: where it begins, with the drawer shut. The tongue's root is in front, its bump at its loose end
+      stop: { way, inside: round(body.d - way), block: { ...STOP.block, y: FRONT.thick }, bump: { ...STOP.bump, y: round(bump) }, tongue: { thick: STOP.tongue.thick, slant: STOP.tongue.slant, y: round(bump - STOP.tongue.long), long: round(STOP.tongue.long + STOP.bump.long) }, end: STOP.end },      // way: so far it comes out. Each y: where it begins, with the drawer shut. The tongue's root is in front, its bump at its loose end
       groove: { ...GROOVE, mouth: round(mouth) },      // in the middle of each outside face, all along; mouth: how wide it is at the face
       clip: { long: Math.min(CLIP.long, round(d - FRONT.thick)), high: round(2 * clip), wide: round(mouth + 2 * clip - 2 * Math.SQRT2 * CLIP.play), waist: round(mouth - 2 * Math.SQRT2 * CLIP.play) },
     };
@@ -271,7 +271,7 @@ const Fit = (() => {
     }
     says.push(`The hood stands out ${FRONT.hood} mm more.`, `${count} ${count === 1 ? "round weighs" : "rounds weigh"} about ${weight(count * cal.round_g)}. No load was tested.`, "Hold the frame while the drawer is out: a single one tips.");
     const [w, d] = size;
-    return planOf("drawer", cal, { size, room: [FRAME.wall + FRAME.side, FRONT.thick, w - FRAME.wall - FRAME.side, d - FRAME.behind - FRAME.back], hole, count, most, block: blockOver(FRAME.floor, cal), ...measures(size), beds: drawerBeds(size), says });      // block: how high the holes' block is, over the drawer's underside
+    return planOf("drawer", cal, { size, room: [FRAME.wall + FRAME.side, FRONT.thick, w - FRAME.wall - FRAME.side, d - FRAME.behind - FRAME.back], hole, count, most, block: blockOver(FRAME.floor, cal), name: NAME, ...measures(size), beds: drawerBeds(size), says });      // block: how high the holes' block is, over the drawer's underside; name: how deep it is cut, in the front
   }
 
   // ------------------------------------------------------------------ a pocket holder: a box with a neck, and a cap over it
