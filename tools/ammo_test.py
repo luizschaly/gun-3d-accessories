@@ -89,6 +89,31 @@ def test_load_stops():
             raise AssertionError("a table with a fault was handed out")
 
 
+def stops(text):                                                     # what load() says of a file with this text
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "calibers.json"
+        path.write_text(text)
+        try:
+            ammo.load(path)
+        except SystemExit as e:
+            assert str(e).startswith(f"{path}:"), str(e)
+            return str(e)
+    raise AssertionError(f"handed out: {text[:60]}")
+
+
+def test_not_json():
+    assert "line 2" in stops('{"calibers": [\n  {"id" "9mm-luger"}\n]}')
+
+
+def test_no_list():
+    for text in ('{}', '[]', '{"calibers": {}}', '{"calibers": []}'):
+        assert 'no "calibers" list' in stops(text), text
+
+
+def test_not_an_object():
+    assert ammo.problems([T["9mm-luger"], "45-acp", None]) == ["entry 2: is not an object", "entry 3: is not an object"]
+
+
 def test_generators_read_it():                                       # a tray's and a drawer's hexagon; a drawer's and a can's round hole
     entry = T["9mm-luger"]
     config = {k: entry[k] for k in ("id", "name", "label", "cartridge")}        # as in a config.json: no clearance

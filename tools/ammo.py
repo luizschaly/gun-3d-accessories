@@ -1,4 +1,4 @@
-"""calibers.json, checked: the one Python reader of the table of ammo sizes. Sizes are in mm, weights in g.
+"""calibers.json, checked: how the generators and the sorter read the table of ammo sizes. Sizes are in mm, weights in g.
 
     ammo.load()              the entries by id, in the file's order; stops with a line for each fault
     ammo.problems(entries)   those lines, "<id>: <field> <what is wrong>"; none when all is well
@@ -58,6 +58,9 @@ def faults(entry):
 def problems(calibers):
     out, seen = [], set()
     for n, entry in enumerate(calibers, 1):
+        if not isinstance(entry, dict):
+            out.append(f"entry {n}: is not an object")
+            continue
         cid = entry.get("id")
         if not isinstance(cid, str) or not cid:
             cid = f"entry {n}"
@@ -73,7 +76,13 @@ def problems(calibers):
 @cache
 def load(path=ROOT / "calibers.json"):
     """The same dicts on every call."""
-    calibers = json.loads(Path(path).read_text())["calibers"]
+    try:
+        table = json.loads(Path(path).read_text())
+    except json.JSONDecodeError as e:
+        raise SystemExit(f"{path}: not valid JSON, line {e.lineno}: {e.msg}") from None
+    calibers = table.get("calibers") if isinstance(table, dict) else None
+    if not isinstance(calibers, list) or not calibers:
+        raise SystemExit(f'{path}: there is no "calibers" list, or it is empty')
     wrong = problems(calibers)
     if wrong:
         raise SystemExit(f"{path}:\n  " + "\n  ".join(wrong))

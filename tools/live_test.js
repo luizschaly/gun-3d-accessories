@@ -54,8 +54,10 @@ async function pour(wasm, js, seconds, then = async () => {}) {
   // ---- ten pours, each from its own seed: which case errs in one is chance
   { const seeds = Array.from({ length: 10 }, (_, k) => 4712 + k), sunk = [], shot = [], pressed = []; let right = 0, most = 0, fastest = 0;
     const FLOOR = .8;                                    // of a box, mm over the table: a case that lies on it is sunk when it is more than half as deep in it
-    const FALL = Math.sqrt(2 * 9.81 * .3);               // m/s: what a case has at the table that fell from the highest place one is let go at, 300 mm; the cup's rim turns at .13
-    const PRESS = 3 * 2 * ids.reduce((a, c) => a + sizes[c].case_g, 0) * 9.81e-3;      // N: three times what all fourteen weigh. More can't press on one that lies in a box, also wedged between others
+    // FALL and PRESS are alarm limits, not bounds the model keeps: they hold for these ten seeds only, and other seeds can fail them. Two known faults: a case
+    // squeezed at the chute's mouth shoots out (up to 9 m/s), and two cases stuck end to end press each other (97.5 N)
+    const FALL = Math.sqrt(2 * 9.81 * .3);               // m/s: a fall from the highest place a case is let go at, 300 mm; the cup's rim turns at .13
+    const PRESS = 3 * 2 * ids.reduce((a, c) => a + sizes[c].case_g, 0) * 9.81e-3;      // N: three times what all fourteen weigh: well over what others can rest or wedge on one that lies in a box
     for (const s of seeds) {
       let t = 0, f = null, now = null, before = null; const home = new Map(); seed = s;
       const place = (m, i) => [0, 1, 2].map(k => m.pose[6 * i + k] + m.pose[6 * i + 3 + k] * live.cases[i][1] / 2), ask = machine(m => {

@@ -22,7 +22,6 @@ blind holes under the tray above. The same rail column file goes at both ends. T
 it prints.
 """
 import itertools
-import json
 import math
 import sys
 from pathlib import Path
