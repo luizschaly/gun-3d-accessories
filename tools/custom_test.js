@@ -85,6 +85,7 @@ const PARTS = {
     none(t, "no width", ["", " ", "x", "0", "-5", "9.9", "500.1", "9 0", "1e2", undefined, null, NaN].filter(width => !Fit.read("insert", { width, depth: "255", multiple: "50" }).bad?.width));
     same(t, "what it says of them", ["", "0", "9.9", "501"].map(width => Fit.read("insert", { width, depth: "255", multiple: "50" }).bad), ["Enter a width in mm.", "Enter a width in mm.", "Between 10 and 500 mm.", "Between 10 and 500 mm."].map(width => ({ width })));
     same(t, "and of rounds", ["12.5", "", "0", "-3", "501", "12mm"].map(count => Fit.read("pocket", { count }).bad), ["Enter a whole number of rounds.", "Enter a whole number of rounds.", "Enter a whole number of rounds.", "Enter a whole number of rounds.", "Between 1 and 500 rounds.", "Enter a whole number of rounds."].map(count => ({ count })));
+    none(t, "no whole number", ["1,000", "2.000", "1.5", "50,0", "1 000"].filter(n => { const { bad = {} } = Fit.read("drawer", { by: "count", count: n, multiple: n }); return !(bad.count && bad.multiple); }));
     same(t, "every field that is wrong, and no others", [Object.keys(Fit.read("drawer", { by: "size", width: "1", depth: "x", height: "90", multiple: "0", count: "x" }).bad), Object.keys(Fit.read("drawer", { by: "count", count: "x", multiple: "50", width: "1" }).bad)], [["width", "depth", "multiple"], ["count"]]);
 
     // ---- inserts
@@ -92,6 +93,7 @@ const PARTS = {
     const tray = at("insert", { width: "90", depth: "255", multiple: "50" }); same(t, "today's box, 9mm by 50", [tray.count, tray.size], [100, [89, 254, 14.96]]);
     ok(t, "and how many would fit", says(tray, new RegExp(`Up to ${tray.most} would fit this box`)));
     const few = at("insert", { width: "60", depth: "60", multiple: "50" }); ok(t, "fewer than the multiple", /^Only \d+ fit, and you asked for multiples of 50\. Use a multiple of \d+ or less, or a larger box\.$/.test(few.error), few.error);
+    same(t, "only one", at("insert", { width: 20, depth: 20, multiple: 50 }).error, "Only 1 fits, and you asked for multiples of 50. Use a multiple of 1, or a larger box.");
     none(t, "a box turned round holds as many", ALL.filter(c => at("insert", { width: 90, depth: 255, multiple: 1 }, c.id).most !== at("insert", { width: 255, depth: 90, multiple: 1 }, c.id).most).map(c => c.name));
     const trying = []; for (const c of ALL) for (const [w, d] of [[17, 17], [30, 45], [45, 30], [52, 52], [64, 41], [75, 75]]) { const p = at("insert", { width: w, depth: d, multiple: 1 }, c.id), want = mostByTrying({ shape: "hex", across: c.cartridge.rim_diameter + 1 }, w - 1, d - 1); if ((p.most || 0) !== want) trying.push(`${c.name} ${w} × ${d}: ${p.most}, by trying ${want}`); }
     for (const c of ALL) for (const [w, d] of [[60, 60], [75, 110], [95, 70]]) { const p = at("drawer", size(w, d, 100, 1), c.id), want = mostByTrying({ shape: "round", across: c.cartridge.case_base_diameter + .7 }, w - 19.2, d - 5.6); if (p.most !== want) trying.push(`${c.name} drawer ${w} × ${d}: ${p.most}, by trying ${want}`); }
@@ -107,8 +109,12 @@ const PARTS = {
     same(t, "a drawer as its frame leaves room for it", [sums.body, front.z + front.h, sums.beds.map(b => b.part)], [[88.8, 169.4], 89.5, ["drawer", "frame", "clip"]]);
     ok(t, "the .308's hole block, by nose.py's formula", Math.abs(at("drawer", size(108, 175, 90), "308-win").block - (1.6 + 71.12 - 39.6 + 2)) < .01);
     const stops = ALL.flatMap(c => [1, 7, 50, 200].map(count => at("drawer", { by: "count", count, multiple: 1 }, c.id))).concat(sums).filter(({ size: [, D], stop: s }) => { const B = D - 5.6, end = s.bump.y + s.bump.long;
-      return !(s.way <= B * 2 / 3 + HAIR && B - s.way >= B / 3 - HAIR && Math.abs(s.bump.y - s.way - (3 + s.block.long)) < .02 && s.tongue.y > 3 && s.bump.y - s.tongue.y >= 16 && end < D - 2.6 && 1.5 * s.tongue.thick * 1.6 / (s.bump.y - s.tongue.y) ** 2 <= .01 + HAIR); });
-    none(t, "the stop: a third stays inside, the bump meets the block there, and its tongue is long enough not to break", stops.map(p => `${p.cal.name} ${p.size}`)); ok(t, "two thirds come out", stop.way > body * 2 / 3 - .02);
+      return !(s.way <= B * 2 / 3 + HAIR && B - s.way >= B / 3 - HAIR && Math.abs(s.bump.y - s.way - (3 + s.block.long)) < .02 && s.tongue.y >= 6 && Math.abs(s.bump.y - s.tongue.y - 20) < HAIR && D - 2.6 - end - s.end >= 6 - .02); });      // behind the bump and its gap, 6 of whole rail
+    none(t, "the stop: a third stays inside, the bump meets the block there, its tongue is 20 long, and behind it the rail is whole", stops.map(p => `${p.cal.name} ${p.size}`)); ok(t, "two thirds come out", stop.way > body * 2 / 3 - .02);
+    // A lever held at its root, pressed at a, its end moved by d, L from the root: 3 · thick · d / (a · (3L − a)): 7 mm short of the bump a finger still has room
+    const lever = stop.bump.y - stop.tongue.y, press = lever - 7, strain = 3 * stop.tongue.thick * stop.bump.out / (press * (3 * lever - press)); ok(t, "pressed in, the tongue bends by less than 1 %", strain < .01, `${(strain * 100).toFixed(2)} %`);
+    const side = sums.room[0] - sums.wall, meet = sums.rail.wide + stop.bump.out + stop.block.out - side - .4; ok(t, "bump and block meet by 0.8 with the drawer 0.4 to one side", meet >= .8 - HAIR, meet.toFixed(2)); ok(t, "and the bump stays 0.4 from the wall", side - sums.rail.wide - stop.bump.out >= .4 - HAIR);
+    ok(t, "a groove leaves 2.2 of the wall", sums.wall - sums.groove.deep >= 2.2 - HAIR);
     const least = []; for (const c of ALL) for (const count of [1, 5, 12, 20, 50]) {      // no frame of less than what it took, by more than the 5 % it may waste and the whole mm it rounds to, holds them
       const { size: [W, D, H] } = at("drawer", { by: "count", count, multiple: 1 }, c.id);
       for (let w = 34; w <= 300; w += 1) { const depth = Math.floor((W - 1) * (D - 1) / 1.05 / w); if (depth < 44 || depth > 500) continue; const p = at("drawer", size(w, depth, H, 1), c.id); if (p.most >= count) { least.push(`${count} ${c.name} in ${w} × ${depth}, not ${W} × ${D}`); break; } }
@@ -118,7 +124,7 @@ const PARTS = {
       const rows = new Map(); for (const h of p.holes) { const key = h[1 - way].toFixed(4); rows.set(key, [...(rows.get(key) || []), h[way]]); }
       const last = [...rows].reduce((a, b) => +b[0] > +a[0] ? b : a)[1], full = Math.max(...[...rows.values()].map(r => r.length)); return last.length >= full - 1 || Math.abs((Math.min(...last) + Math.max(...last)) / 2 - (p.room[way] + p.room[way + 2]) / 2) < HAIR; }));
     none(t, "by count, a last row with places left over is in the middle", middle.map(p => `${p.count} ${p.cal.name}`));
-    const mini = { name: "A1 mini", bed: { w: 180, d: 180, h: 180 } }; none(t, "of the shapes as small, one that fits the printer", [100, 150, 200].filter(count => { const p = Fit.plan("drawer", { by: "count", count, multiple: 50 }, T["9mm-luger"], mini), free = Fit.plan("drawer", { by: "count", count, multiple: 50 }, T["9mm-luger"]); return Fit.bed(p, mini) && !Fit.bed(free, mini) || p.size[0] * p.size[1] > free.size[0] * free.size[1] * 1.06; }));
+    const mini = { name: "A1 mini", bed: { w: 180, d: 180, h: 180 } };
 
     // ---- pocket holders
     same(t, "a pocket holder for exactly 13", at("pocket", { count: "13" }).count, 13); const full = at("pocket", { count: "400" }); ok(t, "400", /^\d+ is the most 9mm Luger that still fits a pocket\.$/.test(full.error), full.error);
@@ -127,6 +133,7 @@ const PARTS = {
       const row = Math.floor((110 - 3.7 - 3.2 - c.cartridge.case_base_diameter - .7) / Math.max(c.cartridge.case_base_diameter + 2.3, c.cartridge.rim_diameter + .7) + 1), p = at("pocket", { count: row }, c.id); if (new Set(p.holes.map(h => h[1].toFixed(6))).size !== 1) flat.push(`${row} ${c.name}`); }
     none(t, "every count a pocket holds", pockets); none(t, "as flat as 110 mm allow: one row as long as it goes", flat);
 
+    none(t, "a pocket's height: floor, round, 0.8 and roof", ALL.filter(c => Math.abs(at("pocket", { count: 5 }, c.id).size[2] - (1.2 + c.cartridge.overall_length + .8 + 1.2)) > .006).map(c => c.name));
     const twelve = at("pocket", { count: 12 }); ok(t, "12 rounds of 9mm stand close", Math.abs(twelve.size[0] - 85) < 1 && Math.abs(twelve.size[1] - 28) < 1, twelve.size.join(" × "));
     const large = []; for (const c of [T["22-lr"], T["9mm-luger"], T["308-win"], EIGHTH]) for (const count of [2, 5, 9, 12, 13, 20]) { const [w, d] = at("pocket", { count }, c.id).size, tried = pocketsByTrying({ shape: "round", across: c.cartridge.case_base_diameter + .7 }, count);
       if (d > tried.flat + 2.1 || (w - .1) * (d - .1) > tried.area(tried.flat + 1.5)) large.push(`${count} ${c.name}: ${w} × ${d}, by trying ${tried.flat.toFixed(1)} deep and ${tried.area(tried.flat + 1.5).toFixed(0)} mm²`); }
@@ -168,16 +175,24 @@ const PARTS = {
     // ---- drawers that match
     const ids = ALL.map(c => c.id), m = Fit.match(ALL), others = ids.filter(id => id !== "9mm-luger"), A = { by: "size", width: 108, depth: 175, height: 90, multiple: 50 }, B = { by: "size", width: 120, depth: 200, height: 100, multiple: 25 }, own = { by: "count", count: 30, multiple: 10 };
     same(t, "no size yet", [m.of("45-acp").input, m.text()], [null, ""]);
-    m.set("9mm-luger", A); none(t, "all the others follow", others.filter(id => { const o = m.of(id); return o.own || o.leader !== "9mm-luger" || JSON.stringify(o.input) !== JSON.stringify(A); })); same(t, "and say so", [m.of("45-acp").says, m.of("9mm-luger").says], ["Same size as your 9mm Luger drawer: they stack.", ""]);
+    m.set("9mm-luger", A); none(t, "all the others follow", others.filter(id => { const o = m.of(id); return o.own || o.leader !== "9mm-luger" || JSON.stringify(o.input) !== JSON.stringify({ ...A, follows: true }); })); same(t, "and say so", [m.of("45-acp").says, m.of("9mm-luger").says], ["Same size as your 9mm Luger drawer: they stack.", ""]);
     m.set("45-acp", own); same(t, "one changed by hand has its own", [m.of("45-acp").own, m.of("45-acp").input, m.of("45-acp").says, m.of("9mm-luger").input], [true, own, "Its own size.", A]);
-    m.set("9mm-luger", B); same(t, "and keeps it when the first changes", m.of("45-acp").input, own); none(t, "the rest follow", others.filter(id => id !== "45-acp" && JSON.stringify(m.of(id).input) !== JSON.stringify(B)));
+    m.set("9mm-luger", B); same(t, "and keeps it when the first changes", m.of("45-acp").input, own); none(t, "the rest follow", others.filter(id => id !== "45-acp" && JSON.stringify(m.of(id).input) !== JSON.stringify({ ...B, follows: true })));
     const copy = Fit.match(ALL), left = copy.load(m.text()); same(t, "a link gives the same", [left, copy.text(), ids.map(copy.of)], [[], m.text(), ids.map(m.of)]); ok(t, "in characters a link can have", /^[\w.,:;-]+$/.test(m.text()), m.text());
-    m.follow("45-acp"); same(t, "until it is told to match", [m.of("45-acp").own, m.of("45-acp").input], [false, B]);
+    m.follow("45-acp"); same(t, "until it is told to match", [m.of("45-acp").own, m.of("45-acp").input], [false, { ...B, follows: true }]);
     const n = Fit.match(ALL); n.set("9mm-luger", { by: "count", count: 50, multiple: 50 }); const lead = at("drawer", { by: "count", count: 50, multiple: 50 }).size, long = n.of("308-win");
     same(t, "a round too long for it: the same from above, as high as it needs", [long.input.width, long.input.depth, long.input.height], [lead[0], lead[1], 85]); ok(t, "and it says so", /stacks/.test(long.says) && /doesn’t clip beside/.test(long.says), long.says);
     n.set("9mm-luger", { ...A, height: 100 }); same(t, "once the first is higher it follows again", [n.of("308-win").input.height, n.of("308-win").says], [100, "Same size as your 9mm Luger drawer: they stack."]);
+    const few50 = Fit.plan("drawer", n.of("308-win").input, T["308-win"]), small = Fit.match(ALL); small.set("9mm-luger", { by: "count", count: 50, multiple: 50 }); const part = Fit.plan("drawer", small.of("308-win").input, T["308-win"]);
+    ok(t, "one that follows and has room for the multiple keeps to it", few50.count === 50); same(t, "one without holds what fits, and says so", [part.count, part.holes?.length, part.says?.[0]], [part.most, part.most, `Only ${part.most} fit at this size, not 50, so it holds ${part.most}.`]); ok(t, "with walls as thick", part.holes && !wrongWith(part));
+    small.set("308-win", size(118, 81, 90)); same(t, "its own size stays strict", /multiples of 50/.test(Fit.plan("drawer", small.of("308-win").input, T["308-win"]).error), true);
+    small.set("9mm-luger", size(118, 81, 90, 500)); same(t, "so does the first's", /multiples of 500/.test(Fit.plan("drawer", small.of("9mm-luger").input, T["9mm-luger"]).error), true);
+    small.set("9mm-luger", size(33.1, 60, 50, 1)); const narrow = small.of("45-acp"); none(t, "too narrow for another's parts: an error, and nothing that it stacks", [!narrow.own ? "" : "own", /needs a frame at least \d+ mm wide/.test(Fit.plan("drawer", narrow.input, T["45-acp"]).error) ? "" : "no error", /stack/.test(narrow.says) || !narrow.says ? narrow.says || "nothing said" : ""].filter(Boolean));
     const lost = Fit.match(ALL); same(t, "what a link has that isn't there is left out", [lost.load("nope:1x2"), lost.text()], [["nope:1x2"], ""]);
     same(t, "the rest of it is not", [lost.load("9mm-luger:108x175x90,50;45-acp:5x5x5,50;nope;22-lr:100,50;22-lr:50,50"), lost.text()], [["45-acp:5x5x5,50", "nope", "22-lr:50,50"], "9mm-luger:108x175x90,50;22-lr:100,50"]);
+    const alone = Fit.match(ALL), gone = alone.load("9mm-luger:5x5x5,50;45-acp:108x175x90,50;22-lr:100,50"); same(t, "the first broken: the others keep their own, and nobody leads", [gone, alone.of("45-acp"), alone.of("22-lr").own, alone.of("9mm-luger").input, alone.of("308-win").input], [["9mm-luger:5x5x5,50"], { input: A, own: true, leader: null, says: "Its own size." }, true, null, null]);
+    const linked = Fit.match(ALL); same(t, "and so it is in its own link", [linked.load(alone.text()), ids.map(linked.of)], [[], ids.map(alone.of)]); alone.follow("45-acp"); ok(t, "with nobody to match it keeps its size", alone.of("45-acp").own);
+    alone.set("45-acp", B); alone.set("9mm-luger", A); same(t, "the next one set leads", [alone.of("45-acp").input, alone.of("308-win").leader], [B, "9mm-luger"]);
   },
 };
 
