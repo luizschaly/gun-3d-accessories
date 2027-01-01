@@ -51,6 +51,7 @@ A new page, **Custom size**, beside Editor and Playground in the viewer, for the
 
 ## Drawers that match
 Drawers of several calibers should stack, so they share one outside size.
+- The size the page opens with is provisional: the first caliber changed by hand leads, whichever it is, and the former one follows it. A download, or a link that names sizes, makes the size on show count as chosen.
 - The size set for one caliber, by size or by count, becomes the size of every other caliber's frame. Each then holds as many of its own rounds as fit, by the same multiple;
   where not even one multiple fits, as many as fit, and the page says so: no caliber is left without a drawer because it follows.
 - A caliber whose size or count is changed by hand keeps its own from then on. Nothing sets it back: not a change to the shared size, nor another caliber. Its change doesn't touch the others either.

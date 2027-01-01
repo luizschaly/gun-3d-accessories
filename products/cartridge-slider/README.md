@@ -15,6 +15,22 @@ for what a hand does. Print the three tests first. v12's parts don't fit v13's.
 
 **It has to be tied to a wall.** By itself a column tips easily: read [Standing and tipping](#standing-and-tipping) before you fill a drawer.
 
+## Your own size
+
+The viewer's page [**Custom size**](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/custom) ([how to use it](../../docs/viewer.md#custom-size)) makes a drawer for your own count of rounds, or for a frame of your own width,
+depth and height: a drawer, a frame of its own and two clips. Drawers of several calibers take [one size](../../docs/viewer.md#custom-size), so they stack.
+
+It is a simpler design than the one on this page: **no knob or lock, no seal, silica or foam, no handle, no feet and no wall tie**, and one drawer to a frame. The drawer has a hood to pull. The two clips join custom frames, above or below one
+of the same width and depth, beside one of the same height and depth. **They don't fit the ready-made frames**, and nothing else of these does.
+
+- **To take the drawer out,** push it in a little, press both tongues in and pull.
+- **Hold the frame while a single drawer is out:** it tips. Nothing here ties it to a wall, and no sum says how high a stack of them may stand.
+
+**Not printed, and no load tested.** Every fit is an estimate. The stop's two tongues bend each time a drawer comes out: by our sums they stretch by up to about 1.3 %, which your plastic has to take. The clips, the weight a drawer carries and large sizes are untried.
+
+Sliced in PrusaSlicer 2.7.2 without supports: the tongues come out as unbroken lines with their slots open, and the frames and clips gave no warning. A very small drawer (one to three 9mm) got "Low bed adhesion": print it with a brim. Some drawers with a
+tall front got "Thin fragile part".
+
 ## What fits where
 
 | Caliber | Drawer | Rounds in a drawer | Rounds in a frame | Room over the round | Free at the first stop |

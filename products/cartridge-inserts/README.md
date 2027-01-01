@@ -13,6 +13,15 @@ positions, finger notches, silica cassette, rail columns and stacking:
 The foam deck was a product of its own, the foam cartridge inserts (v1 to v4), until it became this variant; its old
 viewer links open it here.
 
+## Your own size
+
+The viewer's page [**Custom size**](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-inserts/custom) ([how to use it](../../docs/viewer.md#custom-size)) makes an insert for a box of your own: type the inside width and depth,
+and it holds the largest multiple (50 at first) that fits. It is one piece, 0.5 mm smaller than the box on each side, with six-sided holes as in these trays and the caliber's name where there is room.
+
+It is simpler than the ready-made tray: **no silica cassette, no rail columns, so nothing stacks on it, and no foam deck.** Finger notches are there only when they cost no rounds.
+
+**Not printed.** Every fit is an estimate, the play in the box and in the holes too, and large sizes least of all. Three sizes were sliced in PrusaSlicer 2.7.2 without a warning (9mm for a 90 × 255 and a 40 × 40 mm box, .308 for 90 × 255).
+
 ## Current design: v10 (centre cassette and rail columns)
 
 Each layer is **one tray**, then the supports that carry the tray above: **one silica cassette** in the band around

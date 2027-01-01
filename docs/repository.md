@@ -6,7 +6,7 @@ What is in the folders of [the source](https://github.com/luizschaly/gun-3d-acce
 
 | Where | What |
 |---|---|
-| `products.json` | The products and their categories (the home page, the menus and the search list them by it), and where retired product links go ("moved") |
+| `products.json` | The products and their categories (the home page, the menus and the search list them by it), and where retired product links go ("moved"), and which have the viewer's Custom size ("custom") |
 | `calibers.json` | The seven calibers: id, name, label, colour, other names of the same cartridge (for the search), cartridge dimensions, a round's and an empty case's typical weight, how much wider than the rim or the case its holes are (`clearance`), how much shorter a fired case can be (`fired_shorter`) |
 | `products/<product>/` | One folder per product: README.md, config.json, generator/, models/, viewer-meshes/ |
 | `calibration/` | One print that checks the fits of the trays and the slider (pins, pocket, split joint, runner, frame corners, clip) before a set |
@@ -21,6 +21,7 @@ What is in the folders of [the source](https://github.com/luizschaly/gun-3d-acce
 | `tools/ammo.py` | Reads calibers.json for every generator and the sorter's test, and stops when a size is missing or can't be right |
 | `tools/ammo_test.py` | Checks that, and that they all use the table's sizes (python) |
 | `tools/configpack.py` | Reads and writes the packed config.json files (templates, variants; see products/README.md) |
+| `tools/letters.py` | Writes viewer/letters.js, the letters that Custom size cuts into its parts |
 | `tools/print_3mf.py` | Writes the print-ready 3MF projects (one per print) from the STL files |
 | `tools/viewer_meshes.py` | Makes the small copies of the models the viewer downloads |
 | `tools/strips.py` | Orders a mesh's triangles and vertices so the two above write small files |
@@ -35,6 +36,7 @@ What is in the folders of [the source](https://github.com/luizschaly/gun-3d-acce
 | `tools/slicer_check.py` | Slices those files with PrusaSlicer and OrcaSlicer and compares what comes out with what should (python, the slicers) |
 | `tools/strength_test.js` | Checks the viewer's stress sums against exact answers (node) |
 | `tools/carve_test.js` | Checks the viewer's Editor against volumes worked out by hand (node) |
+| `tools/custom_test.js` | Checks Custom size's sums and shapes, for every caliber over many sizes and counts (node) |
 | `tools/build_wasm.sh` | Builds the C++ part of Stress |
 | `tools/pictures.js` | Takes the website's pictures from the viewer (node, Playwright) |
 
@@ -64,7 +66,7 @@ python3 tools/build_all.py
 
 It runs every generator in the order they depend on each other (cartridge inserts, their split halves and the foam deck; the
 cartridge slider with both drawers; the pocket can; the cartridge sorter's parts, but not its recorded pours: those take minutes; the calibration plate), then the steps listed above, from
-`print_3mf.py` to `check.py`. It takes about 8 minutes on four cores, and with nothing changed it leaves `git status` clean.
+`letters.py` and `print_3mf.py` to `check.py`. It takes about 8 minutes on four cores, and with nothing changed it leaves `git status` clean.
 The generators need manifold3d, trimesh, numpy, matplotlib and mujoco, and `print_3mf.py` needs deflate.
 
 ## Publish the STL files

@@ -1,13 +1,13 @@
 # Gun 3D accessories
 
 3D-printable cartridge storage: Python generators (manifold3d, trimesh) write STL/3MF files and each product's
-`config.json`, and a WebGL viewer without a build step (`viewer.html` + `viewer/`; its libraries are MuJoCo, for Try it, and Manifold, for the Editor) shows them.
+`config.json`, and a WebGL viewer without a build step (`viewer.html` + `viewer/`; its libraries are MuJoCo, for Try it, and Manifold, for the Editor and Custom size) shows them.
 The printing list (`print.html` + `print/`) takes pieces of any product, lays them out for the reader's printer and guides them through printing and assembly. GitHub Pages serves `main`:
 the home page (`index.html`, a product browser), the viewer, and the README.md files and `docs/` as web pages (Jekyll).
 
 ## Map
 
-- `products.json`: the products and their categories (the home page, the menus and the search list them by it); `moved` sends retired product links to a variant.
+- `products.json`: the products and their categories (the home page, the menus and the search list them by it); `moved` sends retired product links to a variant; `custom` (`insert`, `drawer`, `pocket`) gives a product the viewer's Custom size page.
 - `calibers.json`: the seven calibers' name, label, colour, cartridge dimensions, a round's and an empty case's typical weight, the clearance of its holes (`clearance.over_rim`,
   `over_case`), how much shorter a fired case can be (`fired_shorter`), and other names of the same
   cartridge (`also`, for the home page's search; never another cartridge). The generators and the sorter's test read it only through `tools/ammo.py`, which checks it and stops at a missing or impossible size;
@@ -29,8 +29,8 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
   viewer's Simulate page (`pours/`: `<seed>.pour.gz`, and beside it `<seed>.rubs.gz`, what touched; about 15 min; rerun it after any change to the test, to `sorter.py` or to a case's size in `calibers.json`, then `build.py`). `simulation/live.py` is the same machine for its Try it in the viewer (`live.json`, which `build.py` writes).
 - `calibration/`: one plate that tests the fits of the trays and sliders (not the sorter's or the can's). Its README maps each test to the constant it tunes.
 - `tools/`: `build_all.py` (rebuild everything), `ammo.py` (reads and checks `calibers.json`; test: `python3 tools/ammo_test.py`), `pool.py` (one caliber per process; the generators use it), `configpack.py` (config read/write), `print_3mf.py`, `profiles.py` (the print profiles),
-  `viewer_meshes.py`, `strips.py` (the order those two write meshes in; test: `python3 tools/strips_test.py`), `estimates.py`, `rubs.py` (where parts rub: the generators write it, `check.py` tests it), `pages.py` (the home page's cards, the docs' tables, navbars and search), `stamp.py`, `check.py`, `releases.py` (the STL files, in GitHub releases), `build_wasm.sh` (Stress's C++),
-  `pictures.js` (takes the website's pictures from the viewer, and prints their place in the cards for `site/home.css`), `site_test.js` (the website in a browser), `parts_test.js` (the two readers of a product's parts), `friction_test.js` (the drag sums and every product's rubs), three node tests of the viewer's workers: `strength_test.js` (Stress), `carve_test.js` (Editor), `live_test.js` (the sorter's Try it),
+  `letters.py` (the letters of Custom size, to `viewer/letters.js`), `viewer_meshes.py`, `strips.py` (the order those two write meshes in; test: `python3 tools/strips_test.py`), `estimates.py`, `rubs.py` (where parts rub: the generators write it, `check.py` tests it), `pages.py` (the home page's cards, the docs' tables, navbars and search), `stamp.py`, `check.py`, `releases.py` (the STL files, in GitHub releases), `build_wasm.sh` (Stress's C++),
+  `pictures.js` (takes the website's pictures from the viewer, and prints their place in the cards for `site/home.css`), `site_test.js` (the website in a browser), `parts_test.js` (the two readers of a product's parts), `friction_test.js` (the drag sums and every product's rubs), node tests of the viewer: `strength_test.js` (Stress), `carve_test.js` (Editor), `live_test.js` (the sorter's Try it), `custom_test.js` (Custom size),
   and for `print/`: `print_test.js` (node) and `slicer_check.py` (its files sliced).
 - `index.html` + `site/`: the home page, and the look and behaviour every page shares, the viewer included (`site.css`, `site.js`, `fonts/`); see `site/README.md`.
   The home page's cards are written by `tools/pages.py` from `products.json`, the configs and a product's words in `_data/docs.json`. Their live 3D is `site/spin.js`, drawn by six of
@@ -41,7 +41,8 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
   It writes a slicer only the settings that slicer was seen to keep (`ThreeMF.PROVEN`); the rest it says in words.
 - `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html` (`select.js`: pieces hidden or alone; `friction.js`: where parts rub; `motion.js`: pause and speeds), its styles, and `mujoco/` and `manifold/`, the published libraries (don't read or edit them) (see `viewer/README.md`);
   every page of it shows one card, one face at a time (`card.js`; the faces are in `viewer.html`, `data-face`);
-  manual in `docs/viewer.md`. Its page `assemble` (how a product goes together, in 3D) has no tab: the guide leads there.
+  manual in `docs/viewer.md`. Its page `custom` (Custom size) makes parts for a typed size or count, apart from the generators: `fit.js` (the sums), `make.js` (the shapes, in a worker), `custom.js`
+  (the page), `letters.js` (written by `tools/letters.py`; nothing else writes it). Its page `assemble` (how a product goes together, in 3D) has no tab: the guide leads there.
 - Each product's `README.md` is the design record: what was decided, what is untested.
 
 ## Generated: don't hand-edit, don't read whole
@@ -88,6 +89,8 @@ git status                        # with no design change, nothing may differ
   `strength.cpp`: `sh tools/build_wasm.sh` first (it needs `pip install ziglang`), and both `node tools/strength_test.js` and `… plain`.
 - After a change to how `config.js` or `configpack.py` reads parts: `node tools/parts_test.js`; to `friction.js` or a product's rubs: `node tools/friction_test.js`.
 - After a change to `machine.js` or to the sorter: `node tools/live_test.js`.
+- After a change to `fit.js`, `make.js` or `letters.js`, or to `calibers.json`: `node tools/custom_test.js` (about 5 min; `… sums` is the sums alone), and `node tools/site_test.js custom` (also after `custom.js`). The shapes are
+  sliced by hand: after a change to them, slice some again.
 - After any change in `viewer/`, `site/` or `print/`: `node tools/site_test.js` (Playwright; over ten minutes without a graphics card, so run it
   in the background). It works every product, both variants, every page and step of the viewer, the printing list and its guide, a phone size, windows of every width, the styles,
   old links and the home page; `node tools/site_test.js assemble` runs one part:

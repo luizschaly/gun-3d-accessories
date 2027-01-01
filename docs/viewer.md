@@ -1,7 +1,7 @@
 # The 3D viewer
 
 `viewer.html` has its own renderer: no install, no build step, and two libraries, each loaded only when it is first needed: the
-physics engine behind [Try it](#try-it-trays-and-sliders) (the [sorter's](#try-it-the-sorter) too) and the solid modeller behind the [Editor](#editor). It needs a browser with
+physics engine behind [Try it](#try-it-trays-and-sliders) (the [sorter's](#try-it-the-sorter) too) and the solid modeller behind the [Editor](#editor) and [Custom size](#custom-size). It needs a browser with
 WebGL 2. Its code is in [`viewer/`](../viewer/) (see [`viewer/README.md`](../viewer/README.md)). It shows the models of every product.
 
 - **Online:** https://luizschaly.github.io/gun-3d-accessories/viewer.html, published by GitHub Pages from `main` a minute
@@ -21,7 +21,7 @@ corner shows which way you look: click a side to look from there.
 - **See only some of the pieces:** hold Ctrl (Cmd on a Mac), click them, and let go: [below](#see-only-some-of-the-pieces).
 - **The bar at the top.** The logo leads to the home page. The name beside it is the menu: the **products**, by category, and opening a folder. Then
   the product's pages: [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders),
-  [**Playground**](#playground-the-sliders) (the sliders), and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
+  [**Playground**](#playground-the-sliders) (the sliders), [**Custom size**](#custom-size) (the trays, sliders and cans), and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
   called **Model**, and which has [its own **Try it**](#try-it-the-sorter)). At the right: the search, **copy a link** to this view, [**How it goes together**](#add-to-printing-list) and [**Add to printing list**](#add-to-printing-list).
 - **Search** (Ctrl K, or **/**) finds everything by name: the tools, pages, products, calibers and styles of the viewer, and the parts
   of these docs. The arrow keys and Enter pick one.
@@ -42,7 +42,7 @@ What you choose, the caliber, the drawer or deck and how many, stays the same fr
 
 ## See only some of the pieces
 
-On every page but [How it goes together](#how-it-goes-together-in-3d), also while something moves in it:
+On every page but [How it goes together](#how-it-goes-together-in-3d) and [Custom size](#custom-size), also while something moves in it:
 
 - **Hold Ctrl** (**Cmd** on a Mac) and click the pieces you want to see. They glow; a second click takes one out. **Ctrl-drag** draws a box and takes every piece that is whole in it and in sight from there.
   Let go of the key and only those are left. With nothing clicked, nothing changes; with the last one taken out, everything is back.
@@ -58,7 +58,7 @@ layers, as far as those pieces are there; if none of them is, everything is show
 
 ## See where parts rub
 
-**Friction**, at the bottom left on every page but [How it goes together](#how-it-goes-together-in-3d), turns the model grey and colours the faces that slide on each other, from green (slides freely) to red (drags the hardest). They show through what is in front of them.
+**Friction**, at the bottom left on every page but [How it goes together](#how-it-goes-together-in-3d) and [Custom size](#custom-size), turns the model grey and colours the faces that slide on each other, from green (slides freely) to red (drags the hardest). They show through what is in front of them.
 
 - **The legend** goes from 0 N to the most this product can reach with any cartridge, so the colours mean the same whatever you change. A ring marks the place where two parts rub hardest now, and the legend names it; what drags on the table has its colour and its figure, but it isn't counted there. 1 N is about the weight of 100 g.
 - **Point at a coloured face**, or tap it, to read it: the two parts, the drag now and the highest since you switched it on, and the friction coefficient. **Next place** reads them one by one, the hardest first, and the table after the parts.
@@ -101,6 +101,45 @@ What it doesn't do: rounded edges and chamfers; moving a caliber's holes or resi
 the parts would no longer fit each other); parts that aren't printed (foam, sponge) and the rounds. A whole tray and its two halves
 are separate models, so a change to one isn't in the other. The 3MF files and the slicer's times never have your changes: slice the STL, with the settings that stand beside it. Clips, tabs, runners, clicks, pins and lids only fit where you leave them as they are; the
 page tells you when a part has come loose in pieces, not whether it still fits.
+
+## Custom size
+
+Your own size or count, as STL files to print: an insert for a box, a drawer in its frame, or a pocket holder, for the trays, the sliders and the cans (the sorter has none). Pick the cartridge, type, and the model follows. These are
+designs of their own, simpler than the ready-made ones: each product's README says how they differ.
+
+| Page of | What you enter | What you get |
+|---|---|---|
+| [Cartridge inserts](../products/cartridge-inserts/README.md#your-own-size) | the box's inside **width** and **depth**, and **Multiple of** (50) | one insert, 0.5 mm smaller than the box on each side, its rounds heads down |
+| [Cartridge slider](../products/cartridge-slider/README.md#your-own-size) | **By count**: rounds. **By size**: the frame's outside width, depth and height. Both: **Multiple of** (50) | a drawer, its frame and two clips, the rounds nose down |
+| [Pocket can](../products/pocket-can/README.md#your-own-count) | **Rounds** (12) | a flat box and its cap, the rounds nose down |
+
+**The count.**
+
+- **By size,** a box or a frame, you get the largest multiple that fits, and the page says how many would fit without the multiple. If not even one multiple fits, it says so.
+- **A drawer by count** is rounded up: 120 by multiples of 50 holds 150, and the page says so. A few rounds get no smaller a drawer than its rails, stop and clips need.
+- **A pocket holder** holds exactly what you type, as long as it stays within 110 × 75 mm seen from above.
+
+Rounds are 1 to 500, sizes 10 to 500 mm each way; "90,5" and "90 mm" are read too. An input that can't be made says why, and then there is no model and no download. The page says what size the thing gets and what bed it needs. If you
+have chosen a printer in the [printing list](#add-to-printing-list) and it is too small, that is a warning only: you can still download.
+
+**Drawers that match.** Drawers of different calibers should stack, so they share one size.
+
+- The size the page opens with isn't anybody's yet. The first caliber you change by hand **leads**, and every other caliber's drawer takes its size. Downloading, or a link that names sizes, makes the size on show count as chosen.
+- A caliber you change after that keeps its own size. **Match the others** brings it back.
+- By count, a longer round's frame may come out higher, as wide and as deep: it stacks on the others but doesn't clip beside them. Set the first one **By size** with enough height to have them all alike.
+- Where a shared size is too low for one multiple of a caliber, its drawer holds as many as fit, and the page says so.
+
+**On the page.** Drag the drawer by its front, or the cap up; **O** does it in one go. **Cut** is in View. **Notes** has the print settings, and for a drawer the weight of its rounds, how to take it out and how the clips go in.
+
+**Download STL** gives one ZIP: a file for each part, lying as it prints (a frame stands on its back), and `read-me.txt` with what you entered, how many of each part to print, the settings and a link back to the same model. Custom models don't
+go on the printing list, and have no print time or weight of plastic: your slicer knows those.
+
+**Untested: none of it is printed.** Every fit is an estimate, and so are the drawer's stop, the clips, the cap's bumps and what a drawer can carry; large sizes least of all. The parts were sliced in PrusaSlicer 2.7.2 (0.2 mm layers, 3 walls,
+15 % infill, no supports, 0.4 mm nozzle), a few sizes of each kind. Most gave no warning. These did:
+
+- a drawer for one to three 9mm, or for one .308: **"Low bed adhesion"**. Print it with a brim (with 5 mm the warning is gone).
+- some drawers with a tall front, by size: **"Thin fragile part"**. Seen with frames 150 × 200 mm from about 95 mm high; not with the other widths and depths tried.
+- the cap of the .308's pocket holder for 12: **"Long bridging extrusions"**, over the letters of the name in its roof. They are at most about 5 mm.
 
 ## Add to printing list
 
@@ -302,6 +341,9 @@ and so is the next one without `v:foam`. Flags, comma separated:
 | `friction` | the faces that rub are coloured by their drag, on every page but the steps in 3D |
 | `faded` | with `only~` or `off~`: what is out of sight is faintly there |
 | `edit~<file>~<change>~…` | a part changed in the Editor; on every page |
+
+[Custom size](#custom-size) has its inputs in the address instead: `#cartridge-inserts/custom/9mm-luger/90x255,50` (width × depth, multiple), `#pocket-can/custom/22-lr/12` (rounds), and for the slider the caliber on show and then the sizes, the leader first:
+`#cartridge-slider/custom/9mm-luger/9mm-luger:50,50;45-acp:108x175x90,50` (a count or width × depth × height, then the multiple). While the size is still nobody's, the slider's address ends at the caliber.
 
 Old links keep working:
 
