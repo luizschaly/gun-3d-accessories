@@ -161,26 +161,27 @@ function maker() {
   }
 
   // ---- a drawer. Its shapes are drawn where they belong, shut in the frame, but z from the drawer's own underside
-  const plate = (loop, high) => own(lib.Manifold.extrude([loop], high)), mirrored = (man, w) => own(own(man.mirror([1, 0, 0])).translate([w, 0, 0]));
+  const slope = lean => Math.tan(lean * Math.PI / 180), plate = (loop, high) => own(lib.Manifold.extrude([loop], high)), mirrored = (man, w) => own(own(man.mirror([1, 0, 0])).translate([w, 0, 0]));
   function face({ front: { thick, x, w, h, hood, lip, top } }) {      // the front with its hood: outlines from the bed up, each so far out to the front at y = 0
     const at = (z, out) => [[x, thick], [x, EDGE.front - out], [x + EDGE.front, -out], [x + w - EDGE.front, -out], [x + w, EDGE.front - out], [x + w, thick]].map(([x, y]) => [x, y, z]);
     return solids([[at(0, -EDGE.foot), at(EDGE.foot, 0), at(top - lip - hood, 0), at(top - lip, hood), at(top - EDGE.front, hood), at(top, hood - EDGE.front), ...(top < h ? [at(top, 0), at(h, 0)] : [])]]);
   }
   // The right rail, from above: whole behind the front, then the tongue with its bump, cut free from the drawer's side and at its end, then whole again to the back. u: out from the drawer's side
-  function rail({ room: [, , side], front, body, rail: { wide, high }, stop: { bump, tongue: { thick, y, slant }, end } }) {
+  function rail({ room: [, , side], front, body, rail: { wide, high }, stop: { lean, bump, tongue: { thick, y, slant }, end } }) {
     const slot = wide - thick, loose = bump.y + bump.long, back = front.thick + body[1], r = slot / 2, round = Array.from({ length: 9 }, (_, i) => [r + r * Math.cos(i * Math.PI / 8), y - r * Math.sin(i * Math.PI / 8)]);      // its root is round, or it would break there
-    const line = [[-INTO, front.thick - INTO], [wide, front.thick - INTO], [wide, bump.y], [wide + bump.out, bump.y], [wide + bump.out, loose - bump.out], [wide, loose],      // the bump is steep where it meets its block, and slopes where it is pushed in past it
+    const line = [[-INTO, front.thick - INTO], [wide, front.thick - INTO], [wide, bump.y + bump.out * slope(lean)], [wide + bump.out, bump.y], [wide + bump.out, loose - bump.out], [wide, loose],      // the bump hooks into its block, and slopes where it is pushed in past it
       [slot + slant, loose], [slot, bump.y], ...round, [-INTO / 2, y], [-INTO / 2, loose + end], [wide, loose + end], [wide, back - EDGE.rail], [wide - EDGE.rail, back], [-INTO, back]];
     return plate(line.map(([u, y]) => [side + u, y]), high);
   }
   // The frame as it prints, on its back: x across, y up in place, z from the back to the front
-  function frame({ size: [w, d, h], wall, ledge, back, front, room: [side], rail: { high, play }, stop: { block }, groove }) {
-    const corner = [[0, 0, 1, 0, w], [w, 0, 0, 1, h], [w, h, -1, 0, w], [0, h, 0, -1, h]], b = EDGE.frame, [m, n] = [groove.mouth / 2, groove.wide / 2], deep = d - front.thick;
-    const outline = corner.flatMap(([x, y, c, s, long]) => [[b, 0], [long / 2 - m, 0], [long / 2 - n, groove.deep], [long / 2 + n, groove.deep], [long / 2 + m, 0], [long - b, 0]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]));
+  function frame({ size: [w, d, h], wall, ledge, back, front, room: [side], rail: { high, play }, stop: { block, lean }, groove }) {
+    const corner = [[0, 0, 1, 0, w], [w, 0, 0, 1, h], [w, h, -1, 0, w], [0, h, 0, -1, h]], b = EDGE.frame, deep = d - front.thick, put = loop => corner.map(([x, y, c, s, long]) => loop(long).map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]));      // on each side: u along it, v into it
+    const outline = put(long => [[b, 0], [long - b, 0]]).flat(), m = groove.mouth / 2 - INTO, n = groove.wide / 2, grooves = put(long => [[long / 2 - m, -INTO], [long / 2 + m, -INTO], [long / 2 + n, groove.deep], [long / 2 - n, groove.deep]]).map(loop => own(plate(loop, groove.long + 1).translate([0, 0, deep - groove.long])));
     const reach = side - play, low = wall + ledge, over = low + high + play, right = [[reach, wall], [reach, low], [wall, low], [wall, over], [reach, over], [reach, over + ledge], [wall, over + ledge], [wall, h - wall]];      // the left half of its inside, from below: what a rail runs between
     const inside = own(plate([...right.map(([x, y]) => [w - x, y]), ...[...right].reverse()], deep).translate([0, 0, back]));
-    const stop = own(own(lib.Manifold.cube([block.out + INTO, high + play + 2 * INTO, block.long])).translate([wall - INTO, low - INTO, d - block.y - block.long]));
-    return join(cut(plate(outline, deep), inside), stop, mirrored(stop, w));
+    const top = d - block.y, tip = top - block.long, tall = high + play + 2 * INTO;      // the stop's block between the ledges: its face leans, so its tip is lowest as it prints, held by both ledges
+    const stop = own(own(plate([[wall - INTO, tip + (block.out + INTO) * slope(lean)], [wall + block.out, tip], [wall + block.out, top], [wall - INTO, top]], tall).rotate([90, 0, 0])).translate([0, low - INTO + tall, 0]));
+    return join(cut(plate(outline, deep), inside, ...grooves), stop, mirrored(stop, w));
   }
   function clip({ clip: { long, high, wide, waist } }) { const at = (z, by) => [[by, 0, z], [wide - by, 0, z], [wide - by, long, z], [by, long, z]]; return solids([[at(0, 0), at(high / 2, (wide - waist) / 2), at(high, 0)]]); }
   function drawer(plan) {
