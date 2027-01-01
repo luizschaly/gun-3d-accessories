@@ -1,6 +1,6 @@
 # Custom sizes, modelled on the current products
 
-Status: waiting for the owner's approval. It replaces "The three models", "Rules for the count", the limits in "Messages" and "How it is built" of [the first design](2027-01-01-custom-sizes-design.md). Everything else there stays: the page, live typing, links, the worker, the printer's bed as a warning, and how drawers follow the first one that is set.
+Status: approved by the owner 2027-01-02. It replaces "The three models", "Rules for the count", the limits in "Messages" and "How it is built" of [the first design](2027-01-01-custom-sizes-design.md). Everything else there stays: the page, live typing, links, the worker, the printer's bed as a warning, and how drawers follow the first one that is set.
 
 ## Why
 The page **Custom size** works, but its insert, drawer and pocket holder are simpler shapes of their own. The owner wants them modelled after the current ones: "They should still be modeled after our current model", "Same for the inserts", "Model the pocket holder after our current can too", and "Make an option for having the cassette or not, same for the drawer".
