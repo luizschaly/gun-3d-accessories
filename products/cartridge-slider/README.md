@@ -28,8 +28,8 @@ of the same width and depth, beside one of the same height and depth. **They don
 
 **Not printed, and no load tested.** Every fit is an estimate. The stop's two tongues bend each time a drawer comes out: by our sums they stretch by up to about 1.3 %, which your plastic has to take. The clips, the weight a drawer carries and large sizes are untried.
 
-Sliced in PrusaSlicer 2.7.2 without supports: the tongues come out as unbroken lines with their slots open, and the frames and clips gave no warning. A very small drawer (one to three 9mm) got "Low bed adhesion": print it with a brim. Some drawers with a
-tall front got "Thin fragile part".
+Sliced in PrusaSlicer 2.7.2 without supports: the tongues come out as unbroken lines with their slots open, and no frame or clip sliced gave a warning. The narrowest drawers, for a few rounds, got "Low bed adhesion" in every caliber: print them with a brim of 5 mm,
+as the page says for a frame up to 50 mm wide. Some drawers with a tall front, and narrow ones 400 mm deep, got "Thin fragile part".
 
 ## What fits where
 

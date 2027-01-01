@@ -18,6 +18,7 @@ const Fit = (() => {
   const STOP = { inside: 1 / 3, lean: 10, block: { out: 1.6, long: 3 }, bump: { out: 1.6, long: 3 }, tongue: { thick: 1.2, long: 20, root: 3, slant: .4 }, end: .6, heel: 6 };      // inside: of the drawer's body, when it stops; lean: of the bump's and the block's faces, in degrees, so that a pull draws them together: it pushes the bump off the tongue's middle and would bend it in; the tongue's long: from its root to its bump, so that it bends by about 1 % for the 1.2 mm that a drawer in the middle needs, and by less than 1.4 % for 1.6, with a finger against the frame's face, 11 to 12 mm short of the bump; root: the rail's least length before it; slant: so much is off the inside of its loose end, which goes further in than the bump's face does; end, heel: the gap behind the bump, and the whole rail behind that
   const GROOVE = { wide: 10, deep: 2.4, end: .5, behind: 2 }, CLIP = { play: .2, long: 40 };      // a groove's sides are at 45°; end: so far behind its clip it ends; behind: what is left of the frame behind it
   const POCKET = { w: 110, d: 75, wall: 1.6, play: .25, floor: 1.2, over: .8, overlap: 8, deeper: 2, edge: 1, bump: .45, groove: .55, mouth: .5, long: [.4, 4, 20], free: .5 };      // deeper: so much more than the flattest one may be, to be smaller from above; play: between the cap and the neck it slips over, all round; overlap: so far at most; bump: on the neck's long sides, out from it; groove: in the cap's inside, for it; mouth: the bevel that leads the cap over the bumps; long: a bump, of the neck's width, from, to; free: in the groove, at each end of a bump
+  const NARROW = 50;      // a drawer in a frame up to so wide is said to want a brim: sliced in PrusaSlicer 2.7.2, every caliber's by count and by size, "Low bed adhesion" came up to 42 mm wide at usual heights and up to 50 at 500 high, never from 52; 5 mm of brim took it away
   const HOLD = 2, UPRIGHT = 18, PIVOT = .6, HIGHEST = .6;      // as in products/cartridge-inserts/generator/nose.py: what of a hole is above the case's mouth or shoulder, and how upright a round stands in it; HIGHEST: of a round, in any block, or one for a case much narrower at its mouth would be higher than the cap over it
 
   const up = (x, step = 1) => Math.ceil(x / step - HAIR) * step, round = (x, n = 2) => +x.toFixed(n);
@@ -273,6 +274,7 @@ const Fit = (() => {
     }
     const notes = [`The hood stands out ${FRONT.hood} mm more.`, `${count} ${count === 1 ? "round weighs" : "rounds weigh"} about ${weight(count * cal.round_g)}. No load was tested.`], warns = ["Hold the frame while the drawer is out: a single one tips."];
     const [w, d] = size;
+    if (w <= NARROW) notes.push("The drawer is narrow: print it with a brim of 5 mm.");
     return planOf("drawer", cal, { size, room: [FRAME.wall + FRAME.side, FRONT.thick, w - FRAME.wall - FRAME.side, d - FRAME.behind - FRAME.back], hole, count, most, block: blockOver(FRAME.floor, cal), name: NAME, ...measures(size), beds: drawerBeds(size), says, notes, warns });      // block: how high the holes' block is, over the drawer's underside; name: how deep it is cut, in the front
   }
 

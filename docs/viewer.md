@@ -22,7 +22,7 @@ corner shows which way you look: click a side to look from there.
 - **The bar at the top.** The logo leads to the home page. The name beside it is the menu: the **products**, by category, and opening a folder. Then
   the product's pages: [**Editor**](#editor), [**Try it**](#try-it-trays-and-sliders),
   [**Playground**](#playground-the-sliders) (the sliders), [**Custom size**](#custom-size) (the trays, sliders and cans), and [**Simulate**](#simulate-the-sorter) (the sorter, whose first page is
-  called **Model**, and which has [its own **Try it**](#try-it-the-sorter)). At the right: the search, **copy a link** to this view, [**How it goes together**](#add-to-printing-list) and [**Add to printing list**](#add-to-printing-list).
+  called **Model**, and which has [its own **Try it**](#try-it-the-sorter)). At the right: the search, **copy a link** to this view, [**How it goes together**](#add-to-printing-list) and [**Add to printing list**](#add-to-printing-list) (these two not on [Custom size](#custom-size)).
 - **Search** (Ctrl K, or **/**) finds everything by name: the tools, pages, products, calibers and styles of the viewer, and the parts
   of these docs. The arrow keys and Enter pick one.
 - **The card.** Every page has one card, at the right, or at the bottom of a phone. It shows one thing at a time; what is behind its buttons opens
@@ -30,7 +30,7 @@ corner shows which way you look: click a side to look from there.
 - **View**, the sliders at the card's top right (**V**), is the same on every page:
   - **Taken apart** (**E**; in the Editor, for the sliders, trays and cans) pulls the parts away from each other; a can's lid turns open first.
   - **Cut** (**X**) cuts the models across, along or level, at the position you drag to, and can keep the other side.
-  - **The first view** (**0**); so does a double-click beside the model. **Measure** (**M**; in the Editor and the Playground): click two points on the models for the distance between them and its x, y and z parts
+  - **The first view** (**0**); so does a double-click beside the model. **Measure** (**M**; in the Editor, the Playground and [Custom size](#custom-size)): click two points on the models for the distance between them and its x, y and z parts
     (a point near a corner snaps to it, and is drawn as a square; Esc clears).
   - The style: **Standard** (edges drawn), **Realistic** (plastic with its printed layers, metal rounds) or **By part**
     (each part in its own colour); **Edges**, **See-through** and the **Floor grid**; **Two-colour labels** (the engraved labels in a
@@ -124,12 +124,12 @@ have chosen a printer in the [printing list](#add-to-printing-list) and it is to
 
 **Drawers that match.** Drawers of different calibers should stack, so they share one size.
 
-- The size the page opens with isn't anybody's yet. The first caliber you change by hand **leads**, and every other caliber's drawer takes its size. Downloading, or a link that names sizes, makes the size on show count as chosen.
+- The size the page opens with isn't anybody's yet. The first caliber you change by hand **leads**, and every other caliber's drawer takes its size. Downloading, or opening a link that names sizes (a reload of one too), makes that size count as chosen.
 - A caliber you change after that keeps its own size. **Match the others** brings it back.
-- By count, a longer round's frame may come out higher, as wide and as deep: it stacks on the others but doesn't clip beside them. Set the first one **By size** with enough height to have them all alike.
-- Where a shared size is too low for one multiple of a caliber, its drawer holds as many as fit, and the page says so.
+- A longer round's frame comes out higher where the shared height is too low for it, as it may be by count. It is as wide and as deep: it stacks on the others but doesn't clip beside them. Set the first one **By size** with enough height to have them all alike.
+- Where the shared width and depth hold less than one multiple of a caliber, its drawer holds as many as fit, and the page says so. Where they can't take even one of its rounds, it gets no drawer, and the page says the size is too small for it.
 
-**On the page.** Drag the drawer by its front, or the cap up; **O** does it in one go. **Cut** is in View. **Notes** has the print settings, and for a drawer the weight of its rounds, how to take it out and how the clips go in.
+**On the page.** Drag the drawer by its front, or the cap up; **O** does it in one go. **Cut** and **Measure** are in View. **Notes** has the print settings, and for a drawer the weight of its rounds, how to take it out and how the clips go in.
 
 **Download STL** gives one ZIP: a file for each part, lying as it prints (a frame stands on its back), and `read-me.txt` with what you entered, how many of each part to print, the settings and a link back to the same model. Custom models don't
 go on the printing list, and have no print time or weight of plastic: your slicer knows those.
@@ -137,13 +137,13 @@ go on the printing list, and have no print time or weight of plastic: your slice
 **Untested: none of it is printed.** Every fit is an estimate, and so are the drawer's stop, the clips, the cap's bumps and what a drawer can carry; large sizes least of all. The parts were sliced in PrusaSlicer 2.7.2 (0.2 mm layers, 3 walls,
 15 % infill, no supports, 0.4 mm nozzle), a few sizes of each kind. Most gave no warning. These did:
 
-- a drawer for one to three 9mm, or for one .308: **"Low bed adhesion"**. Print it with a brim (with 5 mm the warning is gone).
-- some drawers with a tall front, by size: **"Thin fragile part"**. Seen with frames 150 × 200 mm from about 95 mm high; not with the other widths and depths tried.
+- the narrowest drawers, for a few rounds, in every caliber: **"Low bed adhesion"**. Print them with a brim (with 5 mm the warning is gone). For a frame up to 50 mm wide the page's **Notes** and `read-me.txt` say so.
+- some drawers by size: **"Thin fragile part"**. With a tall front, from a frame about 95 mm high, at several widths and depths; and narrow ones 400 mm deep.
 - the cap of the .308's pocket holder for 12: **"Long bridging extrusions"**, over the letters of the name in its roof. They are at most about 5 mm.
 
 ## Add to printing list
 
-The white button at the top right is on every page, always in the same place. It puts what you see on the [printing list](https://luizschaly.github.io/gun-3d-accessories/print.html): the caliber, the drawer or deck and the front, and as many frames or trays as stand there: a stack of two is two. Pressed again it adds as many more. It is always all of it, also while [some of its pieces](#see-only-some-of-the-pieces) are out of sight. A machine is the same whichever caliber you look at, so it is one entry.
+The white button at the top right is on every page but [Custom size](#custom-size), whose parts don't go on the list, always in the same place. It puts what you see on the [printing list](https://luizschaly.github.io/gun-3d-accessories/print.html): the caliber, the drawer or deck and the front, and as many frames or trays as stand there: a stack of two is two. Pressed again it adds as many more. It is always all of it, also while [some of its pieces](#see-only-some-of-the-pieces) are out of sight. A machine is the same whichever caliber you look at, so it is one entry.
 It says how many and what beside itself, with the way to the list; so does the number at its right half, which is the number of products on it. The list lays all the pieces out on plates for your printer, and its guide says what to buy, how to print them and how they go together.
 
 - In the [Playground](#playground-the-sliders) it adds the wall you built, with exactly the pieces of its **Print list**. There is one such wall on the list: another one takes the place of the one before and keeps its number and its extra pieces. It says so, and also when some of those pieces have to go because the new wall has none of them.
@@ -343,7 +343,7 @@ and so is the next one without `v:foam`. Flags, comma separated:
 | `edit~<file>~<change>~…` | a part changed in the Editor; on every page |
 
 [Custom size](#custom-size) has its inputs in the address instead: `#cartridge-inserts/custom/9mm-luger/90x255,50` (width × depth, multiple), `#pocket-can/custom/22-lr/12` (rounds), and for the slider the caliber on show and then the sizes, the leader first:
-`#cartridge-slider/custom/9mm-luger/9mm-luger:50,50;45-acp:108x175x90,50` (a count or width × depth × height, then the multiple). While the size is still nobody's, the slider's address ends at the caliber.
+`#cartridge-slider/custom/9mm-luger/9mm-luger:50,50;45-acp:108x175x90,50` (a count or width × depth × height, then the multiple). While the size is still nobody's, the slider's address ends at the caliber only as long as the caliber the page opened with is on show. With another one shown it names the sizes, and reloading or sharing it then makes them chosen.
 
 Old links keep working:
 
