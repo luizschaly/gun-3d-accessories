@@ -6,8 +6,8 @@
 // A part lies as it prints, its corner at 0, 0, 0. Turned by turn (degrees about x, then y, then z, about 0, 0, 0) and then moved by at, it is where it belongs: in the plan's own coordinates, z from the bottom of the whole.
 // One plan at a time, in order. Every measure is the plan's; what is here only says how it looks: how round a curve is, how large letters are. Nothing of it has been printed
 function maker() {
-  const LETTER = { high: [8, 4], less: .5, clear: 1 }, FINE = { round: 48, hex: 24 };      // high: from, to, in steps of less; clear: of what is round a name; FINE: the sides of a round hole, and of the opening under a six-sided one
-  let lib = null, ready = null, font = null, made = [];
+  const LETTER = { high: [8, 4], less: .5, clear: 1, rib: .8 }, FINE = { round: 48, hex: 24 };      // high: from, to, in steps of less; clear: of what is round a name; rib: what is left between two letters; FINE: the sides of a round hole, and of the opening under a six-sided one
+  let lib = null, font = null, made = [];
   const own = thing => (made.push(thing), thing);       // to be deleted after the answer: Manifold's memory isn't the browser's to free
   const join = (...men) => own(lib.Manifold.union(men)), cut = (man, ...men) => men.length ? own(lib.Manifold.difference([man, ...men])) : man, both = (a, b) => own(a.intersect(b));
 
@@ -48,9 +48,15 @@ function maker() {
 
   // ------------------------------------------------------------------ holes
   const further = ({ shape }) => shape === "hex" ? 2 / Math.sqrt(3) : 1;      // a hexagon's corner, of half its width
-  function mouth({ shape, across, flats }, [x, y], more, z, n = FINE[shape]) {      // a hole's outline, more wider all round
-    const r = across / 2 + more, k = n / 6, first = flats === "x" ? Math.PI / 6 : 0, spot = (a, r) => [x + r * Math.cos(a), y + r * Math.sin(a), z]; if (shape === "round") return Array.from({ length: n }, (_, i) => spot(first + 2 * Math.PI * i / n, r));
-    return Array.from({ length: n }, (_, i) => { const a = first + Math.floor(i / k) * Math.PI / 3, [p, q] = [spot(a, r * further({ shape })), spot(a + Math.PI / 3, r * further({ shape }))], f = i % k / k; return p.map((v, j) => v + (q[j] - v) * f); });      // its sides in steps, to meet the opening's circle
+  // A hole's outline, more wider all round, in n points: a hexagon's sides in steps, to meet the circle of the opening under it
+  function mouth({ shape, across, flats }, [x, y], more, z, n = FINE[shape]) {
+    const r = across / 2 + more, first = flats === "x" ? Math.PI / 6 : 0;
+    const spot = (angle, r) => [x + r * Math.cos(angle), y + r * Math.sin(angle), z];
+    if (shape === "round") return Array.from({ length: n }, (_, i) => spot(first + 2 * Math.PI * i / n, r));
+    return Array.from({ length: n }, (_, i) => {
+      const side = Math.floor(i * 6 / n), part = i * 6 / n - side, [p, q] = [side, side + 1].map(k => spot(first + k * Math.PI / 3, r * further({ shape })));
+      return p.map((v, k) => v + (q[k] - v) * part);
+    });
   }
   // The holes of a plan, each as rings: from z0 up to the block's top at z1, where it is lead wider; with open, from under is down through the floor, so wide
   const holes = ({ holes, hole, lead, open }, z0, z1, under) => holes.map(p => [...(open ? [under, z0].map(z => mouth({ ...hole, shape: "round", across: open }, p, 0, z, FINE[hole.shape])) : []), ...[[0, z0], [0, z1 - lead], [lead, z1]].map(([more, z]) => mouth(hole, p, more, z))]);
@@ -58,34 +64,49 @@ function maker() {
 
   // ------------------------------------------------------------------ names
   const texts = cal => [...new Set([cal.name, cal.label])].filter(text => text && text.trim() && [...text].every(c => font.glyphs[c]));
-  function written(text) {                              // its outlines, the capitals 1 high, in the middle of 0, 0: {loops, w, h}
-    let x = 0; const loops = [], lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+  // A text's outlines, the capitals high, in the middle of 0, 0: {loops, w, h}. Small letters stand wider, so that a rib stays between two
+  function written(text, high) {
+    const scale = high / font.cap, loops = [], lo = [Infinity, Infinity], hi = [-Infinity, -Infinity]; let x = 0, end = -Infinity;      // end: of the letter before
     for (const c of text) {
-      const { wide, loops: own } = font.glyphs[c];
-      for (const flat of own) { const loop = []; for (let i = 0; i < flat.length; i += 2) loop.push([(x + flat[i]) / font.cap, flat[i + 1] / font.cap]); loops.push(loop); for (const p of loop) for (const k of [0, 1]) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); } }
-      x += wide;
+      const { wide, loops: lines } = font.glyphs[c], xs = lines.flatMap(flat => flat.filter((_, i) => i % 2 === 0)).map(v => v * scale);
+      if (xs.length) { x = Math.max(x, end + LETTER.rib - Math.min(...xs)); end = x + Math.max(...xs); }
+      for (const flat of lines) {
+        const loop = []; for (let i = 0; i < flat.length; i += 2) loop.push([x + flat[i] * scale, flat[i + 1] * scale]);
+        loops.push(loop); for (const p of loop) for (const k of [0, 1]) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); }
+      }
+      x += wide * scale;
     }
     return { loops: loops.map(loop => loop.map(p => p.map((v, k) => v - (lo[k] + hi[k]) / 2))), w: hi[0] - lo[0], h: hi[1] - lo[1] };
   }
-  // Where there is room for a name on a flat face: {text, high, quarter: turned by it, at: its middle}, as large as it can be there and as near to the middle; or null. face: {rect, r: its corners, off: rectangles it may not touch, plan: whose holes' mouths it may not either}
+  // Where there is room for a name on a flat face: {text, high, quarter: turned by it, at: its middle}, as large as it can be there and as near to the middle; or null
+  // face: {rect, r: its corners, off: rectangles it may not touch, plan: whose holes' mouths it may not either}
   function place(cal, { rect: [x0, y0, x1, y1], r = 0, off = [], plan = null }) {
-    const edge = LETTER.clear, [w, d] = [x1 - x0 - 2 * edge, y1 - y0 - 2 * edge], cell = Math.max(.5, Math.max(w, d) / 400), nx = Math.floor(w / cell), ny = Math.floor(d / cell); if (nx < 1 || ny < 1) return null;
-    const left = (x0 + x1 - nx * cell) / 2, low = (y0 + y1 - ny * cell) / 2, taken = new Uint8Array(nx * ny), half = cell * Math.SQRT1_2;      // squares of the face, and which of them aren't free: each by its middle, and a bit more
-    const take = ([a, b, c, e], is) => { for (let j = Math.max(0, Math.floor((b - low) / cell)); j < Math.min(ny, (e - low) / cell); j++) for (let i = Math.max(0, Math.floor((a - left) / cell)); i < Math.min(nx, (c - left) / cell); i++) if (is(left + (i + .5) * cell, low + (j + .5) * cell)) taken[j * nx + i] = 1; };
-    for (const [a, b, c, e] of off) take([a - edge, b - edge, c + edge, e + edge], () => true);
-    for (const [x, y, a, b] of [[x0 + r, y0 + r, x0, y0], [x1 - r, y0 + r, x1, y0], [x0 + r, y1 - r, x0, y1], [x1 - r, y1 - r, x1, y1]]) take([Math.min(x, a), Math.min(y, b), Math.max(x, a), Math.max(y, b)], (u, v) => Math.hypot(u - x, v - y) > r - edge - half);
-    if (plan) {
-      const { hole, lead } = plan, reach = (hole.across / 2 + lead) + edge + half, out = reach * further(hole), axes = hole.shape === "hex" ? [0, 1, 2].map(i => i * Math.PI / 3 + (hole.flats === "x" ? 0 : Math.PI / 2)).map(a => [Math.cos(a), Math.sin(a)]) : null;
-      for (const [x, y] of plan.holes) take([x - out, y - out, x + out, y + out], (u, v) => axes ? axes.every(([c, s]) => Math.abs((u - x) * c + (v - y) * s) < reach) : Math.hypot(u - x, v - y) < reach);
+    const edge = LETTER.clear, w = x1 - x0 - 2 * edge, d = y1 - y0 - 2 * edge, cell = Math.max(.5, Math.max(w, d) / 400), nx = Math.floor(w / cell), ny = Math.floor(d / cell); if (nx < 1 || ny < 1) return null;
+    const left = (x0 + x1 - nx * cell) / 2, low = (y0 + y1 - ny * cell) / 2, half = cell * Math.SQRT1_2;
+    const taken = new Uint8Array(nx * ny);              // squares of the face, and which of them aren't free: each by its middle, and a bit more
+    function take([a, b, c, e], is) {                   // those of a rectangle that are so
+      const [i0, j0] = [(a - left) / cell, (b - low) / cell].map(v => Math.max(0, Math.floor(v))), i1 = Math.min(nx, (c - left) / cell), j1 = Math.min(ny, (e - low) / cell);
+      for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) if (is(left + (i + .5) * cell, low + (j + .5) * cell)) taken[j * nx + i] = 1;
     }
-    const sum = new Uint32Array((nx + 1) * (ny + 1)), row = nx + 1;      // how many are taken, left of and under each corner
+    for (const [a, b, c, e] of off) take([a - edge, b - edge, c + edge, e + edge], () => true);
+    for (const a of [x0, x1]) for (const b of [y0, y1]) {      // the round corners
+      const x = a === x0 ? x0 + r : x1 - r, y = b === y0 ? y0 + r : y1 - r;
+      take([Math.min(x, a), Math.min(y, b), Math.max(x, a), Math.max(y, b)], (u, v) => Math.hypot(u - x, v - y) > r - edge - half);
+    }
+    if (plan) {
+      const { hole, lead } = plan, reach = hole.across / 2 + lead + edge + half, out = reach * further(hole), first = hole.flats === "x" ? 0 : Math.PI / 2;
+      const ways = hole.shape === "hex" ? [0, 1, 2].map(i => first + i * Math.PI / 3).map(a => [Math.cos(a), Math.sin(a)]) : null;      // the ways a hexagon's sides face
+      const inside = (u, v) => ways ? ways.every(([c, s]) => Math.abs(u * c + v * s) < reach) : Math.hypot(u, v) < reach;
+      for (const [x, y] of plan.holes) take([x - out, y - out, x + out, y + out], (u, v) => inside(u - x, v - y));
+    }
+    const row = nx + 1, sum = new Uint32Array(row * (ny + 1));      // how many are taken, left of and under each corner
     for (let j = 0; j < ny; j++) for (let i = 0, n = 0; i < nx; i++) { n += taken[j * nx + i]; sum[(j + 1) * row + i + 1] = sum[j * row + i + 1] + n; }
+    const free = (i, j, a, b) => sum[(j + b) * row + i + a] - sum[j * row + i + a] === sum[(j + b) * row + i] - sum[j * row + i];
     for (const text of texts(cal)) {
-      const { w: tw, h: th } = written(text);
       for (let high = LETTER.high[0]; high >= LETTER.high[1]; high -= LETTER.less) for (const quarter of [0, 1]) {
-        const [a, b] = (quarter ? [th, tw] : [tw, th]).map(x => Math.ceil(x * high / cell)); let best = null;
+        const { w, h } = written(text, high), [a, b] = (quarter ? [h, w] : [w, h]).map(x => Math.ceil(x / cell)); let best = null;
         for (let j = 0; j + b <= ny; j++) for (let i = 0; i + a <= nx; i++) {
-          if (sum[(j + b) * row + i + a] - sum[j * row + i + a] - sum[(j + b) * row + i] + sum[j * row + i]) continue;
+          if (!free(i, j, a, b)) continue;
           const far = Math.hypot(2 * i + a - nx, 2 * j + b - ny); if (!best || far < best.far) best = { far, at: [left + (i + a / 2) * cell, low + (j + b / 2) * cell] };
         }
         if (best) return { text, high, quarter, at: best.at };
@@ -95,8 +116,10 @@ function maker() {
   }
   // What to cut for a name: its front at z = 0, deep into what is below it. upright: the face stands when it prints, y up
   function letters({ text, high, quarter, at: [x, y] }, deep, upright) {
-    const { loops } = written(text), flat = own(lib.CrossSection.evenOdd(loops.map(loop => loop.map(([a, b]) => quarter ? [x - b * high, y + a * high] : [x + a * high, y + b * high])))).toPolygons().map(loop => loop.map(p => p.map(Math.fround)));      // as exact as a mesh: what fills them up ends where they do
-    const cutter = own(own(lib.Manifold.extrude(flat, deep + 1)).translate([0, 0, -deep])), fill = upright ? flat.flatMap(ceilings) : []; return fill.length ? cut(cutter, solids(fill.map(line => line.map(([x, y]) => [[x, y, 0], [x, y - deep, -deep], [x, y, -deep]])))) : cutter;
+    const turned = ([a, b]) => quarter ? [x - b, y + a] : [x + a, y + b], shape = own(lib.CrossSection.evenOdd(written(text, high).loops.map(loop => loop.map(turned))));
+    const flat = shape.toPolygons().map(loop => loop.map(p => p.map(Math.fround)));      // as exact as a mesh: what fills them up ends where they do
+    const cutter = own(own(lib.Manifold.extrude(flat, deep + 1)).translate([0, 0, -deep])), fill = upright ? flat.flatMap(ceilings) : [];
+    return fill.length ? cut(cutter, solids(fill.map(line => line.map(([x, y]) => [[x, y, 0], [x, y - deep, -deep], [x, y, -deep]])))) : cutter;
   }
   // Under each edge of a letter that the printer would have to print over air it is filled up at 45°, so every letter is whole in front and its upper edges slope in
   function ceilings(loop) {                             // the lines of a loop that look down and are flatter than 45°, [[x, y], …], from the left; in a letter's outline what is cut is on the left
@@ -119,13 +142,21 @@ function maker() {
     return { parts: [part("insert", "Insert", cut(pierced(sides(rect, corner, 0, h, { bottom, top }), holes(plan, floor, h, 0)), ...cutters))], says: found ? [] : noName(cal) };
   }
   function pocket(plan) {
-    const { cal, size: [w, d, h], room, corner, wall, play, floor, block: high, shoulder, edge, top, mouth: lead, name, hold: { z, bump, groove } } = plan, all = [0, 0, w, d], r = corner + play + wall, middle = w / 2;
-    const ridge = (out, long) => both(solids([[[.5, z - out - .5], [-out, z], [.5, z + out + .5]].map(([by, y]) => ring(room, corner, by, y))]), solids([[0, h].map(y => square([middle - long / 2, -1, middle + long / 2, d + 1], 0, y))]));      // round the neck, out at most at z, at 45° both ways; of it a piece on each long side
-    const box = cut(join(block(all, r, 0, shoulder, { bottom: edge }), block(room, corner, shoulder - 1, high, { top }), ridge(bump.out, bump.long)), solids(holes(plan, floor, high).map(rings => [...rings, rings[rings.length - 1].map(([x, y, z]) => [x, y, z + 1])])));
-    const inside = solids([[[play + lead, shoulder - 1], [play + lead, shoulder], [play, shoulder + lead], [play, h - floor]].map(([more, y]) => ring(room, corner, -more, y))]), cutters = [inside, ridge(play + groove.deep, groove.long)];
-    const found = place(cal, { rect: [edge, edge, w - edge, d - edge], r: r - edge }); if (found) cutters.push(own(letters(found, name).translate([0, 0, h])));
-    const cap = cut(block(all, r, shoulder, h, { top: edge }), ...cutters), over = own(own(cap.rotate([180, 0, 0])).translate([0, d, h]));      // its roof on the bed
-    return { parts: [part("box", "Box", box), part("cap", "Cap", over, { turn: [180, 0, 0], at: [0, d, h] })], says: found ? [] : noName(cal) };
+    const { cal, size: [w, d, h], room, corner, wall, play, floor, block: high, shoulder, edge, top, mouth: lead, name, hold: { z, bump, groove } } = plan;
+    const all = [0, 0, w, d], r = corner + play + wall;
+    function ridge(out, long) {                        // round the neck, out at most at z, at 45° both ways; of it a piece on each long side
+      const round = [[.5, z - out - .5], [-out, z], [.5, z + out + .5]].map(([by, at]) => ring(room, corner, by, at)), piece = [(w - long) / 2, -1, (w + long) / 2, d + 1];
+      return both(solids([round]), solids([[0, h].map(at => square(piece, 0, at))]));
+    }
+    const past = rings => [...rings, rings[rings.length - 1].map(([x, y, z]) => [x, y, z + 1])];      // a cutter goes on over the top
+    const body = join(block(all, r, 0, shoulder, { bottom: edge }), block(room, corner, shoulder - 1, high, { top }), ridge(bump.out, bump.long));
+    const box = cut(body, solids(holes(plan, floor, high).map(past)));
+
+    const inside = [[play + lead, shoulder - 1], [play + lead, shoulder], [play, shoulder + lead], [play, h - floor]].map(([more, at]) => ring(room, corner, -more, at));
+    const cutters = [solids([inside]), ridge(play + groove.deep, groove.long)], found = place(cal, { rect: [edge, edge, w - edge, d - edge], r: r - edge });
+    if (found) cutters.push(own(letters(found, name).translate([0, 0, h])));
+    const cap = own(own(cut(block(all, r, shoulder, h, { top: edge }), ...cutters).rotate([180, 0, 0])).translate([0, d, h]));      // its roof on the bed
+    return { parts: [part("box", "Box", box), part("cap", "Cap", cap, { turn: [180, 0, 0], at: [0, d, h] })], says: found ? [] : noName(cal) };
   }
 
   // ------------------------------------------------------------------ an answer
@@ -133,14 +164,18 @@ function maker() {
     const pieces = man.decompose(); pieces.forEach(own); if (pieces.length !== 1 || !(man.volume() > 0)) throw new Error(`the ${id} is not one piece`);
     const { vertProperties, triVerts } = man.getMesh(); return { id, name, qty, P: new Float32Array(vertProperties), I: new Uint32Array(triVerts), at, turn, file: `${id}${qty > 1 ? `_x${qty}` : ""}.stl` };
   }
+  const KINDS = new Map([["insert", insert], ["pocket", pocket]]);
   async function work(plan) {
-    await ready; const kind = { insert, pocket }[plan.kind]; if (!kind || plan.error) throw new Error(plan.error || `no shape for ${plan.kind}`);
+    await ready; const kind = KINDS.get(plan.kind); if (!kind || plan.error) throw new Error(plan.error || `no shape for ${plan.kind}`);
     try { return kind(plan); } finally { for (const thing of made) thing.delete(); made = []; }
   }
-  let line = Promise.resolve();                         // one at a time, in order
+  async function answer({ id, plan }) {                 // whatever goes wrong, it is said, and the next one comes
+    try { const r = await work(plan); postMessage({ id, ...r }, r.parts.flatMap(p => [p.P.buffer, p.I.buffer])); } catch (e) { postMessage({ id, error: String(e && e.message || e) }); }
+  }
+  let start, line = Promise.resolve(); const ready = new Promise(done => start = done); ready.catch(() => {});      // a plan that comes before the wasm waits for it. line: one at a time, in order
   globalThis.onmessage = ({ data }) => {
-    if (data.wasm) { font = data.letters; ready = Module({ wasmBinary: data.wasm, locateFile: f => f }).then(m => { m.setup(); lib = m; }); ready.catch(() => {}); return; }
-    line = line.then(() => work(data.plan)).then(r => postMessage({ id: data.id, ...r }, r.parts.flatMap(p => [p.P.buffer, p.I.buffer])), e => postMessage({ id: data.id, error: String(e && e.message || e) }));
+    if (data.wasm) { font = data.letters; start(Module({ wasmBinary: data.wasm, locateFile: f => f }).then(m => { m.setup(); lib = m; })); return; }
+    line = line.then(() => answer(data)).catch(() => {});
   };
 }
 if (typeof module !== "undefined") module.exports = maker;
