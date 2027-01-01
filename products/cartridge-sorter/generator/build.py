@@ -11,6 +11,7 @@ crank's, "motor" the motor's; they differ in a few parts, two plates, the shoppi
 
 Axes, in config.json and the files of _assembly: the machine's (sorter.py), but z from the table up.
 """
+import ast
 import json
 import sys
 from pathlib import Path
@@ -22,6 +23,25 @@ HERE = Path(__file__).resolve().parent.parent
 ROOT = HERE.parent.parent
 sys.path[:0] = [str(HERE / "simulation"), str(ROOT / "tools"), str(HERE / "generator")]
 import ammo                                                          # noqa: E402
+
+
+def stations():
+    """The calibers the sorter has a station for: ORDER in simulation/sorter_sim.py, read from its text (the simulation itself
+    is imported below, and it asserts the same list: this has to stop before that)."""
+    for node in ast.parse((HERE / "simulation" / "sorter_sim.py").read_text()).body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "ORDER" for t in node.targets):
+            return ast.literal_eval(node.value)
+    raise SystemExit("simulation/sorter_sim.py: there is no ORDER")
+
+
+def no_station(calibers, order):
+    """What is wrong when a caliber in calibers.json has no station in the sorter."""
+    return [f"the sorter has no station for {c['name']}: it sorts seven calibers" for c in calibers if c["id"] not in order]
+
+
+_wrong = no_station(ammo.load().values(), stations())
+if _wrong:
+    raise SystemExit("\n".join(_wrong))
 import configpack as CP                                              # noqa: E402
 import live as L                                                     # noqa: E402
 import parts as P                                                    # noqa: E402

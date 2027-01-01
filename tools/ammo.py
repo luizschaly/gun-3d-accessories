@@ -4,6 +4,7 @@
     ammo.problems(entries)   those lines, "<id>: <field> <what is wrong>"; none when all is well
 """
 import json
+import re
 from functools import cache
 from pathlib import Path
 
@@ -20,6 +21,7 @@ SIZES = {
 }
 SHOULDER = {"shoulder_length": LENGTH, "shoulder_diameter": DIAMETER}    # both, or neither for a straight case
 MAY_BE_0 = "fired_shorter"                                           # every other size is over 0
+COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
 
 
 def faults(entry):
@@ -39,6 +41,18 @@ def faults(entry):
             out.append((field, f"is {value}, it has to be {limits}"))
         else:
             size[field] = value
+
+    for field in ("name", "label"):                                  # text, not empty
+        value = entry.get(field)
+        if value is None:
+            out.append((field, "is missing"))
+        elif not isinstance(value, str) or not value.strip():
+            out.append((field, f"is {value!r}, it has to be text, not empty"))
+    colour = entry.get("color")
+    if colour is None:
+        out.append(("color", "is missing"))
+    elif not isinstance(colour, str) or not COLOUR.fullmatch(colour):
+        out.append(("color", f"is {colour!r}, it has to be #rrggbb"))
 
     def order(a, b, wrong, what):                                    # only between two sizes that are each in order
         if a in size and b in size and wrong(size[a], size[b]):

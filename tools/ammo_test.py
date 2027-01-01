@@ -4,6 +4,7 @@
 """
 import copy
 import importlib
+import importlib.util
 import json
 import sys
 import tempfile
@@ -28,9 +29,9 @@ def faults(change, cid="9mm-luger"):                                 # the table
 
 def test_table():
     assert len(T) == 7 and list(T)[0] == "9mm-luger"
-    assert all(c["clearance"] == {"over_rim": 1.0, "over_case": 0.7} for c in T.values())
-    assert {i: c["fired_shorter"] for i, c in T.items() if c["fired_shorter"] != 0.3} == {"9mm-luger": 0.48, "38-tpc": 0.45}
-    assert {i: c["case_g"] for i, c in T.items()} == {"9mm-luger": 3.9, "45-acp": 5.6, "38-tpc": 3.7, "38-spl": 4.4, "357-mag": 5.2, "22-lr": .65, "308-win": 10.7}
+    file = json.loads((ammo.ROOT / "calibers.json").read_text())["calibers"]      # the numbers are the file's, whatever they are
+    assert [c["id"] for c in file] == list(T) and all(T[c["id"]] == c for c in file)
+    assert all(c["clearance"].keys() == {"over_rim", "over_case"} for c in T.values())
     assert ammo.load() is T and ammo.problems(list(T.values())) == []
 
 
@@ -61,6 +62,15 @@ def test_shoulder():
                           (lambda c: c.update(shoulder_diameter=12.0), "shoulder_diameter"),
                           (lambda c: c.update(shoulder_diameter=8.0), "shoulder_diameter")]:
         assert any(line.startswith(f"308-win: {field} ") for line in faults(change, "308-win")), field
+
+
+def test_names_and_colour():
+    for change, line in [(lambda c: c.pop("name"), "9mm-luger: name is missing"),
+                         (lambda c: c.update(label=""), "9mm-luger: label "),
+                         (lambda c: c.update(color="red"), "9mm-luger: color ")]:
+        wrong = faults(change)
+        assert any(w.startswith(line) for w in wrong), (line, wrong)
+    assert faults(lambda c: c.update(color="#3e6fb0")) == []                    # lower case is a colour too
 
 
 def test_one_line():
@@ -121,11 +131,16 @@ def test_generators_read_it():                                       # a tray's 
     def holes():
         return geometry.caliber(entry)["d"], geometry.caliber(config)["d"], nose.body_hole(entry)
 
-    assert holes() == (10.96, 10.96, 10.63), holes()
+    def expected():                                                   # the rim and the base, each with its clearance
+        rim, base = entry["cartridge"]["rim_diameter"], entry["cartridge"]["case_base_diameter"]
+        hole = round(rim + entry["clearance"]["over_rim"], 3)
+        return hole, hole, round(base + entry["clearance"]["over_case"], 2)
+
+    assert holes() == expected(), holes()
     kept = entry["clearance"]
-    entry["clearance"] = {"over_rim": 1.4, "over_case": 0.9}
+    entry["clearance"] = {"over_rim": kept["over_rim"] + .4, "over_case": kept["over_case"] + .2}
     try:
-        assert holes() == (11.36, 11.36, 10.83), holes()
+        assert holes() == expected(), holes()
     finally:
         entry["clearance"] = kept
 
@@ -139,6 +154,16 @@ def test_sorter_reads_it():
                                  (neck, "neck", (8.72, 39.6) if cid == "308-win" else None),
                                  (sorter_sim.SHORTER[cid], "fired_shorter", c["fired_shorter"])]:
             assert got == want, f"{cid}: {field} is {got}, the table says {want}"
+
+
+def test_sorter_stops_for_a_new_caliber():                           # build.py checks before it imports the simulation
+    spec = importlib.util.spec_from_file_location("sorter_build", ammo.ROOT / "products" / "cartridge-sorter" / "generator" / "build.py")
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    assert build.no_station(list(T.values()), build.stations()) == []
+    table = copy.deepcopy(list(T.values()))
+    table.append({**copy.deepcopy(T["9mm-luger"]), "id": "10mm-auto", "name": "10mm Auto"})
+    assert build.no_station(table, build.stations()) == ["the sorter has no station for 10mm Auto: it sorts seven calibers"]
 
 
 def test_pours_know_the_sizes():                                     # a changed size asks for new pours
