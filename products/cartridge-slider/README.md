@@ -18,7 +18,7 @@ for what a hand does. Print the three tests first. v12's parts don't fit v13's.
 ## Your own size
 
 The viewer's page [**Custom size**](https://luizschaly.github.io/gun-3d-accessories/viewer.html#cartridge-slider/custom) ([how to use it](../../docs/viewer.md#custom-size)) makes a drawer for your own count of rounds, or for a frame of your own width,
-depth and height: a drawer, a frame of its own and two clips. Drawers of several calibers take [one size](../../docs/viewer.md#custom-size), so they stack.
+depth and height: a drawer, a frame of its own and two clips. Once you change or download one caliber's drawer, the others take [its size](../../docs/viewer.md#custom-size), so they stack; until then each has its own.
 
 It is a simpler design than the one on this page: **no knob or lock, no seal, silica or foam, no handle, no feet and no wall tie**, and one drawer to a frame. The drawer has a hood to pull. The two clips join custom frames, above or below one
 of the same width and depth, beside one of the same height and depth. **They don't fit the ready-made frames**, and nothing else of these does.

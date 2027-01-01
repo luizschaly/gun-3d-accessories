@@ -50,7 +50,7 @@ function maker() {
   // ------------------------------------------------------------------ holes
   const further = ({ shape }) => shape === "hex" ? 2 / Math.sqrt(3) : 1;      // a hexagon's corner, of half its width
   // A hole's outline, more wider all round, in n points: a hexagon's sides in steps, to meet the circle of the opening under it
-  function mouth({ shape, across, flats }, [x, y], more, z, n = FINE[shape]) {
+  function mouth({ shape, across, flats: usual }, [x, y, flats = usual], more, z, n = FINE[shape]) {
     const r = across / 2 + more, first = flats === "x" ? Math.PI / 6 : 0;
     const spot = (angle, r) => [x + r * Math.cos(angle), y + r * Math.sin(angle), z];
     if (shape === "round") return Array.from({ length: n }, (_, i) => spot(first + 2 * Math.PI * i / n, r));
@@ -95,10 +95,10 @@ function maker() {
       take([Math.min(x, a), Math.min(y, b), Math.max(x, a), Math.max(y, b)], (u, v) => Math.hypot(u - x, v - y) > r - edge - half);
     }
     if (plan) {
-      const { hole, lead } = plan, reach = hole.across / 2 + lead + edge + half, out = reach * further(hole), first = hole.flats === "x" ? 0 : Math.PI / 2;
-      const ways = hole.shape === "hex" ? [0, 1, 2].map(i => first + i * Math.PI / 3).map(a => [Math.cos(a), Math.sin(a)]) : null;      // the ways a hexagon's sides face
-      const inside = (u, v) => ways ? ways.every(([c, s]) => Math.abs(u * c + v * s) < reach) : Math.hypot(u, v) < reach;
-      for (const [x, y] of plan.holes) take([x - out, y - out, x + out, y + out], (u, v) => inside(u - x, v - y));
+      const { hole, lead } = plan, reach = hole.across / 2 + lead + edge + half, out = reach * further(hole);
+      const facing = flats => [0, 1, 2].map(i => (flats === "x" ? 0 : Math.PI / 2) + i * Math.PI / 3).map(a => [Math.cos(a), Math.sin(a)]);      // the ways a hexagon's sides face
+      const ways = { x: facing("x"), y: facing("y") }, inHex = (flats, u, v) => ways[flats].every(([c, s]) => Math.abs(u * c + v * s) < reach);
+      for (const [x, y, flats = hole.flats] of plan.holes) take([x - out, y - out, x + out, y + out], (u, v) => flats ? inHex(flats, u - x, v - y) : Math.hypot(u - x, v - y) < reach);
     }
     const row = nx + 1, sum = new Uint32Array(row * (ny + 1));      // how many are taken, left of and under each corner
     for (let j = 0; j < ny; j++) for (let i = 0, n = 0; i < nx; i++) { n += taken[j * nx + i]; sum[(j + 1) * row + i + 1] = sum[j * row + i + 1] + n; }

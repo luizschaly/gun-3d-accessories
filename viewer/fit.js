@@ -2,6 +2,7 @@
 // The sums of Custom size: what fits, where the holes are, how large the parts get, and what the page says of it. It knows no shapes and no page, and no caliber by its name: a caliber here (cal) is an entry of calibers.json. Lengths in mm.
 //
 // Plan: {kind, cal, count, most, holes, hole, size, beds, says, …}, or {error: words}. holes: [[x, y]], from the front left corner of size, x to the right and y to the back. hole: {shape: "hex" | "round", across, flats: "x" | "y", where a hexagon's flats face}.
+//   Of two blocks the second can have its hexagons the other way: those holes are [x, y, flats]
 //   lead: how wide and deep the bevel round a hole's mouth is; top: that of the block's upper edge. Both are less where a wall is thin: see bevels()
 //   says: what comes of this input; a drawer also has notes, which are true of every one, and warns
 //   size: [w, d, h] outside; beds: [{part, w, d, h}], each part as it lies when it prints; room: [x0, y0, x1, y1], the block the holes are in; the rest of each kind's measures: see insert(), drawer() and pocket()
@@ -12,18 +13,49 @@ const Fit = (() => {
   const LIMITS = { width: [10, 500], depth: [10, 500], height: [10, 500], count: [1, 500], multiple: [1, 500] };
   const INSERT = { play: .5, floor: 1.6, deep: .45, deepest: 30, corner: 2, open: { less: 2, least: 3.5 } };      // play: to each side of the box; deep: so much of a round stands in it; open: the opening in the floor is so much narrower than the rim
   const NOTCH = { wide: 20, deep: [5, 10], floor: 3, corner: 6 };      // to get a finger under an insert; deep: from, to; floor: what is left under it; corner: as near to the insert's corners
-  const FRAME = { wall: 4.6, side: 5, ledge: 2, back: 2, behind: .6, floor: 1.6, over: 1 };      // side: from the drawer's body to the frame's wall, for rail and stop; behind: free behind the drawer; over: free over a round
+  const FRAME = {
+    wall: 4.6, ledge: 2, back: 2, floor: 1.6,
+    side: 5,                                           // from the drawer's body to the frame's wall, for rail and stop
+    behind: .6,                                        // free behind the drawer
+    over: 1,                                           // free over a round
+  };
   const FRONT = { thick: 3, play: .5, hood: 10, lip: 2, highest: 120 };      // play: so much smaller than the frame's face; lip: how high the hood's front edge is, under it it goes back to the front at 45°; highest: the hood's top, for pulled further up a thin front bends and the drawer tips in its rails
   const RAIL = { wide: 3, high: 3, play: .4 };      // play: over it, and from the ledges to the drawer's side
-  const STOP = { inside: 1 / 3, lean: 10, block: { out: 1.6, long: 3 }, bump: { out: 1.6, long: 3 }, tongue: { thick: 1.2, long: 20, root: 3, slant: .4 }, end: .6, heel: 6 };      // inside: of the drawer's body, when it stops; lean: of the bump's and the block's faces, in degrees, so that a pull draws them together: it pushes the bump off the tongue's middle and would bend it in; the tongue's long: from its root to its bump, so that it bends by about 1 % for the 1.2 mm that a drawer in the middle needs, and by less than 1.4 % for 1.6, with a finger against the frame's face, 11 to 12 mm short of the bump; root: the rail's least length before it; slant: so much is off the inside of its loose end, which goes further in than the bump's face does; end, heel: the gap behind the bump, and the whole rail behind that
+  const STOP = {
+    inside: 1 / 3,                                     // of the drawer's body, when it stops
+    lean: 10,                                          // of the bump's and the block's faces, in degrees, so that a pull draws them together: it pushes the bump off the tongue's middle and would bend it in
+    block: { out: 1.6, long: 3 },
+    bump: { out: 1.6, long: 3 },
+    tongue: {
+      thick: 1.2,
+      long: 20,                                        // from its root to its bump, so that it bends by about 1 % for the 1.2 mm that a drawer in the middle needs, and by less than 1.4 % for 1.6, with a finger against the frame's face, 11 to 12 mm short of the bump
+      root: 3,                                         // the rail's least length before it
+      slant: .4,                                       // so much is off the inside of its loose end, which goes further in than the bump's face does
+    },
+    end: .6,                                           // the gap behind the bump
+    heel: 6,                                           // the whole rail behind that
+  };
   const GROOVE = { wide: 10, deep: 2.4, end: .5, behind: 2 }, CLIP = { play: .2, long: 40 };      // a groove's sides are at 45°; end: so far behind its clip it ends; behind: what is left of the frame behind it
-  const POCKET = { w: 110, d: 75, wall: 1.6, play: .25, floor: 1.2, over: .8, overlap: 8, deeper: 2, edge: 1, bump: .45, groove: .55, mouth: .5, long: [.4, 4, 20], free: .5 };      // deeper: so much more than the flattest one may be, to be smaller from above; play: between the cap and the neck it slips over, all round; overlap: so far at most; bump: on the neck's long sides, out from it; groove: in the cap's inside, for it; mouth: the bevel that leads the cap over the bumps; long: a bump, of the neck's width, from, to; free: in the groove, at each end of a bump
+  const POCKET = {
+    w: 110, d: 75,                                     // at most, from above
+    wall: 1.6, floor: 1.2,
+    play: .25,                                         // between the cap and the neck it slips over, all round
+    over: .8,                                          // free over a round
+    overlap: 8,                                        // of cap and neck, so far at most
+    deeper: 2,                                         // so much more than the flattest one may be, to be smaller from above
+    edge: 1,                                           // the bevel of the lower and the upper edge
+    bump: .45,                                         // on the neck's long sides, out from it
+    groove: .55,                                       // in the cap's inside, for it
+    mouth: .5,                                         // the bevel that leads the cap over the bumps
+    long: [.4, 4, 20],                                 // a bump: of the neck's width, from, to
+    free: .5,                                          // in the groove, at each end of a bump
+  };
   const NARROW = 50;      // a drawer in a frame up to so wide is said to want a brim: sliced in PrusaSlicer 2.7.2, every caliber's by count and by size, "Low bed adhesion" came up to 42 mm wide at usual heights and up to 50 at 500 high, never from 52; 5 mm of brim took it away
   const HOLD = 2, UPRIGHT = 18, PIVOT = .6, HIGHEST = .6;      // as in products/cartridge-inserts/generator/nose.py: what of a hole is above the case's mouth or shoulder, and how upright a round stands in it; HIGHEST: of a round, in any block, or one for a case much narrower at its mouth would be higher than the cap over it
 
   const up = (x, step = 1) => Math.ceil(x / step - HAIR) * step, round = (x, n = 2) => +x.toFixed(n);
-  function largest(good, lo, hi) { for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (good(m)) lo = m; else hi = m; } return lo; }      // the last of lo to hi that is good; lo is
-  const smallest = (good, lo, hi) => -largest(x => good(-x), -hi, -lo);
+  function largest(good, lo, hi, halvings = 40) { for (let i = 0; i < halvings; i++) { const m = (lo + hi) / 2; if (good(m)) lo = m; else hi = m; } return lo; }      // the last of lo to hi that is good; lo is
+  const smallest = (good, lo, hi, halvings) => -largest(x => good(-x), -hi, -lo, halvings);
 
   // ------------------------------------------------------------------ what was typed
   const WHOLE = /^\s*-?\d+\.?\s*$/;                     // a comma or a point in a count could be for thousands or for tenths: neither is read
@@ -67,11 +99,13 @@ const Fit = (() => {
   // near: the pairs of holes that come nearest, [steps along, rows across]; span: how many steps a pattern is long
   const KINDS = ["square", "equal", "alternating"], PAIRS = { square: [[1, 0], [0, 1]], equal: [[1, 0], [.5, 1], [0, 2]], alternating: [[1, 0], [.5, 1], [0, 2]] };
   const long = (k, row) => k.kind === "alternating" && row % 2 ? k.n - 1 : k.n, aside = (k, row) => k.kind === "equal" ? row % 2 ? .25 : -.25 : 0;
+  const spanOf = (kind, n) => kind === "equal" ? n - .5 : n - 1;
   const capacity = (kind, n, rows) => n * rows - (kind === "alternating" ? rows >> 1 : 0);
   const fromStep = x => x - Math.round(x), start = (k, row) => aside(k, row) - (long(k, row) - 1) / 2;
+  const full = (kind, n, rows) => pattern(kind, n, rows, long({ kind, n }, rows - 1));
   const leastRows = kind => kind === "square" ? 1 : 2, leastLong = kind => kind === "alternating" ? 2 : 1;      // one row is "square", and a row of one has none that is shorter
   function pattern(kind, n, rows, last, centred = true) {
-    const k = { kind, n, rows, last, span: kind === "equal" ? n - .5 : n - 1 }, whole = last === long(k, rows - 1), regular = whole || !centred ? rows : rows - 1;
+    const k = { kind, n, rows, last, span: spanOf(kind, n) }, whole = last === long(k, rows - 1), regular = whole || !centred ? rows : rows - 1;
     k.near = PAIRS[kind].filter(([i, j]) => j < regular && (i < 1 || n > 1));
     k.lastAt = whole ? aside(k, rows - 1) : centred ? 0 : fromStep(start(k, rows - 1) + (last - 1) / 2);      // the middle of the last row, in steps from the block's: with places left over it is the block's, or as near as the stagger lets it
     if (regular < rows) for (const j of [1, 2]) if (j < rows) k.near.push([Math.abs(fromStep(-(last - 1) / 2 - start(k, rows - 1 - j))), j]);
@@ -102,20 +136,58 @@ const Fit = (() => {
     const edge = hole.edge + more - HAIR / 4; if (room.u < 2 * (hole.u + edge) || room.v < 2 * (hole.v + edge)) return false;
     const p = step(k, hole, room, edge), s = rise(k, hole, room, edge); return k.near.every(([i, j]) => hole.gap(i * p, j * s) >= hole.apart + more - HAIR / 4);
   }
-  function mostIn(room, hole) {
-    let most = 0;
-    for (const way of ["x", "y"]) {
-      const r = turned(room, way), top = atMost(hole, r);
-      for (const kind of KINDS) {
-        for (let rows = leastRows(kind); rows <= top.rows; rows++) {
-          for (let n = top.n; n >= leastLong(kind) && capacity(kind, n, rows) > most; n--) {
-            const whole = pattern(kind, n, rows, long({ kind, n }, rows - 1));
-            if (fits(whole, hole, r)) most = capacity(kind, n, rows);
-          }
+  // The least length of a room, its other side being far, that holds so many in one pattern: [holes or more] -> mm, for all that long allows
+  function shortest(far, long, hole) {
+    const least = [], reach = 4 * (hole.v + hole.apart), [endU, endV] = [hole.u, hole.v].map(x => 2 * (x + hole.edge - HAIR / 4));
+    const keep = (holds, size) => { if (!(size >= least[holds])) least[holds] = size; };
+    const room = good => good(0) ? 0 : good(reach) ? smallest(good, 0, reach) : Infinity, top = atMost(hole, { u: far, v: far });
+    const clear = (k, p, s) => k.near.every(([i, j]) => hole.gap(i * p, j * s) >= hole.apart - HAIR / 4);
+    for (const kind of KINDS) {
+      for (let rows = leastRows(kind); rows <= (far < endV ? 0 : top.rows); rows++) {      // rows along the length: how near each other the holes of one may be
+        const s = rise({ rows }, hole, { v: far }, hole.edge - HAIR / 4);
+        for (let n = leastLong(kind), p; ; n++) {
+          if (n < 3) { const k = full(kind, n, rows); p = room(p => clear(k, p, s)); }      // from two on it is always the same
+          const size = endU + spanOf(kind, n) * p; if (!(size <= long)) break;
+          keep(capacity(kind, n, rows), size);
+        }
+      }
+      for (let n = leastLong(kind); n <= top.n; n++) {      // rows across it: how near each other the rows may be
+        const p = step(full(kind, n, 2), hole, { u: far }, hole.edge - HAIR / 4);
+        for (let rows = leastRows(kind), s; ; rows++) {
+          if (rows < 4) { const k = full(kind, n, rows); s = room(s => clear(k, p, s)); }
+          const size = endV + (rows - 1) * s; if (!(size <= long)) break;
+          keep(capacity(kind, n, rows), size);
         }
       }
     }
-    return most;
+    for (let n = least.length - 2; n > 0; n--) if (!(least[n] <= least[n + 1])) least[n] = least[n + 1];
+    return least;
+  }
+  // A room cut once, across or along: two blocks, each with a pattern of its own. The wall between them is both blocks' edge, so their rooms share over
+  const over = hole => 2 * hole.edge - hole.apart, CUTS = [["w", "d"], ["d", "w"]];
+  // How many a room holds: {one: in one pattern, two: in two blocks, or in one where that is as many}
+  function mostIn(room, hole) {
+    let one = 0, two = 0;
+    for (const [side, other] of CUTS) {
+      const least = shortest(room[other], room[side], hole); one = Math.max(one, least.length - 1);
+      for (let a = 1, b = least.length - 1; a <= b; a++) {
+        while (b >= a && least[a] + least[b] > room[side] + over(hole)) b--;
+        if (b >= a) two = Math.max(two, a + b);
+      }
+    }
+    return { one, two: Math.max(one, two) };
+  }
+  // The cut that leaves the most room over for so many: {side: the one that is cut, other, counts, sizes: of both blocks along it}, or null
+  function cutFor(room, hole, count) {
+    let best = null, spare = -HAIR / 10;
+    for (const [side, other] of CUTS) {
+      const least = shortest(room[other], room[side], hole);
+      for (let a = Math.max(1, count - least.length + 1); a <= count / 2; a++) {
+        const sizes = [least[a], least[count - a]], left = room[side] + over(hole) - sizes[0] - sizes[1];
+        if (left > spare) { spare = left; best = { side, other, counts: [a, count - a], sizes: sizes.map(x => x + Math.max(left, HAIR / 10) * x / (sizes[0] + sizes[1])) }; }
+      }
+    }
+    return best;
   }
   // The pattern for so many holes in a room with the thickest least wall, {k, way, r, more}: r is the room turned for it, more how much thicker that wall is than it has to be
   function thickest(room, hole, count, centred) {
@@ -138,9 +210,10 @@ const Fit = (() => {
     if (k.span) p = step(k, hole, r, beside.length ? even(e => beside.map(([i, j]) => wall(i, j, step(k, hole, r, e), s))) : 0);
     return [p, s];
   }
-  // Where so many holes are in a room, [[x, y]] from its front left corner, and along which side their rows go. The places a pattern has too many are left off its last row, in the middle if any pattern can have it there
-  function arrange(room, hole, count) {
-    const best = thickest(room, hole, count, true) || thickest(room, hole, count, false), { k, way, r } = best, [p, s] = steps(best, hole), places = [];
+  // So many holes in a room in one pattern: where they are, [[x, y]] from its front left corner, and along which side their rows go; or null. The places a pattern has too many are left off its last row, in the middle if any pattern can have it there
+  function inOne(room, hole, count) {
+    const best = thickest(room, hole, count, true) || thickest(room, hole, count, false); if (!best) return null;
+    const { k, way, r } = best, [p, s] = steps(best, hole), places = [];
     for (let row = 0; row < k.rows; row++) {
       const end = row === k.rows - 1, n = end ? k.last : long(k, row), at = end ? k.lastAt : aside(k, row), v = r.v / 2 + (row - (k.rows - 1) / 2) * s;
       for (let i = 0; i < n; i++) {
@@ -152,6 +225,15 @@ const Fit = (() => {
     const edge = places.reduce((least, at) => Math.min(least, ...at.map((x, i) => Math.min(x, sides[i] - x) - ends[i])), Infinity);
     return { way, places, between, edge };            // between, edge: the least walls
   }
+  // In two blocks, where one pattern doesn't hold so many: cut where the thinnest wall is the thickest
+  function inTwo(room, hole, count) {
+    const thicker = x => ({ ...hole, apart: hole.apart + x, edge: hole.edge + x }), cutAt = x => cutFor(room, thicker(x), count);
+    const x = largest(cutAt, 0, WALL, 6), { side, other, counts, sizes } = cutAt(x), shared = over(thicker(x));
+    const [a, b] = counts.map((n, i) => inOne({ [side]: sizes[i], [other]: room[other] }, hole, n)), from = sizes[0] - shared;
+    const moved = b.places.map(([x, y]) => [...(side === "w" ? [x + from, y] : [x, y + from]), ...(hole.shape === "hex" && b.way !== a.way ? [b.way] : [])]);
+    return { way: a.way, places: [...a.places, ...moved], between: Math.min(a.between, b.between, a.edge + b.edge - shared), edge: Math.min(a.edge, b.edge) };
+  }
+  const arrange = (...given) => inOne(...given) || inTwo(...given);
   // The bevels round the holes' mouths and along the block's upper edge: both take from the same wall, and leave THIN of it. A hexagon's corner goes further out than its side does
   const further = hole => hole.shape === "hex" ? 2 / Math.sqrt(3) : 1, down = x => Math.floor(x * 100 + HAIR) / 100;
   function bevels({ between, edge }, hole) {
@@ -162,16 +244,21 @@ const Fit = (() => {
   // What every kind's plan has. room: the holes' block in size; most: what fits it
   function planOf(kind, cal, { size, room: [x0, y0, x1, y1], hole, count, most, ...rest }) {
     const { way, places, ...walls } = arrange({ w: x1 - x0, d: y1 - y0 }, hole, count);
-    return { kind, cal, count, most, holes: places.map(([x, y]) => [x0 + x, y0 + y]), hole: { shape: hole.shape, across: hole.across, ...(hole.shape === "hex" && { flats: way }) }, ...bevels(walls, hole), size: size.map(x => round(x)), room: [x0, y0, x1, y1], ...rest };
+    return {
+      kind, cal, count, most,
+      holes: places.map(([x, y, ...way]) => [x0 + x, y0 + y, ...way]),
+      hole: { shape: hole.shape, across: hole.across, ...(hole.shape === "hex" && { flats: way }) },
+      ...bevels(walls, hole), size: size.map(x => round(x)), room: [x0, y0, x1, y1], ...rest,
+    };
   }
   const tooFew = (most, multiple, thing) => `Only ${most} ${most === 1 ? "fits" : "fit"}, and you asked for multiples of ${multiple}. Use a multiple of ${most === 1 ? 1 : `${most} or less`}, or a larger ${thing}.`;
   const upTo = (most, count, thing) => most > count ? [`Up to ${most} would fit this ${thing}.`] : [];
 
   // ------------------------------------------------------------------ an insert. floor: under a round; deep: a hole over it; open: across the opening in the floor; corner: the outline's radius; bottom: the lower edge's bevel; notches: [[x0, y0, x1, y1]], two or none, down to notch; name: how deep it is cut
   // The least a hole is away from a rectangle, or a little less than that
-  function away([x, y], { shape, across, flats }, [x0, y0, x1, y1]) {
+  function away([x, y, flats], { shape, across, flats: usual }, [x0, y0, x1, y1]) {
     if (shape === "round") return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)) - across / 2;
-    const long = across / Math.sqrt(3), turn = flats === "x" ? 0 : Math.PI / 2, [cx, cy] = [(x0 + x1) / 2 - x, (y0 + y1) / 2 - y], [w, d] = [(x1 - x0) / 2, (y1 - y0) / 2];
+    const long = across / Math.sqrt(3), turn = (flats || usual) === "x" ? 0 : Math.PI / 2, [cx, cy] = [(x0 + x1) / 2 - x, (y0 + y1) / 2 - y], [w, d] = [(x1 - x0) / 2, (y1 - y0) / 2];
     const along = (a, reach) => Math.abs(cx * Math.cos(a) + cy * Math.sin(a)) - w * Math.abs(Math.cos(a)) - d * Math.abs(Math.sin(a)) - reach;
     return Math.max(along(turn + Math.PI / 2, long), ...[0, 1, 2].map(i => along(turn + i * Math.PI / 3, across / 2)));
   }
@@ -191,22 +278,26 @@ const Fit = (() => {
     const sides = [() => pair(w, d, (a, b, x) => [a, 0, b, x], (a, b, x) => [a, d - x, b, d]), () => pair(d, w, (a, b, x) => [0, a, x, b], (a, b, x) => [w - x, a, w, b])]; if (d < w) sides.reverse();
     return sides[0]() || sides[1]() || [];
   }
-  // The block for the holes that leaves a strip free for two notches, along both short ends or else both long sides, and holds as many; the whole insert where none does. As deep as it can be: the deeper, the thinner the walls
-  function notchedRoom(w, d, hole, count) {
+  // The block for the holes that leaves a strip free for two notches, along both short ends or else both long sides, and holds as many, in two blocks only if the whole one needs them; the whole insert where none does. As deep as it can be: the deeper, the thinner the walls
+  function notchedRoom(w, d, hole, count, one) {      // one: how many one pattern holds
     for (const long of w <= d ? [false, true] : [true, false]) {      // long: the strips lie at x = 0 and w
       const [along, far] = long ? [d, w] : [w, d]; if (along < NOTCH.wide + 2 * NOTCH.corner) continue;
+      const least = count <= one && shortest(along, far, hole)[count];
+      const holds = far => least ? least <= far : mostIn({ w: along, d: far }, hole).two >= count;
+      if (!holds(far - 2 * NOTCH.deep[0])) continue;
       for (let deep = Math.min(NOTCH.deep[1], Math.floor(far / 4)); deep >= NOTCH.deep[0]; deep--) {
-        const room = long ? [deep, 0, w - deep, d] : [0, deep, w, d - deep]; if (mostIn({ w: room[2] - room[0], d: room[3] - room[1] }, hole) >= count) return room;
+        if (holds(far - 2 * deep)) return long ? [deep, 0, w - deep, d] : [0, deep, w, d - deep];
       }
     }
     return [0, 0, w, d];
   }
   function insert({ width, depth, multiple }, cal) {
-    const hole = hexagon(cal), w = width - 2 * INSERT.play, d = depth - 2 * INSERT.play, most = mostIn({ w, d }, hole), count = Math.floor(most / multiple) * multiple;
+    const hole = hexagon(cal), w = width - 2 * INSERT.play, d = depth - 2 * INSERT.play, { one, two: most } = mostIn({ w, d }, hole), count = Math.floor(most / multiple) * multiple;
     if (!most) { const sides = [hole.u, hole.v].map(x => Math.max(LIMITS.width[0], up(2 * (x + hole.edge + INSERT.play)))); if (width > depth) sides.reverse(); return { error: `Not one ${cal.name} fits: the box has to be at least ${sides.join(" × ")} mm.` }; }
     if (!count) return { error: tooFew(most, multiple, "box") };
     const deep = round(Math.min(INSERT.deep * cal.cartridge.overall_length, INSERT.deepest)), h = round(INSERT.floor + deep);
-    const made = planOf("insert", cal, { size: [w, d, h], room: notchedRoom(w, d, hole, count), hole, count, most, floor: INSERT.floor, deep, open: round(Math.max(cal.cartridge.rim_diameter - INSERT.open.less, INSERT.open.least)),
+    const made = planOf("insert", cal, {
+      size: [w, d, h], room: notchedRoom(w, d, hole, count, one), hole, count, most, floor: INSERT.floor, deep, open: round(Math.max(cal.cartridge.rim_diameter - INSERT.open.less, INSERT.open.least)),
       corner: INSERT.corner, bottom: EDGE.bottom, notch: NOTCH.floor, name: NAME, beds: [{ part: "insert", w: round(w), d: round(d), h }], says: upTo(most, count, "box") });
     return { ...made, notches: notches(made) };
   }
@@ -236,6 +327,7 @@ const Fit = (() => {
     return [{ part: "drawer", w: front.w, d: round(FRONT.hood + FRONT.thick + body[1]), h: front.h }, { part: "frame", w: round(w), d: round(h), h: round(d - FRONT.thick) }, { part: "clip", w: clip.wide, d: clip.long, h: clip.high }];
   }
   // The frame for so many: the smallest from above, and of those within 5 % of that the squarest. Holes as near as they may be: a staggered pattern pulled longer and flatter is never smaller than both ends of it, and the other end is a pattern too
+  // One pattern only: two blocks would take a few per cent less, mostly in a longer frame, and the search up to 300 ms
   function frameFor(count, cal, hole) {
     const pitch = 2 * hole.u + hole.apart, least = leastFrame(cal, hole), [widest, deepest] = [LIMITS.width[1], LIMITS.depth[1]], most = { n: Math.ceil(widest / pitch), rows: Math.ceil(2 * widest / pitch) }, known = new Map(), found = [];
     const behind = i => {                              // how far a row has to be behind another for holes i steps aside
@@ -261,13 +353,13 @@ const Fit = (() => {
       count = Math.ceil(input.count / multiple) * multiple; if (count > LIMITS.count[1]) return { error: `${input.count} by multiples of ${multiple} would be ${count} rounds; ${LIMITS.count[1]} is the most.` };
       const frame = frameFor(count, cal, hole);
       if (!frame) return { error: `${count} are more than a frame of ${LIMITS.width[1]} × ${LIMITS.depth[1]} mm holds.` };
-      size = frame.size; most = mostIn(roomIn(size), hole);
+      size = frame.size; most = mostIn(roomIn(size), hole).two;
       if (count !== input.count) says.push(`${input.count} isn’t a multiple of ${multiple}, so this drawer holds ${count}.`);
       if (frame.padded) says.push("It can’t be less deep: its rails, stop and clips need the room.");
     } else {
       size = [input.width, input.depth, input.height]; const least = leastFrame(cal, hole), short = ["wide", "deep", "high"].map((side, i) => size[i] < least[i] - HAIR ? `${least[i]} mm ${side}` : "").filter(Boolean);
       if (short.length) return { error: `${cal.name} needs a frame at least ${short.join(", ").replace(/, ([^,]*)$/, " and $1")}.` };
-      most = mostIn(roomIn(size), hole); count = Math.floor(most / multiple) * multiple;
+      most = mostIn(roomIn(size), hole).two; count = Math.floor(most / multiple) * multiple;
       if (!count && !input.follows) return { error: tooFew(most, multiple, "frame") };
       if (count) says.push(...upTo(most, count, "frame"));
       else { count = most; says.push(`Only ${most} ${most === 1 ? "fits" : "fit"} at this size, not ${multiple}, so it holds ${most}.`); }
@@ -279,13 +371,20 @@ const Fit = (() => {
   }
 
   // ------------------------------------------------------------------ a pocket holder: a box with a neck, and a cap over it
+  const tidy = (x, skin) => up(x + 2 * skin, .1) - 2 * skin;
+  // For what only two blocks hold: as flat as it gets and POCKET.deeper more, then as short, then as flat as that leaves it
+  function pocketOfTwo(count, hole, inner, skin) {
+    const holds = (w, d) => mostIn({ w, d }, hole).two >= count, flattest = w => tidy(smallest(d => holds(w, d), 0, inner.d, 16), skin);
+    const deep = Math.min(inner.d, flattest(inner.w) + POCKET.deeper), w = Math.min(inner.w, tidy(smallest(w => holds(w, deep), 0, inner.w, 16), skin));
+    return { w, d: Math.min(deep, flattest(w)) };
+  }
   // The room of a pocket holder for so many, {w, d}: of those hardly deeper than the flattest one, which has all the length there is, the smallest from above; skin: what is around it
   function pocketRoom(count, hole, inner, skin, centred) {
-    const tidy = x => up(x + 2 * skin, .1) - 2 * skin, area = ({ w, d }) => (w + 2 * skin) * (d + 2 * skin), all = [];
+    const area = ({ w, d }) => (w + 2 * skin) * (d + 2 * skin), all = [];
     for (const way of ["x", "y"]) {
       for (const k of holding(count, atMost(hole, turned(inner, way)), centred)) {
         const good = (w, d) => fits(k, hole, turned({ w, d }, way));
-        if (good(inner.w, inner.d)) all.push({ good, depth: w => tidy(smallest(x => good(w, x), 0, inner.d)), width: d => tidy(smallest(x => good(x, d), 0, inner.w)) });
+        if (good(inner.w, inner.d)) all.push({ good, depth: w => tidy(smallest(x => good(w, x), 0, inner.d), skin), width: d => tidy(smallest(x => good(x, d), 0, inner.w), skin) });
       }
     }
     const deepest = Math.min(inner.d, Math.min(...all.map(k => k.depth(inner.w))) + POCKET.deeper); let best = null;
@@ -299,8 +398,9 @@ const Fit = (() => {
     return best;
   }
   function pocket({ count }, cal) {
-    const hole = circle(cal), skin = POCKET.wall + POCKET.play, inner = { w: POCKET.w - 2 * skin, d: POCKET.d - 2 * skin }, most = mostIn(inner, hole); if (count > most) return { error: `${most} is the most ${cal.name} that still fits a pocket.` };
-    const best = pocketRoom(count, hole, inner, skin, true) || pocketRoom(count, hole, inner, skin, false);
+    const hole = circle(cal), skin = POCKET.wall + POCKET.play, inner = { w: POCKET.w - 2 * skin, d: POCKET.d - 2 * skin }, { two: most } = mostIn(inner, hole);
+    if (count > most) return { error: `${most} is the most ${cal.name} that still fits a pocket.` };
+    const best = pocketRoom(count, hole, inner, skin, true) || pocketRoom(count, hole, inner, skin, false) || pocketOfTwo(count, hole, inner, skin);
     const w = best.w + 2 * skin, d = best.d + 2 * skin, h = round(2 * POCKET.floor + cal.cartridge.overall_length + POCKET.over), block = blockOver(POCKET.floor, cal), shoulder = round(block - Math.min(POCKET.overlap, block / 2)), corner = round(hole.u + hole.edge), [part, least, longest] = POCKET.long, long = round(Math.min(longest, Math.max(least, part * (w - 2 * skin))));
     const lies = high => ({ w: round(w), d: round(d), h: round(high) });
     return planOf("pocket", cal, { size: [w, d, h], room: [skin, skin, w - skin, d - skin], hole, count, most, wall: POCKET.wall, play: POCKET.play, floor: POCKET.floor, block, shoulder, corner, edge: POCKET.edge, mouth: POCKET.mouth, name: round(Math.min(NAME, POCKET.floor - THIN)),      // the roof is as thick as the floor; edge: the bevel of the box's lower and the cap's upper edge; name: how deep it is cut, in the roof; block: how high the box is with its neck, which is the room's outline; shoulder: where the neck begins and the cap rests; corner: the neck's radius, its wall is as thick there
@@ -324,18 +424,15 @@ const Fit = (() => {
   }
 
   // ------------------------------------------------------------------ drawers that match: the first caliber whose size is set leads, and the others have its size until they are changed by hand
-  // A size that nobody chose (suggest()) leads provisionally: the first caliber set by hand takes its place, and the one that led follows it, unless it was kept (keep()) before
+  // Until one is set nobody leads, and there is no size to follow
   // As text, the leader first: 9mm-luger:108x175x90,50;45-acp:30,10: a frame's size or a count, then the multiple. Nothing before the first ";": nobody leads
   function match(calibers) {
-    const cals = new Map(calibers.map(c => [c.id, c])), own = new Map(); let leader = null, input = null, shared = null, provisional = false;      // shared: the leader's size, as the others' input; null where its count has no frame
-    function set(id, given) {
-      const { follows, ...to } = given;                // what is set is its own, also if it comes from of()
-      if (provisional) { leader = null; provisional = false; }
+    const cals = new Map(calibers.map(c => [c.id, c])), own = new Map(); let leader = null, input = null, shared = null;      // shared: the leader's size, as the others' input
+    function set(id, { follows, ...to }) {             // to: what can be made. It is its own from now on, also if it comes from of()
       if (own.has(id) || leader && id !== leader) { own.set(id, to); return; }
-      leader = id; input = to; shared = { ...to, follows: true };
-      if (to.by === "count") { const { size } = plan("drawer", to, cals.get(id)); shared = size ? { by: "size", width: size[0], depth: size[1], height: size[2], multiple: to.multiple, follows: true } : null; }
+      const [width, depth, height] = to.by === "count" ? plan("drawer", to, cals.get(id)).size : [to.width, to.depth, to.height];
+      leader = id; input = to; shared = { by: "size", width, depth, height, multiple: to.multiple, follows: true };
     }
-    function suggest(id, given) { if (leader || own.size) return; set(id, given); provisional = true; }
     function of(id) {                                  // {input, own, leader, says}, and of one that follows clips: whether its frame is as high as the leader's, so that they clip side by side; input is null as long as there is no size to follow
       if (id === leader) return { input, own: false, leader, says: "" };
       if (own.has(id)) return { input: own.get(id), own: true, leader, says: "Its own size." };
@@ -347,19 +444,20 @@ const Fit = (() => {
     }
     const line = (id, { by, width, depth, height, count, multiple }) => `${id}:${by === "count" ? count : [width, depth, height].join("x")},${multiple}`;
     const text = () => leader || own.size ? [leader ? line(leader, input) : "", ...[...own].map(([id, to]) => line(id, to))].join(";") : "";
-    function entryOf(entry) {                          // {id, input}, or null where it can't be read
+    function entryOf(entry) {                          // {id, input}, or null where it can't be read or made
       const [, id, sizes, multiple] = /^(.+):([^:,]+),([^:,]+)$/.exec(entry) || [], [width, depth, height, more] = (sizes || "").split("x"), by = depth === undefined ? "count" : "size";
       if (!cals.has(id) || more !== undefined) return null;
-      const { input } = read("drawer", { by, width, depth, height, count: width, multiple }); return input ? { id, input } : null;
+      const { input } = read("drawer", { by, width, depth, height, count: width, multiple });
+      return input && !plan("drawer", input, cals.get(id)).error ? { id, input } : null;
     }
-    function load(string) {                            // in place of what there was; gives what of it can't be read. If that is the first, nobody leads: the others' sizes are their own and no one else's
-      leader = input = shared = null; provisional = false; own.clear();
+    function load(string) {                            // in place of what there was; gives what of it can't be used. If that is the first, nobody leads: the others' sizes are their own and no one else's
+      leader = input = shared = null; own.clear();
       return String(string).split(";").filter((entry, i) => {
         const one = entryOf(entry); if (!one || one.id === leader || own.has(one.id)) return entry !== "";
         if (i) own.set(one.id, one.input); else set(one.id, one.input); return false;
       });
     }
-    return { set, suggest, keep: () => { provisional = false; }, get provisional() { return provisional; }, of, follow: id => { if (leader) own.delete(id); }, text, load };      // follow: with nobody to match, it keeps its size
+    return { set, of, follow: id => { if (leader) own.delete(id); }, text, load };      // follow: with nobody to match, it keeps its size
   }
 
   return { read, plan, bed, match };

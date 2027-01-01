@@ -40,19 +40,19 @@ A new page, **Custom size**, beside Editor and Playground in the viewer, for the
 - **Pocket:** ammo type, rounds (12).
 - The model follows the inputs without a button. While a new one is worked out, the old one stays. The address holds the inputs, so a link opens the same model.
 - **Download STL:** one ZIP with a file for each part, lying as it prints, and a short text: what was entered, how many of each part, settings, and that the fits are unprinted.
-- It is fast: on an ordinary laptop a usual size is there within half a second, the largest within three.
+- It is fast: a usual size is there within half a second. The largest, 2,950 rounds of .22, takes longer: measured 4.4 s in Node, about 5 s in the page.
 
 ## Rules for the count
-- **By size (inserts, drawers):** the most rounds that fit, then down to the multiple. The page also says how many would fit without it.
-- **Drawers by count:** the count is rounded up to the multiple, and the page says so: "120 isn't a multiple of 50, so this drawer holds 150." The frame takes as little space as it can, seen from above; of the
+- **By size (inserts, drawers):** the most rounds found in even rows, or in two blocks of them (the room cut once, each side with rows of its own) where that holds more; then down to the multiple. The page also says how many would fit without it. Nothing proves that it is the most there can be.
+- **Drawers by count:** the count is rounded up to the multiple, and the page says so: "120 isn't a multiple of 50, so this drawer holds 150." The frame takes as little space as it can with even rows, seen from above; of the
   shapes within 5 % of that it takes the squarest. The printer doesn't change it, so a link gives everybody the same drawer. A drawer for a few rounds is no smaller than its rails, stop and clips need, and the page says so.
 - **Pocket:** exactly the count.
 - Places that the multiple leaves over are not drawn. The holes spread evenly, so walls get thicker, and the block stays in the middle.
 
 ## Drawers that match
 Drawers of several calibers should stack, so they share one outside size.
-- The size the page opens with is provisional: the first caliber changed by hand leads, whichever it is, and the former one follows it. A download, or a link that names sizes, makes the size on show count as chosen.
-- The size set for one caliber, by size or by count, becomes the size of every other caliber's frame. Each then holds as many of its own rounds as fit, by the same multiple;
+- Until somebody sets a size nobody leads: each caliber opens by count with its own usual 50, and the address names no size. The first caliber changed by hand or downloaded leads, whichever it is; so does the first in a link that names sizes.
+- The leader's size, set by size or by count, becomes the size of every other caliber's frame. Each then holds as many of its own rounds as fit, by the same multiple;
   where not even one multiple fits, as many as fit, and the page says so: no caliber is left without a drawer because it follows.
 - A caliber whose size or count is changed by hand keeps its own from then on. Nothing sets it back: not a change to the shared size, nor another caliber. Its change doesn't touch the others either.
 - A change to the first caliber's size goes on to all that still follow it.

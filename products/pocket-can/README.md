@@ -17,8 +17,8 @@ The caliber stands on the lid three times, and three sunk grips go across lid an
 The viewer's page [**Custom size**](https://luizschaly.github.io/gun-3d-accessories/viewer.html#pocket-can/custom) ([how to use it](../../docs/viewer.md#custom-size)) makes a pocket holder for as many rounds as you type (12 at first), at most 110 × 75 mm
 seen from above. It is **not this can**: a flat box with rounded corners, the rounds nose down in rows, and a cap that slips over it and holds with two small bumps. No turning lock, ring or inlay.
 
-**Not printed.** Every fit is an estimate, the cap's bumps above all, and it isn't sealed. Sliced in PrusaSlicer 2.7.2 without supports: 9mm for 1, 12 and 48 rounds without a warning; the cap of the .308's for 12 got "Long bridging extrusions",
-over the letters of the name in its roof, at most about 5 mm each.
+**Not printed.** Every fit is an estimate, the cap's bumps above all, and it isn't sealed. Sliced in PrusaSlicer 2.7.2 without supports: 9mm for 1, 12 and 48 rounds without a warning; the cap of the .308's for 12, and of .45 ACP and .22 ones, got "Long bridging extrusions":
+on the .308's over the letters of the name in its roof, at most about 5 mm each.
 
 ## Sizes
 

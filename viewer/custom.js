@@ -15,7 +15,7 @@ const Custom = (() => {
   const OUT = "To take the drawer out, push it in a little, press both tongues in and pull.", CLIPS = "The two clips join frames of the same size. They go in from the front, until they are flush, while the drawers are out.", UNPRINTED = "None of this has been test-printed: every fit is an estimate. Print one before you need more.";
   const LOOKS = { insert: null, drawer: null, box: null, cap: "#C9CDD0", frame: "#3B4043", clip: "#C9CDD0" };      // null: in the caliber's colour
 
-  let table = null, here = null, at = 0;                // here: {product, kind, id, raw: what stands in the fields, edited: by hand, since drawer has it, drawer: the input of the drawer on show, ways: what the fields of the other way held, left: what of the link couldn't be read, match}; at: counts the times the page came and went
+  let table = null, here = null, at = 0;                // here: {product, kind, id, raw: what stands in the fields, edited: by hand, since drawer has it, drawer: the input of the drawer on show, ways: what the fields of the other way held, left: what of the link couldn't be read or made, match}; at: counts the times the page came and went
   let plan = null, wrong = {}, error = "", soon = 0, later = 0, telling = 0;      // wrong: field -> words; error: of the whole
   const kind = () => KINDS[here.kind], calOf = id => table.find(c => c.id === id), on = () => mode === "custom" && !!here && here.product === PRODUCT.id;
   const num = x => String(+x.toFixed(1)), sizes = list => list.map(num).join(" × ");
@@ -39,23 +39,20 @@ const Custom = (() => {
   const quoted = t => `“${t.length > 40 ? t.slice(0, 40) + "…" : t}”`;
   function link(text) {                                // the rest of an address: what can't be read has its usual value, and is said
     const { usual } = kind(), k = here; k.raw = { ...usual };
-    if (k.kind === "drawer") {                         // a link that names no size: the usual one, which nobody chose
-      if (text) k.left.push(...k.match.load(text).map(quoted)); else k.match.suggest(k.id, Fit.read("drawer", usual).input);
-      return;
-    }
+    if (k.kind === "drawer") { k.left.push(...k.match.load(text).map(quoted)); return; }
     if (!text) return; const [first, multiple, ...more] = text.split(","), [width, depth, ...sides] = first.split("x"), given = k.kind === "insert" ? { width, depth, multiple } : { count: first }, { bad = {} } = Fit.read(k.kind, given);
     for (const f of Object.keys(given)) if (bad[f]) k.left.push("the " + f); else k.raw[f] = given[f];
     k.left.push(...[...sides, ...more, ...(k.kind === "pocket" && multiple !== undefined ? [multiple] : [])].map(quoted));
   }
   function save() {
     const { kind: k, id, match } = here, to = text => setAddress(withProduct(`custom/${id}${text && "/" + text}`));
-    if (k === "drawer") return to(match.provisional && match.of(id).leader === id ? "" : match.text());      // a size nobody chose isn't named, so that it is none after loading again either
+    if (k === "drawer") return to(match.text());       // nothing as long as nobody set a size
     const { input } = Fit.read(k, here.raw); if (input) to(k === "insert" ? `${input.width}x${input.depth},${input.multiple}` : input.count);
   }
 
   // ------------------------------------------------------------------ the fields
   const asRaw = input => Object.fromEntries(Object.entries(input).filter(([k]) => k !== "follows").map(([k, v]) => [k, String(v)]));
-  function choose(id, same) {                           // another caliber: the same box or count; a drawer's own size, or the one it follows
+  function choose(id, same) {                           // another caliber: the same box or count; a drawer's own size, the one it follows, or the usual count
     if (!same && id === here.id) return; settle(); const k = here; k.id = id;
     if (k.kind === "drawer") { k.drawer = k.match.of(id).input || Fit.read("drawer", kind().usual).input; k.raw = asRaw(k.drawer); k.edited = false; k.ways = {}; }
     if (set.calibers.some(c => c.id === id)) select(id, true); tint(calOf(id).color); for (const b of $("xcals").children) press(b, b.dataset.id === id);
@@ -78,7 +75,8 @@ const Custom = (() => {
   $("xfields").onclick = e => { const i = e.target.closest(".input")?.querySelector("input"); if (i && e.target !== i) i.focus(); };
   $("xby").onchange = () => {                           // the same drawer, said the other way: nothing changes until something is typed
     if (!on()) return; const k = here, by = $("xby").value; settle();
-    if (plan) k.ways[k.raw.by] = k.raw; else { k.edited = false; k.ways = {}; apply(true); }      // what was wrong goes: the last drawer that was right is the one on show
+    if (plan) k.ways[k.raw.by] = k.raw;
+    else { k.edited = false; k.ways = { [k.drawer.by]: asRaw(k.drawer) }; apply(true); }      // what was wrong goes: the last drawer that was right is the one on show, as it was typed
     k.raw = k.ways[by] || otherWay(by); fields(); say();
   };
   function otherWay(by) {
@@ -103,21 +101,32 @@ const Custom = (() => {
   const chosen = () => {                                // the printer of the printing list, or null
     const { printer, bed } = PrintList.settings(), known = Printers.LIST.find(p => p.id === printer); return known ? { name: known.name, bed: known.bed } : bed ? { name: "printer", bed } : null;
   };
+  const warning = words => `<p class="warn">${icon("alert")}<span>${esc(words)}</span></p>`;
   function say() {
-    const c = calOf(here.id), { thing, whole } = kind(), gone = !plan && (error || !items.length), broken = error === BROKEN, name = plan || gone ? (plan && !gone ? `${plural(plan.count, "round")} of ${c.name}` : broken ? c.name : `No ${whole} like this`) : $("xname").textContent;
-    const title = $("xname"); title.style.minHeight = plan ? "" : title.style.minHeight || title.getBoundingClientRect().height + "px"; title.textContent = name; $("xone").classList.toggle("gone", !plan); $("xbad").hidden = !error; if (error) fill($("xbad"), `${icon("alert")}<span>${esc(error)}</span>`);
-    $("xone").parentNode.classList.toggle("stuck", !plan); $("xagain").hidden = !broken; $("xdown").hidden = broken;
-    const of = here.kind === "drawer" && here.match.of(here.id), match = !of ? "" : of.says || (of.leader === here.id ? "The other calibers’ drawers take this size." : "");
-    const sums = [...$("xsay").querySelectorAll(".sum")].map(e => e.outerHTML), lines = [...(here.left.length ? [`<p class="warn">${icon("alert")}<span>Couldn’t read this in the link, so it was left out: ${here.left.map(esc).join(", ")}.</span></p>`] : []), ...(plan ? [...plan.says, ...(model && model.plan === plan ? model.says : [])].map(t => `<p class="say sum">${esc(t)}</p>`) : sums),
-      ...(match ? [`<p class="say">${esc(match)}</p>`] : []), ...(of && of.own && of.leader ? ['<button class="btn" id="xmatch">Match the others</button>'] : [])];
-    refresh("xsay", lines.join("")); if ($("xmatch")) $("xmatch").onclick = () => { here.match.follow(here.id); here.left = []; const had = document.activeElement === $("xmatch"); choose(here.id, true); if (had) Card.focus(); };
-    if (plan) {
-      const printer = chosen(), warn = printer && Fit.bed(plan, printer), bed = $("xbed"); bed.className = warn ? "warn" : ""; $("xone").classList.toggle("chosen", !!printer);
-      $("xsize").textContent = Site.units(`${thing} ${sizes(plan.size)} mm`); refresh("xbed", warn ? `${icon("alert")}<span>${esc(warn)}</span>` : printer ? `It fits your ${esc(printer.name)}’s bed.` : esc(Fit.bed(plan, null)));
-      refresh("xwarns", (plan.warns || []).map(t => `<p class="warn">${icon("alert")}<span>${esc(t)}</span></p>`).join("")); $("xone").classList.remove("blank");
-    }
-    notes();
+    sayWhat(); sayMore(); if (plan) saySize(); notes();
     clearTimeout(telling); telling = setTimeout(() => { const t = spoken(); if ($("xsaid").textContent !== t) $("xsaid").textContent = t; }, REST.said);      // read out once all is still
+  }
+  function sayWhat() {                                 // what it is, or what is wrong
+    const c = calOf(here.id), title = $("xname"), gone = !plan && (error || !items.length), broken = error === BROKEN;
+    const name = plan ? `${plural(plan.count, "round")} of ${c.name}` : !gone ? title.textContent : broken ? c.name : `No ${kind().whole} like this`;
+    title.style.minHeight = plan ? "" : title.style.minHeight || title.getBoundingClientRect().height + "px"; title.textContent = name;
+    $("xbad").hidden = !error; if (error) fill($("xbad"), `${icon("alert")}<span>${esc(error)}</span>`);
+    $("xone").classList.toggle("gone", !plan); $("xone").parentNode.classList.toggle("stuck", !plan);
+    $("xagain").hidden = !broken; $("xdown").hidden = broken;
+  }
+  function sayMore() {                                 // what was left out of the link, what comes of the input, whose size a drawer has
+    const of = here.kind === "drawer" ? here.match.of(here.id) : {}, match = of.says || (of.leader === here.id ? "The other calibers’ drawers take this size." : "");
+    const sums = plan ? [...plan.says, ...(model && model.plan === plan ? model.says : [])].map(t => `<p class="say sum">${esc(t)}</p>`) : [...$("xsay").querySelectorAll(".sum")].map(e => e.outerHTML);
+    const left = here.left.length ? [warning(`Couldn’t read this in the link, so it was left out: ${here.left.join(", ")}.`)] : [];
+    const back = of.own && of.leader ? ['<button class="btn" id="xmatch">Match the others</button>'] : [];
+    refresh("xsay", [...left, ...sums, ...(match ? [`<p class="say">${esc(match)}</p>`] : []), ...back].join(""));
+    if ($("xmatch")) $("xmatch").onclick = () => { here.match.follow(here.id); here.left = []; const had = document.activeElement === $("xmatch"); choose(here.id, true); if (had) Card.focus(); };
+  }
+  function saySize() {                                 // how large it is, and the printer's bed
+    const printer = chosen(), warn = printer && Fit.bed(plan, printer); $("xbed").className = warn ? "warn" : ""; $("xone").classList.toggle("chosen", !!printer);
+    $("xsize").textContent = Site.units(`${kind().thing} ${sizes(plan.size)} mm`);
+    refresh("xbed", warn ? `${icon("alert")}<span>${esc(warn)}</span>` : printer ? `It fits your ${esc(printer.name)}’s bed.` : esc(Fit.bed(plan, null)));
+    refresh("xwarns", (plan.warns || []).map(warning).join("")); $("xone").classList.remove("blank");
   }
   function spoken() {
     if (error || !plan) return error || Object.values(wrong).join(" ");
@@ -228,7 +237,7 @@ const Custom = (() => {
     settle(); const me = at, job = want; if (!job) return;
     if (busy) await new Promise(go => waiting.push(go));      // the newest, should it still be on its way
     const m = model; if (me !== at || !m || m.key !== job.key) return;
-    if (here.kind === "drawer") { here.match.keep(); save(); }      // somebody prints it: from now on its size is chosen, also the one it follows
+    if (here.kind === "drawer" && !here.match.of(here.id).input) { here.match.set(here.id, here.drawer); save(); say(); }      // somebody prints it: from now on it leads
     const files = m.parts.map(p => [p.file, stlBytes(loose({ geo: { P: p.P, I: p.I } }))]);
     saveFile(`${here.product}-${m.plan.cal.id}-${m.plan.count}.zip`, zipped([...files, ["read-me.txt", new TextEncoder().encode(readMe(m))]]));
   };

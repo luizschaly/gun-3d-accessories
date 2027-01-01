@@ -115,8 +115,8 @@ designs of their own, simpler than the ready-made ones: each product's README sa
 
 **The count.**
 
-- **By size,** a box or a frame, you get the largest multiple that fits, and the page says how many would fit without the multiple. If not even one multiple fits, it says so.
-- **A drawer by count** is rounded up: 120 by multiples of 50 holds 150, and the page says so. A few rounds get no smaller a drawer than its rails, stop and clips need.
+- **By size,** a box or a frame, you get the largest multiple we find in even rows, or in two blocks of them side by side where that holds more. The page also says how many would fit without the multiple. A cleverer packing may hold more: nothing proves that this is the most. If not even one multiple fits, it says so.
+- **A drawer by count** is rounded up: 120 by multiples of 50 holds 150, and the page says so. Its frame is the smallest we find for even rows, without the two blocks. A few rounds get no smaller a drawer than its rails, stop and clips need.
 - **A pocket holder** holds exactly what you type, as long as it stays within 110 × 75 mm seen from above.
 
 Rounds are 1 to 500, sizes 10 to 500 mm each way; "90,5" and "90 mm" are read too. An input that can't be made says why, and then there is no model and no download. The page says what size the thing gets and what bed it needs. If you
@@ -124,7 +124,7 @@ have chosen a printer in the [printing list](#add-to-printing-list) and it is to
 
 **Drawers that match.** Drawers of different calibers should stack, so they share one size.
 
-- The size the page opens with isn't anybody's yet. The first caliber you change by hand **leads**, and every other caliber's drawer takes its size. Downloading, or opening a link that names sizes (a reload of one too), makes that size count as chosen.
+- At first nobody leads: each caliber opens by count with its own 50, in a frame of its own. The first one you change by hand, or download, **leads**, and every other caliber's drawer takes its size. A link that names sizes brings its leader along.
 - A caliber you change after that keeps its own size. **Match the others** brings it back.
 - A longer round's frame comes out higher where the shared height is too low for it, as it may be by count. It is as wide and as deep: it stacks on the others but doesn't clip beside them. Set the first one **By size** with enough height to have them all alike.
 - Where the shared width and depth hold less than one multiple of a caliber, its drawer holds as many as fit, and the page says so. Where they can't take even one of its rounds, it gets no drawer, and the page says the size is too small for it.
@@ -139,7 +139,7 @@ go on the printing list, and have no print time or weight of plastic: your slice
 
 - the narrowest drawers, for a few rounds, in every caliber: **"Low bed adhesion"**. Print them with a brim (with 5 mm the warning is gone). For a frame up to 50 mm wide the page's **Notes** and `read-me.txt` say so.
 - some drawers by size: **"Thin fragile part"**. With a tall front, from a frame about 95 mm high, at several widths and depths; and narrow ones 400 mm deep.
-- the cap of the .308's pocket holder for 12: **"Long bridging extrusions"**, over the letters of the name in its roof. They are at most about 5 mm.
+- the cap of pocket holders for .308 (12 and 34 rounds), .45 ACP (12, 33 and 34) and .22 (115 and 118): **"Long bridging extrusions"**. In the .308's for 12 they are over the letters of the name in its roof, and at most about 5 mm.
 
 ## Add to printing list
 
@@ -343,7 +343,7 @@ and so is the next one without `v:foam`. Flags, comma separated:
 | `edit~<file>~<change>~…` | a part changed in the Editor; on every page |
 
 [Custom size](#custom-size) has its inputs in the address instead: `#cartridge-inserts/custom/9mm-luger/90x255,50` (width × depth, multiple), `#pocket-can/custom/22-lr/12` (rounds), and for the slider the caliber on show and then the sizes, the leader first:
-`#cartridge-slider/custom/9mm-luger/9mm-luger:50,50;45-acp:108x175x90,50` (a count or width × depth × height, then the multiple). While the size is still nobody's, the slider's address ends at the caliber only as long as the caliber the page opened with is on show. With another one shown it names the sizes, and reloading or sharing it then makes them chosen.
+`#cartridge-slider/custom/9mm-luger/9mm-luger:50,50;45-acp:108x175x90,50` (a count or width × depth × height, then the multiple). While nobody leads and no caliber has a size of its own, the slider's address ends at the caliber. What a link has that can't be read, or can't be made, is left out, and the page says so.
 
 Old links keep working:
 
