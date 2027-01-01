@@ -1,6 +1,6 @@
 # Custom sizes: inserts, drawers and pocket holders (section 2 of 4)
 
-Status: waiting for approval. Section 1 (one table of ammo sizes) is done; sections 3 (Print it) and 4 (the sorter's new feed) get their own designs.
+Status: approved 2027-01-01, with one addition by the owner: drawers of different calibers match in size (below). Section 1 (one table of ammo sizes) is done; sections 3 (Print it) and 4 (the sorter's new feed) get their own designs.
 
 ## Why
 Today every product has one size. People have boxes, shelves and counts of their own. They should type what they have and get a model that prints, without anyone drawing it.
@@ -49,6 +49,15 @@ A new page, **Custom size**, beside Editor and Playground in the viewer, for the
 - **Pocket:** exactly the count.
 - Places that the multiple leaves over are not drawn. The holes spread evenly, so walls get thicker, and the block stays in the middle.
 
+## Drawers that match
+Drawers of several calibers should stack, so they share one outside size.
+- The size set for one caliber, by size or by count, becomes the size of every other caliber's frame. Each then holds as many of its own rounds as fit, by the same multiple.
+- A caliber whose size or count is changed by hand keeps its own from then on. Nothing sets it back: not a change to the shared size, nor another caliber. Its change doesn't touch the others either.
+- A change to the first caliber's size goes on to all that still follow it.
+- A round too long for the shared height gets the same width and depth and the least height it needs, and the page says so: that frame still stacks on the others, but doesn't clip beside them.
+- The page says which it is: "Same size as your 9mm Luger drawer: they stack." or "Its own size." with **Match the others** to go back, only when it is pressed.
+- A link holds the shared size and every caliber's own.
+
 ## Messages
 Every field says at once what is wrong, in place. With an impossible input there is no model and no download.
 
@@ -73,8 +82,9 @@ is cut into the top where there is room, else into an end face; if neither has r
 - *Drawer:* rounds stand nose down in round holes (case plus `over_case`), one piece with its front. The front has a hood to pull, and the caliber's name.
 - *Frame:* open at the front, closed at the back; it prints standing on its back. Ledges in its sides carry the drawer's rails, which run its whole depth.
 - *Stop:* the drawer stops by itself with at least a third of its depth still in the frame. Two springy tongues, pressed in, let it out.
-- *Clips:* a groove in each outside face takes a printed clip, which joins it to a frame of the same outside size, above or beside. They don't fit the ready-made frames.
-- *Size:* the outside is the frame's, with the front closed. By size, spare height stays empty above the rounds.
+- *Clips:* a groove in each outside face takes a printed clip, which joins it to another: above or below one of the same width and depth, beside one of the same height and depth. They don't fit the ready-made frames.
+- *Size:* the outside is the frame's with its front closed; the hood stands out 10 mm more, and the page says so. By size, spare height stays empty above the rounds.
+- *Weight:* the page says what the rounds weigh (`round_g`), that no load was tested, and to hold the frame while the drawer is out: a single one tips.
 
 **Pocket holder.** A flat box with rounded corners and a cap that slips over it and holds with two small bumps in a groove. Rounds stand nose down in rows. It is as flat as a length of 110 mm allows, and at most 110 × 75 mm seen from above; that is what "fits a pocket" means here.
 It is new and simpler than the round can, whose turning lid only works out for the 12 and 19 rounds it was drawn for.
@@ -94,6 +104,7 @@ A test in Node, for every caliber, over a grid of sizes, counts and multiples, t
 - a round stands in each hole without touching the plastic beside it, a neighbour or the cap; the drawer runs in and out of its frame without touching, as far as its stop;
 - each part is closed, in one piece, within its stated size, lies flat on the bed and has no overhang beyond the rule above;
 - impossible inputs give the right message and no model; for the least sizes named in a message, that size works and 1 mm less doesn't;
+- frames of all calibers at a shared size join by their clips, above and beside; a caliber changed by hand keeps its size whatever is changed after it;
 - an eighth, made-up caliber works without a change in code.
 
 Also: the search for the count is held against today's tray. The website test gets the new page: typing, links, messages, download, phone size. Each kind is sliced once if a slicer can be had here. **No test replaces a print:** the fits, the stop's tongues, the clips and the cap's bumps stay marked as unprinted until somebody prints them.
