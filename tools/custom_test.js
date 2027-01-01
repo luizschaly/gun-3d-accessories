@@ -3,11 +3,12 @@
 // - sums: viewer/fit.js for every caliber of calibers.json and a made-up eighth: what is read of a field, the counts against today's trays and a search of this test's own, in one pattern and in two blocks, every wall measured anew from the holes' outlines,
 //   the least sizes its messages name, drawers that match, and the time it takes
 //   Then our current tray in any box: viewer/fit-tray.js with the numbers of its generator (custom.json), the counts and limits of the plan, today's own holes at today's size, and every hole's walls over 300 boxes at random
+// - tray: viewer/make-tray.js: at today's size each part against the generator's own (custom_truth.py), for every caliber, Standard and Foam; then other sizes, with and without the cassette, put together in a stack of two: nothing is in anything else's way, and every pin has its hole
 // - shapes: viewer/make.js, in its worker, for the same calibers at small, usual and large sizes: whole parts of the size the plan says that print without supports, rounds that stand in them and touch nothing, names that read right,
 //   the cap's hold, the time it takes, and that Manifold's memory doesn't grow
 // - drawers: the same of a drawer, its frame and clips, from the least a caliber can have to 500 rounds; that the drawer runs to its stop and no further, comes out and goes in with its tongues pressed, and that clips join frames;
 //   and that these checks fail for a part that is a little wrong
-const fs = require("fs"), os = require("os"), { execFileSync } = require("child_process"), path = require("path"), vm = require("vm"), zlib = require("zlib"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
+const fs = require("fs"), os = require("os"), { execFile, execFileSync } = require("child_process"), path = require("path"), vm = require("vm"), zlib = require("zlib"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
 vm.runInThisContext(read("viewer/config.js"), "config.js");      // as a page has it: its names are everybody's
 const Fit = require("../viewer/fit.js");
 let fails = 0;
@@ -413,6 +414,39 @@ const PARTS = {
 
     const time = (from, to, most) => { const slow = times.filter(x => parseInt(x[1]) >= from && parseInt(x[1]) <= to).sort((a, b) => b[0] - a[0])[0]; ok(t, `${from} to ${to} rounds under ${most} s`, slow && slow[0] < most * 1000, slow && `the slowest ${Math.round(slow[0])} ms: ${slow[1]}`); }; time(1, 100, .5); time(101, 9999, 3);
   },
+  async tray() {
+    const t = "tray", { ask, lib, memory } = await worker(), wide = (w, d, more, id) => trayOf(w, d, { multiple: 1, ...more }, id);
+    // ---- at today's size: the generator's own parts, within 1 mm³
+    const HIS = { tray: "insert", cassette: "centre-cassette", "cassette-lid": "centre-cassette-lid", rail: "rail-columns" }, kinds = TABLE.flatMap(c => [[c, false], [c, true]]), truth = await Promise.all(kinds.map(([c, foam]) => truthOf(c.id, foam))), off = [], coarse = []; let worst = 0;
+    for (const [i, [c, foam]] of kinds.entries()) {
+      const plan = wide(86, 251, { multiple: TRAY.calibers[c.id].today.count, foam }, c.id), is = `${c.name} ${foam ? "Foam" : "Standard"}`, his = await truth[i], a = await ask({ plan }); if (a.error || !a.parts.length || plan.count !== his.count) { off.push(`${is}: ${a.error || `${plan.count}, ${a.parts.length} parts`}`); continue; }
+      const mine = Object.fromEntries(a.parts.filter(p => !p.cut).map(p => { const m = solid(lib, p), q = posed(m, p); m.delete(); return [p.id, q]; })), sheet = a.parts.find(p => p.cut); if (sheet) padsOf(lib, plan, sheet.cut).forEach((m, k) => { mine[`pad ${k}`] = m; });
+      const names = { ...HIS, ...(foam && { "pad 0": "foam-pad-front", "pad 1": "foam-pad-back" }) }; if (Object.keys(mine).join() !== Object.keys(names).join()) off.push(`${is}: ${Object.keys(mine)}`);
+      for (const [name, file] of Object.entries(names)) { if (!mine[name]) continue; const other = solid(lib, his.read(file)), far = mine[name].volume() + other.volume() - 2 * common(mine[name], other); worst = Math.max(worst, far); if (!(far < 1)) off.push(`${is}, ${name}: ${far.toFixed(2)} mm³`); other.delete(); }
+      const b = await ask({ plan, fine: false }), box = p => p.P && JSON.stringify(["min", "max"].map(k => { const m = solid(lib, p), v = m.boundingBox()[k].map(x => x.toFixed(2)); m.delete(); return v; })); if (b.error || b.fine || !a.fine || b.parts.some((p, k) => box(p) !== box(a.parts[k])) || b.parts[0].I.length > a.parts[0].I.length * .6) coarse.push(is);
+      for (const m of Object.values(mine)) m.delete();
+    }
+    none(t, "today's trays, cassettes, columns and pads are the generator's, within 1 mm³", off); ok(t, "at most", worst < 1, `${worst.toFixed(3)} mm³`); none(t, "the coarse ones are as large, with fewer faces", coarse);
+    // ---- any other size: built and put together
+    const wrong = [], times = []; let parts = 0;
+    async function look(c, w, d, more = {}, data) {
+      const plan = Fit.plan("insert", { width: w, depth: d, multiple: 1, ...more }, c, data || TRAY), is = `${c.name} ${w} × ${d} ${JSON.stringify(more)}`; if (plan.error) { wrong.push(`${is}: ${plan.error}`); return; }
+      const t0 = performance.now(), a = await ask({ plan, ...(data && { data: { insert: data } }) }); times.push([performance.now() - t0, is]); if (a.error) { wrong.push(`${is}: ${a.error}`); return; } parts += a.parts.length;
+      wrong.push(...together(lib, plan, a, data).map(s => `${is}: ${s}`));
+    }
+    const [nine, small, long] = ["9mm-luger", "22-lr", "308-win"].map(id => T[id]), bare = { silica: false }, hard = { foam: false };
+    for (const c of TABLE) { const w = c === long ? 52 : 44, deep = +/least ([\d.]+) mm deep/.exec(wide(w, w, bare, c.id).error)[1]; await look(c, w, deep, bare); await look(c, 60, 100, { ...bare, ...hard }); await look(c, 84.5, 84.5); }
+    for (const silica of [true, false]) for (const foam of [true, false]) await look(nine, 120, 180, { silica, foam, multiple: 50 }); await look(small, 120, 180, { ...bare, multiple: 50 }); await look(long, 120, 180, hard); await look(T["45-acp"], 120, 180);
+    for (const [w, d] of [[200, 150], [147, 190], [90, 201]]) for (const silica of [true, false]) await look(nine, w, d, { silica }); await look(T["45-acp"], 86, 251, bare); await look(long, 147, 260, bare); await look(nine, 256, 256, hard);
+    await look(nine, 300, 400, { ...bare, ...hard, multiple: 50 }); await look(small, 300, 400, { multiple: 50 }); await look(long, 400, 400);
+    const data = withEighth(); await look({ ...EIGHTH, label: "MADE UP" }, 110, 200, {}, data); await look({ ...EIGHTH, label: "MADE UP" }, 110, 220, bare, data);
+    none(t, "each part is closed, in one piece and as large as the plan says; in a stack nothing is in the way, and every pin stands in a hole", wrong); ok(t, "parts made", parts > 130, String(parts));
+    times.sort((a, b) => b[0] - a[0]); console.log(`     the slowest here: ${times.slice(0, 3).map(([ms, is]) => `${(ms / 1000).toFixed(1)} s ${is}`).join("; ")}; ${(memory() / 1048576).toFixed(0)} MB of memory`);
+    // ---- and the judge, judged: a tray with something a little wrong is found
+    const plan = wide(120, 180, { silica: false }), a = await ask({ plan, data: { insert: TRAY } }), now = together(lib, plan, a), tray = a.parts[0], rail = a.parts.find(p => p.id === "rail"), other = (part, more) => ({ ...a, parts: a.parts.map(p => p === part ? { ...p, ...more } : p) }), found = {
+      "a column 0.5 to the side": other(rail, { places: rail.places.map(([x, y, z], i) => [x + (i ? 0 : .5), y, z]) }), "a column left out": other(rail, { places: rail.places.slice(1) }), "a column 0.2 higher": other(rail, { places: rail.places.map(([x, y, z]) => [x, y, z + .2]) }), "a tray 0.2 longer": other(tray, { P: tray.P.map((v, i) => i % 3 === 1 ? v * 1.0012 : v) }) };
+    same(t, "one that is right passes", now, []); none(t, "one that isn't doesn't", Object.entries(found).filter(([, a]) => !together(lib, plan, a).length).map(([name]) => name));
+  },
 };
 
 // ------------------------------------------------------------------ our current tray, its sums
@@ -475,15 +509,52 @@ function trays() {
   const free = Fit.plan("insert", { width: 86, depth: 251, multiple: 1 }, all[7], data); ok(t, "the eighth in today's box", free.count > 40 && !wrongTray(free, { multiple: 1 }, data), free.error || `${free.count} ${wrongTray(free, { multiple: 1 }, data)}`);
 }
 
+// ------------------------------------------------------------------ and its parts
+// The generator's tray, its parts by name: {count, read(file): {P, I}}
+function truthOf(id, foam) {
+  const out = path.join(SCRATCH, `${id}-${foam}`), run = () => new Promise((done, no) => execFile("python3", ["tools/custom_truth.py", out, "insert", id, `foam=${+foam}`], { cwd: root }, (e, _, said) => e ? no(new Error(said)) : done()));
+  const mine = (truthOf.lanes ||= Array.from({ length: 4 }, () => Promise.resolve())), k = truthOf.next = ((truthOf.next ?? -1) + 1) % 4; mine[k] = mine[k].then(run);      // four at a time
+  return mine[k].then(() => { const { count, parts } = JSON.parse(fs.readFileSync(path.join(out, "parts.json"))); return { count, read: f => { const raw = fs.readFileSync(path.join(out, `${f}.bin`)), { corners, triangles } = parts[f], all = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length); return { P: new Float32Array(all, 0, corners * 3), I: new Uint32Array(all, corners * 12, triangles * 3) }; } }; });
+}
+// The pads that a sheet has cut, where they lie in the tray: each path of it, its y turned up again and moved to its rectangle in the plan
+function padsOf(lib, { pads, size: [, , h] }, svg) {
+  const { foam } = TRAY.sizes, paths = [...svg.matchAll(/<path d="([^"]+)"/g)].map(m => m[1].split("Z").filter(s => s.trim()).map(s => s.trim().slice(1).split(" L").map(p => p.split(",").map(Number)).map(([x, y]) => [x, -y]))), [, w, high] = /width="([\d.]+)mm" height="([\d.]+)mm"/.exec(svg);
+  if (paths.length !== 2 || !svg.includes(`viewBox="0 0 ${w} ${high}"`) || paths.flat(2).some(([x, y]) => x < 1.9 || x > w - 1.9 || y > -1.9 || y < 1.9 - high)) throw new Error("the sheet is not two pads inside its page");
+  return paths.map((loops, k) => { const all = loops.flat(), lo = [0, 1].map(i => Math.min(...all.map(p => p[i]))), flat = lib.CrossSection.evenOdd(loops), up = lib.Manifold.extrude(flat, foam.thick), m = up.translate([pads[k][0] + foam.play - lo[0], pads[k][1] + foam.play - lo[1], h - foam.recess]); flat.delete(); up.delete(); return m; });
+}
+function pinchedEdges({ P, I }) {                      // edges, by the places of their ends, that are there more than once the same way
+  const at = new Map(), ids = Array.from({ length: P.length / 3 }, (_, i) => { const k = `${P[3 * i] + 0},${P[3 * i + 1] + 0},${P[3 * i + 2] + 0}`; if (!at.has(k)) at.set(k, i); return at.get(k); }), seen = new Set(); let twice = 0;
+  for (let i = 0; i < I.length; i++) { const k = ids[I[i]] * 67108864 + ids[I[i % 3 === 2 ? i - 2 : i + 1]]; if (seen.has(k)) twice++; seen.add(k); } return twice;
+}
+// What is wrong with a tray's parts: each by itself, and with rounds, pads, supports and the next tray on it
+function together(lib, plan, { parts, says, fine }, data = TRAY) {
+  const bad = [], { cal, pinsAt, supports, cassettes, middle, size: [, d, h] } = plan, { pitch } = data.calibers[cal.id], { rail: { pin_h: high }, pocket, cassette: { block } } = data.sizes, M = lib.Manifold; if (!fine || says.length) bad.push(`it says ${says}`);
+  const meshes = parts.filter(p => !p.cut), sheet = parts.find(p => p.cut); if (meshes.map(p => p.id).join() !== plan.beds.map(b => b.part).join() || !sheet !== (plan.deck === "standard")) bad.push(`parts ${parts.map(p => p.id)}`);
+  const all = meshes.flatMap((p, i) => {
+    const m = solid(lib, p), pieces = m.decompose(), { min, max } = m.boundingBox(), { w, d, h } = plan.beds[i], twice = pinchedEdges(p), at = p.places || [p.at]; if (m.status() !== "NoError" || pieces.length !== 1 || twice || p.group !== "set" || !p.name || !/^[\w-]+\.stl$/.test(p.file) || p.qty !== at.length) bad.push(`${p.id}: ${m.status()}, ${pieces.length} pieces, ${twice} edges pinched, ${p.qty} at ${at.length}`);
+    if ([...min, max[0] - w, max[1] - d, max[2] - h].some(x => Math.abs(x) > .01)) bad.push(`${p.id}: ${min} to ${max}, not ${[w, d, h]}`); const out = at.map(at => ({ id: p.id, m: posed(m, { ...p, at }) })); for (const x of [m, ...pieces]) x.delete(); return out;
+  });
+  const [{ m: tray }, ...stands] = all, next = tray.translate([0, 0, pitch]), one = standin(lib, cal, true), rounds = copies(lib, one, { holes: plan.holes, floor: data.calibers[cal.id].floor }), pads = sheet ? padsOf(lib, plan, sheet.cut) : [], carry = M.union(stands.map(s => s.m)), inside = pads.length ? M.union([rounds, ...pads]) : rounds.translate([0, 0, 0]);
+  const clash = (what, a, b, most = .05) => { const v = common(a, b); if (v > most) bad.push(`${what}: ${v.toFixed(2)} mm³`); }; clash("rounds in the tray", rounds, tray); clash("rounds in the next", rounds, next); clash("the two trays", tray, next); clash("supports in the tray", carry, tray); clash("supports in the next", carry, next); clash("supports and what the tray holds", carry, inside);
+  for (const p of pads) { const n = p.decompose(); if (n.length !== 1) bad.push(`a pad of ${n.length} pieces`); n.forEach(x => x.delete()); clash("a pad in the tray", p, tray, .5); clash("a pad in the next", p, next); }
+  stands.forEach((a, i) => stands.slice(0, i).forEach(b => clash(`${a.id} and ${b.id}`, a.m, b.m)));
+  const pins = [...supports.flat().flatMap(x => [pinsAt, d - pinsAt, ...(middle ? [d / 2] : [])].map(y => [x, y])), ...cassettes.flatMap(x => [-1, 1].map(s => [x + s * (pocket.long - block) / 2, d / 2]))];
+  for (const [x, y] of pins) {                         // a pin stands up out of the support, the next tray has a hole round it, and rests on the support beside it
+    const at = (r, z, long) => { const c = M.cylinder(long, r, r, 32), m = c.translate([x, y, z]); c.delete(); return m; }, pin = at(1.5, pitch + .1, high - .7), outer = at(2.7, pitch - .05, .1), core = at(1.9, pitch - 1, 2), ring = outer.subtract(core), whole = ring.volume() / 2;
+    if (common(pin, carry) < pin.volume() * .99 || common(pin, next) > .001 || common(ring, carry) < whole * .95 || common(ring, next) < whole * .95) bad.push(`the pin at ${x.toFixed(1)}, ${y.toFixed(1)}: ${[common(pin, carry), common(pin, next), common(ring, carry), common(ring, next)].map(v => v.toFixed(2))}`); for (const m of [pin, outer, core, ring]) m.delete();
+  }
+  for (const m of [...all.map(a => a.m), next, one, rounds, carry, inside, ...pads]) m.delete(); return bad;
+}
+
 // ------------------------------------------------------------------ make.js in its worker, without a browser: as tools/carve_test.js
 async function worker(first) {                         // {ask, lib: its Manifold, memory: how much it has taken, early: the answer to first, a plan that comes before the wasm, jam: its next answer can't be posted}
   const src = read("viewer/manifold/manifold.js").replace("export default Module;", "").replace(/import\.meta\.url/g, "''").replace(/globalThis\.process/g, "undefined"), real = new Function(src + "\nreturn Module;")(), { instantiate } = WebAssembly;
   const answers = new Map(), room = { performance }; let lib, grown, asked = 0, stuck = false;
   WebAssembly.instantiate = async (...a) => { const r = await instantiate(...a); grown = Object.values((r.instance || r).exports).find(x => x instanceof WebAssembly.Memory); return r; };
-  globalThis.Module = o => real(o).then(m => lib = m); globalThis.postMessage = m => { if (stuck) { stuck = false; throw new Error("jammed"); } const w = answers.get(m.id); answers.delete(m.id); w(m); }; require("../viewer/make.js")(); const hear = globalThis.onmessage, post = globalThis.postMessage;
+  globalThis.Module = o => real(o).then(m => lib = m); globalThis.postMessage = m => { if (stuck) { stuck = false; throw new Error("jammed"); } const w = answers.get(m.id); answers.delete(m.id); w(m); }; new Function(`(${require("../viewer/make.js")})({ insert: ${require("../viewer/make-tray.js")} });`)(); const hear = globalThis.onmessage, post = globalThis.postMessage;
   const ask = m => { globalThis.postMessage = post; return new Promise(done => { answers.set(++asked, done); hear({ data: { id: asked, ...m } }); }); }, soon = first && ask({ plan: first });
   if (first) await new Promise(done => setTimeout(done, 20));
-  hear({ data: { wasm: new Uint8Array(zlib.gunzipSync(fs.readFileSync(path.join(root, "viewer/manifold/manifold.wasm.gz")))), letters: LETTERS } });
+  hear({ data: { wasm: new Uint8Array(zlib.gunzipSync(fs.readFileSync(path.join(root, "viewer/manifold/manifold.wasm.gz")))), letters: LETTERS, data: { insert: TRAY } } });
   await ask({ plan: { kind: "nothing" } }); WebAssembly.instantiate = instantiate; return { ask, lib, memory: () => grown.buffer.byteLength, early: await soon, jam: () => { stuck = true; } };
 }
 const LETTERS = (() => { try { return require("../viewer/letters.js"); } catch { return { glyphs: {} }; } })();

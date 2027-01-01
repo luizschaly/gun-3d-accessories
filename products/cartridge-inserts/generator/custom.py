@@ -32,7 +32,7 @@ def today(c):
     cal = G.caliber(c)
     d = LAY.design(cal, c["capacity"], B.WALL_CAP.get(c["id"], B.CAP))
     posts = F.pad_posts(G.union(F.foam_regions(d)), d.holes, cal["rim"], BF.POST_SPACING)
-    places = lambda at: [[round(float(v), 6) for v in spot] for spot in at]
+    places = lambda at: [[round(float(v), 12) for v in spot] for spot in at]
     return dict(count=c["capacity"], end=B.bands(d)["end"][3], holes=places(d.holes), posts=places(posts))
 
 
@@ -54,9 +54,9 @@ def numbers():
     return dict(
         box=BOX, band=BAND, light=LIGHT, today=[G.W, G.L], narrow=2 * (LAY.NOTCH["deep"] + KEEP + B.POCKET_CLR) + long + 2 * B.CENTRE[0], keep=KEEP,
         rows=dict(wall=LAY.WALL, ease=LAY.EASE, spread=LAY.SPREAD, end=LAY.END_B),
-        body=dict(corner=LAY.CORNER, flute=LAY.FLUTE, notch=LAY.NOTCH | dict(floor=shape.notch_floor + G.LAP, round=shape.notch_round), edge=shape.bottom_edge[1], lead=shape.hole_chamfer, step=G.STEP, steps=G.STEPS, ends=G.ENDS,
-                  knurl=LAY.TEXTURE, core=shape.core, sides=G.SEG),
-        name=dict(high=min(LAY.PLATE["name"], wide - LAY.PLATE["less"]), widest=long - 2 * LAY.PLATE["margin"], deep=B.TEXT_D, corner=LAY.PLATE["corner"], smooth=LAY.PLATE["smooth"]),
+        body=dict(corner=LAY.CORNER, flute=LAY.FLUTE, notch=LAY.NOTCH | dict(floor=shape.notch_floor, round=shape.notch_round), edge=shape.bottom_edge[1], lead=shape.hole_chamfer, step=G.STEP, steps=G.STEPS, ends=G.ENDS,
+                  knurl=LAY.TEXTURE, core=shape.core, sides=G.SEG, lap=G.LAP),
+        name=dict(wide=long, high=min(LAY.PLATE["name"], wide - LAY.PLATE["less"]), widest=long - 2 * LAY.PLATE["margin"], deep=B.TEXT_D, corner=LAY.PLATE["corner"], smooth=LAY.PLATE["smooth"]),
         pocket=dict(long=long + 2 * B.CENTRE[0], wide=wide + 2 * B.CENTRE[1], deep=B.POCKET_D, play=B.POCKET_CLR, under=B.UNDER, smooth=B.SMOOTH),
         cassette=G.CASSETTE | dict(block=B.BL), stand=B.STAND | dict(pin_r=B.PIN_R, tip=B.TIP, **B.END_BAND),
         rail=dict(wide=B.RAIL_T, high=B.RAIL_H, socket_r=B.SOCKET_R, socket_h=B.SOCKET_H, pin_h=B.PIN_H),

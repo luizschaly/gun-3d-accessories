@@ -29,6 +29,7 @@ measures how much of the supports meets the tray above; it exits with an error i
 | `split.py` | the tray cut in two halves joined by slide-lock hooks, its checks and the `split` entry of each caliber |
 | `build_foam.py` | the foam deck variant: the tray's recess, posts and floor, the pads, the SVG cut sheet and fit strip, the foam halves (with `split.py`), its checks and each caliber's `variant_fields.foam` |
 | `foam.py` | foam helpers shared with the cartridge slider's foam drawer: pad outlines, posts, the cut sheet |
+| `custom.py` | writes `custom.json`: the numbers above, and today's holes and posts, for the tray in other sizes in the viewer. Run it by hand after a change to any of these files or to `calibers.json` |
 
 `split.py` rebuilds the tray with the joint band solid, cuts it at y = 125 mm and checks that each half is one piece
 and fits 180 × 180 mm, that the halves don't overlap, that the assembled tray passes the same two-layer stack check and

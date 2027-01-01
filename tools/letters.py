@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 
 from matplotlib.font_manager import FontProperties
-from matplotlib.path import Path as Outline
 from matplotlib.textpath import TextPath, TextToPath
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,27 +18,14 @@ import ammo                                                          # noqa: E40
 
 FONT = FontProperties(family="DejaVu Sans Mono", weight="bold", size=1.0)      # FONT in products/cartridge-inserts/generator/geometry.py
 USUAL = string.ascii_uppercase + string.ascii_lowercase + string.digits + " .-/&×·"
-CAP, STEPS = 500, 3                                                  # whole numbers are fine enough: 0.016 mm at 8 mm; lines to a curve
+CAP = 4000                                                           # whole numbers are fine enough: 0.002 mm at 8 mm
 
 
 def loops(char, scale):
-    """A character's outlines, its curves as lines, each corner once."""
-    out = []
+    """A character's outlines, its curves as lines, each corner once: the very lines that the generators cut (to_polygons(), as in geometry.py)."""
     if char.isspace():
-        return out
-    for points, code in TextPath((0, 0), char, size=1.0, prop=FONT).iter_segments(curves=True):
-        end = points[-2:]
-        if code == Outline.MOVETO:
-            out.append([tuple(end)])
-        elif code == Outline.LINETO:
-            out[-1].append(tuple(end))
-        elif code == Outline.CURVE3:
-            (x0, y0), (x1, y1, x2, y2) = out[-1][-1], points
-            for t in (i / STEPS for i in range(1, STEPS + 1)):
-                out[-1].append(tuple((1 - t) ** 2 * a + 2 * t * (1 - t) * b + t ** 2 * c for a, b, c in ((x0, x1, x2), (y0, y1, y2))))
-        elif code != Outline.CLOSEPOLY:
-            raise ValueError(f"{char}: a kind of curve this doesn't know, {code}")
-    whole = [[(round(x * scale), round(y * scale)) for x, y in loop] for loop in out]
+        return []
+    whole = [[(round(x * scale), round(y * scale)) for x, y in loop] for loop in TextPath((0, 0), char, size=1.0, prop=FONT).to_polygons()]
     return [flat for loop in whole if len(flat := [v for i, p in enumerate(loop) if p != loop[i - 1] for v in p]) >= 6]
 
 
