@@ -322,23 +322,26 @@ const Fit = (() => {
   }
 
   // ------------------------------------------------------------------ drawers that match: the first caliber whose size is set leads, and the others have its size until they are changed by hand
+  // A size that nobody chose (suggest()) leads provisionally: the first caliber set by hand takes its place, and the one that led follows it, unless it was kept (keep()) before
   // As text, the leader first: 9mm-luger:108x175x90,50;45-acp:30,10: a frame's size or a count, then the multiple. Nothing before the first ";": nobody leads
   function match(calibers) {
-    const cals = new Map(calibers.map(c => [c.id, c])), own = new Map(); let leader = null, input = null, shared = null;      // shared: the leader's size, as the others' input; null where its count has no frame
+    const cals = new Map(calibers.map(c => [c.id, c])), own = new Map(); let leader = null, input = null, shared = null, provisional = false;      // shared: the leader's size, as the others' input; null where its count has no frame
     function set(id, given) {
       const { follows, ...to } = given;                // what is set is its own, also if it comes from of()
+      if (provisional) { leader = null; provisional = false; }
       if (own.has(id) || leader && id !== leader) { own.set(id, to); return; }
       leader = id; input = to; shared = { ...to, follows: true };
       if (to.by === "count") { const { size } = plan("drawer", to, cals.get(id)); shared = size ? { by: "size", width: size[0], depth: size[1], height: size[2], multiple: to.multiple, follows: true } : null; }
     }
-    function of(id) {                                  // {input, own, leader, says}; input is null as long as there is no size to follow
+    function suggest(id, given) { if (leader || own.size) return; set(id, given); provisional = true; }
+    function of(id) {                                  // {input, own, leader, says}, and of one that follows clips: whether its frame is as high as the leader's, so that they clip side by side; input is null as long as there is no size to follow
       if (id === leader) return { input, own: false, leader, says: "" };
       if (own.has(id)) return { input: own.get(id), own: true, leader, says: "Its own size." };
       if (!shared) return { input: null, own: false, leader, says: "" };
       const cal = cals.get(id), [wide, deep, high] = leastFrame(cal, circle(cal)), lead = `your ${cals.get(leader).name} drawer`, follower = { input: shared, own: false, leader };
-      if (wide > shared.width || deep > shared.depth) return { ...follower, says: `The size of ${lead} is too small for it.` };
-      if (high > shared.height) return { ...follower, input: { ...shared, height: high }, says: `As wide and deep as ${lead}, but ${high} mm high, for the longer round: it stacks on the others, but doesn’t clip beside them.` };
-      return { ...follower, says: `Same size as ${lead}: they stack.` };
+      if (wide > shared.width || deep > shared.depth) return { ...follower, clips: false, says: `The size of ${lead} is too small for it.` };
+      if (high > shared.height) return { ...follower, input: { ...shared, height: high }, clips: false, says: `As wide and deep as ${lead}, but ${high} mm high, for the longer round: it stacks on the others, but doesn’t clip beside them.` };
+      return { ...follower, clips: true, says: `Same size as ${lead}: they stack.` };
     }
     const line = (id, { by, width, depth, height, count, multiple }) => `${id}:${by === "count" ? count : [width, depth, height].join("x")},${multiple}`;
     const text = () => leader || own.size ? [leader ? line(leader, input) : "", ...[...own].map(([id, to]) => line(id, to))].join(";") : "";
@@ -348,13 +351,13 @@ const Fit = (() => {
       const { input } = read("drawer", { by, width, depth, height, count: width, multiple }); return input ? { id, input } : null;
     }
     function load(string) {                            // in place of what there was; gives what of it can't be read. If that is the first, nobody leads: the others' sizes are their own and no one else's
-      leader = input = shared = null; own.clear();
+      leader = input = shared = null; provisional = false; own.clear();
       return String(string).split(";").filter((entry, i) => {
         const one = entryOf(entry); if (!one || one.id === leader || own.has(one.id)) return entry !== "";
         if (i) own.set(one.id, one.input); else set(one.id, one.input); return false;
       });
     }
-    return { set, of, follow: id => { if (leader) own.delete(id); }, text, load };      // follow: with nobody to match, it keeps its size
+    return { set, suggest, keep: () => { provisional = false; }, get provisional() { return provisional; }, of, follow: id => { if (leader) own.delete(id); }, text, load };      // follow: with nobody to match, it keeps its size
   }
 
   return { read, plan, bed, match };

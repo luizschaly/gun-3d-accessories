@@ -15,7 +15,7 @@ const Custom = (() => {
   const OUT = "To take the drawer out, push it in a little, press both tongues in and pull.", CLIPS = "The two clips join frames of the same size. They go in from the front, until they are flush, while the drawers are out.", UNPRINTED = "None of this has been test-printed: every fit is an estimate. Print one before you need more.";
   const LOOKS = { insert: null, drawer: null, box: null, cap: "#C9CDD0", frame: "#3B4043", clip: "#C9CDD0" };      // null: in the caliber's colour
 
-  let table = null, here = null, at = 0;                // here: {product, kind, id, raw: what stands in the fields, edited: by hand, since match has it, left: what of the link couldn't be read, match}; at: counts the times the page came and went
+  let table = null, here = null, at = 0;                // here: {product, kind, id, raw: what stands in the fields, edited: by hand, since drawer has it, drawer: the input of the drawer on show, ways: what the fields of the other way held, left: what of the link couldn't be read, match}; at: counts the times the page came and went
   let plan = null, wrong = {}, error = "", soon = 0, later = 0, telling = 0;      // wrong: field -> words; error: of the whole
   const kind = () => KINDS[here.kind], calOf = id => table.find(c => c.id === id), on = () => mode === "custom" && !!here && here.product === PRODUCT.id;
   const num = x => String(+x.toFixed(1)), sizes = list => list.map(num).join(" × ");
@@ -23,7 +23,7 @@ const Custom = (() => {
   // ------------------------------------------------------------------ the page comes and goes
   const calibers = async () => table ||= parseJSON(await readRoot("calibers.json")).calibers;
   async function enter(hash) {
-    const me = ++at; if (here?.product !== PRODUCT.id) here = null; $("xone").classList.add("blank");
+    const me = ++at; if (here?.product !== PRODUCT.id) here = plan = null; notes(); $("xone").classList.add("blank");
     for (const id of ["xname", "xsay"]) $(id).textContent = ""; status("Loading…");
     try { await calibers(); } catch (e) { if (me === at) loadFailed(e, () => enter(hash)); return; }
     if (me !== at || mode !== "custom") return; status("");
@@ -39,21 +39,25 @@ const Custom = (() => {
   const quoted = t => `“${t.length > 40 ? t.slice(0, 40) + "…" : t}”`;
   function link(text) {                                // the rest of an address: what can't be read has its usual value, and is said
     const { usual } = kind(), k = here; k.raw = { ...usual };
-    if (k.kind === "drawer") { if (text) k.left.push(...k.match.load(text).map(quoted)); else k.match.set(k.id, Fit.read("drawer", usual).input); return; }
+    if (k.kind === "drawer") {                         // a link that names no size: the usual one, which nobody chose
+      if (text) k.left.push(...k.match.load(text).map(quoted)); else k.match.suggest(k.id, Fit.read("drawer", usual).input);
+      return;
+    }
     if (!text) return; const [first, multiple, ...more] = text.split(","), [width, depth, ...sides] = first.split("x"), given = k.kind === "insert" ? { width, depth, multiple } : { count: first }, { bad = {} } = Fit.read(k.kind, given);
     for (const f of Object.keys(given)) if (bad[f]) k.left.push("the " + f); else k.raw[f] = given[f];
     k.left.push(...[...sides, ...more, ...(k.kind === "pocket" && multiple !== undefined ? [multiple] : [])].map(quoted));
   }
   function save() {
-    const { kind: k, id, match } = here, { input } = Fit.read(k, here.raw); if (k !== "drawer" && !input) return;
-    setAddress(withProduct(`custom/${id}/${k === "insert" ? `${input.width}x${input.depth},${input.multiple}` : k === "pocket" ? input.count : match.text()}`));
+    const { kind: k, id, match } = here, to = text => setAddress(withProduct(`custom/${id}${text && "/" + text}`));
+    if (k === "drawer") return to(match.provisional && match.of(id).leader === id ? "" : match.text());      // a size nobody chose isn't named, so that it is none after loading again either
+    const { input } = Fit.read(k, here.raw); if (input) to(k === "insert" ? `${input.width}x${input.depth},${input.multiple}` : input.count);
   }
 
   // ------------------------------------------------------------------ the fields
   const asRaw = input => Object.fromEntries(Object.entries(input).filter(([k]) => k !== "follows").map(([k, v]) => [k, String(v)]));
   function choose(id, same) {                           // another caliber: the same box or count; a drawer's own size, or the one it follows
     if (!same && id === here.id) return; settle(); const k = here; k.id = id;
-    if (k.kind === "drawer") { const { input } = k.match.of(id); k.raw = input ? asRaw(input) : { ...kind().usual }; k.edited = false; }
+    if (k.kind === "drawer") { k.drawer = k.match.of(id).input || Fit.read("drawer", kind().usual).input; k.raw = asRaw(k.drawer); k.edited = false; k.ways = {}; }
     if (set.calibers.some(c => c.id === id)) select(id, true); tint(calOf(id).color); for (const b of $("xcals").children) press(b, b.dataset.id === id);
     wrong = {}; error = ""; fields(); apply(true);
   }
@@ -66,26 +70,32 @@ const Custom = (() => {
   function mark() {                                    // what is wrong stands in the field, in its label's place
     for (const i of $("xfields").querySelectorAll("input")) { const w = wrong[i.dataset.f] || ""; if ($("xe-" + i.dataset.f).textContent !== w) $("xe-" + i.dataset.f).textContent = w; i.labels[0].classList.toggle("sr", !!w); i.setAttribute("aria-invalid", !!w); } }
   $("xfields").oninput = e => {
-    const f = e.target.dataset.f; if (!on() || !f) return; here.raw[f] = e.target.value; here.edited = true; here.left = [];
+    const f = e.target.dataset.f; if (!on() || !f) return; here.raw[f] = e.target.value; here.edited = true; here.ways = {}; here.left = [];
     clearTimeout(soon); clearTimeout(later); soon = setTimeout(() => apply(false), REST.plan); later = setTimeout(() => apply(true), REST.wrong);
   };
   $("xfields").onchange = () => { if (on()) settle(); };
   $("xfields").onkeydown = e => { if (e.key === "Enter") { settle(); e.target.blur(); } };
   $("xfields").onclick = e => { const i = e.target.closest(".input")?.querySelector("input"); if (i && e.target !== i) i.focus(); };
-  $("xby").onchange = () => {                           // the same drawer, said the other way
-    if (!on()) return; const by = $("xby").value, multiple = here.raw.multiple, [width, depth, height] = (plan ? plan.size : [100, 100, 80]).map(num);
-    here.raw = by === "count" ? { by, count: String(plan ? plan.count : 50), multiple } : { by, width, depth, height, multiple }; here.edited = true; here.left = []; wrong = {}; error = ""; fields(); apply(true);
+  $("xby").onchange = () => {                           // the same drawer, said the other way: nothing changes until something is typed
+    if (!on()) return; const k = here, by = $("xby").value; settle();
+    if (plan) k.ways[k.raw.by] = k.raw; else { k.edited = false; k.ways = {}; apply(true); }      // what was wrong goes: the last drawer that was right is the one on show
+    k.raw = k.ways[by] || otherWay(by); fields(); say();
   };
+  function otherWay(by) {
+    const multiple = String(here.drawer.multiple); if (by === "count") return { by, count: plan ? String(plan.count) : kind().usual.count, multiple };
+    const { width, depth, height } = here.drawer, [w, d, h] = (plan ? plan.size : [width, depth, height]).map(x => x === undefined ? "" : num(x)); return { by, width: w, depth: d, height: h, multiple };
+  }
 
   // What stands in the fields, worked out. rested: nobody is typing, so what is wrong is wrong
   function apply(rested) {
-    clearTimeout(soon); soon = 0; const k = here, c = calOf(k.id), of = k.match.of(k.id), follows = k.kind === "drawer" && !k.edited && of.input, { input, bad = {} } = follows ? { input: of.input } : Fit.read(k.kind, k.raw), made = input && Fit.plan(k.kind, input, c);
+    clearTimeout(soon); soon = 0; const k = here, c = calOf(k.id), drawer = k.kind === "drawer";
+    const { input, bad = {} } = drawer && !k.edited ? { input: k.drawer } : Fit.read(k.kind, k.raw), made = input && Fit.plan(k.kind, input, c);
     if (!made || made.error) {
       if (!rested) return; clearTimeout(later); later = 0; wrong = bad; error = made ? made.error : ""; plan = null; stop(); mark();
       if (error || Object.keys(bad).some(f => k.raw[f].trim())) blank(); if (made) save(); say(); return;      // an empty field is one that isn't filled in yet: the model stays
     }
     clearTimeout(later); later = 0; wrong = {}; error = ""; mark(); plan = made;
-    if (k.kind === "drawer" && k.edited) { k.match.set(k.id, input); k.edited = false; }
+    if (drawer && k.edited) { k.match.set(k.id, input); k.drawer = k.match.of(k.id).input; k.edited = false; }
     save(); ask({ plan, key: JSON.stringify([k.product, k.id, input]) }); say();
   }
 
@@ -104,13 +114,19 @@ const Custom = (() => {
     if (plan) {
       const printer = chosen(), warn = printer && Fit.bed(plan, printer), bed = $("xbed"); bed.className = warn ? "warn" : ""; $("xone").classList.toggle("chosen", !!printer);
       $("xsize").textContent = Site.units(`${thing} ${sizes(plan.size)} mm`); refresh("xbed", warn ? `${icon("alert")}<span>${esc(warn)}</span>` : printer ? `It fits your ${esc(printer.name)}’s bed.` : esc(Fit.bed(plan, null)));
-      refresh("xwarns", (plan.warns || []).map(t => `<p class="warn">${icon("alert")}<span>${esc(t)}</span></p>`).join("")); $("xone").classList.remove("blank"); notes();
+      refresh("xwarns", (plan.warns || []).map(t => `<p class="warn">${icon("alert")}<span>${esc(t)}</span></p>`).join("")); $("xone").classList.remove("blank");
     }
-    clearTimeout(telling); telling = setTimeout(() => { const t = error || Object.values(wrong).join(" ") || [$("xname").textContent + ".", ...$("xsay").querySelectorAll("p")].map(e => e.textContent || e).join(" ") + ` ${$("xsize").textContent}.`; if ($("xsaid").textContent !== t) $("xsaid").textContent = t; }, REST.said);      // read out once all is still
+    notes();
+    clearTimeout(telling); telling = setTimeout(() => { const t = spoken(); if ($("xsaid").textContent !== t) $("xsaid").textContent = t; }, REST.said);      // read out once all is still
   }
-  function notes() {
-    const drawer = here.kind === "drawer", p = t => `<p>${esc(t)}</p>`;
-    refresh("xmore", `<section class="stack"><h3>Printing</h3>${p("Each file lies as it prints. It needs no supports: 0.2 mm layers, 3 walls, 15 % infill, PLA or PETG.")}${p(UNPRINTED)}</section>${drawer ? `<section class="stack"><h3>The drawer</h3>${[...plan.notes, ...plan.warns, OUT].map(p).join("")}</section><section class="stack"><h3>More than one</h3>${p(CLIPS)}${p("They don’t fit the ready-made frames.")}</section>` : ""}`);
+  function spoken() {
+    if (error || !plan) return error || Object.values(wrong).join(" ");
+    const all = query => [...document.querySelectorAll(query)].map(e => e.textContent);
+    return [`${$("xname").textContent}.`, ...all("#xsay p"), `${$("xsize").textContent}.`, ...all("#xbed.warn, #xwarns p")].join(" ");
+  }
+  function notes() {                                   // without a plan what is true of every one of this product's
+    const drawer = PRODUCT.custom === "drawer", p = t => `<p>${esc(t)}</p>`;
+    refresh("xmore", `<section class="stack"><h3>Printing</h3>${p("Each file lies as it prints. It needs no supports: 0.2 mm layers, 3 walls, 15 % infill, PLA or PETG.")}${p(UNPRINTED)}</section>${drawer ? `<section class="stack"><h3>The drawer</h3>${[...(plan ? [...plan.notes, ...plan.warns] : []), OUT].map(p).join("")}</section><section class="stack"><h3>More than one</h3>${p(CLIPS)}${p("They don’t fit the ready-made frames.")}</section>` : ""}`);
   }
   document.addEventListener("printlist", () => { if (on() && plan) say(); });
 
@@ -189,15 +205,32 @@ const Custom = (() => {
   const swing = () => { if (model?.slide) drawerSwing(hand()); };
 
   // ------------------------------------------------------------------ the files
+  const row = (a, b) => `  ${(a + " ").padEnd(22)}${b}`;
+  function entered(p, input) {                         // what was typed; of a drawer that follows another: whose size it has
+    const ammo = ["WHAT WAS ENTERED", "", row("Ammo", p.cal.name)], of = input.follows && here.match.of(p.cal.id);
+    if (!of) return [...ammo, ...KINDS[p.kind].fields(input).map(f => row(f.label, `${input[f.id]}${f.unit && " " + f.unit}`))];
+    const beside = of.clips ? " Their frames also clip beside each other." : "";
+    return [...ammo, "", "ITS SIZE", "", `It follows your ${calOf(of.leader).name} drawer, by multiples of ${input.multiple}. ${of.says}${beside}`];
+  }
   function readMe(m) {
-    const { plan: p } = m, k = KINDS[p.kind], raw = Object.fromEntries(JSON.parse(m.key)[2] ? Object.entries(JSON.parse(m.key)[2]) : []), row = (a, b) => `  ${(a + " ").padEnd(22)}${b}`, drawer = p.kind === "drawer";
-    return ["CUSTOM SIZE", "", `A ${k.whole} for ${plural(p.count, "round")} of ${p.cal.name}. ${k.thing}: ${sizes(p.size)} mm.`, ...[...p.says, ...m.says, ...(p.notes || [])], "", "WHAT WAS ENTERED", "", row("Ammo", p.cal.name), ...k.fields(raw).map(f => row(f.label, `${raw[f.id]}${f.unit && " " + f.unit}`)), "",
-      "THE PARTS", "", ...m.parts.map(x => row(x.file, `${x.name}, print ${x.qty === 1 ? "one" : x.qty}`)), "", "PRINTING", "", "Each file lies as it prints: don't turn it. 0.2 mm layers, 3 walls, 15 % infill, no supports, PLA or PETG.", Fit.bed(p, null), "",
-      "Not test-printed: nobody has printed this yet, and every fit is an estimate.", ...(p.warns || []), ...(drawer ? ["", "PUTTING IT TOGETHER", "", "Push the drawer into its frame until its tongues click past the stop.", OUT, CLIPS, "They don't fit the ready-made frames."] : p.kind === "pocket" ? ["", "The cap slips over the box and holds with two small bumps."] : []), "", "The same again:", location.href.replace(/#.*/, "") + address(), ""].join("\r\n");
+    const { plan: p } = m, k = KINDS[p.kind], input = JSON.parse(m.key)[2];
+    const together = { drawer: ["", "PUTTING IT TOGETHER", "", "Push the drawer into its frame until its tongues click past the stop.", OUT, CLIPS, "They don't fit the ready-made frames."], pocket: ["", "The cap slips over the box and holds with two small bumps."] }[p.kind] || [];
+    return [
+      "CUSTOM SIZE", "", `A ${k.whole} for ${plural(p.count, "round")} of ${p.cal.name}. ${k.thing}: ${sizes(p.size)} mm.`, ...p.says, ...m.says, ...(p.notes || []), "",
+      ...entered(p, input), "",
+      "THE PARTS", "", ...m.parts.map(x => row(x.file, `${x.name}, print ${x.qty === 1 ? "one" : x.qty}`)), "",
+      "PRINTING", "", "Each file lies as it prints: don't turn it. 0.2 mm layers, 3 walls, 15 % infill, no supports, PLA or PETG.", Fit.bed(p, null), "",
+      "Not test-printed: nobody has printed this yet, and every fit is an estimate.", ...(p.warns || []), ...together, "",
+      "The same again:", location.href.replace(/#.*/, "") + address(), "",
+    ].join("\r\n");
   }
   $("xdown").onclick = async () => {
-    settle(); const me = at, job = want; if (!job) return; if (busy) await new Promise(go => waiting.push(go)); const m = model; if (me !== at || !m || m.key !== job.key) return;      // the newest, should it still be on its way
-    saveFile(`${here.product}-${m.plan.cal.id}-${m.plan.count}.zip`, zipped([...m.parts.map(p => [p.file, stlBytes(loose({ geo: { P: p.P, I: p.I } }))]), ["read-me.txt", new TextEncoder().encode(readMe(m))]]));
+    settle(); const me = at, job = want; if (!job) return;
+    if (busy) await new Promise(go => waiting.push(go));      // the newest, should it still be on its way
+    const m = model; if (me !== at || !m || m.key !== job.key) return;
+    if (here.kind === "drawer") { here.match.keep(); save(); }      // somebody prints it: from now on its size is chosen, also the one it follows
+    const files = m.parts.map(p => [p.file, stlBytes(loose({ geo: { P: p.P, I: p.I } }))]);
+    saveFile(`${here.product}-${m.plan.cal.id}-${m.plan.count}.zip`, zipped([...files, ["read-me.txt", new TextEncoder().encode(readMe(m))]]));
   };
 
   return {

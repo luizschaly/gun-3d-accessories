@@ -220,6 +220,16 @@ const PARTS = {
     const alone = Fit.match(ALL), gone = alone.load("9mm-luger:5x5x5,50;45-acp:108x175x90,50;22-lr:100,50"); same(t, "the first broken: the others keep their own, and nobody leads", [gone, alone.of("45-acp"), alone.of("22-lr").own, alone.of("9mm-luger").input, alone.of("308-win").input], [["9mm-luger:5x5x5,50"], { input: A, own: true, leader: null, says: "Its own size." }, true, null, null]);
     const linked = Fit.match(ALL); same(t, "and so it is in its own link", [linked.load(alone.text()), ids.map(linked.of)], [[], ids.map(alone.of)]); alone.follow("45-acp"); ok(t, "with nobody to match it keeps its size", alone.of("45-acp").own);
     alone.set("45-acp", B); alone.set("9mm-luger", A); same(t, "the next one set leads", [alone.of("45-acp").input, alone.of("308-win").leader], [B, "9mm-luger"]);
+    // the size a page opens with leads only until one is set by hand, or kept
+    const first = { by: "count", count: 50, multiple: 50 }, opened = () => { const o = Fit.match(ALL); o.suggest?.("9mm-luger", first); return o; }, changed = opened(), sizeOf = (o, id) => { const { width, depth, height } = o.of(id).input || {}; return [width, depth, height]; };
+    ok(t, "a size nobody chose: the others follow it", changed.provisional === true && changed.of("45-acp").leader === "9mm-luger" && /9mm Luger/.test(changed.of("45-acp").says)); changed.set("308-win", B);
+    same(t, "the first one set by hand leads, whichever it is", [changed.provisional, changed.of("308-win").own, changed.of("308-win").leader, changed.text()], [false, false, "308-win", "308-win:120x200x100,25"]);
+    same(t, "and the one that led follows it, as the rest do", ["9mm-luger", "45-acp"].map(id => [changed.of(id).own, changed.of(id).leader, ...sizeOf(changed, id)]), [[false, "308-win", 120, 200, 100], [false, "308-win", 120, 200, 100]]);
+    changed.set("9mm-luger", A); same(t, "the second one set has its own", [changed.of("9mm-luger").own, changed.of("45-acp").leader], [true, "308-win"]);
+    const kept = opened(); kept.keep?.(); kept.set("308-win", B); same(t, "kept: it leads, and another has its own", [kept.provisional, kept.of("308-win").own, kept.of("45-acp").leader], [false, true, "9mm-luger"]);
+    const same1 = opened(); same1.set("9mm-luger", A); same1.set("308-win", B); same(t, "set by hand itself, it leads as well", [same1.of("308-win").own, same1.of("45-acp").leader], [true, "9mm-luger"]);
+    const named = Fit.match(ALL); named.load("9mm-luger:50,50"); named.suggest?.("45-acp", first); same(t, "a link that names sizes is no suggestion", [named.provisional, named.of("45-acp").leader], [false, "9mm-luger"]);
+    same(t, "one that follows says whether it clips beside", ["45-acp", "22-lr"].map(id => opened().of(id).clips), [false, true]);
   },
   async shapes() {
     const t = "shapes", { ask, lib, memory } = await worker(), M = lib.Manifold;
