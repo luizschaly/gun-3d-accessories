@@ -1,18 +1,21 @@
 """What the viewer's Custom size needs to know of the slider, in the product's custom.json: the sizes it can be made in ("limits").
 
-    python3 products/cartridge-slider/generator/custom.py            writes custom.json from what was measured, in a second
-    python3 products/cartridge-slider/generator/custom.py measure    measures again first, into measured.json: an hour on 4 cores. After a change to a front, the runners, a check or calibers.json
+    python3 products/cartridge-slider/generator/custom.py            writes custom.json from what was measured, in two seconds
+    python3 products/cartridge-slider/generator/custom.py measure    measures again first, into measured.json: three hours on 4 cores. After a change to a front, the runners, a check or calibers.json
     python3 products/cartridge-slider/generator/custom.py stacks     whether frames from 45 to 100 high go on today's, under it and beside it, and are held and clipped: ten minutes
 
 Measured is with this generator's own checks, each size in a process of its own (module.py reads the size as it starts):
   the fronts    at every width and height below, in the deepest frame, whose drawer is the heaviest: whether its cord or strip seals, the knob turns, no bolt wedges, its card has room, and how many times over its hooks, the
-                tray's front, the bolts and the knob stand what they are put to; with the silica cassette and without
-  the runners   at every width and depth below: how heavy the rounds may be, so that the runners and rails stand a full drawer, pulled all the way out, with a hand on its front
+                tray's front, the bolts and the knob stand what they are put to; with the silica cassette, which is the heavier drawer
+  the runners   at every width and depth below, with the cassette and without: how heavy the rounds may be, so that the runners and rails stand a full drawer, pulled all the way out, with a hand on its front; and so that it
+                hangs over the bay's floor all the way, also from a thin printer
+  the springs   once, for they are the same in every size: how heavy a drawer may be that is pulled open without care
 A strength is to be OVER times at least; from LETS on a size is still made, with a warning. What seals, turns and fits keeps the checks' own limits.
 """
 import functools
 import itertools
 import json
+import math
 import os
 import queue
 import re
@@ -26,7 +29,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MEASURED, OUT = HERE / "measured.json", HERE.parent / "custom.json"
 WIDE = (86, 90, 100, 108, 110, 115, 120, 130, 140, 150, 160, 170, 175, 180)
-LOW, TALL = (45, 50, 52, 53, 54, 55, 60), (90, 92, 95, 100)      # between them no caliber needs a frame, and no knob front seals
+LOW, TALL = (45, 50, 52, 53, 54, 55, 60), tuple(range(90, 101))      # between them no caliber needs a frame, and no knob front seals
+CLOSER = (95, 105, 125, 135, 145, 155)         # as wide too, where a front is tall. On a low front every sum only goes one way with its width and its height, so a box is at its worst at a corner of it, and that was measured. On a
+SPARE = {"turns": 5.0, "times": 0.1}           # tall one a bolt has two tips, and which of them lies on its ledge jumps from size to size: between two widths 5 mm apart a knob was seen to turn up to 4.5 N mm harder than at both
+                                               # of them (128 between 125 and 130, 95 high), and its bolt's riser to stand 0.07 times less. So a tall knob front has so much to spare wherever it was measured
+OVER_FLOOR = 0.02    # mm: and so much a drawer, over the bay's floor: twice as near as that is measured
 DEEP = (150, 225)
 LETS = 2.8
 LOADS = (2500, 1800, 1200, 800)      # g of rounds in a drawer: the most that any may hold (module.py, LOAD), and as 150, 100 and 50 or so of the smaller ones weigh. How hard a knob turns goes by it
@@ -80,7 +87,8 @@ def fronts(bay):
 
 
 def runners():
-    """{"good", "least": g of rounds that the runners stand OVER and LETS times, the worst caliber's drawer with the heavier front; "tray": the least of the trays' own sums, with LOAD in them}."""
+    """{"good", "least": g of rounds that the runners stand OVER and LETS times, the worst caliber's drawer with the heavier front; "floor": with so many the drawer still hangs OVER_FLOOR over what is under it; "own": what the
+    heaviest drawer weighs without its rounds; "tray": the least of the trays' own sums, with LOAD in them}."""
     import checks_drawer as CD
     import checks_rail as CR
     import checks_shared as S
@@ -99,8 +107,37 @@ def runners():
         a, b = (1 / times(cal, front, g) for g in (500.0, M.LOAD))             # what bears is pressed by so much a g, so one over a sum is a straight line
         for name, want in (("good", S.OVER), ("least", LETS)):
             bears[name] = min(bears.get(name, M.LOAD), 500.0 + (1 / want - a) / (b - a) * (M.LOAD - 500.0))
+    empty, far = [], []                              # of every drawer: what it weighs without its rounds, by how far back; and where its rounds' middle is
+    for cal, front in itertools.product(M.held(True), CD.FRONTS):
+        g, y = CR.weights(cal, front)
+        n = len(cal.holes)
+        empty.append((g[:-n].sum(), (g[:-n] * y[:-n]).sum()))
+        far.append(y[-n:].mean())
+    own = float(max(g for g, _ in empty))
+
+    def hangs_over(rounds):
+        """mm over the bay's floor, where that is least, the drawer as heavy as the heaviest and its weight as far in front as any's. From a thin printer, whose joints have the most play."""
+        middle = min((gy + rounds * mid) / (g + rounds) for (g, gy), mid in zip(empty, far))
+        CR.heaviest = lambda *_: (own + rounds, float(middle))
+        return CR.over_floor(CR.frame(-S.FAT), -S.FAT)["over_mm"]
+    some = 500.0
+    a, b = hangs_over(some), hangs_over(M.LOAD)       # a runner bends by so much a g, so this is a straight line too
+    bears["floor"] = min(M.LOAD, max(0.0, some + (a - OVER_FLOOR) / (a - b) * (M.LOAD - some)))
     tray = tried({cal.id: lambda cal=cal: CD.strong(cal) for cal in M.held(True)})[1] if M.DEPTH in DEEP else (None, None)
-    return {name: int(v // 10 * 10) for name, v in bears.items()} | ({"tray": round(tray[1], 2)} if tray[0] else {})
+    return {name: int(v // 10 * 10) for name, v in bears.items()} | {"own": math.ceil(own)} | ({"tray": round(tray[1], 2)} if tray[0] else {})
+
+
+def springs():
+    """kg: so heavy a drawer may be, rounds and all, that its springs and fingers stand SPEED at a stop (checks_rail.py, cushions and yank)."""
+    import checks_rail as CR
+    good, bad = 1000, 2000                           # g
+    while bad - good > 10:
+        g = (good + bad) // 2
+        CR.heaviest = lambda *_, g=g: (float(g), None)
+        CR.cushions.cache_clear()
+        failed, _ = tried({f.__name__: f for f in (CR.cushions, CR.yank)})
+        good, bad = (good, g) if failed else (g, bad)
+    return good / 1000
 
 
 def frame_to(path):
@@ -138,7 +175,7 @@ def stacks(path, how):
     return out
 
 
-CELLS = {"fronts": fronts, "runners": runners, "stack": stacks, "frame": frame_to}
+CELLS = {"fronts": fronts, "runners": runners, "springs": springs, "stack": stacks, "frame": frame_to}
 
 
 CORES = queue.SimpleQueue()
@@ -164,9 +201,9 @@ def process(what, size, silica, *more):
 def measure():
     import module as M
     t0, done = time.time(), itertools.count(1)
-    jobs = [("fronts", (w, DEEP[1], h), True, "small" if h in LOW else "tall") for w in WIDE for h in LOW + TALL]
+    jobs = [("fronts", (w, DEEP[1], h), True, "small") for w in WIDE for h in LOW] + [("fronts", (w, DEEP[1], h), True, "tall") for w in sorted(WIDE + CLOSER) for h in TALL]
     jobs += [("fronts", (w, DEEP[1], int(M.TODAY[2])), True, "small") for w in WIDE if w <= M.TWO_TO]
-    jobs += [("runners", (w, d, h), silica) for w in ACROSS for d in ALONG for h in (LOW[-1], TALL[-1]) for silica in (True, False)]
+    jobs += [("runners", (w, d, h), silica) for w in ACROSS for d in ALONG for h in (LOW[-1], TALL[-1]) for silica in (True, False)] + [("springs", M.TODAY, True)]
 
     def one(job):
         out = process(*job)
@@ -174,16 +211,16 @@ def measure():
         return out
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         found = list(pool.map(one, jobs))
-    rows = {"fronts": [], "runners": []}
+    rows, quick = {"fronts": [], "runners": []}, found.pop()
     for (what, (w, d, h), silica, *bay), now in zip(jobs, found):
         if what == "fronts":
             rows[what].append({"w": w, "h": h, "two": bay == ["small"] and h not in LOW} | now)
         elif silica:
             rows[what].append({"w": w, "d": d, "h": h} | now)
         else:                                        # the same size comes with the cassette first
-            rows[what][-1] |= {name: min(v, now[name]) for name, v in rows[what][-1].items() if name in now}
+            rows[what][-1] |= {name: (max if name == "own" else min)(v, now[name]) for name, v in rows[what][-1].items() if name in now}
     lines = {what: ",\n".join("  " + json.dumps(row) for row in of) for what, of in rows.items()}
-    MEASURED.write_text("{" + ",\n".join(f'"{what}": [\n{of}\n ]' for what, of in lines.items()) + "}\n")
+    MEASURED.write_text(f'{{"springs": {quick},\n' + ",\n".join(f'"{what}": [\n{of}\n ]' for what, of in lines.items()) + "}\n")
     print(f"{MEASURED}: {len(jobs)} measured in {(time.time() - t0) / 60:.0f} minutes", file=sys.stderr)
 
 
@@ -201,23 +238,27 @@ def stacked():
 
 # ---------------------------------------------------------------- the limits
 def boxes(good, rows):
-    """Boxes, the largest first, that hold every size (w, h) of good, {(w, h): times}, and no other that was measured: [{"w", "h", "times"}]. Each goes from one measured size to another: what is
-    between two that are good is taken to be good."""
+    """Boxes, the largest first, that hold the sizes (w, h) of good, {(w, h): times}, and no other that was measured: [{"w", "h", "times"}]. Each goes from one measured size to another: what is
+    between two that are good is taken to be good. A good size with bad ones on both sides is left out: a box is over two widths at least, and over two heights unless it is at the lowest."""
     wide, high = sorted({w for w, _ in rows}), sorted({h for _, h in rows})
+    ways = {}                                        # each box that could be: what it holds
+    for a, b, c, d in itertools.product(wide, wide, high, high):
+        if a < b and (c < d or c == d == high[0]):
+            holds = {(w, h) for w in wide for h in high if a <= w <= b and c <= h <= d}
+            if holds <= set(good):
+                ways[a, b, c, d] = holds
     left, out = set(good), []
-    while left:
-        def holds(box):
-            return {(w, h) for w in wide for h in high if box[0] <= w <= box[1] and box[2] <= h <= box[3]}
-        ways = [box for box in itertools.product(wide, wide, high, high) if box[0] <= box[1] and box[2] <= box[3] and (box[0], box[2]) in rows and holds(box) <= set(good)]
-        best = max(ways, key=lambda b: (len(holds(b) & left), (b[1] - b[0] + 1) * (b[3] - b[2] + 1)))
-        left -= holds(best)
-        out.append({"w": [*best[:2]], "h": [*best[2:]], "times": int(min(good[at] for at in holds(best)) * 100) / 100})
+    while any(holds & left for holds in ways.values()):
+        best = max(ways, key=lambda b: (len(ways[b] & left), (b[1] - b[0] + 1) * (b[3] - b[2] + 1)))
+        left -= ways[best]
+        out.append({"w": [*best[:2]], "h": [*best[2:]], "times": int(min(good[at] for at in ways[best]) * 100) / 100})
     return out
 
 
-def covered(rows):
+def covered(rows, spare=None):
     """Boxes of one front for {(w, h): its row}, those first that bear the most and in which every strength is OVER times at least, and of each only what the ones before it don't say: it goes for drawers with "load" kg of rounds
-    at most, and "times" is the least strength in it then."""
+    at most, and "times" is the least strength in it then. With SPARE each size has that much less to give."""
+    spare = spare or {"turns": 0.0, "times": 0.0}
     from checks_front import TORQUE
     from checks_shared import OVER
     out = []
@@ -227,7 +268,8 @@ def covered(rows):
             if row["fails"]:
                 continue
             times, turns = (row["times"][k], row["turns"][k]) if "turns" in row else (row["times"], 0.0)
-            if times >= over and turns is not None and turns < TORQUE:
+            times -= spare["times"]
+            if times >= over and turns is not None and turns + spare["turns"] < TORQUE:
                 good[at] = times
         for box in boxes(good, rows):
             box["load"] = load / 1000
@@ -238,17 +280,19 @@ def covered(rows):
 
 def limits():
     """"fronts": {front: boxes, as covered() gives them, of a frame's width and height}; "two": the same for two low drawers in one frame; "depth" and "load" (kg of rounds in a drawer), the most of all; "carries": how many g of
-    rounds the runners bear in a low drawer and in a tall one, by width ("w": take the next one up) and depth ("d": take the lesser of the two it is between): "good" OVER times, "least" LETS times."""
+    rounds a low drawer and a tall one may hold, by width ("w": take the next one up) and depth ("d": take the lesser of the two it is between): so that the runners bear them "good" OVER times, "least" LETS times, and it hangs
+    clear of the floor either way. "slow": with more than so many g it is to be pulled open slowly, or its springs are stretched too far when it meets a stop; "springs": that in kg, the drawer and its rounds together."""
     import module as M
     found, out = json.loads(MEASURED.read_text()), {}
     for name, two in (("fronts", False), ("two", True)):
-        out[name] = {front: [box for band in (LOW, TALL) for box in covered({(row["w"], row["h"]): row[front] for row in found["fronts"] if row["two"] == two and row["h"] in band})]
+        out[name] = {front: [box for band in (LOW, TALL) for box in covered({(row["w"], row["h"]): row[front] for row in found["fronts"] if row["two"] == two and row["h"] in band}, SPARE if front == "knob" and band == TALL and not two else None)]
                      for front in ("knob", "pull")}   # no box goes from a low frame to a tall one
     carries = {}
     for name, h in (("low", LOW[-1]), ("tall", TALL[-1])):
         rows = {(row["w"], row["d"]): row for row in found["runners"] if row["h"] == h}
-        carries[name] = {"w": [*ACROSS], "d": [*ALONG]} | {grade: [[rows[w, d][grade] for d in ALONG] for w in ACROSS] for grade in ("good", "least")}
-    return out | {"depth": [*DEEP], "load": M.LOAD / 1000, "carries": carries}
+        carries[name] = {"w": [*ACROSS], "d": [*ALONG]} | {grade: [[min(rows[w, d][grade], rows[w, d]["floor"]) for d in ALONG] for w in ACROSS] for grade in ("good", "least")}
+        carries[name]["slow"] = [[int((found["springs"] * 1000 - rows[w, d]["own"]) // 10 * 10) for d in ALONG] for w in ACROSS]
+    return out | {"depth": [*DEEP], "load": M.LOAD / 1000, "carries": carries, "springs": found["springs"]}
 
 
 def written(data):

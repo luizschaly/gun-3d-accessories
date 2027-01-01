@@ -1,7 +1,7 @@
 """A product's parts at a size of one's own, as its generator makes them: what tools/custom_test.js holds the parts of the viewer's Custom size against.
 
     python3 tools/custom_truth.py OUT drawer <caliber> [width=108 depth=175 height=90] [count=50] [foam=1] [front=knob] [silica=1]
-    python3 tools/custom_truth.py --check          the tests of this file, of the generators with a size, and of their limits: about 15 seconds
+    python3 tools/custom_truth.py --check          the tests of this file, of the generators with a size, and of their limits: about 7 minutes
 
 It writes OUT/<part>.bin for each part, named as its print file is: the corners (float32: x, y, z), then the triangles (int32: three corners each), and OUT/parts.json: {"caliber", "size", "count", "bay", "drawers", "holes": [[x, y]],
 "rows", "cols", "wall" (between two holes), "parts": {name: {"corners", "triangles", "mm3", "box": [from, to]}}}. A part stands where it does in the slider: in the lowest drawer's coordinates (the generator's module.py), shut, its knob locked.
@@ -12,6 +12,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -115,23 +116,54 @@ def looked_at(out, values, count, drawers):
     return wrong
 
 
+NEAR = ((140, 91), (137, 95), (128, 95), (132, 91), (147, 91.5), (152, 90), (122.5, 94.5), (112, 97), (103, 91), (127, 52), (138, 47), (172, 48), (113, 94))       # fronts near a limit, most of them between the sizes that were measured
+DEEPS = ((140, 210, 100), (95, 165, 60), (165, 220, 50))                 # and drawers between those whose runners were
+
+
+def outside(boxes, front, w, h, now):
+    """Which of a front's boxes hold w x h and promise more than now, what custom.py's fronts() found there, gives."""
+    sys.path.insert(0, str(SLIDER))
+    import custom as CU
+    from checks_front import TORQUE
+    wrong = []
+    for box in (b for b in boxes if b["w"][0] <= w <= b["w"][1] and b["h"][0] <= h <= b["h"][1]):
+        k = CU.LOADS.index(round(box["load"] * 1000))
+        times, turns = (now["times"], 0.0) if front == "pull" else (now["times"][k], now["turns"][k]) if not now["fails"] else (0.0, None)
+        if now["fails"] or times < box["times"] or turns is None or turns >= TORQUE:
+            wrong.append(f"{front} {w} x {h} is in {box}, and it fails: {now}")
+    return wrong
+
+
 def limits():
-    """custom.json is what the slider's custom.py makes of what it measured; and no size that failed lies in one of its boxes."""
+    """custom.json is what the slider's custom.py makes of what it measured; and no size that failed, or whose knob turns too hard with a box's load, lies in that box."""
     sys.path.insert(0, str(SLIDER))
     import custom as CU
     wrong = [] if CU.OUT.read_text() == CU.written({"limits": CU.limits()}) else [f"{CU.OUT} is old: run {CU.HERE.relative_to(ROOT)}/custom.py"]
     boxes = json.loads(CU.OUT.read_text())["limits"]
-    for row in json.loads(CU.MEASURED.read_text())["fronts"]:
-        for front in ("knob", "pull"):
-            inside = [b for b in boxes["two" if row["two"] else "fronts"][front] if all(b[k][0] <= row[k] <= b[k][1] for k in "wh")]
-            times = row[front]["times"]
-            least = lambda box: (times or [0] * len(CU.LOADS))[CU.LOADS.index(round(box["load"] * 1000))] if isinstance(times, list) else times
-            wrong += [f"{front} {row['w']} x {row['h']} is in {box}, and it fails: {row[front]}" for box in inside if row[front]["fails"] or least(box) < box["times"]]
+    return wrong + [text for row in json.loads(CU.MEASURED.read_text())["fronts"] for front in ("knob", "pull")
+                    for text in outside(boxes["two" if row["two"] else "fronts"][front], front, row["w"], row["h"], row[front])]
+
+
+def between():
+    """The same for NEAR and DEEPS, which the generator's checks look at now."""
+    sys.path.insert(0, str(SLIDER))
+    import custom as CU
+    told = json.loads(CU.OUT.read_text())["limits"]
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        fronts = pool.map(lambda at: CU.process("fronts", (at[0], CU.DEEP[1], at[1]), True, "small" if at[1] <= CU.LOW[-1] else "tall"), NEAR)
+        runners = pool.map(lambda size: CU.process("runners", size, True), DEEPS)
+        wrong = [text for (w, h), now in zip(NEAR, fronts) for front in ("knob", "pull") for text in outside(told["fronts"][front], front, w, h, now[front])]
+        for (w, d, h), now in zip(DEEPS, runners):
+            table = told["carries"]["low" if h <= CU.LOW[-1] else "tall"]
+            row, k = next(i for i, v in enumerate(table["w"]) if v >= w), next(i for i, v in enumerate(table["d"]) if v >= d)
+            may = {name: min(table[name][row][k - 1:k + 1]) for name in ("good", "least", "slow")}
+            is_ = {"good": min(now["good"], now["floor"]), "least": min(now["least"], now["floor"]), "slow": told["springs"] * 1000 - now["own"]}
+            wrong += [f"a drawer {w} x {d} x {h} may hold {may}, and it stands {is_}"] * any(may[name] > is_[name] for name in may)
     return wrong
 
 
 def check():
-    found = {"today's layouts": same_as_today(), "limits": limits()}
+    found = {"today's layouts": same_as_today(), "limits": limits(), "sizes between those measured": between()}
     me = [sys.executable, str(Path(__file__).resolve())]
     with tempfile.TemporaryDirectory() as tmp:
         for k, (cid, values, count, drawers) in enumerate(CASES):
