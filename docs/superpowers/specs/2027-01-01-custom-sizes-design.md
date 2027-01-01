@@ -1,6 +1,6 @@
 # Custom sizes: inserts, drawers and pocket holders (section 2 of 4)
 
-Status: approved 2027-01-01, with one addition by the owner: drawers of different calibers match in size (below). Section 1 (one table of ammo sizes) is done; sections 3 (Print it) and 4 (the sorter's new feed) get their own designs.
+Status: the models and counts are replaced by [a second design](2027-01-02-custom-from-current-models-design.md). Approved 2027-01-01, with one addition by the owner: drawers of different calibers match in size (below). Section 1 (one table of ammo sizes) is done; sections 3 (Print it) and 4 (the sorter's new feed) get their own designs.
 
 ## Why
 Today every product has one size. People have boxes, shelves and counts of their own. They should type what they have and get a model that prints, without anyone drawing it.
