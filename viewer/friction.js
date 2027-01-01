@@ -82,7 +82,7 @@ function frictionMost(c, rubs, variant) {
 const Friction = (() => {
   let on = false, page = "", scene_ = "", stood = "", places = [], hardest = null, read = null, held = { key: "", till: 0 };      // page: where the card was opened for it last; scene_: what stands there, in short; stood: where the legend was when the model was last framed; read: {key, pin: a finger chose it, e}: the place one reads; held: the hardest, for as long as one needs to read it while all of it moves
   const most = new Map(), memo = new Map(), sorted = new WeakMap(), LOW = matchMedia("(max-height: 520px) and (min-width: 600px)");      // most: the highest so far, by place; LOW: a low window, where the card has the legend too
-  const can = () => !!gl && !!cfg && !!set && !!mode && mode !== "assemble" && set.friction_max_n > 0, live = () => on && can() && !ED.on, onCard = () => phone() || LOW.matches;
+  const can = () => !!gl && !!cfg && !!set && !!mode && mode !== "assemble" && mode !== "custom" && set.friction_max_n > 0, live = () => on && can() && !ED.on, onCard = () => phone() || LOW.matches;
   const stressed = () => !!PS.name || mode === "playground" && SH.on;      // the wall's Stress stays on while one is elsewhere
   const rubsOf = (c, variant) => { if (!sorted.has(c)) sorted.set(c, new Map()); const by = sorted.get(c); if (!by.has(variant)) by.set(variant, (c.rubs || []).filter(r => (!r.front || r.front === c.front) && (!r.variants || r.variants.includes(variant)))); return by.get(variant); };
 

@@ -50,7 +50,7 @@ const isFront = p => / front$/.test(p.name), onFront = p => isFront(p) || /^(Car
 const hasKnob = (layer, drawer) => items.some(it => it.layer === layer && it.drawer === drawer && it.part && it.part.turns);
 function drawerAt(e) {
   if (MS.on || ED.on) return null;
-  if (mode === "playground") return playDrawerAt(e);
+  if (mode === "playground") return playDrawerAt(e); if (mode === "custom") return Custom.grab(e);
   if (mode !== "current" || !shown || !shown.c.open || APART.by) return null;
   const hit = pickPoint(e), { c, layers } = shown;
   if (!hit || !hit.it.slides || e.pointerType !== "mouse" && !onFront(hit.it)) return null;      // a finger pulls the front, by any part of it: beside that, it turns the view
@@ -58,8 +58,10 @@ function drawerAt(e) {
   return { k, p: hit.at, a: c.open.map(v => v / travel(c)), stops: stopsOf(c), knob: hasKnob(hit.it.layer, hit.it.drawer), x: e.clientX, y: e.clientY, mm: outOf(c, k, layers),
     set: mm => drawerSet(nthDrawer(c, layers, 0) - 1 - k, mm), done: drawerDone };
 }
-function drawerDone() {                                // it went out of the picture: all of it in view again, unless someone zoomed in
-  saveCurrentHash(); if (PS.name) stressRun();
+function drawerDone() {                                // where it is goes to the address; it went out of the picture: all of it in view again, unless someone zoomed in
+  saveCurrentHash(); if (PS.name) stressRun(); keepInView();
+}
+function keepInView() {
   const b = bounds(items.filter(visible)), [x, y, w, h] = cam.free; if (!b || cam.dist < cam.fit * 0.9) return;
   for (let i = 0; i < 8; i++) { const s = toScreen([0, 1, 2].map(a => b[i >> a & 1][a])); if (!s || s[0] < x || s[1] < y || s[0] > x + w || s[1] > y + h) { frameAll(true); return; } }
 }
@@ -94,7 +96,7 @@ const drawerSwing = H => drawerGo(H, H.mm > H.stops[0] / 2 ? 0 : H.stops[0], 520
 function drawerKey() {                                 // the O key: the top drawer out or in, for when there is no pointer
   if (ED.on) return; glideEnd();
   if (mode === "try") { tryDrawer(); return; }
-  if (mode === "playground") { playDrawerKey(); return; }
+  if (mode === "playground") { playDrawerKey(); return; } if (mode === "custom") { Custom.swing(); return; }
   if (mode !== "current" || !shown || !shown.c.open || APART.by) return;
   const { c, layers } = shown, mm = outOf(c, nthDrawer(c, layers, 0) - 1, layers);
   drawerSwing({ mm, stops: stopsOf(c), knob: hasKnob(layers - 1, drawersOf(c).length - 1), set: mm => drawerSet(0, mm), done: drawerDone });

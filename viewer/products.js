@@ -10,7 +10,7 @@ const loadFailed = (err, again = () => show(true)) => status(plainly("Couldn’t
 
 // Each category has its own scene, camera and address; switching keeps them.
 let mode = "current";
-const TOUCH = matchMedia("(pointer: coarse)").matches, MODES = { "m-current": "current", "m-play": "playground", "m-try": "try", "m-sim": "simulate", "m-live": "live" };
+const TOUCH = matchMedia("(pointer: coarse)").matches, MODES = { "m-current": "current", "m-play": "playground", "m-try": "try", "m-sim": "simulate", "m-live": "live", "m-custom": "custom" };
 // The other pages, by the first word of their address: whether this product has one, going to it (hash: its address, if one
 // was given; s: the scene kept from last time) and leaving it. The scenes of those with "again" aren't kept.
 const PAGES = {
@@ -18,10 +18,11 @@ const PAGES = {
   playground: { ok: () => playOK(), enter: (h, s) => playEnter(h, s), leave() { playLeave(); } },
   simulate: { ok: () => simOK(), enter: (h, s) => simEnter(h, s), leave() { SIM.playing = false; } },
   live: { ok: () => liveOK(), enter: h => liveEnter(h), leave: () => liveLeave(), again: true },
+  custom: { ok: () => !!gl && !!PRODUCT.custom, enter: h => Custom.enter(h), leave: () => Custom.leave(), again: true },
 };
 const saved = {};                                      // page -> {items, cam, hash}
 const HINTS = TOUCH ? { current: "Tap a part to pick it", playground: "Tap a tile or a frame to place the next one, pull a drawer by its front", simulate: "Tap a case to follow it", live: "Tap a case on the card to drop it in", try: "Drag a part to pick it up" }
-  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a frame to place the next one, pull a drawer by its front", simulate: "Click a case to follow it", live: "Click a case on the card to drop it in", try: "Drag a part to pick it up, drag beside it to turn the view" };
+  : { current: "Drag to turn it, scroll to zoom. Click a part to pick it", playground: "Click a tile or a frame to place the next one, pull a drawer by its front", simulate: "Click a case to follow it", live: "Click a case on the card to drop it in", custom: "Drag to turn it, scroll to zoom", try: "Drag a part to pick it up, drag beside it to turn the view" };
 const tabName = () => ($(Object.keys(MODES).find(b => MODES[b] === mode)) || { textContent: "How it goes together" }).textContent;      // the assembly has no tab: the printing guide leads there
 let tabAt = "current";                                 // the page whose tab was brought into view last
 function showMode() {                                  // what belongs to this category: elements marked data-for
@@ -31,7 +32,7 @@ function showMode() {                                  // what belongs to this c
   for (const b in MODES) { press($(b), MODES[b] === mode); if (MODES[b] === mode && mode !== tabAt && phone()) $(b).scrollIntoView({ inline: "center", block: "nearest" }); }
   tabAt = phone() ? mode : "";
   $("h1").textContent = `${PRODUCT.name}, ${tabName()}`;
-  $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", live: ": try it", try: ": try it", assemble: ": step by step" }[mode]);
+  $("title").textContent = PRODUCT.name + ($("modes").offsetWidth || mode === "current" ? "" : { playground: ": playground", simulate: ": simulation", live: ": try it", try: ": try it", assemble: ": step by step", custom: ": custom size" }[mode]);
   $("layersl").hidden = mode === "assemble" && !!(cal && productAnim(cal));      // one box is put together at a time
   $("measure").hidden = ["simulate", "live", "try", "assemble"].includes(mode); viewLit();      // things that move
   hint(mode, HINTS[mode]);
@@ -162,7 +163,7 @@ const pickProduct = p => p !== PRODUCT && useProduct(p, mode ? "#" + (mode === "
 let productToken = 0, asked = "#";                    // asked: the page of the product that is on its way
 async function useProduct(prod, rest) {
   const t = ++productToken; asked = rest;
-  stopClock(); editOff(true); Card.back(true); tryLeave(); buildLeave(); glideStop(); playLeave(); TR.hash = BD.hash = "";
+  stopClock(); editOff(true); Card.back(true); tryLeave(); buildLeave(); Custom.leave(); glideStop(); playLeave(); TR.hash = BD.hash = "";
   $("app").classList.add("fresh");      // the card is about the product left: out of sight, until showMode()
   PRODUCT = prod; BASE = prod.path;
   document.title = `${prod.name}: viewer`;
@@ -229,7 +230,7 @@ function useCalibers(id, variant, quiet) {
   for (const [box, field] of SWITCHES) $(box + "l").hidden = !set.calibers.some(c => c[field]);
   $("layers").hidden = !set.calibers.some(c => c.layer_pitch);         // stacking products only
   $("layers").options[0].text = cfg.unit ? "1 " + cfg.unit.toLowerCase() : "1 layer";
-  $("m-play").hidden = !playOK(); $("m-try").hidden = !tryOK();
+  $("m-play").hidden = !playOK(); $("m-try").hidden = !tryOK(); $("m-custom").hidden = !PAGES.custom.ok();
   $("apartl").hidden = !set.calibers.some(c => c.layer_pitch);
   select(set.calibers.some(c => c.id === id) ? id : set.calibers[0].id, quiet);
 }
@@ -262,6 +263,7 @@ async function show(keepAngle, keepView) {
   if (mode === "assemble") { showMode(); buildBuild(); return; }
   if (mode === "simulate" && SIM.n >= 0) { showMode(); simVariant(); return; }
   if (mode === "live") { showMode(); liveEnter(["live", $("variant").value, LV.view.toLowerCase()].join("/")); return; }
+  if (mode === "custom") { showMode(); Custom.pick(cal.id); return; }
   if (mode !== "current") return;
   editOff(true); Card.leave("stress"); showMode();
   const t = ++token, c = cal, chosen = $("variant").value, layers = layersOf(c);

@@ -17,11 +17,14 @@ const grown = path => { const E = path && EDITS.get(normPath(BASE + path)); retu
 const originalMesh = file => meshes.get(file) || (mesh(file.slice(BASE.length)), meshes.get(file));
 
 const CARVE = { ready: null, W: null, asked: 0, waits: new Map() };
+async function manifoldWith(code) {                    // {W: a worker with Manifold and this code after it, wasm: what it waits for}; custom.js starts its own
+  const [js, wasm] = await Promise.all([readRoot("viewer/manifold/manifold.js?v=4.0.0").then(text), readRoot("viewer/manifold/manifold.wasm.gz?v=4.0.0").then(gunzip)]), url = URL.createObjectURL(new Blob([js.replace("export default Module;", "").replace(/import\.meta\.url/g, "''"), "\n", code], { type: "text/javascript" }));
+  return { W: new Worker(url), wasm };
+}
 function carving() {                                   // Manifold, with carve.js after it, in a worker: loaded the first time something is changed
   if (!CARVE.ready) {
     CARVE.ready = (async () => {
-      const [js, wasm] = await Promise.all([readRoot("viewer/manifold/manifold.js?v=4.0.0").then(text), readRoot("viewer/manifold/manifold.wasm.gz?v=4.0.0").then(gunzip)]);
-      const W = CARVE.W = new Worker(URL.createObjectURL(new Blob([js.replace("export default Module;", "").replace(/import\.meta\.url/g, "''"), `\n${faceFrame}\n(${carver})();`], { type: "text/javascript" })));
+      const { W, wasm } = await manifoldWith(`${faceFrame}\n(${carver})();`); CARVE.W = W;
       W.onmessage = ({ data }) => { const w = CARVE.waits.get(data.id); CARVE.waits.delete(data.id); if (data.error) w[1](new Error(data.error)); else w[0](data); };
       W.postMessage({ wasm });
     })();
@@ -57,7 +60,7 @@ async function putShape(E, quick) {                    // the newest shape, on e
 
 // ------------------------------------------------------------------ the changes in the address
 // A change: its letter, the way out of the face (an axis, a small letter for backwards, or n and three numbers), then its numbers
-const LETTERS = { p: { k: "pull" }, o: { k: "cut", round: true }, c: { k: "cut" }, r: { k: "add", round: true }, b: { k: "add" } }, WAYS = "XYZxyz";
+const CHANGES = { p: { k: "pull" }, o: { k: "cut", round: true }, c: { k: "cut" }, r: { k: "add", round: true }, b: { k: "add" } }, WAYS = "XYZxyz";
 const letterOf = op => op.k === "pull" ? "p" : op.k === "cut" ? op.round ? "o" : "c" : op.round ? "r" : "b";
 const numbersOf = { p: ["d"], o: ["d", "a", "up"], r: ["d", "a", "up"], c: ["d", "a", "b", "turn", "up"], b: ["d", "a", "b", "turn", "up"] };
 function opText(op) {
@@ -66,7 +69,7 @@ function opText(op) {
   return L + (i === undefined ? "n" : WAYS[i + (op.n[i] < 0 ? 3 : 0)]) + "_" + nums.map(v => +v.toFixed(5)).join("_");
 }
 function opRead(t) {
-  const L = LETTERS[t[0]], w = WAYS.indexOf(t[1]), nums = t.slice(3).split("_").map(Number); if (!L || w < 0 && t[1] !== "n" || nums.some(v => !isFinite(v) || Math.abs(v) > 1e4)) return null;
+  const L = CHANGES[t[0]], w = WAYS.indexOf(t[1]), nums = t.slice(3).split("_").map(Number); if (!L || w < 0 && t[1] !== "n" || nums.some(v => !isFinite(v) || Math.abs(v) > 1e4)) return null;
   const n = w < 0 ? norm(nums.splice(0, 3)) : [0, 1, 2].map(a => a === w % 3 ? w < 3 ? 1 : -1 : 0), op = { ...L, p: nums.splice(0, 3), n, up: 0, turn: 0 };
   numbersOf[t[0]].forEach((f, i) => op[f] = nums[i] || 0);
   return op.p.length === 3 && op.d && (op.k === "pull" || op.d > 0 && op.a > 0 && (op.round || op.b > 0)) ? op : null;
@@ -303,8 +306,14 @@ addEventListener("keydown", e => { if (ED.on && (e.ctrlKey || e.metaKey) && /^[z
 function saveFile(name, blob) { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const saveSTL = async path => { const [name, data] = await stlOf(path); saveFile(name, new Blob([data], { type: "model/stl" })); };
 async function stlOf(path) {                           // [its name, its bytes]
-  const E = EDITS.get(normPath(BASE + path)), m = E && E.ops.length ? await shaped(E) : await originalMesh(normPath(BASE + path)), v = loose(m), n = v.length / 9, out = new DataView(new ArrayBuffer(84 + 50 * n)), at = i => [v[i], v[i + 1], v[i + 2]];
-  out.setUint32(80, n, true);
-  for (let i = 0, o = 84; i < v.length; i += 9, o += 50) { const c = [at(i), at(i + 3), at(i + 6)]; [norm(cross(sub(c[1], c[0]), sub(c[2], c[0]))), ...c].forEach((p, j) => p.forEach((x, k) => out.setFloat32(o + 12 * j + 4 * k, x, true))); }
-  return [baseName(path) + (E && E.ops.length ? "-changed" : "") + ".stl", new Uint8Array(out.buffer)];
+  const E = EDITS.get(normPath(BASE + path)), m = E && E.ops.length ? await shaped(E) : await originalMesh(normPath(BASE + path));
+  return [baseName(path) + (E && E.ops.length ? "-changed" : "") + ".stl", stlBytes(loose(m))];
+}
+function stlBytes(v) {                                 // a binary STL of loose triangles, 9 numbers each
+  const n = v.length / 9, out = new DataView(new ArrayBuffer(84 + 50 * n)); out.setUint32(80, n, true);
+  for (let i = 0, o = 84; i < v.length; i += 9, o += 50) {
+    const ax = v[i + 3] - v[i], ay = v[i + 4] - v[i + 1], az = v[i + 5] - v[i + 2], bx = v[i + 6] - v[i], by = v[i + 7] - v[i + 1], bz = v[i + 8] - v[i + 2], x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = Math.sqrt(x * x + y * y + z * z) || 1;
+    out.setFloat32(o, x / l, true); out.setFloat32(o + 4, y / l, true); out.setFloat32(o + 8, z / l, true); for (let k = 0; k < 9; k++) out.setFloat32(o + 12 + 4 * k, v[i + k], true);
+  }
+  return new Uint8Array(out.buffer);
 }

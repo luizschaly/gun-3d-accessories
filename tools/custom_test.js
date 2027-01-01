@@ -126,7 +126,7 @@ const PARTS = {
     const d = at("drawer", { by: "count", count: "120", multiple: "50" }); same(t, "120 by 50", d.count, 150); ok(t, "and it says so", says(d, /120 isn’t a multiple of 50, so this drawer holds 150/), d.says.join(" "));
     const again = at("drawer", { by: "size", width: d.size[0], depth: d.size[1], height: d.size[2], multiple: "50" }); same(t, "the same by its size, hole for hole", [again.count, again.holes], [150, d.holes]);
     const one = at("drawer", { by: "count", count: "1", multiple: "1" }); ok(t, "one round", one.size.every(x => x >= 29), one.size.join(" × ")); ok(t, "and why it is no smaller", says(one, /rails, stop and clips/)); ok(t, "which a usual one doesn't say", !says(d, /rails, stop and clips/));
-    ok(t, "a drawer's weight, hood and warning", says(d, /150 rounds weigh about 1\.8 kg/) && says(d, /10 mm/) && says(d, /No load was tested/) && says(d, /Hold the frame/));
+    ok(t, "a drawer's weight, hood and warning", [/150 rounds weigh about 1\.8 kg/, /10 mm/, /No load was tested/].every(re => d.notes.some(s => re.test(s))) && d.warns.some(s => /Hold the frame/.test(s)));
     const sums = at("drawer", size(108, 175, 90)), { stop, front } = sums, body = 175 - 5.6;
     same(t, "a drawer as its frame leaves room for it", [sums.body, front.z + front.h, sums.beds.map(b => b.part)], [[88.8, 169.4], 89.5, ["drawer", "frame", "clip"]]);
     ok(t, "the .308's hole block, by nose.py's formula", Math.abs(at("drawer", size(108, 175, 90), "308-win").block - (1.6 + 71.12 - 39.6 + 2)) < .01);

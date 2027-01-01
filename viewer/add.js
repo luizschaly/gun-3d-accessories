@@ -71,7 +71,7 @@ const Adding = (() => {
 
   // ------------------------------------------------------------------ in step with the page
   function sync() {
-    if (!cfg || !cal || !mode) return; const b = $("toadd"), href = see(), other = changed(), n = wall() ? 1 : units(), words = LONG + (n > 1 ? `: ${unitSay(n)}` : "") + (other ? ". The list prints the standard part, without your change" : ""); $("adds").hidden = $("howto").hidden = $("mhow").hidden = !buildOK();
+    if (!cfg || !cal || !mode) return; const b = $("toadd"), href = see(), other = changed(), n = wall() ? 1 : units(), words = LONG + (n > 1 ? `: ${unitSay(n)}` : "") + (other ? ". The list prints the standard part, without your change" : ""); $("mhow").hidden = !buildOK(); $("adds").hidden = $("howto").hidden = !buildOK() || mode === "custom";      // the list prints the site's own pieces, not those of Custom size
     for (const id of ["howto", "mhow"]) if ($(id).getAttribute("href") !== href) $(id).href = href;
     $("addown").hidden = !other; if (b.getAttribute("aria-label") !== words) { b.setAttribute("aria-label", words); b.title = other ? "You changed a part in the Editor. The list prints the standard one" : wall() ? "Put this wall on the printing list" : n > 1 ? `Put these ${unitSay(n)} on the printing list` : "Put this one on the printing list"; }
   }

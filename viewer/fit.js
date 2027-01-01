@@ -3,6 +3,7 @@
 //
 // Plan: {kind, cal, count, most, holes, hole, size, beds, says, …}, or {error: words}. holes: [[x, y]], from the front left corner of size, x to the right and y to the back. hole: {shape: "hex" | "round", across, flats: "x" | "y", where a hexagon's flats face}.
 //   lead: how wide and deep the bevel round a hole's mouth is; top: that of the block's upper edge. Both are less where a wall is thin: see bevels()
+//   says: what comes of this input; a drawer also has notes, which are true of every one, and warns
 //   size: [w, d, h] outside; beds: [{part, w, d, h}], each part as it lies when it prints; room: [x0, y0, x1, y1], the block the holes are in; the rest of each kind's measures: see insert(), drawer() and pocket()
 // Every clearance, and how the stop, the clips and the cap hold, is a sum: nothing of it has been printed
 const Fit = (() => {
@@ -270,9 +271,9 @@ const Fit = (() => {
       if (count) says.push(...upTo(most, count, "frame"));
       else { count = most; says.push(`Only ${most} ${most === 1 ? "fits" : "fit"} at this size, not ${multiple}, so it holds ${most}.`); }
     }
-    says.push(`The hood stands out ${FRONT.hood} mm more.`, `${count} ${count === 1 ? "round weighs" : "rounds weigh"} about ${weight(count * cal.round_g)}. No load was tested.`, "Hold the frame while the drawer is out: a single one tips.");
+    const notes = [`The hood stands out ${FRONT.hood} mm more.`, `${count} ${count === 1 ? "round weighs" : "rounds weigh"} about ${weight(count * cal.round_g)}. No load was tested.`], warns = ["Hold the frame while the drawer is out: a single one tips."];
     const [w, d] = size;
-    return planOf("drawer", cal, { size, room: [FRAME.wall + FRAME.side, FRONT.thick, w - FRAME.wall - FRAME.side, d - FRAME.behind - FRAME.back], hole, count, most, block: blockOver(FRAME.floor, cal), name: NAME, ...measures(size), beds: drawerBeds(size), says });      // block: how high the holes' block is, over the drawer's underside; name: how deep it is cut, in the front
+    return planOf("drawer", cal, { size, room: [FRAME.wall + FRAME.side, FRONT.thick, w - FRAME.wall - FRAME.side, d - FRAME.behind - FRAME.back], hole, count, most, block: blockOver(FRAME.floor, cal), name: NAME, ...measures(size), beds: drawerBeds(size), says, notes, warns });      // block: how high the holes' block is, over the drawer's underside; name: how deep it is cut, in the front
   }
 
   // ------------------------------------------------------------------ a pocket holder: a box with a neck, and a cap over it

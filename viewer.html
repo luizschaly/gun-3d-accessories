@@ -37,7 +37,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
 <link rel="stylesheet" href="site/site.css?v=109783d8">
-<link rel="stylesheet" href="viewer/viewer.css?v=c23045e7">
+<link rel="stylesheet" href="viewer/viewer.css?v=87e66404">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
 </script>
@@ -59,6 +59,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <button id="m-current" aria-pressed="true" title="Look at it, and change its parts">Editor</button>
       <button id="m-try" aria-pressed="false" hidden title="Pick it up, open it, tip it over: live physics">Try it</button>
       <button id="m-play" aria-pressed="false" hidden title="Build a wall of frames">Playground</button>
+      <button id="m-custom" aria-pressed="false" hidden title="Your own size or count, as STL files to print"><span>Custom<span> size</span></span></button>
       <button id="m-sim" aria-pressed="false" hidden title="Watch recorded pours of the physics test">Simulate</button>
       <button id="m-live" aria-pressed="false" hidden title="Drop cases in and turn the crank: live physics">Try it</button>
     </div>
@@ -84,6 +85,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <div class="cline" data-for="current"><button id="mdetails" data-go="details"></button><button id="mparts" data-go="parts"></button></div>
       <div class="cline" data-for="try"><button id="twhat" class="what" data-go="trywhat" title="What to try"></button><button id="tweight" class="num" data-go="weights" title="What it weighs"></button></div>
       <div class="cline" data-for="playground"><button id="wframes" data-go="frames">Frames</button><button id="wprints" data-go="prints">Print list</button><button id="woptions" data-go="options">Options</button></div>
+      <div class="cline" data-for="custom"><button id="xnotes" data-go="notes">Notes</button></div>
       <div class="cline" data-for="simulate"><button id="spours" data-go="pours">All pours</button><button id="scloser" data-go="closer">Look closer</button></div>
       <div class="cline" data-for="live"><button id="lresults" data-go="results">Results</button><button id="lcloser" data-go="closer">Look closer</button></div>
       <button class="btn icon bare" id="cview" data-icon="sliders" data-go="view" title="View: cut it open, how it is drawn, keys (V)" aria-label="View"></button>
@@ -217,13 +219,23 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <div class="acts"><button class="btn main" id="lmix" title="Two of each caliber">Mixed handful</button><span data-motion="pause"></span><button class="btn" id="lempty" title="Take every case out">Empty it</button></div>
     </div>
     <div class="face stack" id="live" data-face="results" data-title="Results" data-for="live" role="region" aria-labelledby="ctitle"></div>
+    <div class="face" data-face="custom" data-main data-for="custom" role="region" aria-labelledby="xname">
+      <h2 class="name" id="xname" tabindex="-1"></h2>
+      <div id="xsay" data-now></div>
+      <div class="lineup" id="xcals" role="group" aria-label="Caliber"></div>
+      <div class="line" id="xbyl" hidden><span>Size</span><select id="xby" data-seg aria-label="Size"><option value="count">By count</option><option value="size">By size</option></select></div>
+      <div id="xfields"></div>
+      <div id="xone"><div id="xout"><p id="xsize"></p><p id="xbed" data-now></p><p>Not test-printed yet.</p><div id="xwarns"></div></div><p id="xbad" class="warn" data-now hidden></p></div>
+      <div class="acts"><button class="btn main" id="xdown" title="A ZIP with a file for each part">Download STL</button><button class="btn main" id="xagain" hidden>Try again</button></div>
+    </div>
+    <div class="face stack" id="xmore" data-face="notes" data-title="Notes" data-for="custom" role="region" aria-labelledby="ctitle"></div>
     <div class="face" data-face="selected" data-title="Selected" data-for="current try playground simulate live" role="region" aria-labelledby="ctitle">
       <div id="psel"></div><div class="acts pickacts"><button class="btn main" id="psdo">Isolate</button><button class="btn" id="psquit">Cancel</button></div></div>
     <div class="face" data-face="friction" data-title="Friction" data-for="current try playground simulate live" role="region" aria-labelledby="ctitle">
       <div id="fread" data-now></div><div id="fplace"></div></div>
     <div class="face stack" id="partlist" data-face="parts" data-title="Pieces" data-for="current try playground simulate live" role="region" aria-labelledby="ctitle">
       <label class="input" data-icon="search"><input type="search" id="pfind" placeholder="Find a piece or a group" aria-label="Find a piece or a group" autocomplete="off"></label><div id="prows" class="stack"></div></div>
-    <div class="face" data-face="view" data-title="View" data-for="current assemble try playground simulate live" role="region" aria-labelledby="ctitle">
+    <div class="face" data-face="view" data-title="View" data-for="current assemble try playground simulate live custom" role="region" aria-labelledby="ctitle">
       <div class="range" id="apartl" data-for="current"><label for="apart">Taken apart</label><output id="apartv" for="apart"></output><input type="range" id="apart" min="0" max="100" value="0"></div>
       <div id="cutting">
         <div class="line"><span>Cut</span>
@@ -255,6 +267,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
     </div>
   </section>
   <p id="bsaid" class="sr" role="status"></p>
+  <p id="xsaid" class="sr" role="status"></p>
   <!-- what several faces take in turn, while none of them has it -->
   <div hidden>
     <div class="lineup" id="cals" role="group" aria-label="Caliber"></div>
@@ -305,15 +318,16 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/shade.js?v=95d76685"></script>
 <script src="viewer/mesh.js?v=1d090f62"></script>
 <script src="viewer/stack.js?v=ef58e1f4"></script>
-<script src="viewer/render.js?v=42e4b640"></script>
+<script src="viewer/render.js?v=e81fbfe4"></script>
 <script src="viewer/view.js?v=ec959de9"></script>
-<script src="viewer/products.js?v=84bafc07"></script>
+<script src="viewer/products.js?v=730e48d1"></script>
 <script src="viewer/carve.js?v=4657f5e8"></script>
-<script src="viewer/edit.js?v=19c97232"></script>
-<script src="viewer/parts.js?v=b2fc3c01"></script>
-<script src="viewer/select.js?v=633f8293"></script>
+<script src="viewer/edit.js?v=1eb68016"></script>
+<script src="viewer/parts.js?v=5c50f5a6"></script>
+<script src="viewer/select.js?v=560b974e"></script>
 <script src="print/parts.js?v=fa6bed71"></script>
 <script src="print/list.js?v=183cd6eb"></script>
+<script src="print/printers.js?v=5d95de2e"></script>
 <script src="viewer/anim.js?v=a0fac037"></script>
 <script src="viewer/planner.js?v=80443601"></script>
 <script src="viewer/playground.js?v=a0b59fcd"></script>
@@ -325,11 +339,15 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/strength.js?v=b967daa8"></script>
 <script src="viewer/stress.js?v=ea502242"></script>
 <script src="viewer/shelf.js?v=ad898dce"></script>
-<script src="viewer/friction.js?v=e711b2bd"></script>
+<script src="viewer/friction.js?v=395a0659"></script>
 <script src="viewer/prints.js?v=779d6c9b"></script>
 <script src="viewer/build.js?v=e7e0595a"></script>
-<script src="viewer/add.js?v=47275062"></script>
-<script src="viewer/commands.js?v=af578c43"></script>
+<script src="viewer/fit.js?v=3ce8598d"></script>
+<script src="viewer/letters.js?v=0270abc9"></script>
+<script src="viewer/make.js?v=5c90387d"></script>
+<script src="viewer/custom.js?v=8a89d818"></script>
+<script src="viewer/add.js?v=5f157ce6"></script>
+<script src="viewer/commands.js?v=e4290f37"></script>
 <script src="viewer/start.js?v=3b7246f1"></script>
 </body>
 </html>

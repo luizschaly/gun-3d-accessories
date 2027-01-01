@@ -144,7 +144,7 @@ canvas.addEventListener("pointermove", e => {
   if (Pieces.drag(e)) return;
   if (ED.hand && ED.hand.id === e.pointerId) { editDrag(e); return; }
   if (LV.grab && LV.grab.id === e.pointerId) { liveDrag(e); return; }
-  if (!ptrs.has(e.pointerId)) { if (e.pointerType === "mouse") { if (mode === "current") partHover(e); else if (mode === "live") liveHover(e); } return; }
+  if (!ptrs.has(e.pointerId)) { if (e.pointerType === "mouse") { if (mode === "current") partHover(e); else if (mode === "live") liveHover(e); else if (mode === "custom") Custom.hover(e); } return; }
   const [x0, y0] = ptrs.get(e.pointerId), dx = e.clientX - x0, dy = e.clientY - y0;
   ptrs.set(e.pointerId, [e.clientX, e.clientY]);
   if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) tap = null;      // the view turns
