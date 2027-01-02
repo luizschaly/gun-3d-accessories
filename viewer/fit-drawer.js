@@ -53,18 +53,17 @@
       const runners = Math.min(...ks.map(k => { const [a, b] = [stands.good[i][k], stands.least[i][k]], over = 1 / good + (1 / least - 1 / good) * (g - a) / (b - a); return 1 / Math.max(over, HAIR); })); return runners < front ? { least: round(runners), at: "runners" } : { least: round(front), at: "front" };
     }
     const spread = (at, k) => { const all = [...limits.fronts.knob, ...limits.fronts.pull, ...limits.two.knob, ...limits.two.pull].map(b => b[k]); return [Math.min(...all.map(r => r[0])), Math.max(...all.map(r => r[1]))]; };
-    return { own, W, D, H, times: sizes.times, grams: n => n * cal.round_g, roomy, layout, shape, drawer, strength, wide: whole(spread(limits, "w")), high: whole(spread(limits, "h")), deep: whole(limits.depth).filter(d => d % sizes.step === 0), ends: limits.depth, slow: (bay, w, d) => lesser(limits.carries[bay], limits.carries[bay].slow, w, d) };
+    return { own, W, D, H, roomy, layout, shape, drawer, strength, wide: whole(spread(limits, "w")), high: whole(spread(limits, "h")), deep: whole(limits.depth).filter(d => d % sizes.step === 0), ends: limits.depth, slow: (bay, w, d) => lesser(limits.carries[bay], limits.carries[bay].slow, w, d) };
   }
 
   // ------------------------------------------------------------------ by count
-  // The frame for so many, as near today's as it can be: today's footprint, then wider, then deeper too; half as high as today's where it can be, else as high. One that is a little weaker only if there is no other. In one drawer a last row that the count doesn't fill is filled. {size, s: its drawer(), each}, or null
+  // The frame for so many, as near today's as it can be: today's footprint, then wider, then deeper too; half as high as today's where it can be, else as high. The first is taken, also if it is a little weaker. In one drawer a last row that the count doesn't fill is filled. {size, s: its drawer(), each}, or null
   function frameFor(k, front, count, multiple, high = [k.H / 2, k.H]) {
-    let weaker = null;
     for (const d of k.deep.filter(d => d >= k.D)) for (const w of k.wide.filter(w => w >= k.W)) for (const h of k.roomy(w, d, multiple) ? high : []) {
       const s = k.drawer(front, w, d, h, multiple, count), each = s && s.counts.find(n => n * s.drawers >= count && n % multiple === 0);
-      if (each && each <= s.most && each * s.drawers - count <= (s.drawers > 1 ? 0 : k.layout(w, d, each).cols)) { const found = { size: [w, d, h], s, each }; if (k.strength(s, w, d, k.grams(each)).least >= k.times.good - HAIR) return found; weaker ||= found; }
+      if (each && each <= s.most && each * s.drawers - count <= (s.drawers > 1 ? 0 : k.layout(w, d, each).cols)) return { size: [w, d, h], s, each };
     }
-    return weaker;
+    return null;
   }
   // None holds them: how many to enter instead, and how many of that to print
   function tooMany(k, cal, front, count, multiple) {
@@ -88,20 +87,44 @@
     return null;
   }
   const one = pair => pair.filter(v => v !== undefined), nearer = (pair, at) => pair ? one(pair).sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0] : at;
+  // The one fewest mm off in all, each side as typed where it can be: [w, d, h]
+  function closest(k, size, good) {
+    const [widths, depths, heights] = [k.wide, k.deep, k.high].map((list, i) => [...new Set([...(inside(size[i], [list[0], list.at(-1)]) ? [size[i]] : []), ...list])].map(v => [Math.abs(v - size[i]), v]).sort((a, b) => a[0] - b[0])); let best = null, far = Infinity;
+    for (const [a, d] of depths) { if (a >= far) break; for (const [b, h] of heights) { if (a + b >= far) break; for (const [c, w] of widths) { if (a + b + c >= far) break; if (good(w, d, h)) { best = [w, d, h]; far = a + b + c; } } } }
+    return best;
+  }
+  // For what the limits hold that send a size to its nearest, over all the sizes that are good: {at: "" for every frame, or what it has to keep as it is typed: "width", "height", "width and depth", …, ends: [[0 | 1 | 2: of w, d, h, whether it is the least, mm]], runs: [[from, to]], all the heights there are, or null where the ends say it, then: whether those are at the width the ends name}; or null where no such words would be so
+  function limitsOf(k, [w, d, h], to, good, anyDepth) {      // anyDepth: good doesn't go by it
+    const size = [nearer(to.w, w), to.d ?? d, nearer(to.h, h)], sided = pair => one(pair).length < 2, least = pair => pair[0] === undefined; if (to.w && !sided(to.w)) return null;
+    const ends = [...(to.w ? [[0, least(to.w), size[0]]] : []), ...(to.d !== undefined ? [[1, to.d > d, to.d]] : [])], high = to.h && sided(to.h) ? [[2, least(to.h), size[2]]] : [];
+    const every = { w: k.wide, d: anyDepth ? [size[1]] : k.deep, h: k.high }, kept = { ...(to.w ? {} : { w: [w] }), ...(to.h ? {} : { h: [h] }) }, places = [["", every], ...(to.w && to.h ? [] : [[[to.w ? "" : "width", to.h ? "" : "height"].filter(Boolean).join(" and "), { ...every, ...kept }]]), ...(to.d === undefined && !(to.w && to.h) ? [[`${to.w ? "height" : "width"} and depth`, { ...every, ...kept, d: [d] }]] : [])];
+    const so = (list, at) => list.every(([i, up, v]) => { const past = x => up ? x < v - HAIR : x > v + HAIR, [W, D, H] = [at.w, at.d, at.h].map((all, a) => a === i && !(i === 1 && k.ends.includes(v)) ? all.filter(past) : i === 1 && a === 1 ? [] : all); return !W.some(w => D.some(d => H.some(h => good(w, d, h)))); });
+    const runs = (W, depths) => k.high.filter(H => depths.some(D => good(W, D, H))).reduce((all, H) => { if (all.length && H - all.at(-1)[1] === 1) all.at(-1)[1] = H; else all.push([H, H]); return all; }, []);
+    for (const [at, where] of places) if (so([...ends, ...high], where) && (!to.h || high.length)) return { at, ends: [...ends, ...high], runs: null };
+    if (!to.h) return null; const here = runs(size[0], [size[1]]);
+    if (to.w) return so(ends, every) ? { at: "", ends, runs: here, then: true } : null;
+    for (const [at, where] of places.slice(1)) if (so(ends, where) && JSON.stringify(runs(w, where.d)) === JSON.stringify(here)) return { at, ends, runs: here };
+    return null;
+  }
+  // And in words: "at least 108 mm wide and 150 deep", "45 to 54 mm high, or 90 to 98, and at most 225 mm deep"
+  function limitWords({ ends, runs, then }) {
+    const sides = [true, false].map(up => ends.filter(e => e[1] === up).map(([i, , v], n) => `${v}${n ? "" : " mm"} ${["wide", "deep", "high"][i]}`)).map((list, i) => list.length ? `at ${i ? "most" : "least"} ${list.join(", ").replace(/, ([^,]*)$/, " and $1")}` : "").filter(Boolean).join(" and "); if (!runs) return sides;
+    const [first, ...more] = runs.map(([a, b]) => a === b ? a : `${a} to ${b}`); const high = `${first} mm high${more.length ? `, or ${more.join(" or ")}` : ""}`; return !sides ? high : then ? `${sides}, and at that width ${high}` : `${high}, and ${sides}`;
+  }
   function noFrame(k, cal, front, size, multiple) {
-    const [w, d, h] = size, holds = by => (v, D, H) => k.roomy(v, D, by) && k.drawer(front, v, D, H, by)?.each > 0, all = nearest(k, size, holds(multiple)), to = all || nearest(k, size, holds(1)); if (!to) return `${cal.name} fits none of our drawers.`;
-    const [W, D, H] = [nearer(to.w, w), to.d ?? d, nearer(to.h, h)], pull = k.drawer(other[front], ...size, multiple)?.each > 0, map = JSON.stringify(nearest(k, size, (v, D, H) => D >= k.ends[0] && D <= k.ends[1] && !!k.shape(front, v, H))) === JSON.stringify(to);      // map: it isn't for its rounds, but for its front or its runners
-    const at = to.h ? one(to.h).map(v => [W, D, v]) : [[W, D, H]], by = all ? multiple : Array.from({ length: multiple }, (_, i) => multiple - i).find(n => at.every(size => holds(n)(...size))), good = holds(by);      // by: one that goes in wherever the message sends them
-    const less = all ? "" : ` Also use a multiple of ${by}: ${multiple} rounds fit no drawer${pull ? "" : ` with the ${front}`}.`, alone = to.d === undefined && !less, least = pair => pair[0] === undefined;
-    if (to.w && one(to.w).length > 1 && !to.h && alone) return `With the ${front} this frame can’t be ${round(w)} mm wide. Use ${pull ? `the ${other[front]}, ` : ""}${to.w.join(" or ")}.`;
-    if (to.w && (one(to.w).length > 1 || to.h && !(least(to.w) && least(to.h)))) return `With the ${front} no frame is ${size.map(v => round(v)).join(" × ")} mm. The nearest is ${[W, D, H].join(" × ")} mm.${less}${pull ? ` Or use the ${other[front]}.` : ""}`;
-    const run = (from, step) => { let v = from; while (k.high.includes(v + step) && good(W, D, v + step)) v += step; return v; }, range = (a, b) => a === b ? a : `${a} to ${b}`;
-    const ends = [...(to.w ? [[least(to.w), W, "wide"]] : []), ...(to.d !== undefined ? [[D > d, D, "deep"]] : []), ...(to.h && one(to.h).length < 2 ? [[least(to.h), H, "high"]] : [])], limits = [true, false].map(up => ends.filter(e => e[0] === up).map(([, v, side], i) => `${v}${i ? "" : " mm"} ${side}`)).map((list, i) => list.length ? `at ${i ? "most" : "least"} ${list.join(", ").replace(/, ([^,]*)$/, " and $1")}` : "").filter(Boolean);
-    if (to.h && one(to.h).length > 1) limits.push(`${range(run(to.h[0], -1), to.h[0])} mm high, or ${range(to.h[1], run(to.h[1], 1))}`);
-    const wide = k.high.flatMap(H => k.wide.filter(v => k.shape(front, v, H))), always = to.w && (least(to.w) ? k.shape(front, W, H).bay === "low" || W === Math.min(...wide) : W === Math.max(...wide)), this_ = to.w && to.h || always || !to.w && !to.h ? "" : to.w ? " this high" : " this wide";
-    const here = !alone || ends.length !== 1 || ends[0][0] ? "" : to.w ? "At this height " : to.h ? "At this width " : "", round_ = multiple === 1 || !all || to.h && !to.w && to.d === undefined && k.own.needs > h;      // round_: it is the round and not how many of them
-    const subject = map ? to.w || to.h ? `With the ${front} a frame${this_} is` : "A frame is" : `${here}${round_ ? `${cal.name} needs` : `${multiple} rounds of ${cal.name} need`} a frame`;
-    return `${subject} ${limits.join(" and ")}.${less}${!pull ? "" : to.w && alone ? ` Use the ${other[front]}, or ${W}.` : ` Or use the ${other[front]}.`}`;
+    const lets = (w, d, h) => inside(d, k.ends) && !!k.shape(front, w, h), known = new Map(), holds = by => { if (!known.has(by)) known.set(by, new Map()); const had = known.get(by); return (w, d, h) => { const key = `${w} ${d} ${h}`; if (!had.has(key)) had.set(key, k.roomy(w, d, by) && k.drawer(front, w, d, h, by)?.each > 0); return had.get(key); }; }, all = nearest(k, size, holds(multiple)), to = all || nearest(k, size, holds(1)); if (!to) return `${cal.name} fits none of our drawers.`;
+    const pull = k.drawer(other[front], ...size, multiple)?.each > 0, [W, D, H] = [nearer(to.w, size[0]), to.d ?? size[1], nearer(to.h, size[2])], rounds = `${multiple} rounds of ${cal.name}`, or = pull ? ` Or use the ${other[front]}.` : "";
+    const less = places => { if (all) return ""; const by = Array.from({ length: multiple }, (_, i) => multiple - i).find(n => places.every(at => holds(n)(...at))); return !by ? null : ` Also use a multiple of ${by}: ${multiple} rounds fit no drawer with the ${front}.`; };      // by: one that goes in wherever the message sends them; null if there is none
+    if (all && to.w && one(to.w).length > 1 && !to.h && to.d === undefined) return `With the ${front} this frame can’t be ${round(size[0])} mm wide. Use ${pull ? `the ${other[front]}, ` : ""}${to.w.join(" or ")}.`;
+    // Whose limits they are: every frame's with this front, the round's, or only so many rounds'
+    for (const [whose, good] of [["frame", lets], ["round", holds(1)], ...(all && multiple > 1 ? [["rounds", holds(multiple)]] : [])]) {
+      if (JSON.stringify(nearest(k, size, good)) !== JSON.stringify(to)) continue;
+      const is = limitsOf(k, size, to, good, whose === "frame"), places = is?.runs ? is.runs.flatMap(([a, b]) => k.high.filter(v => v >= a && v <= b)).map(v => [W, D, v]) : [[W, D, H]]; if (!is || all && !places.every(at => holds(multiple)(...at))) continue;
+      const subject = whose === "frame" ? to.w || to.h ? `With the ${front} a frame${is.at && ` this ${is.at === "width" ? "wide" : "high"}`} is` : "A frame is" : `${is.at && `At this ${is.at} `}${whose === "round" ? `${cal.name} needs` : `${rounds} need`} a frame`, also = less(places); if (also === null) continue;
+      return `${subject} ${limitWords(is)}.${also}${pull && !also && to.w && !to.h && to.d === undefined ? ` Use the ${other[front]}, or ${W}.` : or}`;
+    }
+    const typed = `${size.map(v => round(v)).join(" × ")} mm`, near = closest(k, size, holds(all ? multiple : 1));
+    return `${lets(...size) ? `No frame of ${typed} holds ${all && multiple > 1 ? rounds : cal.name}` : `With the ${front} no frame is ${typed}`}. The nearest is ${near.join(" × ")} mm.${less([near])}${or}`;
   }
   // It can be made, but not one multiple goes in
   function tooFew(k, cal, front, size, multiple, { most, room, drawers }) {
