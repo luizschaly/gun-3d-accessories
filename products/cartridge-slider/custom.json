@@ -291,6 +291,7 @@
     "free": 0.5,
     "edge": 0.3,
     "near": 1.25,
+    "sides": 32,
     "apart": 22.0,
     "many": {"rows": 10, "near": 1.6}
    },
@@ -305,7 +306,7 @@
     "recess": 6.45,
     "play": 0.25,
     "hole": 0.9,
-    "sheet": {"apart": 8.0, "corner": 2.0, "dia": 2.4, "dia_down": 3.4, "line": 3.0, "line_down": 6.0}
+    "sheet": {"apart": 8.0, "corner": 2.0, "dia": 2.4, "dia_down": 3.4, "line": 3.0, "line_down": 6.0, "edge": 2}
    },
    "vents": {
     "out": 11.0,
@@ -346,8 +347,8 @@
     },
     "rounds": {"type": "rounds", "cap": 3.4, "fat": 0.08, "high": 0.0, "more": 0.3},
     "at": {
-     "low": {"x": -3.35, "z": [15.25, 9.55], "y": -11.6},
-     "tall": {"x": -3.35, "z": [53.45, 47.75], "y": -11.6}
+     "low": {"x": -3.35, "z": [15.25, 9.55], "y": -11.6, "room": 28.55},
+     "tall": {"x": -3.35, "z": [53.45, 47.75], "y": -11.6, "room": 25.3}
     }
    },
    "clips": 28.0,
@@ -578,7 +579,7 @@
  },
  "from": {
   "products/cartridge-inserts/generator/build.py": "b979b17600",
-  "products/cartridge-inserts/generator/foam.py": "d6e8ad3d86",
+  "products/cartridge-inserts/generator/foam.py": "ec13573461",
   "products/cartridge-inserts/generator/geometry.py": "02b9b8bf1a",
   "products/cartridge-inserts/generator/layout.py": "5281b2d1f1",
   "products/cartridge-inserts/generator/nose.py": "a697d6efeb",
@@ -588,10 +589,10 @@
   "products/cartridge-slider/generator/checks_joints.py": "6e4b5cc531",
   "products/cartridge-slider/generator/checks_rail.py": "0e38f53a65",
   "products/cartridge-slider/generator/checks_shared.py": "52412ad9e3",
-  "products/cartridge-slider/generator/custom.py": "ce5eaef945",
-  "products/cartridge-slider/generator/drawer.py": "18af58ee4c",
+  "products/cartridge-slider/generator/custom.py": "7c6672b73d",
+  "products/cartridge-slider/generator/drawer.py": "f79b6e2a8a",
   "products/cartridge-slider/generator/frame.py": "83e8b40ee7",
-  "products/cartridge-slider/generator/front.py": "a133c57709",
+  "products/cartridge-slider/generator/front.py": "abf74fa68d",
   "products/cartridge-slider/generator/joints.py": "10ef1ec27a",
   "products/cartridge-slider/generator/kit.py": "8cdff7a3c0",
   "products/cartridge-slider/generator/module.py": "a3d12a5ba4",
@@ -602,7 +603,7 @@
   "tools/strips.py": "3d65aa69d6",
   "calibers.json": "680055ee53",
   "products/cartridge-inserts/config.json": "f2a7a13229",
-  "products/cartridge-slider/generator/measured.json": "7222417564",
+  "products/cartridge-slider/generator/measured.json": "ab9369c279",
   "products/cartridge-slider/kit.gz": "0b54009553"
  },
  "kit": {

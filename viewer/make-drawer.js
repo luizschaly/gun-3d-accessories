@@ -5,7 +5,7 @@
 // data: custom.json, kit: kit.gz unpacked. Parts, in the order of plan.beds, and last the pad's sheet: group "set", a drawer with its frame, two of each for two drawers; group "column": base, cover, wall tie and pin, which a whole column needs once. Coordinates here are module.py's: the lowest drawer's, shut
 // At the ready-made size they are the ready-made parts, which tools/custom_test.js checks. Nothing of it has been printed in any size
 function drawerMaker({ own, join, both: shared, less, flat, raised, turned, hull, given, cone, copies, known, line, say, whole }) {
-  const PAST = 1, LAP = .01, TOUCH = .05, HAIR = 1e-6, ROOT3 = Math.sqrt(3), POST_SIDES = 32, STRAIGHT = .01, COARSE = 20;      // PAST: how far a cutter goes on outside; LAP: how far one piece reaches into the next; TOUCH: a hole's lead-in goes on so little over the deck, for further up two would meet; STRAIGHT: mm² that may be seen, for a kit's corners are rounded; COARSE: the sides of a round hole, for the model that is soon there
+  const PAST = 1, LAP = .01, TOUCH = .05, HAIR = 1e-6, ROOT3 = Math.sqrt(3), STRAIGHT = .01, COARSE = 20;      // PAST: how far a cutter goes on outside; LAP: how far one piece reaches into the next; TOUCH: a hole's lead-in goes on so little over the deck, for further up two would meet; STRAIGHT: mm² that may be seen, for a kit's corners are rounded; COARSE: the sides of a round hole, for the model that is soon there
   const NAMES = { frame: "Frame", divider: "Divider", runner: "Runner", "runner-stop": "Runner's stop", "runner-spring": "Runner's spring", tray: "Tray", "hole-deck": "Hole deck", "silica-cassette": "Silica cassette", "silica-cassette-lid": "Silica cassette's lid", "front-knob": "Knob front", "front-pull": "Pull front",
     knob: "Knob", "knob-bar": "Knob's bar", "knob-roof": "Knob's roof", "knob-cam": "Knob's cam", "bolt-left": "Bolt", "bolt-right": "Bolt", "card-knob": "Card", "card-pull": "Card", clip: "Clip", base: "Base", "cover-plain": "Cover", tie: "Wall tie", pin: "Pin" }, COLUMN = ["base", "cover-plain", "tie", "pin"];
   const { rect, circle, hexagon, round, grow, move } = flat;
@@ -51,7 +51,7 @@ function drawerMaker({ own, join, both: shared, less, flat, raised, turned, hull
     const wide = made.tray.wide + dw, middle = wide / 2, mirrored = man => own(own(man.mirror([1, 0, 0])).translate([wide, 0, 0])), pair = man => [man, mirrored(man)];      // what is drawn on the left, on both sides
     const grown = ([at, ...shares]) => at + shares.reduce((sum, of, i) => sum + of * [dw, dd, dh][i], 0), holes = plan.holes.map(([x, y]) => [x + sizes.at[0], y + sizes.at[1]]), label = (cal.label || cal.name).toUpperCase();
     const { tray: t, deck: d, pad: p, says } = made, high = own1.high, rest = foam ? high - p.recess : high - d.under - own1.deck, wellFrom = silica ? t.well.silica : t.well.bare, wellTo = t.well.to + dd;      // rest: the underside of the hole deck or the pad
-    const words = (type, text, cap, widest = Infinity) => { if (known(text, type)) return line(text, cap, widest, false, type); say("The name has a character that can’t be cut here."); return null; };
+    let unwritten = false; const words = (type, text, cap, widest = Infinity) => { if (known(text, type)) return line(text, cap, widest, false, type); if (!unwritten) say("The name has a character that can’t be cut here."); unwritten = true; return null; };      // said once, though the card and the pad's sheet both have it
 
     // ------------------------------------------------ the tray: its front end from the kit, all behind it anew
     // Where the rounds stand, and the deck or the pad over them. Without the cassette it goes up to the tray's front, and is narrower in the two corners there, where the bolts' legs go
@@ -77,7 +77,7 @@ function drawerMaker({ own, join, both: shared, less, flat, raised, turned, hull
       const centre = mean(holes), out = [], room = grow(well, -edge), first = [...spots.values()].map(c => [Math.round(far(c, centre) / HAIR), c]).sort(([a, c], [b, q]) => b - a || c[1] - q[1] || c[0] - q[0]);
       for (const [, c] of first) {
         if (out.some(q => far(q, c) < apart - HAIR)) continue; const r = Math.min(thick, holes.reduce((a, q) => Math.min(a, far(c, q)), Infinity) - rim - free);
-        if (r >= thin && flat.less(circle(r, ...c, POST_SIDES), room).area() <= HAIR) out.push([...c, r]);
+        if (r >= thin && flat.less(circle(r, ...c, made.post.sides), room).area() <= HAIR) out.push([...c, r]);
       }
       return out;
     }
@@ -89,7 +89,7 @@ function drawerMaker({ own, join, both: shared, less, flat, raised, turned, hull
     function tray() {
       const ends = bay === "tall" ? less(piece("tray-front-tall"), piece("tray-slope")) : piece("tray-front-small"), { floor, stands, seat } = own1; let under = raised(well, 0, floor);      // the slope first, or it would take of the tray's sides too
       if (stands < floor) { const r = (seat[1][0] + seat[2][0] + 2 * seat[3][0]) / 4; under = less(under, copies(cone(stands, floor + PAST, r, r, sides), holes)); }      // a seat that is sunk into the floor stands in a pit, up to the middle of its wall
-      const man = join(ends, ...shell(), under, copies(own(turned(seat, sides).translate([0, 0, stands])), holes), ...posts().map(([x, y, r]) => own(cone(floor - LAP, rest, r, r, POST_SIDES).translate([x, y, 0]))), ...(foam ? [] : clicks()));
+      const man = join(ends, ...shell(), under, copies(own(turned(seat, sides).translate([0, 0, stands])), holes), ...posts().map(([x, y, r]) => own(cone(floor - LAP, rest, r, r, made.post.sides).translate([x, y, 0]))), ...(foam ? [] : clicks()));
       return join(less(man, ...pair(piece("rail-room"))), ...pair(piece("rail")));
     }
     function deck() {
@@ -115,13 +115,19 @@ function drawerMaker({ own, join, both: shared, less, flat, raised, turned, hull
       const all = flat.join(Array.from({ length: rows }, (_, j) => Array.from({ length: n }, (_, i) => hexagon(r * ROOT3, middle + x + (i + j % 2 / 2) * step, (low + top + dh) / 2 + (j - (rows - 1) / 2) * rise, 30))).flat()); return alongY(foam ? stripes(bounds(all), stripe) : all, -out - PAST, deep - out);
     }
     const knobFront = () => less(sized("front-knob-BAY"), ...pair(sized("tunnels-BAY")), sized("pockets-BAY"), sized("card-place-BAY"), vents());
-    // A line on it, its left and lower edge at x, z: each letter a little fatter, all round and up and down, and then moved apart, or its strokes would be too thin to print
-    function written(text, { type, cap, fat, high, more }, x, z) {
-      const shape = words(type, text, cap - 2 * (fat + high)); if (!shape) return []; const letters = shape.decompose().map(own).sort((a, b) => a.bounds().min[0] - b.bounds().min[0]).map((one, i) => grow(move(one, i * more, 0), fat, "Miter"));
-      const all = flat.join(letters.flatMap(one => high ? [-high, 0, high].map(z => move(one, 0, z)) : [one])), [x0, z0] = bounds(all); return [move(all, x - x0, z - z0)];
+    // A line for it, its left and lower edge at 0, 0, or null: each letter a little fatter, all round and up and down, and then moved apart, or its strokes would be too thin to print
+    function written(text, { type, cap, fat, high, more }) {
+      const shape = words(type, text, cap - 2 * (fat + high)); if (!shape) return null; const letters = shape.decompose().map(own).sort((a, b) => a.bounds().min[0] - b.bounds().min[0]).map((one, i) => grow(move(one, i * more, 0), fat, "Miter"));
+      const all = flat.join(letters.flatMap(one => high ? [-high, 0, high].map(z => move(one, 0, z)) : [one])), [x0, z0] = bounds(all); return move(all, -x0, -z0);
+    }
+    // The name: in its bay's type; where the plate is too narrow for it, in the tall card's, which is narrower, and if that is too wide as well, lower; only its first word where the whole couldn't be read. knob_name() in front.py
+    function knobName(text, room) {
+      let how, name, wide; for (how of [says.name[bay], says.name.tall]) { name = written(text, how); if (!name) return null; wide = bounds(name)[2]; if (wide <= room) return name; }
+      const { cap, fat, high, more } = how, fixed = 2 * fat + more * (text.replace(/ /g, "").length - 1), thick = 2 * (fat + high), lower = thick + (cap - thick) * (room - fixed) / (wide - fixed);      // of its width, what doesn't go by its height; and of its height
+      return lower < says.least && text.includes(" ") ? knobName(text.trim().split(/\s+/)[0], room) : written(text, { ...how, cap: lower });
     }
     function knobCard() {
-      const { x, z, y } = says.at[bay], said = [...written(label, says.name[bay], x, z[0]), ...written(`${plan.each} rounds`, says.rounds, x, z[1])]; return join(sized("card-knob-BAY"), alongY(flat.join(said), y - says.deep, y + LAP));
+      const { x, z, y, room } = says.at[bay], said = [knobName(label, room), written(`${plan.each} rounds`, says.rounds)].flatMap((shape, i) => shape ? [move(shape, x, z[i])] : []); return join(sized("card-knob-BAY"), alongY(flat.join(said), y - says.deep, y + LAP));
     }
 
     // ------------------------------------------------ the pull front, and its card. Every rectangle here is [x0, z0, x1, z1]
@@ -156,7 +162,7 @@ function drawerMaker({ own, join, both: shared, less, flat, raised, turned, hull
     function sheet() {
       const { sheet: s, play, thick, hole } = p, { size: [w, h], holes: tries } = own1.strip, ring = (x, y, across) => circle(across / 2, x, y, made.sides), pad = flat.less(grow(well, -play), flat.join(holes.map(([x, y]) => ring(x, y, own1.pad)))), [x0, y0, x1] = bounds(pad), low = y0 - h - s.apart;
       const strip = flat.less(round(w, h, s.corner), flat.join(tries.map(at => ring(...at)))), dias = tries.map(([x, , across]) => move(line(across.toFixed(2), s.dia), x, h - s.dia_down)), said = words("", `${cal.label || cal.name} pad ${own1.pad.toFixed(2)} ${thick} mm closed-cell foam`, s.line);
-      const all = [[pad, true], [move(strip, x0, low), true], [move(flat.join(dias), x0, low), false], ...(said ? [[move(said, (x0 + x1) / 2, low - s.line_down), false]] : [])], ends = all.map(([shape]) => bounds(shape)), edge = 2, [a, b] = [0, 1].map(k => Math.min(...ends.map(e => e[k])) - edge), [c, e] = [2, 3].map(k => Math.max(...ends.map(e => e[k])) + edge), [wide, high] = [c - a, e - b].map(v => v.toFixed(2));
+      const all = [[pad, true], [move(strip, x0, low), true], [move(flat.join(dias), x0, low), false], ...(said ? [[move(said, (x0 + x1) / 2, low - s.line_down), false]] : [])], ends = all.map(([shape]) => bounds(shape)), [a, b] = [0, 1].map(k => Math.min(...ends.map(e => e[k])) - s.edge), [c, e] = [2, 3].map(k => Math.max(...ends.map(e => e[k])) + s.edge), [wide, high] = [c - a, e - b].map(v => v.toFixed(2));
       const paths = all.map(([shape, cut]) => `<path d="${shape.toPolygons().map(loop => `M${loop.map(([x, y]) => `${(x - a).toFixed(4)},${(e - y).toFixed(4)}`).join(" L")}Z`).join(" ")}" ${cut ? 'fill="none" stroke="#ff0000" stroke-width="0.1"' : 'fill="#000000" fill-rule="evenodd"'}/>`), clean = text => text.replace(/--/g, "- -");
       const note = `${cal.name}: the drawer's foam pad and a fit strip, 1:1, for ${thick} mm (1/4 in) closed-cell polyethylene (XLPE) or EVA foam. Pad holes drawn ${own1.pad.toFixed(2)} mm (${hole.toFixed(2)} x the ${cal.cartridge.case_base_diameter} mm case base); the cut widens them by its kerf. Cut and try the fit strip first. Red hairlines: cut through. Black: engrave or mark. Units: mm, 1:1.`;
       return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- ${clean(note)} -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${wide}mm" height="${high}mm" viewBox="0 0 ${wide} ${high}">\n${paths.join("\n")}\n</svg>\n`;

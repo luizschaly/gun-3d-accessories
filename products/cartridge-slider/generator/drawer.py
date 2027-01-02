@@ -18,7 +18,7 @@ import module as M
 import rail as R
 from module import BAYS, BLOCK_Y, DECK_LOW, DECK_OVER, DEPTH, GAP, SILICA_T, TRAY_W, XC, Room, along_x, along_y, on_side
 import nose as N                                                 # after module, which says where these are
-from foam import PAD_CLR, POST_NEAR, RECESS, SHEET_PAD, circles, pad_posts
+from foam import PAD_CLR, POST_NEAR, POST_SIDES, RECESS, SHEET_PAD, circles, pad_posts
 from geometry import FILL, SILICA, JoinType, Manifold, add, block, ext, hull, poly, rect, union
 
 # ---------------------------------------------------------------- the tray
@@ -103,7 +103,7 @@ def body(cal, foam: bool) -> Manifold:
     if low:
         floor -= add([Manifold.cylinder(low + 1, r, r, N.SEG).translate((x, y, cal.stands)) for x, y in cal.holes])
     parts = [F.tray_front(cal.bay), shell(cal), floor, *(seat.translate((x, y, cal.stands)) for x, y in cal.holes)]
-    parts += [Manifold.cylinder(z - cal.floor + 0.01, r, r, 32).translate((x, y, cal.floor - 0.01)) for x, y, r in posts]
+    parts += [Manifold.cylinder(z - cal.floor + 0.01, r, r, POST_SIDES).translate((x, y, cal.floor - 0.01)) for x, y, r in posts]
     if not foam:
         parts.append(deck_clicks(cal, z + cal.deck_t))
     return add(parts) - R.rail_room("left") - R.rail_room("right")

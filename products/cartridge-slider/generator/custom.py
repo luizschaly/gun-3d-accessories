@@ -401,26 +401,26 @@ def anew():
         "floor": {"bay": -M.GAP, "left": F.WALL, "wide": bay.w, "high": bays({name: b.h for name, b in M.BAYS.items()})},
         "tray": {"wide": M.TRAY_W, "side": D.SIDE, "floor": D.FLOOR, "lap": D.FLOOR_LAP, "edge": D.EDGE, "from": D.JOINS, "back": D.BACK_Y, "end": F.END, "corner": [*M.SIDE_IN], "high": F.SIDE_TOP, "slope": bays(F.SLOPE),
                  "room": [*D.SILICA_Y], "wall": M.BLOCK_Y, "well": {"silica": round(M.BLOCK_Y - M.DECK_OVER, 4), "bare": round(D.SILICA_Y[0], 4), "to": round(D.WELL_Y[1], 6)}},
-        "post": {"r": [*FOAM.POST_R], "free": FOAM.POST_CLR, "edge": FOAM.POST_IN, "near": FOAM.POST_NEAR, "apart": D.POST_SPACING, "many": {"rows": D.MANY_ROWS, "near": D.MANY_NEAR}},
+        "post": {"r": [*FOAM.POST_R], "free": FOAM.POST_CLR, "edge": FOAM.POST_IN, "near": FOAM.POST_NEAR, "sides": FOAM.POST_SIDES, "apart": D.POST_SPACING, "many": {"rows": D.MANY_ROWS, "near": D.MANY_NEAR}},
         "deck": {"under": M.DECK_LOW, "play": D.DECK_CLR, "lead": N.LEAD_IN, "click": {"out": D.DECK_CLICK[0], "wide": D.DECK_CLICK[1], "x": D.CLICK_X, "over": D.CLICK_OVER}},
-        "pad": {"thick": FOAM.SHEET_PAD, "recess": round(FOAM.RECESS, 6), "play": FOAM.PAD_CLR, "hole": D.PAD_HOLE, "sheet": D.SHEET},
+        "pad": {"thick": FOAM.SHEET_PAD, "recess": round(FOAM.RECESS, 6), "play": FOAM.PAD_CLR, "hole": D.PAD_HOLE, "sheet": D.SHEET | {"edge": FOAM.SVG_EDGE}},
         "vents": {"out": F.FRONT_OUT, "deep": F.PATTERN_D, "x": F.FIELD_X, "hexagon": [*F.HEXAGON], "count": bays({name: [*F.FIELD[name]] for name in F.FIELD}), "shows": bays(F.CARD_SHOWS), "stripe": [*F.STRIPE]},
         "ends": [*F.STRIPE_ENDS],
         "pull": {"head": M.HEAD_T, "edge": F.HEAD_EDGE, "gap": F.HEAD_GAP, "hood": F.HOOD, "in": F.HOOD_IN, "face": [*F.HOOD_EDGE], "lip": [F.LIP_T, F.LIP_H, F.LIP_IN], "strip": [round(F.STRIP_Y - F.STRIP_CLR, 4), round(F.STRIP_Y + F.STRIP[0] + F.STRIP_CLR, 4), F.CHANNEL],
                  "seat": {"y": F.SEAT_Y, "sill": round(F.SILL - M.GAP, 4), "in": F.SEAT_IN, "up": F.UNDER, "lift": F.SEAT_LIFT, "play": F.SEAT_CLR}, "card": F.CARD_T, "bevel": F.CARD_EDGE,
                  "bump": dict(zip(("high", "wide", "x", "lean", "thick", "foot", "play"), (*F.CARD_BUMP, *F.BUMP_LEAN, F.BUMP_CLR)))},
-        "says": {"deep": F.LABEL_T, "cap": bays(F.PULL_CAP), "least": F.PULL_READ, "margin": bays(F.MARGIN), "gap": F.LABEL_GAP, "hollow": F.TEXTURE_D, "cell": bays(F.CELL), "rib": [*F.RIB],
+        "says": {"deep": F.LABEL_T, "cap": bays(F.PULL_CAP), "least": F.READ, "margin": bays(F.MARGIN), "gap": F.LABEL_GAP, "hollow": F.TEXTURE_D, "cell": bays(F.CELL), "rib": [*F.RIB],
                  "name": bays({name: line(("pull", *F.LABEL[name][1:])) | {"type": name} for name in F.LABEL}), "rounds": line(("rounds", *F.ROUNDS[1:])),
                  "at": bays({name: says_at(name) for name in F.LABEL})},
         "clips": J.CLIP_AT, "sides": N.SEG}
 
 
 def says_at(bay):
-    """Of a knob front's card: where its two lines begin from the left, the lower edge of each, and what they stand on."""
+    """Of a knob front's card: where its two lines begin from the left, the lower edge of each, what they stand on, and how wide the name may be."""
     import front as F
     s = F.seat(bay, "knob")
     z = (s.z0 + s.z1) / 2 - F.LABEL_Z
-    return {"x": round(s.x0 + F.LABEL_X, 4), "z": [round(z, 4), round(z - F.ROUNDS_Z, 4)], "y": round(s.y0, 4)}
+    return {"x": round(s.x0 + F.LABEL_X, 4), "z": [round(z, 4), round(z - F.ROUNDS_Z, 4)], "y": round(s.y0, 4), "room": round(s.x1 - s.x0 - F.LABEL_X - F.LABEL_RIGHT, 4)}
 
 
 def sheet(cal):

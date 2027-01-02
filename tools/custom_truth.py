@@ -42,7 +42,7 @@ def drawer(cid, width, depth, height, count, foam, front, silica, moving=0):
              **({"foam-pad": D.pad(cal)["solid"]} if foam else {}), "clip": J.clip(), "base": B.base(), "cover-plain": B.cover("plain"), "tie": B.tie(), "pin": B.pin()}
     moves = {}
     if moving:
-        parts |= {f"rails-{press}": D.both(R.rail("left", press)) for press in (0, 1, 2)} | {"cam-pressed": F.cam(cal.bay, F.LEAF[1] + 0.3)}
+        parts |= {f"rails-{press}": D.both(R.rail("left", press)) for press in (0, 1, 2)} | {"cam-pressed": F.cam(cal.bay, F.LEAF[1] + F.LEAF_PRESSED)}
         moves = {"moves": {"axis": F.AXIS[cal.bay], "slides": {turn: F.slide(turn) for turn in (0, 15, 30, 45, 60, 75, 85, 90)}}}
     near = min(np.hypot(x - u, y - v) for x, y in cal.holes[:1] + cal.holes[len(cal.holes) // 2:][:1] for u, v in cal.holes if (u, v) != (x, y))
     return parts, {"size": [width, depth, height], "count": len(cal.holes), "bay": cal.bay, "drawers": 2 if two else 1, "holes": [[round(v, 4) for v in at] for at in cal.holes], "rows": cal.rows, "cols": cal.cols,

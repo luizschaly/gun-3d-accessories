@@ -108,6 +108,7 @@ EASE = 0.8          # the bolts go so many times faster at first, where nothing 
 KEY = (10.4, 6.4, 6.0)       # its key: wide, thick, deep in the knob; less what the tracks take of its corners. It prints upright, so a twist shears it across
                     # its layers: as thick as the pins leave room for
 KEY_CLR = 0.25
+LEAF_PRESSED = 0.3  # and so much further than its bump stands out the bore presses it in, between the knob's ends
 LEAF = (1.4, 1.7)   # the leaf in its rim: thick, its bump out of the bore's radius. Long and bent far, for a printer 0.1 off changes that by
                     # 0.4, and the cam's play by as much
 LEAF_LONG = {"small": 30.0, "tall": 28.0}        # about as long as its hoop lets it: it is bent on every turn
@@ -166,13 +167,13 @@ LABEL_T = 0.6       # its letters, white: three layers, the last ones, so a card
 # the knob front's, as in the picture: the caliber, and small under it how many rounds, in the picture's own type (Archivo; fonts/OFL.txt). Its thin strokes are thinner than two lines of a nozzle
 # at this size: so every letter is made fatter all round, and up and down some more, and then they are moved apart
 LABEL = {"small": ("Slider Card:bold", 5.3, 0.1, 0.0, 0.1), "tall": ("Slider Card Narrow:bold", 4.4, 0.1, 0.05, 0.26)}          # the type, its capitals, one size for all cards of a bay, so
-                    # that the longest fits; so much fatter, so much more up and down, and so much more between two letters
+                    # that the longest of its ready-made drawers fits; so much fatter, so much more up and down, and so much more between two letters
 ROUNDS = ("Slider Card Small:500", 3.4, 0.08, 0.0, 0.3)          # the same of the small line
-LABEL_X = 2.7       # from the plate's left side
+LABEL_X, LABEL_RIGHT = 2.7, 2.5          # from the plate's left side; and so far from its right one the name ends at least
 LABEL_Z, ROUNDS_Z = 1.5, 5.7             # the name's lower edge under the plate's middle, and the small line's under that
 # the pull front's: the caliber, and beside it, on a tall one over it, a texture that says what is in the drawer
 PULL_CAP = {"small": 7.4, "tall": 9.0}   # one size for all cards of a bay, so that the longest fits; smaller only where a narrow frame's card has no room for the name between its margins
-PULL_READ = 3.0     # lower capitals can't be read in print: then only the name's first word stands there, as on the can
+READ = 3.0          # on either card: lower capitals can't be read in print; then only the name's first word stands there, as on the can
 MARGIN = {"small": (4.5, 2.2, 1.25), "tall": (5.0, 5.0, 5.0)}        # the label's from the left; the texture's from the right, and from below and above
 LABEL_GAP = 3.5     # between them
 TEXTURE_D = 1.4     # deep: 1 mm of card stays behind it
@@ -321,7 +322,7 @@ def cam(bay: str, pressed: float = 0) -> Manifold:
 
 def drive(bay: str, turn: float = 0, more: float = 0) -> dict[str, Manifold]:
     """What the knob needs besides its bar and the bolts, by its file's name. Between its ends its leaf is pressed in, or by more in a tight bore."""
-    return {f"knob-cam-{bay}": turned(cam(bay, LEAF[1] + 0.3 + more if turn % 90 else 0), bay, turn)}
+    return {f"knob-cam-{bay}": turned(cam(bay, LEAF[1] + LEAF_PRESSED + more if turn % 90 else 0), bay, turn)}
 
 
 def foot(clear=0.0):
@@ -549,11 +550,25 @@ def line(text, font, cap, fat, high, more):
     return left_low(union([c.translate((0, z)) for c in fatter for z in (-high, 0, high)]), 0, 0)
 
 
+def knob_name(text, bay):
+    """A name on a knob front's card, from (0, 0): in its bay's type; where the plate is too narrow for it, in the tall card's, which is narrower, and if that is too wide as well, lower. Its strokes stay as much fatter."""
+    s = seat(bay, "knob")
+    room = s.x1 - s.x0 - LABEL_X - LABEL_RIGHT
+    for how in (LABEL[bay], LABEL["tall"]):
+        name = line(text, *how)
+        if name.bounds()[2] <= room:
+            return name
+    font, cap, fat, high, more = how
+    fixed, thick = 2 * fat + more * (len(text.replace(" ", "")) - 1), 2 * (fat + high)         # of its width, what doesn't go by its height; and of its height
+    cap = thick + (cap - thick) * (room - fixed) / (name.bounds()[2] - fixed)
+    return knob_name(text.split()[0], bay) if cap < READ and " " in text else line(text, font, cap, fat, high, more)
+
+
 def says(cal):
     """(x, z) What the knob front's card says: the name over the middle of the plate, the rounds under it, both from the left."""
     s = seat(cal.bay, "knob")
     x, z = s.x0 + LABEL_X, (s.z0 + s.z1) / 2 - LABEL_Z
-    return line(cal.label.upper(), *LABEL[cal.bay]).translate((x, z)) + line(f"{len(cal.holes)} rounds", *ROUNDS).translate((x, z - ROUNDS_Z))
+    return knob_name(cal.label.upper(), cal.bay).translate((x, z)) + line(f"{len(cal.holes)} rounds", *ROUNDS).translate((x, z - ROUNDS_Z))
 
 
 def pull_name(cal):
@@ -561,7 +576,7 @@ def pull_name(cal):
     s, (aside, right, _), cap = seat(cal.bay, "pull"), MARGIN[cal.bay], PULL_CAP[cal.bay]
     name, room = cal.label.upper(), s.x1 - right - s.x0 - aside
     b = G.text2d(name, cap, FONT).bounds()
-    if cap * room / (b[2] - b[0]) < PULL_READ:
+    if cap * room / (b[2] - b[0]) < READ:
         name = name.split()[0]
     return G.text2d(name, cap, FONT, max_w=room)
 

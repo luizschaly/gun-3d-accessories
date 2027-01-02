@@ -70,11 +70,14 @@ def min_web(cs, lo=0.1, hi=6.0):
 
 
 # ---------------------------------------------------------------- SVG cut files
+SVG_EDGE = 2             # mm: free round what is on a sheet
+
+
 def svg(path, layers, note):
     """layers: [(CrossSection, 'cut' | 'engrave')], millimetres. The model's y up becomes the file's y down."""
     b = union([cs for cs, _ in layers]).bounds()
-    w, h = b[2] - b[0] + 4, b[3] - b[1] + 4
-    ox, oy = b[0] - 2, b[1] - 2
+    w, h = b[2] - b[0] + 2 * SVG_EDGE, b[3] - b[1] + 2 * SVG_EDGE
+    ox, oy = b[0] - SVG_EDGE, b[1] - SVG_EDGE
 
     def d_of(cs):
         return " ".join("M" + " L".join(f"{x - ox:.3f},{h - (y - oy):.3f}" for x, y in poly) + "Z" for poly in cs.to_polygons())
@@ -112,6 +115,7 @@ def with_recess(builder):
 # ---------------------------------------------------------------- light deck: nothing under the foam but the floor
 POST_CLR = 0.5           # a post's side to the nearest round's rim (assumption)
 POST_R = (1.2, 2.0)      # post radius: at least, at most
+POST_SIDES = 32          # a post's sides
 POST_IN = 0.3            # a post's side to the edge of the pad's region
 POST_NEAR = 1.25         # rounds up to this x the closest two apart are neighbours
 
@@ -136,7 +140,7 @@ def pad_posts(cav, holes, rim, spacing, near_f=POST_NEAR):
     out = []
     for c in sorted(cand.values(), key=lambda c: -np.hypot(*(c - mid))):
         r = min(POST_R[1], np.hypot(*(P - c).T).min() - rim / 2 - POST_CLR)
-        if r < POST_R[0] or (circle(r, c[0], c[1], 32) - inner).area() > 1e-6:
+        if r < POST_R[0] or (circle(r, c[0], c[1], POST_SIDES) - inner).area() > 1e-6:
             continue
         if all(np.hypot(c[0] - x, c[1] - y) >= spacing for x, y, _ in out):
             out.append((float(c[0]), float(c[1]), float(r)))
@@ -151,6 +155,6 @@ def lighten(part, cav, holes, rim, opening, z0, floor_z, zpad, spacing, solid=No
     posts = pad_posts(cav, holes, rim, spacing, near_f)
     out = part - ext(cav, z0 - 1, zpad)
     floor = ext(cav - circles(holes, opening), z0, floor_z)
-    cols = [Manifold.cylinder(zpad - floor_z + 0.01, r, r, 32).translate((x, y, floor_z - 0.01)) for x, y, r in posts]
+    cols = [Manifold.cylinder(zpad - floor_z + 0.01, r, r, POST_SIDES).translate((x, y, floor_z - 0.01)) for x, y, r in posts]
     fill = [ext(solid, z0, zpad)] if solid is not None else []
     return Manifold.batch_boolean([out, floor] + cols + fill, OpType.Add), posts
