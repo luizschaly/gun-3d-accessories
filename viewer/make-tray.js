@@ -3,7 +3,7 @@
 // At today's size they are the same parts, which tools/custom_test.js checks. Nothing of it has been printed in another size, and today's fits are untested too
 // Parts: tray; with a silica cassette also cassette and cassette-lid; rail, the two columns that stand at one end; under foam pad, the sheet to cut both pads by. x is across the tray, y from its front end, z from its underside
 function trayMaker({ own, join, less, flat, raised, cone, prism, copies, solids, known, line, say, whole }) {
-  const PAST = 1, HAIR = 1e-9, ROOT3 = Math.sqrt(3), COARSE = { sides: 24, step: Infinity, steps: 3 };      // PAST: how far a cutter goes on outside; COARSE: the faces of a round hole and of a bevel, for the model that is soon there
+  const PAST = 1, HAIR = 1e-9, TOUCH = .003, ROOT3 = Math.sqrt(3), COARSE = { sides: 24, step: Infinity, steps: 3 };      // PAST: how far a cutter goes on outside; TOUCH: half the least gap that a hollow may have; COARSE: the faces of a round hole and of a bevel, for the model that is soon there
   const { rect, circle, hexagon, round, chamfered, grow, both, move } = flat;
   const put = (man, at, turn) => own((turn ? own(man.rotate(turn)) : man).translate(at));
 
@@ -12,7 +12,7 @@ function trayMaker({ own, join, less, flat, raised, cone, prism, copies, solids,
     const disc = (r, x = 0, y = 0) => circle(r, x, y, face.sides), hole = (more, x = 0, y = 0) => hexagon(own1.hole + 2 * more, x, y, 30), tip = own1.hole / ROOT3, label = cal.label || cal.name;
     const words = (text, ...size) => { if (known(text)) return line(text, ...size); say("The name has a character that can’t be cut here."); return null; };
     const pin = (x, y, z0, z1) => prism(disc(stand.pin_r, x, y), z0, z1, { top: stand.tip }, face);
-    const ends = supports.flat(), pins = [pinsAt, d - pinsAt, ...(middle ? [d / 2] : [])].flatMap(y => ends.map(x => [x, y])), feet = cassettes.flatMap(x => [-1, 1].map(side => [x + side * (pocket.long - cassette.block) / 2, d / 2]));      // pins: the tray's own, with the columns' under each; feet: where only a cassette's come in from below
+    const ends = supports.flat(), pins = [pinsAt, d - pinsAt, ...(middle ? [d / 2] : [])].flatMap(y => ends.map(x => [x, y])), clear = shape => grow(grow(shape, -TOUCH), TOUCH), feet = cassettes.flatMap(x => [-1, 1].map(side => [x + side * (pocket.long - cassette.block) / 2, d / 2]));      // pins: the tray's own, with the columns' under each; feet: where only a cassette's come in from below
     const free = own1.pitch - h;                       // from this tray to the one on it
 
     // ------------------------------------------------ from above: the outline with its flutes, the deck with the notches too, the cassettes' pockets, the pads' recess
@@ -29,7 +29,8 @@ function trayMaker({ own, join, less, flat, raised, cone, prism, copies, solids,
       const all = [grow(notches, core.notch_wall), flat.join(holes.map(([x, y]) => hole(core.tube, x, y))), flat.join(ribs)].reduce(flat.less, grow(outline, -core.skin)), plain = grow(grow(all, -core.sliver), core.sliver);      // none narrower than twice a sliver
       const full = flat.join([...pins, ...feet].map(([x, y]) => disc(stand.boss_r, x, y)).concat(light ? recess : [])), lower = flat.join([cassettes.length && grow(room, pocket.smooth), pads.length && grow(recess, foam.out)].filter(Boolean));      // lower: under the pockets and the pads they end lower
       const high = h - own1.deck, low = Math.min(high, cassettes.length ? h - pocket.deep - name.deep - pocket.under : high, pads.length ? under - foam.under : high), from = own1.floor + win.cup, to = h - win.under - win.collar, hollow = flat.less(plain, full);
-      const list = [[flat.less(hollow, lower), -PAST, high], [both(hollow, lower), -PAST, low]]; if (to > from + 1) list.push([flat.less(both(windows(win, core.tube), grow(plain, core.tube + win.near)), full), from, to]);
+     
+      const above = flat.less(hollow, lower), list = [[clear(hollow), -PAST, low], [clear(above), -PAST, high]]; if (to > from + 1) list.push([clear(flat.join([above, flat.less(both(windows(win, core.tube), grow(plain, core.tube + win.near)), full)])), from, to]);      // clear: where two edges only touch there is a little plastic, or the tray would be open along that line
       return list.filter(([shape]) => !shape.isEmpty()).map(a => raised(...a));
     }
     // Windows from the holes into the hollows, one towards each of win.angles, but not where the next hole's tube is. Holes whose neighbours lie alike have the same ones

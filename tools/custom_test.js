@@ -440,8 +440,16 @@ const PARTS = {
     for (const [w, d] of [[200, 150], [147, 190], [90, 201]]) for (const silica of [true, false]) await look(nine, w, d, { silica }); await look(T["45-acp"], 86, 251, bare); await look(long, 147, 260, bare); await look(nine, 256, 256, hard);
     await look(nine, 300, 400, { ...bare, ...hard, multiple: 50 }); await look(small, 300, 400, { multiple: 50 }); await look(long, 400, 400);
     const data = withEighth(); await look({ ...EIGHTH, label: "MADE UP" }, 110, 200, {}, data); await look({ ...EIGHTH, label: "MADE UP" }, 110, 220, bare, data);
+    // The other way round, wider than deep, where a box is too shallow; each at its least, which is 84.5 wide
+    for (const c of TABLE) { const [, deep] = /at least ([\d.]+) mm deep/.exec(wide(84.5, 60, {}, c.id).error), plan = wide(84.5, +deep, {}, c.id); if (!(plan.size?.[0] > plan.size?.[1])) wrong.push(`${c.name}: no tray 84.5 × ${deep}`); await look(c, 84.5, +deep); } await look(small, 64, 200, hard); await look(nine, 400, 70);
+    // Depths and widths where a pin's boss or a wall only touches a rib (every 22 mm): a tray there was open along that line
+    for (const [id, w, d, more] of [["9mm-luger", 86, 201, {}], ["38-tpc", 86, 201, hard], ["45-acp", 86, 201, {}], ["308-win", 150, 201, bare], ["9mm-luger", 146.5, 201, hard], ["357-mag", 148, 179, {}], ["45-acp", 171, 223, hard], ["38-spl", 251, 311, {}]]) await look(T[id], w, d, more);
     none(t, "each part is closed, in one piece and as large as the plan says; in a stack nothing is in the way, and every pin stands in a hole", wrong); ok(t, "parts made", parts > 130, String(parts));
     times.sort((a, b) => b[0] - a[0]); console.log(`     the slowest here: ${times.slice(0, 3).map(([ms, is]) => `${(ms / 1000).toFixed(1)} s ${is}`).join("; ")}; ${(memory() / 1048576).toFixed(0)} MB of memory`);
+    // ---- and a few dozen at random: only built, which stops at an open part or one in pieces. Every other one as deep as a rib's edge
+    let seed = 20270103; const random = (lo, hi) => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 0x6D2B79F5 | 0; return lo + (seed >>> 0) % (hi - lo + 1); }, open = [];
+    for (let i = 0; i < 42; i++) { const c = TABLE[i % 7], box = [random(169, 400) / 2, i % 2 ? 22 * random(4, 10) + 3 : random(169, 500) / 2], more = { silica: i % 3 > 0, foam: i % 5 > 1 }, a = await ask({ plan: wide(...box, more, c.id), fine: i % 4 > 0 }); if (a.error) open.push(`${c.name} ${box.join(" × ")} ${JSON.stringify(more)}: ${a.error}`); }
+    none(t, "42 boxes at random can be made", open);
     // ---- and the judge, judged: a tray with something a little wrong is found
     const plan = wide(120, 180, { silica: false }), a = await ask({ plan, data: { insert: TRAY } }), now = together(lib, plan, a), tray = a.parts[0], rail = a.parts.find(p => p.id === "rail"), other = (part, more) => ({ ...a, parts: a.parts.map(p => p === part ? { ...p, ...more } : p) }), found = {
       "a column 0.5 to the side": other(rail, { places: rail.places.map(([x, y, z], i) => [x + (i ? 0 : .5), y, z]) }), "a column left out": other(rail, { places: rail.places.slice(1) }), "a column 0.2 higher": other(rail, { places: rail.places.map(([x, y, z]) => [x, y, z + .2]) }), "a tray 0.2 longer": other(tray, { P: tray.P.map((v, i) => i % 3 === 1 ? v * 1.0012 : v) }) };
@@ -489,12 +497,16 @@ function trays() {
   same(t, "300 × 400", is(300, 400, {}, ["9mm-luger"]), ["720 (700)"]);
   same(t, "a second set of supports from 146 mm of width, a middle pair from 200 of depth", [146.5, 147, 300, 400].map(w => trayOf(w, 400).supports.length).concat([200.5, 201].map(d => trayOf(100, d, { silica: false }).middle)), [1, 2, 2, 2, false, true]);
   // ---- the limits
-  const few = { multiple: 1 }, short = (silica, ...mm) => silica ? `With the silica cassette the box has to be at least ${mm[0]} mm wide. Without it, ${mm[1]}.` : `The box has to be at least ${mm[1]} mm wide.`;
+  const few = { multiple: 1 }, without = (least, side, other = 44) => `With the silica cassette the box has to be at least ${least} mm ${side}. Without it, ${other}.`, LOW = { "9mm-luger": 69.5, "38-tpc": 69.5, "45-acp": 74.5, "38-spl": 72.5, "357-mag": 72.5, "22-lr": 63, "308-win": 74 };
   for (const [id, least] of ids.map(id => [id, id === "308-win" ? 52 : 44])) {
-    none(t, `${T[id].name}: the least width works, 0.5 less gets its message`, [[true, 84.5], [false, least]].filter(([silica, w]) => trayOf(w, 251, { ...few, silica }, id).error || trayOf(w - .5, 251, { ...few, silica }, id).error !== short(silica, 84.5, least)).map(String));
+    none(t, `${T[id].name}: the least width works, 0.5 less gets its message`, [[true, 84.5, 80, without(84.5, "wide", least)], [false, least, 251, `The box has to be at least ${least} mm wide.`]].filter(([silica, w, d, says]) => trayOf(w, d, { ...few, silica }, id).error || trayOf(w - .5, silica ? w - .5 : d, { ...few, silica }, id).error !== says).map(String));
+    // Too shallow for its long side to be the depth: the tray lies the other way, and is wider than deep
+    const low = LOW[id], across = trayOf(84.5, low, few, id), down = trayOf(low, 84.5, few, id); same(t, `84.5 × ${low} works with the cassette, typed either way`, [across.size?.slice(0, 2), across.turned, { ...down, turned: false }, down.turned], [[83.5, low - 1], false, across, true]);
+    same(t, "0.5 less, and its message", [[84.5, low - .5], [low - .5, 84.5], [84, low], [low, 84], [251, low - 10]].map(([w, d]) => trayOf(w, d, few, id).error), [without(low, "deep", least), without(low, "wide", least), without(84.5, "wide", least), without(84.5, "deep", least), trayOf(251, low - 10, few, id).error]);
+    none(t, "and the same in any longer box", [[251, low + 1], [low + 1, 400], [150, low + 1]].filter(([w, d]) => { const p = trayOf(w, d, few, id); return p.error || p.turned !== w < d || wrongTray(p, few); }).map(String));
     const { error = "" } = trayOf(least, least, { ...few, silica: false }, id), deep = +(/^.+ needs a box at least ([\d.]+) mm deep\.$/.exec(error) || [])[1]; ok(t, "the least depth that its message names too", deep > least && !trayOf(least, deep, { ...few, silica: false }, id).error && trayOf(least, deep - .5, { ...few, silica: false }, id).error === error, error);
   }
-  same(t, "a box typed the other way round is told so", [trayOf(251, 84, few).error, trayOf(50, 44, { ...few, silica: false }).error], ["With the silica cassette the box has to be at least 84.5 mm deep. Without it, 44.", "9mm Luger needs a box at least 64 mm wide."]);
+  same(t, "a box typed the other way round is told so", [trayOf(251, 50, few).error.replace(/[\d.]+ mm/, "… mm"), trayOf(50, 44, { ...few, silica: false }).error], ["With the silica cassette the box has to be at least … mm deep. Without it, 44.", "9mm Luger needs a box at least 64 mm wide."]);
   same(t, "400 is the most", [trayOf(400, 400).error, trayOf(401, 100).error, trayOf(100, 400.5).error], [undefined, "A box can be at most 400 mm a side.", "A box can be at most 400 mm a side."]);
   same(t, "fewer than the multiple", trayOf(84.5, 84.5).error, "Only 12 fit, and you asked for multiples of 50. Use a multiple of 12 or less, or a larger box.");
   // ---- every wall, at random; a made-up eighth caliber among them
@@ -506,6 +518,13 @@ function trays() {
     const bad = wrongTray(p, input, data); if (bad) wrong.push(`${c.name} ${JSON.stringify(input)}: ${bad}`);
   }
   none(t, "300 boxes at random: each count, wall, pin, pad and post", wrong); ok(t, "of every deck, and few of them no tray", counts.light > 30 && counts.full > 30 && counts.standard > 30 && counts.error < 60, JSON.stringify(counts)); ok(t, "each under 150 ms", slowest < 150, `the slowest ${slowest.toFixed(1)} ms: ${when}`);
+  const lies = []; let refused = 0; for (let i = 0; i < 400; i++) {      // a message's number: with it the box works, or the other side is named next; 0.5 less doesn't
+    const c = TABLE[i % 7], input = { width: random(60, i % 4 ? 180 : 600) / 2, depth: random(60, 200) / 2, multiple: 1, silica: i % 3 > 0 }, { error } = Fit.plan("insert", input, c, TRAY); if (!error) continue; refused++;
+    const [, mm, way, bare] = /at least ([\d.]+) mm (wide|deep)\.(?: Without it, ([\d.]+)\.)?$/.exec(error) || [], side = way === "wide" ? "width" : "depth", at = (v, more) => Fit.plan("insert", { ...input, [side]: +v, ...more }, c, TRAY).error, next = mm && at(mm);
+    if (!mm || +mm <= input[side] || !at(mm - .5) || next && next.includes(way) || bare && at(bare, { silica: false })) lies.push(`${c.name} ${JSON.stringify(input)}: ${error}`);
+  }
+  none(t, "what a message asks for works, and 0.5 less doesn't", lies); ok(t, "boxes refused", refused > 100, String(refused));
+  const huge = structuredClone(TRAY); Object.assign(huge.calibers["9mm-luger"], { hole: 450, today: null }); for (const silica of [true, false]) same(t, "a hole that fits no box ends with a message", [[50, 50], [86, 251], [400, 400]].map(([width, depth]) => Fit.plan("insert", { width, depth, multiple: 1, silica }, T["9mm-luger"], huge).error), [0, 1, 2].map(() => "9mm Luger fits no box up to 400 mm a side."));
   const free = Fit.plan("insert", { width: 86, depth: 251, multiple: 1 }, all[7], data); ok(t, "the eighth in today's box", free.count > 40 && !wrongTray(free, { multiple: 1 }, data), free.error || `${free.count} ${wrongTray(free, { multiple: 1 }, data)}`);
 }
 

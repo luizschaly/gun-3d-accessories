@@ -1,6 +1,6 @@
 "use strict";
 // The sums of Custom size for our stackable tray: any box, with the numbers of its generator (custom.json of the cartridge inserts, written by their generator/custom.py: its sizes and, by caliber, what differs). It adds itself to Fit.kinds (fit.js).
-// Input: {width, depth: the box inside, multiple, foam, silica}. Plan, beside what every plan has: a tray is as deep as its long side, whichever way the box was typed; turned: it has to be turned a quarter to go in. All the rest is the tray's own, x across it, y from its front end
+// Input: {width, depth: the box inside, multiple, foam, silica}. Plan, beside what every plan has: a tray is as deep as the box's long side, whichever way that was typed, and only where it doesn't fit like that as deep as the short one; turned: it has to be turned a quarter to go in. All the rest is the tray's own, x across it, y from its front end
 //   size: [w, d, h], without the pins; blocks: the holes before the band and behind it; band: how deep the band between them is that no hole comes near
 //   supports: [[x, x]], the pins of each pair of columns, once at each end, pinsAt from it, and with middle across the band too; cassettes: where the middle of each is; end: where the pads may begin
 //   deck: "standard", or under foam "light" (nothing but a floor and posts, [[x, y, r]]) or "full"; pads: [[x0, y0, x1, y1]], the rectangles they lie in
@@ -25,7 +25,7 @@
   // ------------------------------------------------------------------ the holes: as generator/layout.py puts them, for any width and depth
   // Rows across the tray in two blocks, the band between them. A row has n holes or, every other one, n - 1 ("short" or "long": which of them lies at the band), or all have n and lie a quarter of a step to either side by turns ("shift")
   // A block is measured from the tray's middle: y = 0 is the band's
-  function layout(w, d, own, sizes, silica) {
+  function layout(w, d, own, sizes, silica, one) {     // one: only how deep a tray so wide has to be to hold one row a block; d is then any that is deep enough
     const { hole, zone } = own, { rows: { wall, ease, spread, end }, body: { flute, notch }, pocket, keep, band } = sizes, tip = hole / ROOT3, wide = w / 2 - flute.deep - wall - ease;      // wide: from the middle, so far a hole may reach
     const beside = silica ? pocket.wide / 2 + pocket.play + keep : band.high / 2 + wall, slope = (notch.mouth - notch.foot) / notch.deep, out = 9;
     const side = -w / 2, mouth = [[side - out, notch.mouth + out * slope], [side, notch.mouth], [side + notch.deep, notch.foot], [side + notch.deep, 0], [side - out, 0]];      // the left notch's upper half
@@ -35,7 +35,7 @@
     const to = x => once(known[1], x, x => { let y = d / 2 - end - tip; const h = hexagon(x, 0, hole + 2 * wall); while (y > 0 && meet(moved(h, 0, -y), corner)) y -= .05; return y; });      // and how near the end
     const between = (px, s) => Math.min(px - hole, gap(hexagon(0, 0, hole), hexagon(px / 2, s, hole)), 2 * s - 2 * tip);      // the least wall between holes px apart in rows s apart
 
-    const found = [];
+    const found = []; let shallow = Infinity;
     for (let n = 1; n * (hole + wall) <= w + hole; n++) for (const kind of ["short", "long", "shift"]) {
       if (kind === "short" && n < 2) continue;
       const half = kind === "shift" ? (n - 1) / 2 + .25 : (n - 1) / 2, steps = [Math.min(half ? (wide - hole / 2) / half : wide >= hole / 2 ? Infinity : 0, hole + own.wall)];      // a row's step: as wide as the tray lets it, or as leaves its shorter rows beside the notches
@@ -45,10 +45,12 @@
         const less = Math.max(half - .5, 0), ends = (kind === "shift" ? [half, half] : kind === "long" ? [half, less] : [less, half]).map(x => x * px), counts = kind === "shift" ? [n, n] : kind === "long" ? [n, n - 1] : [n - 1, n];      // of the first row, the second, the third as the first ...
         const tight = least(s => between(px, s) >= wall, .5 * px, 3 * px), first = s => Math.max(from(ends[0]), from(ends[1]) - s);
         const fits = (rows, s) => { const y = first(s), last = y + (rows - 1) * s; return last <= to(ends[(rows - 1) % 2]) + HAIR && (rows < 2 || last - s <= to(ends[rows % 2]) + HAIR) ? y : 0; };      // where so many rows, s apart, begin; 0: they don't fit
+        if (one) { shallow = Math.min(shallow, 2 * (first(tight) + d / 2 - to(ends[0]))); continue; }
         let most = 0; while (fits(most + 1, tight)) most++;
         if (most) found.push({ n, kind, px, tight, counts, most, fits, holds: rows => Math.floor(rows / 2) * (counts[0] + counts[1]) + rows % 2 * counts[0] });
       }
     }
+    if (one) return shallow;
     const most = found.reduce((a, f) => Math.max(a, 2 * f.holds(f.most)), 0);
     // So many: the fewest places left over, then equal blocks, rows that alternate, the thickest wall, the most holes in a row
     function places(count) {
@@ -96,13 +98,22 @@
 
   // ------------------------------------------------------------------ the plan
   function tray({ width, depth, multiple, foam = true, silica = true }, cal, { sizes, calibers }) {
-    const own = calibers[cal.id], { box, body, pocket, stand, foam: pad } = sizes, turned = width > depth, [short, long] = turned ? [depth, width] : [width, depth], sides = turned ? ["deep", "wide"] : ["wide", "deep"];      // of the box as it was typed
-    const narrow = silica => up((silica ? sizes.narrow : own.narrow) + 2 * box.play, box.step), w = short - 2 * box.play, d = long - 2 * box.play;
+    const own = calibers[cal.id], { box, body, pocket, stand, foam: pad } = sizes, [short, long] = width > depth ? [depth, width] : [width, depth], sides = width > depth ? ["deep", "wide"] : ["wide", "deep"];      // of the box as it was typed
+    const narrow = silica => up((silica ? sizes.narrow : own.narrow) + 2 * box.play, box.step), deep = (w, silica) => { const d = w < narrow(silica) ? Infinity : up(layout(w - 2 * box.play, box.most, own, sizes, silica, true) + 2 * box.play, box.step); return d > box.most ? Infinity : d; };      // how deep a box has to be that is w wide, as the tray lies
     if (long > box.most) return { error: `A box can be at most ${box.most} mm a side.` };
-    if (short < narrow(silica)) return { error: silica ? `With the silica cassette the box has to be at least ${narrow(true)} mm ${sides[0]}. Without it, ${narrow(false)}.` : `The box has to be at least ${narrow(false)} mm ${sides[0]}.` };
-    const { most, places } = layout(w, d, own, sizes, silica), count = Math.floor(most / multiple) * multiple;
-    if (!most) { let enough = up(long, box.step); while (!layout(w, enough - 2 * box.play, own, sizes, silica).most) enough += box.step; return { error: `${cal.name} needs a box at least ${enough} mm ${sides[1]}.` }; }
+    const fits = deep(short, silica) <= long; if (!fits && deep(long, silica) > short) return { error: small() };
+    const [w, d] = (fits ? [short, long] : [long, short]).map(x => x - 2 * box.play), turned = fits ? width > depth : width < depth, { most, places } = layout(w, d, own, sizes, silica), count = Math.floor(most / multiple) * multiple;
     if (!count) return { error: tooFew(most, multiple, "box") };
+
+    // What to say of a box that is too small: the side that has to grow least, and to how much. The other one stays: the tray is as deep as that and as wide as it has to be, or as wide as that and as deep as it has to be
+    function small() {
+      const enough = (other, silica) => { const wide = deep(narrow(silica), silica) <= other ? narrow(silica) : Infinity, far = deep(other, silica); return { mm: Math.min(wide, far), wide: wide <= far }; };
+      const grow = [[short, long, sides[0], true], [long, short, sides[1], false]].map(([now, other, side, first]) => ({ ...enough(other, silica), now, other, side, first })).filter(g => g.mm < Infinity).sort((a, b) => a.mm - a.now - b.mm + b.now || (a.wide === a.first ? 0 : 1) - (b.wide === b.first ? 0 : 1))[0];
+      if (!grow && deep(box.most, silica) === Infinity) return `${cal.name} fits no box up to ${box.most} mm a side.`;
+      const { mm, side, other, wide } = grow || { mm: narrow(silica), wide: true, ...(silica && long < narrow(silica) ? { side: sides[1], other: short } : { side: sides[0], other: long }) };      // neither side alone is enough: first this one
+      if (silica) { const bare = enough(other, false).mm; return `With the silica cassette the box has to be at least ${mm} mm ${side}.${bare < mm ? ` Without it, ${bare}.` : ""}`; }
+      return wide ? `The box has to be at least ${mm} mm ${side}.` : `${cal.name} needs a box at least ${mm} mm ${side}.`;
+    }
 
     const today = own.today && count === own.today.count && [w, d].every((x, i) => Math.abs(x - sizes.today[i]) < HAIR) ? own.today : null, blocks = today ? [0, 1].map(back => today.holes.filter(([, y]) => y > d / 2 === !!back)) : places(count), holes = blocks.flat();
     const end = today ? today.end : round(Math.min(holes.reduce((a, [, y]) => Math.min(a, y), Infinity) - own.hole / ROOT3 - stand.free, stand.end)), pinsAt = (stand.start + end) / 2;

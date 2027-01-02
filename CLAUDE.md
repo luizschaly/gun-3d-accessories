@@ -91,7 +91,7 @@ git status                        # with no design change, nothing may differ
   `strength.cpp`: `sh tools/build_wasm.sh` first (it needs `pip install ziglang`), and both `node tools/strength_test.js` and `… plain`.
 - After a change to how `config.js` or `configpack.py` reads parts: `node tools/parts_test.js`; to `friction.js` or a product's rubs: `node tools/friction_test.js`.
 - After a change to `machine.js` or to the sorter: `node tools/live_test.js`.
-- After a change to `fit*.js`, `make*.js` or `letters.js`, to a tray's generator or to `calibers.json`: `node tools/custom_test.js` (about 12 min; `… sums` is the sums alone, `… tray` our own tray), and `node tools/site_test.js custom` (also after `custom.js`). The shapes are
+- After a change to `fit*.js`, `make*.js` or `letters.js`, to a tray's generator or to `calibers.json`: `node tools/custom_test.js` (about 15 min; `… sums` is the sums alone, `… tray` our own tray), and `node tools/site_test.js custom` (also after `custom.js`). The shapes are
   sliced by hand: after a change to them, slice some again.
 - After any change in `viewer/`, `site/` or `print/`: `node tools/site_test.js` (Playwright; over ten minutes without a graphics card, so run it
   in the background). It works every product, both variants, every page and step of the viewer, the printing list and its guide, a phone size, windows of every width, the styles,
