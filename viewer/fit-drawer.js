@@ -15,6 +15,7 @@
   const lesser = (table, rows, w, d) => { const { i, ks } = beside(table, w, d); return Math.min(...ks.map(k => rows[i][k])); };
 
   // What one caliber can have: all that doesn't go by the input's size or count
+  const keyOf = (w, d, h = 0) => Number.isInteger(w) && Number.isInteger(d) ? 1e6 * w + 1e3 * d + h : `${w} ${d} ${h}`;      // a number is quicker, and the same only for the same whole mm
   const KNOWN = new WeakMap(), knownOf = (data, key) => { if (!KNOWN.has(data)) KNOWN.set(data, new Map()); const all = KNOWN.get(data); if (!all.has(key)) all.set(key, new Map()); return all.get(key); };      // the counts of every tray looked at, for the next question
   function slider(cal, data, silica) {
     const { limits, sizes, calibers } = data;
@@ -28,7 +29,7 @@
       }
       return ways;
     }
-    const counts = (w, d) => { const key = 1000 * w + d; if (!known.has(key)) known.set(key, [...new Set(layouts(w, d).map(v => v.n))].sort((a, b) => a - b)); return known.get(key); };      // every n there is, the least first
+    const counts = (w, d) => { const key = keyOf(w, d); if (!known.has(key)) known.set(key, [...new Set(layouts(w, d).map(v => v.n))].sort((a, b) => a - b)); return known.get(key); };      // every n there is, the least first
     // Whether any layout of it is a multiple that isn't too heavy whatever the frame: quicker than drawer()
     const roomy = (w, d, multiple) => counts(w, d).some(n => n % multiple === 0 && n * cal.round_g <= 1000 * limits.load);
     // The one for so many: best_layout() in module.py
@@ -41,11 +42,18 @@
       const two = Math.abs(h - H) < HAIR && w <= sizes.two + HAIR && own.needs <= half + HAIR, boxes = (two ? limits.two : limits.fronts)[front].filter(b => inside(w, b.w) && inside(h, b.h));
       return boxes.length ? { two, bay: two || h < H - HAIR ? "low" : "tall", boxes } : null;
     }
+    const bearing = (s, w, d) => { const table = limits.carries[s.bay]; return Math.min(1000 * limits.load, 1000 * Math.max(...s.boxes.map(b => b.load)), lesser(table, table.least, w, d)); };      // g of rounds
     // And what a drawer in it may hold: {…, bears: g of rounds, most: so many rounds, each: the most multiples; room: the most multiples if weight were nothing}, or null
     function drawer(front, w, d, h, multiple, asked = 0) {      // asked: so many in the frame are asked for, and null if they are too heavy
       const s = inside(d, limits.depth) && shape(front, w, h); if (!s || own.needs > (s.two ? half : h) + HAIR) return null;
-      const table = limits.carries[s.bay], bears = Math.min(1000 * limits.load, 1000 * Math.max(...s.boxes.map(b => b.load)), lesser(table, table.least, w, d)); if (asked / (s.two ? 2 : 1) * cal.round_g > bears) return null; const all = counts(w, d), last = good => all.findLast(good) || 0;
+      const bears = bearing(s, w, d); if (asked / (s.two ? 2 : 1) * cal.round_g > bears) return null; const all = counts(w, d), last = good => all.findLast(good) || 0;
       return { ...s, bears, counts: all, drawers: s.two ? 2 : 1, most: last(n => n * cal.round_g <= bears), each: last(n => n % multiple === 0 && n * cal.round_g <= bears), room: last(n => n % multiple === 0) };
+    }
+    // Whether one multiple goes in, as a question to ask of thousands of frames: (w, d, h) => drawer()?.each > 0. It keeps its answers, and the least multiple that each tray has
+    function takes(front, multiple) {
+      const had = new Map(), least = new Map(), lightest = (w, d) => { const key = keyOf(w, d); if (!least.has(key)) least.set(key, (counts(w, d).find(n => n % multiple === 0) ?? Infinity) * cal.round_g); return least.get(key); };
+      const ask = (w, d, h) => { if (!inside(d, limits.depth) || lightest(w, d) > 1000 * limits.load) return false; const s = shape(front, w, h); return !!s && own.needs <= (s.two ? half : h) + HAIR && lightest(w, d) <= bearing(s, w, d); };
+      return (w, d, h) => { const key = keyOf(w, d, h); if (!had.has(key)) had.set(key, ask(w, d, h)); return had.get(key); };
     }
     // How many times over its front and its runners stand so many g of rounds: one over the runners' is a straight line through the two that the table has
     function strength(s, w, d, g) {
@@ -53,7 +61,7 @@
       const runners = Math.min(...ks.map(k => { const [a, b] = [stands.good[i][k], stands.least[i][k]], over = 1 / good + (1 / least - 1 / good) * (g - a) / (b - a); return 1 / Math.max(over, HAIR); })); return runners < front ? { least: round(runners), at: "runners" } : { least: round(front), at: "front" };
     }
     const spread = (at, k) => { const all = [...limits.fronts.knob, ...limits.fronts.pull, ...limits.two.knob, ...limits.two.pull].map(b => b[k]); return [Math.min(...all.map(r => r[0])), Math.max(...all.map(r => r[1]))]; };
-    return { own, W, D, H, roomy, layout, shape, drawer, strength, wide: whole(spread(limits, "w")), high: whole(spread(limits, "h")), deep: whole(limits.depth).filter(d => d % sizes.step === 0), ends: limits.depth, slow: (bay, w, d) => lesser(limits.carries[bay], limits.carries[bay].slow, w, d) };
+    return { own, W, D, H, roomy, layout, shape, drawer, takes, strength, wide: whole(spread(limits, "w")), high: whole(spread(limits, "h")), deep: whole(limits.depth).filter(d => d % sizes.step === 0), ends: limits.depth, slow: (bay, w, d) => lesser(limits.carries[bay], limits.carries[bay].slow, w, d) };
   }
 
   // ------------------------------------------------------------------ by count
@@ -98,7 +106,7 @@
     const size = [nearer(to.w, w), to.d ?? d, nearer(to.h, h)], sided = pair => one(pair).length < 2, least = pair => pair[0] === undefined; if (to.w && !sided(to.w)) return null;
     const ends = [...(to.w ? [[0, least(to.w), size[0]]] : []), ...(to.d !== undefined ? [[1, to.d > d, to.d]] : [])], high = to.h && sided(to.h) ? [[2, least(to.h), size[2]]] : [];
     const every = { w: k.wide, d: anyDepth ? [size[1]] : k.deep, h: k.high }, kept = { ...(to.w ? {} : { w: [w] }), ...(to.h ? {} : { h: [h] }) }, places = [["", every], ...(to.w && to.h ? [] : [[[to.w ? "" : "width", to.h ? "" : "height"].filter(Boolean).join(" and "), { ...every, ...kept }]]), ...(to.d === undefined && !(to.w && to.h) ? [[`${to.w ? "height" : "width"} and depth`, { ...every, ...kept, d: [d] }]] : [])];
-    const so = (list, at) => list.every(([i, up, v]) => { const past = x => up ? x < v - HAIR : x > v + HAIR, [W, D, H] = [at.w, at.d, at.h].map((all, a) => a === i && !(i === 1 && k.ends.includes(v)) ? all.filter(past) : i === 1 && a === 1 ? [] : all); return !W.some(w => D.some(d => H.some(h => good(w, d, h)))); });
+    const so = (list, at) => list.every(([i, up, v]) => { const past = x => up ? x < v - HAIR : x > v + HAIR, [W, D, H] = [at.w, at.d, at.h].map((all, a) => a === i ? all.filter(past) : all); return !W.some(w => D.some(d => H.some(h => good(w, d, h)))); });
     const runs = (W, depths) => k.high.filter(H => depths.some(D => good(W, D, H))).reduce((all, H) => { if (all.length && H - all.at(-1)[1] === 1) all.at(-1)[1] = H; else all.push([H, H]); return all; }, []);
     for (const [at, where] of places) if (so([...ends, ...high], where) && (!to.h || high.length)) return { at, ends: [...ends, ...high], runs: null };
     if (!to.h) return null; const here = runs(size[0], [size[1]]);
@@ -112,19 +120,20 @@
     const [first, ...more] = runs.map(([a, b]) => a === b ? a : `${a} to ${b}`); const high = `${first} mm high${more.length ? `, or ${more.join(" or ")}` : ""}`; return !sides ? high : then ? `${sides}, and at that width ${high}` : `${high}, and ${sides}`;
   }
   function noFrame(k, cal, front, size, multiple) {
-    const lets = (w, d, h) => inside(d, k.ends) && !!k.shape(front, w, h), known = new Map(), holds = by => { if (!known.has(by)) known.set(by, new Map()); const had = known.get(by); return (w, d, h) => { const key = `${w} ${d} ${h}`; if (!had.has(key)) had.set(key, k.roomy(w, d, by) && k.drawer(front, w, d, h, by)?.each > 0); return had.get(key); }; }, all = nearest(k, size, holds(multiple)), to = all || nearest(k, size, holds(1)); if (!to) return `${cal.name} fits none of our drawers.`;
+    const lets = (w, d, h) => inside(d, k.ends) && !!k.shape(front, w, h), had = new Map(), holds = (by, f = front) => { if (!had.has(f + by)) had.set(f + by, k.takes(f, by)); return had.get(f + by); }, either = by => { const [a, b] = [holds(by), holds(by, other[front])]; return (w, d, h) => a(w, d, h) || b(w, d, h); }, all = nearest(k, size, holds(multiple)), to = all || nearest(k, size, holds(1)); if (!to) return `${cal.name} fits none of our drawers.`;
     const pull = k.drawer(other[front], ...size, multiple)?.each > 0, [W, D, H] = [nearer(to.w, size[0]), to.d ?? size[1], nearer(to.h, size[2])], rounds = `${multiple} rounds of ${cal.name}`, or = pull ? ` Or use the ${other[front]}.` : "";
     const less = places => { if (all) return ""; const by = Array.from({ length: multiple }, (_, i) => multiple - i).find(n => places.every(at => holds(n)(...at))); return !by ? null : ` Also use a multiple of ${by}: ${multiple} rounds fit no drawer with the ${front}.`; };      // by: one that goes in wherever the message sends them; null if there is none
     if (all && to.w && one(to.w).length > 1 && !to.h && to.d === undefined) return `With the ${front} this frame can’t be ${round(size[0])} mm wide. Use ${pull ? `the ${other[front]}, ` : ""}${to.w.join(" or ")}.`;
-    // Whose limits they are: every frame's with this front, the round's, or only so many rounds'
-    for (const [whose, good] of [["frame", lets], ["round", holds(1)], ...(all && multiple > 1 ? [["rounds", holds(multiple)]] : [])]) {
+    // Whose limits they are: every frame's with this front, the round's, or only so many rounds'. Those of the last two name the front where the other one reaches beyond them
+    for (const [whose, good, both] of [["frame", lets, null], ["round", holds(1), either(1)], ...(all && multiple > 1 ? [["rounds", holds(multiple), either(multiple)]] : [])]) {
       if (JSON.stringify(nearest(k, size, good)) !== JSON.stringify(to)) continue;
       const is = limitsOf(k, size, to, good, whose === "frame"), places = is?.runs ? is.runs.flatMap(([a, b]) => k.high.filter(v => v >= a && v <= b)).map(v => [W, D, v]) : [[W, D, H]]; if (!is || all && !places.every(at => holds(multiple)(...at))) continue;
-      const subject = whose === "frame" ? to.w || to.h ? `With the ${front} a frame${is.at && ` this ${is.at === "width" ? "wide" : "high"}`} is` : "A frame is" : `${is.at && `At this ${is.at} `}${whose === "round" ? `${cal.name} needs` : `${rounds} need`} a frame`, also = less(places); if (also === null) continue;
+      const own = both && JSON.stringify(limitsOf(k, size, to, both)) !== JSON.stringify(is) ? `With the ${front}` : "", at = is.at && `${own ? ", a" : "A"}t this ${is.at}`;
+      const subject = whose === "frame" ? to.w || to.h ? `With the ${front} a frame${is.at && ` this ${is.at === "width" ? "wide" : "high"}`} is` : "A frame is" : `${own}${at}${own || at ? " " : ""}${whose === "round" ? `${cal.name} needs` : `${rounds} need`} a frame`, also = less(places); if (also === null) continue;
       return `${subject} ${limitWords(is)}.${also}${pull && !also && to.w && !to.h && to.d === undefined ? ` Use the ${other[front]}, or ${W}.` : or}`;
     }
-    const typed = `${size.map(v => round(v)).join(" × ")} mm`, near = closest(k, size, holds(all ? multiple : 1));
-    return `${lets(...size) ? `No frame of ${typed} holds ${all && multiple > 1 ? rounds : cal.name}` : `With the ${front} no frame is ${typed}`}. The nearest is ${near.join(" × ")} mm.${less([near])}${or}`;
+    const typed = `${size.map(v => round(v)).join(" × ")} mm`, by = all ? multiple : 1, near = closest(k, size, holds(by)), off = at => at.reduce((sum, v, i) => sum + Math.abs(v - size[i]), 0), own = lets(...size) && off(closest(k, size, either(by))) < off(near) - HAIR;
+    return `${lets(...size) ? `${own ? `With the ${front} no` : "No"} frame of ${typed} holds ${all && multiple > 1 ? rounds : cal.name}` : `With the ${front} no frame is ${typed}`}. The nearest is ${near.join(" × ")} mm.${less([near])}${or}`;
   }
   // It can be made, but not one multiple goes in
   function tooFew(k, cal, front, size, multiple, { most, room, drawers }) {
