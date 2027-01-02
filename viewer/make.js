@@ -6,7 +6,7 @@
 // A part lies as it prints, its corner at 0, 0, 0. Turned by turn (degrees about x, then y, then z, about 0, 0, 0) and then moved by at, it is where it belongs: in the plan's own coordinates, z from the bottom of the whole.
 // A plan for our current models (from: "today") goes to that kind's own file, make-tray.js and those like it: maker({insert: trayMaker}) is given them, each a function that gets the tools below and gives (plan, data, kit, fine) => parts. data: the product's custom.json and
 //      kit: its file of uncut parts, for a kind that has one; both come with the wasm or later, {data: {kind: …}, kit: {kind: …}}. {id, plan, fine: false} asks for a coarser model, for while the whole one is being made: plainer edges and holes, as large. Its answer has fine too.
-//      Such a part also has group, "set" | "column" | "test"; places: [at, …], where each of the qty stands, if they are in more than one place; or, in place of a mesh, cut: an SVG to cut by
+//      Such a part also has group, "set" | "column" | "test"; places: [at, …], where each of the qty stands, if they are in more than one place; turns: [turn, …], how each of them does, if not all alike; or, in place of a mesh, cut: an SVG to cut by
 // One plan at a time, in order. Every measure is the plan's; what is here only says how it looks: how round a curve is, how large letters are. Nothing of it has been printed
 function maker(kinds = {}) {
   const LETTER = { high: [8, 4], less: .5, clear: 1, rib: .8 }, FINE = { round: 48, hex: 24 }, EDGE = { front: 1, foot: .6, frame: 1, rail: 1 }, INTO = .5;      // high: from, to, in steps of less; clear: of what is round a name; rib: what is left between two letters; FINE: the sides of a round hole, and of the opening under a six-sided one; EDGE: the bevels of a drawer's front, of its lower edge, of its frame and of a rail's end; INTO: how far a piece reaches into the one it is joined to
@@ -25,13 +25,13 @@ function maker(kinds = {}) {
     hexagon: (across, x = 0, y = 0, turn = 0) => flat.move(own(own(lib.CrossSection.circle(across / Math.sqrt(3), 6)).rotate(turn)), x, y),      // turn 0: two flats along x
     round: (w, h, r, x = 0, y = 0) => { const q = Math.max(Math.min(r, w / 2 - .01, h / 2 - .01), .01); return own(flat.rect(x + q, y + q, x + w - q, y + h - q).offset(q, "Round", 2, 48)); },      // a rectangle with round corners
     chamfered: (w, h, c, x = 0, y = 0) => flat.of([[[x + c, y], [x + w - c, y], [x + w, y + c], [x + w, y + h - c], [x + w - c, y + h], [x + c, y + h], [x, y + h - c], [x, y + c]]]),
-    move: (shape, x, y) => own(shape.translate([x, y])), grow: (shape, by, corner = "Round") => own(shape.offset(by, corner)),
+    move: (shape, x, y) => own(shape.translate([x, y])), grow: (shape, by, corner = "Round", sides = 0) => own(shape.offset(by, corner, 2, sides)),      // sides: of a whole circle; 0: as many as the library finds right
     join: list => list.length ? own(lib.CrossSection.union(list)) : flat.of([]), hull: list => own(lib.CrossSection.hull(list)), less: (a, b) => own(a.subtract(b)), both: (a, b) => own(a.intersect(b)),
   };
   const raised = (shape, z0, z1) => own(own(lib.Manifold.extrude(shape, z1 - z0)).translate([0, 0, z0]));
   const cone = (z0, z1, r0, r1, sides) => own(own(lib.Manifold.cylinder(z1 - z0, r0, r1, sides)).translate([0, 0, z0]));
   const turned = (line, sides) => { const way = line.reduce((a, [r, z], i) => { const [s, y] = line[(i + 1) % line.length]; return a + r * y - s * z; }, 0); return spun(flat.of([way > 0 ? line : [...line].reverse()]), sides); }, spun = (shape, sides) => own(lib.Manifold.revolve(shape, sides));      // what an outline [[radius, height], …], or a flat shape, makes as it goes round the axis
-  const hull = points => own(lib.Manifold.hull(points)), warped = (man, to) => own(man.warp(p => { to(p).forEach((v, k) => p[k] = v); }));      // round points or solids; and a solid with each corner somewhere else
+  const hull = points => own(lib.Manifold.hull(points)), given = (P, I) => own(new lib.Manifold(new lib.Mesh({ numProp: 3, vertProperties: P, triVerts: I }))), warped = (man, to) => own(man.warp(p => { to(p).forEach((v, k) => p[k] = v); }));      // round points or solids; from corners and triangles; and a solid with each corner somewhere else
   // Flat shapes on each other, [[shape, its top], …] from z0 up, each well inside the one under it or well round it: one solid, without a join
   function stack(z0, layers) {
     const m = mesh(), all = layers.map(([shape, top], i) => { const from = i ? layers[i - 1][1] : z0; return shape.toPolygons().map(loop => { const ring = loop.map(p => p.map(Math.fround)), ends = m.side([from, top].map(z => ring.map(([x, y]) => [x, y, z]))); return ends.map(from => ({ from, ring })); }); }), area = loops => Math.abs(loops.reduce((a, [{ ring }]) => a + ring.reduce((b, [x, y], i) => { const [u, v] = ring[(i + 1) % ring.length]; return b + x * v - u * y; }, 0), 0));
@@ -122,11 +122,11 @@ function maker(kinds = {}) {
     }
     return { loops: loops.map(loop => loop.map(p => p.map((v, k) => v - (lo[k] + hi[k]) / 2))), w: hi[0] - lo[0], h: hi[1] - lo[1] };
   }
-  // A line of letters as the generators cut it (text2d()): each as far from the next as in the font, capitals so high, no wider than widest; its middle at 0, 0, which is half a capital's height up; standing: made narrower, it stays on its line and isn't centred between top and bottom again (text_cutter())
-  const known = text => [...text].every(c => font.glyphs[c]);
-  function line(text, high, widest = Infinity, standing = false) {
-    const k = high / font.cap, loops = []; let x = 0;
-    for (const c of text) { const { wide, loops: lines } = font.glyphs[c]; for (const one of lines) { const loop = []; for (let i = 0; i < one.length; i += 2) loop.push([(x + one[i]) * k, one[i + 1] * k]); loops.push(loop); } x += wide; }
+  // A line of letters as the generators cut it (text2d()): each as far from the next as in the font, capitals so high, no wider than widest; its middle at 0, 0, which is half a capital's height up; standing: made narrower, it stays on its line and isn't centred between top and bottom again (text_cutter()); type: one of the cards', else the usual one
+  const lettersOf = type => type ? font.cards[type] : font.glyphs, known = (text, type) => [...text].every(c => lettersOf(type)[c]);
+  function line(text, high, widest = Infinity, standing = false, type = "") {
+    const glyphs = lettersOf(type), k = high / font.cap, loops = []; let x = 0;
+    for (const c of text) { const { wide, loops: lines } = glyphs[c]; for (const one of lines) { const loop = []; for (let i = 0; i < one.length; i += 2) loop.push([(x + one[i]) * k, one[i + 1] * k]); loops.push(loop); } x += wide; }
     const xs = loops.flatMap(loop => loop.map(p => p[0])), lo = xs.reduce((a, b) => Math.min(a, b), Infinity), hi = xs.reduce((a, b) => Math.max(a, b), -Infinity), less = Math.min(1, widest / (hi - lo));
     return own(lib.CrossSection.evenOdd(loops.map(loop => loop.map(([x, y]) => [(x - (lo + hi) / 2) * less, standing ? y * less - high / 2 : (y - high / 2) * less]))));
   }
@@ -259,13 +259,13 @@ function maker(kinds = {}) {
   // A part of a current model. Where edges are pinched it is made simpler by a thousandth of a mm, which parts them
   function whole(id, name, man, more = {}) {
     let p = part(id, name, man, more); if (pinched(p.P, p.I)) { p = part(id, name, own(man.simplify(.001)), more); if (pinched(p.P, p.I)) throw new Error(`the ${id} is open`); }
-    return { ...p, group: more.group || "set", ...(more.places && { at: more.places[0], places: more.places }) };
+    return { ...p, group: more.group || "set", ...(more.places && { at: more.places[0], places: more.places }), ...(more.turns && { turn: more.turns[0], turns: more.turns }) };
   }
   function part(id, name, man, { qty = 1, at = [0, 0, 0], turn = [0, 0, 0], pieces: want = 1 } = {}) {
     const pieces = man.decompose(); pieces.forEach(own); if (pieces.length !== want || !(man.volume() > 0)) throw new Error(`the ${id} is not ${want === 1 ? "one piece" : want + " pieces"}`);
     const { vertProperties, triVerts } = man.getMesh(); return { id, name, qty, P: new Float32Array(vertProperties), I: new Uint32Array(triVerts), at, turn, file: `${id}${qty > 1 ? `_x${qty}` : ""}.stl` };
   }
-  const tools = { own, drop, join, cut, both, less, flat, raised, turned, spun, hull, warped, cone, stack, prism, copies, mesh, solids, known, line, say: words => said.push(words), whole };      // what the files of the kinds work with
+  const tools = { own, drop, join, cut, both, less, flat, raised, turned, spun, hull, given, warped, cone, stack, prism, copies, mesh, solids, known, line, say: words => said.push(words), whole };      // what the files of the kinds work with
   const KINDS = new Map([["insert", insert], ["drawer", drawer], ["pocket", pocket]]), TODAY = new Map(Object.entries(kinds).map(([kind, make]) => [kind, make(tools)]));
   async function work(plan, fine) {
     await ready; const kind = (plan.from === "today" ? TODAY : KINDS).get(plan.kind); if (!kind || plan.error) throw new Error(plan.error || `no shape for ${plan.kind}`);

@@ -113,7 +113,7 @@ def stands(*loads):
 
 def outlines(bay):
     """{"parts": {name: [w, d, h]}, each part as it lies when it prints, by its file's name without what only tells it from its like; "seals": mm of cord or strip (front.py, seal_long), and of the cord in a divider's ends; "out": how far
-    a shut front stands out of the frame}, of this size. Two small drawers in one frame are as large as one in a low frame."""
+    a shut front stands out of the frame; "top": how high the front of its tray is; "lip": the lower edge of a pull front's hood}, of this size. Two small drawers in one frame are as large as one in a low frame."""
     import drawer as D
     import frame as B
     import front as F
@@ -127,7 +127,7 @@ def outlines(bay):
     plain = lambda name: re.sub(r"-(small|tall|hexagons|stripes|foam)\b", "", name)
     return {"parts": {plain(name): [round(v, 3) for v in M.printed(name, m).bounding_box()[3:]] for name, m in parts.items()},
             "seals": {which: round(F.seal_long(bay, which), 2) for which in ("knob", "ring", "pull")} | {"bar": round(M.BAR, 2)},
-            "out": {front: round(-min(m.bounding_box()[1] for m in of.values()), 2) for front, of in own.items()}}
+            "out": {front: round(-min(m.bounding_box()[1] for m in of.values()), 2) for front, of in own.items()}, "top": round(F.front_top(bay), 4), "lip": round(F.LIP[bay], 4)}
 
 
 def runners():
@@ -366,7 +366,7 @@ def limits():
 # ---------------------------------------------------------------- the numbers
 def numbers():
     """What is the same for every caliber. "parts": by bay, of each part how large it is as it prints, in the lowest frame with that bay, and how much of each mm that a frame is wider, deeper and higher goes to it: [[w, d, h], [of a
-    wider one: w, d, h], [deeper], [higher]]; "seals" and "out" the same way, each one number (outlines). "up": by part, what of it is up as it prints, its axis as it stands in the slider."""
+    wider one: w, d, h], [deeper], [higher]]; "seals", "out", "top" and "lip" the same way, each one number (outlines). "up": by part, what of it is up as it prints, its axis as it stands in the slider. "made": anew()."""
     import module as M
     from checks_shared import OVER
     lowest = {"small": (*M.TODAY[:2], LOW[0]), "tall": M.TODAY}
@@ -382,24 +382,78 @@ def numbers():
         return [at, *(share(at, m, step) for m, step in zip(more, GROWN))]
     low, tall = grows(*found[:4]), grows(*found[4:])
     return {"today": [*M.TODAY], "at": [*M.FRAME_AT], "two": M.TWO_TO, "step": DEEPER, "times": {"good": OVER, "least": LETS}, "five": {"of": M.COLS, "less": M.FIVES}, "travel": M.TRAVEL,
-            **{what: {"low": low[what], "tall": tall[what]} for what in low}, "up": {name: M.by_name(M.UP, name, "z") for name in tall["parts"]}}
+            **{what: {"low": low[what], "tall": tall[what]} for what in low}, "up": {name: M.by_name(M.UP, name, "z") for name in tall["parts"]}, "made": anew()}
+
+
+def anew():
+    """The numbers of what viewer/make-drawer.js makes anew instead of taking it from the kit, for it goes by the holes, the caliber or the size in more ways than a stretched part does: a tray behind its front end, the hole deck, the foam pad
+    and its sheet, the vents, the cassette's slots (in the kit), the pull front and all letters. In today's frame, x, y and z as in module.py; what is "low" and "tall" goes by the bay. What each is for stands beside it in the file it is from."""
+    import foam as FOAM
+    import drawer as D
+    import front as F
+    import joints as J
+    import module as M
+    import nose as N
+    bays = lambda of: {"low": of["small"], "tall": of["tall"]}
+    line = lambda of: dict(zip(("type", "cap", "fat", "high", "more"), of))
+    bay = M.BAYS["tall"]
+    return {
+        "floor": {"bay": -M.GAP, "left": F.WALL, "wide": bay.w, "high": bays({name: b.h for name, b in M.BAYS.items()})},
+        "tray": {"wide": M.TRAY_W, "side": D.SIDE, "floor": D.FLOOR, "lap": D.FLOOR_LAP, "edge": D.EDGE, "from": D.JOINS, "back": D.BACK_Y, "end": F.END, "corner": [*M.SIDE_IN], "high": F.SIDE_TOP, "slope": bays(F.SLOPE),
+                 "room": [*D.SILICA_Y], "wall": M.BLOCK_Y, "well": {"silica": round(M.BLOCK_Y - M.DECK_OVER, 4), "bare": round(D.SILICA_Y[0], 4), "to": round(D.WELL_Y[1], 6)}},
+        "post": {"r": [*FOAM.POST_R], "free": FOAM.POST_CLR, "edge": FOAM.POST_IN, "near": FOAM.POST_NEAR, "apart": D.POST_SPACING, "many": {"rows": D.MANY_ROWS, "near": D.MANY_NEAR}},
+        "deck": {"under": M.DECK_LOW, "play": D.DECK_CLR, "lead": N.LEAD_IN, "click": {"out": D.DECK_CLICK[0], "wide": D.DECK_CLICK[1], "x": D.CLICK_X, "over": D.CLICK_OVER}},
+        "pad": {"thick": FOAM.SHEET_PAD, "recess": round(FOAM.RECESS, 6), "play": FOAM.PAD_CLR, "hole": D.PAD_HOLE, "sheet": D.SHEET},
+        "vents": {"out": F.FRONT_OUT, "deep": F.PATTERN_D, "x": F.FIELD_X, "hexagon": [*F.HEXAGON], "count": bays({name: [*F.FIELD[name]] for name in F.FIELD}), "shows": bays(F.CARD_SHOWS), "stripe": [*F.STRIPE]},
+        "ends": [*F.STRIPE_ENDS],
+        "pull": {"head": M.HEAD_T, "edge": F.HEAD_EDGE, "gap": F.HEAD_GAP, "hood": F.HOOD, "in": F.HOOD_IN, "face": [*F.HOOD_EDGE], "lip": [F.LIP_T, F.LIP_H, F.LIP_IN], "strip": [round(F.STRIP_Y - F.STRIP_CLR, 4), round(F.STRIP_Y + F.STRIP[0] + F.STRIP_CLR, 4), F.CHANNEL],
+                 "seat": {"y": F.SEAT_Y, "sill": round(F.SILL - M.GAP, 4), "in": F.SEAT_IN, "up": F.UNDER, "lift": F.SEAT_LIFT, "play": F.SEAT_CLR}, "card": F.CARD_T, "bevel": F.CARD_EDGE,
+                 "bump": dict(zip(("high", "wide", "x", "lean", "thick", "foot", "play"), (*F.CARD_BUMP, *F.BUMP_LEAN, F.BUMP_CLR)))},
+        "says": {"deep": F.LABEL_T, "cap": bays(F.PULL_CAP), "least": F.PULL_READ, "margin": bays(F.MARGIN), "gap": F.LABEL_GAP, "hollow": F.TEXTURE_D, "cell": bays(F.CELL), "rib": [*F.RIB],
+                 "name": bays({name: line(("pull", *F.LABEL[name][1:])) | {"type": name} for name in F.LABEL}), "rounds": line(("rounds", *F.ROUNDS[1:])),
+                 "at": bays({name: says_at(name) for name in F.LABEL})},
+        "clips": J.CLIP_AT, "sides": N.SEG}
+
+
+def says_at(bay):
+    """Of a knob front's card: where its two lines begin from the left, the lower edge of each, and what they stand on."""
+    import front as F
+    s = F.seat(bay, "knob")
+    z = (s.z0 + s.z1) / 2 - F.LABEL_Z
+    return {"x": round(s.x0 + F.LABEL_X, 4), "z": [round(z, 4), round(z - F.ROUNDS_Z, 4)], "y": round(s.y0, 4)}
+
+
+def sheet(cal):
+    """The strip on the pad's sheet: how large it is, and its holes: [x, y, across]."""
+    import drawer as D
+    import foam as FOAM
+    w, h, xs, y = FOAM.strip_layout({"rim": cal.rim}, len(D.PAD_TRIES))
+    return {"size": [round(w, 4), round(h, 4)], "holes": [[round(x, 4), round(y, 4), round(of * cal.case_base, 2)] for x, of in zip(xs, D.PAD_TRIES)]}
 
 
 def caliber(cid):
     """Of a caliber: its hole; how far two of them are apart at least; how high a low frame has to be for it; its hole block's height; where its holes are spread in today's tray, with the silica cassette and without: [the first one's middle,
-    across and along, from it to the last one across, and along], the last two as much more as a frame is wider and deeper; and what a drawer of the ready-made size weighs with so many rounds, kg, for those pass all the checks."""
+    across and along, from it to the last one across, and along], the last two as much more as a frame is wider and deeper; and what a drawer of the ready-made size weighs with so many rounds, kg, for those pass all the checks. Then for what is
+    made anew: how thick its hole deck is; the tray's floor under its holes; how high on that a nose's seat stands, and its outline, [radius, height]; the foam pad's holes, and the strip on its sheet; and the posts of
+    today's tray, [x, y, radius]: where two places are as good, the last bit of a number chose one."""
+    import drawer as D
+    import nose as N
+    from foam import POST_NEAR, pad_posts
     import checks_rail as CR
     import module as M
     try:
         cal = M.caliber(cid)
     except AssertionError:                             # too thick for the ready-made fifty: as many as go in
         cal = M.caliber(cid, M.most_rounds(cid))
+    posts = pad_posts(D.well(), cal.holes, cal.rim, D.POST_SPACING, near_f=D.MANY_NEAR if cal.rows > D.MANY_ROWS else POST_NEAR)
     places = {}
     for with_, M.SILICA in (("bare", False), ("silica", True)):
         M.place_of.cache_clear()
         places[with_] = [round(v, 6) for v in M.place_of(cid)]
     kg = max(CR.load(cal, front)[0] for front in ("knob", "pull")) / 1000
-    return {"hole": cal.hole, "apart": round(M.apart(cid), 4), "needs": round(M.high_for(cid), 2), "high": cal.H, "place": places, "today": {"count": len(cal.holes), "kg": math.ceil(kg * 100) / 100}}
+    return {"hole": cal.hole, "apart": round(M.apart(cid), 4), "needs": round(M.high_for(cid), 2), "high": cal.H, "place": places, "today": {"count": len(cal.holes), "kg": math.ceil(kg * 100) / 100},
+            "deck": cal.deck_t, "floor": cal.floor, "stands": round(cal.stands, 4), "seat": [[round(float(v), 6) for v in at] for at in N.seat_line(M.entry_of(cal), cal.beside)], "pad": D.pad(cal)["dia"], "strip": sheet(cal),
+            "posts": [[round(v, 6) for v in at] for at in posts]}
 
 
 def kit():

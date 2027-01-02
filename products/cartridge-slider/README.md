@@ -317,7 +317,7 @@ Before this, [v12](https://github.com/luizschaly/gun-3d-accessories/tree/4209655
 |---|---|
 | `generator/module.py` | the sizes everything else follows, and each part's plastic and print settings (`PRINTS`) |
 | `generator/frame.py` | frame, divider, base, feet, covers, handle, wall tie and pin |
-| `generator/rail.py`, `front.py`, `joints.py` | the runners with their stops; the two fronts and their cards; tabs, slots and clips |
+| `generator/rail.py`, `front.py`, `joints.py` | the runners with their stops; the two fronts and their cards (a name too wide for a narrow frame's pull card is cut smaller: today's all fit); tabs, slots and clips |
 | `generator/drawer.py`, `tests.py` | tray, hole deck, foam pad and silica box; the test pieces, cut from the real parts |
 | [`../cartridge-inserts/generator/nose.py`](../cartridge-inserts/generator/nose.py) | the seat for a round's nose and the hole for its case, for every product whose rounds stand bullets down, and the rounds the checks try in them |
 | `generator/checks*.py` | the checks: that everything fits and moves, how strong it is, when a column tips |

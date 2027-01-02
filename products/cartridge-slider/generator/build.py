@@ -220,15 +220,15 @@ def placed(name, solid, where=None):
 
 def pad_svg(path, cal, pad):
     """The pad and a strip to try the fit (holes 0.84 to 0.96 of the case base), 1:1, as a cut sheet. Returns the strip's holes."""
-    w, h, xs, yh = FOAM.strip_layout({"rim": cal.rim}, 5)
-    dias = [round(f * cal.case_base, 2) for f in (0.84, 0.87, 0.90, 0.93, 0.96)]
-    strip = G.rrect(w, h, 2.0) - G.union([G.circle(d / 2, x, yh) for x, d in zip(xs, dias)])
+    w, h, xs, yh = FOAM.strip_layout({"rim": cal.rim}, len(D.PAD_TRIES))
+    dias = [round(f * cal.case_base, 2) for f in D.PAD_TRIES]
+    strip = G.rrect(w, h, D.SHEET["corner"]) - G.union([G.circle(d / 2, x, yh) for x, d in zip(xs, dias)])
     x0, y0, x1, _ = pad["cs"].bounds()
-    low = y0 - h - 8
-    says = G.text2d(f"{cal.label} pad {pad['dia']:.2f} 6.35 mm closed-cell foam", 3.0).translate(((x0 + x1) / 2, low - 6))
-    FOAM.svg(path, [(pad["cs"], "cut"), (strip.translate((x0, low)), "cut"), (FOAM.labels(xs, h - 3.4, dias).translate((x0, low)), "engrave"), (says, "engrave")],
+    low = y0 - h - D.SHEET["apart"]
+    says = G.text2d(f"{cal.label} pad {pad['dia']:.2f} {FOAM.SHEET_PAD:g} mm closed-cell foam", D.SHEET["line"]).translate(((x0 + x1) / 2, low - D.SHEET["line_down"]))
+    FOAM.svg(path, [(pad["cs"], "cut"), (strip.translate((x0, low)), "cut"), (FOAM.labels(xs, h - D.SHEET["dia_down"], dias, D.SHEET["dia"]).translate((x0, low)), "engrave"), (says, "engrave")],
              f"{cal.name}: the drawer's foam pad and a fit strip, 1:1, for 6.35 mm (1/4 in) closed-cell polyethylene (XLPE) or EVA foam. Pad holes drawn "
-             f"{pad['dia']:.2f} mm (0.90 x the {cal.case_base} mm case base); the cut widens them by its kerf. Cut and try the fit strip first.")
+             f"{pad['dia']:.2f} mm ({D.PAD_HOLE:.2f} x the {cal.case_base} mm case base); the cut widens them by its kerf. Cut and try the fit strip first.")
     return dias
 
 

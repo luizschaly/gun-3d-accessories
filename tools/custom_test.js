@@ -8,6 +8,9 @@
 //   And our current slider in any frame: viewer/fit-drawer.js, its counts, holes, limits, strength and words, against the slider's own config, its generator and the map of its limits (custom.json); what every message suggests is typed back in; and sliders that match
 // - can: viewer/make-can.js: at today's count each part against the generator's own, for every caliber, with the coloured ring and plain, and at other counts too; then from one round to the most, put together: nothing is in anything's way from open to shut, three lugs hold the lid, one can stands on another;
 //   then the generator's own checks on three of them, and every tenth can only built
+// - drawer: viewer/make-drawer.js: at today's size each part against the generator's own, for every caliber, Standard and Foam, either front; then at sizes up to the limits, with the cassette and without; named, as many and in their places as the ready-made ones;
+//   the pad's sheet against the generator's; an eighth caliber; and a few hundred sizes at random, only built: each part closed, in one piece and as large as the plan says
+// - together: those parts at the corners of the limits: shut, pulled open to both stops by steps of 6 mm, the knob turned in 8 steps, two frames over each other with their clips, also on today's and under it: nothing is in anything's way, and the stops hold
 // - shapes: viewer/make.js, in its worker, for the same calibers at small, usual and large sizes: whole parts of the size the plan says that print without supports, rounds that stand in them and touch nothing, names that read right,
 //   the cap's hold, the time it takes, and that Manifold's memory doesn't grow
 // - drawers: the same of a drawer, its frame and clips, from the least a caliber can have to 500 rounds; that the drawer runs to its stop and no further, comes out and goes in with its tongues pressed, and that clips join frames;
@@ -459,6 +462,70 @@ const PARTS = {
       "a column 0.5 to the side": other(rail, { places: rail.places.map(([x, y, z], i) => [x + (i ? 0 : .5), y, z]) }), "a column left out": other(rail, { places: rail.places.slice(1) }), "a column 0.2 higher": other(rail, { places: rail.places.map(([x, y, z]) => [x, y, z + .2]) }), "a tray 0.2 longer": other(tray, { P: tray.P.map((v, i) => i % 3 === 1 ? v * 1.0012 : v) }) };
     same(t, "one that is right passes", now, []); none(t, "one that isn't doesn't", Object.entries(found).filter(([, a]) => !together(lib, plan, a).length).map(([name]) => name));
   },
+  async drawer() {
+    const t = "drawer", { ask, lib, memory } = await worker(), both = (size, id, front, i) => [true, false].map(silica => ({ size, id, front, silica, foam: silica === !!(i % 2) }));
+    // ---- against the generator's own, within 1 mm³: today's size, every caliber, Standard and Foam, either front; then the sizes of the plan, with the cassette and without
+    const TODAYS = [108, 175, 90], KNOB = [[[108, 175, 45], "9mm-luger"], [[150, 175, 90], "308-win"], [[108, 150, 45], "22-lr"], [[140, 200, 45], "45-acp"], [[120, 225, 96], "357-mag"], [[155, 225, 90], "38-spl"], [[115, 160, 90], "38-tpc"], [[115, 225, 54], "9mm-luger"]];
+    const PULL = [[[86, 150, 60], "38-spl"], [[86, 225, 45], "22-lr"], [[180, 150, 45], "9mm-luger"], [[140, 225, 60], "357-mag"], [[86, 150, 90], "45-acp"], [[86, 200, 100], "308-win"], [[125, 175, 90], "308-win"], [[180, 225, 45], "45-acp"]];
+    const jobs = [...TABLE.flatMap(c => [true, false].flatMap(foam => ["knob", "pull"].map(front => ({ id: c.id, size: TODAYS, silica: true, foam, front })))), ...["9mm-luger", "357-mag"].flatMap((id, i) => both(TODAYS, id, "knob", i).slice(1)), ...[["knob", KNOB], ["pull", PULL]].flatMap(([front, all]) => all.flatMap(([size, id], i) => both(size, id, front, i)))];
+    const off = [], moved = [], coarse = [], most = {}, truth = jobs.map(j => { const plan = sliderOf(frame(...j.size, { foam: j.foam, front: j.front, silica: j.silica, multiple: 1 }), j.id), ready = j.size === TODAYS ? sliderOf(frame(...j.size, { foam: j.foam, front: j.front, silica: j.silica }), j.id) : plan; return { plan: ready, ready: j.size === TODAYS && j.silica, is: `${T[j.id].name} ${j.size.join(" × ")} ${j.foam ? "Foam" : "Standard"} ${j.front}${j.silica ? "" : " bare"}`, his: ready.error ? null : truthOf("drawer", j.id, ...j.size.map((v, i) => `${["width", "depth", "height"][i]}=${v}`), `count=${ready.each}`, `foam=${+j.foam}`, `front=${j.front}`, `silica=${+j.silica}`) }; });
+    truth.forEach(v => v.his?.catch(() => {}));
+    for (const { plan, is, ready, his: soon } of truth) {
+      if (plan.error) { off.push(`${is}: ${plan.error}`); continue; } const his = await soon, a = await ask({ plan }); if (a.error || !a.parts.length) { off.push(`${is}: ${a.error || "no parts"}`); continue; }
+      const swaps = [], far = farFrom(lib, plan, a, his, ready ? null : swaps); if (swaps.length) moved.push(`${is}: ${swaps}`); for (const [id, v] of Object.entries(far)) { if (v > (most[id]?.[0] ?? -1)) most[id] = [v, is]; if (!(v < 1)) off.push(`${is}, ${id}: ${v.toFixed(2)} mm³`); }
+      const names = new Set(a.parts.map(p => p.cut ? "foam-pad" : fileOf(plan, p.id))), left = his.names.filter(n => !names.has(n)); if (left.length || a.says.length) off.push(`${is}: without ${left}; ${a.says}`);
+      const b = await ask({ plan, fine: false }), box = p => p.P && JSON.stringify(["min", "max"].map(k => { const m = solid(lib, p), v = m.boundingBox()[k].map(x => x.toFixed(2)); m.delete(); return v; })); if (b.error || b.fine || !a.fine || b.parts.length !== a.parts.length || b.parts.some((p, k) => box(p) !== box(a.parts[k]))) coarse.push(`${is} ${b.error || ""}`);
+    }
+    none(t, `every part is the generator's, within 1 mm³, in ${jobs.length} drawers`, off); for (const [id, [v, is]] of Object.entries(most)) console.log(`     ${id}: ${v.toFixed(2)} mm³ at most, ${is}`); none(t, "the coarse ones are as large", coarse);
+    console.log(`     posts at the mirrored place, which is as good: ${moved.join("; ") || "none"}`);
+    // ---- named and standing as the ready-made ones in config.json, and as many
+    const ready = Object.values(JSON.parse(read("products/cartridge-slider/config.json")).versions)[0], where = [];
+    for (const [id, foam] of [["9mm-luger", true], ["308-win", false]]) { const c = expandCal(ready.calibers.find(c => c.id === id), ready.templates, foam ? "foam" : "insert"); for (const front of ["knob", "pull"]) {
+      const { parts } = await ask({ plan: sliderOf(frame(...TODAYS, { foam, front }), id) }), key = list => list.map(at => at.map(v => (Math.round(v * 100) / 100 + 0).toFixed(2)).join()).sort().join(" ");
+      for (const p of parts.filter(p => p.group === "set" && p.id !== "clip")) { const lowest = p.id === "tray" ? [{ name: "Tray", at: [-4.3, 3.2, 0] }] : c.parts.filter(q => q.id === p.id && (!q.front || q.front === front)), his = lowest.length === p.qty ? lowest : c.drawers.flatMap(by => lowest.map(q => ({ ...q, at: q.at.map((v, k) => v + by[k]) }))), mine = p.cut ? (p.places || [p.at]) : standing(lib, p).map(m => { const { min } = m.boundingBox(); m.delete(); return min; }), moved = mine.map(at => at.map((v, k) => v + SLIDER.sizes.at[k])); if (key(moved) !== key(his.map(q => q.at)) || his.some(q => q.name !== p.name) || p.qty !== his.length) where.push(`${id} ${front} ${p.id}: ${p.qty} ${p.name} at ${key(moved)}, not ${his.length} ${his[0]?.name} at ${key(his.map(q => q.at))}`); } } }
+    none(t, "named as the ready-made ones, as many, and in their places", where);
+    // ---- the pad's sheet (his has three decimals: along 2 m of holes that is 1 mm²) is the generator's: pad and strip, diameters and line, and what it says
+    const sheets = await inSlider(["import build as B, module as M, drawer as D, pathlib", `out = pathlib.Path(${JSON.stringify(SCRATCH)})`, "said = {}", "for c in M.CALIBERS:", "    cal = M.caliber(c); B.pad_svg(out / 'pad.svg', cal, D.pad(cal)); said[c] = (out / 'pad.svg').read_text()", "print(json.dumps(said))"]), sheet = [], note = svg => /<!--([^]*?)-->/.exec(svg)[1].trim();
+    for (const [id, his] of Object.entries(sheets)) {
+      const svg = (await ask({ plan: sliderOf(frame(...TODAYS), id) })).parts.at(-1).cut, [a, b] = [svg, his].map(sheetPaths); if (note(svg) !== note(his)) sheet.push(`${id}: ${note(svg)}`); if (a.length !== b.length || a.some((p, i) => p.style !== b[i].style)) { sheet.push(`${id}: ${a.length} paths, not ${b.length}`); continue; }
+      a.forEach((p, i) => { const [m, n] = [p, b[i]].map(q => lib.CrossSection.evenOdd(q.loops)), x = m.subtract(n), y = n.subtract(m), far = x.area() + y.area(); if (!(far < 1.5)) sheet.push(`${id}, path ${i + 1}: ${far.toFixed(2)} mm²`); [m, n, x, y].forEach(c => c.delete()); });
+    }
+    none(t, "the pad's sheet is the generator's, its strip, its numbers and its words too", sheet);
+    // ---- a caliber that isn't in the table, with its own numbers; and one whose name can't be written
+    const data = await eighthSlider(), EIGHTH_IS = { ...EIGHTH, label: ".45 LAMP" }, wrong = []; let made = 0;
+    async function look(c, raw, fine, more) {
+      const plan = Fit.plan("drawer", { by: "size", multiple: 1, ...raw }, c, more || SLIDER), is = `${c.name} ${JSON.stringify(raw)}${fine ? "" : " coarse"}`; if (plan.error) return plan.error; const a = await ask({ plan, fine, ...(more && { data: { drawer: more } }) }); if (a.error) { wrong.push(`${is}: ${a.error}`); return ""; } made++;
+      wrong.push(...madeRight(lib, plan, a).map(s => `${is}: ${s}`)); return a;
+    }
+    for (const foam of [true, false]) for (const [front, w] of [["knob", 115], ["pull", 100]]) { const a = await look(EIGHTH_IS, frame(w, 190, 90, { front, foam }), true, data); if (!a.parts || a.says.length) wrong.push(`the eighth: ${a.says || a}`); } { const a = await look({ ...EIGHTH, label: "WÜ" }, frame(110, 175, 90), true, data); if (!/can’t be cut/.test(a.says)) wrong.push(`a name that can't be written: ${a.says}`); } await ask({ plan: { kind: "nothing" }, data: { drawer: SLIDER } });
+    // ---- a name too wide for a narrow pull card is cut smaller, or only its first word; the same as the generator's, and never over the card's margins
+    const names = [["308-win", [86, 175, 90]], ["357-mag", [86, 175, 90]], ["357-mag", [95, 175, 90]], ...["22-lr", "38-spl"].flatMap(id => [".45 WIN MAG", ".45 WIN MAG SPL TPC ACP 22 LR"].map(label => [id, [86, 175, id === "22-lr" ? 45 : 90], label]))], narrow = [];
+    const cards = await Promise.all(names.map(([id, [w, d, h], label]) => inSlider(["import module as M, front as F, dataclasses", `cal = M.caliber("${id}")`, `cal = dataclasses.replace(cal, label=${JSON.stringify(label || "")} or cal.label)`, "print(json.dumps([(lambda m: [m.vert_properties[:, :3].ravel().tolist(), m.tri_verts.ravel().tolist()])(F.card(cal, 'pull', foam).to_mesh()) for foam in (False, True)]))"], { SLIDER_SIZE: [w, d, h].join() })));
+    for (const [i, [id, size, label]] of names.entries()) for (const foam of [false, true]) {
+      const c = TABLE.find(c => c.id === id), plan = Fit.plan("drawer", { by: "size", multiple: 1, ...frame(...size, { front: "pull", foam }) }, label ? { ...c, label } : c, SLIDER), a = await ask({ plan }), is = `${label || id} ${size}${foam ? " foam" : ""}`, p = a.parts?.find(p => p.id === "card-pull"); if (!p) { narrow.push(`${is}: ${a.error || plan.error}`); continue; }
+      const [P, I] = cards[i][+foam], his = solid(lib, { P: new Float32Array(P), I: new Uint32Array(I) }), here = his.translate([-SLIDER.sizes.at[0], -SLIDER.sizes.at[1], -SLIDER.sizes.at[2]]), [mine] = standing(lib, p), far = mine.volume() + here.volume() - 2 * common(mine, here), { min, max } = solid(lib, p).boundingBox(), bed = plan.beds.find(b => b.part === "card-pull");
+      if (!(far < 1)) narrow.push(`${is}: ${far.toFixed(2)} mm³ off`); if (Math.abs(max[0] - min[0] - bed.w) > .02) narrow.push(`${is}: ${(max[0] - min[0]).toFixed(2)} wide, not ${bed.w}`);
+    }
+    none(t, `a name too wide for its card is cut smaller, as the generator cuts it, on ${2 * names.length} cards`, narrow);
+    // ---- many sizes at random, most of them coarse: each part closed, in one piece, as large as its bed says and as often as it stands somewhere
+    let seed = 20270104, tries = 0; const random = (lo, hi) => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 0x6D2B79F5 | 0; return lo + (seed >>> 0) % (hi - lo + 1); }, start = made;
+    while (made - start < 240 && tries++ < 4000) { const i = made - start, half = i % 3 ? 1 : 2; await look(TABLE[i % 7], frame(random(86 * half, 180 * half) / half, random(150 * half, 225 * half) / half, [45, 90, 90, random(45, 60), random(90, 100)][random(0, 4)], { front: i % 2 ? "knob" : "pull", foam: random(0, 1) > 0, silica: random(0, 2) > 0 }), i % 5 === 0); }
+    none(t, `parts closed, in one piece and as large as the plan says, in ${made} drawers`, wrong); ok(t, "a few hundred of them", made > 240, `${made}, ${(memory() / 1048576).toFixed(0)} MB of memory`);
+    // ---- and the judge, judged: a kit that isn't the same on both sides of a plane is refused
+    const bent = structuredClone(SLIDER); bent.kit.runner.grow.y[0][0] = 13.2; const no = await ask({ plan: sliderOf(frame(108, 200, 45)), data: { drawer: bent } }); ok(t, "a plane where a piece changes is refused", /runner is not the same on both sides of y 13.2/.test(no.error), no.error || "made");
+  },
+  async together() {
+    const t = "together", { ask, lib } = await worker(), wrong = [], top = [0, ""], KNOB = [[[108, 175, 90], "9mm-luger"], [[108, 175, 90], "308-win"], [[115, 225, 90], "38-tpc"], [[108, 150, 45], "22-lr"], [[108, 175, 45], "45-acp"], [[140, 225, 45], "9mm-luger"], [[155, 150, 90], "308-win"], [[155, 225, 90], "357-mag"], [[108, 175, 54], "38-spl"], [[120, 200, 96], "38-spl"]];
+    const PULL = [[[86, 150, 90], "22-lr"], [[115, 150, 90], "9mm-luger"], [[86, 225, 45], "38-tpc"], [[180, 150, 45], "45-acp"], [[180, 225, 45], "9mm-luger"], [[140, 225, 60], "357-mag"], [[86, 200, 100], "308-win"], [[86, 175, 90], "357-mag"], [[125, 175, 90], "38-spl"], [[108, 175, 60], "357-mag"]];
+    const today = (await ask({ plan: sliderOf(frame(108, 175, 90)) })).parts.find(p => p.id === "frame"), jobs = [["knob", KNOB], ["pull", PULL]].flatMap(([front, all]) => all.flatMap(([size, id], i) => [true, false].map(silica => ({ size, id, front, silica, foam: silica === !!(i % 2) }))));
+    const all = jobs.map(j => { const plan = sliderOf(frame(...j.size, { foam: j.foam, front: j.front, silica: j.silica, multiple: 1 }), j.id); return { ...j, plan, is: `${T[j.id].name} ${j.size.join(" × ")} ${j.foam ? "Foam" : "Standard"} ${j.front}${j.silica ? "" : " bare"}`, his: plan.error ? null : truthOf("drawer", j.id, ...j.size.map((v, i) => `${["width", "depth", "height"][i]}=${v}`), `count=${plan.each}`, `foam=${+j.foam}`, `front=${j.front}`, `silica=${+j.silica}`, "moving=1") }; }); all.forEach(v => v.his?.catch(() => {}));
+    for (const { plan, size, is, his } of all) { if (plan.error) { wrong.push(`${is}: ${plan.error}`); continue; } const a = await ask({ plan }); if (a.error) { wrong.push(`${is}: ${a.error}`); continue; } const { most, bad } = goes(lib, plan, a, await his, size[0] === 108 && size[1] === 175 && size[2] !== 90 && today); wrong.push(...bad.map(b => `${is}: ${b}`)); if (most[0] > top[0]) { top[0] = most[0]; top[1] = `${is}, ${most[1]}`; } }
+    none(t, `shut, pulled to both stops, unlocked, stacked and clipped: nothing in anything's way, and the stops hold, in ${all.length} drawers`, wrong); console.log(`     the most that two parts share: ${top[0].toFixed(3)} mm³, ${top[1]}`);
+    // ---- and the judge, judged: each of these is a little wrong
+    const { plan, his } = all.find(v => v.front === "knob" && v.size[2] === 45 && v.silica), a = await ask({ plan }), shift = (id, by) => ({ ...a, parts: a.parts.map(p => p.id !== id ? p : { ...p, at: p.at.map((v, k) => v + by[k]), ...(p.places && { places: p.places.map(at => at.map((v, k) => v + by[k])) }) }) }), truth = await his;
+    const found = { "a tray 0.4 to the side": shift("tray", [.4, 0, 0]), "a runner 0.5 higher": shift("runner", [0, 0, .5]), "springs 4 mm further back": shift("runner-spring", [0, 4, 0]), "a bolt 0.5 further out": shift("bolt-left", [-.5, 0, 0]), "clips 1 mm to the side": shift("clip", [1, 0, 0]), "a frame 0.5 wider": { ...a, parts: a.parts.map(p => p.id === "frame" ? { ...p, P: p.P.map((v, i) => i % 3 ? v : v * (1 + .5 / plan.frame[0])) } : p) } };
+    none(t, "what is a little wrong is found", Object.entries(found).filter(([, b]) => !goes(lib, plan, b, truth).bad.length).map(([name]) => name));
+  },
   async can() {
     const t = "can", { ask, lib, memory } = await worker(), lone = T["308-win"], small = T["22-lr"], nine = T["9mm-luger"];
     // ---- at today's count, and at some others: the generator's own parts, within 1 mm³
@@ -656,7 +723,7 @@ function untrue(says, { width, depth, height, multiple, front = "knob", silica =
   return bad.join(", ");
 }
 // Python in the slider's generator, in a slider of another size: the lines given, with CU its custom.py; gives what they print
-const inSlider = lines => new Promise((done, no) => execFile("python3", ["-c", ["import sys, json, os", `sys.path.insert(0, ${JSON.stringify(path.join(root, "products/cartridge-slider/generator"))})`, ...lines].join("\n")], { cwd: root, maxBuffer: 1 << 26 }, (e, out, said) => e ? no(new Error(said)) : done(JSON.parse(out.trim().split("\n").at(-1)))));
+const inSlider = (lines, env = {}) => new Promise((done, no) => execFile("python3", ["-c", ["import sys, json, os", `sys.path.insert(0, ${JSON.stringify(path.join(root, "products/cartridge-slider/generator"))})`, ...lines].join("\n")], { cwd: root, env: { ...process.env, ...env }, maxBuffer: 1 << 26 }, (e, out, said) => e ? no(new Error(said)) : done(JSON.parse(out.trim().split("\n").at(-1)))));
 async function drawers() {
   const t = "sums", ids = TABLE.map(c => c.id), low = ["9mm-luger", "38-tpc", "45-acp", "22-lr"], tall = ids.filter(id => !low.includes(id)), is = p => p.error || `${p.frame.join("×")} ${p.count} in ${p.drawers}`, count = (n, id, more = {}) => is(sliderOf({ count: n, ...more }, id));
   // ---- by count
@@ -741,7 +808,7 @@ async function eighthSlider() { const out = path.join(SCRATCH, "slider.json"); w
 function truthOf(kind, id, ...more) {
   const out = path.join(SCRATCH, [kind, id, ...more].join("-")), run = () => new Promise((done, no) => execFile("python3", ["tools/custom_truth.py", out, kind, id, ...more], { cwd: root }, (e, _, said) => e ? no(new Error(said)) : done()));
   const mine = (truthOf.lanes ||= Array.from({ length: 4 }, () => Promise.resolve())), k = truthOf.next = ((truthOf.next ?? -1) + 1) % 4; mine[k] = mine[k].then(run);      // four at a time
-  return mine[k].then(() => { const { count, parts } = JSON.parse(fs.readFileSync(path.join(out, "parts.json"))); return { count, names: Object.keys(parts), read: f => { const raw = fs.readFileSync(path.join(out, `${f}.bin`)), { corners, triangles } = parts[f], all = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length); return { P: new Float32Array(all, 0, corners * 3), I: new Uint32Array(all, corners * 12, triangles * 3) }; } }; });
+  return mine[k].then(() => { const { count, moves, parts } = JSON.parse(fs.readFileSync(path.join(out, "parts.json"))); return { count, moves, names: Object.keys(parts), read: f => { const raw = fs.readFileSync(path.join(out, `${f}.bin`)), { corners, triangles } = parts[f], all = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length); return { P: new Float32Array(all, 0, corners * 3), I: new Uint32Array(all, corners * 12, triangles * 3) }; } }; });
 }
 // The pads that a sheet has cut, where they lie in the tray: each path of it, its y turned up again and moved to its rectangle in the plan
 function padsOf(lib, { pads, size: [, , h] }, svg) {
@@ -773,15 +840,87 @@ function together(lib, plan, { parts, says, fine }, data = TRAY) {
   for (const m of [...all.map(a => a.m), next, one, rounds, carry, inside, ...pads]) m.delete(); return bad;
 }
 
+// ------------------------------------------------------------------ our current slider's parts
+const KIT = new Uint8Array(zlib.gunzipSync(fs.readFileSync(path.join(root, "products/cartridge-slider/kit.gz"))));
+const standing = (lib, p) => { const m = solid(lib, p), all = (p.places || [p.at]).map((at, i) => posed(m, { at, turn: p.turns ? p.turns[i] : p.turn })); m.delete(); return all; };      // each of a part's, where it belongs
+// The generator's file of each part, by a plan
+function fileOf({ bay, deck, front }, id) {
+  const size = bay === "low" ? "small" : "tall", foam = deck === "foam"; return { tray: foam ? "tray-foam" : "tray", "silica-cassette": `silica-cassette-${size}`, "silica-cassette-lid": `silica-cassette-lid-${size}`, "front-knob": `front-knob-${size}-${foam ? "stripes" : "hexagons"}`, "front-pull": `front-pull-${size}`,
+    "card-pull": foam ? "card-pull-foam" : "card-pull", ...Object.fromEntries(["knob", "knob-bar", "knob-roof", "knob-cam"].map(k => [k, `${k}-${size}`])), "bolt-left": `bolt-${size}-left`, "bolt-right": `bolt-${size}-right` }[id] || id;
+}
+const sheetPaths = svg => [...svg.matchAll(/<path d="([^"]+)" ([^>]+)\/>/g)].map(m => ({ style: m[2], loops: m[1].split("Z").filter(s => s.trim()).map(s => s.trim().slice(1).split(" L").map(p => p.split(",").map(Number)).map(([x, y]) => [x, -y])) }));
+// Whether two trays differ only in where a few posts stand. Two places that mirror each other are as good, and the last bit of a number decides which of them the generator takes: in other sizes than today's the browser takes the other one now and then. Each such post of mine has its like in his
+function onlyPosts(mine, his, { r: [thin, thick] }) {
+  const posts = (a, b) => { const m = a.subtract(b), all = m.decompose(), out = []; let rest = 0; for (const p of all) { const { min, max } = p.boundingBox(), r = (max[0] - min[0]) / 2, v = p.volume(), high = max[2] - min[2]; if (v > 1 && r > thin - .01 && r < thick + .01 && Math.abs(max[1] - min[1] - 2 * r) < .02 && Math.abs(v / (Math.PI * r * r * high) - 1) < .01 && high > 3) out.push(v); else rest += v; p.delete(); } m.delete(); return { out, rest }; };
+  const [a, b] = [posts(mine, his), posts(his, mine)]; return a.out.length > 0 && a.out.length === b.out.length && a.rest + b.rest < 1 && a.out.length <= 4 ? a.out.length : 0;
+}
+// How far each part is from the generator's own, mm³: {id: far}; the clip where it prints, for his lies nowhere
+function farFrom(lib, plan, { parts }, his, swaps) {
+  const [dx, dy, dz] = SLIDER.sizes.at, out = {};
+  for (const p of parts) {
+    const other = solid(lib, his.read(p.cut ? "foam-pad" : fileOf(plan, p.id))); let m;
+    if (p.cut) { const { min } = other.boundingBox(), { loops } = sheetPaths(p.cut)[0], flat = lib.CrossSection.evenOdd(loops), up = lib.Manifold.extrude(flat, SLIDER.sizes.made.pad.thick), lo = up.boundingBox().min; m = up.translate([min[0] - lo[0], min[1] - lo[1], p.at[2] + dz]); flat.delete(); up.delete(); }
+    else if (p.id === "clip") { const { min } = other.boundingBox(), q = solid(lib, p); m = q.translate(min); q.delete(); }
+    else { const all = standing(lib, p); m = all[0].translate([dx, dy, dz]); all.forEach(q => q.delete()); }
+    out[p.id] = Math.max(0, m.volume() + other.volume() - 2 * common(m, other)); if (p.id === "tray" && out.tray >= 1 && swaps) { const n = onlyPosts(m, other, SLIDER.sizes.made.post); if (n) { swaps.push(n); delete out.tray; } } m.delete(); other.delete();
+  }
+  return out;
+}
+
+// What is wrong with a drawer's parts, each by itself
+function madeRight(lib, plan, { parts }) {
+  const bad = [], solids = parts.filter(p => !p.cut); if (solids.map(p => p.id).join() !== plan.beds.map(b => b.part).join() || parts.length - solids.length !== +(plan.deck === "foam")) bad.push(`parts ${parts.map(p => p.id)}`);
+  solids.forEach((p, i) => {
+    const m = solid(lib, p), pieces = m.decompose(), { min, max } = m.boundingBox(), { w, d, h } = plan.beds[i], twice = pinchedEdges(p), at = p.places || [p.at]; if (m.status() !== "NoError" || pieces.length !== 1 || twice || !["set", "column"].includes(p.group) || !p.name || !/^[\w-]+\.stl$/.test(p.file) || p.qty !== at.length || p.turns && p.turns.length !== at.length) bad.push(`${p.id}: ${m.status()}, ${pieces.length} pieces, ${twice} edges pinched, ${p.qty} at ${at.length}`);
+    if ([...min, max[0] - w, max[1] - d, max[2] - h].some(x => Math.abs(x) > .02)) bad.push(`${p.id}: ${min.map(v => v.toFixed(2))} to ${max.map(v => v.toFixed(2))}, not ${[w, d, h]}`); [m, ...pieces].forEach(x => x.delete());
+  }); return bad;
+}
+// ---- and how they go together. All of a plan's parts where they belong, by part: {id: [solid, …]}, those of an upper drawer and of the right side after the others; the pad too
+function stand(lib, { parts }, own) {
+  const out = {}; for (const p of parts) out[p.id] = p.cut ? (p.places || [p.at]).map(at => { const flat = lib.CrossSection.evenOdd(sheetPaths(p.cut)[0].loops), up = lib.Manifold.extrude(flat, SLIDER.sizes.made.pad.thick), { min } = up.boundingBox(), m = own(up.translate([at[0] - min[0], at[1] - min[1], at[2]])); flat.delete(); up.delete(); return m; }) : standing(lib, p).map(own); return out;
+}
+const DRAWN = ["tray", "hole-deck", "foam-pad", "silica-cassette", "silica-cassette-lid", "front-knob", "knob", "knob-bar", "knob-roof", "knob-cam", "bolt-left", "bolt-right", "card-knob", "front-pull", "card-pull"], RUNS = ["runner", "runner-stop"];
+const OVER = .5;                                       // mm³: what two parts may share, for a mesh is rounded where they only touch
+// {most: [mm³, which two], bad}: what gets in anything's way, shut, pulled open to both stops, as the knob turns, and with a frame of its own on it, or today's on it or under it; and a stop that doesn't hold. his: the generator's parts that bend
+function goes(lib, plan, answer, his, today) {
+  const bin = [], own = m => (bin.push(m), m), at = stand(lib, answer, own), bad = [], most = [0, ""], { frame: [w, , h], stretch: { joint: [runner, tray, first] }, front, drawers } = plan, [dx, dy, dz] = SLIDER.sizes.at, home = m => { const t = own(m.translate([-dx, -dy, -dz])); return t; };
+  const clash = (what, a, b, may = OVER) => { const v = common(a, b); if (v > most[0]) { most[0] = v; most[1] = what; } if (v > may) bad.push(`${what}: ${v.toFixed(2)} mm³`); return v; }, move = (m, x, y, z = 0) => own(m.translate([x, y, z])), all = list => own(lib.Manifold.union(list)), some = name => own(solid(lib, his.read(name)));
+  // ---- shut: every two
+  const list = Object.entries(at).flatMap(([id, ms]) => ms.map((m, i) => [`${id}${i ? ` ${i + 1}` : ""}`, m])); list.forEach(([a, m], i) => list.slice(0, i).forEach(([b, n]) => clash(`${b} and ${a}, shut`, n, m)));
+  // ---- the knob, from locked to free: it, its bar and its cam go round, seen from the front against the clock, and the bolts in
+  const { moves } = his, axis = [w / 2, 0, moves.axis - dz], round = (m, turn, up) => { const a = own(m.translate([-axis[0], 0, -axis[2] - up])), b = own(a.rotate([0, -turn, 0])); return own(b.translate([axis[0], 0, axis[2] + up])); }, still = ["frame", "divider", "tray", "silica-cassette", "silica-cassette-lid", "front-knob", "knob-roof", "card-knob"], free = Array.from({ length: drawers }, () => null), step = drawers > 1 ? h / 2 : 0;
+  if (front === "knob") for (let k = 0; k < drawers; k++) for (const [turn, out] of Object.entries(moves.slides)) {
+    const up = k * step, by = moves.slides[0] - out, cam = +turn % 90 ? move(home(some("cam-pressed")), 0, 0, up) : at["knob-cam"][k], now = { knob: round(at.knob[k], turn, up), "knob-bar": round(at["knob-bar"][k], turn, up), "knob-cam": round(cam, turn, up), "bolt-left": move(at["bolt-left"][k], by, 0), "bolt-right": move(at["bolt-right"][k], -by, 0) }, names = Object.keys(now);
+    names.forEach((a, i) => { names.slice(0, i).forEach(b => clash(`${b} and ${a}, the knob at ${turn}°`, now[b], now[a])); still.forEach(b => (at[b] || []).forEach(m => clash(`${b} and ${a}, the knob at ${turn}°`, m, now[a]))); }); if (+turn === 90) free[k] = now;
+  }
+  // ---- pulled open: a drawer and, anywhere they may be, its runners. What bends is the generator's: the releases past the first stop, and a spring's arms, which give way to a runner's stop
+  const ends = own(lib.Manifold.cube([w + 40, 30, h])), { max: [, far] } = at["runner-spring"][0].boundingBox(), arms = move(ends, -20, far - 12), fixed = all([at.frame[0], ...(at.divider || []), ...at["runner-spring"].map(m => own(m.subtract(arms)))]), springs = all(at["runner-spring"]), hold = (what, a, b) => { const v = common(a, b); if (!(v > 1)) bad.push(`${what} doesn't hold: ${v.toFixed(2)} mm³`); };
+  const rails = [1, 2].map(k => home(some(`rails-${k}`))), loose = home(some("rails-0"));
+  for (let k = 0; k < drawers; k++) {
+    const up = k * step, runners = all(RUNS.flatMap(id => at[id].slice(2 * k, 2 * k + 2))), rest = DRAWN.filter(id => at[id]).map(id => free[k]?.[id] || at[id][k]), bare = own(at.tray[k].subtract(move(loose, 0, 0, up))), pressed = press => all([...rest.filter(m => m !== at.tray[k]), bare, move(rails[press - 1], 0, 0, up)]), [closed, open] = [all(rest), pressed(1)], is = drawers > 1 ? `drawer ${k + 1}, ` : "";
+    const full = runner + tray, stopAt = runner + first, outs = []; for (let out = 6; out < full - .5; out += 6) outs.push(out); outs.push(stopAt - .5, full - .5);
+    for (const out of outs) {
+      const from = Math.max(0, out - tray + .5), to = Math.min(runner - .5, out), places = [...new Set([from, (from + to) / 2, to])].filter(v => v >= from - 1e-9), one = { false: move(closed, 0, -out), true: move(open, 0, -out) }, need = v => out - v > first - .5 && out - v < first + 16;
+      clash(`${is}drawer and frame, ${out.toFixed(1)} out`, one[out > stopAt - .5], fixed); for (const v of places) { const r = move(runners, 0, -v); clash(`${is}runners and frame, ${v.toFixed(1)} out`, r, fixed); clash(`${is}drawer and runners, ${out.toFixed(1)} and ${v.toFixed(1)} out`, one[need(v)], r); }
+    }
+    hold(`${is}the runners' stop`, move(runners, 0, -runner - .6), springs); hold(`${is}the first stop`, move(closed, 0, -first - .6), runners); hold(`${is}the last stop, its first release pressed`, move(open, 0, -tray - .6), runners);
+  }
+  // ---- frames over each other, clipped
+  const clips = all(at.clip), over = (low, high, what) => { clash(`${what}: the two frames`, low, high); clash(`${what}: the clips in the lower one`, clips, low); clash(`${what}: the clips in the upper one`, clips, high); hold(`${what}: the tabs, lifted`, low, move(high, 0, 0, .9)); hold(`${what}: the clips, pulled`, clips, move(high, 0, -2)); hold(`${what}: the clips, pulled`, move(clips, 0, -2), low); };
+  over(at.frame[0], move(at.frame[0], 0, 0, h), "two of it"); clash("the cover on it", at["cover-plain"][0], clips);
+  if (today) { const his = own(solid(lib, today).rotate([90, 0, 0])), { min } = his.boundingBox(), low = own(his.translate([-min[0], -min[1], -min[2]])); over(at.frame[0], move(low, 0, 0, h), "today's on it"); const down = move(clips, 0, 0, 90 - h); clash("on today's: the two frames", low, move(at.frame[0], 0, 0, 90)); clash("on today's: the clips", down, move(at.frame[0], 0, 0, 90)); clash("on today's: the clips in today's", down, low); }
+  bin.forEach(m => m.delete()); return { most, bad };
+}
+
 // ------------------------------------------------------------------ make.js in its worker, without a browser: as tools/carve_test.js
 async function worker(first) {                         // {ask, lib: its Manifold, memory: how much it has taken, early: the answer to first, a plan that comes before the wasm, jam: its next answer can't be posted}
   const src = read("viewer/manifold/manifold.js").replace("export default Module;", "").replace(/import\.meta\.url/g, "''").replace(/globalThis\.process/g, "undefined"), real = new Function(src + "\nreturn Module;")(), { instantiate } = WebAssembly;
   const answers = new Map(), room = { performance }; let lib, grown, asked = 0, stuck = false;
   WebAssembly.instantiate = async (...a) => { const r = await instantiate(...a); grown = Object.values((r.instance || r).exports).find(x => x instanceof WebAssembly.Memory); return r; };
-  globalThis.Module = o => real(o).then(m => lib = m); globalThis.postMessage = m => { if (stuck) { stuck = false; throw new Error("jammed"); } const w = answers.get(m.id); answers.delete(m.id); w(m); }; new Function(`(${require("../viewer/make.js")})({ insert: ${require("../viewer/make-tray.js")}, pocket: ${require("../viewer/make-can.js")} });`)(); const hear = globalThis.onmessage, post = globalThis.postMessage;
+  globalThis.Module = o => real(o).then(m => lib = m); globalThis.postMessage = m => { if (stuck) { stuck = false; throw new Error("jammed"); } const w = answers.get(m.id); answers.delete(m.id); w(m); }; new Function(`(${require("../viewer/make.js")})({ insert: ${require("../viewer/make-tray.js")}, pocket: ${require("../viewer/make-can.js")}, drawer: ${require("../viewer/make-drawer.js")} });`)(); const hear = globalThis.onmessage, post = globalThis.postMessage;
   const ask = m => { globalThis.postMessage = post; return new Promise(done => { answers.set(++asked, done); hear({ data: { id: asked, ...m } }); }); }, soon = first && ask({ plan: first });
   if (first) await new Promise(done => setTimeout(done, 20));
-  hear({ data: { wasm: new Uint8Array(zlib.gunzipSync(fs.readFileSync(path.join(root, "viewer/manifold/manifold.wasm.gz")))), letters: LETTERS, data: { insert: TRAY, pocket: CAN } } });
+  hear({ data: { wasm: new Uint8Array(zlib.gunzipSync(fs.readFileSync(path.join(root, "viewer/manifold/manifold.wasm.gz")))), letters: LETTERS, data: { insert: TRAY, pocket: CAN, drawer: SLIDER }, kit: { drawer: KIT } } });
   await ask({ plan: { kind: "nothing" } }); WebAssembly.instantiate = instantiate; return { ask, lib, memory: () => grown.buffer.byteLength, early: await soon, jam: () => { stuck = true; } };
 }
 const LETTERS = (() => { try { return require("../viewer/letters.js"); } catch { return { glyphs: {} }; } })();

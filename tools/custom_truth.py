@@ -1,6 +1,6 @@
 """A product's parts at a size of one's own, as its generator makes them: what tools/custom_test.js holds the parts of the viewer's Custom size against.
 
-    python3 tools/custom_truth.py OUT drawer <caliber> [width=108 depth=175 height=90] [count=50] [foam=1] [front=knob] [silica=1]
+    python3 tools/custom_truth.py OUT drawer <caliber> [width=108 depth=175 height=90] [count=50] [foam=1] [front=knob] [silica=1] [moving=0]
     python3 tools/custom_truth.py OUT insert <caliber> [foam=1]                 the ready-made tray, its cassette and columns, and the foam pads: the trays' generator makes no other size
     python3 tools/custom_truth.py OUT pocket <caliber> [count=0] [ring=1]       the pocket can for so many rounds, its holes as its custom.json has them; 0: the ready-made one, its holes the generator's own
     python3 tools/custom_truth.py --looks OUT <caliber> [count=12]      the can's own checks (its generator's checks.py) on the parts in OUT, which the test wrote there as the page makes them: base, base-plain, lid, inlay, ring, test-lock-base, test-lock-lid
@@ -8,7 +8,8 @@
 
 It writes OUT/<part>.bin for each part, named as its print file is: the corners (float32: x, y, z), then the triangles (int32: three corners each), and OUT/parts.json: {"caliber", "size", "count", "bay", "drawers", "holes": [[x, y]],
 "rows", "cols", "wall" (between two holes), "parts": {name: {"corners", "triangles", "mm3", "box": [from, to]}}}. A part stands where it does in the slider: in the lowest drawer's coordinates (the generator's module.py), shut, its knob locked.
-Without a count it is the most fifties that go in. Of a tray parts.json has "size", "count" and "holes"; it stands on z = 0, its left front corner at 0, 0, the cassette and the columns on it and the pads in it. A can has those too; it stands on z = 0 and is shut, its axis at 0, 0.
+Without a count it is the most fifties that go in. moving=1: also what only bends as a drawer goes, "rails-0" to "rails-2", a tray's rails with nothing pressed, with the first releases pressed and with the second ones too, and "cam-pressed", the cam with its leaf in, as it is
+between the knob's ends; and "moves": how high the knob's axis is, and {turn in degrees from locked: how far the bolts are out}. Of a tray parts.json has "size", "count" and "holes"; it stands on z = 0, its left front corner at 0, 0, the cassette and the columns on it and the pads in it. A can has those too; it stands on z = 0 and is shut, its axis at 0, 0.
 """
 import json
 import os
@@ -22,25 +23,30 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 SLIDER, TRAYS, CAN = (ROOT / f"products/{name}/generator" for name in ("cartridge-slider", "cartridge-inserts", "pocket-can"))
-ASKS = {"drawer": {"width": 108.0, "depth": 175.0, "height": 90.0, "count": 0, "foam": 1, "front": "knob", "silica": 1}, "insert": {"foam": 1}, "pocket": {"count": 0, "ring": 1}}
+ASKS = {"drawer": {"width": 108.0, "depth": 175.0, "height": 90.0, "count": 0, "foam": 1, "front": "knob", "silica": 1, "moving": 0}, "insert": {"foam": 1}, "pocket": {"count": 0, "ring": 1}}
 
 
-def drawer(cid, width, depth, height, count, foam, front, silica):
+def drawer(cid, width, depth, height, count, foam, front, silica, moving=0):
     """One drawer and its frame, and what a column of such frames needs."""
     os.environ |= {"SLIDER_SIZE": f"{width:g},{depth:g},{height:g}", "SLIDER_COUNT": str(count), "SLIDER_SILICA": str(silica)}          # before module is read: it takes them as it starts
     sys.path.insert(0, str(SLIDER))
     import module as M
     import drawer as D
     import frame as B
+    import front as F
     import joints as J
     import rail as R
     cal = M.caliber(cid)
     two = M.BAYS[cal.bay].drawers > 1
     parts = {"frame": B.frame(), **({"divider": B.divider()} if two else {}), "runner": R.runner(), "runner-stop": R.runner_stop(), "runner-spring": R.spring(), **D.parts(cal, front, bool(foam)),
              **({"foam-pad": D.pad(cal)["solid"]} if foam else {}), "clip": J.clip(), "base": B.base(), "cover-plain": B.cover("plain"), "tie": B.tie(), "pin": B.pin()}
+    moves = {}
+    if moving:
+        parts |= {f"rails-{press}": D.both(R.rail("left", press)) for press in (0, 1, 2)} | {"cam-pressed": F.cam(cal.bay, F.LEAF[1] + 0.3)}
+        moves = {"moves": {"axis": F.AXIS[cal.bay], "slides": {turn: F.slide(turn) for turn in (0, 15, 30, 45, 60, 75, 85, 90)}}}
     near = min(np.hypot(x - u, y - v) for x, y in cal.holes[:1] + cal.holes[len(cal.holes) // 2:][:1] for u, v in cal.holes if (u, v) != (x, y))
     return parts, {"size": [width, depth, height], "count": len(cal.holes), "bay": cal.bay, "drawers": 2 if two else 1, "holes": [[round(v, 4) for v in at] for at in cal.holes], "rows": cal.rows, "cols": cal.cols,
-                   "wall": round(float(near) - cal.hole, 3)}
+                   "wall": round(float(near) - cal.hole, 3)} | moves
 
 
 def insert(cid, foam):

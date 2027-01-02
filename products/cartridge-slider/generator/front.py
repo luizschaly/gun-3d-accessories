@@ -134,20 +134,29 @@ FIELD = {bay: (5 + int(M.WIDER / 2 // HEXAGON[1]), rows + int((TALLER[bay] + 1e-
                     # rows, about the card's middle, or as far over it as the front is higher
 FIELD_X = 17.0      # the first one's middle, from the knob's
 STRIPE = (3.4, 5.6, 0.6)     # the stripes in the same field: wide, from one to the next, their corners' radius
+STRIPE_ENDS = (24, 2)        # of any stripes: the sides of a whole circle at their corners; and what is left of one is at least so many times the square of its width
 
 # ---------------------------------------------------------------- the pull front
 HEAD_GAP = 0.45     # to the bay, all round
 HOOD = 11.0         # HEAD_T of it stand in the bay, and this much in front of the frame
+HEAD_EDGE = 0.4     # the bevel of its back
+HOOD_IN = 1.0       # in front of the frame it is so much smaller all round, at 45 degrees; from there it slopes to the lip
+HOOD_EDGE = (0.8, 0.4)       # and its face is bevelled: so deep, and so much out and in from the lip's outline
 LIP = {"small": 20.1 + TALLER["small"], "tall": 60.1 + TALLER["tall"]}      # the hood's lower edge: fingers go under it
 LIP_T, LIP_H, LIP_IN = 4.1, 5.0, 7.0     # the lip: thick, its front this high, and this far in from the head's sides
 STRIP = (6.0, 3.0)  # the seal: a self-adhesive closed-cell sponge strip (EPDM or silicone), wide and thick
 CHANNEL = 1.8       # its channel's depth: HEAD_GAP and this leave 2.25 mm, so it is squeezed 0.75, a quarter
 STRIP_Y = 2.9       # its front edge: behind the bay's lead-in
+STRIP_CLR = 0.1     # its channel is so much wider, before it and behind it
 SEAT_Y, CARD_T = 1.6, 2.4    # the card's seat: its back; the card's thickness
 SILL, SEAT_IN = 3.4, 5.5     # its lower edge over the bay's floor; its ends, from the head's sides
 UNDER = 6.0         # the seat goes on this far up behind the lip
 SEAT_LIFT = 1.0     # and this much over the card, so that it can be lifted over ...
 CARD_BUMP = (0.45, 8.0, 25.0)        # ... the bumps before its lower edge: high, wide, from the middle. Its weight keeps it down
+BUMP_CLR = 0.25     # they stand so far before the card
+BUMP_LEAN = (0.05, 0.3, 0.5)         # lean back so much; are so thick at their tops; and so far under the seat they begin, and so much more than 45 degrees their front slopes
+SEAT_CLR = 0.3      # the card's play at either end
+CARD_EDGE = 0.6     # its back's bevel
 
 # ---------------------------------------------------------------- what the cards say
 FONT = "DejaVu Sans:bold"
@@ -162,7 +171,8 @@ ROUNDS = ("Slider Card Small:500", 3.4, 0.08, 0.0, 0.3)          # the same of t
 LABEL_X = 2.7       # from the plate's left side
 LABEL_Z, ROUNDS_Z = 1.5, 5.7             # the name's lower edge under the plate's middle, and the small line's under that
 # the pull front's: the caliber, and beside it, on a tall one over it, a texture that says what is in the drawer
-PULL_CAP = {"small": 7.4, "tall": 9.0}   # one size for all cards of a bay, so that the longest fits
+PULL_CAP = {"small": 7.4, "tall": 9.0}   # one size for all cards of a bay, so that the longest fits; smaller only where a narrow frame's card has no room for the name between its margins
+PULL_READ = 3.0     # lower capitals can't be read in print: then only the name's first word stands there, as on the can
 MARGIN = {"small": (4.5, 2.2, 1.25), "tall": (5.0, 5.0, 5.0)}        # the label's from the left; the texture's from the right, and from below and above
 LABEL_GAP = 3.5     # between them
 TEXTURE_D = 1.4     # deep: 1 mm of card stays behind it
@@ -490,7 +500,7 @@ def seat(bay: str, front: str) -> Room:
     if front == "knob":
         (x0, x1, z0, z1), (aside, over) = CARD_SHOWS[bay], CARD_CLR
         return Room(x0 + aside, -FRONT_OUT - CARD_OUT, x1 - aside, LIP_FACE + over + RIM_T - FRONT_OUT, z0 + over, z1 - CARD_LIFT - over)
-    x0, x1 = WALL + HEAD_GAP + SEAT_IN + 0.3, WALL + BAYS[bay].w - HEAD_GAP - SEAT_IN - 0.3
+    x0, x1 = WALL + HEAD_GAP + SEAT_IN + SEAT_CLR, WALL + BAYS[bay].w - HEAD_GAP - SEAT_IN - SEAT_CLR
     return Room(x0, SEAT_Y - CARD_T, x1, SEAT_Y, SILL - GAP, LIP[bay] + UNDER - SEAT_LIFT)
 
 
@@ -498,7 +508,7 @@ def card_blank(bay: str, front: str) -> Manifold:
     """A card without its letters, in its place. The knob front's is a plate in the front's opening, held by its rim behind the face."""
     s = seat(bay, front)
     if front == "pull":
-        outline, e = rect(s.x0, s.z0, s.x1, s.z1), 0.6           # chamfered on the bed: the first layers spread
+        outline, e = rect(s.x0, s.z0, s.x1, s.z1), CARD_EDGE           # chamfered on the bed: the first layers spread
         return loft((s.y0, outline), (s.y1 - e, outline), (s.y1, outline.offset(-e, JoinType.Miter)))
     _, _, z0, z1 = CARD_SHOWS[bay]
     outline = rounded(s.x0, s.z0, s.x1, s.z1, CARD_R - CARD_CLR[0])
@@ -514,8 +524,8 @@ def stripes(zone, wide, step, r):
     long, xm, zm = x1 - x0 + z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2
     n = int(long / step)
     cs = union([rect(-long, i * step - wide / 2, long, i * step + wide / 2) for i in range(-n, n + 1)]).rotate(45).translate((xm, zm)) ^ rect(*zone)
-    cs = cs.offset(-r, JoinType.Round).offset(r, JoinType.Round, quality=24)
-    return union([c for c in cs.decompose() if c.area() > 2 * wide ** 2])
+    cs = cs.offset(-r, JoinType.Round).offset(r, JoinType.Round, quality=STRIPE_ENDS[0])
+    return union([c for c in cs.decompose() if c.area() > STRIPE_ENDS[1] * wide ** 2])
 
 
 def cells(zone, af, step):
@@ -546,6 +556,16 @@ def says(cal):
     return line(cal.label.upper(), *LABEL[cal.bay]).translate((x, z)) + line(f"{len(cal.holes)} rounds", *ROUNDS).translate((x, z - ROUNDS_Z))
 
 
+def pull_name(cal):
+    """(x, z) The name on a pull front's card: as high as its bay's, or as fits between the margins."""
+    s, (aside, right, _), cap = seat(cal.bay, "pull"), MARGIN[cal.bay], PULL_CAP[cal.bay]
+    name, room = cal.label.upper(), s.x1 - right - s.x0 - aside
+    b = G.text2d(name, cap, FONT).bounds()
+    if cap * room / (b[2] - b[0]) < PULL_READ:
+        name = name.split()[0]
+    return G.text2d(name, cap, FONT, max_w=room)
+
+
 @functools.cache
 def card(cal, front: str, foam: bool = False) -> Manifold:
     """A caliber's card in its seat. front: "knob", one for both kinds of drawer, for that front has the pattern; or "pull", whose own says whether the drawer has a hole deck or foam. It prints
@@ -553,7 +573,7 @@ def card(cal, front: str, foam: bool = False) -> Manifold:
     blank, s = card_blank(cal.bay, front), seat(cal.bay, front)
     if front == "knob":
         return blank + along_y(says(cal), s.y0 - LABEL_T, s.y0 + 0.01)
-    (aside, right, edge), top, words = MARGIN[cal.bay], LIP[cal.bay], G.text2d(cal.label.upper(), PULL_CAP[cal.bay], FONT)
+    (aside, right, edge), top, words = MARGIN[cal.bay], LIP[cal.bay], pull_name(cal)
     wide, high = (words.bounds()[k + 2] - words.bounds()[k] for k in (0, 1))
     tall = cal.bay == "tall"
     low = s.z0 + aside if tall else (s.z0 + top - high) / 2
@@ -688,20 +708,20 @@ def strip(bay: str, squeezed: bool) -> Manifold:
 def pull_front(bay: str) -> Manifold:
     """For every caliber of a bay. It prints on its back."""
     outline, core, (x0, _, x1, _), lip = head_ring(bay, 0), head_ring(bay, CHANNEL), head_ring(bay, 0).bounds(), LIP[bay]
-    solid = loft((HEAD_T, outline.offset(-0.4, JoinType.Miter)), (HEAD_T - 0.4, outline), (0, outline))
+    solid = loft((HEAD_T, outline.offset(-HEAD_EDGE, JoinType.Miter)), (HEAD_T - HEAD_EDGE, outline), (0, outline))
     nose = rect(x0 + LIP_IN, lip, x1 - LIP_IN, lip + LIP_H)
-    solid += loft((0, outline), (-1, outline.offset(-1, JoinType.Miter)), (0.8 - HOOD, nose.offset(0.4, JoinType.Miter)),
-                  (-HOOD, nose.offset(-0.4, JoinType.Miter)))
+    solid += loft((0, outline), (-HOOD_IN, outline.offset(-HOOD_IN, JoinType.Miter)), (HOOD_EDGE[0] - HOOD, nose.offset(HOOD_EDGE[1], JoinType.Miter)),
+                  (-HOOD, nose.offset(-HOOD_EDGE[1], JoinType.Miter)))
     # the strip's channel. Its front wall slopes 45 degrees: it hangs over the channel as the front prints
-    y0, y1 = STRIP_Y - 0.1, STRIP_Y + STRIP[0] + 0.1
+    y0, y1 = STRIP_Y - STRIP_CLR, STRIP_Y + STRIP[0] + STRIP_CLR
     solid -= along_y(outline.offset(1, JoinType.Miter), y0 - CHANNEL, y1) - along_y(core, y0 - CHANNEL - 1, y1 + 1) - loft((y0 - CHANNEL, outline), (y0, core))
     # the card's seat, up behind the lip, and the bumps in front of the card
     back, top, front, sill = SEAT_Y, lip + UNDER, LIP_T - HOOD, SILL - GAP
     room = poly([(-20, sill), (back, sill), (back, top), (front + UNDER, top), (front, lip), (-20, lip)])
     solid -= along_x(room, x0 + SEAT_IN, x1 - SEAT_IN)
-    high, wide, aside = CARD_BUMP
-    before = SEAT_Y - CARD_T - 0.25                              # the bumps' backs, this near to the card
-    ridge = poly([(before + 0.05, sill - 0.5), (before, sill + high), (before - 0.3, sill + high), (before - 0.3 - high - 0.5, sill - 0.5)])
+    (high, wide, aside), (lean, thick, foot) = CARD_BUMP, BUMP_LEAN
+    before = SEAT_Y - CARD_T - BUMP_CLR                              # the bumps' backs, this near to the card
+    ridge = poly([(before + lean, sill - foot), (before, sill + high), (before - thick, sill + high), (before - thick - high - foot, sill - foot)])
     solid += add([along_x(ridge, x - wide / 2, x + wide / 2) for x in (XC - aside, XC + aside)])
     return solid - pockets(bay)
 

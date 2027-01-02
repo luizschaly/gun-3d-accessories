@@ -18,7 +18,7 @@ import module as M
 import rail as R
 from module import BAYS, BLOCK_Y, DECK_LOW, DECK_OVER, DEPTH, GAP, SILICA_T, TRAY_W, XC, Room, along_x, along_y, on_side
 import nose as N                                                 # after module, which says where these are
-from foam import PAD_CLR, RECESS, SHEET_PAD, circles, pad_posts
+from foam import PAD_CLR, POST_NEAR, RECESS, SHEET_PAD, circles, pad_posts
 from geometry import FILL, SILICA, JoinType, Manifold, add, block, ext, hull, poly, rect, union
 
 # ---------------------------------------------------------------- the tray
@@ -32,7 +32,13 @@ EDGE = 0.6          # its lower edges: the first layers spread
 DECK_CLR = 0.3      # the hole deck's play on each side
 DECK_CLICK = (0.65, 10.0)        # the bumps over it, on the walls in front of and behind it: out of the wall, wide
 CLICK_X = 18.0      # their middle, from either side
+CLICK_OVER = 0.1    # the deck's play under them
 POST_SPACING = 22.0          # the posts are at least this far apart, as in the inserts' foam deck
+MANY_ROWS, MANY_NEAR = 10, 1.6           # with more rows than that they stand closer than they lie side by side, so rounds count as neighbours up to so many times the least way between two, not POST_NEAR
+FLOOR_LAP = 0.1     # a floor goes on so far under the walls round it
+PAD_HOLE = 0.90     # the foam pad's holes, of a case's base
+PAD_TRIES = (0.84, 0.87, 0.90, 0.93, 0.96)       # and those of the strip on its sheet, to try the fit
+SHEET = {"apart": 8.0, "corner": 2.0, "dia": 2.4, "dia_down": 3.4, "line": 3.0, "line_down": 6.0}      # that sheet: the strip under the pad, its corners' radius; its diameters, high and so far under its upper edge; the line under it, high and so far down
 
 # ---------------------------------------------------------------- the silica cassette, and the tabs of its lid
 CASSETTE_CLR = (0.3, 0.4, 0.5)       # in its room: at each end, in front and behind, over it
@@ -80,17 +86,17 @@ def shell(cal):
     profile = poly([(y0, 0), (BACK_Y, 0), (BACK_Y, high - e), (BACK_Y - e, high), *level])
     box = hull([block(e, y0, TRAY_W - e, BACK_Y - e, 0, 1), block(0, y0, TRAY_W, BACK_Y, e, 100)]) ^ along_x(profile, 0, TRAY_W)
     if not M.SILICA:                                                 # the floor goes on a little under the walls of the front end: there it is one with them
-        return box - ext(well(), -1, 100) - both(F.corner(cal.bay)) + ext(well().offset(0.1, JoinType.Miter) ^ rect(0, 0, TRAY_W, F.END), 0, cal.floor)
+        return box - ext(well(), -1, 100) - both(F.corner(cal.bay)) + ext(well().offset(FLOOR_LAP, JoinType.Miter) ^ rect(0, 0, TRAY_W, F.END), 0, cal.floor)
     room = SILICA_ROOM[cal.bay]
     over = block(room.x0, room.y1 - 1, room.x1, BLOCK_Y, cal.H, 100)
-    return box - block(*room[:5], 100) - ext(well(), -1, 100) - over - both(F.corner(cal.bay)) + block(room.x0 - 0.1, room.y0 - 0.1, room.x1 + 0.1, room.y1 + 0.1, 0, room.z0)
+    return box - block(*room[:5], 100) - ext(well(), -1, 100) - over - both(F.corner(cal.bay)) + block(room.x0 - FLOOR_LAP, room.y0 - FLOOR_LAP, room.x1 + FLOOR_LAP, room.y1 + FLOOR_LAP, 0, room.z0)
 
 
 @functools.cache
 def body(cal, foam: bool) -> Manifold:
     """The tray without its rails."""
     z, cav = rest_z(cal, foam), well()
-    posts = pad_posts(cav, cal.holes, cal.rim, POST_SPACING, near_f=1.6 if cal.rows > 10 else 1.25)
+    posts = pad_posts(cav, cal.holes, cal.rim, POST_SPACING, near_f=MANY_NEAR if cal.rows > MANY_ROWS else POST_NEAR)
     seat = N.seat(M.entry_of(cal), cal.beside)
     r, low = seat.bounding_box()[3] - N.RIM_T / 2, cal.floor - cal.stands          # a seat that is sunk into the floor stands in a pit, up to the middle of its wall
     floor = ext(cav, 0, cal.floor)
@@ -112,7 +118,7 @@ def tray(cal, foam: bool, press: float = 0) -> Manifold:
 def deck_clicks(cal, top):
     """The bumps over the hole deck, on the walls in front of it and behind it."""
     (c, w), (y0, y1) = DECK_CLICK, WELL_Y
-    cs, z = poly([(-0.01, -c), (c, 0), (-0.01, c)]), top + 0.1 + c / 2
+    cs, z = poly([(-0.01, -c), (c, 0), (-0.01, c)]), top + CLICK_OVER + c / 2
     ends = cs.translate((y0, z)) + cs.mirror((1, 0)).translate((y1, z))
     return add([along_x(ends, x - w / 2, x + w / 2) for x in (CLICK_X, TRAY_W - CLICK_X)]) ^ block(0, 0, 100 + M.WIDER, 200 + M.DEEPER, 0, cal.H)
 
@@ -128,7 +134,7 @@ def deck(cal) -> Manifold:
 @functools.cache
 def pad(cal) -> dict:
     """The foam pad, cut from a 6.35 mm sheet: its outline with its holes, their diameter, the pad."""
-    z, dia = rest_z(cal, True), round(0.90 * cal.case_base, 2)
+    z, dia = rest_z(cal, True), round(PAD_HOLE * cal.case_base, 2)
     cs = well().offset(-PAD_CLR, JoinType.Round) - circles(cal.holes, dia)
     return {"cs": cs, "dia": dia, "solid": ext(cs, z, z + SHEET_PAD)}
 
