@@ -8,6 +8,8 @@ from the inserts' config; the pocket can, which checks every caliber's parts as 
 inserts' and the slider's seats); the cartridge sorter's parts (its recorded pours are not remade: that takes minutes,
 products/cartridge-sorter/simulation/record.py); last the calibration plate, cut from the inserts and sliders. After the generators:
 
+    products/*/generator/custom.py   the numbers of the trays, the sliders and the can that the viewer's Custom size goes by, and the sliders' kit (custom.json, kit.gz). The slider's limits are not measured again: that takes
+                           three hours (tools/check.py says when it is due)
     tools/letters.py       the letters that the viewer's Custom size cuts into its parts
     tools/print_3mf.py     the print-ready 3MF files, one per print, from the STL files
     tools/viewer_meshes.py the viewer's small copies (the generators skip it while this runs)
@@ -30,6 +32,7 @@ GENERATORS = ["products/cartridge-inserts/generator/build.py", "products/cartrid
               "products/cartridge-inserts/generator/build_foam.py", "products/cartridge-slider/generator/build.py",
               "products/pocket-can/generator/build.py", "products/cartridge-sorter/generator/build.py",
               "calibration/build.py"]
+CUSTOM = [f"products/{name}/generator/custom.py" for name in ("cartridge-inserts", "cartridge-slider", "pocket-can")]
 AFTER = ["tools/letters.py", "tools/print_3mf.py", "tools/viewer_meshes.py --now", "tools/estimates.py", "tools/pages.py", "tools/stamp.py", "tools/check.py"]
 
 
@@ -48,7 +51,7 @@ def run(step, env):
 def main(args):
     env = {**os.environ, "BUILD_ALL": "1"}
     warned = 0
-    for step in GENERATORS + AFTER:
+    for step in GENERATORS + CUSTOM + AFTER:
         code = run(step, env)
         if code and step.endswith("estimates.py"):
             warned = 1                       # out-of-date estimates are a warning: slice those parts again

@@ -148,8 +148,14 @@ def tab_bump(x, z, grow=0.0):
     return poly([(x - 1, z - high - 1), (x + high, z), (x - 1, z + high + 1)])
 
 
+def cassette_slots(bay):
+    """Its slots, in rows with a band between them, clear of the lid's rim: {the room they are spread over in the middle of x: from, to; along y, along z: from, to; wide, from one to the next, long at most, and the band}."""
+    (_, _, _, y1, _, _), room = cassette_box(bay)
+    return {"x": (room.x0, room.x1), "y": (room.y1 - 0.01, y1 + 1), "z": (room.z0 + 1, room.z1 - RIM[1] - 1), "wide": VENT, "step": VENT + VENT_WALL, "long": VENT_L, "band": 1.6}
+
+
 @functools.cache
-def cassette(bay: str) -> Manifold:
+def cassette(bay: str, slotted: bool = True) -> Manifold:
     """In its room. At its ends it is narrower for the lid's tabs; under them a nail gets hold of one."""
     (x0, y0, x1, y1, z0, z1), room = cassette_box(bay)
     under, foot, e = room.z1, room.z1 - TAB_L, 0.6               # the lid's underside; the tabs' ends
@@ -157,13 +163,16 @@ def cassette(bay: str) -> Manifold:
     end = poly([(x0 - 1, foot - 1.5), (side, foot - 1.5), (side, under - e), (side + e, under), (side + e, under + 1), (x0 - 1, under + 1)])
     end += tab_bump(x0 + TAB_T, foot + TAB_BUMP, TAB_CLR) ^ rect(x0, foot - 1.5, side + 5, under)
     solid = hull([block(x0 + e, y0 + e, x1 - e, y1 - e, z0, z0 + 1), block(x0, y0, x1, y1, z0 + e, under)])
-    # the slots, in rows with a band between them, clear of the lid's rim
-    low, high, band, step = room.z0 + 1, under - RIM[1] - 1, 1.6, VENT + VENT_WALL
+    solid = solid - both(along_y(end, y0 - 1, y1 + 1)) - block(*room[:5], z1 + 1)
+    if not slotted:                                              # for kit.py
+        return solid
+    told = cassette_slots(bay)
+    (low, high), band, step = told["z"], told["band"], told["step"]
     rows = math.ceil((high - low + band) / (VENT_L + band))
     long, n = (high - low + band) / rows - band, int((room.x1 - room.x0 - VENT) / step)
     slots = union([rect(x, z, x + VENT, z + long) for x in (XC + (i - n / 2) * step - VENT / 2 for i in range(n + 1))
                    for z in (low + r * (long + band) for r in range(rows))])
-    return solid - both(along_y(end, y0 - 1, y1 + 1)) - block(*room[:5], z1 + 1) - along_y(slots, room.y1 - 0.01, y1 + 1)
+    return solid - along_y(slots, *told["y"])
 
 
 @functools.cache

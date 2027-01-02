@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 import can as C
+import exports
 import nose as N
 from geometry import LAP
 from pool import pmap
@@ -131,7 +132,7 @@ def main(out=OUT, calibers=None, quick=None):
     line = lambda v: json.dumps(v, ensure_ascii=False, separators=(", ", ": "))      # noqa: E731
     rows = lambda d, text=line: "{\n  " + ",\n  ".join(f"{json.dumps(k)}: {text(v)}" for k, v in d.items()) + "}"      # noqa: E731
     counts = lambda own: "{\n   " + ",\n   ".join(f'"{n}": {json.dumps(own[n], separators=(",", ":"))}' for n in sorted(own, key=int)) + "}"      # noqa: E731
-    parts = dict(sizes=rows(sizes), calibers=rows({cid: caliber(cid) for cid in C.CALIBERS}), asked=rows(wanted), layouts=rows(made, counts))
+    parts = dict(sizes=rows(sizes), calibers=rows({cid: caliber(cid) for cid in C.CALIBERS}), asked=rows(wanted), layouts=rows(made, counts), **{"from": rows(exports.made_from(f"products/{HERE.parent.name}/custom.json"))})
     Path(out).write_text("{" + ",\n ".join(f"{json.dumps(name)}: {text}" for name, text in parts.items()) + "}\n", encoding="utf-8")
     print(f"{Path(out).name}: {len(wanted)} calibers, {', '.join(f'{cid} up to {max(map(int, own), default=0)}' for cid, own in made.items())}, {Path(out).stat().st_size / 1024:.1f} kB")
 

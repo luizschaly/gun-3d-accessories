@@ -587,9 +587,8 @@ def pattern_cut(bay, pattern):
     return stripes(hexagons.bounds(), *STRIPE)
 
 
-@functools.cache
-def knob_front(bay: str, pattern: str) -> Manifold:
-    """One piece, for every caliber of a bay. It prints on its face."""
+def knob_blank(bay: str) -> Manifold:
+    """The knob front with its cord's groove and the knob's rooms, but without what knob_front() cuts."""
     outline, plug, r = face(bay), round_the_mouth(bay, -PLUG, 1.0), KNOB_R[bay] + KNOB_CLR
     solid = loft(*[(y - FRONT_OUT, outline.offset(-by, JoinType.Round)) for y, by in arc(SOFT, on_bed=True)], *[(y, face(bay, BACK_CORNER)) for y in (BACK_Y, BACK)])
     solid += loft((BACK - 0.1, plug), (HEAD_T - 1, plug), (HEAD_T, plug.offset(-1, JoinType.Miter)))
@@ -605,8 +604,14 @@ def knob_front(bay: str, pattern: str) -> Manifold:
     solid -= along_y(round_axis(bay, circle(BORE[bay], seg=96)), KNOB_Y[1] - 0.1, HEAD_T + 1) + along_y(round_axis(bay, ways), KNOB_Y[1] - long - 0.3, 0)
     solid -= along_y(round_axis(bay, bump(bay, 0.25) + bump(bay, 0.25).rotate(90)), CAM_Y[0] - 0.3, HEAD_T + 1)
     solid -= along_y(round_axis(bay, ears(bay, ROOF[2])), ROOF[0] - 0.3, HEAD_T + 1)
+    return solid
+
+
+@functools.cache
+def knob_front(bay: str, pattern: str) -> Manifold:
+    """One piece, for every caliber of a bay. It prints on its face."""
     left, cut = tunnels(bay), along_y(pattern_cut(bay, pattern), -FRONT_OUT - 1, PATTERN_D - FRONT_OUT)
-    return solid - on_side(left, "left") - on_side(left, "right") - pockets(bay) - card_place(bay) - cut
+    return knob_blank(bay) - on_side(left, "left") - on_side(left, "right") - pockets(bay) - card_place(bay) - cut
 
 
 # ---------------------------------------------------------------- the hooks
@@ -748,13 +753,13 @@ def front_top(bay):
 
 
 @functools.cache
-def tray_front(bay: str) -> Manifold:
+def tray_front(bay: str, sloped: bool = True) -> Manifold:
     """The front end of every tray of a bay, as far as END: its front with the hooks, the front ends of its sides, its corners cut back for the bolts,
-    and the click's fingers. Without a floor, and without its rails: those are the tray's."""
+    and the click's fingers. Without a floor, and without its rails: those are the tray's. Not sloped: its sides as high as its front all along, for kit.py."""
     top, y1, e = front_top(bay), FRONT_Y + FRONT_T, 0.6
     down = y1 + (top - SIDE_TOP) / SLOPE[bay]
     level = [(down, SIDE_TOP)] if down < END else []
-    profile = poly([(FRONT_Y, 0), (END, 0), (END, side_top(bay, END)), *level, (y1, top), (FRONT_Y + e, top), (FRONT_Y, top - e)])
+    profile = poly([(FRONT_Y, 0), (END, 0), (END, side_top(bay, END)), *level, (y1, top), (FRONT_Y + e, top), (FRONT_Y, top - e)]) if sloped else poly([(FRONT_Y, 0), (END, 0), (END, top), (FRONT_Y + e, top), (FRONT_Y, top - e)])
     solid = hull([block(e, FRONT_Y + e, TRAY_W - e, END, 0, 1), block(0, FRONT_Y, TRAY_W, END, e, top)]) ^ along_x(profile, 0, TRAY_W)
     a, b = SIDE_IN
     half = [(a, y1), (a, CORNER_Y + M.SKIN), (b, CORNER_Y + M.SKIN + a - b), (b, END + 1)]

@@ -91,8 +91,17 @@ XC = TRAY_W / 2     # the middle of a tray, and of the frame
 # How far a runner goes in its frame, and a tray on its runner. In a deeper frame both grow by half: if only the one did, the tray's rail would bear it all. In a shallower one the runner goes that much
 # less far, and the tray a third of it too, for too little of its rail would stay in the runner; 83 at 150 deep, as less would leave the first release behind the next drawers' fronts (checks_rail.py, reach)
 TRAVEL = {"each": 92.0, "deeper": 0.5, "shallower": 0.36, "first": 36.0}          # today's, of each; the share of what a deeper frame has more that each of them goes further, and of what a shallower one has less the tray less; the tray's at its first stop
-JOINTS = (TRAVEL["each"] + TRAVEL["deeper"] * DEEPER,) * 2 if DEEPER >= 0 else (TRAVEL["each"] + DEEPER, round(TRAVEL["each"] + TRAVEL["shallower"] * DEEPER, 2))
-AHEAD = round(TRAVEL["first"] * max(JOINTS[1] / TRAVEL["each"], 1.0), 2)          # and how far that is at its first stop
+
+
+def travels(deeper: float) -> tuple[float, float, float]:
+    """How far a runner goes in its frame, a tray on its runner, and that at the first stop, in a frame so much deeper than today's."""
+    each, share = TRAVEL["each"], TRAVEL["shallower"]
+    joints = (each + TRAVEL["deeper"] * deeper,) * 2 if deeper >= 0 else (each + deeper, round(each + share * deeper, 2))
+    return *joints, round(TRAVEL["first"] * max(joints[1] / each, 1.0), 2)
+
+
+*JOINTS, AHEAD = travels(DEEPER)
+JOINTS = tuple(JOINTS)
 FIRST, FULL = JOINTS[0] + AHEAD, sum(JOINTS)                 # how far out a drawer stops by itself, and with its first releases pressed: today's 128 and 184
 
 # ---------------------------------------------------------------- how the parts print

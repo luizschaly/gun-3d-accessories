@@ -1,7 +1,9 @@
-"""What the viewer's Custom size needs to know of the slider, in the product's custom.json: the sizes it can be made in ("limits"), this generator's numbers ("sizes") and, by caliber, what differs ("calibers").
+"""What the viewer's Custom size needs to know of the slider, in the product's custom.json: the sizes it can be made in ("limits"), this generator's numbers ("sizes"), by caliber what differs ("calibers"), and the kit its parts
+are made from ("kit": kit.py), whose corners and triangles are in kit.gz beside it. "from": a fingerprint of all that went into it (tools/exports.py).
 
-    python3 products/cartridge-slider/generator/custom.py [OUT [CALIBERS]]      writes custom.json from what was measured, in half a minute. OUT: another file, CALIBERS: than calibers.json
+    python3 products/cartridge-slider/generator/custom.py [OUT [CALIBERS]]      writes both from what was measured, in half a minute. OUT: another file, CALIBERS: than calibers.json
     python3 products/cartridge-slider/generator/custom.py measure    measures again first, into measured.json: three hours on 4 cores. After a change to a front, the runners, a check or calibers.json
+    python3 products/cartridge-slider/generator/custom.py still      measured.json goes on counting: for a change to those files that changes no part and no check. It is a claim, and nothing here tests it
     python3 products/cartridge-slider/generator/custom.py stacks     whether frames from 45 to 100 high go on today's, under it and beside it, and are held and clipped: ten minutes
 
 Measured is with this generator's own checks, each size in a process of its own (module.py reads the size as it starts):
@@ -172,27 +174,43 @@ def springs():
     return good / 1000
 
 
+def to_file(path, m):
+    import numpy as np
+    mesh = m.to_mesh()
+    np.savez(path, corners=np.asarray(mesh.vert_properties)[:, :3], triangles=np.asarray(mesh.tri_verts))
+
+
+def from_file(path):
+    import numpy as np
+    from geometry import Manifold
+    from manifold3d import Mesh
+    with np.load(path) as file:
+        return Manifold(Mesh(file["corners"], file["triangles"]))
+
+
 def frame_to(path):
     """This size's frame, for another process."""
-    import numpy as np
     import frame as B
-    mesh = B.frame().to_mesh()
-    np.savez(path, corners=np.asarray(mesh.vert_properties)[:, :3], triangles=np.asarray(mesh.tri_verts))
+    to_file(path, B.frame())
+
+
+def low_to(folder):
+    """What only a frame with one level has of the kit, for another process: each piece as a file, and a list of what else there is to say of them."""
+    import kit as K
+    found = {name: piece for name, piece in K.pieces().items() if name.endswith("-low")}
+    for name, (m, *_) in found.items():
+        to_file(f"{folder}/{name}.npz", m)
+    return {name: more for name, (_, *more) in found.items()}
 
 
 def stacks(path, how):
     """A frame of this size and today's (from frame_to()), or two of this size: how one goes on the other, is held and clipped, over each other and side by side with their bottoms level, by checks_joints.py's own checks; as drawn
     and from a printer FAT off. how: "its like", "on today's" or "today's on it"."""
-    import numpy as np
     import checks_frame as CF
     import checks_joints as C
     import module as M
     from checks_shared import FAT, printed_off
-    from geometry import Manifold
-    from manifold3d import Mesh
-    with np.load(path) as file:
-        todays = Manifold(Mesh(file["corners"], file["triangles"]))
-    usual = C.pair
+    todays, usual = from_file(path), C.pair
 
     def pair(seam, fat=0.0):
         other = printed_off("frame", todays, fat)
@@ -207,7 +225,7 @@ def stacks(path, how):
     return out
 
 
-CELLS = {"fronts": fronts, "runners": runners, "stands": stands, "outlines": outlines, "springs": springs, "stack": stacks, "frame": frame_to}
+CELLS = {"fronts": fronts, "runners": runners, "stands": stands, "outlines": outlines, "springs": springs, "stack": stacks, "frame": frame_to, "low": low_to}
 
 
 CORES = queue.SimpleQueue()
@@ -252,8 +270,22 @@ def measure():
         else:                                        # the same size comes with the cassette first
             rows[what][-1] |= {name: (max if name == "own" else min)(v, now[name]) for name, v in rows[what][-1].items() if name in now}
     lines = {what: ",\n".join("  " + json.dumps(row) for row in of) for what, of in rows.items()}
-    MEASURED.write_text(f'{{"springs": {quick},\n' + ",\n".join(f'"{what}": [\n{of}\n ]' for what, of in lines.items()) + "}\n")
+    MEASURED.write_text(f'{{"from": {{}},\n"springs": {quick},\n' + ",\n".join(f'"{what}": [\n{of}\n ]' for what, of in lines.items()) + "}\n")
+    still()
     print(f"{MEASURED}: {len(jobs)} measured in {(time.time() - t0) / 60:.0f} minutes", file=sys.stderr)
+
+
+def still():
+    """Says in measured.json that it was measured with everything as it is now."""
+    head, rest = MEASURED.read_text().split("\n", 1)
+    assert head.startswith('{"from": '), head[:80]
+    MEASURED.write_text(f'{{"from": {json.dumps(exports().made_from(exports().MEASURED))},\n{rest}')
+
+
+def exports():
+    """tools/exports.py."""
+    sys.path.insert(0, str(HERE.parents[2] / "tools"))
+    return __import__("exports")
 
 
 def stacked():
@@ -331,7 +363,7 @@ def limits():
 # ---------------------------------------------------------------- the numbers
 def numbers():
     """What is the same for every caliber. "parts": by bay, of each part how large it is as it prints, in the lowest frame with that bay, and how much of each mm that a frame is wider, deeper and higher goes to it: [[w, d, h], [of a
-    wider one: w, d, h], [deeper], [higher]]; "seals" and "out" the same way, each one number (outlines)."""
+    wider one: w, d, h], [deeper], [higher]]; "seals" and "out" the same way, each one number (outlines). "up": by part, what of it is up as it prints, its axis as it stands in the slider."""
     import module as M
     from checks_shared import OVER
     lowest = {"small": (*M.TODAY[:2], LOW[0]), "tall": M.TODAY}
@@ -347,7 +379,7 @@ def numbers():
         return [at, *(share(at, m, step) for m, step in zip(more, GROWN))]
     low, tall = grows(*found[:4]), grows(*found[4:])
     return {"today": [*M.TODAY], "at": [*M.FRAME_AT], "two": M.TWO_TO, "step": DEEPER, "times": {"good": OVER, "least": LETS}, "five": {"of": M.COLS, "less": M.FIVES}, "travel": M.TRAVEL,
-            **{what: {"low": low[what], "tall": tall[what]} for what in low}}
+            **{what: {"low": low[what], "tall": tall[what]} for what in low}, "up": {name: M.by_name(M.UP, name, "z") for name in tall["parts"]}}
 
 
 def caliber(cid):
@@ -367,19 +399,32 @@ def caliber(cid):
     return {"hole": cal.hole, "apart": round(M.apart(cid), 4), "needs": round(M.high_for(cid), 2), "high": cal.H, "place": places, "today": {"count": len(cal.holes), "kg": math.ceil(kg * 100) / 100}}
 
 
-def everything():
-    """custom.json."""
+def kit():
+    """What custom.json says of the kit, and kit.gz."""
+    import kit as K
     import module as M
-    return {"limits": limits(), "sizes": numbers(), "calibers": {cid: caliber(cid) for cid in M.CALIBERS}}
+    with tempfile.TemporaryDirectory() as tmp:
+        low = process("low", (*M.TODAY[:2], LOW[0]), True, tmp)
+        return K.packed(K.pieces() | {name: (from_file(f"{tmp}/{name}.npz"), *more) for name, more in low.items()}, WIDE[0], DEEP, LOW[0])
+
+
+def everything():
+    """custom.json, and kit.gz."""
+    import module as M
+    told, packed = kit()
+    data = {"limits": limits(), "sizes": numbers(), "calibers": {cid: caliber(cid) for cid in M.CALIBERS}, "kit": told}
+    return data | {"from": exports().made_from(f"products/{HERE.parent.name}/custom.json", kit=packed)}, packed
 
 
 def written(data):
-    """custom.json's text: a box, a part, or a width's row of numbers, on each line."""
-    text = json.dumps(data, indent=1)
+    """custom.json's text: a box, a part, a piece of the kit or a width's row of numbers, on each line."""
+    text = json.dumps({name: v for name, v in data.items() if name != "kit"}, indent=1)
     flat = lambda m: " ".join(m[0].split()).replace("[ ", "[").replace(" ]", "]").replace("{ ", "{").replace(" }", "}")
     text = re.sub(r"\[[^\[\]{}]*\]", flat, text)
     short = lambda m: flat(m) if len(flat(m)) < 200 else m[0]
-    return re.sub(r"\{[^{}]*\}", short, re.sub(r"(?<=: )\[\s*\[[^{}]*?\]\s*\](?=,?\n)", short, text)) + "\n"
+    text = re.sub(r"\{[^{}]*\}", short, re.sub(r"(?<=: )\[\s*\[[^{}]*?\]\s*\](?=,?\n)", short, text))
+    pieces = ",\n".join(f"  {json.dumps(name)}: {json.dumps(piece)}" for name, piece in data["kit"].items())
+    return text[:-2] + f',\n "kit": {{\n{pieces}}}\n}}\n'
 
 
 if __name__ == "__main__":
@@ -389,6 +434,8 @@ if __name__ == "__main__":
         sys.exit()
     if what == "stacks":
         sys.exit(stacked())
+    if what == "still":
+        sys.exit(still())
     if what == "measure":
         measure()
     elif what and not what.endswith(".json"):
@@ -400,5 +447,10 @@ if __name__ == "__main__":
         import ammo
         table = ammo.load(more[0])
         ammo.load = lambda *_: table
-    OUT.write_text(written(everything()))
-    print(OUT)
+    data, packed = everything()
+    OUT.with_name("kit.gz").write_bytes(packed)
+    OUT.write_text(written(data))
+    print(f"{OUT}: {len(data['kit'])} pieces, {len(packed) / 1000:.0f} kB")
+    for export, changed, do in exports().old():
+        if export == exports().MEASURED:
+            print(f"its limits are from before a change to {', '.join(changed)}: {do}")

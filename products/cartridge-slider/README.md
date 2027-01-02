@@ -322,6 +322,7 @@ Before this, [v12](https://github.com/luizschaly/gun-3d-accessories/tree/4209655
 | [`../cartridge-inserts/generator/nose.py`](../cartridge-inserts/generator/nose.py) | the seat for a round's nose and the hole for its case, for every product whose rounds stand bullets down, and the rounds the checks try in them |
 | `generator/checks*.py` | the checks: that everything fits and moves, how strong it is, when a column tips |
 | `generator/custom.py`, `custom.json` | what the viewer's Custom size needs: the sizes it can make the slider in, worked out from `generator/measured.json`, what the checks found at each size (`custom.py measure` measures again); and the numbers of this generator |
+| `generator/kit.py`, `kit.gz` | the kit: the slider's parts before some of their holes are cut, what cuts those, and where each can be made longer or shorter, for the viewer's Custom size. Nothing of another size has been printed |
 | `generator/build.py` | writes `models/v13/` and `config.json`, with the assembly steps and the hand-entered slicer estimates (`SLICED`) |
 | `models/v13/shared/` | the parts and plates that are the same for every caliber |
 | `models/v13/<caliber>/` | trays, decks, cards, the foam's sheet and the deck-click test |

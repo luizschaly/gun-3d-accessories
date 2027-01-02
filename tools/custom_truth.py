@@ -191,7 +191,8 @@ def limits():
     """custom.json is what the slider's custom.py makes of what it measured; and no size that failed, or whose knob turns too hard with a box's load, lies in that box."""
     sys.path.insert(0, str(SLIDER))
     import custom as CU
-    wrong = [] if CU.OUT.read_text() == CU.written(CU.everything()) else [f"{CU.OUT} is old: run {CU.HERE.relative_to(ROOT)}/custom.py"]
+    data, packed = CU.everything()
+    wrong = [] if CU.OUT.read_text() == CU.written(data) and CU.OUT.with_name("kit.gz").read_bytes() == packed else [f"{CU.OUT} is old: run {CU.HERE.relative_to(ROOT)}/custom.py"]
     boxes = json.loads(CU.OUT.read_text())["limits"]
     return wrong + [text for row in json.loads(CU.MEASURED.read_text())["fronts"] for front in ("knob", "pull")
                     for text in outside(boxes["two" if row["two"] else "fronts"][front], front, row["w"], row["h"], row[front])]

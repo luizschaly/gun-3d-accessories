@@ -255,11 +255,11 @@ def catch_pockets():
 
 
 @functools.cache
-def frame() -> Manifold:
-    """The lowest one."""
+def frame(whole: bool = True) -> Manifold:
+    """The lowest one. Not whole: without the lines and the grooves, which kit.py has by themselves."""
     outline = F.rounded(X0, Z0, X1, Z1, ROUND)
     body = F.loft(*[(y, outline.offset(-by, JoinType.Round)) for y, by in F.arc(SOFT)], *[(DEPTH - y, outline.offset(-by, JoinType.Round)) for y, by in F.arc(SOFT, on_bed=True)])
-    body -= block(LEFT, -1, RIGHT, DEPTH - BACK, Z0 + T, Z1 - T) + lead_ins("tall") + lines() + add([R.grooves(k) for k in range(LEVELS)]) + (catch_pockets() if LEVELS > 1 else Manifold())
+    body -= block(LEFT, -1, RIGHT, DEPTH - BACK, Z0 + T, Z1 - T) + lead_ins("tall") + (lines() + add([R.grooves(k) for k in range(LEVELS)]) if whole else Manifold()) + (catch_pockets() if LEVELS > 1 else Manifold())
     return body + add([R.channels(k) for k in range(LEVELS)] + ([guides()] if LEVELS > 1 else []) + [J.tabs()]) - add([J.slots(), J.clip_room("over"), J.clip_room("beside")])
 
 
@@ -336,12 +336,17 @@ def trough():
     return narrow + add([ext(cs + cs.mirror((1, 0)), -1, BUMP_H + 0.3 + side) ^ under for cs in plans])
 
 
-@functools.cache
-def base() -> Manifold:
-    """What a column stands on: a roof's tabs and pockets on top, under it the feet's channels and recesses for four rubber feet. It prints flat."""
+def foot_rooms():
+    """What the two feet slide in, from a base's underside at z = 0."""
     channel = along_y(poly(both(CHANNEL)), -1, DOVE_L + CLICK_GAP) + trough()
     channel += ext(channel.slice(0.01).offset(BED_IN, JoinType.Miter), -1, FOOT)             # its edges on the bed
-    cuts = [channel.translate((x, 0, 0)) for x in (X0 + FOOT_X, X1 - FOOT_X)] + [ext(circle(RUBBER_R, x, y), -1, RUBBER_D) for x, y in FEET]
+    return [channel.translate((x, 0, 0)) for x in (X0 + FOOT_X, X1 - FOOT_X)]
+
+
+@functools.cache
+def base(whole: bool = True) -> Manifold:
+    """What a column stands on: a roof's tabs and pockets on top, under it the feet's channels and recesses for four rubber feet. It prints flat. Not whole: without the channels."""
+    cuts = (foot_rooms() if whole else []) + [ext(circle(RUBBER_R, x, y), -1, RUBBER_D) for x, y in FEET]
     down = (0, 0, -OUT[2])
     return (slab(0, BASE_T) - add(cuts)).translate((0, 0, Z0 - BASE_T)) - flat_pockets(Z0) + J.tabs().translate(down)
 
@@ -378,21 +383,25 @@ def foot(side: str, out: bool = True, pressed: float = 0.0) -> Manifold:
 
 
 # ---------------------------------------------------------------- the covers
+def tie_rooms():
+    """In a cover: the channels for the tie's two prongs, and the pin's holes in their floors."""
+    (u0, u1), floor = TIE_U, Z1 + COVER_T - TIE_DEEP
+    tie = [block(XC + s * (u0 + u1) / 2 - (u1 - u0) / 2, TIE_Y, XC + s * (u0 + u1) / 2 + (u1 - u0) / 2, DEPTH + 1, floor, floor + 10) for s in (-1, 1)]
+    (wide, long), (u, y) = PIN_HOLE, PIN_AT
+    return tie + [block(XC + s * u - wide / 2, y - long / 2, XC + s * u + wide / 2, y + long / 2, Z1 - 1, floor + 1) for s in (-1, 1)]
+
+
 @functools.cache
-def cover(kind: str) -> Manifold:
-    """On the lowest frame's roof: "plain", or "handle", with the rooms for the handle's hooks and their lock."""
+def cover(kind: str, whole: bool = True) -> Manifold:
+    """On the lowest frame's roof: "plain", or "handle", with the rooms for the handle's hooks and their lock. Not whole: without the tie's rooms."""
     pockets, (wider, up) = flat_pockets(Z1), SPREAD
     on_bed = pockets.slice(Z1 + 0.05)
     grown = on_bed.offset(wider, JoinType.Miter)
     for cs in on_bed.decompose():
         grown -= cs.hull() - cs                                      # what holds a clip stays as it is: it is thin enough
     under = J.slots().translate((0, 0, OUT[2])) + pockets + ext(grown, Z1 - 1, Z1 + up)
-    (u0, u1), floor = TIE_U, Z1 + COVER_T - TIE_DEEP
-    tie = [block(XC + s * (u0 + u1) / 2 - (u1 - u0) / 2, TIE_Y, XC + s * (u0 + u1) / 2 + (u1 - u0) / 2, DEPTH + 1, floor, floor + 10) for s in (-1, 1)]
-    (wide, long), (u, y) = PIN_HOLE, PIN_AT
-    pins = [block(XC + s * u - wide / 2, y - long / 2, XC + s * u + wide / 2, y + long / 2, Z1 - 1, floor + 1) for s in (-1, 1)]
     m = slab(Z1, Z1 + COVER_T) + (seat() if kind == "handle" else Manifold())
-    return m - add([under] + tie + pins + ([hook_rooms()] if kind == "handle" else []))
+    return m - add([under] + (tie_rooms() if whole else []) + ([hook_rooms()] if kind == "handle" else []))
 
 
 # ---------------------------------------------------------------- the handle, on the lowest frame's cover

@@ -1,5 +1,5 @@
 """Check the table of ammo sizes (tools/ammo.py), that every file a config.json (every caliber and variant) names exists (of an STL, which isn't in git, the viewer's
-small copy), that the products' parts are whole (partsData()), that where they rub is on both of them (tools/rubs.py: that needs trimesh and the STL files), that the print files the docs name do too, that the website says what the configs and the docs say (tools/pages.py), that its pages ask for the scripts and styles as they are now (tools/stamp.py), that every product has a category, and that no
+small copy), that the products' parts are whole (partsData()), that where they rub is on both of them (tools/rubs.py: that needs trimesh and the STL files), that the print files the docs name do too, that the website says what the configs and the docs say (tools/pages.py), that its pages ask for the scripts and styles as they are now (tools/stamp.py), that every product has a category, that what the viewer's Custom size is told is what the generators would tell it now (tools/exports.py), and that no
 two of a page's scripts give the same name to something (that needs Node).
 
     python3 tools/check.py          (tools/build_all.py runs it last; exit 1 when something is wrong)
@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import ammo                                                          # noqa: E402
 import configpack as CP                                              # noqa: E402
+import exports                                                       # noqa: E402
 import pages                                                         # noqa: E402
 import rubs                                                          # noqa: E402
 import stamp                                                         # noqa: E402
@@ -141,6 +142,9 @@ def main():
     behind = pages.stale()
     if behind:
         print("a config, the docs or index.html changed: run python3 tools/pages.py (" + ", ".join(str(p.relative_to(ROOT)) for p in behind) + ")")
+    late = exports.old()
+    if late:
+        print("for Custom size (tools/exports.py):\n  " + "\n  ".join(f"{export} is old ({', '.join(changed)}): {do}" for export, changed, do in late))
     same = twice()
     if same:
         print("the scripts of a page don't go together (two may use one name for something):\n  " + "\n  ".join(same))
@@ -149,7 +153,7 @@ def main():
     old = stamp.stale()
     if old:
         print("viewer/, site/ or print/ changed: run python3 tools/stamp.py, or returning visitors get old scripts with the new page")
-    return 1 if table or m or gone or odd or off or behind or same or old else 0
+    return 1 if table or m or gone or odd or off or behind or late or same or old else 0
 
 
 if __name__ == "__main__":

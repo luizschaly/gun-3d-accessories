@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build as B                                                  # noqa: E402
 import build_foam as BF                                            # noqa: E402
+import exports                                                     # noqa: E402  (tools/)
 import foam as F                                                   # noqa: E402
 import geometry as G                                               # noqa: E402
 import layout as LAY                                               # noqa: E402
@@ -71,6 +72,7 @@ def main(out=OUT, calibers=None):
         B.CALIBERS = table
     trays = {c["id"]: c for c in B.load_config()["versions"][B.VERSION]["calibers"]}
     data = dict(sizes=numbers(), calibers={cid: caliber(src, trays) for cid, src in table.items()})
+    data["from"] = exports.made_from(f"products/{B.REPO.name}/custom.json")
     line = lambda v: json.dumps(v, ensure_ascii=False, separators=(", ", ": "))
     block = lambda d: "{\n  " + ",\n  ".join(f"{json.dumps(k)}: {line(v)}" for k, v in d.items()) + "}"
     Path(out).write_text("{" + ",\n ".join(f"{json.dumps(k)}: {block(v)}" for k, v in data.items()) + "}\n", encoding="utf-8")
