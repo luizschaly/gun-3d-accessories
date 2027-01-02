@@ -106,12 +106,12 @@ def printed_g(name, m, step=0.6):
 
 
 def torn(cs, r):
-    """In how many places a slice comes apart once its edges came in by r: into more pieces, or a hole of it opens. So thin is a wall there, if only at one point, between two corners."""
+    """In how many places a slice comes apart once its edges came in by r: into more pieces, or a hole of it opens. So thin is a wall there, if only at one point, between two corners. A piece under 0.0001 mm² is none: the offset leaves such needles."""
     out = 0
     for piece in cs.decompose():
         core = piece.offset(-r, JoinType.Round, quality=64)
         if parts := core.decompose():
-            out += len(parts) - 1 + max(0, len(piece.to_polygons()) - 1 - (len(core.to_polygons()) - len(parts)))
+            out += sum(p.area() > 1e-4 for p in parts) - 1 + max(0, len(piece.to_polygons()) - 1 - (len(core.to_polygons()) - len(parts)))
     return out
 
 

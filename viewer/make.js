@@ -26,10 +26,12 @@ function maker(kinds = {}) {
     round: (w, h, r, x = 0, y = 0) => { const q = Math.max(Math.min(r, w / 2 - .01, h / 2 - .01), .01); return own(flat.rect(x + q, y + q, x + w - q, y + h - q).offset(q, "Round", 2, 48)); },      // a rectangle with round corners
     chamfered: (w, h, c, x = 0, y = 0) => flat.of([[[x + c, y], [x + w - c, y], [x + w, y + c], [x + w, y + h - c], [x + w - c, y + h], [x + c, y + h], [x, y + h - c], [x, y + c]]]),
     move: (shape, x, y) => own(shape.translate([x, y])), grow: (shape, by, corner = "Round") => own(shape.offset(by, corner)),
-    join: list => list.length ? own(lib.CrossSection.union(list)) : flat.of([]), less: (a, b) => own(a.subtract(b)), both: (a, b) => own(a.intersect(b)),
+    join: list => list.length ? own(lib.CrossSection.union(list)) : flat.of([]), hull: list => own(lib.CrossSection.hull(list)), less: (a, b) => own(a.subtract(b)), both: (a, b) => own(a.intersect(b)),
   };
   const raised = (shape, z0, z1) => own(own(lib.Manifold.extrude(shape, z1 - z0)).translate([0, 0, z0]));
   const cone = (z0, z1, r0, r1, sides) => own(own(lib.Manifold.cylinder(z1 - z0, r0, r1, sides)).translate([0, 0, z0]));
+  const turned = (line, sides) => { const way = line.reduce((a, [r, z], i) => { const [s, y] = line[(i + 1) % line.length]; return a + r * y - s * z; }, 0); return spun(flat.of([way > 0 ? line : [...line].reverse()]), sides); }, spun = (shape, sides) => own(lib.Manifold.revolve(shape, sides));      // what an outline [[radius, height], …], or a flat shape, makes as it goes round the axis
+  const hull = points => own(lib.Manifold.hull(points)), warped = (man, to) => own(man.warp(p => { to(p).forEach((v, k) => p[k] = v); }));      // round points or solids; and a solid with each corner somewhere else
   // Flat shapes on each other, [[shape, its top], …] from z0 up, each well inside the one under it or well round it: one solid, without a join
   function stack(z0, layers) {
     const m = mesh(), all = layers.map(([shape, top], i) => { const from = i ? layers[i - 1][1] : z0; return shape.toPolygons().map(loop => { const ring = loop.map(p => p.map(Math.fround)), ends = m.side([from, top].map(z => ring.map(([x, y]) => [x, y, z]))); return ends.map(from => ({ from, ring })); }); }), area = loops => Math.abs(loops.reduce((a, [{ ring }]) => a + ring.reduce((b, [x, y], i) => { const [u, v] = ring[(i + 1) % ring.length]; return b + x * v - u * y; }, 0), 0));
@@ -259,11 +261,11 @@ function maker(kinds = {}) {
     let p = part(id, name, man, more); if (pinched(p.P, p.I)) { p = part(id, name, own(man.simplify(.001)), more); if (pinched(p.P, p.I)) throw new Error(`the ${id} is open`); }
     return { ...p, group: more.group || "set", ...(more.places && { at: more.places[0], places: more.places }) };
   }
-  function part(id, name, man, { qty = 1, at = [0, 0, 0], turn = [0, 0, 0] } = {}) {
-    const pieces = man.decompose(); pieces.forEach(own); if (pieces.length !== 1 || !(man.volume() > 0)) throw new Error(`the ${id} is not one piece`);
+  function part(id, name, man, { qty = 1, at = [0, 0, 0], turn = [0, 0, 0], pieces: want = 1 } = {}) {
+    const pieces = man.decompose(); pieces.forEach(own); if (pieces.length !== want || !(man.volume() > 0)) throw new Error(`the ${id} is not ${want === 1 ? "one piece" : want + " pieces"}`);
     const { vertProperties, triVerts } = man.getMesh(); return { id, name, qty, P: new Float32Array(vertProperties), I: new Uint32Array(triVerts), at, turn, file: `${id}${qty > 1 ? `_x${qty}` : ""}.stl` };
   }
-  const tools = { own, drop, join, cut, both, less, flat, raised, cone, stack, prism, copies, mesh, solids, known, line, say: words => said.push(words), whole };      // what the files of the kinds work with
+  const tools = { own, drop, join, cut, both, less, flat, raised, turned, spun, hull, warped, cone, stack, prism, copies, mesh, solids, known, line, say: words => said.push(words), whole };      // what the files of the kinds work with
   const KINDS = new Map([["insert", insert], ["drawer", drawer], ["pocket", pocket]]), TODAY = new Map(Object.entries(kinds).map(([kind, make]) => [kind, make(tools)]));
   async function work(plan, fine) {
     await ready; const kind = (plan.from === "today" ? TODAY : KINDS).get(plan.kind); if (!kind || plan.error) throw new Error(plan.error || `no shape for ${plan.kind}`);

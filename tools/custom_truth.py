@@ -2,11 +2,13 @@
 
     python3 tools/custom_truth.py OUT drawer <caliber> [width=108 depth=175 height=90] [count=50] [foam=1] [front=knob] [silica=1]
     python3 tools/custom_truth.py OUT insert <caliber> [foam=1]                 the ready-made tray, its cassette and columns, and the foam pads: the trays' generator makes no other size
+    python3 tools/custom_truth.py OUT pocket <caliber> [count=0] [ring=1]       the pocket can for so many rounds, its holes as its custom.json has them; 0: the ready-made one, its holes the generator's own
+    python3 tools/custom_truth.py --looks OUT <caliber> [count=12]      the can's own checks (its generator's checks.py) on the parts in OUT, which the test wrote there as the page makes them: base, base-plain, lid, inlay, ring, test-lock-base, test-lock-lid
     python3 tools/custom_truth.py --check          the tests of this file, of the generators with a size, and of their limits: about 7 minutes
 
 It writes OUT/<part>.bin for each part, named as its print file is: the corners (float32: x, y, z), then the triangles (int32: three corners each), and OUT/parts.json: {"caliber", "size", "count", "bay", "drawers", "holes": [[x, y]],
 "rows", "cols", "wall" (between two holes), "parts": {name: {"corners", "triangles", "mm3", "box": [from, to]}}}. A part stands where it does in the slider: in the lowest drawer's coordinates (the generator's module.py), shut, its knob locked.
-Without a count it is the most fifties that go in. Of a tray parts.json has "size", "count" and "holes"; it stands on z = 0, its left front corner at 0, 0, the cassette and the columns on it and the pads in it.
+Without a count it is the most fifties that go in. Of a tray parts.json has "size", "count" and "holes"; it stands on z = 0, its left front corner at 0, 0, the cassette and the columns on it and the pads in it. A can has those too; it stands on z = 0 and is shut, its axis at 0, 0.
 """
 import json
 import os
@@ -19,8 +21,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-SLIDER, TRAYS = ROOT / "products/cartridge-slider/generator", ROOT / "products/cartridge-inserts/generator"
-ASKS = {"drawer": {"width": 108.0, "depth": 175.0, "height": 90.0, "count": 0, "foam": 1, "front": "knob", "silica": 1}, "insert": {"foam": 1}}
+SLIDER, TRAYS, CAN = (ROOT / f"products/{name}/generator" for name in ("cartridge-slider", "cartridge-inserts", "pocket-can"))
+ASKS = {"drawer": {"width": 108.0, "depth": 175.0, "height": 90.0, "count": 0, "foam": 1, "front": "knob", "silica": 1}, "insert": {"foam": 1}, "pocket": {"count": 0, "ring": 1}}
 
 
 def drawer(cid, width, depth, height, count, foam, front, silica):
@@ -60,7 +62,38 @@ def insert(cid, foam):
     return parts, {"size": [B.W, B.L, H], "count": len(p["d"].holes), "holes": [[round(v, 6) for v in at] for at in p["d"].holes]}
 
 
-MAKES = {"drawer": drawer, "insert": insert}
+def can_modules():
+    """The can's generator, its custom.py and its checks.py; the other products have files of those names too, so its own folder is the first each time."""
+    def own(name):
+        sys.path.insert(0, str(CAN))
+        return __import__(name)
+    return own("can"), own("custom"), own("checks")
+
+
+def pocket(cid, count, ring):
+    """A shut can, and the two pieces of its lock's test."""
+    C, CU, _ = can_modules()
+    k = CU.can(cid, count) if count else C.can(cid)
+    parts = {"base": C.base(k, bool(ring)), "lid": C.lid(k), "inlay": C.inlay(k), **({"ring": C.ring(k)} if ring else {}), **C.lock_test(k)}
+    return parts, {"size": [2 * k.r, 2 * k.r, k.high], "count": len(k.holes), "holes": [list(at) for at in k.holes], "turn": k.turn}
+
+
+def looks(out, cid, count):
+    """What the can's own checks find in the parts of OUT: 0 if all is well."""
+    _, CU, K = can_modules()
+    _, parts = read(out)
+    built = [parts[name] for name in ("base", "base-plain", "lid", "inlay", "ring")] + [{name: m for name, m in parts.items() if name.startswith("test")}]
+    b, wrong = K.Built(cid, CU.can(cid, count), built), 0
+    for name, check_ in K.CHECKS.items():
+        try:
+            check_(b)
+        except AssertionError as e:
+            wrong += 1
+            print(f"{cid} {count}, {name}: {e}")
+    return wrong
+
+
+MAKES = {"drawer": drawer, "insert": insert, "pocket": pocket}
 
 
 def asked(kind, pairs):
@@ -195,6 +228,11 @@ def check():
             run = subprocess.run([*me, str(out), "insert", cid, f"foam={foam}"], capture_output=True, text=True)
             told, parts = read(out) if not run.returncode else ({}, {})
             found[f"the tray of {cid}, foam={foam}"] = [run.stderr[-600:]] if run.returncode else [f"{name}: {len(m.decompose())} pieces" for name, m in parts.items() if len(m.decompose()) != 1] + ["pads"] * (sum("pad" in name for name in parts) != 2 * foam)
+        for count in (0, 30):
+            out = Path(tmp) / f"can-{count}"
+            run = subprocess.run([*me, str(out), "pocket", "9mm-luger", f"count={count}"], capture_output=True, text=True)
+            told, parts = read(out) if not run.returncode else ({}, {})
+            found[f"the can, count={count}"] = [run.stderr[-600:]] if run.returncode else [f"{name}: {len(m.decompose())} pieces" for name, m in parts.items() if len(m.decompose()) != 1 + (name == "inlay")] + [f"{told['count']} rounds"] * (told["count"] != (count or 12))
         for cid, values, why in REFUSED:
             pairs = [f"{name}={value}" for name, value in values.items()]
             run = subprocess.run([*me, tmp, "drawer", cid, *pairs], capture_output=True, text=True)
@@ -208,6 +246,8 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if args == ["--check"]:
         sys.exit(check())
+    if args[:1] == ["--looks"] and len(args) > 2:
+        sys.exit(looks(Path(args[1]), args[2], asked("pocket", args[3:])["count"]))
     if len(args) < 3 or args[1] not in MAKES:
         sys.exit(__doc__)
     write(Path(args[0]), args[1], args[2], **asked(args[1], args[3:]))

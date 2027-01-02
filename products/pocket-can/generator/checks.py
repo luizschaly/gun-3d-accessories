@@ -42,12 +42,16 @@ def ov(a, b) -> float:
     return (a ^ b).volume()
 
 
+def between_rims(k) -> float:
+    return min((math.dist(p, q) for i, p in enumerate(k.holes) for q in k.holes[:i]), default=math.inf) - k.rim
+
+
 class Built:
-    """A caliber's parts, made once."""
-    def __init__(self, cid):
-        k = self.k = C.can(cid)
-        self.base, self.plain, self.lid, self.inlay, self.ring = C.base(k), C.base(k, False), C.lid(k), C.inlay(k), C.ring(k)
-        self.test = C.lock_test(k)
+    """A caliber's parts, made once. k, parts: another can's sizes, and its parts as they stand in it shut, which tools/custom_truth.py has from the viewer."""
+    def __init__(self, cid, k=None, parts=None):
+        k = self.k = k or C.can(cid)
+        self.ready = parts is None                                   # the ready-made can
+        self.base, self.plain, self.lid, self.inlay, self.ring, self.test = parts or (C.base(k), C.base(k, False), C.lid(k), C.inlay(k), C.ring(k), C.lock_test(k))
         self.shapes = {nose: N.round_shape(k.cal, nose) for nose in N.noses(k.cal)}
         # one round's seat and hole, its middle at 0, 0; and how high each nose stands there, on the built part
         x, y = k.holes[-1]
@@ -93,16 +97,16 @@ def holds(b):
     """As many rounds as told, and a size that is about what was told. Between two rims there is room as the rounds stand upright."""
     k = b.k
     across, _, high = size(b.base + b.lid + b.inlay + b.ring)
-    told = TOLD.get(k.id)
-    gap = min(math.dist(p, q) for i, p in enumerate(k.holes) for q in k.holes[:i]) - k.rim
-    return need(len(k.holes) == (19 if k.id == "22-lr" else 12) and gap >= 0.5 and (not told or max(abs(across - told[0]), abs(high - told[1])) <= NEAR), rounds=len(k.holes), across_mm=across, high_mm=high, told_mm=told, between_rims_mm=round(gap, 2))
+    told = TOLD.get(k.id) if b.ready else None
+    gap = between_rims(k)
+    return need((not b.ready or len(k.holes) == (19 if k.id == "22-lr" else 12)) and gap >= 0.5 and (not told or max(abs(across - told[0]), abs(high - told[1])) <= NEAR), rounds=len(k.holes), across_mm=across, high_mm=high, told_mm=told, between_rims_mm=round(gap, 2))
 
 
 def stands(b):
     """Rounds with every nose stand in all of the holes, on their seats, and touch nothing else; each goes in and comes out straight; its head is far enough over the deck; by itself it leans no further than it may. Two that lean toward each
     other may touch with their rims: heads_touch says so."""
     k, out = b.k, {}
-    gap = min(math.dist(p, q) for i, p in enumerate(k.holes) for q in k.holes[:i]) - k.rim
+    gap = between_rims(k)
     for nose, m in b.shapes.items():
         z, tall = b.z[nose], m.bounding_box()[5]
         on = sum(ov(b.core, m.translate((x, y, z - 0.1))) > TOUCH for x, y in k.holes)
@@ -122,7 +126,7 @@ def lid_room(b):
     heads = {nose: b.z[nose] + m.bounding_box()[5] for nose, m in b.shapes.items()}
     free = {nose: round(k.z_ceiling - h, 2) for nose, h in heads.items()}
     highest = max(heads, key=heads.get)
-    foam = Manifold.cylinder(C.FOAM, k.r_foam - 0.5, k.r_foam - 0.5, 64).translate((0, 0, k.z_ceiling))
+    foam = Manifold.cylinder(C.FOAM, k.r_foam - 0.5, k.r_foam - 0.5, 64).translate((0, 0, k.z_ceiling)) if k.r_foam > 0 else Manifold()      # none over a single round
     met = {nose: ov(b.lid + foam, r) for nose, r in b.rounds.items()}
     outer = [p for p in k.holes if math.hypot(*p) > k.r_foam]
     over = min(ov(b.lid, b.shapes[highest].translate((x, y, b.z[highest] + C.OVER_HEAD + 0.05))) for x, y in outer)        # every outer round meets the flat first
@@ -160,7 +164,7 @@ def clicks(b):
     k, out = b.k, {}
     end, root = C.tongue_size(k)
     x = (np.arange(200) + 0.5) / 200 * root                          # from the bump back to the root
-    high = np.minimum(k.z_deck - 0.5 - (k.z_rim - 0.6) + end + x, k.z_deck - 0.5)
+    high = np.minimum(k.z_deck - C.TONGUE_DOWN - (k.z_rim - C.TONGUE_LOW) + end + x, k.z_deck - C.TONGUE_DOWN)
     for name, off in (("thin", -FAT), ("", 0.0), ("fat", FAT)):
         t, press = C.TONGUE + 2 * off, C.PRESS + 2 * off
         inertia = high * t ** 3 / 12
@@ -262,7 +266,7 @@ def inlay_holds(b):
         numbers |= {"lifts_mm": up, "under_the_bar_mm": under}
         need(min(under.values()) >= HELD, wrong="its straight edge isn't under the bar's", printer=name, **numbers)
         out[name] = numbers
-    roof = solid_over(b.lid, circle(k.r_foam - 0.5), k.z_ceiling + C.FOAM)
+    roof = solid_over(b.lid, circle(k.r_foam - 0.5), k.z_ceiling + C.FOAM) if k.r_foam > 0 else solid_over(b.lid, circle(k.r_inlay), k.z_ceiling)
     need(roof >= SOLID, roof_over_the_foam_mm=roof)
     return {**out, "roof_over_the_foam_mm": roof}
 
@@ -389,8 +393,8 @@ def thick(b):
 CHECKS = {f.__name__: f for f in (whole, holds, stands, lid_room, turns, clicks, pulls, stacks, inlay_holds, ring_fits, prints, thick)}
 
 
-def all_checks(cid, tell=None) -> dict:
-    b = Built(cid)
+def all_checks(cid, tell=None, **other) -> dict:
+    b = Built(cid, **other)
     return run({name: (lambda f=f: f(b)) for name, f in CHECKS.items()}, tell)
 
 

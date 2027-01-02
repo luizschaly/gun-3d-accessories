@@ -103,10 +103,15 @@ def foot(cal, beside=BESIDE) -> float:
 
 
 def seat(cal, beside=BESIDE) -> Manifold:
-    """What a nose stands in, on a floor at 0: a low ring, a cone inside. The longest round's nose reaches the floor and stays beside the cone; a blunter one stands on the cone and so a little higher, a wadcutter on top of the ring. The more beside, the
+    """seat_line() as it goes round."""
+    return Manifold.revolve(CrossSection([seat_line(cal, beside)]), SEG)
+
+
+def seat_line(cal, beside=BESIDE) -> list[tuple[float, float]]:
+    """The outline [(radius, height), ...] of what a nose stands in, on a floor at 0: a low ring, a cone inside. The longest round's nose reaches the floor and stays beside the cone; a blunter one stands on the cone and so a little higher, a wadcutter on top of the ring. The more beside, the
     less high a blunt nose stands, and the further a round leans."""
     low, top = foot(cal, beside), BLUNT["flat"] * cal["bullet_diameter"] / 2 + SIDEWAYS
-    return Manifold.revolve(CrossSection([[(low, 0.0), (top + RIM_T, 0.0), (top + RIM_T, CONE * (top - low)), (top, CONE * (top - low))]]), SEG)
+    return [(low, 0.0), (top + RIM_T, 0.0), (top + RIM_T, CONE * (top - low)), (top, CONE * (top - low))]
 
 
 def hole_cutter(cal, thick: float) -> Manifold:

@@ -21,7 +21,8 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
   checks and the sums for a whole wall, `custom.py` the sizes Custom size may make (`custom.json`, from `measured.json`; `custom.py measure` measures again, about three hours: after a change to a front, a runner, a check or `calibers.json`), `build.py` the export and the config, with the hand-entered slicer estimates in `SLICED`. Parts for every caliber are in `models/v13/shared/`.
   `SLIDER_SIZE=width,depth,height`, `SLIDER_COUNT` and `SLIDER_SILICA=0` in the environment make all of it in another size (`module.py`); without them nothing changes. `tools/custom_truth.py` writes such a size's parts.
 - `products/pocket-can/`: a round can with a lid that turns shut, v1. Variants `insert` (with a coloured ring, the default) and `plain`.
-  In `generator/`: `can.py` the sizes and parts, `checks.py` the checks on the built meshes (`build.py` runs them for every caliber, about 2.5 min), `build.py` the export and the config, with the hand-entered slicer estimates in `SLICED`.
+  In `generator/`: `can.py` the sizes and parts, `checks.py` the checks on the built meshes (`build.py` runs them for every caliber, about 2.5 min), `build.py` the export and the config, with the hand-entered slicer estimates in `SLICED`, `custom.py` what the can's Custom size needs (`custom.json`): `can.py`'s numbers, and where the holes go for every count, which `layouts.js` (Node) looks for.
+  The layouts stay as long as a caliber's holes do; for all seven anew (delete `custom.json` first) about 10 min.
 - `products/cartridge-sorter/`: a machine that sorts fired, empty cases by their height, v7. Variants `insert` (crank) and `motor`.
   `generator/sorter.py` is the design: the shapes a case touches, and their numbers. `generator/parts.py` makes the printed parts from them,
   `generator/build.py` writes the models and the config, with the hand-entered slicer estimates in `SLICED`; run `tools/print_3mf.py` after it (it adds each plate's layout to the config).
@@ -55,7 +56,7 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
   cfg = CP.load("products/cartridge-slider/config.json")
   c = cfg["versions"]["v13"]["calibers"][0]; foam = dict(CP.variants(c))["foam"]
   ```
-- `products/cartridge-slider/custom.json` and `generator/measured.json`, `products/cartridge-inserts/custom.json`: written by each product's `generator/custom.py`.
+- `products/cartridge-slider/custom.json` and `generator/measured.json`, `products/cartridge-inserts/custom.json`, `products/pocket-can/custom.json`: written by each product's `generator/custom.py`.
 - `products/cartridge-sorter/live.json`: written by `generator/build.py`. `products/cartridge-sorter/pours/`: written by `simulation/record.py`. Never leave out a bad pour.
 - `products/*/models/**` (STL, 3MF, SVG, `checks.json`), `products/*/viewer-meshes/**`, `tools/estimates.json`.
   The STL files are not in git: a fresh clone has none until `tools/build_all.py` has run, and people get them from the GitHub releases.
@@ -91,7 +92,7 @@ git status                        # with no design change, nothing may differ
   `strength.cpp`: `sh tools/build_wasm.sh` first (it needs `pip install ziglang`), and both `node tools/strength_test.js` and `… plain`.
 - After a change to how `config.js` or `configpack.py` reads parts: `node tools/parts_test.js`; to `friction.js` or a product's rubs: `node tools/friction_test.js`.
 - After a change to `machine.js` or to the sorter: `node tools/live_test.js`.
-- After a change to `fit*.js`, `make*.js` or `letters.js`, to a tray's generator or to `calibers.json`: `node tools/custom_test.js` (about 15 min; `… sums` is the sums alone, `… tray` our own tray), and `node tools/site_test.js custom` (also after `custom.js`). The shapes are
+- After a change to `fit*.js`, `make*.js` or `letters.js`, to a tray's or the can's generator or to `calibers.json`: `node tools/custom_test.js` (about 22 min; `… sums` is the sums alone, `… tray` our own tray, `… can` our own can), and `node tools/site_test.js custom` (also after `custom.js`). The shapes are
   sliced by hand: after a change to them, slice some again.
 - After any change in `viewer/`, `site/` or `print/`: `node tools/site_test.js` (Playwright; over ten minutes without a graphics card, so run it
   in the background). It works every product, both variants, every page and step of the viewer, the printing list and its guide, a phone size, windows of every width, the styles,

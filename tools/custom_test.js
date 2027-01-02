@@ -4,6 +4,9 @@
 //   the least sizes its messages name, drawers that match, and the time it takes
 //   Then our current tray in any box: viewer/fit-tray.js with the numbers of its generator (custom.json), the counts and limits of the plan, today's own holes at today's size, and every hole's walls over 300 boxes at random
 // - tray: viewer/make-tray.js: at today's size each part against the generator's own (custom_truth.py), for every caliber, Standard and Foam; then other sizes, with and without the cassette, put together in a stack of two: nothing is in anything else's way, and every pin has its hole
+//   And our current can for any count: viewer/fit-can.js, its sizes, limits and words, and every layout of holes measured anew
+// - can: viewer/make-can.js: at today's count each part against the generator's own, for every caliber, with the coloured ring and plain, and at other counts too; then from one round to the most, put together: nothing is in anything's way from open to shut, three lugs hold the lid, one can stands on another;
+//   then the generator's own checks on three of them, and every tenth can only built
 // - shapes: viewer/make.js, in its worker, for the same calibers at small, usual and large sizes: whole parts of the size the plan says that print without supports, rounds that stand in them and touch nothing, names that read right,
 //   the cap's hold, the time it takes, and that Manifold's memory doesn't grow
 // - drawers: the same of a drawer, its frame and clips, from the least a caliber can have to 500 rounds; that the drawer runs to its stop and no further, comes out and goes in with its tongues pressed, and that clips join frames;
@@ -254,7 +257,7 @@ const PARTS = {
     // what can be read but not made is left out as what can't be read
     for (const entry of ["9mm-luger:400,300", "22-lr:40x50x40,50"]) { const f = Fit.match(ALL); same(t, `a link whose first can't be made, ${entry}`, [f.load(entry), f.text(), f.of("308-win").input], [[entry], "", null]); }
     { const f = Fit.match(ALL); same(t, "one of the others that can't be made", [f.load("9mm-luger:50,50;45-acp:400,300"), f.text()], [["45-acp:400,300"], "9mm-luger:50,50"]); }
-    trays();
+    trays(); cans();
   },
   async shapes() {
     const t = "shapes", { ask, lib, memory } = await worker(), M = lib.Manifold;
@@ -417,7 +420,7 @@ const PARTS = {
   async tray() {
     const t = "tray", { ask, lib, memory } = await worker(), wide = (w, d, more, id) => trayOf(w, d, { multiple: 1, ...more }, id);
     // ---- at today's size: the generator's own parts, within 1 mm³
-    const HIS = { tray: "insert", cassette: "centre-cassette", "cassette-lid": "centre-cassette-lid", rail: "rail-columns" }, kinds = TABLE.flatMap(c => [[c, false], [c, true]]), truth = await Promise.all(kinds.map(([c, foam]) => truthOf(c.id, foam))), off = [], coarse = []; let worst = 0;
+    const HIS = { tray: "insert", cassette: "centre-cassette", "cassette-lid": "centre-cassette-lid", rail: "rail-columns" }, kinds = TABLE.flatMap(c => [[c, false], [c, true]]), truth = await Promise.all(kinds.map(([c, foam]) => truthOf("insert", c.id, `foam=${+foam}`))), off = [], coarse = []; let worst = 0;
     for (const [i, [c, foam]] of kinds.entries()) {
       const plan = wide(86, 251, { multiple: TRAY.calibers[c.id].today.count, foam }, c.id), is = `${c.name} ${foam ? "Foam" : "Standard"}`, his = await truth[i], a = await ask({ plan }); if (a.error || !a.parts.length || plan.count !== his.count) { off.push(`${is}: ${a.error || `${plan.count}, ${a.parts.length} parts`}`); continue; }
       const mine = Object.fromEntries(a.parts.filter(p => !p.cut).map(p => { const m = solid(lib, p), q = posed(m, p); m.delete(); return [p.id, q]; })), sheet = a.parts.find(p => p.cut); if (sheet) padsOf(lib, plan, sheet.cut).forEach((m, k) => { mine[`pad ${k}`] = m; });
@@ -454,6 +457,39 @@ const PARTS = {
     const plan = wide(120, 180, { silica: false }), a = await ask({ plan, data: { insert: TRAY } }), now = together(lib, plan, a), tray = a.parts[0], rail = a.parts.find(p => p.id === "rail"), other = (part, more) => ({ ...a, parts: a.parts.map(p => p === part ? { ...p, ...more } : p) }), found = {
       "a column 0.5 to the side": other(rail, { places: rail.places.map(([x, y, z], i) => [x + (i ? 0 : .5), y, z]) }), "a column left out": other(rail, { places: rail.places.slice(1) }), "a column 0.2 higher": other(rail, { places: rail.places.map(([x, y, z]) => [x, y, z + .2]) }), "a tray 0.2 longer": other(tray, { P: tray.P.map((v, i) => i % 3 === 1 ? v * 1.0012 : v) }) };
     same(t, "one that is right passes", now, []); none(t, "one that isn't doesn't", Object.entries(found).filter(([, a]) => !together(lib, plan, a).length).map(([name]) => name));
+  },
+  async can() {
+    const t = "can", { ask, lib, memory } = await worker(), lone = T["308-win"], small = T["22-lr"], nine = T["9mm-luger"];
+    // ---- at today's count, and at some others: the generator's own parts, within 1 mm³
+    const HIS = { base: "base", lid: "lid", inlay: "inlay", ring: "ring", "lock-test-base": "test-lock-base", "lock-test-lid": "test-lock-lid" }, kinds = [...TABLE.flatMap(c => [true, false].map(ring => [c, 0, ring])), ...[[nine, 1], [nine, 6], [nine, 50], [small, 60], [small, topOf(small.id)], [lone, topOf(lone.id)], [T["357-mag"], 3]].map(([c, n]) => [c, n, true])];
+    const truth = await Promise.all(kinds.map(([c, n, ring]) => truthOf("pocket", c.id, `count=${n}`, `ring=${+ring}`))), off = [], coarse = []; let worst = 0;
+    for (const [i, [c, n, ring]] of kinds.entries()) {
+      const plan = canOf(n || CAN.calibers[c.id].today, { ring }, c.id), is = `${c.name} ${n || "today's"} ${ring ? "ring" : "plain"}`, his = await truth[i], a = await ask({ plan }); if (a.error || !a.parts.length || plan.count !== his.count) { off.push(`${is}: ${a.error || `${plan.count}, ${a.parts.length} parts`}`); continue; }
+      const mine = shutCan(lib, plan, a); if (Object.keys(mine).map(id => HIS[id]).sort().join() !== [...his.names].sort().join()) off.push(`${is}: ${Object.keys(mine)}`);
+      for (const [id, man] of Object.entries(mine)) { const other = solid(lib, his.read(HIS[id])), far = man.volume() + other.volume() - 2 * common(man, other); worst = Math.max(worst, far); if (!(far < 1)) off.push(`${is}, ${id}: ${far.toFixed(2)} mm³`); other.delete(); man.delete(); }
+      const b = await ask({ plan, fine: false }), box = p => { const m = solid(lib, p), { min, max } = m.boundingBox(); m.delete(); return [...min, ...max]; }, near = (p, q) => box(p).every((v, k) => Math.abs(v - box(q)[k]) < .25); if (b.error || b.fine || !a.fine || b.parts.some((p, k) => !near(p, a.parts[k])) || b.parts[0].I.length > a.parts[0].I.length * .7) coarse.push(`${is} ${b.error || ""}`);
+    }
+    none(t, "the parts are the generator's, within 1 mm³", off); ok(t, "at most", worst < 1, `${worst.toFixed(3)} mm³`); none(t, "the coarse ones are as large, with fewer faces", coarse);
+    // ---- put together: shut, open and between
+    const wrong = [], data = eighthCan(), look = async (c, count, ring = true, data) => { const plan = Fit.plan("pocket", { count, ring }, c, data || CAN), a = plan.error ? plan : await ask({ plan, ...(data && { data: { pocket: data } }) }); wrong.push(...(a.error ? [a.error] : turnedCan(lib, plan, a, data)).map(s => `${c.name} ${count}${ring ? "" : " plain"}: ${s}`)); };
+    for (const n of [1, 6, 20, 30, 50, 56]) await look(nine, n); for (const n of [50, 100, topOf(small.id)]) await look(small, n); for (const n of [1, topOf(lone.id)]) await look(lone, n); await look(T["357-mag"], 3); for (const [c, n] of [[nine, 30], [small, 1], [lone, 20]]) await look(c, n, false);
+    for (const n of [1, 15, topOf("made-up", data)]) await look({ ...EIGHTH, label: "MADE UP" }, n, true, data); await ask({ plan: canOf(1), data: { pocket: CAN } });
+    none(t, "each part is closed and in one piece; nothing is in the way from open to shut, three lugs hold the lid, and one can stands on another", wrong);
+    // ---- the generator's own checks on the page's parts
+    const sizes = [[nine, 20], [small, 56], [lone, 1]], said = await Promise.all(sizes.map(async ([c, count]) => {
+      const out = path.join(SCRATCH, `looks-${c.id}-${count}`), plan = canOf(count, {}, c.id), a = shutCan(lib, plan, await ask({ plan })), b = shutCan(lib, plan, await ask({ plan: canOf(count, { ring: false }, c.id) })), parts = {}; fs.mkdirSync(out);
+      for (const [name, man] of [["base-plain", b.base], ...Object.entries(a).map(([id, man]) => [HIS[id], man])]) { const { P, I } = meshOf(man); parts[name] = { corners: P.length / 3, triangles: I.length / 3 }; fs.writeFileSync(path.join(out, `${name}.bin`), Buffer.concat([P, I].map(x => Buffer.from(x.buffer, x.byteOffset, x.byteLength)))); } for (const man of [...Object.values(a), ...Object.values(b)]) man.delete();
+      fs.writeFileSync(path.join(out, "parts.json"), JSON.stringify({ parts })); return new Promise(done => execFile("python3", ["tools/custom_truth.py", "--looks", out, c.id, `count=${count}`], { cwd: root }, (e, told, err) => done(e ? told + err.slice(-900) || "failed" : "")));
+    })); none(t, "the can's own checks, of 9mm 20, .22 56 and .308 1", said.filter(Boolean));
+    // ---- a can of every tenth count, which stops at an open part or one in pieces; with the ring or plain, whole or coarse in turn
+    const open = []; let many = 0; for (const c of TABLE) for (let n = 1; n <= topOf(c.id); n++, many++) if (n % 10 === c.name.length % 10 || n === topOf(c.id)) { const a = await ask({ plan: canOf(n, { ring: many % 2 > 0 }, c.id), fine: many % 3 > 0 }); if (a.error) open.push(`${c.name} ${n}: ${a.error}`); } none(t, "every tenth count can be made", open);
+    // ---- the name on a small can, and one that can't be cut
+    const words = async (label, count) => { const plan = { ...canOf(count), label }, a = await ask({ plan }), v = shutCan(lib, plan, a).lid.volume(); return [v, a.says]; }, [both1, short1] = [await words("9MM LUGER", 1), await words("9MM", 1)], [both30, short30] = [await words("9MM LUGER", 50), await words("9MM", 50)];
+    ok(t, "where the letters would be too low to read only the number is on it", Math.abs(both1[0] - short1[0]) < 1e-3 && both30[0] < short30[0] - 1, JSON.stringify([both1[0] - short1[0], both30[0] - short30[0]])); same(t, "a character that isn't there is said", (await words("9мм", 12))[1], ["The name has a character that can’t be cut here."]);
+    // ---- and the judge, judged
+    const plan = canOf(20), a = await ask({ plan }), [base, lid] = a.parts, other = (part, by) => ({ ...a, parts: a.parts.map(p => p === part ? { ...p, at: p.at.map((v, i) => v + by[i]) } : p) }), cutLid = (() => { const { z } = CAN.calibers["9mm-luger"], { clear, up, lug, lid_land } = CAN.sizes, y = z.slope + clear - up, m = solid(lib, lid), n = m.subtract(lib.Manifold.cylinder(lid_land + lug + .2, plan.r.skirt, plan.r.skirt, 180).translate([plan.across / 2, plan.across / 2, z.top - y - lug - .1])); return { ...a, parts: a.parts.map(p => p === lid ? { ...p, ...meshOf(n) } : p) }; })();
+    same(t, "one that is right passes", turnedCan(lib, plan, a), []); none(t, "one that isn't doesn't", Object.entries({ "a lid 0.5 to the side": other(lid, [.5, 0, 0]), "a lid 0.3 lower": other(lid, [0, 0, -.3]), "a lid 0.6 higher": other(lid, [0, 0, .6]), "an inlay 0.4 higher": other(a.parts[2], [0, 0, .4]), "a lid without lugs": cutLid }).filter(([, a]) => !turnedCan(lib, plan, a).length).map(([name]) => name));
+    console.log(`     ${(memory() / 1048576).toFixed(0)} MB of memory`);
   },
 };
 
@@ -528,12 +564,39 @@ function trays() {
   const free = Fit.plan("insert", { width: 86, depth: 251, multiple: 1 }, all[7], data); ok(t, "the eighth in today's box", free.count > 40 && !wrongTray(free, { multiple: 1 }, data), free.error || `${free.count} ${wrongTray(free, { multiple: 1 }, data)}`);
 }
 
+// ------------------------------------------------------------------ our current can, its sums
+const CAN = JSON.parse(read("products/pocket-can/custom.json")); require("../viewer/fit-can.js");
+const canOf = (count, more = {}, id = "9mm-luger", data = CAN) => Fit.plan("pocket", { count, ring: true, ...more }, T[id], data), topOf = (id, data = CAN) => Math.max(...Object.keys(data.layouts[id]));
+// What is wrong with where a can's holes are, measured anew: 1.2 between two and to the neck's outside, 0.7 between two rims, and 0.85 to the room round each tongue, which is 1.55 deep in the neck and from 1.75 before the click to 6.5 behind it. And how large the largest empty circle is, of a hole
+function wrongHoles({ cal, holes, count, across }, { beside }) {
+  const half = (cal.cartridge.case_base_diameter + cal.clearance.over_case) / 2, neck = across / 2 - 4, at = holes.map(p => p.map(v => v - across / 2)), bad = [], rooms = [-90, 30, 150].flatMap(front => Array.from({ length: 60 }, (_, i) => { const a = front * Math.PI / 180 + (-1.75 + 8.25 * i / 59) / neck; return [(neck - 1.55) * Math.cos(a), (neck - 1.55) * Math.sin(a)]; }));
+  const near = (p, list) => list.reduce((m, q) => q === p ? m : Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1])), Infinity), all = list => Math.min(...at.map(p => near(p, list))), pair = all(at), out = Math.max(...at.map(p => Math.hypot(...p)));
+  if (at.length !== count) bad.push(`${at.length} holes`); if (pair < Math.max(2 * half + 1.2, cal.cartridge.rim_diameter + .7) - .0015) bad.push(`two ${pair} apart`); if (neck - out - half - beside < 1.2 - .006) bad.push(`${neck - out - half} to the neck's edge`); if (all(rooms) - half < .85 - .006) bad.push(`${all(rooms) - half} to a tongue`);
+  let gap = 0; for (let x = -neck; x < neck; x += half / 4) for (let y = -neck; y < neck; y += half / 4) { const edge = neck - 1.2 - Math.hypot(x, y); if (edge > gap) gap = Math.max(gap, Math.min(edge, near([x, y], at) - half, near([x, y], rooms))); } return { bad: bad.join(" and "), gap: gap / half };
+}
+function cans() {
+  const t = "sums", ids = TABLE.map(c => c.id), wide = count => canOf(count).across.toFixed(1);
+  same(t, "9mm: 12, 20, 30 and 50 rounds across, and how high", [[12, 20, 30, 50].map(wide), canOf(12).high.toFixed(1), canOf(50).high], [["57.1", "70.9", "83.8", "104.7"], "38.9", canOf(12).high]); same(t, "the smallest can holds 1 to 3", [1, 2, 3].map(wide), ["39.0", "39.0", "39.0"]);
+  same(t, "up to 75 mm across it is for a pocket: 22, not 23", [canOf(22).says, canOf(23).says, canOf(22).across < 75, canOf(23).across > 75], [[], ["For a bag rather than a pocket."], true, true]);
+  same(t, "up to 110 mm: 56, not 57, and the message names it", [canOf(56).error, canOf(56).most, canOf(57).error, canOf(500).error], [undefined, 56, "56 is the most 9mm Luger for a can up to 110 mm across.", "56 is the most 9mm Luger for a can up to 110 mm across."]);
+  none(t, "the most of every caliber is the last of its layouts, and no count before it is left out", ids.filter(id => { const top = topOf(id); return Object.keys(CAN.layouts[id]).length !== top || !canOf(top + 1, {}, id).error?.startsWith(`${top} is the most ${T[id].name} `) || canOf(top, {}, id).across > 110; }));
+  const now = canOf(19, {}, "22-lr"); same(t, "what a plan says of it", [now.kind, now.from, now.drawers, now.size, now.across.toFixed(1), now.label, now.beds.map(b => b.part), canOf(12, { ring: false }).beds.map(b => b.part).includes("ring"), [now.notes, now.warns]], ["pocket", "today", 1, [now.across, now.across, now.high], "47.9", ".22 LR", ["base", "lid", "inlay", "ring", "lock-test-base", "lock-test-lid"], false, [[], []]]);
+  const config = JSON.parse(read("products/pocket-can/config.json")), ready = Object.values(config.versions)[0].calibers; none(t, "at today's count it is as large as today's", ready.filter(c => { const k = expandCal(c, Object.values(config.versions)[0].templates, "insert"), own = CAN.calibers[c.id].today, p = canOf(own, {}, c.id); return !(k.capacity === own && p.size.every((v, i) => Math.abs(v - k.size[i]) < .011)); }).map(c => c.id));
+  const wrong = [], gaps = []; let many = 0; for (const c of TABLE) for (let n = 1; n <= topOf(c.id); n++, many++) { const plan = canOf(n, {}, c.id), { bad, gap } = wrongHoles(plan, CAN.calibers[c.id]); if (bad) wrong.push(`${c.name} ${n}: ${bad}`); if (n > 3 && plan.across > 39 && n !== CAN.calibers[c.id].today) gaps.push([gap, `${c.name} ${n}`]); }
+  none(t, "every layout: walls between the holes, to the neck's edge and to the tongues", wrong); gaps.sort((a, b) => b[0] - a[0]); const roomy = gaps.filter(([g]) => g > .95); ok(t, `${many} of them: a gap as large as a hole only where one or two fewer lie in a can that is full, or six round the middle`, many > 400 && roomy.length < 16 && gaps[0][0] < 1.4, `${roomy.length}: ` + gaps.slice(0, 3).map(([g, is]) => `${g.toFixed(2)} ${is}`).join(", "));
+  // ---- a made-up eighth, and one too thick for any can
+  const data = eighthCan(), plan = canOf(20, {}, "made-up", data), top = topOf("made-up", data); same(t, "an eighth caliber changes nothing of the seven", TABLE.filter(c => JSON.stringify(data.layouts[c.id]) !== JSON.stringify(CAN.layouts[c.id])), []); none(t, `the eighth: every count up to ${top}`, Array.from({ length: top }, (_, i) => wrongHoles(canOf(i + 1, {}, "made-up", data), data.calibers["made-up"]).bad).filter(Boolean)); ok(t, "at most 110 across", top > 20 && plan.across < 110 && /is the most Made-up/.test(canOf(top + 1, {}, "made-up", data).error));
+  const thick = JSON.parse(execFileSync("node", [path.join(root, "products/pocket-can/generator/layouts.js"), JSON.stringify({ ...CAN.asked["9mm-luger"], ask: "sizes", hole: 120, apart: 121.2 })])); same(t, "a hole too wide for any can ends with a message", [thick, canOf(1, {}, "9mm-luger", { ...CAN, layouts: { "9mm-luger": {} } }).error], [{ necks: [] }, "9mm Luger fits no can up to 110 mm across."]);
+}
+// The can's numbers and layouts with the made-up eighth caliber, as its generator writes them
+function eighthCan() { if (eighthCan.data) return eighthCan.data; const out = path.join(SCRATCH, "can.json"); withEighth(); python("products/pocket-can/generator/custom.py", out, path.join(SCRATCH, "calibers.json"), "quick"); return eighthCan.data = JSON.parse(fs.readFileSync(out)); }
+
 // ------------------------------------------------------------------ and its parts
-// The generator's tray, its parts by name: {count, read(file): {P, I}}
-function truthOf(id, foam) {
-  const out = path.join(SCRATCH, `${id}-${foam}`), run = () => new Promise((done, no) => execFile("python3", ["tools/custom_truth.py", out, "insert", id, `foam=${+foam}`], { cwd: root }, (e, _, said) => e ? no(new Error(said)) : done()));
+// What a generator makes, its parts by name: {count, names, read(file): {P, I}}
+function truthOf(kind, id, ...more) {
+  const out = path.join(SCRATCH, [kind, id, ...more].join("-")), run = () => new Promise((done, no) => execFile("python3", ["tools/custom_truth.py", out, kind, id, ...more], { cwd: root }, (e, _, said) => e ? no(new Error(said)) : done()));
   const mine = (truthOf.lanes ||= Array.from({ length: 4 }, () => Promise.resolve())), k = truthOf.next = ((truthOf.next ?? -1) + 1) % 4; mine[k] = mine[k].then(run);      // four at a time
-  return mine[k].then(() => { const { count, parts } = JSON.parse(fs.readFileSync(path.join(out, "parts.json"))); return { count, read: f => { const raw = fs.readFileSync(path.join(out, `${f}.bin`)), { corners, triangles } = parts[f], all = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length); return { P: new Float32Array(all, 0, corners * 3), I: new Uint32Array(all, corners * 12, triangles * 3) }; } }; });
+  return mine[k].then(() => { const { count, parts } = JSON.parse(fs.readFileSync(path.join(out, "parts.json"))); return { count, names: Object.keys(parts), read: f => { const raw = fs.readFileSync(path.join(out, `${f}.bin`)), { corners, triangles } = parts[f], all = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length); return { P: new Float32Array(all, 0, corners * 3), I: new Uint32Array(all, corners * 12, triangles * 3) }; } }; });
 }
 // The pads that a sheet has cut, where they lie in the tray: each path of it, its y turned up again and moved to its rectangle in the plan
 function padsOf(lib, { pads, size: [, , h] }, svg) {
@@ -570,10 +633,10 @@ async function worker(first) {                         // {ask, lib: its Manifol
   const src = read("viewer/manifold/manifold.js").replace("export default Module;", "").replace(/import\.meta\.url/g, "''").replace(/globalThis\.process/g, "undefined"), real = new Function(src + "\nreturn Module;")(), { instantiate } = WebAssembly;
   const answers = new Map(), room = { performance }; let lib, grown, asked = 0, stuck = false;
   WebAssembly.instantiate = async (...a) => { const r = await instantiate(...a); grown = Object.values((r.instance || r).exports).find(x => x instanceof WebAssembly.Memory); return r; };
-  globalThis.Module = o => real(o).then(m => lib = m); globalThis.postMessage = m => { if (stuck) { stuck = false; throw new Error("jammed"); } const w = answers.get(m.id); answers.delete(m.id); w(m); }; new Function(`(${require("../viewer/make.js")})({ insert: ${require("../viewer/make-tray.js")} });`)(); const hear = globalThis.onmessage, post = globalThis.postMessage;
+  globalThis.Module = o => real(o).then(m => lib = m); globalThis.postMessage = m => { if (stuck) { stuck = false; throw new Error("jammed"); } const w = answers.get(m.id); answers.delete(m.id); w(m); }; new Function(`(${require("../viewer/make.js")})({ insert: ${require("../viewer/make-tray.js")}, pocket: ${require("../viewer/make-can.js")} });`)(); const hear = globalThis.onmessage, post = globalThis.postMessage;
   const ask = m => { globalThis.postMessage = post; return new Promise(done => { answers.set(++asked, done); hear({ data: { id: asked, ...m } }); }); }, soon = first && ask({ plan: first });
   if (first) await new Promise(done => setTimeout(done, 20));
-  hear({ data: { wasm: new Uint8Array(zlib.gunzipSync(fs.readFileSync(path.join(root, "viewer/manifold/manifold.wasm.gz")))), letters: LETTERS, data: { insert: TRAY } } });
+  hear({ data: { wasm: new Uint8Array(zlib.gunzipSync(fs.readFileSync(path.join(root, "viewer/manifold/manifold.wasm.gz")))), letters: LETTERS, data: { insert: TRAY, pocket: CAN } } });
   await ask({ plan: { kind: "nothing" } }); WebAssembly.instantiate = instantiate; return { ask, lib, memory: () => grown.buffer.byteLength, early: await soon, jam: () => { stuck = true; } };
 }
 const LETTERS = (() => { try { return require("../viewer/letters.js"); } catch { return { glyphs: {} }; } })();
@@ -631,6 +694,23 @@ function checks(ask, lib) {
     none(t, "a round in every hole touches nothing, nor does another or a part", wrong.round); none(t, "and stands on its floor", wrong.stands); none(t, "no wall under 0.8, names left out", wrong.wall);
   }
   return { check, wrong, times, whole };
+}
+// A can's parts where they stand in it, shut, its axis at 0, 0
+const shutCan = (lib, { across }, { parts }) => Object.fromEntries(parts.map(p => { const m = solid(lib, p), q = posed(m, { ...p, at: [p.at[0] - across / 2, p.at[1] - across / 2, p.at[2]] }); m.delete(); return [p.id, q]; }));
+// What is wrong with a can's parts: each by itself, and together. Today's cans have a few edges in the air, shorter than 1.3 mm, and longer ones and corners only in what is cut 0.5 deep into the wall
+function turnedCan(lib, plan, a, data = CAN) {
+  const bad = [], used = [], keep = m => (used.push(m), m), split = m => keep(m).decompose().map(keep), M = { union: men => keep(lib.Manifold.union(men)), sphere: (...a) => keep(lib.Manifold.sphere(...a)), cylinder: (...a) => keep(lib.Manifold.cylinder(...a)) }, { across, ring, holes, cal, r, lock, beds } = plan, { z } = data.calibers[cal.id], { lug, press } = data.sizes, all = shutCan(lib, plan, a); if (!a.fine || a.says.length) bad.push(`it says ${a.says}`); if (a.parts.map(p => p.id).join() !== beds.map(b => b.part).join()) bad.push(`parts ${a.parts.map(p => p.id)}`);
+  a.parts.forEach((p, i) => {
+    const m = solid(lib, p), pieces = split(m).length, twice = pinchedEdges(p), { min, max } = m.boundingBox(), { w, d, h } = beds[i], want = p.id === "inlay" ? 2 : 1, hangs = printable(p).filter(h => { const long = /([\d.]+) mm/.exec(h), [x, y] = h.match(/(?:at|from) ([\d.]+),([\d.]+)/)?.slice(1).map(Number) || []; return !(Math.hypot(x + p.at[0] - across / 2, p.turn[0] ? p.at[1] - y - across / 2 : p.at[1] + y - across / 2) > r.out - .6 && (!long || +long[1] < 2.5)) && !(+long?.[1] < 1.3); }); if (m.status() !== "NoError" || pieces !== want || twice || p.group !== (/test/.test(p.id) ? "test" : "set") || p.qty !== 1 || !p.name || !/^[\w-]+\.stl$/.test(p.file)) bad.push(`${p.id}: ${m.status()}, ${pieces} pieces, ${twice} edges pinched`);
+    if (min.some(v => Math.abs(v) > .01) || [w, d, h].some((v, k) => max[k] > v + .02 || max[k] < v - .1)) bad.push(`${p.id}: ${max.map(v => v.toFixed(3))} for ${[w, d, h]}`); if (hangs.length) bad.push(`${p.id}: ${hangs}`);
+  });
+  const still = ring ? M.union([all.base, all.ring]) : all.base, bumps = M.union([-90, 30, 150].map(d => keep(M.sphere(2.2, 24).translate([r.neck * Math.cos(d * Math.PI / 180), r.neck * Math.sin(d * Math.PI / 180), z.bump])))), stiff = keep(still.subtract(bumps)), { lid, inlay } = all, heads = M.union(holes.map(([x, y]) => keep(M.cylinder(z.ceiling - .35 - z.deck - .5, cal.cartridge.rim_diameter / 2, cal.cartridge.rim_diameter / 2, 24).translate([x - across / 2, y - across / 2, z.deck + .5]))));
+  const say = (is, v, most) => { if (!(v <= most)) bad.push(`${is}: ${v.toFixed(3)} mm³`); }, way = Array.from({ length: 13 }, (_, i) => lock.turn * i / 12), up = (man, by, turn = 0) => keep(keep(man.rotate([0, 0, turn])).translate([0, 0, by]));
+  if (ring) say("the ring in the base", common(all.ring, all.base), .001); say("the inlay in the lid", common(inlay, lid), .001); for (const d of way) { say(`turned ${d.toFixed(0)}° from shut`, common(stiff, up(lid, 0, d)), .02); say(`its rounds, at ${d.toFixed(0)}°`, common(heads, up(lid, 0, d)), .001); } for (const d of [0, lock.turn]) say(`the bumps at ${d.toFixed(0)}°`, common(still, up(lid, 0, d)), .02);
+  const click = Math.max(...way.slice(1, -1).map(d => common(still, up(lid, 0, d)))); if (!(click > .05)) bad.push(`no click: ${click}`); for (const h of [.5, 1, 2, 4]) say(`lifted ${h} when open`, common(still, up(lid, h, lock.turn)), .02);
+  const held = split(still.intersect(up(lid, .5))).filter(m => m.volume() > .2).length; if (held !== 3) bad.push(`${held} lugs hold it`); for (const d of [-3, lock.turn + 3]) if (!(common(stiff, up(lid, 0, d)) > .1)) bad.push(`no stop at ${d.toFixed(0)}°`);
+  const next = up(all.base, z.top), under = M.union([lid, inlay]); say("one can on another", common(under, next), .001); if (!(common(under, up(next, -.05)) > 1)) bad.push("the next can rests on nothing"); if (Math.abs(M.union([under, all.base]).boundingBox().max[2] - plan.high) > .005) bad.push("not as high as the plan says");
+  for (const m of [...Object.values(all), ...used]) m.delete(); return bad;
 }
 // What of a part, as it lies, can't print without supports: faces that look down by more than 45° and aren't on the bed, unless there is a way across such a face that is a bridge: at most 12 mm, and held at both ends by what goes down from there
 function printable({ P, I }, longest = 12) {

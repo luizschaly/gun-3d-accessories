@@ -130,4 +130,5 @@ lid and foam disc stay at least 0.1 mm from every head; the inlay's halves go in
 ```
 python3 products/pocket-can/generator/build.py          # the models and config.json; then tools/print_3mf.py and what follows it in tools/build_all.py
 python3 products/pocket-can/generator/checks.py 9mm-luger
+python3 products/pocket-can/generator/custom.py         # custom.json: the numbers, and the holes for every count, for the can in other sizes in the viewer; after a change to can.py or calibers.json
 ```
