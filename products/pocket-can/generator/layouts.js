@@ -3,6 +3,7 @@
 //
 // sizes: {hole, apart, edge, wall, pocket, least, most}  -> {necks: [the neck's radius for 1, 2, … rounds]}, as long as it is at most `most`; least: the smallest neck
 // holes: {count, neck, quick, hole, apart, edge, wall, pocket}  -> {neck, holes: [[x, y], …]}, as evenly spread in a neck of that radius as it finds them, the front at -y; neck: a hundredth larger where the rounding had left too little; quick: from a few starts only, for a test
+//        from: [holes, …], layouts for as many rounds or more: then from those, each with as many holes left out as it has too many, in many ways, as they are, if that fits, and pushed apart. One for as many that fits stays as it is if it has no large gap, if the can is the smallest there is, or if the best found has a gap less than a twentieth smaller
 // hole: a hole's diameter; apart: two holes' middles; edge: from the neck's outside to a hole, and wall: without what stands beside the hole; pocket: {deep, from, to, near, wall, face}, the room round each of the three tongues: how far in from the neck, and along it from its bump, mm; a hole stays `wall` from it, and `face` more along its flat
 // side up to `near` past its ends: what is left at the deck's top, where a hole is wider, would be too thin there
 //
@@ -138,20 +139,33 @@ function gap(at, { hole, edge, pocket }, neck) {
   for (let s = half / 10; s > .01; s /= 2) for (let k = 0, [, x, y] = best; k < 8; k++) look(x + s * Math.cos(k * TAU / 8), y + s * Math.sin(k * TAU / 8));
   return best;
 }
-function spread({ count, neck, quick, ...exact }) {
-  const can = { ...exact, apart: exact.apart + .002, hole: exact.hole + .002 }, { apart, hole, edge } = can, half = hole / 2, r = neck - half - can.wall, wide = Math.max(apart, 2.28 * (neck - edge - .1 * half) / Math.sqrt(count)), own = size(count, exact), rnd = random(count * 7919 + 5), best = [];      // a little further apart than asked, for the rounding at the end; wide: as far as so many could be if they lay evenly, and some more
+function spread({ count, neck, quick, from: others, ...exact }) {
+  const can = { ...exact, apart: exact.apart + .002, hole: exact.hole + .002 }, { apart, hole, edge } = can, half = hole / 2, r = neck - half - can.wall, wide = Math.max(apart, 2.28 * (neck - edge - .1 * half) / Math.sqrt(count)), own = others ? null : size(count, exact), rnd = random(count * 7919 + 5), best = [];      // a little further apart than asked, for the rounding at the end; wide: as far as so many could be if they lay evenly, and some more
   const settle = (start, turns = 900) => {             // they push for a while, then less and less, and then only what is too near is put right
     const all = holes(start, can, { reach: wide * 1.25, all: true }); let worst = 9; for (let i = 0; i < turns; i++) { if (i % 20 === 0) all.list(); const left = turns - i; worst = all.forces(neck, wide, .15 * Math.min(1, Math.max(0, (left - 250) / 100))); if (left <= 250 && worst < 5e-4) break; all.step(.82, .3); }
     const at = all.all(), [room, ...where] = gap(at, can, neck), score = room + (worst < 6e-4 ? 0 : 1e3 + worst); if (!best.some(b => Math.abs(b.score - score) < 1e-3)) { best.push({ at, where, score }); best.sort((a, b) => a.score - b.score); best.length = Math.min(best.length, 12); }
   };
-  settle(own.at); for (const l of [...rings(count, apart), ...honeycomb(count, apart)]) { const r = neckOf(l.at, can, neck + .6); if (r) settle(turned(l.at, r.turn)); }
-  const fresh = (i, turns) => { const three = count > 3 && count % 3 !== 2 && i % 2 > 0, centre = three && count % 3 === 1, some = thrown(count, r, rnd, three, centre); settle(three ? [...some.flatMap(([x, y]) => COPIES.map(([c, s]) => [c * x - s * y, s * x + c * y])), ...(centre ? [[0, 0]] : [])] : some, turns); }, poor = () => best[0].score > (quick ? 1e3 : .95 * half); for (let i = 0; i < (quick ? 3 : 40); i++) fresh(i, 1100);      // poor: a gap nearly as large as a hole, or none that fits
+  const taken = others && without(others); if (taken === true) return { neck, holes: others.find(at => at.length === count) };
+  if (!others) { settle(own.at); for (const l of [...rings(count, apart), ...honeycomb(count, apart)]) { const r = neckOf(l.at, can, neck + .6); if (r) settle(turned(l.at, r.turn)); } }
+  function without(others) {                           // true: the one that is there is even enough
+    const all = [], seen = new Set(), look = (at, out) => { const key = [others.indexOf(at), ...[...out].sort((a, b) => a - b)].join(); if (seen.has(key)) return; seen.add(key); const left = at.filter((p, i) => !out.includes(i)); const fits = Math.max(...left.map(p => Math.hypot(...p))) <= neck - edge - exact.hole / 2 + .006 && wallToPockets(polar(left), exact, neck, 0) >= exact.pocket.wall - .006, [score, ...where] = gap(left, can, neck); all.push({ at: left, where, score, of: at, out, fits }); };
+    for (const at of others) {
+      const many = at.length - count; if (!many) { look(at, []); const now = all[all.length - 1]; if (now.fits && (now.score < .85 * half || neck <= exact.least)) return true; continue; }
+      let good = [[]]; for (let k = 1; k <= many; k++) {      // hole by hole, from the few that were best with one fewer out; and some at random
+        const from = all.length; for (const out of good) for (let i = 0; i < at.length; i++) if (!out.includes(i)) look(at, [...out, i]); const last = all.splice(from).sort((a, b) => a.score - b.score); good = last.slice(0, quick ? 1 : 4).map(l => l.out); if (k === many) all.push(...last);
+      }
+      for (let i = 0; many > 1 && i < (quick ? 3 : 60); i++) { const out = new Set(); while (out.size < many) out.add(Math.floor(rnd() * at.length)); look(at, [...out]); }
+    }
+    all.sort((a, b) => a.score - b.score); best.push(...all.filter(l => l.fits).slice(0, 6)); best.was = all.find(l => l.fits && l.at.length === l.of.length); for (const at of others) for (const l of all.filter(l => l.of === at).slice(0, quick ? 3 : 90)) settle(l.at); return false;
+  }
+  const fresh = (i, turns) => { const three = count > 3 && count % 3 !== 2 && i % 2 > 0, centre = three && count % 3 === 1, some = thrown(count, r, rnd, three, centre); settle(three ? [...some.flatMap(([x, y]) => COPIES.map(([c, s]) => [c * x - s * y, s * x + c * y])), ...(centre ? [[0, 0]] : [])] : some, turns); }, poor = () => best[0].score > (quick ? 1e3 : .95 * half); if (!others) for (let i = 0; i < (quick ? 3 : 40); i++) fresh(i, 1100);      // poor: a gap nearly as large as a hole, or none that fits
   for (let i = 0; i < (quick ? 3 : 120) || i < (best[0].score > 1e3 ? 300 : 2400) && poor(); i++) {      // the most crowded hole, or any, into the largest gap; or all of them shaken. Where that doesn't help, new starts in between, which push for longer
     if (i >= (quick ? 3 : 120) && i % 2) { fresh(i >> 1, 2500); continue; }
     const from = best[Math.floor(rnd() ** 1.5 * best.length)], at = from.at.map(p => [...p]), crowd = ([x, y]) => at.reduce((sum, [u, v]) => sum + Math.max(0, 1.2 * apart - Math.hypot(x - u, y - v)), 0), k = i % 3 ? Math.floor(rnd() * count) : at.map((p, j) => [crowd(p), j]).sort((a, b) => b[0] - a[0])[Math.floor(rnd() * 3) % count][1];
     if (i % 4 < 3) at[k] = from.where.map(v => v + rnd() - .5); for (const p of at) for (const a of [0, 1]) p[a] += (i % 4 < 3 ? .05 : .3) * apart * (rnd() - .5); settle(at);
   }
-  const lie = best[0].score < 1e3; return { neck: lie ? neck : Math.max(neck, Math.ceil(own.neck * 100 - 1e-6) / 100), holes: (lie ? best[0].at : own.at).map(p => p.map(v => Math.round(v * 1e3) / 1e3 + 0)) };      // where none settled, as they were pressed: full honeycombs
+  const now = others && best.was; if (now && best[0].score > .95 * now.score) best[0] = now;
+  const lie = best[0].score < 1e3; if (!lie && !own) throw new Error(`no room for ${count} in a neck of ${neck}`); return { neck: lie ? neck : Math.max(neck, Math.ceil(own.neck * 100 - 1e-6) / 100), holes: (lie ? best[0].at : own.at).map(p => p.map(v => Math.round(v * 1e3) / 1e3 + 0)) };      // where none settled, as they were pressed: full honeycombs
 }
 
 const { ask, ...told } = JSON.parse(process.argv[2]); console.log(JSON.stringify(ask === "sizes" ? { necks: sizes(told) } : spread(told)));

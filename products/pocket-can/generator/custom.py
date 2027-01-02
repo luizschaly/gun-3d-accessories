@@ -5,7 +5,7 @@
 viewer/fit-can.js works out a can with them and viewer/make-can.js makes its parts, by the rules of can.py written again: see there for what a number is for. After a change here, to can.py or to calibers.json write it again;
 tools/custom_test.js holds their parts against these. A number of the design stands in can.py and is only passed on here. What only other counts need stands here: SIZE and NEAR.
 
-layouts: {caliber: {count: {r: the can's radius, holes: [[x, y], ...]}}}, from one round to the most that fit SIZE["most"]; at today's count today's own. layouts.js looks for them (it needs Node), for a caliber like 9mm Luger about two minutes on 4 cores. So those that
+layouts: {caliber: {count: {r: the can's radius, holes: [[x, y], ...]}}}, from one round to the most that fit SIZE["most"]; at today's count today's own. A can is never wider than the one for a round more, but today's may be. layouts.js looks for them (it needs Node), for a caliber like 9mm Luger about two minutes on 4 cores. So those that
 custom.json has already stay, as long as the caliber's holes and the rules are the same; to have them looked for again, delete the file.
 """
 import json
@@ -58,7 +58,7 @@ def asks(cid, sizes):
     """What layouts.js is told of a caliber: two with the same have the same layouts."""
     k, room = C.can(cid), C.ROOM
     end, root = C.tongue_size(k)
-    return dict(hole=k.hole, apart=k.apart, wall=C.WALL, edge=round(C.WALL + C.BESIDE.get(cid, 0.0), 2), pocket=NEAR | {"deep": round(C.TONGUE + C.PRESS + room["behind"], 3), "from": -round(end + room["front"], 3), "to": root},
+    return dict(today=dict(count=len(k.holes), r=k.r, holes=places(k.holes)), hole=k.hole, apart=k.apart, wall=C.WALL, edge=round(C.WALL + C.BESIDE.get(cid, 0.0), 2), pocket=NEAR | {"deep": round(C.TONGUE + C.PRESS + room["behind"], 3), "from": -round(end + room["front"], 3), "to": root},
                 least=round(sizes["size"]["least"] / 2 - AROUND, 2), most=round(SIZE["most"] / 2 - AROUND, 2))
 
 
@@ -69,7 +69,7 @@ def found(asked):
 
 
 def layouts(wanted, known, quick=False):
-    """{caliber: its layouts} for {caliber: what it asks}, but for today's own; known: [(what was asked, the layouts), ...]."""
+    """{caliber: its layouts} for {caliber: what it asks}; known: [(what was asked, the layouts), ...]."""
     new = {json.dumps(w): w for w in wanted.values() if all(w != w_ for w_, _ in known)}
     for asked, necks in zip(new.values(), pmap(found, [dict(ask="sizes", **w) for w in new.values()])):
         known = [*known, (asked, {str(n): neck for n, neck in enumerate(necks["necks"], 1)})]
@@ -77,7 +77,29 @@ def layouts(wanted, known, quick=False):
     todo.sort(key=lambda t: -int(t[1]))              # the longest first
     for (at, count), got in zip(todo, pmap(found, [dict(ask="holes", quick=quick, count=int(count), neck=known[at][1][count], **known[at][0]) for at, count in todo])):
         known[at][1][count] = dict(r=round(got["neck"] + AROUND, 2), holes=got["holes"])
+    for at in sorted({at for at, _ in todo}):
+        asked, layout = known[at]
+        now = asked["today"]
+        if str(now["count"]) in layout:
+            layout[str(now["count"])] = dict(r=now["r"], holes=now["holes"])
+        again = second(asked, layout, quick)
+        for ask, got in zip(again, pmap(found, again)):
+            layout[str(ask["count"])] = dict(r=round(got["neck"] + AROUND, 2), holes=got["holes"])
     return {cid: dict(next(layout for w, layout in known if w == asked)) for cid, asked in wanted.items()}
+
+
+def second(asked, layout, quick):
+    """What to ask once every count has a layout: each again, no wider than any can for more rounds, from its own layout, those for one and for two more, and that of the can whose size it gets. One that has its size and no large gap stays."""
+    out, r, whose = [], math.inf, None
+    for count in sorted(map(int, layout), reverse=True):
+        own = layout[str(count)]["r"]
+        if count == asked["today"]["count"]:
+            own = min(own, r)                                        # today's stays as it is, and smaller cans are no wider than it
+        if own < r or whose is None:
+            r, whose = own, count
+        if count != asked["today"]["count"]:
+            out.append(dict(ask="holes", quick=quick, count=count, neck=round(r - AROUND, 2), **{"from": [layout[str(n)]["holes"] for n in dict.fromkeys((count, count + 1, count + 2, whose)) if str(n) in layout]}, **asked))
+    return sorted(out, key=lambda ask: -ask["count"])
 
 
 def wrong_with(cid, count, own, asked) -> str:
@@ -104,10 +126,6 @@ def main(out=OUT, calibers=None, quick=None):
     old = json.loads(OUT.read_text()) if OUT.exists() else {"asked": {}}
     known = [(asked, {count: own for count, own in old["layouts"][cid].items()}) for cid, asked in old["asked"].items()]
     made = layouts(wanted, [pair for i, pair in enumerate(known) if all(pair[0] != w for w, _ in known[:i])], bool(quick))
-    for cid, own in made.items():
-        k = C.can(cid)
-        if 2 * k.r <= SIZE["most"]:
-            own[str(len(k.holes))] = dict(r=k.r, holes=places(k.holes))
     bad = [text for cid, own in made.items() for count, layout in own.items() if (text := wrong_with(cid, int(count), layout, wanted[cid]))]
     assert not bad, bad
     line = lambda v: json.dumps(v, ensure_ascii=False, separators=(", ", ": "))      # noqa: E731

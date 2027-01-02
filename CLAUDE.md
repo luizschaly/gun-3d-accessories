@@ -22,7 +22,7 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
   `SLIDER_SIZE=width,depth,height`, `SLIDER_COUNT` and `SLIDER_SILICA=0` in the environment make all of it in another size (`module.py`); without them nothing changes. `tools/custom_truth.py` writes such a size's parts.
 - `products/pocket-can/`: a round can with a lid that turns shut, v1. Variants `insert` (with a coloured ring, the default) and `plain`.
   In `generator/`: `can.py` the sizes and parts, `checks.py` the checks on the built meshes (`build.py` runs them for every caliber, about 2.5 min), `build.py` the export and the config, with the hand-entered slicer estimates in `SLICED`, `custom.py` what the can's Custom size needs (`custom.json`): `can.py`'s numbers, and where the holes go for every count, which `layouts.js` (Node) looks for.
-  The layouts stay as long as a caliber's holes do; for all seven anew (delete `custom.json` first) about 10 min.
+  The layouts stay as long as a caliber's holes do; for all seven anew (delete `custom.json` first, also after a change to `layouts.js`) about 12 min.
 - `products/cartridge-sorter/`: a machine that sorts fired, empty cases by their height, v7. Variants `insert` (crank) and `motor`.
   `generator/sorter.py` is the design: the shapes a case touches, and their numbers. `generator/parts.py` makes the printed parts from them,
   `generator/build.py` writes the models and the config, with the hand-entered slicer estimates in `SLICED`; run `tools/print_3mf.py` after it (it adds each plate's layout to the config).

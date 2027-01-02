@@ -111,7 +111,7 @@ def torn(cs, r):
     for piece in cs.decompose():
         core = piece.offset(-r, JoinType.Round, quality=64)
         if parts := core.decompose():
-            out += sum(p.area() > 1e-4 for p in parts) - 1 + max(0, len(piece.to_polygons()) - 1 - (len(core.to_polygons()) - len(parts)))
+            out += max(0, sum(p.area() > 1e-4 for p in parts) - 1) + max(0, len(piece.to_polygons()) - 1 - (len(core.to_polygons()) - len(parts)))
     return out
 
 
