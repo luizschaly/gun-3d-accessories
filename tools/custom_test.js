@@ -478,7 +478,7 @@ const PARTS = {
       const b = await ask({ plan, fine: false }), box = p => p.P && JSON.stringify(["min", "max"].map(k => { const m = solid(lib, p), v = m.boundingBox()[k].map(x => x.toFixed(2)); m.delete(); return v; })); if (b.error || b.fine || !a.fine || b.parts.length !== a.parts.length || b.parts.some((p, k) => box(p) !== box(a.parts[k]))) coarse.push(`${is} ${b.error || ""}`);
     }
     none(t, `every part is the generator's, within 1 mm³, in ${jobs.length} drawers`, off); for (const [id, [v, is]] of Object.entries(most)) console.log(`     ${id}: ${v.toFixed(2)} mm³ at most, ${is}`); none(t, "the coarse ones are as large", coarse);
-    console.log(`     with posts elsewhere that carry as well: ${moved.length} of ${jobs.length}; the widest gap to one at most ${Math.max(0, ...moved.map(n => n.gap - n.was)).toFixed(2)} mm wider than the generator's; not as many: ${moved.filter(n => n.posts !== n.other).map(n => `${n.is}, ${n.posts}, not ${n.other}`).join("; ") || "none"}`);
+    console.log(`     with posts elsewhere that carry as well: ${moved.length} of ${jobs.length}; from under the deck to one on average at most ${Math.max(0, ...moved.map(n => n.far[0] - n.was[0])).toFixed(3)} mm farther than the generator's, and ${Math.max(0, ...moved.map(n => n.far[1] - n.was[1])).toFixed(2)} at the widest gap; more posts than it has: ${moved.filter(n => n.posts !== n.other).map(n => `${n.is}, ${n.posts}, not ${n.other}`).join("; ") || "none"}`);
     // ---- named and standing as the ready-made ones in config.json, and as many
     const ready = Object.values(JSON.parse(read("products/cartridge-slider/config.json")).versions)[0], where = [];
     for (const [id, foam] of [["9mm-luger", true], ["308-win", false]]) { const c = expandCal(ready.calibers.find(c => c.id === id), ready.templates, foam ? "foam" : "insert"); for (const front of ["knob", "pull"]) {
@@ -515,9 +515,11 @@ const PARTS = {
     let seed = 20270104, tries = 0; const random = (lo, hi) => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 0x6D2B79F5 | 0; return lo + (seed >>> 0) % (hi - lo + 1); }, start = made;
     while (made - start < 240 && tries++ < 4000) { const i = made - start, half = i % 3 ? 1 : 2; await look(TABLE[i % 7], frame(random(86 * half, 180 * half) / half, random(150 * half, 225 * half) / half, [45, 90, 90, random(45, 60), random(90, 100)][random(0, 4)], { front: i % 2 ? "knob" : "pull", foam: random(0, 1) > 0, silica: random(0, 2) > 0 }), i % 5 === 0); }
     none(t, `parts closed, in one piece and as large as the plan says, in ${made} drawers`, wrong); ok(t, "a few hundred of them", made > 240, `${made}, ${(memory() / 1048576).toFixed(0)} MB of memory`);
-    // ---- and the judge, judged: a tray without one of its posts doesn't carry as well
-    { const { parts } = await ask({ plan: sliderOf(frame(...TODAYS, { foam: false })) }), [[tray], [deck]] = ["tray", "hole-deck"].map(id => standing(lib, parts.find(p => p.id === id))), { min, max } = deck.boundingBox(), z = min[2] - .2, over = [min[0], min[1], max[0], max[1]], [x, y, r] = postsIn(tray, z)[0], less = tray.subtract(lib.Manifold.cylinder(200, r + .05, r + .05).translate([x, y, 2]));
-      const [whole, lame] = [tray, less].map(m => carried(lib, m, tray, z, over)); ok(t, "a tray that lacks a post is found", whole.gap === whole.was && (!lame || lame.gap > lame.was + GAP), lame ? `${lame.posts} posts, not ${lame.other}, and ${lame.gap.toFixed(1)} mm to one, not ${lame.was.toFixed(1)}` : ""); }
+    // ---- and the judge, judged: a tray that lacks a post is found, also where the widest gap stays as it is; and a post in a round's way
+    { const plan = sliderOf(frame(174, 155, 45, { foam: false, front: "pull", multiple: 1 })), { parts } = await ask({ plan }), [[tray], [deck]] = ["tray", "hole-deck"].map(id => standing(lib, parts.find(p => p.id === id))), { min, max } = deck.boundingBox(), z = min[2] - .2, over = [min[0], min[1], max[0], max[1]], posts = postsIn(tray, z);
+      const without = k => { const [x, y, r] = posts[k], less = tray.subtract(lib.Manifold.cylinder(200, r + .05, r + .05).translate([x, y, 2 - SLIDER.sizes.at[2]])); return carried(lib, less, tray, z, over); }, all = posts.map((_, k) => without(k)), blind = all.filter(n => n && n.far[1] <= n.was[1] + WIDER[1]).length;
+      ok(t, "a tray that lacks any one of its posts is found", asWell(carried(lib, tray, tray, z, over)) && !all.some(asWell) && all.every(n => !n || n.far[0] > n.was[0] + WIDER[0]), `${posts.length} tried; ${blind} leave the widest gap as it is`);
+      const [x, y] = plan.holes[20], bad = tray.add(lib.Manifold.cylinder(z + .2 - 2, 1.5, 1.5, 32).translate([x, y, 2])); ok(t, "a post in a round's way is found", !inTheWay(plan, tray).length && inTheWay(plan, bad).length === 1); }
     // ---- and the judge, judged: a kit that isn't the same on both sides of a plane is refused
     const bent = structuredClone(SLIDER); bent.kit.runner.grow.y[0][0] = 13.2; const no = await ask({ plan: sliderOf(frame(108, 200, 45)), data: { drawer: bent } }); ok(t, "a plane where a piece changes is refused", /runner is not the same on both sides of y 13.2/.test(no.error), no.error || "made");
   },
@@ -859,13 +861,20 @@ const sheetPaths = svg => [...svg.matchAll(/<path d="([^"]+)" ([^>]+)\/>/g)].map
 // Posts of a tray, [x, y, radius], in a cut right under what they carry
 const postsIn = (tray, z) => { const cut = tray.slice(z), all = cut.decompose(), out = []; for (const c of all) { const { min, max } = c.bounds(), r = (max[0] - min[0]) / 2; if (c.numContour() === 1 && r < 2.1 && Math.abs(c.area() / (Math.PI * r * r) - 1) < .02) out.push([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, r]); c.delete(); } cut.delete(); return out; };
 // Two places for a post that mirror each other are as good, and in the generator the last bit of a number decides; the first one taken decides on the next. So in other sizes than today's the browser's posts often stand elsewhere. What counts is that they carry as well:
-// {posts, other: how many, gap, was: the widest gap from anywhere under the deck or the pad to a post, mine and his}, or null if anything else in the tray differs, or a post is thinner than his thinnest. deck: [x0, y0, x1, y1]
-function carried(lib, mine, his, z, deck) {
-  const [a, b] = [mine, his].map(m => postsIn(m, z)), gap = posts => { let most = 0; for (let x = deck[0]; x <= deck[2]; x += .5) for (let y = deck[1]; y <= deck[3]; y += .5) { let near = Infinity; for (const [u, v, r] of posts) near = Math.min(near, Math.hypot(x - u, y - v) - r); most = Math.max(most, near); } return most; }, thin = posts => Math.min(...posts.map(p => p[2]));
+// {posts, other: how many, mine and his; far, was: from everywhere under the deck or the pad to the nearest post, [the mean, the most], mine and his}, or null if anything else in the tray differs, or a post is thinner than his thinnest. deck: [x0, y0, x1, y1]
+function carried(lib, mine, his, z, [x0, y0, x1, y1]) {
+  const [a, b] = [mine, his].map(m => postsIn(m, z)), thin = posts => Math.min(...posts.map(p => p[2])), nx = Math.ceil((x1 - x0) / .5), ny = Math.ceil((y1 - y0) / .5);      // the steps are even from side to side, or a mirror image would measure otherwise
+  const gaps = posts => { let sum = 0, most = 0; for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const x = x0 + i * (x1 - x0) / nx, y = y0 + j * (y1 - y0) / ny; let near = Infinity; for (const [u, v, r] of posts) near = Math.min(near, Math.hypot(x - u, y - v) - r); sum += near; most = Math.max(most, near); } return [sum / (nx + 1) / (ny + 1), most]; };
   const columns = lib.Manifold.union([...a, ...b].map(([x, y, r]) => lib.Manifold.cylinder(200, r + .05, r + .05, 48).translate([x, y, -50]))), [m, n] = [mine, his].map(t => t.subtract(columns)), far = m.volume() + n.volume() - 2 * common(m, n); [columns, m, n].forEach(x => x.delete());
-  return far < 1 && a.length && thin(a) > thin(b) - .02 ? { posts: a.length, other: b.length, gap: gap(a), was: gap(b) } : null;
+  return far < 1 && a.length && thin(a) > thin(b) - .02 ? { posts: a.length, other: b.length, far: gaps(a), was: gaps(b) } : null;
 }
-const GAP = .25;                                       // mm: as near as steps of 0.5 tell two gaps apart
+// Whether mine carry as well: as many posts, and neither the widest gap nor the mean one is wider. The widest alone is blind to a post that is missing elsewhere. The mean of 49 honest other places was at most 0.031 mm wider, that of 813 trays with one post left out at least 0.155
+const WIDER = [.08, .25], asWell = n => !!n && n.posts >= n.other && n.far.every((v, k) => v <= n.was[k] + WIDER[k]);      // mm: the mean, the most
+// The posts of a plan's tray that stand nearer to a round's rim than the generator lets them; tray: where it belongs in the frame. It looks right under the deck or the pad
+function inTheWay(plan, tray) {
+  const { post, pad, deck } = SLIDER.sizes.made, own = SLIDER.calibers[plan.cal.id], under = own && own.high - (plan.deck === "foam" ? pad.recess : deck.under + own.deck) - SLIDER.sizes.at[2]; if (!own) return [];
+  return postsIn(tray, under - .2).filter(([x, y, r]) => plan.holes.some(([u, v]) => Math.hypot(x - u, y - v) - r - plan.cal.cartridge.rim_diameter / 2 < post.free - .01)).map(([x, y]) => `a post at ${x.toFixed(1)}, ${y.toFixed(1)} stands in a round's way`);
+}
 // How far each part is from the generator's own, mm³: {id: far}; the clip where it prints, for his lies nowhere
 function farFrom(lib, plan, { parts }, his, swaps) {
   const [dx, dy, dz] = SLIDER.sizes.at, out = {};
@@ -874,7 +883,7 @@ function farFrom(lib, plan, { parts }, his, swaps) {
     if (p.cut) { const { min } = other.boundingBox(), { loops } = sheetPaths(p.cut)[0], flat = lib.CrossSection.evenOdd(loops), up = lib.Manifold.extrude(flat, SLIDER.sizes.made.pad.thick), lo = up.boundingBox().min; m = up.translate([min[0] - lo[0], min[1] - lo[1], p.at[2] + dz]); flat.delete(); up.delete(); }
     else if (p.id === "clip") { const { min } = other.boundingBox(), q = solid(lib, p); m = q.translate(min); q.delete(); }
     else { const all = standing(lib, p); m = all[0].translate([dx, dy, dz]); all.forEach(q => q.delete()); }
-    out[p.id] = Math.max(0, m.volume() + other.volume() - 2 * common(m, other)); if (p.id === "tray" && out.tray >= 1 && swaps) { const over = solid(lib, his.read(plan.deck === "foam" ? "foam-pad" : "hole-deck")), { min, max } = over.boundingBox(), n = carried(lib, m, other, min[2] - .2, [min[0], min[1], max[0], max[1]]); over.delete(); if (n && n.gap <= n.was + GAP) { swaps.push(n); delete out.tray; } } m.delete(); other.delete();
+    out[p.id] = Math.max(0, m.volume() + other.volume() - 2 * common(m, other)); if (p.id === "tray" && out.tray >= 1 && swaps) { const over = solid(lib, his.read(plan.deck === "foam" ? "foam-pad" : "hole-deck")), { min, max } = over.boundingBox(), n = carried(lib, m, other, min[2] - .2, [min[0], min[1], max[0], max[1]]); over.delete(); if (asWell(n)) { swaps.push(n); delete out.tray; } } m.delete(); other.delete();
   }
   return out;
 }
@@ -884,7 +893,7 @@ function madeRight(lib, plan, { parts }) {
   const bad = [], solids = parts.filter(p => !p.cut); if (solids.map(p => p.id).join() !== plan.beds.map(b => b.part).join() || parts.length - solids.length !== +(plan.deck === "foam")) bad.push(`parts ${parts.map(p => p.id)}`);
   solids.forEach((p, i) => {
     const m = solid(lib, p), pieces = m.decompose(), { min, max } = m.boundingBox(), { w, d, h } = plan.beds[i], twice = pinchedEdges(p), at = p.places || [p.at]; if (m.status() !== "NoError" || pieces.length !== 1 || twice || !["set", "column"].includes(p.group) || !p.name || !/^[\w-]+\.stl$/.test(p.file) || p.qty !== at.length || p.turns && p.turns.length !== at.length) bad.push(`${p.id}: ${m.status()}, ${pieces.length} pieces, ${twice} edges pinched, ${p.qty} at ${at.length}`);
-    if ([...min, max[0] - w, max[1] - d, max[2] - h].some(x => Math.abs(x) > .02)) bad.push(`${p.id}: ${min.map(v => v.toFixed(2))} to ${max.map(v => v.toFixed(2))}, not ${[w, d, h]}`); [m, ...pieces].forEach(x => x.delete());
+    if ([...min, max[0] - w, max[1] - d, max[2] - h].some(x => Math.abs(x) > .02)) bad.push(`${p.id}: ${min.map(v => v.toFixed(2))} to ${max.map(v => v.toFixed(2))}, not ${[w, d, h]}`); if (p.id === "tray") { const stands = standing(lib, p); bad.push(...inTheWay(plan, stands[0])); stands.forEach(x => x.delete()); } [m, ...pieces].forEach(x => x.delete());
   }); return bad;
 }
 // ---- and how they go together. All of a plan's parts where they belong, by part: {id: [solid, …]}, those of an upper drawer and of the right side after the others; the pad too
