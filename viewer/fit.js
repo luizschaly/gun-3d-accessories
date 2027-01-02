@@ -427,38 +427,49 @@ const Fit = (() => {
   // ------------------------------------------------------------------ drawers that match: the first caliber whose size is set leads, and the others have its size until they are changed by hand
   // Until one is set nobody leads, and there is no size to follow
   // As text, the leader first: 9mm-luger:108x175x90,50;45-acp:30,10: a frame's size or a count, then the multiple. Nothing before the first ";": nobody leads
-  function match(calibers) {
-    const cals = new Map(calibers.map(c => [c.id, c])), own = new Map(); let leader = null, input = null, shared = null;      // shared: the leader's size, as the others' input
-    function set(id, { follows, ...to }) {             // to: what can be made. It is its own from now on, also if it comes from of()
-      if (own.has(id) || leader && id !== leader) { own.set(id, to); return; }
-      const [width, depth, height] = to.by === "count" ? plan("drawer", to, cals.get(id)).size : [to.width, to.depth, to.height];
-      leader = id; input = to; shared = { by: "size", width, depth, height, multiple: to.multiple, follows: true };
+  // With data, the slider's custom.json, they are our own sliders. Then front, foam and silica are one choice for all of them, apart from their sizes and from the text, and a size that can't be made with it stays as it was typed, for the plan to say why. A leader of such a size leads nobody: until the choice lets it again, or until another is changed and leads in its place
+  function match(calibers, data) {
+    const cals = new Map(calibers.map(c => [c.id, c])), own = new Map(), chosen = { front: "knob", foam: true, silica: true }; let first = null, shared = null;      // first: {id, input}, the one that leads if it can be made; shared: its size then, as the others' input
+    const planned = (id, input) => plan("drawer", data ? { ...input, ...chosen } : input, cals.get(id), data);
+    function share() { const to = first?.input, size = to && (data || to.by === "count" ? planned(first.id, to).size : [to.width, to.depth, to.height]); if (!size) { shared = null; return; } const [width, depth, height] = size; shared = { by: "size", width, depth, height, multiple: to.multiple, follows: true }; }
+    function set(id, { follows, front, foam, silica, ...to }) {      // to: what can be made. It is its own from now on, also if it comes from of(), or it leads if nobody does
+      if (shared && id !== first.id) { own.set(id, to); return; }
+      if (first && first.id !== id) own.set(first.id, first.input); own.delete(id); first = { id, input: to }; share();
     }
     function of(id) {                                  // {input, own, leader, says}, and of one that follows clips: whether its frame is as high as the leader's, so that they clip side by side; input is null as long as there is no size to follow
-      if (id === leader) return { input, own: false, leader, says: "" };
+      const leader = shared && first.id; if (first && id === first.id) return { input: first.input, own: false, leader, says: "" };
       if (own.has(id)) return { input: own.get(id), own: true, leader, says: "Its own size." };
       if (!shared) return { input: null, own: false, leader, says: "" };
-      const cal = cals.get(id), [wide, deep, high] = leastFrame(cal, circle(cal)), lead = `your ${cals.get(leader).name} drawer`, follower = { input: shared, own: false, leader };
-      if (wide > shared.width || deep > shared.depth) return { ...follower, clips: false, says: `The size of ${lead} is too small for it.` };
-      if (high > shared.height) return { ...follower, input: { ...shared, height: high }, clips: false, says: `As wide and deep as ${lead}, but ${high} mm high, for the longer round: it stacks on the others, but doesn’t clip beside them.` };
+      const cal = cals.get(id), lead = `your ${cals.get(leader).name} drawer`, follower = { input: shared, own: false, leader }, none = { ...follower, clips: false }, taller = (high, clips) => ({ ...none, input: { ...shared, height: high }, says: `As wide and deep as ${lead}, but ${high} mm high, for the longer round: it stacks on the others, ${clips}.` });
+      if (data) {
+        const high = kinds.drawer.high(cal, data, shared.height), to = { ...shared, height: high }; if (planned(id, to).error) return { ...none, input: to, says: `It can’t have the size of ${lead}.` };
+        if (high > shared.height) return taller(high, "and clips beside them where the bottoms are level");
+      } else {
+        const [wide, deep, high] = leastFrame(cal, circle(cal)); if (wide > shared.width || deep > shared.depth) return { ...none, says: `The size of ${lead} is too small for it.` };
+        if (high > shared.height) return taller(high, "but doesn’t clip beside them");
+      }
       return { ...follower, clips: true, says: `Same size as ${lead}: they stack.` };
     }
+    function choice(to) {                              // gives {front, foam, silica}; with some of them, or a front alone, it is theirs from now on
+      if (to) { Object.assign(chosen, typeof to === "string" ? { front: to } : to); share(); } return { ...chosen };
+    }
     const line = (id, { by, width, depth, height, count, multiple }) => `${id}:${by === "count" ? count : [width, depth, height].join("x")},${multiple}`;
-    const text = () => leader || own.size ? [leader ? line(leader, input) : "", ...[...own].map(([id, to]) => line(id, to))].join(";") : "";
-    function entryOf(entry) {                          // {id, input}, or null where it can't be read or made
+    const text = () => first || own.size ? [first ? line(first.id, first.input) : "", ...[...own].map(([id, to]) => line(id, to))].join(";") : "";
+    function entryOf(entry) {                          // {id, input}, or null where it can't be read, or without data can't be made
       const [, id, sizes, multiple] = /^(.+):([^:,]+),([^:,]+)$/.exec(entry) || [], [width, depth, height, more] = (sizes || "").split("x"), by = depth === undefined ? "count" : "size";
       if (!cals.has(id) || more !== undefined) return null;
       const { input } = read("drawer", { by, width, depth, height, count: width, multiple });
-      return input && !plan("drawer", input, cals.get(id)).error ? { id, input } : null;
+      return input && (data || !planned(id, input).error) ? { id, input } : null;
     }
     function load(string) {                            // in place of what there was; gives what of it can't be used. If that is the first, nobody leads: the others' sizes are their own and no one else's
-      leader = input = shared = null; own.clear();
-      return String(string).split(";").filter((entry, i) => {
-        const one = entryOf(entry); if (!one || one.id === leader || own.has(one.id)) return entry !== "";
-        if (i) own.set(one.id, one.input); else set(one.id, one.input); return false;
+      first = null; own.clear();
+      const left = String(string).split(";").filter((entry, i) => {
+        const one = entryOf(entry); if (!one || first?.id === one.id || own.has(one.id)) return entry !== "";
+        if (i) own.set(one.id, one.input); else first = one; return false;
       });
+      share(); return left;
     }
-    return { set, of, follow: id => { if (leader) own.delete(id); }, text, load };      // follow: with nobody to match, it keeps its size
+    return { set, of, follow: id => { if (shared) own.delete(id); }, text, load, choice };      // follow: with nobody to match, it keeps its size
   }
 
   return { read, plan, bed, match, kinds, sums: { HAIR, up, round, largest, smallest, tooFew, upTo } };      // sums: what the files of the kinds share

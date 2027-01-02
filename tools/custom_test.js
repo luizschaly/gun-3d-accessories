@@ -5,6 +5,7 @@
 //   Then our current tray in any box: viewer/fit-tray.js with the numbers of its generator (custom.json), the counts and limits of the plan, today's own holes at today's size, and every hole's walls over 300 boxes at random
 // - tray: viewer/make-tray.js: at today's size each part against the generator's own (custom_truth.py), for every caliber, Standard and Foam; then other sizes, with and without the cassette, put together in a stack of two: nothing is in anything else's way, and every pin has its hole
 //   And our current can for any count: viewer/fit-can.js, its sizes, limits and words, and every layout of holes measured anew
+//   And our current slider in any frame: viewer/fit-drawer.js, its counts, holes, limits, strength and words, against the slider's own config, its generator and the map of its limits (custom.json); what every message suggests is typed back in; and sliders that match
 // - can: viewer/make-can.js: at today's count each part against the generator's own, for every caliber, with the coloured ring and plain, and at other counts too; then from one round to the most, put together: nothing is in anything's way from open to shut, three lugs hold the lid, one can stands on another;
 //   then the generator's own checks on three of them, and every tenth can only built
 // - shapes: viewer/make.js, in its worker, for the same calibers at small, usual and large sizes: whole parts of the size the plan says that print without supports, rounds that stand in them and touch nothing, names that read right,
@@ -109,7 +110,7 @@ function pocketsByTrying(hole, count) {
 }
 
 const PARTS = {
-  sums() {
+  async sums() {
     const t = "sums", size = (width, depth, height, multiple = 50) => ({ by: "size", width, depth, height, multiple }), says = (plan, re) => plan.says.some(s => re.test(s));
     // ---- reading
     same(t, "commas, spaces and mm are read", Fit.read("insert", { width: "90,5", depth: " 255mm", multiple: "50" }).input, { width: 90.5, depth: 255, multiple: 50 });
@@ -246,18 +247,18 @@ const PARTS = {
     same(t, "the rest of it is not", [lost.load("9mm-luger:108x175x90,50;45-acp:5x5x5,50;nope;22-lr:100,50;22-lr:50,50"), lost.text()], [["45-acp:5x5x5,50", "nope", "22-lr:50,50"], "9mm-luger:108x175x90,50;22-lr:100,50"]);
     const alone = Fit.match(ALL), gone = alone.load("9mm-luger:5x5x5,50;45-acp:108x175x90,50;22-lr:100,50"); same(t, "the first broken: the others keep their own, and nobody leads", [gone, alone.of("45-acp"), alone.of("22-lr").own, alone.of("9mm-luger").input, alone.of("308-win").input], [["9mm-luger:5x5x5,50"], { input: A, own: true, leader: null, says: "Its own size." }, true, null, null]);
     const linked = Fit.match(ALL); same(t, "and so it is in its own link", [linked.load(alone.text()), ids.map(linked.of)], [[], ids.map(alone.of)]); alone.follow("45-acp"); ok(t, "with nobody to match it keeps its size", alone.of("45-acp").own);
-    alone.set("45-acp", B); alone.set("9mm-luger", A); same(t, "the next one set leads", [alone.of("45-acp").input, alone.of("308-win").leader], [B, "9mm-luger"]);
+    alone.set("45-acp", B); same(t, "the next one set leads, also one that had its own", [alone.of("45-acp").own, alone.of("308-win").leader, alone.of("308-win").input.width, alone.of("22-lr").own], [false, "45-acp", 120, true]);
     // nobody leads until somebody sets a size
     const open = Fit.match(ALL); same(t, "looking at the others makes nobody lead", [ids.filter(id => open.of(id).input || open.of(id).leader || open.of(id).says), open.text()], [[], ""]);
     open.set("308-win", B); same(t, "the first one set leads, whichever it is", [open.of("308-win").own, open.of("308-win").leader, open.text()], [false, "308-win", "308-win:120x200x100,25"]);
     none(t, "and all the others follow it", ids.filter(id => id !== "308-win" && !(open.of(id).leader === "308-win" && open.of(id).input.width === 120 && !open.of(id).own)));
     open.set("9mm-luger", A); same(t, "the second one set has its own", [open.of("9mm-luger").own, open.of("45-acp").leader], [true, "308-win"]);
-    same(t, "nothing that only the page's first showing had is left", Object.keys(open).sort(), ["follow", "load", "of", "set", "text"]);
+    same(t, "nothing that only the page's first showing had is left", Object.keys(open).sort(), ["choice", "follow", "load", "of", "set", "text"]);
     const usual = Fit.match(ALL); usual.set("9mm-luger", { by: "count", count: 50, multiple: 50 }); same(t, "one that follows says whether it clips beside", ["45-acp", "22-lr"].map(id => usual.of(id).clips), [false, true]);
     // what can be read but not made is left out as what can't be read
     for (const entry of ["9mm-luger:400,300", "22-lr:40x50x40,50"]) { const f = Fit.match(ALL); same(t, `a link whose first can't be made, ${entry}`, [f.load(entry), f.text(), f.of("308-win").input], [[entry], "", null]); }
     { const f = Fit.match(ALL); same(t, "one of the others that can't be made", [f.load("9mm-luger:50,50;45-acp:400,300"), f.text()], [["45-acp:400,300"], "9mm-luger:50,50"]); }
-    trays(); cans();
+    trays(); cans(); await drawers();
   },
   async shapes() {
     const t = "shapes", { ask, lib, memory } = await worker(), M = lib.Manifold;
@@ -592,6 +593,112 @@ function cans() {
 }
 // The can's numbers and layouts with the made-up eighth caliber, as its generator writes them
 function eighthCan() { if (eighthCan.data) return eighthCan.data; const out = path.join(SCRATCH, "can.json"); withEighth(); python("products/pocket-can/generator/custom.py", out, path.join(SCRATCH, "calibers.json"), "quick"); return eighthCan.data = JSON.parse(fs.readFileSync(out)); }
+
+// ------------------------------------------------------------------ our current slider, its sums
+const SLIDER = JSON.parse(read("products/cartridge-slider/custom.json")); require("../viewer/fit-drawer.js");
+const sliderOf = (input, id = "9mm-luger", data = SLIDER) => Fit.plan("drawer", { multiple: 50, by: input.count ? "count" : "size", ...input }, T[id], data), frame = (width, depth, height, more = {}) => ({ width, depth, height, ...more });
+// What a message suggests, as inputs, each with the count it promises or 0: read from its words alone
+function suggested(says, input, size = []) {
+  const ways = [], [w, d, h] = [input.width, input.depth, input.height], sides = { wide: "width", deep: "depth", high: "height" }, other = { knob: "pull", pull: "knob" }[input.front || "knob"], add = (more, count = 0) => ways.push([{ ...input, ...more }, count]); let m;
+  if (m = /nter (\d+)(?: by multiples of (\d+))?, and print (\w+)\./.exec(says)) add({ count: +m[1], multiple: m[2] ? +m[2] : input.multiple }, +m[1]);
+  if (/[Uu]se the (knob|pull)/.test(says)) { const use = /[Uu]se the (knob|pull)/.exec(says)[1]; if (use !== other) ways.push([null, 0]); add({ front: use }); }
+  if (m = /by size: (\d+) × (\d+) × (\d+) mm/.exec(says)) ways.push([{ by: "size", width: +m[1], depth: +m[2], height: +m[3], multiple: input.multiple, front: input.front, silica: input.silica }, -input.count]);
+  if (input.by === "count") return ways;
+  const less = /[Uu]se a multiple of (\d+)/.exec(says), multiple = less ? +less[1] : input.multiple, at = {};
+  for (const [, v, side] of says.replace(/ mm/g, "").matchAll(/(\d+) (wide|deep|high)/g)) at[sides[side]] = +v;
+  if (/^Only|too heavy/.test(says)) { if (less) add({ multiple }, multiple); if (Object.keys(at).length) add(at); return ways; }
+  if (m = /nearest is (\d+) × (\d+) × (\d+)/.exec(says)) add({ width: +m[1], depth: +m[2], height: +m[3], multiple });
+  else if (m = /can’t be [\d.]+ mm wide\..* (\d+) or (\d+)\.$|can’t be [\d.]+ mm wide\. Use (\d+) or (\d+)/.exec(says)) for (const v of m.slice(1).filter(Boolean)) add({ width: +v });
+  else {
+    const ranges = [...says.matchAll(/(?:(\d+) to )?(\d+)(?: mm high, or|\.)/g)], two = /(?:(\d+) to )?(\d+) mm high, or (?:(\d+) to )?(\d+)/.exec(says);
+    if (two) for (const v of two.slice(1).filter(Boolean)) add({ ...at, height: +v, multiple }); else if (Object.keys(at).length) add({ ...at, multiple });
+    if (ranges.length && Object.keys(at).length === 1 && (m = /, or (\d+)\.$/.exec(says)) && !two && +m[1] !== Object.values(at)[0]) ways.push([null, 0]);
+  }
+  return ways;
+}
+// What is wrong with a slider's plan: looked up anew in the map, and its holes measured
+function wrongDrawer(plan, input, data = SLIDER) {
+  const { limits, sizes, calibers } = data, { size: [w, d, h], each, drawers: two, count, most, holes, cal, front, silica } = plan, g = each * cal.round_g, own = calibers[cal.id], bad = [], within = (x, [a, b]) => x >= a && x <= b;
+  if (count !== each * two || holes.length !== each || each > most / two || !input.follows && each % input.multiple || input.by === "count" && count < input.count) bad.push(`${count} of ${most} in ${two}, ${holes.length} holes`);
+  const low = h < 90 || two > 1, boxes = (two > 1 ? limits.two : limits.fronts)[front].filter(b => within(w, b.w) && within(h, b.h) && b.load * 1000 >= g - 1e-6), t = limits.carries[low ? "low" : "tall"], i = t.w.findIndex(v => v >= w), deep = t.d.flatMap((v, k) => v === d || v < d && t.d[k + 1] > d || v > d && t.d[k - 1] < d ? [k] : []);
+  if (!boxes.length || !within(d, limits.depth) || g > 2500 || deep.some(k => t.least[i][k] < g - 1e-6) || (two > 1) !== (h === 90 && w <= 115 && own.needs <= 45) || own.needs > (two > 1 ? 45 : h)) bad.push("outside the map");
+  if (!(plan.strength.least >= 2.795) || plan.strength.least < 2.995 !== plan.warns.some(s => /weaker/.test(s)) || plan.strength.least > Math.max(...boxes.map(b => b.times)) + .006 || deep.some(k => t.good[i][k] < g) && plan.strength.least >= 3.006) bad.push(`strength ${plan.strength.least} at its ${plan.strength.at}`);
+  const [x0, y0, wide, long] = own.place[silica ? "silica" : "bare"], [ax, ay] = sizes.at, xs = holes.map(p => p[0] + ax - x0), ys = holes.map(p => p[1] + ay - y0), E = 1e-6; let near = Infinity; holes.forEach((p, a) => { for (let b = 0; b < a; b++) near = Math.min(near, Math.hypot(p[0] - holes[b][0], p[1] - holes[b][1])); });
+  if (Math.min(...xs) < -E || Math.min(...ys) < -E || Math.max(...xs) > wide + w - 108 + E || Math.max(...ys) > long + d - 175 + E || near < own.apart - E || Math.abs(near - plan.layout.hole - plan.layout.wall) > .0011) bad.push(`holes ${near} apart`);
+  if (/\d g\b|kg|hour/.test([...plan.says, ...plan.notes, ...plan.warns].join(" "))) bad.push("a weight or a time"); if (plan.beds.some(b => ![b.w, b.d, b.h].every(v => v > 0 && Number.isFinite(v)))) bad.push("a size that is none");
+  return bad.join(" and ");
+}
+// Python in the slider's generator, in a slider of another size: the lines given, with CU its custom.py; gives what they print
+const inSlider = lines => new Promise((done, no) => execFile("python3", ["-c", ["import sys, json, os", `sys.path.insert(0, ${JSON.stringify(path.join(root, "products/cartridge-slider/generator"))})`, ...lines].join("\n")], { cwd: root, maxBuffer: 1 << 26 }, (e, out, said) => e ? no(new Error(said)) : done(JSON.parse(out.trim().split("\n").at(-1)))));
+async function drawers() {
+  const t = "sums", ids = TABLE.map(c => c.id), low = ["9mm-luger", "38-tpc", "45-acp", "22-lr"], tall = ids.filter(id => !low.includes(id)), is = p => p.error || `${p.frame.join("×")} ${p.count} in ${p.drawers}`, count = (n, id, more = {}) => is(sliderOf({ count: n, ...more }, id));
+  // ---- by count
+  same(t, "the slider: 50 of 9mm, and of the longer ones", ["9mm-luger", ...tall].map(id => count(50, id)), ["108×175×45 50 in 1", ...tall.map(() => "108×175×90 50 in 1")]);
+  same(t, "100 of 9mm is today's, 100 of .22 one low drawer, 200 today's", [count(100, "9mm-luger"), count(100, "22-lr"), count(200, "22-lr")], ["108×175×90 100 in 2", "108×175×45 100 in 1", "108×175×90 200 in 2"]);
+  same(t, "150 of 9mm: too heavy with the knob, one drawer with the pull", [count(150, "9mm-luger"), count(150, "9mm-luger", { front: "pull" })], ["With the knob 150 rounds of 9mm Luger are too heavy for one drawer. Use the pull, or enter 50, and print three.", "177×175×45 150 in 1"]);
+  same(t, "100 of .308", count(100, "308-win"), "100 rounds of .308 Winchester are too heavy for one drawer. Enter 50, and print two.");
+  same(t, "a count that is no multiple, and one that no even rows make", [sliderOf({ count: 80 }, "22-lr").says, sliderOf({ count: 58, multiple: 1 }).says], [["80 isn’t a multiple of 50, so this drawer holds 100."], ["58 don’t fill even rows, so this drawer holds 59."]]);
+  // ---- by size
+  const config = JSON.parse(read("products/cartridge-slider/config.json")), version = Object.values(config.versions)[0], ready = Object.fromEntries(version.calibers.map(c => [c.id, expandCal(c, version.templates, "foam")]));
+  const today = Object.fromEntries(ids.map(id => [id, sliderOf(frame(108, 175, 90), id)])), off = (p, c) => Math.max(...p.holes.flatMap((h, i) => [Math.abs(h[0] - c.holes[i][0] - 10.35), Math.abs(h[1] - c.holes[i][1])]));
+  none(t, "108 × 175 × 90 is today's slider for all seven: its rounds, drawers and holes", ids.filter(id => { const p = today[id], c = ready[id]; return !(p.count === c.capacity && p.drawers === c.drawers.length && p.each === SLIDER.calibers[id].today.count && off(p, c) < .0051 && p.warns.length === 1 && p.strength.least >= 3); }));
+  const nine = today["9mm-luger"]; same(t, "what a plan says of it", [nine.kind, nine.from, nine.drawers, nine.each, nine.bay, nine.deck, nine.front, nine.silica, nine.stretch, nine.cord, nine.foam, nine.notes, nine.warns], ["drawer", "today", 2, 50, "low", "foam", "knob", true, { dw: 0, dd: 0, dh: 0, joint: [92, 92, 36] }, [281, 90, 281, 90, 9, 9], [], ["The knob stands out 25 mm more."], ["Always tie it to a wall: with a drawer out, a frame tips."]]);
+  { const words = JSON.stringify(ready["9mm-luger"]) + JSON.stringify(ready["308-win"]), said = [...nine.cord.slice(0, 2), ...today["308-win"].cord, ...sliderOf(frame(108, 175, 90, { front: "pull" })).foam.slice(0, 1)]; none(t, "the cords and the strip are as long as the slider's own steps say", said.filter(mm => !words.includes(`${mm} mm`))); }
+  const kinds = sliderOf(frame(108, 175, 45, { foam: false, front: "pull", silica: false })); same(t, "the other kind, the other front, no cassette", [kinds.deck, kinds.foam.length, kinds.cord, kinds.beds.map(b => b.part), kinds.notes[1]], ["standard", 1, [], ["frame", "runner", "runner-stop", "runner-spring", "tray", "hole-deck", "front-pull", "card-pull", "clip", "base", "cover-plain", "tie", "pin"], "Without the silica cassette nothing dries the air, and one can’t be added later: the tray is another."]);
+  same(t, "room of the cassette: .45 in 150 × 200 × 45 with the pull", [true, false].map(silica => sliderOf(frame(150, 200, 45, { front: "pull", silica }), "45-acp").count), [50, 100]);
+  { const p = sliderOf(frame(140, 220, 90), "308-win"); same(t, "the largest multiple light enough, and it says so", [p.count, p.says, p.warns.length], [50, ["100 would fit this frame, but 50 are the most that isn’t too heavy."], 2]); }
+  same(t, "75 high: the low ones and the tall ones", [sliderOf(frame(108, 175, 75)).error, sliderOf(frame(108, 175, 75, { front: "pull" })).error], ["With the knob a frame this wide is 45 to 54 mm high, or 90 to 98.", "With the pull a frame this wide is 45 to 60 mm high, or 90 to 98."]);
+  same(t, "90 wide with the knob, with the pull it is one", [sliderOf(frame(90, 175, 45)).error, is(sliderOf(frame(90, 175, 45, { front: "pull" })))], ["With the knob a frame is at least 108 mm wide. Use the pull, or 108.", "90×175×45 50 in 1"]);
+  same(t, "all that is wrong at once", [sliderOf(frame(10, 10, 10)).error, sliderOf(frame(108, 100, 45)).error, sliderOf(frame(108, 175, 45), "357-mag").error], ["With the knob a frame is at least 108 mm wide, 150 deep and 45 high.", "A frame is at least 150 mm deep.", ".357 Magnum needs a frame at least 53 mm high."]);
+  // ---- at random: every plan lies in the map, and every suggestion works
+  let seed = 20270102; const random = (lo, hi) => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 0x6D2B79F5 | 0; return lo + (seed >>> 0) % (hi - lo + 1); }, one = list => list[random(0, list.length - 1)];
+  const wrong = [], back = [], mute = []; let slowest = 0, when = "", plans = 0, errors = 0, tried = 0;
+  function look(input, id, data = SLIDER) {
+    const t0 = performance.now(), p = sliderOf(input, id, data), ms = performance.now() - t0, name = `${T[id].name} ${JSON.stringify(input)}`; if (ms > slowest) [slowest, when] = [ms, name];
+    if (!p.error) { plans++; const bad = wrongDrawer(p, input, data); if (bad) wrong.push(`${name}: ${bad}`); return; }
+    errors++; const ways = suggested(p.error, input); if (!ways.length && !/fits none/.test(p.error) || /\b1 rounds|undefined|NaN/.test(p.error)) mute.push(`${name}: ${p.error}`);
+    for (const [to, n] of ways) { tried++; const q = to && sliderOf(to, id, data); if (!q || q.error || n > 0 && q.count !== n && input.by === "count" || n > 0 && input.by === "size" && q.each % n || n < 0 && q.count < -n) back.push(`${name}: ${p.error} ${q?.error || q?.count}`); }
+  }
+  for (let i = 0; i < 1500; i++) {
+    const id = one(ids), more = { front: one(["knob", "pull"]), silica: !!random(0, 2), foam: !!random(0, 1), multiple: one([1, 7, 10, 20, 25, 50, 50, 50, 100, random(1, 500)]) };
+    look(i % 3 === 0 ? { by: "count", count: random(1, i % 2 ? 500 : 150), ...more } : { by: "size", ...(i % 3 === 1 ? frame(random(80, 185), random(140, 235), random(40, 105)) : i % 2 ? frame(random(860, 1600) / 10, random(150, 225), one([45, 50, 52, 54, 57, 90, 91, 92, 95])) : frame(random(10, 500), random(10, 500), random(10, 500))), ...more }, id);
+  }
+  for (const id of ids) for (const front of ["knob", "pull"]) { for (const n of [50, 100, 150, 200, 500]) look({ by: "count", count: n, multiple: 50, front }, id); for (let w = 84; w < 184; w += 7) for (const h of [44, 45, 52, 61, 75, 90, 92, 97, 101]) look({ by: "size", multiple: 50, front, ...frame(w, 175, h) }, id); }
+  none(t, `${plans} plans, each in the map, its holes apart`, wrong); none(t, `${errors} messages, and the ${tried} things they suggest work`, back); none(t, "every message suggests something", mute); ok(t, "each under 500 ms", slowest < 500, `the slowest ${slowest.toFixed(0)} ms: ${when}`);
+  // ---- against the generator
+  const sizes = [[108, 175, 45], [130, 200, 60], [180, 225, 53], [150, 150, 45], [108, 160, 90], [130, 185, 100], [150, 225, 90], [120, 190, 97]], free = { ...SLIDER, limits: { ...SLIDER.limits, ...Object.fromEntries(Object.entries({ fronts: [[86, 180], [45, 100]], two: [[86, 115], [90, 90]] }).map(([of, [w, h]]) => [of, { knob: [{ w, h, times: 99, load: 2.5 }], pull: [{ w, h, times: 99, load: 2.5 }] }])) } };      // free: a front that bears anything, so that it is the runners alone
+  const cases = sizes.map(([w, d, h]) => { const id = h < 90 ? "45-acp" : "308-win", counts = new Set(); for (const multiple of [50, 33, 21, 12, 9, 28]) { const p = sliderOf(frame(w, d, h, { multiple }), id, free); if (!p.error && counts.size < 4) counts.add(p.each); } return { size: [w, d, h], id, plans: [...counts].map(n => sliderOf(frame(w, d, h, { multiple: n, follows: false }), id, free)).filter(p => !p.error) }; });
+  const jobs = cases.flatMap((c, i) => [true, false].map(silica => [i, c.size, silica, c.plans.map(p => p.each * p.cal.round_g)]));
+  const [times, outlines, layouts] = await Promise.all([
+    inSlider(["import custom as CU", "from concurrent.futures import ThreadPoolExecutor", `jobs = json.loads(${JSON.stringify(JSON.stringify(jobs))})`, "with ThreadPoolExecutor(4) as pool: print(json.dumps(list(pool.map(lambda j: CU.process('stands', j[1], j[2], *map(str, j[3])), jobs))))"]),
+    inSlider(["import custom as CU", "print(json.dumps([CU.process('outlines', s, True, bay) for s, bay in (((123, 160, 50), 'small'), ((123, 190, 96), 'tall'), ((112, 190, 90), 'small'))]))"]),
+    Promise.all([[108, 175, 90], [123, 160, 50], [140, 220, 90], [167, 205, 47]].map(s => inSlider([`os.environ["SLIDER_SIZE"] = "${s}"`, "import module as M", "print(json.dumps({c: {n: M.best_layout(c, n) for n in {w[0] for w in M.layouts(c)}} for c in M.CALIBERS}))"]).then(of => [s, of]))),
+  ]);
+  const table = SLIDER.limits.carries.low, runs = cases.flatMap((c, i) => c.plans.map((p, k) => ({ p, at: c.size, want: Math.min(times[2 * i][k], times[2 * i + 1][k]) }))), exact = ({ at: [w, d, h] }) => table.w.includes(w) && table.d.includes(d) && [60, 100].includes(h), say = ({ p, at, want }) => `${at}, ${p.each} of ${p.cal.name}: ${p.strength.least}, not ${want.toFixed(3)}`;
+  ok(t, "the runners in 30 cases", runs.length >= 30 && runs.every(r => r.p.strength.at === "runners"), `${runs.length}`); console.log(runs.map(r => `     ${say(r)} (${(100 * (r.p.strength.least / r.want - 1)).toFixed(1)} %)`).join("\n"));
+  none(t, "never more than 1 % over the generator's own sum", runs.filter(r => r.p.strength.least > r.want * 1.01).map(say)); none(t, "and within 1 % where it was measured", runs.filter(r => exact(r) && Math.abs(r.p.strength.least / r.want - 1) > .01).map(say));
+  none(t, "the layout of every count is the generator's own, at four sizes", layouts.flatMap(([[w, d], of]) => ids.flatMap(id => Object.entries(of[id]).flatMap(([n, [rows, cols, alt]]) => { const p = sliderOf(frame(w, d, 91, { multiple: +n, front: "knob" }), id, { ...free, limits: { ...free.limits, carries: Object.fromEntries(Object.entries(free.limits.carries).map(([bay, v]) => [bay, { ...v, least: v.least.map(r => r.map(() => 1e4)), good: v.good }])) } }); return p.error ? [`${id} ${w} ${n}: ${p.error}`] : p.each === +n && (p.layout.rows !== rows || p.layout.cols !== cols || p.layout.alt !== alt) ? [`${id} ${w} ${n}`] : []; }))));
+  none(t, "how large the parts get, and the seals, in sizes that were not measured", [[123, 160, 50, "9mm-luger"], [123, 190, 96, "308-win"], [112, 190, 90, "9mm-luger"]].flatMap(([w, d, h, id], i) => ["knob", "pull"].flatMap(front => { const p = sliderOf(frame(w, d, h, { front, multiple: 1 }), id, free), { parts, seals, out } = outlines[i]; return [...p.beds.filter(b => i < 2 || b.part !== "frame" && b.part !== "divider").filter(b => { const want = parts[b.part]; return !want || [b.w, b.d, ...(b.part === "tray" ? [] : [b.h])].some((v, k) => Math.abs(v - want[k]) > .06); }).map(b => `${w} ${b.part} ${[b.w, b.d, b.h]}, not ${parts[b.part]}`), ...(front === "knob" ? [[p.cord[0], seals.knob], [p.cord[1], seals.ring]] : [[p.foam[0], seals.pull]]).filter(([a, b]) => Math.abs(a - b) > .7).map(String), ...(Math.abs(+/(\d+(?:\.\d)?) mm/.exec(p.notes[0])[1] - out[front]) > .11 ? [`${p.notes[0]} ${out[front]}`] : [])]; })));
+  // ---- a made-up eighth
+  const data = await eighthSlider(), eighth = input => sliderOf(input, "made-up", data); same(t, "an eighth caliber changes nothing of the seven", [ids.filter(id => JSON.stringify(data.calibers[id]) !== JSON.stringify(SLIDER.calibers[id])), JSON.stringify(data.sizes) === JSON.stringify(SLIDER.sizes)], [[], true]);
+  same(t, "the eighth gets its own", [is(eighth({ count: 50 })), eighth({ count: 50 }).error ? "" : wrongDrawer(eighth({ count: 50 }), { by: "count", count: 50, multiple: 50 }, data)], ["122×175×90 50 in 1", ""]); { const was = [wrong.length, back.length]; for (let i = 0; i < 100; i++) look(i % 2 ? { by: "count", count: random(1, 300), multiple: one([1, 10, 50]), front: one(["knob", "pull"]) } : { by: "size", multiple: one([1, 10, 50]), front: one(["knob", "pull"]), ...frame(random(80, 185), random(140, 235), random(40, 105)) }, "made-up", data); none(t, "and at random its plans and messages are as good", [...wrong.slice(was[0]), ...back.slice(was[1])]); }
+  // ---- sliders that match
+  const A = { by: "size", ...frame(108, 175, 90), multiple: 50 }, B = { ...A, width: 120, depth: 200, height: 95 }, table7 = () => Fit.match(TABLE, SLIDER), lead = "9mm-luger", follows = { ...A, follows: true }, planned = (m, id) => Fit.plan("drawer", { ...m.of(id).input, ...m.choice() }, T[id], SLIDER);
+  const m = table7(); m.set(lead, A); none(t, "sliders: the others follow the first", ids.filter(id => id !== lead && JSON.stringify(m.of(id)) !== JSON.stringify({ input: follows, own: false, leader: lead, clips: true, says: "Same size as your 9mm Luger drawer: they stack." })));
+  m.set("45-acp", { by: "count", count: 50, multiple: 50, front: "pull" }); m.set(lead, B); same(t, "one changed by hand isn't forced again", [m.of("45-acp").own, m.of("45-acp").input, m.of("22-lr").input.width], [true, { by: "count", count: 50, multiple: 50 }, 120]); { const c = table7(); same(t, "a link gives the same", [c.load(m.text()), c.text(), ids.map(c.of)], [[], m.text(), ids.map(m.of)]); }
+  m.follow("45-acp"); same(t, "until it is told to match", m.of("45-acp").own, false);
+  const n = table7(); n.set(lead, { by: "count", count: 50, multiple: 50 }); same(t, "a low one leads: the longer rounds get the same from above, and 90 high", tall.map(id => [n.of(id).input.width, n.of(id).input.depth, n.of(id).input.height, n.of(id).clips, planned(n, id).count]), tall.map(() => [108, 175, 90, false, 50]));
+  same(t, "and it says that it stacks", n.of("308-win").says, "As wide and deep as your 9mm Luger drawer, but 90 mm high, for the longer round: it stacks on the others, and clips beside them where the bottoms are level.");
+  // Kind, front and cassette are one choice for all
+  const p = table7(); same(t, "front, kind and cassette, to begin with", p.choice(), { front: "knob", foam: true, silica: true }); p.choice("pull"); p.set(lead, { ...A, width: 90 }); p.set("22-lr", { ...A, width: 95 }); same(t, "with the pull 90 wide leads", [planned(p, lead).count, p.of("38-tpc").input.width, planned(p, "38-tpc").front], [100, 90, "pull"]);
+  p.choice({ front: "knob" }); same(t, "then the knob: its message, the typed 90 stays, and it leads nobody", [planned(p, lead).error, p.of(lead), p.of("38-tpc").input, p.of("22-lr").input.width, p.choice().front], ["With the knob a frame is at least 108 mm wide. Use the pull, or 108.", { input: { ...A, width: 90 }, own: false, leader: null, says: "" }, null, 95, "knob"]);
+  const link = p.text(); p.choice("pull"); same(t, "the pull again, and it leads again", [p.of("38-tpc").leader, p.of("38-tpc").input.width], [lead, 90]); p.choice("knob"); p.set("38-tpc", A); same(t, "or another is changed, and leads in its place", [p.of("38-tpc").own, p.of("45-acp").leader, p.of(lead).own, p.of(lead).input.width], [false, "38-tpc", true, 90]);
+  const q = table7(); same(t, "a link with a size that the front can't have keeps it", [q.load(link), q.text(), q.of(lead).input.width, q.of("45-acp").input], [[], link, 90, null]); q.set("22-lr", A); same(t, "one of its own leads once it is changed", [q.of("22-lr").own, q.of("22-lr").leader, q.of("45-acp").leader, q.of(lead).own], [false, "22-lr", "22-lr", true]);
+  { const old = table7(); same(t, "an old link opens", [old.load("9mm-luger:33.1x60x50,1;45-acp:30,10;nope:1,2;22-lr:x,3"), old.of(lead).input.width, old.of("45-acp").own, planned(old, "45-acp").count >= 30], [["nope:1,2", "22-lr:x,3"], 33.1, true, true]); same(t, "and says what its frame has to be", /^With the knob a frame is at least 108 mm wide/.test(planned(old, lead).error), true); }
+  { const r = table7(); r.choice("pull"); r.set("22-lr", { ...A, width: 90, height: 52 }); const o = r.of("357-mag"); same(t, "a low 90 wide: the longer round still gets one", [o.input.height, planned(r, "357-mag").count > 0], [90, true]); r.choice("knob"); r.set("22-lr", { ...A, width: 104, height: 92 }); r.choice("pull"); r.set("22-lr", { ...A, width: 170, height: 46 }); same(t, "no tall one is so wide: it says so, and its plan why", [r.of("308-win").says, /125 mm/.test(planned(r, "308-win").error)], ["It can’t have the size of your .22 LR drawer.".replace(".22 LR", T["22-lr"].name), true]); }
+}
+// The slider's numbers with the made-up eighth, as its generator writes them
+async function eighthSlider() { const out = path.join(SCRATCH, "slider.json"); withEighth(); python("products/cartridge-slider/generator/custom.py", out, path.join(SCRATCH, "calibers.json")); return JSON.parse(fs.readFileSync(out)); }
 
 // ------------------------------------------------------------------ and its parts
 // What a generator makes, its parts by name: {count, names, read(file): {P, I}}

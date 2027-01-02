@@ -626,12 +626,12 @@ CUT_TRAY = "Trim the brim off, also out of the rooms behind the three fingers on
 
 def seal(bay, front):
     """mm: how long the seal round a front is, its cord or its strip."""
-    return round(F.cord(bay, False).volume() / (math.pi * F.CORD ** 2 / 4) if front == "knob" else F.strip(bay, False).volume() / (F.STRIP[0] * F.STRIP[1]))
+    return round(F.seal_long(bay, front))
 
 
 def knob_seal(bay):
     """mm: the ring of cord round a knob."""
-    return round(F.knob_ring(bay, False).volume() / (math.pi * F.CORD ** 2 / 4))
+    return round(F.seal_long(bay, "ring"))
 
 
 def brim(name):

@@ -1,6 +1,6 @@
-"""What the viewer's Custom size needs to know of the slider, in the product's custom.json: the sizes it can be made in ("limits").
+"""What the viewer's Custom size needs to know of the slider, in the product's custom.json: the sizes it can be made in ("limits"), this generator's numbers ("sizes") and, by caliber, what differs ("calibers").
 
-    python3 products/cartridge-slider/generator/custom.py            writes custom.json from what was measured, in two seconds
+    python3 products/cartridge-slider/generator/custom.py [OUT [CALIBERS]]      writes custom.json from what was measured, in half a minute. OUT: another file, CALIBERS: than calibers.json
     python3 products/cartridge-slider/generator/custom.py measure    measures again first, into measured.json: three hours on 4 cores. After a change to a front, the runners, a check or calibers.json
     python3 products/cartridge-slider/generator/custom.py stacks     whether frames from 45 to 100 high go on today's, under it and beside it, and are held and clipped: ten minutes
 
@@ -10,6 +10,7 @@ Measured is with this generator's own checks, each size in a process of its own 
   the runners   at every width and depth below, with the cassette and without: how heavy the rounds may be, so that the runners and rails stand a full drawer, pulled all the way out, with a hand on its front; and so that it
                 hangs over the bay's floor all the way, also from a thin printer
   the springs   once, for they are the same in every size: how heavy a drawer may be that is pulled open without care
+viewer/fit-drawer.js works out a drawer and its frame with all that, by the rules of module.py written again: see there for what a number is for. A number of the design stands in the file that makes it and is only passed on here; DEEPER stands here, for no ready-made frame needs it.
 A strength is to be OVER times at least; from LETS on a size is still made, with a warning. What seals, turns and fits keeps the checks' own limits.
 """
 import functools
@@ -37,6 +38,8 @@ OVER_FLOOR = 0.02    # mm: and so much a drawer, over the bay's floor: twice as 
 DEEP = (150, 225)
 LETS = 2.8
 LOADS = (2500, 1800, 1200, 800)      # g of rounds in a drawer: the most that any may hold (module.py, LOAD), and as 150, 100 and 50 or so of the smaller ones weigh. How hard a knob turns goes by it
+DEEPER = 5           # mm: where a count wants a frame deeper than today's, it is tried in such steps
+GROWN = (20, 20, 5)  # mm: so much wider, deeper or higher a frame is made, to see how large its parts get (outlines)
 STACKED = (45, 53, 60, 90, 100)
 ACROSS, ALONG = (86, 108, 130, 150, 180), (150, 155, 160, 170, 175, 185, 200, 225)           # where the runners are looked at
 
@@ -86,6 +89,44 @@ def fronts(bay):
     return out | {"knob": {"times": [v for _, v in sums], "least": [name for name, _ in sums], "turns": turns, "fails": knob}}
 
 
+def times(cal, front, rounds):
+    """The runners' least sum with so many g of rounds, standing where this caliber's do."""
+    import checks_rail as CR
+    import checks_shared as S
+    S.LETS[0] = 0.0
+    g, y = CR.weights(cal, front)
+    n = len(cal.holes)
+    own, at, middle = g[:-n].sum(), (g[:-n] * y[:-n]).sum(), y[-n:].mean()
+    S.SUMS.clear()
+    CR.strong((float(own + rounds), float((at + middle * rounds) / (own + rounds))))
+    return min(v for _, v in S.SUMS)
+
+
+def stands(*loads):
+    """How many times over the runners stand each of these loads, g of rounds, the worst caliber's drawer with the heavier front: what tools/custom_test.js holds the page's sum against."""
+    import module as M
+    return [min(times(cal, front, float(g)) for cal in M.held(True) for front in ("knob", "pull")) for g in loads]
+
+
+def outlines(bay):
+    """{"parts": {name: [w, d, h]}, each part as it lies when it prints, by its file's name without what only tells it from its like; "seals": mm of cord or strip (front.py, seal_long), and of the cord in a divider's ends; "out": how far
+    a shut front stands out of the frame}, of this size. Two small drawers in one frame are as large as one in a low frame."""
+    import drawer as D
+    import frame as B
+    import front as F
+    import joints as J
+    import module as M
+    import rail as R
+    cal = min((c for c in M.held() if c.bay == bay), key=lambda c: c.H)             # a tray is as high as its front end, or as its caliber's hole block
+    own = {front: D.parts(cal, front) for front in ("knob", "pull")}
+    parts = {"frame": B.frame(), **({"divider": B.divider()} if M.LEVELS > 1 and M.OUT[0] <= M.TWO_TO + GROWN[0] else {}), "runner": R.runner(), "runner-stop": R.runner_stop(), "runner-spring": R.spring(), **own["knob"], **own["pull"],
+             "clip": J.clip(), "base": B.base(), "cover-plain": B.cover("plain"), "tie": B.tie(), "pin": B.pin()}
+    plain = lambda name: re.sub(r"-(small|tall|hexagons|stripes|foam)\b", "", name)
+    return {"parts": {plain(name): [round(v, 3) for v in M.printed(name, m).bounding_box()[3:]] for name, m in parts.items()},
+            "seals": {which: round(F.seal_long(bay, which), 2) for which in ("knob", "ring", "pull")} | {"bar": round(M.BAR, 2)},
+            "out": {front: round(-min(m.bounding_box()[1] for m in of.values()), 2) for front, of in own.items()}}
+
+
 def runners():
     """{"good", "least": g of rounds that the runners stand OVER and LETS times, the worst caliber's drawer with the heavier front; "floor": with so many the drawer still hangs OVER_FLOOR over what is under it; "own": what the
     heaviest drawer weighs without its rounds; "tray": the least of the trays' own sums, with LOAD in them}."""
@@ -94,15 +135,6 @@ def runners():
     import checks_shared as S
     import module as M
     S.LETS[0], bears = 0.0, {}
-
-    def times(cal, front, rounds):
-        """The runners' least sum with so many g of rounds, standing where this caliber's do."""
-        g, y = CR.weights(cal, front)
-        n = len(cal.holes)
-        own, at, middle = g[:-n].sum(), (g[:-n] * y[:-n]).sum(), y[-n:].mean()
-        S.SUMS.clear()
-        CR.strong((float(own + rounds), float((at + middle * rounds) / (own + rounds))))
-        return min(v for _, v in S.SUMS)
     for cal, front in itertools.product(M.held(True), CD.FRONTS):
         a, b = (1 / times(cal, front, g) for g in (500.0, M.LOAD))             # what bears is pressed by so much a g, so one over a sum is a straight line
         for name, want in (("good", S.OVER), ("least", LETS)):
@@ -175,7 +207,7 @@ def stacks(path, how):
     return out
 
 
-CELLS = {"fronts": fronts, "runners": runners, "springs": springs, "stack": stacks, "frame": frame_to}
+CELLS = {"fronts": fronts, "runners": runners, "stands": stands, "outlines": outlines, "springs": springs, "stack": stacks, "frame": frame_to}
 
 
 CORES = queue.SimpleQueue()
@@ -281,7 +313,7 @@ def covered(rows, spare=None):
 def limits():
     """"fronts": {front: boxes, as covered() gives them, of a frame's width and height}; "two": the same for two low drawers in one frame; "depth" and "load" (kg of rounds in a drawer), the most of all; "carries": how many g of
     rounds a low drawer and a tall one may hold, by width ("w": take the next one up) and depth ("d": take the lesser of the two it is between): so that the runners bear them "good" OVER times, "least" LETS times, and it hangs
-    clear of the floor either way. "slow": with more than so many g it is to be pulled open slowly, or its springs are stretched too far when it meets a stop; "springs": that in kg, the drawer and its rounds together."""
+    clear of the floor either way; "stands": the same two whatever the floor says: one over that is a straight line. "slow": with more than so many g it is to be pulled open slowly, or its springs are stretched too far when it meets a stop; "springs": that in kg, the drawer and its rounds together."""
     import module as M
     found, out = json.loads(MEASURED.read_text()), {}
     for name, two in (("fronts", False), ("two", True)):
@@ -291,28 +323,82 @@ def limits():
     for name, h in (("low", LOW[-1]), ("tall", TALL[-1])):
         rows = {(row["w"], row["d"]): row for row in found["runners"] if row["h"] == h}
         carries[name] = {"w": [*ACROSS], "d": [*ALONG]} | {grade: [[min(rows[w, d][grade], rows[w, d]["floor"]) for d in ALONG] for w in ACROSS] for grade in ("good", "least")}
+        carries[name]["stands"] = {grade: [[rows[w, d][grade] for d in ALONG] for w in ACROSS] for grade in ("good", "least")}
         carries[name]["slow"] = [[int((found["springs"] * 1000 - rows[w, d]["own"]) // 10 * 10) for d in ALONG] for w in ACROSS]
     return out | {"depth": [*DEEP], "load": M.LOAD / 1000, "carries": carries, "springs": found["springs"]}
 
 
+# ---------------------------------------------------------------- the numbers
+def numbers():
+    """What is the same for every caliber. "parts": by bay, of each part how large it is as it prints, in the lowest frame with that bay, and how much of each mm that a frame is wider, deeper and higher goes to it: [[w, d, h], [of a
+    wider one: w, d, h], [deeper], [higher]]; "seals" and "out" the same way, each one number (outlines)."""
+    import module as M
+    from checks_shared import OVER
+    lowest = {"small": (*M.TODAY[:2], LOW[0]), "tall": M.TODAY}
+    jobs = [(bay, tuple(v + (k == a) * more for a, (v, more) in enumerate(zip(size, GROWN)))) for bay, size in lowest.items() for k in (None, 0, 1, 2)]
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        found = list(pool.map(lambda job: process("outlines", job[1], True, job[0]), jobs))
+
+    def grows(at, *more):
+        """at, and what of a mm each of more has over it."""
+        if isinstance(at, dict):
+            return {name: grows(v, *(m[name] for m in more)) for name, v in at.items()}
+        share = lambda was, now, step: [share(a, b, step) for a, b in zip(was, now)] if isinstance(was, list) else round((now - was) / step, 4) + 0.0
+        return [at, *(share(at, m, step) for m, step in zip(more, GROWN))]
+    low, tall = grows(*found[:4]), grows(*found[4:])
+    return {"today": [*M.TODAY], "at": [*M.FRAME_AT], "two": M.TWO_TO, "step": DEEPER, "times": {"good": OVER, "least": LETS}, "five": {"of": M.COLS, "less": M.FIVES}, "travel": M.TRAVEL,
+            **{what: {"low": low[what], "tall": tall[what]} for what in low}}
+
+
+def caliber(cid):
+    """Of a caliber: its hole; how far two of them are apart at least; how high a low frame has to be for it; its hole block's height; where its holes are spread in today's tray, with the silica cassette and without: [the first one's middle,
+    across and along, from it to the last one across, and along], the last two as much more as a frame is wider and deeper; and what a drawer of the ready-made size weighs with so many rounds, kg, for those pass all the checks."""
+    import checks_rail as CR
+    import module as M
+    try:
+        cal = M.caliber(cid)
+    except AssertionError:                             # too thick for the ready-made fifty: as many as go in
+        cal = M.caliber(cid, M.most_rounds(cid))
+    places = {}
+    for with_, M.SILICA in (("bare", False), ("silica", True)):
+        M.place_of.cache_clear()
+        places[with_] = [round(v, 6) for v in M.place_of(cid)]
+    kg = max(CR.load(cal, front)[0] for front in ("knob", "pull")) / 1000
+    return {"hole": cal.hole, "apart": round(M.apart(cid), 4), "needs": round(M.high_for(cid), 2), "high": cal.H, "place": places, "today": {"count": len(cal.holes), "kg": math.ceil(kg * 100) / 100}}
+
+
+def everything():
+    """custom.json."""
+    import module as M
+    return {"limits": limits(), "sizes": numbers(), "calibers": {cid: caliber(cid) for cid in M.CALIBERS}}
+
+
 def written(data):
-    """custom.json's text: a box, or a width's row of numbers, on each line."""
+    """custom.json's text: a box, a part, or a width's row of numbers, on each line."""
     text = json.dumps(data, indent=1)
     flat = lambda m: " ".join(m[0].split()).replace("[ ", "[").replace(" ]", "]").replace("{ ", "{").replace(" }", "}")
     text = re.sub(r"\[[^\[\]{}]*\]", flat, text)
-    return re.sub(r"\{[^{}]*\"times\"[^{}]*\}", flat, text) + "\n"
+    short = lambda m: flat(m) if len(flat(m)) < 200 else m[0]
+    return re.sub(r"\{[^{}]*\}", short, re.sub(r"(?<=: )\[\s*\[[^{}]*?\]\s*\](?=,?\n)", short, text)) + "\n"
 
 
 if __name__ == "__main__":
-    what, *bay = sys.argv[1:] or [""]
+    what, *more = sys.argv[1:] or [""]
     if what in CELLS:
-        print(json.dumps(CELLS[what](*bay), default=float))
+        print(json.dumps(CELLS[what](*more), default=float))
         sys.exit()
     if what == "stacks":
         sys.exit(stacked())
-    if what not in ("", "measure"):
-        sys.exit(__doc__)
-    if what:
+    if what == "measure":
         measure()
-    OUT.write_text(written({"limits": limits()}))
+    elif what and not what.endswith(".json"):
+        sys.exit(__doc__)
+    elif what:
+        OUT = Path(what)
+    if more:                                         # the generators ask for the table by its usual name
+        sys.path.insert(0, str(HERE.parents[2] / "tools"))
+        import ammo
+        table = ammo.load(more[0])
+        ammo.load = lambda *_: table
+    OUT.write_text(written(everything()))
     print(OUT)

@@ -478,6 +478,12 @@ def knob_ring(bay: str, squeezed: bool) -> Manifold:
     return Manifold.revolve(half, 96).rotate((-90, 0, 0)).translate((XC, 0, AXIS[bay]))
 
 
+def seal_long(bay: str, front: str) -> float:
+    """mm: how long the seal round a front is, by itself: a "knob" front's cord, a "pull" front's strip; or the "ring" of cord round a knob."""
+    round_ = math.pi * CORD ** 2 / 4
+    return strip(bay, False).volume() / (STRIP[0] * STRIP[1]) if front == "pull" else (cord if front == "knob" else knob_ring)(bay, False).volume() / round_
+
+
 def seat(bay: str, front: str) -> Room:
     """The card's place, for a card as big as that: front "knob" or "pull". The knob front's has round corners, CARD_R less what is free beside it, and its rim stands out of that above and
     below (card_blank()). Its letters stand on it, forward."""

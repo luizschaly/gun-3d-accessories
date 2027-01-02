@@ -90,8 +90,9 @@ TRAY_W = 87.3 + WIDER        # a tray, without its rails
 XC = TRAY_W / 2     # the middle of a tray, and of the frame
 # How far a runner goes in its frame, and a tray on its runner. In a deeper frame both grow by half: if only the one did, the tray's rail would bear it all. In a shallower one the runner goes that much
 # less far, and the tray a third of it too, for too little of its rail would stay in the runner; 83 at 150 deep, as less would leave the first release behind the next drawers' fronts (checks_rail.py, reach)
-JOINTS = (92.0 + DEEPER / 2,) * 2 if DEEPER >= 0 else (92.0 + DEEPER, round(92.0 + 0.36 * DEEPER, 2))
-AHEAD = round(36.0 * max(JOINTS[1] / 92.0, 1.0), 2)          # and how far that is at its first stop
+TRAVEL = {"each": 92.0, "deeper": 0.5, "shallower": 0.36, "first": 36.0}          # today's, of each; the share of what a deeper frame has more that each of them goes further, and of what a shallower one has less the tray less; the tray's at its first stop
+JOINTS = (TRAVEL["each"] + TRAVEL["deeper"] * DEEPER,) * 2 if DEEPER >= 0 else (TRAVEL["each"] + DEEPER, round(TRAVEL["each"] + TRAVEL["shallower"] * DEEPER, 2))
+AHEAD = round(TRAVEL["first"] * max(JOINTS[1] / TRAVEL["each"], 1.0), 2)          # and how far that is at its first stop
 FIRST, FULL = JOINTS[0] + AHEAD, sum(JOINTS)                 # how far out a drawer stops by itself, and with its first releases pressed: today's 128 and 184
 
 # ---------------------------------------------------------------- how the parts print
@@ -245,13 +246,18 @@ def place_of(cid: str):
     return x0, first, TRAY_W - 2 * x0, length - d * 2 / 3 ** 0.5 + y0 - first
 
 
+def apart(cid: str) -> float:
+    """So far the middles of two holes are from each other at least."""
+    return max(N.body_hole(_CALIBERS[cid]) + WALL_MIN, _CALIBERS[cid]["cartridge"]["rim_diameter"] + RIMS)
+
+
 @functools.cache
 def layouts(cid: str) -> list:
     """Every way to lay out a caliber's rounds, staggered: [(how many, the wall between two holes, rows, holes a row, whether every other row has one fewer), ...]. Walls of WALL_MIN at least, RIMS between two rims, and
     LOAD in all at most."""
     entry, (_, _, wide, long) = _CALIBERS[cid], place_of(cid)
     hole, out = N.body_hole(entry), []
-    least = max(hole + WALL_MIN, entry["cartridge"]["rim_diameter"] + RIMS)
+    least = apart(cid)
     for alt in (False, True):
         for cols in range(1 + alt, int(wide / least) + 2):
             px = wide / (cols - 1 if alt else cols - 0.5)
@@ -277,14 +283,19 @@ def best_layout(cid: str, count: int = 0) -> tuple:
     assert ways, f"no layout for {count} rounds of {cid} in a frame of {OUT}: {most_rounds(cid)} at most"
     ways = [w for w in ways if not w[4]] or ways
     thick = max(w[1] for w in ways)
-    return max(ways, key=lambda w: (w[1] >= thick - FIVES and w[3] % 5 == 0, w[1]))[2:]
+    return max(ways, key=lambda w: (w[1] >= thick - FIVES and w[3] % COLS == 0, w[1]))[2:]
+
+
+def high_for(cid: str) -> float:
+    """So high a frame with one level has to be for the round."""
+    hole = G.caliber(_CALIBERS[cid])
+    return GAP + hole["floor"] + hole["oal"] + ROOM + 2 * T
 
 
 def bay_for(cid: str) -> str:
     """The lowest bay that holds the round: one of HAS."""
-    hole = G.caliber(_CALIBERS[cid])
-    bay = next((b for b in HAS if BAYS[b].h - GAP - hole["floor"] - hole["oal"] >= ROOM), None)
-    assert bay, f"a frame {OUT[2]:g} high is too low for {cid}: {GAP + hole['floor'] + hole['oal'] + ROOM + 2 * T:.1f} at least"
+    bay = next((b for b in HAS if BAYS[b].h + 2 * T >= high_for(cid)), None)
+    assert bay, f"a frame {OUT[2]:g} high is too low for {cid}: {high_for(cid):.1f} at least"
     return bay
 
 
