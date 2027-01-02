@@ -31,7 +31,7 @@ Each built trial parts in memory and checked them: one watertight piece each, no
 
 - **Same look:** chamfered corners, flutes, knurl, a finger notch in the middle of each long side, two blocks of six-sided holes, the name between them, caliber and count on both ends, pins and sockets. So layers stack.
 - **Without the cassette** the band between the blocks is 10 mm and plain, with the name sunk into it. The pair of columns at each end stays. From 200 mm of tray depth a third, equal pair stands across the band, because the cassette no longer carries the tray above.
-- **Sizes:** at least 84.5 mm wide with the cassette, 44 without (52 for .308); the least depth goes by caliber (63 to 74.5 with, 57 to 69.5 without). At most 400 mm a side. The long side is always the tray's depth; for a wide box the whole tray is turned.
+- **Sizes:** at least 84.5 mm wide with the cassette, 44 without (52 for .308); the least depth goes by caliber (63 to 74.5 with, 57 to 69.5 without). At most 400 mm a side. The long side is the tray's depth, and for a wide box the whole tray is turned; only where that is too narrow is the tray made wider than deep.
 - **Wide trays** have a second set of cassette and columns from 146 mm of tray width.
 - **Foam** uses today's light deck where a pad is at most 82 mm one way and has at least 3 posts, else the full deck.
 - **Count:** the most in this layout, then the largest multiple. It is fewer than the simple insert held, as notches, band and columns take room (9mm in 120 × 180: 90 with the cassette, 102 without; by fifties 50 and 100). The page names the most that fits.
