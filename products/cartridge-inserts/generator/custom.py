@@ -37,6 +37,12 @@ def today(c):
     return dict(count=c["capacity"], end=B.bands(d)["end"][3], holes=places(d.holes), posts=places(posts))
 
 
+def strip(rim, base):
+    """The fit strip on the pads' sheet: how large it is, and its holes: [x, y, across]."""
+    w, h, xs, y = BF.strip_layout(rim)
+    return dict(size=[round(w, 4), round(h, 4)], holes=[[round(x, 4), round(y, 4), d] for x, d in zip(xs, BF.tries(base))])
+
+
 def caliber(src, trays):
     cid = src["id"]
     cal = G.caliber(src)
@@ -44,7 +50,7 @@ def caliber(src, trays):
     edge = LAY.TOP_EDGE["high" if cal["H"] > LAY.TOP_EDGE["over"] else "low"]
     return dict(hole=cal["d"], height=cal["H"], depth=cal["depth"], floor=cal["floor"], opening=round(cal["opening"], 3), pitch=cal["layer_pitch"], edge=edge, deck=B.DECK.get(cid, B.DECK_T), wall=B.WALL_CAP.get(cid, B.CAP),
                 zone=LAY.TALL_ZONE if tall else LAY.ZONE, column=B.col_af(round(cal["layer_pitch"] - cal["H"], 2)), letters=round(min(G.ENDS["high"], G.ENDS["part"] * cal["H"]), 1),
-                pad=round(BF.GRIP * src["cartridge"]["case_base_diameter"], 2), narrow=NARROW["tall" if tall else "usual"], today=today(trays.get(cid)))
+                pad=round(BF.GRIP * src["cartridge"]["case_base_diameter"], 2), strip=strip(cal["rim"], src["cartridge"]["case_base_diameter"]), narrow=NARROW["tall" if tall else "usual"], today=today(trays.get(cid)))
 
 
 def numbers():
@@ -62,7 +68,7 @@ def numbers():
         cassette=G.CASSETTE | dict(block=B.BL), stand=B.STAND | dict(pin_r=B.PIN_R, tip=B.TIP, **B.END_BAND),
         rail=dict(wide=B.RAIL_T, high=B.RAIL_H, socket_r=B.SOCKET_R, socket_h=B.SOCKET_H, pin_h=B.PIN_H),
         foam=dict(thick=F.SHEET_PAD, recess=round(F.RECESS, 6), rim=F.RIM_WALL, play=F.PAD_CLR, past=F.PAST, before=F.BEFORE, out=F.CORE_OUT, under=F.CORE_UNDER, solid=dict(out=BF.SOLID_OVER, edge=BF.SOLID_IN),
-                  post=dict(r=F.POST_R, free=F.POST_CLR, edge=F.POST_IN, near=F.POST_NEAR, apart=BF.POST_SPACING)))
+                  post=dict(r=F.POST_R, free=F.POST_CLR, edge=F.POST_IN, near=F.POST_NEAR, apart=BF.POST_SPACING), sheet=BF.SHEET | dict(edge=F.SVG_EDGE)))
 
 
 def main(out=OUT, calibers=None):

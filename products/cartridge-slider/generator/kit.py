@@ -58,7 +58,7 @@ def pieces():
            "rail": (R.rail("left"), {}, {"y": [(40.0, {"dd": 1, "tray": -1, "first": 1}), (122.0, {"tray": 1, "first": -1})]}),
            "rail-room": (R.rail_room("left"), {}, {"y": [(40.0, {"dd": 1, "tray": -1, "first": 1}), (122.0, {"tray": 1, "first": -1})]})}
     if not low and "small" in M.HAS:
-        out["divider"] = (B.divider(), {}, {"x": MIDDLE, "y": [(70.0, {"dd": 1})]})
+        out |= {"divider": (B.divider(), {}, {"x": MIDDLE, "y": [(70.0, {"dd": 1})]}), "divider-cords": (B.end_cords(), {}, {"x": MIDDLE})}
     for bay in M.HAS:
         tall = bay == "tall"
         def up(at, times=0.5): return {"z": [(at, {"dh": times})]} if tall else {}       # noqa: E704  (what goes up with the upper level)
@@ -74,6 +74,8 @@ def pieces():
                 f"knob-bar-{bay}": (F.bar_locked(bay), TO_MIDDLE, {}),
                 f"knob-roof-{bay}": (F.roof(bay), TO_MIDDLE, {}),
                 f"knob-cam-{bay}": (F.cam(bay), TO_MIDDLE, {}),
+                f"cord-{bay}": (F.cord(bay, True), {}, {"x": SIDES, "z": [(60.0 if tall else 33.17, {"dh": 1})]}),      # what is bought and only shown: as they lie squeezed
+                f"knob-cord-{bay}": (F.knob_ring(bay, True), TO_MIDDLE, {}),
                 f"card-knob-{bay}": (F.card_blank(bay, "knob"), {}, {}),
                 f"silica-cassette-{bay}": (D.cassette(bay, slotted=False), {}, {"x": MIDDLE, "z": [(8.0, {"dh": 1})]}),
                 f"silica-cassette-lid-{bay}": (D.cassette_lid(bay), {"z": {"dh": 1}}, {"x": MIDDLE})}

@@ -211,6 +211,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 
 /* less room */
 @media (max-width: 1180px) { #modes { position: relative; left: auto; translate: none; margin-left: 10px; } }
+@media (max-width: 1320px) { #modes:has(#m-custom:not([hidden])) { position: relative; left: auto; translate: none; margin-left: 10px; } }      /* a tab more: in the middle it would lie on the product or on the search */
 @media (max-width: 1080px) { #modes button { padding: 0 9px; } #top .logo { margin: 0; } #top .search { display: none; } }
 
 /* ------------------------------------------------ phones, and tablets held upright: the card at the bottom, under the model */
@@ -291,10 +292,12 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 [data-face=custom] .lineup { margin-top: 12px; } #xsay .btn { min-height: 34px; margin-top: 8px; padding: 0 12px; font-size: 14px; } #xfields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
 #xfields .input { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 0; min-height: 58px; padding: 6px 10px; cursor: text; } #xfields .input:last-child:nth-child(odd) { grid-column: 1 / -1; } #xfields :is(label, small) { font-size: 13px; line-height: 1.15; } #xfields small { color: var(--bad); font-size: 12px; letter-spacing: -.01em; } #xfields .input:has([aria-invalid=true]) { box-shadow: 0 0 0 1.5px var(--bad) inset; }
 #xfields .input > div { display: flex; align-items: baseline; gap: 6px; } #xfields input { min-height: 27px; font-size: 16px; font-weight: 640; font-variant-numeric: tabular-nums; }      /* under 16 px a phone's browser zooms in on the field */
+[data-face=custom] .line { grid-template-columns: 108px 1fr; } #xfields ~ .line { margin-top: 4px; } #xbyl, #xfields + .line { margin-top: 8px; }
 #xone { display: grid; margin-top: 10px; } #xone > * { grid-area: 1 / 1; } #xout { color: var(--soft); line-height: 1.5; } #xsize { color: var(--ink); font-weight: 560; } #xone.chosen #xbed { min-height: 2lh; } .stuck .say, .stuck #xsay .btn, .gone #xout, .blank #xout, .stuck #xdown { visibility: hidden; } #xone .warn { margin: 0; } #xone .acts { margin-top: 0; }
 @media (max-width: 380px) { #xfields .input { min-height: 72px; } }      /* room for a message of two lines */
 @media (max-width: 720px) { [data-face=custom] .lineup { margin-top: 4px; } #xfields { margin-top: 4px; } #xone { margin-top: 8px; } #xout { line-height: 1.4; } }
 @media (max-width: 720px) and (max-height: 620px) { [data-face=custom] .acts { position: static; } }      /* the fields are seen first */
+@media (max-width: 720px) and (min-height: 480px) { .told #xone { position: sticky; z-index: 1; bottom: -16px; margin-top: 0; padding-block: 10px 14px; background: linear-gradient(transparent, var(--plate) 12px); } .told:not(.stuck) #xone { bottom: 40px; } .stuck .acts { position: static; } }      /* what is wrong is seen without scrolling, over the choices */
 @media (max-width: 599px), (max-height: 520px) and (max-width: 720px), (min-width: 861px) and (max-width: 990px) { #m-custom span span { display: none; } }      /* beside the button for the list: a short name, and narrow letters, so that each is whole */
 @media (max-width: 470px), (max-height: 520px) and (min-width: 600px) and (max-width: 720px), (min-width: 861px) and (max-width: 990px) { #modes:has(#m-custom:not([hidden])) button { padding: 0 4px; font-stretch: 88%; } }
 @media (max-width: 359px) { #modes:has(#m-custom:not([hidden])) { padding-right: 3px; } #modes:has(#m-custom:not([hidden])) button { padding: 0 3px; } #modes:has(#m-custom:not([hidden])) ~ #adds #toadd { padding: 0 5px; } }

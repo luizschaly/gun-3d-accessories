@@ -43,7 +43,7 @@ the home page (`index.html`, a product browser), the viewer, and the README.md f
   It writes a slicer only the settings that slicer was seen to keep (`ThreeMF.PROVEN`); the rest it says in words.
 - `viewer/`: the viewer's classic scripts, loaded in order by `viewer.html` (`select.js`: pieces hidden or alone; `friction.js`: where parts rub; `motion.js`: pause and speeds), its styles, and `mujoco/` and `manifold/`, the published libraries (don't read or edit them) (see `viewer/README.md`);
   every page of it shows one card, one face at a time (`card.js`; the faces are in `viewer.html`, `data-face`);
-  manual in `docs/viewer.md`. Its page `custom` (Custom size) makes parts for a typed size or count, apart from the generators: `fit.js` (the sums), `make.js` (the shapes, in a worker), `custom.js`
+  manual in `docs/viewer.md`. Its page `custom` (Custom size) makes the same parts for a typed size or count: `fit.js` and `fit-tray.js`, `-can`, `-drawer` (the sums), `make.js` and its three (the shapes, in a worker), `custom.js`
   (the page), `letters.js` (written by `tools/letters.py`; nothing else writes it). Its page `assemble` (how a product goes together, in 3D) has no tab: the guide leads there.
 - Each product's `README.md` is the design record: what was decided, what is untested.
 

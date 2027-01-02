@@ -26,7 +26,7 @@
   function can({ count, ring = true }, cal, { sizes, calibers, layouts }) {
     const own = calibers[cal.id], all = layouts[cal.id], most = Math.max(0, ...Object.keys(all).map(Number)), { size } = sizes; if (!most) return { error: `${cal.name} fits no can up to ${size.most} mm across.` };
     if (count > most) return { error: `${most} is the most ${cal.name} for a can up to ${size.most} mm across.` };
-    const { r, holes } = all[count], across = round(2 * r), { high } = own.z, plan = { kind: "pocket", from: "today", cal, count, most, drawers: 1, size: [across, across, high], across, high, label: cal.label || cal.name, ring, ...measures(own, r, holes, sizes), holes: holes.map(p => p.map(v => v + r)) };
+    const { r, holes } = all[count], across = round(2 * r), { high } = own.z, plan = { kind: "pocket", cal, count, most, drawers: 1, size: [across, across, high], across, high, label: cal.label || cal.name, ring, ...measures(own, r, holes, sizes), holes: holes.map(p => p.map(v => v + r)) };
     return { ...plan, beds: beds(plan, own, sizes), says: across > size.pocket ? ["For a bag rather than a pocket."] : [], notes: [], warns: [] };
   }
   Fit.kinds.pocket = can;

@@ -33,7 +33,19 @@ SOLID_OVER, SOLID_IN = 0.05, 0.4  # what is made solid round a pad: so much furt
 PAD_T = F.SHEET_PAD              # foam sheet thickness, 6.35 mm (1/4 in)
 GRIP = 0.90                      # pad hole = GRIP x case base diameter (prototype F1-C: 8.96 for 9mm, i.e. 0.90 x 9.93)
 STRIP = (0.84, 0.87, 0.90, 0.93, 0.96)
+SHEET = {"beside": 6.0, "apart": 8.0, "corner": 2.0, "dia": 2.4, "dia_down": 3.4, "line": 3.0, "line_down": 6.0}      # the sheet to cut by: between the pads; the strip under them, its corners' radius; its diameters, high and so far under its upper edge; the line under it, high and so far down
+LEAST_RIM = 7.0          # mm: the strip's holes are as far apart as a rim of that wants, or its diameters would meet
 C_FOAM = "#2E3742"
+
+
+def strip_layout(rim):
+    """The fit strip of a caliber with that rim: (wide, high, each hole's x, their y)."""
+    return F.strip_layout({"rim": max(rim, LEAST_RIM)}, len(STRIP))
+
+
+def tries(base):
+    """Its holes, for a case of that base."""
+    return [round(f * base, 2) for f in STRIP]
 
 
 def foam_rub(holes, rim, z, base, hole):
@@ -108,15 +120,15 @@ def build_caliber(c):
     assert overlap < 0.5, (cid, overlap)
 
     # fit strip and the cut sheet: both pads side by side, the fit strip under them
-    dias = [round(f * base, 2) for f in STRIP]
-    w, h, xs, yh = F.strip_layout({"rim": max(cal["rim"], 7.0)}, len(dias))
-    strip_cs = rrect(w, h, 2.0) - union([F.circle(dd / 2, x, yh) for x, dd in zip(xs, dias)])
-    strip_lab = F.labels(xs, h - 3.4, dias)
+    dias = tries(base)
+    w, h, xs, yh = strip_layout(cal["rim"])
+    strip_cs = rrect(w, h, SHEET["corner"]) - union([F.circle(dd / 2, x, yh) for x, dd in zip(xs, dias)])
+    strip_lab = F.labels(xs, h - SHEET["dia_down"], dias, SHEET["dia"])
     save(ext(strip_cs, 0, PAD_T) - ext(strip_lab, PAD_T - 0.3, PAD_T + 1), out / f"{cid}_fit-strip.stl")
     b0, b1 = pads[0].bounds(), pads[1].bounds()
-    back = pads[1].translate((W + 6 - b1[0] + b0[0], b0[1] - b1[1]))
-    sy = b0[1] - h - 8
-    label = F.text2d(f"{c['name']} {ver} · pads {dp:.2f} · 6.35 mm closed-cell foam", 3.0).translate((b0[0] + (2 * W + 6) / 2, sy - 6))
+    back = pads[1].translate((W + SHEET["beside"] - b1[0] + b0[0], b0[1] - b1[1]))
+    sy = b0[1] - h - SHEET["apart"]
+    label = F.text2d(f"{c['name']} {ver} · pads {dp:.2f} · 6.35 mm closed-cell foam", SHEET["line"]).translate((b0[0] + (2 * W + SHEET["beside"]) / 2, sy - SHEET["line_down"]))
     sheet = [(pads[0], "cut"), (back, "cut"), (strip_cs.translate((b0[0], sy)), "cut"),
              (strip_lab.translate((b0[0], sy)), "engrave"), (label, "engrave")]
     svg_name = f"{cid}_foam-pads_6.35mm.svg"

@@ -111,8 +111,9 @@
       const grow = [[short, long, sides[0], true], [long, short, sides[1], false]].map(([now, other, side, first]) => ({ ...enough(other, silica), now, other, side, first })).filter(g => g.mm < Infinity).sort((a, b) => a.mm - a.now - b.mm + b.now || (a.wide === a.first ? 0 : 1) - (b.wide === b.first ? 0 : 1))[0];
       if (!grow && deep(box.most, silica) === Infinity) return `${cal.name} fits no box up to ${box.most} mm a side.`;
       const { mm, side, other, wide } = grow || { mm: narrow(silica), wide: true, ...(silica && long < narrow(silica) ? { side: sides[1], other: short } : { side: sides[0], other: long }) };      // neither side alone is enough: first this one
-      if (silica) { const bare = enough(other, false).mm; return `With the silica cassette the box has to be at least ${mm} mm ${side}.${bare < mm ? ` Without it, ${bare}.` : ""}`; }
-      return wide ? `The box has to be at least ${mm} mm ${side}.` : `${cal.name} needs a box at least ${mm} mm ${side}.`;
+      const then = grow ? "" : `, and at that ${side === "wide" ? "width" : "depth"} ${deep(mm, silica)} ${side === "wide" ? "deep" : "wide"}`;      // both at once
+      if (silica) { const bare = enough(other, false).mm; return `With the silica cassette the box has to be at least ${mm} mm ${side}${then}.${bare < mm ? ` Without it, ${bare}${then && ` ${side}`}.` : ""}`; }
+      return wide ? `The box has to be at least ${mm} mm ${side}${then}.` : `${cal.name} needs a box at least ${mm} mm ${side}${then}.`;
     }
 
     const today = own.today && count === own.today.count && [w, d].every((x, i) => Math.abs(x - sizes.today[i]) < HAIR) ? own.today : null, blocks = today ? [0, 1].map(back => today.holes.filter(([, y]) => y > d / 2 === !!back)) : places(count), holes = blocks.flat();
@@ -128,9 +129,9 @@
 
     const free = round(own.pitch - own.height), over = free + sizes.rail.pin_h, lid = pocket.long - 2 * (sizes.cassette.block + sizes.cassette.gap), bed = (part, w, d, h) => ({ part, w: round(w), d: round(d), h: round(h) });
     return {
-      kind: "insert", from: "today", cal, count, most, drawers: 1, turned, size: [w, d, own.height].map(x => round(x)), holes, blocks, band, supports, pinsAt, cassettes, middle, end, pads, deck: !foam ? "standard" : light ? "light" : "full", posts: light ? under : [],
+      kind: "insert", cal, count, most, drawers: 1, turned, size: [w, d, own.height].map(x => round(x)), holes, blocks, band, supports, pinsAt, cassettes, middle, end, pads, deck: !foam ? "standard" : light ? "light" : "full", posts: light ? under : [],
       beds: [bed("tray", w, d, own.height + stand.pin_h), ...(silica ? [bed("cassette", pocket.long, pocket.wide, over + pocket.deep), bed("cassette-lid", lid, pocket.wide, sizes.cassette.plate + sizes.cassette.lip.deep)] : []), bed("rail", apart + own.column * 2 / ROOT3, own.column, over)],
-      says: upTo(most, count, "box"), notes: [], warns: [],
+      says: [...(turned ? ["Turn it a quarter to go into the box."] : []), ...upTo(most, count, "box")], notes: [], warns: [],
     };
   }
   Fit.kinds.insert = tray;

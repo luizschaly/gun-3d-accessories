@@ -79,20 +79,19 @@ function lathe(prof, places, seg = 18, dir = [0, 0, 1]) {
   places.forEach((p, j) => { for (let i = 0, o = j * one.length; i < one.length; i++, o++) { const a = i % 3, v = P[o] = one[i] + p[a]; if (v < lo[a]) lo[a] = v; if (v > hi[a]) hi[a] = v; } N.set(n, j * n.length); for (let i = 0; i < tri.length; i++) I[j * tri.length + i] = tri[i] + j * nv; });
   const m = asMesh({ P, I, N, E: new Uint16Array(0), lo, hi }); m.geo.through = true; return m;      // the pointer goes through them
 }
-const roundCache = new Map();                        // insert file -> [cases, bullets]: one tray's rounds, all of them
-// Which way up they stand: head down, or with c.nose "down" as c.round draws them, its outline from the nose up
-function roundMeshes(c) {
-  const key = BASE + c.files.insert;
-  if (!roundCache.has(key)) {
-    const R = c.cartridge.rim_diameter / 2, L = c.cartridge.overall_length, places = c.holes.map(([x, y]) => [x, y, c.height - c.hole_depth]);
-    let cases, bullets;
-    if (c.nose === "down") { const mouth = c.round.findIndex(p => p[1] >= L - c.cartridge.case_length - .02); bullets = [[0, 0], ...c.round.slice(0, mouth + 1)]; cases = [...c.round.slice(mouth), [0, L]]; }
-    else {
-      const cl = 0.64 * L, rc = 0.97 * R, rb = 0.9 * R, nose = [0, 0.2, 0.4, 0.6, 0.75, 0.88, 1].map(t => [rb * Math.sqrt(1 - 0.9 * t * t), cl + (L - cl) * (0.3 + 0.7 * t)]);
-      cases = [[R, 0], [R, 0.04 * L], [rc, 0.06 * L], [rc, cl], [rb, cl]]; bullets = [[rb, cl], ...nose, [0, L]];
-    }
-    roundCache.set(key, [lathe(cases, places), lathe(bullets, places)]);
+// [cases, bullets], one at each of the places. Which way up they stand: head down, or with c.nose "down" as c.round draws them, its outline from the nose up
+function roundShapes(c, places, seg) {
+  const R = c.cartridge.rim_diameter / 2, L = c.cartridge.overall_length; let cases, bullets;
+  if (c.nose === "down") { const mouth = c.round.findIndex(p => p[1] >= L - c.cartridge.case_length - .02); bullets = [[0, 0], ...c.round.slice(0, mouth + 1)]; cases = [...c.round.slice(mouth), [0, L]]; }
+  else {
+    const cl = 0.64 * L, rc = 0.97 * R, rb = 0.9 * R, nose = [0, 0.2, 0.4, 0.6, 0.75, 0.88, 1].map(t => [rb * Math.sqrt(1 - 0.9 * t * t), cl + (L - cl) * (0.3 + 0.7 * t)]);
+    cases = [[R, 0], [R, 0.04 * L], [rc, 0.06 * L], [rc, cl], [rb, cl]]; bullets = [[rb, cl], ...nose, [0, L]];
   }
+  return [lathe(cases, places, seg), lathe(bullets, places, seg)];
+}
+const roundCache = new Map();                        // insert file -> those of one tray, all of them
+function roundMeshes(c) {
+  const key = BASE + c.files.insert; if (!roundCache.has(key)) roundCache.set(key, roundShapes(c, c.holes.map(([x, y]) => [x, y, c.height - c.hole_depth])));
   return roundCache.get(key);
 }
 // Two items, the cases and the bullets, of the first n rounds of a tray at off; turn: as mesh()'s

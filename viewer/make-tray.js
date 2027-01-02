@@ -1,8 +1,8 @@
 "use strict";
 // The shapes of our stackable tray in any size: the parts for a plan of fit-tray.js, made in the worker of make.js, which gives the tools. They are those of products/cartridge-inserts/generator/ (geometry.py, layout.py, build.py, foam.py), written again with the numbers that its custom.py exports: change both together.
 // At today's size they are the same parts, which tools/custom_test.js checks. Nothing of it has been printed in another size, and today's fits are untested too
-// Parts: tray; with a silica cassette also cassette and cassette-lid; rail, the two columns that stand at one end; under foam pad, the sheet to cut both pads by. x is across the tray, y from its front end, z from its underside
-function trayMaker({ own, join, less, flat, raised, cone, prism, copies, solids, known, line, say, whole }) {
+// Parts: tray; with a silica cassette also cassette and cassette-lid; rail, the two columns that stand at one end; under foam pad, the sheet to cut both pads by, and foam-pad, both as they lie, only to be shown. x is across the tray, y from its front end, z from its underside
+function trayMaker({ own, join, less, flat, raised, cone, prism, copies, solids, known, line, say, whole, drawing }) {
   const PAST = 1, HAIR = 1e-9, TOUCH = .003, ROOT3 = Math.sqrt(3), COARSE = { sides: 24, step: Infinity, steps: 3 };      // PAST: how far a cutter goes on outside; TOUCH: half the least gap that a hollow may have; COARSE: the faces of a round hole and of a bevel, for the model that is soon there
   const { rect, circle, hexagon, round, chamfered, grow, both, move } = flat;
   const put = (man, at, turn) => own((turn ? own(man.rotate(turn)) : man).translate(at));
@@ -87,13 +87,16 @@ function trayMaker({ own, join, less, flat, raised, cone, prism, copies, solids,
       const man = less(join(...two.map(x => raised(hexagon(own1.column, x, y0), 0, free)), raised(rect(two[0], y0 - rail.wide / 2, two[1], y0 + rail.wide / 2), 0, rail.high)), copies(cone(-PAST, rail.socket_h, rail.socket_r, rail.socket_r, face.sides), two.map(x => [x, y0])));
       const places = [pinsAt, d - pinsAt, ...(middle ? [d / 2] : [])].flatMap(y => supports.map(([x]) => [x - x0, y - y0, h])); return whole("rail", "Rail columns", join(man, ...two.map(x => pin(x, y0, free - lap, free + rail.pin_h))), { qty: places.length, places });
     }
-    // ------------------------------------------------ both pads side by side, true to size, y down as an SVG has it
+    // ------------------------------------------------ both pads side by side, and under them a strip to try the fit; foam-pads in build_foam.py
+    const cuts = () => regions.map(region => flat.less(grow(region, -foam.play), flat.join(holes.map(([x, y]) => circle(own1.pad / 2, x, y, body.sides)))));
     function sheet() {
-      const cuts = regions.map(region => flat.less(grow(region, -foam.play), flat.join(holes.map(([x, y]) => circle(own1.pad / 2, x, y, body.sides))))), [a, b] = cuts.map(s => s.bounds()), edge = 2, next = a.max[0] - a.min[0] + 6, all = [[cuts[0], a, 0], [cuts[1], b, next]], [wide, high] = [next + b.max[0] - b.min[0], Math.max(a.max[1] - a.min[1], b.max[1] - b.min[1])].map(v => v + 2 * edge), mm = v => v.toFixed(4);
-      const paths = all.map(([shape, { min, max }, off]) => `<path d="${shape.toPolygons().map(loop => `M${loop.map(([x, y]) => `${mm(x - min[0] + off + edge)},${mm(max[1] - y + edge)}`).join(" L")}Z`).join(" ")}" fill="none" stroke="#ff0000" stroke-width="0.1"/>`);
-      return { id: "pad", name: "Foam pads", qty: 1, group: "set", file: "foam-pads.svg", at: [0, 0, under], turn: [0, 0, 0], cut: `<?xml version="1.0" encoding="UTF-8"?>\n<!-- The front pad and the back one, for ${foam.thick} mm closed-cell foam, holes ${own1.pad.toFixed(2)} mm. Red lines: cut through. Units: mm, 1:1. -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${wide.toFixed(2)}mm" height="${high.toFixed(2)}mm" viewBox="0 0 ${wide.toFixed(2)} ${high.toFixed(2)}">\n${paths.join("\n")}\n</svg>\n` };
+      const { sheet: s, thick } = foam, { size: [wide, high], holes: tries } = own1.strip, [front, back] = cuts(), [a, b] = [front, back].map(shape => shape.bounds()), x0 = a.min[0], low = a.min[1] - high - s.apart;
+      const strip = flat.less(round(wide, high, s.corner), flat.join(tries.map(([x, y, across]) => circle(across / 2, x, y, body.sides)))), dias = flat.join(tries.map(([x, , across]) => move(line(across.toFixed(2), s.dia), x, high - s.dia_down))), said = words(`${label} pads ${own1.pad.toFixed(2)} ${thick} mm closed-cell foam`, s.line);
+      const all = [[front, true], [move(back, w + s.beside - b.min[0] + x0, a.min[1] - b.min[1]), true], [move(strip, x0, low), true], [move(dias, x0, low), false], ...(said ? [[move(said, x0 + w + s.beside / 2, low - s.line_down), false]] : [])];
+      const note = `${cal.name}: the front pad, the back one and a fit strip, 1:1, for ${thick} mm (1/4 in) closed-cell polyethylene (XLPE) or EVA foam. Pad holes drawn ${own1.pad.toFixed(2)} mm; the cut widens them by its kerf. Cut and try the fit strip first.`;
+      return { id: "pad", name: "Foam pads", qty: 1, group: "set", file: "foam-pads.svg", at: [0, 0, under], turn: [0, 0, 0], cut: drawing(all, s.edge, note) };
     }
-    return [whole("tray", "Tray", itself()), ...(cassettes.length ? silica() : []), columns(), ...(pads.length ? [sheet()] : [])];
+    return [whole("tray", "Tray", itself()), ...(cassettes.length ? silica() : []), columns(), ...(pads.length ? [sheet(), whole("foam-pad", "Foam pads", raised(flat.join(cuts()), under, under + foam.thick), { group: "view", pieces: 0 })] : [])];
   };
 }
 if (typeof module !== "undefined") module.exports = trayMaker;

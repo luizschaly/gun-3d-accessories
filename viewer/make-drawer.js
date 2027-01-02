@@ -4,7 +4,7 @@
 // The rest is made anew, for it goes by the holes, the caliber or the size in other ways: the tray behind its front end, hole deck, foam pad, vents, the cassette's slots, the pull front and all letters. The numbers are custom.json's (custom.py there), sizes.made; what is done with them is written again here: change both together
 // data: custom.json, kit: kit.gz unpacked. Parts, in the order of plan.beds, and last the pad's sheet: group "set", a drawer with its frame, two of each for two drawers; group "column": base, cover, wall tie and pin, which a whole column needs once. Coordinates here are module.py's: the lowest drawer's, shut
 // At the ready-made size they are the ready-made parts, which tools/custom_test.js checks. Nothing of it has been printed in any size
-function drawerMaker({ own, join, both: shared, less, flat, raised, turned, hull, given, cone, copies, known, line, say, whole }) {
+function drawerMaker({ own, join, both: shared, less, flat, raised, turned, hull, given, cone, copies, known, line, say, whole, drawing }) {
   const PAST = 1, LAP = .01, TOUCH = .05, HAIR = 1e-6, ROOT3 = Math.sqrt(3), STRAIGHT = .01, COARSE = 20;      // PAST: how far a cutter goes on outside; LAP: how far one piece reaches into the next; TOUCH: a hole's lead-in goes on so little over the deck, for further up two would meet; STRAIGHT: mm² that may be seen, for a kit's corners are rounded; COARSE: the sides of a round hole, for the model that is soon there
   const NAMES = { frame: "Frame", divider: "Divider", runner: "Runner", "runner-stop": "Runner's stop", "runner-spring": "Runner's spring", tray: "Tray", "hole-deck": "Hole deck", "silica-cassette": "Silica cassette", "silica-cassette-lid": "Silica cassette's lid", "front-knob": "Knob front", "front-pull": "Pull front",
     knob: "Knob", "knob-bar": "Knob's bar", "knob-roof": "Knob's roof", "knob-cam": "Knob's cam", "bolt-left": "Bolt", "bolt-right": "Bolt", "card-knob": "Card", "card-pull": "Card", clip: "Clip", base: "Base", "cover-plain": "Cover", tie: "Wall tie", pin: "Pin" }, COLUMN = ["base", "cover-plain", "tie", "pin"];
@@ -159,13 +159,13 @@ function drawerMaker({ own, join, both: shared, less, flat, raised, turned, hull
     }
 
     // ------------------------------------------------ the pad and a strip to try the fit, true to size, y down as an SVG has it; pad_svg() in build.py
+    const padShape = () => flat.less(grow(well, -p.play), flat.join(holes.map(([x, y]) => circle(own1.pad / 2, x, y, made.sides))));
     function sheet() {
-      const { sheet: s, play, thick, hole } = p, { size: [w, h], holes: tries } = own1.strip, ring = (x, y, across) => circle(across / 2, x, y, made.sides), pad = flat.less(grow(well, -play), flat.join(holes.map(([x, y]) => ring(x, y, own1.pad)))), [x0, y0, x1] = bounds(pad), low = y0 - h - s.apart;
+      const { sheet: s, thick, hole } = p, { size: [w, h], holes: tries } = own1.strip, ring = (x, y, across) => circle(across / 2, x, y, made.sides), pad = padShape(), [x0, y0, x1] = bounds(pad), low = y0 - h - s.apart;
       const strip = flat.less(round(w, h, s.corner), flat.join(tries.map(at => ring(...at)))), dias = tries.map(([x, , across]) => move(line(across.toFixed(2), s.dia), x, h - s.dia_down)), said = words("", `${cal.label || cal.name} pad ${own1.pad.toFixed(2)} ${thick} mm closed-cell foam`, s.line);
-      const all = [[pad, true], [move(strip, x0, low), true], [move(flat.join(dias), x0, low), false], ...(said ? [[move(said, (x0 + x1) / 2, low - s.line_down), false]] : [])], ends = all.map(([shape]) => bounds(shape)), [a, b] = [0, 1].map(k => Math.min(...ends.map(e => e[k])) - s.edge), [c, e] = [2, 3].map(k => Math.max(...ends.map(e => e[k])) + s.edge), [wide, high] = [c - a, e - b].map(v => v.toFixed(2));
-      const paths = all.map(([shape, cut]) => `<path d="${shape.toPolygons().map(loop => `M${loop.map(([x, y]) => `${(x - a).toFixed(4)},${(e - y).toFixed(4)}`).join(" L")}Z`).join(" ")}" ${cut ? 'fill="none" stroke="#ff0000" stroke-width="0.1"' : 'fill="#000000" fill-rule="evenodd"'}/>`), clean = text => text.replace(/--/g, "- -");
-      const note = `${cal.name}: the drawer's foam pad and a fit strip, 1:1, for ${thick} mm (1/4 in) closed-cell polyethylene (XLPE) or EVA foam. Pad holes drawn ${own1.pad.toFixed(2)} mm (${hole.toFixed(2)} x the ${cal.cartridge.case_base_diameter} mm case base); the cut widens them by its kerf. Cut and try the fit strip first. Red hairlines: cut through. Black: engrave or mark. Units: mm, 1:1.`;
-      return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- ${clean(note)} -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${wide}mm" height="${high}mm" viewBox="0 0 ${wide} ${high}">\n${paths.join("\n")}\n</svg>\n`;
+      const all = [[pad, true], [move(strip, x0, low), true], [move(flat.join(dias), x0, low), false], ...(said ? [[move(said, (x0 + x1) / 2, low - s.line_down), false]] : [])];
+      const note = `${cal.name}: the drawer's foam pad and a fit strip, 1:1, for ${thick} mm (1/4 in) closed-cell polyethylene (XLPE) or EVA foam. Pad holes drawn ${own1.pad.toFixed(2)} mm (${hole.toFixed(2)} x the ${cal.cartridge.case_base_diameter} mm case base); the cut widens them by its kerf. Cut and try the fit strip first.`;
+      return drawing(all, s.edge, note);
     }
 
     // ------------------------------------------------ all of it: each part turned as it prints, and where it stands
@@ -184,7 +184,13 @@ function drawerMaker({ own, join, both: shared, less, flat, raised, turned, hull
       const many = id === "clip" || id === "frame" || id === "divider" || COLUMN.includes(id) ? [0] : levels, places = many.flatMap(z => at.map(a => lift([a[0], a[1], a[2] + z])));
       return whole(id, NAMES[id], print, { group: COLUMN.includes(id) ? "column" : "set", turn: back, at: places[0], qty: places.length, ...(places.length > 1 && { places }), ...(turns.some(t => t !== back) && { turns: many.flatMap(() => turns) }) });
     }
-    const parts = plan.beds.map(bed => part(bed.part)); if (!foam) return parts;
+    // What is only shown, as it lies: the cords squeezed, the strip in its channel
+    function shown() {
+      const look = (id, name, man, each = true) => { const at = (each ? levels : [0]).map(z => lift([0, 0, z])); return whole(id, name, man, { group: "view", pieces: 0, qty: at.length, at: at[0], ...(at.length > 1 && { places: at }) }); };
+      const seals = front === "knob" ? [look("cord", "Seal cord", sized("cord-BAY")), look("knob-cord", "Cord round the knob", sized("knob-cord-BAY"))] : [look("strip", "Seal strip", alongY(flat.less(rect(...into(head, -pull.gap)), rect(...into(head, pull.strip[2]))), ...pull.strip))];
+      return [...seals, ...(two ? [look("divider-cords", "Cord in the divider’s ends", piece("divider-cords"), false)] : []), ...(foam ? [look("foam-pad", "Foam pad", raised(padShape(), rest, rest + p.thick))] : [])];
+    }
+    const parts = [...plan.beds.map(bed => part(bed.part)), ...shown()]; if (!foam) return parts;
     return [...parts, { id: "foam-pad", name: "Foam pad", qty: drawers, group: "set", file: "foam-pad.svg", at: lift([bounds(well)[0] + p.play, wellFrom + p.play, rest]), turn: [0, 0, 0], cut: sheet(), ...(two && { places: levels.map(z => lift([bounds(well)[0] + p.play, wellFrom + p.play, rest + z])) }) }];
   };
 }

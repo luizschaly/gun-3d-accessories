@@ -37,7 +37,7 @@ early("products.json").then(r => r.clone().json()).then(({ products, moved }) =>
 <meta name="sums" content="viewer/strength.wasm?v=38778a48">
 <meta name="sums-plain" content="viewer/strength-plain.wasm?v=fc0e6ebd">
 <link rel="stylesheet" href="site/site.css?v=109783d8">
-<link rel="stylesheet" href="viewer/viewer.css?v=87e66404">
+<link rel="stylesheet" href="viewer/viewer.css?v=e190c975">
 <script>
 try { document.documentElement.style.setProperty("--cal", localStorage.getItem("tint") || "#3E6FB0"); } catch {}
 </script>
@@ -225,6 +225,9 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
       <div class="lineup" id="xcals" role="group" aria-label="Caliber"></div>
       <div class="line" id="xbyl" hidden><span>Size</span><select id="xby" data-seg aria-label="Size"><option value="count">By count</option><option value="size">By size</option></select></div>
       <div id="xfields"></div>
+      <div class="line" id="xtypel"><span></span><select id="xtype" data-seg></select></div>
+      <div class="line" id="xfrontl" hidden><span>Front</span><select id="xfront" data-seg aria-label="Front"></select></div>
+      <div class="line" id="xsilical" hidden><span>Silica cassette</span><select id="xsilica" data-seg aria-label="Silica cassette"><option value="with">With</option><option value="without">Without</option></select></div>
       <div id="xone"><div id="xout"><p id="xsize"></p><p id="xbed" data-now></p><p>Not test-printed yet.</p><div id="xwarns"></div></div><p id="xbad" class="warn" data-now hidden></p></div>
       <div class="acts"><button class="btn main" id="xdown" title="A ZIP with a file for each part">Download STL</button><button class="btn main" id="xagain" hidden>Try again</button></div>
     </div>
@@ -317,7 +320,7 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/space.js?v=bf7f78de"></script>
 <script src="viewer/shade.js?v=95d76685"></script>
 <script src="viewer/mesh.js?v=1d090f62"></script>
-<script src="viewer/stack.js?v=ef58e1f4"></script>
+<script src="viewer/stack.js?v=e4e2aac1"></script>
 <script src="viewer/render.js?v=e81fbfe4"></script>
 <script src="viewer/view.js?v=ec959de9"></script>
 <script src="viewer/products.js?v=730e48d1"></script>
@@ -342,10 +345,16 @@ try { document.documentElement.style.setProperty("--cal", localStorage.getItem("
 <script src="viewer/friction.js?v=395a0659"></script>
 <script src="viewer/prints.js?v=779d6c9b"></script>
 <script src="viewer/build.js?v=e7e0595a"></script>
-<script src="viewer/fit.js?v=58e669ae"></script>
+<script src="viewer/fit.js?v=797dc21f"></script>
+<script src="viewer/fit-tray.js?v=251a4a1a"></script>
+<script src="viewer/fit-can.js?v=a441dacb"></script>
+<script src="viewer/fit-drawer.js?v=9a6b8504"></script>
 <script src="viewer/letters.js?v=6775c084"></script>
-<script src="viewer/make.js?v=7c2715cc"></script>
-<script src="viewer/custom.js?v=442527d5"></script>
+<script src="viewer/make.js?v=afbf1bec"></script>
+<script src="viewer/make-tray.js?v=aef3c69e"></script>
+<script src="viewer/make-can.js?v=8191f565"></script>
+<script src="viewer/make-drawer.js?v=da9045ef"></script>
+<script src="viewer/custom.js?v=5a9a67e4"></script>
 <script src="viewer/add.js?v=5f157ce6"></script>
 <script src="viewer/commands.js?v=e4290f37"></script>
 <script src="viewer/start.js?v=3b7246f1"></script>
