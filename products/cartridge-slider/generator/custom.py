@@ -5,6 +5,7 @@ are made from ("kit": kit.py), whose corners and triangles are in kit.gz beside 
     python3 products/cartridge-slider/generator/custom.py measure    measures again first, into measured.json: three hours on 4 cores. After a change to a front, the runners, a check or calibers.json
     python3 products/cartridge-slider/generator/custom.py still      measured.json goes on counting: for a change to those files that changes no part and no check. It is a claim, and nothing here tests it
     python3 products/cartridge-slider/generator/custom.py stacks     whether frames from 45 to 100 high go on today's, under it and beside it, and are held and clipped: ten minutes
+All of it goes by the ready-made sliders: with SLIDER_SIZE, SLIDER_COUNT or SLIDER_SILICA set for others it stops (module.py).
 
 Measured is with this generator's own checks, each size in a process of its own (module.py reads the size as it starts):
   the fronts    at every width and height below, in the deepest frame, whose drawer is the heaviest: whether its cord or strip seals, the knob turns, no bolt wedges, its card has room, and how many times over its hooks, the
@@ -250,7 +251,7 @@ def process(what, size, silica, *more):
 
 def measure():
     import module as M
-    t0, done = time.time(), itertools.count(1)
+    t0, done, start = time.time(), itertools.count(1), exports().made_from(exports().MEASURED)
     jobs = [("fronts", (w, DEEP[1], h), True, "small") for w in WIDE for h in LOW] + [("fronts", (w, DEEP[1], h), True, "tall") for w in sorted(WIDE + CLOSER) for h in TALL]
     jobs += [("fronts", (w, DEEP[1], int(M.TODAY[2])), True, "small") for w in WIDE if w <= M.TWO_TO]
     jobs += [("runners", (w, d, h), silica) for w in ACROSS for d in ALONG for h in (LOW[-1], TALL[-1]) for silica in (True, False)] + [("springs", M.TODAY, True)]
@@ -270,9 +271,11 @@ def measure():
         else:                                        # the same size comes with the cassette first
             rows[what][-1] |= {name: (max if name == "own" else min)(v, now[name]) for name, v in rows[what][-1].items() if name in now}
     lines = {what: ",\n".join("  " + json.dumps(row) for row in of) for what, of in rows.items()}
-    MEASURED.write_text(f'{{"from": {{}},\n"springs": {quick},\n' + ",\n".join(f'"{what}": [\n{of}\n ]' for what, of in lines.items()) + "}\n")
-    still()
+    MEASURED.write_text(f'{{"from": {json.dumps(start)},\n"springs": {quick},\n' + ",\n".join(f'"{what}": [\n{of}\n ]' for what, of in lines.items()) + "}\n")
     print(f"{MEASURED}: {len(jobs)} measured in {(time.time() - t0) / 60:.0f} minutes", file=sys.stderr)
+    now = exports().made_from(exports().MEASURED)
+    if changed := sorted(name for name in start.keys() | now.keys() if start.get(name) != now.get(name)):         # a part of it may have been measured before that and a part after
+        print(f"Changed while it was measured: {', '.join(changed)}. What was measured is kept, but counts as old: measure again", file=sys.stderr)
 
 
 def still():
@@ -432,6 +435,14 @@ if __name__ == "__main__":
     if what in CELLS:
         print(json.dumps(CELLS[what](*more), default=float))
         sys.exit()
+    if what.endswith(".json") and more:              # the generators ask for the table by its usual name
+        sys.path.insert(0, str(HERE.parents[2] / "tools"))
+        import ammo
+        table = ammo.load(more[0])
+        ammo.load = lambda *_: table
+    from module import READY
+    if not READY:                                    # module.py reads it as it starts: another size's parts would pass for today's
+        sys.exit("Nothing written: this goes by the ready-made sliders, and the environment asks for others. Unset SLIDER_SIZE, SLIDER_COUNT and SLIDER_SILICA")
     if what == "stacks":
         sys.exit(stacked())
     if what == "still":
@@ -442,11 +453,6 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     elif what:
         OUT = Path(what)
-    if more:                                         # the generators ask for the table by its usual name
-        sys.path.insert(0, str(HERE.parents[2] / "tools"))
-        import ammo
-        table = ammo.load(more[0])
-        ammo.load = lambda *_: table
     data, packed = everything()
     OUT.with_name("kit.gz").write_bytes(packed)
     OUT.write_text(written(data))

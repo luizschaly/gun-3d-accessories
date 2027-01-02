@@ -22,7 +22,7 @@ TRAYS, CAN, SLIDER = (f"products/{name}" for name in ("cartridge-inserts", "pock
 TABLE, LAYOUTS = "calibers.json", f"{TRAYS}/config.json"
 CARRIERS = {"configpack.py", "pool.py", "rubs.py", "exports.py"}         # these only carry what others make: no shape and no sum goes by them
 MEASURED = f"{SLIDER}/generator/measured.json"
-MEASURES = {"WIDE", "LOW", "TALL", "CLOSER", "OVER_FLOOR", "DEEP", "LETS", "LOADS", "ACROSS", "ALONG", "tried", "fronts", "times", "runners", "springs"}       # what of custom.py measured.json goes by
+MEASURES = {"WIDE", "LOW", "TALL", "CLOSER", "OVER_FLOOR", "DEEP", "LETS", "LOADS", "ACROSS", "ALONG", "tried", "fronts", "times", "runners", "springs", "process", "measure"}       # what of custom.py measured.json goes by
 # {what is exported: (the scripts that make it, the other files it is made from, what to do when it is old)}
 EXPORTS = {f"{TRAYS}/custom.json": ([f"{TRAYS}/generator/custom.py"], [TABLE, LAYOUTS], f"run python3 {TRAYS}/generator/custom.py"),
            f"{SLIDER}/custom.json": ([f"{SLIDER}/generator/custom.py"], [TABLE, LAYOUTS, MEASURED, f"{SLIDER}/kit.gz"], f"run python3 {SLIDER}/generator/custom.py"),
